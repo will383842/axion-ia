@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...rest }: { href: string; children?: ReactNode }) => (

@@ -1002,10 +1002,9 @@ export async function genererPortailAccesAction(input: {
   if (!parsed.success) return { error: "Données invalides" };
   const v = parsed.data;
 
-  const acces = await creerAcces(
-    v.traineeId,
-    v.joursValidite !== undefined ? v.joursValidite : undefined,
-  );
+  // Une seule valeur pour l'accès créé ET pour la durée annoncée dans l'e-mail.
+  const joursValidite = v.joursValidite ?? 90;
+  const acces = await creerAcces(v.traineeId, joursValidite);
 
   // URL à transmettre au stagiaire (remplace localhost par le domaine en prod)
   // 🔴 2026-08-23 — ORIGINE CANONIQUE, ET NON UNE VARIABLE FANTÔME.
@@ -1044,8 +1043,10 @@ export async function genererPortailAccesAction(input: {
         "fr",
         {
           stagiairePrenomNom: `${stagiaire.prenom} ${stagiaire.nom}`.trim(),
+          prenom: stagiaire.prenom,
           lienPortail: url,
           ouvertParOrganisme: true,
+          joursValidite,
         },
         {
           jobId: `qualiopi-portail-acces-admin-${acces.id}-${Date.now()}`,

@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { IMPRIMES } from "@/content/imprimes";
 import { QR_CATEGORIES } from "@/features/admin-qr-codes/categories";
 import {
+  ADMIN_ENTREE_GENERATEUR,
   ADMIN_LIENS_EPINGLES,
   ADMIN_LIENS_STUDIO,
   ID_TRAME_ECHANGE_APPORTEUR,
@@ -232,7 +234,15 @@ describe("buildAdminNav SSOT", () => {
     // +1 « Adresses interdites » (2026-12-08, sous les réservations Calendly) : 195 + 1 = 196.
     // +1 « Cartes de visite apporteurs » (sous-onglet QR, dérivé de `QR_CATEGORIES`) : 196 + 1 = 197.
     // +1 « Commandes » (2026-12-14, épinglée dans le groupe content) : 197 + 1 = 198.
-    expect(items.length).toBe(198);
+    // +1 « Planche 2027 » (2026-12-17, lot E0 des e-mails 2027, sous E-mails)
+    // et +1 « Plan 2027 (pilotage) » (2026-12, pôle Qualité & coûts) : 198 + 2 = 200.
+    // +1 Backlinks : 200 + 1 = 201.
+    // F155 (2026-12-20) : −37 entrées du générateur de contenu (groupe `content_gen`, hors
+    // « Questionnaire Baromètre 2027 » passé dans `content`), +1 « Console contenus » : 201 − 37 + 1 = 165.
+    // Puis −1 : « Console contenus » devient l'entrée épinglée « Générateur de contenus » (hors groupes).
+    // +1 « Présence du jour » (2026-12-22, sous Backlinks) : 164 + 1 = 165.
+    // +1 « Refonte du site » (2026-12-25, groupe Technique, lecture seule) : 165 + 1 = 166.
+    expect(items.length).toBe(166);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -795,26 +805,31 @@ describe("phase 2 structure — verrous", () => {
     expect(hrefs.has(`${base}/connaissances`)).toBe(true);
   });
 
-  it("pôle villes : 3 entrées visibles, 4 absorbées rattachées à la couverture", () => {
-    const villes = items.filter((it) => it.group === "content_gen" && it.subGroup === "villes");
-    const visibles = villes.filter((it) => it.parent == null).map((it) => it.href);
-    expect(visibles).toEqual([
-      `${base}/content-gen/coverage-map`,
-      `${base}/content-gen/cities-order`,
-      `${base}/content-gen/city-coverage`,
-    ]);
-    const absorbees = villes.filter((it) => it.parent != null);
-    expect(absorbees.map((it) => it.href).sort()).toEqual(
-      [
-        `${base}/content-gen/cities-coverage`,
-        `${base}/content-gen/city-equity`,
-        `${base}/content-gen/geo`,
-        `${base}/content-gen/geo/coverage-table`,
-      ].sort(),
-    );
-    for (const it of absorbees) {
-      expect(it.parent).toBe(`${base}/content-gen/coverage-map`);
-    }
+  it("F155 · le générateur de contenu n'a plus aucune entrée de menu, hors « Visibilité » et un seul lien", () => {
+    expect(items.some((it) => (it.group as string) === "content_gen")).toBe(false);
+    const hrefsGenerateur = items
+      .map((it) => it.href)
+      .filter((h) => h.includes("/content-gen") && !h.endsWith("/content-gen/pilotage"));
+    expect(hrefsGenerateur).toEqual([]);
+    // Plus aucune entrée de groupe ne porte /contenus : l'accès est l'entrée épinglée.
+    expect(items.filter((it) => it.href === `${base}/contenus`)).toHaveLength(0);
+    expect(items.some((it) => it.label === "Console contenus")).toBe(false);
+  });
+
+  it("« Générateur de contenus » : entrée épinglée en tête, hors groupe, vers /contenus, une seule fois", () => {
+    expect(ADMIN_ENTREE_GENERATEUR.label).toBe("Générateur de contenus");
+    expect(ADMIN_ENTREE_GENERATEUR.href).toBe("/contenus");
+    // Hors groupes : absente de buildAdminNav, où aucune entrée ne porte ce libellé ni cette adresse.
+    expect(items.filter((it) => it.label === "Générateur de contenus")).toHaveLength(0);
+    expect(items.filter((it) => it.href.endsWith("/contenus"))).toHaveLength(0);
+    // Première du menu : rendue avant « Aujourd'hui » et tous les groupes.
+    const src = readFileSync("src/components/admin/ui/AdminSidebarNav.tsx", "utf8");
+    const iEntree = src.indexOf("ADMIN_ENTREE_GENERATEUR.href");
+    expect(iEntree).toBeGreaterThan(0);
+    expect(iEntree).toBeLessThan(src.indexOf("Aujourd&apos;hui"));
+    expect(iEntree).toBeLessThan(src.indexOf("ADMIN_LIENS_EPINGLES.commandes"));
+    // Une seule fois dans tout le rendu de la barre.
+    expect(src.match(/ADMIN_ENTREE_GENERATEUR\.href\}`\}/g)).toHaveLength(1);
   });
 });
 
@@ -852,6 +867,8 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/planning/pipeline",
   "/planning/previsionnel",
   "/commandes",
+  "/backlinks",
+  "/presence",
   "/contacts",
   "/contacts/a-traiter",
   "/contacts/appels",
@@ -902,6 +919,7 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/content-gen/quality",
   "/content-gen/chaine-editoriale",
   "/content-gen/plan-365",
+  "/content-gen/plan-2027",
   "/content-gen/porte-qualite",
   "/content-gen/costs",
   "/content-gen/similarity-monitor",
@@ -1006,11 +1024,13 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/chatbot/reglages",
   "/web-vitals",
   "/emails/gabarits",
+  "/emails/planche-2027",
   "/emails-envoyes",
   "/newsletter",
   "/newsletter/demandes-guide",
   "/site-explorer",
   "/site-explorer/apercus",
+  "/refonte",
   "/infra",
   "/infra/backups",
   "/alerts",
@@ -1037,7 +1057,11 @@ describe("menu rangé par fréquence d'usage (2026-09-28)", () => {
 
   it("aucune entrée perdue ni ajoutée : l'ensemble des href est EXACTEMENT celui d'avant", () => {
     const attendus = new Set([
-      ...HREFS_AVANT_REFONTE.map(absolu),
+      // F155 : les entrées du générateur ont quitté le menu (sauf « Visibilité »), remplacées
+      // par le seul lien « Console contenus ».
+      ...HREFS_AVANT_REFONTE.filter(
+        (h) => !h.startsWith("/content-gen") || h === "/content-gen/pilotage",
+      ).map(absolu),
       ...IMPRIMES.map((i) => `${BASE}/imprimes/${i.id}`),
       ...QR_CATEGORIES.map((c) => `${BASE}/qr-codes/${c.route}`),
     ]);
@@ -1069,7 +1093,6 @@ describe("menu rangé par fréquence d'usage (2026-09-28)", () => {
       "Finances",
       "Imprimés & QR",
       "Contenu du site",
-      "Génération de contenu",
       "Tunnels",
       "Planification",
       "Salle de presse",
@@ -1133,6 +1156,7 @@ describe("menu rangé par fréquence d'usage (2026-09-28)", () => {
     const epinglees = items.filter((it) => it.epingle === true);
     // Contre-témoin : sans entrée épinglée, la boucle ne vérifierait rien.
     expect(epinglees.map((it) => it.href)).toEqual([
+      `${BASE}/backlinks`,
       `${BASE}/contacts/a-traiter`,
       ADMIN_LIENS_STUDIO.studio,
       ADMIN_LIENS_STUDIO.usine,
@@ -1290,12 +1314,9 @@ describe("entrée « Visibilité » (C1)", () => {
     expect(hrefs).not.toContain(`${base}/content-gen/keyword-tracking`);
   });
 
-  it("C10 · les entrées « Couverture … » portent « Couverture géographique · »", () => {
+  it("C10 · aucune entrée « Couverture … » géographique ne reste au menu (F155)", () => {
     // « Couverture médias » (Salle de presse) n'est pas une couverture géographique.
     const couvertures = items.filter((it) => /^Couverture (?!médias)/.test(it.label));
-    expect(couvertures.length).toBeGreaterThanOrEqual(5);
-    for (const it of couvertures) {
-      expect(it.label, it.href).toMatch(/^Couverture géographique · /);
-    }
+    expect(couvertures).toEqual([]);
   });
 });

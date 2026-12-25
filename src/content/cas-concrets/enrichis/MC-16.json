@@ -1,0 +1,110 @@
+{
+  "id": "MC-16",
+  "requete_principale": "acomptes et soldes d'événements",
+  "titre_question": "Comment suivre acomptes et soldes d'événements avec l'IA ?",
+  "meta_description": "Suivre acomptes et soldes d'événements avec l'IA : échéancier par événement, sommes reçues et relances à valider. Exemple sur données fictives, limites.",
+  "reponse_directe": "L'IA peut suivre les acomptes et soldes d'événements en tenant un échéancier par événement et en proposant les demandes et relances à leur date. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous validez chaque message avant envoi.",
+  "definition": "Le suivi des acomptes et soldes d'événements consiste à noter, pour chaque événement, les sommes attendues, leur date prévue et les règlements déjà reçus.",
+  "intertitres": {
+    "gain": "Réclamer chaque somme à la bonne date",
+    "demonstration": "Un solde du jour, un retard, une attente",
+    "situation": "Une salle réservée, un acompte manquant",
+    "moyen": "Des contrats signés à l'échéancier",
+    "conditions": "Ce que l'échéancier ne voit pas",
+    "validation": "Qui décide d'envoyer la relance ?",
+    "questions": "Vos questions sur les échéances d'événements"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA relève les échéances de chaque contrat, repère les sommes à demander et prépare les messages, qui attendent votre validation.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 8 octobre, trois événements sont suivis.",
+      "Lambert : séminaire de 6 000 € HT, 1 800 € reçus, solde à demander le 8 octobre.",
+      "Petit : soirée de 3 000 € HT, acompte de 900 € attendu le 1er octobre, non reçu.",
+      "Garnier : 5 000 € HT, 1 500 € reçus, solde à demander le 10 octobre."
+    ],
+    "traitement": [
+      "Solde : total du contrat − sommes reçues ; acompte en retard : son seul montant.",
+      "Date atteinte ou dépassée : demande ou relance préparée.",
+      "Date à venir : demande annoncée pour ce jour-là."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : sommes à demander sur trois événements au 8 octobre",
+      "colonnes": ["Client", "Total HT", "Reçu HT", "À demander HT", "État"],
+      "lignes": [
+        ["Lambert", "6 000 €", "1 800 €", "4 200 €", "Solde à valider"],
+        ["Petit", "3 000 €", "0 €", "900 €", "Relance à valider"],
+        ["Garnier", "5 000 €", "1 500 €", "3 500 €", "Demande le 10"]
+      ]
+    },
+    "lecture": "Pour Lambert, 6 000 € moins 1 800 € reçus laissent 4 200 € HT à demander ce jour même. Petit doit être relancé pour son acompte de 900 €, et Garnier attend le 10."
+  },
+  "prerequis": [
+    "Des contrats signés avec des montants et des dates lisibles.",
+    "Les règlements reçus notés avec leur date et leur client.",
+    "Une personne qui signale chaque changement de date ou de montant."
+  ],
+  "limites": [
+    "Un règlement reçu mais non noté apparaît comme attendu : vérifiez vos comptes avant toute relance.",
+    "Une date ou un montant modifiés à l'oral restent invisibles : le suivi reprend le contrat écrit.",
+    "Une annulation n'est pas traitée par l'outil : vous décidez de la suite et mettez l'échéancier à jour."
+  ],
+  "questions_longues": [
+    {
+      "question": "Peut-on suivre des échéances différentes d'un contrat à l'autre ?",
+      "reponse": "Des échéances différentes d'un contrat à l'autre restent gérables, car chaque événement garde les siennes. L'échéancier reprend les montants et les dates du contrat concerné, et non un modèle commun. Quand une date est illisible ou absente, la ligne reste à vérifier et vous la complétez avant tout message."
+    },
+    {
+      "question": "Comment noter un acompte payé en plusieurs fois ?",
+      "reponse": "Un acompte payé en plusieurs fois se note règlement par règlement, avec la date et la somme reçue. Le reste attendu est alors recalculé pour cet événement. Avant de relancer, comparez la ligne avec votre relevé bancaire, car un virement récent peut ne pas encore être saisi."
+    },
+    {
+      "question": "Les relances risquent-elles de froisser un bon client ?",
+      "reponse": "Les relances peuvent froisser un bon client si elles partent sans contexte. C'est pourquoi chaque message est préparé avec un ton courtois et attend votre accord. Vous pouvez le reformuler, le reporter ou suspendre les relances pour ce client, puis préférer un appel."
+    },
+    {
+      "question": "Que faire si un événement change de date ?",
+      "reponse": "Un événement qui change de date garde son dossier : vous saisissez la nouvelle date et les échéances convenues avec le client. Les demandes sont alors proposées à partir de ces dates. Relisez les montants avec le client avant envoi, pour que chacun parte des mêmes sommes."
+    },
+    {
+      "question": "Comment noter un paiement annoncé pour plus tard ?",
+      "reponse": "Un paiement que le client annonce pour plus tard se note sur la ligne de l'événement, avec la date indiquée. Vous pouvez alors reporter la relance à cette date. Le jour venu, vérifiez vos comptes : sans règlement, un nouveau message est préparé et attend votre accord."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois sommes fictives à demander sur des événements ; le solde de Lambert est mis en couleur.",
+    "legende": "Données fictives : un solde arrivé à sa date attend votre validation.",
+    "lignes": [
+      ["Lambert", "4 200 € HT"],
+      ["Petit", "900 € HT"],
+      ["Garnier", "3 500 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Acomptes et soldes de vos événements suivis",
+    "resume_court": "Chaque événement a son échéancier, ses sommes reçues et un message proposé à chaque date.",
+    "ce_que_ca_change": "Vous voyez quelles sommes demander, à qui et à quelle date, sans rouvrir chaque contrat un par un. Les retards sont signalés, avec une relance prête à relire avant envoi.",
+    "ligne_des_comptes": "Acomptes, trésorerie",
+    "situation_depart": "Le solde d'un événement est réclamé trop tard. Un acompte n'est pas arrivé alors que la salle est déjà réservée. Pour repérer ces retards, il faut rouvrir chaque contrat, puis chercher le virement sur le relevé, entre deux appels.",
+    "moyen": "Les montants et les dates sont repris de chaque contrat signé dans un échéancier par événement. Les règlements y sont notés. Quand une date arrive ou passe, un message est proposé avec la somme concernée.",
+    "etapes": [
+      "Vous précisez les échéances de chaque contrat",
+      "L'échéancier et les messages sont réglés avec vous",
+      "L'équipe note les règlements et les dates modifiées",
+      "Vous validez chaque message avant son envoi"
+    ],
+    "validation_humaine": "Vous décidez des gestes commerciaux et validez chaque message avant envoi.",
+    "formation_associee": "Votre équipe apprend à tenir un échéancier et à vérifier les règlements."
+  },
+  "a_verifier_droit": null
+}

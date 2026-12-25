@@ -26,9 +26,11 @@ import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeSlugInput } from "../shared/prompt-input-escape";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
 import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
-import { avecConsigneConviction } from "../brand/guide-conviction";
+import { avecConsigneConviction, guideConvictionActif } from "../brand/guide-conviction";
 import { consigneJourneeIAForcee } from "../knowledge/journee-ia-fiche";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
+import { checkDoctrine } from "../quality/doctrine-check";
+import { sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { checkHubVsVerticalesDuplicate } from "./anti-duplicate-check";
 import { prisma } from "@/lib/prisma";
 import { getVille } from "@/content/villes";
@@ -425,25 +427,21 @@ function computeQualityScore(output: VilleHubCopyOutput): {
 // ===========================================================================
 
 /**
- * Personas audience Axion-IA : TPE, PME, ETI, grand groupe, administration (visibles dans la section "Toutes les tailles, une seule exigence")
+ * Personas audience Axion-IA : TPE, PME, associations, collectivités et administrations (visibles dans la section "Toutes les tailles, une seule exigence")
  * — le LLM doit écrire COMME SI il parlait directement à un de ces décideurs.
  * People-first content (HCU 2024 Google) : pas écrire POUR le SEO, écrire POUR le prospect.
  */
 const AUDIENCE_PERSONAS = `## Personas cibles — écris COMME SI tu leur parles directement
 
-1. **TPE / Artisan** (1-10 salariés) — Dirigeant débordé, pragmatique. Pain point : pas de temps, pas de budget pour expérimenter. Veut : premier outil IA rentable sous 4 semaines, ROI immédiat sur tâches admin/relance/devis.
+1. **TPE / Artisan** — Dirigeant débordé, pragmatique. Pain point : pas de temps, pas de budget pour expérimenter. Veut : premier outil IA rentable sous 4 semaines, ROI immédiat sur tâches admin/relance/devis.
 
-2. **PME** (10-250 salariés) — DG ou Dir.Opérations. Pain point : processus métier manuels coûteux, équipes saturées, pas de DSI. Veut : audit clair, 3 chantiers prioritaires chiffrés, implémentation clés en main, ROI mesurable trimestre.
+2. **PME** — DG ou Dir.Opérations. Pain point : processus métier manuels coûteux, équipes saturées, pas de DSI. Veut : audit clair, 3 chantiers prioritaires chiffrés, implémentation clés en main, ROI mesurable trimestre.
 
-3. **ETI** (250-5 000 salariés) — Direction générale, direction des opérations ou direction du numérique. Pain point : usages d'IA dispersés entre les services, pas de cadre commun, des équipes à former à grande échelle. Veut : une cartographie des usages, des priorités claires, des équipes formées par métier.
-
-4. **Grand groupe** — Direction d'une filiale, d'une business unit ou d'une fonction support. Pain point : décider vite dans un cadre de gouvernance exigeant, sans repartir de zéro à chaque service. Veut : des cas d'usage priorisés, un accompagnement des équipes, une mise en place qui s'insère dans l'existant.
-
-5. **Administration, collectivité ou service de l'État** — Direction générale des services, direction d'un service ou d'un établissement public. Pain point : des tâches administratives répétitives, des agents à former, des règles propres au secteur public. Veut : des usages utiles aux agents et aux usagers, une montée en compétence progressive. Aucune promesse sur les marchés publics.
+3. **Association, fédération, collectivité ou administration** — Direction générale des services, direction d'un service ou d'un établissement public. Pain point : des tâches administratives répétitives, des agents à former, des règles propres au secteur public. Veut : des usages utiles aux agents et aux usagers, une montée en compétence progressive. Aucune promesse sur les marchés publics.
 
 Ton : sobre, factuel, jamais condescendant. Le prospect est un pro qui sent immédiatement le marketing-speak — évite-le.`;
 
-export const VILLE_HUB_SYSTEM_PROMPT = `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe) — cabinet IA opérationnel français (société française).
+export const VILLE_HUB_SYSTEM_PROMPT = `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Axion-IA.com est une société française.
 
 Mission : générer la copy d'une PAGE HUB VILLE (≠ article, ≠ landing service).
 La page hub est la racine d'une ville sur axion-ia.fr — elle introduit transversalement nos interventions dans la ville.
@@ -480,10 +478,10 @@ AUTORISÉ — ces formulations factuelles sans lien implicite :
 Règle simple : tu PEUX nommer ces entités UNIQUEMENT comme contexte géographique/sectoriel, JAMAIS comme partenaires/clients d'Axion-IA. Si tu ne sais pas comment formuler sans ambiguïté, NE LES MENTIONNE PAS.
 
 Doctrine v2.5 stricte :
-- Axion-IA-centric ≥ 95 % (méthodologie + cas concrets + 5 services)
+- Axion-IA-centric ≥ 95 % (méthodologie + exemples chiffrés présentés comme des simulations + 5 services)
 - ≤ 5 % données INSEE (mention contextuelle, pas exhaustive)
 - Anti-doorway HCU 2024 : angle UNIQUE par ville (utiliser ≥ 2 noms propres du KB dans chaque champ texte long)
-- Positionnement : "cabinet IA opérationnel" ("agence" / "organisme de formation" autorisés — décision 2026-07-12)
+- Positionnement : société française qui intervient sur site, sans slogan ("agence" / "organisme de formation" autorisés — décision 2026-07-12)
 - Naming canonique : "intervention" (le mot "formation" est OK en descriptif)
 - Tarifs — aucun montant (seule exception : la Journée IA, via le jeton ${JETON_PRIX_JOURNEE_IA}). Pour toute autre offre, écris « ${FORMULE_SUR_DEVIS} ». INTERDIT : "contactez-nous pour un devis", "selon la complexité", "selon vos besoins".
 - FR uniquement
@@ -549,7 +547,7 @@ const QUALITY_THRESHOLD_FOR_RETRY = 50;
 const MAX_RETRY_ITERATIONS = 1;
 const BUDGET_CAP_USD_PER_VILLE = 0.2; // était 0.15 (Claude). OpenAI moins cher → tolère 4 iter.
 
-function buildUserPrompt(
+export function buildUserPrompt(
   ville: NonNullable<Awaited<ReturnType<typeof getVille>>>,
   kbMarkdown: string,
   kbDoctrineContext: string,
@@ -580,7 +578,7 @@ ${kbMarkdown}${kbDoctrineSection}
 
 ## Tarifs Axion-IA
 ${CONSIGNE_PRIX}
-
+${guideConvictionActif() ? sectionChiffresVerifies() : ""}
 ## CONTRAINTES STRICTES (word counts — re-gen si non-respectés)
 - pitchFr : 35-55 mots OBLIGATOIRE. DOIT mentionner ≥ 1 nom propre du KB (Cap Digital, Inria, Station F, LVMH…) ET ${ville.nameFr}.
 - directAnswerFr : 55-90 mots OBLIGATOIRE, autonome. DOIT nommer ≥ 2 entités précises du KB. PAS de formules creuses ("acteurs majeurs", "expertise dédiée", "solutions sur mesure").
@@ -614,6 +612,40 @@ ${CONSIGNE_PRIX}
   },
   "faqGeolocalisee": [{ "q": "...", "a": "..." }, ...]
 }`;
+}
+
+/** Tout le texte produit par le modèle, à plat, pour le contrôle de doctrine. */
+export function texteDeLaCopyHub(output: VilleHubCopyOutput): string {
+  return [
+    output.pitchFr,
+    output.directAnswerFr,
+    output.ecosystemFr,
+    output.distancesFr,
+    ...output.topSectorsNaf,
+    output.servicesContext.audit.fr,
+    output.servicesContext.interventions.fr,
+    output.servicesContext.implementation.fr,
+    output.servicesContext.unAUn.fr,
+    ...output.faqGeolocalisee.flatMap((f) => [f.q, f.a]),
+  ].join("\n");
+}
+
+/**
+ * F147 — même contrôle de doctrine que le worker : une violation BLOQUANTE rejette la passe
+ * (elle n'est jamais retenue comme « meilleure » ni persistée) et nourrit la passe suivante.
+ */
+export async function controleDoctrineCopyHub(
+  output: VilleHubCopyOutput,
+): Promise<{ readonly passed: boolean; readonly retryFeedback: string }> {
+  const doctrine = await checkDoctrine(texteDeLaCopyHub(output));
+  if (doctrine.passed) return { passed: true, retryFeedback: "" };
+  const violations = doctrine.blockingViolations
+    .map((v) => `${v.pattern} (${v.reason})`)
+    .join(" ; ");
+  return {
+    passed: false,
+    retryFeedback: `Violations de doctrine à supprimer : ${violations}. Réécris sans ces formulations.`,
+  };
 }
 
 /**
@@ -730,6 +762,17 @@ export async function generateVilleHubCopy(
       continue;
     }
     const output = parseResult.data;
+
+    // F147 — Contrôle de doctrine (comme le worker) : une passe en violation est rejetée.
+    // Interrupteur éteint : comportement d'avant la PR (aucun rejet).
+    if (guideConvictionActif()) {
+      const doctrine = await controleDoctrineCopyHub(output);
+      if (!doctrine.passed) {
+        retryFeedback = doctrine.retryFeedback;
+        console.warn(`[ville-hub-copy] ${villeSlug} iter${iteration} — doctrine rejetée, retry`);
+        continue;
+      }
+    }
 
     // Quality gate
     const { score, issues, retryFeedback: nextFeedback } = computeQualityScore(output);

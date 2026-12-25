@@ -40,7 +40,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     coverageCampaign: {
       findMany: () => campaignFindManyMock(),
-      update: (args: unknown) => campaignUpdateMock(args),
+      updateMany: (args: unknown) => campaignUpdateMock(args),
     },
     contentGenJob: {
       findMany: (args: unknown) => contentGenJobFindManyMock(args),
@@ -87,9 +87,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   process.env.REDIS_URL = "redis://test.invalid:6379";
   campaignFindManyMock.mockResolvedValue([
-    { id: CAMPAGNE, name: "Campagne de test", recurringSchedule: null },
+    { id: CAMPAGNE, name: "Campagne de test", recurringSchedule: null, status: "running" },
   ]);
-  campaignUpdateMock.mockResolvedValue({ id: CAMPAGNE });
+  campaignUpdateMock.mockResolvedValue({ count: 1 });
   contentGenJobFindManyMock.mockResolvedValue([]);
   contentGenJobUpdateManyMock.mockResolvedValue({ count: 0 });
   activityLogCreateMock.mockResolvedValue({ id: "log-1" });

@@ -24,6 +24,12 @@ const SYMBOLES = `<symbol id="hm-fleche" viewBox="0 0 20 20"><path d="M4 10h11m-
 <symbol id="hm-ico-coach" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="9.2" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c0-3.6 2.4-6 5.5-6s5.5 2.4 5.5 6M15 14.4c3.3-.6 6.4 1.2 6.9 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="hm-m-dir" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="var(--color-mocha-fg)" stroke-width="2"/></symbol>`;
 
+/** Contenu d'un symbole du sprite (sans l'enveloppe) : pour dessiner une marque ou une silhouette SANS dépendre du sprite de la page. */
+export function contenuSymbole(id: string): string {
+  const m = new RegExp(`<symbol id="hm-${id}"[^>]*>(.*?)</symbol>`).exec(SYMBOLES);
+  return m?.[1] ?? "";
+}
+
 export function SpriteHub() {
   return (
     <svg

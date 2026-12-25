@@ -1,0 +1,99 @@
+/**
+ * Données structurées de la page, reprises de la maquette (`@graph`) : les nœuds `Organization` et `WebSite` ne sont PAS
+ * redéclarés (ils vivent dans le layout, référencés par `@id`). Le FAQPage est construit depuis la MÊME liste que le texte visible.
+ */
+import { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
+import { DATE_MAJ_ISO, URL_SITE } from "../../_v2027/commun";
+
+import { CHEMIN, DESCRIPTION_META, FAQ, IMAGE_PARTAGE } from "./contenu-2027";
+
+const URL_PAGE = `${URL_SITE}/fr${CHEMIN}`;
+
+export function jsonLdVeilleAppelsOffres2027(): ReadonlyArray<Record<string, unknown>> {
+  return [
+    {
+      "@type": "WebPage",
+      "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait/veille-appels-d-offres#webpage",
+      url: "https://axion-ia.com/fr/ce-que-l-ia-fait/veille-appels-d-offres",
+      name: "Veille des appels d’offres avec l’IA",
+      description: DESCRIPTION_META,
+      inLanguage: "fr-FR",
+      dateModified: DATE_MAJ_ISO,
+      author: {
+        "@id": "https://axion-ia.com/#organization",
+      },
+      isPartOf: {
+        "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait#collectionpage",
+      },
+      about: {
+        "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait/veille-appels-d-offres#service",
+      },
+      primaryImageOfPage: {
+        "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait/veille-appels-d-offres#image",
+      },
+      image: {
+        "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait/veille-appels-d-offres#image",
+      },
+      publisher: {
+        "@id": "https://axion-ia.com/#organization",
+      },
+      breadcrumb: {
+        "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait/veille-appels-d-offres#breadcrumb",
+      },
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["#hero-heading", "[data-en-bref]"],
+      },
+      datePublished: "2026-12-17",
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait/veille-appels-d-offres#image",
+      url: "https://axion-ia.com/images/cas/veille-appels-d-offres-1200x630.jpg?v=2",
+      contentUrl: "https://axion-ia.com/images/cas/veille-appels-d-offres-1200x630.jpg?v=2",
+      encodingFormat: "image/jpeg",
+      width: 1200,
+      height: 630,
+      caption: IMAGE_PARTAGE.alt,
+    },
+    {
+      "@type": "Service",
+      "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait/veille-appels-d-offres#service",
+      name: "Veille des appels d’offres",
+      serviceType: "Veille des appels d’offres",
+      description:
+        "Une veille réglée sur votre activité parcourt les appels d’offres publiés et vous présente ceux qui vous concernent avec un premier avis. Vous décidez.",
+      provider: {
+        "@id": "https://axion-ia.com/#organization",
+      },
+      areaServed: {
+        "@type": "Country",
+        name: "France",
+      },
+      url: "https://axion-ia.com/fr/ce-que-l-ia-fait/veille-appels-d-offres",
+      offers: {
+        "@type": "Offer",
+        description: "Mise en place sur devis écrit, après la Journée IA.",
+        seller: {
+          "@id": "https://axion-ia.com/#organization",
+        },
+      },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": URL_PAGE + "#faq",
+      inLanguage: "fr-FR",
+      dateModified: DATE_MAJ_ISO,
+      mainEntity: FAQ.map((x) => ({
+        "@type": "Question",
+        name: x.q,
+        acceptedAnswer: { "@type": "Answer", text: x.r },
+      })),
+    },
+    buildBreadcrumbNode([
+      { name: "Accueil", url: "https://axion-ia.com/fr" },
+      { name: "Ce que l’IA fait pour vous", url: "https://axion-ia.com/fr/ce-que-l-ia-fait" },
+      { name: "Veille des appels d’offres", url: URL_PAGE },
+    ]),
+  ];
+}

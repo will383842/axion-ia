@@ -23,9 +23,28 @@ import {
   reservationOccupe,
   versReservationProvisoire,
 } from "./regle-attribution";
+import { optionAppelOccupe, type DbOptionAppel } from "./option-appel";
 import { lireReservations, tableAbsente, type Reservation } from "./reservation-presentation";
 
-type Db = Pick<typeof prisma, "presentationEntreprise">;
+// `teamMemberDemande` est EXIGÉ : sans lui la garde de l'option d'appel ne lirait rien et rendrait « libre » en silence.
+type Db = Pick<typeof prisma, "presentationEntreprise" | "teamMemberDemande"> &
+  Partial<Pick<typeof prisma, "presentationEtablissement" | "presentationReservation">>;
+
+/**
+ * Le client reçu (global ou transaction) pour les lectures annexes : les établissements et les
+ * réservations se lisent dans le MÊME instantané que les présentations. Une copie partielle sans le
+ * délégué (double de test) retombe sur le client global, comme avant.
+ */
+export function clientEtablissements(db: Db): Pick<typeof prisma, "presentationEtablissement"> {
+  return db.presentationEtablissement
+    ? { presentationEtablissement: db.presentationEtablissement }
+    : prisma;
+}
+export function clientReservations(db: Db): Pick<typeof prisma, "presentationReservation"> {
+  return db.presentationReservation
+    ? { presentationReservation: db.presentationReservation }
+    : prisma;
+}
 
 export interface PresentationAutre {
   id: string;
@@ -87,16 +106,19 @@ export async function lireAutresOccupants(
   const tous = [...actives, ...terminees20];
   // Contrat 2.6 : seuls comptent ceux qui visent le même périmètre (même établissement, ou
   // toute l'entreprise) ; un autre établissement de la même entreprise ne bloque rien.
-  const etabs = await lireEtablissements([
-    ...(moi.presentationId ? [moi.presentationId] : []),
-    ...tous.map((a) => a.id),
-  ]);
+  const etabs = await lireEtablissements(
+    [...(moi.presentationId ? [moi.presentationId] : []), ...tous.map((a) => a.id)],
+    clientEtablissements(db),
+  );
   const perimetre = moi.perimetre ?? etabs.get(moi.presentationId ?? "")!;
   const autres = tous.filter((a) => memePerimetre(perimetre, etabs.get(a.id)!));
   const terminees = autres.filter((a) => a.statut === "terminee");
   const reservations =
     terminees.length > 0
-      ? await lireReservations(terminees.map((a) => a.id))
+      ? await lireReservations(
+          terminees.map((a) => a.id),
+          clientReservations(db),
+        )
       : new Map<string, Reservation>();
   return { autres, reservations };
 }
@@ -111,9 +133,21 @@ export async function perimetreOccupe(
   db: Db,
   perimetre: { siren: string; siret: string | null; entreprise: boolean },
   maintenant: Date,
-  opts: { saufApporteurId?: string } = {},
+  opts: { saufApporteurId?: string; saufDemandeId?: string } = {},
 ): Promise<boolean> {
   if (await perimetreOccupeParPresentation(db, perimetre, maintenant, opts)) return true;
+  // Une option d'appel (régime `appel_v4`) occupe aussi le périmètre, même échue tant qu'elle n'est pas reprise.
+  // `saufDemandeId` : la demande en train d'être close ne se bloque pas elle-même.
+  if (
+    await optionAppelOccupe(db as unknown as DbOptionAppel, {
+      siren: perimetre.siren,
+      siret: perimetre.entreprise ? null : perimetre.siret,
+      saufApporteurId: opts.saufApporteurId ?? null,
+      saufDemandeId: opts.saufDemandeId ?? null,
+      maintenant,
+    })
+  )
+    return true;
   // G (art. 3.5) : une prise en charge VIVANTE de la Société occupe aussi le périmètre, dans les
   // mêmes bornes qu'un apporteur (60 jours, rendez-vous pris ou tenu → 6 mois, 30 jours de repos).
   // Lue par le MÊME client que le reste (dans une transaction : `tx`, pas une seconde connexion).
@@ -140,7 +174,10 @@ export async function perimetreOccupeParPresentation(
   });
   const manquantes = autres.filter((a) => a.statut === "reservee" && !reservations.has(a.id));
   if (manquantes.length > 0) {
-    for (const [k, v] of await lireReservations(manquantes.map((a) => a.id)))
+    for (const [k, v] of await lireReservations(
+      manquantes.map((a) => a.id),
+      clientReservations(db),
+    ))
       reservations.set(k, v);
   }
   return autres.some((a) =>
@@ -245,7 +282,7 @@ export async function lirePrisesEnChargeVivantes(
  * (toute l'entreprise, ou le même SIRET). Protégée : jusqu'à `protegeeJusquAt`. Sinon : la règle
  * `reservationOccupe` (60 jours, puis 30 jours de repos à compter de `echueAt`).
  */
-function priseEnChargeOccupe(
+export function priseEnChargeOccupe(
   perimetre: { siren: string; siret: string | null; entreprise: boolean },
   l: PriseEnChargeVue,
   maintenant: Date,

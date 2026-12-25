@@ -258,6 +258,48 @@ const EXCEPTIONS: ReadonlyArray<{ fichier: string; motif: RegExp; raison: string
       "seuil de remboursement de la Journée IA (10 000 € HT de gains par an), lu dans la règle unique de journee-ia-commun.ts (accueil v2027)",
   },
   {
+    fichier: "app/[locale]/ce-que-l-ia-fait/_v2027/commun.tsx",
+    motif: /formatAmount\(SEUIL_REMBOURSEMENT_EUR, "fr", \{ compact: true \}\)/,
+    raison:
+      "seuil de remboursement de la Journée IA (10 000 € HT de gains par an), lu dans la règle unique de journee-ia-commun.ts (cas d'usage v2027)",
+  },
+  {
+    fichier: "app/[locale]/ce-que-l-ia-fait/trier-les-e-mails/_v2027/Corps.tsx",
+    motif: /seul prix public est celui de la Journée IA/,
+    raison:
+      "dit au visiteur que la Journée IA est le seul prix public (la mise en place est sur devis), conforme à PRIX_PUBLICS_AFFICHES = false ; le montant vient de formatTierPrice (cas d'usage v2027)",
+  },
+  {
+    fichier: "app/[locale]/ce-que-l-ia-fait/trier-les-e-mails/_v2027/contenu-2027.ts",
+    motif: /seul prix public est celui de la Journée IA/,
+    raison:
+      "dit au visiteur que la Journée IA est le seul prix public (la mise en place est sur devis), conforme à PRIX_PUBLICS_AFFICHES = false ; le montant vient de formatTierPrice (cas d'usage v2027)",
+  },
+  {
+    fichier: "app/[locale]/ce-que-l-ia-fait/tableaux-de-bord-sans-excel/_v2027/Corps.tsx",
+    motif: /seul prix public est celui de la Journée IA/,
+    raison:
+      "dit au visiteur que la Journée IA est le seul prix public (la mise en place est sur devis), conforme à PRIX_PUBLICS_AFFICHES = false ; le montant vient de formatTierPrice (cas d'usage v2027)",
+  },
+  {
+    fichier: "app/[locale]/ce-que-l-ia-fait/tableaux-de-bord-sans-excel/_v2027/contenu-2027.ts",
+    motif: /seul prix public est celui de la Journée IA/,
+    raison:
+      "dit au visiteur que la Journée IA est le seul prix public (la mise en place est sur devis), conforme à PRIX_PUBLICS_AFFICHES = false ; le montant vient de formatTierPrice (cas d'usage v2027)",
+  },
+  {
+    fichier: "app/[locale]/implementation/_v2027/contenu-2027.ts",
+    motif: /formatAmount\(SEUIL_DEVIS_DEDUCTION_EUR, "fr", \{ compact: true \}\)/,
+    raison:
+      "seuil de devis de la déduction de la Journée IA (CGV 47.7), lu dans la règle unique de journee-ia-commun.ts (implementation v2027)",
+  },
+  {
+    fichier: "app/[locale]/implementation/_v2027/contenu-2027.ts",
+    motif: /Le seul prix public d’Axion-IA\.com est celui de la Journée IA\s:\s\$\{prix\}/,
+    raison:
+      "dit au visiteur que la Journée IA est le seul prix public (le reste est sur devis), conforme à PRIX_PUBLICS_AFFICHES = false ; le montant vient de formatTierPrice (implementation v2027)",
+  },
+  {
     fichier: "app/[locale]/_accueil/contenu.ts",
     motif: /formatAmount\(seuilGarantieEur\(\), "fr"\)/,
     raison:

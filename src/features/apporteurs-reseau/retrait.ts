@@ -27,6 +27,7 @@
 import { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
+import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
 
 import { neutraliserChangementsEmail } from "./changement-email-effacement";
@@ -424,6 +425,8 @@ async function supprimerLeDossier(
       // chiffrées et masquées), la ligne reste (preuve de sécurité). Dans la transaction : tout ou rien. La table
       // existe : le socle (lot 1) est en ligne avant ce code.
       await neutraliserChangementsEmail(tx, apporteurId, maintenant);
+      // Choix « rappel avant la fin d'une offre » : neutralisé (jamais supprimé), le passage planifié ne l'envoie plus.
+      await neutraliserRappelGarde(tx, apporteurId);
       // Marque de classement : upsert (jamais de suppression) ; le dossier sort des listes par défaut.
       const MOTIF = "Dossier effacé (jamais engagé)";
       await tx.apporteurReseauRetrait.upsert({

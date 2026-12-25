@@ -1,0 +1,230 @@
+/*
+ * `/implementation/documents` v2027 : la feuille qui se remplit. Feuille inclinée, tampon rond, onglets de
+ * classeur, feuillets empilés. Sous `.p27`, jetons seulement (aucun hex, aucun rgba).
+ */
+.p27 .imp-hero:has(.dc-vis) {
+  background:
+    radial-gradient(
+      circle at 80% 70%,
+      color-mix(in srgb, var(--color-pep-jaune-clair) 80%, transparent),
+      transparent 48%
+    ),
+    var(--color-bg);
+}
+.p27 .dc-vis {
+  position: relative;
+  margin: 0 auto;
+  width: min(100%, 460px);
+}
+.p27 .dc-dos {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px 26px 6px 6px;
+  background: var(--color-sand-deep);
+  transform: rotate(-5deg) translate(-10px, 6px);
+}
+.p27 .dc-feuille {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: var(--s-2) var(--s-2) var(--s-3);
+  border-radius: 6px 26px 6px 6px;
+  background: var(--color-paper);
+  box-shadow: 0 30px 60px -38px var(--color-mocha);
+  transform: rotate(1.6deg);
+}
+.p27 .dc-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--color-border);
+}
+.p27 .dc-logo {
+  width: 44px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--color-terracotta);
+}
+.p27 .dc-recu,
+.p27 .dc-prep {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.p27 .dc-recu b,
+.p27 .dc-prep b {
+  display: block;
+  font-weight: 800;
+}
+.p27 .dc-recu b {
+  color: var(--color-fg-muted);
+}
+.p27 .dc-prep {
+  padding: 0.6rem 0.9rem;
+  border: 2px dashed var(--color-terracotta);
+  border-radius: 12px;
+  background: var(--color-terracotta-soft);
+  color: var(--color-fg);
+}
+.p27 .dc-prep b {
+  color: var(--color-terracotta-deep);
+}
+.p27 .dc-prep span {
+  display: none;
+}
+.p27 .dc-lignes {
+  display: grid;
+  gap: 9px;
+  padding-right: 30%;
+}
+.p27 .dc-lignes i {
+  height: 7px;
+  border-radius: 4px;
+  background: var(--color-sand);
+}
+.p27 .dc-lignes i:nth-child(2) {
+  width: 80%;
+}
+.p27 .dc-lignes i:nth-child(3) {
+  width: 55%;
+}
+.p27 .dc-etat {
+  display: none;
+}
+.p27 .dc-tampon {
+  position: absolute;
+  right: -6px;
+  bottom: -18px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 112px;
+  height: 112px;
+  border: 4px double var(--color-terracotta);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  transform: rotate(-12deg);
+  animation: dc-frappe 0.45s 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes dc-frappe {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.6);
+  }
+}
+.p27 .dc-tampon svg {
+  width: 26px;
+  height: 26px;
+}
+.p27 .dc-tampon .ac,
+.p27 .dc-etat .ac {
+  fill: var(--color-pep-safran);
+}
+@media (min-width: 900px) {
+  .p27 .dc-feuille {
+    gap: 16px;
+    padding: var(--s-3) var(--s-4) var(--s-6);
+  }
+  .p27 .dc-recu,
+  .p27 .dc-prep {
+    font-size: 1.125rem;
+  }
+  .p27 .dc-prep span {
+    display: block;
+  }
+  .p27 .dc-etat {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    max-width: 62%;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--color-pep-vert);
+  }
+  .p27 .dc-etat svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+  }
+  .p27 .dc-tampon {
+    right: -28px;
+    bottom: -30px;
+    width: 148px;
+    height: 148px;
+    font-size: 1.25rem;
+  }
+  .p27 .dc-tampon svg {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* Tête de bande : titre et onglets de classeur */
+.p27 .dc-onglets {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 var(--s-2);
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.p27 .dc-onglets li {
+  padding: 0.35rem 0.9rem;
+  border-radius: 12px 12px 0 0;
+  background: var(--color-sand);
+  color: var(--color-fg);
+}
+.p27 .dc-onglets li:nth-child(2) {
+  background: var(--color-pep-jaune-clair);
+  transform: translateY(-4px);
+}
+.p27 .dc-onglets li:nth-child(3) {
+  background: var(--color-pep-peche);
+}
+@media (min-width: 900px) {
+  .p27 .dc-tete2 {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-4);
+  }
+  .p27 .dc-onglets {
+    margin-bottom: var(--s-3);
+    font-size: 1.125rem;
+    transform: rotate(2deg);
+  }
+  .p27 #installe .imp-cartes--numeros {
+    margin-top: var(--s-8);
+  }
+}
+
+/* Étapes : feuillets à coin corné sur pêche */
+.p27 #etapes .imp-etapes li {
+  border-radius: 6px 22px 6px 6px;
+}
+.p27 #etapes .imp-etapes li:nth-child(even) {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 #etapes .imp-etapes li:nth-child(even) p {
+  color: var(--color-mocha-fg-muted);
+}
+@media (min-width: 900px) {
+  .p27 #etapes .imp-etapes {
+    padding-bottom: var(--s-3);
+  }
+  .p27 #etapes .imp-etapes li {
+    box-shadow: 0 20px 36px -28px var(--color-mocha);
+  }
+}

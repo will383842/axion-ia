@@ -315,20 +315,39 @@ export function commandeCouverte(e: {
   /**
    * Date d'émission du devis (`sentAt ?? createdAt`, la plus ancienne de la chaîne de remplacement).
    * Facultatif, lu par la SEULE branche réservation : un devis émis AVANT la saisie ne couvre pas
-   * la commande (il n'est pas le fruit de la présentation). La protection et la commission n'y
-   * touchent pas.
+   * la commande (il n'est pas le fruit de la présentation). La protection n'y touche pas. La
+   * signature (validation) et le paiement (commission d'une présentation non confirmée) le passent
+   * tous les deux, avec les mêmes exceptions (fenêtre de page, devis le plus ancien de la chaîne).
    */
   devisEmisAt?: Date | null;
+  /**
+   * Réception de la demande `appel_v4` d'où est NÉE la présentation, par un contact déclaré à temps
+   * (`lireReceptionsAppel`). Ne change QUE la borne basse : une commande signée (et un devis émis) à partir de la
+   * réception compte comme après la saisie. Absente, illisible ou postérieure à la saisie : comportement inchangé.
+   */
+  receptionDemandeAppel?: Date | null;
 }): boolean {
   const signee = e.signeeAt.getTime();
-  const apresLaSaisie = signee >= e.recueAt.getTime();
+  const debut = debutDeLIntervalle(e.recueAt, e.receptionDemandeAppel);
+  const apresLaSaisie = signee >= debut;
   if (e.confirmee && e.protegeeJusquAt && apresLaSaisie && signee <= e.protegeeJusquAt.getTime())
     return true;
   if (e.reservation && e.reservation.statut === "reservee" && !e.confirmee) {
-    if (e.devisEmisAt && e.devisEmisAt.getTime() < e.recueAt.getTime()) return false;
+    if (e.devisEmisAt && e.devisEmisAt.getTime() < debut) return false;
     return apresLaSaisie && signee <= e.reservation.reserveeJusquAt.getTime();
   }
   return false;
+}
+
+/**
+ * Début de l'intervalle d'une présentation : la saisie, ou la réception de la demande `appel_v4` d'où elle est née si
+ * elle est lisible et ANTÉRIEURE (jamais une borne plus tardive que la saisie). Source unique de la commande signée,
+ * du paiement et de l'avoir. Le RANG entre deux apporteurs reste fondé sur la saisie (`recueAt`), jamais sur ceci.
+ */
+export function debutDeLIntervalle(recueAt: Date, reception?: Date | null): number {
+  const saisie = recueAt.getTime();
+  const r = reception instanceof Date ? reception.getTime() : Number.NaN;
+  return Number.isFinite(r) && r < saisie ? r : saisie;
 }
 
 // ── Commissions (annexe 1 du contrat v2) ─────────────────────────────────
@@ -480,6 +499,10 @@ export const GRILLE_DE_LA_VERSION: Readonly<Record<string, GrilleCommission>> = 
   "2.9": "v3",
   // 2.10 = texte 2.8 + article 22 ter v2, même annexe 1.
   "2.10": "v3",
+  // 2.11 = texte 2.9 avec la validation par la réservation ; annexe 1 identique mot pour mot (verrouillé par test).
+  "2.11": "v3",
+  // 2.12 = texte 2.11 à un paragraphe près (« Garantie »), annexe 1 et article 4.5 identiques.
+  "2.12": "v3",
 });
 
 /** Message d'escalade : jamais un 0 € silencieux quand la version signée est inconnue. */
@@ -927,7 +950,8 @@ export function htLignesRecurrentesCents(lignes: unknown): number {
     // Quantité 0 ou négative (option non retenue) : la ligne ne pèse rien ; illisible : 1.
     const q = typeof o.quantite === "number" ? Math.max(0, o.quantite) : 1;
     const pu = typeof o.prixUnitaireHtCents === "number" ? o.prixUnitaireHtCents : 0;
-    total += Math.abs(Math.round(q * pu));
+    // Valeur absolue AVANT l'arrondi : la ligne d'un avoir pèse comme celle de sa facture.
+    total += Math.round(Math.abs(q * pu));
   }
   return Math.max(0, total);
 }

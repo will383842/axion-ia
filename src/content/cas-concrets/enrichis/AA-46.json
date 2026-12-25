@@ -1,0 +1,111 @@
+{
+  "id": "AA-46",
+  "requete_principale": "saisir les bons de commande",
+  "titre_question": "Comment saisir les bons de commande avec l'IA ?",
+  "meta_description": "Saisir les bons de commande reçus par e-mail avec l'IA : lignes préparées, écarts de prix et de quantité surlignés. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut saisir les bons de commande reçus en pièce jointe dans votre logiciel et surligner les références, prix ou quantités inhabituels. Axion-IA.com met en place cette lecture pour les TPE et les PME ; chaque commande attend ensuite votre accord.",
+  "definition": "Saisir les bons de commande consiste à reporter dans votre logiciel les références, quantités, prix et date demandés par le client, avant toute préparation.",
+  "intertitres": {
+    "gain": "Regarder les écarts, pas tout retaper",
+    "demonstration": "Quatre lignes lues, trois à vérifier",
+    "situation": "Un 6 devenu 9 en fin de journée",
+    "moyen": "De la pièce jointe à la commande",
+    "conditions": "Ce qui fausse la lecture ou la comparaison",
+    "validation": "Qui donne l'accord sur la commande ?",
+    "questions": "Vos questions sur les commandes reçues"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit la pièce jointe, place les lignes dans votre logiciel en attente, compare avec votre tarif et surligne les écarts repérés.",
+  "demonstration": {
+    "entree": [
+      "Bon joint reçu à 16 h 40, livraison demandée le lendemain.",
+      "Lignes : R10, quantité 6, prix 12 € HT ; R22, quantité 90, prix 8 € HT.",
+      "Puis R35, quantité 4, prix 15 € HT ; X99, quantité 2, prix 10 € HT.",
+      "Votre tarif : R10 à 12 €, R22 à 8 €, R35 à 17 € HT ; X99 absent.",
+      "Quantité habituelle de ce client pour R22 : 9."
+    ],
+    "traitement": [
+      "Comparer chaque référence et chaque prix avec le tarif.",
+      "Signaler une quantité très éloignée de l'habitude."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : bon de commande lu et comparé",
+      "colonnes": ["Référence", "Quantité", "Prix HT lu", "Signal"],
+      "lignes": [
+        ["R10", "6", "12 €", "Sans écart"],
+        ["R22", "90", "8 €", "Quantité à vérifier"],
+        ["R35", "4", "15 €", "Tarif : 17 € HT"],
+        ["X99", "2", "10 €", "Référence inconnue"]
+      ]
+    },
+    "lecture": "Trois lignes ressortent. La quantité de 90 est à confirmer avec le client, le prix du R35 diffère du tarif et le X99 doit être identifié. La commande reste en attente jusqu'à votre accord."
+  },
+  "prerequis": [
+    "Des exemples réels de commandes reçues de vos principaux clients.",
+    "Un catalogue, un tarif à jour et l'historique des commandes.",
+    "Un logiciel de commandes dont l'import est vérifié au départ."
+  ],
+  "limites": [
+    "Une écriture à la main ou une photo floue peut être mal lue et demande une vérification.",
+    "Un chiffre mal lu qui reste vraisemblable peut ne déclencher aucun signal : comparez les lignes importantes.",
+    "Un tarif périmé dans votre logiciel fait surligner de faux écarts et masque les vrais."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les bons écrits à la main sont-ils lus ?",
+      "reponse": "Les bons de commande écrits à la main sont lus en partie, avec plus d'erreurs qu'un document tapé. Chaque valeur issue de l'écriture manuscrite doit être comparée avec l'original, affiché à côté. Si un client écrit toujours ainsi, un formulaire simple à remplir peut lui être proposé."
+    },
+    {
+      "question": "Que faire quand chaque client a son format ?",
+      "reponse": "Les formats de commande différents de vos clients sont essayés au départ sur de vrais exemples. Les présentations courantes se lisent plus facilement qu'un tableau collé en image. Un format jamais rencontré mérite une relecture ligne par ligne, jusqu'à ce que vous sachiez comment il est interprété."
+    },
+    {
+      "question": "La commande part-elle seule en préparation ?",
+      "reponse": "La commande ne part pas seule en préparation : elle reste en attente dans votre logiciel. Vous comparez les lignes surlignées avec la pièce jointe, corrigez au besoin, puis donnez votre accord. Une commande en attente doit rester visible, pour ne pas manquer une livraison du lendemain."
+    },
+    {
+      "question": "Que signifie une référence inconnue dans la commande ?",
+      "reponse": "Une référence inconnue est un code lu sur le bon qui ne figure pas dans votre catalogue. Il peut s'agir d'un ancien code, d'une référence propre au client ou d'une lecture fausse. Vous la rapprochez du bon article, et la correspondance peut être notée pour la suite."
+    },
+    {
+      "question": "Peut-on traiter aussi les bons de livraison ?",
+      "reponse": "Les bons de livraison peuvent être lus selon le même principe que les bons de commande, pour comparer les quantités reçues avec la commande passée. Il faut alors un document lisible et un accès à la commande d'origine. Ce second usage se règle à part, avec ses propres exemples et ses propres signaux."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif de commande ; la quantité de R22 est mise en couleur.",
+    "legende": "Données fictives : les écarts ressortent avant la préparation.",
+    "lignes": [
+      ["R22 : 90", "À vérifier"],
+      ["R35", "Autre tarif"],
+      ["X99", "Inconnue"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos commandes reçues préparées dans le logiciel, écarts surlignés",
+    "resume_court": "La commande jointe est lue et placée en attente dans votre logiciel ; les références, prix et quantités inhabituels sont surlignés.",
+    "ce_que_ca_change": "La personne chargée des commandes compare les lignes signalées avec l'original au lieu de tout retaper, et peut consacrer son attention aux clients à rappeler.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Il est 16 h 40. Un client envoie en pièce jointe un bon de commande de 42 lignes, à livrer demain. L'assistante le recopie. À la ligne 31, un 6 devient un 9. Trois cartons de trop partent, puis reviennent.",
+    "moyen": "La pièce jointe est lue à son arrivée. Références, quantités, prix et date sont placés en attente dans votre logiciel. Les valeurs inconnues ou éloignées de vos repères sont surlignées, à côté du document d'origine.",
+    "etapes": [
+      "Vous fournissez des exemples de commandes reçues",
+      "La lecture et la liaison sont réglées ensemble",
+      "Vous comparez les lignes surlignées à l'original",
+      "Vous donnez votre accord avant la préparation"
+    ],
+    "validation_humaine": "Une personne de votre équipe examine chaque commande et donne son accord avant préparation.",
+    "formation_associee": "Votre équipe apprend à contrôler les valeurs surlignées avant de poursuivre."
+  },
+  "a_verifier_droit": null
+}

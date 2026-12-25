@@ -8,6 +8,8 @@ const lecture = vi.hoisted(() => ({
   echecRecents: false,
   nouvelArrivantAllume: true,
   lus: 0,
+  provisoires: [] as unknown[],
+  echecProvisoires: false,
 }));
 
 vi.mock("next/cache", () => ({
@@ -26,6 +28,12 @@ vi.mock("../collaborateurs", () => ({
   },
 }));
 
+vi.mock("../provisoire-lecture", () => ({
+  listPointsProvisoires: async () => {
+    if (lecture.echecProvisoires) throw new Error("base indisponible");
+    return lecture.provisoires;
+  },
+}));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { nouvelArrivant: "equipe.nouvel_arrivant" },
   // Seul `equipe.nouvel_arrivant` est piloté ici ; tout autre interrupteur reste éteint.
@@ -35,7 +43,7 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
 
 import { preparerCarte } from "@/components/equipe/carte-donnees";
 
-import { lireCarteCollaborateurs } from "../carte-source";
+import { lireCarteCollaborateurs, lireProvisoiresDuDepartement } from "../carte-source";
 
 const point = (p: Partial<PointCarteMembre> & { slug: string }): PointCarteMembre => ({
   firstName: p.slug.charAt(0).toUpperCase() + p.slug.slice(1),
@@ -55,6 +63,8 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     lecture.echecRecents = false;
     lecture.nouvelArrivantAllume = true;
     lecture.lus = 0;
+    lecture.provisoires = [];
+    lecture.echecProvisoires = false;
     lecture.points = [
       point({
         slug: "alice",
@@ -85,6 +95,36 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     expect(preparerCarte(dep.fiches).total).toBe(1);
   });
 
+  it("une page provisoire dont les 90 jours passent pendant que la carte est en cache disparaît à la lecture", async () => {
+    const echeance = new Date("2027-03-16T09:00:00.000Z");
+    lecture.provisoires = [point({ slug: "prov", provisoireJusquau: echeance.toISOString() })];
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(echeance.getTime() - 1000));
+      expect((await lireCarteCollaborateurs()).fiches.map((f) => f.slug)).toContain("prov");
+      vi.setSystemTime(new Date(echeance.getTime() + 1000));
+      expect((await lireCarteCollaborateurs()).fiches.map((f) => f.slug)).not.toContain("prov");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("lireProvisoiresDuDepartement : présente une seconde avant l'échéance, absente une seconde après", async () => {
+    const echeance = new Date("2027-03-16T09:00:00.000Z");
+    lecture.provisoires = [
+      point({ slug: "prov", departmentCode: "38", provisoireJusquau: echeance.toISOString() }),
+    ];
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(echeance.getTime() - 1000));
+      expect((await lireProvisoiresDuDepartement("38")).map((p) => p.slug)).toEqual(["prov"]);
+      vi.setSystemTime(new Date(echeance.getTime() + 1000));
+      expect(await lireProvisoiresDuDepartement("38")).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("une fiche sans département est absente de toutes les variantes", async () => {
     for (const filtre of [{}, { region: "auvergne-rhone-alpes" }, { departement: "38" }]) {
       const r = await lireCarteCollaborateurs(filtre);
@@ -108,7 +148,8 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     const carte = preparerCarte(fiches);
     // Deux villes différentes masquées : un seul lieu, celui du département (jamais deux positions de ville).
     expect(carte.amas).toHaveLength(1);
-    expect(carte.amas[0]!.libelle).toMatch(/38/);
+    // Jamais « département 38 » : le nom du département.
+    expect(carte.amas[0]!.libelle).toBe("Isère");
   });
 
   it("nouvel arrivant : le booléen est posé sur la seule fiche concernée, sans date", async () => {
@@ -133,5 +174,49 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     const { fiches } = await lireCarteCollaborateurs();
     expect(fiches.length).toBeGreaterThan(0);
     expect(fiches.some((f) => f.nouvelArrivant)).toBe(false);
+  });
+
+  it("page provisoire visible : son point est sur la France et sur son département, au département sans ville", async () => {
+    lecture.provisoires = [
+      point({
+        slug: "lea-lyon",
+        firstName: "Léa",
+        departmentCode: "69",
+        afficherVille: false,
+        citySlug: null,
+        locationLabel: null,
+      }),
+    ];
+    const france = await lireCarteCollaborateurs();
+    const dep = await lireCarteCollaborateurs({ departement: "69" });
+    expect(france.fiches.map((f) => f.slug)).toContain("lea-lyon");
+    expect(dep.fiches.map((f) => f.slug)).toContain("lea-lyon");
+    expect(dep.fiches.find((f) => f.slug === "lea-lyon")?.ville ?? "").toBe("");
+  });
+
+  it("interrupteurs éteints (lecture []) : la carte est celle d'aujourd'hui", async () => {
+    const { fiches } = await lireCarteCollaborateurs();
+    expect(fiches.map((f) => f.slug)).not.toContain("lea-lyon");
+  });
+
+  it("lecture des provisoires en échec : les fiches publiées restent sur la carte", async () => {
+    lecture.echecProvisoires = true;
+    const { fiches } = await lireCarteCollaborateurs();
+    expect(fiches.map((f) => f.slug)).toEqual(expect.arrayContaining(["alice", "bruno", "chloe"]));
+  });
+
+  it("remplacement : la page finale publiée et la générique de la même fiche ne font qu'UN point", async () => {
+    lecture.points = [point({ slug: "marie" })];
+    lecture.provisoires = [point({ slug: "marie" })];
+    const carte = await lireCarteCollaborateurs();
+    expect(carte.fiches.filter((f) => f.slug === "marie")).toHaveLength(1);
+  });
+
+  it("page provisoire : marquée `provisoire` même sans date de fin, une page publiée ne l'est jamais", async () => {
+    lecture.points = [point({ slug: "pub" })];
+    lecture.provisoires = [point({ slug: "prov" })];
+    const { fiches } = await lireCarteCollaborateurs();
+    expect(fiches.find((f) => f.slug === "prov")?.provisoire).toBe(true);
+    expect(fiches.find((f) => f.slug === "pub")?.provisoire).toBeUndefined();
   });
 });

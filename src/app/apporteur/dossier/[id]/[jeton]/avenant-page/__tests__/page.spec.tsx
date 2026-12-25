@@ -88,6 +88,20 @@ beforeEach(() => {
 });
 
 describe("page de l'avenant (espace)", () => {
+  it("avenant accepté : la date et l'heure de Paris si elles existent en base, sinon rien d'inventé", async () => {
+    m.lireAvenantPage.mockResolvedValue({
+      ...LIGNE,
+      statut: "accepte",
+      accepteAt: new Date("2026-12-11T10:00:00Z"),
+    });
+    expect(await rendre()).toContain("Accepté le 11 décembre 2026 à 11 h 00");
+    m.lireAvenantPage.mockResolvedValue({ ...LIGNE, statut: "accepte", accepteAt: null });
+    const html = await rendre();
+    expect(html).not.toContain("Accepté le");
+    expect(html).not.toContain("—");
+    expect(html).toContain("Votre acceptation est enregistrée.");
+  });
+
   it("lien inconnu ou dossier non signé : 404 neutre", async () => {
     m.dossierParLien.mockResolvedValue(null);
     await expect(rendre()).rejects.toThrow("NEXT_NOT_FOUND");

@@ -12,7 +12,7 @@
  * ignorées dès la lecture et ne sont jamais stockées : seuls des nombres, des dates et des chemins
  * de pages publiques sortent d'ici.
  */
-import { parseCsvRows } from "../../qualiopi/presence/_csv-utils";
+import { parseCsvRows } from "../adaptateur/axion-server-qualiopi-presence-csv-utils";
 import { cheminSeul } from "../sources-site/referents";
 
 export type SourceIa = "google" | "bing";
@@ -60,7 +60,8 @@ export type ResultatLectureIa =
     }
   | {
       readonly ok: false;
-      readonly raison: "vide" | "trop_gros" | "colonnes_manquantes" | "aucune_ligne_valide";
+      readonly raison:
+        "vide" | "trop_gros" | "pas_csv" | "colonnes_manquantes" | "aucune_ligne_valide";
       readonly attendu?: string;
     };
 
@@ -193,6 +194,9 @@ const somme = (a: number | null, b: number | null): number | null =>
 export function lireExportIa(source: SourceIa, contenu: string): ResultatLectureIa {
   if (contenu.replace(/^﻿/, "").trim() === "") return { ok: false, raison: "vide" };
   if (contenu.length > TAILLE_MAX_OCTETS) return { ok: false, raison: "trop_gros" };
+  // Classeur/archive, PDF, page web, JSON ou binaire : on le dit, sans parler de colonnes.
+  if (/^\uFEFF?\s*(PK\u0003|%PDF|<|\{|\[)/.test(contenu) || contenu.includes("\u0000"))
+    return { ok: false, raison: "pas_csv" };
   const { headers, rows } = parseCsvRows(contenu, detecterSeparateur(contenu));
   const n = headers.map(normaliser);
   const iDate = trouver(n, "date");

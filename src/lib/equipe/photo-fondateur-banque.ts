@@ -57,7 +57,8 @@ export const PHOTOS_FONDATEUR: readonly PhotoFondateur[] = Object.freeze([
 ]);
 
 /** Portrait officiel n° 15 (veste beige) : photo par défaut quand aucune clé n'est fournie. */
-export const PORTRAIT_PAR_DEFAUT_SRC = "/illustrations/home-founder-william.avif";
+export const PORTRAIT_PAR_DEFAUT_SRC =
+  "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif";
 
 /** Hachage 53 bits (cyrb53) : stable, sans dépendance, bien réparti. */
 function hacher(texte: string): number {

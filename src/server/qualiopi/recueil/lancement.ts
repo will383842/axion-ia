@@ -26,6 +26,10 @@ import { chiffrerParole } from "@/lib/chiffrer-parole";
 import { prisma } from "@/lib/prisma";
 import { journaliser } from "@/server/journal/journaliser";
 import { estActifPour, lireInterrupteurQualiopi } from "@/server/qualiopi/socle/interrupteurs";
+import {
+  salutationPourPayload,
+  type SalutationPayload,
+} from "@/server/qualiopi/crm/salutation-payload";
 import { urlQuestionnaire } from "@/server/visio/questionnaire-en-ligne/jeton";
 import {
   MODELE_QUESTIONS_DE_WILLIAMS,
@@ -62,21 +66,31 @@ export interface DemandeEnvoi {
   readonly questionnaireId: string;
   readonly destinataire: string;
   readonly nomDestinataire: string | null;
+  /** Civilité et nom, sinon prénom, de la fiche client : jamais le nom complet. */
+  readonly salutation?: SalutationPayload;
   readonly raisonSociale: string;
   readonly titreSession: string;
   readonly url: string;
   /** 0 = premier envoi ; 1, 2… = relance. */
   readonly rang: number;
 }
-export type PortEnvoi = (
-  a: DemandeEnvoi,
-) => Promise<{ readonly parti: boolean; readonly garePourValidation: boolean }>;
+export type PortEnvoi = (a: DemandeEnvoi) => Promise<{
+  readonly parti: boolean;
+  readonly garePourValidation: boolean;
+  /** Retenu par la garde d'essai : il ne partira pas tant que l'adresse n'est pas autorisée. */
+  readonly essaiBloque?: boolean;
+}>;
 
 export type ResultatLancement =
   | { readonly etat: "eteint" }
   | { readonly etat: "refuse"; readonly message: string }
   | { readonly etat: "deja_lance"; readonly questionnaireId: string }
-  | { readonly etat: "lance"; readonly questionnaireId: string; readonly envoye: boolean };
+  | {
+      readonly etat: "lance";
+      readonly questionnaireId: string;
+      readonly envoye: boolean;
+      readonly essaiBloque?: boolean;
+    };
 
 const JOUR_MS = 24 * 3600 * 1000;
 
@@ -86,13 +100,35 @@ const SELECT_SESSION = {
   projetId: true,
   clientId: true,
   titreSession: true,
-  client: { select: { raisonSociale: true, contactNom: true, contactEmail: true } },
+  client: {
+    select: {
+      raisonSociale: true,
+      contactNom: true,
+      contactEmail: true,
+      contactCivilite: true,
+      contactPrenom: true,
+      contactNomFamille: true,
+    },
+  },
 } as const;
 
 const adresse = (v: string | null | undefined): string | null => {
   const t = (v ?? "").trim();
   return t === "" ? null : t;
 };
+
+const salutationDe = (c: {
+  readonly raisonSociale: string;
+  readonly contactCivilite?: unknown;
+  readonly contactPrenom?: unknown;
+  readonly contactNomFamille?: unknown;
+}): SalutationPayload =>
+  salutationPourPayload({
+    clientNom: c.raisonSociale,
+    contactCivilite: c.contactCivilite,
+    contactPrenom: c.contactPrenom,
+    contactNomFamille: c.contactNomFamille,
+  }) ?? {};
 
 async function envoyerEtTracer(
   db: Db,
@@ -286,15 +322,21 @@ export async function lancerRecueil(
   });
 
   const url = urlQuestionnaire(questionnaireId) as string;
+  let essaiBloque = false;
   const envoye = await envoyerEtTracer(
     db,
-    envoi,
+    async (d) => {
+      const r = await envoi(d);
+      essaiBloque = r.essaiBloque === true;
+      return r;
+    },
     {
       sessionId: session.id,
       clientId: session.clientId,
       questionnaireId,
       destinataire: email,
       nomDestinataire: adresse(session.client.contactNom),
+      salutation: salutationDe(session.client),
       raisonSociale: session.client.raisonSociale,
       titreSession: session.titreSession,
       url,
@@ -302,7 +344,7 @@ export async function lancerRecueil(
     },
     { auteurId: entree.auteurId, maintenant },
   );
-  return { etat: "lance", questionnaireId, envoye };
+  return { etat: "lance", questionnaireId, envoye, ...(essaiBloque ? { essaiBloque } : {}) };
 }
 
 export interface BilanRelances {
@@ -350,6 +392,7 @@ export async function relancerRecueils(
       questionnaireId: q.id,
       destinataire: email,
       nomDestinataire: adresse(session.client.contactNom),
+      salutation: salutationDe(session.client),
       raisonSociale: session.client.raisonSociale,
       titreSession: session.titreSession,
       url,

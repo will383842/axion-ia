@@ -20,6 +20,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { test, expect } from "@playwright/test";
+import { casConcretsAllumes } from "../../../src/lib/cas-concrets/cle";
 import { auditerPage } from "./_harness/audit-page";
 
 // Lecture fs plutôt qu'`import ... from "*.json"` : la configuration ESM du dépôt
@@ -65,16 +66,17 @@ const certificationRevendicable = process.env["QUALIOPI_CERTIFICATION_OBTENUE"] 
 const ROUTES_SI_AVIS_PUBLIES = new Set(["/fr/avis"]);
 const avisPublies = process.env["E2E_AVIS_PUBLIES"] === "true";
 /**
- * Cas concrets — ÉTEINTS le 2026-11-08 (`CAS_CONCRETS_AFFICHES = false`,
- * src/content/preuves-sociales.ts) : la page redirige en 301 vers /fr/methodologie. Retirée de la liste ;
- * poser `E2E_CAS_CONCRETS_AFFICHES=true` pour l'auditer le jour où ils reviennent.
+ * Cas concrets — la route est auditée dès que la clé de refonte « cas-concrets » est allumée
+ * (`casConcretsAllumes()`, src/lib/cas-concrets/cle.ts) : le hub 2027 répond alors en 200.
+ * Clé éteinte, la page redirige en 301 vers /fr/methodologie (anciens cas retirés le 2026-11-08,
+ * `CAS_CONCRETS_AFFICHES = false`) et sort de la liste ; `E2E_CAS_CONCRETS_AFFICHES=true` force l'audit.
  */
 const ROUTES_SI_CAS_CONCRETS = new Set(["/fr/cas-concrets"]);
 const casConcretsAffiches = process.env["E2E_CAS_CONCRETS_AFFICHES"] === "true";
 const routes = toutesLesRoutes
   .filter((r) => certificationRevendicable || !ROUTES_SI_CERTIFIE.has(r))
   .filter((r) => avisPublies || !ROUTES_SI_AVIS_PUBLIES.has(r))
-  .filter((r) => casConcretsAffiches || !ROUTES_SI_CAS_CONCRETS.has(r));
+  .filter((r) => casConcretsAffiches || casConcretsAllumes() || !ROUTES_SI_CAS_CONCRETS.has(r));
 
 /**
  * Routes dont le COÛT D'AUDIT dépasse le budget commun — mesuré, pas supposé.

@@ -1,0 +1,110 @@
+{
+  "id": "CV-50",
+  "requete_principale": "estimation de prix en ligne",
+  "titre_question": "Comment proposer une estimation de prix en ligne avec l'IA ?",
+  "meta_description": "Proposer une estimation de prix en ligne avec l'IA : une fourchette tirée de votre grille et une demande précise. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider à proposer une estimation de prix en ligne : le visiteur répond à quelques questions et reçoit une fourchette tirée de votre grille. Axion-IA.com construit ce simulateur avec les TPE et les PME ; vous confirmez ensuite le devis définitif.",
+  "definition": "Une estimation de prix en ligne est une fourchette indicative, calculée sur votre site à partir des réponses du visiteur et de votre grille de tarifs, avant tout devis.",
+  "intertitres": {
+    "gain": "Recevoir des demandes déjà précisées",
+    "demonstration": "D'une demande de déménagement à une fourchette",
+    "situation": "Quand on vous demande juste « combien ? »",
+    "moyen": "Des questions du visiteur à la fourchette",
+    "conditions": "Ce qu'il faut décider avant de publier",
+    "validation": "Qui confirme le prix ?",
+    "questions": "Vos questions sur l'estimation en ligne"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA aide à formuler les questions et résume la demande qui vous est transmise ; la fourchette se calcule avec votre grille.",
+  "demonstration": {
+    "entree": [
+      "Visiteur : « Déménagement d'un appartement, 30 m³ à transporter. »",
+      "Visiteur : « Avec emballage de la vaisselle, depuis un deuxième étage. »",
+      "Grille TTC : de 30 € à 40 € par m³ ; emballage, 150 €.",
+      "Grille TTC : supplément étage sans ascenseur, 100 €."
+    ],
+    "traitement": [
+      "Bas : 30 × 30 € + options ; haut : 30 × 40 € + options.",
+      "Ascenseur non précisé : supplément signalé « à confirmer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : estimation d'un déménagement, avec un point ouvert",
+      "colonnes": ["Élément", "Bas TTC", "Haut TTC", "À noter"],
+      "lignes": [
+        ["Transport de 30 m³", "900 €", "1 200 €", "Selon la grille"],
+        ["Emballage vaisselle", "150 €", "150 €", "Option choisie"],
+        ["Fourchette affichée", "1 050 €", "1 350 €", "Indicative"],
+        ["Étage sans ascenseur", "100 €", "100 €", "Non compris, à confirmer"]
+      ]
+    },
+    "lecture": "Le visiteur voit une fourchette de 1 050 € à 1 350 € TTC. Vous recevez sa demande avec un point à vérifier, non compris dans ce calcul : la présence d'un ascenseur."
+  },
+  "prerequis": [
+    "Une grille de prix claire pour les prestations choisies.",
+    "Quelques questions simples dont dépend vraiment le prix.",
+    "Un site sur lequel une page peut être ajoutée.",
+    "Une personne qui reprend chaque demande reçue pour confirmer."
+  ],
+  "limites": [
+    "Une prestation très sur mesure donne une fourchette si large qu'elle n'aide plus personne.",
+    "Le visiteur peut mal évaluer un volume ou une surface : le devis définitif doit le vérifier.",
+    "Une grille modifiée chez vous mais oubliée sur le site affiche des prix que vous n'appliquez plus."
+  ],
+  "questions_longues": [
+    {
+      "question": "Une estimation en ligne risque-t-elle de faire fuir des clients ?",
+      "reponse": "Une estimation en ligne peut écarter des visiteurs dont le budget est éloigné de vos prix. Elle peut aussi rassurer ceux qui n'osaient pas demander. Choisissez une fourchette honnête, dites ce qu'elle comprend, et laissez toujours la possibilité de vous écrire sans passer par les questions."
+    },
+    {
+      "question": "Combien de questions poser au visiteur ?",
+      "reponse": "Posez au visiteur seulement les questions qui changent vraiment le prix, comme la quantité, l'accès ou les options. Chaque question en plus donne une raison d'abandonner. Le reste se demande au moment de confirmer le devis, quand la personne a déjà montré son intérêt."
+    },
+    {
+      "question": "Comment présenter la fourchette pour éviter un malentendu ?",
+      "reponse": "La fourchette s'affiche avec la mention « indicative », ce qu'elle comprend et ce qu'elle ne comprend pas. Ajoutez à côté ce qui peut la faire varier, comme le volume réel ou l'accès. Précisez aussi que le prix définitif figure dans le devis, une fois la demande vérifiée."
+    },
+    {
+      "question": "Que recevez-vous après une estimation faite sur le site ?",
+      "reponse": "Après une estimation, vous recevez les réponses du visiteur, la fourchette affichée et ses coordonnées dans un même message. Les points incertains y sont listés. Vous rappelez avec des questions ciblées, sans redemander ce qui a déjà été saisi, puis vous préparez le devis."
+    },
+    {
+      "question": "Comment tenir la grille de prix à jour ?",
+      "reponse": "La grille de prix reste à jour si une seule personne la modifie et si le simulateur lit cette même source. Après chaque changement de tarif, faites une estimation d'essai sur le site et comparez avec votre calcul habituel. Notez la date de mise à jour."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié n'explique les demandes floues reçues depuis un site.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Fourchette fictive d'un déménagement ; le supplément d'étage reste à confirmer.",
+    "legende": "Données fictives : un point reste à confirmer.",
+    "lignes": [
+      ["Bas TTC", "1 050 €"],
+      ["Haut TTC", "1 350 €"],
+      ["Étage", "à confirmer"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos visiteurs obtiennent une fourchette et précisent leur demande",
+    "resume_court": "Le visiteur répond à quelques questions, voit une fourchette tirée de vos prix et laisse sa demande.",
+    "ce_que_ca_change": "Les demandes vous arrivent avec les informations utiles au chiffrage, au lieu d'une simple question de prix. Le visiteur a une première idée du montant avant de vous laisser ses coordonnées.",
+    "situation_depart": "Des visiteurs demandent « combien ça coûte ? » avant même d'écrire. Sans réponse, certains repartent. Les autres envoient deux lignes floues, sans volume ni étage, à reprendre au téléphone avant de pouvoir chiffrer, entre deux interventions.",
+    "moyen": "Une page de votre site pose des questions sur le volume, l'accès et les options. Votre grille donne un bas et un haut. La demande complète vous parvient avec les points à éclaircir.",
+    "etapes": [
+      "Vous fixez les questions et la grille de prix",
+      "Axion-IA.com construit le simulateur sur votre site",
+      "Le visiteur obtient une fourchette et laisse ses coordonnées",
+      "Vous confirmez le devis définitif"
+    ],
+    "validation_humaine": "La fourchette est indicative ; vous confirmez le devis définitif avant tout engagement.",
+    "formation_associee": "Votre équipe apprend à tenir la grille et à confirmer la fourchette."
+  },
+  "a_verifier_droit": null
+}

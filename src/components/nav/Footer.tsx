@@ -91,11 +91,12 @@ export async function Footer() {
       href: "/devenir-commercial-ia",
       label: isFr ? "Rejoindre l'équipe" : "Join the team",
     },
-    { href: "/contact", label: isFr ? "Nous écrire" : "Email us" },
+    { href: "/contact", label: isFr ? "Nous écrire" : "Email us", cta: "footer-contact" },
     {
       href: "/appel",
       label: isFr ? "Réserver un appel" : "Book a call",
       classe: classeEvenementAppel("pied"),
+      cta: "footer-appel",
     },
   ];
 
@@ -196,7 +197,7 @@ export async function Footer() {
           </p>
           <div className="flex flex-wrap items-center gap-x-4">
             <span className="text-fg font-medium">{`© ${year} ${BRAND.legalName}`}</span>
-            <a href={`mailto:${EMAIL_CONTACT}`} className={lienTexteCn}>
+            <a href={`mailto:${EMAIL_CONTACT}`} className={lienTexteCn} data-cta="footer-email">
               {EMAIL_CONTACT}
             </a>
             <SocialLinks lienCn={lienTexteCn} />
@@ -295,10 +296,10 @@ export async function Footer() {
 
 interface FooterColumnProps {
   title: string;
-  items: ReadonlyArray<{ href: string; label: string }>;
+  items: LienPied;
   // Sous-section optionnelle sous la liste principale (intertitre + liens),
   // ex. « Carrières » dans la colonne Axion-IA.com.
-  subgroup?: { title: string; items: ReadonlyArray<{ href: string; label: string }> };
+  subgroup?: { title: string; items: LienPied };
 }
 function FooterColumn({ title, items, subgroup }: FooterColumnProps) {
   const titreId = useId();
@@ -331,7 +332,7 @@ function FooterColumn({ title, items, subgroup }: FooterColumnProps) {
 }
 
 // Cibles tactiles de 44 px (`min-h-11`), WCAG 2.5.5.
-type LienPied = ReadonlyArray<{ href: string; label: string }>;
+type LienPied = ReadonlyArray<{ href: string; label: string; cta?: string }>;
 function FooterLinkList({ items, labelledBy }: { items: LienPied; labelledBy: string }) {
   return (
     <ul aria-labelledby={labelledBy}>
@@ -352,6 +353,7 @@ function FooterLinkList({ items, labelledBy }: { items: LienPied; labelledBy: st
           <Link
             href={item.href as never}
             prefetch={false}
+            {...(item.cta ? { "data-cta": item.cta } : {})}
             className="text-fg hover:text-terracotta focus-visible:ring-terracotta focus-visible:ring-offset-sand inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           >
             {item.label}

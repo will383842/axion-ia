@@ -19,6 +19,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
 import { ipDepuisEntetes } from "@/lib/client-ip";
+import { cheminsRubriquesAAjouter } from "@/server/content-gen/blog/chemins-rubriques";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -84,13 +85,29 @@ export async function POST(req: NextRequest): Promise<Response> {
   // publier rendait la page fraîche à l'origine et **périmée pour le public et
   // les crawlers** pendant tout ce délai. On passe désormais par le helper
   // partagé, qui enchaîne origine puis edge — dans cet ordre, jamais l'inverse.
-  const invalidation = await revalidateAndPurge(
-    body.paths ?? [],
-    revalidatePath,
-    "api/internal/revalidate",
-    purgerLEdge,
-  );
-  const revalidatedPaths = invalidation.cheminsRevalides;
+  const cheminsDemandes = Array.isArray(body.paths) ? body.paths : [];
+
+  // L'accueil du blog entraîne ses rubriques (mêmes articles, pré-rendues vides au build).
+  // Appel SÉPARÉ : le job `warm` envoie déjà 26 chemins, les ajouter au même appel dépasserait
+  // le plafond de 30 URLs par purge et les dernières rubriques resteraient vides à l'edge.
+  // Les deux appels partent ENSEMBLE : Next n'applique l'invalidation d'origine qu'une fois la
+  // réponse rendue, donc un second appel en série laisserait `/fr/blog` périmé plus longtemps.
+  const rubriques = cheminsRubriquesAAjouter(cheminsDemandes);
+  const [invalidation, invalidationRubriques] = await Promise.all([
+    revalidateAndPurge(cheminsDemandes, revalidatePath, "api/internal/revalidate", purgerLEdge),
+    rubriques.length > 0
+      ? revalidateAndPurge(
+          rubriques,
+          revalidatePath,
+          "api/internal/revalidate:rubriques",
+          purgerLEdge,
+        )
+      : null,
+  ]);
+  const revalidatedPaths = [
+    ...invalidation.cheminsRevalides,
+    ...(invalidationRubriques?.cheminsRevalides ?? []),
+  ];
   const revalidatedTags: string[] = [];
 
   // 🔴 CE BLOC NE PURGEAIT RIEN, ET SE TAISAIT SUR SES ÉCHECS — corrigé le
@@ -138,8 +155,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     // build stub) d'« edge purgé » — et voie ce que le plafond a écarté.
     edge: {
       configured: invalidation.edgeConfigure,
-      purged: invalidation.urlsPurgees.length,
-      skipped: invalidation.urlsEcartees,
+      purged: invalidation.urlsPurgees.length + (invalidationRubriques?.urlsPurgees.length ?? 0),
+      skipped: invalidation.urlsEcartees + (invalidationRubriques?.urlsEcartees ?? 0),
     },
   });
 }

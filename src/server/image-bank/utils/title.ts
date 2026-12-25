@@ -13,13 +13,34 @@ export const IMAGE_TITLE_MAX_LENGTH = 60;
  * Suffixe de gabarit retiré en fin de titre. Axion-IA reste le nom du site,
  * il n'a pas à être concaténé au titre de chaque image.
  */
-const BRAND_SUFFIX = /\s*(?:\||—|–|-|·)\s*Axion-IA\s*$/i;
+const BRAND_SUFFIX = /\s*(?:\||—|–|-|·)\s*Axion-IA(?:\.com)?\s*$/i;
 
 /**
  * G9-9 — même suffixe, mais tronqué en base à 60 signes : « … | Axio »,
  * « … | Axion-I », ou un séparateur « | » resté seul.
  */
 const BRAND_SUFFIX_TRONQUE = /\s*(?:(?:\||—|–|-|·)\s*Axi(?:o(?:n(?:-I?)?)?)?|\|\s*(?:Ax?)?)\s*$/i;
+
+/**
+ * Le nom ENTIER du site en fin de titre : « … · Axion-IA.com ». Les formes courtes (« | Axion-IA ») ou coupées
+ * restent des restes de gabarit, toujours retirées.
+ */
+const MARQUE_ENTIERE = /\s(?:\||—|–|-|·)\sAxion-IA\.com$/;
+
+/**
+ * Le fondateur : comme pour un logo, la marque fait partie du sujet de l'image. Ses titres méta sont écrits à la
+ * main « Williams Jullin … · Axion-IA.com » (`content/galerie/textes-photos-fondateur.ts`) et gardent ce nom.
+ */
+const FONDATEUR = /\bWilliams Jullin\b/;
+
+/**
+ * Vrai si la marque finale est voulue : nom ENTIER, sur un logo ou sur une photo du fondateur dont le titre tient
+ * sans coupe. L'enrichissement termine chaque titre méta par « | Axion-IA », logos compris : ce reste est retiré.
+ */
+function marqueVoulue(titre: string, logo: boolean): boolean {
+  if (!MARQUE_ENTIERE.test(titre)) return false;
+  return logo || (titre.length <= IMAGE_TITLE_MAX_LENGTH && FONDATEUR.test(titre));
+}
 
 /** Mot de liaison ou signe qui ne peut pas terminer un titre coupé. */
 const FIN_ORPHELINE =
@@ -70,15 +91,17 @@ function retirerDoublons(mots: string[]): string[] {
 /**
  * Titre propre pour `<title>` et `<h1>` :
  *   - espaces normalisés ;
- *   - suffixe « | Axion-IA » retiré, même tronqué (« | Axio ») ;
+ *   - suffixe « | Axion-IA » retiré, même tronqué (« | Axio »), sauf logos et photos du fondateur ;
  *   - doublons de mots/expressions adjacents supprimés ;
  *   - coupé à ~60 signes sur une frontière de mot, sans mot de liaison final.
  */
-export function cleanImageTitle(titre: string): string {
-  const sansSuffixe = normaliser(titre)
-    .replace(BRAND_SUFFIX, "")
-    .replace(BRAND_SUFFIX_TRONQUE, "")
-    .trim();
+export function cleanImageTitle(titre: string, options: { logo?: boolean } = {}): string {
+  // Règle unique (audit 22/12/2026, lot 8) : pas de marque dans le titre d'une image,
+  // sauf quand elle fait partie du sujet : les logos, et les photos du fondateur.
+  const net = normaliser(titre);
+  const sansSuffixe = marqueVoulue(net, options.logo ?? false)
+    ? net
+    : net.replace(BRAND_SUFFIX, "").replace(BRAND_SUFFIX_TRONQUE, "").trim();
   const mots = retirerDoublons(sansSuffixe.split(" ").filter(Boolean));
   let resultat = mots.join(" ");
 

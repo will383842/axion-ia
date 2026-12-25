@@ -144,7 +144,7 @@ describe("cartes d'article — photo, dimensions fixes, priorité", () => {
     expect(html).not.toContain("/images/blog/article-1.webp");
     expect(html).toContain("Illustration de la rubrique");
     expect(html).toContain('width="640"');
-    expect(html).toContain('height="400"');
+    expect(html).toContain('height="360"');
     expect(html).toContain("Mis à jour le");
     expect(html).toContain("<time dateTime=");
   });
@@ -168,7 +168,20 @@ describe("cartes d'article — photo, dimensions fixes, priorité", () => {
       <BlogArticleCard post={{ ...VINGT_ARTICLES[0]!, featuredImage: null }} locale="fr" />,
     );
     expect(html).toContain('src="/api/og/article/formation"');
-    expect(html).toContain("aspect-[16/10]");
+    expect(html).toContain("aspect-video");
+    // L'illustration 1200×675 (logo et texte près des bords) n'est jamais rognée.
+    expect(html).not.toContain("aspect-[16/10]");
+    expect(html).not.toContain("aspect-[4/3]");
+    expect(html).toContain('height="360"');
+  });
+
+  it("variante latérale : cadre 16/9 aussi en lg, jamais 4/3", () => {
+    const html = renderToStaticMarkup(
+      <BlogArticleCard post={VINGT_ARTICLES[0]!} locale="fr" variant="side" />,
+    );
+    expect(html).toContain("aspect-video");
+    expect(html).not.toContain("aspect-[4/3]");
+    expect(html).not.toContain("aspect-[16/10]");
   });
 
   it("aligne le libellé de catégorie sur la navigation (NOTE §6.3)", () => {

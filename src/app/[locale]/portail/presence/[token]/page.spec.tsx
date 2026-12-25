@@ -8,6 +8,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ derniere: null as string | null }));
 
+// Refonte 2027 : l'interrupteur « portail » est éteint dans ces specs (page actuelle).
+vi.mock("@/lib/refonte/choix", () => ({ pageNouvelle: vi.fn(async () => false) }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     setting: { findUnique: vi.fn(async () => ({ value: { etat: "actif" } })) },

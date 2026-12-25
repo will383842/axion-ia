@@ -32,6 +32,9 @@ interface ArticleInitial {
   authorId: string | null;
   categoryId: string | null;
   featuredImage: string | null;
+  featuredImageAltFr?: string | null;
+  featuredImagePhotographerName?: string | null;
+  featuredImagePhotographerUrl?: string | null;
   status: string;
   publishedAt: Date | null;
   readingTime: number | null;

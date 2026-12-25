@@ -20,9 +20,11 @@ interface PoliciesConfig {
   factoryAutoPublishAllBlogTypes: boolean;
   factoryAutoPromoteTier1MinScore: number;
   rssMaxPerDay: number;
+  rssMaxPerWeek: number;
   rssMaxAgeDays: number;
   newsAutoPublish: boolean;
   publicationSansRelectureAutorisee?: boolean;
+  publicationAutoBlog?: boolean;
 }
 
 interface Props {
@@ -63,6 +65,7 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
       ["tier3RetentionDays", "Rétention tier-3 (jours)", 1, 730, true],
       ["factoryAutoPromoteTier1MinScore", "Score de promotion tier-1", 0, 100, true],
       ["rssMaxPerDay", "RSS max par jour", 0, 200, true],
+      ["rssMaxPerWeek", "Actualités max par semaine", 0, 7, true],
       ["rssMaxAgeDays", "RSS âge max (jours)", 1, 30, true],
     ] as const;
     const valeurs: Record<string, number> = {};
@@ -85,9 +88,11 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
       factoryAutoPublishAllBlogTypes: formData.get("factoryAutoPublishAllBlogTypes") === "on",
       factoryAutoPromoteTier1MinScore: valeurs.factoryAutoPromoteTier1MinScore!,
       rssMaxPerDay: valeurs.rssMaxPerDay!,
+      rssMaxPerWeek: valeurs.rssMaxPerWeek!,
       rssMaxAgeDays: valeurs.rssMaxAgeDays!,
       newsAutoPublish: formData.get("newsAutoPublish") === "on",
       publicationSansRelectureAutorisee: formData.get("publicationSansRelectureAutorisee") === "on",
+      publicationAutoBlog: formData.get("publicationAutoBlog") === "on",
     });
   }
 
@@ -190,6 +195,20 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
             <label className="admin-label">
               <input
                 type="checkbox"
+                name="publicationAutoBlog"
+                defaultChecked={cfg.publicationAutoBlog === true}
+              />{" "}
+              Publication automatique des articles du BLOG (éteinte par défaut). Un article du blog
+              qui passe le fond (marque, faits sourcés, interdits, prix) se publie sans relecture
+              humaine, à la cadence habituelle. Décoché : les articles du blog attendent une
+              relecture. Les réseaux sociaux et les e-mails ne sont pas concernés.
+            </label>
+          </div>
+
+          <div className="admin-field">
+            <label className="admin-label">
+              <input
+                type="checkbox"
                 name="publicationSansRelectureAutorisee"
                 defaultChecked={cfg.publicationSansRelectureAutorisee === true}
               />{" "}
@@ -248,6 +267,23 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
               min="0"
               max="200"
               defaultValue={cfg.rssMaxPerDay}
+              className="admin-input"
+              required
+            />
+          </div>
+
+          <div className="admin-field">
+            <label htmlFor="rssMaxPerWeek" className="admin-label">
+              Actualités max par semaine (7 jours glissants, de 0 à 7 — 0 = pause). Une seule par
+              jour au plus ; seules les plus utiles à un dirigeant de TPE/PME sont retenues
+            </label>
+            <input
+              id="rssMaxPerWeek"
+              name="rssMaxPerWeek"
+              type="number"
+              min="0"
+              max="7"
+              defaultValue={cfg.rssMaxPerWeek}
               className="admin-input"
               required
             />

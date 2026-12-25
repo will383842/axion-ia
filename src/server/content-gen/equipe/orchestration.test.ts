@@ -10,6 +10,8 @@ import {
   type DepsAvant,
   type DepsFin,
 } from "./orchestration";
+import { JobAnnuleError } from "@/server/queue/lib/annulation-job";
+import { cumulRedaction } from "../fact-check/verification-web-elargie";
 import type { Brief } from "./brief";
 import type { SortieEnChef, DecisionEnChef, Renvoi } from "./redacteur-en-chef";
 import type { ResultatConformite } from "./conformite";
@@ -121,6 +123,22 @@ describe("avantEcriture", () => {
     expect(deps.gardien).not.toHaveBeenCalled();
     expect(deps.dossier).not.toHaveBeenCalled();
     expect((await suivi.journal("arret", 0)).entrees[0]).toMatchObject({ decision: "erreur" });
+  });
+
+  it("annulation du job pendant le stratège : `JobAnnuleError` telle quelle, jamais `ErreurEquipeTransitoire`", async () => {
+    const deps = depsAvant({
+      brief: vi.fn(async () => Promise.reject(new JobAnnuleError("job-1"))),
+    });
+    const err = await avantEcriture(
+      suiviAvec(() => 0),
+      deps,
+    ).then(
+      () => null,
+      (e: unknown) => e,
+    );
+    expect(err).toBeInstanceOf(JobAnnuleError);
+    expect(err).not.toBeInstanceOf(ErreurEquipeTransitoire);
+    expect(deps.dossier).not.toHaveBeenCalled();
   });
 
   it("erreur du gardien : relancée, aucune phase A payée", async () => {
@@ -312,9 +330,54 @@ describe("apresEcriture", () => {
     expect(r).toMatchObject({ statut: "stop", issue: "relecture_humaine" });
   });
 
+  it.each(["mailleur", "conformite", "enChef", "renvoyer"] as const)(
+    "annulation du job dans « %s » : l'erreur remonte, ce n'est pas un verdict « à relire »",
+    async (role) => {
+      const d = depsFin([renvoi], {
+        [role]: vi.fn(async () => Promise.reject(new JobAnnuleError("job-1"))),
+      });
+      await expect(
+        apresEcriture(
+          suiviAvec(() => 0),
+          "t",
+          d,
+        ),
+      ).rejects.toBeInstanceOf(JobAnnuleError);
+    },
+  );
+
   it("lecture du registre en échec : relecture humaine (plafond non vérifiable)", async () => {
     const suivi = new SuiviEquipe(async () => Promise.reject(new Error("db")));
     const r = await apresEcriture(suivi, "t", depsFin([{ type: "publier" }]));
     expect(r).toMatchObject({ statut: "stop", issue: "relecture_humaine" });
+  });
+});
+
+describe("vérification web et plafond de l'équipe (AUD-L5b-6)", () => {
+  const ALLUME = { CONTENU_VERIFICATION_WEB_ELARGIE: "true", CONTENT_GEN_BLOG_CLAUDE: "true" };
+  const suivi = (redactionUsd: number, verificationUsd: number, env: Record<string, string>) => {
+    const lire = cumulRedaction(
+      "guide_pilier",
+      async () => redactionUsd + verificationUsd,
+      async () => redactionUsd,
+      env,
+    );
+    return new SuiviEquipe(lire);
+  };
+  const finir = (s: SuiviEquipe) => apresEcriture(s, "t", depsFin([{ type: "publier" }]));
+
+  it("la vérification web ne déclenche pas le plafond de l'équipe", async () => {
+    expect(await finir(suivi(2.4, 0.9, ALLUME))).toMatchObject({ statut: "publier" });
+  });
+
+  it("3 $ de rédaction seule arrêtent toujours l'équipe", async () => {
+    expect(await finir(suivi(PLAFOND_JOB_USD, 0, ALLUME))).toMatchObject({
+      statut: "stop",
+      issue: "plafond",
+    });
+  });
+
+  it("éteint : le plafond compte tout, comme avant", async () => {
+    expect(await finir(suivi(2.4, 0.9, {}))).toMatchObject({ statut: "stop", issue: "plafond" });
   });
 });

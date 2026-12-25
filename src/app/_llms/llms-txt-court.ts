@@ -1,6 +1,7 @@
 // Construction du texte de /llms.txt, partagée par la route publique et l'écran de lecture de la console.
 // Extrait de `src/app/llms.txt/route.ts` sans changer la sortie.
 
+import { sansDateDeCreation } from "@/lib/identite-sans-date-creation";
 import {
   ACCESSIBILITE_LLMS,
   anglaisServi,
@@ -14,6 +15,7 @@ import {
   parOuCommencerLlms,
 } from "@/app/_llms/faits-communs";
 import {
+  ligneCartographieLlms,
   ligneGlossaireLlms,
   ligneObservatoireLlms,
   offresLlms,
@@ -25,6 +27,7 @@ import { GUIDE_IA_PAGES } from "@/content/guide-ia";
 import { DEDUCTION_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { FOUNDER } from "@/lib/brand";
+import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { EN_BREF_APPORTEURS } from "@/content/recrutement/en-bref-apporteurs";
 import { SITE_URL } from "@/lib/seo";
@@ -45,6 +48,7 @@ import {
   hubsTypePourLlms,
   sectionCollaborateursLlms,
 } from "@/app/_llms/collaborateurs";
+import { mentionSituationsLlms, situationsPourLlms } from "@/app/_llms/situations";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -90,6 +94,7 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
           // Les conditions exactes de la garantie, puis la page des tarifs.
           ligneConditionsLlms(SITE_URL),
           ligneTarifsLlms(SITE_URL),
+          ligneCartographieLlms(SITE_URL),
         ]
       : []),
     ...autourDeLaJournee.map((o) => `- [${o.nom}](${o.url}): ${o.definition}`),
@@ -100,10 +105,13 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
   const ligneAvis = avisEnLigne
     ? `- [Avis clients](${SITE_URL}/fr/avis): chaque avis est déposé par un client puis contrôlé à la main avant publication ; les avis positifs comme négatifs sont publiés. Règles de contrôle : [Comment nous contrôlons les avis](${SITE_URL}/fr/avis/charte). Flux RSS : ${SITE_URL}/fr/avis/feed.xml.\n`
     : "";
-  // Les cas concrets sont éteints (retrait du 2026-11-08) : la ligne ne revient qu'avec l'interrupteur.
-  const ligneCasConcrets = CAS_CONCRETS_AFFICHES
-    ? `- [Cas concrets](${SITE_URL}/fr/cas-concrets): exemples de missions.\n`
-    : "";
+  // Les ANCIENS cas restent éteints (retrait du 2026-11-08). La ligne suit aussi la clé du hub 2027, dont les pages
+  // sont des exemples types : ne jamais les annoncer comme des missions réalisées.
+  // Les pages de situation y sont comptées ; leur liste est dans `/llms-full.txt` (ce fichier-ci est plafonné).
+  const ligneCasConcrets =
+    CAS_CONCRETS_AFFICHES || casConcretsAllumes()
+      ? `- [Cas concrets](${SITE_URL}/fr/cas-concrets): exemples types de tâches préparées par l'IA, non tirés de clients réels.${mentionSituationsLlms(await situationsPourLlms())}\n`
+      : "";
 
   // Vidéos : la section et son plan du site n'existent que s'il y a des vidéos publiées.
   const videosListe = auFormatNorme(sectionVideosLlms(videos, SITE_URL));
@@ -134,7 +142,7 @@ ${ligneGlossaireLlms(SITE_URL)}
 ${ligneCasConcrets}${ligneAvis}
 ## Qui sommes-nous, contact
 
-- [À propos](${SITE_URL}/fr/a-propos): Axion-IA.com, start-up française, et sa façon de travailler.
+- [À propos](${SITE_URL}/fr/a-propos): Axion-IA.com, ${sansDateDeCreation() ? "son équipe" : "entreprise française,"} et sa façon de travailler.
 - [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.
 ${ligneMentionsLegalesLlms(SITE_URL)}
 - [Contact](${SITE_URL}/fr/contact): ${COORDONNEES_PUBLIQUES.contactEmail}.
@@ -144,11 +152,11 @@ ${ligneMentionsLegalesLlms(SITE_URL)}
 ${sectionCollaborateurs}${sectionBlog}${sectionVideos}
 ## Optional
 
-- [Version complète](${SITE_URL}/llms-full.txt): réponses développées, conditions de la garantie, glossaire, FAQ, galerie.
+- [Version complète](${SITE_URL}/llms-full.txt): réponses développées, conditions de la garantie, glossaire, FAQ, galerie, versions texte (Markdown).
 - [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA.com face aux autres options.
 ${ligneObservatoireLlms(SITE_URL)}
 - [Rejoindre l'équipe Axion-IA.com](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
-- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0, hors logos et images à droits réservés. Attribution : « Axion IA SAS, CC BY 4.0 ». Logo Axion-IA.com et images à droits réservés : tous droits réservés.
+- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0, hors logos et images à droits réservés ; les images faites par IA n'annoncent aucune licence. Attribution : « Axion-IA.com, CC BY 4.0 ». Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé.
 - [Plan du site](${SITE_URL}/sitemap-index.xml): tous les plans du site.
 - [Plan de la base de connaissances](${SITE_URL}/sitemap-knowledge.xml): fiches publiées, datées.
 - [Plan des images](${SITE_URL}/sitemaps/images-fr.xml): images du site, version française.

@@ -1,0 +1,109 @@
+{
+  "id": "SP-46",
+  "requete_principale": "remplacer une absence au ménage",
+  "titre_question": "L'IA peut-elle aider à remplacer une absence au ménage ?",
+  "meta_description": "Comment remplacer une absence au ménage à domicile avec l'IA : créneau à reprendre, personnes disponibles et client prévenu. Exemple fictif.",
+  "reponse_directe": "L'IA aide à remplacer une absence au ménage à domicile en listant les personnes qui ont indiqué être disponibles sur le créneau à reprendre. Axion-IA.com met en place cette liste avec les TPE et les PME ; la coordinatrice choisit qui solliciter.",
+  "definition": "Remplacer une absence au ménage à domicile consiste à trouver, pour un créneau prévu chez un client, une personne disponible qui accepte de le reprendre.",
+  "intertitres": {
+    "gain": "Voir qui peut reprendre le créneau",
+    "demonstration": "Un créneau du matin à reprendre",
+    "situation": "Les appels en cascade à sept heures",
+    "moyen": "De l'absence au client prévenu",
+    "conditions": "Ce que les disponibilités ne disent pas",
+    "validation": "La coordinatrice choisit qui solliciter",
+    "questions": "Vos questions sur les créneaux à reprendre"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA croise le créneau avec les disponibilités indiquées, liste les personnes possibles et prépare les messages à relire.",
+  "demonstration": {
+    "entree": [
+      "14 septembre, 7 h.",
+      "Créneau à reprendre : M. Girard, 9 h à 11 h, absence signalée.",
+      "Disponibilités indiquées : Inès 8 h à 12 h, Sarah 9 h à 13 h.",
+      "Lucie a indiqué 14 h à 17 h."
+    ],
+    "traitement": [
+      "Disponibilité couvrant 9 h à 11 h : « Peut être sollicitée ».",
+      "Sinon : « Hors créneau »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : qui peut reprendre le créneau du 14 septembre",
+      "colonnes": ["Personne", "Disponibilité", "Créneau", "État"],
+      "lignes": [
+        ["Inès", "8 h à 12 h", "9 h à 11 h", "Peut être sollicitée"],
+        ["Lucie", "14 h à 17 h", "9 h à 11 h", "Hors créneau"],
+        ["Sarah", "9 h à 13 h", "9 h à 11 h", "Peut être sollicitée"]
+      ]
+    },
+    "lecture": "Inès et Sarah ont indiqué un horaire qui couvre le créneau. La coordinatrice choisit qui appeler, puis prévient M. Girard une fois l'accord de cette personne obtenu."
+  },
+  "prerequis": [
+    "Les disponibilités que chaque personne indique, tenues à jour chaque semaine.",
+    "Le planning des créneaux chez les clients dans un seul outil.",
+    "Une coordinatrice joignable le matin pour choisir et confirmer."
+  ],
+  "limites": [
+    "Une disponibilité notée la semaine passée peut être dépassée : rien n'est acquis avant la réponse.",
+    "Le trajet entre deux adresses n'est pas toujours connu, et peut rendre un remplacement impraticable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment la liste des disponibles est-elle établie ?",
+      "reponse": "La liste des disponibles vient des horaires que chaque personne a indiqués, comparés au créneau à reprendre. Elle est présentée dans l'ordre alphabétique, sans note ni classement. La coordinatrice ajoute ce qu'elle sait : la distance, les habitudes du client, les clés à récupérer."
+    },
+    {
+      "question": "Quand le client est-il prévenu du changement ?",
+      "reponse": "Le client est prévenu après l'accord de la personne qui reprend le créneau. Un message est préparé avec l'heure et le prénom, puis la coordinatrice le relit et l'envoie, ou appelle. Aucune annonce ne part tant que le remplacement n'est pas confirmé."
+    },
+    {
+      "question": "Que faire quand personne n'est disponible ?",
+      "reponse": "Quand personne n'est disponible, la liste reste vide et le dit clairement. La coordinatrice peut proposer au client un autre jour ou un autre horaire, avec un message préparé. Le créneau reste visible dans la semaine jusqu'à ce qu'une solution soit convenue."
+    },
+    {
+      "question": "Faut-il une application pour les intervenantes ?",
+      "reponse": "Non, une application n'est pas nécessaire pour commencer. Les disponibilités peuvent être recueillies par message ou par téléphone, puis notées dans un tableau partagé. Le choix d'un outil se fait après quelques semaines, quand vous savez quelles informations changent le plus souvent."
+    },
+    {
+      "question": "Comment le remplaçant connaît-il les consignes du domicile ?",
+      "reponse": "Le remplaçant reçoit les consignes du domicile notées sur la fiche du client : accès, produits, pièces à faire. La coordinatrice relit cette fiche avant de la transmettre. Une consigne périmée se corrige à ce moment, avant que la personne ne parte chez le client."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Créneau fictif de 9 h à 11 h à reprendre, mis en couleur ; Inès et Sarah sont disponibles.",
+    "legende": "Données fictives : deux personnes peuvent reprendre le créneau.",
+    "lignes": [
+      ["À reprendre", "9-11 h"],
+      ["Inès", "8-12 h"],
+      ["Sarah", "9-13 h"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les absences au ménage à domicile reprises par une personne disponible",
+    "resume_court": "Quand une absence est signalée, les personnes disponibles sur le créneau sont listées pour la coordinatrice.",
+    "ce_que_ca_change": "La coordinatrice voit tout de suite qui peut être sollicité, au lieu d'appeler l'équipe entière. Le client est prévenu une fois la reprise convenue.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Une absence est signalée à sept heures. La coordinatrice appelle les collègues l'une après l'autre, certaines ne répondent pas, et M. Girard, dont le ménage est prévu à neuf heures, ne sait pas si quelqu'un viendra.",
+    "moyen": "Les disponibilités indiquées sont comparées au créneau à reprendre. La liste des personnes possibles s'affiche, puis les messages sont préparés pour relecture.",
+    "etapes": [
+      "Chacune indique ses disponibilités",
+      "La liste est mise en place",
+      "La coordinatrice choisit et demande",
+      "Le client est prévenu après accord"
+    ],
+    "validation_humaine": "La coordinatrice choisit qui solliciter, puis prévient le client après accord de la personne.",
+    "formation_associee": "Votre équipe apprend à reprendre un créneau à partir des disponibilités.",
+    "secteurs": ["services à la personne", "ménage"]
+  },
+  "a_verifier_droit": null
+}

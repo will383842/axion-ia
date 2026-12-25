@@ -197,9 +197,15 @@ async function detourer(buf: Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
-/** Extrait le logo Axion-IA du lockup `public/email/axion-qualiopi-lockup.png` (seule la moitié logo est utilisée). */
+/** Extrait le logo Axion-IA du lockup `private/qualiopi-attente-certificat/email/axion-qualiopi-lockup.png` (seule la moitié logo est utilisée). */
 async function decouperLockup() {
-  const src = join(RACINE, "public", "email", "axion-qualiopi-lockup.png");
+  const src = join(
+    RACINE,
+    "private",
+    "qualiopi-attente-certificat",
+    "email",
+    "axion-qualiopi-lockup.png",
+  );
   const { width = 1536, height = 1024 } = await sharp(src).metadata();
 
   const logo = await detourer(

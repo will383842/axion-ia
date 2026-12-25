@@ -68,6 +68,7 @@ import {
   completerLeadVsl,
 } from "@/features/commercial-application/lead-vsl-actions";
 import { fichierPublicExiste, lireTranscription, videoDisponible } from "@/lib/lp/video-disponible";
+import { pageACreerNouvelle } from "@/lib/refonte/cles-a-creer";
 
 export const revalidate = 3600;
 
@@ -119,6 +120,23 @@ export default async function Page({ params }: Props) {
       ? { src: VSL_VIDEO_FICHIERS.sousTitres }
       : undefined;
   const transcription = sousTitres ? lireTranscription(VSL_VIDEO_FICHIERS.sousTitres) : [];
+
+  // Refonte 2027 (présentation seule) : nouveau corps si la clé « apporteur-video » vaut « nouvelle », ou en aperçu
+  // admin. Mêmes données, mêmes actions, mêmes îles client ; métadonnées inchangées. L'ancien rendu suit, intact.
+  if (await pageACreerNouvelle("apporteur-video", locale)) {
+    const { CorpsVideo2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsVideo2027
+        film={film}
+        sousTitres={sousTitres}
+        transcription={transcription}
+        commission={commission}
+        faq={faq}
+        capturer={capturerLeadVsl}
+        completer={completerLeadVsl}
+      />
+    );
+  }
 
   return (
     <TunnelFacebookShell sousTitre="Apporteurs d'affaires">

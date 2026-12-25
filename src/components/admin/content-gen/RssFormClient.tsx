@@ -3,10 +3,12 @@
 
 import { useState, useTransition } from "react";
 import { AdminFormError } from "@/components/admin/ui/AdminFormError";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { RSS_LANGUAGE_DEFAULT, RSS_VERTICALE_OPTIONS } from "./rss-verticale-options";
 
 interface Props {
-  action: (formData: FormData) => Promise<void>;
+  /** Renvoie `{ ok:false, message }` pour un refus (jamais d'erreur levée attendue). */
+  action: (formData: FormData) => Promise<ResultatAction | void>;
 }
 
 export function RssFormClient({ action }: Props): React.ReactElement {
@@ -19,7 +21,8 @@ export function RssFormClient({ action }: Props): React.ReactElement {
     setError(null);
     startTransition(async () => {
       try {
-        await action(fd);
+        const r = await action(fd);
+        if (r && !r.ok) setError(r.message);
       } catch (err: unknown) {
         // NEXT_REDIRECT est une erreur spéciale — ne pas l'intercepter
         if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;
@@ -32,8 +35,8 @@ export function RssFormClient({ action }: Props): React.ReactElement {
         ) {
           throw err;
         }
-        const msg = err instanceof Error ? err.message : "Une erreur inattendue est survenue.";
-        setError(msg);
+        // Le texte d'une erreur levée est masqué en production : message fixe, saisie conservée.
+        setError("L'opération a échoué. Réessayez ; votre saisie est conservée.");
       }
     });
   }
@@ -124,8 +127,13 @@ export function RssFormClient({ action }: Props): React.ReactElement {
       </div>
       <div className="admin-field">
         <label className="admin-label">
-          <input type="checkbox" name="autoPublish" /> Publication auto si score ≥ seuil
+          <input type="checkbox" name="autoPublish" /> Publication auto
         </label>
+        <p className="admin-meta">
+          Ne publie rien seule : la mise en ligne d&apos;une actualité dépend du réglage général des
+          actualités (publication automatique), de la note minimale et de l&apos;autorisation de
+          publier sans relecture. Sinon, l&apos;article attend en relecture.
+        </p>
       </div>
       <div className="admin-field">
         <label className="admin-label">

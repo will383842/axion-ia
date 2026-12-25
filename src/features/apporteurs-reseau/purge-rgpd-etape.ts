@@ -1,5 +1,5 @@
 // PR N (#2464 pt 6) : l'étape « purge-rgpd » du passage quotidien. Son propre fichier (plan § 0.5).
-// Le 1er du mois (jour de Paris), et seulement si `APPORTEURS_PURGE_RGPD` vaut « essai » ou « appliquer ».
+// Le 1er du mois (jour de Paris). La variable `APPORTEURS_PURGE_RGPD` n'a plus d'effet : l'étape ne fait rien.
 import { modePurgeRgpd, purgerDonneesApporteurs } from "./purge-rgpd";
 
 /** Le jour du mois à Paris. */

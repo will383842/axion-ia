@@ -8,6 +8,7 @@
  *
  * Complément Caddy facultatif : si `EXPLORATION_CADDY_LOG` désigne un fichier lisible, ses
  * dernières lignes (bornées) sont analysées avec vérification DNS inverse. Absent : section vide.
+ * Absent en production (Caddy n'est pas sur le chemin du site) : voir `verification-cloudflare.ts`.
  * Journaux : des nombres seulement, jamais une IP, une URL ou un chemin.
  */
 import { open } from "node:fs/promises";
@@ -76,6 +77,18 @@ export async function tacheExploration(
       issue: "saute",
       motif: c.raison,
       anormal: !c.raison.startsWith("Jeton ou zone"),
+    };
+  }
+  // Rien d'exploitable : écrire effacerait le dernier relevé par un faux « zéro passage ».
+  if (c.jours.length === 0) {
+    return {
+      tache: "exploration",
+      issue: "saute",
+      motif:
+        c.incomplets > 0
+          ? "Réponses de Cloudflare tronquées : aucun jour complet."
+          : "Cloudflare ne rend aucun passage de robot.",
+      anormal: true,
     };
   }
   const chemin = env["EXPLORATION_CADDY_LOG"];

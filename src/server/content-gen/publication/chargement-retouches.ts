@@ -23,6 +23,7 @@ import { controlerSurfacePublication, resumerViolations } from "../quality/barri
 import { financementPublicAutoriseAujourdhui } from "../quality/doctrine-check";
 import { countWords } from "../shared/meta-length";
 import { texteDuCorps } from "../shared/sources-et-chapo";
+import { CLE_RETOUCHE_CHARGEE_LE } from "./marqueur-retouche";
 
 export const PLAFOND_ENTREES = 60;
 export const PLAFOND_TEXTE = 200_000;
@@ -57,12 +58,6 @@ export const entreeSchema = z.object({
 });
 export const entreesSchema = z.array(entreeSchema).max(PLAFOND_ENTREES);
 export type EntreeRetouche = z.infer<typeof entreeSchema>;
-
-/**
- * Marqueur posé dans `outputJsonRaw` par une retouche (date ISO du chargement) : la console s'en sert
- * pour afficher « retouchée le… ». Il ne change ni la publication ni le statut.
- */
-export const CLE_RETOUCHE_CHARGEE_LE = "retoucheChargeeLe";
 
 /** Retour des actions serveur : Next.js masque les erreurs lancées en production, on renvoie le message. */
 export type ResultatChargement =
@@ -180,6 +175,8 @@ export interface DepsChargement {
   acteur?: string;
   /** Horloge injectable (tests). */
   maintenant?: () => Date;
+  /** Rend les sujets réservés par les jobs des fiches écartées (hors transaction). */
+  libererSujets?: (jobIds: ReadonlyArray<string>) => Promise<void>;
 }
 
 export function lireEntrees(brut: unknown): EntreeRetouche[] {
@@ -249,21 +246,42 @@ export function fusionnerRetouche(
   return { fusion, avertissements };
 }
 
-/** Détail du doublon si la retouche CHANGE le titre pour un titre déjà pris ; `null` sinon (échec ouvert). */
+/**
+ * Détail du doublon si la retouche CHANGE le titre pour un titre déjà pris (corpus publié ou en file, puis
+ * titres des entrées précédentes du MÊME lot) ; `null` sinon. Base de comparaison en panne : échec ouvert,
+ * mais signalé par un avertissement (jamais passé sous silence).
+ */
 async function doublonDuNouveauTitre(
   db: LectureChargement,
   e: EntreeRetouche,
   fiche: FicheLue,
-): Promise<string | null> {
+  titresDuLot: ReadonlyMap<string, string>,
+): Promise<{ doublon: string | null; avertissement: string | null }> {
   const titre = e.titre?.trim() ?? "";
-  if (titre.length === 0 || !db.corpusDoublons) return null;
+  const rien = { doublon: null, avertissement: null };
+  if (titre.length === 0) return rien;
   const actuel = estObjet(fiche.job.outputJsonRaw) ? fiche.job.outputJsonRaw["title"] : undefined;
-  if (e.titre === actuel) return null;
+  if (e.titre === actuel) return rien;
+  const duLot: ContenuExistant[] = [];
+  for (const [id, t] of titresDuLot) {
+    if (id !== e.id) duLot.push({ titre: t, slug: "", source: "en_file" });
+  }
+  const dansLeLot = detecterDoublonSujet({ titre }, duLot)?.detail ?? null;
+  if (dansLeLot !== null)
+    return { doublon: `${dansLeLot} (autre entrée de ce chargement)`, avertissement: null };
+  if (!db.corpusDoublons) return rien;
   try {
     const corpus = await db.corpusDoublons(fiche.jobId);
-    return detecterDoublonSujet({ titre }, corpus)?.detail ?? null;
+    return {
+      doublon: detecterDoublonSujet({ titre }, corpus)?.detail ?? null,
+      avertissement: null,
+    };
   } catch {
-    return null;
+    return {
+      doublon: null,
+      avertissement:
+        "contrôle de doublon de titre non effectué (base de comparaison indisponible) : à vérifier soi-même",
+    };
   }
 }
 
@@ -273,6 +291,7 @@ async function evaluer(
   fiche: FicheLue | undefined,
   publies: Set<string | null>,
   vues: Set<string>,
+  titresDuLot: Map<string, string> = new Map(),
 ): Promise<LigneApercu> {
   const refus = (probleme: string): LigneApercu => ({
     id: e.id,
@@ -310,8 +329,9 @@ async function evaluer(
   // Course possible avec une publication en cours : le verrou porte sur `review_queue`, pas sur le job ;
   // une publication déjà lancée peut avoir lu l'ancien texte (l'Article, une fois créé, refuse ensuite).
   const { fusion, avertissements } = fusionnerRetouche(fiche.job.outputJsonRaw, e);
-  const doublon = await doublonDuNouveauTitre(db, e, fiche);
+  const { doublon, avertissement } = await doublonDuNouveauTitre(db, e, fiche, titresDuLot);
   if (doublon !== null) return refus(`doublon : ${doublon}`);
+  if (avertissement !== null) avertissements.push(avertissement);
   const violations = controlerSurfacePublication(fusion, {
     actualite: fiche.job.contentType === "blog_from_rss",
     financementPublicAutorise: financementPublicAutoriseAujourdhui(),
@@ -324,6 +344,8 @@ async function evaluer(
       "fiche déjà relue par un humain : le worker ne rejoue ni fact-check ni gardes liens/chiffres sur ce texte, à relire soi-même",
     );
   }
+  const titreRetenu = e.titre?.trim() ?? "";
+  if (titreRetenu.length > 0) titresDuLot.set(e.id, titreRetenu);
   return ok("remplacer le texte", avertissements);
 }
 
@@ -352,7 +374,10 @@ async function evaluerTout(db: LectureChargement, entrees: EntreeRetouche[]) {
   const publies = new Set(articles.map((a) => a.generatedByJobId));
   const vues = new Set<string>();
   const lignes: LigneApercu[] = [];
-  for (const e of entrees) lignes.push(await evaluer(db, e, parId.get(e.id), publies, vues));
+  const titresDuLot = new Map<string, string>();
+  for (const e of entrees) {
+    lignes.push(await evaluer(db, e, parId.get(e.id), publies, vues, titresDuLot));
+  }
   return { lignes, parId };
 }
 
@@ -380,7 +405,7 @@ export async function appliquerRetouches(
   deps: DepsChargement = {},
 ): Promise<BilanChargement> {
   const entrees = lireEntrees(brut);
-  const { lignes } = await evaluerTout(db, entrees);
+  const { lignes, parId: fichesLues } = await evaluerTout(db, entrees);
   // Le corpus des publiés est lu UNE fois ici, avant toute transaction (sinon la lecture, faite par le
   // prisma global, pourrait dépasser le délai de la transaction interactive).
   if (entrees.some((e) => e.titre !== undefined)) {
@@ -437,6 +462,14 @@ export async function appliquerRetouches(
         await deps.journal?.(e.id, ligne.action);
       } catch {
         // Le journal ne défait jamais une écriture déjà faite.
+      }
+      const jobId = fichesLues.get(e.id)?.jobId;
+      if (ligne.action === "écarter" && jobId) {
+        try {
+          await deps.libererSujets?.([jobId]);
+        } catch {
+          // Même règle : l'écartement est acquis.
+        }
       }
     }
   }

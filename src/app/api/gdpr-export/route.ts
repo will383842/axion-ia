@@ -41,11 +41,15 @@ import { exportKbDataForEmail } from "@/lib/knowledge/rgpd-export";
 import { exportChatDataForEmail } from "@/lib/rgpd-export-chat";
 import {
   exporterArriveesRendezVousPour,
+  exporterDemandesRendezVousPour,
   exporterDossierClientPour,
   NOTICE_EXCLUSIONS_DOSSIER,
 } from "@/lib/rgpd-dossier-client";
 import { exporterReseauApporteurPour } from "@/lib/rgpd-reseau-apporteur";
-import { exporterDemandesGardePour } from "@/server/equipe/demandes/export-client";
+import {
+  exporterAppelsPour,
+  exporterDemandesGardePour,
+} from "@/server/equipe/demandes/export-client";
 import { exporterGuideReseauPour } from "@/lib/rgpd-guide-reseau";
 import { exporterFormateurIndependantPour } from "@/lib/rgpd-formateur-independant";
 import { exporterAvisPour } from "@/lib/rgpd-avis";
@@ -293,15 +297,31 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
   const arriveesRendezVous = arriveesLues ?? [];
 
+  // Ce qu'elle a écrit dans le formulaire de rendez-vous (entreprise, « un mot », porte), déchiffré.
+  const demandesLues = await exporterDemandesRendezVousPour(email);
+  if (demandesLues === null) {
+    avertissements.push(
+      "demandesRendezVous : lecture impossible au moment de l'export — cette rubrique peut être incomplète.",
+    );
+  }
+  const demandesRendezVous = demandesLues ?? [];
+
   // Page « Recevoir le guide » (lot S2) : le contact laissé depuis un réseau, prénom déchiffré.
   const guideReseau = await exporterGuideReseauPour(email);
   avertissements.push(...guideReseau.avertissements);
 
   // RGPD C3 : ce que le régime « garde » des demandes écrit sur la personne (heure de l'appel déclaré, e-mail
-  // témoin, créneau, « rien reçu »). Ni vérification, ni dérogation, ni apporteur : notes internes et tiers.
+  // témoin, créneau ; les colonnes « témoin » et « rien reçu » sont des données anciennes, plus écrites). Ni vérification, ni dérogation, ni apporteur : notes internes et tiers.
   const demandesGarde = await ouAvertir(
     "demandesGarde",
     exporterDemandesGardePour(submissions.map((s) => s.id)),
+  );
+
+  // Régime « appel » : ses demandes et les déclarations d'appel qui la concernent (date, moyen, suite, motif,
+  // personne jointe, note). Ni l'apporteur, ni `saisi_par`, ni le contrôle : notes internes et tiers.
+  const demandesAppel = await ouAvertir(
+    "demandesAppel",
+    exporterAppelsPour(submissions.map((s) => s.id)),
   );
 
   // Réseau d'apporteurs (2026-10-05) : le dossier de l'apporteur, ou qui a présenté la personne.
@@ -716,10 +736,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     dossierClient,
     /** Page et canal d'arrivée de vos rendez-vous, si vous avez accepté le cookie de provenance. */
     arriveesRendezVous,
+    /** Ce que vous avez écrit dans le formulaire de rendez-vous : entreprise, « un mot », porte. */
+    demandesRendezVous,
     guideReseau: { contacts: guideReseau.contacts, origines: guideReseau.origines },
     reseauApporteurs,
     /** Le suivi de vos demandes écrites depuis la page d'un collaborateur (dates d'appel, créneau, réponses). */
     demandesGarde,
+    /** Vos demandes au régime « appel » et les déclarations d'appel qui les concernent. */
+    demandesAppel,
     /** Votre fiche « Équipe » (page demandée depuis l'espace apporteur), si vous en avez une. */
     fichesEquipe,
     /** L'historique de vos photos (états, motifs, dates), sans les fichiers. */

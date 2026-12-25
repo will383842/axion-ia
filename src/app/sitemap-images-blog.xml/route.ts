@@ -17,6 +17,8 @@
 //
 // Fail-soft + stub-safe (ADR 0026) : XML vide valide si DB absente / build stub.
 
+import type { Prisma } from "../../../prisma/generated/client";
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { prisma } from "@/lib/prisma";
 import {
   SitemapDbIndisponibleError,
@@ -32,6 +34,9 @@ import { slugsCasNonConformes } from "@/server/content-gen/quality/controle-cas-
 import { SITE_URL } from "@/lib/seo";
 import { urlIllustrationArticle } from "@/lib/seo/illustration-article";
 import { escapeXml } from "@/lib/xml";
+import { estUrlPhotoUnsplash, photoAffichable } from "@/lib/images/photo-unsplash";
+import { sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
+import { URLS_PAR_PAGE, decoupageActif, nombreDePages } from "@/lib/seo/sitemap-decoupage";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 3600;
@@ -42,12 +47,31 @@ interface Row {
   category: { slug: string } | null;
   featuredImage: string | null;
   featuredImageAltFr: string | null;
+  featuredImagePhotographerName: string | null;
+  featuredImagePhotographerUrl: string | null;
   publishedAt: Date | null;
   templateVariant: string | null;
   translations: Array<{ slug: string; title: string; updatedAt: Date }>;
 }
 
-async function fetchArticles(): Promise<Row[]> {
+/**
+ * Découpage (P-sitemap-5) : les plus anciens d'abord, pour qu'une nouveauté ne fasse sauter aucune
+ * adresse d'une page à l'autre. Éteint : les 1 000 plus récents, comme avant.
+ */
+function ordreEtTranche(page: number): {
+  orderBy: Prisma.ArticleOrderByWithRelationInput[];
+  skip?: number;
+  take: number;
+} {
+  if (!decoupageActif()) return { orderBy: [{ publishedAt: "desc" }], take: MAX_URLS };
+  return {
+    orderBy: [{ publishedAt: "asc" }, { id: "asc" }],
+    skip: (page - 1) * URLS_PAR_PAGE,
+    take: URLS_PAR_PAGE,
+  };
+}
+
+async function fetchArticles(page: number): Promise<Row[]> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return [];
   try {
     return await prisma.article.findMany({
@@ -58,6 +82,8 @@ async function fetchArticles(): Promise<Row[]> {
         category: { select: { slug: true } },
         featuredImage: true,
         featuredImageAltFr: true,
+        featuredImagePhotographerName: true,
+        featuredImagePhotographerUrl: true,
         publishedAt: true,
         templateVariant: true,
         translations: {
@@ -66,8 +92,7 @@ async function fetchArticles(): Promise<Row[]> {
           take: 1,
         },
       },
-      orderBy: { publishedAt: "desc" },
-      take: MAX_URLS,
+      ...ordreEtTranche(page),
     });
   } catch (err) {
     // Panne ≠ « aucune image » : la route répond 503 (jamais un plan vide en 200).
@@ -119,6 +144,8 @@ interface LigneActualite {
   updatedAt: Date;
   article: {
     featuredImage: string | null;
+    featuredImagePhotographerName: string | null;
+    featuredImagePhotographerUrl: string | null;
     publishedAt: Date | null;
     category: { slug: string } | null;
   };
@@ -148,6 +175,8 @@ async function fetchActualites(): Promise<LigneActualite[]> {
         article: {
           select: {
             featuredImage: true,
+            featuredImagePhotographerName: true,
+            featuredImagePhotographerUrl: true,
             publishedAt: true,
             category: { select: { slug: true } },
           },
@@ -159,6 +188,18 @@ async function fetchActualites(): Promise<LigneActualite[]> {
   } catch {
     return [];
   }
+}
+
+/**
+ * L'image d'en-tête est-elle sur la page ? Une photo Unsplash l'est seulement avec un crédit
+ * complet (`photoAffichable`) ; toute autre image (chemin local, autre hôte) ne change pas.
+ */
+function photoDeLaPage(
+  src: string | null,
+  credit: { nom: string | null; url: string | null },
+): boolean {
+  if (!src) return false;
+  return !estUrlPhotoUnsplash(src) || photoAffichable(src, credit);
 }
 
 function blocUrl(pageUrl: string, lastmod: string, imageUrl: string): string {
@@ -173,10 +214,25 @@ function blocUrl(pageUrl: string, lastmod: string, imageUrl: string): string {
   </url>`;
 }
 
-export async function GET(): Promise<Response> {
+/** Nombre de pages du plan, pour l'index. Panne de base → `SitemapDbIndisponibleError`. */
+export async function compterPagesImagesBlog(): Promise<number> {
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return 1;
+  try {
+    return nombreDePages(await prisma.article.count({ where: { ...ARTICLE_PLAN_BLOG_WHERE } }));
+  } catch (err) {
+    if (!estPanneBase(err)) throw err;
+    throw new SitemapDbIndisponibleError("images-blog");
+  }
+}
+
+export async function GET(req?: Request): Promise<Response> {
+  return repondreImagesBlog(1, req);
+}
+
+export async function repondreImagesBlog(page: number, req?: Request): Promise<Response> {
   let rows: Awaited<ReturnType<typeof fetchArticles>>;
   try {
-    rows = await fetchArticles();
+    rows = await fetchArticles(page);
   } catch (err) {
     if (err instanceof SitemapDbIndisponibleError) {
       console.error(`[sitemap-images-blog] ${err.message} — réponse 503`);
@@ -184,11 +240,14 @@ export async function GET(): Promise<Response> {
     }
     throw err;
   }
-  const actualites = await fetchActualites();
+  if (page > 1 && rows.length === 0) return new Response("Not Found", { status: 404 });
+  // Les actualités (fenêtre de 90 jours) restent en page 1.
+  const actualites = page === 1 ? await fetchActualites() : [];
   const casMasques = await slugsCasNonConformes();
   const urlBlocks: string[] = [];
 
-  for (const a of rows) {
+  // Une photo cachée de la banque : comme sans photo, on déclare l'illustration.
+  for (const a of rows.map(sansPhotoCachee)) {
     const tr = a.translations[0];
     if (!tr?.slug) continue;
     if (!articleEstAuPlanBlog(tr.slug, casMasques)) continue;
@@ -196,8 +255,12 @@ export async function GET(): Promise<Response> {
     const pageUrl = `${SITE_URL}/fr/${segment}/${tr.slug}`;
     // Ancien article : sa photo. Nouvel article (sans photo) : l'illustration de sa rubrique,
     // la même que l'en-tête, l'og:image et le JSON-LD (une seule image par article, audit M1).
-    const imageUrl = a.featuredImage
-      ? absoluteImage(a.featuredImage)
+    // F122 : une photo Unsplash sans crédit complet n'est pas sur la page : on déclare l'illustration.
+    const imageUrl = photoDeLaPage(a.featuredImage, {
+      nom: a.featuredImagePhotographerName,
+      url: a.featuredImagePhotographerUrl,
+    })
+      ? absoluteImage(a.featuredImage as string)
       : absoluteImage(urlIllustrationArticle(a.category?.slug));
     const lastmod = (tr.updatedAt ?? a.publishedAt ?? new Date(0)).toISOString();
 
@@ -206,8 +269,13 @@ export async function GET(): Promise<Response> {
 
   for (const t of actualites) {
     if (!t.slug || t.slug.includes("/")) continue;
-    const a = t.article;
-    const imageUrl = absoluteImage(a.featuredImage ?? urlIllustrationArticle(a.category?.slug));
+    const a = sansPhotoCachee(t.article);
+    const imageUrl = photoDeLaPage(a.featuredImage, {
+      nom: a.featuredImagePhotographerName,
+      url: a.featuredImagePhotographerUrl,
+    })
+      ? absoluteImage(a.featuredImage as string)
+      : absoluteImage(urlIllustrationArticle(a.category?.slug));
     const lastmod = (t.updatedAt ?? a.publishedAt ?? new Date(0)).toISOString();
     urlBlocks.push(blocUrl(`${SITE_URL}/fr/actualites/${t.slug}`, lastmod, imageUrl));
   }
@@ -221,10 +289,8 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
   });
 }

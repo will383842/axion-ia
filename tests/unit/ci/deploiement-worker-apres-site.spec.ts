@@ -9,7 +9,7 @@
  *     repos < POST < attente ;
  *   · l'étape « repos » est celle du site (fermée en cas de doute, 20 min, aucun POST) ;
  *   · l'attente du worker ne lit jamais `.logs` ni `.output` (le journal Coolify recopie des secrets) ;
- *   · `notify` lit le résultat du worker ; warm / lhci / indexnow n'en dépendent pas.
+ *   · `notify` lit le résultat du worker ; warm / indexnow n'en dépendent pas (lhci est sorti dans lighthouse-prod.yml).
  *
  * Mutations qui rougissent : remettre le POST du worker dans `deploy` ; retirer
  * `echo "site_fini=true"` ; `always()` à la place de `!cancelled()` ; inverser l'ordre des étapes.
@@ -184,8 +184,8 @@ describe("D8b · notify et jobs aval", () => {
     expect(job("deploy_worker")).toContain("coolify-diagnose.yml -f action=dump-state");
   });
 
-  it("warm, lhci et indexnow ne dépendent pas de deploy_worker", () => {
-    for (const nom of ["warm", "lhci", "indexnow"]) {
+  it("warm et indexnow ne dépendent pas de deploy_worker", () => {
+    for (const nom of ["warm", "indexnow"]) {
       expect(job(nom), nom).not.toBe("");
       expect(job(nom), nom).not.toContain("deploy_worker");
     }

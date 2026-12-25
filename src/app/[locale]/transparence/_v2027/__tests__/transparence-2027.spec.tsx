@@ -35,6 +35,7 @@ function rendu(): string {
 const apo = (x: string) => x.replace(/'/g, "’");
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -97,10 +98,10 @@ describe("rendu du corps", () => {
     );
     expect(h2.slice(0, 5)).toEqual([
       "Étiquette de transparence",
-      "Qui fait quoi",
+      "Qui fait quoi : l’IA ou l’équipe",
       "Vos données et vos droits",
-      "Ce que nous ne faisons pas",
-      "Questions sur l’IA et vos données",
+      "Nos engagements sur l’IA",
+      "Questions sur l’IA",
     ]);
   });
 
@@ -109,19 +110,21 @@ describe("rendu du corps", () => {
   });
 
   it("jamais « conforme à l'AI Act », aucun nom de modèle ou d'éditeur, aucun jargon interne, fondateur non signé", () => {
-    const t = texteDe(rendu());
+    const brut = texteDe(rendu());
+    // Le pied de production de la maquette nomme le responsable de la page : le contenu éditorial reste non signé.
+    const t = brut.replace(/Rédigé par l’équipe[\s\S]*?Qui est derrière/, "");
+    expect(brut).toContain("sous la responsabilité de Williams Jullin");
     expect(t).not.toMatch(
-      /conforme à|OpenAI|GPT|Perplexity|Sonar|Hetzner|SSOT|ADR|system prompt|générateurs/i,
+      /conforme à|OpenAI|GPT|Perplexity|Sonar|Hetzner|SSOT|\bADR\b|system prompt|générateurs/i,
     );
     expect(t).not.toMatch(/article\s*(?:26|52|53)|FRIA|downstream/i);
     expect(t).not.toMatch(/Williams|Jullin/);
     expect(t).toContain("article 50");
   });
 
-  it("la relecture humaine est dite non systématique, deux fois (note et FAQ)", () => {
+  it("la relecture humaine est dite non systématique (FAQ)", () => {
     const t = texteDe(rendu()).replace(/\s+/g, " ");
     expect(t).toContain("n’est pas systématique");
-    expect(t).toContain("Pas systématiquement.");
   });
 
   it("les phrases sur les données personnelles viennent de textesPagesIa (suivent l'annonce des rendez-vous)", () => {
@@ -177,12 +180,12 @@ describe("rendu du corps", () => {
     expect(html).not.toContain('href="/fr/transparence"');
   });
 
-  it("la FAQ visible est exactement le FAQPage (5 questions, même texte)", () => {
+  it("la FAQ visible est exactement le FAQPage (4 questions, même texte)", () => {
     const html = rendu();
     const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
       (m) => texteDe(m[1]!).replace(/\s+/g, " ").trim(),
     );
-    expect(visibles).toHaveLength(5);
+    expect(visibles).toHaveLength(4);
     const faq = [
       ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
     ]

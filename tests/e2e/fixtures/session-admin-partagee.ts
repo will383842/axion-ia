@@ -89,7 +89,12 @@ function cheminDuCache(email: string, prefixe: string): string {
   return join(tmpdir(), "axion-e2e-session", `${cle}.json`);
 }
 
-const AGE_MAX_MS = 20 * 60 * 1000;
+// 60 min, pas 20 : la borne doit dépasser la plus longue suite (étape « Playwright suite » : 28 min).
+// À 20 min, la session posée par `chauffe-serveur` périmait EN COURS de suite : les quatre workers
+// retombaient ensemble sur le formulaire, où un code TOTP ne se rejoue pas (anti-rejeu), et les
+// `beforeEach` expiraient à 90 s (run 51026564508, tranche 7 : session posée à 10:52:11, premier
+// `CredentialsSignin` à 11:12:25). Un fichier périmé reste écarté par la vérification de `loginAsAdmin`.
+const AGE_MAX_MS = 60 * 60 * 1000;
 
 export function lireSessionPartagee(email: string, prefixe: string): CookieSession | null {
   const chemin = cheminDuCache(email, prefixe);

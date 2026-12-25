@@ -1,0 +1,225 @@
+{
+  "slug": "developper-son-entreprise-sans-embaucher",
+  "requete_principale": "grandir sans embaucher",
+  "titre_question": "Grandir sans embaucher : que faire ?",
+  "meta_description": "Grandir sans embaucher tout de suite : comparez le travail promis aux heures disponibles, supprimez les ressaisies et les retours, puis décidez.",
+  "reponse_directe": "Pour grandir sans embaucher tout de suite, commencez par comparer, semaine par semaine, le travail promis aux heures disponibles. Retirez ensuite les ressaisies, les retours et les attentes. Axion-IA.com aide les TPE et les PME à le faire avec l'IA ; vous décidez.",
+  "definition": "Grandir sans embaucher, c'est absorber une hausse d'activité avec l'équipe en place, grâce à une meilleure répartition du travail et à moins de tâches refaites.",
+  "intro": "Les demandes arrivent et l'équipe est déjà pleine. Vous hésitez entre refuser, faire attendre et recruter sans être sûr que le travail durera. En attendant, les soirées s'allongent et les erreurs reviennent.\n\nAvant de publier une annonce, regardez où partent les heures. Certaines servent à retaper, rappeler, attendre ou repasser chez un client. Les retrouver ne règle pas tout, mais éclaire la décision d'embaucher.",
+  "signaux": [
+    "Vous acceptez une commande sans savoir qui pourra la faire, ni quand.",
+    "Vous voyez la même information recopiée d'un message à un logiciel, puis sur une feuille.",
+    "Vous interrompez l'équipe pour répondre à des clients qui veulent seulement savoir où en est leur demande.",
+    "Vous renvoyez quelqu'un terminer un travail parce qu'une pièce manquait.",
+    "Vous pensez embaucher depuis des mois, sans chiffres pour trancher."
+  ],
+  "parties": [
+    {
+      "intertitre": "Mesurer ce que l'équipe peut encore prendre",
+      "texte": "Une impression de débordement ne dit pas quand la place manque. Notez les heures réellement disponibles, congés déduits, puis le travail déjà promis. Comparez les deux avant de donner une date.\n\nRegardez aussi les moments creux. Une semaine chargée suivie d'une semaine calme se traite parfois en déplaçant du travail. Une surcharge qui dure appelle une autre réponse, peut-être un recrutement.",
+      "cas": [
+        {
+          "id": "PI-32",
+          "slug": "accepter-une-commande-en-sachant-qui-fera",
+          "phrase": "Vous testez la nouvelle commande face aux heures libres et voyez la première date possible, avec les compétences qui manquent avant de répondre."
+        },
+        {
+          "id": "SP-50",
+          "slug": "plan-de-charge-des-equipes-et-independants",
+          "phrase": "En agence, vous voyez la charge de chaque personne sur tous les projets, assez tôt pour déplacer du travail ou appeler un indépendant."
+        },
+        {
+          "id": "CV-54",
+          "slug": "sachez-quand-renforcer-l-accueil",
+          "phrase": "En comptant appels et messages heure par heure, vous repérez les vrais pics, ajustez les présences avec l'équipe et jugez si une embauche est utile."
+        }
+      ]
+    },
+    {
+      "intertitre": "Supprimer les ressaisies et les appels de suivi",
+      "texte": "Chaque information recopiée prend du temps et ouvre la porte à une erreur. Suivez une commande du premier message à la livraison et comptez le nombre de personnes qui la réécrivent.\n\nFaites de même avec les appels. Si les clients demandent souvent où en est leur dossier, prévenez-les aux étapes utiles. Les cas délicats restent traités de vive voix.",
+      "cas": [
+        {
+          "id": "NV-31",
+          "slug": "saisissez-chaque-commande-seule-fois-servez-mieux",
+          "phrase": "Vous transformez chaque commande reçue en projet à contrôler, sans la retaper, et vos assistantes retrouvent de la place pour répondre aux clients."
+        },
+        {
+          "id": "CV-40",
+          "slug": "tenez-le-client-informe-sans-appel",
+          "phrase": "Vos clients reçoivent un message aux étapes clés que vous choisissez, et votre standard traite moins d'appels qui demandent seulement des nouvelles."
+        }
+      ]
+    },
+    {
+      "intertitre": "Finir du premier coup et sans attente",
+      "texte": "Un retour chez le client, un véhicule bloqué ou une équipe qui attend du matériel occupent du monde sans faire avancer les commandes. Notez chaque cas avec sa cause pendant quelques semaines.\n\nClassez ensuite ces causes. Une liste de préparation, un tableau des pièces ou un planning commun peuvent suffire à traiter la plus fréquente.",
+      "cas": [
+        {
+          "id": "NV-26",
+          "slug": "prenez-plus-de-chantiers-finissant-pose-fois",
+          "phrase": "Poseur, vous préparez un métré avec photos et une liste de chargement la veille, pour limiter les secondes visites et libérer vos équipes."
+        },
+        {
+          "id": "MC-01",
+          "slug": "vehicules-sortis-plus-vite-pieces-suivies",
+          "phrase": "Au garage, vous voyez quelles pièces sont commandées, reçues ou en retard, et vous organisez l'ordre de passage des véhicules en conséquence."
+        },
+        {
+          "id": "SP-01",
+          "slug": "planning-des-equipes-et-materiel-entre-chantiers",
+          "phrase": "Dans le bâtiment, vous placez équipes et matériel sur un planning commun et repérez les conflits entre chantiers avant le jour prévu."
+        }
+      ]
+    },
+    {
+      "intertitre": "Remplir les véhicules et les places disponibles",
+      "texte": "Grandir consiste aussi à mieux utiliser ce que vous payez déjà : un véhicule, une heure de rendez-vous, une place dans une salle. Repérez ce qui reste vide et pourquoi.\n\nLa cause peut être un rappel oublié, une réservation mal notée ou une annonce trop large. Choisissez une seule cause, corrigez-la, puis regardez le résultat avec l'équipe.",
+      "cas": [
+        {
+          "id": "MC-27",
+          "slug": "courses-reservees-affectees-standard-allege",
+          "phrase": "Flotte de taxis, vous réservez, affectez et suivez chaque course dans un même outil, pour soulager le standard et mieux occuper vos véhicules."
+        },
+        {
+          "id": "MC-32",
+          "slug": "eleves-heures-conduite-parcours-suivis",
+          "phrase": "Auto-école, vous suivez heures, pièces et paiements de chaque élève, avec des rappels qui aident à remplir les plannings des moniteurs."
+        },
+        {
+          "id": "SA-11",
+          "slug": "agenda-reglement-et-rappels-praticien-seul",
+          "phrase": "Praticien seul, vous proposez la réservation en ligne, le rappel la veille et le règlement en séance, sans payer un secrétariat extérieur."
+        },
+        {
+          "id": "OR-11",
+          "slug": "formations-membres-inscriptions-et-bilan-suivis",
+          "phrase": "Organisation professionnelle, vous suivez inscriptions, rappels et bilan de chaque formation, et voyez quelles actions rapportent de l'argent et lesquelles en coûtent."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Placer une commande de plus dans le planning",
+    "entree": "Un atelier fictif reçoit une commande de 60 heures, demandée pour la fin de la semaine 3. Le travail peut être partagé entre les semaines et l'équipe.",
+    "tableau": {
+      "titre": "Exemple fictif : heures libres d'un atelier sur quatre semaines",
+      "colonnes": ["Semaine", "Heures disponibles", "Heures promises", "Heures libres"],
+      "lignes": [
+        ["1", "140", "130", "10"],
+        ["2", "105", "100", "5"],
+        ["3", "140", "110", "30"],
+        ["4", "140", "80", "60"]
+      ]
+    },
+    "lecture": "À la fin de la semaine 3, l'atelier dispose de 45 heures libres : il en manque 15. La commande peut être terminée pendant la semaine 4. Le dirigeant peut proposer cette date, faire aider l'équipe ou refuser."
+  },
+  "premier_pas": "Lundi, tracez quatre semaines sur une feuille. Pour chacune, inscrivez les heures de présence, retirez les congés et les tâches fixes, puis notez le travail déjà promis. La différence montre la place qui reste.\n\nDemandez ensuite à l'équipe quelle tâche elle refait le plus souvent. Choisissez-en une seule. Notez pendant deux semaines quand elle revient, qui s'en occupe et pourquoi.",
+  "limites": [
+    "L'IA ne fabrique pas d'heures : quand la surcharge dure malgré une meilleure organisation, il faut refuser, sous-traiter ou recruter.",
+    "L'IA ne décide ni des horaires ni d'une embauche ; vous tranchez avec votre équipe, puis avec votre expert-comptable pour le coût.",
+    "L'IA calcule sur les durées qu'on lui donne : des estimations trop courtes font promettre des dates impossibles à tenir.",
+    "Une place libre ne se remplit que si des clients la demandent : l'organisation ne remplace pas la recherche de commandes."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "À partir de quand une surcharge de travail justifie-t-elle de recruter ?",
+      "reponse": "Recruter se discute quand la surcharge dure plusieurs semaines, une fois les congés, les pointes de saison et le travail refait mis à part. Listez les compétences qui manquent. Comparez le recrutement à la sous-traitance ou à un report. Demandez à votre expert-comptable ce que votre activité peut supporter."
+    },
+    {
+      "question": "Quelle tâche confier à l'IA en premier ?",
+      "reponse": "Confiez d'abord à l'IA une tâche fréquente, simple à vérifier et qui suit toujours à peu près le même chemin, comme la préparation d'une commande à partir d'un message. Gardez une personne pour contrôler le résultat. Évitez de commencer par les cas rares ou délicats."
+    },
+    {
+      "question": "Comment éviter d'épuiser l'équipe en prenant plus de travail ?",
+      "reponse": "Fixez avec l'équipe une limite de charge qui laisse de la place aux imprévus, et comparez chaque nouvelle demande à cette limite. Demandez régulièrement ce qui bloque. Quand le plan déborde, déplacez une date ou faites-vous aider. Ne comptez pas sur les soirées pour combler l'écart."
+    },
+    {
+      "question": "Que dire à un bon client quand le planning est plein ?",
+      "reponse": "Annoncez au client la première date que vous pouvez réellement tenir, avant d'accepter. Proposez si possible une livraison en deux parties, en commençant par ce qui lui est le plus utile. Expliquez ce qui dépend de lui, comme une validation ou une pièce à fournir. Confirmez par écrit."
+    },
+    {
+      "question": "Un tableur suffit-il pour suivre la charge de l'équipe ?",
+      "reponse": "Une feuille ou un tableur suffit pour mesurer les heures libres et noter le travail refait. Vérifiez ensuite ce que vos outils actuels savent déjà faire. Un achat se discute quand vous connaissez précisément le blocage à lever et la personne qui tiendra les informations à jour."
+    },
+    {
+      "question": "L'équipe doit-elle changer toutes ses habitudes d'un coup ?",
+      "reponse": "Changez une seule habitude à la fois, sur la tâche qui gêne le plus. Expliquez à quoi sert la nouvelle façon de faire et ce qui sera mesuré. Laissez l'équipe signaler les cas qui ne rentrent pas dans le cadre. Gardez ce qui fonctionne déjà bien."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif des heures libres d'un atelier sur quatre semaines ; la semaine 4 offre le plus de place.",
+    "legende": "Exemple type : vérifier les heures libres avant d'accepter une commande.",
+    "lignes": [
+      ["Semaine 1", "10 h"],
+      ["Semaine 2", "5 h"],
+      ["Semaine 3", "30 h"],
+      ["Semaine 4", "60 h"]
+    ],
+    "decisive": 3
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-40",
+      "slug": "tenez-le-client-informe-sans-appel"
+    },
+    {
+      "code": "NV-31",
+      "slug": "saisissez-chaque-commande-seule-fois-servez-mieux"
+    },
+    {
+      "code": "NV-26",
+      "slug": "prenez-plus-de-chantiers-finissant-pose-fois"
+    },
+    {
+      "code": "PI-32",
+      "slug": "accepter-une-commande-en-sachant-qui-fera"
+    },
+    {
+      "code": "MC-32",
+      "slug": "eleves-heures-conduite-parcours-suivis"
+    },
+    {
+      "code": "MC-27",
+      "slug": "courses-reservees-affectees-standard-allege"
+    },
+    {
+      "code": "CV-54",
+      "slug": "sachez-quand-renforcer-l-accueil"
+    },
+    {
+      "code": "SP-50",
+      "slug": "plan-de-charge-des-equipes-et-independants"
+    },
+    {
+      "code": "SA-11",
+      "slug": "agenda-reglement-et-rappels-praticien-seul"
+    },
+    {
+      "code": "SP-01",
+      "slug": "planning-des-equipes-et-materiel-entre-chantiers"
+    },
+    {
+      "code": "MC-01",
+      "slug": "vehicules-sortis-plus-vite-pieces-suivies"
+    },
+    {
+      "code": "OR-11",
+      "slug": "formations-membres-inscriptions-et-bilan-suivis"
+    },
+    {
+      "code": "NV-27",
+      "slug": "absorbez-plus-activite-au-bureau-sans-embaucher"
+    },
+    {
+      "code": "NV-38",
+      "slug": "ouvrez-second-site-sans-doubler-equipe-bureau"
+    },
+    {
+      "code": "NV-19",
+      "slug": "facturez-plus-heures-meme-equipe-allegez-charges"
+    }
+  ]
+}

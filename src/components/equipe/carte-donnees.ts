@@ -1,4 +1,5 @@
 import { REGIONS } from "@/content/regions";
+import { lieuDuDepartement } from "@/lib/equipe/lieu-departement";
 import { COLLECTIVITES_OUTRE_MER, type CodeCollectivite } from "./outre-mer-donnees";
 import {
   HAUTEUR_CARTE,
@@ -39,6 +40,11 @@ export interface Amas {
   lieux: Readonly<Record<string, string>>;
   /** Centre du groupe sur la carte (ou dans l'encart). */
   centre: PointCarte;
+  /**
+   * Position RÉELLE de chaque personne de la métropole (slug → repère du tracé), avant le regroupement : le zoom
+   * de la carte de référence s'en sert pour scinder un groupe de villes voisines. Vide en outre-mer.
+   */
+  positions: Readonly<Record<string, PointCarte>>;
   personnes: ReadonlyArray<FichePublique>;
   /** Positions de la couronne (relatives au centre) ; `null` au-delà de `COURONNE_MAX` : point « +N ». */
   decalages: PointCarte[] | null;
@@ -146,7 +152,7 @@ export function preparerCarte(
     const cleVille = `${p.dep || "x"}-${slugifier(p.ville) || "departement"}`;
     const villes_ = parRegion.get(reg.cle) ?? new Map();
     const v = villes_.get(cleVille) ?? {
-      libelle: p.ville || `Département ${p.dep}`,
+      libelle: p.ville || lieuDuDepartement(p.dep) || "Autres localisations",
       ancre: `equipe-ville-${cleVille}`,
       personnes: [],
     };
@@ -205,7 +211,8 @@ export function preparerCarte(
           ? `equipe-region-${regionCleDe(premier)}`
           : "equipe-liste";
     const lieuDe = (p: Place) =>
-      p.ville || (p.outreMer ? (regionDe.get(p.outreMer)?.libelle ?? "") : `département ${p.dep}`);
+      p.ville ||
+      (p.outreMer ? (regionDe.get(p.outreMer)?.libelle ?? "") : (lieuDuDepartement(p.dep) ?? ""));
     return [
       {
         ancre,
@@ -215,6 +222,7 @@ export function preparerCarte(
             : (regionDe.get(premier.dep)?.libelle ?? lieuDe(premier)),
         lieux: Object.fromEntries(g.ps.map((p) => [p.f.slug, lieuDe(p)])),
         centre,
+        positions: Object.fromEntries(g.ps.flatMap((p) => (p.pos ? [[p.f.slug, p.pos]] : []))),
         personnes: g.ps.map((p) => p.f),
         decalages: decalagesCouronne(
           g.ps.length,

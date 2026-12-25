@@ -1,148 +1,224 @@
 /**
- * Fiche secteur v2027 (`/fr/secteurs/<slug>`) : composant SERVEUR, aucun JavaScript client. Source : maquette
- * maquette-secteur.html (exemple BTP) et fiches/*.html. Le texte « En bref » est VISIBLE partout (norme N12) :
- * plus de repliable au téléphone. Aucun chiffre de la matrice ; cinq tâches variées, jamais le trio.
+ * Fiche secteur v2027 (`/fr/secteurs/<slug>`) : composant SERVEUR. Source : maquette 27-secteurs/maquette-secteur.html
+ * (exemple BTP, état du 19/12/2026) et fiches/*.html. Ordre : tâches, avant/après, vocabulaire, prix, Bras droit IA,
+ * FAQ, autres secteurs. Le prix, la phrase de remboursement, la condition et la phrase du Bras droit IA sont LUS de leurs sources.
  */
+import Link from "next/link";
+
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
-import { Faq } from "@/components/pages-2027/socle/Faq";
-import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
-import { Section } from "@/components/pages-2027/socle/Section";
-import { Titre } from "@/components/pages-2027/socle/Titre";
+import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
 
 import {
-  ActionsHeros,
-  AppelFinal,
-  AutresSecteurs,
+  AppelNuit,
   AvantApres,
-  BrasDroit,
+  BarreCollee,
+  BullesFaq,
   CarteTache,
-  Credits,
-  Feuille,
-  Lexique,
-  LienFleche,
-  MiseAJour,
+  H2,
   OffreJournee,
-  Photo,
-} from "./commun";
-import { SECTEURS_2027, type Secteur2027 } from "./contenu-2027";
-import { Icone } from "./icones";
-import { jsonLdSecteur } from "./jsonld-2027";
+  Prod,
+  QuestionsReponses,
+  ponctuation,
+  urlSecteur,
+} from "./blocs";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 
-/** Texte citable de la fiche : la phrase d'ancrage du secteur, puis la réponse directe (≤ 40 mots, norme N10). */
+import { Feuille } from "./commun";
+import { HerosSecteur } from "./HerosSecteur";
+import { SECTEURS_2027, TITRES_FICHE, type Secteur2027 } from "./contenu-2027";
+import { Fleche, Icone } from "./icones";
+import { jsonLdSecteur } from "./jsonld-2027";
+import { T } from "./typo";
+
+/** Titre « Le vocabulaire du BTP, tel quel » : article et nom court de chaque métier. */
+const VOCABULAIRE: Readonly<Record<string, readonly [string, string]>> = {
+  comptabilite_finance: ["de la ", "comptabilité"],
+  btp_immobilier: ["du ", "BTP"],
+  restauration_hotellerie: ["de la ", "restauration"],
+  sante_medecine: ["de la ", "santé"],
+  juridique: ["du ", "droit"],
+  commerce_retail: ["du ", "commerce"],
+  industrie_logistique: ["de l’", "industrie"],
+  artisanat_services: ["de l’", "artisanat"],
+  rh_recrutement: ["des ", "RH"],
+  collectivites_public: ["des ", "collectivités"],
+};
+
+/** Texte citable de la fiche (« En bref »), visible sous le H1 à toutes les largeurs. */
 export const enBrefSecteur = (s: Secteur2027): string => s.reponse;
 
 export function CorpsSecteur2027({ slug }: { slug: string }) {
   const s = SECTEURS_2027.find((x) => x.slug === slug);
   if (!s) return null;
   const autres = SECTEURS_2027.filter((x) => x.slug !== s.slug);
-  const fil = [
-    { nom: "Accueil", href: "/" },
-    { nom: "Secteurs", href: "/secteurs" },
-    { nom: s.label, href: `/secteurs/${s.slug}` },
-  ];
+  const titres = TITRES_FICHE[s.slug];
+  const [artMots, motsAccent] = VOCABULAIRE[s.slug] ?? ["de votre ", "métier"];
   return (
     <CadrePage2027 cle="secteur">
       <Feuille />
+      <FeuillePage2027 cle="secteur-fiche" />
       <div className="sc-pg">
-        <Section fond="mocha" etiquette="hero-heading">
-          <div className="sc-hero sombre">
-            <div>
-              <FilAriane items={fil} />
-              <span className="sc-pastille">
-                <span className="pp">
-                  <Icone id={s.pic} />
-                </span>
-                Secteur · {s.label}
-              </span>
-              <Titre niveau={1} id="hero-heading" texte={s.h1} />
-              <p className="sc-bref" data-en-bref>
-                {enBrefSecteur(s)}
-              </p>
-              <ActionsHeros
-                depuis={`secteur-${s.slug}`}
-                lien={{ href: "#taches", texte: "Voir les tâches ↓" }}
-                ancre
-              />
+        <HerosSecteur s={s} />
+
+        <section className="band" id="taches" aria-labelledby="t-t">
+          <div className="in">
+            <H2 id="t-t" avant="Ce que vous ne refaites plus " accent="de zéro" />
+            <ul className="sc-tk q5 sc-car" aria-label="Tâches préparées par l’IA pour ce secteur">
+              {s.taches.map((t, i) => (
+                <CarteTache
+                  key={t.titre}
+                  rang={i}
+                  icone={t.icone}
+                  numero={i + 1}
+                  titre={t.titre}
+                  avant={t.avant}
+                  apres={t.apres}
+                />
+              ))}
+            </ul>
+            <div className="m-v" aria-hidden="true">
+              Faites défiler →
             </div>
-            <figure className="sc-ph">
-              <Photo slug={s.slug} taille={1200} alt={s.alt} priorite />
-              <figcaption>
-                Photo d’illustration :{" "}
-                <a href={s.credit.href} rel="nofollow noopener" target="_blank">
-                  {s.credit.nom}, Unsplash
-                </a>
-              </figcaption>
-            </figure>
           </div>
-        </Section>
+        </section>
 
-        <Section id="taches" etiquette="t-t">
-          <Titre
-            niveau={2}
-            id="t-t"
-            texte={{ avant: "Ce que l’IA prépare chez ", accent: "vous" }}
-          />
-          <p className="sc-nul">Et tout ce que vous voulez automatiser ou confier à l’IA.</p>
-          <ul
-            tabIndex={0}
-            className="sc-tk q5 sc-car"
-            aria-label="Tâches préparées par l’IA pour ce secteur"
-          >
-            {s.taches.map((t, i) => (
-              <CarteTache
-                key={t.titre}
-                icone={t.icone}
-                surtitre="Tâche"
-                numero={i + 1}
-                titre={t.titre}
-                avant={t.avant}
-                apres={t.apres}
+        <section className="band sable" id="avant-apres" aria-labelledby="t-ap">
+          <div className="in">
+            {titres ? (
+              <H2
+                id="t-ap"
+                avant={titres.apresAvant[0]}
+                accent={titres.apresAvant[1]}
+                apres={titres.apresAvant[2]}
               />
-            ))}
-          </ul>
-          <div className="m-v" aria-hidden="true">
-            Faites défiler →
+            ) : (
+              <H2 id="t-ap" avant="Ce qui change, en un coup d’" accent="œil" />
+            )}
+            <AvantApres avant={s.avant} apres={s.apres} />
           </div>
-        </Section>
+        </section>
 
-        <Section fond="sable" id="vos-mots" etiquette="t-l">
-          <Titre niveau={2} id="t-l" texte={{ avant: "Vos mots, ", accent: "pas du jargon" }} />
-          <Lexique mots={s.lexique} />
-        </Section>
-
-        <Section id="avant-apres" etiquette="t-ap">
-          <Titre
-            niveau={2}
-            id="t-ap"
-            texte={{ avant: "Ce qui change, ", accent: "en un coup d’œil" }}
-          />
-          <AvantApres avant={s.avant} apres={s.apres} />
-        </Section>
-
-        <OffreJournee avecEquipe />
-        <BrasDroit />
-
-        <Section fond="mocha" id="faq" etiquette="t-f">
-          <Titre niveau={2} id="t-f" texte={{ avant: "Vos ", accent: "questions" }} />
-          <div className="sc-faq">
-            <Faq id={`faq-${s.slug}`} questions={s.faq.map((x) => ({ q: x.q, r: x.r }))} />
+        <section className="band sc-2c" id="vos-mots" aria-labelledby="t-l">
+          <div className="in">
+            <H2
+              id="t-l"
+              avant={titres ? titres.mots[0] : `Le vocabulaire ${artMots}`}
+              accent={titres ? titres.mots[1] : motsAccent}
+              apres={titres ? titres.mots[2] : ", tel quel"}
+            />
+            <ul className="sc-lex">
+              {s.lexique.map((m) => (
+                <li key={m}>
+                  <T>{m}</T>
+                </li>
+              ))}
+            </ul>
           </div>
-        </Section>
+        </section>
 
-        <Section fond="sable" id="autres" etiquette="t-a">
-          <Titre niveau={2} id="t-a" texte={{ avant: "Les autres ", accent: "secteurs" }} />
-          <AutresSecteurs secteurs={autres} />
-          <p className="sc-nul">
-            <LienFleche href="/secteurs">Voir les {SECTEURS_2027.length} secteurs</LienFleche>
-          </p>
-          <MiseAJour />
-        </Section>
+        <OffreJournee />
 
-        <AppelFinal depuis={`secteur-${s.slug}-final`} />
-        <Credits secteurs={[s]} />
+        <section className="band mocha" id="bras-droit" aria-labelledby="t-b">
+          <div className="in">
+            <div className="sc-bd">
+              <div>
+                <H2 id="t-b" avant="Après la journée, le temps gagné " accent="continue" />
+                <details className="sc-plus sans-lib" data-m>
+                  <summary>Le Bras droit IA</summary>
+                  <p data-bd>
+                    <T>{ponctuation(BRAS_DROIT_IA.ligne)}</T>
+                  </p>
+                  <p>De nouveaux outils s’ajoutent au fil du temps.</p>
+                </details>
+              </div>
+              <div className="vis">
+                <SvgBrasDroit />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="band mocha sc-2c" id="faq" aria-labelledby="t-f">
+          <div className="in">
+            <H2 id="t-f" avant="Vos " accent="questions" apres={` sur l’IA dans ${s.dans}`} />
+            <BullesFaq />
+            <div className="sc-r">
+              <QuestionsReponses questions={s.faq} />
+            </div>
+          </div>
+        </section>
+
+        <section className="band sable serre sc-2c" id="autres" aria-labelledby="t-a">
+          <div className="in">
+            <H2 id="t-a" avant="L’IA dans les autres " accent="secteurs" />
+            <div className="sc-r">
+              <ul className="sc-pills">
+                {autres.map((o) => (
+                  <li key={o.slug}>
+                    <Link href={urlSecteur(o.slug)} prefetch={false}>
+                      <span className="sf-vig" aria-hidden="true">
+                        <Icone id={o.pic} />
+                      </span>
+                      <span>
+                        <T>{o.label}</T>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="sc-nul">
+                <Link className="lien-fl" href="/fr/secteurs" prefetch={false}>
+                  Voir les {SECTEURS_2027.length} secteurs <Fleche />
+                </Link>
+              </p>
+              <Prod />
+            </div>
+          </div>
+        </section>
+
+        <AppelNuit depuis={`secteur-${s.slug}-final`} />
+        <BarreCollee depuis={`secteur-${s.slug}-collee`} />
       </div>
       <JsonLd graphe={jsonLdSecteur(s)} />
     </CadrePage2027>
+  );
+}
+
+function SvgBrasDroit() {
+  return (
+    <svg viewBox="0 0 320 300" role="presentation" aria-hidden="true" focusable="false">
+      <rect x="30" y="224" width="260" height="46" rx="10" fill="var(--color-pep-safran)" />
+      <rect x="48" y="238" width="90" height="10" rx="5" fill="var(--color-ink)" opacity=".5" />
+      <rect x="52" y="160" width="100" height="56" rx="10" fill="var(--color-mocha-fg)" />
+      <rect
+        x="168"
+        y="160"
+        width="100"
+        height="56"
+        rx="10"
+        fill="var(--color-terracotta-on-mocha)"
+      />
+      <rect x="100" y="96" width="100" height="56" rx="10" fill="var(--color-hm-corail-clair)" />
+      <g transform="rotate(8 236 56)">
+        <rect
+          x="196"
+          y="28"
+          width="90"
+          height="52"
+          rx="10"
+          fill="none"
+          stroke="var(--color-pep-safran)"
+          strokeWidth="4"
+          strokeDasharray="8 8"
+        />
+      </g>
+      <path
+        d="M236 20v16M228 28h16"
+        stroke="var(--color-pep-safran)"
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }

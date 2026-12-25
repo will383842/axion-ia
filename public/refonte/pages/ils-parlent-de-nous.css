@@ -2,13 +2,98 @@
  * « Ils parlent de nous » (hub et fiche), refonte 2027. Liée seulement si la version nouvelle est rendue.
  * Tout est sous `.p27` ; aucun hex ; texte ≥ 1rem ; images aux dimensions réelles (aucune déformation).
  */
+
+/* Héros brique : fil d'Ariane et anneau de focus lisibles sur la brique, chapeau à largeur de lecture. */
+.p27 .p27-sec--brique .p27-fil a {
+  color: inherit;
+}
+.p27 .p27-sec--brique :focus-visible,
+.p27 .p27-sec--mocha :focus-visible {
+  outline-color: var(--color-paper);
+}
+.p27 .p27-sec--brique [data-en-bref] {
+  max-width: 62ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+.p27 .p27-sec--brique .p27-h--1 {
+  max-width: 22ch;
+  margin-top: var(--s-2);
+  overflow-wrap: break-word;
+}
+/* Fiche : le titre du passage est long, donc plus petit que le grand titre du socle, mais toujours au-dessus des titres de section (`--fs-h2`). */
+.p27 #t-fiche {
+  font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
+}
+/* Bouton sur fond sombre : ivoire chaud, texte brique foncé (charte § 9) ; la brique sur mocha ne fait que 2,61:1. */
+.p27 .p27-sec--mocha .p27-btn,
+.p27 .ip-facade .p27-btn {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+}
+.p27 .p27-sec--mocha .p27-btn:hover,
+.p27 .ip-facade:hover .p27-btn {
+  background: var(--color-pep-peche);
+}
+@media (max-width: 599px) {
+  .p27 .p27-sec--mocha .p27-btn {
+    width: 100%;
+  }
+}
+
+/* Visuel du premier écran : sous le chapeau au téléphone, à droite sur ordinateur. */
+.p27 .ip-bulles {
+  display: block;
+  width: min(220px, 60%);
+  height: auto;
+  margin: var(--s-3) auto 0;
+}
+.p27 .ip-b1 {
+  fill: var(--color-pep-peche);
+}
+.p27 .ip-b2 {
+  fill: var(--color-pep-safran);
+}
+.p27 .ip-b1t,
+.p27 .ip-b2t {
+  fill: none;
+  stroke: var(--color-terracotta-deep);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .ip-b2t {
+  stroke: var(--color-ink);
+  stroke-width: 6;
+}
+@media (min-width: 900px) {
+  .p27 .p27-in:has(> .ip-bulles) {
+    position: relative;
+  }
+  .p27 .p27-in > *:has(~ .ip-bulles) {
+    max-width: calc(100% - 380px);
+  }
+  .p27 .p27-in > [data-en-bref]:has(~ .ip-bulles) {
+    max-width: min(62ch, 100% - 380px);
+  }
+  .p27 .ip-bulles {
+    position: absolute;
+    right: var(--gutter);
+    top: 50%;
+    width: 320px;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+}
+
+/* Filtres : des ancres vers les groupes */
 .p27 .ip-filtres ul {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-1);
   list-style: none;
   margin: 0;
-  padding: var(--s-2) 0;
+  padding: var(--s-3) 0 0;
 }
 .p27 .ip-filtres a {
   display: inline-flex;
@@ -16,31 +101,53 @@
   gap: 0.5rem;
   min-height: 48px;
   padding: 0 var(--s-2);
+  background: var(--color-paper);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   color: var(--color-fg);
   font-size: var(--fs-small);
+  font-weight: 600;
   text-decoration: none;
+}
+.p27 .ip-filtres a:hover {
+  border-color: var(--color-terracotta);
+}
+.p27 .ip-filtres b {
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Groupes et cartes */
+.p27 .ip-intro {
+  max-width: 62ch;
+  margin: calc(var(--s-2) * -1) 0 var(--s-3);
+  color: var(--color-fg-soft);
 }
 .p27 .ip-grille {
   display: grid;
   gap: var(--s-3);
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 768px) {
   .p27 .ip-grille {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (min-width: 1100px) {
   .p27 .ip-grille {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+/* Un seul passage : la carte prend une largeur de lecture, sans colonnes vides à côté. */
+.p27 .ip-grille:has(> .ip-card:only-child) {
+  grid-template-columns: minmax(0, 760px);
 }
 .p27 .ip-card {
   display: flex;
   flex-direction: column;
   gap: var(--s-1);
+  min-width: 0;
   padding: var(--s-3);
   background: var(--color-paper);
   border: 1px solid var(--color-border);
@@ -48,17 +155,22 @@
   scroll-margin-top: 6rem;
 }
 .p27 .ip-cap {
-  margin: 0;
+  margin: 0 0 var(--s-1);
 }
 .p27 .ip-cap img {
   display: block;
   width: 100%;
   height: auto;
+  border: 1px solid var(--color-border);
   border-radius: 12px;
 }
+.p27 .ip-cap--vid img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
 @media (max-width: 479px) {
-  /* Capture illisible au téléphone : le titre est écrit en texte juste dessous. */
-  .p27 .ip-card .ip-cap {
+  /* Capture d'un titre illisible au téléphone : le titre est écrit en texte juste dessous. Une vignette reste. */
+  .p27 .ip-card .ip-cap:not(.ip-cap--vid) {
     display: none;
   }
 }
@@ -68,43 +180,109 @@
   margin: 0;
   font-size: var(--fs-small);
 }
+.p27 .ip-meta b {
+  color: var(--color-terracotta-deep);
+}
 .p27 .ip-ver {
   color: var(--color-fg-muted);
 }
-.p27 .ip-t {
+/* Titre de carte : h3 du socle (police, taille, graisse) ; interligne et approche de la charte § 7 pour plusieurs lignes. */
+.p27 .ip-card .p27-h--3 {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: var(--fs-h3);
-  line-height: 1.25;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
 }
 .p27 .ip-cit {
-  margin: 0;
+  margin: 4px 0;
   padding-left: var(--s-2);
   border-left: 3px solid var(--color-terracotta);
-  font-size: var(--fs-small);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.0625rem;
+  line-height: 1.45;
 }
 .p27 .ip-spons {
-  font-weight: 600;
+  font-weight: 700;
 }
 .p27 .ip-card .p27-btn {
   margin-top: auto;
-  align-self: flex-start;
+  text-align: center;
 }
+.p27 .ip-card .ip-ver {
+  margin-bottom: var(--s-1);
+}
+
+/* Comment nous choisissons : trois cartes */
 .p27 .ip-choix {
   display: grid;
   gap: var(--s-2);
-  padding-left: var(--s-3);
+  list-style: none;
+  margin: 0 0 var(--s-3);
+  padding: 0;
 }
+@media (min-width: 900px) {
+  .p27 .ip-choix {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.p27 .ip-choix li {
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-terracotta);
+  border-radius: var(--radius-card);
+  font-size: var(--fs-small);
+}
+.p27 .ip-choix b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 1.125rem;
+}
+
+/* Liens dans le texte : visibles, cible de 44 px sans changer l'interligne */
+.p27 .ip-liens {
+  max-width: 62ch;
+  margin: 0;
+}
+.p27 .ip-liens a {
+  padding-block: 12px;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.p27 .ip-liens a:hover {
+  color: var(--color-terracotta);
+}
+
+/* Questions et transcription : cartes repliables du socle (`p27-faq`) ; ici, seulement les largeurs de lecture. */
 .p27 .ip-faq {
-  border-bottom: 1px solid var(--color-border);
-  padding: var(--s-2) 0;
+  max-width: 78ch;
 }
 .p27 .ip-faq summary {
-  cursor: pointer;
-  min-height: 48px;
-  font-weight: 600;
+  list-style: none;
 }
+.p27 .ip-faq summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .ip-faq .p27-rep {
+  max-width: 62ch;
+}
+
 /* Fiche */
+.p27 .ip-lecteur {
+  display: grid;
+  gap: var(--s-3);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .p27 .ip-lecteur {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: var(--s-4);
+  }
+}
 .p27 .ip-facade {
   display: grid;
   place-content: center;
@@ -118,29 +296,99 @@
   padding: var(--s-2);
   text-decoration: none;
 }
+/* Sans vignette : une bande basse avec le bouton, pas un grand rectangle vide. */
+.p27 .ip-facade[data-vignette="non"] {
+  aspect-ratio: auto;
+  min-height: 180px;
+}
+.p27 .ip-fiche {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
 .p27 .ip-fiche-dl {
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.25rem var(--s-2);
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem var(--s-2);
+  margin: 0;
   font-size: var(--fs-small);
 }
 .p27 .ip-fiche-dl dt {
-  font-weight: 600;
+  color: var(--color-fg-muted);
 }
 .p27 .ip-fiche-dl dd {
   margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 .p27 .ip-moments {
   display: grid;
   gap: var(--s-1);
-  padding-left: var(--s-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 78ch;
 }
 .p27 .ip-moments a {
-  display: inline-flex;
-  min-height: 48px;
+  display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-height: 52px;
+  padding: 10px var(--s-2);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  color: var(--color-fg);
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+.p27 .ip-moments a:hover {
+  border-color: var(--color-terracotta);
+}
+.p27 .ip-moments b {
+  flex: none;
+  min-width: 3.5rem;
+  padding: 2px 10px;
+  background: var(--color-mocha);
+  border-radius: var(--radius-pill);
+  color: var(--color-mocha-fg);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 .p27 .ip-transcription {
   white-space: pre-line;
+}
+
+/* À lire aussi (fiche) : deux liens vers d'autres passages réels, en contour (un seul bouton plein par écran) */
+.p27 .ip-lire {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@media (min-width: 768px) {
+  .p27 .ip-lire {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.p27 .ip-lire .p27-btn {
+  width: 100%;
+  height: 100%;
+  background: var(--color-paper);
+  border: 2px solid var(--color-terracotta);
+  color: var(--color-terracotta-deep);
+  text-align: center;
+  text-wrap: balance;
+}
+.p27 .ip-lire .p27-btn:hover {
+  background: var(--color-terracotta-soft);
+}
+
+/* Appel final : de l'air entre la phrase et le bouton */
+.p27 #t-appel ~ p {
+  margin: 0 0 var(--s-3);
 }

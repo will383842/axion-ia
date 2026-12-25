@@ -1,0 +1,110 @@
+{
+  "id": "ME-45",
+  "requete_principale": "pannes répétées en atelier",
+  "titre_question": "Comment repérer les pannes répétées en atelier avec l'IA ?",
+  "meta_description": "Repérer les pannes répétées en atelier avec l'IA : arrêts notés en quelques mots, entretiens rappelés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à repérer les pannes répétées en atelier en regroupant les arrêts notés par machine et en rappelant les entretiens prévus. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable de maintenance fixe les priorités.",
+  "definition": "Les pannes répétées en atelier sont des arrêts de même nature qui reviennent sur une même machine, et qu'un suivi daté permet de rapprocher.",
+  "intertitres": {
+    "gain": "Voir ce qui revient sur la même machine",
+    "demonstration": "Trois bourrages sur la même presse",
+    "situation": "Le cahier que personne n'avait ouvert",
+    "moyen": "De la note de l'opérateur au rappel",
+    "conditions": "Ce que les notes ne disent pas",
+    "validation": "Qui choisit la machine à traiter ?",
+    "questions": "Vos questions sur le suivi des arrêts"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe les arrêts par machine, rapproche les notes semblables et rappelle les entretiens prévus qui restent ouverts.",
+  "demonstration": {
+    "entree": [
+      "Date du jour : lundi 16 mars 2026.",
+      "Presse 2 : bourrage noté les 17 février, 3 mars et 12 mars.",
+      "Scie 1 : lame changée le 5 mars.",
+      "Entretiens : presse 2 prévu le 10 mars, non noté fait ; scie 1 le 25 mars."
+    ],
+    "traitement": [
+      "Trois arrêts semblables sur une machine signalent une panne répétée.",
+      "Une date passée sans mention « fait » est en retard."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : arrêts et entretiens d'un atelier mi-mars",
+      "colonnes": ["Machine", "Sujet", "Dates", "État"],
+      "lignes": [
+        ["Presse 2", "Bourrage", "17 février, 3 et 12 mars", "Panne répétée"],
+        ["Presse 2", "Entretien", "10 mars", "En retard"],
+        ["Scie 1", "Lame changée", "5 mars", "Noté"],
+        ["Scie 1", "Entretien", "25 mars", "À venir"]
+      ]
+    },
+    "lecture": "La presse 2 cumule trois bourrages en moins de quatre semaines et un entretien en retard de six jours : le responsable la regarde en premier."
+  },
+  "prerequis": [
+    "La liste des machines, avec un nom connu de tous.",
+    "Les entretiens prévus et leur date, repris de vos cahiers.",
+    "Un moyen simple de noter un arrêt près de la machine."
+  ],
+  "limites": [
+    "Un arrêt court que personne ne note reste invisible et fait paraître la machine plus fiable qu'elle ne l'est.",
+    "Deux opérateurs qui décrivent différemment le même défaut peuvent masquer une répétition à repérer.",
+    "Le suivi montre ce qui revient, sans expliquer seul la cause mécanique de la panne."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le suivi des arrêts de machine permet-il de prévoir la prochaine panne ?",
+      "reponse": "Non, le suivi des arrêts de machine ne prévoit pas la prochaine panne : il montre ce qui s'est déjà produit et les entretiens attendus. Une répétition attire l'attention sur une machine ou une pièce. Le technicien cherche ensuite la cause et décide s'il faut intervenir avant le prochain arrêt."
+    },
+    {
+      "question": "L'opérateur aura-t-il le temps de noter chaque arrêt ?",
+      "reponse": "L'opérateur a le temps de noter un arrêt si quelques mots suffisent : la machine, ce qui s'est passé et, au besoin, ce qui a relancé la production. Choisissez avec l'équipe un geste simple, près du poste. Les détails peuvent être complétés plus tard par la maintenance."
+    },
+    {
+      "question": "Comment savoir si un entretien a vraiment été fait ?",
+      "reponse": "Un entretien apparaît comme fait quand la personne qui l'a réalisé le note sur la ligne prévue. Sans cette mention, le rappel reste ouvert et passe en retard. La note ne prouve pas la qualité du travail : un contrôle sur la machine reste utile."
+    },
+    {
+      "question": "Peut-on reprendre les anciens cahiers de maintenance ?",
+      "reponse": "Oui, les anciens cahiers peuvent être repris, en photographiant les pages utiles puis en relisant les dates et les machines reconnues. Une écriture difficile produit des erreurs de lecture. Commencez par les machines qui arrêtent le plus la production, plutôt que par tout l'historique."
+    },
+    {
+      "question": "Que faire quand deux notes décrivent le même défaut différemment ?",
+      "reponse": "Deux notes différentes peuvent être regroupées quand elles parlent clairement de la même pièce ou du même symptôme. L'IA propose le rapprochement, et le responsable de maintenance le confirme ou le sépare. Une courte liste de défauts courants aide ensuite les opérateurs à employer les mêmes mots."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du suivi fictif : trois bourrages, mis en couleur, entretien de presse en retard, entretien de scie à venir.",
+    "legende": "Données fictives : trois bourrages sur la même presse.",
+    "lignes": [
+      ["Bourrages", "3"],
+      ["Entretien presse", "En retard"],
+      ["Entretien scie", "À venir"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les arrêts de machine notés et les entretiens rappelés",
+    "resume_court": "Les arrêts sont notés en quelques mots, les entretiens rappelés et les pannes qui reviennent mises en évidence.",
+    "ce_que_ca_change": "La maintenance dispose de repères datés pour choisir quoi regarder en premier. Les entretiens ouverts restent visibles avant de lancer une commande urgente.",
+    "ligne_des_comptes": "Réparations et marge",
+    "situation_depart": "Une presse s'arrête en pleine commande urgente. On découvre que son entretien était noté dans un cahier que personne n'avait ouvert depuis un mois, et que la même panne s'était déjà produite deux fois sans que personne fasse le lien.",
+    "moyen": "L'opérateur note chaque arrêt en quelques mots, près de la machine. Les notes sont ensuite classées par machine, les répétitions mises en évidence, et les entretiens prévus restent rappelés tant que personne ne les a notés comme faits.",
+    "etapes": [
+      "Vous listez vos machines et leurs entretiens",
+      "La saisie est réglée avec vous",
+      "L'opérateur note chaque arrêt",
+      "Le responsable fixe les priorités"
+    ],
+    "validation_humaine": "Le responsable de maintenance fixe l'ordre des interventions à partir du suivi.",
+    "formation_associee": "Votre équipe apprend à noter les pannes et à prévoir l'entretien."
+  },
+  "a_verifier_droit": null
+}

@@ -34,8 +34,8 @@ export const CHAUMONT_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Chaumont — cartographie des processus chronophages (devis, facturation, planning, relance client) chez les TPE/PME du centre-ville, des zones Plein'Est ou Dame Huguenotte. Audit sur place dès {{price:audit-flash|flat}}, livré sous 5 jours ouvrés.",
-      en: "Audit IA à Chaumont — cartographie des processus chronophages (devis, facturation, planning, relance client) chez les TPE/PME du centre-ville, des zones Plein'Est ou Dame Huguenotte. Audit sur place dès {{price:audit-flash|flat}}, livré sous 5 jours ouvrés.",
+      fr: "Audit IA à Chaumont — cartographie des processus chronophages (devis, facturation, planning, relance client) chez les TPE/PME du centre-ville, des zones Plein'Est ou Dame Huguenotte. Audit sur place dès {{price:audit-flash|flat}}.",
+      en: "Audit IA à Chaumont — cartographie des processus chronophages (devis, facturation, planning, relance client) chez les TPE/PME du centre-ville, des zones Plein'Est ou Dame Huguenotte. Audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Intervention sur site à Chaumont — Williams intervient pour cadrer, prototyper et déployer un agent IA opérationnel (extraction de devis, OCR factures fournisseurs, reporting comptable). Formation 4 h dès {{price:intervention-4h|flat}}.",
@@ -230,7 +230,7 @@ export const CHAUMONT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour un audit IA à Chaumont ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site à Chaumont, livré sous 5 jours ouvrés. Les forfaits Intervention démarrent à {{price:intervention-4h|flat}} et l'implémentation à {{price:impl-poc|entry}}. Tous nos tarifs sont publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site à Chaumont. Les forfaits Intervention démarrent à {{price:intervention-4h|flat}} et l'implémentation à {{price:impl-poc|entry}}. Tous nos tarifs sont publics.",
     },
     {
       q: "Intervenez-vous à Chaumont ?",
@@ -238,11 +238,11 @@ export const CHAUMONT_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à Chaumont ?",
-      a: "Une intervention en groupe (1 journée) est planifiée sous 5 à 10 jours ouvrés après validation du devis. L'Audit sur place est livré sous 5 jours. Les implémentations complètes s'étalent sur 4 à 8 semaines selon la complexité.",
+      a: "Une intervention en groupe (1 journée) est planifiée sous 5 à 10 jours ouvrés après validation du devis. L'Audit sur place est remis par écrit. Les implémentations complètes s'étalent sur 4 à 8 semaines selon la complexité.",
     },
     {
       q: "Quels secteurs économiques chaumontais ciblez-vous en priorité ?",
-      a: "Nous accompagnons en priorité les TPE et PME du commerce de détail, de l'artisanat (BTP, métallerie), de la sous-traitance industrielle des zones Plein'Est et Dame Huguenotte, de la santé libérale et des services aux entreprises. Les ETI sont accompagnées de façon plus marginale.",
+      a: "Nous accompagnons en priorité les TPE et PME du commerce de détail, de l'artisanat (BTP, métallerie), de la sous-traitance industrielle des zones Plein'Est et Dame Huguenotte, de la santé libérale et des services aux entreprises.",
     },
     {
       q: "Intervenez-vous aussi dans les communes proches de Chaumont ?",

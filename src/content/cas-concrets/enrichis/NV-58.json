@@ -1,0 +1,115 @@
+{
+  "id": "NV-58",
+  "requete_principale": "solder une date de tournée",
+  "titre_question": "Comment solder une date de tournée de spectacle avec l'IA ?",
+  "meta_description": "Solder une date de tournée de spectacle avec l'IA : prix, acompte et frais de route réunis pour préparer la facture. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider une compagnie à solder une date de tournée en réunissant prix convenu, acompte reçu et frais de route dans une facture préparée. Axion-IA.com met en place ce suivi avec les TPE et les PME ; l'administratrice la relit puis l'envoie.",
+  "definition": "Solder une date de tournée, c'est facturer à l'organisateur la somme restant due après une représentation, acompte déduit et frais prévus ajoutés, puis suivre son paiement.",
+  "intertitres": {
+    "gain": "Ne pas laisser dormir une facture de solde",
+    "demonstration": "Trois représentations, deux factures à relire",
+    "situation": "Jouée en mars, soldée seulement en septembre",
+    "moyen": "La fiche suit la date jusqu'au paiement",
+    "conditions": "Ce qui bloque ou fausse le solde",
+    "validation": "L'administratrice garde la main sur l'envoi",
+    "questions": "Vos questions sur les soldes de tournée"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA tient la fiche de chaque date, calcule le reste à facturer, prépare la facture de solde et signale les tickets attendus.",
+  "demonstration": {
+    "entree": [
+      "Date du jour : lundi 16 mars 2026.",
+      "Représentations : Brives le 6 mars, Ourcel le 10, Valmont le 14.",
+      "Prix HT convenus : 1 800 €, 2 200 €, 1 500 € ; acomptes HT reçus : 600 €, 0 €, 500 €.",
+      "Frais de route HT : forfait de 240 € à Brives et de 180 € à Ourcel ; Valmont sur tickets, non reçus."
+    ],
+    "traitement": [
+      "Reste à facturer = prix + frais − acompte.",
+      "Sans les tickets demandés, la facture attend."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : solde de trois dates jouées en mars",
+      "colonnes": ["Date jouée", "Prix et frais HT", "Acompte HT", "Reste HT", "État"],
+      "lignes": [
+        ["Brives, 6 mars", "2 040 €", "600 €", "1 440 €", "Facture à relire"],
+        ["Ourcel, 10 mars", "2 380 €", "0 €", "2 380 €", "Facture à relire"],
+        [
+          "Valmont, 14 mars",
+          "1 500 € plus frais",
+          "500 €",
+          "1 000 € plus frais",
+          "Tickets attendus"
+        ]
+      ]
+    },
+    "lecture": "Deux factures de solde sont à relire, pour 3 820 € HT au total. Après l'envoi, elles restent au tableau jusqu'au paiement. Pour Valmont, l'administratrice réclame d'abord les tickets aux comédiens."
+  },
+  "prerequis": [
+    "Un prix et un acompte écrits pour chaque représentation.",
+    "La liste des frais à facturer, prévus avec chaque lieu.",
+    "Une équipe qui photographie ses tickets de route le jour même."
+  ],
+  "limites": [
+    "Un ticket jeté ou illisible laisse la facture en attente, ou oblige à reprendre le montant.",
+    "Un changement de prix convenu au téléphone, jamais noté sur la fiche, fausse le calcul.",
+    "La fiche montre ce qui reste dû, mais elle ne fait pas payer un lieu d'accueil qui tarde."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les comédiens penseront-ils à photographier leurs tickets ?",
+      "reponse": "Les comédiens y pensent mieux quand la demande est simple et faite le jour de la représentation. Chacun envoie la photo depuis son téléphone, et la fiche montre ce qui manque. L'administratrice relance la personne concernée tant qu'un ticket manque, car la facture attend ces frais."
+    },
+    {
+      "question": "La facture de solde peut-elle partir le lendemain ?",
+      "reponse": "Oui, la facture de solde peut partir le lendemain si le prix, l'acompte et les frais sont déjà sur la fiche, et si vous l'avez relue. Quand des tickets manquent, la fiche l'indique et la facture attend que l'équipe les envoie."
+    },
+    {
+      "question": "Que faire d'une commune qui paie très tard ?",
+      "reponse": "Une commune qui paie tard reste visible comme date non soldée, avec la somme attendue et le jour d'envoi de la facture. Vous relancez au nom de la compagnie, puis notez la réponse sur la fiche. Le suivi ne remplace pas l'appel au bon interlocuteur."
+    },
+    {
+      "question": "Peut-on voir les recettes attendues des prochains mois ?",
+      "reponse": "Oui, les recettes attendues peuvent être affichées date par date, à partir des représentations déjà inscrites et des soldes encore dus. Ce tableau aide à repérer les mois sans tournée. Une date incertaine doit y être marquée comme telle, sinon le total paraît plus solide qu'il n'est."
+    },
+    {
+      "question": "Que se passe-t-il quand une représentation est reportée ?",
+      "reponse": "Une représentation reportée garde sa fiche, à laquelle vous donnez la nouvelle date. L'acompte reçu reste visible, et la facture de solde n'est pas préparée avant que la soirée soit jouée. Vérifiez avec le lieu si le prix ou les frais changent avant de corriger."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois dates fictives à solder : deux montants prêts à relire, Valmont en attente de tickets, mis en couleur.",
+    "legende": "Données fictives : une facture attend encore les tickets de route.",
+    "lignes": [
+      ["Brives", "1 440 € HT"],
+      ["Ourcel", "2 380 € HT"],
+      ["Valmont", "Tickets attendus"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque date de tournée suivie jusqu'à son paiement",
+    "resume_court": "Prix, acompte, frais de route et solde tiennent sur une fiche par date de tournée, avec la facture préparée.",
+    "ce_que_ca_change": "Après la représentation, la facture de solde peut être préparée avec les frais prévus. Vous voyez aussi quelles dates restent à encaisser et quels tickets manquent encore.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Une compagnie joue soixante dates par an. L'administratrice jongle entre les acomptes, les fiches techniques et les frais de route. Une date jouée en mars n'est soldée qu'en septembre : la facture est partie tard et les tickets se sont perdus.",
+    "moyen": "Chaque représentation a sa fiche : prix convenu, acompte reçu et frais de route, au forfait ou sur tickets photographiés. Quand tout est réuni, la facture de solde est préparée, et un tableau montre ce qui reste dû, date par date.",
+    "etapes": [
+      "Vous créez la fiche de chaque date",
+      "L'équipe photographie ses frais",
+      "La facture de solde est préparée",
+      "Vous la relisez puis l'envoyez"
+    ],
+    "validation_humaine": "L'administratrice relit chaque facture préparée et choisit le moment de son envoi.",
+    "formation_associee": "Votre équipe apprend à photographier ses frais de route le jour même."
+  },
+  "a_verifier_droit": null
+}

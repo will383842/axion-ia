@@ -26,9 +26,9 @@ import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
 import { normaliserMarque } from "./normaliser-marque";
 import { faqClient } from "./faq-client";
+import { secteurDansPhrase } from "./secteurs-phrase";
 import { metaBesoinVilleV3, metaSeoV3, titreBesoinVilleV3, titreSeoV3 } from "./titre-meta-v3";
-import { arriveeDepuis, mentionDepuis, roleCollaborateur } from "./depuis-arrivee";
-import { libelleRole } from "./libelle-role";
+import { arriveeDepuis, roleCollaborateur } from "./depuis-arrivee";
 import { nomDepartementSansArticle } from "./departements";
 import {
   altPortrait,
@@ -210,21 +210,21 @@ export function villePublique(
  * Collaborateur du réseau : adresse lisible (portrait 4:5, 1024 × 1280) et variantes. Les autres catégories,
  * ou un jeton illisible, gardent l'ancien chemin (`/api/equipe/photo/…`, carré).
  */
-function photoAdressee(m: MembrePublic): Partial<PhotoCollaborateur> {
+function photoAdressee(m: MembrePublic, avecLogo: boolean): Partial<PhotoCollaborateur> {
   if (m.category !== "apporteur") return {};
   const jeton = jetonDeUrl(m.photoUrl1024);
   if (!jeton) return {};
   const e = { slug: m.slug, accord: accordPourPhoto(m.categoryAnswers), jeton };
   const srcset = (f: "webp" | "avif") =>
-    `${adressePhoto(e, 640, f)} 640w, ${adressePhoto(e, 1024, f)} 1024w`;
+    `${adressePhoto(e, 640, f, avecLogo)} 640w, ${adressePhoto(e, 1024, f, avecLogo)} 1024w`;
   return {
-    src: adressePhoto(e, 1024, "webp"),
+    src: adressePhoto(e, 1024, "webp", avecLogo),
     hauteur: 1280,
     variantes: {
       webp: srcset("webp"),
       avif: srcset("avif"),
-      carre256: adressePhoto(e, 256, "webp"),
-      carre256Avif: adressePhoto(e, 256, "avif"),
+      carre256: adressePhoto(e, 256, "webp", avecLogo),
+      carre256Avif: adressePhoto(e, 256, "avif", avecLogo),
     },
   };
 }
@@ -246,8 +246,10 @@ export interface OptionsFiche {
   textes?: Readonly<Record<string, string>>;
   /** Contresignature du contrat par Axion-IA.com (`ApporteurReseau.signeParSocieteAt`) ; absente = aucune mention. */
   arriveeLe?: Date;
-  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; absente = rien promis dans la FAQ. */
+  /** Information de la personne promise (`promesseInformation`) ; absente = rien promis dans la FAQ. */
   promesse?: boolean;
+  /** État de l'interrupteur `equipe.logo_photo`, lu une fois côté serveur ; absent = éteint (adresse d'avant). */
+  logoPhoto?: boolean;
 }
 
 /** Les réponses v2 : texte en vigueur, sinon réponse brute ; chaque texte passe la règle de la fiche publique. */
@@ -335,6 +337,37 @@ function avecPoint(t: string): string {
   return /[.!?…]$/.test(t) ? t : `${t}.`;
 }
 
+const MOTS_MAX_FAQ_SECTEURS = 80;
+
+function motsDe(t: string): number {
+  return t.trim() === "" ? 0 : t.trim().split(/\s+/).length;
+}
+
+/**
+ * Réponse « Quels secteurs … connaît-elle ? » : une ligne par secteur (« La santé : … » quand le secteur
+ * est de la liste, sinon le nom tel qu'enregistré), puis la phrase qui dit que ce sont des exemples.
+ * Au-delà de 80 mots, les phrases de la personne sont coupées après la 3e ligne (les noms restent).
+ */
+function reponseSecteurs(v2: ContenuV2): string {
+  const fin = "Ce sont des exemples. Axion-IA.com accompagne tous les secteurs.";
+  const supplementaires =
+    v2.autresSecteurs && v2.autresSecteurs.length > 0
+      ? [avecPoint(`Et aussi : ${v2.autresSecteurs.join(", ")}`)]
+      : [];
+  const ligne = (s: { nom: string; phrase: string }, avecPhrase: boolean): string => {
+    const forme = secteurDansPhrase(s.nom);
+    const tete = forme ? `${forme.charAt(0).toLocaleUpperCase("fr")}${forme.slice(1)}` : s.nom;
+    return avecPhrase ? avecPoint(`${tete} : ${s.phrase}`) : avecPoint(tete);
+  };
+  const compose = (coupeApres: number): string =>
+    [...v2.secteurs.map((s, i) => ligne(s, i < coupeApres)), ...supplementaires, fin].join(" ");
+  for (let n = v2.secteurs.length; n >= 3; n--) {
+    const t = compose(n);
+    if (motsDe(t) <= MOTS_MAX_FAQ_SECTEURS) return t;
+  }
+  return compose(Math.min(3, v2.secteurs.length));
+}
+
 /**
  * FAQ d'une fiche v2 : 4 questions, dont 3 répondues par la personne (réponses de `contenu.v2`) ;
  * une question sans réponse est retirée. La 4e (« Comment joindre ») est un texte commun.
@@ -376,12 +409,7 @@ export function faqV2(
       question: pronom
         ? `Quels secteurs ${prenom} connaît-${pronom} ?`
         : `Quels sont les secteurs que connaît ${prenom} ?`,
-      answer: [
-        ...v2.secteurs.map((s) => avecPoint(`${s.nom} : ${s.phrase}`)),
-        ...(v2.autresSecteurs && v2.autresSecteurs.length > 0
-          ? [avecPoint(`Et aussi : ${v2.autresSecteurs.join(", ")}`)]
-          : []),
-      ].join(" "),
+      answer: reponseSecteurs(v2),
       origine: "personne",
     });
   }
@@ -397,8 +425,7 @@ export function faqV2(
   faq.push({
     id: "faq-joindre",
     question: `Comment joindre ${prenom} ?`,
-    answer:
-      "Écrivez à Axion-IA.com depuis cette page ou réservez un appel avec Axion-IA.com. Axion-IA.com vous répond et organise la suite.",
+    answer: `Écrivez à ${prenom} depuis cette page : votre message arrive aussi chez Axion-IA.com, qui vous répond.`,
     origine: "commun",
   });
   return faq;
@@ -440,7 +467,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
             hauteur: 1024,
             alt: (m.photoAlt ?? "").trim() || `Portrait de ${m.firstName}`,
             consentementLe: (m.photoConsentAt as Date).toISOString(),
-            ...photoAdressee(m),
+            ...photoAdressee(m, options.logoPhoto === true),
           },
         }
       : {}),
@@ -598,7 +625,9 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     ),
     sousTitre:
       m.category === "apporteur" && pub
-        ? (mentionDepuis(pub.accord, arrivee) ?? libelleRole(pub))
+        ? arrivee
+          ? `Dans l'équipe depuis ${arrivee.moisAnnee}`
+          : ""
         : fonctionPropre,
     dateMiseAJour: m.updatedAt.toISOString(),
     publishedAt: m.publishedAt ? m.publishedAt.toISOString() : null,
@@ -637,9 +666,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     appelFinal: {
       titre: "Parlons de votre projet",
       texte:
-        modele.actions.length > 0 && !modele.actions.some((a) => a.href === "/appel")
-          ? "Décrivez votre besoin : l'équipe Axion-IA.com vous répond et organise la suite avec vous."
-          : `Réservez un appel pour voir ensemble ce que l'IA peut faire concrètement dans votre entreprise.`,
+        "Décrivez votre besoin : l'équipe Axion-IA.com vous répond et organise la suite avec vous.",
       bouton: "Réserver un appel",
       boutonSecondaire: "Nous écrire",
       ...(modele.actions.length > 0 ? { actions: modele.actions } : {}),

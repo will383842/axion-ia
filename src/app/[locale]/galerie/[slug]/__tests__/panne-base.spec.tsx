@@ -27,6 +27,11 @@ vi.mock("@/lib/i18n/en-to-fr-redirect", () => ({ isEnLocaleDisabled: () => true 
 
 import ImageDetailPublicPage, { generateMetadata } from "../page";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 const PARAMS = Promise.resolve({ locale: "fr" as const, slug: "une-fiche" });
 
 describe("galerie/[slug] : panne de base", () => {

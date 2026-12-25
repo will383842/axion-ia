@@ -26,6 +26,7 @@ import {
 } from "./IProvider";
 import { withRetry } from "../lib/retry";
 import { assertCostCapAvailable, trackCost } from "../lib/cost-tracker";
+import { ESTIMATION_APPEL_JOB_USD, avecReservationJob } from "./plafond-job";
 import { readProviderConfig } from "../lib/config-reader";
 
 const PERPLEXITY_API_URL = "https://api.perplexity.ai/chat/completions";
@@ -135,7 +136,7 @@ function monthsToRecencyFilter(months: number): string {
   return "year"; // Perplexity max = year
 }
 
-export const perplexityProvider: IProvider = {
+const perplexityBase: IProvider = {
   key: "perplexity",
   supportedRoles: ["data"],
 
@@ -287,4 +288,16 @@ export const perplexityProvider: IProvider = {
       return false;
     }
   },
+};
+
+/**
+ * Fournisseur exposé : chaque appel payant d'un job qui porte un plafond (`plafondJobUsd`) passe par
+ * une réservation atomique (`avecReservationJob`) ; un job sans plafond passe tel quel.
+ */
+export const perplexityProvider: IProvider = {
+  ...perplexityBase,
+  generate: (req) =>
+    avecReservationJob(req.jobId, "perplexity", ESTIMATION_APPEL_JOB_USD["perplexity"] ?? 0.5, () =>
+      perplexityBase.generate(req),
+    ),
 };

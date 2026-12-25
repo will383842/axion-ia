@@ -412,3 +412,26 @@ describe("L2 — date de prestation = jour du paiement intégral du client (art.
     expect(r.ok && r.data.datePrestation).toContain("12 octobre 2026");
   });
 });
+
+describe("TVA calculée sur le total HT de la pièce (valeurs fictives)", () => {
+  it("3 lignes de 333,33 € à 20 % : HT 999,99, TVA 200,00, TTC 1 199,99", () => {
+    const lignes = [33_333, 33_333, 33_333];
+    expect(lignes.reduce((a, b) => a + b, 0)).toBe(99_999);
+    expect(totalTtcPieceCents("assujetti", lignes)).toBe(119_999);
+    expect(totalTtcPieceCents("assujetti", lignes) - 99_999).toBe(20_000);
+  });
+
+  it("0,03 € HT : TVA 0,01, TTC 0,04", () => {
+    expect(totalTtcPieceCents("assujetti", [3])).toBe(4);
+  });
+
+  it("avoir de -333,33 € : TVA -66,67, TTC -400,00", () => {
+    // Le montant d'un avoir est compté en valeur absolue puis retranché du virement.
+    expect(totalTtcPieceCents("assujetti", [33_333])).toBe(40_000);
+    expect(
+      aVirerTtcCents("assujetti", [
+        { statut: "reprise", montantCents: -33_333, avoirNumero: "A1" },
+      ]),
+    ).toBe(-40_000);
+  });
+});

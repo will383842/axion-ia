@@ -20,6 +20,7 @@ import {
   buildPrimaryImageOfPage,
   SITE_URL,
 } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { listFaqs } from "@/lib/knowledge/readers";
 import { FAQ_CATEGORIES } from "@/content/faq-categories";
 import { FAQ_CATEGORY_ICONS, FAQ_CATEGORY_ICON_FALLBACK } from "@/content/faq-category-icons";
@@ -33,6 +34,10 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("faq-thematique", locale)) {
+    const { metaThematiques } = await import("../_v2027/meta-2027");
+    return avecApercu("faq-thematique", await metaThematiques());
+  }
   const isFr = locale === "fr";
   return buildProductMetadata({
     locale,
@@ -50,6 +55,10 @@ export default async function FaqTopicsPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("faq-thematique", locale)) {
+    const { CorpsThematiques2027 } = await import("../_v2027/CorpsThematiques");
+    return <CorpsThematiques2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -288,7 +297,7 @@ export default async function FaqTopicsPage({ params }: Props) {
         description={
           isFr
             ? "Écrivez-nous à contact@axion-ia.com ou réservez un échange gratuit et sans engagement : nous répondons précisément à votre contexte."
-            : "Email us at contact@axion-ia.com or book a free 45-minute meeting: we answer your exact context, no strings attached."
+            : "Email us at contact@axion-ia.com or book a free meeting: we answer your exact context, no strings attached."
         }
         cta={
           <>

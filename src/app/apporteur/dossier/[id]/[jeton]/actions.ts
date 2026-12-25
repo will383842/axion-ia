@@ -82,29 +82,53 @@ export type ResultatRecherche =
     };
 
 /**
- * Limites par IP et par quart d'heure. Panne de Redis : LAISSER PASSER, comme le
- * questionnaire — chaque écriture reste gardée par le jeton, et un refus pendant une
- * panne ferait perdre sa saisie à l'apporteur.
+ * Limites par IP et par quart d'heure. Panne du limiteur :
+ * - `recherche` (lecture seule) : LAISSER PASSER ;
+ * - `activite` ÉCRIT (coordonnées, activité) et laisse passer EXPRÈS, pour ne pas perdre la saisie
+ *   de la personne ; le lien personnel reste vérifié ;
+ * - `piece` et `signature` : REFUSER, avec un message de panne (jamais « trop d'essais »).
  */
 const LIMITES = {
   recherche: { limit: 30, windowSec: 900, surPanne: "laisser-passer" },
   activite: { limit: 30, windowSec: 900, surPanne: "laisser-passer" },
-  piece: { limit: 30, windowSec: 900, surPanne: "laisser-passer" },
-  signature: { limit: 6, windowSec: 900, surPanne: "laisser-passer" },
+  piece: { limit: 30, windowSec: 900, surPanne: "refuser" },
+  signature: { limit: 6, windowSec: 900, surPanne: "refuser" },
 } as const satisfies Record<string, RateLimitConfig>;
+
+let selAbsentSignale = false;
 
 async function ipHachee(): Promise<string | null> {
   try {
     return hashIp(await getClientIp());
-  } catch {
-    // Sel absent en production (`hashIp` lève) : aucune IP en clair, jamais.
+  } catch (e) {
+    // Sel absent en production (`hashIp` lève) : aucune IP en clair, jamais. La clé de limite
+    // devient alors commune à tous : on alerte une fois par processus, avec le nom de l'erreur seul.
+    if (!selAbsentSignale) {
+      selAbsentSignale = true;
+      const alerte = `apporteur-dossier : IP non hachée (${e instanceof Error ? e.name : "inconnue"})`;
+      console.error(`${alerte}, la limite de débit est commune à tous`);
+      Sentry.captureException(new Error(alerte), {
+        tags: { service: "apporteur-dossier", etape: "ip-hachee" },
+      });
+    }
     return null;
   }
 }
 
-async function debitAutorise(famille: keyof typeof LIMITES): Promise<boolean> {
+async function debitDe(famille: keyof typeof LIMITES) {
   const cle = `apporteur-dossier:${famille}:${(await ipHachee()) ?? "sans-ip"}`;
-  return (await checkRateLimit(cle, LIMITES[famille])).allowed;
+  return checkRateLimit(cle, LIMITES[famille]);
+}
+
+async function debitAutorise(famille: "recherche" | "activite"): Promise<boolean> {
+  return (await debitDe(famille)).allowed;
+}
+
+/** Le refus à rendre pour une famille qui refuse sur panne, ou `null` si l'action peut continuer. */
+async function refusDeDebit(famille: "piece" | "signature"): Promise<Resultat | null> {
+  const debit = await debitDe(famille);
+  if (debit.allowed) return null;
+  return debit.panne ? PANNE : TROP;
 }
 
 const lien = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.slice(0, 100) : "");
@@ -115,6 +139,7 @@ const champ = (fd: FormData, nom: string, max = 300) => {
 
 const NEUTRE: Resultat = { ok: false, message: TEXTES.invalideTitre };
 const TROP: Resultat = { ok: false, message: TEXTES.trop };
+const PANNE: Resultat = { ok: false, message: TEXTES.panne };
 
 async function dossierModifiableParLien(id: string, jeton: string): Promise<DossierVue | null> {
   const d = await lireDossierParLien(id, jeton);
@@ -290,7 +315,8 @@ function dateDuJour(v: string): Date | null {
 }
 
 export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
-  if (!(await debitAutorise("piece"))) return TROP;
+  const refus = await refusDeDebit("piece");
+  if (refus) return refus;
   const dossier = await lireDossierParLien(lien(fd.get("id")), lien(fd.get("jeton")));
   if (!dossier) return NEUTRE;
   const type = champ(fd, "type", 30) as TypePiece;
@@ -356,7 +382,8 @@ function empreinteLueDe(v: FormDataEntryValue | null): string {
 }
 
 export async function signerAction(fd: FormData): Promise<Resultat> {
-  if (!(await debitAutorise("signature"))) return TROP;
+  const refus = await refusDeDebit("signature");
+  if (refus) return refus;
   const cases = (nom: string) =>
     fd
       .getAll(nom)

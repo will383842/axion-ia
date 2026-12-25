@@ -1,0 +1,363 @@
+// @vitest-environment jsdom
+import { render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const pause = vi.fn();
+const reprise = vi.fn();
+const role = vi.fn();
+const relecture = vi.fn(() => true);
+const revalidatePath = vi.fn();
+
+vi.mock("../campagnes.css", () => ({}));
+const rafraichirCompteurs = vi.fn();
+vi.mock("@/features/console-contenus/contrat-serveur", () => ({
+  Cadre: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  rafraichirCompteurs: () => rafraichirCompteurs(),
+}));
+vi.mock("@/lib/prefixe-admin", () => ({ prefixeAdminAttendu: () => "pfx-essai" }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`NEXT_REDIRECT:${url}`);
+  },
+}));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: role() } }) }));
+vi.mock("next/cache", () => ({
+  revalidatePath: (...a: unknown[]) => revalidatePath(...a),
+  unstable_cache: (f: unknown) => f,
+}));
+vi.mock("@/lib/redis", () => ({ redis: { set: async () => "OK" } }));
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("../lire-nouvelle", () => ({
+  regionsAvecVilles: () => [{ slug: "bretagne", nom: "Bretagne", villes: 5 }],
+  lireContexteNouvelle: async () => ({
+    maintenant: new Date("2026-12-20T10:00:00Z"),
+    villes: [],
+    plafondGenerationJour: 3,
+    dejaUtiliseJour: 0,
+    budgetJour: { valeur: 15, brideur: "la valeur par défaut" },
+    relectureObligatoire: relecture(),
+  }),
+}));
+vi.mock("@/server/actions/content-gen/campaign-wizard", () => ({
+  createCampaignFromWizard: async () => ({ ok: true, campaignId: "x", status: "draft" }),
+}));
+vi.mock("@/server/actions/content-gen/coverage", () => ({
+  launchCampaign: async () => undefined,
+  pauseCampaign: (...a: unknown[]) => pause(...a),
+  resumeCampaign: (...a: unknown[]) => reprise(...a),
+  listCampaigns: async () => ({ rows: [] }),
+}));
+
+import { Cartes, groupeDe, trierEnGroupes, type Campagne } from "../Cartes";
+import { mettreEnPause, reprendre } from "../actions";
+import PageCampagnes from "@/app/[locale]/(console-contenus)/[adminPrefix]/contenus/campagnes/page";
+
+const MAINTENANT = new Date("2026-12-20T10:00:00Z");
+function camp(id: string, status: string, startDate: Date | null = null): Campagne {
+  return {
+    id,
+    name: `Camp ${id}`,
+    status: status as Campagne["status"],
+    totalTargetCount: 10,
+    publishedCount: 4,
+    startDate,
+    endDate: null,
+  };
+}
+const FUTUR = new Date("2027-01-10T00:00:00Z");
+const TOUTES = [
+  camp("r", "running"),
+  camp("p", "paused"),
+  camp("s", "scheduled", FUTUR),
+  camp("d", "draft", FUTUR),
+  camp("c", "completed"),
+  camp("f", "failed"),
+  camp("x", "cancelled"),
+];
+
+describe("tri des campagnes", () => {
+  it("trois groupes selon le statut et la date de début", () => {
+    const g = trierEnGroupes(TOUTES, MAINTENANT);
+    expect(g.en_cours.map((c) => c.id)).toEqual(["r", "p"]);
+    expect(g.a_venir.map((c) => c.id)).toEqual(["s", "d"]);
+    expect(g.terminees.map((c) => c.id)).toEqual(["c", "f", "x"]);
+  });
+  it("une programmée dont la date est passée est en cours", () => {
+    expect(groupeDe(camp("z", "scheduled", new Date("2026-12-01")), MAINTENANT)).toBe("en_cours");
+  });
+});
+
+describe("cartes", () => {
+  const P = "pfx-essai";
+  function rendre(ecriture: boolean) {
+    return render(
+      <Cartes campagnes={TOUTES} adminPrefix={P} ecriture={ecriture} maintenant={MAINTENANT} />,
+    );
+  }
+
+  it("affiche les trois titres, un seul niveau h2 sous le h1 attendu, et la barre", () => {
+    rendre(true);
+    expect(screen.getByRole("heading", { level: 2, name: "En cours" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "À venir" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Terminées" })).toBeTruthy();
+    const barre = screen.getAllByRole("progressbar")[0] as HTMLElement;
+    expect(barre.getAttribute("aria-valuenow")).toBe("4");
+    expect(barre.getAttribute("aria-valuemax")).toBe("10");
+    expect(screen.getAllByText("4 / 10 articles").length).toBe(TOUTES.length);
+  });
+
+  it("boutons selon le statut : pause seulement en cours, reprise seulement en pause", () => {
+    rendre(true);
+    expect(screen.getAllByRole("button", { name: /Mettre en pause/ })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /Reprendre/ })).toHaveLength(1);
+  });
+
+  it("aucun bouton d'écriture pour un rôle sans écriture, mais « Ouvrir » reste", () => {
+    rendre(false);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(
+      screen.getAllByRole("link", { name: /Ouvrir|Modifier|Voir les résultats/ }),
+    ).toHaveLength(TOUTES.length);
+  });
+
+  it("« Ouvrir » vise la fiche existante avec le préfixe reçu", () => {
+    rendre(true);
+    const lien = screen.getByRole("link", { name: /Ouvrir la campagne Camp r/ });
+    expect(lien.getAttribute("href")).toBe(`/fr/${P}/content-gen/coverage/r`);
+  });
+
+  it("le formulaire envoie l'id de la campagne", () => {
+    const { container } = rendre(true);
+    const forme = within(
+      screen.getByRole("button", { name: /Mettre en pause Camp r/ }).closest("form") as HTMLElement,
+    );
+    void forme;
+    const f = screen
+      .getByRole("button", { name: /Reprendre Camp p/ })
+      .closest("form") as HTMLFormElement;
+    const donnees = new FormData(f);
+    expect(donnees.get("id")).toBe("p");
+    expect(donnees.has("adminPrefix")).toBe(false);
+    expect(container.querySelectorAll("form")).toHaveLength(2);
+  });
+});
+
+describe("actions serveur", () => {
+  beforeEach(() => {
+    pause.mockReset().mockResolvedValue({ ok: true });
+    reprise.mockReset().mockResolvedValue({ ok: true });
+    revalidatePath.mockReset();
+    rafraichirCompteurs.mockReset();
+    role.mockReset();
+  });
+  function formulaire(id: string) {
+    const f = new FormData();
+    f.set("id", id);
+    return f;
+  }
+  async function destination(p: Promise<void>): Promise<string> {
+    try {
+      await p;
+    } catch (e) {
+      return (e as Error).message.replace("NEXT_REDIRECT:", "");
+    }
+    return "";
+  }
+
+  it("pause : appelle pauseCampaign, rafraîchit page (préfixe serveur) et pastilles", async () => {
+    role.mockReturnValue("admin");
+    const vers = await destination(mettreEnPause(formulaire("abc")));
+    expect(pause).toHaveBeenCalledWith("abc");
+    expect(revalidatePath).toHaveBeenCalledWith("/fr/pfx-essai/contenus/campagnes");
+    expect(rafraichirCompteurs).toHaveBeenCalledTimes(1);
+    expect(vers).toBe("/fr/pfx-essai/contenus/campagnes");
+  });
+
+  it("reprise : appelle resumeCampaign", async () => {
+    role.mockReturnValue("super_admin");
+    await destination(reprendre(formulaire("abc")));
+    expect(reprise).toHaveBeenCalledWith("abc");
+  });
+
+  it("refus de l'action (ok:false) : le message revient dans ?erreur=", async () => {
+    role.mockReturnValue("admin");
+    pause.mockResolvedValue({ ok: false, message: "Cette campagne n'est pas en cours." });
+    const vers = await destination(mettreEnPause(formulaire("abc")));
+    expect(vers).toBe(
+      "/fr/pfx-essai/contenus/campagnes?erreur=Cette+campagne+n%27est+pas+en+cours.",
+    );
+  });
+
+  it("erreur levée : un message lisible revient aussi", async () => {
+    role.mockReturnValue("admin");
+    reprise.mockRejectedValue(new Error("boom"));
+    const vers = await destination(reprendre(formulaire("abc")));
+    expect(vers).toContain("?erreur=");
+  });
+
+  it("rôle sans écriture : rien n'est appelé, message affiché", async () => {
+    role.mockReturnValue("lecteur");
+    const vers = await destination(mettreEnPause(formulaire("abc")));
+    expect(pause).not.toHaveBeenCalled();
+    expect(rafraichirCompteurs).not.toHaveBeenCalled();
+    expect(vers).toContain("?erreur=");
+  });
+});
+
+describe("page", () => {
+  const params = Promise.resolve({ adminPrefix: "pfx-essai" });
+
+  it("« + Nouvelle campagne » ouvre le panneau de la même page, un seul h1, panneau fermé par défaut", async () => {
+    role.mockReturnValue("admin");
+    render(await PageCampagnes({ params }));
+    // Le lien de l'en-tête ouvre le panneau ; les cartes vides (F161) mènent à l'assistant complet.
+    const lien = screen.getAllByRole("link", { name: "+ Nouvelle campagne" })[0]!;
+    expect(lien.getAttribute("href")).toBe("/fr/pfx-essai/contenus/campagnes?nouvelle=1#nouvelle");
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.queryByRole("heading", { name: "Nouvelle campagne" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Récapitulatif" })).toBeNull();
+    expect(document.getElementById("nouvelle")).toBeTruthy();
+  });
+
+  it("?nouvelle=1 : le formulaire sans récapitulatif ; Actualités = information avec lien Réglages", async () => {
+    role.mockReturnValue("admin");
+    render(await PageCampagnes({ params, searchParams: Promise.resolve({ nouvelle: "1" }) }));
+    expect(screen.getByRole("heading", { name: "Nouvelle campagne" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Récapitulatif" })).toBeNull();
+    expect(screen.getByLabelText(/Nombre d'articles/)).toHaveProperty("value", "20");
+    expect(screen.getByLabelText("Guides")).toHaveProperty("checked", true);
+    expect(screen.getByLabelText("Villes")).toHaveProperty("checked", false);
+    expect(screen.queryByLabelText("Actualités")).toBeNull();
+    const reglages = screen.getByRole("link", { name: "Réglages" });
+    expect(reglages.getAttribute("href")).toBe("/fr/pfx-essai/contenus/reglages");
+    const forme = screen.getByRole("button", { name: "Voir le récapitulatif" }).closest("form");
+    expect(forme?.getAttribute("method")).toBe("get");
+  });
+
+  it("début trop lointain : refusé et écrit, jamais corrigé en silence", async () => {
+    role.mockReturnValue("admin");
+    relecture.mockReturnValue(true);
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({
+          nouvelle: "1",
+          recap: "1",
+          theme: "secteur:btp_immobilier",
+          famille: "guides",
+          nombre: "20",
+          rythme: "1",
+          debut: "2099-01-01",
+        }),
+      }),
+    );
+    // Début trop lointain : refusé, jamais corrigé en silence.
+    expect(screen.getByRole("alert").textContent).toContain("365 prochains jours");
+  });
+
+  it("récapitulatif calculé : 20 guides, environ 30 $ (au plus 60 $), relecture, boutons", async () => {
+    role.mockReturnValue("admin");
+    relecture.mockReturnValue(true);
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({
+          nouvelle: "1",
+          recap: "1",
+          theme: "secteur:btp_immobilier",
+          famille: "guides",
+          nombre: "20",
+          rythme: "1",
+          debut: "2026-12-28",
+        }),
+      }),
+    );
+    expect(screen.getByRole("heading", { name: "Récapitulatif" })).toBeTruthy();
+    expect(screen.getByText(/20 articles · 20 guides \(1 campagne\)/)).toBeTruthy();
+    // Deux libellés distincts : « Coût estimé » (n × 1,5 $) et « Maximum possible » (n × 3 $).
+    expect(screen.getByText("Coût estimé").nextElementSibling?.textContent).toContain("30 $");
+    expect(screen.getByText("Maximum possible").nextElementSibling?.textContent).toContain("60 $");
+    expect(screen.getByText(/Rien n'est publié sans votre approbation/)).toBeTruthy();
+    expect(screen.queryByText(/Publication automatique possible/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Lancer la campagne" })).toBeTruthy();
+    // Champs de contrôle : rythme affiché et jeton à usage unique, dans chaque formulaire.
+    const rythmes = document.querySelectorAll('input[name="rythmeAffiche"]');
+    expect(rythmes.length).toBe(3);
+    expect(rythmes[0]!.getAttribute("value")).toBe("1");
+    const jetons = [...document.querySelectorAll('input[name="jeton"]')].map((i) =>
+      i.getAttribute("value"),
+    );
+    expect(jetons.length).toBe(3);
+    expect(new Set(jetons).size).toBe(1);
+    expect(jetons[0]!.length).toBeGreaterThanOrEqual(16);
+    expect(screen.getByRole("button", { name: "Garder en brouillon" })).toBeTruthy();
+    const modifier = screen.getByRole("link", { name: "Modifier" }).getAttribute("href") ?? "";
+    expect(modifier).toContain("nouvelle=1");
+    expect(modifier).toContain("theme=secteur%3Abtp_immobilier");
+    expect(modifier.endsWith("#nouvelle")).toBe(true);
+  });
+
+  it("la mention de relecture disparaît quand la relecture n'est plus obligatoire", async () => {
+    role.mockReturnValue("admin");
+    relecture.mockReturnValue(false);
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({
+          nouvelle: "1",
+          recap: "1",
+          theme: "activite:audits",
+          famille: "guides",
+          debut: "2026-12-28",
+        }),
+      }),
+    );
+    expect(screen.queryByText(/Rien n'est publié sans votre approbation/)).toBeNull();
+    // Relecture non obligatoire : l'alerte visible « publication automatique possible ».
+    expect(screen.getByText(/Publication automatique possible/)).toBeTruthy();
+    expect(
+      screen.getAllByRole("alert").some((a) => a.textContent?.includes("Publication automatique")),
+    ).toBe(true);
+    relecture.mockReturnValue(true);
+  });
+
+  it("rôle sans écriture : récapitulatif sans bouton de lancement", async () => {
+    role.mockReturnValue("lecteur");
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({
+          nouvelle: "1",
+          recap: "1",
+          theme: "activite:audits",
+          famille: "guides",
+          debut: "2026-12-28",
+        }),
+      }),
+    );
+    expect(screen.queryByRole("button", { name: "Lancer la campagne" })).toBeNull();
+  });
+
+  it("thème manquant : l'erreur est écrite, pas de récapitulatif", async () => {
+    role.mockReturnValue("admin");
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({ nouvelle: "1", recap: "1", famille: "guides" }),
+      }),
+    );
+    expect(screen.getByRole("alert").textContent).toContain("Choisissez un thème");
+    expect(screen.queryByRole("heading", { name: "Récapitulatif" })).toBeNull();
+  });
+
+  it("affiche le message d'erreur reçu et la note sur la pastille", async () => {
+    role.mockReturnValue("admin");
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({ erreur: "Rien n'a été mis en pause." }),
+      }),
+    );
+    expect(screen.getByRole("alert").textContent).toContain("Rien n'a été mis en pause.");
+  });
+});

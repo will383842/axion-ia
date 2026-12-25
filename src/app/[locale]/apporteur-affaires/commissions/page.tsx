@@ -16,6 +16,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { TunnelFacebookShell } from "@/components/recrutement/TunnelFacebookShell";
 import { GRILLE_RESERVEE } from "@/features/apporteurs-reseau/grille-reservee";
+import { pageACreerNouvelle } from "@/lib/refonte/cles-a-creer";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -35,6 +36,12 @@ export default async function Page({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale as Locale);
+  // Refonte 2027 (présentation seule) : nouveau corps si la clé « apporteur-commissions » vaut « nouvelle », ou en
+  // aperçu admin. Métadonnées inchangées (noindex). L'ancien rendu suit, intact.
+  if (await pageACreerNouvelle("apporteur-commissions", locale)) {
+    const { CorpsCommissions2027 } = await import("./_v2027/Corps");
+    return <CorpsCommissions2027 locale={locale} />;
+  }
   return (
     <TunnelFacebookShell sousTitre="Apporteurs d'affaires">
       <Section tone="halo-warm" className="pt-10 pb-16 sm:pt-14 sm:pb-20">

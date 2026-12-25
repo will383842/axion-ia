@@ -1,0 +1,112 @@
+{
+  "id": "SP-09",
+  "requete_principale": "preuves pour un audit distributeur",
+  "titre_question": "Comment réunir les preuves pour un audit distributeur avec l'IA ?",
+  "meta_description": "Réunir les preuves pour un audit distributeur avec l'IA : relevés, analyses et attestations classés par client. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut réunir les preuves pour un audit distributeur en classant relevés, analyses et attestations par client et en signalant les pièces absentes ou à renouveler. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la responsable qualité contrôle le dossier.",
+  "definition": "Les preuves pour un audit distributeur sont les relevés, analyses, attestations et plans qu'un fabricant présente à un client de la grande distribution pour montrer comment il travaille.",
+  "intertitres": {
+    "gain": "Voir la pièce absente avant la visite",
+    "demonstration": "Quatre preuves demandées, deux à traiter",
+    "situation": "Des classeurs ouverts dans l'urgence",
+    "moyen": "Du dépôt au dossier de chaque client",
+    "conditions": "Ce que le classement ne voit pas",
+    "validation": "Qui contrôle le dossier avant l'audit ?",
+    "questions": "Vos questions sur les audits clients"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe chaque pièce déposée selon la liste du client, lit ses dates et signale les preuves absentes ou à renouveler.",
+  "demonstration": {
+    "entree": [
+      "Lundi 2 novembre : audit de l'enseigne fictive Lorme le 16 novembre.",
+      "Relevés de température déposés jusqu'au 30 octobre.",
+      "Analyse de produit datée du 12 octobre.",
+      "Attestation du fournisseur de farine valable jusqu'au 8 novembre.",
+      "Plan de nettoyage de la semaine du 26 octobre non déposé."
+    ],
+    "traitement": [
+      "Pièce absente : « Manquante ».",
+      "Validité qui finit avant l'audit : « À renouveler »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : preuves réunies pour l'audit du 16 novembre",
+      "colonnes": ["Preuve demandée", "Pièce ou date", "État"],
+      "lignes": [
+        ["Températures", "Jusqu'au 30 octobre", "Classée"],
+        ["Analyse de produit", "12 octobre", "Classée"],
+        ["Attestation farine", "Valable au 8 novembre", "À renouveler"],
+        ["Plan de nettoyage", "Semaine du 26 octobre", "Manquante"]
+      ]
+    },
+    "lecture": "L'attestation s'arrête huit jours avant l'audit et un plan manque. La responsable qualité peut relancer le fournisseur et demander le document à l'atelier sans attendre la veille."
+  },
+  "prerequis": [
+    "La liste des preuves que demande chaque client distributeur.",
+    "Un dossier unique où les équipes déposent relevés et analyses.",
+    "Une responsable qualité désignée pour contrôler le dossier."
+  ],
+  "limites": [
+    "Un relevé rempli mais resté dans l'atelier apparaît comme manquant tant qu'il n'est pas déposé.",
+    "Le classement signale la présence d'une pièce, mais ne juge pas si son contenu satisfait l'auditeur.",
+    "Si un client change sa liste sans que vous la mettiez à jour, le dossier reste incomplet."
+  ],
+  "questions_longues": [
+    {
+      "question": "Chaque distributeur a sa liste : faut-il classer deux fois ?",
+      "reponse": "Non, une même preuve peut être rattachée à plusieurs listes de clients sans être déposée de nouveau. Vous ne traitez à part que les demandes propres à une enseigne. Relisez ces correspondances au début, car deux documents aux noms proches ne répondent pas toujours à la même demande."
+    },
+    {
+      "question": "Les relevés sur papier peuvent-ils entrer dans le dossier ?",
+      "reponse": "Oui, les relevés sur papier peuvent être photographiés puis classés avec les autres pièces. Cadrez la feuille entière et vérifiez que les valeurs se lisent. Une écriture peu lisible est à contrôler à la main. Notez aussi la date et la machine concernées, pour retrouver la bonne feuille."
+    },
+    {
+      "question": "L'auditeur peut-il consulter le dossier directement ?",
+      "reponse": "Vous choisissez ce que l'auditeur consulte et sous quelle forme : à l'écran avec vous, ou par un envoi de pièces choisies. La responsable qualité reste son interlocutrice. Avant de montrer un document, vérifiez qu'il ne contient aucune information réservée à un autre client."
+    },
+    {
+      "question": "Que faire quand une attestation arrive au bout de sa validité ?",
+      "reponse": "Demandez la nouvelle attestation au fournisseur dès que le dossier la signale comme pièce à renouveler. La date lue par l'IA est à vérifier sur le document lui-même. Une fois le nouveau fichier déposé, il remplace l'ancien dans la liste, et vous pouvez garder la version précédente."
+    },
+    {
+      "question": "Faut-il reprendre toutes les anciennes archives avant de commencer ?",
+      "reponse": "Non, vous pouvez commencer avec les preuves demandées pour le prochain audit, puis élargir. Partez de la liste d'un seul client, déposez les pièces récentes et voyez ce qui manque. Les archives plus anciennes se reprennent ensuite, selon ce que vos clients demandent réellement à consulter."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre preuves fictives avec leur état ; l'attestation à renouveler est mise en couleur.",
+    "legende": "Données fictives : une attestation s'arrête avant l'audit.",
+    "lignes": [
+      ["Températures", "Classée"],
+      ["Analyse", "Classée"],
+      ["Attestation", "À renouveler"],
+      ["Nettoyage", "Manquante"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les preuves demandées par vos clients distributeurs, réunies au fil des jours",
+    "resume_court": "Relevés, analyses et attestations sont classés par client, avec les pièces absentes et les dates à renouveler en évidence.",
+    "ligne_des_comptes": "Chiffre d'affaires réalisé avec les clients distributeurs",
+    "ce_que_ca_change": "Votre responsable qualité voit les manques avant la visite, au lieu de les découvrir en ouvrant les classeurs. Vous présentez à votre client un dossier rangé selon sa demande.",
+    "situation_depart": "Un distributeur annonce sa visite. La responsable qualité ouvre les classeurs, fouille les fichiers, appelle l'atelier. Les analyses sont dans une messagerie, les plans de nettoyage près des machines, et une attestation du fournisseur de farine date de l'an passé.",
+    "moyen": "Les équipes déposent les pièces au fil des jours. Chacune est classée selon la liste du client concerné, avec sa date. Les absences et les renouvellements à prévoir sont signalés.",
+    "etapes": [
+      "La responsable qualité liste les preuves par client",
+      "Le classement et les rappels sont réglés avec vous",
+      "Les équipes déposent les pièces au quotidien",
+      "La responsable qualité contrôle avant la visite"
+    ],
+    "validation_humaine": "La responsable qualité contrôle le dossier et répond elle-même aux auditeurs.",
+    "formation_associee": "Votre équipe apprend à déposer les preuves et à préparer une visite."
+  },
+  "a_verifier_droit": null
+}

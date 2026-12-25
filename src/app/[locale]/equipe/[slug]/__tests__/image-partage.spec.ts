@@ -8,6 +8,9 @@ const membre = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     teamMember: { findFirst: membre.findFirst },
+    // Lecture de la date de contresignature et des textes en vigueur : une lecture en échec remonte désormais.
+    apporteurReseau: { findUnique: vi.fn(async () => null) },
+    teamMemberTexte: { findMany: vi.fn(async () => []) },
     authorProfile: {
       findUnique: vi.fn(async ({ where }: { where: { slug: string } }) => ({
         slug: where.slug,
@@ -36,6 +39,12 @@ vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
 vi.mock("@/components/equipe/hub-type/PageHubType", () => ({ PageHubType: () => null }));
 vi.mock("@/i18n/routing", () => ({
   routing: { locales: ["fr", "en"], pathnames: {} },
+}));
+
+// Refonte 2027 : la clé « equipe-williams » reste éteinte ; la route ne charge pas l'aperçu admin (auth) ici.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
 }));
 
 import { generateMetadata } from "../page";

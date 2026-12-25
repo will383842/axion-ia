@@ -11,6 +11,7 @@
  * simplement écarté (la chaîne exige B01 à B17 présents et « ok » pour autoriser quoi que ce soit).
  */
 
+import { choisirMetaTitre } from "../../shared/titre-unique";
 import { contenuDepuisSortie } from "../../porte-qualite/observation";
 import type { ContenuPorte, VerdictPorte as VerdictReel } from "../../porte-qualite/types";
 import {
@@ -54,24 +55,49 @@ export function contenuPorteDepuisEntree(
   contentType: string,
   maintenant: Date,
 ): ContenuPorte | null {
+  const choix = choisirMetaTitre({
+    impose: entree.metaTitreImpose,
+    brief: entree.metaTitreBrief,
+    question: entree.titre,
+    motCle: entree.brief.requetePrincipale,
+  });
   return contenuDepuisSortie(
     contentType,
     {
       title: entree.titre,
       metaDescription: entree.metaDescription,
+      // Aucun candidat valide : `""`, B11 retient avec le vrai motif du refus. Jamais de coupe.
+      metaTitle: choix.metaTitle ?? "",
+      ...(choix.metaTitle === null && choix.motifRejet ? { metaTitleRejet: choix.motifRejet } : {}),
       bodyHtml: entree.corps,
       directAnswer: reponseDirecteDe(entree.corps),
       primaryKeyword: entree.brief.requetePrincipale,
+      ...(entree.pointCle ? { keyTakeaway: entree.pointCle } : {}),
     },
     maintenant,
   );
 }
 
+/**
+ * La porte réelle ne localise pas ses échecs. Section transmise par critère : la réponse directe
+ * pour B08 ; « global » (défaut de la page entière) pour la complétude, les appels à l'action et le
+ * maillage. Sans elle, `contrat-porte` abandonnait tout échec corrigeable (« non localisable »).
+ */
+const SECTION_PAR_CRITERE: Readonly<Record<string, string>> = {
+  B08: "directAnswer",
+  B10: "global",
+  B11: "global",
+  B13: "global",
+  B16: "global",
+};
+
 export function sortiePorteDepuisVerdict(verdict: VerdictReel): SortiePorte {
   const criteres: ResultatCritere[] = [];
   for (const c of verdict.criteres) {
     if (!idConnu(c.id)) continue;
+    const section = SECTION_PAR_CRITERE[c.id.replace(SOUS_CRITERE, "$1")];
     criteres.push({
+      ...(section !== undefined && c.statut === "echec" ? { section } : {}),
       id: c.id,
       etat: c.statut,
       preuve: c.preuves.join(" | ").slice(0, PREUVE_MAX),

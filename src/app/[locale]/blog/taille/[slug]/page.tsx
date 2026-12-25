@@ -128,7 +128,7 @@ export default async function BlogCompanySizePage({ params }: Props) {
         titleEm={label}
         description={
           isFr
-            ? `${posts.length} article${posts.length > 1 ? "s" : ""} adapté${posts.length > 1 ? "s" : ""} aux ${label} (TPE, PME, grandes PME, ETI ou grands comptes selon le filtre). Cas d'usage IA, audit, interventions et implémentation calibrés selon vos contraintes.`
+            ? `${posts.length} article${posts.length > 1 ? "s" : ""} adapté${posts.length > 1 ? "s" : ""} aux ${label} (TPE, PME, grandes PME ou organisations multi-sites selon le filtre). Cas d'usage IA, audit, interventions et implémentation calibrés selon vos contraintes.`
             : `${posts.length} article${posts.length > 1 ? "s" : ""} tailored for ${label} businesses. AI use cases, audit, sessions and implementation calibrated to your constraints.`
         }
       >

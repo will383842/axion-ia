@@ -83,6 +83,11 @@ vi.mock("@/server/equipe/demandes/copie-interne", () => ({
   envoyerCopieInterne: async () => ({ mis: true, nom: "" }),
 }));
 
+// Apporteur actif : la page rattache la demande (le repli Axion-IA.com est testé dans contact-equipe.spec.ts).
+vi.mock("@/server/reviews/collaborateur-actif", () => ({
+  collaborateurSollicitable: async () => true,
+}));
+
 import { submitContactEquipeAction } from "../actions-equipe";
 import { submitUnifiedContactAction } from "../actions";
 

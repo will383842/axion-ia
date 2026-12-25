@@ -51,7 +51,7 @@ const RACINE_PHOTOS = resolve(
   process.env["TEAM_PHOTO_PUBLIC_PATH"] ?? join(process.cwd(), ".reviews-media", "equipe"),
 );
 
-/** Mêmes fichiers que `equipe-publication.spec.ts` : sans eux, `/fr/equipe` montre des photos en 404. */
+/** Mêmes fichiers que `console-publication.spec.ts` : sans eux, `/fr/equipe` montre des photos en 404. */
 function nomsPhoto(): string[] {
   const noms = [`${JETON}-256.webp`, `${JETON}-1024.webp`];
   for (const gabarit of ["p1024", "p640", "c256"]) {
@@ -175,7 +175,8 @@ async function enregistrerType(page: Page): Promise<void> {
 }
 
 async function robots(request: APIRequestContext, chemin: string): Promise<[number, string]> {
-  const r = await request.get(chemin);
+  // Sans suivre les renvois : un 307 vers /contact rendrait « 200 » et les balises de la page contact.
+  const r = await request.get(chemin, { maxRedirects: 0 });
   const html = await r.text();
   return [r.status(), html.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? ""];
 }
@@ -217,12 +218,17 @@ test.describe("hubs par type automatiques", () => {
     await f.locator('input[name="faq_r_0"]').fill("Ils vous présentent à Axion-IA.com.");
     await f.getByRole("button", { name: "Créer le type" }).click();
     await expect(page.getByText(`Enregistré : ${TYPE}`)).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator(`tr[data-type="${TYPE}"]`)).toContainText("Absent (404)");
+    await expect(page.locator(`tr[data-type="${TYPE}"]`)).toContainText(
+      "Absent (renvoi vers le contact)",
+    );
 
-    // Aucune fiche : 404 (l'interrupteur est lu avec un cache de 30 s).
+    // Aucune fiche : 307 quand même. L'adresse est celle d'un type en base (`estAdresseDeHub`), dont aucune trace ne dit
+    // s'il a déjà été en ligne : le renvoi est gardé dans le doute (interrupteur lu avec un cache de 30 s).
     await expect
-      .poll(async () => (await request.get(`/fr/equipe/${HUB}`)).status(), { timeout: 60_000 })
-      .toBe(404);
+      .poll(async () => (await request.get(`/fr/equipe/${HUB}`, { maxRedirects: 0 })).status(), {
+        timeout: 60_000,
+      })
+      .toBe(307);
 
     // ── 2. Une fiche indexable : aperçu `noindex`, hors plan, hors llms, sans lien ───────────
     await semerFiche(FICHE_A, "Anne");

@@ -53,7 +53,7 @@ export const VILLEMOISSON_SUR_ORGE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Villemoisson-sur-Orge  ?",
-      a: "L'audit sur place IA à Villemoisson-sur-Orge débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME locales. ROI chiffré et plan d'action livré sous 48h.",
+      a: "L'audit sur place IA à Villemoisson-sur-Orge débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME locales. ROI chiffré et plan d'action écrit.",
     },
     {
       q: "Accompagnez-vous les professions libérales de Villemoisson-sur-Orge ?",

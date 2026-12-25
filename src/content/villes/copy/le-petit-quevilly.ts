@@ -236,7 +236,7 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit IA au Petit-Quevilly ?",
-      a: "L'Audit sur place sur site dure 4 heures et est programmé sous 5 à 10 jours ouvrés après validation. Le rapport écrit avec cartographie des tâches automatisables et chiffrage est livré sous 5 jours après la visite.",
+      a: "L'Audit sur place sur site dure 4 heures et est programmé sous 5 à 10 jours ouvrés après validation. Le rapport écrit avec cartographie des tâches automatisables et chiffrage est livré après la visite.",
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD au Petit-Quevilly ?",

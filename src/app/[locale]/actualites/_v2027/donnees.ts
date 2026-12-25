@@ -1,4 +1,7 @@
 import { prisma } from "@/lib/prisma";
+import { altFrOuNull } from "@/lib/image-alt-fr";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
+import { sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
 
 /** Nombre de brèves listées : celui de l'ancienne page (aucune brève ne perd son lien depuis le hub). */
 export const HUB_TAKE = 48;
@@ -11,6 +14,8 @@ export interface BreveListee {
   readingTime: number | null;
   featuredImage: string | null;
   featuredImageAlt: string | null;
+  photographerName: string | null;
+  photographerUrl: string | null;
   newsCategory: string | null;
   categorySlug: string | null;
   sourceName: string | null;
@@ -28,6 +33,8 @@ export async function brevesPubliees(): Promise<BreveListee[]> {
         readingTime: true,
         featuredImage: true,
         featuredImageAltFr: true,
+        featuredImagePhotographerName: true,
+        featuredImagePhotographerUrl: true,
         newsCategory: true,
         newsSourceName: true,
         category: { select: { slug: true } },
@@ -39,17 +46,20 @@ export async function brevesPubliees(): Promise<BreveListee[]> {
       },
     });
     return rows
+      .map(sansPhotoCachee)
       .map((r) => {
         const t = r.translations[0];
         if (!t || !t.slug) return null;
         return {
           slug: t.slug,
           title: t.title,
-          excerpt: t.excerpt,
+          excerpt: t.excerpt == null ? null : sansDocumentsInternes(t.excerpt),
           publishedAt: r.publishedAt,
           readingTime: r.readingTime,
           featuredImage: r.featuredImage,
-          featuredImageAlt: r.featuredImageAltFr,
+          featuredImageAlt: altFrOuNull(r.featuredImageAltFr, t.title),
+          photographerName: r.featuredImagePhotographerName,
+          photographerUrl: r.featuredImagePhotographerUrl,
           newsCategory: r.newsCategory,
           categorySlug: r.category?.slug ?? null,
           sourceName: r.newsSourceName,

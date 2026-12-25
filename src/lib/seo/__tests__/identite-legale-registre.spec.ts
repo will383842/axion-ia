@@ -86,7 +86,7 @@ describe("identité légale — le JSON-LD doit matcher le registre", () => {
     expect(offenders, "dériver de `BRAND.legalName` au lieu de recopier").toEqual([]);
   });
 
-  it("3a. l'adresse émise dans le JSON-LD est le PAYS SEUL (décision Williams 2026-11-08)", () => {
+  it("3a. l'adresse du siège émise dans le JSON-LD est complète, sans complément (décision Will 2026-12-20)", () => {
     // Remplace l'ancien 3a, qui exigeait la rue, le code postal et « Grenoble »
     // au caractère près (rapprochement NAP avec SIRENE). Williams a tranché
     // (audit harmonie n°19) : pays seulement dans les données structurées ;
@@ -100,14 +100,22 @@ describe("identité légale — le JSON-LD doit matcher le registre", () => {
 
     // La raison sociale, elle, reste exacte : c'est le champ que les registres rapprochent.
     expect(org.legalName).toBe(BRAND.legalName);
-    expect(org.address).toEqual({ "@type": "PostalAddress", addressCountry: "FR" });
-    // Siège et lieu de fondation ne doivent jamais diverger.
-    expect(org.foundingLocation.address).toEqual(org.address);
+    // Décision Will 2026-12-20 : `address` = adresse complète du siège (sans complément) ;
+    // le lieu de fondation reste « pays seulement ».
+    expect(org.address).toEqual({
+      "@type": "PostalAddress",
+      streetAddress: "11 Avenue Paul Verlaine",
+      postalCode: "38100",
+      addressLocality: "Grenoble",
+      addressCountry: "FR",
+    });
+    expect(org.foundingLocation.address).toEqual({
+      "@type": "PostalAddress",
+      addressCountry: "FR",
+    });
 
     const json = JSON.stringify(buildOrganizationJsonLd({ locale: "fr" }));
-    for (const interdit of [/Verlaine/, /ELITE BUREAUX/, /38100/, /Grenoble/, /streetAddress/]) {
-      expect(json, String(interdit)).not.toMatch(interdit);
-    }
+    expect(json).not.toMatch(/ELITE BUREAUX|bo[iî]te|\bBP\b/i);
   });
 
   it("3a-bis. l'adresse du siège ne dépend d'AUCUNE env var", () => {

@@ -4,23 +4,23 @@
  *
  * Îlots clients RÉUTILISÉS TELS QUELS (déjà dans le chunk de l'ancienne page, donc 0 octet de plus) :
  * `NewsletterForm` (les deux formulaires) et `BarreGuideCollante` (barre du bas au téléphone).
- * CSS : `public/refonte/pages/guide-ia.css` (fichier statique, sous `.p27`), lié par `FeuillePage2027`.
+ * CSS : `public/refonte/pages/guide-ia.css` (fichier statique, sous `.p27`, feuille de la maquette), lié par `FeuillePage2027`.
+ * Le balisage et les noms de classes sont ceux de la maquette `26-aiact-guide-simulateur/maquette-guide-ia.html`.
+ * Sans JavaScript : volets fermés au téléphone et ouverts à l'ordinateur par `::details-content` (classe `d-ouv`).
  */
 import Image from "next/image";
 import Link from "next/link";
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
+import { Fragment, type ReactNode } from "react";
 
 import { BarreGuideCollante } from "@/components/guide-ia/BarreGuideCollante";
 import { ATTRIBUT_FORMULAIRE_GUIDE } from "@/components/guide-ia/attribut-formulaire";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
-import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
-import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
-import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
-import { Section } from "@/components/pages-2027/socle/Section";
-import { Titre } from "@/components/pages-2027/socle/Titre";
 import { libellesFormulaireGuide } from "@/content/guide-ia-formulaire";
+import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
 import {
   ALT_COUVERTURE,
@@ -63,9 +63,35 @@ function dateLisible(iso: string): string {
   });
 }
 
+const CHEMINS_ICONES = {
+  fleche: "M5 12h14M13 6l6 6-6 6",
+  recherche: "M20 20l-3.5-3.5",
+  livre: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z M4 19a2 2 0 0 1 2-2h13",
+  balance: "M12 3v18M6 21h12M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7Zm14 0-3 7a3 3 0 0 0 6 0l-3-7Z",
+  haut: "M12 19V5M6 11l6-6 6 6",
+} as const;
+
+function Icone({ nom }: { nom: keyof typeof CHEMINS_ICONES }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      {nom === "recherche" ? (
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+      ) : null}
+      <path
+        d={CHEMINS_ICONES[nom]}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function Formulaire({ source, nom }: { source: "guide-ia" | "guide-ia-bas"; nom: string }) {
   return (
-    <div {...{ [ATTRIBUT_FORMULAIRE_GUIDE]: "" }} className="gd-form" id={nom}>
+    <div {...{ [ATTRIBUT_FORMULAIRE_GUIDE]: "" }} className="g-form" id={nom}>
       <NewsletterForm source={source} libelles={libellesFormulaireGuide("guide", "fr")} />
     </div>
   );
@@ -73,25 +99,22 @@ function Formulaire({ source, nom }: { source: "guide-ia" | "guide-ia-bas"; nom:
 
 function Chapitres({ liste }: { liste: ReadonlyArray<Chapitre> }) {
   return (
-    <ol className="gd-som">
+    <ol className="g-som">
       {liste.map((c) => (
-        <li key={c.numero}>
+        <li key={c.titre}>
           <details>
             <summary>
-              <span className="gd-n" aria-hidden="true">
+              <span className="n" aria-hidden="true">
                 {c.numero}
               </span>
-              <span className="gd-t">{c.titre}</span>
-              <span className="gd-p">
-                p. {c.page}–{c.fin}
+              <span className="t">{c.titre}</span>
+              <span className="p">
+                p. {c.page}–{c.fin}
               </span>
             </summary>
             <ul>
-              {c.parties.map(([partie, page]) => (
-                <li key={partie}>
-                  {partie}
-                  <span>p. {page}</span>
-                </li>
+              {c.parties.map((partie) => (
+                <li key={partie}>{partie}</li>
               ))}
             </ul>
           </details>
@@ -101,18 +124,60 @@ function Chapitres({ liste }: { liste: ReadonlyArray<Chapitre> }) {
   );
 }
 
-function Outils({ liste }: { liste: ReadonlyArray<{ titre: string; page: number }> }) {
+function Outils({
+  liste,
+  suite,
+}: {
+  liste: ReadonlyArray<{ titre: string; page: number }>;
+  suite?: boolean;
+}) {
   return (
-    <ul className="gd-outils">
+    <ul className={suite ? "g-outils g-o2" : "g-outils"}>
       {liste.map((o) => (
         <li key={o.titre}>
           {o.titre}
-          <b>p. {o.page}</b>
+          <b>p. {o.page}</b>
         </li>
       ))}
     </ul>
   );
 }
+
+function Question({ f, ouvert }: { f: (typeof FAQ_VISIBLES)[number]; ouvert?: boolean }) {
+  return (
+    <details className={ouvert ? "d-ouv" : undefined}>
+      <summary data-faq-q="">
+        <span>{f.q}</span>
+      </summary>
+      <div className="rep">
+        <p data-faq-a="">{f.r}</p>
+      </div>
+    </details>
+  );
+}
+
+function EnteteSection({
+  id,
+  titre,
+  appui,
+  clip = true,
+}: {
+  id: string;
+  titre: ReactNode;
+  appui?: string;
+  clip?: boolean;
+}) {
+  return (
+    <div className="k-sec-h">
+      <h2 className="h2" id={id}>
+        {titre}
+      </h2>
+      {appui ? <p className={clip ? "st m-clip" : "st"}>{appui}</p> : null}
+    </div>
+  );
+}
+
+const Acc = ({ children }: { children: ReactNode }) => <em className="acc">{children}</em>;
 
 export function CorpsGuideIa2027() {
   const premieres = FAQ_VISIBLES.slice(0, FAQ_D_EMBLEE);
@@ -122,216 +187,343 @@ export function CorpsGuideIa2027() {
     <CadrePage2027 cle={CLE_PAGE}>
       <FeuillePage2027 cle={CLE_PAGE} />
       <JsonLd graphe={jsonLdGuideIa2027()} />
-
-      {/* 1. Premier écran : titre, phrase d'appui, formulaire complet, couverture */}
-      <section className="gd-hero" id="haut" aria-labelledby="hero-heading">
-        <div className="p27-in gd-hero-in">
-          <FilAriane items={FIL} />
-          <Titre niveau={1} id="hero-heading" texte={H1} />
-          <p className="gd-sous">{SOUS_TITRE}</p>
-          <p className="gd-bref" data-en-bref>
-            {EN_BREF}
-          </p>
-          <Formulaire source="guide-ia" nom={ANCRE_FORMULAIRE} />
-          <div className="gd-couv">
-            <Image
-              src={COUVERTURE_GUIDE.src}
-              width={COUVERTURE_GUIDE.width}
-              height={COUVERTURE_GUIDE.height}
-              alt={ALT_COUVERTURE}
-              preload
-              sizes="(min-width: 900px) 270px, 96px"
-            />
-            <span className="gd-badge">
-              <b>{PAGES}</b> pages
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Quatre pages du guide */}
-      <Section fond="mocha" id="apercu" etiquette="t-ap">
-        <Titre niveau={2} id="t-ap" texte={{ avant: "Feuilletez le ", accent: "guide" }} />
-        <p className="gd-appui">Quatre pages sur {PAGES}.</p>
-        <ul className="gd-prev" tabIndex={0} aria-label="Quatre pages du guide">
-          {APERCUS.map((p) => (
-            <li key={p.page}>
-              <figure>
-                <Image
-                  src={p.src}
-                  width={APERCU_DIMENSIONS.width}
-                  height={APERCU_DIMENSIONS.height}
-                  alt={p.alt}
-                  sizes="(min-width: 900px) 300px, (min-width: 640px) 44vw, 62vw"
+      <div className="k-pg">
+        {/* 1. Premier écran : titre, phrase d'appui, formulaire, couverture */}
+        <section className="g-hero" id="haut" aria-labelledby="hero-heading">
+          <div className="in">
+            <div>
+              <div className="g-t">
+                <nav aria-label="Fil d’Ariane">
+                  <ol className="k-fil">
+                    {FIL.map((e, i) => (
+                      <li key={e.nom}>
+                        {i < FIL.length - 1 ? (
+                          <Link href={`/fr${e.href === "/" ? "" : e.href}`} prefetch={false}>
+                            {e.nom}
+                          </Link>
+                        ) : (
+                          <span aria-current="page">{e.nom}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+                <JsonLd
+                  graphe={[
+                    buildBreadcrumbJsonLd({
+                      locale: "fr",
+                      items: FIL.map((i) => ({ name: i.nom, href: i.href })),
+                    }),
+                  ]}
                 />
-                <figcaption>
-                  <small>Page {p.page}</small>
-                  {p.legende}
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* 3. Les 13 outils */}
-      <Section fond="safran" id="outils" etiquette="t-ou">
-        <Titre
-          niveau={2}
-          id="t-ou"
-          texte={{ avant: `${OUTILS.length} outils à `, accent: "recopier" }}
-        />
-        <p className="gd-appui">Prêts à remplir, avec leur page.</p>
-        <Outils liste={OUTILS_VISIBLES} />
-        <details className="gd-plus">
-          <summary>Les {OUTILS_AUTRES.length} autres outils</summary>
-          <Outils liste={OUTILS_AUTRES} />
-        </details>
-      </Section>
-
-      {/* 4. Sommaire réel */}
-      <Section id="sommaire" etiquette="t-so">
-        <Titre niveau={2} id="t-so" texte={{ avant: "Au ", accent: "sommaire" }} />
-        <p className="gd-appui">Sept parties.</p>
-        <Chapitres liste={CHAPITRES_VISIBLES} />
-        <details className="gd-plus gd-plus--clair">
-          <summary>Voir les {CHAPITRES_AUTRES.length} autres parties</summary>
-          <Chapitres liste={CHAPITRES_AUTRES} />
-        </details>
-      </Section>
-
-      {/* 5. Pour qui */}
-      <Section fond="sable" id="pour-qui" etiquette="t-pq">
-        <Titre niveau={2} id="t-pq" texte={{ avant: "Pour qui, ", accent: "pour quoi faire" }} />
-        <p className="gd-appui">Quatre parcours, selon votre taille.</p>
-        <ul className="gd-pro">
-          {PROFILS.map((p) => (
-            <li key={p.nom}>
-              <article>
-                <span className="gd-eff">{p.effectif}</span>
-                <h3>{p.nom}</h3>
-                <p>
-                  <b>Lundi matin</b>
-                  {p.lundi}
+                <h1 className="k-h1" id="hero-heading">
+                  {H1.avant}
+                  <Acc>{H1.accent}</Acc>
+                </h1>
+                <p className="g-sous">{SOUS_TITRE}</p>
+                <p className="k-bref" data-en-bref>
+                  <span className="nw">Axion-IA.com</span>
+                  {EN_BREF.slice("Axion-IA.com".length)}
                 </p>
-              </article>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* 6. Pourquoi s'y fier : quatre gages, fiche et sources */}
-      <Section fond="mocha" id="confiance" etiquette="t-cr">
-        <Titre niveau={2} id="t-cr" texte={{ avant: "Un guide écrit pour ", accent: "décider" }} />
-        <ul className="gd-cr">
-          {GAGES.map((g) => (
-            <li key={g.titre}>
-              <h3>{g.titre}</h3>
-              <p>{g.texte}</p>
-            </li>
-          ))}
-        </ul>
-        <details className="gd-fiche">
-          <summary>Fiche du guide et sources</summary>
-          <dl>
-            {FICHE.map(([cle, valeur]) => (
-              <div key={cle}>
-                <dt>{cle}</dt>
-                <dd>{valeur}</dd>
               </div>
-            ))}
-          </dl>
-          <ul>
-            {SOURCES.map((s) => (
-              <li key={s.libelle}>
-                {s.href ? (
-                  <a href={s.href} target="_blank" rel="noopener noreferrer external">
-                    {s.libelle}
-                  </a>
-                ) : (
-                  s.libelle
-                )}
-              </li>
-            ))}
-          </ul>
-        </details>
-      </Section>
+              <div className="g-f">
+                <Formulaire source="guide-ia" nom={ANCRE_FORMULAIRE} />
+              </div>
+            </div>
+            <div className="g-couv">
+              <Image
+                src={COUVERTURE_GUIDE.src}
+                width={COUVERTURE_GUIDE.width}
+                height={COUVERTURE_GUIDE.height}
+                alt={ALT_COUVERTURE}
+                preload
+                sizes="(min-width: 900px) 270px, 96px"
+              />
+              <span className="g-badge">
+                <b>{PAGES}</b> pages
+              </span>
+            </div>
+          </div>
+        </section>
 
-      {/* 7. Second formulaire */}
-      <Section fond="sable" id="guide-second" etiquette="t-g2">
-        <div className="gd-second">
-          <div className="gd-couv gd-couv--petite">
-            <Image
-              src={COUVERTURE_GUIDE.src}
-              width={COUVERTURE_GUIDE.width}
-              height={COUVERTURE_GUIDE.height}
-              alt=""
-              sizes="200px"
+        {/* 2. Quatre pages du guide */}
+        <section className="band mocha" id="apercu" aria-labelledby="t-ap">
+          <div className="in">
+            <EnteteSection
+              id="t-ap"
+              titre={
+                <>
+                  Feuilletez le <Acc>guide</Acc>
+                </>
+              }
+              appui={`Quatre pages sur ${PAGES}.`}
             />
+            <ul className="g-prev" tabIndex={0} aria-label="Quatre pages du guide : faire défiler">
+              {APERCUS.map((p) => (
+                <li key={p.page}>
+                  <figure>
+                    <Image
+                      src={p.src}
+                      width={APERCU_DIMENSIONS.width}
+                      height={APERCU_DIMENSIONS.height}
+                      alt={p.alt}
+                      sizes="(min-width: 900px) 300px, (min-width: 640px) 44vw, 62vw"
+                    />
+                    <figcaption>
+                      <small>Page {p.page}</small>
+                      {p.legende}
+                    </figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div>
-            <Titre niveau={2} id="t-g2" texte={{ avant: "Recevoir le ", accent: "guide" }} />
-            <p className="gd-appui">
-              {PAGES} pages, {OUTILS.length} outils. Envoyé par e-mail, gratuitement.
+        </section>
+
+        {/* 3. Les 13 outils */}
+        <section className="band safran" id="outils" aria-labelledby="t-ou">
+          <div className="in">
+            <EnteteSection
+              id="t-ou"
+              titre={
+                <>
+                  {OUTILS.length} outils pour <Acc>décider vite</Acc>
+                </>
+              }
+              appui="Prêtes à remplir, avec leur page."
+            />
+            <Outils liste={OUTILS_VISIBLES} />
+            <details className="g-outils-plus d-ouv" data-m="">
+              <summary className="k-plus">Les {OUTILS_AUTRES.length} autres outils</summary>
+              <Outils liste={OUTILS_AUTRES} suite />
+            </details>
+          </div>
+        </section>
+
+        {/* 4. Sommaire réel */}
+        <section className="band" id="sommaire" aria-labelledby="t-so">
+          <div className="in">
+            <EnteteSection
+              id="t-so"
+              titre={
+                <>
+                  Au <Acc>sommaire</Acc>
+                </>
+              }
+              appui="Sept parties."
+            />
+            <Chapitres liste={CHAPITRES_VISIBLES} />
+            <details className="k-reste d-ouv" data-m="" style={{ maxWidth: "none" }}>
+              <summary>Voir les {CHAPITRES_AUTRES.length} autres parties</summary>
+              <div style={{ marginTop: 14 }}>
+                <Chapitres liste={CHAPITRES_AUTRES} />
+              </div>
+            </details>
+          </div>
+        </section>
+
+        {/* 5. Pour qui */}
+        <section className="band sable" id="pour-qui" aria-labelledby="t-pq">
+          <div className="in">
+            <EnteteSection
+              id="t-pq"
+              titre={
+                <>
+                  Pour qui, <Acc>pour quoi faire</Acc>
+                </>
+              }
+              appui="Deux parcours, selon votre taille."
+            />
+            <ul
+              className="g-pro m-car"
+              tabIndex={0}
+
+              aria-label="Pour qui, pour quoi faire : faire défiler"
+            >
+              {PROFILS.map((p) => (
+                <li key={p.nom}>
+                  <article>
+                    <span className="eff">{p.effectif}</span>
+                    <h3>{p.nom}</h3>
+                    <details className="d-ouv" data-m="">
+                      <summary
+                        className="k-plus"
+                        aria-label={`Une seule chose à faire lundi matin, ${p.nom}`}
+                      >
+                        Lundi matin
+                      </summary>
+                      <p>{p.lundi}</p>
+                    </details>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* 6. Pourquoi s'y fier */}
+        <section className="band encre" id="confiance" aria-labelledby="t-cr">
+          <div className="in">
+            <EnteteSection
+              id="t-cr"
+              titre={
+                <>
+                  Un guide écrit pour <Acc>décider</Acc>
+                </>
+              }
+            />
+            <ul
+              className="g-cr m-car"
+              tabIndex={0}
+
+              aria-label="Un guide écrit pour décider : faire défiler"
+            >
+              {GAGES.map((g, i) => (
+                <li key={g.titre}>
+                  <span className="ic">
+                    <Icone
+                      nom={(["recherche", "livre", "balance", "haut"] as const)[i] ?? "haut"}
+                    />
+                  </span>
+                  <h3>{g.titre}</h3>
+                  <p>{g.texte}</p>
+                </li>
+              ))}
+            </ul>
+            <details className="g-fiche" data-m="">
+              <summary className="k-plus g-sum">Fiche du guide et sources</summary>
+              <dl>
+                {FICHE.map(([cle, valeur]) => (
+                  <div key={cle}>
+                    <dt>{cle}</dt>
+                    <dd>{valeur}</dd>
+                  </div>
+                ))}
+              </dl>
+              <ul>
+                {SOURCES.map((s) => (
+                  <li key={s.libelle}>
+                    {s.href ? (
+                      <a href={s.href} target="_blank" rel="noopener noreferrer external">
+                        {s.libelle}
+                      </a>
+                    ) : (
+                      s.libelle
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </div>
+        </section>
+
+        {/* 7. Second formulaire */}
+        <section className="band safran" id="guide-second" aria-labelledby="t-g2">
+          <div className="in g-second">
+            <div className="g-couv">
+              <Image
+                src={COUVERTURE_GUIDE.src}
+                width={COUVERTURE_GUIDE.width}
+                height={COUVERTURE_GUIDE.height}
+                alt="Couverture du Guide IA entreprise 2026"
+                sizes="200px"
+              />
+            </div>
+            <div>
+              <h2 className="h2" id="t-g2">
+                Recevoir le <Acc>guide</Acc>
+              </h2>
+              <p className="st" style={{ marginTop: "var(--s-3)" }}>
+                {PAGES} pages, {OUTILS.length} outils. Envoyé par e-mail, gratuitement.
+              </p>
+              <Formulaire source="guide-ia-bas" nom={`${ANCRE_FORMULAIRE}-bas`} />
+            </div>
+          </div>
+        </section>
+
+        {/* 8. FAQ (texte visible = FAQPage du JSON-LD de la page) */}
+        <section className="band" id="questions" aria-labelledby="t-faq">
+          <div className="in">
+            <EnteteSection id="t-faq" titre="Vos questions sur le guide" />
+            <div className="k-faq">
+              {premieres.map((f, i) => (
+                <Question key={f.q} f={f} ouvert={i === 0} />
+              ))}
+            </div>
+            {autres.length > 0 ? (
+              <details className="k-reste d-ouv" data-m="" style={{ maxWidth: "none" }}>
+                <summary>Voir les {autres.length} autres questions</summary>
+                <div className="k-faq k-faq-i">
+                  {autres.map((f) => (
+                    <Question key={f.q} f={f} />
+                  ))}
+                </div>
+              </details>
+            ) : null}
+            <p className="k-maj">
+              Page mise à jour le{" "}
+              <time dateTime={DATE_MAJ_ISO.slice(0, 10)}>{dateLisible(DATE_MAJ_ISO)}</time>.
             </p>
-            <Formulaire source="guide-ia-bas" nom={`${ANCRE_FORMULAIRE}-bas`} />
+            <p className="k-ia">
+              <strong>Contenu rédigé avec l’aide de l’IA</strong>
+              Contrôlé automatiquement avant publication.{" "}
+              <Link href="/fr/transparence" prefetch={false}>
+                Transparence IA
+              </Link>{" "}
+              ·{" "}
+              <Link href="/fr/a-propos" prefetch={false}>
+                Qui sommes-nous
+              </Link>
+            </p>
           </div>
-        </div>
-      </Section>
+        </section>
 
-      {/* 8. FAQ (texte visible = FAQPage du JSON-LD de la page) */}
-      <Section id="questions" etiquette="t-faq">
-        <Titre niveau={2} id="t-faq" texte="Vos questions sur le guide" />
-        <Faq id="faq-guide-ia" questions={premieres} jsonLd={false} />
-        {autres.length > 0 ? (
-          <details className="gd-plus gd-plus--clair">
-            <summary>Voir les {autres.length} autres questions</summary>
-            <Faq id="faq-guide-ia-suite" questions={autres} jsonLd={false} />
-          </details>
-        ) : null}
-        <p className="gd-maj">
-          Page mise à jour le{" "}
-          <time dateTime={DATE_MAJ_ISO.slice(0, 10)}>{dateLisible(DATE_MAJ_ISO)}</time>. Guide :
-          édition de septembre 2026.
-        </p>
-        <p className="gd-ia">
-          <strong>Contenu rédigé avec l’aide de l’IA.</strong> Contrôlé automatiquement avant
-          publication, conformément à l’article 50 du règlement européen sur l’IA.{" "}
-          <Link href="/fr/transparence" prefetch={false}>
-            Transparence IA
-          </Link>{" "}
-          ·{" "}
-          <Link href="/fr/a-propos" prefetch={false}>
-            Qui sommes-nous
-          </Link>
-        </p>
-      </Section>
-
-      {/* 9. De la lecture à l'action */}
-      <Section fond="peche" id="suite" etiquette="t-su">
-        <Titre niveau={2} id="t-su" texte={SUITE.titre} />
-        <div className="gd-suite">
-          <article>
-            <h3>{SUITE.score.titre}</h3>
-            <p>{SUITE.score.texte}</p>
-            <Link className="gd-lien" href={`/fr${SUITE.score.href}`} prefetch={false}>
-              {SUITE.score.lien}
-            </Link>
-          </article>
-          <article className="gd-suite-b">
-            <h3>{SUITE.appel.titre}</h3>
-            <p>{SUITE.appel.texte}</p>
-            <BoutonAppel depuis="guide-ia" />
-          </article>
-        </div>
-        <p className="gd-liens">
-          {SUITE.liens.map((l) => (
-            <Link key={l.href} className="gd-lien" href={`/fr${l.href}`} prefetch={false}>
-              {l.libelle}
-            </Link>
-          ))}
-        </p>
-      </Section>
+        {/* 9. De la lecture à l'action */}
+        <section className="band peche" id="suite" aria-labelledby="t-su">
+          <div className="in">
+            <EnteteSection
+              id="t-su"
+              titre={
+                <>
+                  {SUITE.titre.avant}
+                  <Acc>{SUITE.titre.accent}</Acc>
+                </>
+              }
+            />
+            <div className="g-suite">
+              <article>
+                <h3>{SUITE.score.titre}</h3>
+                <p>{SUITE.score.texte}</p>
+                <Link className="lien-fl" href={`/fr${SUITE.score.href}`} prefetch={false}>
+                  {SUITE.score.lien} <Icone nom="fleche" />
+                </Link>
+              </article>
+              <article className="b">
+                <h3>{SUITE.appel.titre}</h3>
+                <p>{SUITE.appel.texte}</p>
+                <Link
+                  className={`lien-fl ${classeEvenementAppel("guide-ia")}`}
+                  href="/fr/appel"
+                  prefetch={false}
+                >
+                  Réserver un appel <Icone nom="fleche" />
+                </Link>
+              </article>
+            </div>
+            {/* Liens alignés à gauche, sur une ligne ou empilés (`.g-liens`) : la marge en ligne décalait le second au téléphone. */}
+            <p className="g-liens">
+              {SUITE.liens.map((l, i) => (
+                <Fragment key={l.href}>
+                  {i > 0 ? " " : null}
+                  <Link className="lien-fl" href={`/fr${l.href}`} prefetch={false}>
+                    {l.libelle} <Icone nom="fleche" />
+                  </Link>
+                </Fragment>
+              ))}
+            </p>
+          </div>
+        </section>
+      </div>
 
       <BarreGuideCollante libelle={BARRE.libelle} cta={BARRE.cta} cible={ANCRE_FORMULAIRE} />
     </CadrePage2027>

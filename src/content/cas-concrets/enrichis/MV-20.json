@@ -1,0 +1,109 @@
+{
+  "id": "MV-20",
+  "requete_principale": "dossier pour un repreneur",
+  "titre_question": "Comment préparer le dossier pour un repreneur avec l'IA ?",
+  "meta_description": "Préparer le dossier pour un repreneur avec l'IA : chiffres, clients, contrats, équipe et points d'attention. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer le dossier pour un repreneur en réunissant chiffres, clients, contrats, équipe et points d'attention, avec les écarts signalés. Axion-IA.com met en place ce dossier avec les TPE et les PME ; vous relisez et choisissez ce que chaque candidat peut consulter, et quand.",
+  "definition": "Un dossier pour un repreneur rassemble les informations et les documents qui permettent à un acheteur possible de comprendre votre entreprise, son activité et ses points d'attention.",
+  "intertitres": {
+    "gain": "La même réponse pour chaque candidat",
+    "demonstration": "Cinq rubriques d'une société de négoce fictive",
+    "situation": "Des réponses différentes d'un candidat à l'autre",
+    "moyen": "Des fichiers épars au dossier commun",
+    "conditions": "Ce qu'un beau dossier ne corrige pas",
+    "validation": "Vous ouvrez chaque accès",
+    "questions": "Vos questions sur la présentation au repreneur"
+  },
+  "forme": "document",
+  "role_ia": "L'IA classe vos documents par rubrique, rédige un brouillon de présentation et signale les chiffres discordants et les pièces absentes.",
+  "demonstration": {
+    "entree": [
+      "Société de négoce fictive. Comptes 2025 : chiffre d'affaires de 1 240 000 € HT.",
+      "Ancienne plaquette : 1 310 000 € HT pour 2025. Bail présent, contrat fournisseur introuvable.",
+      "Ventes par client, organigramme par fonction ; un fournisseur livre la majorité des articles."
+    ],
+    "traitement": [
+      "Les comptes servent de référence ; tout écart est signalé.",
+      "Les noms des clients sont masqués dans la première version."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : état d'un dossier de présentation avant diffusion",
+      "colonnes": ["Rubrique", "Contenu préparé", "État"],
+      "lignes": [
+        ["Chiffres", "1 240 000 € HT, comptes 2025", "Écart à expliquer"],
+        ["Clients", "Ventes par client, noms masqués", "À relire"],
+        ["Contrats", "Bail joint, contrat fournisseur absent", "Pièce à retrouver"],
+        ["Équipe", "Organigramme par fonction", "À relire"],
+        ["Points d'attention", "Dépendance à un fournisseur", "À relire"]
+      ]
+    },
+    "lecture": "La plaquette annonce 70 000 € HT de plus que les comptes. Corrigez-la ou expliquez la différence, et retrouvez le contrat avant d'ouvrir ces rubriques à un candidat."
+  },
+  "prerequis": [
+    "Des comptes récents et les principaux contrats en fichiers lisibles.",
+    "Un cercle restreint de personnes chargées de réunir les pièces.",
+    "Vos conseils habituels disponibles pour relire avant toute diffusion."
+  ],
+  "limites": [
+    "Un savoir-faire jamais écrit reste absent du dossier tant que personne ne prend le temps de le décrire.",
+    "Un document ancien classé comme récent peut fausser une rubrique entière sans que la lecture le remarque.",
+    "Le dossier présente l'entreprise, mais ne fixe pas son prix et ne trouve pas d'acheteur."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment présenter un point faible à un repreneur ?",
+      "reponse": "Un point faible se présente avec des faits, son effet possible et ce que vous avez déjà entrepris. Une dépendance à un fournisseur peut ainsi s'accompagner des autres sources envisagées. N'annoncez pas une solution qui n'existe pas encore : écrivez ce qui reste à faire."
+    },
+    {
+      "question": "Que montrer à un candidat dès le premier échange ?",
+      "reponse": "Un premier échange peut se limiter à une présentation courte : activité, taille, atouts et projet de transmission. Les détails sur les clients ou les prix attendent que vous les ouvriez. Fixez ces niveaux avec vos conseils habituels, puis notez ce que chaque candidat a reçu."
+    },
+    {
+      "question": "Comment garder les mêmes réponses pour chaque candidat ?",
+      "reponse": "Les réponses aux candidats restent les mêmes grâce à une liste commune, avec la question, la réponse, sa date et la pièce citée. Avant de répondre, cherchez si la question a déjà été posée. Quand une information change, mettez la référence à jour et prévenez les candidats concernés."
+    },
+    {
+      "question": "Que faire d'un chiffre présent sous deux versions ?",
+      "reponse": "Un chiffre présent sous deux versions se compare à sa source avant d'entrer dans le dossier. Regardez la période, l'unité hors taxes ou non, et la date de chaque document. Gardez la valeur justifiée, puis expliquez l'ancienne si un candidat a pu la voir."
+    },
+    {
+      "question": "Faut-il réunir tous les anciens documents de l'entreprise ?",
+      "reponse": "Non, un dossier de présentation n'a pas besoin de tous les anciens documents de l'entreprise. Commencez par ce qui décrit l'activité actuelle et ses engagements. Ajoutez une pièce quand une question la réclame, avec sa date, pour éviter de noyer le lecteur sous des archives."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Deux lignes du tableau fictif d'un dossier de reprise ; l'écart de chiffres est en couleur.",
+    "legende": "Données fictives : deux chiffres à rapprocher avant diffusion.",
+    "lignes": [
+      ["Chiffres", "Écart à expliquer"],
+      ["Contrats", "Pièce à retrouver"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un dossier cohérent pour présenter votre entreprise à vendre",
+    "resume_court": "Chiffres, contrats, équipe et points d'attention sont réunis, avec les écarts à traiter avant de montrer le dossier.",
+    "ce_que_ca_change": "Chaque candidat part d'une présentation cohérente. Vous repérez les pièces absentes avant qu'on vous les demande, et préparez une explication pour les points délicats.",
+    "ligne_des_comptes": "Prix de cession",
+    "situation_depart": "Vous approchez de la retraite et voulez vendre. Chaque repreneur demande des chiffres, des contrats ou des informations sur les clients. Vous fouillez à chaque fois dans vos fichiers, et les réponses finissent souvent par varier d'un candidat à l'autre.",
+    "moyen": "Les documents sont réunis puis classés par rubrique. Un brouillon de présentation cite leur origine. Les écarts sont listés à part, et un espace à accès limité reçoit les versions relues.",
+    "etapes": [
+      "Vous choisissez les rubriques et les accès",
+      "Les pièces sont réunies avec votre équipe",
+      "Vous relisez avec vos conseils habituels",
+      "Vous ouvrez le dossier à chaque candidat"
+    ],
+    "validation_humaine": "Vous décidez à qui montrer chaque rubrique, et à quel moment.",
+    "formation_associee": "La formation apprend à présenter son entreprise avec des preuves."
+  },
+  "a_verifier_droit": null
+}

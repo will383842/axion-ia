@@ -4,7 +4,10 @@
  */
 import "server-only";
 
+import { prisma } from "@/lib/prisma";
+
 import { priseEnChargeSocieteOccupe } from "@/features/apporteurs-reseau/occupation";
+import { optionAppelOccupe } from "@/features/apporteurs-reseau/option-appel";
 import { lireSignalements } from "@/features/apporteurs-reseau/presentations";
 
 /**
@@ -24,7 +27,9 @@ export async function entrepriseLibre(siret: string, maintenant: Date): Promise<
       { siren, siret, entreprise: false },
       maintenant,
     );
-    return !occupee;
+    if (occupee) return false;
+    // Une option d'appel en cours (même échue, tant qu'elle n'est pas reprise) : jamais « libre ».
+    return !(await optionAppelOccupe(prisma, { siren, siret, maintenant }));
   } catch {
     return null;
   }

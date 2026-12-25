@@ -11,7 +11,8 @@
  *      réponse et n'écrit que les questions de CE questionnaire ;
  *   3. un e-mail INTERNE court à contact@axion-ia.com — client et projet, un
  *      lien vers la console, AUCUNE réponse ;
- *   4. retour sur la page (`?envoye=1` : « Merci, c'est reçu ») — un POST sans
+ *   4. un accusé au contact désigné du questionnaire, s'il y en a un ;
+ *   5. retour sur la page (`?envoye=1` : « Merci, c'est reçu ») — un POST sans
  *      JavaScript reçoit ainsi une page, jamais un écran blanc.
  *
  * ⚠️ Module `"use server"` : il n'exporte QUE des fonctions asynchrones.
@@ -35,6 +36,10 @@ import {
   MAX_QUI_REPOND,
   MAX_REPONSE,
 } from "@/server/visio/questionnaire-en-ligne/constantes";
+import {
+  ADRESSES_UTILISABLES,
+  adresseDeLAccuse,
+} from "@/server/visio/questionnaire-en-ligne/destinataire";
 import { enregistrerReponsesEnLigne } from "@/server/visio/questionnaire-en-ligne/reponses";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -66,7 +71,8 @@ async function cleDeDebit(): Promise<string> {
 /**
  * L'e-mail interne. Classé AUTOMATIQUE (`EMAILS_AUTOMATIQUES_PAR_DEFAUT`) et
  * enfilé SANS `clientId` : une règle « validation » posée pour ce client ne
- * doit pas garer une notification interne. Une panne de file ne fait pas
+ * doit pas garer une notification interne. Rattaché au PROJET, pas au
+ * questionnaire : la garde d'essai ne retient jamais cette alerte. Une panne de file ne fait pas
  * échouer un envoi déjà écrit : elle part chez Sentry.
  */
 async function prevenirAxion(questionnaireId: string, clientId: string, projetId: string) {
@@ -90,8 +96,8 @@ async function prevenirAxion(questionnaireId: string, clientId: string, projetId
       },
       {
         jobId: `questionnaire-reponses-recues-${questionnaireId}`,
-        entityType: "QuestionnaireCadrage",
-        entityId: questionnaireId,
+        entityType: "Projet",
+        entityId: projetId,
         clientId: null,
       },
     );
@@ -108,6 +114,88 @@ async function prevenirAxion(questionnaireId: string, clientId: string, projetId
         extra: { questionnaireId },
       },
     );
+  }
+}
+
+/** Trace d'un accusé non envoyé : le questionnaire et le motif, aucune donnée de personne. */
+function tracerSansAccuse(questionnaireId: string, motif: string): void {
+  console.warn(
+    `[questionnaire-en-ligne] accusé non envoyé (${motif}) — questionnaire ${questionnaireId}`,
+  );
+}
+
+/**
+ * L'accusé au client (L5c), au SEUL contact désigné du questionnaire, à
+ * l'adresse de SA fiche — jamais à une adresse saisie dans les réponses. Aucune
+ * réponse dans la charge. La clé de tâche est fixe : un accusé par
+ * questionnaire. Rien ici ne fait échouer un envoi déjà écrit.
+ *
+ * Avec `clientId` : un réglage « à valider » posé pour ce client s'applique.
+ * La liste de suppression est celle d'`enqueueEmail`. Sa garde d'essai retient
+ * cet envoi pour un recueil du besoin dont toutes les sessions du projet sont
+ * d'essai (hors liste blanche) ; un cadrage ordinaire part toujours.
+ */
+async function accuserReception(questionnaireId: string, clientId: string) {
+  try {
+    const q = await prisma.questionnaireCadrage.findUnique({
+      where: { id: questionnaireId },
+      select: { contactDestinataireId: true },
+    });
+    if (!q?.contactDestinataireId) {
+      return tracerSansAccuse(questionnaireId, "aucun contact désigné");
+    }
+    const contact = await prisma.clientContact.findFirst({
+      // `clientId` dans le filtre : le contact doit être celui de CE client.
+      where: { id: q.contactDestinataireId, clientId },
+      select: {
+        statut: true,
+        civilite: true,
+        prenom: true,
+        nomFamille: true,
+        adresses: ADRESSES_UTILISABLES,
+      },
+    });
+    if (!contact) return tracerSansAccuse(questionnaireId, "contact introuvable chez ce client");
+    if (contact.statut !== "actif") return tracerSansAccuse(questionnaireId, "contact parti");
+    const adresse = adresseDeLAccuse(contact.adresses);
+    if (!adresse) return tracerSansAccuse(questionnaireId, "contact sans adresse");
+
+    const issue = await enqueueEmail(
+      "questionnaire-cadrage-recu",
+      adresse,
+      "fr",
+      {
+        ...(contact.civilite ? { civilite: contact.civilite } : {}),
+        ...(contact.prenom ? { prenom: contact.prenom } : {}),
+        ...(contact.nomFamille ? { nomFamille: contact.nomFamille } : {}),
+        gabaritRepli: "contact-confirmed",
+      },
+      {
+        jobId: `questionnaire-cadrage-recu-${questionnaireId}`,
+        entityType: "QuestionnaireCadrage",
+        entityId: questionnaireId,
+        clientId,
+      },
+    );
+    if (!issue.enqueued && !issue.garePourValidation) {
+      tracerSansAccuse(
+        questionnaireId,
+        issue.retenu
+          ? `adresse retenue : ${issue.retenu}`
+          : issue.essaiBloque
+            ? "essai"
+            : issue.corbeilleIndisponible
+              ? "corbeille indisponible"
+              : "file indisponible",
+      );
+    }
+  } catch (e) {
+    // Même contexte MINIMAL que l'alerte interne : ni cause, ni adresse, ni nom.
+    const nom = e instanceof Error ? e.name : "inconnue";
+    Sentry.captureException(new Error(`questionnaire-en-ligne : accusé non enfilé (${nom})`), {
+      tags: { service: "questionnaire-en-ligne", etape: "accuse" },
+      extra: { questionnaireId },
+    });
   }
 }
 
@@ -144,6 +232,7 @@ export async function envoyerReponsesAction(fd: FormData): Promise<never> {
 
   if (issue.issue === "enregistre") {
     await prevenirAxion(id, issue.clientId, issue.projetId);
+    await accuserReception(id, issue.clientId);
     redirect(`${chemin}?envoye=1`);
   }
   if (issue.issue === "vide") redirect(`${chemin}?erreur=vide`);

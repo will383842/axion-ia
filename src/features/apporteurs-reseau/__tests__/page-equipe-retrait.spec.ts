@@ -318,12 +318,12 @@ describe("retirerPageEquipeDeLApporteur", () => {
     expect(cheminsPublicsFiche("camille")).toContain("/sitemap/pages.xml");
   });
 
-  it("C1a : le retrait par le worker supprime les 14 fichiers de la photo (variantes, logo, hérités)", async () => {
+  it("C1a : le retrait par le worker supprime les 20 noms de fichiers de la photo (variantes, logo, hérités)", async () => {
     const f = fiche();
     db.membres.push(f);
     const jeton = "a".repeat(32);
     const noms = tousLesNomsDisque(jeton);
-    expect(noms).toHaveLength(14);
+    expect(noms).toHaveLength(20);
     for (const n of noms) writeFileSync(join(racine, "public", n), "x");
     await retirerPageEquipeDeLApporteur("APP1", "fin_contrat", {
       dateEffet: MAINT,
@@ -435,7 +435,14 @@ describe("D9 : l'adresse d'une page retirée est gardée par empreinte", () => {
     expect(db.redirections.map((r) => r["motif"])).toEqual(["retrait"]);
   });
 
-  it("fiche jamais publiée : aucune empreinte", async () => {
+  it("page provisoire mise en ligne, jamais publiée : empreinte notée, date remise à zéro", async () => {
+    db.membres.push(fiche({ publishedAt: null, provisoireEnLigneAt: new Date("2026-12-10") }));
+    await retirerPageEquipeDeLApporteur("APP1", "retrait_reseau", { maintenant: MAINT });
+    expect(db.redirections.map((r) => r["motif"])).toEqual(["retrait"]);
+    expect(db.membres[0]!["provisoireEnLigneAt"]).toBeNull();
+  });
+
+  it("fiche jamais en ligne : aucune empreinte", async () => {
     db.membres.push(fiche({ publishedAt: null }));
     await retirerPageEquipeDeLApporteur("APP1", "retrait_reseau", { maintenant: MAINT });
     expect(db.redirections).toHaveLength(0);

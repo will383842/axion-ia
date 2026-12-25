@@ -10,6 +10,8 @@ import Link from "next/link";
 
 import { NouvelApporteurForm } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ProposerAvenantATous } from "@/components/admin/apporteurs/fiche/ProposerAvenantATous";
+import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
+import { contrat2_12Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-12";
 import { AdminBadge, AdminButton, AdminEmptyState, AdminPageShell } from "@/components/admin/ui";
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import { AdminPagination } from "@/components/admin/ui/AdminPagination";
@@ -332,10 +334,30 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             </summary>
             <div className="flex flex-col gap-[var(--space-admin-4)] px-4 pb-4">
               {actifs ? (
-                <div className="flex flex-col gap-[var(--space-admin-2)]">
-                  <h2 className="font-semibold">Avenant 2.8</h2>
-                  <ProposerAvenantATous />
-                </div>
+                contrat2_11Actif() ? (
+                  // Contrat 2.11 allumé : un bloc PAR avenant, jamais un envoi qui mêle le n° 1 et le n° 2.
+                  <>
+                    <div className="flex flex-col gap-[var(--space-admin-2)]">
+                      <h2 className="font-semibold">Avenant n° 1 (version 2.8)</h2>
+                      <ProposerAvenantATous numero={1} />
+                    </div>
+                    <div className="flex flex-col gap-[var(--space-admin-2)]">
+                      <h2 className="font-semibold">Avenant n° 2 (version 2.11)</h2>
+                      <ProposerAvenantATous numero={2} />
+                    </div>
+                    {contrat2_12Actif() ? (
+                      <div className="flex flex-col gap-[var(--space-admin-2)]">
+                        <h2 className="font-semibold">Avenant n° 3 (version 2.12)</h2>
+                        <ProposerAvenantATous numero={3} />
+                      </div>
+                    ) : null}
+                  </>
+                ) : (
+                  <div className="flex flex-col gap-[var(--space-admin-2)]">
+                    <h2 className="font-semibold">Avenant 2.8</h2>
+                    <ProposerAvenantATous />
+                  </div>
+                )
               ) : null}
               {p.groupe && lignes.length > 0 ? (
                 <form

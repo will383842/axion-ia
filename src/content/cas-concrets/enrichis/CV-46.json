@@ -1,0 +1,116 @@
+{
+  "id": "CV-46",
+  "requete_principale": "demandes de prix en commentaire",
+  "titre_question": "Comment répondre aux demandes de prix en commentaire avec l'IA ?",
+  "meta_description": "Répondre aux demandes de prix en commentaire avec l'IA : messages réunis, réponses préparées et plaintes mises à part. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut repérer les demandes de prix en commentaire sur vos réseaux sociaux et préparer une réponse à chacune. Axion-IA.com met en place ce tri avec les TPE et les PME ; vous relisez chaque réponse avant publication et traitez vous-même les plaintes.",
+  "definition": "Les demandes de prix en commentaire sont des questions publiques, posées sous une photo ou une annonce, par des personnes qui veulent connaître un tarif avant de commander.",
+  "intertitres": {
+    "gain": "Retrouver la question posée sous la photo",
+    "demonstration": "Sous les photos d'une pâtisserie fictive",
+    "situation": "Un mariage passé avant la réponse",
+    "moyen": "Du commentaire à la réponse relue",
+    "conditions": "Les messages que le tri comprend mal",
+    "validation": "Qui publie les réponses préparées ?",
+    "questions": "Vos questions sur les réseaux sociaux"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA réunit les commentaires des réseaux reliés, place les demandes de prix en tête et rédige des réponses sans les publier.",
+  "demonstration": {
+    "entree": [
+      "Consigne : boîte de 12 choux à 18 €, le samedi ; gâteaux de 20 à 80 parts, prix selon la commande.",
+      "Instagram : « Magnifique, cette tarte ! »",
+      "Instagram : « Un gâteau pour 60 personnes, quel prix ? »",
+      "Facebook : « Mon gâteau est arrivé abîmé. »",
+      "Facebook : « La boîte de choux, combien ? »"
+    ],
+    "traitement": [
+      "Les demandes de prix passent en premier ; seul un prix fourni est cité.",
+      "Une plainte reçoit une alerte, sans réponse préparée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre commentaires triés pour une pâtisserie",
+      "colonnes": ["Message", "Catégorie", "Réponse préparée", "État"],
+      "lignes": [
+        [
+          "Gâteau 60 personnes",
+          "Prix",
+          "Possible ; prix selon la commande, écrivez-nous en privé",
+          "À relire"
+        ],
+        ["Boîte de choux", "Prix", "18 € les 12, le samedi", "À relire"],
+        ["Tarte magnifique", "Compliment", "Merci beaucoup !", "À relire"],
+        ["Gâteau abîmé", "Plainte", "Aucune", "À traiter par vous"]
+      ]
+    },
+    "lecture": "Les deux questions de prix remontent en tête. Le prix des choux vient de la consigne ; celui du gâteau dépend de la commande. La plainte vous attend, et rien n'est publié."
+  },
+  "prerequis": [
+    "La liste des réseaux que vous utilisez et leurs accès.",
+    "Vos produits, tarifs, délais et limites de commande écrits en clair.",
+    "Une personne qui ouvre la liste des messages chaque jour."
+  ],
+  "limites": [
+    "Certains réseaux ou certains types de messages ne se relient pas et restent à consulter directement.",
+    "L'ironie, les abréviations ou une question posée en image peuvent être mal classées par le tri."
+  ],
+  "questions_longues": [
+    {
+      "question": "La réponse préparée donne-t-elle un prix toute seule ?",
+      "reponse": "La réponse préparée ne donne un prix que si ce prix figure dans les informations que vous avez fournies. Sinon, elle invite la personne à préciser sa commande en message privé. Relisez le montant avant publication, surtout après un changement de carte ou de tarif."
+    },
+    {
+      "question": "Comment retrouver une question posée sous une ancienne photo ?",
+      "reponse": "Une question sous une ancienne photo apparaît dans la même liste que les autres si le réseau transmet ce commentaire. Une demande de prix y passe en tête, avec la publication concernée. Vérifiez au départ, avec un essai, que les anciennes publications remontent bien."
+    },
+    {
+      "question": "Faut-il répondre en public ou en message privé ?",
+      "reponse": "Une demande de prix peut recevoir une courte réponse publique, puis se poursuivre en privé. Les autres visiteurs voient que vous répondez, et les détails personnels ne s'affichent pas sous la photo. Vous choisissez la formule qui convient à votre commerce avant de la publier."
+    },
+    {
+      "question": "Que devient un commentaire mécontent ?",
+      "reponse": "Un commentaire mécontent est signalé comme plainte et placé à part, sans réponse rédigée d'avance. Vous retrouvez la commande, appelez la personne si besoin, puis écrivez vous-même. Si le tri prend une critique pour une simple question, corrigez sa catégorie dans la liste."
+    },
+    {
+      "question": "Les réponses gardent-elles le ton de la maison ?",
+      "reponse": "Les réponses peuvent suivre le ton de la maison à partir d'exemples que vous avez déjà écrits. Indiquez le tutoiement ou le vouvoiement, les formules habituelles et les mots à éviter. Modifiez librement chaque proposition : vous publiez la version qui vous ressemble."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre commentaires fictifs d'une pâtisserie et leur catégorie ; le gâteau pour 60 personnes est en couleur.",
+    "legende": "Données fictives : les demandes de prix passent en premier.",
+    "lignes": [
+      ["Gâteau 60", "Prix"],
+      ["Choux", "Prix"],
+      ["Tarte", "Compliment"],
+      ["Gâteau abîmé", "Plainte"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les questions de prix sous vos photos, repérées et préparées",
+    "resume_court": "Commentaires et messages sont réunis, les demandes de prix remontent en tête et une réponse attend votre relecture.",
+    "ce_que_ca_change": "Une demande de tarif glissée au milieu des compliments ressort en tête de liste, avec un début de réponse que vous ajustez avant de publier.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Sous la photo d'un gâteau, une personne écrit : « Un prix pour 60 personnes, pour un mariage samedi ? » La pâtissière travaille en cuisine. Elle découvre la question neuf jours plus tard, entre deux compliments, alors que le mariage est passé.",
+    "moyen": "Les réseaux qui le permettent sont reliés à une liste commune. Chaque message est classé, les demandes de prix passent devant et une réponse est rédigée d'après vos informations, sauf pour une plainte. Vous corrigez, puis vous publiez.",
+    "etapes": [
+      "Vous indiquez les réseaux que vous utilisez",
+      "La liaison est vérifiée et réglée avec vous",
+      "Vous traitez d'abord les demandes de prix",
+      "Vous relisez chaque réponse avant publication"
+    ],
+    "validation_humaine": "Vous relisez chaque réponse avant publication et traitez les plaintes vous-même.",
+    "formation_associee": "Votre équipe apprend à repérer une demande de prix et à répondre."
+  },
+  "a_verifier_droit": null
+}

@@ -28,3 +28,9 @@ export const ADMIN_DEV_EMAIL = "admin@axion-ia.com";
 
 /** Mot de passe en clair de ce même compte, avant hachage Argon2id. */
 export const ADMIN_DEV_PASSWORD = "AdminAxion2026!";
+
+/**
+ * Secret TOTP FICTIF des comptes d'administration de test (base32, visiblement de test).
+ * Il ne protège rien : ces comptes n'existent que dans une base de développement ou de CI.
+ */
+export const ADMIN_DEV_TOTP_SECRET = "TESTFICTIFTESTFICTIFTESTFICTIF22";

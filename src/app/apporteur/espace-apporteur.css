@@ -1,0 +1,56 @@
+/*
+ * Espace apporteur : en-tête du téléphone, texte agrandi à 200 % (WCAG 1.4.4).
+ * La barre du haut a une hauteur fixe (h-14) et ses deux groupes ne peuvent pas rétrécir : à 390 px et texte à
+ * 200 %, la marque et « Quitter » ne tiennent plus sur une ligne et « Quitter » sortait de l'écran. Ici, la barre
+ * peut passer sur deux lignes (la marque d'abord, le groupe de droite dessous) : rien n'est rogné ni hors écran.
+ * Posé en feuille de style, SANS toucher au HTML de `EspaceCadre` (instantané `espace-cadre-avant-ds2.html`).
+ * Cette feuille n'est chargée que par la coquille `/apporteur` : elle ne touche ni le site ni la console.
+ * À taille de texte normale la barre garde exactement 56 px.
+ */
+header.h-14[class*="bg-mocha"] {
+  height: auto;
+  min-height: 3.5rem;
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+header.h-14[class*="bg-mocha"] > :last-child {
+  margin-left: auto;
+}
+
+/*
+ * Texte à taille normale, 320 et 360 px (correctifs E3, point C) : avec les marges de 16 px, la barre passait sur
+ * deux lignes (75 px au lieu de 56). Marges latérales ramenées à 8 px sous 375 px. Mesuré dans Chromium (menu
+ * complet, police système de remplacement) : à 360 px la barre revient à 56 px ; à 320 px elle reste à 75 px
+ * (menu complet) et le menu simplifié reste à 74 px à 320 et 360 px (voir RESTE du commentaire de la PR).
+ */
+@media (max-width: 374px) {
+  header.h-14[class*="bg-mocha"] {
+    padding-inline: 8px;
+  }
+}
+
+/*
+ * Zoom de 200 % sur un téléphone de 390 px (écran de 195 px), lot H points 8 et 9. Posé en feuille de style, sans
+ * toucher au HTML de `EspaceCadre` (instantané protégé).
+ * - La barre du bas passe à DEUX colonnes (les libellés « Commissions » et « Entreprises » ne tiennent pas à
+ *   trois ou quatre), sur autant de rangées de 44 px qu'il le faut ; la page laisse la place sous le contenu.
+ * - Le groupe de droite de la barre du haut peut passer à la ligne : « Quitter » ne sort plus de l'écran.
+ * Au-dessus de 239 px, rien ne change.
+ */
+@media (max-width: 239px) {
+  nav.grid[class*="bottom-0"] {
+    height: auto;
+    min-height: calc(88px + env(safe-area-inset-bottom));
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-auto-rows: minmax(44px, auto);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  main#contenu {
+    padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+  }
+  header.h-14[class*="bg-mocha"] > :last-child {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "id": "AA-14",
+  "requete_principale": "relancer une facture échue",
+  "titre_question": "Comment relancer une facture échue avec l'IA ?",
+  "meta_description": "Relancer une facture échue avec l'IA : un message courtois puis plus ferme, les litiges mis à part. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut préparer et suivre chaque message pour relancer une facture échue, courtois au début, puis plus ferme, selon la relation avec votre client. Axion-IA.com met en place ce circuit avec les TPE et les PME ; messages fermes et cas sensibles attendent votre accord.",
+  "definition": "Une facture échue est une facture dont la date de règlement prévue est passée alors que le paiement correspondant n'a pas encore été reçu par l'entreprise.",
+  "intertitres": {
+    "gain": "La relance part sans que vous la repoussiez",
+    "demonstration": "Quatre factures échues, quatre suites différentes",
+    "situation": "Pourquoi la relance attend toujours demain",
+    "moyen": "Les étapes, du rappel courtois au plus ferme",
+    "conditions": "Les factures à sortir du circuit",
+    "validation": "Quels messages attendent votre accord ?",
+    "questions": "Vos questions sur les relances"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA repère les factures échues, prépare le message adapté, envoie le premier rappel validé et met de côté les factures contestées ou exclues.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 20 juin.",
+      "Martin : 1 250 €, échéance 15 juin, jamais relancé.",
+      "Durand : 2 400 €, échéance 30 mai, rappel courtois le 6 juin, non réglé.",
+      "Leroy : 860 €, échéance 25 mai, quantité livrée contestée.",
+      "Colin : 540 €, échéance 10 juin, client que vous appelez vous-même."
+    ],
+    "traitement": [
+      "Jamais relancée : le message courtois part.",
+      "Déjà rappelée : le message ferme attend votre accord.",
+      "Contestée ou exclue : aucune relance automatique."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des relances de quatre factures échues",
+      "colonnes": ["Client", "Montant", "Échéance", "État", "Suite"],
+      "lignes": [
+        ["Martin", "1 250 €", "15 juin", "Rappel envoyé", "Attendre le règlement"],
+        ["Durand", "2 400 €", "30 mai", "À valider", "Message ferme prêt"],
+        ["Leroy", "860 €", "25 mai", "Contestée", "Examiner le litige"],
+        ["Colin", "540 €", "10 juin", "Hors circuit", "Votre appel"]
+      ]
+    },
+    "lecture": "Un seul message part sans vous attendre, vers Martin. La relance de Durand attend votre accord, Leroy demande une réponse sur la livraison et Colin reste entre vos mains."
+  },
+  "prerequis": [
+    "Des factures avec une échéance et un règlement noté rapidement.",
+    "Vos messages de relance écrits à votre ton, avec votre signature.",
+    "La liste des clients que vous préférez traiter vous-même.",
+    "Une personne chargée d'examiner les factures contestées."
+  ],
+  "limites": [
+    "Un règlement reçu mais pas encore noté peut déclencher un rappel inutile et vexant.",
+    "Une contestation faite au téléphone et jamais signalée laisse la facture dans le circuit des relances.",
+    "Un message ne règle pas un désaccord sur la qualité du travail : il faut en parler."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un bon client recevra-t-il la même relance qu'un autre ?",
+      "reponse": "Non, vous réglez le ton de chaque relance selon votre relation avec le client. Un client fidèle peut recevoir un mot plus souple, ou rester hors du circuit pour que vous l'appeliez. Ces choix sont notés dans sa fiche et modifiables à tout moment."
+    },
+    {
+      "question": "Que se passe-t-il si la facture est contestée ?",
+      "reponse": "La facture contestée sort du circuit de relance et attend une décision. Une personne examine le désaccord, vérifie le bon de livraison ou le devis, puis répond au client. La relance ne reprend que si vous le demandez, avec le montant que vous aurez confirmé."
+    },
+    {
+      "question": "Les messages de relance partent-ils sous notre nom ?",
+      "reponse": "Oui, les messages de relance partent avec vos textes et votre signature. Vous les validez au départ, pour chaque niveau de fermeté. Les premières relances partent ensuite seules ; les relances fermes et les cas sensibles attendent l'accord du responsable avant tout envoi."
+    },
+    {
+      "question": "Comment éviter de relancer un client qui a déjà payé ?",
+      "reponse": "Notez les règlements avant l'heure d'envoi des relances, par exemple en consultant la banque chaque matin. Le message courtois peut aussi préciser qu'il faut l'ignorer si le paiement est parti. En cas de doute sur un montant reçu, suspendez la relance."
+    },
+    {
+      "question": "Que faire après une relance ferme restée sans réponse ?",
+      "reponse": "Après une relance ferme sans réponse, appelez le client pour comprendre ce qui bloque et notez sa réponse dans sa fiche. Vous pouvez convenir d'une date ou d'un règlement en plusieurs fois. Si rien n'avance après cet échange, demandez conseil à votre expert-comptable avant de choisir la suite."
+    }
+  ],
+  "chiffre_public": {
+    "phrase": "En 2025, les retards de paiement laissaient aux PME, microentreprises comprises, un « déficit » de trésorerie estimé à 13 milliards d’euros, selon la Banque de France.",
+    "valeur": "13 milliards d’euros",
+    "periode": "2025",
+    "source": "Banque de France, Bulletin n° 266/5",
+    "titre": "En 2025, les délais fournisseurs ont diminué pour toutes les catégories d’entreprises, mais des marges de progrès persistent",
+    "url": "https://www.banque-france.fr/system/files/2026-10/BDF266_5_Delais_de_paiement.pdf",
+    "publie_le": "2026-10-16",
+    "consulte_le": "2026-12-22",
+    "extrait": "Les PME, microentreprises inclues, restent les entreprises les plus pénalisées par la persistance des retards, avec de nouveau un « déficit » de trésorerie estimé de 13 milliards d’euros"
+  },
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de quatre factures échues ; le message ferme pour Durand attend une validation.",
+    "legende": "Données fictives : une relance ferme attend votre accord.",
+    "lignes": [
+      ["Martin", "Envoyé"],
+      ["Durand", "À valider"],
+      ["Leroy", "Contestée"],
+      ["Colin", "Votre appel"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque facture échue a sa relance préparée, au bon ton",
+    "resume_court": "Chaque facture échue déclenche un message adapté au client, courtois puis plus ferme, et les cas sensibles vous attendent.",
+    "ce_que_ca_change": "L'argent dû est réclamé sans que tout repose sur l'appel que vous repoussez. Le ton reste le vôtre, et les cas délicats vous reviennent.",
+    "situation_depart": "Vous n'aimez pas relancer. Vous attendez que l'impayé grossisse, puis vous téléphonez avec gêne. Pendant ce temps, la trésorerie se tend et certains clients prennent l'habitude de payer après rappel.",
+    "moyen": "Chaque facture échue reçoit une relance préparée, courtoise au début, plus ferme ensuite. Le suivi est noté dans la fiche du client, et une facture contestée attend une décision.",
+    "etapes": [
+      "Vous écrivez les messages à votre ton",
+      "Les étapes et les exceptions sont réglées avec vous",
+      "L'équipe traite les factures contestées",
+      "Le responsable valide les relances fermes"
+    ],
+    "validation_humaine": "Le rappel courtois, validé au départ, part seul ; les relances fermes et les cas sensibles attendent votre accord.",
+    "formation_associee": "Votre équipe apprend à adapter le ton et à traiter les litiges."
+  }
+}

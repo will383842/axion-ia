@@ -13,6 +13,7 @@ vi.mock("@/i18n/navigation", () => ({
 import { PageRejoindre } from "../PageRejoindre";
 import { jsonLdRejoindre } from "../jsonld";
 import { composerPresenceRegions } from "@/lib/equipe/presence-par-region";
+import { COMMISSION } from "@/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027";
 import { FAQ_REJOINDRE, PHRASE_REGIONS } from "../contenu";
 
 const vide = composerPresenceRegions([]);
@@ -56,10 +57,39 @@ describe("PageRejoindre", () => {
     expect(h).toContain("Luc · Lyon");
   });
 
-  it("aucun montant, pourcentage, « gratuit », « réseau », « Grenoble », « Aucun gain garanti »", () => {
-    const h = rendu(deux).replace(/<[^>]+>/g, " ");
-    expect(h).not.toMatch(/\d+\s?(€|%)/);
-    expect(h).not.toMatch(/gratuit|réseau|Grenoble|Aucun gain garanti/i);
+  it("carte de référence : un point par région (lien, bouton au doigt, fiche), légende, outre-mer, zoom", () => {
+    const h = rendu(deux);
+    const n = (re: RegExp) => (h.match(re) ?? []).length;
+    expect(n(/data-carte-france-unique=""/g)).toBe(1);
+    expect(n(/data-zone-zoom=""/g)).toBe(1);
+    expect(n(/data-role="region"/g)).toBe(13);
+    expect(n(/data-repere-etat="present"/g)).toBe(1);
+    expect(n(/data-repere-etat="libre"/g)).toBe(12);
+    // Clavier et souris : un vrai lien nommé ; au doigt : un bouton de 44 px qui ouvre la petite fiche.
+    expect(h).toMatch(
+      /<a class="dot souris" href="\/fr\/implantations\/auvergne-rhone-alpes" aria-label="Auvergne-Rhône-Alpes : déjà présent"/,
+    );
+    expect(n(/class="dot tact"/g)).toBe(13);
+    expect(n(/class="fiche m"/g)).toBe(13);
+    expect(h).toContain('aria-label="Outre-mer"');
+    for (const l of ["Déjà présent", "Place libre"]) expect(h).toContain(`${l}</li>`);
+    // Compteurs : personnes et places libres, libellé entier ; jamais un nombre de régions.
+    expect(h).toContain(">places libres</dt>");
+    expect(rendu()).toContain(">places libres</dt>");
+    // Plus aucun ancien repère : anneau pointillé non cliquable dans le dessin.
+    expect(h).not.toContain('class="cfu-rep"');
+  });
+
+  it("aucun montant hors commission, ni pourcentage, « gratuit », « Grenoble », « Aucun gain garanti »", () => {
+    // Texte visible seulement : la feuille de la carte (`<style>`) porte des pourcentages de mise en page.
+    const h = rendu(deux)
+      .replace(/<style[\s\S]*?<\/style>/g, " ")
+      .replace(/<[^>]+>/g, " ");
+    // Seul montant permis : la commission de `pricing.ts`, visible et toujours « à titre indicatif ».
+    expect(h).toContain(COMMISSION);
+    expect(h).toContain("à titre indicatif");
+    expect(h.split(COMMISSION).join(" ")).not.toMatch(/\d+\s?(€|%)/);
+    expect(h).not.toMatch(/gratuit|Grenoble|Aucun gain garanti/i);
   });
 
   it("aucune balise <main> : le layout en porte déjà une (un seul repère main par page)", () => {

@@ -1,0 +1,32 @@
+/* Calendrier du mois (lot L3, refait F161). Complète `contenus.css` : les pastilles (✓ / ◷),
+   leur hauteur fixe et le « +N » viennent de la feuille commune. */
+.cc-app .cc-cal .cc-rang {
+  display: contents;
+}
+.cc-app .cc-cal .cc-entete {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--cc-fg2);
+  padding: 0 4px;
+}
+.cc-app .cc-cal .cc-nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.cc-app .cc-cal .cc-etat-leg .cc-art {
+  display: inline-block;
+}
+.cc-app .cc-cal .cc-mois {
+  overflow-x: auto;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .cc-app .cc-cal .cc-btn {
+    min-height: 44px;
+  }
+  .cc-app .cc-cal .cc-mois {
+    grid-template-columns: repeat(7, minmax(120px, 1fr));
+  }
+}

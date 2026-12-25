@@ -3,22 +3,25 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/seo";
-import { AdminPageShell, AdminPageHeader } from "@/components/admin/ui";
+import { AdminPageShell, AdminPageHeader, AdminFormError } from "@/components/admin/ui";
 import { QrLinkForm } from "../QrLinkForm";
 import {
   updateQrLinkAction,
   deleteQrLinkAction,
   toggleQrLinkAction,
 } from "@/features/admin-qr-codes/actions";
+import { messageErreurQr } from "@/features/admin-qr-codes/erreurs";
 
 export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ locale: string; adminPrefix: string; id: string }>;
+  searchParams: Promise<{ erreur?: string | string[] }>;
 }
 
-export default async function EditQrCodePage({ params }: PageProps) {
+export default async function EditQrCodePage({ params, searchParams }: PageProps) {
   const { locale, adminPrefix, id } = await params;
+  const erreur = messageErreurQr((await searchParams).erreur);
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
 
@@ -44,6 +47,8 @@ export default async function EditQrCodePage({ params }: PageProps) {
           </a>
         }
       />
+
+      {erreur ? <AdminFormError message={erreur} className="mb-4" /> : null}
 
       <div className="grid gap-8 md:grid-cols-[1fr_280px]">
         <QrLinkForm

@@ -21,7 +21,11 @@ import {
   type RefusAvenantPage,
 } from "@/features/apporteurs-reseau/avenant-page/regles";
 import { texteLisibleAvenantPage } from "@/features/apporteurs-reseau/avenant-page/texte";
-import { dateFrancaise, etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import {
+  dateFrancaise,
+  dateHeureParis,
+  etatDeLaPage,
+} from "@/features/apporteurs-reseau/signature-regles";
 import { prisma } from "@/lib/prisma";
 
 import { ContratLisible } from "../ContratLisible";
@@ -105,7 +109,11 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
         <EcranEtat
           pastilleTexte={T.acceptePastille}
           titre={T.accepteTitre}
-          ligne={`Accepté le ${ligne.accepteAt ? dateFrancaise(ligne.accepteAt) : "—"}.`}
+          ligne={
+            ligne.accepteAt
+              ? `Accepté le ${dateHeureParis(ligne.accepteAt)}.`
+              : "Votre acceptation est enregistrée."
+          }
           succes
         />
       </Coquille>

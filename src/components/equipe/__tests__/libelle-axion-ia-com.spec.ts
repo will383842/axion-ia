@@ -32,6 +32,7 @@ describe("mots interdits côté client (G3)", () => {
   const racines = [
     "src/components/equipe",
     "src/lib/equipe/reponse-courte.ts",
+    "src/lib/equipe/depuis-provisoire.ts",
     "src/components/forms/FormulaireEcrireA.tsx",
   ];
   // Chemins exacts internes (saisie ou liste de mots interdits), jamais un nom à toute profondeur.
@@ -58,8 +59,8 @@ describe("mots interdits côté client (G3)", () => {
   it("la liste de fichiers n'est pas vide", () => {
     expect(fichiers.length).toBeGreaterThan(20);
   });
-  it("la page provisoire (vue du client) est parcourue", () => {
-    expect(fichiers.some((f) => f.includes("/provisoire/"))).toBe(true);
+  it("la page générique (vue du client) est parcourue", () => {
+    expect(fichiers.some((f) => f.includes("depuis-provisoire"))).toBe(true);
   });
   it("« Axion IA » (sans .com) ne figure dans aucun texte, sauf « Axion IA SAS »", () => {
     for (const f of fichiers) {

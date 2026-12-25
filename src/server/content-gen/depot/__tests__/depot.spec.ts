@@ -286,3 +286,15 @@ describe("lireArguments", () => {
     expect(typeof lireArguments(["--id", "E01", "--force"])).toBe("string");
   });
 });
+
+describe("deposerArticle : sources du fichier (C28)", () => {
+  it("garde dans « Sources » les sources déclarées même sans lien dans le corps", async () => {
+    const { ports, creer } = portsFactices();
+    await deposerArticle(ports, PLAN, { id: "E01", markdown: markdownValide(), ecrire: true });
+    const d = (creer.mock.calls[0] as unknown[])[0] as { sortie: { bodyHtml: string } };
+    const html = d.sortie.bodyHtml;
+    expect(html).toContain('id="sources-axion"');
+    expect(html).toContain("insee.fr");
+    expect(html).toContain("dares.travail-emploi.gouv.fr");
+  });
+});

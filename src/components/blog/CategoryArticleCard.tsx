@@ -2,16 +2,26 @@
 //
 // Reprise de la maquette v4 validée par Will le 28/11
 // (`docs/design/gabarits-articles/maquettes-v2/hub-categorie.html`) :
-// photo 16/10 en tête, étiquette discrète, titre serif, résumé en deux lignes,
+// photo 16/9 en tête, étiquette discrète, titre serif, résumé en deux lignes,
 // méta sobre. Le terracotta ne sert QUE d'accent (étiquette douce, survol) —
 // jamais d'aplat de surface.
 //
 // Web Vitals :
-//   • `width` / `height` sont toujours fournis + cadre `aspect-[16/10]` → CLS = 0 ;
+//   • `width` / `height` sont toujours fournis + cadre `aspect-video` → CLS = 0 ;
 //   • seule la carte « À la une » passe `priority` (LCP), toutes les autres
 //     restent en `loading="lazy"` (cf. NOTE-SEO-GEO-HUB §5).
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
+import {
+  altIllustrationParCategorie,
+  urlIllustrationArticle,
+} from "@/lib/seo/illustration-article";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import { lienSansPrefixeLangue } from "@/lib/content/liens-internes";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +36,10 @@ export interface CategoryArticleCardProps {
   readonly author?: string;
   readonly imageUrl?: string | null;
   readonly imageAlt?: string | null;
+  /** F122 : crédit d'une photo Unsplash ; sans lui, la carte montre l'illustration de rubrique. */
+  readonly photographerName?: string | null;
+  /** Lien de la page du photographe : exigé avec le nom pour afficher la photo. */
+  readonly photographerUrl?: string | null;
   readonly locale?: "fr" | "en";
   /** Une seule carte par page : celle du haut, qui porte le LCP. */
   readonly priority?: boolean;
@@ -52,6 +66,8 @@ export function CategoryArticleCard({
   author,
   imageUrl,
   imageAlt,
+  photographerName,
+  photographerUrl,
   locale = "fr",
   priority = false,
   featured = false,
@@ -63,6 +79,17 @@ export function CategoryArticleCard({
     ? "(min-width: 1024px) 960px, 100vw"
     : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw";
 
+  const unsplash = estUrlPhotoUnsplash(imageUrl);
+  // Crédit complet = nom ET lien (même règle que la page article : `photoAffichable`).
+  const creditOk = photoAffichable(imageUrl, { nom: photographerName, url: photographerUrl });
+  // Photo Unsplash sans crédit : illustration de rubrique. Autre image : comportement inchangé.
+  const illustration = unsplash && !creditOk;
+  const src = illustration
+    ? urlIllustrationArticle(null)
+    : imageUrl && unsplash
+      ? urlUnsplashLargeur(imageUrl, featured ? 1024 : 800)
+      : imageUrl;
+
   return (
     <article
       className={cn(
@@ -70,18 +97,22 @@ export function CategoryArticleCard({
         className,
       )}
     >
-      {imageUrl ? (
-        <figure className="bg-sand m-0 aspect-[16/10] overflow-hidden">
+      {src ? (
+        <figure className="bg-sand m-0 aspect-video overflow-hidden">
           <Image
-            src={imageUrl}
-            alt={imageAlt ?? ""}
+            src={src}
+            alt={illustration ? altIllustrationParCategorie(null) : (imageAlt ?? "")}
+            unoptimized={unsplash || illustration}
             width={featured ? 1024 : 640}
-            height={featured ? 640 : 400}
+            height={featured ? 576 : 360}
             sizes={sizes}
             priority={priority}
             loading={priority ? undefined : "lazy"}
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className={cn(
+              "h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+              illustration ? "object-contain" : "object-cover",
+            )}
           />
         </figure>
       ) : null}
@@ -133,6 +164,13 @@ export function CategoryArticleCard({
               </span>
             ) : null}
           </p>
+        ) : null}
+        {/* Carte déjà cliquable : crédit en texte simple, sans lien imbriqué. */}
+        {unsplash && creditOk ? (
+          <UnsplashCreditTexte
+            photographerName={photographerName}
+            className="text-fg-muted text-[12px] leading-[1.4]"
+          />
         ) : null}
       </div>
     </article>

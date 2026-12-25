@@ -64,6 +64,8 @@ export function qualiteDuStatut(valeur: string): string {
 export function texteDuContrat(
   v: ValeursContrat,
   version: string = CONTRAT_VERSION_EN_SERVICE,
+  /** Gabarit imposé (avenant n° 2 : le contrat 2.11, que `gabaritDuContrat` ne sert pas). Absent : comme avant. */
+  gabarit?: string,
 ): string {
   const table: Record<string, string> = {
     APPORTEUR_IDENTITE: v.identite,
@@ -86,7 +88,10 @@ export function texteDuContrat(
     APPORTEUR_QUALITE: v.qualite,
     GRILLE_DATE: v.grilleDate,
   };
-  return gabaritDuContrat(version).replace(/\{\{([A-Z_]+)\}\}/g, (m, k: string) => table[k] ?? m);
+  return (gabarit ?? gabaritDuContrat(version)).replace(
+    /\{\{([A-Z_]+)\}\}/g,
+    (m, k: string) => table[k] ?? m,
+  );
 }
 
 export function empreinte(texte: string): string {

@@ -1,0 +1,99 @@
+/*
+ * Pages « données personnelles » v2027 (désabonnement, mes données et export, opposition au vivier) : règles propres,
+ * en plus de `legal.css` (héros, « Voir aussi », boutons). FICHIER STATIQUE, lié seulement si la nouvelle version est rendue.
+ * Toutes les règles sont sous `.p27`. Aucun hex, aucun rgba : jetons de globals.css. Reprises de la maquette
+ * `47-legal-rgpd-complements` (x-bloc, x-statut, x-vide, x-droits, x-etapes, x-plie), seulement ce qui est utilisé ici.
+ */
+.p27 .x-bloc { padding-block: clamp(32px, 4.5vw, 80px); }
+.p27 .x-bloc.sable { background: var(--color-sand); }
+.p27 .x-bloc > .p27-in > .p27-h--2 { margin-bottom: var(--s-4); max-width: 24ch; text-wrap: balance; }
+.p27 .x-colonne { display: grid; gap: var(--s-4); max-width: 62rem; }
+.p27 .x-lien { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; color: var(--color-terracotta-deep); }
+.p27 .x-chapo { font-weight: 500; max-width: 60ch; color: var(--color-fg-soft); margin: 0; }
+.p27 .x-actions { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-4); align-items: center; margin-top: var(--s-2); }
+.p27 button.p27-btn { border: 0; font-family: inherit; cursor: pointer; }
+.p27 .x-actions .l-bt { text-decoration: none; }
+
+/* Carte d'explication et de formulaire */
+.p27 .x-vide {
+  display: grid; gap: var(--s-4); justify-items: start; padding: clamp(20px, 3vw, 40px); border-radius: 28px;
+  background: var(--color-paper); border: 2px solid var(--color-mocha);
+}
+.p27 .x-vide p { font-weight: 500; max-width: 56ch; color: var(--color-fg-soft); margin: 0; }
+.p27 .x-vide .f { display: grid; gap: var(--s-3); width: 100%; }
+.p27 .x-vide .aide { font-size: var(--fs-small); }
+
+/* États : forme + libellé, jamais la couleur seule */
+.p27 .x-statut {
+  display: flex; gap: 16px; align-items: flex-start; border-radius: 26px; padding: clamp(18px, 2.5vw, 28px);
+  border: 2px solid var(--color-mocha); background: var(--color-paper);
+}
+.p27 .x-statut .pic {
+  width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--color-sand); color: var(--color-mocha);
+}
+.p27 .x-statut .pic svg { width: 30px; height: 30px; }
+.p27 .x-statut .t { font-weight: 800; font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.75rem); line-height: 1.2; letter-spacing: -0.02em; margin: 0; }
+.p27 .x-statut p:not(.t) { margin: 6px 0 0; max-width: 60ch; color: var(--color-fg); }
+.p27 .x-statut.ok { border-color: var(--color-pep-vert); background: color-mix(in srgb, var(--color-pep-vert-soft) 45%, var(--color-paper)); }
+.p27 .x-statut.ok .pic { background: var(--color-pep-vert-soft); color: var(--color-pep-vert); }
+.p27 .x-statut.ko { border-color: var(--color-terracotta); background: color-mix(in srgb, var(--color-terracotta-soft) 60%, var(--color-paper)); }
+.p27 .x-statut.ko .pic { background: var(--color-terracotta-soft); color: var(--color-terracotta-deep); }
+.p27 .x-statut.info .pic { background: var(--color-sand); }
+
+/* Six droits : trois colonnes à l'ordinateur (rubriques ouvertes, non repliables), repliables au téléphone */
+.p27 .x-droits { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.p27 .x-droits details { height: 100%; border-radius: 24px; background: var(--color-paper); border: 1px solid var(--color-sand-deep); overflow: hidden; }
+.p27 .x-droits summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 14px 18px;
+  font-weight: 800; font-size: 1.125rem; line-height: 1.25; letter-spacing: -0.015em;
+}
+.p27 .x-droits summary::-webkit-details-marker { display: none; }
+.p27 .x-droit-t { flex: 1; min-width: 0; }
+.p27 .x-droits .tx { margin: 0; padding: 0 18px 20px; color: var(--color-fg-soft); }
+@media (min-width: 768px) {
+  .p27 .x-droits { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .p27 .x-droits summary { pointer-events: none; cursor: default; }
+  .p27 .x-droits .pl { display: none; }
+}
+
+/* Trois étapes numérotées */
+.p27 .x-etapes { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; counter-reset: e; }
+.p27 .x-etapes li {
+  counter-increment: e; display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 24px;
+  background: var(--color-paper); border: 1px solid var(--color-sand-deep); min-width: 0;
+}
+.p27 .x-etapes li::before {
+  content: counter(e); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--color-terracotta); color: var(--color-paper); font-weight: 800; font-size: 1.25rem; line-height: 1; flex: none;
+}
+.p27 .x-etapes b { display: block; font-weight: 800; font-size: 1.125rem; line-height: 1.25; }
+.p27 .x-etapes span { display: block; color: var(--color-fg-soft); margin-top: 4px; }
+@media (min-width: 900px) { .p27 .x-etapes { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+
+/* Rubrique repliable (vivier) */
+.p27 .x-plie > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 56px; padding: 12px 20px; font-weight: 800; background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep); border-radius: 20px;
+}
+.p27 .x-plie > summary::-webkit-details-marker { display: none; }
+.p27 .x-plie[open] > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.p27 .x-plie > .cn {
+  padding: 18px 20px; background: var(--color-paper); border: 1px solid var(--color-sand-deep); border-top: 0;
+  border-radius: 0 0 20px 20px; display: grid; gap: 12px;
+}
+.p27 .x-plie > .cn p { margin: 0; max-width: 66ch; }
+
+/* Export : le composant existant (Tailwind) est centré dans la colonne */
+.p27 .x-colonne > .space-y-5 { max-width: 40rem; }
+
+/* Téléphone : intro courte à la place de la longue ; état en colonne */
+.p27 .tel-seul { display: none; }
+@media (max-width: 767px) {
+  .p27 .x-pg .tel-non { display: none; }
+  .p27 .x-pg .tel-seul { display: block; }
+  .p27 .x-statut { flex-direction: column; gap: 12px; }
+  .p27 .x-pg .l-vis { display: block; max-width: 140px; }
+}
+@media print { .p27 .x-droits summary .pl { display: none; } }

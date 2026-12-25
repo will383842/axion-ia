@@ -1,0 +1,109 @@
+{
+  "id": "OR-27",
+  "requete_principale": "regrouper les signalements en mairie",
+  "titre_question": "Comment regrouper les signalements en mairie avec l'IA ?",
+  "meta_description": "Regrouper les signalements en mairie avec l'IA : messages rapprochés, priorités proposées et ordres préparés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut regrouper les signalements en mairie, proposer une priorité et préparer ordres de travail et réponses aux habitants. Axion-IA.com met en place cet outil avec les communes ; le responsable technique arbitre et lance les interventions, un agent relit les réponses.",
+  "definition": "Regrouper les signalements en mairie consiste à réunir les messages qui désignent le même problème, au même endroit, pour les traiter dans un seul ordre de travail.",
+  "intertitres": {
+    "gain": "Une ligne par problème, pas par appel",
+    "demonstration": "Sept signalements, quatre problèmes à traiter",
+    "situation": "Trois messages pour le même trou",
+    "moyen": "De chaque canal à l'ordre de travail",
+    "conditions": "Quand deux signalements se ressemblent trop",
+    "validation": "Le responsable technique fixe l'ordre",
+    "questions": "Vos questions sur le suivi des signalements"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rapproche les messages qui visent le même problème, propose une priorité et rédige les ordres et réponses à relire.",
+  "demonstration": {
+    "entree": [
+      "Lundi 7 septembre 2026. Nid-de-poule rue des Tilleuls : application, téléphone, élu.",
+      "Lampadaire éteint place du Marché, voisine : deux appels. Dépôt sauvage chemin des Prés : un message.",
+      "Grille descellée devant l'école rue Neuve : un appel."
+    ],
+    "traitement": [
+      "Même lieu et même problème : une seule ligne.",
+      "Danger devant une école : priorité haute ; chaussée ou éclairage : moyenne ; reste : basse."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : signalements regroupés au 7 septembre",
+      "colonnes": ["Lieu", "Problème", "Messages", "Priorité proposée", "État"],
+      "lignes": [
+        ["Rue Neuve", "Grille descellée", "1", "Haute", "Ordre préparé"],
+        ["Rue des Tilleuls", "Nid-de-poule", "3", "Moyenne", "Ordre préparé"],
+        ["Place du Marché", "Lampadaire éteint", "2", "Moyenne", "Ordre préparé"],
+        ["Chemin des Prés", "Dépôt sauvage", "1", "Basse", "Ordre préparé"]
+      ]
+    },
+    "lecture": "La grille passe en tête malgré un seul appel. Les Tilleuls et le Marché, voisins, peuvent former une même tournée. Les réponses aux habitants sont préparées après chaque intervention."
+  },
+  "prerequis": [
+    "Une liste unique où arrivent les signalements de tous les canaux.",
+    "Des lieux décrits assez précisément, avec une photo si possible.",
+    "Un responsable technique disponible pour arbitrer les cas urgents."
+  ],
+  "limites": [
+    "Une adresse vague peut réunir deux problèmes distincts, ou séparer deux messages qui désignent le même.",
+    "La priorité proposée ignore ce qui n'a pas été écrit, comme une aggravation vue sur place.",
+    "Regrouper les messages n'ajoute ni agent ni matériel quand les équipes sont déjà pleinement occupées."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment traiter un signalement urgent reçu par téléphone ?",
+      "reponse": "Un signalement urgent reçu par téléphone se transmet tout de suite au responsable, sans attendre le regroupement. L'agent le saisit ensuite dans la liste, avec le lieu et l'heure. La priorité proposée reste une aide : un danger décrit de vive voix appelle vos consignes habituelles."
+    },
+    {
+      "question": "Que devient un message rapproché par erreur ?",
+      "reponse": "Un message rapproché par erreur peut être détaché et suivre sa propre ligne. L'ordre de travail affiche les textes d'origine, pour que l'agent vérifie le lieu et la nature du problème. En cas de doute, gardez deux lignes jusqu'à la visite sur place."
+    },
+    {
+      "question": "Comment intégrer les messages relayés par les élus ?",
+      "reponse": "Les messages relayés par les élus entrent dans la même liste que les autres, avec leur origine. L'agent ou l'élu saisit le lieu, le problème et la date. L'élu peut alors consulter l'état de la ligne, sans demander une nouvelle recherche au service technique."
+    },
+    {
+      "question": "Quand l'habitant reçoit-il une réponse sur la suite ?",
+      "reponse": "L'habitant reçoit une réponse sur la suite après la relecture d'un agent, quand l'intervention est notée faite. Le brouillon reprend le lieu et le travail réalisé, sans annoncer de date non décidée. Une personne sans adresse ni numéro connu ne peut pas recevoir ce message."
+    },
+    {
+      "question": "Comment préparer une tournée à partir de la liste ?",
+      "reponse": "Une tournée se prépare à partir de la liste en rapprochant les lieux voisins et les travaux compatibles. Regardez aussi le matériel nécessaire et les personnes disponibles. La proposition reste modifiable : un cas urgent peut partir seul, même si d'autres travaux attendent ailleurs."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif des signalements ; la grille de la rue Neuve est en couleur.",
+    "legende": "Données fictives : un seul appel peut passer en tête.",
+    "lignes": [
+      ["Grille", "Priorité haute"],
+      ["Nid-de-poule", "3 messages"],
+      ["Lampadaire", "2 messages"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les signalements des habitants réunis en une liste de travail",
+    "resume_court": "Les messages répétés sont rapprochés, une priorité est proposée et les ordres de travail sont préparés pour relecture.",
+    "ce_que_ca_change": "Le service voit un problème sur une ligne, avec tous les messages associés. La préparation des tournées part de cette liste, et la réponse à l'habitant est préparée.",
+    "ligne_des_comptes": "Carburant, heures des équipes techniques",
+    "situation_depart": "Un nid-de-poule, un lampadaire éteint ou un dépôt sauvage sont signalés plusieurs fois, par application, téléphone, réseaux sociaux ou élus. Les équipes ne savent pas quoi traiter d'abord sur le terrain, et l'habitant qui a prévenu n'apprend pas la suite.",
+    "moyen": "Les messages sont saisis ou importés dans une liste. Ceux qui visent un même problème sont rapprochés, avec une priorité proposée. Un ordre de travail et un message de retour sont ensuite préparés.",
+    "etapes": [
+      "Les agents réunissent les signalements",
+      "Le repérage des répétitions est réglé avec vous",
+      "Le responsable arbitre et lance la tournée",
+      "L'agent relit la réponse à envoyer"
+    ],
+    "validation_humaine": "Le responsable des services techniques arbitre les priorités et les urgences de sécurité.",
+    "formation_associee": "Vos équipes apprennent à trier les signalements et préparer une tournée."
+  },
+  "a_verifier_droit": null
+}

@@ -4,11 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { ficheDepuisWilliams } from "@/lib/equipe";
-import {
-  CONDITION_GARANTIE,
-  DELAI_RAPPORT_JOURS_OUVRES,
-  GARANTIE_PHRASE,
-} from "@/content/journee-ia-commun";
+import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 
 function texteComplet(financementPublic = false): string {
   const { fiche, contenu } = ficheDepuisWilliams({ financementPublic });
@@ -55,11 +51,13 @@ describe("fiche Williams — vocabulaire interdit", () => {
     expect(texte).not.toMatch(/PME et (les )?TPE|TPE\s?\/\s?PME/);
   });
 
-  it("« start-up » est employé aux trois endroits clés : réponse de tête, fiche, FAQ 1", () => {
+  it("« entreprise française » est employé aux trois endroits clés : réponse de tête, fiche, FAQ 1", () => {
     const { fiche, contenu } = ficheDepuisWilliams();
-    expect(fiche.reponseQui).toMatch(/start-up/);
-    expect(contenu.identite.find((l) => l.terme === "Entreprise")?.valeur).toMatch(/start-up/);
-    expect(contenu.faq[0]?.answer).toMatch(/start-up/);
+    expect(fiche.reponseQui).toMatch(/entreprise française/);
+    expect(contenu.identite.find((l) => l.terme === "Entreprise")?.valeur).toMatch(
+      /entreprise française/,
+    );
+    expect(contenu.faq[0]?.answer).toMatch(/entreprise française/);
   });
 
   it("aucune ville, aucun point sur la carte", () => {
@@ -81,11 +79,12 @@ describe("fiche Williams — contenu v4", () => {
     expect(contenu.metaDescription).toMatch(/^Williams Jullin est le fondateur/);
   });
 
-  it("le délai du rapport, la garantie et sa condition sont injectés, jamais retapés", () => {
+  it("le rapport sans délai, la garantie et sa condition sont injectés, jamais retapés", () => {
     const j = JSON.stringify(contenu.porteEntree);
     expect(j).toContain(JSON.stringify(GARANTIE_PHRASE).slice(1, -1));
     expect(j).toContain(JSON.stringify(CONDITION_GARANTIE).slice(1, -1));
-    expect(j).toContain(`Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+    expect(j).toContain("Rapport complet, remis après la journée.");
+    expect(j).not.toMatch(/jours ouvrés/);
     expect(contenu.porteEntree?.points.map((p) => p.titre)).toContain(
       "Ensuite : vous avez vos chiffres.",
     );

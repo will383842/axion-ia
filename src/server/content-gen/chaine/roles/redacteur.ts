@@ -18,21 +18,26 @@
 
 import { z } from "zod";
 import type { Brief } from "../../equipe/brief";
-import type { FaitSource } from "./collecteur-faits";
+import { MARQUE_DESACCORD, type FaitSource } from "./collecteur-faits";
 import {
+  compterAppelsAction,
+  estCorrectionGrave,
+  estGlobaleReecrivable,
   CONSIGNE_DONNEES,
   REGLES_MARQUE_PROMPT,
   appelerRole,
   encadrerDonnees,
   hrefInterdit,
   hrefsDe,
-  lireJson,
+  diagnosticDe,
+  lireJsonAvecUneCorrection,
   verifierReglesMarque,
   type AppelModele,
   type CompteurCout,
   type Correction,
 } from "./commun";
-import { nombresDe } from "./nombres";
+import { schemaJsonDe } from "./schema-json";
+import { marquerBlocsHypotheses, nombresDe } from "./nombres";
 import {
   compterMotsContenu,
   motsSignificatifs,
@@ -41,6 +46,7 @@ import {
 } from "./structure-hn";
 import type { StructureBrief } from "./strateg-brief";
 import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
+import { blocsExemplesRecents, type ExemplesRecents } from "./exemples-recents";
 
 export interface EntreeRedaction {
   readonly brief: Brief;
@@ -49,6 +55,8 @@ export interface EntreeRedaction {
   readonly maintenant: Date;
   /** Consignes éditoriales (LOT 2) ; absent = prompt inchangé. */
   readonly consignes?: ConsignesRedaction;
+  /** Exemples récents du secteur (LOT 7), en DONNÉES ; absent = prompt inchangé. */
+  readonly exemples?: ExemplesRecents;
 }
 
 export interface ArticleRedige {
@@ -67,21 +75,32 @@ export type ResultatRedaction =
       readonly article: ArticleRedige;
       /** Vide = conforme. Sinon : corrections localisées pour la réécriture ciblée. */
       readonly problemes: ReadonlyArray<Correction>;
+      /** Corrections que la réécriture ciblée ne sait pas viser (ex. appel à l'action dans l'introduction) : à relire par un humain. */
+      readonly nonReecrites?: ReadonlyArray<Correction>;
+      /** C37e : défauts GRAVES déjà présents dans l'article d'AVANT la réécriture (pour ne rien jeter au repli). */
+      readonly gravesAvant?: ReadonlyArray<Correction>;
     }
-  | { readonly verdict: "illisible"; readonly raison: string };
+  | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
 
 export const PROMPT_REDACTEUR_SYSTEME = [
-  "Tu es le rédacteur d'une équipe éditoriale. Tu écris pour le décideur du public visé (toute organisation : TPE, PME, ETI, grand groupe, administration ou service de l'État), sans pourcentage ni priorité, avec les mots de son secteur : phrases courtes, voix active, vocabulaire d'un dirigeant, zéro jargon, zéro remplissage.",
+  "Tu es le rédacteur d'une équipe éditoriale. Tu écris pour le décideur du public visé (TPE et PME de tous les métiers, associations, fédérations, groupements, collectivités et administrations), sans pourcentage ni priorité, avec les mots de son secteur : phrases courtes, voix active, vocabulaire d'un dirigeant, zéro jargon, zéro remplissage.",
   "Tu suis le PLAN du brief : exactement les H2 donnés, dans l'ordre, sans en ajouter ni en retirer. Pas de <h1>. Pas de numéro d'étape écrit.",
-  'Réponse directe (directAnswer) : 40 à 60 mots, qui répond tout de suite à la question du titre. Sous chaque H2 informatif : un premier paragraphe <p data-aeo="answer"> de 40 à 60 mots qui répond à la question du titre, compréhensible seul, sans pronom de reprise en tête. Rien de caché (pas de <details>).',
+  'Réponse directe (directAnswer) : 40 à 60 mots, qui répond tout de suite à la question du titre. Sous chaque H2 informatif : un premier paragraphe <p data-aeo="answer"> dont les 1 à 2 premières phrases répondent directement à la question du titre ; 40 à 60 mots en tout, en phrases courtes (jamais plus de 30 mots), compréhensible seul, sans pronom de reprise en tête. Rien de caché (pas de <details>).',
   'CONTRAT DE FAITS : tu n\'énonces aucun chiffre hors du dossier de preuves. Un chiffre du dossier se cite avec son année et un lien <a href="URL du dossier">éditeur</a> dans le même paragraphe. Sinon, écris sans chiffre. Les petits décomptes (3 étapes) restent permis.',
-  "FAQ : seulement des questions du brief marquées pour la FAQ, avec une réponse de 25 à 200 mots. Si le brief n'en fournit pas 4, laisse la FAQ vide : n'invente jamais une question.",
-  "Longueur : vise le milieu de la fourchette du brief ; écris moins si les questions sont couvertes. Définis les termes, utilise une liste ou un tableau quand c'est le bon format.",
+  `Un fait du dossier précédé de « ${MARQUE_DESACCORD.trim()} » : ne tranche pas. Donne les deux valeurs, une phrase par valeur, chacune avec son lien et son année, jamais les deux valeurs dans la même phrase. Si l'autre valeur ne figure pas au dossier, n'en invente pas. Et ne recopie jamais la marque dans l'article.`,
+  "FAQ (affichée en fin d'article) : 5 à 8 questions (4 si le brief n'en fournit que 4), seulement celles du brief marquées pour la FAQ, avec une réponse de 25 à 200 mots. Si le brief n'en fournit pas 4, laisse la FAQ vide : n'invente jamais une question.",
+  "Longueur : vise le milieu de la fourchette du brief ; écris moins si les questions sont couvertes. Quand un terme technique apparaît, donne à sa première apparition une définition courte (« X est… », une phrase). Utilise une liste ou un tableau quand c'est le bon format.",
+  "Apports originaux (critère B07) : marque au moins deux apports distincts avec EXACTEMENT ces commentaires HTML, seuls commentaires permis : <!--apport:A-->…<!--/apport--> (A = exemple concret, B = chiffre sourcé du dossier, C = angle propre aux organisations françaises, D = donnée propre). Aucun autre commentaire HTML. L'apport C tient dans une phrase d'au moins 12 mots qui nomme le point français et dit ce qu'il change.",
+  'Liens internes : place dans le corps les liens internes de la liste « liens-internes » fournie (au moins trois s\'il y en a trois ou plus), avec <a href="/chemin"> exactement tel quel ; aucun autre lien interne.',
   "Honnêteté : n'écris jamais « relu par » ni aucun nom d'auteur. Aucune persona.",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"directAnswer": "...", "bodyHtml": "...", "faq": [{"question": "...", "answer": "..."}]}.',
 ].join("\n\n");
+
+/** Plafonds de sortie des appels du rédacteur, repris tels quels par la correction JSON. */
+const MAX_TOKENS_REDACTION = 9000;
+const MAX_TOKENS_REECRITURE = 6000;
 
 const sortieSchema = z
   .object({
@@ -252,10 +271,15 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
   verifierSegment(a.directAnswer, null, "directAnswer");
   for (const f of a.faq) verifierSegment(`${f.question} ${f.answer}`, null, "faq");
   const segmenter = (html: string) => html.split(/(?=<(?:p|li|td|h2|h3)[\s>])/i);
-  sections.forEach((s, i) =>
-    segmenter(s).forEach((seg) => verifierSegment(sansBalises(seg), seg, i)),
-  );
-  segmenter(avant).forEach((seg) => verifierSegment(sansBalises(seg), seg, "global"));
+  // Un exemple de calcul étiqueté « hypothèses » pose ses propres chiffres : seul ce bloc est exempté.
+  const verifierSegments = (segs: string[], section: Correction["section"]) => {
+    const hypotheses = marquerBlocsHypotheses(segs);
+    segs.forEach((seg, k) => {
+      if (!hypotheses[k]) verifierSegment(sansBalises(seg), seg, section);
+    });
+  };
+  sections.forEach((s, i) => verifierSegments(segmenter(s), i));
+  verifierSegments(segmenter(avant), "global");
 
   // FAQ : réponses de 25 à 200 mots.
   for (const f of a.faq) {
@@ -270,12 +294,15 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
 
   // Texte caché, HTML interdit, « relu par », marque : localisés à la section fautive.
   const CACHE =
-    /<details|\shidden[\s>=]|display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0|opacity\s*:\s*0|sr-only|aria-hidden|<!--/i;
+    /<details|\shidden[\s>=]|display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0|opacity\s*:\s*0|sr-only|aria-hidden/i;
+  // Liste blanche STRICTE : seuls les marqueurs d'apport de la porte (B07) sont permis ; tout autre
+  // commentaire HTML reste du texte caché.
+  const SANS_MARQUEURS = /<!--apport:[A-D]-->|<!--\/apport-->/g;
   const INTERDIT =
     /<(script|iframe|style|object|embed|form|input|base|img|svg|link|meta|math)\b|&#|&frac\d|&(?!nbsp;|amp;|lt;|gt;|quot;|apos;)[a-z][a-z0-9]*;|[\s"'/](?:on\w+|style|class|title|alt|background|poster|data-(?!aeo\b)[\w-]*|srcset|src)\s*=/i;
   const RELU = /\brelu(?:e|s|es)?\s+par\b/i;
   const controlerForme = (html: string, texte: string, section: Correction["section"]) => {
-    if (CACHE.test(html)) {
+    if (CACHE.test(html) || html.replace(SANS_MARQUEURS, "").includes("<!--")) {
       pb.push({
         section,
         probleme: "texte_cache",
@@ -305,7 +332,7 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
     }
     const marque = verifierReglesMarque(html);
     if (marque.length > 0) {
-      pb.push({ section, probleme: "regle_de_marque", attendu: `Retirer : ${marque.join(", ")}` });
+      pb.push({ section, probleme: "regle_de_marque", attendu: attenduDeMarque(marque) });
     }
   };
   const urlsDossier = new Set(e.faits.map((f) => f.url));
@@ -325,7 +352,6 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
   };
   controlerLiens(a.directAnswer, "directAnswer");
   controlerLiens(avant, "global");
-  controlerLiens(`${avant}${sections.join("")}`, "global");
   sections.forEach((s, i) => controlerLiens(s, i));
   for (const f of a.faq) controlerLiens(f.answer, "faq");
   // Titres H2 écrits (H-7, H-8, H-11) : longueur, générique, doublon, identique au H1.
@@ -354,6 +380,15 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
   sections.forEach((s, i) => controlerForme(s, sansBalises(s), i));
   for (const f of a.faq)
     controlerForme(`${f.question} ${f.answer}`, `${f.question} ${f.answer}`, "faq");
+  // Un seul appel à l'action pour tout le contenu : les sections ne le voient pas une à une.
+  const toutLeCorps = [a.directAnswer, avant, ...sections, ...a.faq.map((f) => f.answer)].join(" ");
+  if (verifierReglesMarque(toutLeCorps).includes("cta_multiple")) {
+    pb.push({
+      section: "global",
+      probleme: "regle_de_marque",
+      attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+    });
+  }
 
   // Longueur.
   const total =
@@ -409,8 +444,22 @@ function userRedaction(e: EntreeRedaction): string {
     encadrerDonnees("plan", plan),
     encadrerDonnees("dossier-de-preuves", faits || "(aucun fait)"),
     encadrerDonnees("questions-faq", faq || "(aucune : FAQ vide)"),
+    encadrerDonnees("liens-internes", (e.structure.liensInternes ?? []).join("\n") || "(aucun)"),
+    ...blocsExemplesRecents(e.exemples),
     `Fourchette de longueur : ${min} à ${max} mots. Date du jour : ${e.maintenant.toISOString().slice(0, 10)}.`,
   ].join("\n\n");
+}
+
+// « Retirer : ville_siege » ferait ôter la ville : seule l'idée d'exclusivité est à retirer. La
+// consigne passe en tête : « Retirer : cta_multiple » en début de texte désigne un défaut non grave.
+const CONSIGNE_VILLE_SIEGE =
+  "ville_siege : garder le nom de la ville, retirer seulement l'idée d'exclusivité et dire que nous intervenons partout en France";
+
+function attenduDeMarque(codes: ReadonlyArray<string>): string {
+  const autres = codes.filter((c) => c !== "ville_siege");
+  const retirer = autres.length > 0 ? `Retirer : ${autres.join(", ")}` : "";
+  if (autres.length === codes.length) return retirer;
+  return [CONSIGNE_VILLE_SIEGE, retirer].filter(Boolean).join(". ");
 }
 
 export async function redigerArticle(
@@ -421,10 +470,25 @@ export async function redigerArticle(
   const reponse = await appelerRole(appel, compteur, "redacteur", {
     system: avecConsignes(PROMPT_REDACTEUR_SYSTEME, e.consignes),
     user: userRedaction(e),
-    maxTokens: 9000,
+    maxTokens: MAX_TOKENS_REDACTION,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
-  const lu = lireJson(reponse.texte, sortieSchema);
-  if (!lu.ok) return { verdict: "illisible", raison: `Article illisible (${lu.raison})` };
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "redacteur",
+    reponse,
+    sortieSchema,
+    MAX_TOKENS_REDACTION,
+    // Jamais de FAQ rédigée coupée en silence : au-delà de 20, zod refuse et la correction JSON relance.
+    { tableauxIntacts: ["faq"] },
+  );
+  if (!lu.ok)
+    return {
+      verdict: "illisible",
+      raison: `Article illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
+    };
 
   const h1DansSortieBrute = /<h1[\s>]/i.test(lu.valeur.bodyHtml);
   const bodyHtml = lu.valeur.bodyHtml.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, "<p>$1</p>");
@@ -453,11 +517,66 @@ export async function redigerArticle(
 export async function reecrireSections(
   e: EntreeRedaction,
   article: ArticleRedige,
-  corrections: ReadonlyArray<Correction>,
+  correctionsDemandees: ReadonlyArray<Correction>,
   appel: AppelModele,
   compteur: CompteurCout,
 ): Promise<ResultatRedaction> {
   const { avant, sections } = decouperSections(article.bodyHtml);
+  const gravesAvant = analyserArticle(e, article).filter((p) => estCorrectionGrave(p));
+  // C37b : une correction globale réécrivable (longueur, appel à l'action multiple) est ramenée aux
+  // sections du corps concernées : toutes pour la longueur ; celles qui portent un appel à l'action
+  // (à défaut toutes) pour l'appel multiple. Le code reste juge : le texte réécrit repasse l'analyse.
+  let toutesVisees = false;
+  const nonReecrites: Correction[] = [];
+  const corrections = correctionsDemandees.flatMap((c): Correction[] => {
+    if (!estGlobaleReecrivable(c)) return [c];
+    const toutes = sections.map((_, i) => i);
+    if (c.probleme === "longueur_hors_fourchette") {
+      // Objectif à la mesure de chaque section : l'écart de l'article divisé par le nombre de sections.
+      const m = /Entre (\d+) et (\d+) mots \(actuel : (\d+)\)/.exec(c.attendu);
+      if (toutes.length === 0) {
+        nonReecrites.push(c);
+        return [];
+      }
+      if (!m) return [c];
+      const min = Number(m[1]);
+      const max = Number(m[2]);
+      const actuel = Number(m[3]);
+      // On vise le MILIEU de la fourchette, pas son bord.
+      const ecart = Math.abs(Math.round((min + max) / 2) - actuel);
+      const parSection = Math.max(1, Math.round(ecart / toutes.length));
+      toutesVisees = true;
+      return toutes.map((i) => ({
+        ...c,
+        section: i,
+        attendu:
+          actuel < min
+            ? `ajouter environ ${parSection} mots à cette section (ni plus, ni moins ; ne pas étoffer le reste)`
+            : `retirer environ ${parSection} mots de cette section (ni plus, ni moins)`,
+      }));
+    }
+    // Appel à l'action en trop : seules les sections du corps qui en portent un sont réécrites.
+    const avecAppel = toutes.filter((i) => compterAppelsAction(sections[i]!) > 0);
+    if (avecAppel.length > 0) return avecAppel.map((i) => ({ ...c, section: i }));
+    // L'appel est dans la réponse directe, l'introduction ou la FAQ : on vise directAnswer ou la FAQ,
+    // sinon rien n'est réécrit (relecture humaine).
+    const visees: Correction[] = [];
+    if (compterAppelsAction(article.directAnswer) > 0)
+      visees.push({ ...c, section: "directAnswer" });
+    if (article.faq.some((f) => compterAppelsAction(f.answer) > 0))
+      visees.push({ ...c, section: "faq" });
+    if (visees.length > 0) return visees;
+    nonReecrites.push(c);
+    return [];
+  });
+  if (corrections.length === 0 && nonReecrites.length > 0)
+    return {
+      verdict: "illisible",
+      raison:
+        sections.length === 0
+          ? "Aucune section dans le corps : relecture humaine"
+          : "Appel à l'action hors des sections du corps : relecture humaine",
+    };
   const cibles = new Set(
     corrections.map((c) => c.section).filter((s): s is number => typeof s === "number"),
   );
@@ -485,10 +604,24 @@ export async function reecrireSections(
       encadrerDonnees("sections-a-reecrire", aReecrire),
       encadrerDonnees("autres-corrections", autres),
     ].join("\n\n"),
-    maxTokens: 6000,
+    maxTokens: toutesVisees ? MAX_TOKENS_REDACTION : MAX_TOKENS_REECRITURE,
+    schemaJson: schemaJsonDe(sortieReecritureSchema),
   });
-  const lu = lireJson(reponse.texte, sortieReecritureSchema);
-  if (!lu.ok) return { verdict: "illisible", raison: `Réécriture illisible (${lu.raison})` };
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "redacteur",
+    reponse,
+    sortieReecritureSchema,
+    toutesVisees ? MAX_TOKENS_REDACTION : MAX_TOKENS_REECRITURE,
+    { tableauxIntacts: ["faq"] },
+  );
+  if (!lu.ok)
+    return {
+      verdict: "illisible",
+      raison: `Réécriture illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
+    };
 
   const nouvelles = [...sections];
   let h1 = false;
@@ -517,7 +650,13 @@ export async function reecrireSections(
     h1DansSortieBrute: article.h1DansSortieBrute || h1,
     bodyHtml: avant + nouvelles.join(""),
   };
-  const problemes = analyserArticle(e, suivant);
+  const problemes = analyserArticle(e, suivant).filter(
+    (p) =>
+      // C37e : seule l'entrée « appel à l'action seul » est effacée ; une marque grave (même section
+      // « global », même problème) produite par l'introduction doit rester signalée.
+      !nonReecrites.some((n) => n.section === p.section && n.probleme === p.probleme) ||
+      (p.probleme === "regle_de_marque" && estCorrectionGrave(p)),
+  );
   if (refaq?.inventee) {
     problemes.push({
       section: "faq",
@@ -525,5 +664,13 @@ export async function reecrireSections(
       attendu: "N'utiliser que les questions du brief",
     });
   }
-  return { verdict: "redige", article: suivant, problemes };
+  return {
+    verdict: "redige",
+    article: suivant,
+    problemes,
+    ...(nonReecrites.length > 0 ? { nonReecrites } : {}),
+    ...(gravesAvant.length > 0 ? { gravesAvant } : {}),
+  };
 }
+
+export { sortieSchema as schemaSortieRedacteur, sortieReecritureSchema as schemaSortieReecriture };

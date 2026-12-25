@@ -498,6 +498,11 @@ export interface HowToJsonLdInput {
   readonly tool?: ReadonlyArray<string>;
   readonly supply?: ReadonlyArray<string>;
   readonly steps: ReadonlyArray<HowToStepInput>;
+  /** Photo de couverture (F131) : mêmes champs que l'article → `image` (ImageObject). */
+  readonly imageUrl?: string;
+  readonly imageAlt?: string;
+  readonly imageCreditText?: string;
+  readonly imageLicenseUrl?: string;
   /** Auteur humain nommé (Person complet) ; absent = `@id` de la persona (autres pages). */
   readonly auteur?: Record<string, unknown>;
 }
@@ -517,6 +522,18 @@ export function buildHowToJsonLd(input: HowToJsonLdInput): Record<string, unknow
     author: input.auteur ?? { "@id": `${SITE_URL}/fr/equipe/manon#person` },
     publisher: { "@id": `${SITE_URL}/#organization` },
     ...(input.totalTimeMinutes ? { totalTime: `PT${input.totalTimeMinutes}M` } : {}),
+    ...(input.imageUrl
+      ? {
+          image: {
+            "@type": "ImageObject",
+            url: input.imageUrl,
+            contentUrl: input.imageUrl,
+            ...(input.imageAlt ? { caption: input.imageAlt } : {}),
+            ...(input.imageCreditText ? { creditText: input.imageCreditText } : {}),
+            ...(input.imageLicenseUrl ? { license: input.imageLicenseUrl } : {}),
+          },
+        }
+      : {}),
     ...(input.estimatedCostUsd
       ? {
           estimatedCost: {

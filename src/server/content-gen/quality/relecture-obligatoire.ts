@@ -19,6 +19,7 @@
  * effectifs, tels qu'ils sont enregistrés. Rien n'est supprimé ni désindexé.
  */
 
+import { ACTUALITES_MAX_PAR_SEMAINE_DEFAUT } from "../rss/utilite-dirigeant";
 import { ARTICLES_MAX_JOUR_DEFAUT } from "../scheduler/anti-burst";
 
 /** Sous-ensemble de `policies` (clé ContentGenConfig) utile à la décision. */
@@ -129,6 +130,17 @@ export function plafondActualitesEffectif(
   const brut = rssMaxPerDay ?? 5;
   if (brut <= 0) return 0;
   return relectureObligatoire(politiques) ? Math.min(brut, ARTICLES_MAX_JOUR_DEFAUT - 1) : brut;
+}
+
+/**
+ * Plafond des actualités RSS sur 7 jours glissants (`policies.rssMaxPerWeek`). Entier de 0 à 7,
+ * défaut 5 ; 0 = pause. Valeur absente, non numérique ou hors bornes : ramenée au défaut / aux
+ * bornes. Un décimal est arrondi vers le bas.
+ */
+export function plafondActualitesSemaineEffectif(rssMaxPerWeek: unknown): number {
+  if (typeof rssMaxPerWeek !== "number" || !Number.isFinite(rssMaxPerWeek))
+    return ACTUALITES_MAX_PAR_SEMAINE_DEFAUT;
+  return Math.min(7, Math.max(0, Math.floor(rssMaxPerWeek)));
 }
 
 /**

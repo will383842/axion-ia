@@ -1,0 +1,109 @@
+{
+  "id": "SP-48",
+  "requete_principale": "heures de ménage non réalisées",
+  "titre_question": "Comment suivre les heures de ménage non réalisées avec l'IA ?",
+  "meta_description": "Suivre les heures de ménage non réalisées avec l'IA : prévues, faites, annulées et à reporter, par agence. Exemple sur données fictives.",
+  "reponse_directe": "L'IA aide à suivre les heures de ménage non réalisées en comparant, agence par agence, les heures prévues, faites, annulées, non pourvues et à reporter. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la responsable d'agence propose chaque reprise.",
+  "definition": "Les heures de ménage non réalisées sont les heures prévues chez des clients qui n'ont pas été faites, parce qu'annulées, non pourvues ou repoussées à une autre date.",
+  "intertitres": {
+    "gain": "Retrouver les heures qui manquent",
+    "demonstration": "Trois agences sur une même semaine",
+    "situation": "La facture plus petite que prévu",
+    "moyen": "Des plannings à la page du lundi",
+    "conditions": "Ce que les totaux taisent",
+    "validation": "La responsable propose chaque reprise",
+    "questions": "Vos questions sur les heures manquantes"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit les plannings des agences, classe chaque heure prévue par issue et calcule des totaux par agence.",
+  "demonstration": {
+    "entree": [
+      "Semaine du 7 septembre.",
+      "Agence Nord : 120 heures prévues, 104 faites, 8 annulées, 5 non pourvues, 3 à reporter.",
+      "Agence Sud : 90 prévues, 84 faites, 2 annulées, 3 non pourvues, 1 à reporter.",
+      "Agence Est : 75 prévues, 66 faites, 3 annulées, 6 non pourvues, 0 à reporter."
+    ],
+    "traitement": [
+      "Prévues = faites + annulées + non pourvues + à reporter.",
+      "Non faites = prévues − faites ; la cause la plus forte vient en premier."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : heures de trois agences, semaine du 7 septembre",
+      "colonnes": ["Agence", "Prévues", "Faites", "Non faites", "Causes"],
+      "lignes": [
+        ["Nord", "120", "104", "16", "8 annulées, 5 non pourvues, 3 à reporter"],
+        ["Sud", "90", "84", "6", "3 non pourvues, 2 annulées, 1 à reporter"],
+        ["Est", "75", "66", "9", "6 non pourvues, 3 annulées"]
+      ]
+    },
+    "lecture": "Sur 285 heures prévues, 31 n'ont pas été faites, dont 16 à l'agence Nord. L'agence Est compte 6 heures non pourvues : sa responsable regarde quels créneaux reprendre."
+  },
+  "prerequis": [
+    "Les plannings de chaque agence dans un fichier ou un logiciel.",
+    "Une même liste de causes, utilisée par toutes les agences.",
+    "Une responsable par agence qui complète les heures restées sans issue."
+  ],
+  "limites": [
+    "Une agence qui saisit ses heures en fin de mois rend le suivi hebdomadaire inexact et tardif.",
+    "Un total par cause ne dit pas pourquoi les annulations montent : il faut en parler avec l'équipe."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comparer les agences ne crée-t-il pas des tensions ?",
+      "reponse": "Comparer les agences peut créer des tensions si le suivi des heures non réalisées sert à désigner des coupables. Présentez-le comme un point de départ pour s'entraider, avec les causes en clair. Des zones, des clientèles et des équipes différentes expliquent une partie des écarts entre elles."
+    },
+    {
+      "question": "Comment classer une heure annulée puis reprise ?",
+      "reponse": "Une heure annulée puis reprise se classe d'abord à reporter, avec la date convenue. Quand elle est faite, elle passe dans les heures faites de la semaine concernée. Fixez la règle avec toutes les agences, pour éviter qu'une même heure soit comptée deux fois."
+    },
+    {
+      "question": "Les heures non pourvues à venir sont-elles visibles ?",
+      "reponse": "Les heures non pourvues à venir peuvent être affichées chaque matin, par agence, sur les jours qui suivent. La responsable voit les créneaux sans personne et propose elle-même chaque reprise. L'affichage ne contacte personne de lui-même et n'affecte aucune intervenante."
+    },
+    {
+      "question": "D'où viennent les heures prévues et faites ?",
+      "reponse": "Les heures prévues viennent du planning de chaque agence, et les heures faites des feuilles d'intervention ou du logiciel de l'agence. Quand les deux sources divergent, la ligne reste à vérifier. La responsable d'agence la corrige avant que les totaux de la semaine soient lus."
+    },
+    {
+      "question": "Peut-on commencer avec une seule agence ?",
+      "reponse": "Oui, commencer avec une seule agence permet de régler les libellés de causes et la saisie avant d'élargir. Gardez la même liste pour les suivantes. Après quelques semaines, comparez le suivi des heures avec la facture préparée pour vérifier que les totaux se recoupent."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Heures fictives non faites dans trois agences ; l'agence Nord, avec 16 heures, est mise en couleur.",
+    "legende": "Données fictives : 31 heures non faites sur la semaine.",
+    "lignes": [
+      ["Nord", "16 non faites"],
+      ["Sud", "6 non faites"],
+      ["Est", "9 non faites"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les heures de ménage prévues mais non faites, suivies agence par agence",
+    "resume_court": "Chaque heure prévue est classée faite, annulée, non pourvue ou à reporter, avec des totaux par agence.",
+    "ce_que_ca_change": "Les heures manquantes se voient pendant que certaines peuvent encore être reprises. Chaque agence sait quelle cause regarder en premier.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Une société compte trois agences de ménage. À la fin du mois, des heures prévues manquent à la facture. Une annulation la veille, un créneau jamais repris : chaque agence garde ses raisons dans son propre cahier.",
+    "moyen": "Les plannings des agences sont réunis. Chaque heure prévue reçoit une issue, puis les totaux par agence et par cause forment une page hebdomadaire.",
+    "etapes": [
+      "Vous fixez la liste des causes",
+      "Le suivi est mis en place",
+      "Les agences complètent les issues",
+      "La responsable propose les reprises"
+    ],
+    "validation_humaine": "La responsable d'agence propose elle-même chaque reprise de créneau.",
+    "formation_associee": "Votre équipe apprend à traiter chaque matin les créneaux non pourvus.",
+    "secteurs": ["services à la personne", "ménage"]
+  },
+  "a_verifier_droit": null
+}

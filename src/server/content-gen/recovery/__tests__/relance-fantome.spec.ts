@@ -27,6 +27,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: (args: unknown) => findManyMock(args),
       count: (args: unknown) => countMock(args),
       update: (args: unknown) => updateMock(args),
+      updateMany: (args: unknown) => updateMock(args),
     },
   },
 }));
@@ -43,7 +44,7 @@ import {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  updateMock.mockResolvedValue({});
+  updateMock.mockResolvedValue({ count: 1 });
   countMock.mockResolvedValue(0);
   findManyMock.mockResolvedValue([]);
 });

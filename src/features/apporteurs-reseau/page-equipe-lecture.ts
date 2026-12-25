@@ -163,10 +163,13 @@ export async function lireVuePageEquipeV2(dossier: DossierVue): Promise<VuePageE
       (f.status === "a_valider" || f.status === "en_apercu" || f.status === "brouillon") &&
       !aAccordPageV2(f)
     ) {
+      // Refusée depuis la console : le mot reste montré, la demande de nouvel accord aussi.
+      const note = f.status === "brouillon" ? await lireNoteRefus(f.id) : null;
       return {
         ...vue,
         etat: "accord_a_renouveler",
         brouillon,
+        ...(note !== null ? { nonRetenue: { note } } : {}),
         preRemplissage: brouillon ? null : await preRemplirDepuisV1(f, vue.aUnePhoto),
       };
     }

@@ -93,14 +93,14 @@ describe("branchement des e-mails du client (C6)", () => {
 });
 
 describe("fiche C6 : les conditions restent écrites", () => {
-  it("la fiche exige effacement, opposition et le test « client effacé, aucun e-mail témoin »", () => {
+  it("la fiche exige effacement et opposition avant tout e-mail au client, et dit le retrait du témoin", () => {
     const t = lire("docs/rgpd/demandes-garde.md");
     expect(t).toMatch(/anonymisée/);
     expect(t).toMatch(/opposition/);
-    expect(t).toMatch(/client effacé, aucun e-mail témoin, `client_temoin_envoye_at` reste NULL/);
+    expect(t).toMatch(/Retiré le 2026-12-17 : l'e-mail « Rien reçu \? »/);
   });
   // À écrire dans la PR qui branchera l'appel : ce test seul, avec la garde ci-dessus, ne prouve rien tant qu'il n'y a aucun appelant.
-  it.todo("client effacé : aucun e-mail témoin envoyé, client_temoin_envoye_at reste NULL");
+  it.todo("client effacé : aucun e-mail envoyé");
 });
 
 describe("notice (C8)", () => {

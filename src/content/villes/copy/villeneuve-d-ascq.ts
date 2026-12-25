@@ -237,7 +237,7 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit IA à Villeneuve-d'Ascq ?",
-      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis sous 7 jours après la visite sur site.",
+      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis après la visite sur site.",
     },
     {
       q: "Quelles communes voisines de Villeneuve-d'Ascq couvrez-vous ?",
@@ -249,7 +249,7 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Villeneuve-d'Ascq ?",
-      a: "Nous accompagnons en priorité les TPE et PME de la programmation informatique, du commerce de détail, de la recherche-développement, des sièges sociaux et de l'enseignement supérieur — secteurs très représentés sur le Parc de la Haute-Borne et la Cité scientifique. Les ETI sont également bienvenues.",
+      a: "Nous accompagnons en priorité les TPE et PME de la programmation informatique, du commerce de détail, de la recherche-développement, des sièges sociaux et de l'enseignement supérieur — secteurs très représentés sur le Parc de la Haute-Borne et la Cité scientifique.",
     },
   ],
 };

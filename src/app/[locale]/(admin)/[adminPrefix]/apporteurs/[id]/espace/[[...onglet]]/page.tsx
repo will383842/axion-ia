@@ -33,7 +33,7 @@ import { gardePage } from "@/server/auth/garde-page";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Voir l'espace de l'apporteur — Axion-IA",
+  title: "Voir l'espace de l'apporteur — Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };

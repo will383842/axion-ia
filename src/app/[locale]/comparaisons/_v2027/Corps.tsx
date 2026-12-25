@@ -12,10 +12,11 @@ import {
   MAJ_COMPARATIFS_2027,
   REGLES_2027,
   SLUGS_2027,
+  insecable,
   titreFiche,
 } from "./contenu-2027";
 import { jsonLdHub2027 } from "./jsonld-2027";
-import { Picto, VisuelVersus } from "./visuels/Visuels";
+import { PICTOS_VERSUS, Picto, VisuelTroisVoies } from "./visuels/Visuels";
 
 /** Hub des comparatifs v2027 : corps serveur, aucun JavaScript client. Trois cartes, règle du jeu, FAQ. */
 export function CorpsComparatifs2027() {
@@ -46,7 +47,7 @@ export function CorpsComparatifs2027() {
             <time dateTime={MAJ_COMPARATIFS_2027}>{dateLisible(MAJ_COMPARATIFS_2027)}</time>
           </>
         }
-        visuel={<VisuelVersus gauche="Logiciel prêt à l’emploi" droite="Projet sur mesure" />}
+        visuel={<VisuelTroisVoies />}
       />
       <Bref2027 texte={BREF_HUB_2027} />
 
@@ -56,7 +57,7 @@ export function CorpsComparatifs2027() {
           {REGLES_2027.map((r) => (
             <li key={r.titre} className="cx-regle">
               <span className={`cx-pic ${r.pic}`}>
-                <Picto nom={r.pic === "t" ? "regle" : r.pic === "j" ? "date" : "oeil"} />
+                <Picto nom={r.pic === "t" ? "source" : r.pic === "j" ? "calendrier" : "oeil48"} />
               </span>
               <div>
                 <h3>{r.titre}</h3>
@@ -66,7 +67,7 @@ export function CorpsComparatifs2027() {
           ))}
         </ul>
         <p className="cx-suite-lien">
-          <Link className="cx-lien" href="/fr/charte-editoriale" prefetch={false}>
+          <Link className="cx-lien cx-lien--fl" href="/fr/charte-editoriale" prefetch={false}>
             Lire la charte éditoriale
           </Link>
         </p>
@@ -79,7 +80,7 @@ export function CorpsComparatifs2027() {
           id="t-liste"
         />
         <ul className="cx-rang" aria-label="Les trois comparatifs">
-          {SLUGS_2027.map((slug) => {
+          {SLUGS_2027.map((slug, n) => {
             const f = FICHES_2027[slug];
             if (!f) return null;
             return (
@@ -88,7 +89,7 @@ export function CorpsComparatifs2027() {
                   <div className="cx-versus">
                     <span className="cx-o">
                       <span className="cx-pic s">
-                        <Picto nom="outil" />
+                        <Picto nom={PICTOS_VERSUS[n]?.[0] ?? "logiciel"} />
                       </span>
                       {f.versus[0]}
                     </span>
@@ -97,7 +98,7 @@ export function CorpsComparatifs2027() {
                     </span>
                     <span className="cx-o">
                       <span className="cx-pic j">
-                        <Picto nom="projet" />
+                        <Picto nom={PICTOS_VERSUS[n]?.[1] ?? "mesure"} />
                       </span>
                       {f.versus[1]}
                     </span>
@@ -106,7 +107,7 @@ export function CorpsComparatifs2027() {
                     <p className="cx-etape">{f.etape}</p>
                     <h3>
                       <Link href={`/fr/comparaisons/${slug}`} prefetch={false}>
-                        {titreFiche(slug)}
+                        {insecable(titreFiche(slug))}
                       </Link>
                     </h3>
                     <p>{f.resume}</p>
@@ -121,35 +122,49 @@ export function CorpsComparatifs2027() {
         </ul>
       </Section>
 
-      <Section fond="peche" id="pont" etiquette="t-pont">
-        <Titre
-          niveau={2}
-          texte={{ avant: "Votre cas est ", accent: "particulier", apres: "\u00a0?" }}
-          id="t-pont"
-        />
-        <p className="cx-appui">
-          La Journée IA part de vos tâches, chez vous, et classe vos priorités.
-        </p>
-        <div className="cx-act">
-          <Link className="p27-btn" href="/fr/journee-ia" prefetch={false}>
-            Voir la Journée IA
-          </Link>
+      <Section id="pont" etiquette="t-pont">
+        <div className="cx-pont">
+          <div className="cx-pont-t">
+            <Titre
+              niveau={2}
+              texte={{ avant: "Votre cas est ", accent: "particulier", apres: "\u00a0?" }}
+              id="t-pont"
+            />
+            <p className="cx-st">
+              La Journée IA part de vos tâches, chez vous, et classe vos priorités.
+            </p>
+            <Link className="cx-fl" href="/fr/journee-ia" prefetch={false}>
+              Voir la Journée IA
+            </Link>
+          </div>
+          <img
+            src="/refonte/pages/accueil/visuels/dir-a/carte-journee-ia.svg"
+            alt=""
+            width="480"
+            height="320"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
       </Section>
 
       <Section id="faq" etiquette="t-faq">
-        <Titre
-          niveau={2}
-          texte={{ avant: "Questions sur nos ", accent: "comparatifs" }}
-          id="t-faq"
-          large
-        />
-        <Faq id="faq-comparatifs" questions={FAQ_HUB_2027} />
-        <p className="cx-suite-lien">
-          <Link className="cx-lien" href="/fr/contact" prefetch={false}>
-            Signaler une erreur : page contact
-          </Link>
-        </p>
+        <div className="cx-faq-g">
+          <Titre
+            niveau={2}
+            texte={{ avant: "Questions sur nos ", accent: "comparatifs" }}
+            id="t-faq"
+            large
+          />
+          <div>
+            <Faq id="faq-comparatifs" questions={FAQ_HUB_2027} premiereOuverte />
+            <p className="cx-suite-lien">
+              <Link className="cx-lien cx-lien--fl" href="/fr/contact" prefetch={false}>
+                Signaler une erreur : page contact
+              </Link>
+            </p>
+          </div>
+        </div>
       </Section>
 
       <AppelFinal2027

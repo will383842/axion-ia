@@ -1,0 +1,592 @@
+/*
+ * Interventions v2027 : /fr/interventions/{coaching-decouverte,individuel,dirigeants,dirigeant-vision-strategique,demande}.
+ * Feuille STATIQUE, liée seulement quand la nouvelle version est rendue (FeuillePage2027). Toutes les règles sont sous .p27 ;
+ * aucun hex, aucun rgba : jetons de globals.css et du socle. Texte ≥ 1rem, cibles tactiles ≥ 44 px, dimensions fixes
+ * pour les formes (CLS = 0), 0 JavaScript.
+ */
+.p27 .iv-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg) 35%, var(--color-terracotta-soft) 100%);
+  padding-block: clamp(28px, 4vw, 72px) clamp(56px, 6vw, 96px);
+}
+.p27 .iv-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 24px;
+  background: linear-gradient(180deg, var(--color-pep-mandarine) 0 4px, var(--color-terracotta) 4px);
+}
+.p27 .iv-hero-in {
+  display: grid;
+  gap: var(--s-6);
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .p27 .iv-hero-in {
+    grid-template-columns: 1.1fr 0.9fr;
+  }
+}
+.p27 .iv-hero-in > *,
+.p27 .iv-demande > * {
+  min-width: 0;
+}
+.p27 .iv-hero .p27-h--1 {
+  font-size: clamp(2.25rem, 0.6rem + 7.5vw, 4.5rem);
+  max-width: 14ch;
+}
+/* Deux colonnes : le titre partage la largeur avec l'image. Corps réduit et mesure élargie, pour qu'un début long
+   (« Vision IA stratégique : ») tienne sur une ligne sans rejeter les deux-points au début de la suivante. */
+@media (min-width: 900px) {
+  .p27 .iv-hero-in .p27-h--1 {
+    font-size: clamp(2.75rem, 0.5rem + 4vw, 4rem);
+    max-width: 17ch;
+  }
+}
+.p27 .iv-hero--demande .p27-h--1 {
+  max-width: 12ch;
+}
+/* Demande : la colonne de texte est étroite (5/12). Corps réduit, et l'accent « en quelques mots » d'un seul tenant
+   sur sa ligne, comme la maquette (à 1 024 px le titre tombait sur quatre lignes). */
+@media (min-width: 1000px) {
+  .p27 .iv-hero--demande .p27-h--1 {
+    font-size: clamp(2.5rem, 4vw, 3.75rem);
+    max-width: none;
+  }
+}
+.p27 .iv-hero--demande .p27-acc {
+  white-space: nowrap;
+}
+@media (min-width: 900px) {
+  /* L'accent ne se coupe pas entre deux lignes (« plus / productif »). */
+  .p27 .iv-hero-in .p27-acc {
+    white-space: nowrap;
+  }
+}
+/* Colonne de texte serrée : les deux boutons restent sur une ligne. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .p27 .iv-act .p27-btn,
+  .p27 .iv-act .iv-btn-s {
+    padding-inline: 1.25rem;
+  }
+}
+.p27 .iv-hero .p27-fil a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.p27 .iv-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin: 0 0 var(--s-3);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .iv-appui {
+  margin: var(--s-3) 0 0;
+  max-width: 34ch;
+  font-size: clamp(1.125rem, 1rem + 0.8vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-fg-soft);
+}
+.p27 .iv-bref {
+  max-width: 56ch;
+  margin-top: var(--s-3);
+  padding: 4px 16px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-paper);
+}
+.p27 .iv-bref summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.p27 .iv-bref p {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+@media (min-width: 600px) {
+  @supports selector(::details-content) {
+    .p27 .iv-bref summary {
+      display: none;
+    }
+    .p27 .iv-bref::details-content {
+      content-visibility: visible;
+      display: block;
+    }
+    .p27 .iv-bref {
+      padding-top: 12px;
+    }
+  }
+}
+.p27 .iv-puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .iv-puces li {
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .iv-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+  margin-top: var(--s-4);
+}
+.p27 .iv-btn-s {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 1.75rem;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-weight: 800;
+  text-decoration: none;
+}
+.p27 .iv-btn-s:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.p27 .iv-hero .p27-micro {
+  margin-top: var(--s-3);
+}
+.p27 .iv-vis {
+  position: relative;
+  width: min(100%, 520px);
+  margin: 0;
+  justify-self: center;
+}
+.p27 .iv-vis img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-card);
+  box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--color-mocha) 45%, transparent);
+}
+
+/* Pictogramme rond, commun aux listes */
+.p27 .iv-pic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+.p27 .iv-pic svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* « Ce que vous emportez » : quatre repères */
+.p27 .iv-pics {
+  display: grid;
+  gap: var(--s-3);
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .p27 .iv-pics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .iv-pics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+}
+.p27 .iv-pics li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .iv-pics b,
+.p27 .iv-tt b {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.p27 .iv-pics div > span,
+.p27 .iv-tt > span {
+  display: block;
+  margin-top: 4px;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  color: var(--color-fg-soft);
+}
+
+/* Quatre colonnes : cases étroites, le pictogramme passe au-dessus du texte (maquette), titres sur une ligne. */
+@media (min-width: 1024px) {
+  .p27 .iv-pics li {
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+}
+
+/* Tuiles : formats proposés, ou autres façons de nous joindre */
+.p27 .iv-tuiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 700px) {
+  .p27 .iv-tuiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.p27 .iv-tuile {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 88px;
+  height: 100%;
+  padding: var(--s-3) var(--s-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+.p27 .iv-tuile:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-terracotta);
+}
+.p27 .iv-tt {
+  flex: 1;
+  min-width: 0;
+}
+.p27 .iv-go {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .iv-go svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Déroulé : repères à gauche, un fil vertical */
+.p27 .iv-tl {
+  display: grid;
+  gap: var(--s-3);
+  max-width: 860px;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* Déroulé court (sans pause) : deux colonnes à l'ordinateur, comme la maquette ; le programme horaire reste en fil. */
+@media (min-width: 900px) {
+  .p27 .iv-tl:not(:has(.iv-pause)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+  }
+  .p27 .iv-tl:not(:has(.iv-pause)) li {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+}
+.p27 .iv-tl li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  column-gap: var(--s-3);
+  row-gap: 2px;
+  align-items: baseline;
+  padding: var(--s-3) var(--s-4);
+  border-radius: 18px;
+  background: var(--color-paper);
+}
+.p27 .iv-tl .iv-h {
+  grid-row: span 2;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .iv-tl b {
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.p27 .iv-tl .iv-s {
+  grid-column: 2;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  color: var(--color-fg-soft);
+}
+.p27 .iv-tl .iv-pause {
+  background: transparent;
+  padding-block: var(--s-1);
+}
+.p27 .iv-tl .iv-pause b {
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+
+/* Une personne, ou toute l'équipe : trois cases */
+.p27 .iv-vs {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: 2.5rem;
+}
+@media (min-width: 900px) {
+  .p27 .iv-vs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+}
+.p27 .iv-case {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--s-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .iv-case.iv-ici {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-mocha-fg);
+}
+.p27 .iv-case b {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.p27 .iv-nb {
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.p27 .iv-case .iv-s {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+.p27 .iv-case a {
+  display: block;
+  width: fit-content;
+  min-height: 24px;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* FAQ et mise à jour */
+.p27 .p27-faq {
+  max-width: 860px;
+}
+.p27 .p27-faq summary {
+  min-height: 64px;
+  font-size: 1.125rem;
+}
+.p27 .iv-maj {
+  max-width: 860px;
+  margin: var(--s-3) 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .iv-retour {
+  margin: 2.5rem 0 0;
+}
+
+/* Repli téléphone des questions au-delà de la troisième (<details class="tel-pli">, sans JavaScript) */
+.p27 details.tel-pli {
+  max-width: 860px;
+  margin-top: var(--s-2);
+}
+.p27 details.tel-pli > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding-inline: 2.5rem;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.p27 details.tel-pli > summary::-webkit-details-marker {
+  display: none;
+}
+.p27 details.tel-pli[open] > summary {
+  margin-bottom: var(--s-2);
+}
+@media (min-width: 600px) {
+  @supports selector(::details-content) {
+    .p27 details.tel-pli > summary {
+      display: none;
+    }
+    .p27 details.tel-pli::details-content {
+      content-visibility: visible;
+      display: block;
+    }
+  }
+}
+
+/* Demande : texte à gauche, formulaire à droite */
+.p27 .iv-demande {
+  display: grid;
+  gap: var(--s-6);
+  align-items: start;
+}
+@media (min-width: 1000px) {
+  .p27 .iv-demande {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+  }
+}
+.p27 .iv-formulaire {
+  padding: var(--s-4);
+  border: 1px solid var(--color-border);
+  border-radius: 28px;
+  background: var(--color-paper);
+}
+@media (min-width: 600px) {
+  .p27 .iv-formulaire {
+    padding: var(--s-6);
+  }
+}
+.p27 .iv-frise {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .iv-frise li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  text-align: center;
+}
+.p27 .iv-frise b {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .iv-tuiles--4 {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 700px) {
+  .p27 .iv-tuiles--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .p27 .iv-tuiles--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .p27 .iv-act .p27-btn,
+  .p27 .iv-btn-s {
+    width: 100%;
+  }
+  .p27 .iv-tl li {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+  }
+}
+/* 320 px : la tuile (pictogramme, texte, flèche) dépassait de l'écran de 8 à 21 px. */
+@media (max-width: 400px) {
+  .p27 .iv-tuile {
+    gap: var(--s-2);
+    padding: var(--s-2);
+  }
+  .p27 .iv-tt {
+    overflow-wrap: break-word;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p27 .iv-tuile {
+    transition: none;
+  }
+  .p27 .iv-tuile:hover {
+    transform: none;
+  }
+}
+
+/* Formulaire réel (composant client inchangé, balisé en Tailwind) : même règle que les autres formulaires 2027.
+   Texte d'aide, libellés et messages d'erreur à 16 px ; erreur dans le rouge brique lisible (contraste AA sur papier,
+   le rouge vif d'origine était à 12 px et sous 4,5:1) ; bascules « Ajouter des détails » à 44 px. */
+.p27 .iv-formulaire :is(.text-xs, .text-sm, [class*="text-[11px]"], [class*="text-[12px]"], [class*="text-[12.5px]"], [class*="text-[13px]"], [class*="text-[14px]"], [class*="text-[0."]) {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.p27 .iv-formulaire [role="alert"].text-accent-red {
+  color: var(--color-error);
+  font-weight: 700;
+}
+.p27 .iv-formulaire button[aria-controls] {
+  min-height: 44px;
+}
+/* Rangée de champs : un message d'erreur sous un champ n'étire plus les rangées du champ voisin (liste décalée). */
+.p27 .iv-formulaire .grid.gap-1\.5 {
+  align-content: start;
+}
+
+/* Finition : phrases d'appui sans mot seul en dernière ligne. */
+.p27 .iv-appui,
+.p27 .iv-bref p,
+.p27 .iv-pics div > span,
+.p27 .iv-tt > span,
+.p27 .iv-tl .iv-s {
+  text-wrap: pretty;
+}
+/* Demande, quatre tuiles sur une rangée : cases étroites, pictogramme au-dessus du texte (hauteurs régulières). */
+@media (min-width: 1100px) {
+  .p27 .iv-tuiles--4 .iv-tuile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+    padding: var(--s-3);
+  }
+}

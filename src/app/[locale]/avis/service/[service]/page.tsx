@@ -10,6 +10,7 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { buildProductMetadata, buildCollectionPageJsonLd } from "@/lib/seo";
 import { getPublishedReviews, getAggregateRating } from "@/server/reviews/queries";
@@ -30,6 +31,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const offre = offreDepuisSlug(service);
   if (!hasLocale(routing.locales, locale) || !offre) return {};
   const label = getOffre(offre)!.libelle;
+  if (await pageNouvelle("avis-facette", locale)) {
+    const { metaFacette2027, titreAvecMarque } = await import("../../_v2027/meta-2027");
+    const { etatFacette } = await import("../../_v2027/facette-ouverte");
+    const etat = await etatFacette({ offre });
+    return avecApercu(
+      "avis-facette",
+      await metaFacette2027({
+        path: `/avis/service/${service}`,
+        title: titreAvecMarque(`Avis clients ${label}`, `Avis ${label}`),
+        description: `Retours d'expérience de clients Axion-IA.com sur nos prestations « ${label} ».`,
+        ouverte: etat.ouverte,
+      }),
+    );
+  }
   return buildProductMetadata({
     locale,
     path: `/avis/service/${service}`,
@@ -64,6 +79,23 @@ export default async function AvisServiceFacetPage({ params }: Props) {
   if (reviews.total < FACET_MIN_COUNT) notFound();
 
   const label = getOffre(offre)!.libelle;
+
+  if (await pageNouvelle("avis-facette", locale)) {
+    const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
+    return (
+      <CorpsFacette2027
+        genre="service"
+        repere={label}
+        etiquette="Avis par prestation"
+        titre={{ avant: "Avis clients ", accent: label }}
+        intro={`Ce que disent les clients d'Axion-IA.com de nos prestations « ${label} ».`}
+        nom={label}
+        chemin={`/avis/service/${service}`}
+        avis={reviews.items}
+        total={reviews.total}
+      />
+    );
+  }
 
   return (
     <>

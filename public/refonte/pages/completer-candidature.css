@@ -1,0 +1,124 @@
+/*
+ * « Compléter ma candidature » v2027 : ce qui est propre à la page (étiquette de prix, note, écran de lien invalide).
+ * Feuille STATIQUE, sous `.p27`, jetons de globals.css, aucun hex, aucun rgba. Chargée après `candidature-formulaire.css`.
+ */
+.p27 .cco.cfo-zone {
+  padding-top: var(--s-3);
+  min-height: 70vh;
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      color-mix(in srgb, var(--color-pep-safran) 34%, transparent),
+      transparent 40%
+    ),
+    var(--color-bg);
+}
+.p27 .cco .p27-h--1 {
+  font-size: clamp(3rem, 2rem + 6vw, 6rem);
+}
+.p27 .cco .cfo-tete {
+  grid-template-columns: minmax(0, 1fr) 104px;
+}
+.p27 .cco .cfo-appui {
+  margin-top: var(--s-1);
+}
+.p27 .cco-qui {
+  font-weight: 800;
+  color: var(--color-fg);
+}
+.p27 .cco-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: var(--s-2) !important;
+  padding: 0.85rem 1rem;
+  border-radius: 18px;
+  background: var(--color-terracotta-soft);
+  color: var(--color-fg);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.p27 .cco-note .car-pic {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cco-etiquette {
+  transform-origin: 114px 104px;
+  transform: rotate(9deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .cco-etiquette {
+    animation: cco-balance 4s ease-in-out infinite alternate;
+  }
+  @keyframes cco-balance {
+    from {
+      transform: rotate(9deg);
+    }
+    to {
+      transform: rotate(-4deg);
+    }
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .cco .cfo-g {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    max-width: 1100px;
+    margin-inline: auto;
+  }
+  .p27 .cco .cfo-fig {
+    width: min(100%, 260px);
+  }
+}
+
+/* Lien expiré ou invalide */
+.p27 .cco-invalide {
+  display: grid;
+  align-items: center;
+}
+.p27 .cco-carte {
+  position: relative;
+  max-width: 560px;
+  margin: var(--s-6) auto;
+  padding: var(--s-6) var(--s-3) var(--s-4);
+  border-radius: 28px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  box-shadow: 8px 10px 0 var(--color-mocha);
+  transform: rotate(-1deg);
+}
+.p27 .cco-rompu {
+  position: absolute;
+  top: -30px;
+  left: var(--s-3);
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 5px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  transform: rotate(-10deg);
+}
+.p27 .cco-rompu .car-pic {
+  width: 34px;
+  height: 34px;
+}
+.p27 .cco-carte .p27-h {
+  margin: 0 0 var(--s-2);
+  max-width: none;
+}
+.p27 .cco-carte p {
+  margin: 0;
+}
+.p27 .cco-carte a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  text-underline-offset: 4px;
+}

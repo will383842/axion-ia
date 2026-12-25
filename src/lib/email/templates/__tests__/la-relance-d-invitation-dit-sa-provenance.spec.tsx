@@ -39,7 +39,7 @@ describe("relance — provenance indirecte", () => {
     "fr %s : propose l'échange sans « candidature retenue »",
     async (etape) => {
       const { lu } = await rendu("fr", etape, { provenance: INDIRECTE });
-      expect(lu).toContain("aimerions échanger avec vous sur le réseau d'apporteurs Axion IA");
+      expect(lu).toContain("aimerions échanger avec vous sur le réseau d'apporteurs Axion-IA.com");
       expect(lu).not.toMatch(/candidature|retenue/i);
       expect(lu).toContain("Réserver mon créneau");
     },
@@ -47,7 +47,7 @@ describe("relance — provenance indirecte", () => {
 
   it.each(["j3", "j7"] as const)("en %s : same, without « selected »", async (etape) => {
     const { lu } = await rendu("en", etape, { provenance: INDIRECTE });
-    expect(lu).toContain("Axion IA business introducer network");
+    expect(lu).toContain("Axion-IA.com business introducer network");
     expect(lu).not.toMatch(/application|selected/i);
   });
 

@@ -44,7 +44,7 @@ const SECONDES_2_JOURS = 2 * 24 * 3600;
 export const SECONDES_2_JOURS_FILE = SECONDES_2_JOURS;
 
 export const SYSTEME_REECRITURE_CAS =
-  "Tu es Manon, la plume IA d'Axion-IA. Tu réécris un article en « démarche concrète » : un guide d'expert " +
+  "Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Tu réécris un article en « démarche concrète » : un guide d'expert " +
   "pour une entreprise d'un secteur et d'une taille donnés. Vouvoie le lecteur, phrases de 20 mots au plus, 1 500 mots au moins, " +
   "titres H2 et H3. Traite dans l'ordre : usages de l'IA, outils par leur nom réel, étapes détaillées avec point de contrôle, " +
   "pièges et erreurs fréquentes, délais et budgets en fourchettes sourcées, cas réels publics cités avec leur source. " +

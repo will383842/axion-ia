@@ -114,10 +114,6 @@ export const routing = defineRouting({
       fr: "/audit/strategique-pme",
       en: "/audit/strategic-pme",
     },
-    "/audit/strategique-eti": {
-      fr: "/audit/strategique-eti",
-      en: "/audit/strategic-eti",
-    },
     "/audit/demande": { fr: "/audit/demande", en: "/audit/request" },
 
     // Sprint X.5bis (Booking V1) — parcours B « devis qualifié » dédié pour
@@ -171,6 +167,10 @@ export const routing = defineRouting({
     // citation préférentielle. +30 pts EEAT mesurés.
     "/charte-editoriale": { fr: "/charte-editoriale", en: "/editorial-policy" },
     "/corrections": "/corrections",
+    // Refonte 2027 : plan HTML du site (FR seulement, 404 tant que la clé `plan-du-site` est éteinte).
+    "/plan-du-site": "/plan-du-site",
+    // Refonte 2027 : « Retrouvez Axion-IA.com » (FR seulement, 404 tant que la clé `retrouvez` n'est pas allumée).
+    "/retrouvez": "/retrouvez",
 
     // Sprint S+2 City Domination — 4e verticale `un-a-un` (décision Will
     // Option A 2026-05-18). Naming brand canonique `un-a-un` (URL +
@@ -240,6 +240,11 @@ export const routing = defineRouting({
     // Cas concrets
     "/cas-concrets": { fr: "/cas-concrets", en: "/case-studies" },
     "/cas-concrets/[slug]": { fr: "/cas-concrets/[slug]", en: "/case-studies/[slug]" },
+    // Pages de situation (`src/lib/cas-concrets/situations-config.ts`). Gabarit : hors `pages.xml`.
+    "/cas-concrets/situations/[slug]": {
+      fr: "/cas-concrets/situations/[slug]",
+      en: "/case-studies/situations/[slug]",
+    },
 
     // Bénéfices client — la visibilité offerte (podcast, interviews, page dédiée,
     // backlink dofollow, LinkedIn) valable pour TOUS les services (2026-07-05).

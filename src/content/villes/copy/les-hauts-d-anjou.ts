@@ -30,8 +30,8 @@ export const LES_HAUTS_D_ANJOU_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA aux Hauts-d'Anjou : diagnostic adapté aux exploitants agricoles, TPE artisans et PME du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA aux Hauts-d'Anjou : diagnostic adapté aux exploitants agricoles, TPE artisans et PME du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA aux Hauts-d'Anjou : diagnostic adapté aux exploitants agricoles, TPE artisans et PME du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA aux Hauts-d'Anjou : diagnostic adapté aux exploitants agricoles, TPE artisans et PME du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site aux Hauts-d'Anjou : formations pour équipes agricoles, artisanales et commerciales. Ateliers métier adaptés au contexte rural nord-angevin.",

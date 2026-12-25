@@ -2,10 +2,16 @@
 /**
  * Titre, méta, FAQ client, JSON-LD et llms d'un collaborateur : le besoin et la ville, jamais « apporteur ».
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Seules les fonctions pures de `llms` sont jouées : la lecture des pages génériques (base) n'est pas chargée.
+vi.mock("@/lib/equipe/provisoire-lecture", () => ({
+  generiquesIndexables: async () => false,
+  listFichesProvisoires: async () => [],
+}));
 import {
-  META_V3_MAX,
-  META_V3_MIN,
+  META_BESOIN_MAX,
+  META_BESOIN_MIN,
   TITRE_V3_MAX,
   metaBesoinVilleV3,
   titreBesoinVilleV3,
@@ -77,14 +83,26 @@ describe("méta besoin + ville", () => {
     { slug: "tom", nom: "Tom", pays: "Belgique" },
     { slug: "x", nom: "Marie-Charlotte", ville: "Saint-Pierre-des-Corps", departement: "37" },
   ];
-  it.each(cas)("140 à 155 caractères, commence par le lieu et le besoin : $slug", (e) => {
+  it.each(cas)("140 à 158 caractères, prénom une seule fois, offres et tailles : $slug", (e) => {
     const m = metaBesoinVilleV3(e);
-    expect(m.length).toBeGreaterThanOrEqual(META_V3_MIN);
-    expect(m.length).toBeLessThanOrEqual(META_V3_MAX);
+    expect(m.length).toBeGreaterThanOrEqual(META_BESOIN_MIN);
+    expect(m.length).toBeLessThanOrEqual(META_BESOIN_MAX);
     expect(m).toContain("vous met en relation avec Axion-IA.com");
-    expect(m).toContain("former vos équipes à l'IA");
+    expect(m).toContain("Journée IA");
+    expect(m).toContain("formation");
+    expect(m).toContain("intégration");
+    expect(m).toMatch(/toutes tailles|toutes organisations|TPE, PME, associations/);
+    expect(m.split(e.nom).length - 1).toBe(1);
     expect(m).not.toMatch(INTERDITS);
     expect(contientInterditV3(m)).toBe(false);
+  });
+  it("Nantes : les trois offres et toutes tailles d'organisations", () => {
+    const m = metaBesoinVilleV3(cas[0]!);
+    expect(m).toMatch(
+      /^À Nantes, Gaëlle vous met en relation avec Axion-IA\.com pour la Journée IA, la formation et l'intégration, toutes tailles d'organisations\./,
+    );
+    expect(m.length).toBeGreaterThanOrEqual(140);
+    expect(m.length).toBeLessThanOrEqual(158);
   });
   it("commence par « À Nantes, Gaëlle »", () => {
     expect(metaBesoinVilleV3(cas[0]!)).toMatch(/^À Nantes, Gaëlle vous met en relation/);
@@ -105,7 +123,8 @@ describe("FAQ client", () => {
     }
     expect(faq[0]!.question).toBe("Qui contacter à Nantes pour former mon équipe à l'IA ?");
     expect(faq[2]!.answer).toContain("ne réalise pas la mission");
-    expect(faq[3]!.answer).toContain("4 heures");
+    expect(faq[3]!.answer).toContain("vous recontacte rapidement");
+    expect(faq[3]!.answer).not.toMatch(/\d+\s?(heures|h)\b/);
   });
   it("sans ville : le département", () => {
     expect(faqClient("Léa", "f", { departement: "69" })[0]!.question).toContain("dans le Rhône");

@@ -51,7 +51,7 @@
   color: var(--color-fg-soft);
 }
 
-/* Nous écrire : le formulaire passe AVANT « En bref » au téléphone (premier écran), à droite dès 1000 px */
+/* Nous écrire : « En bref » replié, puis le formulaire, puis la frise au téléphone ; formulaire à droite dès 1000 px */
 .p27 .cr-grille {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -67,14 +67,65 @@
   scroll-margin-top: 96px;
 }
 .p27 .cr-bref {
-  margin: 0 0 var(--s-3);
-  padding: var(--s-2) var(--s-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-paper);
+  margin: 0;
+  padding: 0 var(--s-3) var(--s-2);
   font-size: 1rem;
   line-height: 1.5;
   max-width: 60ch;
+}
+.p27 .cr-bref-pl {
+  margin: 0 0 var(--s-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  text-align: left;
+}
+.p27 .cr-bref-pl summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 var(--s-3);
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+}
+.p27 .cr-bref-pl summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .cr-bref-pl summary::after {
+  content: "+" / "";
+  font-size: 1.4rem;
+  color: var(--color-terracotta);
+}
+.p27 .cr-bref-pl[open] summary::after {
+  content: "−" / "";
+}
+/* Au téléphone : titre et appui centrés au-dessus du formulaire. */
+@media (max-width: 999px) {
+  .p27 .cr-titre {
+    text-align: center;
+  }
+  .p27 .cr-titre .p27-h--1 {
+    margin-inline: auto;
+  }
+}
+/* Cibles tactiles de 44 px : champs et case à cocher du formulaire. */
+.p27 .cr-carte input:not([type="checkbox"]):not([type="hidden"]),
+.p27 .cr-carte textarea,
+.p27 .cr-carte select {
+  min-height: 44px;
+}
+.p27 .cr-carte label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+}
+.p27 .cr-carte input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  flex: none;
 }
 .p27 .cr-frise,
 .p27 .cr-tuiles,
@@ -408,7 +459,6 @@
   font-size: 1rem;
   font-weight: 400;
   color: var(--color-fg-muted);
-  text-transform: capitalize;
 }
 .p27 .cr-pills {
   display: flex;
@@ -472,4 +522,525 @@
 .p27 .cr-recherche .p27-h--1 {
   max-width: none;
   font-size: clamp(2rem, 6.5vw, 4.25rem);
+}
+
+/* ---- Nous écrire : formulaire court (3 champs), repris de la maquette 30-contact-recherche ---- */
+.p27 .cr-form form {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .cr-req {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .cr-ast {
+  margin-left: 2px;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cr-champ {
+  display: grid;
+  gap: 6px;
+}
+.p27 .cr-champ label {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-fg);
+}
+.p27 .cr-champ input,
+.p27 .cr-champ textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1.5px solid color-mix(in srgb, var(--color-fg-muted) 75%, var(--color-paper));
+  border-radius: 14px;
+  background: var(--color-paper);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-fg);
+  appearance: none;
+  -webkit-appearance: none;
+}
+.p27 .cr-champ textarea {
+  min-height: 132px;
+  resize: vertical;
+}
+.p27 .cr-champ input::placeholder,
+.p27 .cr-champ textarea::placeholder {
+  color: var(--color-fg-muted);
+  opacity: 1;
+}
+.p27 .cr-champ input:focus-visible,
+.p27 .cr-champ textarea:focus-visible,
+.p27 .cr-cb input:focus-visible {
+  outline: 3px solid var(--color-mocha);
+  outline-offset: 2px;
+  border-color: var(--color-mocha);
+}
+.p27 .cr-champ [aria-invalid="true"] {
+  border-color: var(--color-terracotta-deep);
+  background: var(--color-terracotta-soft);
+}
+.p27 .cr-form[data-etat="envoi"] .cr-champ input,
+.p27 .cr-form[data-etat="envoi"] .cr-champ textarea {
+  background: var(--color-bg);
+}
+.p27 .cr-err {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cr-err svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 2px;
+}
+.p27 .cr-errsum {
+  display: none;
+  padding: 12px 16px;
+  border: 1.5px solid var(--color-terracotta-deep);
+  border-radius: 14px;
+  background: var(--color-terracotta-soft);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cr-form[data-etat="erreur"] .cr-errsum:not(:empty) {
+  display: block;
+}
+.p27 .cr-errsum a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.p27 .cr-opt {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--s-3);
+}
+.p27 .cr-opt > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.p27 .cr-opt > summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .cr-opt > summary::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+}
+.p27 .cr-opt[open] > summary::before {
+  content: "\2212";
+}
+.p27 .cr-sr-tel {
+  color: var(--color-fg-soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+.p27 .cr-opt > div {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+.p27 .cr-cb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.p27 .cr-cb input {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  accent-color: var(--color-terracotta);
+}
+.p27 .cr-envoi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.p27 .cr-envoi:hover {
+  background: var(--color-terracotta-deep);
+}
+.p27 .cr-envoi:focus-visible {
+  outline: 3px solid var(--color-mocha);
+  outline-offset: 3px;
+}
+.p27 .cr-envoi[disabled] {
+  opacity: 0.8;
+  cursor: progress;
+}
+.p27 .cr-envoi svg {
+  width: 20px;
+  height: 20px;
+}
+.p27 .cr-spin {
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--color-terracotta-soft);
+  border-top-color: var(--color-paper);
+  border-radius: 50%;
+  animation: cr-tourne 0.8s linear infinite;
+}
+@keyframes cr-tourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p27 .cr-spin {
+    animation: none;
+  }
+}
+.p27 .cr-note {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--color-fg-soft);
+}
+.p27 .cr-note a {
+  display: inline-block;
+  padding: 12px 0;
+  color: var(--color-terracotta-deep);
+  text-underline-offset: 3px;
+}
+.p27 .cr-fok {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-4) 0 var(--s-2);
+  text-align: center;
+}
+.p27 .cr-fok p {
+  margin: 0;
+}
+.p27 .cr-fok .cr-coche {
+  width: 72px;
+  height: 72px;
+  box-shadow: 0 0 0 8px var(--color-terracotta-soft);
+}
+.p27 .cr-fok .cr-coche svg {
+  width: 38px;
+  height: 38px;
+}
+.p27 .cr-fok-t {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.p27 .cr-fok-t:focus {
+  outline: none;
+}
+.p27 .cr-fok-s {
+  max-width: 34ch;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-fg-soft);
+}
+.p27 .cr-fok-ref {
+  font-size: 1rem;
+  color: var(--color-fg-muted);
+}
+.p27 .cr-lien-bas {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-terracotta-deep);
+  text-underline-offset: 4px;
+}
+
+/* Nous écrire : le pied est rendu d'emblée. Sa `content-visibility: auto` laissait un grand bloc sombre VIDE sous la FAQ
+   tant que le pied n'avait pas défilé à l'écran (capture pleine page, impression, ancre en bas de page). */
+body:has(.p27[data-page="contact"]) .pd-pied {
+  content-visibility: visible;
+  contain: none;
+}
+
+/* FAQ : signe « + » (« − » ouverte), comme la maquette 30 ; le groupe « Plus de questions » n'en porte pas. */
+.p27 .cr-faq-g .p27-faq details:not(.p27-faq-autres) > summary {
+  list-style: none;
+  gap: var(--s-2);
+  justify-content: space-between;
+}
+.p27 .cr-faq-g .p27-faq details:not(.p27-faq-autres) > summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .cr-faq-g .p27-faq details:not(.p27-faq-autres) > summary::after {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--color-terracotta-deep);
+  border-radius: 50%;
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  line-height: 1;
+}
+.p27 .cr-faq-g .p27-faq details[open]:not(.p27-faq-autres) > summary::after {
+  content: "\2212";
+}
+
+/* « En bref » ouvert à l'ordinateur sans JavaScript ; replié au téléphone. */
+@media (min-width: 1000px) {
+  .p27 .cr-bref-pl[data-ouvert-ordi]::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+  .p27 .cr-bref-pl[data-ouvert-ordi] summary::after {
+    content: "−" / "";
+  }
+}
+
+/* ══ Finition visuelle (22/12, comparaison à la maquette 30 à 1 440, 1 024, 390 et 360 px) ═════════════════════════════
+   Limitée à « Nous écrire » et « Recherche » (`data-page`) : la page de confirmation garde son rendu. Aucun texte changé. */
+
+/* Héros des deux pages : dégradé adouci (le pêche plein écrasait le formulaire) et filet brique en pied, comme les
+   héros des tarifs et de la prise de rendez-vous. */
+.p27[data-page="contact"] .p27-sec--peche,
+.p27[data-page="recherche"] .p27-sec--peche {
+  padding-top: var(--s-3);
+  background: linear-gradient(var(--color-bg) 20%, color-mix(in srgb, var(--color-pep-peche) 42%, var(--color-bg)));
+  border-bottom: 12px solid var(--color-terracotta);
+}
+
+/* Nous écrire : carte du formulaire détachée du fond ; frise reliée, remontée sous « En bref ». */
+.p27[data-page="contact"] .cr-carte {
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--color-mocha) 6%, transparent),
+    0 28px 56px -28px color-mix(in srgb, var(--color-mocha) 38%, transparent);
+}
+.p27[data-page="contact"] .cr-appui {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.p27[data-page="contact"] .cr-suite {
+  margin-top: var(--s-2);
+}
+.p27[data-page="contact"] .cr-frise {
+  align-items: start;
+  gap: 0;
+  max-width: 26rem;
+  margin-inline: auto;
+}
+.p27[data-page="contact"] .cr-frise li {
+  position: relative;
+  padding-inline: 4px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.p27[data-page="contact"] .cr-frise li + li::before {
+  content: "";
+  position: absolute;
+  top: 23px;
+  left: calc(-50% + 32px);
+  right: calc(50% + 32px);
+  border-top: 2px dotted var(--color-border-strong);
+}
+.p27[data-page="contact"] .cr-frise .cr-pic {
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  box-shadow: 0 6px 14px -10px color-mix(in srgb, var(--color-mocha) 50%, transparent);
+}
+.p27[data-page="contact"] .cr-frise li:first-child .cr-pic {
+  background: var(--color-terracotta);
+  border-color: var(--color-terracotta);
+  color: var(--color-paper);
+}
+@media (min-width: 1000px) {
+  .p27[data-page="contact"] .cr-grille {
+    grid-template-rows: auto 1fr;
+  }
+  .p27[data-page="contact"] .cr-suite {
+    align-self: start;
+  }
+  .p27[data-page="contact"] .cr-frise {
+    margin-inline: 0;
+  }
+}
+
+/* Recherche : héros centré (maquette), champ cerclé d'encre et détaché, suggestions centrées. */
+.p27[data-page="recherche"] .cr-recherche {
+  margin-inline: auto;
+  text-align: center;
+}
+.p27[data-page="recherche"] .cr-recherche .p27-h--1 {
+  margin-inline: auto;
+}
+.p27[data-page="recherche"] .cr-sform {
+  max-width: 34rem;
+  margin-inline: auto;
+  border-color: var(--color-ink);
+  text-align: left;
+  box-shadow: 0 18px 36px -22px color-mix(in srgb, var(--color-mocha) 45%, transparent);
+}
+.p27[data-page="recherche"] .cr-sform:focus-within {
+  border-color: var(--color-terracotta);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-terracotta) 22%, transparent);
+}
+.p27[data-page="recherche"] .cr-sform button {
+  font-weight: 800;
+}
+.p27[data-page="recherche"] .cr-sugg {
+  margin-top: var(--s-3);
+}
+.p27[data-page="recherche"] .cr-sugg ul {
+  justify-content: center;
+}
+.p27[data-page="recherche"] .cr-sugg a {
+  font-weight: 600;
+  border-color: var(--color-sand-deep);
+}
+
+/* Tuiles d'entrée et « Ou autrement » : relief léger, flèche qui avance au survol. */
+.p27[data-page="contact"] .cr-autre,
+.p27[data-page="recherche"] .cr-tuile {
+  border-color: var(--color-sand-deep);
+  box-shadow: 0 10px 24px -20px color-mix(in srgb, var(--color-mocha) 45%, transparent);
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease;
+}
+.p27[data-page="contact"] .cr-autre-t b,
+.p27[data-page="recherche"] .cr-autre-t b {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.p27[data-page="contact"] .cr-go {
+  transition: transform 0.18s ease;
+}
+@media (hover: hover) {
+  .p27[data-page="contact"] .cr-autre:hover,
+  .p27[data-page="recherche"] .cr-tuile:hover {
+    transform: translateY(-2px);
+  }
+  .p27[data-page="contact"] .cr-autre:hover .cr-go {
+    transform: translateX(3px);
+  }
+}
+
+/* Recherche, « Pas trouvé ? » : bloc centré, titre safran, bouton clair sur fond mocha (maquette). */
+.p27[data-page="recherche"] .cr-final {
+  justify-items: center;
+  text-align: center;
+  gap: var(--s-2);
+}
+.p27[data-page="recherche"] .cr-final .p27-h {
+  max-width: none;
+  margin: 0;
+  color: var(--color-pep-safran);
+}
+.p27[data-page="recherche"] .cr-final .p27-acc {
+  color: var(--color-pep-jaune-clair);
+}
+.p27[data-page="recherche"] .cr-final .cr-appui {
+  margin: 0 0 var(--s-1);
+  color: var(--color-mocha-fg);
+}
+.p27[data-page="recherche"] .cr-actions {
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.p27[data-page="recherche"] .cr-actions .p27-btn {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+}
+.p27[data-page="recherche"] .cr-actions .p27-btn:hover {
+  background: var(--color-paper);
+}
+/* Une seule flèche dans le bouton : celle du socle (`::after`) ; l'icône du gabarit écartait le libellé. */
+.p27[data-page="recherche"] .cr-actions .p27-btn .cr-go {
+  display: none;
+}
+.p27[data-page="recherche"] .p27-sec--mocha :focus-visible {
+  outline-color: var(--color-pep-safran);
+}
+@media (max-width: 639px) {
+  .p27[data-page="recherche"] .cr-actions,
+  .p27[data-page="recherche"] .cr-actions .p27-btn {
+    width: 100%;
+  }
+}
+
+/* Recherche, résultats : une colonne vide (aucun article ni fiche) ne réserve plus la moitié gauche ; titres de groupe
+   en Manrope 800. Petits téléphones : les six suggestions tiennent sur deux rangs. */
+.p27[data-page="recherche"] .cr-res > div:empty {
+  display: none;
+}
+.p27[data-page="recherche"] .cr-grp h3 {
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.p27[data-page="recherche"] .cr-nb {
+  font-weight: 600;
+}
+@media (max-width: 379px) {
+  .p27[data-page="recherche"] .cr-sugg ul {
+    gap: 6px;
+  }
+  .p27[data-page="recherche"] .cr-sugg a {
+    padding: 0 0.75rem;
+  }
+}
+/* Titre de la recherche : tient sur une ligne dès 320 px (plus de « cherchez- / vous ? »). */
+@media (max-width: 359px) {
+  .p27[data-page="recherche"] .cr-recherche .p27-h--1 {
+    font-size: 1.625rem;
+  }
 }

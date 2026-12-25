@@ -1,0 +1,640 @@
+/*
+ * « Retrouvez Axion-IA.com » v2027 : feuille propre à la page, servie comme FICHIER STATIQUE, liée seulement quand le
+ * nouveau corps est rendu. Toutes les règles sont sous `.p27`. Aucun hex, aucun rgba : jetons de globals.css.
+ * Source : maquette 52-retrouvez/maquette-retrouvez.html. Mobile d'abord : texte ≥ 16 px, cibles tactiles ≥ 44 px,
+ * rien ne déborde à 320 px. Aucun JavaScript. Écart assumé : les cartes s'empilent au téléphone (la maquette les faisait
+ * défiler de côté : une carte « Bientôt » n'a rien de focalisable, donc pas de défilement accessible au clavier).
+ */
+
+/* ---------- Héros ---------- */
+.p27 .rt-hero {
+  background: var(--color-bg);
+  padding-block: 12px clamp(2rem, 1rem + 3vw, 4rem);
+}
+.p27 .rt-hero-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: center;
+}
+.p27 .rt-tx {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+  min-width: 0;
+}
+.p27 .rt-tx > * {
+  margin-block: 0;
+  max-width: 100%;
+}
+.p27 .rt-chip {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-peche);
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.p27 .rt-intro {
+  max-width: 54ch;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--color-fg-soft);
+}
+.p27 .rt-vis {
+  margin: var(--s-2) auto 0;
+  width: 100%;
+  max-width: 360px;
+  min-width: 0;
+}
+.p27 .rt-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 430;
+}
+.p27 .rt-lien-trait {
+  fill: none;
+  stroke: var(--color-sand-deep);
+  stroke-width: 4;
+}
+.p27 .rt-centre {
+  fill: var(--color-terracotta);
+}
+.p27 .rt-halo {
+  fill: none;
+  stroke: var(--color-pep-safran);
+  stroke-width: 3;
+  stroke-opacity: 0.6;
+}
+.p27 .rt-a {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .rt-s1 {
+  fill: var(--color-terracotta-soft);
+  stroke: var(--color-sand-deep);
+  stroke-width: 3;
+}
+.p27 .rt-s2 {
+  fill: var(--color-paper);
+  stroke: var(--color-sand-deep);
+  stroke-width: 3;
+}
+.p27 .rt-pic {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-width: 900px) {
+  .p27 .rt-hero-in {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    column-gap: clamp(32px, 4vw, 72px);
+  }
+  .p27 .rt-vis {
+    justify-self: end;
+    max-width: 520px;
+    margin-top: 0;
+  }
+}
+
+/* ---------- Où nous trouver : groupes de cartes ---------- */
+.p27 .rt-groupe {
+  margin-top: var(--s-6);
+}
+.p27 #t-ou + .rt-groupe {
+  margin-top: var(--s-4);
+}
+.p27 .rt-groupe > h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--s-3);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.p27 .rt-groupe > h3 svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  color: var(--color-terracotta);
+}
+.p27 .rt-cartes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .rt-carte {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 4px 14px;
+  align-items: center;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 20px;
+  background: var(--color-paper);
+  box-shadow: var(--ombre-1);
+}
+.p27 .rt-carte.rt-on {
+  border-color: var(--color-terracotta);
+}
+.p27 .rt-pastille {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.p27 .rt-carte.rt-on .rt-pastille {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .rt-carte h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.p27 .rt-statut {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-sand);
+  color: var(--color-mocha);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.p27 .rt-statut.rt-on {
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+.p27 .rt-carte p {
+  grid-column: 2;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-fg-muted);
+}
+.p27 .rt-lien {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 6px;
+  color: var(--color-terracotta-deep);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .rt-lien svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+/* Toute la carte est cliquable : le lien s'étend sur elle. */
+.p27 .rt-lien::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+}
+.p27 .rt-lien:focus-visible {
+  outline: 3px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+.p27 .rt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 640px) {
+  .p27 .rt-cartes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .p27 .rt-cartes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Technologies ---------- */
+.p27 .rt-techs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .rt-tech {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 20px 16px;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 20px;
+  background: var(--color-paper);
+  box-shadow: var(--ombre-1);
+}
+.p27 .rt-tech b {
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.p27 .rt-tech span {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-fg-muted);
+}
+.p27 .rt-tech small {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-terracotta-deep);
+}
+.p27 .rt-mention {
+  max-width: 60ch;
+  margin: var(--s-4) 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-fg-muted);
+}
+@media (min-width: 768px) {
+  .p27 .rt-techs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Codes demandés par les annuaires ---------- */
+.p27 .rt-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
+}
+.p27 .rt-note {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-fg-muted);
+}
+.p27 .rt-codebloc h3 {
+  margin: var(--s-3) 0 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .rt-code {
+  margin: var(--s-2) 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-family: "Inconsolata", ui-monospace, monospace;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.p27 .rt-code:focus-visible {
+  outline: 3px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+.p27 .rt-lien-sec {
+  display: inline-block;
+  padding-block: 11px;
+  margin-block: -11px;
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 900px) {
+  .p27 .rt-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(32px, 5vw, 80px);
+  }
+}
+
+/* ---------- Questions ---------- */
+.p27 .rt-faq {
+  max-width: 78ch;
+  margin-top: var(--s-4);
+}
+
+/* ---------- Dernier écran et production ---------- */
+.p27 .rt-fin {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  text-align: center;
+}
+.p27 .rt-fin > * {
+  margin-block: 0;
+}
+.p27 .rt-fin .p27-h {
+  max-width: 20ch;
+  text-wrap: balance;
+}
+.p27 .rt-fin .rt-lien-sec {
+  color: var(--color-pep-safran);
+}
+.p27 .rt-prod {
+  background: var(--color-bg);
+  padding-block: 20px 28px;
+}
+.p27 .rt-prod p {
+  max-width: 70ch;
+  margin: 0 auto;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--color-fg-soft);
+  text-align: center;
+}
+@media (max-width: 359px) {
+  .p27 .rt-techs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Passe « grille qualité » du 22/12/2026 : premier écran composé, rien de « trop droit » ---------- */
+.p27 .rt-hero {
+  overflow: clip;
+  background:
+    radial-gradient(
+      circle at 92% 12%,
+      color-mix(in srgb, var(--color-pep-peche) 65%, transparent),
+      transparent 50%
+    ),
+    var(--color-bg);
+}
+.p27 .rt-hero-in {
+  gap: var(--s-2);
+}
+.p27 .rt-chip {
+  transform: rotate(-1.5deg);
+}
+.p27 .rt-hero .p27-h--1 {
+  font-size: clamp(2.5rem, 1rem + 6vw, 5rem);
+}
+.p27 .rt-vis {
+  margin-top: 0;
+  width: auto;
+  max-width: 100%;
+}
+.p27 .rt-svg {
+  width: auto;
+  max-width: 100%;
+  height: clamp(13rem, 36svh, 19rem);
+  margin-inline: auto;
+}
+.p27 .rt-act {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.p27 .rt-act .p27-btn {
+  width: 100%;
+}
+.p27 .rt-appui {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  color: var(--color-fg-muted);
+}
+.p27 .rt-orbite {
+  fill: none;
+  stroke: var(--color-terracotta);
+  stroke-width: 2.5;
+  stroke-dasharray: 3 12;
+  stroke-linecap: round;
+}
+.p27 .rt-sat--2 circle {
+  fill: var(--color-pep-safran);
+}
+.p27 .rt-sat--3 circle {
+  fill: var(--color-pep-vert-soft);
+}
+.p27 .rt-sat--5 circle {
+  fill: var(--color-pep-peche);
+}
+.p27 .rt-sat--6 circle {
+  fill: var(--color-pep-or-soft);
+}
+.p27 .rt-etiq {
+  fill: var(--color-mocha);
+}
+.p27 .rt-etiq--2 {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .rt-etiq--3 {
+  fill: var(--color-pep-safran);
+}
+.p27 .rt-etiq-t {
+  fill: var(--color-mocha-fg);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 800;
+}
+.p27 .rt-etiq-t--3 {
+  fill: var(--color-ink);
+}
+@media (min-width: 900px) {
+  .p27 .rt-hero-in {
+    grid-template-areas: "t vis" "a vis";
+    row-gap: var(--s-3);
+  }
+  .p27 .rt-tx {
+    grid-area: t;
+    align-self: end;
+  }
+  .p27 .rt-act {
+    grid-area: a;
+    align-self: start;
+    justify-items: start;
+  }
+  .p27 .rt-act .p27-btn {
+    width: auto;
+  }
+  .p27 .rt-appui {
+    font-size: 1.375rem;
+  }
+  .p27 .rt-vis {
+    grid-area: vis;
+    width: 100%;
+    max-width: 580px;
+  }
+  .p27 .rt-svg {
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* En bref, en tête de « Où nous trouver » */
+.p27 .rt-tete {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .rt-tete .p27-h {
+  margin: 0;
+}
+.p27 .rt-bref {
+  max-width: 64ch;
+  padding: var(--s-2) var(--s-3);
+  border-left: 6px solid var(--color-terracotta);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: var(--color-paper);
+}
+.p27 .rt-bref p {
+  margin: 0;
+}
+.p27 .rt-bref .rt-bref-t {
+  margin-bottom: 0.25rem;
+  font-size: var(--fs-small);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .rt-tete + .rt-groupe {
+  margin-top: var(--s-4);
+}
+@media (min-width: 900px) {
+  .p27 .rt-tete {
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: var(--s-6);
+    align-items: end;
+  }
+}
+
+/* Cartes : une fiche en ligne se détache (ombre pleine), les fiches penchent une sur trois */
+.p27 .rt-carte.rt-on {
+  box-shadow: 6px 6px 0 var(--color-terracotta);
+}
+@media (min-width: 640px) {
+  .p27 .rt-carte:nth-child(3n + 1) {
+    transform: rotate(-0.8deg);
+  }
+  .p27 .rt-carte:nth-child(3n) {
+    transform: rotate(0.8deg);
+  }
+}
+
+/* Technologies : tuiles de tailles et de teintes inégales */
+.p27 .rt-tech:nth-child(1) {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  border-color: var(--color-mocha);
+}
+.p27 .rt-tech:nth-child(1) span {
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .rt-tech:nth-child(1) small {
+  color: var(--color-pep-safran);
+}
+.p27 .rt-tech:nth-child(2) {
+  background: var(--color-pep-peche);
+  border-color: var(--color-pep-peche);
+}
+.p27 .rt-tech:nth-child(4) {
+  background: var(--color-pep-or-soft);
+  border-color: var(--color-pep-or-soft);
+}
+.p27 .rt-tech :is(b) {
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.25rem);
+  letter-spacing: -0.03em;
+}
+@media (min-width: 768px) {
+  .p27 .rt-tech:nth-child(1) {
+    transform: rotate(-1.5deg);
+  }
+  .p27 .rt-tech:nth-child(3) {
+    transform: translateY(1rem) rotate(1deg);
+  }
+}
+
+/* Le code de l'annuaire, posé de travers comme une étiquette */
+@media (min-width: 900px) {
+  .p27 .rt-code {
+    transform: rotate(-1deg);
+    box-shadow: 8px 8px 0 var(--color-terracotta);
+  }
+}
+
+/* Questions : deux zones à l'ordinateur */
+.p27 .rt-faq-g .rt-faq {
+  max-width: none;
+}
+@media (min-width: 900px) {
+  .p27 .rt-faq-g {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .rt-faq-g .rt-faq {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .rt-orbite {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rt-tourne 60s linear infinite;
+  }
+  .p27 .rt-carte,
+  .p27 .rt-tech {
+    transition: transform var(--duration-fast) ease-out;
+  }
+  .p27 .rt-carte:hover,
+  .p27 .rt-tech:hover {
+    transform: translateY(-4px) rotate(0deg);
+  }
+  @keyframes rt-tourne {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

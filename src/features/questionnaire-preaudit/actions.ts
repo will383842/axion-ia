@@ -26,7 +26,7 @@ import {
 
 import { fromParisLocalInput } from "@/lib/calendar-grid";
 
-import { envoyerQuestionnaire } from "./envoyer";
+import { envoyerEssaiInvitation, envoyerQuestionnaire } from "./envoyer";
 import { enregistrerGabaritBase } from "./gabarit-invitation";
 import { preauditActif } from "./config";
 import { modeRelances } from "./drapeaux-suivi";
@@ -221,6 +221,8 @@ export async function envoyerQuestionnaireAction(fd: FormData): Promise<void> {
         message: fd.get("texte_message"),
         corps: fd.get("texte_corps"),
       },
+      // Les fiches client cochées par Will (liste blanche côté serveur : une clé forgée est ignorée).
+      fiches: fd.getAll("fiche").filter((v): v is string => typeof v === "string"),
     });
     // L'e-mail est en file : le suivi (relances, date, lieu) ne doit pas faire croire à un échec.
     try {
@@ -284,6 +286,7 @@ export async function enregistrerGabaritInvitationAction(fd: FormData): Promise<
 /** « M'envoyer un test » : le worker l'envoie à l'adresse de test d'Axion IA, jamais au prospect. */
 export async function demanderEssaiAction(fd: FormData): Promise<void> {
   const cible = cibleDe(fd);
+  let envoiImmediat = false;
   try {
     await exigerAccesEchanges();
     if (!preauditActif()) {
@@ -297,11 +300,35 @@ export async function demanderEssaiAction(fd: FormData): Promise<void> {
     }
     const q = await lireDeLaCible(cible);
     if (q === null) throw new MessagePourWill("Ajoutez d'abord le questionnaire.");
-    await demanderEssai(q.id, essaiDe as EssaiPossible);
+    if (essaiDe === "invitation") {
+      // Le test de l'invitation part TOUT DE SUITE, avec le texte et les fiches de l'aperçu, à l'adresse
+      // d'essai : aucune écriture en base, rien au client.
+      await envoyerEssaiInvitation({
+        questionnaireId: q.id,
+        prenom: champ(fd, "prenom"),
+        ...auditDuFormulaire(fd, new Date()),
+        texte: {
+          objet: fd.get("texte_objet"),
+          message: fd.get("texte_message"),
+          corps: fd.get("texte_corps"),
+        },
+        fiches: fd.getAll("fiche").filter((v): v is string => typeof v === "string"),
+      });
+      envoiImmediat = true;
+    } else {
+      await demanderEssai(q.id, essaiDe as EssaiPossible);
+    }
   } catch (e) {
     retour(cible, "erreur", messageAffichable(e));
   }
   revalidatePath(pageDe(cible));
+  if (envoiImmediat) {
+    retour(
+      cible,
+      "message",
+      "Test envoyé à l'adresse de test d'Axion IA, objet « [TEST] ». Le client ne reçoit rien.",
+    );
+  }
   retour(
     cible,
     "message",

@@ -4,6 +4,7 @@
  */
 import { JOURS_FAITS, type ChangementLu, type DepenseLue, type TacheLue } from "./aujourdhui";
 import type { PassageLu } from "./aujourdhui";
+import { codeCauseEchec } from "./cause-echec";
 
 const MS_JOUR = 86_400_000;
 
@@ -24,9 +25,18 @@ export async function lireChangementsRecents(
       },
       orderBy: { appliqueeLe: "desc" },
       take: 50,
-      select: { id: true, cibleId: true, url: true, champ: true, etat: true, appliqueeLe: true },
+      select: {
+        id: true,
+        cibleType: true,
+        cibleId: true,
+        url: true,
+        champ: true,
+        etat: true,
+        appliqueeLe: true,
+      },
     })) as Array<{
       id: string;
+      cibleType: string;
       cibleId: string;
       url: string | null;
       champ: string;
@@ -37,7 +47,7 @@ export async function lireChangementsRecents(
       .filter((l) => l.appliqueeLe)
       .map((l) => ({
         id: l.id,
-        page: l.url ?? l.cibleId,
+        page: l.url ?? (l.cibleType === "pr" ? `PR #${l.cibleId.split(":")[0]}` : l.cibleId),
         champ: l.champ,
         etat: l.etat,
         appliqueeLe: l.appliqueeLe!.toISOString(),
@@ -100,7 +110,8 @@ export function passagesDepuisTravaux(
     if (r?.issue !== "fait" && r?.issue !== "saute") continue;
     noter(j, r.issue, typeof r.motif === "string" ? r.motif : null);
   }
-  for (const j of echoues) noter(j, "echec", null);
+  // Un CODE de cause seulement : l'erreur brute ne sort jamais d'ici.
+  for (const j of echoues) noter(j, "echec", codeCauseEchec(j.failedReason));
   return [...meilleur].map(([cle, p]) => ({
     cle,
     dernier: { quand: p.quand, issue: p.issue, motif: p.motif },

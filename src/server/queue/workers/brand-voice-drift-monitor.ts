@@ -20,6 +20,7 @@
  * action="brand_voice_drift_flag" (audit trail forensique).
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker, type Job } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
@@ -326,6 +327,10 @@ export function startBrandVoiceDriftMonitorWorker(): Worker {
     connection: { url: redisUrl },
     concurrency: 1,
     lockDuration: 120_000,
+    // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+    // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+    // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
     removeOnComplete: { count: 30 },
     removeOnFail: { count: 14 },
   });

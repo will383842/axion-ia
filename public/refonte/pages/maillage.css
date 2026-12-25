@@ -1,0 +1,114 @@
+/*
+ * Maillage 2027 (V3b) : mots du glossaire et liens par ville, repris des anciennes pages prestations.
+ * Sous `.p27`, jetons de globals.css, aucune couleur en dur. Cibles tactiles de 44 px minimum.
+ */
+.p27 .p27-mail .p27-mail-k {
+  margin: var(--s-3) 0 var(--s-1);
+  font-weight: 700;
+  color: var(--color-fg);
+}
+.p27 .p27-mail ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .p27-mail li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+.p27 .p27-mail li a:hover {
+  border-color: var(--color-terracotta);
+  color: var(--color-terracotta-deep);
+}
+.p27 .p27-mail li a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.p27 .p27-mail .p27-mail-tout {
+  border-color: currentColor;
+  color: var(--color-terracotta-deep);
+}
+.p27 .p27-mail-villes {
+  margin-top: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--s-1) var(--s-3);
+}
+.p27 .p27-mail-villes summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 44px;
+  font-weight: 600;
+  list-style: none;
+}
+.p27 .p27-mail-villes summary::-webkit-details-marker {
+  display: none;
+}
+/* Le volet est replié : un chevron dit qu'il s'ouvre, et se retourne une fois ouvert. */
+.p27 .p27-mail-villes summary::after {
+  content: "";
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.25rem;
+  border-right: 2px solid var(--color-terracotta-deep);
+  border-bottom: 2px solid var(--color-terracotta-deep);
+  transform: translateY(-25%) rotate(45deg);
+}
+.p27 .p27-mail-villes[open] summary::after {
+  transform: translateY(25%) rotate(-135deg);
+}
+.p27 .p27-mail-villes ul {
+  padding: var(--s-1) 0 var(--s-2);
+}
+.p27 .p27-mail-villes li a {
+  font-size: 1rem;
+}
+
+/* « ul » dans le sélecteur : sans lui, la règle « .p27 .p27-mail ul » (liste en ligne) l'emportait
+   et les cartes prenaient la largeur de leur texte, inégales sur mobile. */
+.p27 .p27-mail ul.p27-mail-actions {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 700px) {
+  .p27 .p27-mail ul.p27-mail-actions {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+}
+.p27 .p27-mail-actions li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .p27-mail-nom {
+  font-weight: 700;
+}
+.p27 .p27-mail-actions .p27-btn {
+  min-height: var(--btn-min-h);
+}

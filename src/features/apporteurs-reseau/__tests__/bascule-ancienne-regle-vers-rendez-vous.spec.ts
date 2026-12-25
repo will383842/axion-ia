@@ -119,6 +119,11 @@ function ok(row: Ligne, where: Ligne): boolean {
 const macrotache = () => new Promise((r) => setTimeout(r, 0));
 
 vi.mock("../file-attente", () => ({ passerFileAttente: vi.fn(async () => undefined) }));
+// L'examen de l'appel d'origine a ses propres tests (Postgres réel) : ici les tables de l'examen sont « absentes ».
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../examen-commission")>()),
+  examenDisponible: vi.fn(async () => false),
+}));
 vi.mock("@/lib/prisma", () => {
   const fake: Ligne = {
     presentationEntreprise: {
@@ -868,5 +873,42 @@ describe("avenant 2.8 enregistré : bascule datée de la date d'effet (lot S5)",
     expect(db.res).toHaveLength(0);
     // Rien n'est modifié : la règle d'établissement d'avant la 2.6 (entreprise entière) est intacte.
     expect(JSON.stringify(db.pres[0])).toBe(avant);
+  });
+});
+
+describe("avenant n° 3 (garantie) : le passage donne la même chose avant et après", () => {
+  const SIG211 = { ...SIG28, version: "2.11" };
+  const n3: Ligne = {
+    apporteurId: "APP1",
+    statut: "enregistre",
+    versionCible: "2.12",
+    enregistreAt: new Date("2026-09-05T09:00:00Z"),
+    texteContratSha256: "0".repeat(64),
+  };
+  const jouer = async (recueAt: Date, avenants: Ligne[]) => {
+    db.pres.length = db.res.length = db.avenants.length = db.audit.length = 0;
+    db.jobIds.clear();
+    allume();
+    db.pres.push(pres({ recueAt, apporteur: signe28({ signatureApporteur: SIG211 }) }));
+    db.avenants.push(...avenants);
+    const b = await passerReseauApporteurs(VINGT_SIX);
+    return {
+      basculees: b.basculees,
+      statut: db.pres[0]!.statut,
+      terme: db.res[0]?.reserveeJusquAt ?? null,
+    };
+  };
+
+  it.each([
+    ["silence non atteint : bascule", DIX_NOV, 1],
+    [
+      "silence déjà atteint après l'effet du n° 3 : pas de bascule",
+      new Date("2026-09-01T09:00:00Z"),
+      0,
+    ],
+  ])("signataire direct de la 2.11, %s", async (_nom, recueAt, basculees) => {
+    const avant = await jouer(recueAt, []);
+    expect(avant.basculees).toBe(basculees);
+    expect(await jouer(recueAt, [n3])).toEqual(avant);
   });
 });

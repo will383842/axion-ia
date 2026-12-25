@@ -1,0 +1,1346 @@
+[
+  {
+    "slug": "axion-ia-assistant-ia-bras-droit-dirigeant",
+    "lot": "banque-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Le Bras droit IA, votre assistant intelligent",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Bras droit IA : l'assistant installé près du dirigeant",
+      "alt": "« Le Bras droit IA » : un dirigeant en silhouette devant son ordinateur portable, relié par des points dorés à une arche rose",
+      "caption": "Un dirigeant réfléchit, son assistant prépare le terrain : le Bras droit IA.",
+      "description": "Combien d'heures de votre semaine passent dans des tâches qui n'attendent aucune décision ? Le titre « Le Bras droit IA, votre assistant intelligent » occupe la gauche. Le mot « intelligent » est en italique brique. À droite, un dirigeant en silhouette brune, le menton dans la main, regarde son ordinateur portable sous une arche pêche. Une ligne de points dorés le relie à une arche rose qui porte l'icône d'un personnage, près d'un disque doré. L'image place l'assistant à côté du chef d'entreprise, jamais à sa place. Le Bras droit IA est mis à votre disposition dès que vous êtes client d'Axion-IA.com. D'autres services s'y ajoutent au fur et à mesure. Chaque personne s'y connecte avec son propre accès. Dans un commerce de proximité, la gérante peut l'utiliser, et ses salariés aussi, une fois leur accès autorisé. Les choix restent les siens : un fournisseur, un horaire, une embauche.",
+      "aiSummary": "Un dirigeant garde la décision, le Bras droit IA d'Axion-IA.com l'épaule au quotidien. Les clients y ont accès dès le début.",
+      "metaTitle": "Bras droit IA : l'assistant du dirigeant",
+      "metaDescription": "Un dirigeant pensif, un assistant relié par des points dorés : le Bras droit IA d'Axion-IA.com l'épaule au travail. Le dirigeant garde la décision.",
+      "ogTitle": "Le Bras droit IA, votre assistant intelligent",
+      "ogDescription": "Il prépare le travail, vous gardez la décision.",
+      "embedTitle": "Le Bras droit IA : l'assistant installé près du dirigeant",
+      "keywordsPrimary": "Bras droit IA",
+      "keywordsSecondary": [
+        "assistant IA dirigeant",
+        "assistant pour chef d'entreprise",
+        "tâches répétitives"
+      ],
+      "liens": ["/fr/journee-ia", "/fr/formations", "/fr/contact"],
+      "faq": [
+        {
+          "question": "À quoi sert le Bras droit IA pour un dirigeant ?",
+          "reponse": "Il l'aide à gagner en productivité, quel que soit son métier. Le dirigeant garde les choix et les arbitrages."
+        },
+        {
+          "question": "Que représente la silhouette devant l'ordinateur ?",
+          "reponse": "C'est le dirigeant, menton dans la main, en pleine réflexion. L'assistant, symbolisé par l'icône de l'arche rose, travaille à ses côtés."
+        },
+        {
+          "question": "Le Bras droit IA décide-t-il à la place du chef d'entreprise ?",
+          "reponse": "Non. Le visuel place l'assistant à côté du dirigeant : il prépare le travail, et la décision reste la vôtre."
+        },
+        {
+          "question": "Qui peut utiliser le Bras droit IA dans l'entreprise ?",
+          "reponse": "Les personnes que nous formons, Journée IA comprise, et les équipes des organisations clientes. Chacune a son accès personnel, une fois autorisé."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024,
+    "subModule": "journee-ia"
+  },
+  {
+    "slug": "axion-ia-journee-ia-audit-formation-entreprise",
+    "lot": "banque-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Audit le matin, formation l'après-midi",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Audit puis formation : une Journée IA en deux temps",
+      "alt": "Deux arches qui se chevauchent, l'une avec un soleil levant sur des collines, l'autre avec un croissant de lune et des nuages",
+      "caption": "Deux arches, le soleil et la lune : la Journée IA sépare l'audit du matin et la formation de l'après-midi.",
+      "description": "Une seule journée peut-elle suffire pour faire le point sur l'IA, puis en parler à vos équipes ? L'image montre deux arches qui se chevauchent sur un fond brique. L'arche de gauche porte un soleil levant sur des collines orangées. Celle de droite montre un croissant de lune et des nuages dans un ciel rosé. Une courbe ivoire les relie et une pièce dorée est posée en bas à gauche. La Journée IA reprend ce découpage : le matin, un audit pour repérer les usages utiles dans votre entreprise. L'après-midi, une formation destinée à vos équipes. Ce rythme en deux temps relie le constat à la pratique. Imaginons une PME de transport : le matin, le dirigeant et son responsable d'exploitation passent leurs tâches en revue avec l'intervenant. L'après-midi, les équipes travaillent sur ces mêmes tâches. Chacun repart avec des repères concrets pour son poste.",
+      "aiSummary": "Un même jour pour comprendre et pour pratiquer : avec Axion-IA.com, l'audit du matin prépare la formation des équipes.",
+      "metaTitle": "Journée IA : audit le matin, formation l'après-midi",
+      "metaDescription": "Pourquoi réunir audit et formation le même jour ? Avec Axion-IA.com, ce que l'audit repère le matin devient l'exercice des équipes l'après-midi.",
+      "ogTitle": "La Journée IA, du matin à l'après-midi",
+      "ogDescription": "Un audit le matin, la formation de vos équipes l'après-midi.",
+      "embedTitle": "Journée IA Axion-IA.com : audit puis formation, deux temps",
+      "keywordsPrimary": "audit et formation IA le même jour",
+      "keywordsSecondary": [
+        "audit IA le matin",
+        "formation IA l'après-midi",
+        "formation des équipes"
+      ],
+      "liens": ["/fr/journee-ia", "/fr/formations", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Que se passe-t-il le matin de la Journée IA ?",
+          "reponse": "Le matin est consacré à l'audit. Il sert à repérer les usages de l'IA utiles à votre entreprise."
+        },
+        {
+          "question": "Que se passe-t-il l'après-midi ?",
+          "reponse": "L'après-midi est consacré à la formation de vos équipes."
+        },
+        {
+          "question": "Pourquoi réunir audit et formation dans une même journée ?",
+          "reponse": "Pour relier constat et pratique. Ce que l'audit repère le matin sert d'appui à la formation."
+        },
+        {
+          "question": "Qui peut suivre la journée dans une entreprise de transport ?",
+          "reponse": "Le dirigeant le matin pour l'audit, puis les équipes concernées l'après-midi pour la formation. Les participants se choisissent avec vous avant la journée."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024,
+    "subModule": "journee-ia"
+  },
+  {
+    "slug": "axion-ia-audit-ia-gains-productivite-rentabilite",
+    "lot": "banque-2026-12",
+    "module": "audits",
+    "villeSlug": null,
+    "texteImage": "Repérez vos gains avec l'IA",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Audit IA : repérer les gains à portée de votre entreprise",
+      "alt": "Quatre disques dorés de plus en plus grands le long d'une courbe pointillée qui monte vers une flèche jaune",
+      "caption": "Quatre disques de plus en plus grands, une flèche qui monte : l'audit IA cherche les gains.",
+      "description": "Par quelle tâche commencer quand tout semble pouvoir être allégé par l'IA ? Au centre de l'image, une grande arche orange contient quatre disques dorés qui grossissent le long d'une courbe de points. La courbe monte jusqu'à une petite flèche jaune. En bas de l'arche, des collines orangées ferment la scène. Derrière, une arche rose et une arche jaune dépassent de chaque côté. Une pièce dorée est posée en bas à gauche. L'audit IA suit cette idée. Il examine vos tâches, repère celles où l'IA apporte un gain, puis les ordonne. Prenons un atelier de menuiserie : le dirigeant liste ses tâches de la semaine, de la facturation à la commande de matériaux. L'audit les classe, et la première tâche à alléger se dégage.",
+      "aiSummary": "L'audit IA d'Axion-IA.com examine les tâches d'une entreprise et classe celles où l'IA apporte un gain.",
+      "metaTitle": "Audit IA : repérer vos gains de productivité",
+      "metaDescription": "Des disques qui grossissent le long d'une courbe : l'audit IA d'Axion-IA.com repère les tâches de votre entreprise où l'IA peut apporter un gain.",
+      "ogTitle": "Quels gains l'IA peut-elle vous apporter ?",
+      "ogDescription": "L'audit IA classe vos tâches pour choisir par où commencer.",
+      "embedTitle": "Audit IA Axion-IA.com : repérer vos gains avec l'IA",
+      "keywordsPrimary": "audit IA entreprise",
+      "keywordsSecondary": [
+        "gains de productivité IA",
+        "rentabilité",
+        "repérer les tâches à alléger"
+      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Que cherche l'audit IA dans mon entreprise ?",
+          "reponse": "Il passe en revue vos tâches et repère celles où l'IA peut apporter un gain de temps ou de rentabilité."
+        },
+        {
+          "question": "Que représentent les disques de l'illustration ?",
+          "reponse": "Quatre disques dorés de plus en plus grands suivent une courbe qui monte : l'image symbolise des gains qui s'accumulent."
+        },
+        {
+          "question": "À quoi sert le classement issu de l'audit ?",
+          "reponse": "Il ordonne les pistes repérées. Vous savez ainsi par quelle tâche commencer plutôt que de tout lancer en même temps."
+        },
+        {
+          "question": "Un atelier de menuiserie peut-il passer par l'audit IA ?",
+          "reponse": "Oui. L'audit part des tâches réelles de l'entreprise, qu'il s'agisse de devis, de commandes ou de facturation. Il classe ensuite celles où l'IA peut aider."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "slug": "axion-ia-maitrise-couts-entreprise-ia",
+    "lot": "banque-2026-12",
+    "module": "audits",
+    "villeSlug": null,
+    "texteImage": "Maîtrisez vos coûts avec l'IA",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Maîtrise des coûts : l'IA sur les tâches répétitives",
+      "alt": "Trois arches en escalier : piles de pièces, graphique en barres à flèche montante, pièce portant le signe euro et une pousse",
+      "caption": "Pièces, graphique et pousse sur trois arches en escalier : l'image évoque des coûts mieux tenus.",
+      "description": "Votre gérant ou votre directeur financier sait-il où se logent vos dépenses de fonctionnement ? Trois arches montent en escalier vers un soleil à demi caché. La première contient deux piles de pièces. La deuxième montre un graphique en barres surmonté d'une flèche montante. La troisième porte des piles de pièces, dont une marquée du symbole euro, et une pousse au sommet. Une ligne pointillée relie les trois arches. L'ensemble évoque des coûts mieux tenus. L'idée : confier à l'IA des tâches répétitives bien choisies. Prenons le directeur financier d'une PME : chaque mois, ses équipes ressaisissent des factures et rapprochent des relevés à la main. Repérer ces tâches répétitives est la première étape pour en confier une partie à l'IA.",
+      "aiSummary": "Pour maîtriser ses coûts, une entreprise peut confier des tâches répétitives à l'IA, avec l'accompagnement d'Axion-IA.com.",
+      "metaTitle": "Maîtriser ses coûts avec l'IA, étape par étape",
+      "metaDescription": "Trois arches en escalier, des pièces et une pousse : confier des tâches répétitives bien choisies à l'IA pour mieux suivre vos charges de fonctionnement.",
+      "ogTitle": "Vos charges, mieux suivies avec l'IA",
+      "ogDescription": "Des tâches répétitives confiées à l'IA, pour des coûts mieux tenus.",
+      "embedTitle": "Maîtrise des coûts avec l'IA : l'approche Axion-IA.com",
+      "keywordsPrimary": "maîtriser ses coûts avec l'IA",
+      "keywordsSecondary": [
+        "coûts de fonctionnement",
+        "tâches répétitives",
+        "transformation d'entreprise"
+      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Comment l'IA peut-elle aider à maîtriser les coûts ?",
+          "reponse": "Elle peut prendre en charge une partie des tâches répétitives. L'effet sur vos charges dépend des tâches choisies et du temps qu'elles prennent aujourd'hui."
+        },
+        {
+          "question": "Que montrent les trois arches de l'image ?",
+          "reponse": "Des piles de pièces, un graphique en barres avec flèche montante, puis des pièces, dont une marquée euro, et une pousse au sommet."
+        },
+        {
+          "question": "Quelles tâches faut-il confier à l'IA en premier ?",
+          "reponse": "Celles qui sont répétitives et qui prennent du temps. Un audit permet de les repérer et de les classer."
+        },
+        {
+          "question": "Un directeur financier peut-il suivre l'effet sur ses charges ?",
+          "reponse": "Oui, en choisissant des tâches répétitives dont le temps passé se mesure déjà, comme la saisie de factures. Il compare ensuite avant et après, sans résultat promis d'avance."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "slug": "axion-ia-formation-intelligence-artificielle-equipes",
+    "lot": "banque-2026-12",
+    "module": "interventions",
+    "villeSlug": null,
+    "texteImage": "Vos équipes, formées à l'IA",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Formation IA : toute l'équipe, pas seulement les techniciens",
+      "alt": "Cinq silhouettes de femmes et d'hommes devant trois arches pêche, jaune et rose, avec une pièce dorée en bas à droite",
+      "caption": "Cinq silhouettes devant trois arches colorées : la formation IA s'adresse à toute l'équipe.",
+      "description": "Dans votre entreprise, qui utilise déjà l'IA et qui n'ose pas encore s'y mettre ? L'image réunit cinq silhouettes brunes, femmes et hommes, devant trois arches pêche, jaune et rose. Au premier plan, une femme et un homme se tiennent les bras croisés. Derrière eux, trois autres personnes dépassent des arches voisines. Une pièce dorée occupe le coin inférieur droit et une ligne de points part vers le bas à gauche. La formation d'Axion-IA.com s'adresse à l'ensemble d'une équipe, sans réserver l'IA aux profils techniques, et part des tâches de chacun. Prenons une agence immobilière : l'assistante qui prépare les annonces, le négociateur et la comptable ne se servent pas de l'IA de la même façon. La formation part du poste de chacun, avec ses documents et ses habitudes. Chaque participant repart avec des exemples tirés de son propre travail.",
+      "aiSummary": "La formation IA d'Axion-IA.com s'adresse à toute l'équipe d'une entreprise et part des tâches de chaque personne.",
+      "metaTitle": "Formation IA des équipes en entreprise",
+      "metaDescription": "Cinq silhouettes devant trois arches colorées : la formation IA d'Axion-IA.com s'adresse à toute l'équipe, pas seulement aux profils techniques.",
+      "ogTitle": "Toute l'équipe, formée à l'IA",
+      "ogDescription": "Une formation qui part des tâches de chacun, pour tous les profils.",
+      "embedTitle": "Formation à l'IA pour équipes : Axion-IA.com",
+      "keywordsPrimary": "formation IA des équipes",
+      "keywordsSecondary": [
+        "formation intelligence artificielle",
+        "équipes en entreprise",
+        "usage au quotidien"
+      ],
+      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"],
+      "faq": [
+        {
+          "question": "À qui s'adresse la formation IA des équipes ?",
+          "reponse": "À l'ensemble d'une équipe, pas seulement aux profils techniques. Chaque personne y travaille à partir de ses propres tâches."
+        },
+        {
+          "question": "Pourquoi partir des tâches de chacun ?",
+          "reponse": "Parce que l'IA s'apprend mieux sur du concret. Une comptable et un négociateur n'ont ni les mêmes documents ni les mêmes gestes."
+        },
+        {
+          "question": "Qui voit-on sur l'illustration de la formation en équipe ?",
+          "reponse": "Cinq silhouettes de femmes et d'hommes devant trois arches colorées. Une pièce dorée occupe le coin inférieur droit."
+        },
+        {
+          "question": "Une assistante administrative peut-elle suivre cette formation ?",
+          "reponse": "Oui. La formation s'adresse à tous les postes, pas seulement aux profils techniques. L'assistante travaille sur ses propres courriers, plannings et documents."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "slug": "axion-ia-coaching-ia-dirigeants-entreprise",
+    "lot": "banque-2026-12",
+    "module": "un-a-un",
+    "villeSlug": null,
+    "texteImage": "Le Coaching IA des dirigeants",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Coaching IA des dirigeants : un échange à deux, sans jargon",
+      "alt": "Deux hommes face à face à une table ronde avec un ordinateur portable et une plante, une flèche pointillée vers un soleil",
+      "caption": "Deux silhouettes à une table, un ordinateur, une flèche vers le soleil : le coaching IA des dirigeants.",
+      "description": "À qui un dirigeant peut-il poser ses questions sur l'IA sans craindre de paraître novice ? Dans une grande arche ouverte sur des collines, deux hommes sont assis face à face. Ils partagent une table ronde. Dessus, un ordinateur portable et une petite plante. L'un a la main au menton et écoute, l'autre explique d'un geste. Une flèche pointillée s'élève vers le soleil. Le coaching IA d'Axion-IA.com est un accompagnement un à un : le dirigeant travaille ses propres sujets, à son rythme. Prenons le dirigeant d'une entreprise de transport qui hésite à confier ses plannings à l'IA. En tête à tête, il pose sa question telle qu'elle se présente, sans préparer de présentation, et repart avec une piste à essayer.",
+      "aiSummary": "Le coaching IA d'Axion-IA.com accompagne un dirigeant en tête à tête, sur ses propres sujets et à son rythme.",
+      "metaTitle": "Coaching IA des dirigeants, en tête à tête",
+      "metaDescription": "Deux silhouettes à une table ronde : le coaching IA d'Axion-IA.com accompagne un dirigeant en tête à tête, sur ses propres sujets et à son rythme.",
+      "ogTitle": "Parler d'IA entre quatre yeux",
+      "ogDescription": "Un accompagnement un à un, sur vos sujets, à votre rythme.",
+      "embedTitle": "Coaching IA dirigeants : accompagnement un à un",
+      "keywordsPrimary": "coaching IA dirigeants",
+      "keywordsSecondary": [
+        "accompagnement un à un",
+        "dirigeant d'entreprise",
+        "échange individuel"
+      ],
+      "liens": ["/fr/un-a-un", "/fr/formations", "/fr/contact"],
+      "faq": [
+        {
+          "question": "En quoi consiste le coaching IA d'un dirigeant ?",
+          "reponse": "C'est un travail à deux, sur les sujets du dirigeant : une ou deux journées avec un expert d'Axion-IA.com, puis un document écrit pour la suite."
+        },
+        {
+          "question": "Faut-il connaître l'IA avant de commencer ?",
+          "reponse": "Non. L'échange part de votre situation et reste sans jargon, que vous débutiez ou que vous ayez déjà essayé."
+        },
+        {
+          "question": "Que représentent les deux silhouettes autour de la table ronde ?",
+          "reponse": "Deux hommes face à face à une table ronde, avec un ordinateur portable et une plante. Une flèche pointillée monte vers le soleil."
+        },
+        {
+          "question": "Peut-on venir avec une question précise sur son métier ?",
+          "reponse": "Oui. Le coaching part de vos sujets : un planning, un courrier type, un doute sur un outil. L'échange reste à deux, sans jargon."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024,
+    "subModule": "dirigeant"
+  },
+  {
+    "slug": "axion-ia-appels-offres-reponses-preparees-ia",
+    "lot": "banque-2026-12",
+    "module": "implementations",
+    "villeSlug": null,
+    "texteImage": "Les appels d'offres, préparés avec l'IA",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Appels d'offres : lire les pièces, préparer un brouillon",
+      "alt": "Trois classeurs rouge, jaune et rose empilés sous une feuille de dossier que survole une loupe orange",
+      "caption": "Trois classeurs, une feuille et une loupe : l'IA aide à lire un dossier de consultation.",
+      "description": "Une entreprise de services peut-elle répondre à plus de consultations sans y passer ses soirées ? Au centre de l'image, trois classeurs rouge, jaune et rose sont empilés. Une feuille de dossier est posée dessus, avec un titre orange et des lignes de texte. Une loupe orange en grossit une partie. L'ensemble tient dans une arche pêche, devant une arche rose et une arche jaune. Une pièce dorée est posée en bas à gauche. L'IA peut lire les pièces et en extraire les exigences. Elle prépare un brouillon que votre équipe relit et complète. Prenons une entreprise de nettoyage industriel qui répond à des marchés publics : le dossier de consultation compte de nombreuses pièces. L'IA en extrait les exigences, puis le responsable les compare à ses références avant de rédiger la version finale.",
+      "aiSummary": "Axion-IA.com met en place une IA qui lit les pièces d'un appel d'offres et prépare un brouillon relu par l'équipe.",
+      "metaTitle": "Appels d'offres : brouillon de réponse avec l'IA",
+      "metaDescription": "Classeurs, feuille et loupe : l'IA lit les pièces d'une consultation et prépare un brouillon de réponse, que votre équipe relit, corrige et complète.",
+      "ogTitle": "Consultations lues, brouillon préparé",
+      "ogDescription": "L'IA lit les pièces, votre équipe relit et complète la réponse.",
+      "embedTitle": "Appels d'offres préparés avec l'IA : Axion-IA.com",
+      "keywordsPrimary": "appels d'offres IA",
+      "keywordsSecondary": [
+        "réponse aux marchés publics",
+        "dossier de consultation",
+        "brouillon de réponse"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Que fait l'IA sur un appel d'offres ?",
+          "reponse": "Elle lit les pièces de la consultation, en extrait les exigences et prépare un premier brouillon de réponse."
+        },
+        {
+          "question": "Qui valide la réponse finale ?",
+          "reponse": "Votre équipe. Elle relit le brouillon préparé par l'IA, le corrige et le complète avant l'envoi."
+        },
+        {
+          "question": "Pourquoi des classeurs et une loupe pour parler d'appel d'offres ?",
+          "reponse": "Parce qu'une consultation, c'est d'abord beaucoup de pièces à lire. Les classeurs figurent le dossier, la loupe figure la recherche des exigences."
+        },
+        {
+          "question": "Une petite entreprise de services peut-elle y recourir ?",
+          "reponse": "Oui. Une entreprise qui répond à des consultations par moments y trouve un premier brouillon et une liste d'exigences. Elle garde la relecture et l'envoi."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024,
+    "subModule": "marches-publics"
+  },
+  {
+    "slug": "axion-ia-automatisation-devis-entreprise",
+    "lot": "banque-2026-12",
+    "module": "implementations",
+    "villeSlug": null,
+    "texteImage": "Vos devis, préparés automatiquement",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Devis automatisés : des propositions prêtes à relire",
+      "alt": "Feuille de devis à coin replié avec un tableau et une coche brique, accompagnée de deux cachets dorés",
+      "caption": "Une feuille de devis validée par une coche, avec deux cachets dorés.",
+      "description": "Un artisan peut-il répondre à une demande avant la fin de sa journée de chantier ? Au centre de l'image, une feuille à coin replié porte un titre, des lignes de texte et un tableau. Une coche brique la valide, et deux cachets dorés l'accompagnent. Trois arches orange, rose et jaune forment le fond. Le service de devis automatisés d'Axion-IA.com reprend la demande reçue et prépare un document complet. Vous le relisez, vous le corrigez si besoin, puis vous l'envoyez. Pour une TPE, la rédaction répétitive laisse la place à une simple vérification. Prenons un électricien qui reçoit des demandes semblables : rénovation d'un tableau, ajout de prises. Le devis arrive prérempli à partir du message reçu, et il vérifie chaque ligne avant de l'envoyer. Le gain de temps vient de la ressaisie évitée, pas d'un envoi automatique.",
+      "aiSummary": "Vos devis partent de la demande du client : l'outil mis en place par Axion-IA.com les prépare. Vous relisez et validez chaque document avant l'envoi.",
+      "metaTitle": "Devis : un brouillon préparé par l'IA, relu par vous",
+      "metaDescription": "Une feuille de devis validée par une coche : l'IA prépare le document depuis la demande reçue, et vous relisez et corrigez avant l'envoi au client.",
+      "ogTitle": "Des devis prêts à relire, pas à ressaisir",
+      "ogDescription": "L'IA prépare le devis, vous gardez la main sur la validation.",
+      "embedTitle": "Visuel : devis préparés automatiquement par Axion-IA.com",
+      "keywordsPrimary": "devis automatisés",
+      "keywordsSecondary": [
+        "préparation de devis par IA",
+        "devis TPE",
+        "relecture avant envoi",
+        "gain de temps administratif"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Qui valide le devis avant qu'il parte chez le client ?",
+          "reponse": "C'est vous. L'outil prépare le document, mais l'envoi n'a lieu qu'après votre relecture et votre accord."
+        },
+        {
+          "question": "Que contient la feuille de devis représentée sur l'image ?",
+          "reponse": "On y voit un titre, des lignes de texte, un tableau et une coche de validation. Deux cachets dorés l'entourent."
+        },
+        {
+          "question": "À quelles entreprises ce service s'adresse-t-il ?",
+          "reponse": "À toute entreprise qui reçoit des demandes de devis semblables, de l'artisan seul au service commercial. L'outil limite la ressaisie."
+        },
+        {
+          "question": "Un électricien peut-il adapter le devis préparé ?",
+          "reponse": "Oui. Il corrige les lignes, ajuste les quantités et ajoute ses conditions. Rien ne part sans sa relecture."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024,
+    "subModule": "devis-auto"
+  },
+  {
+    "slug": "axion-ia-automatisation-publication-contenus",
+    "lot": "banque-2026-12",
+    "module": "implementations",
+    "villeSlug": null,
+    "texteImage": "Des contenus publiés en continu",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Publication de contenus : un calendrier éditorial tenu",
+      "alt": "Calendrier rose et orange aux cases cochées, avec une silhouette devant un ordinateur portable à côté d'une plante",
+      "caption": "Un calendrier aux cases cochées et une silhouette au travail devant son ordinateur.",
+      "description": "Votre commerce de proximité publie-t-il encore au gré de vos moments libres ? Au centre, un calendrier rose et orange présente des cases cochées. En bas, une silhouette travaille sur un ordinateur portable, à côté d'une plante. Un ruban ondulé traverse la scène, avec un cachet doré sur le côté. Axion-IA.com met en place un circuit qui prépare vos publications à l'avance. Vous gardez la décision sur chaque texte, et les dates restent organisées dans un calendrier. La régularité cesse de dépendre de votre agenda. Prenons une fromagerie de quartier : entre deux clients au comptoir, personne n'a le temps d'écrire. Le calendrier prévoit les rendez-vous de la semaine, et la gérante valide chaque texte avant sa parution. Le rythme se décide avec vous : ni plus de publications que vous ne le souhaitez, ni de texte diffusé sans accord.",
+      "aiSummary": "Un calendrier éditorial assisté par l'IA aide une entreprise à préparer ses publications à l'avance. Axion-IA.com l'installe et le dirigeant valide chaque contenu.",
+      "metaTitle": "Calendrier éditorial et publication avec l'IA",
+      "metaDescription": "Un calendrier aux cases cochées : l'IA prépare vos publications à l'avance, et vous validez chaque contenu avant sa diffusion sur vos pages.",
+      "ogTitle": "Publier régulièrement sans y penser chaque jour",
+      "ogDescription": "Un calendrier qui organise vos contenus, validés par vous.",
+      "embedTitle": "Visuel : calendrier de contenus publiés en continu",
+      "keywordsPrimary": "calendrier éditorial automatisé",
+      "keywordsSecondary": [
+        "publication de contenus par IA",
+        "régularité de publication",
+        "contenus commerce de proximité",
+        "planification des publications"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Dois-je relire les contenus avant leur parution ?",
+          "reponse": "Oui, vous restez décisionnaire. Les contenus sont préparés à l'avance et rien n'est diffusé sans votre validation."
+        },
+        {
+          "question": "À quoi sert le calendrier montré sur l'image ?",
+          "reponse": "Il organise les dates de publication. Les cases cochées se lisent comme des publications déjà prêtes."
+        },
+        {
+          "question": "Ce service convient-il à une petite structure ?",
+          "reponse": "Oui. Un commerce, une TPE ou une association y trouve un rythme de publication tenable sans y consacrer chaque jour."
+        },
+        {
+          "question": "Un commerce de bouche peut-il garder son ton personnel ?",
+          "reponse": "Oui. Les textes sont préparés à partir de vos informations, puis relus par vous. Vous retirez ou reformulez ce qui ne vous ressemble pas."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024,
+    "subModule": "generation-contenu"
+  },
+  {
+    "slug": "axion-ia-commande-vocale-outils-entreprise-ia",
+    "lot": "banque-2026-12",
+    "module": "implementations",
+    "villeSlug": null,
+    "texteImage": "Parlez à vos outils",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Commande vocale : dicter une demande à vos outils",
+      "alt": "Microphone orange relié par des fils pointillés à trois pastilles : un agenda, un document et un graphique en barres",
+      "caption": "Un microphone relié à trois pastilles : agenda, document et graphique.",
+      "description": "Un responsable de PME doit-il encore taper chaque demande au clavier ? Sur l'image, un microphone orange émet des ondes sonores. Trois fils en pointillés les relient à trois pastilles rondes : un agenda, un document et un graphique en barres. Un cachet doré ferme la composition en bas à droite. Axion-IA.com relie la voix à vos outils du quotidien. Vous formulez une demande à haute voix, et l'outil concerné la traite. Cela libère les mains et le temps de ceux qui sont souvent en déplacement. Prenons un chef de chantier qui passe d'un site à l'autre, les mains souvent prises : il dicte une demande plutôt que de la taper. L'outil concerné la traite, et il vérifie le résultat à l'arrêt. Les outils reliés se choisissent avec vous, selon vos habitudes de travail.",
+      "aiSummary": "La commande vocale d'Axion-IA.com permet de piloter des outils d'entreprise en parlant, par exemple l'agenda, les documents et les chiffres. Elle s'adresse aux dirigeants souvent en mouvement.",
+      "metaTitle": "Commande vocale : parler à vos outils avec l'IA",
+      "metaDescription": "Un microphone relié à un agenda, un document et un graphique : dictez une demande à voix haute et pilotez vos outils d'entreprise avec Axion-IA.com.",
+      "ogTitle": "Dicter une demande plutôt que la taper",
+      "ogDescription": "Agenda, documents, chiffres : vous parlez, puis vous vérifiez.",
+      "embedTitle": "Visuel : commande vocale des outils d'entreprise",
+      "keywordsPrimary": "commande vocale entreprise",
+      "keywordsSecondary": [
+        "assistant vocal IA",
+        "dicter une demande",
+        "piloter ses outils à la voix",
+        "productivité du dirigeant"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Quels outils la commande vocale peut-elle piloter ?",
+          "reponse": "L'image en montre trois familles : un agenda, des documents et des graphiques de suivi. Le choix précis se décide avec vous."
+        },
+        {
+          "question": "Pour qui la commande vocale est-elle utile ?",
+          "reponse": "Pour les dirigeants et responsables souvent en déplacement, qui préfèrent dicter une demande plutôt que la saisir."
+        },
+        {
+          "question": "Que représentent les ondes autour du microphone ?",
+          "reponse": "Elles figurent la voix qui part du microphone vers les outils reliés par des fils en pointillés."
+        },
+        {
+          "question": "Un responsable de terrain peut-il l'utiliser, mains occupées ?",
+          "reponse": "C'est l'intérêt de la voix : la demande se dicte sans clavier. Le résultat se relit ensuite, et les outils reliés se choisissent avec vous."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024,
+    "subModule": "productivite"
+  },
+  {
+    "slug": "axion-ia-crm-ia-suivi-clients-banniere",
+    "lot": "banque-2026-12",
+    "module": "implementations",
+    "villeSlug": null,
+    "texteImage": "Un CRM qui suit vos clients",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "CRM avec IA : une vue claire de chaque client à relancer",
+      "alt": "Trois fiches clients en éventail avec avatar et coche, reliées par un parcours pointillé à trois étapes",
+      "caption": "Trois fiches clients en éventail, reliées par un parcours à trois étapes.",
+      "description": "Votre équipe commerciale sait-elle quel client relancer cette semaine ? Trois fiches s'étalent en éventail, chacune avec un avatar et des lignes de contact. Une coche marque la fiche du dessus. Un parcours en pointillés passe devant trois pastilles de couleur et mène à un cachet doré. Des feuilles d'automne ornent le bas gauche. Le CRM d'Axion-IA.com rassemble prospects et clients au même endroit. L'IA signale les relances à prévoir et garde l'historique des échanges. Pour une entreprise de négoce, chaque contact reste suivi sans carnet dispersé. Prenons un négoce de matériel agricole : le commercial note ses visites sur un carnet, et le dirigeant ne sait pas qui relancer. Avec une base unique, chaque fiche porte la dernière date de contact et la prochaine étape.",
+      "aiSummary": "Le CRM avec IA d'Axion-IA.com centralise les fiches de prospects et de clients et signale les relances à faire. Il convient aux entreprises qui veulent un suivi commercial lisible.",
+      "metaTitle": "CRM avec IA : suivre clients et relances",
+      "metaDescription": "Trois fiches clients et un parcours en trois étapes : un CRM avec IA garde l'historique des échanges et signale à votre équipe les relances à prévoir.",
+      "ogTitle": "Un CRM qui garde la trace de chaque client",
+      "ogDescription": "Fiches, historique et relances réunis dans un seul outil.",
+      "embedTitle": "Bannière : CRM avec IA pour le suivi des clients",
+      "keywordsPrimary": "CRM avec IA",
+      "keywordsSecondary": [
+        "suivi des clients",
+        "relances commerciales",
+        "fiches prospects",
+        "CRM pour PME"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Que montrent les trois fiches de l'image ?",
+          "reponse": "Chaque fiche porte un avatar et des lignes de contact. Celle du dessus est validée par une coche."
+        },
+        {
+          "question": "Que fait l'IA dans ce CRM ?",
+          "reponse": "Elle repère les contacts à relancer et garde l'historique des échanges. La décision de relancer reste à votre équipe."
+        },
+        {
+          "question": "Un CRM convient-il à une petite entreprise ?",
+          "reponse": "Oui. Dès que les contacts se multiplient, une base unique évite les carnets dispersés et les oublis de relance."
+        },
+        {
+          "question": "Un commercial itinérant peut-il y noter ses visites ?",
+          "reponse": "Oui. Le CRM rassemble les échanges au même endroit, quelle que soit la personne qui les saisit. Chaque fiche garde son historique pour la relance suivante."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024,
+    "subModule": "crm-client"
+  },
+  {
+    "slug": "axion-ia-sous-titrage-automatique-videos-ia",
+    "lot": "banque-2026-12",
+    "module": "implementations",
+    "villeSlug": null,
+    "texteImage": "Vos vidéos, sous-titrées automatiquement",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Sous-titrage automatique : des vidéos lisibles sans le son",
+      "alt": "Lecteur vidéo brun avec un triangle de lecture rouge et des lignes de sous-titres juste en dessous",
+      "caption": "Un lecteur vidéo avec son bouton de lecture rouge et des lignes de sous-titres.",
+      "description": "Vos vidéos sont-elles comprises par ceux qui les regardent sans le son ? Au centre, un lecteur brun affiche un triangle de lecture rouge. Juste dessous, des lignes claires évoquent des sous-titres. Trois arches rose, orange et jaune l'encadrent, avec des ondulations et un cachet doré en bas. Axion-IA.com installe un studio vidéo qui transcrit la parole et affiche le texte à l'écran. Un organisme de formation ou un commerce peut ainsi diffuser des vidéos accessibles. Vous relisez le texte avant de publier. Prenons un organisme de formation qui filme ses démonstrations : les stagiaires les regardent parfois dans le train, sans écouteurs. Les sous-titres gardent la consigne lisible, et le formateur corrige les termes techniques avant la mise en ligne. Le texte à l'écran sert aussi aux personnes malentendantes et à celles qui préfèrent lire. La relecture reste la dernière étape avant toute publication.",
+      "aiSummary": "Le studio vidéo d'Axion-IA.com transcrit la parole et ajoute des sous-titres automatiques à vos vidéos. Le texte est relu avant publication.",
+      "metaTitle": "Sous-titrage automatique de vidéos avec l'IA",
+      "metaDescription": "Un lecteur vidéo et ses lignes de sous-titres : l'IA transcrit la parole, puis vous relisez et corrigez le texte avant de publier vos vidéos en ligne.",
+      "ogTitle": "Des vidéos que l'on comprend même sans le son",
+      "ogDescription": "La parole devient texte à l'écran, relu avant diffusion.",
+      "embedTitle": "Visuel : sous-titrage automatique de vidéos",
+      "keywordsPrimary": "sous-titrage automatique",
+      "keywordsSecondary": [
+        "transcription de vidéos par IA",
+        "vidéos accessibles",
+        "studio vidéo",
+        "sous-titres pour réseaux sociaux"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Pourquoi sous-titrer une vidéo d'entreprise ?",
+          "reponse": "Beaucoup de personnes regardent sans le son. Le texte à l'écran garde le message compréhensible, et rend la vidéo plus accessible."
+        },
+        {
+          "question": "Puis-je corriger les sous-titres obtenus ?",
+          "reponse": "Oui. La transcription est automatique, mais vous relisez et corrigez le texte avant de publier."
+        },
+        {
+          "question": "Que voit-on sous le lecteur vidéo de l'image ?",
+          "reponse": "Plusieurs lignes claires de longueurs différentes, qui représentent les sous-titres affichés sous l'image."
+        },
+        {
+          "question": "Les termes techniques d'un métier sont-ils bien transcrits ?",
+          "reponse": "Pas toujours du premier coup. C'est pourquoi la relecture existe : vous corrigez les mots propres à votre métier avant de publier."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024,
+    "subModule": "transcription-ia"
+  },
+  {
+    "slug": "axion-ia-tri-traitement-emails-ia",
+    "lot": "banque-2026-12",
+    "module": "implementations",
+    "villeSlug": null,
+    "texteImage": "Vos e-mails, triés et traités",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Tri des e-mails : une boîte de réception triée d'avance",
+      "alt": "Enveloppe ouverte reliée par des pointillés à trois pastilles : boîte de réception, dossier et tâche cochée",
+      "caption": "Une enveloppe ouverte reliée à trois pastilles : réception, dossier et tâche cochée.",
+      "description": "Disponibilités, devis, annulations : votre boîte de réception mélange-t-elle toutes les demandes ? Une enveloppe ouverte laisse dépasser une feuille crème. Des pointillés la relient à trois pastilles rondes : un bac de réception, un dossier et une case cochée. Un cachet doré et quelques traits ondulés complètent le bas de l'image. Axion-IA.com trie les messages entrants par nature de demande. Les réponses simples sont préparées pour vous, et chaque message reste classé au bon endroit. Les demandes semblables se retrouvent ensemble. Prenons une agence qui loue des salles de réunion : demandes de disponibilité, devis et annulations arrivent par la même adresse. Le tri range les messages par nature de demande, et une réponse type est préparée pour chacun. Les catégories de tri se définissent avec vous, selon les demandes que reçoit votre activité.",
+      "aiSummary": "Pour les e-mails entrants, Axion-IA.com met en place un tri automatique et prépare des réponses. Les messages sont classés par type de demande et les réponses restent à valider.",
+      "metaTitle": "Tri automatique des e-mails avec l'IA",
+      "metaDescription": "Une enveloppe ouverte reliée à trois destinations : l'IA trie vos e-mails entrants et prépare des réponses simples que vous validez avant l'envoi.",
+      "ogTitle": "Des e-mails classés avant même que vous les ouvriez",
+      "ogDescription": "Tri par type de demande, réponses préparées, validation par vous.",
+      "embedTitle": "Visuel : tri et traitement automatique des e-mails",
+      "keywordsPrimary": "tri automatique des e-mails",
+      "keywordsSecondary": [
+        "réponses automatiques par IA",
+        "gestion de la boîte mail",
+        "demandes de disponibilité par e-mail",
+        "classement des messages"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Les réponses partent-elles sans que je les voie ?",
+          "reponse": "Non. L'IA prépare des réponses, et vous gardez la validation avant l'envoi."
+        },
+        {
+          "question": "Que signifient les trois pastilles à droite de l'enveloppe ?",
+          "reponse": "Elles figurent trois destinations d'un message : la boîte de réception, un dossier de classement et une tâche à traiter."
+        },
+        {
+          "question": "Quels types de messages peuvent être triés ?",
+          "reponse": "Les demandes clients, les documents reçus ou les relances, par exemple. Les catégories se définissent avec vous selon votre activité."
+        },
+        {
+          "question": "Une agence qui reçoit des demandes de disponibilité en profite-t-elle ?",
+          "reponse": "Oui. Les messages semblables sont rangés ensemble, et une réponse type est préparée. Vous validez avant l'envoi."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024,
+    "subModule": "gestion-emails"
+  },
+  {
+    "slug": "axion-ia-chatbot-ia-site-web-visiteurs",
+    "lot": "banque-2026-12",
+    "module": "implementations",
+    "villeSlug": null,
+    "texteImage": "Un chatbot qui répond à vos visiteurs",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Chatbot pour site web : répondre aux visiteurs à toute heure",
+      "alt": "Deux bulles de dialogue, l'une orange et l'autre ivoire, chacune avec trois points de suspension",
+      "caption": "Deux bulles de dialogue superposées, l'une orange et l'autre ivoire.",
+      "description": "Qui répond à vos visiteurs quand personne n'est disponible au standard ? Deux bulles de dialogue se superposent au centre : l'une orange en haut, l'autre ivoire en dessous. Chacune affiche trois points de suspension, comme un échange en cours. Trois arches rose, orange et jaune les encadrent, avec un cachet doré en bas à droite. Le chatbot d'Axion-IA.com s'installe sur votre site. Il répond aux questions courantes à partir de vos informations. Un visiteur peut ainsi obtenir une première réponse quand l'accueil est fermé. Prenons un camping : les visiteurs demandent les périodes d'ouverture, les emplacements disponibles ou les animaux admis. Le chatbot répond avec les informations de l'établissement et passe la main à l'équipe pour le reste. Les informations utilisées viennent de votre entreprise, et vous décidez de ce que le chatbot peut dire.",
+      "aiSummary": "Le chatbot IA d'Axion-IA.com répond aux questions des visiteurs d'un site web à partir des informations de l'entreprise. Il maintient le contact en dehors des heures de présence.",
+      "metaTitle": "Chatbot IA pour site web : répondre aux visiteurs",
+      "metaDescription": "Deux bulles de dialogue et leurs points de suspension : un chatbot IA répond aux questions courantes des visiteurs de votre site, à partir de vos informations.",
+      "ogTitle": "Un assistant qui accueille vos visiteurs en ligne",
+      "ogDescription": "Les questions courantes trouvent une réponse sur votre site.",
+      "embedTitle": "Visuel : chatbot IA pour les visiteurs d'un site",
+      "keywordsPrimary": "chatbot IA site web",
+      "keywordsSecondary": [
+        "assistant conversationnel",
+        "réponse aux visiteurs",
+        "service client en ligne",
+        "chatbot pour PME"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Sur quoi le chatbot s'appuie-t-il pour répondre ?",
+          "reponse": "Sur les informations de votre entreprise. Il traite les questions courantes de vos visiteurs avec vos propres contenus."
+        },
+        {
+          "question": "Que représentent les trois points dans les bulles ?",
+          "reponse": "Ils figurent une conversation en cours, comme lorsque l'interlocuteur est en train d'écrire sa réponse."
+        },
+        {
+          "question": "Un chatbot remplace-t-il mon équipe ?",
+          "reponse": "Non. Il prend en charge les questions simples, et laisse à votre équipe les échanges qui demandent un avis humain."
+        },
+        {
+          "question": "Que devient une question que le chatbot ne sait pas traiter ?",
+          "reponse": "Elle revient à votre équipe. Le chatbot répond aux questions courantes à partir de vos informations, et ne remplace pas l'échange humain."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024,
+    "subModule": "personnalisation-web"
+  },
+  {
+    "slug": "axion-ia-referencement-seo-geo-visible-google-ia",
+    "lot": "banque-2026-12",
+    "module": "implementations",
+    "villeSlug": null,
+    "texteImage": "Visible sur Google et dans les IA",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "SEO et GEO : être cité par Google et par les assistants IA",
+      "alt": "Loupe sur un soleil levant devant des fiches de résultats avec logos, et une flèche en pointillés qui monte",
+      "caption": "Une loupe devant des fiches de résultats et une flèche qui monte.",
+      "description": "Quand un client demande conseil à un assistant IA, votre entreprise est-elle citée ? Une grande loupe encadre un soleil levant. Derrière elle, des fiches de résultats affichent des logos de moteurs et d'assistants, dont le G de Google. Une flèche en pointillés monte vers le coin droit, avec des feuilles d'automne en bas à gauche. Axion-IA.com travaille votre référencement classique et votre présence dans les réponses des IA. Le but est d'être présent là où vos clients cherchent. Aucune place n'est promise. Prenons un plombier d'une ville moyenne : quand un habitant demande un dépanneur à un assistant IA, son entreprise doit être présente avec des informations claires. Des pages précises sur ses interventions et sa zone l'y aident.",
+      "aiSummary": "Visible sur Google et dans les réponses des assistants IA : Axion-IA.com accompagne le référencement SEO et GEO d'une entreprise. Le travail porte sur les contenus et leur structure.",
+      "metaTitle": "SEO et GEO : visible sur Google et dans les IA",
+      "metaDescription": "Une loupe, des fiches de résultats et une flèche ascendante : travaillez votre présence sur Google et dans les réponses des assistants IA avec Axion-IA.com.",
+      "ogTitle": "Être trouvé sur Google, être cité par les IA",
+      "ogDescription": "Un référencement pensé pour les moteurs et les assistants IA.",
+      "embedTitle": "Visuel : outil SEO et GEO pour Google et les IA",
+      "keywordsPrimary": "référencement SEO et GEO",
+      "keywordsSecondary": [
+        "visibilité dans les réponses des IA",
+        "référencement Google",
+        "être cité par les assistants IA",
+        "SEO pour PME"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Quelle différence entre SEO et GEO ?",
+          "reponse": "Le SEO vise la place dans les résultats de Google. Le GEO vise votre citation dans les réponses des assistants IA."
+        },
+        {
+          "question": "Que symbolise la flèche de l'image ?",
+          "reponse": "Une progression de la visibilité : elle monte à travers les fiches de résultats, vers le coin supérieur droit."
+        },
+        {
+          "question": "Une petite entreprise peut-elle travailler son référencement ?",
+          "reponse": "Oui. Un commerce local ou une PME de services peut structurer ses contenus. Moteurs et assistants IA peuvent alors mieux les comprendre."
+        },
+        {
+          "question": "Un artisan local doit-il écrire des pages précises sur son activité ?",
+          "reponse": "Oui, c'est la base. Des contenus clairs sur ses interventions et sa zone aident Google et les assistants IA à comprendre l'entreprise. Aucun classement n'est promis."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024,
+    "subModule": "personnalisation-web"
+  },
+  {
+    "slug": "axion-ia-associations-benevoles-ia-banniere",
+    "lot": "banque-2026-12",
+    "module": "graphique",
+    "villeSlug": null,
+    "texteImage": "Associations · Alléger le travail des bénévoles · Les tâches répétitives faites par l'IA.",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Associations et bénévoles : le temps rendu à la mission",
+      "alt": "À gauche, logo, étiquette « Associations » et titre sur les bénévoles ; à droite, une carte ivoire aux cinq galets de couleur",
+      "caption": "Bannière pour associations : un titre à gauche, cinq galets sur une carte ivoire à droite.",
+      "description": "Combien d'heures vos bénévoles consacrent-ils à des courriers et à des comptes rendus plutôt qu'aux adhérents ? Cette bannière se lit de gauche à droite sur un fond prune sombre. Le logo surmonte l'étiquette jaune « Associations ». Viennent ensuite le titre « Alléger le travail des bénévoles » et le sous-titre. À droite, une carte ivoire rassemble cinq galets, brique, ocre, beige, prune et pêche, autour d'un disque crème. Elle convient à un en-tête de page ou à une diapositive de présentation. Le message : l'IA se charge des tâches répétitives, les bénévoles gardent la mission. Prenons la secrétaire d'une association de quartier : après chaque réunion, elle rédige un compte rendu et prépare des convocations. L'IA prépare le premier jet, elle le relit et l'envoie.",
+      "aiSummary": "Pour les associations, Axion-IA.com présente une IA qui reprend les tâches répétitives et ménage le temps des bénévoles.",
+      "metaTitle": "IA pour associations : alléger le travail des bénévoles",
+      "metaDescription": "Axion-IA.com présente une IA qui reprend courriers et comptes rendus répétitifs d'une association, pour que les bénévoles gardent du temps pour leur mission.",
+      "ogTitle": "Associations : alléger le travail des bénévoles",
+      "ogDescription": "Les tâches répétitives faites par l'IA, la mission aux bénévoles.",
+      "embedTitle": "Bannière associations : le travail des bénévoles allégé",
+      "keywordsPrimary": "IA pour associations",
+      "keywordsSecondary": ["bénévoles", "comptes rendus de réunion", "courriers d'association"],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Quelles tâches d'une association l'IA peut-elle alléger ?",
+          "reponse": "Les tâches répétitives, comme les comptes rendus, les courriers et les relances. Les bénévoles se concentrent sur les adhérents et les actions."
+        },
+        {
+          "question": "Pourquoi parler des bénévoles plutôt que des salariés ?",
+          "reponse": "Leur temps est limité et donné par engagement. Le visuel propose d'en consacrer moins à l'administratif et plus à la mission."
+        },
+        {
+          "question": "Dans quel support d'association utiliser cette bannière ?",
+          "reponse": "En en-tête d'une page web, en couverture d'un document ou sur une diapositive de présentation à destination d'une association."
+        },
+        {
+          "question": "Qui garde la main sur les comptes rendus ?",
+          "reponse": "La personne qui les signe. L'IA prépare un premier jet à partir des notes, et le bureau de l'association relit, corrige et valide."
+        }
+      ]
+    },
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "slug": "axion-ia-associations-benevoles-ia-carre",
+    "lot": "banque-2026-12",
+    "module": "graphique",
+    "villeSlug": null,
+    "texteImage": "Associations · Alléger le travail des bénévoles · Les tâches répétitives faites par l'IA.",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Club ou association : préparer adhésions et plannings",
+      "alt": "En haut, le message sur les associations avec logo ; en bas, une large carte ivoire où cinq galets entourent un disque crème",
+      "caption": "Format carré pour associations : le message en haut, les cinq galets en bas.",
+      "description": "Votre association peut-elle continuer à grandir sans épuiser ses bénévoles ? Ce carré empile ses éléments sur un fond prune sombre. En haut se lisent le logo et l'étiquette jaune « Associations ». Suivent le titre « Alléger le travail des bénévoles » et le sous-titre. Le tiers bas est occupé par une large carte ivoire. Cinq galets, brique, ocre, beige, prune et pêche, entourent un disque clair. Ce format se prête à une publication en ligne ou à une vignette d'actualité. Le propos reste simple : les tâches répétitives passent à l'IA, les bénévoles gardent la main sur l'essentiel. Prenons le trésorier d'un club sportif : à la rentrée, il relance les adhésions et tient le planning des bénévoles de la buvette. Ces tâches reviennent chaque saison, donc elles se prêtent bien à l'IA.",
+      "aiSummary": "Un club ou une association peut confier à l'IA ses relances d'adhésion et ses plannings. Axion-IA.com l'aide à choisir par quoi commencer.",
+      "metaTitle": "Vie associative : confier le répétitif à l'IA",
+      "metaDescription": "Relances d'adhésion, convocations, planning de la buvette : ce qu'une association peut confier à l'IA, pour rendre du temps à ses bénévoles.",
+      "ogTitle": "Bénévoles : moins de tâches répétitives",
+      "ogDescription": "Relances, convocations, plannings : l'IA prépare, le bureau relit.",
+      "embedTitle": "Carré associations : l'IA soulage les bénévoles",
+      "keywordsPrimary": "vie associative et IA",
+      "keywordsSecondary": ["relances d'adhésion", "planning des bénévoles", "tâches répétitives"],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Que signifient les cinq galets de couleur ?",
+          "reponse": "Ils forment une image abstraite autour d'un disque crème, aux couleurs d'Axion-IA.com. Ils peuvent évoquer un groupe de personnes réunies autour d'un même point."
+        },
+        {
+          "question": "Une petite association est-elle concernée ?",
+          "reponse": "Oui. Tout bureau dont les bénévoles sont absorbés par l'administratif peut chercher quelles tâches répétitives confier à l'IA."
+        },
+        {
+          "question": "Pour quelle publication ce carré est-il pensé ?",
+          "reponse": "Pour une publication en ligne ou une vignette d'actualité. Le titre se lit d'un coup d'œil, en haut du cadre."
+        },
+        {
+          "question": "Quelles tâches d'une saison sportive reviennent chaque année ?",
+          "reponse": "Les relances d'adhésion, les convocations à l'assemblée et les plannings de bénévoles, par exemple. Elles suivent chaque année le même modèle, ce qui facilite leur préparation."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080
+  },
+  {
+    "slug": "axion-ia-batiment-devis-chantier-ia-banniere",
+    "lot": "banque-2026-12",
+    "module": "graphique",
+    "villeSlug": null,
+    "texteImage": "Bâtiment · Du chantier au devis · Moins de papiers le soir, plus de temps sur le terrain.",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Artisans du bâtiment : le chantier jusqu'au devis",
+      "alt": "Maison brique à cheminée et devis cacheté d'or sur carte ivoire, avec l'étiquette « Bâtiment » et le titre du message",
+      "caption": "Bannière bâtiment : la maison et son devis cacheté à gauche, le message à droite.",
+      "description": "Quand le chantier est fini, combien de temps vous reste-t-il pour les devis du lendemain ? À gauche, une carte ivoire montre une maison brique à cheminée, avec une porte arrondie. Devant elle, une feuille de devis porte un cachet doré. À droite, sous le logo, on lit l'étiquette jaune « Bâtiment ». Suivent le titre « Du chantier au devis » et le sous-titre. Elle s'installe volontiers en haut d'une page consacrée aux métiers du bâtiment. L'idée : moins de papiers le soir, plus de temps sur le terrain. L'artisan relit le devis avant de l'envoyer. Prenons un couvreur qui visite une toiture le matin : le soir, il doit chiffrer la réparation. L'IA prépare le devis à partir de ses notes de visite, et il le relit avant de l'envoyer. Le sous-titre résume l'intention : moins d'administratif en fin de journée.",
+      "aiSummary": "Dans le bâtiment, Axion-IA.com illustre le passage du chantier au devis : moins de papiers le soir pour l'artisan.",
+      "metaTitle": "Bâtiment : du chantier au devis avec l'IA",
+      "metaDescription": "Une maison, un devis cacheté : l'IA d'Axion-IA.com prépare le devis après la visite de chantier, et l'artisan le relit avant de l'envoyer au client.",
+      "ogTitle": "Le devis préparé après la visite de chantier",
+      "ogDescription": "Moins de papiers le soir pour l'artisan du bâtiment.",
+      "embedTitle": "Bannière bâtiment : du chantier au devis",
+      "keywordsPrimary": "devis de chantier IA",
+      "keywordsSecondary": ["devis d'artisan", "visite de chantier", "relecture avant envoi"],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Que montre la maison accompagnée d'une feuille cachetée ?",
+          "reponse": "Une maison brique et un devis au cachet doré. Le visuel relie le chantier au document que l'artisan doit établir."
+        },
+        {
+          "question": "L'IA remplace-t-elle l'artisan pour établir un devis ?",
+          "reponse": "Non. Elle prépare le document à partir des informations du chantier ; l'artisan relit, ajuste et signe."
+        },
+        {
+          "question": "Que veut dire le sous-titre de l'image ?",
+          "reponse": "Moins de papiers le soir, plus de temps sur le terrain. Autrement dit, moins d'administratif en fin de journée."
+        },
+        {
+          "question": "Un couvreur peut-il partir de ses notes de visite ?",
+          "reponse": "Oui. Les informations relevées sur le chantier servent de base au devis préparé. L'artisan relit, ajuste les lignes et envoie."
+        }
+      ]
+    },
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "slug": "axion-ia-batiment-devis-chantier-ia-carre",
+    "lot": "banque-2026-12",
+    "module": "graphique",
+    "villeSlug": null,
+    "texteImage": "Bâtiment · Du chantier au devis · Moins de papiers le soir, plus de temps sur le terrain.",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Bâtiment : alléger la paperasse de fin de journée",
+      "alt": "Carré sur fond prune : en haut une maison brique et un devis cacheté d'or ; en dessous « Bâtiment », le titre et le logo",
+      "caption": "Format carré bâtiment : la carte illustrée en haut, le titre et le logo en bas.",
+      "description": "Votre entreprise du bâtiment perd-elle ses soirées dans la gestion des documents ? Le haut du cadre est une carte ivoire aux coins arrondis. Une maison brique à cheminée y côtoie un devis cacheté d'or. Dessous, sur fond prune et mocha, se lit l'étiquette jaune « Bâtiment ». Viennent le titre « Du chantier au devis » puis le sous-titre. En bas, l'adresse du site à gauche et le logo à droite. Pensé pour une publication ou une vignette, il résume une idée. L'IA aide à préparer les papiers, le temps revient au terrain. Prenons une petite entreprise de maçonnerie : en fin de semaine, le dirigeant classe des bons de livraison et prépare ses factures. L'IA aide à trier et à rédiger, et il valide chaque pièce.",
+      "aiSummary": "Dans une petite entreprise du bâtiment, l'IA aide à trier et à rédiger les papiers. Axion-IA.com la met en place, le dirigeant valide.",
+      "metaTitle": "Bâtiment : moins de paperasse après le chantier",
+      "metaDescription": "Bons de livraison, factures, devis : dans une petite entreprise du bâtiment, l'IA prépare les papiers de fin de journée et le dirigeant les valide.",
+      "ogTitle": "Moins de papiers après la journée de chantier",
+      "ogDescription": "Bons de livraison, factures, devis : préparés par l'IA, validés par vous.",
+      "embedTitle": "Carré bâtiment : du chantier au devis",
+      "keywordsPrimary": "paperasse de chantier",
+      "keywordsSecondary": [
+        "bons de livraison",
+        "factures de chantier",
+        "petite entreprise du bâtiment"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Quelle entreprise du bâtiment est visée par ce visuel ?",
+          "reponse": "Toute structure dont le dirigeant prépare lui-même ses devis, de l'artisan seul à la petite équipe."
+        },
+        {
+          "question": "Pourquoi parler des soirées dans le sous-titre ?",
+          "reponse": "Parce que devis et documents se traitent souvent après la journée de travail. Le visuel propose d'y passer moins de temps."
+        },
+        {
+          "question": "Quels éléments du carré se retiennent en un coup d'œil ?",
+          "reponse": "La maison brique, la feuille cachetée et le titre « Du chantier au devis ». Le mot « devis » est en italique orangé."
+        },
+        {
+          "question": "Une petite équipe de maçons peut-elle y trouver un intérêt ?",
+          "reponse": "Oui, dès que le dirigeant traite lui-même bons de livraison, factures et devis. L'IA prépare les pièces, et il valide chacune avant l'envoi."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080
+  },
+  {
+    "slug": "axion-ia-bras-droit-ia-assistant-banniere",
+    "lot": "banque-2026-12",
+    "module": "graphique",
+    "villeSlug": null,
+    "texteImage": "Le Bras droit IA · Le Bras droit IA · Mis à votre disposition dès que vous êtes client.",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Bras droit IA : un assistant dès que vous êtes client",
+      "alt": "Main brique ouverte sous une arche beige et trois étincelles dorées, avec le titre « Le Bras droit IA » et son sous-titre",
+      "caption": "Bannière du Bras droit IA : une main ouverte à gauche, l'annonce à droite.",
+      "description": "Que reçoit une entreprise le jour où elle devient cliente d'Axion-IA.com ? Cette bannière répond par un geste. Une main brique ouverte, paume vers le haut, se tient sous une arche beige où brillent des étincelles dorées. Elle occupe une carte ivoire, à gauche. À droite, sur fond prune et mocha, se lisent le logo et l'étiquette jaune « Le Bras droit IA ». Viennent le titre, où « IA » est en italique. Puis le sous-titre « Mis à votre disposition dès que vous êtes client ». Elle convient à l'en-tête d'une page de présentation de l'assistant ou à une diapositive d'accueil. Prenons le gérant d'un atelier de fabrication qui vient de devenir client : il veut savoir ce qu'il reçoit et à partir de quand. La bannière répond en une phrase : l'assistant est là dès le début.",
+      "aiSummary": "Axion-IA.com annonce ici que son assistant, le Bras droit IA, est à la disposition des clients dès leur arrivée.",
+      "metaTitle": "Devenir client : un assistant IA à votre disposition",
+      "metaDescription": "Une main ouverte et des étincelles annoncent le Bras droit IA : l'assistant d'Axion-IA.com est mis à votre disposition dès que vous êtes client.",
+      "ogTitle": "Le Bras droit IA vous attend",
+      "ogDescription": "Un assistant mis à votre disposition dès que vous êtes client.",
+      "embedTitle": "Bannière Bras droit IA : accueil des clients",
+      "keywordsPrimary": "assistant IA pour nouveaux clients",
+      "keywordsSecondary": ["Bras droit IA", "accueil des nouveaux clients", "Axion-IA.com"],
+      "liens": ["/fr/journee-ia", "/fr/formations", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Quand le Bras droit IA est-il disponible ?",
+          "reponse": "Dès que vous êtes client d'Axion-IA.com, comme l'annonce le sous-titre de la bannière."
+        },
+        {
+          "question": "Que symbolise la main ouverte sous l'arche ?",
+          "reponse": "Une aide tendue : la main ouverte, les étincelles et l'arche beige évoquent un assistant prêt à intervenir."
+        },
+        {
+          "question": "Cette bannière convient-elle à une présentation de l'offre ?",
+          "reponse": "Oui, son format large sert d'en-tête de page ou de diapositive d'accueil, avec le message lisible à droite de l'illustration."
+        },
+        {
+          "question": "Que reçoit un gérant d'atelier le jour où il devient client ?",
+          "reponse": "Selon la phrase du visuel, le Bras droit IA est mis à sa disposition dès qu'il est client. Le détail se précise avec l'équipe d'Axion-IA.com."
+        }
+      ]
+    },
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "slug": "axion-ia-bras-droit-ia-assistant-carre",
+    "lot": "banque-2026-12",
+    "module": "graphique",
+    "villeSlug": null,
+    "texteImage": "Le Bras droit IA · Le Bras droit IA · Mis à votre disposition dès que vous êtes client.",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Le même assistant IA pour des métiers très différents",
+      "alt": "Carré : main brique ouverte sous une arche beige et des étincelles dorées en haut ; le titre et le logo en dessous",
+      "caption": "Format carré du Bras droit IA : la main illustrée en haut, le message en dessous.",
+      "description": "Et si un assistant vous attendait dès que vous devenez client ? Ce carré s'empile en deux temps. En haut, une carte ivoire aux coins arrondis présente une main brique ouverte et une arche beige. Des étincelles dorées brillent au-dessus. En dessous, sur fond prune et mocha, on lit l'étiquette jaune et le titre « Le Bras droit IA ». Puis la phrase « Mis à votre disposition dès que vous êtes client ». L'adresse du site est en bas à gauche, le logo en bas à droite. Il se prête bien à une publication ou à une vignette. Une kinésithérapeute et un traiteur n'ont pas le même quotidien. Le Bras droit IA sert pourtant à tous les métiers, et il s'enrichit au fil du temps.",
+      "aiSummary": "Des métiers très différents peuvent partager un même outil : le Bras droit IA d'Axion-IA.com, mis à la disposition des clients.",
+      "metaTitle": "Bras droit IA : un outil pour tous les métiers",
+      "metaDescription": "Kinésithérapeute, traiteur, artisan : un même assistant pour des métiers qui n'ont rien en commun. Découvrez le Bras droit IA d'Axion-IA.com.",
+      "ogTitle": "Un même assistant pour des métiers différents",
+      "ogDescription": "Mis à votre disposition dès que vous êtes client.",
+      "embedTitle": "Carré Bras droit IA : un assistant dès l'arrivée",
+      "keywordsPrimary": "assistant IA mis à disposition des clients",
+      "keywordsSecondary": ["Bras droit IA", "assistant IA", "client Axion-IA.com"],
+      "liens": ["/fr/journee-ia", "/fr/formations", "/fr/contact"],
+      "faq": [
+        {
+          "question": "À qui le Bras droit IA est-il destiné ?",
+          "reponse": "Aux clients d'Axion-IA.com : les personnes que nous formons et les équipes des organisations clientes. Il ne vise aucun secteur en particulier."
+        },
+        {
+          "question": "Quelle phrase résume ce carré ?",
+          "reponse": "« Mis à votre disposition dès que vous êtes client ». Elle se lit sous le titre, sur fond prune et mocha."
+        },
+        {
+          "question": "Pourquoi une main ouverte plutôt qu'un robot ?",
+          "reponse": "Le visuel choisit l'image d'une aide tendue, plus humaine qu'une représentation technique de l'intelligence artificielle."
+        },
+        {
+          "question": "Un traiteur et une kinésithérapeute peuvent-ils avoir le même assistant ?",
+          "reponse": "Oui. L'outil est le même pour tous, et chaque personne a son propre accès. Chacun s'en sert ensuite selon son métier."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080
+  },
+  {
+    "slug": "axion-ia-conseil-ia-taches-avant-logiciels-banniere",
+    "lot": "banque-2026-12",
+    "module": "graphique",
+    "villeSlug": null,
+    "texteImage": "Conseil en IA · D'abord les tâches, jamais les logiciels · Le conseil en IA qui part de votre quotidien.",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Conseil en IA : partir des tâches, pas des logiciels",
+      "alt": "Carte ivoire à colonne de cases cochées en brique puis vides, reliées à des disques beiges, et étiquette « Conseil en IA »",
+      "caption": "Bannière de page : la liste des tâches d'abord, le choix des outils ensuite.",
+      "description": "Votre PME de négoce a-t-elle besoin d'un logiciel, ou d'abord d'une liste de ce qui vous prend du temps ? Ce visuel en largeur place à gauche une carte ivoire. Elle porte une colonne de cases, les premières cochées en brique, les dernières vides. Des traits fins les relient à des disques beiges. À droite, l'étiquette jaune « Conseil en IA » surmonte le titre et une phrase sur votre quotidien. Placé en en-tête d'une page web ou d'une présentation, il pose la méthode d'Axion-IA.com. On nomme les tâches, on retient celles à alléger, puis on regarde les outils. Prenons un négoce de fournitures de bureau : avant de comparer des logiciels, le dirigeant note les tâches de sa semaine, de la prise de commande au suivi des livraisons. Cette liste décide ensuite de l'outil.",
+      "aiSummary": "Axion-IA.com conseille en IA en partant des tâches du quotidien d'une entreprise, avant tout choix de logiciel. Cette bannière en résume la méthode.",
+      "metaTitle": "Conseil en IA pour PME : les tâches avant les outils",
+      "metaDescription": "Des cases cochées reliées à des disques : le conseil en IA d'Axion-IA.com commence par vos tâches du quotidien, et les outils ne viennent qu'après.",
+      "ogTitle": "Conseil en IA : vos tâches avant les logiciels",
+      "ogDescription": "Axion-IA.com commence par lister vos tâches, puis choisit les outils qui conviennent.",
+      "embedTitle": "Bannière conseil en IA : d'abord les tâches, jamais les logiciels",
+      "keywordsPrimary": "conseil en IA",
+      "keywordsSecondary": [
+        "tâches avant logiciels",
+        "choix des outils",
+        "PME de négoce",
+        "méthode de conseil"
+      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Par où commence un conseil en IA selon Axion-IA.com ?",
+          "reponse": "Par vos tâches du quotidien. Le titre du visuel le dit : d'abord les tâches, jamais les logiciels. Les outils ne sont regardés qu'après."
+        },
+        {
+          "question": "Que représentent les cases cochées et les cases vides ?",
+          "reponse": "La liste des tâches de l'entreprise. Les premières cases sont cochées en brique, les dernières vides, reliées à des disques beiges. Le visuel illustre une liste de tâches à passer en revue."
+        },
+        {
+          "question": "Pourquoi ne pas choisir le logiciel en premier ?",
+          "reponse": "Un outil choisi avant la tâche risque de ne rien alléger. Partir du quotidien permet de vérifier d'abord ce qui mérite d'être simplifié."
+        },
+        {
+          "question": "Que fait un négoce de la liste de ses tâches ?",
+          "reponse": "Il repère celles qui reviennent le plus souvent, puis il regarde seulement après quels outils peuvent les alléger. La liste guide le choix."
+        }
+      ]
+    },
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "slug": "axion-ia-conseil-ia-taches-avant-logiciels-carre",
+    "lot": "banque-2026-12",
+    "module": "graphique",
+    "villeSlug": null,
+    "texteImage": "Conseil en IA · D'abord les tâches, jamais les logiciels · Le conseil en IA qui part de votre quotidien.",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Choisir ses outils IA : la liste des tâches d'abord",
+      "alt": "Carré : cases cochées en brique reliées à des disques beiges en haut ; en dessous, « Conseil en IA », le titre et le logo",
+      "caption": "Publication carrée : cases cochées en haut, message du conseil en IA en dessous.",
+      "description": "Un responsable d'équipe peut-il choisir un outil d'IA sans avoir listé ses tâches ? Dans ce format carré, la carte ivoire occupe le haut. Sa colonne de cases cochées en brique puis vides, reliées à des disques beiges, est coupée par le bord. En dessous, sur fond prune et mocha, on lit l'étiquette « Conseil en IA », le titre et le sous-titre. Le logo Axion-IA.com ferme la composition. Pensé pour une publication ou une vignette, il rappelle que le conseil d'Axion-IA.com part de votre quotidien. Prenons la directrice d'une agence de communication : ses équipes testent plusieurs outils sans avoir dit à quoi ils servent. En dressant d'abord la liste des tâches, elle voit lesquels répondent à un besoin réel.",
+      "aiSummary": "Pour choisir des outils d'IA, Axion-IA.com recommande de dresser d'abord la liste des tâches. Le choix des outils vient ensuite.",
+      "metaTitle": "Outils IA : la liste des tâches avant le choix",
+      "metaDescription": "Votre équipe teste des outils d'IA sans savoir à quoi ils servent ? Axion-IA.com dresse d'abord la liste de vos tâches, puis regarde les outils.",
+      "ogTitle": "Avant l'outil d'IA, la liste de vos tâches",
+      "ogDescription": "Axion-IA.com part des tâches de votre équipe, puis regarde quels outils y répondent.",
+      "embedTitle": "Carré conseil en IA : la liste des tâches avant les outils",
+      "keywordsPrimary": "choisir des outils IA",
+      "keywordsSecondary": [
+        "liste des tâches",
+        "conseil en IA",
+        "trier ses outils d'IA",
+        "quotidien de l'équipe"
+      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Que montre la carte ivoire en haut du carré ?",
+          "reponse": "Une colonne de cases, certaines cochées en brique, d'autres vides, reliées par des traits à des disques beiges. Le bord de la carte la coupe en haut et en bas."
+        },
+        {
+          "question": "À qui s'adresse ce message de conseil en IA ?",
+          "reponse": "Aux responsables d'équipe et dirigeants qui veulent alléger leur quotidien. Le message est simple : commencer par les tâches, pas par un logiciel."
+        },
+        {
+          "question": "Quelle phrase accompagne le titre sur le visuel ?",
+          "reponse": "« Le conseil en IA qui part de votre quotidien. » Elle figure sous le titre, avec l'étiquette « Conseil en IA » et le logo d'Axion-IA.com."
+        },
+        {
+          "question": "Que faire si l'équipe a déjà essayé plusieurs outils ?",
+          "reponse": "Reprendre la liste des tâches et vérifier, outil par outil, laquelle il allège vraiment. Ceux qui ne répondent à aucune tâche se laissent de côté."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080
+  },
+  {
+    "slug": "axion-ia-devenir-apporteur-affaires-banniere",
+    "lot": "banque-2026-12",
+    "module": "graphique",
+    "villeSlug": null,
+    "texteImage": "Apporteurs d'affaires · Vous présentez, nous réalisons · Axion-IA.com recrute des apporteurs d'affaires partout en France.",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Apporteur d'affaires : vous présentez, nous réalisons",
+      "alt": "Logo, étiquette « Apporteurs d'affaires » et titre « Vous présentez, nous réalisons » ; à droite, une carte à deux arches",
+      "caption": "Bannière de recrutement : texte à gauche, carte aux deux arches à droite.",
+      "description": "Vous travaillez à votre compte et vos contacts parlent d'IA devant vous : que faites-vous de cette conversation ? Cette bannière répond en tête d'une page web. À gauche, on voit le logo, l'étiquette jaune « Apporteurs d'affaires », le titre, puis la phrase de recrutement. À droite, une carte ivoire montre une arche brique et une arche beige. Un fil brun les traverse et porte un disque doré. Axion-IA.com invite ceux qui connaissent des entreprises à les présenter, et se charge ensuite de la réalisation. Le format large convient à un en-tête de page de recrutement. Prenons un formateur qui rencontre chaque mois des dirigeants de PME : quand l'un d'eux évoque des tâches à alléger, il peut le présenter à Axion-IA.com. L'équipe prend ensuite la réalisation en charge.",
+      "aiSummary": "Axion-IA.com recrute des apporteurs d'affaires partout en France : la personne présente une entreprise, Axion-IA.com réalise la mission. Les conditions se voient avec l'équipe.",
+      "metaTitle": "Devenir apporteur d'affaires en IA, partout en France",
+      "metaDescription": "Vous connaissez des dirigeants qui parlent d'IA ? Présentez-les à Axion-IA.com, partout en France : nos équipes prennent ensuite la mission en charge.",
+      "ogTitle": "Axion-IA.com recrute des apporteurs d'affaires",
+      "ogDescription": "Vous présentez, nous réalisons. Recrutement partout en France.",
+      "embedTitle": "Bannière apporteurs d'affaires : vous présentez, nous réalisons",
+      "keywordsPrimary": "devenir apporteur d'affaires",
+      "keywordsSecondary": [
+        "recrutement apporteurs",
+        "partout en France",
+        "présenter un dirigeant"
+      ],
+      "liens": ["/fr/contact"],
+      "faq": [
+        {
+          "question": "Quel est le rôle d'un apporteur d'affaires chez Axion-IA.com ?",
+          "reponse": "Il présente une entreprise susceptible d'avoir besoin d'Axion-IA.com. Le visuel le résume ainsi : vous présentez, nous réalisons."
+        },
+        {
+          "question": "Où Axion-IA.com recrute-t-il des apporteurs d'affaires ?",
+          "reponse": "Partout en France, d'après la phrase inscrite sous le titre. Aucune zone n'est exclue sur le visuel."
+        },
+        {
+          "question": "Que symbolisent les arches et le disque doré ?",
+          "reponse": "Deux arches, l'une brique, l'autre beige, reliées par un fil brun qui passe par un disque doré. Elles évoquent le passage de relais entre vous et Axion-IA.com."
+        },
+        {
+          "question": "Un professionnel qui travaille à son compte peut-il s'y intéresser ?",
+          "reponse": "Le visuel s'adresse à ceux qui connaissent des entreprises et peuvent les présenter. Les conditions précises se voient avec Axion-IA.com, via la page de contact."
+        }
+      ]
+    },
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "slug": "axion-ia-devenir-apporteur-affaires-carre",
+    "lot": "banque-2026-12",
+    "module": "graphique",
+    "villeSlug": null,
+    "texteImage": "Apporteurs d'affaires · Vous présentez, nous réalisons · Axion-IA.com recrute des apporteurs d'affaires partout en France.",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Présenter une entreprise à Axion-IA.com, partout en France",
+      "alt": "En haut, logo, étiquette « Apporteurs d'affaires » et titre ; en bas, une carte ivoire à une arche brique et une arche beige",
+      "caption": "Publication carrée : message de recrutement en haut, carte aux arches en bas.",
+      "description": "Un commerçant ou un agent commercial qui connaît bien ses clients dirigeants peut-il leur parler d'IA ? Ce carré répond en deux temps. En haut, sur fond prune et mocha, figurent le logo, l'étiquette « Apporteurs d'affaires » et le titre. En bas, une large carte ivoire laisse un grand espace libre à gauche. À droite se détachent une arche brique et une arche beige, reliées par un fil brun et un disque doré. Conçu pour une publication ou une vignette, il invite à rejoindre Axion-IA.com comme apporteur, partout en France. Prenons une agente commerciale en équipement de cuisine : ses interlocuteurs sont des restaurateurs, qui parlent parfois de tâches administratives trop lourdes. Elle les présente, puis l'équipe prend le relais.",
+      "aiSummary": "Rejoindre Axion-IA.com comme apporteur d'affaires, c'est présenter des entreprises à l'équipe qui réalise ensuite. Le recrutement concerne toute la France.",
+      "metaTitle": "Rejoindre Axion-IA.com comme apporteur d'affaires",
+      "metaDescription": "Commercial, commerçant, formateur : si vous connaissez des dirigeants, vous pouvez les présenter à Axion-IA.com. L'équipe réalise ensuite la mission.",
+      "ogTitle": "Rejoignez Axion-IA.com comme apporteur",
+      "ogDescription": "Vous connaissez un dirigeant ? Présentez-le : l'équipe d'Axion-IA.com réalise la mission.",
+      "embedTitle": "Carré apporteurs d'affaires : rejoindre Axion-IA.com",
+      "keywordsPrimary": "présenter une entreprise à Axion-IA.com",
+      "keywordsSecondary": ["apporteur d'affaires", "recrutement", "partout en France"],
+      "liens": ["/fr/contact"],
+      "faq": [
+        {
+          "question": "Peut-on devenir apporteur d'affaires sans être en Île-de-France ?",
+          "reponse": "Oui, Axion-IA.com indique recruter partout en France. La phrase figure sous le titre du visuel."
+        },
+        {
+          "question": "Que fait Axion-IA.com une fois l'entreprise présentée ?",
+          "reponse": "L'équipe réalise la suite : c'est le sens de « nous réalisons ». Le visuel résume le partage ainsi : vous présentez, nous réalisons."
+        },
+        {
+          "question": "Que voit-on dans la carte ivoire en bas du carré ?",
+          "reponse": "Une arche brique et une arche beige, un fil brun qui monte et un disque doré. Une grande zone vide occupe la gauche de la carte."
+        },
+        {
+          "question": "Faut-il connaître l'IA pour présenter une entreprise ?",
+          "reponse": "Le visuel ne l'exige pas : le rôle est de présenter, et l'équipe d'Axion-IA.com réalise ensuite. Les détails se précisent par la page de contact."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080
+  },
+  {
+    "slug": "axion-ia-salaries-heures-rendues-ia-banniere",
+    "lot": "banque-2026-12",
+    "module": "graphique",
+    "villeSlug": null,
+    "texteImage": "Équipes · Rendre leurs heures aux équipes · L'IA qui libère du temps, sans supprimer de postes.",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Rendre du temps aux équipes : ce que l'IA peut reprendre",
+      "alt": "Logo, étiquette « Équipes » et titre sur le temps rendu ; à droite, une horloge beige, une flèche dorée et un soleil",
+      "caption": "Bannière en largeur : texte à gauche, horloge et flèche dorée vers le soleil à droite.",
+      "description": "Dans votre PME, que feraient vos équipes de quelques heures rendues chaque semaine ? Cette bannière pose la question en image. À gauche, on lit le logo, l'étiquette jaune « Équipes », le titre et une phrase sur le temps libéré. À droite, sur une carte ivoire, une horloge beige aux aiguilles brique est cernée d'une flèche dorée. Elle monte en spirale vers un soleil. Faite pour l'en-tête d'une page web ou d'une présentation interne, elle montre l'IA comme un moyen de redonner du temps. Le visuel écarte l'idée de suppressions de postes. Prenons une responsable des ressources humaines qui présente la démarche en comité : elle peut ouvrir sa présentation avec cette image. L'objectif annoncé est le temps rendu, et non la réduction des effectifs.",
+      "aiSummary": "Axion-IA.com présente l'IA comme un moyen de libérer du temps pour les salariés. Le but n'est pas de supprimer des postes.",
+      "metaTitle": "Présenter l'IA à ses équipes : parler du temps rendu",
+      "metaDescription": "Comment parler d'IA à vos équipes ? En disant ce qu'elle peut reprendre, le répétitif, et ce que vous comptez faire du temps ainsi rendu à chacun.",
+      "ogTitle": "Rendre leurs heures aux salariés avec l'IA",
+      "ogDescription": "Dire à vos équipes ce que l'IA reprend, et pourquoi.",
+      "embedTitle": "Bannière équipes : l'IA qui rend leurs heures aux salariés",
+      "keywordsPrimary": "IA temps libéré salariés",
+      "keywordsSecondary": [
+        "rendre des heures aux équipes",
+        "sans supprimer de postes",
+        "dirigeant de PME"
+      ],
+      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"],
+      "faq": [
+        {
+          "question": "L'IA d'Axion-IA.com a-t-elle pour but de supprimer des postes ?",
+          "reponse": "Non, ce n'est pas le but : il s'agit d'alléger le répétitif. Les décisions sur l'emploi restent celles de l'entreprise."
+        },
+        {
+          "question": "Que signifie l'horloge entourée d'une flèche dorée ?",
+          "reponse": "Le temps rendu aux équipes. La flèche en spirale monte vers un soleil, image d'heures retrouvées plutôt que perdues."
+        },
+        {
+          "question": "À quel moment parler d'IA à ses équipes ?",
+          "reponse": "Avant le premier essai, si possible. Chacun peut alors dire quelles tâches lui pèsent, et la démarche part du travail réel."
+        },
+        {
+          "question": "Comment présenter l'IA aux salariés sans les inquiéter ?",
+          "reponse": "En disant clairement ce que l'IA reprend : le répétitif. Dites aussi ce que vous ferez du temps rendu, et n'annoncez que ce que vous pouvez tenir."
+        }
+      ]
+    },
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "slug": "axion-ia-salaries-heures-rendues-ia-carre",
+    "lot": "banque-2026-12",
+    "module": "graphique",
+    "villeSlug": null,
+    "texteImage": "Équipes · Rendre leurs heures aux équipes · L'IA qui libère du temps, sans supprimer de postes.",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Pharmacie : alléger le répétitif pour mieux conseiller",
+      "alt": "En haut, le message sur les équipes avec logo ; en bas, une carte ivoire avec une horloge beige, une flèche dorée, un soleil",
+      "caption": "Publication carrée : le message en haut, une grande horloge sur carte ivoire en bas.",
+      "description": "Une pharmacie ou un laboratoire peut-il laisser ses salariés se concentrer sur les patients plutôt que sur le répétitif ? Ce carré met le message en haut, sur fond prune et mocha. On y lit le logo, l'étiquette « Équipes », le titre et la phrase sur le temps libéré. En dessous, une large carte ivoire accueille une horloge beige aux aiguilles brique. Une flèche dorée la cerne, un soleil la surmonte. Pensé pour une publication ou une vignette, il garde le propos d'Axion-IA.com. L'idée est d'alléger le répétitif, pas de remplacer les personnes. Prenons une pharmacie : entre les commandes de produits, les rapprochements de factures et les courriers, le comptoir manque de temps pour écouter. Alléger ces tâches laisse plus de place au conseil.",
+      "aiSummary": "Pour Axion-IA.com, l'IA sert à alléger le répétitif. Dans une pharmacie, le temps dégagé peut revenir au conseil.",
+      "metaTitle": "Pharmacie : confier les tâches répétées à l'IA",
+      "metaDescription": "Commandes, rapprochements de factures, courriers types : dans une pharmacie, l'IA peut préparer ces tâches et laisser plus de place au conseil.",
+      "ogTitle": "Plus de place pour le conseil au comptoir",
+      "ogDescription": "En pharmacie, l'IA prépare le répétitif, l'équipe garde le conseil.",
+      "embedTitle": "Carré salariés : des heures rendues par l'IA",
+      "keywordsPrimary": "heures rendues aux salariés",
+      "keywordsSecondary": [
+        "IA et temps de travail",
+        "tâches répétitives",
+        "pharmacie et laboratoire"
+      ],
+      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Que dit ce visuel sur l'emploi ?",
+          "reponse": "Il précise que l'IA libère du temps, sans supprimer de postes. Cette phrase se lit sous le titre."
+        },
+        {
+          "question": "Quelle image représente le temps libéré ?",
+          "reponse": "Une grande horloge beige aux aiguilles brique, entourée d'une flèche dorée en spirale, avec un soleil en haut à droite."
+        },
+        {
+          "question": "Un laboratoire d'analyses est-il concerné aussi ?",
+          "reponse": "Oui, pour ses tâches de bureau : courriers types, classement, saisies répétées. Les analyses et leurs résultats restent à l'équipe."
+        },
+        {
+          "question": "Qu'est-ce qu'une pharmacie peut confier à l'IA ?",
+          "reponse": "Des tâches répétitives et administratives, comme des courriers types ou le classement de documents. Le conseil au patient reste l'affaire de l'équipe."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080
+  },
+  {
+    "slug": "axion-ia-espace-travail-ia-tableau-de-bord-banniere",
+    "lot": "banque-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Axion-IA.com (logo) ; icônes sans texte lisible",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Poste de travail : l'IA prépare, le tableau de bord résume",
+      "alt": "Bureau en bois : ordinateur portable avec un tableau de bord brique et ivoire, tasse, carnet et icônes flottantes",
+      "caption": "Un bureau chaleureux où un tableau de bord résume le travail préparé par l'IA.",
+      "description": "Dans une PME de services comptables, que changerait un écran qui résume l'essentiel dès le matin ? Le panoramique montre un bureau en bois, une lumière chaude et une plante en haut à gauche. Sur l'ordinateur portable, un tableau de bord brique et ivoire réunit barres montantes, anneau et courbe. Des icônes flottantes évoquent des engrenages, un assistant casqué, une liste cochée et un graphique. Une tasse fumante, un carnet à spirale et un stylo ancrent la scène. Elle illustre la méthode d'Axion-IA.com : l'IA prépare le répétitif, vous gardez la décision. Prenons la responsable administrative de cette PME : chaque matin, elle ouvre un seul écran, voit les relances à faire et les documents préparés, puis décide par quoi commencer. Le visuel n'annonce aucun résultat chiffré : il montre une manière de travailler.",
+      "aiSummary": "Ce panoramique d'Axion-IA.com montre un poste de travail avec tableau de bord. Il illustre l'IA qui prépare les tâches répétitives.",
+      "metaTitle": "Tableau de bord et IA sur un poste de travail",
+      "metaDescription": "Un bureau, un portable, un tableau de bord brique et ivoire : l'IA prépare les tâches répétitives, et vous suivez l'essentiel avant de décider.",
+      "ogTitle": "Votre tableau de bord, l'IA prépare le reste",
+      "ogDescription": "Un poste de travail clair où l'IA s'occupe du répétitif.",
+      "embedTitle": "Panoramique : bureau, tableau de bord et IA des tâches répétitives",
+      "keywordsPrimary": "tableau de bord IA poste de travail",
+      "keywordsSecondary": [
+        "tâches répétitives",
+        "bureau",
+        "comptabilité et services",
+        "suivi d'activité"
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Que montre le tableau de bord à l'écran ?",
+          "reponse": "Des barres montantes, un anneau et des courbes en brique et ivoire. Ils donnent une lecture rapide de l'activité."
+        },
+        {
+          "question": "Que représentent les icônes qui flottent au-dessus de l'ordinateur ?",
+          "reponse": "Des engrenages, un assistant avec un casque, une liste cochée et un graphique. Elles évoquent les tâches que l'IA prépare."
+        },
+        {
+          "question": "Ce visuel présente-t-il un produit précis ?",
+          "reponse": "Non, il illustre une idée : l'IA s'occupe du répétitif et vous gardez un tableau de bord lisible pour décider."
+        },
+        {
+          "question": "Que change ce tableau de bord pour une responsable administrative ?",
+          "reponse": "Elle lit l'essentiel d'un coup d'œil au lieu d'ouvrir plusieurs outils. L'IA prépare les tâches répétitives, et elle garde la décision."
+        }
+      ]
+    },
+    "width": 1600,
+    "height": 608,
+    "subModule": "equipe"
+  }
+]

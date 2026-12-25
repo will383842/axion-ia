@@ -1,0 +1,150 @@
+/**
+ * Porte « à blanc » : juge le TEXTE d'une sortie comme le worker de publication le fera, sans rien
+ * déclarer ni écrire. Module PUR : aucune base, aucun réseau, aucune horloge implicite.
+ *
+ * Seuls les critères qui se jugent sur le texte seul comptent (`CRITERES_TEXTE`) : si l'un est en
+ * « echec », le worker retiendra la fiche quel que soit le contexte réel (tout échec est un motif,
+ * et la dérogation humaine refuse tout échec). Aucun seuil n'est lu ici autrement que par la porte.
+ */
+
+import { extraireApports, lireApportsConserves } from "./apports";
+import { LIBELLES_CRITERES } from "./libelles";
+import { decider } from "./decision-unique";
+import { contenuDepuisSortie, contexteDepuisEnv } from "./observation";
+import { evaluerPorte } from "./porte";
+import {
+  bornerMetaDescription,
+  completerSortiePourPorte,
+  estArticleDeBlog,
+  garantirLiensInternes,
+  type EntreeLien,
+} from "./preparer-sortie";
+import type { ReglagesPorte } from "./reglages";
+import type { VerdictPorte } from "./types";
+
+/** Critères qui se jugent sur le SEUL texte : leur `echec` ne dépend d'aucune source réelle. */
+export const CRITERES_TEXTE: ReadonlySet<string> = new Set([
+  "B01",
+  "B03",
+  "B07",
+  "B08",
+  "B11",
+  "B11a",
+  "B11b",
+  "B11c",
+  "B14",
+  "B15",
+]);
+// Exclus volontairement : B05 (intention, base), B06 (voisins, base), B13 (liens testés en HTTP).
+
+export interface EchecTexte {
+  readonly id: string;
+  readonly raison: string;
+}
+
+/**
+ * Prépare la sortie EXACTEMENT comme le worker (liens internes, méta-description, métadonnées
+ * complétées), sans rien déclarer ni écrire. Renvoie la sortie retouchée (à publier) et la sortie
+ * complétée (jugée).
+ */
+export function preparerSortiePourPorte(
+  contentType: string,
+  sortie: Record<string, unknown>,
+  entreeJob: Record<string, unknown> | null | undefined,
+  catalogue: ReadonlyArray<EntreeLien>,
+): { readonly retouchee: Record<string, unknown>; readonly jugee: Record<string, unknown> } {
+  const retouchee: Record<string, unknown> = { ...sortie };
+  // Mêmes conditions que le worker : ces deux retouches ne visent que les articles de blog.
+  if (estArticleDeBlog(contentType) && typeof retouchee.bodyHtml === "string") {
+    retouchee.bodyHtml = garantirLiensInternes(retouchee.bodyHtml, catalogue);
+  }
+  if (estArticleDeBlog(contentType) && typeof retouchee.metaDescription === "string") {
+    retouchee.metaDescription = bornerMetaDescription(retouchee.metaDescription);
+  }
+  return { retouchee, jugee: completerSortiePourPorte(retouchee, entreeJob) };
+}
+
+/** Échecs des critères texte, dans l'ordre du registre. Vide : la porte ne retiendra pas pour le texte. */
+export function echecsTexte(verdict: VerdictPorte): EchecTexte[] {
+  if (verdict.motifs.some((m) => m.id === "REGLAGES")) {
+    return [{ id: "REGLAGES", raison: "Réglages de la porte illisibles" }];
+  }
+  return verdict.criteres
+    .filter((c) => c.statut === "echec" && CRITERES_TEXTE.has(c.id))
+    .map((c) => ({ id: c.id, raison: c.raison ?? "Critère non satisfait." }));
+}
+
+/** Juge une sortie à blanc. `inexploitable` : pas de corps lisible, rien à dire (le worker tranchera). */
+export function evaluerTexteABlanc(entree: {
+  readonly contentType: string;
+  readonly sortie: Record<string, unknown>;
+  readonly entreeJob: Record<string, unknown> | null | undefined;
+  readonly catalogue: ReadonlyArray<EntreeLien>;
+  readonly reglages: ReglagesPorte;
+  readonly maintenant: Date;
+  readonly env: Readonly<Record<string, string | undefined>>;
+}): {
+  readonly echecs: EchecTexte[];
+  readonly inexploitable: boolean;
+  /** Défauts de forme notés (« À améliorer (non bloquant) : … ») : ne retiennent jamais. */
+  readonly notesForme?: ReadonlyArray<string>;
+} {
+  const { jugee } = preparerSortiePourPorte(
+    entree.contentType,
+    entree.sortie,
+    entree.entreeJob,
+    entree.catalogue,
+  );
+  const contenu = contenuDepuisSortie(entree.contentType, jugee, entree.maintenant);
+  if (!contenu) return { echecs: [], inexploitable: true };
+  const contexte = contexteDepuisEnv(entree.reglages, entree.maintenant, entree.env);
+  const verdict = evaluerPorte(contenu, contexte);
+  // Apport D : la donnée propre n'est pas connue à blanc, B07 n'est pas concluant ; le worker tranchera.
+  const corps = typeof jugee.bodyHtml === "string" ? jugee.bodyHtml : "";
+  const aUnD = [...lireApportsConserves(jugee.apportsMarques), ...extraireApports(corps)].some(
+    (a) => a.type === "D",
+  );
+  // Décision unique (C50) : la forme est notée, seul le fond retient. Jugée sur les seuls critères du
+  // texte (les autres demandent des sources réelles, absentes ici) ; le point final du worker rejoue tout,
+  // note comprise (ici la note n'est pas jugée : elle dépend de critères hors texte).
+  const motifs = verdict.motifs.filter(
+    (m) => (m.id === "REGLAGES" || CRITERES_TEXTE.has(m.id)) && !(aUnD && m.id === "B07"),
+  );
+  const d = decider(
+    {
+      ...verdict,
+      motifs,
+      criteres: verdict.criteres.filter((c) => c.id === "REGLAGES" || CRITERES_TEXTE.has(c.id)),
+      verdict: motifs.length === 0 ? "publiable" : verdict.verdict,
+      note: entree.reglages.seuilPublication,
+    },
+    contenu,
+    contexte,
+  );
+  const echecs: EchecTexte[] = d.motifsFond.map((m, i) => {
+    const id = d.criteresFond.find((c) => m.startsWith(`${c} : `)) ?? `F${i}`;
+    return { id, raison: m.startsWith(`${id} : `) ? m.slice(id.length + 3) : m };
+  });
+  return { echecs, inexploitable: false, notesForme: d.notesForme };
+}
+
+const LIMITE = 600;
+const FIN = " Corrigez le texte (bouton « Demander des modifications ») puis approuvez de nouveau.";
+
+/** « Retenue par la porte qualité : B07, B11. B07 (apport original) : … » (≤ 600 car. hors consigne finale). */
+export function messageRetenue(echecs: ReadonlyArray<EchecTexte>): string {
+  const entete = `Retenue par la porte qualité : ${echecs.map((e) => e.id).join(", ")}. `;
+  const details = echecs
+    .map((e) => {
+      const l = LIBELLES_CRITERES[e.id];
+      return `${e.id}${l ? ` (${l})` : ""} : ${e.raison}`;
+    })
+    .join(" ; ");
+  let texte = entete + details;
+  if (texte.length > LIMITE) {
+    const coupe = texte.slice(0, LIMITE);
+    const dernier = Math.max(coupe.lastIndexOf(" ; "), coupe.lastIndexOf(" "));
+    texte = (dernier > entete.length ? coupe.slice(0, dernier) : coupe).trimEnd();
+  }
+  return texte + FIN;
+}

@@ -34,8 +34,8 @@ export const QUIMPER_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Quimper — cartographie des processus à automatiser chez les TPE/PME du centre historique, des faïenceries de Locmaria, de l'agroalimentaire ou du tourisme. Audit sur place dès {{price:audit-flash|flat}}, livré sous 5 jours.",
-      en: "Audit IA à Quimper — cartographie des processus à automatiser chez les TPE/PME du centre historique, des faïenceries de Locmaria, de l'agroalimentaire ou du tourisme. Audit sur place dès {{price:audit-flash|flat}}, livré sous 5 jours.",
+      fr: "Audit IA à Quimper — cartographie des processus à automatiser chez les TPE/PME du centre historique, des faïenceries de Locmaria, de l'agroalimentaire ou du tourisme. Audit sur place dès {{price:audit-flash|flat}}.",
+      en: "Audit IA à Quimper — cartographie des processus à automatiser chez les TPE/PME du centre historique, des faïenceries de Locmaria, de l'agroalimentaire ou du tourisme. Audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Intervention sur site à Quimper — Williams intervient pour cadrer et déployer un agent IA opérationnel (suivi qualité agroalimentaire, OCR factures, planning saisonnier tourisme). Formation 4 h dès {{price:intervention-4h|flat}}.",
@@ -230,7 +230,7 @@ export const QUIMPER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour un audit IA à Quimper ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site à Quimper, livré sous 5 jours ouvrés. Formation 4 h dès {{price:intervention-4h|flat}}, implémentation complète dès {{price:impl-poc|entry}}. Tous nos tarifs sont publics et fixes.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site à Quimper. Formation 4 h dès {{price:intervention-4h|flat}}, implémentation complète dès {{price:impl-poc|entry}}. Tous nos tarifs sont publics et fixes.",
     },
     {
       q: "Intervenez-vous à Quimper ?",
@@ -238,11 +238,11 @@ export const QUIMPER_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à Quimper ?",
-      a: "Une formation collective est planifiée sous 5 à 10 jours ouvrés après validation du devis. L'Audit sur place est livré sous 5 jours. Les implémentations complètes s'étalent sur 4 à 8 semaines selon la complexité fonctionnelle.",
+      a: "Une formation collective est planifiée sous 5 à 10 jours ouvrés après validation du devis. L'Audit sur place est remis par écrit. Les implémentations complètes s'étalent sur 4 à 8 semaines selon la complexité fonctionnelle.",
     },
     {
       q: "Quels secteurs économiques quimpérois ciblez-vous en priorité ?",
-      a: "Nous accompagnons en priorité les TPE et PME de l'agroalimentaire et de la transformation halieutique, du tourisme et de l'hébergement, du commerce de détail, de l'artisanat d'art (faïence), de la santé libérale et des services aux entreprises. Les ETI sont accompagnées de façon plus marginale.",
+      a: "Nous accompagnons en priorité les TPE et PME de l'agroalimentaire et de la transformation halieutique, du tourisme et de l'hébergement, du commerce de détail, de l'artisanat d'art (faïence), de la santé libérale et des services aux entreprises.",
     },
     {
       q: "Intervenez-vous aussi dans les communes de Quimper Bretagne Occidentale ?",

@@ -45,3 +45,20 @@ export function UnsplashCredit({ photographerName, photographerUrl, className }:
     </p>
   );
 }
+
+/**
+ * Crédit en TEXTE SIMPLE, sans lien : pour une carte déjà cliquable (un lien dans un lien est
+ * invalide). Même formulation que `UnsplashCredit` : « Photo : Nom sur Unsplash ». Les liens du
+ * crédit complet sont portés par la page de l'article (en-tête et corps).
+ */
+export function UnsplashCreditTexte({
+  photographerName,
+  className,
+}: {
+  photographerName: string | null | undefined;
+  className?: string;
+}) {
+  const nom = (photographerName ?? "").trim();
+  if (!nom) return null;
+  return <p className={className}>Photo : {nom} sur Unsplash</p>;
+}

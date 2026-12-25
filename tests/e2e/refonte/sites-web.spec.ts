@@ -1,6 +1,15 @@
 import { test, expect, devices, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+  pageAllumee,
+  robotsAttendu,
+  exigerForme,
+} from "./outils";
 
 /**
  * Sites web IA v2027 (hub + gabarit des 13 pages) : aperçu admin (cookie d'aperçu, projet `chromium` seulement :
@@ -8,7 +17,7 @@ import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./out
  * Largeurs 390, 768, 1440 + iPhone SE et Galaxy S (viewport, agent et densité de l'appareil, moteur Chromium).
  */
 const PAGES = [
-  { chemin: "/fr/sites-web-augmentes", cle: "sites-web", h1: "chatbot IA" },
+  { chemin: "/fr/sites-web-augmentes", cle: "sites-web", h1: "votre site répond à vos clients" },
   { chemin: "/fr/sites-web-augmentes/wordpress", cle: "sites-web-gabarit", h1: "WordPress" },
   { chemin: "/fr/sites-web-augmentes/chatbot-rag", cle: "sites-web-gabarit", h1: "documents" },
   {
@@ -35,55 +44,19 @@ async function verifier(page: Page, p: (typeof PAGES)[number]) {
   await expect(page.locator(`[data-refonte="2027"][data-page="${p.cle}"]`)).toHaveCount(1);
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toContainText(p.h1);
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    robotsAttendu(p.cle),
+  );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     new RegExp(`${p.chemin}$`),
   );
 
-  // Aucun débordement horizontal.
-  const deborde = await page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-  );
-  expect(deborde).toBe(false);
-
-  // Texte courant : jamais sous 16 px (hors décors masqués).
-  const petits = await page.evaluate(() => {
-    const trop: string[] = [];
-    for (const el of document.querySelectorAll<HTMLElement>(
-      ".p27 :is(p,li,a,span,b,summary,small)",
-    )) {
-      if (!el.childNodes.length || !el.offsetParent) continue;
-      const aTexte = [...el.childNodes].some(
-        (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
-      );
-      if (!aTexte) continue;
-      const px = parseFloat(getComputedStyle(el).fontSize);
-      if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
-    }
-    return trop.slice(0, 5);
-  });
-  expect(petits).toEqual([]);
-
-  // Images : aucune déformée (ratio affiché = ratio naturel, à 2 % près).
-  const deformees = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLImageElement>(".p27 img")]
-      .filter((i) => i.naturalWidth > 0 && getComputedStyle(i).objectFit !== "cover")
-      .filter((i) => {
-        const r = i.getBoundingClientRect();
-        if (r.width === 0) return false;
-        return Math.abs(r.width / r.height - i.naturalWidth / i.naturalHeight) > 0.02;
-      })
-      .map((i) => i.getAttribute("src")),
-  );
-  expect(deformees).toEqual([]);
+  await exigerForme(page);
 
   // La feuille de la famille est réellement chargée.
-  const feuille = await page.evaluate(() =>
-    [...document.styleSheets].some(
-      (s) => (s.href ?? "").includes("sites-web.css") && s.cssRules.length > 0,
-    ),
-  );
+  const feuille = await feuilleAppliquee(page, "sites-web.css");
   expect(feuille).toBe(true);
 
   await axeSansErreur(page);
@@ -92,14 +65,31 @@ async function verifier(page: Page, p: (typeof PAGES)[number]) {
 
 test.describe("Sites web IA v2027, aperçu éteint", () => {
   for (const p of PAGES) {
-    test(`${p.chemin} : le public reçoit l'ancienne page`, async ({ page }) => {
-      const r = await page.goto(p.chemin);
-      expect(r?.ok()).toBe(true);
-      const html = await page.content();
-      expect(html).not.toContain('data-refonte="2027"');
-      expect(html).not.toContain("/refonte/pages/sites-web.css");
-      expect(html).not.toContain("/refonte/socle-2027.css");
-    });
+    test(
+      pageAllumee(p.cle)
+        ? `${p.chemin} : le public reçoit la nouvelle page : marqueur, feuille, index,follow`
+        : `${p.chemin} : le public reçoit l'ancienne page`,
+      async ({ page }) => {
+        const r = await page.goto(p.chemin);
+        expect(r?.ok()).toBe(true);
+        const html = await page.content();
+        if (pageAllumee(p.cle)) {
+          expect(html).toContain('data-refonte="2027"');
+          expect(html).toContain(`data-page="${p.cle}"`);
+          expect(html).toContain("/refonte/pages/sites-web.css");
+          await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+            "content",
+            robotsAttendu(p.cle),
+          );
+        } else {
+          expect(html).not.toContain('data-refonte="2027"');
+          expect(html).not.toContain("/refonte/pages/sites-web.css");
+          // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+          expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+          expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
+        }
+      },
+    );
   }
 });
 
@@ -108,7 +98,7 @@ test.describe("Sites web IA v2027, aperçu allumé", () => {
 
   for (const largeur of [390, 768, 1440] as const) {
     for (const p of PAGES) {
-      test(`${p.chemin} à ${largeur} px : H1, noindex, 0 erreur, axe, texte ≥ 16 px, images, débordement`, async ({
+      test(`${p.chemin} à ${largeur} px : H1, robots, 0 erreur, axe, texte ≥ 16 px, images, débordement`, async ({
         page,
       }) => {
         await activerApercu(page);
@@ -140,12 +130,11 @@ test.describe("Sites web IA v2027, aperçu allumé", () => {
   }) => {
     await activerApercu(page);
     await page.goto("/fr/sites-web-augmentes");
-    for (const h of await liensDuMain(page)) {
-      const rep = await page.request.get(h, { maxRedirects: 5 });
-      expect(rep.status(), h).toBeLessThan(400);
-    }
-    const href = await page.locator("a.p27-btn").first().getAttribute("href");
-    expect(href).toBe("/fr/appel?depuis=sites-web-heros");
+    await verifierLiensDuMain(page);
+    // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
+    const bouton = page.locator("main a.btn-p").first();
+    await expect(bouton).toHaveAttribute("href", "/fr/appel");
+    await expect(bouton).toHaveClass(new RegExp(`plausible-event-depuis=sites-web-heros(\\s|$)`));
     await eteindreApercu(page);
   });
 });

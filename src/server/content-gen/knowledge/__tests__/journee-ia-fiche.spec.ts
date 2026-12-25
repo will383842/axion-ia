@@ -1,11 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  DELAI_RAPPORT_JOURS_OUVRES,
-  REGLE_REMBOURSEMENT,
-  seuilGarantieEur,
-} from "@/content/journee-ia-commun";
+import { REGLE_REMBOURSEMENT, seuilGarantieEur } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import {
   INTERDITS_JOURNEE_IA,
@@ -29,8 +25,8 @@ describe("fiche Journée IA", () => {
     expect(fiche).not.toContain("{{PRIX}}");
   });
 
-  it("porte le délai et la règle de remboursement, issus du fichier commun", () => {
-    expect(fiche).toContain(`${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+  it("porte la règle de remboursement, issue du fichier commun, et aucun délai de rapport", () => {
+    expect(fiche).not.toMatch(/jours ouvrés/);
     expect(fiche).toContain(REGLE_REMBOURSEMENT.phrase);
     expect(fiche).not.toMatch(/\d fois le prix/);
     expect(fiche).toContain("gains identifiés");
@@ -52,7 +48,6 @@ describe("fiche Journée IA", () => {
 
   it("détecte chaque interdit dans un texte fautif", () => {
     const fautifs = [
-      "Dans nos locaux à Grenoble",
       "frais de déplacement en sus",
       "déplacement inclus",
       "au lieu de 2 000 € prix barré",
@@ -73,14 +68,15 @@ describe("fiche Journée IA", () => {
       "réservez dès aujourd'hui en ligne",
       "payez directement sur le site",
       "annulez sans frais",
-      "nos amis grenoblois",
       "le déplacement est inclus",
       "journée annulée",
       "Frais kilométriques.",
       "1 690 € HT en outre-mer",
     ];
     for (const t of fautifs) expect(trouveInterdits(t).length, t).toBeGreaterThan(0);
-    expect(INTERDITS_JOURNEE_IA).toHaveLength(11);
+    expect(INTERDITS_JOURNEE_IA).toHaveLength(10);
+    for (const t of ["Dans nos locaux à Grenoble", "nos amis grenoblois"])
+      expect(trouveInterdits(t), t).toEqual([]);
   });
 
   it("la consigne ne s'active que si le sujet touche la Journée IA", () => {
@@ -90,7 +86,7 @@ describe("fiche Journée IA", () => {
     expect(consigneJourneeIA("Comment démarrer l'IA en PME")).toBe("");
     const c = consigneJourneeIA("Journée IA : à quoi s'attendre");
     expect(c).toContain(fiche);
-    expect(c).toContain("Grenoble");
+    expect(c).not.toContain("« Grenoble »");
     expect(sujetTouchelaJourneeIA("la journee audit IA")).toBe(true);
     expect(sujetTouchelaJourneeIA(undefined, null, "")).toBe(false);
   });
@@ -99,12 +95,11 @@ describe("fiche Journée IA", () => {
     vi.resetModules();
     vi.doMock("@/content/journee-ia-commun", async (orig) => ({
       ...(await orig<typeof import("@/content/journee-ia-commun")>()),
-      DELAI_RAPPORT_JOURS_OUVRES: 7,
-      DELAI_DEMANDE_REMBOURSEMENT_JOURS: 31,
+      CONDITION_GARANTIE: "Condition de test.",
     }));
     const mod = await import("../journee-ia-fiche");
     const autre = mod.construireFicheJourneeIA();
-    expect(autre).toContain("7 jours ouvrés");
+    expect(autre).toContain("Condition de test.");
     expect(autre).not.toBe(fiche);
   });
 

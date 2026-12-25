@@ -16,21 +16,48 @@ import {
 import { FOUNDER } from "@/lib/brand";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
+const m = vi.hoisted(() => ({ vide: false }));
 vi.mock("@/server/press/queries", () => ({
-  getPublishedPressReleases: async () => [
-    {
-      slug: "lancement-plateforme-axion-ia-2026",
-      publishedAt: "2026-05-07",
-      tag: "launch",
-      title: "Axion-IA.com lance sa plateforme axion-ia.com",
-      dek: "La start-up française ouvre axion-ia.com.",
-      pdfUrl: null,
-      region: null,
-      departement: null,
-      sector: null,
-      audience: "GENERAL",
-    },
-  ],
+  getPressGalleryImages: async () => [],
+  getPublishedPressMedia: async () => [],
+  getPublishedPressReleases: async () =>
+    m.vide
+      ? []
+      : [
+          {
+            slug: "lancement-plateforme-axion-ia-2026",
+            publishedAt: "2026-05-07",
+            tag: "launch",
+            title: "Axion-IA.com lance sa plateforme axion-ia.com",
+            dek: "L’entreprise française ouvre axion-ia.com.",
+            pdfUrl: null,
+            region: null,
+            departement: null,
+            sector: null,
+            audience: "GENERAL",
+          },
+        ],
+}));
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (cle: string) =>
+    ({
+      "press.sectionTitle": "Les statistiques de l'IA dans les entreprises",
+      "press.seeAll": "Voir tous les résultats",
+      "press.downloadData": "Télécharger les données (CSV)",
+      "press.sampleLabel": "réponses",
+    })[cle] ?? cle,
+}));
+vi.mock("@/lib/legal-identity", () => ({
+  resolveLegalIdentity: async () => ({
+    legalName: "AXION IA SAS",
+    rcsVille: "",
+    siren: "",
+    addressCity: "",
+  }),
+}));
+vi.mock("@/server/observatoire/snapshot", () => ({ readLatestSnapshot: async () => null }));
+vi.mock("@/server/press/media-coverage-queries", () => ({
+  getPublishedMediaCoverage: async () => [],
 }));
 vi.mock("@/components/forms/UnifiedContactForm", () => ({
   UnifiedContactForm: () => <form data-formulaire-presse />,
@@ -58,10 +85,11 @@ describe("Corps : classe du fait clé", () => {
 
 async function kit(): Promise<string> {
   const { CorpsKitMedia2027 } = await import("../CorpsKit");
-  return renderToStaticMarkup(CorpsKitMedia2027());
+  return renderToStaticMarkup(await CorpsKitMedia2027());
 }
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -109,6 +137,29 @@ describe("source du texte (sans commentaires)", () => {
   });
 });
 
+const html0 = (t: string) => !t.includes("en " + contenu.NB_MOTS_PITCH + " mots");
+
+describe("salle de presse : maquette (19/12)", () => {
+  it("parutions FormaVerse de la maquette, final et communiqué de lancement, sans section pitch", async () => {
+    const html = await salle();
+    const t = texteDe(html).replace(/\s+/g, " ");
+    expect(t).toContain("Ce que la presse a publié sur Axion-IA.com");
+    expect(html).toContain(
+      "https://formaverse.fr/article/domaines/data-ia-cybersecurite/ia-et-masse-salariale",
+    );
+    expect(html).toContain(
+      "https://formaverse.fr/article/domaines/data-ia-cybersecurite/ia-et-resultat-des-entreprises",
+    );
+    expect(t).toContain("Le communiqué de lancement");
+    expect(t).toContain("Voir le kit média");
+    expect(t).toMatch(/Une question\s\? Nous écrire \./);
+    expect(t).toContain("Williams Jullin répond lui-même aux journalistes.");
+    expect(t).toContain("Écrire au porte-parole");
+    expect(html).not.toContain('id="pitch"');
+    expect(t).not.toMatch(/Grenoble/);
+  });
+});
+
 describe("salle de presse : rendu", () => {
   it("un seul H1 (fiche SEO), marqueur data-refonte, feuille de la page, aucun « main » imbriqué", async () => {
     const html = await salle();
@@ -130,12 +181,13 @@ describe("salle de presse : rendu", () => {
     );
   });
 
-  it("le pitch : mots comptés, prix lu de pricing.ts, 3e personne, remboursement hors du texte à citer", async () => {
+  it("le pitch : prix lu, prix lu de pricing.ts, 3e personne, remboursement hors du texte à citer", async () => {
     const t = texteDe(await salle()).replace(/\s+/g, " ");
     const prix = formatTierPrice(JOURNEE_IA_TIER, "fr").replace(/\s+/g, " ");
     expect(t).toContain(prix);
     expect(contenu.NB_MOTS_PITCH).toBe(mots(contenu.PITCH));
-    expect(t).toContain(`Axion-IA.com en ${contenu.NB_MOTS_PITCH} mots`);
+    expect(t).toContain("Prix : " + prix + " (conditions : CGV).");
+    expect(html0(t)).toBe(true);
     expect(contenu.PITCH).not.toMatch(/rembours|10 000/);
     expect(contenu.PITCH).not.toMatch(/\b(?:nous|notre|nos|vous)\b/i);
   });
@@ -150,9 +202,9 @@ describe("salle de presse : rendu", () => {
       expect(prix.startsWith(m) || m === "10 000 €", `montant inattendu : ${m}`).toBe(true);
     }
     expect(t).toMatch(
-      /Au moins 10 000 € HT de gains identifiés par an, sinon la journée est remboursée\. Conditions :\s+CGV/,
+      /Au moins 10 000 € HT de gains identifiés par an\. Sinon, la journée est remboursée intégralement\. Condition : le décideur et les personnes prévues sont présents pendant l’audit\.\s+CGV art\. 47/,
     );
-    expect(html).toContain('href="/fr/conditions-generales"');
+    expect(html).toContain('href="/fr/conditions-generales#article-47"');
     expect(t).not.toMatch(
       /TTC|prix ferme|garanti|tout compris|satisfait ou remboursé|intégralement remboursée/i,
     );
@@ -189,7 +241,8 @@ describe("salle de presse : rendu", () => {
     for (const q of contenu.FAQ) {
       const r = q.r.map((m) => (typeof m === "string" ? m : m.texte)).join("");
       expect(mots(r), q.q).toBeGreaterThanOrEqual(35);
-      expect(mots(r), q.q).toBeLessThanOrEqual(65);
+      // 66 : phrase imposée sur les images faites par IA (24/12), ajoutée à la réponse sur les visuels.
+      expect(mots(r), q.q).toBeLessThanOrEqual(q.q.includes("reprendre vos visuels") ? 66 : 65);
     }
   });
 
@@ -309,5 +362,116 @@ describe("interrupteur et poids", () => {
     expect(src).toContain('pageNouvelle("presse", locale)');
     expect(src).toContain("notFound()");
     expect(src).not.toMatch(/^import[^;]*_v2027/m);
+  });
+});
+
+describe("allumage : tout ce que montrait l'ancienne salle est dans la nouvelle", () => {
+  it("portraits du fondateur téléchargeables (PR 4365), portrait officiel, bio, LinkedIn, mention", async () => {
+    const { PHOTOS_PRESSE_FONDATEUR } = await import("@/content/presse-photos-fondateur");
+    for (const html of [await salle(), await kit()]) {
+      for (const ph of PHOTOS_PRESSE_FONDATEUR) {
+        expect(html).toContain(`href="${ph.telechargement}"`);
+        expect(html).toContain(encodeURIComponent(ph.src));
+      }
+    }
+    const h = await salle();
+    expect(h).toContain(`href="${contenu.PORTE_PAROLE_PLUS.portraitFichier}"`);
+    expect(h).toContain(contenu.PORTE_PAROLE_PLUS.linkedinUrl);
+    expect(h).toContain("Après plus de trente ans");
+  });
+
+  it("formulaire de demande presse (provenance presse), ancre #presse-form, e-mail visible, filtres des communiqués", async () => {
+    const h = await salle();
+    expect(h).toContain("data-formulaire-presse");
+    expect(h).toContain('id="presse-form"');
+    expect(h).toContain("presse@axion-ia.com");
+    expect(h).toContain('name="region"');
+    expect(h).toContain('name="sector"');
+    expect(h).toContain('name="audience"');
+    expect(h).toContain('action="/fr/presse#communiques"');
+  });
+
+  it("étude, banque d'images, identité légale ; aucun délai de réponse ; jamais « Axion-IA » sans .com", async () => {
+    const h = await salle();
+    const t = texteDe(h).replace(/\s+/g, " ");
+    expect(h).toContain('id="observatoire"');
+    expect(h).toContain('id="banque-images"');
+    expect(t).toContain("Raison sociale");
+    expect(t).not.toMatch(/sous \d+\s?(h|heures?|jours?)|24\s?h|48\s?h|72\s?h|délai de réponse/i);
+    expect(t).not.toMatch(/Axion-IA(?!\.com)/);
+    expect(h).toContain("application/ld+json");
+  });
+});
+
+describe("finitions vues à l'écran (23/12)", () => {
+  const FEUILLES = resolve(DOSSIER, "../../../../../public/refonte");
+  const feuille = (f: string) => readFileSync(resolve(FEUILLES, f), "utf8");
+
+  it("une seule flèche par bouton : le socle la pose en CSS, aucun `p27-btn` n'en ajoute une", async () => {
+    // Le socle dessine la flèche après chaque bouton plein, sauf `btn-p`.
+    expect(feuille("socle-2027.css")).toMatch(/\.p27-btn:not\(\.btn-p\)::after\s*\{\s*content: ""/);
+    for (const html of [await salle(), await kit()]) {
+      const boutons = [
+        ...html.matchAll(/<(a|button)\b[^>]*class="p27-btn"[^>]*>([\s\S]*?)<\/\1>/g),
+      ];
+      expect(boutons.length).toBeGreaterThan(5);
+      for (const [, , dedans] of boutons) expect(dedans).not.toMatch(/<svg|→/);
+    }
+  });
+
+  it("le prix s'écrit « 1 490 € HT » avec une espace fine insécable, dans l'introduction et la carte", async () => {
+    const html = await salle();
+    const prix = formatTierPrice(JOURNEE_IA_TIER, "fr");
+    expect(prix).toMatch(/^\d\u202f\d{3} € HT$/);
+    expect(html).toMatch(new RegExp(`id="press-pitch"[^>]*>[^<]*Prix\\s: ${prix}`));
+    expect(html).toContain(`<b>${prix}</b>`);
+    expect(html).not.toMatch(/\b\d{4} € HT/);
+  });
+
+  it("tuiles du premier écran : étiquette et titre séparés, empilés, titre sur deux lignes au plus", async () => {
+    const html = await salle();
+    for (const p of [contenu.PREUVES.communique, contenu.PREUVES.parutions])
+      expect(html).toContain(`<span class="pv-k">${p.cle}</span> <b>${p.valeur}</b>`);
+    const css = feuille("pages/presse.css");
+    // Doit peser autant que `.pr-preuves .pv { display: block }`, sinon les deux textes se recollent.
+    expect(css).toMatch(
+      /\.p27 \.pr-preuves \.pv-com, \.p27 \.pr-preuves \.pv-parus \{ display: flex; flex-direction: column;/,
+    );
+    expect(css).toMatch(/\.pv-parus b \{[^}]*-webkit-line-clamp: 2/);
+  });
+
+  it("banque d'images : la mention de licence n'est jamais sous 12 px", async () => {
+    const { PressImageCarousel } = await import("@/components/sections/PressImageCarousel");
+    const image = {
+      id: "i1",
+      filePath: "/images/x.webp",
+      lqipDataUri: null,
+      translations: [{ slug: "x", alt: "x", title: "x" }],
+    };
+    const html = renderToStaticMarkup(<PressImageCarousel images={[image] as never} locale="fr" />);
+    expect(html).toMatch(/class="[^"]*\btext-(?:xs|sm|base)\b[^"]*">CC BY 4\.0/);
+    expect(html).not.toMatch(/text-\[(?:\d|1[01])px\]/);
+  });
+});
+
+describe("salle de presse sans communiqué publié", () => {
+  it("ni tuile « Lancement », ni titre « de lancement », ni filtres ; la phrase d'attente reste", async () => {
+    m.vide = true;
+    const vide = await salle();
+    m.vide = false;
+    expect(vide).not.toContain('class="pv pv-com"');
+    expect(texteDe(vide)).not.toContain("Le communiqué de lancement");
+    expect(vide).not.toContain('class="pr-filtres"');
+    expect(vide).toContain(contenu.COMMUNIQUES_VIDE);
+    // Témoin : avec un communiqué, les trois sont là.
+    const plein = await salle();
+    expect(plein).toContain('class="pv pv-com"');
+    expect(plein).toContain('class="pr-filtres"');
+  });
+
+  it("photos de la galerie : titre du socle 2027", async () => {
+    for (const html of [await salle(), await kit()]) {
+      expect(html).toMatch(/<h2 id="fiches-photos-williams" class="p27-h p27-h--2"/);
+    }
   });
 });

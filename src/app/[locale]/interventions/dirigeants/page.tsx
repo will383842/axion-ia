@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -44,6 +45,12 @@ const CONTACT_OBJECT = "dirigeants";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("interventions", locale)) {
+    return avecApercu(
+      "interventions",
+      await (await import("./_v2027/meta-2027")).metaDirigeants2027(),
+    );
+  }
   const loc: "fr" | "en" = locale === "fr" ? "fr" : "en";
   const meta = await buildProductMetadata({
     locale,
@@ -54,8 +61,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Executive sessions · strategic 1-on-1 · Axion-IA.com",
     description:
       loc === "fr"
-        ? "Une journée 1-to-1 dédiée au dirigeant : Vision IA stratégique — panorama de votre secteur, leviers hiérarchisés, note de cadrage sous 7 jours. Pour un seul dirigeant, pas un comité."
-        : "A 1-on-1 day dedicated to the executive: strategic AI vision — sector landscape, prioritised levers, framing note within 7 days. For one executive, not a committee.",
+        ? "Une journée 1-to-1 dédiée au dirigeant : Vision IA stratégique — panorama de votre secteur, leviers hiérarchisés, note de cadrage. Pour un seul dirigeant, pas un comité."
+        : "A 1-on-1 day dedicated to the executive: strategic AI vision — sector landscape, prioritised levers, framing note. For one executive, not a committee.",
     alternates: { fr: "/interventions/dirigeants", en: "/interventions/executives" },
   });
   // V2-08 : une seule page de référence pour le coaching individuel.
@@ -66,6 +73,10 @@ export default async function DirigeantsFamilyPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("interventions", locale)) {
+    const { CorpsDirigeants2027 } = await import("./_v2027/Corps");
+    return <CorpsDirigeants2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const family = getFamily("dirigeants");
@@ -163,8 +174,8 @@ export default async function DirigeantsFamilyPage({ params }: Props) {
             {/* Bandeau ROI 3 chips — value-prop immédiate au-dessus du fold. */}
             <ul className="mt-6 flex flex-wrap gap-2">
               {(isFr
-                ? ["1-to-1 strict (vous seul·e)", "Confidentialité totale", "Rapport sous 7 jours"]
-                : ["Strict 1-on-1 (just you)", "Total confidentiality", "Report within 7 days"]
+                ? ["1-to-1 strict (vous seul·e)", "Confidentialité totale", "Rapport écrit"]
+                : ["Strict 1-on-1 (just you)", "Total confidentiality", "Written report"]
               ).map((chip) => (
                 <li
                   key={chip}
@@ -280,19 +291,19 @@ export default async function DirigeantsFamilyPage({ params }: Props) {
                       id: "confidentiel",
                       question: "C'est vraiment confidentiel ?",
                       answer:
-                        "Oui, le coaching IA 1-to-1 est strictement confidentiel : vous êtes en tête-à-tête avec votre interlocuteur, sur vos vrais dossiers, y compris stratégiques. Aucune donnée n'est partagée ni réutilisée en dehors de la journée. Un point confidentialité est fait au début, pour décider avec vous de ce qui peut être confié à l'IA.",
+                        "Oui, le coaching IA 1-to-1 est strictement confidentiel : vous êtes en tête-à-tête avec votre interlocuteur, sur vos propres dossiers, y compris stratégiques. Aucune donnée n'est partagée ni réutilisée en dehors de la journée. Un point confidentialité est fait au début, pour décider avec vous de ce qui peut être confié à l'IA.",
                     },
                     {
                       id: "choisir",
                       question: "Dirigeant ou collaborateur : quelle formule choisir ?",
                       answer:
-                        "Pour choisir entre la formule dirigeant et la formule collaborateur, la question est : stratégie ou pratique ? La journée dirigeant est stratégique : elle porte sur votre marché, vos priorités et vos décisions. Le coaching collaborateur est pratique : une journée au poste de la personne, sur ses vrais dossiers. Un Diagnostic IA de 45 minutes permet de trancher.",
+                        "Pour choisir entre la formule dirigeant et la formule collaborateur, la question est : stratégie ou pratique ? La journée dirigeant est stratégique : elle porte sur votre marché, vos priorités et vos décisions. Le coaching collaborateur est pratique : une journée au poste de la personne, sur ses propres dossiers. Un premier échange gratuit permet de trancher.",
                     },
                     {
                       id: "repars",
                       question: "Qu'est-ce que je repars avec ?",
                       answer:
-                        "Après un coaching IA dirigeant, vous repartez avec une vision claire dès le soir même, puis, sous 7 jours, avec la note de cadrage stratégique : le panorama IA de votre secteur, sourcé, et vos 5 à 10 leviers hiérarchisés par impact et urgence. Le tout est remis par écrit, pour pouvoir le relire.",
+                        "Après un coaching IA dirigeant, vous repartez avec une vision claire dès le soir même, puis avec la note de cadrage stratégique : le panorama IA de votre secteur, sourcé, et vos 5 à 10 leviers hiérarchisés par impact et urgence. Le tout est remis par écrit, pour pouvoir le relire.",
                     },
                     ...faqItems(["ref-coaching-vs-formation"]).map(({ id, question, answer }) => ({
                       id,

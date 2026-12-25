@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { Link } from "@/i18n/navigation";
+import { villesUniques } from "@/lib/equipe/villes-uniques";
 import { aVille, enRegion } from "@/content/villes/journee-ia-locale";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
 import { getRegionByDepartement } from "@/content/villes/core";
@@ -62,7 +63,10 @@ export function ZoneCollaborateur({
   const region = lienRegion?.nom ?? null;
   const nomDep = nomDepartement(departement) ?? null;
   const avecCarte = aUnContour(departement);
-  const villes = villesDuDepartement(departement, villeChoisie);
+  const villes = villesUniques(villesDuDepartement(departement, villeChoisie));
+  const villesRegion = zoneRegion ? villesUniques(zoneRegion.villes) : [];
+  // Une ville déjà citée (avec son lien) dans les grandes villes de la région n'est pas répétée dans les communes.
+  const villesPilules = villesUniques(villes, villesRegion);
   return (
     <SectionPersonne id="zone" titre={titre} fond="fond" grille="zg">
       <figure className={avecCarte ? "cz rv cz-carte" : "cz rv"} aria-hidden="true">
@@ -90,18 +94,18 @@ export function ZoneCollaborateur({
         ) : (
           <p className="cit">{phrase}</p>
         )}
-        {villes.length > 0 ? (
+        {villesPilules.length > 0 ? (
           <ul className="zp" aria-label="Communes autour de chez vous">
-            {villes.map((v, i) => (
+            {villesPilules.map((v, i) => (
               <li key={v.nom} className={i >= MAX_VILLES_MOBILE ? "dbl" : undefined}>
                 <span className="pil">{v.nom}</span>
               </li>
             ))}
           </ul>
         ) : null}
-        {zoneRegion && zoneRegion.villes.length > 0 ? (
+        {zoneRegion && villesRegion.length > 0 ? (
           <ul className="zp" aria-label={`Grandes villes de la région ${zoneRegion.regionNom}`}>
-            {zoneRegion.villes.map((v, i) => (
+            {villesRegion.map((v, i) => (
               <li key={v.nom} className={i >= MAX_VILLES_MOBILE ? "dbl" : undefined}>
                 {v.page && v.slug ? (
                   <Link

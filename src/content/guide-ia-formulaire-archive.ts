@@ -114,6 +114,13 @@ export const ARCHIVE_TEXTES_CONSENTEMENT: Readonly<Record<string, TexteArchive>>
     fr: `Le guide vous est envoyé par e-mail. La lettre d'Axion-IA ne vous est envoyée que si vous cochez la case ci-dessus ; désinscription en un clic, à tout moment. ${SUITE_V2_FR}`,
     en: `The guide is sent to you by email. Axion-IA's letter is only sent to you if you tick the box above; one-click unsubscribe, at any time. ${SUITE_V2_EN}`,
   },
+  // 24/12 : seul le nom de marque change (« Axion-IA.com » en entier).
+  "guide-mention-perso-v3-2026-12-24": {
+    formRefs: REFS_MENTION,
+    depuis: "2026-12-24",
+    fr: `Le guide vous est envoyé par e-mail. La lettre d'Axion-IA.com ne vous est envoyée que si vous cochez la case ci-dessus ; désinscription en un clic, à tout moment. ${SUITE_V2_FR}`,
+    en: `The guide is sent to you by email. Axion-IA.com's letter is only sent to you if you tick the box above; one-click unsubscribe, at any time. ${SUITE_V2_EN}`,
+  },
 
   // ── Réinscription d'une personne désabonnée ────────────────────────────────
   // v1 : jamais enregistrée en production (remplacée avant la mise en ligne),
@@ -135,6 +142,13 @@ export const ARCHIVE_TEXTES_CONSENTEMENT: Readonly<Record<string, TexteArchive>>
     depuis: "2026-09-26",
     fr: "Vous aviez quitté la lettre d'Axion-IA. Pour la recevoir à nouveau (1 à 2 e-mails par mois, à chaque nouveauté utile), confirmez d'un clic ; sans ce clic, rien ne change.",
     en: "You had left Axion-IA's letter. To receive it again (1 to 2 emails a month, only when there is something new and useful), confirm with one click; without it, nothing changes.",
+  },
+  // 22/12 : seul le nom de marque change (« Axion-IA.com » en entier).
+  "lettre-reinscription-email-v4-2026-12-22": {
+    formRefs: ["newsletter-reinscription-email"],
+    depuis: "2026-12-22",
+    fr: "Vous aviez quitté la lettre d'Axion-IA.com. Pour la recevoir à nouveau (1 à 2 e-mails par mois, à chaque nouveauté utile), confirmez d'un clic ; sans ce clic, rien ne change.",
+    en: "You had left Axion-IA.com's letter. To receive it again (1 to 2 emails a month, only when there is something new and useful), confirm with one click; without it, nothing changes.",
   },
 };
 

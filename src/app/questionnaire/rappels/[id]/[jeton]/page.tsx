@@ -11,6 +11,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { pageNouvelle } from "@/lib/refonte/choix";
 import { jetonArretRelancesPreauditValide } from "@/server/visio/questionnaire-en-ligne/jeton";
 
 import { Coquille } from "../../../[id]/[jeton]/Coquille";
@@ -20,7 +21,7 @@ import { TEXTES_RAPPELS } from "./textes";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Rappels du questionnaire — Axion-IA",
+  title: "Rappels du questionnaire · Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
@@ -45,6 +46,20 @@ export default async function RappelsPage({ params, searchParams }: PageProps) {
   if (!jetonArretRelancesPreauditValide(id, jeton)) notFound();
   const essai = un(sp["essai"]) === "1";
   const erreur = un(sp["erreur"]);
+
+  // Refonte 2027 : habillage de la maquette « rappels » (éteint = page actuelle, inchangée).
+  if (await pageNouvelle("questionnaire-client", "fr")) {
+    const { Rappels2027 } = await import("./_v2027/Rappels2027");
+    return (
+      <Rappels2027
+        id={id}
+        jeton={jeton}
+        essai={essai}
+        erreur={erreur}
+        fait={un(sp["fait"]) === "1"}
+      />
+    );
+  }
 
   if (un(sp["fait"]) === "1") {
     return (

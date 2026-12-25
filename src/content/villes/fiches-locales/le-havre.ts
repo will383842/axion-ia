@@ -180,7 +180,7 @@ export const FICHE_LE_HAVRE: FicheLocale = {
     },
     {
       q: "Votre équipe se déplace-t-elle dans les communes de l’agglomération havraise ?",
-      a: "Oui : 54 communes composent la communauté urbaine, de Sainte-Adresse à Rogerville, et aucune n’est écartée. Il n’existe pas d’adresse havraise de notre côté : c’est l’équipe qui franchit votre porte. Lieu et date se règlent au cours du Diagnostic IA gratuit de 45 minutes, sans engagement. Le déroulé reste celui proposé partout en France.",
+      a: "Oui : 54 communes composent la communauté urbaine, de Sainte-Adresse à Rogerville, et aucune n’est écartée. Il n’existe pas d’adresse havraise de notre côté : c’est l’équipe qui franchit votre porte. Lieu et date se règlent au cours du premier échange gratuit, sans engagement. Le déroulé reste celui proposé partout en France.",
     },
     {
       q: "Quels établissements publics sont cités pour Le Havre ?",
@@ -192,7 +192,7 @@ export const FICHE_LE_HAVRE: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Le centre du Havre, reconstruit à partir de 1945 sous la direction d’Auguste Perret, est inscrit au patrimoine mondial de l’UNESCO depuis le 15 juillet 2005.",
+          "Le centre du Havre, reconstruit dès 1945 sous la direction d’Auguste Perret, est inscrit au patrimoine mondial de l’UNESCO depuis le 15 juillet 2005.",
         sources: [
           "https://whc.unesco.org/es/list/1181",
           "https://lehavre.fr/sites/default/files/fichier/dossier_candidature_havre_patrimoine_mondial.pdf",

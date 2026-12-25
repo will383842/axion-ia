@@ -5,6 +5,7 @@ const reviewUpdateMany = vi.fn();
 const reviewFindUnique = vi.fn();
 const reviewFindMany = vi.fn();
 const jobUpdate = vi.fn();
+const jobUpdateMany = vi.fn();
 const queueAdd = vi.fn();
 const sentry = vi.fn();
 const activityLog = vi.fn();
@@ -14,16 +15,23 @@ vi.mock("@sentry/nextjs", () => ({ captureException: (...a: unknown[]) => sentry
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: vi.fn(async () => ({ allowed: true, count: 1, remaining: 59, resetAt: 0 })),
 }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma = {
+    factCheckClaim: { findMany: async () => [] },
     reviewQueue: {
       updateMany: (a: unknown) => reviewUpdateMany(a),
       findUnique: (a: unknown) => reviewFindUnique(a),
       findMany: (a: unknown) => reviewFindMany(a),
     },
-    contentGenJob: { update: (a: unknown) => jobUpdate(a) },
-  },
-}));
+    contentGenJob: {
+      update: (a: unknown) => jobUpdate(a),
+      updateMany: (a: unknown) => jobUpdateMany(a),
+    },
+    // La transaction rejoue le rappel sur les mêmes doubles : les écritures restent observables.
+    $transaction: (fn: (tx: unknown) => unknown) => fn(prisma),
+  };
+  return { prisma };
+});
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("bullmq", () => ({
   Queue: vi.fn().mockImplementation(() => ({
@@ -44,6 +52,7 @@ beforeEach(() => {
   reviewUpdateMany.mockResolvedValue({ count: 1 });
   reviewFindUnique.mockResolvedValue({ jobId: "job-1" });
   jobUpdate.mockResolvedValue({});
+  jobUpdateMany.mockResolvedValue({ count: 1 });
   queueAdd.mockResolvedValue({});
 });
 
@@ -61,6 +70,7 @@ describe("promoteToTier1 — compensation gardée", () => {
     reviewUpdateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
     await expect(promoteToTier1("rev-1")).rejects.toThrow("publication_non_enfilee");
     expect(jobUpdate).toHaveBeenCalledTimes(1); // « publishing » seulement, jamais « needs_review »
+    expect(jobUpdateMany).not.toHaveBeenCalled();
     expect(jobUpdate).not.toHaveBeenCalledWith({
       where: { id: "job-1" },
       data: { status: "needs_review" },

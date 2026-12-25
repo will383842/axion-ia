@@ -5,6 +5,6 @@
 export const GRILLE_RESERVEE = {
   titre: "Cette grille est réservée aux apporteurs du réseau",
   texte:
-    "La grille de référence des commissions est consultable depuis le lien personnel que nous adressons à chaque apporteur d'affaires du réseau Axion-IA.",
+    "La grille de référence des commissions est consultable depuis le lien personnel que nous adressons à chaque apporteur d'affaires du réseau Axion-IA.com.",
   lien: "Découvrir le réseau d'apporteurs d'affaires →",
 } as const;

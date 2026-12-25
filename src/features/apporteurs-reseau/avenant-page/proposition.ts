@@ -18,6 +18,8 @@ import {
   AvenantPageErreur,
   creerPropositionPage,
   lireAvenantPage,
+  lireAvenantPageActif,
+  sousVerrouApporteur,
   changerStatutPage,
   type LigneAvenantPage,
 } from "./depot";
@@ -43,8 +45,13 @@ export interface AvenantPageConsoleVue {
   /** `equipe.fenetre_declaration_page` allumé : « Proposer » est possible. */
   fonctionAllumee: boolean;
   eligible: boolean;
-  /** La ligne la plus récente (tout statut), ou `null`. */
+  /** La ligne `demandes-page-v1` la plus récente (tout statut), ou `null`. */
   ligne: LigneAvenantPage | null;
+  /**
+   * L'avenant « option d'appel » (`option-appel-v1`) : `null` ou absent si `equipe.avenant_appel` est éteint
+   * (le bloc est alors rendu exactement comme avant).
+   */
+  appel?: import("./proposition-appel").AvenantAppelConsoleVue | null;
 }
 
 export async function lireAvenantPageConsole(
@@ -56,19 +63,24 @@ export async function lireAvenantPageConsole(
     select: { id: true, statut: true, signatureApporteur: true },
   });
   if (!a) return null;
-  const [fonctionAllumee, eligible, ligne] = await Promise.all([
+  const [fonctionAllumee, eligible, ligne, appel] = await Promise.all([
     interrupteurEquipeActif(CLES_EQUIPE.fenetreDeclarationPage),
     avenantPageEligible(a, maintenant),
     lireAvenantPage(apporteurId),
+    // Import paresseux : `proposition-appel` lit `identiteDeLaSociete` de ce module.
+    import("./proposition-appel")
+      .then((m) => m.lireAvenantAppelConsole(apporteurId, maintenant))
+      .catch(() => null),
   ]);
-  return { fonctionAllumee, eligible, ligne };
+  return { fonctionAllumee, eligible, ligne, ...(appel ? { appel } : {}) };
 }
 
 /** Crée la ligne « propose » (une seule ligne active par apporteur). Aucun e-mail. */
 export async function proposerAvenantPage(
   apporteurId: string,
-  maintenant: Date = new Date(),
+  maintenantImpose?: Date,
 ): Promise<RetourAvenantPage> {
+  const maintenant = maintenantImpose ?? new Date();
   if (!(await interrupteurEquipeActif(CLES_EQUIPE.fenetreDeclarationPage))) {
     return { ok: false, message: MESSAGE_FONCTION_ETEINTE };
   }
@@ -105,14 +117,29 @@ export async function proposerAvenantPage(
     };
   }
   try {
-    await creerPropositionPage({
+    // Ligne active relue et ligne créée dans UNE transaction, à l'instant lu dedans : une ligne `option-appel-v1`
+    // finie avec un préavis encore en cours compte comme active (l'index unique partiel ne la voit pas).
+    const refus = await sousVerrouApporteur(
       apporteurId,
-      texte,
-      texteSha256: sha256Texte(texte),
-      proposeAt: maintenant,
-    });
+      async (tx, instant) => {
+        if (await lireAvenantPageActif(apporteurId, instant, tx)) return true;
+        await creerPropositionPage({
+          apporteurId,
+          texte,
+          texteSha256: sha256Texte(texte),
+          proposeAt: instant,
+          db: tx,
+        });
+        return false;
+      },
+      maintenantImpose,
+    );
+    if (refus) return { ok: false, message: "Un avenant est déjà actif pour cet apporteur." };
   } catch (err) {
-    if (err instanceof AvenantPageErreur && err.code === "deja_actif") {
+    if (
+      (err instanceof AvenantPageErreur && err.code === "deja_actif") ||
+      (err as { code?: unknown } | null)?.code === "P2002"
+    ) {
       return { ok: false, message: "Un avenant est déjà actif pour cet apporteur." };
     }
     throw err;

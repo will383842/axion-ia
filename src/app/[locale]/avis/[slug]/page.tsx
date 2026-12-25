@@ -21,6 +21,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { BadgeCheck, ArrowRight, Quote, MapPin, Building2, Briefcase, Star } from "lucide-react";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
@@ -44,6 +45,7 @@ import {
 } from "@/lib/reviews/dates";
 import { clientSectorLabel } from "@/content/sectors";
 import { AGGREGATE_MIN_COUNT, FACET_MIN_COUNT } from "@/lib/reviews/config";
+import { enPhrase } from "../phrase";
 import { avisPublies } from "@/server/reviews/presence";
 
 interface Props {
@@ -77,6 +79,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const review = await getReviewBySlug(slug);
   if (!review) {
     return { robots: { index: false, follow: false } };
+  }
+  if (await pageNouvelle("avis-fiche", locale)) {
+    const { metaFiche2027 } = await import("../_v2027/meta-2027");
+    return avecApercu("avis-fiche", await metaFiche2027(review));
   }
   const author = reviewAuthorName(review);
   const title = review.title
@@ -124,16 +130,16 @@ export default async function AvisDetailPage({ params }: Props) {
   // Snippet-0 : résumé factuel dérivé UNIQUEMENT des données de l'avis.
   const takeaway = review.title ?? firstSentence(review.comment);
   const answerBody = `${author} attribue la note de ${review.rating}/5 à Axion-IA.com${
-    svc ? ` pour ${svc.libelle.toLowerCase()}` : ""
+    svc ? ` pour ${svc.avecArticle}` : ""
   }${cityLabel ? `, à ${cityLabel}` : ""}. « ${takeaway} »`;
 
   // Phrase « en contexte » : le scope le plus pertinent ayant au moins
   // AGGREGATE_MIN_COUNT (5) avis — pas de note moyenne en dessous.
   const contextPhrase =
     svc && serviceAgg && serviceAgg.reviewCount >= AGGREGATE_MIN_COUNT
-      ? `Axion-IA.com est noté ${fmtNote(serviceAgg.ratingValue)}/5 sur ${serviceAgg.reviewCount} avis pour ${svc.libelle.toLowerCase()}.`
+      ? `Axion-IA.com est noté ${fmtNote(serviceAgg.ratingValue)}/5 sur ${serviceAgg.reviewCount} avis pour ${svc.avecArticle}.`
       : sectorLabel && sectorAgg && sectorAgg.reviewCount >= AGGREGATE_MIN_COUNT
-        ? `Dans le secteur ${sectorLabel.toLowerCase()}, Axion-IA.com affiche ${fmtNote(sectorAgg.ratingValue)}/5 sur ${sectorAgg.reviewCount} avis clients.`
+        ? `Dans le secteur ${enPhrase(sectorLabel)}, Axion-IA.com affiche ${fmtNote(sectorAgg.ratingValue)}/5 sur ${sectorAgg.reviewCount} avis clients.`
         : cityLabel && cityAgg && cityAgg.reviewCount >= AGGREGATE_MIN_COUNT
           ? `À ${cityLabel}, Axion-IA.com affiche ${fmtNote(cityAgg.ratingValue)}/5 sur ${cityAgg.reviewCount} avis clients.`
           : null;
@@ -145,7 +151,7 @@ export default async function AvisDetailPage({ params }: Props) {
     facetLinks.push({
       key: "secteur",
       href: { pathname: "/avis/secteur/[secteur]", params: { secteur: review.clientSector } },
-      label: `Avis ${clientSectorLabel(review.clientSector).toLowerCase()} (${sectorAgg.reviewCount})`,
+      label: `Avis ${enPhrase(clientSectorLabel(review.clientSector))} (${sectorAgg.reviewCount})`,
     });
   }
   if (offreAvis && svc && serviceAgg && serviceAgg.reviewCount >= FACET_MIN_COUNT) {
@@ -155,7 +161,7 @@ export default async function AvisDetailPage({ params }: Props) {
         pathname: "/avis/service/[service]",
         params: { service: slugFacetteOffre(offreAvis) },
       },
-      label: `Avis ${svc.libelle.toLowerCase()} (${serviceAgg.reviewCount})`,
+      label: `Avis ${enPhrase(svc.libelle)} (${serviceAgg.reviewCount})`,
     });
   }
   if (review.citySlug && cityAgg && cityAgg.reviewCount >= FACET_MIN_COUNT) {
@@ -174,6 +180,27 @@ export default async function AvisDetailPage({ params }: Props) {
   }
 
   const showContext = Boolean(contextPhrase) || facetLinks.length > 0;
+
+  if (await pageNouvelle("avis-fiche", locale)) {
+    const { CorpsFiche2027 } = await import("../_v2027/CorpsFiche");
+    // Liens de facettes en chaînes (la page v2027 pose le préfixe de locale elle-même).
+    const lien = (h: (typeof facetLinks)[number]["href"]): string => {
+      if (typeof h === "string") return `/fr${h}`;
+      const params = ("params" in h ? h.params : {}) as Record<string, string>;
+      const chemin = String(h.pathname).replace(/\[(\w+)\]/g, (_, k: string) => params[k] ?? "");
+      return `/fr${chemin}`;
+    };
+    return (
+      <CorpsFiche2027
+        r={review}
+        slug={slug}
+        ville={cityLabel}
+        contexte={contextPhrase}
+        facettes={facetLinks.map((f) => ({ key: f.key, href: lien(f.href), label: f.label }))}
+        similaires={related}
+      />
+    );
+  }
 
   return (
     <>

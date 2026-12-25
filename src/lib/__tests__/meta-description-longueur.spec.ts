@@ -51,9 +51,7 @@ const DETTE: Readonly<Record<string, number>> = {
   "src/app/[locale]/interventions/coaching-decouverte/page.tsx": 233,
   "src/app/[locale]/stack-ia/page.tsx": 190,
   "src/app/[locale]/secteurs/page.tsx": 176,
-  "src/app/[locale]/audit/demande/page.tsx": 190,
-  "src/app/[locale]/interventions/dirigeants/page.tsx": 182,
-  "src/app/[locale]/implementation/par-fonction/page.tsx": 165,
+  "src/app/[locale]/interventions/dirigeants/page.tsx": 169,
   "src/app/[locale]/implementation/par-techno/page.tsx": 164,
 
   // ── Amorçage du périmètre `src/content/**`, 2026-08-27 ───────────────────
@@ -69,7 +67,7 @@ const DETTE: Readonly<Record<string, number>> = {
   // `src/content/**` ne peut dépasser, et aucune de ces sept ne peut empirer.
   // 784 champs sont désormais mesurés là où zéro l'était.
   //
-  // ⚠️ `regions.ts` n'est là QUE pour ses `metaDescEn` (214 car.) : les 18
+  // ⚠️ `regions.ts` n'est là QUE pour ses `metaDescEn` (211 car.) : les 18
   // `metaDescFr` sont rentrées dans les clous le même jour (139-156 car.). Le
   // locale EN étant désactivé (301 vers FR, cf. AGENTS.md), ces descriptions
   // ne sont servies à personne — c'est la moins urgente des sept.
@@ -77,12 +75,9 @@ const DETTE: Readonly<Record<string, number>> = {
   // 2026-09-19 — `recrutement/partenaire-landings.ts` (203) SORT de la dette :
   // ses deux descriptions ont été réécrites (vocabulaire apporteur) et tiennent
   // désormais en 156 caractères. Le cliquet s'est serré, il ne se rouvre pas.
-  "src/content/keywords/i-geo.ts": 250,
-  "src/content/regions.ts": 214,
+  "src/content/regions.ts": 211,
   "src/content/keywords/g4-aeo.ts": 207,
   "src/content/automatisations.ts": 184,
-  "src/content/keywords/g3-implementation-codage.ts": 162,
-  "src/content/keywords/g1-audit.ts": 159,
 };
 
 interface Mesure {

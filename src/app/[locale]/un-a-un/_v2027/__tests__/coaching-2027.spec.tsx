@@ -7,12 +7,14 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { appelsAttendus, liensAppel } from "../../../../../../tests/unit/refonte/outils/appels";
 import { lienResolu } from "../../../../../../tests/unit/refonte/outils/liens";
 import {
   sansCommentaires,
   textesDe,
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { sansLibelleSiege } from "../../../../../../tests/unit/refonte/outils/carte";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
@@ -33,6 +35,7 @@ async function rendu(): Promise<string> {
 }
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -76,8 +79,11 @@ describe("rendu du corps", () => {
     const html = await rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]).replace(/\s+/g, " ");
-    expect(h1.replace(/\s+/g, " ").trim()).toBe(contenu.H1_TEXTE);
-    expect(html).toContain("Coaching IA\u00a0: une");
+    // Le point final suit le mot souligné (un <span> les sépare : le texte extrait y glisse une espace).
+    expect(h1.replace(/\s+/g, " ").replace(/\s+\./g, ".").trim()).toBe(
+      contenu.H1_TEXTE.replace(/\s+/g, " "),
+    );
+    expect(html).toContain("Coaching IA\u00a0: en une");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="coaching"');
     expect(html).not.toContain("<main");
@@ -85,8 +91,11 @@ describe("rendu du corps", () => {
   });
 
   it("le texte rendu ne porte aucune valeur interdite du registre ni interdit propre", async () => {
-    const t = texteDe(await rendu()).replace(/\s+/g, " ");
+    const html = await rendu();
+    // TOUTE la page, carte comprise : seul le libellé du siège, dans la légende, est admis.
+    const t = texteDe(sansLibelleSiege(html)).replace(/\s+/g, " ");
     expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
+    expect(t).not.toMatch(/Grenoble/);
     expect(t).not.toMatch(INTERDITS_PROPRES);
     expect(t).not.toMatch(/outre-mer|étranger|Guadeloupe|Martinique|Guyane|La Réunion|Mayotte/i);
     expect(await rendu()).toContain("cch-cm cch-ici-c");
@@ -108,12 +117,11 @@ describe("rendu du corps", () => {
     expect(t).toContain(PREMIER_CONTACT.slice(0, 30).toLowerCase());
   });
 
-  it("deux boutons d'appel (héros, fin), vers /fr/appel avec l'origine", async () => {
-    const html = await rendu();
-    const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels.filter((a) => a?.includes("coaching-heros"))).toHaveLength(1);
-    expect(appels.filter((a) => a?.includes("coaching-fin"))).toHaveLength(1);
-    for (const a of appels) expect(a).toMatch(/^\/fr\/appel\?depuis=coaching-/);
+  it("trois boutons d'appel (héros, fin, barre du pouce), TOUS mesurés, vers /fr/appel", async () => {
+    // H10 : lien nu ; l'origine part dans l'événement Plausible « Appel clic » (classe du lien).
+    expect(liensAppel(await rendu())).toEqual(
+      appelsAttendus("coaching-heros", "coaching-fin", "coaching-pouce"),
+    );
   });
 
   it("chaque lien interne est une page sur disque ou une redirection ; les régions de l'ancienne page restent liées", async () => {
@@ -183,21 +191,32 @@ describe("rendu du corps", () => {
     expect(contenu.EN_BREF.split(/\s+/).length).toBeLessThanOrEqual(40);
   });
 
-  it("image du héros : dimensions réservées, texte alternatif", async () => {
+  it("image du héros : illustration de la maquette, dimensions réservées, décorative", async () => {
     const html = await rendu();
-    const img = [...html.matchAll(/<img [^>]*>/g)].map((m) => m[0]).find((i) => i.includes("duo"));
+    const img = [...html.matchAll(/<img [^>]*>/g)]
+      .map((m) => m[0])
+      .find((i) => i.includes("carte-coaching-ia"));
     expect(img).toBeDefined();
-    expect(img).toMatch(/width="560"/);
-    expect(img).toMatch(/height="400"/);
-    expect(img).not.toMatch(/alt=""/);
+    expect(img).toMatch(/width="480"/);
+    expect(img).toMatch(/height="320"/);
+    expect(img).toMatch(/alt=""/);
+    expect(html).toMatch(/<figure class="cch-vis" aria-hidden="true">/);
   });
 
-  it("carte : le composant existant, sans outre-mer, avec appel daté", () => {
+  it("carte : celle de l'accueil, une seule, toujours affichée, même sans fiche publiée", async () => {
+    const html = await rendu();
+    expect(html.match(/data-carte-france-unique/g)).toHaveLength(1);
+    expect(html).toContain("data-carte-reference");
+    expect(html).not.toContain('aria-label="Outre-mer"');
     const src = lire("Corps.tsx");
-    expect(src).toContain("<CarteHub");
-    expect(src).toContain('taille="vignette"');
-    expect(src).toContain("outreMer={false}");
-    expect(src).toContain("depuis=coaching-carte");
+    expect(src).toContain('usage="collaborateurs"');
+    // Avec ou sans fiche publiée : les deux cartes de la page sont sans outre-mer.
+    expect(src.match(/<CarteFranceUnique\b/g)).toHaveLength(2);
+    expect(src.match(/^\s+sansOutreMer$|\ssansOutreMer \/>/gm)).toHaveLength(2);
+    // La vignette du hub mesurait 0 × 0 px à 1440 px : elle ne revient pas ici.
+    expect(src).not.toContain("CarteHub");
+    // Lien nu vers la prise de rendez-vous (H10) : plus de paramètre « depuis ».
+    expect(src).not.toMatch(/\/appel\?depuis=/);
   });
 });
 
@@ -220,8 +239,11 @@ describe("feuille de style", () => {
 describe("métadonnées et interrupteur", () => {
   it("titre rendu (avec la marque du gabarit) = fiche, description 120 à 160, mot-clé en tête", () => {
     expect(`${contenu.TITRE_META}${contenu.MARQUE_TITRE}`).toBe(
-      "Coaching IA : dirigeant ou collaborateur · Axion-IA.com",
+      "Coaching IA individuel : dirigeants, cadres · Axion-IA.com",
     );
+    // Refonte GEO lot 3 : « individuel », mot-clé de l'ancienne page, dans le title (60 au plus) et sous le H1.
+    expect(`${contenu.TITRE_META}${contenu.MARQUE_TITRE}`.length).toBeLessThanOrEqual(60);
+    expect(contenu.EN_BREF.startsWith("Le Coaching IA individuel d’Axion-IA.com")).toBe(true);
     expect(contenu.TITRE_META.startsWith("Coaching IA")).toBe(true);
     expect(contenu.DESCRIPTION_META.length).toBeGreaterThanOrEqual(120);
     expect(contenu.DESCRIPTION_META.length).toBeLessThanOrEqual(160);

@@ -1,0 +1,112 @@
+{
+  "id": "OC-02",
+  "requete_principale": "relancer une livraison en retard",
+  "titre_question": "Comment relancer une livraison en retard avec l'IA ?",
+  "meta_description": "Relancer une livraison en retard avec l'IA : un brouillon au fournisseur avec la commande et la date promise. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer un brouillon pour relancer une livraison en retard auprès du fournisseur, avec le numéro de commande, les articles attendus et la date promise. Axion-IA.com met en place cette aide avec les TPE et les PME ; vous relisez et envoyez.",
+  "definition": "Relancer une livraison en retard, c'est demander à un fournisseur une nouvelle date pour une marchandise commandée qui n'est pas arrivée au jour promis.",
+  "intertitres": {
+    "gain": "Une relance prête, avec les bons détails",
+    "demonstration": "Une commande en retard, un brouillon complet",
+    "situation": "Chacun croyait que l'autre appelait",
+    "moyen": "Du suivi des commandes au brouillon",
+    "conditions": "Sans réception notée, risque d'erreur",
+    "validation": "Qui envoie la relance ?",
+    "questions": "Vos questions sur les relances fournisseurs"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA repère la date promise dépassée sans réception notée, rassemble les informations de la commande et rédige un brouillon.",
+  "demonstration": {
+    "entree": [
+      "Jeudi 18 mars. Commande 214 chez Bois Martin : 30 panneaux, promis mardi 16 mars.",
+      "Réception notée : aucun panneau. Aucune relance notée.",
+      "Pose chez le client : lundi 22 mars.",
+      "Suivi de la commande : Julie."
+    ],
+    "traitement": [
+      "Date promise dépassée sans réception : préparer un brouillon.",
+      "Le brouillon va à la personne chargée du suivi.",
+      "Rien ne part sans son clic."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : brouillon de relance au fournisseur Bois Martin",
+      "colonnes": ["Partie du message", "Texte préparé"],
+      "lignes": [
+        ["Objet", "Commande 214 : nouvelle date ?"],
+        ["Rappel", "Bonjour, les 30 panneaux promis le mardi 16 mars ne sont pas arrivés."],
+        [
+          "Demande",
+          "Pouvez-vous nous donner une nouvelle date ? Notre pose est prévue le lundi 22 mars."
+        ],
+        ["Signature", "Merci, Julie"]
+      ]
+    },
+    "lecture": "Le brouillon attend Julie, avec la commande, la date promise et l'échéance de la pose. Julie vérifie la réception à l'atelier, corrige le ton, puis envoie."
+  },
+  "prerequis": [
+    "Des commandes notées au même endroit avec leur date promise.",
+    "Une réception enregistrée dès que la marchandise arrive sur place.",
+    "Une personne désignée pour suivre chaque commande auprès du fournisseur."
+  ],
+  "limites": [
+    "Une livraison arrivée mais non enregistrée peut déclencher un brouillon de relance inutile.",
+    "Une date changée par téléphone et jamais notée rend le message faux aux yeux du fournisseur.",
+    "Un message écrit ne suffit pas quand le chantier s'arrête le jour même : appelez."
+  ],
+  "questions_longues": [
+    {
+      "question": "La relance au fournisseur peut-elle partir toute seule ?",
+      "reponse": "Non, la relance au fournisseur ne part pas seule : elle reste en brouillon jusqu'au clic de la personne chargée du suivi. Celle-ci vérifie la réception, corrige le texte ou l'écarte. Désignez un remplaçant pour les absences, sinon le brouillon peut attendre sans être lu."
+    },
+    {
+      "question": "Que faire si le fournisseur ne répond pas ?",
+      "reponse": "Un fournisseur qui ne répond pas doit être appelé, surtout quand une pose ou une vente dépend de la marchandise. Notez le nom de votre interlocuteur et la date annoncée. Prévenez ensuite votre client si le planning change, et cherchez au besoin une autre source d'approvisionnement."
+    },
+    {
+      "question": "Comment traiter une livraison arrivée seulement en partie ?",
+      "reponse": "Une livraison partielle se note article par article, pour que le brouillon réclame seulement le reste attendu. Contrôlez le bon de livraison avec la marchandise reçue avant d'écrire. Si le fournisseur a annoncé un second envoi, inscrivez sa date : la relance attendra ce nouveau jour."
+    },
+    {
+      "question": "Le brouillon garde-t-il le ton de notre entreprise ?",
+      "reponse": "Le brouillon peut suivre le ton de votre entreprise à partir de quelques messages que vous jugez bons. Précisez vos formules et ce qui ne doit pas être écrit. Vous restez libre d'ajouter un mot personnel pour un fournisseur que vous connaissez depuis longtemps."
+    },
+    {
+      "question": "Et si les commandes sont encore notées sur papier ?",
+      "reponse": "Des commandes notées seulement sur papier ne peuvent pas alimenter le brouillon telles quelles. La mise en place commence alors par un tableau simple : numéro, fournisseur, articles, date promise, personne chargée du suivi et réception. L'équipe le complète à chaque commande puis à chaque arrivée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public retenu : aucune donnée vérifiée ne porte sur l'oubli de relancer une livraison.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Relance fictive : commande 214, attendue le 16 mars, ligne en couleur, et toujours non reçue.",
+    "legende": "Données fictives : la relance attend la relecture de Julie.",
+    "lignes": [
+      ["Commande", "214"],
+      ["Attendue le", "16 mars"],
+      ["État", "Non reçue"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La relance au fournisseur en brouillon, avec la bonne commande",
+    "resume_court": "Chaque relance au fournisseur est préparée en brouillon, avec le numéro de commande et la date promise.",
+    "ce_que_ca_change": "La relance vous attend, prête à relire, avec la commande concernée. Vous n'avez plus à chercher le numéro et la date avant d'écrire au fournisseur.",
+    "situation_depart": "Une livraison devait arriver mardi. Jeudi, personne n'a relancé le fournisseur, car chacun croyait que l'autre s'en chargeait. La pose chez le client approche, les panneaux manquent toujours à l'atelier et l'équipe attend pour commencer.",
+    "moyen": "Le suivi des commandes indique la date promise et la réception. Quand la date passe sans réception, un brouillon reprend le numéro de commande, les articles et cette date, à l'attention de la personne chargée du suivi.",
+    "etapes": [
+      "Vous rassemblez vos messages courants et vos commandes",
+      "Les brouillons sont reliés au suivi des commandes",
+      "La personne chargée du suivi relit le brouillon",
+      "Elle envoie le message au fournisseur d'un clic"
+    ],
+    "validation_humaine": "Rien ne part sans le clic de la personne, qui corrige ou valide.",
+    "formation_associee": "Votre équipe apprend à écrire à ses fournisseurs avec les bonnes informations."
+  }
+}

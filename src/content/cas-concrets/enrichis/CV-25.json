@@ -1,0 +1,108 @@
+{
+  "id": "CV-25",
+  "requete_principale": "réserver une coupe en ligne",
+  "titre_question": "Comment faire réserver une coupe en ligne avec l'IA ?",
+  "meta_description": "Laisser réserver une coupe en ligne avec l'IA quand le salon est fermé : créneaux libres, confirmation, agenda. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider vos clientes à réserver une coupe en ligne, salon fermé : elle propose les créneaux assez longs, confirme le choix et vous prévient, sans attendre votre accord. Axion-IA.com met en place ce service avec les salons ; vous réglez horaires et durées.",
+  "definition": "Réserver une coupe en ligne, c'est choisir soi-même sur internet un horaire libre dans l'agenda du salon, puis recevoir la confirmation du rendez-vous.",
+  "intertitres": {
+    "gain": "Une demande du soir prise en compte",
+    "demonstration": "Samedi matin, deux créneaux assez longs",
+    "situation": "La cliente de 22 h 15",
+    "moyen": "De la demande au rendez-vous inscrit",
+    "conditions": "Quand l'agenda papier dit autre chose",
+    "validation": "Qui fixe les horaires ouverts ?",
+    "questions": "Vos questions sur la réservation au salon"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA lit la demande écrite, propose les horaires assez longs, envoie la confirmation du créneau choisi et vous prévient.",
+  "demonstration": {
+    "entree": [
+      "Mardi 8 septembre 2026, 22 h 15. Cliente : « Une coupe samedi 12 ? »",
+      "Coupe réglée à 30 minutes. Libre samedi : 30 minutes à 9 h 30, 45 à 11 h, 15 à 14 h.",
+      "La cliente choisit 11 h."
+    ],
+    "traitement": [
+      "Seuls les créneaux d'au moins 30 minutes sont proposés.",
+      "Le créneau choisi est inscrit, puis confirmé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : demande de coupe pour samedi 12 septembre",
+      "colonnes": ["Créneau", "Temps libre", "État"],
+      "lignes": [
+        ["9 h 30", "30 minutes", "Proposé"],
+        ["11 h", "45 minutes", "Réservé"],
+        ["14 h", "15 minutes", "Trop court"]
+      ]
+    },
+    "lecture": "La cliente reçoit sa confirmation pour samedi à 11 h le soir même. Vous trouvez le rendez-vous dans l'agenda à l'ouverture ; le créneau de 14 h n'a pas été proposé."
+  },
+  "prerequis": [
+    "Un agenda unique où figurent aussi les rendez-vous pris au téléphone.",
+    "Une durée réglée pour chaque prestation proposée en ligne.",
+    "Des horaires d'ouverture et des congés tenus à jour."
+  ],
+  "limites": [
+    "Si un rendez-vous reste noté sur papier, le même horaire peut être proposé à une autre personne.",
+    "Une coloration ou une demande inhabituelle demande un échange avec vous avant de fixer sa durée.",
+    "Une page de réservation simple, sans IA, peut suffire si vos clientes n'écrivent jamais de message."
+  ],
+  "questions_longues": [
+    {
+      "question": "À quoi sert l'IA pour une réservation de coupe ?",
+      "reponse": "L'IA sert surtout à comprendre une demande écrite librement, comme « samedi matin si possible », et à proposer les horaires qui conviennent. Le bouton de réservation classique fonctionne sans elle. Si vos clientes choisissent directement dans un calendrier, une page simple peut vous suffire."
+    },
+    {
+      "question": "Que se passe-t-il si la demande est inhabituelle ?",
+      "reponse": "Une demande inhabituelle, comme une coiffure de mariage ou une couleur à corriger, n'est pas réservée automatiquement. Elle est mise de côté avec le message de la cliente, et vous la rappelez. Vous choisissez vous-même les prestations qui peuvent être prises en ligne et celles qui demandent un échange."
+    },
+    {
+      "question": "Comment la cliente déplace-t-elle son rendez-vous ?",
+      "reponse": "La cliente peut déplacer son rendez-vous depuis le lien reçu avec la confirmation, si vous ouvrez cette possibilité. L'ancien horaire redevient libre et vous êtes prévenu. Fixez jusqu'à quand un changement est accepté en ligne ; au-delà, demandez-lui simplement d'appeler le salon."
+    },
+    {
+      "question": "Faut-il quitter son logiciel de salon actuel ?",
+      "reponse": "Non, votre logiciel de salon peut rester s'il permet de relier une page de réservation à l'agenda, ce qui se vérifie au départ. Certains proposent déjà cette fonction : il suffit alors de la régler avec soin. Sinon, on étudie avec vous une autre solution d'agenda."
+    },
+    {
+      "question": "Et les rendez-vous pris par téléphone ?",
+      "reponse": "Les rendez-vous pris par téléphone s'inscrivent dans le même agenda, pendant l'appel ou juste après. La page en ligne ne propose alors plus cet horaire. Une saisie remise à plus tard peut conduire à donner le même horaire à deux personnes, surtout les jours chargés : prenez l'habitude de noter aussitôt."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois créneaux fictifs du samedi ; celui de 11 h, réservé, est mis en couleur.",
+    "legende": "Données fictives : la cliente a réservé 11 h.",
+    "lignes": [
+      ["9 h 30", "Proposé"],
+      ["11 h", "Réservé"],
+      ["14 h", "Trop court"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos clientes réservent leur coupe quand le salon est fermé",
+    "resume_court": "La cliente choisit un horaire assez long pour sa coupe, reçoit sa confirmation et vous êtes prévenu.",
+    "ce_que_ca_change": "Une demande du soir peut devenir un rendez-vous sans attendre le lendemain. Pendant une coupe, vous avez moins souvent à décrocher.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "22 h 15. Une cliente veut réserver sa coupe pour samedi. Le salon est fermé, elle essaiera demain. Le lendemain, elle a réservé chez la coiffeuse d'à côté, qui avait un bouton « Réserver » sur sa page. Le créneau reste vide.",
+    "moyen": "La page de réservation est reliée à votre agenda et lit les horaires encore libres. Quand une cliente écrit, seuls les horaires assez longs pour la prestation sont proposés. Son choix est inscrit, confirmé, et vous en êtes prévenu.",
+    "etapes": [
+      "Vous fixez horaires, durées et exceptions",
+      "La page est reliée à votre agenda",
+      "La cliente choisit et reçoit sa confirmation",
+      "Vous consultez les rendez-vous à l'ouverture"
+    ],
+    "validation_humaine": "Vous définissez à l'avance les horaires, les durées et les prestations ouvertes en ligne.",
+    "formation_associee": "Votre équipe apprend à régler les durées, les horaires et les exceptions."
+  },
+  "a_verifier_droit": null
+}

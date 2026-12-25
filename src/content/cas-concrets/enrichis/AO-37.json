@@ -1,0 +1,111 @@
+{
+  "id": "AO-37",
+  "requete_principale": "accueil d'un nouveau salarié",
+  "titre_question": "Comment préparer l'accueil d'un nouveau salarié avec l'IA ?",
+  "meta_description": "Préparer l'accueil d'un nouveau salarié avec l'IA : poste, accès, visite et points de suivi. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer l'accueil d'un nouveau salarié : étapes datées, personne chargée de chacune, rappels et rencontres de suivi jusqu'à six mois. Axion-IA.com met en place ce parcours avec les TPE et les PME ; le responsable l'adapte et tient les rencontres.",
+  "definition": "L'accueil d'un nouveau salarié regroupe la préparation de son poste et de ses accès, sa découverte de l'équipe et les rencontres de suivi des premiers mois.",
+  "intertitres": {
+    "gain": "Un poste prêt à la première heure",
+    "demonstration": "L'arrivée de Nadia, étape par étape",
+    "situation": "Une matinée passée à attendre",
+    "moyen": "Du métier décrit aux rappels envoyés",
+    "conditions": "Quand le parcours reste sur le papier",
+    "validation": "Qui ajuste le parcours ?",
+    "questions": "Vos questions sur l'arrivée d'un nouveau"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA établit la liste des étapes d'après le métier, place les dates, prépare les messages et rappelle à chacun ses tâches non faites.",
+  "demonstration": {
+    "entree": [
+      "Jeudi 3 septembre 2026 : Nadia arrive le lundi 7 septembre.",
+      "Marc : poste et badge attendus le 4 septembre, déjà prêts ; visite et présentation le 7.",
+      "Julie : accès informatiques à ouvrir pour le 4 septembre, pas encore faits.",
+      "Points avec Marc : 7 octobre, 7 décembre et 8 mars."
+    ],
+    "traitement": [
+      "Une tâche non faite la veille de son échéance déclenche un rappel.",
+      "Chaque étape a une personne et une date."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : parcours d'arrivée de Nadia au 3 septembre",
+      "colonnes": ["Étape", "Qui", "Date", "État"],
+      "lignes": [
+        ["Poste et badge", "Marc", "4 septembre", "Prêt"],
+        ["Accès informatiques", "Julie", "4 septembre", "À préparer"],
+        ["Visite et présentation", "Marc", "7 septembre", "Prévues"],
+        ["Point à un mois", "Marc", "7 octobre", "Prévu"],
+        ["Points à trois et six mois", "Marc", "7 décembre, 8 mars", "Prévus"]
+      ]
+    },
+    "lecture": "Ce jeudi, Julie reçoit un rappel : les accès restent à préparer pour le lendemain. Marc voit aussi les rencontres déjà placées jusqu'au mois de mars."
+  },
+  "prerequis": [
+    "La liste des étapes d'arrivée propres à chaque métier recruté.",
+    "Une personne désignée pour chaque tâche, avec un remplaçant.",
+    "La date d'arrivée saisie dès qu'elle est connue."
+  ],
+  "limites": [
+    "Un rappel ignoré ne prépare rien : quelqu'un doit suivre les tâches qui restent ouvertes avant l'arrivée.",
+    "Un parcours trop long décourage l'équipe ; gardez les étapes qui aident vraiment la personne à travailler.",
+    "Le parcours ne traite pas les formalités d'embauche : pour elles, voyez votre conseil habituel."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il un parcours d'accueil différent pour chaque métier ?",
+      "reponse": "Un parcours d'accueil peut partir d'un tronc commun, complété par quelques étapes propres à chaque métier. Commencez par le poste que vous recrutez le plus souvent. Après chaque arrivée, demandez à la nouvelle personne ce qui a manqué, puis corrigez la liste."
+    },
+    {
+      "question": "Que se passe-t-il si la date d'arrivée change ?",
+      "reponse": "Un changement de date d'arrivée se saisit une fois, et les échéances du parcours peuvent alors être recalculées. Vérifiez les rencontres qui tombent un jour fermé ou pendant une absence. Prévenez les personnes concernées, surtout celles qui ont déjà commandé du matériel."
+    },
+    {
+      "question": "Comment savoir si la personne arrivée se sent à l'aise ?",
+      "reponse": "Les rencontres de suivi sont le bon moment pour savoir comment la personne vit ses débuts. Préparez quelques questions simples sur ses tâches, ses outils et ses interlocuteurs. Le responsable les pose en face à face, écoute la réponse et convient de la suite."
+    },
+    {
+      "question": "L'IA rédige-t-elle les messages de bienvenue ?",
+      "reponse": "L'IA peut préparer les messages de bienvenue à partir de vos informations : jour, horaire, lieu et personne qui accueille. Vous relisez le modèle et ajustez le ton avant son premier usage. Un mot personnel du responsable reste utile, en plus du message préparé."
+    },
+    {
+      "question": "Une petite équipe a-t-elle besoin d'un parcours écrit ?",
+      "reponse": "Une petite équipe peut avoir besoin d'un parcours écrit justement parce que chacun fait plusieurs choses à la fois. Quelques lignes suffisent : quoi préparer, qui s'en charge et pour quand. La liste évite de tout reconstituer de mémoire à chaque nouvelle arrivée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois étapes fictives de l'arrivée de Nadia ; les accès à préparer sont mis en couleur.",
+    "legende": "Données fictives : les accès restent à préparer avant l'arrivée.",
+    "lignes": [
+      ["Poste et badge", "Prêt"],
+      ["Accès", "À préparer"],
+      ["Visite", "Prévue"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le parcours d'arrivée d'une nouvelle recrue, jusqu'à six mois",
+    "resume_court": "Poste, accès, visite et points de suivi sont notés avec une personne et une date, et les rappels sont préparés.",
+    "ce_que_ca_change": "La personne qui arrive trouve un programme, et chacun sait ce qu'il doit préparer. Le responsable garde les rencontres de suivi sous les yeux.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Un nouveau salarié arrive lundi et rien n'est prêt : ni poste, ni badge, ni accès. Sa première matinée se passe à attendre. Les semaines suivantes, la visite des locaux, la présentation de l'équipe et les rencontres de suivi sont oubliées.",
+    "moyen": "Vous décrivez les étapes du métier. Dès que la date d'arrivée est saisie, chaque tâche reçoit une personne et une échéance. Les messages de bienvenue sont préparés, et un rappel part avant l'échéance si la tâche n'est pas faite.",
+    "etapes": [
+      "Le responsable décrit les étapes",
+      "Le parcours est réglé avec vous",
+      "L'équipe prépare poste et accès",
+      "Le responsable tient les rencontres"
+    ],
+    "validation_humaine": "Le responsable adapte le parcours et tient les rencontres.",
+    "formation_associee": "Votre équipe apprend à organiser les premiers mois d'une arrivée."
+  },
+  "a_verifier_droit": null
+}

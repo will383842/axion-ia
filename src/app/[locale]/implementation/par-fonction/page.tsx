@@ -14,6 +14,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, type Locale } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Cta } from "@/components/marketing/Cta";
 import { CaseStudyCard } from "@/components/marketing/CaseStudyCard";
@@ -32,6 +33,10 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
+  if (await pageNouvelle("mise-en-place-index", locale)) {
+    const { metaIndex2027 } = await import("../_v2027/meta-briques-2027");
+    return avecApercu("mise-en-place-index", await metaIndex2027("fonction"));
+  }
   if (!hasLocale(routing.locales, locale)) return {};
   return buildProductMetadata({
     locale,
@@ -43,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description:
       locale === "fr"
         ? "Service client, ventes, marketing, administratif, RH, pilotage. Voici ce que l’IA peut faire à votre place, fonction par fonction. Sur devis écrit."
-        : "AI automation by business function: customer service, sales & prospecting, marketing, operations, finance, HR… What we install for you, fixed price, no subscription.",
+        : "AI automation by business function: customer service, sales & prospecting, marketing, operations, finance, HR… What we install for you, fixed price.",
     alternates: {
       fr: "/implementation/par-fonction",
       en: "/implementation/by-function",
@@ -53,6 +58,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ImplementationByFunctionPage({ params }: Props) {
   const { locale } = await params;
+  if (await pageNouvelle("mise-en-place-index", locale)) {
+    setRequestLocale(locale);
+    const { CorpsParFonction2027 } = await import("./_v2027/Corps");
+    return <CorpsParFonction2027 />;
+  }
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const loc = locale as Locale;
@@ -101,7 +111,7 @@ export default async function ImplementationByFunctionPage({ params }: Props) {
         description={
           isFr
             ? "Chaque fonction de l’entreprise a ses tâches qui se répètent. Cette page présente, fonction par fonction, ce que nous installons avec l’IA : service client, ventes et prospection, marketing, administratif, ressources humaines, pilotage des données, métiers de production, communication interne. Choisissez la vôtre, ou décrivez-nous votre besoin : nous vous orientons."
-            : "You think in terms of business functions (customer service, sales, marketing, operations…)? Here is, function by function, what we install for you — fixed price, no subscription."
+            : "You think in terms of business functions (customer service, sales, marketing, operations…)? Here is, function by function, what we install for you — fixed price."
         }
       />
 

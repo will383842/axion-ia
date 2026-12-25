@@ -1,18 +1,12 @@
 /**
  * Bloc « Examen avant mise en ligne » (RED-4h) : ce que la relecture automatique a dit de la page, en lecture,
  * plus le bouton « Relancer l'examen ». Composant SERVEUR, formulaires natifs, aucun JavaScript client.
- * Posé juste au-dessus de « Visible par Google ? », donc avant le bouton de mise en ligne.
- *
- * Le formulaire « Publier quand même » n'est rendu que pour une personne autorisée et seulement pour « à refaire »,
- * « non rendu » et « périmé » : jamais pour « bloquée ». Le serveur revérifie tout au clic.
+ * Posé juste au-dessus de « Visible par Google ? », donc avant le bouton de mise en ligne. Il CONSEILLE et ne
+ * bloque pas : les protections de la personne sont vérifiées au clic, par le serveur.
  */
 import type { ReactNode } from "react";
 
-import {
-  publierQuandMemeAction,
-  relancerExamenAction,
-  retenirEtPublierAction,
-} from "@/server/actions/equipe/examen";
+import { relancerExamenAction, retenirEtPublierAction } from "@/server/actions/equipe/examen";
 import { estCodeRaison, phraseDeRaison } from "@/server/equipe/examen/libelles";
 import {
   nombreDePropositions,
@@ -50,19 +44,6 @@ export function consigneNonRendu(motif: string | null): string {
     return "Relancer maintenant ne changera rien : prévenez le dirigeant.";
   }
   return "Cliquez sur « Relancer l'examen ». Si cela échoue encore, prévenez le dirigeant.";
-}
-
-/**
- * Ce que lit une personne qui ne peut pas forcer, sous l'avis. Une seule consigne, jamais deux contraires :
- * « reprenez la page » n'a de sens que pour « à refaire » et « périmé » ; pour un « non rendu » la page n'est
- * pas en cause ; et sous un plafond, relancer ne change rien (cf. `consigneNonRendu`).
- */
-export function complementSansForcage(etat: EtatExamen): string {
-  const debut = "Seul le dirigeant peut mettre en ligne une page que la relecture déconseille.";
-  const demande = "demandez au dirigeant de la mettre en ligne";
-  // « Non rendu » : la consigne de relance est déjà dite plus haut ; ici, seulement la demande au dirigeant.
-  if (etat === "non_rendu") return `${debut} Pour vous : ${demande}.`;
-  return `${debut} Pour vous : reprenez la page, puis cliquez sur « Relancer l'examen », ou ${demande}.`;
 }
 
 const RESULTATS: Record<string, string> = {
@@ -105,7 +86,46 @@ const AVEC_RELANCE: ReadonlySet<EtatExamen> = new Set([
   "non_rendu",
   "perime",
 ]);
-const AVEC_FORCAGE: ReadonlySet<EtatExamen> = new Set(["a_refaire", "non_rendu", "perime"]);
+
+/** Codes de l'étage 0 qui sont des protections de la personne : avec eux, la mise en ligne est refusée. */
+const PROTECTIONS: ReadonlySet<string> = new Set([
+  "accord_publication",
+  "apercu_en_cours",
+  "consentement_image",
+  "refus_page",
+  "retrait_effacement",
+  "siren",
+  "coordonnee",
+]);
+
+function uneProtectionBloque(examen: ExamenLu | null): boolean {
+  if (examen?.verdict !== "bloquee" || !Array.isArray(examen.codesGardes)) return false;
+  return examen.codesGardes.some((c) => typeof c === "string" && PROTECTIONS.has(c));
+}
+
+/** Photo qui retient la mise en ligne, et l'écran où l'on est. */
+export interface PhotoEnAttente {
+  /** Une autre photo a été demandée à la personne. */
+  readonly aRefaire: boolean;
+  /** Écran « À valider » (seul à porter la validation de la photo), sinon page d'une fiche. */
+  readonly surAValider: boolean;
+}
+
+const PHOTO_A_REFAIRE =
+  "Vous avez demandé une autre photo : la mise en ligne attend la nouvelle, ou votre validation.";
+const PHOTO_HORS_FILE =
+  "La photo se valide depuis l'écran « À valider », liste « Photos à examiner ».";
+
+/** Ce qu'on dit à la place des conseils quand la photo retient la mise en ligne ; `null` : rien de particulier. */
+function phrasePhoto(photo: PhotoEnAttente | undefined): string | null {
+  if (!photo || (!photo.aRefaire && photo.surAValider)) return null;
+  if (!photo.aRefaire) return `La photo n'est pas encore validée. ${PHOTO_HORS_FILE}`;
+  return photo.surAValider ? PHOTO_A_REFAIRE : `${PHOTO_A_REFAIRE} ${PHOTO_HORS_FILE}`;
+}
+
+/** `retour` = adresse de la fiche : la file des photos est à côté. */
+const adresseDesPhotos = (retour: string): string =>
+  `${retour.replace(/\/[^/]+$/, "")}/a-valider?file=photos-a-valider`;
 
 function Pastille({ libelle }: { libelle: string }) {
   // Forme ronde + libellé : jamais la couleur seule.
@@ -121,55 +141,14 @@ function pluriel(n: number, un: string, plusieurs: string): string {
   return `${n} ${n > 1 ? plusieurs : un}`;
 }
 
-/** « Publier quand même » : formulaire natif, réservé aux personnes autorisées (posé par `ExamenPage`). */
-function BlocForcage({
-  memberId,
-  retour,
-  examenId,
-}: {
-  memberId: string;
-  retour: string;
-  examenId: string;
-}) {
-  return (
-    <form action={publierQuandMemeAction} className="space-y-2" aria-label="Publier quand même">
-      <input type="hidden" name="memberId" value={memberId} />
-      <input type="hidden" name="examenId" value={examenId} />
-      <input type="hidden" name="retour" value={retour} />
-      <h4 className="font-semibold">Publier quand même</h4>
-      <p>
-        Les interdits (accord, consentement à l&apos;image, refus ou retrait de la personne, numéros
-        d&apos;entreprise, coordonnées, mots interdits) restent vérifiés au moment du clic.
-      </p>
-      <label className="block">
-        Motif (obligatoire, 20 caractères au moins)
-        <textarea
-          name="motif"
-          required
-          minLength={20}
-          maxLength={500}
-          rows={3}
-          className="block w-full border"
-        />
-      </label>
-      <label className="block">
-        <input type="checkbox" name="lu" required /> J&apos;ai lu les raisons de la relecture
-      </label>
-      <button type="submit" className="bg-terracotta px-3 py-1 text-sm text-white">
-        Publier quand même
-      </button>
-    </form>
-  );
-}
-
 export function ExamenPage({
   memberId,
   retour,
   etat,
   examen,
   raisons,
-  peutForcer,
   resultat,
+  photo,
 }: {
   memberId: string;
   /** Chemin relatif de la console où revenir après l'action. */
@@ -177,17 +156,23 @@ export function ExamenPage({
   etat: EtatExamen;
   examen: ExamenLu | null;
   raisons: readonly RaisonAffichee[];
-  /** Vrai si l'administrateur connecté peut publier malgré l'avis (réglage `equipe.publication_forcee.autorises`). */
-  peutForcer: boolean;
   /** Valeur de `?examen=` après une action. */
   resultat?: string | undefined;
+  photo?: PhotoEnAttente | undefined;
 }) {
   const n = nombreDePropositions(examen?.propositions);
   const date = examen ? jjmmHhmm(examen.termineLe ?? examen.creeLe) : "";
+  const attentePhoto = phrasePhoto(photo);
+  // La phrase de l'étage 0 cite « Valider et mettre en ligne » : remplacée par `attentePhoto`.
+  const affichees = attentePhoto ? raisons.filter((r) => r.code !== "photo_a_valider") : raisons;
+  const message =
+    attentePhoto && resultat === "garde-photo_a_valider"
+      ? "Mise en ligne impossible."
+      : messageDeResultat(resultat);
   const liste =
-    raisons.length > 0 ? (
+    affichees.length > 0 ? (
       <ul className="list-disc pl-5">
-        {raisons.map((r) => (
+        {affichees.map((r) => (
           <li key={r.code + r.phrase}>{r.phrase}</li>
         ))}
       </ul>
@@ -244,7 +229,7 @@ export function ExamenPage({
       ligne = (
         <>
           <p>
-            <Pastille libelle="Bloquée" /> — Mise en ligne impossible :
+            <Pastille libelle="À vérifier" /> — La relecture automatique signale :
           </p>
           {liste}
         </>
@@ -278,21 +263,22 @@ export function ExamenPage({
       </p>
     ) : null;
 
-  const reserve =
-    AVEC_FORCAGE.has(etat) &&
-    (peutForcer ? (
-      examen ? (
-        <BlocForcage memberId={memberId} retour={retour} examenId={examen.id} />
-      ) : null
-    ) : (
-      <p>{complementSansForcage(etat)}</p>
-    ));
-
   return (
     <section aria-label="Examen avant mise en ligne" className="space-y-2">
       {etat === "en_cours" ? <meta httpEquiv="refresh" content="10" /> : null}
       <h3 className="font-semibold">Examen avant mise en ligne</h3>
-      {messageDeResultat(resultat) ? <p role="status">{messageDeResultat(resultat)}</p> : null}
+      {attentePhoto ? <p>{attentePhoto}</p> : null}
+      {photo && !photo.surAValider ? (
+        <p>
+          <a className="underline" href={adresseDesPhotos(retour)}>
+            Ouvrir « Photos à examiner »
+          </a>
+        </p>
+      ) : null}
+      {!attentePhoto && etat !== "eteint" && !uneProtectionBloque(examen) ? (
+        <p>Conseils de relecture : ils n&apos;empêchent pas la mise en ligne.</p>
+      ) : null}
+      {message ? <p role="status">{message}</p> : null}
       {ligne}
       {detail}
       {AVEC_RELANCE.has(etat) ? (
@@ -313,7 +299,6 @@ export function ExamenPage({
           </button>
         </form>
       ) : null}
-      {reserve || null}
     </section>
   );
 }

@@ -1,0 +1,110 @@
+{
+  "id": "ME-34",
+  "requete_principale": "coût des arrêts machine",
+  "titre_question": "Comment chiffrer le coût des arrêts machine avec l'IA ?",
+  "meta_description": "Chiffrer le coût des arrêts machine avec l'IA : minutes perdues et pièces jetées classées par cause. Exemple d'atelier fictif et limites.",
+  "reponse_directe": "L'IA peut estimer le coût des arrêts machine et des pièces jetées à partir des causes notées par les opérateurs. Axion-IA.com met en place ce relevé pour les TPE et les PME ; vous vérifiez les causes et choisissez l'action avec l'équipe.",
+  "definition": "Le coût des arrêts machine est l'estimation en euros du temps d'atelier immobilisé, à laquelle s'ajoute la matière des pièces jetées pour la même cause.",
+  "intertitres": {
+    "gain": "Réparer d'abord ce qui pèse le plus",
+    "demonstration": "L'arrêt le plus long n'est pas premier",
+    "situation": "De la matière dont on perd la trace",
+    "moyen": "De la cause notée au classement",
+    "conditions": "Quand le classement trompe l'atelier",
+    "validation": "Qui choisit la cause à traiter ?",
+    "questions": "Vos questions sur arrêts et rebuts"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA transcrit les causes dites à voix haute, les range par famille, chiffre chaque cause avec vos tarifs et prépare la page hebdomadaire.",
+  "demonstration": {
+    "entree": [
+      "Une minute d'atelier : 2 € HT. Matière d'une pièce : 12 € HT.",
+      "Relevé de la semaine, attente de matière : 65 minutes, aucune pièce jetée.",
+      "Réglage : 30 minutes et 6 pièces. Outil usé : 20 minutes et 9 pièces.",
+      "Bourrage : 25 minutes, aucune pièce jetée."
+    ],
+    "traitement": [
+      "Coût = minutes × 2 € + pièces jetées × 12 €.",
+      "Les causes sont classées de la plus coûteuse à la moins coûteuse."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : coût par cause sur une semaine",
+      "colonnes": ["Cause", "Minutes", "Pièces jetées", "Coût HT"],
+      "lignes": [
+        ["Outil usé", "20", "9", "148 €"],
+        ["Réglage", "30", "6", "132 €"],
+        ["Attente matière", "65", "0", "130 €"],
+        ["Bourrage", "25", "0", "50 €"]
+      ]
+    },
+    "lecture": "L'outil usé coûte le plus, 148 € HT, alors que son arrêt est le plus court. Sur un total de 460 € HT, l'atelier peut commencer par le suivi des outils."
+  },
+  "prerequis": [
+    "Une courte liste de causes choisie avec les opérateurs.",
+    "Un coût de la minute d'atelier, même estimé au départ.",
+    "Le prix matière des pièces les plus souvent fabriquées."
+  ],
+  "limites": [
+    "Un arrêt que personne ne note disparaît du classement, même s'il revient plusieurs fois par jour.",
+    "Le coût reste une estimation : il dépend du tarif à la minute et du prix matière choisis.",
+    "Une cause trop large, comme « panne », ne dit pas quoi réparer en premier dans l'atelier."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il installer des capteurs sur les machines ?",
+      "reponse": "Les capteurs sur les machines ne sont pas nécessaires pour commencer. L'opérateur touche une cause sur une tablette ou la dit à voix haute, puis indique la durée et les pièces jetées. Un relevé automatique peut s'étudier plus tard, si la saisie à la main montre ses limites."
+    },
+    {
+      "question": "Comment présenter la saisie à l'équipe d'atelier ?",
+      "reponse": "La saisie se présente comme un relevé des machines et des causes, pas comme une note donnée aux personnes. Choisissez la liste des causes avec les opérateurs, montrez-leur la page hebdomadaire et dites quelle action elle déclenche. Une saisie jugée inutile s'arrête vite."
+    },
+    {
+      "question": "Les montants affichés sont-ils exacts ?",
+      "reponse": "Les montants affichés sont des estimations, calculées avec votre coût à la minute et vos prix de matière. Ils servent à comparer les causes entre elles, pas à tenir votre comptabilité. Pour établir un coût de revient complet, voyez avec votre expert-comptable ce qu'il faut ajouter."
+    },
+    {
+      "question": "Combien de causes proposer sur la tablette ?",
+      "reponse": "Cinq ou six causes suffisent souvent pour commencer, car une liste courte se saisit mieux qu'un long catalogue. Commencez par celles que l'atelier cite spontanément, plus une ligne « autre » à préciser à voix haute. Relisez cette ligne chaque semaine : une raison qui revient souvent mérite son propre bouton."
+    },
+    {
+      "question": "Comment savoir si l'action choisie a servi ?",
+      "reponse": "L'effet d'une action se lit en comparant la même cause d'une semaine à l'autre, avec les mêmes tarifs. Tenez compte du volume fabriqué : une semaine calme peut compter moins d'arrêts. Plusieurs semaines sont préférables à une seule avant de conclure ou de changer de priorité."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif des coûts ; l'outil usé, à 148 euros, est mis en couleur.",
+    "legende": "Données fictives : l'arrêt le plus long n'est pas le plus coûteux.",
+    "lignes": [
+      ["Outil usé", "148 € HT"],
+      ["Réglage", "132 € HT"],
+      ["Attente matière", "130 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos arrêts et pièces jetées classés selon leur coût",
+    "resume_court": "Chaque arrêt ou pièce ratée est noté à l'atelier, puis les causes sont classées chaque semaine selon leur coût estimé.",
+    "ce_que_ca_change": "Le choix de la prochaine réparation s'appuie sur un montant par cause, et non sur le seul souvenir de l'arrêt le plus bruyant ou le plus récent.",
+    "ligne_des_comptes": "Marge",
+    "situation_depart": "La machine s'est encore arrêtée mardi. L'opérateur l'a relancée sans rien noter. En fin de mois, la matière achetée ne correspond pas aux pièces vendues, et personne à l'atelier ne sait dire où est passée la différence entre les deux.",
+    "moyen": "À chaque arrêt ou pièce ratée, l'opérateur choisit une cause sur tablette ou la dit à voix haute, puis indique la durée et les pièces jetées. Vos tarifs transforment minutes et pièces en euros. Une page hebdomadaire classe les causes.",
+    "etapes": [
+      "Vous listez les causes avec les opérateurs",
+      "La tablette et vos tarifs sont réglés ensemble",
+      "L'opérateur note cause, durée et pièces jetées",
+      "Vous choisissez l'action à partir du classement"
+    ],
+    "validation_humaine": "Le responsable d'atelier vérifie les causes avec les opérateurs et choisit l'action à mener.",
+    "formation_associee": "Votre équipe apprend à noter un arrêt et à lire le classement."
+  },
+  "a_verifier_droit": null
+}

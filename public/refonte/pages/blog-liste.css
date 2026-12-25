@@ -1,0 +1,53 @@
+/*
+ * Page liste du blog (/fr/blog) : finition D, 22/12/2026. Feuille à part, liée par le seul hub : `blog.css` est partagée
+ * avec le gabarit d'article et tient un plafond de poids (10 Ko gzip, tests/unit/refonte/blog.spec.tsx).
+ *
+ * Grille des derniers articles en sous-grille (subgrid) : sur une même ligne, rubrique, titre, chapô et date de chaque
+ * carte s'alignent, que le titre tienne sur une ou deux lignes. Au téléphone la grille est un défilement : rien ne change.
+ */
+@media (min-width: 768px) {
+  .p27 .bgp #derniers .b-grille {
+    row-gap: var(--s-7);
+  }
+  .p27 .bgp #derniers .b-grille > li {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 5;
+    row-gap: var(--s-3);
+  }
+  .p27 .bgp #derniers .b-card {
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    row-gap: var(--s-3);
+  }
+  .p27 .bgp #derniers .b-card .b-txt {
+    grid-row: 2 / -1;
+    grid-template-rows: subgrid;
+    row-gap: 8px;
+  }
+  .p27 .bgp #derniers .b-card .b-kick {
+    grid-row: 1;
+  }
+  .p27 .bgp #derniers .b-card .b-ct {
+    grid-row: 2;
+    align-self: start;
+  }
+  .p27 .bgp #derniers .b-card .b-chapo {
+    grid-row: 3;
+  }
+  .p27 .bgp #derniers .b-card .b-meta {
+    grid-row: 4;
+  }
+}
+
+/* Carte visée au clavier : même relief que le survol (le lien du titre couvre toute la carte). */
+.p27 .bgp #derniers .b-card:has(a:focus-visible) .b-img {
+  transform: translateY(-3px);
+  box-shadow: var(--ombre-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .p27 .bgp #derniers .b-card:hover .b-img,
+  .p27 .bgp #derniers .b-card:has(a:focus-visible) .b-img {
+    transform: none;
+  }
+}

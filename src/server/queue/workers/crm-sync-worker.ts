@@ -29,6 +29,12 @@ import { alertCrmSync, CRM_SYNC_BACKLOG_THRESHOLD } from "@/server/crm-sync/aler
 import { isCrmSyncEnabled } from "@/server/crm-sync/config";
 import { balayerDossiersClients } from "@/server/crm-sync/dossier-client";
 import { emitOutboxRow } from "@/server/crm-sync/emit";
+import { balayerAbstentionsReseau } from "@/server/crm-sync/reseau-abstention";
+import { balayerReseauApporteurs } from "@/server/crm-sync/reseau-apporteur";
+import { balayerDeclarationsReseau } from "@/server/crm-sync/reseau-declaration";
+import { balayerHistoriqueReseau } from "@/server/crm-sync/reseau-historique";
+import { balayerIndicateursReseau } from "@/server/crm-sync/reseau-indicateurs";
+import { balayerDementisReseau } from "@/server/crm-sync/reseau-dementi";
 import { runCrmSyncReconciliation } from "@/server/crm-sync/reconcile";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 
@@ -43,8 +49,12 @@ export const CRM_SYNC_QUEUE_NAME = "crm-sync";
  * qui ont changé (synchro automatique console → CRM). Un ANCIEN worker qui
  * recevrait ce type (fenêtre app/worker) le traite comme un balayage de
  * l'outbox : sans `outboxId`, il tombe dans la branche `sweep`. Inoffensif.
+ *
+ * `reseau` (V2-24) : la photo des apporteurs contresignés, puis les déclarations d'entreprise
+ * puis les indicateurs, les démentis et la liste « ne pas démarcher » (tous éteints par défaut,
+ * sauf la photo qui a son propre drapeau). Même repli pour un ancien worker.
  */
-export type CrmSyncJobType = "emit" | "sweep" | "reconcile" | "dossiers";
+export type CrmSyncJobType = "emit" | "sweep" | "reconcile" | "dossiers" | "reseau";
 
 export interface CrmSyncJobData {
   readonly type?: CrmSyncJobType;
@@ -138,6 +148,67 @@ async function processJob(job: Job<CrmSyncJobData>): Promise<void> {
     if (res.emis > 0 || res.erreurs > 0) {
       console.warn(
         `[crm-sync] dossiers clients : ${res.emis} émis, ${res.erreurs} erreur(s) sur ${res.lus} relus`,
+      );
+    }
+    return;
+  }
+
+  if (job.data.type === "reseau") {
+    const res = await balayerReseauApporteurs(new Date());
+    // Compteurs et codes seulement.
+    if (res.envoyes > 0 || res.anomalies > 0 || res.arret !== null) {
+      console.warn(
+        `[crm-reseau] ${res.acquittes} acquitté(s) sur ${res.envoyes} envoi(s), ` +
+          `${res.ignores} ignoré(s), ${res.refus} refus, ${res.anomalies} anomalie(s), ` +
+          `arrêt ${res.arret ?? "aucun"}`,
+      );
+    }
+    // APRÈS la photo et les suspensions, qu'elles ne bloquent donc jamais. Ne lève pas.
+    const dec = await balayerDeclarationsReseau(new Date());
+    if (dec.envoyes > 0 || dec.anomalies > 0 || dec.enAttente > 0 || dec.arret !== null) {
+      console.warn(
+        `[crm-reseau] déclarations : ${dec.acquittes} acquittée(s) sur ${dec.envoyes} envoi(s), ` +
+          `${dec.refus} refus, ${dec.conflits} conflit(s), ${dec.inactifs} apporteur(s) inactif(s), ` +
+          `${dec.anomalies} anomalie(s), ` +
+          `${dec.enAttente} en attente de la prise de contact, ` +
+          `arrêt ${dec.arret ?? "aucun"}`,
+      );
+    }
+    // Ne lève pas.
+    const ind = await balayerIndicateursReseau(new Date());
+    if (ind.envoyes > 0 || ind.anomalies > 0 || ind.arret !== null) {
+      console.warn(
+        `[crm-reseau] indicateurs : ${ind.acquittes} acquitté(s) sur ${ind.envoyes} envoi(s), ` +
+          `${ind.ignores} ignoré(s), ${ind.inconnus} réponse(s) inconnue(s), ` +
+          `${ind.refus} refus, ${ind.conflits} conflit(s), ${ind.anomalies} anomalie(s), ` +
+          `arrêt ${ind.arret ?? "aucun"}`,
+      );
+    }
+    // Ne lève pas.
+    const dem = await balayerDementisReseau(new Date());
+    if (dem.envoyes > 0 || dem.expires > 0 || dem.anomalies > 0 || dem.arret !== null) {
+      console.warn(
+        `[crm-reseau] démentis : ${dem.acquittes} acquitté(s) sur ${dem.envoyes} envoi(s), ` +
+          `${dem.figes} figé(s), ${dem.expires} expiré(s), ${dem.enAttente} en attente, ` +
+          `${dem.inattendus} réponse(s) inattendue(s), ${dem.anomalies} anomalie(s), ` +
+          `${dem.bloques} bloqué(s), ` +
+          `arrêt ${dem.arret ?? "aucun"}`,
+      );
+    }
+    // Ne lève pas.
+    const abs = await balayerAbstentionsReseau(new Date());
+    if (abs.envoyes > 0 || abs.ecartees > 0 || abs.arret !== null) {
+      console.warn(
+        `[crm-reseau] ne pas démarcher : ${abs.acquittes} lot(s) acquitté(s) sur ${abs.envoyes}, ` +
+          `${abs.refus} refus, ${abs.ecartees} ligne(s) écartée(s), arrêt ${abs.arret ?? "aucun"}`,
+      );
+    }
+    // En dernier. Ne lève pas. Les lignes partent ensuite par le balayage de l'outbox.
+    const his = await balayerHistoriqueReseau(new Date());
+    if (his.ecrites > 0 || his.arret !== null) {
+      console.warn(
+        `[crm-reseau] historique : ${his.ecrites} ligne(s) mise(s) en file, ` +
+          `arrêt ${his.arret ?? "aucun"}`,
       );
     }
     return;

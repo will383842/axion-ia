@@ -24,6 +24,7 @@ const captureWorkerErrorMock = vi.fn();
 // Capture le processor injecté dans le Worker BullMQ.
 const capturedProcessor: { fn: ((job: Job) => Promise<unknown>) | null } = { fn: null };
 let capturedWorkerName: string | null = null;
+let capturedWorkerOpts: { maxStartedAttempts?: number } | null = null;
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -62,8 +63,9 @@ vi.mock("@/server/notifications", () => ({
 
 vi.mock("bullmq", () => ({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  Worker: vi.fn().mockImplementation((name: string, fn: any) => {
+  Worker: vi.fn().mockImplementation((name: string, fn: any, opts: any) => {
     capturedWorkerName = name;
+    capturedWorkerOpts = opts;
     capturedProcessor.fn = fn;
     return { on: vi.fn(), close: vi.fn().mockResolvedValue(undefined) };
   }),
@@ -185,6 +187,10 @@ describe("embeddings-backfill-worker", () => {
     expect(openaiCall?.dimensions).toBe(1536);
     expect(openaiCall?.input).toHaveLength(3);
 
+    // Corps tronqué côté SQL : jamais le texte entier chargé en mémoire.
+    const sql = String(queryRawUnsafeMock.mock.calls[0]?.[0]);
+    expect(sql).toContain("LEFT(COALESCE(NULLIF(t.body_text, ''), t.body), 6000)");
+
     // 3 écritures DB executeRaw
     expect(executeRawMock).toHaveBeenCalledTimes(3);
 
@@ -304,5 +310,9 @@ describe("embeddings-backfill-worker", () => {
   it("T6: nom de worker enregistré correctement via EMBEDDINGS_BACKFILL_QUEUE", () => {
     expect(capturedWorkerName).toBe(EMBEDDINGS_BACKFILL_QUEUE);
     expect(capturedWorkerName).toBe("embeddings-backfill");
+  });
+
+  it("T7: maxStartedAttempts: 3 posé (un cron rejoué sans fin échoue avant le traitement)", () => {
+    expect(capturedWorkerOpts?.maxStartedAttempts).toBe(3);
   });
 });

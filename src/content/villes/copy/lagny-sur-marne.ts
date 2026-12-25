@@ -31,8 +31,8 @@ export const LAGNY_SUR_MARNE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Lagny-sur-Marne : diagnostic des processus TPE commerce, services et PME tertiaires/industrielles de Marne et Gondoire. Audit sur place dès {{price:audit-flash|flat}}, restitution opérationnelle sous 5 jours.",
-      en: "Audit IA à Lagny-sur-Marne : diagnostic des processus TPE commerce, services et PME tertiaires/industrielles de Marne et Gondoire. Audit sur place dès {{price:audit-flash|flat}}, restitution opérationnelle sous 5 jours.",
+      fr: "Audit IA à Lagny-sur-Marne : diagnostic des processus TPE commerce, services et PME tertiaires/industrielles de Marne et Gondoire. Audit sur place dès {{price:audit-flash|flat}}.",
+      en: "Audit IA à Lagny-sur-Marne : diagnostic des processus TPE commerce, services et PME tertiaires/industrielles de Marne et Gondoire. Audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Intervention IA sur site à Lagny-sur-Marne : automatisation devis-facture, relances, classification documents pour TPE/PME commerce, construction, transports et services de la vallée de la Marne. Dès {{price:intervention-4h|flat}}.",

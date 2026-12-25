@@ -1,0 +1,111 @@
+{
+  "id": "SP-18",
+  "requete_principale": "reporter un changement de prix",
+  "titre_question": "Comment reporter un changement de prix avec l'IA ?",
+  "meta_description": "Comment reporter un changement de prix en magasin avec l'IA : rayon, caisse et site comparés au prix décidé. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à reporter un changement de prix en comparant le rayon, la caisse et le site au tarif décidé, puis en listant les corrections. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fixez les prix.",
+  "definition": "Reporter un changement de prix consiste à remplacer l'ancien tarif partout où le client le voit ou le paie : étiquette du rayon, caisse et site de vente.",
+  "intertitres": {
+    "gain": "Le même tarif du rayon au ticket",
+    "demonstration": "Trois articles contrôlés le jour du changement",
+    "situation": "Le client conteste le prix en caisse",
+    "moyen": "Une saisie, puis trois endroits à vérifier",
+    "conditions": "Les prix que le relevé manque",
+    "validation": "Qui fixe le tarif et la promotion ?",
+    "questions": "Vos questions sur les étiquettes et la caisse"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA prépare la liste des étiquettes et des mises à jour, compare les prix relevés au tarif décidé et signale les écarts.",
+  "demonstration": {
+    "entree": [
+      "Tarifs décidés pour le mercredi 6 octobre 2027 : perceuse 89 €, peinture 45 €, arrosoir 12 € TTC.",
+      "Relevé du 6 octobre en rayon : perceuse 89 €, peinture 39 €, arrosoir 12 € TTC.",
+      "Le même jour en caisse : perceuse 89 €, peinture 45 €, arrosoir 12 € TTC.",
+      "Le même jour sur le site : perceuse 89 €, peinture 45 €, arrosoir 15 € TTC.",
+      "Anciens tarifs : perceuse 95 €, peinture 39 €, arrosoir 15 € TTC."
+    ],
+    "traitement": [
+      "Chaque prix relevé est comparé au tarif décidé.",
+      "Si les trois prix sont conformes, l'article est marqué « Identique ».",
+      "Sinon, l'endroit en écart est nommé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : prix relevés le 6 octobre dans un magasin",
+      "colonnes": ["Article", "Rayon TTC", "Caisse TTC", "Site TTC", "État"],
+      "lignes": [
+        ["Perceuse", "89 €", "89 €", "89 €", "Identique"],
+        ["Peinture", "39 €", "45 €", "45 €", "Rayon à corriger"],
+        ["Arrosoir", "12 €", "12 €", "15 €", "Site à corriger"]
+      ]
+    },
+    "lecture": "La peinture affiche encore 39 € TTC en rayon pour 45 € en caisse. L'arrosoir reste à 15 € TTC sur le site. L'équipe sait quoi corriger et où."
+  },
+  "prerequis": [
+    "Un seul fichier de référence pour les prix décidés.",
+    "Des prix de caisse et de site lisibles, par export si possible.",
+    "Une personne qui pose les étiquettes et relève le rayon."
+  ],
+  "limites": [
+    "Une étiquette non relevée en rayon reste inconnue, même si la caisse et le site concordent.",
+    "Une caisse ancienne qui n'accepte aucun fichier oblige à saisir puis relire chaque prix à la main.",
+    "Deux fiches différentes pour le même article peuvent conduire à corriger la mauvaise."
+  ],
+  "questions_longues": [
+    {
+      "question": "Une caisse ancienne peut-elle être reliée au fichier de prix ?",
+      "reponse": "Une caisse ancienne peut parfois être reliée au fichier de prix, selon ce qu'elle sait recevoir et exporter. Cela se teste sur quelques articles avant de choisir l'organisation. Si aucun échange n'est possible, la liste des changements sert à saisir les prix à la main, puis à les comparer."
+    },
+    {
+      "question": "Comment suivre la fin d'une promotion en magasin ?",
+      "reponse": "La fin d'une promotion se suit en saisissant sa date de fin au moment où vous la créez. La veille, une liste rappelle les articles concernés, leurs étiquettes à retirer et le prix à rétablir. L'équipe fait la tournée du rayon, puis la caisse et le site sont comparés."
+    },
+    {
+      "question": "Qui pose les nouvelles étiquettes en rayon ?",
+      "reponse": "Les nouvelles étiquettes sont posées par votre équipe, à partir d'une liste classée par rayon. Chaque personne coche l'article une fois l'étiquette en place. Un passage de vérification sur quelques références permet de repérer un oubli ou une étiquette posée sous le mauvais produit, avant l'affluence."
+    },
+    {
+      "question": "Comment repérer un écart de prix sans tout vérifier ?",
+      "reponse": "Un écart de prix se repère d'abord en comparant les fichiers de la caisse et du site au tarif décidé, ce qui couvre les articles exportés. Le rayon demande un relevé sur place. Ciblez les articles changés ce jour-là et les promotions, puis faites un sondage sur les autres."
+    },
+    {
+      "question": "Que faire quand un client signale un prix différent ?",
+      "reponse": "Quand un client signale un prix différent, vérifiez l'étiquette, la caisse et le tarif décidé, puis prévenez le responsable, qui répond au client. Corrigez ensuite l'endroit fautif et regardez les articles voisins modifiés le même jour. Noter la cause aide à ajuster la tournée des étiquettes."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois articles fictifs relevés ; la peinture, encore à 39 € TTC en rayon, est mise en couleur.",
+    "legende": "Données fictives : l'étiquette de la peinture est à changer.",
+    "lignes": [
+      ["Perceuse", "Identique"],
+      ["Peinture", "Rayon 39 € TTC"],
+      ["Arrosoir", "Site 15 € TTC"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les changements de prix suivis en rayon, en caisse et sur le site",
+    "resume_court": "Chaque changement de prix est saisi une fois, puis les écarts entre rayon, caisse et site sont listés.",
+    "ligne_des_comptes": "Marge commerciale",
+    "ce_que_ca_change": "Vous voyez quels articles ne suivent pas le tarif décidé et à quel endroit. L'équipe corrige avec une liste précise, ce qui vous aide à limiter les contestations à la caisse.",
+    "situation_depart": "Après un changement de tarif ou une promotion, l'étiquette du rayon dit un prix, la caisse un autre, le site un troisième. Le client conteste, la caissière appelle le responsable, et le magasin vend parfois en dessous du prix voulu.",
+    "moyen": "Vous enregistrez le nouveau tarif une fois. La liste des étiquettes et des mises à jour est préparée. Les prix de la caisse, du site et du relevé en rayon sont ensuite comparés à ce tarif.",
+    "etapes": [
+      "Vous désignez le fichier de référence",
+      "Les liens avec caisse et site sont testés",
+      "L'équipe pose les étiquettes et relève le rayon",
+      "Vous traitez les écarts signalés"
+    ],
+    "validation_humaine": "Vous, ou votre responsable commercial, fixez chaque prix et chaque promotion avant leur report.",
+    "formation_associee": "L'équipe apprend à relever les prix du rayon et à corriger un écart."
+  },
+  "a_verifier_droit": null
+}

@@ -361,7 +361,7 @@ const UN_A_UN_SLOTS: ReadonlyArray<DocSlot> = [
     visibilite: "formateur",
     formats: ["docx"],
     ordre: 3,
-    note: "Préparation en amont (échange 45 min, recherche métier/secteur), déroulé phase par phase, débrief 45 min.",
+    note: "Préparation en amont (échange, recherche métier/secteur), déroulé phase par phase, débrief.",
   },
   {
     key: "livrable_client",
@@ -370,7 +370,7 @@ const UN_A_UN_SLOTS: ReadonlyArray<DocSlot> = [
     visibilite: "formateur",
     formats: ["docx"],
     ordre: 4,
-    note: "Gabarit du livrable remis sous 7 jours. La version personnalisée part au client par email — le hub ne stocke que le modèle.",
+    note: "Gabarit du livrable. La version personnalisée part au client par email — le hub ne stocke que le modèle.",
   },
   {
     key: "memo_methode",

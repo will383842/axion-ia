@@ -196,10 +196,10 @@ describe("contrat 2.5 : deux cases, nom affiché, PDF dans un nouvel onglet", ()
     expect(cases).toHaveLength(2);
     // Le mandat de facturation et la clause des tribunaux restent écrits en clair sous la case.
     expect(document.body.textContent).toContain(
-      "Je donne mandat à Axion-IA d'établir mes factures",
+      "Je donne mandat à Axion-IA.com d'établir mes factures",
     );
     expect(document.body.textContent).toContain(
-      "tribunaux du siège d'Axion-IA sont seuls compétents",
+      "tribunaux du siège d'Axion-IA.com sont seuls compétents",
     );
     const signer = screen.getByRole("button", { name: TEXTES.signer }) as HTMLButtonElement;
     expect(signer.disabled).toBe(true);
@@ -238,9 +238,13 @@ describe("contrat 2.5 : deux cases, nom affiché, PDF dans un nouvel onglet", ()
 
   it("le PDF du contrat s'ouvre dans un nouvel onglet", () => {
     rendre(dossier(), 4);
-    const lien = screen.getByRole("link", { name: new RegExp(TEXTES.telecharger) });
-    expect(lien.getAttribute("target")).toBe("_blank");
-    expect(lien.getAttribute("rel")).toContain("noopener");
+    // Deux liens (au-dessus et au-dessous du cadre du contrat) : les deux s'ouvrent dans un nouvel onglet.
+    const liens = screen.getAllByRole("link", { name: new RegExp(TEXTES.telecharger) });
+    expect(liens).toHaveLength(2);
+    for (const lien of liens) {
+      expect(lien.getAttribute("target")).toBe("_blank");
+      expect(lien.getAttribute("rel")).toContain("noopener");
+    }
   });
 });
 
@@ -321,7 +325,9 @@ describe("après la signature : « Et ensuite ? » et le lien « Mes documents �
   });
 
   it("le surtitre de la coquille est celui de l'espace apporteur", () => {
-    expect(TEXTES.surtitre).toBe("Votre espace apporteur Axion IA");
+    expect(TEXTES.surtitre).toBe("Votre espace apporteur");
+    // L'en-tête affiche « marque · surtitre » : le nom n'y figure qu'une fois.
+    expect(`${TEXTES.marque} · ${TEXTES.surtitre}`.match(/Axion-IA\.com/g)).toHaveLength(1);
   });
 });
 

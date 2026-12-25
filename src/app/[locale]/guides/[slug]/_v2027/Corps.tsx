@@ -1,0 +1,466 @@
+import Link from "next/link";
+import { champsImageJsonLd } from "@/lib/images/image-json-ld";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
+import { franciserAlts } from "@/server/content-gen/blog/transformations";
+import { Visuel, dateCourte, dateLongue, typoFr } from "@/app/[locale]/actualites/_v2027/commun";
+import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
+import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
+import { Section } from "@/components/pages-2027/socle/Section";
+import { PartageArticle } from "@/components/pages-2027/socle/PartageArticle";
+import { Titre } from "@/components/pages-2027/socle/Titre";
+import { Feuilles2027, FinNuit2027 } from "@/components/pages-2027/ressources/commun";
+import { UnsplashCredit } from "@/components/media/UnsplashCredit";
+import { estUrlPhotoUnsplash, photoAffichable } from "@/lib/images/photo-unsplash";
+import { SITE_URL } from "@/lib/seo";
+import { buildArticleJsonLd, buildHowToJsonLd } from "@/lib/seo-content-gen-factories";
+import {
+  altIllustrationParCategorie,
+  urlIllustrationArticle,
+} from "@/lib/seo/illustration-article";
+import { auteurArticleJsonLd } from "@/lib/blog/auteur-article";
+import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
+import { buildToc } from "@/lib/knowledge/article-enrich";
+import { prefixerLiensInternes } from "@/lib/content/liens-internes";
+import { paliersIndexable } from "@/lib/seo/markdown-alternate";
+import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
+import { unSeulBlocSources } from "@/server/content-gen/shared/sources-et-chapo";
+import { loadAdjacentArticlesByType, loadPeopleAlsoAsk } from "@/server/content-gen/blog/loader";
+import { termesPourTexte } from "@/content/maillage-glossaire";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
+import { LiensCommerciaux } from "@/components/sections/LiensCommerciaux";
+import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewsletterInline";
+import {
+  findRelatedArticles,
+  segmentForArticleType,
+} from "@/server/content-gen/links/related-articles";
+import { faqPageUnique } from "@/components/content-gen/faq-page-unique";
+import { itemsPourJsonLd } from "@/components/content-gen/ArticleFaq";
+import { aDesSourcesAffichables, sourceAffichable } from "@/components/content-gen/ArticleSources";
+import type { GuideArticleView } from "@/server/content-gen/guides/loader";
+
+/** Rédaction assistée par une IA : mention gardée sur chaque guide (registre : transparence). */
+const MENTION_GUIDE_2027 =
+  "Guide rédigé avec l’aide d’une IA générative, puis contrôlé avant publication.";
+
+const SUITE_GUIDE = [
+  { nom: "La cartographie de l’entreprise", href: "/fr/cartographie" },
+  { nom: "Les outils IA", href: "/fr/stack-ia" },
+  { nom: "La Journée IA", href: "/fr/journee-ia" },
+] as const;
+
+/**
+ * Guide pilier v2027 : corps serveur. Mêmes données, mêmes fabriques de JSON-LD (HowTo si étapes fiables, sinon
+ * Article), même assainissement du corps HTML que l'ancienne page ; seuls l'habillage et l'ordre des blocs
+ * changent (maquette `maquette-guide.html`).
+ */
+export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView; slug: string }) {
+  const imageGuide = champsImageJsonLd({
+    src: guide.featuredImage,
+    alt: guide.featuredImageAlt,
+    titre: guide.title,
+    locale: "fr",
+    photographerName: guide.photographerName,
+    photographerUrl: guide.photographerUrl,
+    siteUrl: SITE_URL,
+  });
+  const jsonLd = guide.hasStructuredSteps
+    ? buildHowToJsonLd({
+        name: guide.title,
+        description: guide.excerpt || guide.title,
+        slug,
+        locale: "fr",
+        publishedAt: guide.publishedAt,
+        updatedAt: guide.updatedAt,
+        totalTimeMinutes: guide.readingTimeMinutes,
+        steps: guide.steps.map((s) => ({ name: s.name, text: s.text })),
+        auteur: auteurArticleJsonLd(),
+        ...(imageGuide ?? {}),
+      })
+    : buildArticleJsonLd({
+        title: guide.title,
+        description: guide.excerpt,
+        slug,
+        locale: "fr",
+        publishedAt: guide.publishedAt,
+        updatedAt: guide.updatedAt,
+        urlSegment: "guides",
+        auteur: auteurArticleJsonLd(),
+        ...(imageGuide ?? {}),
+      });
+  const byline = bylineAuteurArticle("fr");
+  const updatedIso = guide.updatedAt.toISOString().slice(0, 10);
+  const montreMaj = updatedIso > guide.publishedAt.toISOString().slice(0, 10);
+
+  // Corps : HTML content-gen assaini (ancres de sommaire) quand il en est, sinon paragraphes de texte.
+  const aHtml =
+    /<(?:p|h[1-6]|ul|ol|li|a|strong|em|blockquote|table|thead|tbody|tr|td|th|div|br|img|figure|figcaption|pre|code|hr)\b/i.test(
+      guide.body,
+    );
+  const sommaire =
+    aHtml && !guide.hasStructuredSteps
+      ? buildToc(
+          unSeulBlocSources(
+            franciserAlts(sansDocumentsInternes(sanitizeContentGenHtml(guide.body)), guide.title),
+            aDesSourcesAffichables(guide.citations),
+          ),
+        )
+      : null;
+  const html = sommaire ? prefixerLiensInternes(sommaire.html, "fr") : null;
+  const paragraphes = guide.body
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0);
+  const toc = guide.hasStructuredSteps
+    ? guide.steps.map((s) => ({ id: `step-${s.position}`, text: s.name }))
+    : (sommaire?.toc ?? []);
+  const { restantes, jsonLd: faqCorps } = faqPageUnique(guide.faqItems, html, updatedIso);
+  const questions = itemsPourJsonLd(restantes).map((i) => ({ q: i.question, r: i.answer }));
+
+  const [liees, adjacentes, questionsAssociees] = await Promise.all([
+    findRelatedArticles({ currentSlug: slug, currentTitle: guide.title, locale: "fr", limit: 3 }),
+    loadAdjacentArticlesByType(slug, "fr", "guides"),
+    // Mêmes chargeurs que l'ancienne page : vraies questions d'autres articles, termes lus dans le texte.
+    loadPeopleAlsoAsk(slug, "fr"),
+  ]);
+  const termes = termesPourTexte(`${guide.title}\n${guide.body}`);
+
+  const photoOk =
+    !!guide.featuredImage &&
+    (!estUrlPhotoUnsplash(guide.featuredImage) ||
+      photoAffichable(guide.featuredImage, {
+        nom: guide.photographerName,
+        url: guide.photographerUrl,
+      }));
+  const photo = photoOk ? (guide.featuredImage as string) : urlIllustrationArticle(null);
+  const altPhoto = photoOk
+    ? (guide.featuredImageAlt ?? guide.title)
+    : altIllustrationParCategorie(null);
+  const sources = guide.citations.filter((c) => sourceAffichable(c));
+  const coupe = guide.title.indexOf(" : ");
+  const titre =
+    coupe > 0
+      ? {
+          avant: `${typoFr(guide.title.slice(0, coupe))}\u00a0: `,
+          accent: typoFr(guide.title.slice(coupe + 3)),
+        }
+      : typoFr(guide.title);
+
+  return (
+    <CadrePage2027 cle="guide">
+      <Feuilles2027 />
+      {paliersIndexable(guide.tier) ? (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={`/api/markdown/guides/${slug}`}
+          title={`${guide.title} (markdown)`}
+        />
+      ) : null}
+      <JsonLd
+        graphe={[
+          jsonLd,
+          faqCorps,
+          liees.length > 0
+            ? {
+                "@context": "https://schema.org",
+                "@type": "ItemList",
+                name: "À lire aussi",
+                itemListElement: liees.map((r, i) => ({
+                  "@type": "ListItem",
+                  position: i + 1,
+                  url: `${SITE_URL}/fr/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
+                  name: r.title,
+                })),
+              }
+            : null,
+        ]}
+      />
+      <article>
+        <header className="p27-sec p27-sec--peche ac-top" aria-labelledby="hero-heading">
+          <div className="p27-in">
+            <FilAriane
+              items={[
+                { nom: "Accueil", href: "/" },
+                { nom: "Guides", href: "/guides" },
+                { nom: guide.title, href: `/guides/${slug}` },
+              ]}
+            />
+            <Link className="ac-retour" href="/fr/guides" prefetch={false}>
+              ‹ Guides
+            </Link>
+            <p className="ac-type">Guide</p>
+            <Titre niveau={1} texte={titre} id="hero-heading" large />
+            {guide.excerpt ? (
+              <p className="ac-chapo-h" data-en-bref>
+                {guide.excerpt}
+              </p>
+            ) : null}
+            <p className="ac-by">
+              <span>
+                Par{" "}
+                <Link href={`/fr${byline.href}`} prefetch={false}>
+                  {byline.nom}
+                </Link>
+              </span>
+              <span>
+                Publié le{" "}
+                <time dateTime={guide.publishedAt.toISOString()}>
+                  {dateLongue(guide.publishedAt)}
+                </time>
+              </span>
+              {montreMaj ? (
+                <span>
+                  Mis à jour le{" "}
+                  <time dateTime={guide.updatedAt.toISOString()}>
+                    {dateLongue(guide.updatedAt)}
+                  </time>
+                </span>
+              ) : null}
+              <span>{guide.readingTimeMinutes} min de lecture</span>
+            </p>
+            <figure className="ac-fig">
+              <Visuel
+                src={photo}
+                alt={altPhoto}
+                prioritaire
+                tailles="(min-width: 1024px) 900px, 100vw"
+              />
+              {photoOk && guide.photographerName ? (
+                <figcaption>
+                  {estUrlPhotoUnsplash(guide.featuredImage) ? (
+                    <UnsplashCredit
+                      photographerName={guide.photographerName}
+                      photographerUrl={guide.photographerUrl}
+                    />
+                  ) : (
+                    <>Photo : {guide.photographerName}</>
+                  )}
+                </figcaption>
+              ) : null}
+            </figure>
+          </div>
+        </header>
+
+        <div className="p27-sec">
+          <div className="p27-in">
+            <div className="ac-corps ac-corps--lat">
+              <div>
+                {guide.keyTakeaway ? (
+                  <section className="ac-ess" aria-labelledby="t-ess">
+                    <h2 id="t-ess">L’essentiel</h2>
+                    <p>{guide.keyTakeaway}</p>
+                  </section>
+                ) : null}
+                {guide.hasStructuredSteps ? (
+                  <ol className="gg-etapes">
+                    {guide.steps.map((s) => (
+                      <li key={s.position} id={`step-${s.position}`}>
+                        <h2>{s.name}</h2>
+                        <p>{s.text}</p>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <div className="ac-art">
+                    {html ? (
+                      <div dangerouslySetInnerHTML={{ __html: html }} />
+                    ) : (
+                      paragraphes.map((p, i) => <p key={`p-${i}`}>{p}</p>)
+                    )}
+                  </div>
+                )}
+                {guide.expertQuote ? (
+                  <figure className="ac-ess">
+                    <blockquote data-aeo="expert-quote">{guide.expertQuote.text}</blockquote>
+                    <figcaption>
+                      {guide.expertQuote.name}
+                      {guide.expertQuote.title ? `, ${guide.expertQuote.title}` : ""}
+                    </figcaption>
+                  </figure>
+                ) : null}
+                <p className="ac-ia">
+                  <strong>Rédaction.</strong> {MENTION_GUIDE_2027}{" "}
+                  <Link href="/fr/transparence" prefetch={false}>
+                    Notre transparence sur l’IA
+                  </Link>
+                  .
+                </p>
+                <PartageArticle
+                  url={`${SITE_URL}/fr/guides/${slug}`}
+                  titre={guide.title}
+                  auteurNom={byline.nom}
+                  auteurLinkedin={byline.linkedinUrl}
+                />
+              </div>
+              <aside className="ac-aside" aria-label="Sommaire et sources">
+                {toc.length >= 2 ? (
+                  <nav className="ac-som" aria-labelledby="t-som">
+                    <b id="t-som">Dans ce guide</b>
+                    <ol>
+                      {toc.map((h) => (
+                        <li key={h.id}>
+                          <a href={`#${h.id}`}>{h.text}</a>
+                        </li>
+                      ))}
+                    </ol>
+                  </nav>
+                ) : null}
+                {sources.length > 0 ? (
+                  <div className="ac-boite">
+                    <b>Sources citées</b>
+                    <ul>
+                      {sources.map((c) => (
+                        <li key={c.url}>
+                          <a href={c.url} target="_blank" rel="nofollow noopener noreferrer">
+                            {c.name}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </aside>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      {questions.length > 0 ? (
+        <Section fond="sable" id="faq" etiquette="t-faq">
+          <Titre niveau={2} texte={{ avant: "Vos ", accent: "questions" }} id="t-faq" />
+          <Faq id="faq-guide" questions={questions} jsonLd={faqCorps === null} premiereOuverte />
+        </Section>
+      ) : null}
+
+      {questionsAssociees.length > 0 ? (
+        <Section id="questions-liees" etiquette="t-questions-liees">
+          <Titre
+            niveau={2}
+            texte={{ avant: "Questions ", accent: "liées" }}
+            id="t-questions-liees"
+          />
+          <nav data-aeo="people-also-ask" aria-label="Questions liées">
+            <ul className="gg-chips">
+              {questionsAssociees.map((q) => (
+                <li key={q.href}>
+                  <a className="gg-chip" href={q.href}>
+                    {q.question}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </Section>
+      ) : null}
+
+      <Section id="suite" etiquette="t-suite">
+        <Titre niveau={2} texte={{ avant: "Pour aller plus ", accent: "loin" }} id="t-suite" />
+        <ul className="gg-chips">
+          {SUITE_GUIDE.map((l) => (
+            <li key={l.href}>
+              <Link className="gg-chip" href={l.href} prefetch={false}>
+                {l.nom}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {termes.length > 0 ? (
+        <Section fond="sable" id="glossaire" etiquette="t-glossaire">
+          <Titre
+            niveau={2}
+            texte={{ avant: "Les mots clés de ce guide, ", accent: "expliqués simplement" }}
+            id="t-glossaire"
+          />
+          <nav data-maillage="glossaire" aria-labelledby="t-glossaire">
+            <ul className="gg-chips">
+              {termes.map((t) => (
+                <li key={t.slug}>
+                  <Link className="gg-chip" href={`/fr/glossaire/${t.slug}`} prefetch={false}>
+                    {t.term} : définition simple et exemple
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="ac-plus">
+              <Link className="ac-lien" href="/fr/glossaire" prefetch={false}>
+                Voir tout le glossaire de l’IA en entreprise
+              </Link>
+            </p>
+          </nav>
+        </Section>
+      ) : null}
+
+      {liees.length > 0 || adjacentes.prev || adjacentes.next ? (
+        <Section fond="sable" id="lire-aussi" etiquette="t-lire-aussi">
+          <Titre niveau={2} texte={{ avant: "À lire ", accent: "aussi" }} id="t-lire-aussi" />
+          {liees.length > 0 ? (
+            <ul className="ac-grille ac-grille--3">
+              {liees.map((r) => {
+                const href = `/fr/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`;
+                return (
+                  <li key={r.slug}>
+                    <article className="ac-carte">
+                      <Link href={href} prefetch={false} tabIndex={-1} aria-hidden="true">
+                        <Visuel
+                          src={r.imageUrl ?? urlIllustrationArticle(null)}
+                          alt=""
+                          tailles="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+                        />
+                      </Link>
+                      <div className="ac-txt">
+                        <h3 className="ac-t">
+                          <Link href={href} prefetch={false}>
+                            {typoFr(r.title)}
+                          </Link>
+                        </h3>
+                        {r.excerpt ? <p className="ac-chapo">{typoFr(r.excerpt)}</p> : null}
+                        {r.publishedAt ? (
+                          <p className="ac-src">
+                            {/^\d{4}-\d{2}-\d{2}/.test(r.publishedAt)
+                              ? dateCourte(r.publishedAt)
+                              : r.publishedAt}
+                          </p>
+                        ) : null}
+                      </div>
+                    </article>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+          <p className="ac-plus">
+            {adjacentes.prev ? (
+              <Link className="ac-lien" href={adjacentes.prev.href} prefetch={false}>
+                ‹ {typoFr(adjacentes.prev.title)}
+              </Link>
+            ) : null}
+            {adjacentes.next ? (
+              <Link className="ac-lien" href={adjacentes.next.href} prefetch={false}>
+                {typoFr(adjacentes.next.title)} ›
+              </Link>
+            ) : null}
+            <Link className="ac-lien" href="/fr/guides" prefetch={false}>
+              Tous les guides
+            </Link>
+          </p>
+        </Section>
+      ) : null}
+
+      <InfographiesDeLaPage chemin={`/fr/guides/${slug}`} locale="fr" />
+
+      <ArticleNewsletterInline locale="fr" source="guides-fin-article" />
+
+      <LiensCommerciaux contexte="guide" slug={slug} depuis="guide" />
+
+      <FinNuit2027
+        titre={{ avant: "Des étapes au ", accent: "premier gain" }}
+        depuis="guide"
+        ligne="Un échange, en visio ou par téléphone, gratuit et sans engagement."
+      />
+    </CadrePage2027>
+  );
+}

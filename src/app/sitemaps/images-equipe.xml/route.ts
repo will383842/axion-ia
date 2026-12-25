@@ -4,12 +4,16 @@
 // `image:license` : absente (la licence est dans le JSON-LD et le XMP). Pas d'entrée dans `images-fr.xml` (banque d'images).
 // `force-dynamic` : la base est lue à chaque appel, jamais figée sur le build stub.
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisWilliams } from "@/lib/equipe/adaptateurs";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { membresIndexablesEquipe } from "@/lib/equipe/hub";
-import { roleCollaborateur } from "@/lib/equipe/depuis-arrivee";
-import { accordPourPhoto } from "@/lib/equipe/photo-adresse";
+import { FONDATEUR_V8_REVISION_DATE } from "@/content/equipe/fondateur-v8";
+import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
+import { fichePublique } from "@/lib/equipe/regles";
+import { altPortrait } from "@/lib/equipe/reponse-courte";
 import { SITE_URL } from "@/lib/seo";
 import {
   SitemapDbIndisponibleError,
@@ -18,11 +22,14 @@ import {
 } from "@/lib/seo/sitemap-erreur";
 import { SITEMAP_CACHE_HEADER } from "@/server/image-bank/constants";
 import { escapeXml } from "@/lib/xml";
+import { REFONTE, type ChoixRefonte } from "@/lib/refonte/pages";
+import { LIENS_FICHES_FONDATEUR } from "@/content/photos-fondateur-pages";
+import { PHOTOS_PRESSE_FONDATEUR } from "@/content/presse-photos-fondateur";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   let membres: Awaited<ReturnType<typeof listPublishedMembers>> = [];
   try {
     membres = membresIndexablesEquipe(await listPublishedMembers());
@@ -35,30 +42,52 @@ export async function GET(): Promise<Response> {
     return reponseSitemap503();
   }
 
+  // État du logo lu une fois : la même adresse que le héros et le JSON-LD de chaque page.
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   const entrees: string[] = [];
-  // Williams est statique (aucune base) : son portrait, à nom de fichier propre, figure toujours au plan.
+  // Williams est statique (aucune base) : son portrait, à nom de fichier propre, figure toujours au plan,
+  // suivi des vignettes que sa fiche affiche réellement (mêmes adresses que les `<img>` de la page).
   const williams = ficheDepuisWilliams().fiche;
+  // `lastmod` du fondateur : la même date que `equipe.xml` (dernière révision réelle de ses textes).
+  const lastmodFondateur = new Date(
+    Math.max(Date.parse(WILLIAMS_REVISION_DATE), Date.parse(FONDATEUR_V8_REVISION_DATE)),
+  ).toISOString();
   if (williams.photo) {
     entrees.push(
-      `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${williams.slug}`)}</loc>\n    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${williams.photo.src}`)}</image:loc>\n      <image:caption>${escapeXml(williams.photo.alt)}</image:caption>\n      <image:title>${escapeXml(williams.photo.alt)}</image:title>\n    </image:image>\n  </url>`,
+      `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${williams.slug}`)}</loc>\n    <lastmod>${escapeXml(lastmodFondateur)}</lastmod>\n    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${williams.photo.src}`)}</image:loc>\n      <image:caption>${escapeXml(williams.photo.alt)}</image:caption>\n      <image:title>${escapeXml(williams.photo.alt)}</image:title>\n    </image:image>\n${LIENS_FICHES_FONDATEUR.map(
+        (p) =>
+          `    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${p.vignette}`)}</image:loc>\n      <image:caption>${escapeXml(p.alt)}</image:caption>\n      <image:title>${escapeXml(p.alt)}</image:title>\n    </image:image>`,
+      ).join("\n")}\n  </url>`,
     );
   }
+  // Photos de presse du fondateur (copies sous /images/presse/, non cachées de Google), rattachées à la
+  // page qui les montre ET qui répond : le kit média n'existe que si la refonte « presse » est allumée.
+  const pagePresse =
+    (REFONTE.pages.presse as ChoixRefonte) === "nouvelle" ? "/fr/presse/kit-media" : "/fr/presse";
+  entrees.push(
+    `  <url>\n    <loc>${escapeXml(`${SITE_URL}${pagePresse}`)}</loc>\n    <lastmod>${escapeXml(lastmodFondateur)}</lastmod>\n${PHOTOS_PRESSE_FONDATEUR.map(
+      (ph) =>
+        `    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${ph.src}`)}</image:loc>\n      <image:caption>${escapeXml(ph.alt)}</image:caption>\n      <image:title>${escapeXml(ph.alt)}</image:title>\n    </image:image>`,
+    ).join("\n")}\n  </url>`,
+  );
+  // Le portrait professionnel (veste beige) n'est plus annoncé : /fr/appel (refonte) ne l'affiche plus en <img>,
+  // les pages presse ne le proposent qu'en téléchargement.
   for (const m of membres) {
     // Une photo non validée a déjà été retirée par `sansChampsDeValidation` : pas de photo, pas d'entrée.
-    const photo = ficheDepuisMembre(m).fiche.photo;
+    const fiche = ficheDepuisMembre(m, { logoPhoto }).fiche;
+    const photo = fiche.photo;
     if (!photo?.src.startsWith("/equipe/photo/")) continue;
-    const accord = accordPourPhoto(m.categoryAnswers);
-    const libelle = `${m.firstName}, ${roleCollaborateur(accord)}`;
+    // La MÊME chaîne que le `alt` de la page et du hub (`altPortrait`, posée par `ficheDepuisMembre`).
+    const publique = fichePublique(fiche);
+    const libelle = publique ? altPortrait(publique) : photo.alt;
     entrees.push(
       `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${m.slug}`)}</loc>\n    <lastmod>${m.updatedAt.toISOString()}</lastmod>\n    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${photo.src}`)}</image:loc>\n      <image:caption>${escapeXml(libelle)}</image:caption>\n      <image:title>${escapeXml(libelle)}</image:title>\n    </image:image>\n  </url>`,
     );
   }
 
   const corps = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${entrees.join("\n")}\n</urlset>\n`;
-  return new Response(corps, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": SITEMAP_CACHE_HEADER,
-    },
+  return reponseSitemapConditionnelle(req, corps, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": SITEMAP_CACHE_HEADER,
   });
 }

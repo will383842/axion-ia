@@ -12,10 +12,18 @@ import {
   AdminCard,
   AdminEtatBooleen,
 } from "@/components/admin/ui";
+import { MESSAGE_DEJA_LANCEE } from "@/server/content-gen/queue/lancement-manuel-messages";
 import { PanneauEquipe } from "./PanneauEquipe";
+import { PanneauVerificationWeb } from "./PanneauVerificationWeb";
 import { JobLogStream } from "@/components/admin/content-gen/JobLogStream";
 import { JobsLiveStream } from "@/components/admin/content-gen/JobsLiveStream";
 import { cancelJob, retryJob } from "@/server/actions/content-gen/jobs";
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
+import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
+import { estJobPorteur } from "@/server/content-gen/providers/job-porteur";
+import { PREFIXE_CLE_PLAN_365 } from "@/server/content-gen/plan-365/plan-365";
 import { formatDateFr } from "@/lib/format-date-fr";
 import { libelleInstructionIA } from "@/components/admin/content-gen/template-labels";
 import {
@@ -23,6 +31,7 @@ import {
   jobStatusLabelFr,
   searchIntentLabelFr,
 } from "@/server/content-gen/shared/admin-labels";
+import { montantUsd } from "@/lib/montant-usd";
 
 // Heure seule (Europe/Paris) avec secondes — la table des logs horodate des
 // étapes d'un même job, la date complète serait répétée sur chaque ligne.
@@ -65,7 +74,10 @@ interface JobData {
   tokensOutput: number | null;
   costUsd: unknown;
   errorMessage: string | null;
-  /** Sortie persistée : seul `equipe` (journal de l'équipe éditoriale) est lu ici. */
+  /** Clé et charge du job : servent à masquer « Rejouer » comme le fait le serveur. */
+  idempotencyKey?: string | null;
+  inputPayload?: unknown;
+  /** Sortie persistée : `equipe` (journal de l'équipe) et `verificationWeb` sont lus ici. */
   outputJsonRaw?: unknown;
   createdAt: Date;
   logs: ReadonlyArray<JobLog>;
@@ -79,6 +91,8 @@ interface JobData {
 interface Props {
   job: JobData;
   adminPrefix?: string;
+  /** Arrivé par `?deja=1` : le clic a retrouvé un job déjà lancé, rien de neuf n'est parti. */
+  dejaLancee?: boolean;
 }
 
 /** « 6 h 02 min », « 21 s » — pour l'écart création → fin d'un job. */
@@ -92,15 +106,33 @@ function formatDureeHumaine(ms: number): string {
   return `${h} h ${String(m % 60).padStart(2, "0")} min`;
 }
 
-export function JobDetailV2({ job, adminPrefix }: Props): React.ReactElement {
-  async function retry() {
+/** Clé et charge du job, dans la forme attendue par les fonctions du serveur. */
+function marques(job: JobData): { idempotencyKey: string | null; inputPayload: unknown } {
+  return { idempotencyKey: job.idempotencyKey ?? null, inputPayload: job.inputPayload };
+}
+
+function phraseSansRejeu(job: JobData): string {
+  if ((job.idempotencyKey ?? "").startsWith(PREFIXE_CLE_PLAN_365)) {
+    // Un sujet réussi ou en cours ne « se relance » pas : la phrase n'a de sens qu'après un échec.
+    return job.status === "failed" || job.status === "cancelled"
+      ? "Ce sujet se relance depuis l'écran Plan 365."
+      : "";
+  }
+  if (estJobPorteur(marques(job))) {
+    return "Cette ligne sert seulement à réserver la dépense : elle ne se relance pas.";
+  }
+  return "Ce brouillon d'essai ne se relance jamais : il pourrait être publié par erreur.";
+}
+
+export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): React.ReactElement {
+  async function retry(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await retryJob(job.id);
+    return retryJob(job.id);
   }
 
-  async function cancel() {
+  async function cancel(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await cancelJob(job.id);
+    return cancelJob(job.id);
   }
 
   const isRunning =
@@ -109,6 +141,8 @@ export function JobDetailV2({ job, adminPrefix }: Props): React.ReactElement {
     job.status === "generating_text" ||
     job.status === "generating_image" ||
     job.status === "quality_improving";
+  // Même règle que `cancelJob` : tout sauf publié ou annulé ; un échec relançable se laisse arrêter.
+  const peutAnnuler = isRunning || job.status === "failed";
 
   // Fix 2026-08-15 (audit e2e, E8) — les jobs en quarantaine n'avaient AUCUNE
   // issue : le bouton « Rejouer » n'apparaissait que pour failed/cancelled, la
@@ -117,7 +151,11 @@ export function JobDetailV2({ job, adminPrefix }: Props): React.ReactElement {
   // (`RETRYABLE_JOB_STATUSES` de jobs.ts). Les `landing_ville` restent exclus :
   // CLI-only, le serveur refuse leur rejeu (E1) — on ne montre pas un bouton
   // qui mènerait à coup sûr à une erreur.
+  // Lot E2 — mêmes fonctions que le serveur, qui garde ses refus : plan 365, porteur, essai.
+  const estPlan365 = (job.idempotencyKey ?? "").startsWith(PREFIXE_CLE_PLAN_365);
+  const jobSansRejeu = estPlan365 || estJobPorteur(marques(job)) || estJobEssaiClaude(marques(job));
   const isRetryable =
+    !jobSansRejeu &&
     (job.status === "failed" ||
       job.status === "cancelled" ||
       job.status === "quarantined_critical" ||
@@ -126,24 +164,38 @@ export function JobDetailV2({ job, adminPrefix }: Props): React.ReactElement {
 
   return (
     <AdminPageShell width="wide">
+      {dejaLancee ? (
+        <p role="status" className="admin-meta-block">
+          {MESSAGE_DEJA_LANCEE}
+        </p>
+      ) : null}
       <AdminPageHeader
         title={`Job ${job.id.slice(0, 12)}…`}
         description={`${contentTypeLabelFr(job.contentType)} · ${jobStatusLabelFr(job.status)} · créé ${formatDateFr(job.createdAt)}`}
         actions={
           <div className="flex gap-[var(--space-admin-3)]">
             {isRetryable ? (
-              <form action={retry}>
-                <button type="submit" className="admin-button">
+              <FormulaireAvecRefus action={retry}>
+                <ConfirmSubmitButton
+                  className="admin-button"
+                  confirmMessage="Relancer cette génération ? Le brouillon actuel sera remplacé et une nouvelle dépense aura lieu."
+                >
                   Rejouer
-                </button>
-              </form>
+                </ConfirmSubmitButton>
+              </FormulaireAvecRefus>
             ) : null}
-            {isRunning ? (
-              <form action={cancel}>
-                <button type="submit" className="admin-button-ghost">
+            {jobSansRejeu && phraseSansRejeu(job) ? (
+              <p className="admin-meta-block">{phraseSansRejeu(job)}</p>
+            ) : null}
+            {peutAnnuler ? (
+              <FormulaireAvecRefus action={cancel}>
+                <ConfirmSubmitButton
+                  className="admin-button-ghost"
+                  confirmMessage="Annuler cette génération ?"
+                >
                   Annuler
-                </button>
-              </form>
+                </ConfirmSubmitButton>
+              </FormulaireAvecRefus>
             ) : null}
           </div>
         }
@@ -233,7 +285,7 @@ export function JobDetailV2({ job, adminPrefix }: Props): React.ReactElement {
             {job.tokensOutput ?? 0} en sortie
           </li>
           <li>
-            <strong>Coût :</strong> {job.costUsd ? `$${Number(job.costUsd).toFixed(4)}` : "—"}
+            <strong>Coût :</strong> {job.costUsd ? montantUsd(Number(job.costUsd), 4) : "—"}
           </li>
         </ul>
       </AdminCard>
@@ -291,6 +343,7 @@ export function JobDetailV2({ job, adminPrefix }: Props): React.ReactElement {
       ) : null}
 
       <PanneauEquipe outputJsonRaw={job.outputJsonRaw} />
+      <PanneauVerificationWeb outputJsonRaw={job.outputJsonRaw} />
 
       <AdminCard className="mb-[var(--space-admin-5)]">
         <h2 className="admin-h2">Progression temps réel</h2>

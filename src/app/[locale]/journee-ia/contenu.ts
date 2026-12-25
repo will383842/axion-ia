@@ -22,7 +22,6 @@ import {
   MENTION_DECLARATION_OF,
   RAPPORT_COMPLET,
   DEDUCTION_JOURNEE_IA,
-  DELAI_RAPPORT_JOURS_OUVRES,
   MAJORATION_PLANCHER_COUT_HORAIRE_PCT,
   DELAI_DEMANDE_REMBOURSEMENT_JOURS,
   DELAI_REPONSE_REMBOURSEMENT_JOURS,
@@ -45,7 +44,7 @@ export const LIBELLE_CTA = "Réserver un appel";
 export const TITRE = "Journée IA : gains chiffrés, dans vos locaux · Axion-IA.com";
 
 /** Description de la page, de l'aperçu social et de `WebPage.description` (décision 19). */
-export const DESCRIPTION_META = `Une journée dans vos locaux pour voir ce que l’IA change chez vous, service par service. Gains chiffrés dans un rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}.`;
+export const DESCRIPTION_META = `Une journée dans vos locaux pour voir ce que l’IA change chez vous, service par service. Gains chiffrés dans un rapport. {{PRIX}}.`;
 
 /** Texte alternatif de l'image d'aperçu (Open Graph et Twitter). */
 export const OG_IMAGE_ALT =
@@ -61,7 +60,7 @@ export const CONTENU = {
       "La Journée IA, dans vos locaux : nous regardons comment vous travaillez, puis nous chiffrons vos gains.",
     // Mots mis en terracotta dans le titre.
     titreAccent: "puis nous chiffrons vos gains.",
-    phrase: `La Journée IA est une journée sur place, dans vos locaux, partout en France, en français ou en anglais. Le matin, nous regardons comment votre entreprise tourne vraiment et repérons vos plus gros gains. L’après-midi, nous formons vos équipes sur leurs vraies tâches. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`,
+    phrase: `La Journée IA est une journée sur place, dans vos locaux, partout en France, en français ou en anglais. Le matin, nous regardons comment votre entreprise tourne vraiment et repérons vos plus gros gains. L’après-midi, nous formons vos équipes sur leurs vraies tâches. Vous recevez ensuite un rapport chiffré, en heures et en euros.`,
     cta: LIBELLE_CTA,
     lienDecide: "Déjà décidé\u202f? Fixons la date ensemble",
     microTexte: "Un échange gratuit et facultatif · en visio ou par téléphone · sans engagement",
@@ -74,8 +73,8 @@ export const CONTENU = {
         attestation: true,
       },
       {
-        valeur: `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
-        legende: "vos priorités, dans le rapport détaillé",
+        valeur: "3 à 5 priorités",
+        legende: "chiffrées dans le rapport détaillé",
       },
       {
         valeur: `Moins de ${formatAmount(seuilGarantieEur(), "fr", { compact: true })} HT`,
@@ -111,7 +110,7 @@ export const CONTENU = {
         formation: "Formation",
         heures: ["2 à 4\u00a0h", "", "13\u00a0h 30", "17\u00a0h 30"],
       },
-      ariaLabelRuban: `Déroulé\u202f: audit de 2 à 4\u00a0h selon la structuration de l’entreprise, formation de 13\u00a0h 30 à 17\u00a0h 30, rapport détaillé avec vos priorités sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
+      ariaLabelRuban: `Déroulé\u202f: audit de 2 à 4\u00a0h selon la structuration de l’entreprise, formation de 13\u00a0h 30 à 17\u00a0h 30, rapport détaillé avec vos priorités`,
     },
   },
   enBref: EN_BREF_JOURNEE_IA,
@@ -121,7 +120,7 @@ export const CONTENU = {
     titreOui: "C’est pour vous",
     titreNon: "Pas pour vous",
     pourVous: [
-      "Entreprise, association ou collectivité, de toute taille",
+      "TPE, PME, association ou collectivité",
       "Des tâches qui reviennent et prennent trop de place",
       "Chacun utilise l’IA dans son coin",
     ],
@@ -188,7 +187,7 @@ export const CONTENU = {
         jalons: [
           { moment: "17\u00a0h 30", texte: "Fin de la journée\u202f: le point final avec vous" },
           {
-            moment: `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
+            moment: "Ensuite",
             texte: "Le rapport détaillé, avec vos 3 à 5 priorités",
           },
         ],
@@ -216,7 +215,7 @@ export const CONTENU = {
       {
         icone: "plan",
         titre: "Plan d’action à 90 jours",
-        delai: `Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
+        delai: "Dans le rapport complet",
       },
     ],
   },
@@ -311,7 +310,7 @@ export const CONTENU = {
     {
       id: "faq-garantie-calcul",
       question: "Comment calculez-vous les gains identifiés\u202f?",
-      reponse: `Dans votre rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, nous estimons ce que votre entreprise pourrait gagner sur une année pleine en appliquant le plan (une estimation, pas un engagement de résultat)\u202f: pour chaque tâche retenue, les heures gagnées par semaine × 45 semaines × le coût horaire charges comprises que vous nous indiquez, les dépenses évitées, et les erreurs, retards et pénalités évités. Ce coût n'est jamais retenu en dessous du salaire minimum horaire brut majoré de ${MAJORATION_PLANCHER_COUT_HORAIRE_PCT}\u00a0%. Nous retirons seulement le coût des abonnements et licences des outils nécessaires. Si le total n'atteint pas ${SEUIL} HT par an, vous nous demandez le remboursement par écrit dans les ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours suivant la remise du rapport\u202f; nous vérifions et vous répondons par écrit sous ${DELAI_REPONSE_REMBOURSEMENT_JOURS} jours\u202f; si la demande est acceptée, le remboursement est fait par virement sous ${DELAI_VIREMENT_REMBOURSEMENT_JOURS} jours. Le remboursement n'a lieu qu'une seule fois par entreprise ou par groupe et ne se cumule pas avec la déduction du prix de la journée sur un devis de mise en place.`,
+      reponse: `Dans votre rapport, nous estimons ce que votre entreprise pourrait gagner sur une année pleine en appliquant le plan (une estimation, pas un engagement de résultat)\u202f: pour chaque tâche retenue, les heures gagnées par semaine × 45 semaines × le coût horaire charges comprises que vous nous indiquez, les dépenses évitées, et les erreurs, retards et pénalités évités. Ce coût n'est jamais retenu en dessous du salaire minimum horaire brut majoré de ${MAJORATION_PLANCHER_COUT_HORAIRE_PCT}\u00a0%. Nous retirons seulement le coût des abonnements et licences des outils nécessaires. Si le total n'atteint pas ${SEUIL} HT par an, vous nous demandez le remboursement par écrit dans les ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours suivant la remise du rapport\u202f; nous vérifions et vous répondons par écrit sous ${DELAI_REPONSE_REMBOURSEMENT_JOURS} jours\u202f; si la demande est acceptée, le remboursement est fait par virement sous ${DELAI_VIREMENT_REMBOURSEMENT_JOURS} jours. Le remboursement n'a lieu qu'une seule fois par entreprise ou par groupe et ne se cumule pas avec la déduction du prix de la journée sur un devis de mise en place.`,
     },
     {
       id: "faq-preparer",
@@ -328,14 +327,14 @@ export const CONTENU = {
     {
       id: "faq-rapport",
       question: "Quand recevons-nous le rapport\u202f?",
-      reponse: `Vos priorités sont écrites dans le rapport détaillé, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, avec le plan d’action sur 90 jours\u00a0: ce délai nous permet de vérifier chaque chiffre.`,
+      reponse: `Vos priorités sont écrites dans le rapport détaillé, avec le plan d’action sur 90 jours\u00a0: nous vérifions chaque chiffre avant de vous le remettre.`,
     },
     {
       id: "faq-personnes",
       liens: [{ href: "/formations", libelle: "Nos formations IA" }],
       question: "Combien de personnes peuvent être formées\u202f?",
       reponse:
-        "L’audit du matin convient aux entreprises de 2 à 250 salariés\u00a0; la formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à 15 personnes. Pour d’autres équipes, ou pour des formations par métier, nous vous proposons une suite sur devis\u00a0: nos formations IA.",
+        "L’audit du matin se fait avec le dirigeant et les personnes prévues\u00a0; la formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à 15 personnes. Pour d’autres équipes, ou pour des formations par métier, nous vous proposons une suite sur devis\u00a0: nos formations IA.",
     },
     {
       id: "faq-apres",
@@ -376,7 +375,7 @@ export const CONTENU = {
       id: "faq-bras-droit-ia",
       question: "Qu’est-ce que le Bras droit IA d’Axion-IA.com\u202f?",
       reponse:
-        "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès que vous êtes client\u202f: les personnes que nous formons, Journée IA comprise, et les équipes des organisations clientes, chacune avec son accès personnel. Il vous fait gagner des heures chaque semaine, dans tous les métiers\u202f: plus de productivité, plus de rentabilité.",
+        "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès que vous êtes client\u202f: les personnes que nous formons, Journée IA comprise, et les équipes des organisations clientes, chacune avec son accès personnel. Son but\u202f: vous faire gagner des heures chaque semaine, dans tous les métiers, pour la productivité et la rentabilité.",
     },
     {
       id: "faq-france",

@@ -1,0 +1,2064 @@
+/*
+ * Cas concrets v2027 : feuille des PAGES DE CAS (cinq gabarits) et des cartes de cas, servie comme FICHIER STATIQUE,
+ * écrite dans le HTML seulement quand une page de cas ou le hub est rendu. Toutes les règles sont sous `.p27`.
+ * Aucun hex, aucun rgba : jetons de globals.css (charte v3.6). Texte courant ≥ 16 px ; cibles tactiles ≥ 44 px ;
+ * dessins à dimensions réservées (CLS 0) ; animations sous `prefers-reduced-motion: no-preference`.
+ * Un gabarit par gain : .cc--vitrine (chiffre d'affaires), .cc--compte (marges), .cc--equipe (charges de personnel),
+ * .cc--journee (productivité), .cc--tableau (rentabilité).
+ */
+
+/* ── Scènes : couleurs des formes, par jetons ─────────────────────────────────────────────────────────────────── */
+.p27 .cc-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  --cc-fond: var(--color-pep-peche);
+}
+.p27 .cc-s-fond {
+  fill: var(--cc-fond);
+}
+.p27 .cc-s-sol {
+  fill: color-mix(in srgb, var(--color-terracotta) 22%, var(--cc-fond));
+}
+.p27 .cc-s-brique {
+  fill: var(--color-terracotta);
+}
+.p27 .cc-s-corail {
+  fill: var(--color-terracotta-on-mocha);
+}
+.p27 .cc-s-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .cc-s-ink {
+  fill: var(--color-ink);
+}
+.p27 .cc-s-blanc {
+  fill: var(--color-paper);
+}
+.p27 .cc-s-peche {
+  fill: var(--color-terracotta-soft);
+}
+.p27 .cc-s-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .cc-s-vert {
+  fill: var(--color-pep-vert);
+}
+.p27 .cc-s-vert-doux {
+  fill: var(--color-pep-vert-soft);
+}
+.p27 .cc-s-bord {
+  fill: var(--color-sand-deep);
+}
+.p27 .cc-s-peau1 {
+  fill: color-mix(in srgb, var(--color-terracotta) 18%, var(--color-pep-peche));
+}
+.p27 .cc-s-peau2 {
+  fill: color-mix(in srgb, var(--color-terracotta) 46%, var(--color-pep-peche));
+}
+.p27 .cc-s-courbe,
+.p27 .cc-s-tube,
+.p27 .cc-s-aiguille,
+.p27 .cc-s-casque,
+.p27 .cc-s-sillon,
+.p27 .cc-s-croisillon,
+.p27 .cc-s-baguette {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .cc-s-courbe {
+  stroke: var(--color-terracotta);
+  stroke-width: 5;
+}
+.p27 .cc-s-tube {
+  stroke: var(--color-mocha);
+  stroke-width: 7;
+}
+.p27 .cc-s-aiguille,
+.p27 .cc-s-casque,
+.p27 .cc-s-baguette {
+  stroke: var(--color-mocha);
+  stroke-width: 6;
+}
+.p27 .cc-s-sillon {
+  stroke: var(--color-pep-vert-light);
+  stroke-width: 5;
+}
+.p27 .cc-s-croisillon {
+  stroke: var(--color-terracotta-on-mocha);
+  stroke-width: 5;
+}
+
+/* ── Éléments communs ─────────────────────────────────────────────────────────────────────────────────────────── */
+.p27 .cc-picto {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .cc-gain {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  text-decoration: none;
+}
+.p27 .cc-gain:hover {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .cc-exemple {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.4rem 1rem;
+  border: 2px dashed var(--color-terracotta-deep);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  line-height: 1.2;
+  transform: rotate(-1.5deg);
+}
+.p27 .cc-exemple--pied {
+  transform: none;
+}
+.p27 .cc-hero {
+  position: relative;
+  padding-block: var(--s-2) var(--s-4);
+  overflow: clip;
+}
+.p27 .cc-hero-g {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+.p27 .cc-hero-t {
+  min-width: 0;
+}
+.p27 .cc-hero-haut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.p27 .cc-hero .p27-h--1 {
+  margin: var(--s-2) 0 0;
+  max-width: 19ch;
+  font-size: clamp(1.75rem, 1.05rem + 3.1vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.p27 .cc-appui {
+  margin: var(--s-2) 0 0;
+  max-width: 40ch;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-fg-soft);
+}
+.p27 .cc-actions {
+  margin-top: var(--s-3);
+}
+.p27 .cc-visuel {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+}
+/*
+ * Téléphone, composé à part : étiquette du gain, titre, ligne d'appui, bouton, puis le visuel ; la mention « Exemple
+ * type » se pose en cachet sur le visuel. Tout tient dans 390 × 844. L'ordre du HTML ne change pas.
+ */
+@media (max-width: 767px) {
+  .p27 .cc-hero .p27-fil ol {
+    flex-wrap: nowrap;
+  }
+  .p27 .cc-hero .p27-fil li {
+    flex: none;
+  }
+  .p27 .cc-hero .p27-fil li:last-child {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .p27 .cc-hero-g {
+    gap: 0;
+    margin-top: var(--s-1);
+  }
+  .p27 .cc-hero-t,
+  .p27 .cc-hero-haut {
+    display: contents;
+  }
+  .p27 .cc-hero-g > *,
+  .p27 .cc-hero-t > *,
+  .p27 .cc-hero-haut > * {
+    grid-column: 1;
+  }
+  .p27 .cc-hero .cc-gain {
+    grid-row: 1;
+    justify-self: start;
+  }
+  .p27 .cc-hero .p27-h--1 {
+    grid-row: 2;
+    margin-top: 0.75rem;
+  }
+  .p27 .cc-hero .cc-appui {
+    grid-row: 3;
+    margin-top: 0.6rem;
+  }
+  .p27 .cc-hero .cc-actions {
+    grid-row: 4;
+    margin-top: var(--s-2);
+  }
+  .p27 .cc-hero .cc-visuel {
+    grid-row: 5;
+    margin-top: var(--s-3);
+  }
+  .p27 .cc-hero .cc-exemple {
+    grid-row: 5;
+    z-index: 1;
+    align-self: end;
+    justify-self: end;
+    min-height: 40px;
+    font-size: 0.9375rem;
+    transform: rotate(-3deg);
+  }
+  .p27 .cc-hero .p27-btn {
+    width: 100%;
+  }
+}
+@media (min-width: 768px) {
+  .p27 .cc-hero {
+    padding-block: var(--s-3) var(--s-6);
+  }
+  .p27 .cc-hero-g {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: var(--s-6);
+  }
+}
+
+/* Réponse courte */
+.p27 .cc-bref {
+  padding-block: var(--s-3);
+  border-block: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+.p27 .cc-bref .p27-in {
+  display: grid;
+  gap: 0.5rem var(--s-3);
+}
+.p27 .cc-bref-e {
+  margin: 0;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cc-bref-t {
+  margin: 0;
+  max-width: 62ch;
+  font-size: var(--fs-body);
+}
+@media (min-width: 768px) {
+  .p27 .cc-bref .p27-in {
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+  }
+}
+
+/* « Axion-IA.com » ne se coupe jamais après son trait d'union (affichage seul : le texte copié ne change pas). */
+.p27 .cc-marque {
+  white-space: nowrap;
+}
+
+/* Textes */
+.p27 .cc-fort {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(1.25rem, 1rem + 1.1vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.p27 .cc-texte {
+  margin: 0;
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+.p27 .cc-pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cc-pastilles li {
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border-strong);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.p27 .cc-pastilles--res {
+  margin-top: var(--s-3);
+}
+.p27 .cc-pastilles--res li {
+  border: 0;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-weight: 800;
+}
+.p27 .cc-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.p27 .cc-lien:hover {
+  color: var(--color-terracotta);
+}
+.p27 .p27-sec--mocha .cc-lien,
+.p27 .p27-sec--brique .cc-lien {
+  color: var(--color-mocha-fg);
+}
+
+/*
+ * Contour de focus : ivoire sur les fonds brique et mocha (la brique du socle n'y tranche pas), brique dans les cartes
+ * claires posées sur ces bandes. Le décalage laisse voir le fond entre l'élément et son contour.
+ */
+.p27 .p27-sec--mocha :focus-visible,
+.p27 .p27-sec--brique :focus-visible,
+.p27.cc--vitrine .cc-gain-g :focus-visible,
+.p27 .cc-duo .cc-main :focus-visible,
+.p27 .cc-tache :focus-visible {
+  outline-color: var(--color-mocha-fg);
+  outline-offset: 4px;
+}
+.p27 .p27-sec--mocha :is(.cc-offres, .cc-carte, .p27-faq) :focus-visible,
+.p27 .p27-sec--brique :is(.cc-offres, .cc-carte, .p27-faq) :focus-visible {
+  outline-color: var(--color-terracotta);
+  outline-offset: 3px;
+}
+
+/* 1. Le gain */
+.p27 .cc-gain-g {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .cc-gain-v {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+}
+.p27 .cc-gain-v > svg {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+}
+.p27 .cc-ligne {
+  margin: 0;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .cc-ligne dt {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .cc-ligne dd {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.35rem, 1rem + 1.4vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--color-pep-safran);
+}
+.p27 .cc-ligne dd::first-letter {
+  text-transform: uppercase;
+}
+@media (min-width: 900px) {
+  .p27 .cc-gain-g {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: var(--s-8);
+  }
+}
+
+/* 2. La situation et la tâche */
+.p27 .cc-sit {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .cc-vecu {
+  position: relative;
+  margin: 0;
+  padding: var(--s-3);
+  max-width: 62ch;
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  line-height: 1.5;
+  /* Un nom de fichier ou une adresse sans espace se coupe : la page ne défile jamais sur le côté. */
+  overflow-wrap: anywhere;
+  transform: rotate(-0.6deg);
+}
+.p27 .cc-vecu-e {
+  display: table;
+  margin: calc(var(--s-3) * -1 - 14px) 0 var(--s-2);
+  padding: 0.3rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  transform: rotate(-2.5deg);
+}
+.p27 .cc-tache {
+  align-self: start;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .cc-tache h3 {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.p27 .cc-tache p {
+  margin: 0.35rem 0 0;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.p27 .cc-scene--petite {
+  margin-bottom: var(--s-2);
+  border-radius: 18px;
+}
+@media (min-width: 900px) {
+  .p27 .cc-sit {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    align-items: center;
+    gap: var(--s-6);
+  }
+  .p27 .cc-tache {
+    transform: rotate(1.5deg);
+  }
+}
+
+/* 3. Le moyen et les étapes */
+.p27 .cc-moyen {
+  display: grid;
+  /* Une colonne bornée : les étapes n'élargissent jamais la page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+.p27 .cc-moyen > * {
+  min-width: 0;
+}
+.p27 .cc-etapes-h {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+}
+.p27 .cc-etapes {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.p27 .cc-etapes li {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: var(--s-2);
+  align-items: start;
+}
+.p27 .cc-etapes p {
+  margin: 0;
+  padding-top: 0.6rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.p27 .cc-num {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+.p27 .p27-sec--mocha .cc-num {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+
+/* Frise horizontale (vitrine) */
+@media (min-width: 900px) {
+  .p27 .cc-etapes--frise {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: var(--s-3);
+    position: relative;
+  }
+  .p27 .cc-etapes--frise::before {
+    content: "";
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 23px;
+    border-top: 3px dashed var(--color-mocha-fg-muted);
+  }
+  .p27 .cc-etapes--frise li {
+    position: relative;
+    grid-template-columns: 1fr;
+    gap: var(--s-1);
+  }
+  .p27 .cc-etapes--frise p {
+    padding-top: 0;
+  }
+}
+
+/* Fil vertical (compte) */
+.p27 .cc-etapes--fil {
+  position: relative;
+  gap: var(--s-3);
+}
+.p27 .cc-etapes--fil::before {
+  content: "";
+  position: absolute;
+  left: 23px;
+  top: 24px;
+  bottom: 24px;
+  border-left: 3px solid var(--color-terracotta-soft);
+}
+.p27 .cc-etapes--fil li {
+  position: relative;
+}
+.p27 .cc-etapes--fil .cc-num {
+  border-radius: 16px;
+  transform: rotate(-4deg);
+}
+@media (min-width: 900px) {
+  .p27 .cc-moyen--fil {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-8);
+    align-items: start;
+  }
+}
+
+/* Tuiles inégales (équipe) */
+.p27 .cc-etapes--bento li {
+  grid-template-columns: 1fr;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-sand);
+}
+.p27 .cc-etapes--bento li:nth-child(3n + 1) {
+  background: var(--color-terracotta-soft);
+}
+.p27 .cc-etapes--bento li:nth-child(3n + 2) {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .cc-etapes--bento li:nth-child(3n + 2) .cc-num {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .cc-etapes--bento p {
+  padding-top: 0;
+  font-size: 1.1875rem;
+}
+@media (min-width: 768px) {
+  .p27 .cc-etapes--bento {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .p27 .cc-etapes--bento li {
+    grid-column: span 3;
+  }
+  .p27 .cc-etapes--bento li:nth-child(4n + 1),
+  .p27 .cc-etapes--bento li:nth-child(4n) {
+    grid-column: span 4;
+  }
+  .p27 .cc-etapes--bento li:nth-child(4n + 2),
+  .p27 .cc-etapes--bento li:nth-child(4n + 3) {
+    grid-column: span 2;
+  }
+  .p27 .cc-etapes--bento li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Chaîne (journée) : empilée sur téléphone, deux par ligne ensuite, en ligne à partir de 1 100 px. Jamais de
+   défilement sur le côté : toutes les étapes se voient, au clavier comme au doigt. */
+.p27 .cc-etapes--chaine li {
+  min-width: 0;
+  padding: var(--s-2);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  border-bottom: 6px solid var(--color-terracotta);
+}
+.p27 .cc-etapes--chaine p {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+@media (min-width: 700px) {
+  .p27 .cc-etapes--chaine {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .cc-etapes--chaine li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--s-1);
+    padding: var(--s-3);
+  }
+  .p27 .cc-etapes--chaine li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .p27 .cc-etapes--chaine p {
+    padding-top: 0;
+  }
+}
+@media (min-width: 1100px) {
+  .p27 .cc-etapes--chaine {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+    padding-bottom: var(--s-3);
+  }
+  .p27 .cc-etapes--chaine li:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+  .p27 .cc-etapes--chaine li:nth-child(even) {
+    transform: translateY(18px);
+  }
+}
+
+/* Deux colonnes (tableau) */
+@media (min-width: 768px) {
+  .p27 .cc-etapes--colonnes {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-3);
+  }
+}
+.p27 .cc-etapes--colonnes li {
+  padding: var(--s-2);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+
+/* Ce qui reste entre vos mains, ce que l'équipe apprend */
+.p27 .cc-main,
+.p27 .cc-forma {
+  max-width: 70ch;
+}
+.p27 .cc-main .p27-h--2,
+.p27 .cc-forma .p27-h--2,
+.p27 .cc-qui-h {
+  font-size: clamp(1.5rem, 1rem + 1.8vw, 2.5rem);
+  max-width: 20ch;
+}
+.p27 .cc-forma .cc-texte {
+  font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.5rem);
+  font-weight: 700;
+}
+.p27 .p27-sec--safran .cc-lien {
+  color: var(--color-ink);
+}
+.p27 .p27-sec--safran .p27-acc {
+  color: var(--color-terracotta-deep);
+}
+.p27 .cc-duo {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .cc-duo > div {
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+}
+.p27 .cc-duo .cc-main {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .cc-duo .cc-main .p27-acc {
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .cc-duo .cc-forma {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .cc-duo .cc-forma .p27-acc,
+.p27 .cc-duo .cc-forma .cc-lien {
+  color: var(--color-terracotta-deep);
+}
+@media (min-width: 900px) {
+  .p27 .cc-duo {
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: var(--s-3);
+  }
+  .p27 .cc-duo--seul {
+    grid-template-columns: 1fr;
+  }
+  .p27 .cc-duo > div {
+    padding: var(--s-4);
+    max-width: none;
+  }
+  .p27 .cc-duo .cc-forma {
+    transform: rotate(1.5deg);
+  }
+}
+
+/* Pour qui */
+.p27 .cc-qui-h {
+  margin: 0 0 var(--s-3);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.p27 .cc-qui-l {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+}
+.p27 .cc-qui-l dt {
+  margin-bottom: 0.5rem;
+  font-size: var(--fs-small);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cc-qui-l dd {
+  margin: 0;
+}
+.p27 .cc-qui-l li::first-letter {
+  text-transform: uppercase;
+}
+@media (min-width: 900px) {
+  .p27 .cc-qui {
+    display: grid;
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.5fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+}
+
+/* Questions */
+.p27 .cc-faq {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .cc-faq .p27-faq[id] {
+  scroll-margin-top: 96px;
+}
+/* Deux colonnes à partir de 1 100 px seulement, avec un titre à la mesure de sa colonne : en dessous, un mot long
+   (« complémentaires ») passait sous la première question. */
+@media (min-width: 1100px) {
+  .p27 .cc-faq {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .cc-faq > .p27-h--2 {
+    min-width: 0;
+    font-size: clamp(1.5rem, 1rem + 1.8vw, 2.5rem);
+    overflow-wrap: break-word;
+  }
+}
+
+/* Cartes de cas */
+.p27 .cc-grille {
+  display: grid;
+  gap: var(--s-3);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cc-grille > li {
+  display: grid;
+  min-width: 0;
+}
+.p27 .cc-carte {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  color: var(--color-fg);
+  transition:
+    transform var(--duration-base) ease-out,
+    border-color var(--duration-base) ease-out;
+}
+.p27 .cc-carte-s {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.p27 svg.cc-carte-s {
+  height: auto;
+}
+.p27 .cc-carte-t {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: var(--s-2) var(--s-3) var(--s-3);
+}
+.p27 .cc-carte-g {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cc-carte-g .cc-picto {
+  width: 20px;
+  height: 20px;
+}
+.p27 .cc-carte-h {
+  margin: 0;
+  font-size: 1.3125rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.p27 .cc-carte-h a {
+  color: inherit;
+  text-decoration: none;
+}
+/* Toute la carte est cliquable : le lien du titre s'étend sur la carte (un seul lien, un seul nom accessible). */
+.p27 .cc-carte-h a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.p27 .cc-carte-r {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-fg-soft);
+}
+.p27 .cc-carte:hover {
+  border-color: var(--color-terracotta);
+}
+.p27 .cc-carte:focus-within {
+  border-color: var(--color-terracotta);
+}
+.p27 .cc-carte--marges .cc-scene {
+  --cc-fond: var(--color-pep-or-soft);
+}
+.p27 .cc-carte--charges_de_personnel .cc-scene {
+  --cc-fond: var(--color-sand);
+}
+.p27 .cc-carte--productivite .cc-scene {
+  --cc-fond: var(--color-pep-vert-soft);
+}
+.p27 .cc-carte--rentabilite .cc-scene {
+  --cc-fond: var(--color-pep-mandarine-soft);
+}
+.p27 .cc-carte--appel {
+  grid-template-rows: auto;
+  align-content: center;
+  gap: 0.5rem;
+  padding: var(--s-3);
+  background: var(--color-pep-safran);
+  border-color: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .cc-carte--appel .cc-carte-r,
+.p27 .cc-carte--appel .cc-lien {
+  color: var(--color-ink);
+}
+.p27 .cc-suite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-4);
+  margin: var(--s-3) 0 0;
+}
+@media (min-width: 700px) {
+  .p27 .cc-grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .p27 .cc-grille {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .cc-carte:hover {
+    transform: translateY(-4px) rotate(-0.4deg);
+  }
+}
+
+/* Appel final */
+.p27 .cc-appel {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .cc-appel .cc-texte {
+  margin-bottom: var(--s-3);
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.4rem);
+  font-weight: 600;
+}
+.p27 .cc-btn-clair {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+}
+.p27 .cc-btn-clair:hover {
+  background: var(--color-paper);
+}
+.p27 .cc-micro {
+  margin: var(--s-1) 0 0;
+  font-size: var(--fs-small);
+}
+.p27 .cc-offres {
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+}
+.p27 .cc-offres h3 {
+  margin: 0 0 var(--s-1);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+}
+.p27 .cc-offres ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cc-offres li {
+  display: grid;
+  padding-block: 0.6rem;
+  border-top: 1px solid var(--color-border);
+}
+.p27 .cc-offres li:first-child {
+  border-top: 0;
+}
+.p27 .cc-offres a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1.1875rem;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cc-offres span {
+  font-size: var(--fs-small);
+  color: var(--color-fg-soft);
+}
+@media (min-width: 900px) {
+  .p27 .cc-appel {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: var(--s-8);
+  }
+  .p27 .cc-offres {
+    transform: rotate(-1.5deg);
+  }
+}
+.p27 .cc-pied {
+  padding-block: var(--s-3);
+  background: var(--color-bg);
+  font-size: var(--fs-small);
+  color: var(--color-fg-soft);
+}
+.p27 .cc-pied .p27-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem var(--s-4);
+}
+.p27 .cc-pied p {
+  margin: 0;
+}
+.p27 .cc-pied a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--color-terracotta-deep);
+}
+
+/* ══ Gabarit VITRINE (chiffre d'affaires) ═════════════════════════════════════════════════════════════════════ */
+.p27.cc--vitrine .cc-hero {
+  background:
+    radial-gradient(circle at 88% 8%, color-mix(in srgb, var(--color-pep-peche) 75%, transparent), transparent 52%),
+    var(--color-bg);
+}
+.p27 .cc-visuel--vitrine {
+  width: min(100%, 236px);
+  margin-inline: auto;
+}
+.p27 .cc-arche {
+  overflow: hidden;
+  border-radius: 999px 999px 28px 28px;
+  border: 6px solid var(--color-paper);
+  background: var(--color-pep-peche);
+  box-shadow: 14px 14px 0 var(--color-terracotta);
+}
+.p27 .cc-arche .cc-scene {
+  aspect-ratio: 4 / 4.4;
+  object-fit: cover;
+}
+.p27 .cc-courbe {
+  position: absolute;
+  left: -14%;
+  bottom: -6%;
+  width: 78%;
+  height: auto;
+  fill: none;
+  stroke: var(--color-pep-braise);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .cc-cachet {
+  position: absolute;
+  right: -6%;
+  top: 14%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  transform: rotate(7deg);
+}
+.p27.cc--vitrine #gain .p27-in {
+  padding-block: 0;
+}
+.p27.cc--vitrine .cc-gain-g {
+  padding: var(--s-4) var(--s-3);
+  border-radius: 32px;
+  background: linear-gradient(135deg, var(--color-terracotta-deep), var(--color-terracotta) 60%);
+  color: var(--color-paper);
+}
+.p27.cc--vitrine .cc-gain-g .p27-acc {
+  color: var(--color-pep-jaune-clair);
+}
+.p27.cc--vitrine .cc-ligne {
+  background: var(--color-paper);
+  color: var(--color-fg);
+  transform: rotate(2deg);
+}
+.p27.cc--vitrine .cc-ligne dt {
+  color: var(--color-fg-soft);
+}
+.p27.cc--vitrine .cc-ligne dd {
+  color: var(--color-terracotta-deep);
+}
+@media (min-width: 768px) {
+  .p27 .cc-visuel--vitrine {
+    width: min(100%, 440px);
+  }
+  .p27.cc--vitrine .cc-gain-g {
+    padding: var(--s-6);
+  }
+}
+
+/* ══ Gabarit COMPTE (marges) ══════════════════════════════════════════════════════════════════════════════════ */
+.p27.cc--compte .cc-hero {
+  background: var(--color-sand);
+}
+.p27.cc--compte .cc-scene {
+  --cc-fond: var(--color-pep-or-soft);
+}
+.p27 .cc-visuel--compte {
+  width: min(100%, 330px);
+  margin-inline: auto;
+  padding: 0 0 26px 22px;
+}
+.p27 .cc-cadre-scene {
+  overflow: hidden;
+  border-radius: 28px;
+  transform: rotate(2deg);
+}
+.p27 .cc-cadre-scene .cc-scene {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.p27 .cc-extrait {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: grid;
+  gap: 7px;
+  width: 62%;
+  padding: 12px 14px 14px;
+  border-radius: 14px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: 8px 8px 0 var(--color-mocha);
+  transform: rotate(-4deg);
+}
+.p27 .cc-extrait-h {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--color-fg-soft);
+}
+.p27 .cc-extrait-l {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-sand-deep);
+}
+.p27 .cc-extrait-l--1 {
+  width: 82%;
+}
+.p27 .cc-extrait-l--2 {
+  width: 58%;
+}
+.p27 .cc-extrait-l--3 {
+  width: 70%;
+}
+.p27 .cc-extrait-f {
+  margin: 0;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .cc-extrait-f::first-letter {
+  text-transform: uppercase;
+}
+.p27 .cc-rg-fond {
+  fill: var(--color-paper);
+  stroke: var(--color-border-strong);
+}
+.p27 .cc-rg-trait {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 2;
+}
+.p27 .cc-rg-l {
+  fill: var(--color-sand-deep);
+}
+.p27 .cc-rg-feutre {
+  fill: var(--color-pep-safran);
+}
+.p27 .cc-rg-fort {
+  fill: var(--color-mocha);
+}
+.p27.cc--compte .cc-registre {
+  transform: rotate(-2deg);
+}
+@media (min-width: 768px) {
+  .p27 .cc-visuel--compte {
+    width: min(100%, 520px);
+    padding: 0 0 44px 36px;
+  }
+  .p27 .cc-extrait {
+    gap: 10px;
+    padding: 18px 20px 22px;
+  }
+  .p27 .cc-extrait-h {
+    font-size: 1rem;
+  }
+  .p27 .cc-extrait-f {
+    font-size: 1.125rem;
+  }
+  .p27.cc--compte .cc-hero-g {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+@media (max-width: 767px) {
+  /* Téléphone : le titre d'abord, l'extrait de compte ensuite (composé à part). */
+  .p27.cc--compte .cc-hero-t {
+    order: -1;
+  }
+}
+
+/* ══ Gabarit ÉQUIPE (charges de personnel) ════════════════════════════════════════════════════════════════════ */
+.p27.cc--equipe .cc-hero {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27.cc--equipe .cc-hero .p27-fil a,
+.p27.cc--equipe .cc-hero .p27-fil {
+  color: var(--color-mocha-fg);
+}
+.p27.cc--equipe .cc-appui {
+  color: var(--color-hm-ivoire-doux);
+}
+.p27.cc--equipe .cc-hero .cc-gain {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27.cc--equipe .cc-hero .cc-exemple {
+  background: transparent;
+  border-color: var(--color-mocha-fg);
+  color: var(--color-mocha-fg);
+}
+.p27.cc--equipe .cc-hero .p27-btn {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+}
+.p27.cc--equipe .cc-hero .p27-btn:hover {
+  background: var(--color-paper);
+}
+.p27.cc--equipe .cc-hero :focus-visible {
+  outline-color: var(--color-mocha-fg);
+}
+.p27.cc--equipe .cc-scene {
+  --cc-fond: var(--color-sand);
+}
+.p27 .cc-visuel--equipe {
+  width: min(100%, 300px);
+  margin-inline: auto;
+  padding-bottom: 34px;
+}
+.p27 .cc-visuel--equipe > .cc-scene {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 28px;
+}
+.p27 .cc-planning {
+  position: absolute;
+  right: -8px;
+  top: -14px;
+  width: 46%;
+  height: auto;
+  transform: rotate(5deg);
+}
+.p27 .cc-pl-fond {
+  fill: var(--color-paper);
+}
+.p27 .cc-pl-on {
+  fill: var(--color-terracotta);
+}
+.p27 .cc-pl-mi {
+  fill: var(--color-pep-safran);
+}
+.p27 .cc-pl-off {
+  fill: var(--color-sand-deep);
+}
+.p27 .cc-silhouettes {
+  position: absolute;
+  left: 4%;
+  bottom: 0;
+  width: 56%;
+  height: auto;
+}
+.p27 .cc-sil--0 {
+  fill: var(--color-pep-safran);
+}
+.p27 .cc-sil--1 {
+  fill: var(--color-terracotta-on-mocha);
+}
+.p27 .cc-sil--2 {
+  fill: var(--color-mocha-fg);
+}
+.p27 .cc-me-p {
+  fill: var(--color-terracotta);
+}
+.p27 .cc-me-1 {
+  fill: var(--color-sand-deep);
+}
+.p27 .cc-me-2 {
+  fill: var(--color-pep-safran);
+}
+.p27 .cc-me-3 {
+  fill: var(--color-mocha);
+}
+.p27 .cc-me-fleche {
+  fill: none;
+  stroke: var(--color-pep-braise);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-width: 768px) {
+  .p27 .cc-visuel--equipe {
+    width: min(100%, 560px);
+    padding-bottom: 60px;
+  }
+  .p27.cc--equipe .cc-hero-g {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* ══ Gabarit JOURNÉE (productivité) ═══════════════════════════════════════════════════════════════════════════ */
+.p27.cc--journee .cc-hero {
+  background:
+    linear-gradient(to bottom, transparent 62%, var(--color-pep-vert-soft) 62%),
+    var(--color-bg);
+}
+.p27.cc--journee .cc-scene {
+  --cc-fond: var(--color-pep-vert-soft);
+}
+.p27 .cc-visuel--journee {
+  width: min(100%, 320px);
+  margin-inline: auto;
+}
+.p27 .cc-deborde {
+  overflow: hidden;
+  border-radius: 28px 28px 28px 110px;
+  border: 6px solid var(--color-paper);
+  transform: rotate(-2deg);
+}
+.p27 .cc-deborde .cc-scene {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.p27 .cc-frise {
+  position: absolute;
+  left: -4%;
+  top: -18px;
+  width: 78%;
+  height: auto;
+  transform: rotate(-2deg);
+}
+.p27 .cc-fr-axe {
+  fill: none;
+  stroke: var(--color-mocha);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.p27 .cc-fr-on {
+  fill: var(--color-terracotta);
+}
+.p27 .cc-fr-mi {
+  fill: var(--color-pep-safran);
+}
+.p27 .cc-fr-off {
+  fill: var(--color-mocha);
+}
+.p27 .cc-dj-on {
+  fill: var(--color-terracotta);
+}
+.p27 .cc-dj-off {
+  fill: var(--color-paper);
+  stroke: var(--color-terracotta);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+.p27 .cc-dj-fleche {
+  fill: none;
+  stroke: var(--color-mocha);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27.cc--journee .cc-tache {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  border-left: 10px solid var(--color-pep-safran);
+}
+@media (min-width: 768px) {
+  .p27 .cc-visuel--journee {
+    width: min(100%, 600px);
+    margin-right: -6%;
+  }
+  .p27 .cc-frise {
+    top: -34px;
+  }
+}
+
+/* ══ Gabarit TABLEAU (rentabilité) ════════════════════════════════════════════════════════════════════════════ */
+.p27.cc--tableau .cc-hero {
+  background: var(--color-sand);
+}
+.p27.cc--tableau .cc-scene {
+  --cc-fond: var(--color-pep-mandarine-soft);
+}
+.p27 .cc-visuel--tableau {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 58px;
+  gap: 8px;
+  width: min(100%, 340px);
+  margin-inline: auto;
+}
+.p27 .cc-tb {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 18px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+.p27 .cc-tb--scene {
+  grid-column: 1 / 3;
+  grid-row: 1 / 4;
+}
+.p27 .cc-tb--scene .cc-scene {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.p27 .cc-tb--scene svg {
+  height: 100%;
+}
+.p27 .cc-tb--gain {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  gap: 4px;
+  padding: 8px;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 0.9375rem;
+  transform: rotate(2deg);
+}
+.p27 .cc-tb--barres {
+  grid-column: 3;
+  grid-row: 3;
+  padding: 6px;
+  background: var(--color-mocha);
+}
+.p27 .cc-tb--barres svg {
+  height: 100%;
+  width: auto;
+}
+.p27 .cc-tb--ligne {
+  grid-column: 1 / -1;
+  padding: 6px 12px;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  transform: rotate(-1deg);
+}
+.p27 .cc-tb--ligne span::first-letter {
+  text-transform: uppercase;
+}
+.p27 .cc-b1 {
+  fill: var(--color-mocha-fg-muted);
+}
+.p27 .cc-b2 {
+  fill: var(--color-terracotta-on-mocha);
+}
+.p27 .cc-b3 {
+  fill: var(--color-pep-safran);
+}
+.p27 .cc-b4 {
+  fill: var(--color-mocha-fg);
+}
+.p27 .cc-ec-axe {
+  fill: none;
+  stroke: var(--color-mocha-fg-muted);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.p27 .cc-ec-a {
+  fill: var(--color-pep-safran);
+}
+.p27 .cc-ec-b {
+  fill: var(--color-terracotta-on-mocha);
+}
+.p27.cc--tableau #gain .cc-ligne {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27.cc--tableau #gain .cc-ligne dt,
+.p27.cc--tableau #gain .cc-ligne dd {
+  color: var(--color-ink);
+}
+.p27.cc--tableau #gain .cc-pastilles--res li {
+  background: var(--color-mocha-fg);
+}
+@media (min-width: 768px) {
+  .p27 .cc-visuel--tableau {
+    grid-auto-rows: 104px;
+    gap: 14px;
+    width: min(100%, 600px);
+  }
+  .p27 .cc-tb {
+    border-radius: 26px;
+  }
+  .p27 .cc-tb--gain {
+    font-size: 1.25rem;
+    gap: 10px;
+  }
+  .p27 .cc-tb--gain .cc-picto {
+    width: 40px;
+    height: 40px;
+  }
+  .p27 .cc-tb--ligne {
+    font-size: 1.3125rem;
+  }
+}
+/* 768 à 1 023 px : la tuile du gain s'élargit et son texte se réduit, « Rentabilité » y tient d'un seul tenant. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .p27 .cc-visuel--tableau {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr) minmax(0, 1.4fr);
+  }
+  .p27 .cc-tb--gain {
+    font-size: 1.0625rem;
+  }
+}
+
+/* Entrée sobre du visuel d'ouverture (état final par défaut) */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes cc-pose {
+    from {
+      opacity: 0;
+      translate: 0 14px;
+    }
+  }
+  .p27 .cc-cachet,
+  .p27 .cc-extrait,
+  .p27 .cc-planning,
+  .p27 .cc-frise,
+  .p27 .cc-tb--gain {
+    animation: cc-pose 500ms ease-out 150ms both;
+  }
+}
+
+/* Téléphone : place du cachet « Exemple type » selon le visuel du gabarit (il ne couvre aucun mot). */
+@media (max-width: 767px) {
+  .p27.cc--equipe .cc-hero .cc-exemple {
+    background: var(--color-paper);
+    border-color: var(--color-terracotta-deep);
+    color: var(--color-terracotta-deep);
+  }
+  /* Marges, Charges de personnel et Rentabilité : la mention a sa propre ligne, au-dessus du dessin ; elle n'en couvre rien. */
+  .p27.cc--compte .cc-hero .cc-exemple,
+  .p27.cc--equipe .cc-hero .cc-exemple,
+  .p27.cc--tableau .cc-hero .cc-exemple {
+    grid-row: 5;
+    align-self: start;
+    justify-self: start;
+    margin: var(--s-3) 0 0;
+  }
+  .p27.cc--compte .cc-hero .cc-visuel,
+  .p27.cc--equipe .cc-hero .cc-visuel,
+  .p27.cc--tableau .cc-hero .cc-visuel {
+    grid-row: 6;
+    margin-top: var(--s-3);
+  }
+  /* Le petit planning dépasse au-dessus de son dessin : un cran d'air en plus. */
+  .p27.cc--equipe .cc-hero .cc-visuel {
+    margin-top: var(--s-4);
+  }
+}
+
+/* ══ Pages à contenu enrichi (spécification GEO) : définition, démonstration, chiffre public, conditions ══════════ */
+
+/* La définition, juste sous la réponse directe ; « pour qui » en une ligne, sans titre */
+.p27 .cc-def {
+  grid-column: 1 / -1;
+  margin: 0;
+  max-width: 62ch;
+  padding-left: var(--s-2);
+  border-left: 4px solid var(--color-terracotta);
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.p27 .cc-pastilles--qui {
+  grid-column: 1 / -1;
+}
+@media (min-width: 768px) {
+  .p27 .cc-def,
+  .p27 .cc-pastilles--qui {
+    grid-column: 2;
+  }
+}
+
+/* La preuve par l'exemple : l'image d'abord, puis le tableau */
+.p27 .cc-demo {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .cc-demo > * {
+  min-width: 0;
+}
+.p27 .cc-fictif {
+  display: table;
+  margin: 0 0 var(--s-2);
+  padding: 0.3rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  transform: rotate(-2deg);
+}
+.p27 .cc-demo-tete .p27-h--2 {
+  margin: 0;
+}
+.p27 .cc-demo-img {
+  margin: 0;
+  padding: var(--s-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: 0 22px 44px -28px color-mix(in srgb, var(--color-mocha) 55%, transparent);
+}
+.p27 .cc-demo-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+}
+.p27 .cc-demo-img figcaption {
+  padding: 0.6rem 0.5rem 0.25rem;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--color-fg-soft);
+}
+.p27 .cc-demo-ent h3 {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-small);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cc-demo-ent ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cc-demo-ent ul + h3 {
+  margin-top: var(--s-3);
+}
+.p27 .cc-demo-ent li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+.p27 .cc-demo-ent li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.6em;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+}
+.p27 .cc-demo-regles li {
+  font-weight: 700;
+}
+.p27 .cc-demo-regles li::before {
+  border-radius: 2px;
+  background: var(--color-mocha);
+}
+.p27 .cc-demo-tab {
+  padding: var(--s-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .cc-tab {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+.p27 .cc-tab caption {
+  padding-bottom: var(--s-2);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: left;
+  text-wrap: balance;
+  caption-side: top;
+}
+.p27 .cc-tab th,
+.p27 .cc-tab td {
+  padding: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+.p27 .cc-tab thead th {
+  border-top: 0;
+  background: var(--color-sand);
+  font-weight: 800;
+}
+.p27 .cc-tab thead th:first-child {
+  border-radius: 12px 0 0 12px;
+}
+.p27 .cc-tab thead th:last-child {
+  border-radius: 0 12px 12px 0;
+}
+.p27 .cc-tab tbody th {
+  font-weight: 800;
+}
+.p27 .cc-tab tbody tr:first-child > * {
+  border-top: 0;
+}
+.p27 .cc-demo-lecture {
+  margin: var(--s-3) 0 0;
+  max-width: 70ch;
+  padding-left: var(--s-2);
+  border-left: 4px solid var(--color-pep-safran);
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.p27 .cc-demo-role {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-weight: 600;
+}
+.p27 .cc-demo-role span {
+  font-size: var(--fs-small);
+  font-weight: 800;
+  color: var(--color-terracotta-on-mocha);
+}
+/* Téléphone : chaque ligne du tableau devient une fiche ; le nom de la colonne précède la valeur */
+@media (max-width: 699px) {
+  .p27 .cc-tab,
+  .p27 .cc-tab caption,
+  .p27 .cc-tab tbody,
+  .p27 .cc-tab tr,
+  .p27 .cc-tab th,
+  .p27 .cc-tab td {
+    display: block;
+  }
+  .p27 .cc-tab thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .p27 .cc-tab caption {
+    padding-bottom: 0;
+  }
+  .p27 .cc-tab tbody tr {
+    margin-top: var(--s-2);
+    padding: var(--s-2);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    background: var(--color-bg);
+  }
+  .p27 .cc-tab tbody th {
+    padding: 0 0 0.5rem;
+    border: 0;
+    font-size: var(--fs-body);
+  }
+  .p27 .cc-tab tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-2);
+    padding: 0.45rem 0;
+    border-top: 1px solid var(--color-border);
+    font-weight: 700;
+    text-align: right;
+  }
+  .p27 .cc-tab tbody tr:first-child > td {
+    border-top: 1px solid var(--color-border);
+  }
+  .p27 .cc-tab tbody td::before {
+    content: attr(data-col);
+    flex: none;
+    max-width: 45%;
+    font-weight: 600;
+    color: var(--color-fg-soft);
+    text-align: left;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .cc-demo {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: start;
+    gap: var(--s-4) var(--s-6);
+  }
+  .p27 .cc-demo-tete,
+  .p27 .cc-demo-ent {
+    grid-column: 1;
+  }
+  .p27 .cc-demo-img {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    transform: rotate(1.2deg);
+  }
+  .p27 .cc-demo-tab,
+  .p27 .cc-demo-role {
+    grid-column: 1 / -1;
+  }
+  .p27 .cc-demo-tab {
+    padding: var(--s-3);
+  }
+  .p27 .cc-demo-role {
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: var(--s-3);
+  }
+}
+
+/* Le problème vécu : la scène seule (contenu enrichi), ou le chiffre public quand le cas en a un */
+.p27 .cc-tache--scene {
+  padding: var(--s-1);
+  border: 1px solid var(--color-border);
+  background: var(--color-paper);
+}
+.p27 .cc-tache--scene .cc-scene--petite {
+  margin-bottom: 0;
+}
+.p27 .cc-chiffre {
+  align-self: start;
+  margin: 0;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .cc-chiffre-v {
+  margin: 0;
+  font-size: clamp(2.5rem, 1.5rem + 4vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .cc-chiffre-p {
+  margin: var(--s-2) 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+.p27 .cc-chiffre figcaption {
+  font-size: var(--fs-small);
+  color: var(--color-mocha-fg);
+}
+.p27 .cc-chiffre a {
+  /* En ligne : la virgule qui suit reste collée au lien. La marge intérieure donne la cible de 44 px sans
+     déplacer le texte. */
+  padding-block: 0.8rem;
+  font-weight: 800;
+  color: var(--color-mocha-fg);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+@media (min-width: 900px) {
+  .p27 .cc-chiffre {
+    transform: rotate(1.5deg);
+  }
+}
+
+/* Conditions : ce qu'il faut au départ, quand cela ne marche pas */
+.p27 .cc-cond {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+.p27 .cc-cond-c {
+  padding: var(--s-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .cc-cond-c--lim {
+  border-color: transparent;
+  background: var(--color-terracotta-soft);
+}
+.p27 .cc-cond-c h3 {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+}
+.p27 .cc-cond-c ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cc-cond-c li {
+  position: relative;
+  padding-left: 2.1rem;
+}
+.p27 .cc-cond-c li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--color-pep-vert);
+}
+.p27 .cc-cond-c li::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  top: calc(0.15em + 0.28rem);
+  width: 0.38rem;
+  height: 0.7rem;
+  border: solid var(--color-paper);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.p27 .cc-cond-c--lim li::before {
+  background: var(--color-terracotta);
+}
+.p27 .cc-cond-c--lim li::after {
+  left: 0.62rem;
+  top: calc(0.15em + 0.32rem);
+  width: 0;
+  height: 0.76rem;
+  border-width: 0 2px 0 0;
+  transform: none;
+}
+@media (min-width: 900px) {
+  .p27 .cc-cond {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: var(--s-4);
+  }
+  .p27 .cc-cond-c--pre {
+    transform: rotate(-1deg);
+  }
+  .p27 .cc-cond-c--lim {
+    margin-top: var(--s-4);
+    transform: rotate(0.6deg);
+  }
+}
+
+/* Cas proches : cartes sans résumé, puis les portes (situation, même gain, tous les cas) */
+.p27 .cc-grille--proches .cc-carte-h {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+}
+/* Un fond par carte : trois images qui se distinguent d'un coup d'œil */
+.p27 .cc-grille--proches > li:nth-child(1) .cc-scene {
+  --cc-fond: var(--color-pep-vert-soft);
+}
+.p27 .cc-grille--proches > li:nth-child(2) .cc-scene {
+  --cc-fond: var(--color-pep-or-soft);
+}
+.p27 .cc-grille--proches > li:nth-child(3) .cc-scene {
+  --cc-fond: var(--color-pep-mandarine-soft);
+}
+.p27 .cc-portes {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cc-portes > li {
+  display: grid;
+  min-width: 0;
+}
+.p27 .cc-porte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px;
+  align-content: end;
+  align-items: end;
+  gap: 0.35rem var(--s-2);
+  min-height: 96px;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: transform var(--duration-base) ease-out;
+}
+.p27 .cc-porte--situation {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .cc-porte--gain {
+  background: var(--color-pep-safran);
+}
+.p27 .cc-porte--tous {
+  background: var(--color-pep-peche);
+}
+.p27 .cc-porte-l,
+.p27 .cc-porte .cc-picto {
+  grid-column: 1 / -1;
+}
+.p27 .cc-porte-l {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .cc-porte .cc-picto {
+  width: 32px;
+  height: 32px;
+}
+.p27 .cc-porte-t {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.p27 .cc-porte-f {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .cc-porte:hover .cc-porte-t {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+@media (min-width: 768px) {
+  .p27 .cc-portes {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+  .p27 .cc-porte {
+    min-height: 168px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .cc-porte:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* Offres en noms seuls, signature */
+.p27 .cc-offres-h {
+  margin: 0 0 var(--s-1);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+}
+.p27 .cc-forma .p27-h--3 {
+  margin: 0 0 var(--s-1);
+}
+/* L'étiquette « Aujourd'hui » dépasse au-dessus de sa carte : un titre sur deux lignes ne doit pas la toucher. */
+.p27 .cc-sit-t .p27-h--2 + .cc-vecu {
+  margin-top: var(--s-4);
+}

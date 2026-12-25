@@ -1,13 +1,13 @@
 /**
- * Refus de mise en ligne fondés sur l'examen (RED-4i). Une seule source : `refusExamen` est appelée par
- * `validerEtPublier` (avant toute écriture) ET par `publierFicheEquipe` (dans la mise en ligne elle-même).
- * `verifierForcage` est la seule porte de « Publier quand même » ; elle revérifie tout, y compris l'étage 0,
+ * L'examen avant mise en ligne (RED-4i) CONSEILLE et ne bloque pas : `avisExamen` rend les conseils affichés après
+ * la mise en ligne. Seule `refusProtection` refuse (SIREN, e-mail, téléphone dans les textes). `refusExamen` sert
+ * à dire si la page est « prête ». `verifierForcage` est la seule porte de « Publier quand même » ; elle revérifie tout, y compris l'étage 0,
  * sur l'état réel de la fiche au moment de l'appel.
  *
  * Éteint (`equipe.examen_pages`) : aucun refus, la mise en ligne se comporte comme avant.
  */
 import { prisma } from "@/lib/prisma";
-import { gardesLegales } from "./gardes";
+import { contientEmailOuTelephone, contientNumeroEntreprise, gardesLegales } from "./gardes";
 import { construireDossierPage } from "./dossier";
 import { phraseDeRaison } from "./libelles";
 import {
@@ -27,6 +27,8 @@ export interface ExamenPourPublication {
   readonly etat: string;
   readonly verdict: string | null;
   readonly empreinteDossier: string | null;
+  readonly codesGardes?: unknown;
+  readonly raisons?: unknown;
 }
 
 export interface EtatExamenPourPublication {
@@ -53,6 +55,108 @@ export function refusExamen(e: EtatExamenPourPublication): string | null {
   return null;
 }
 
+export const AVIS_AUCUN_EXAMEN = "La relecture automatique n'a pas encore examiné cette page.";
+export const AVIS_EXAMEN_PERIME = "La page a changé depuis le dernier examen.";
+export const AVIS_EXAMEN_SANS_AVIS = "La relecture automatique n'a pas rendu d'avis.";
+export const AVIS_A_REPRENDRE = "La relecture automatique conseille de reprendre la page.";
+export const MESSAGE_CONTROLE_IMPOSSIBLE = "Le contrôle des textes n'a pas pu se faire. Réessayez.";
+export const messageDonneePrivee = (champ: string): string =>
+  `Un numéro SIREN, un e-mail ou un téléphone apparaît dans le champ « ${champ} » : retirez-le, puis validez.`;
+
+/** Phrases fixes des raisons de l'examen (étage 0 si la page est « bloquée »), sans doublon. */
+function phrasesDeLExamen(x: ExamenPourPublication): string[] {
+  const phrases = new Set<string>();
+  const source = x.verdict === "bloquee" ? x.codesGardes : x.raisons;
+  for (const r of Array.isArray(source) ? source : []) {
+    const o = typeof r === "string" ? { code: r } : (r as { code?: unknown } | null);
+    const phrase = typeof o?.code === "string" ? phraseDeRaison(o.code) : null;
+    if (phrase) phrases.add(phrase);
+  }
+  return [...phrases];
+}
+
+/** Les conseils de l'examen, sans bloquer. `[]` : examen éteint, ou page « prête » et examen frais. */
+export function avisExamen(e: EtatExamenPourPublication): string[] {
+  if (refusExamen(e) === null) return [];
+  const x = e.examen;
+  if (!x) return [AVIS_AUCUN_EXAMEN];
+  if (x.etat !== "termine" || x.verdict === "non_rendu") return [AVIS_EXAMEN_SANS_AVIS];
+  if (x.verdict === "prete") return [AVIS_EXAMEN_PERIME];
+  const phrases = phrasesDeLExamen(x);
+  return phrases.length > 0 ? phrases : [AVIS_A_REPRENDRE];
+}
+
+/** Les conseils laissés de côté, en CODES seulement (trace de la mise en ligne). */
+export function codesConseils(e: EtatExamenPourPublication): string[] {
+  if (refusExamen(e) === null) return [];
+  const x = e.examen;
+  if (!x) return ["aucun_examen"];
+  if (x.etat !== "termine" || x.verdict === "non_rendu") return ["examen_sans_avis"];
+  if (x.verdict === "prete") return ["examen_perime"];
+  const source = x.verdict === "bloquee" ? x.codesGardes : x.raisons;
+  const codes = (Array.isArray(source) ? source : [])
+    .map((r) => (typeof r === "string" ? r : (r as { code?: unknown } | null)?.code))
+    .filter((c): c is string => typeof c === "string" && phraseDeRaison(c) !== null);
+  return codes.length > 0 ? [...new Set(codes)] : ["a_reprendre"];
+}
+
+type BaseDossier = Parameters<typeof construireDossierPage>[1];
+
+/** Les textes qui portent un SIREN, un e-mail ou un téléphone ; `null` : le contrôle n'a pas pu se faire. */
+async function textesPrives(
+  memberId: string,
+  db: BaseDossier,
+): Promise<Array<{ champ: string; texte: string }> | null> {
+  try {
+    const dossier = await construireDossierPage(memberId, db);
+    if (!dossier) return null;
+    const { textesPersonne, textesPage, textesAffiches = [] } = dossier.etatGardes;
+    // Les champs affichés d'abord : ils donnent le nom le plus précis à corriger.
+    const tous = [
+      ...textesAffiches,
+      ...textesPersonne.map((texte) => ({ champ: "Réponses au questionnaire", texte })),
+      ...textesPage.map((texte) => ({ champ: "Texte de la page", texte })),
+    ];
+    return tous.filter(
+      ({ texte }) => contientNumeroEntreprise(texte) || contientEmailOuTelephone([texte]),
+    );
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Protection de la personne, rejouée même examen éteint : SIREN, e-mail ou téléphone dans les textes.
+ * `null` : rien à refuser. Un contrôle qui ne peut pas se faire refuse aussi.
+ * `db` : la transaction en cours, pour juger la fiche telle qu'elle serait enregistrée.
+ */
+export async function refusProtection(
+  memberId: string,
+  db: BaseDossier = prisma,
+): Promise<string | null> {
+  const prives = await textesPrives(memberId, db);
+  if (!prives) return MESSAGE_CONTROLE_IMPOSSIBLE;
+  return prives[0] ? messageDonneePrivee(prives[0].champ) : null;
+}
+
+/**
+ * Pour un enregistrement : prend l'état AVANT l'écriture et rend le contrôle à jouer APRÈS, dans la même
+ * transaction. Il ne refuse que ce que l'écriture a fait apparaître : un texte déjà en place, inchangé, passe.
+ */
+export async function preparerRefusNouveau(
+  memberId: string,
+  db: BaseDossier,
+): Promise<() => Promise<string | null>> {
+  // Le texte seul : un champ renommé ne fait pas un texte nouveau.
+  const dejaLa = new Set((await textesPrives(memberId, db))?.map((p) => p.texte));
+  return async () => {
+    const apres = await textesPrives(memberId, db);
+    if (!apres) return MESSAGE_CONTROLE_IMPOSSIBLE;
+    const nouveau = apres.find((p) => !dejaLa.has(p.texte));
+    return nouveau ? messageDonneePrivee(nouveau.champ) : null;
+  };
+}
+
 /** Lit l'interrupteur, le dernier examen et l'empreinte actuelle. Une erreur de lecture se lit comme « pas prête ». */
 export async function lireEtatExamen(
   memberId: string,
@@ -64,7 +168,14 @@ export async function lireEtatExamen(
     const examen = await db.teamPageExamen.findFirst({
       where: { memberId },
       orderBy: { creeLe: "desc" },
-      select: { id: true, etat: true, verdict: true, empreinteDossier: true },
+      select: {
+        id: true,
+        etat: true,
+        verdict: true,
+        empreinteDossier: true,
+        codesGardes: true,
+        raisons: true,
+      },
     });
     const empreinteActuelle = examen
       ? ((await construireDossierPage(memberId))?.empreinte ?? null)

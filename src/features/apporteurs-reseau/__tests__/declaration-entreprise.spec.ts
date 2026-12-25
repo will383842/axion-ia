@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { encryptPii } from "@/lib/pii-crypto";
 
 // Contrat 2.6 : présentations existantes d'avant la 2.6 (toute l'entreprise) ; écriture du SIRET simulée.
 vi.mock("../etablissement-presentation", async (orig) => {
@@ -294,7 +296,7 @@ describe("declarerEntreprise", () => {
   });
 
   it("coordonnées de l'apporteur : le message est rendu à l'apporteur", async () => {
-    const message = "Indiquez les coordonnées de la personne de l'entreprise.";
+    const message = "Nous ne pouvons pas enregistrer cette déclaration telle quelle.";
     creerPresentation.mockResolvedValue({ ok: false, message, refus: "coordonnees_apporteur" });
     expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: false, message });
   });
@@ -309,5 +311,31 @@ describe("declarerEntreprise", () => {
   it("une panne de file n'annule pas la déclaration", async () => {
     enqueueEmail.mockRejectedValue(new Error("redis"));
     expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
+  });
+});
+
+describe("prénom et nom de l'apporteur : chiffrés en base, jamais chiffrés à la sortie", () => {
+  beforeEach(() => vi.stubEnv("PII_ENCRYPTION_KEY", "a".repeat(64)));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("l'alerte reçoit le prénom et le nom déchiffrés", async () => {
+    findUnique.mockResolvedValue({
+      statut: "signe",
+      prenom: encryptPii("Camille"),
+      nom: encryptPii("Exemple"),
+    });
+    expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
+    expect(alerterEntreprisePresentee.mock.calls[0]![0]).toMatchObject({
+      prenom: "Camille",
+      nom: "Exemple",
+    });
+    expect(enqueueEmail.mock.calls[0]![3]).toMatchObject({ apporteur: "Camille Exemple" });
+  });
+
+  it("valeurs illisibles : champs vides, la déclaration n'échoue pas", async () => {
+    findUnique.mockResolvedValue({ statut: "signe", prenom: "enc:v1:00:00:00", nom: "enc:v1:x" });
+    expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
+    expect(alerterEntreprisePresentee.mock.calls[0]![0]).toMatchObject({ prenom: "", nom: "" });
+    expect(enqueueEmail.mock.calls[0]![3]).toMatchObject({ apporteur: "" });
   });
 });

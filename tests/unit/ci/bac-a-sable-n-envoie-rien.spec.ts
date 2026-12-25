@@ -57,6 +57,8 @@ describe("verifierAucunMessageReel", () => {
   it.each([
     ["ZEPTOMAIL_WEBHOOK_KEY"],
     ["ZOHO_MAIL_REFRESH_TOKEN"],
+    ["GSC_BOITE_ZOHO_REFRESH_TOKEN"],
+    ["GSC_BOITE_ZOHO_CLIENT_SECRET"],
     ["ZOHO_MAIL_CLIENT_SECRET"],
     ["CALENDLY_API_TOKEN"],
     ["DOCUSEAL_API_KEY"],
@@ -266,6 +268,7 @@ const SANS_ENVOI: Readonly<Record<string, string>> = {
   SMTP_FROM_NAME: "nom d'expéditeur affiché, ne désigne aucun relais",
   SMTP_FROM_MARKETING: "adresse d'expéditeur affichée, ne désigne aucun relais",
   METHODE_STUDIO_SECRET: "authentifie une route ENTRANTE du Studio, aucun appel sortant",
+  BACKLINKS_SYNC_SECRET: "authentifie une route ENTRANTE de ce serveur, aucun appel sortant",
   CALENDLY_WEBHOOK_SIGNING_KEY: "vérifie la signature de webhooks ENTRANTS",
   STRIPE_PUBLISHABLE_KEY: "clé publique côté navigateur, ne peut pas déclencher d'opération",
   STRIPE_WEBHOOK_SECRET: "vérifie la signature de webhooks ENTRANTS",
@@ -288,6 +291,7 @@ const SANS_ENVOI: Readonly<Record<string, string>> = {
   PII_ENCRYPTION_KEY: "chiffrement local, aucun appel sortant",
   PII_ENCRYPTION_KEYS_LECTURE: "chiffrement local, aucun appel sortant",
   PII_EMPREINTE_SECRET: "empreinte locale, aucun appel sortant",
+  CLOUDFLARE_ANALYTICS_TOKEN: "lecture seule de statistiques, éteinte sans son drapeau",
 };
 
 describe("exhaustivité : chaque variable d'envoi de src/env.ts est classée", () => {

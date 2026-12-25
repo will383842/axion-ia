@@ -1,0 +1,281 @@
+{
+  "slug": "prix-et-devis-trop-bas",
+  "requete_principale": "prix de vente trop bas",
+  "titre_question": "Prix de vente trop bas : comment le savoir ?",
+  "meta_description": "Prix de vente trop bas ? Recomptez un devis récent, poste par poste, mettez vos tarifs à jour et décidez vos prix avec vos coûts sous les yeux.",
+  "reponse_directe": "Pour savoir si vous avez un prix de vente trop bas, recomptez un travail déjà fait : fournitures, heures réelles, déplacements et frais, puis comparez au montant facturé. Axion-IA.com aide les TPE et les PME à organiser ce calcul avec l'IA ; vous fixez vos prix.",
+  "definition": "Un prix de vente trop bas est un prix qui ne couvre pas tout ce que la vente coûte à l'entreprise, ou qui laisse trop peu pour la faire vivre.",
+  "intro": "Le carnet se remplit, les journées sont longues, et il reste pourtant peu à la fin du mois. Le prix est une des explications possibles.\n\nBeaucoup de devis partent à l'estime, le soir, d'après le souvenir d'un travail voisin. Les tarifs d'achat ont changé, mais la grille de vente est restée.\n\nVous n'avez pas besoin de revoir tout le catalogue d'un coup. Un seul travail recompté montre déjà où regarder.",
+  "signaux": [
+    "Vous chiffrez vos devis de mémoire, sans relire ce que le dernier travail semblable a coûté.",
+    "Vous n'avez pas retouché votre grille alors que vos fournisseurs ont changé leurs tarifs.",
+    "Vous passez sur un chantier bien plus d'heures que prévu, sans les revoir ensuite.",
+    "Vous accordez des remises différentes selon la personne qui rédige le devis.",
+    "Vous travaillez beaucoup et vous vous versez peu, sans comprendre où part l'argent."
+  ],
+  "parties": [
+    {
+      "intertitre": "Recompter ce qu'un travail vous a coûté",
+      "texte": "Choisissez un travail terminé et représentatif. Reprenez les factures d'achat, les heures passées et les trajets, y compris la préparation et les retouches.\n\nComparez au devis. Les postes oubliés ou sous-estimés apparaissent ligne par ligne, et vous savez lesquels revoir au prochain chiffrage.",
+      "cas": [
+        {
+          "id": "NV-34",
+          "slug": "devis-qui-comptent-tout-le-travail",
+          "phrase": "Artisan seul, vous dictez vos heures pendant un mois, puis vous obtenez votre coût horaire et une trame de devis complète."
+        },
+        {
+          "id": "NV-07",
+          "slug": "gagnez-sur-petites-series-facturant-temps-lancement",
+          "phrase": "En petite série, vous voyez par client ce qui reste après matière et heures, puis vous décidez d'un minimum ou d'un forfait."
+        },
+        {
+          "id": "SP-33",
+          "slug": "prix-de-transport-selon-le-cout-reel",
+          "phrase": "En transport, vous voyez la marge d'une ligne avec l'attente, le retour à vide et le carburant avant d'annoncer un prix."
+        },
+        {
+          "id": "JC-28",
+          "slug": "lettres-de-mission-et-honoraires-revus",
+          "phrase": "En cabinet comptable, vous comparez le temps fourni à chaque client avec les honoraires convenus, puis vous décidez quoi proposer."
+        }
+      ]
+    },
+    {
+      "intertitre": "Chiffrer le prochain devis sur du vécu",
+      "texte": "La mémoire retient mal les imprévus. Gardez pour chaque travail le montant proposé, le temps réel, les achats et la réponse du client.\n\nAvant de chiffrer, relisez deux travaux proches. Ajustez ensuite selon ce qui diffère : accès, matière, quantité, délai demandé.",
+      "cas": [
+        {
+          "id": "CV-09",
+          "slug": "retrouvez-vos-anciens-devis-en-une-question",
+          "phrase": "Vous posez une question avec vos mots et retrouvez un ancien devis semblable, son montant et la réponse du client."
+        },
+        {
+          "id": "SP-05",
+          "slug": "chiffrage-sur-mesure-d-apres-l-atelier",
+          "phrase": "En fabrication sur mesure, vous partez des pièces proches, de leurs temps réels et de leurs matières pour construire le nouveau prix."
+        },
+        {
+          "id": "AO-09",
+          "slug": "chiffrage-offres-chantiers-passes",
+          "phrase": "Pour une offre, vous recevez un prix proposé poste par poste à partir de vos anciens chantiers, puis vous fixez la marge."
+        },
+        {
+          "id": "MC-41",
+          "slug": "devis-impression-chiffres-memes-regles",
+          "phrase": "En imprimerie, vous chiffrez avec des règles communes pour le papier, la machine et la pose ; les cas inhabituels sont signalés."
+        },
+        {
+          "id": "PI-49",
+          "slug": "risques-du-chantier-vus-avant-de-commencer",
+          "phrase": "Avant un chantier, vous recevez une courte liste des points coûteux à régler et des travaux non prévus à chiffrer au client."
+        }
+      ]
+    },
+    {
+      "intertitre": "Revoir les tarifs avant qu'ils datent",
+      "texte": "Notez qui reçoit les nouveaux tarifs des fournisseurs et ce qu'il en fait. Sans cette règle, une hausse peut rester dans une boîte de réception.\n\nRepérez les produits ou prestations concernés. Décidez pour chacun : répercuter, absorber ou remplacer. Pour les contrats dont le prix se revoit à date fixe, notez chaque date.",
+      "cas": [
+        {
+          "id": "CV-56",
+          "slug": "repercutez-les-hausses-fournisseurs-a-temps",
+          "phrase": "Quand un fournisseur change ses prix, vous voyez les produits touchés et recevez une nouvelle grille à valider, ligne par ligne."
+        },
+        {
+          "id": "SP-11",
+          "slug": "cout-des-recettes-selon-les-achats",
+          "phrase": "En agroalimentaire, le coût de chaque recette est recalculé après un achat, et les produits sous votre seuil vous sont signalés."
+        },
+        {
+          "id": "SP-16",
+          "slug": "revisions-de-loyer-et-charges-preparees",
+          "phrase": "En gestion locative, vous suivez la date de révision de chaque bail et contrôlez les courriers préparés avant de les signer."
+        }
+      ]
+    },
+    {
+      "intertitre": "Envoyer le bon prix, partout",
+      "texte": "Un prix bien calculé peut se perdre en route : ancienne fiche, remise hors règle, total recopié à la main.\n\nGardez une seule grille de référence. Avant l'envoi, une personne relit les postes, les remises et le total.",
+      "cas": [
+        {
+          "id": "CV-08",
+          "slug": "protegez-vos-marges-sur-chaque-devis",
+          "phrase": "Avant l'envoi d'un devis, vous êtes prévenu d'une remise inhabituelle, d'un poste oublié ou d'un ancien tarif."
+        },
+        {
+          "id": "AO-50",
+          "slug": "bordereau-de-prix-prerempli",
+          "phrase": "Le bordereau d'un acheteur se remplit avec vos prix de référence, et les écarts de total vous sont montrés avant dépôt."
+        },
+        {
+          "id": "OC-12",
+          "slug": "documents-a-jour-quand-un-tarif-change",
+          "phrase": "Après un changement de prix, vous voyez quels documents le portent encore et vous validez chaque correction proposée."
+        },
+        {
+          "id": "SP-18",
+          "slug": "memes-prix-en-rayon-caisse-et-ligne",
+          "phrase": "En magasin, un changement saisi une fois est reporté vers les étiquettes, la caisse et le site, avec les écarts signalés."
+        },
+        {
+          "id": "MC-38",
+          "slug": "traiteur-devis-achats-livraisons-meme-dossier",
+          "phrase": "Chez un traiteur, chaque demande donne un devis, les quantités et les achats à prévoir dans un même dossier, que vous validez avant envoi."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Recompter un devis de peinture déjà accepté",
+    "entree": "Une entreprise de peinture fictive a vendu un travail 2 400 €. Elle avait prévu 30 heures ; il en a fallu 40. Chaque heure lui coûte 35 € dans cet exemple.",
+    "tableau": {
+      "titre": "Exemple fictif : un devis de peinture recompté poste par poste",
+      "colonnes": ["Poste", "Prévu à l'estime", "Recompté"],
+      "lignes": [
+        ["Fournitures", "700 €", "800 €"],
+        ["Heures de travail", "1 050 €", "1 400 €"],
+        ["Déplacements", "0 €", "150 €"],
+        ["Frais de l'entreprise", "250 €", "250 €"],
+        ["Total des coûts", "2 000 €", "2 600 €"],
+        ["Prix facturé", "2 400 €", "2 400 €"],
+        ["Reste après coûts", "400 €", "−200 €"]
+      ]
+    },
+    "lecture": "Le devis semblait laisser 400 €. Recompté, il manque 200 € : le prix ne couvre pas les coûts. Les heures, les fournitures et les déplacements oubliés expliquent l'écart. Le prochain devis semblable partira de 2 600 € de coûts."
+  },
+  "premier_pas": "Lundi, prenez un devis accepté et terminé. Sur une feuille, tracez deux colonnes : prévu et réel.\n\nRemplissez les fournitures avec les factures d'achat. Comptez les heures de chacun, trajets, préparation et retouches compris. Ajoutez une part des frais de l'entreprise, à fixer avec votre expert-comptable.\n\nAdditionnez, puis comparez au montant facturé. Entourez le poste qui s'écarte le plus.\n\nCorrigez ce poste dans votre prochain devis. Recommencez ensuite avec un autre type de travail.",
+  "limites": [
+    "L'IA ne connaît pas vos clients ni votre marché : un coût recompté ne dit pas quel prix sera accepté.",
+    "L'IA calcule avec ce que vous notez : des heures absentes ou d'anciens tarifs donnent un coût faux.",
+    "L'IA ne fixe pas votre prix et n'accorde pas de remise : la décision reste la vôtre.",
+    "Pour la répartition des frais ou les clauses d'un contrat en cours, voyez votre expert-comptable ou votre avocat."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment savoir si mes devis sont assez élevés ?",
+      "reponse": "Un devis est assez élevé quand il couvre les achats, toutes les heures, les trajets et une part des frais de l'entreprise, puis laisse ce dont vous avez besoin. Vérifiez-le sur des travaux terminés, avec les temps réels. Le nombre de devis acceptés, pris seul, ne répond pas à la question."
+    },
+    {
+      "question": "Que mettre dans le coût d'une heure de travail ?",
+      "reponse": "Le coût d'une heure comprend la rémunération et les charges, puis une part des dépenses qui ne se facturent pas directement : local, véhicule, outils, administratif. Rapportez ces dépenses aux heures réellement facturables, et non aux heures de présence. Faites vérifier ce calcul par votre expert-comptable avant de revoir vos tarifs."
+    },
+    {
+      "question": "Comment augmenter ses prix sans perdre ses clients ?",
+      "reponse": "Pour augmenter vos prix, commencez par les nouveaux devis et par les prestations où le prix ne couvre pas les coûts. Expliquez simplement ce que le montant comprend. Proposez au besoin une version plus simple. Certains clients pourront refuser : suivez les réponses pendant quelques semaines, puis ajustez. Pour un contrat signé, relisez ses conditions avec votre avocat."
+    },
+    {
+      "question": "Faut-il refuser les affaires qui laissent peu ?",
+      "reponse": "Une affaire qui laisse peu mérite d'abord d'être comprise avant d'être refusée. Vérifiez si le temps de lancement, le trajet ou les retouches sont comptés. Regardez aussi ce qu'elle apporte : un trajet de retour chargé, une période creuse occupée. Si elle ne couvre pas ses coûts, renégociez ou déclinez en connaissance de cause."
+    },
+    {
+      "question": "À quelle fréquence revoir ses tarifs de vente ?",
+      "reponse": "Revoyez vos tarifs de vente à date fixe, et aussi dès qu'un achat important change de prix. Une relecture régulière des postes les plus vendus suffit souvent pour commencer. Notez la date de chaque grille et retirez les anciennes versions, afin que personne ne reprenne un ancien montant par habitude."
+    },
+    {
+      "question": "L'IA peut-elle calculer mes prix à ma place ?",
+      "reponse": "L'IA peut rassembler vos coûts, retrouver des travaux proches et préparer une proposition de prix avec son détail. Elle ne sait pas ce que votre client acceptera, ni ce que vous voulez défendre. Vérifiez les quantités, les tarifs et les heures, puis décidez du montant avant tout envoi."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif d'un devis de peinture : le prix facturé ne couvre pas les coûts recomptés.",
+    "legende": "Exemple type : un devis recompté qui ne couvre pas ses coûts.",
+    "lignes": [
+      ["Coûts prévus", "2 000 €"],
+      ["Coûts recomptés", "2 600 €"],
+      ["Prix facturé", "2 400 €"],
+      ["Reste", "−200 €"]
+    ],
+    "decisive": 3
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-08",
+      "slug": "protegez-vos-marges-sur-chaque-devis"
+    },
+    {
+      "code": "CV-09",
+      "slug": "retrouvez-vos-anciens-devis-en-une-question"
+    },
+    {
+      "code": "CV-56",
+      "slug": "repercutez-les-hausses-fournisseurs-a-temps"
+    },
+    {
+      "code": "SP-11",
+      "slug": "cout-des-recettes-selon-les-achats"
+    },
+    {
+      "code": "NV-34",
+      "slug": "devis-qui-comptent-tout-le-travail"
+    },
+    {
+      "code": "NV-07",
+      "slug": "gagnez-sur-petites-series-facturant-temps-lancement"
+    },
+    {
+      "code": "SP-05",
+      "slug": "chiffrage-sur-mesure-d-apres-l-atelier"
+    },
+    {
+      "code": "SP-33",
+      "slug": "prix-de-transport-selon-le-cout-reel"
+    },
+    {
+      "code": "MC-41",
+      "slug": "devis-impression-chiffres-memes-regles"
+    },
+    {
+      "code": "PI-49",
+      "slug": "risques-du-chantier-vus-avant-de-commencer"
+    },
+    {
+      "code": "AO-09",
+      "slug": "chiffrage-offres-chantiers-passes"
+    },
+    {
+      "code": "AO-50",
+      "slug": "bordereau-de-prix-prerempli"
+    },
+    {
+      "code": "MC-38",
+      "slug": "traiteur-devis-achats-livraisons-meme-dossier"
+    },
+    {
+      "code": "OC-12",
+      "slug": "documents-a-jour-quand-un-tarif-change"
+    },
+    {
+      "code": "SP-18",
+      "slug": "memes-prix-en-rayon-caisse-et-ligne"
+    },
+    {
+      "code": "JC-28",
+      "slug": "lettres-de-mission-et-honoraires-revus"
+    },
+    {
+      "code": "NV-09",
+      "slug": "faites-suivre-vos-prix-appliquant-clauses-contrats"
+    },
+    {
+      "code": "NV-57",
+      "slug": "protegez-votre-marge-etiquettes-au-cours-or"
+    },
+    {
+      "code": "ME-23",
+      "slug": "marge-de-chaque-plat-recalculee"
+    },
+    {
+      "code": "NV-37",
+      "slug": "remontez-marge-grille-remises-tenue-au-comptoir"
+    },
+    {
+      "code": "SP-23",
+      "slug": "prix-concurrents-compares-a-votre-marge"
+    },
+    {
+      "code": "SP-16",
+      "slug": "revisions-de-loyer-et-charges-preparees"
+    }
+  ]
+}

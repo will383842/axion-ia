@@ -1,0 +1,110 @@
+{
+  "id": "OR-36",
+  "requete_principale": "répartir les demandes entre agences",
+  "titre_question": "Comment répartir les demandes entre agences avec l'IA ?",
+  "meta_description": "Répartir les demandes entre agences avec l'IA : besoin, zone et agence proposée pour chaque personne qui attend. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à répartir les demandes entre agences, en proposant pour chaque demande reçue celle qui correspond au besoin et à la zone. Axion-IA.com met en place cette orientation ; le responsable du réseau fixe les règles et peut réattribuer.",
+  "definition": "Répartir les demandes entre agences consiste à confier chaque demande reçue par le réseau à l'agence qui couvre la zone et sait répondre au besoin exprimé.",
+  "intertitres": {
+    "gain": "Savoir quelle agence doit répondre",
+    "demonstration": "Quatre demandes, une à trancher",
+    "situation": "Au siège, un message sans destinataire",
+    "moyen": "De la demande à l'agence proposée",
+    "conditions": "Zones floues et messages trop courts",
+    "validation": "Qui peut changer d'agence ?",
+    "questions": "Vos questions sur l'orientation des demandes"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA lit la demande reçue, repère le besoin et la zone, puis propose une agence selon les règles fixées par le responsable du réseau.",
+  "demonstration": {
+    "entree": [
+      "Date du jour : 8 mars 2027. Quatre personnes ont contacté le réseau.",
+      "Demandes : estimation à Lille, location à Nantes, estimation à Arras, estimation à Vannes.",
+      "Règles : agence de Lille pour Lille et Arras ; agence de Nantes pour Nantes et Vannes.",
+      "Agence de Nantes : pas d'estimation. Agence de Lille : estimations et locations."
+    ],
+    "traitement": [
+      "Agence proposée selon la zone, puis selon le besoin.",
+      "Aucune agence ne convient : « À trancher »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : demandes reçues le 8 mars et agences proposées",
+      "colonnes": ["Besoin", "Zone", "Agence proposée", "État"],
+      "lignes": [
+        ["Estimation", "Lille", "Lille", "À transmettre"],
+        ["Location", "Nantes", "Nantes", "À transmettre"],
+        ["Estimation", "Arras", "Lille", "À transmettre"],
+        ["Estimation", "Vannes", "Aucune", "À trancher"]
+      ]
+    },
+    "lecture": "Trois demandes trouvent une agence d'après la zone et le besoin. À Vannes, l'agence de la zone ne fait pas d'estimation : le responsable du réseau choisit qui rappellera la personne."
+  },
+  "prerequis": [
+    "Des zones et des compétences décrites pour chaque agence.",
+    "Un point d'arrivée unique pour les demandes reçues par le réseau.",
+    "Un responsable du réseau disponible pour les cas à trancher."
+  ],
+  "limites": [
+    "Une demande trop courte, sans lieu ni besoin, doit être précisée auprès de la personne.",
+    "Des zones qui se chevauchent sans règle claire produisent des propositions contestables entre agences.",
+    "La proposition ne dit pas si l'agence a réellement le temps de répondre."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que se passe-t-il si la demande n'indique aucun lieu ?",
+      "reponse": "Une demande sans lieu reste dans les cas à trancher, au lieu de partir au hasard vers une agence. Le responsable du réseau ou la personne d'accueil recontacte le demandeur pour demander la commune concernée. La proposition se calcule ensuite avec l'information ajoutée."
+    },
+    {
+      "question": "Comment définir des règles de répartition simples ?",
+      "reponse": "Des règles simples partent de la zone couverte, puis du type de besoin que chaque agence traite. Écrivez-les en quelques lignes que toutes les agences peuvent lire. Testez-les sur des demandes passées, notez les cas qui coincent, puis ajoutez une règle seulement quand elle revient souvent."
+    },
+    {
+      "question": "Le responsable peut-il confier une demande à une autre agence ?",
+      "reponse": "Oui, le responsable du réseau peut réattribuer une demande à une autre agence à tout moment. La ligne garde l'agence proposée et le nouveau choix, avec sa raison en quelques mots. Cela aide à revoir une règle qui conduit souvent à la même correction."
+    },
+    {
+      "question": "Comment savoir si l'agence a repris la demande ?",
+      "reponse": "La reprise d'une demande se voit quand l'agence note sa réponse sur la ligne : contact pris, rendez-vous fixé ou message laissé. Une ligne sans note reste visible dans la liste. Le responsable du réseau choisit alors s'il relance l'agence ou change d'agence."
+    },
+    {
+      "question": "L'orientation des demandes convient-elle à un réseau de trois agences ?",
+      "reponse": "L'orientation des demandes entre agences convient à un réseau de trois agences dès que des demandes arrivent à un point commun. Les règles sont alors courtes et vite écrites. Commencez avec les demandes reçues par le site ou le téléphone du siège, puis élargissez si la méthode aide l'équipe."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre demandes fictives du réseau ; celle de Vannes, encore à trancher, est mise en couleur.",
+    "legende": "Données fictives : l'estimation demandée à Vannes reste à trancher.",
+    "lignes": [
+      ["Nantes", "Agence Nantes"],
+      ["Arras", "Agence Lille"],
+      ["Vannes", "À trancher"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les demandes reçues par le réseau orientées vers une agence",
+    "resume_court": "Chaque demande reçue est rapprochée d'une agence selon la zone et le besoin, avec la possibilité pour le responsable de la réattribuer.",
+    "ce_que_ca_change": "La personne qui vous a contacté attend une réponse, et vous voyez quelle agence doit la donner. Les demandes sans destination claire ressortent au lieu de rester au siège.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Une personne écrit au siège pour faire estimer son appartement à Arras. Le message passe d'une boîte à l'autre, chacun pensant qu'une autre agence s'en charge. Elle attend toujours une réponse.",
+    "moyen": "L'IA lit le besoin et le lieu indiqués, les compare aux zones et aux compétences des agences, puis affiche une proposition. Les demandes sans agence possible sont mises à part.",
+    "etapes": [
+      "Le responsable du réseau fixe les règles",
+      "L'orientation des demandes est réglée avec vous",
+      "Le responsable relit puis transmet chaque demande",
+      "L'agence recontacte la personne et note la réponse"
+    ],
+    "validation_humaine": "Le responsable du réseau fixe les règles de répartition et peut réattribuer une demande.",
+    "formation_associee": "Vos équipes apprennent à orienter une demande et à noter la réponse."
+  },
+  "a_verifier_droit": null
+}

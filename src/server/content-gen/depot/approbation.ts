@@ -16,6 +16,7 @@ import {
   resumeDerogation,
   type DerogationReserves,
 } from "../fact-check/derogation-reserves";
+import { messageSousSeuil } from "../quality/reglages-boucle-defauts";
 import { cleIdempotencePlan365 } from "../plan-365/plan-365";
 import type { SujetPlan365 } from "../plan-365/types";
 import { CREATEUR_DEPOT, trouverSujet } from "./depot";
@@ -30,6 +31,8 @@ export interface JobAApprouver {
   readonly contentType: string;
   readonly sortie: Record<string, unknown> | null;
   readonly articleExiste: boolean;
+  /** Note qualité du job ; `null` = inconnue (pas de refus, comme `approveReview`). */
+  readonly qualityScore: number | null;
   readonly review: { readonly id: string; readonly status: string } | null;
 }
 
@@ -44,8 +47,12 @@ export interface PortsApprobation {
   readonly chargerJob: (cle: string) => Promise<JobAApprouver | null>;
   /** Cherche un administrateur par e-mail ou identifiant. */
   readonly trouverValidateur: (reference: string) => Promise<Validateur | null>;
+  /** Seuil minimum de la boucle qualité (réglage illisible → défaut 75), comme `lireSeuilBoucle`. */
+  readonly seuilBoucle: () => Promise<number>;
   /** La file de publication est joignable (Redis configuré). Sans elle, on n'approuve pas. */
   readonly fileDisponible: () => boolean;
+  /** AUD-L7b : refus qui cite le fait démenti (`refusFaitDementi`), ou `null`. */
+  readonly faitDementi: (reviewId: string) => Promise<string | null>;
   /** `pending → approved` atomique (`updateMany` sur le statut) ; `false` si déjà transitionnée. */
   /**
    * `options` seulement pour « publier malgré les réserves » : le marqueur et la note de la fiche,
@@ -121,6 +128,14 @@ export async function approuverJobDepose(
     ]);
   }
 
+  // Même refus que `approveReview` : jamais d'approbation ordinaire sous le seuil de la boucle.
+  if (typeof job.qualityScore === "number") {
+    const seuil = await ports.seuilBoucle();
+    if (job.qualityScore < seuil) {
+      return refus(sujet.id, cle, [messageSousSeuil(job.qualityScore, seuil)]);
+    }
+  }
+
   const v = await ports.trouverValidateur(entree.par.trim());
   if (!v) return refus(sujet.id, cle, [`validateur introuvable : « ${entree.par} »`]);
   if (!v.actif) return refus(sujet.id, cle, [`le compte de ${v.email} n'est pas actif`]);
@@ -139,6 +154,10 @@ export async function approuverJobDepose(
       "file de publication injoignable (REDIS_URL absent) : rien n'est approuvé, une fiche approuvée sans job resterait en attente",
     ]);
   }
+
+  // AUD-L7b : comme à la console, un fait démenti ferme l'approbation, « malgré les réserves » compris.
+  const dementi = await ports.faitDementi(job.review.id);
+  if (dementi) return refus(sujet.id, cle, [dementi]);
 
   // « Malgré les réserves » : mêmes règles que le bouton de la console (module partagé).
   let derogation: DerogationReserves | null = null;

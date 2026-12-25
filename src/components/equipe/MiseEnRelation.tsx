@@ -4,7 +4,7 @@ import type { AccordPersonne } from "@/lib/equipe/phrase-message-arrive";
 import { etapesMiseEnRelation } from "@/lib/equipe/promesse-reponse";
 
 /**
- * Les trois étapes de la mise en relation. Le délai de 4 heures n'est dit que si `promesse` (voir
+ * Les trois étapes de la mise en relation. La mention « informé(e) » n'est dite que si `promesse` (voir
  * `promesse-reponse.ts`) ; aucune méthode personnelle.
  * La variante `contact-page` (sous-page de contact) reçoit son texte d'E1a : non écrite ici.
  * Habillage v4 : trois cartes colorées numérotées 01 02 03, sur fond sombre.
@@ -38,7 +38,7 @@ const ETAPES_V1A: ReadonlyArray<Etape> = [
   },
 ];
 
-/** Étapes de la maquette v4, avec le prénom de la personne : la promesse des 4 heures n'est faite que si `promesse`. */
+/** Étapes de la maquette v4, avec le prénom de la personne : la mention « informé(e) » n'est faite que si `promesse`. */
 function etapesPour(
   prenom: string,
   accord: AccordPersonne,
@@ -67,7 +67,7 @@ export function MiseEnRelation({
   /** Prénom de la personne : les étapes de la maquette le nomment. Absent (fondateur) : étapes génériques. */
   prenom?: string;
   accord?: AccordPersonne;
-  /** Promesse des 4 heures permise (interrupteurs allumés, personne non en pause) ; défaut : rien promis. */
+  /** Information de la personne promise (interrupteurs allumés, personne non en pause) ; défaut : rien promis. */
   promesse?: boolean;
 }) {
   // `contact-page` : texte fourni par E1a, pas encore écrit ici.

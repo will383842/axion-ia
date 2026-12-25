@@ -32,6 +32,7 @@ import { GET as imagesBlog } from "../sitemap-images-blog.xml/route";
 import { GET as carrieres } from "../sitemap-carrieres.xml/route";
 import { SITE_URL } from "@/lib/seo";
 import { routing } from "@/i18n/routing";
+import { REFONTE } from "@/lib/refonte/pages";
 import {
   INDEXABILITE_PAGES_STATIQUES,
   articleEstAuPlanBlog,
@@ -118,6 +119,14 @@ describe("pages.xml : aucune page noindex (règle générale)", () => {
     }
   });
 
+  it("/fr/plan-du-site est au plan maintenant que la clé REFONTE est allumée", async () => {
+    const pages = (await sitemap({ id: Promise.resolve("pages") })).map((e) => e.url);
+    expect(REFONTE.pages["plan-du-site"] as string).toBe("nouvelle");
+    expect(pageStatiqueAuPlan("/plan-du-site")).toBe(true);
+    expect(pages.some((u) => u.includes("/fr/plan-du-site"))).toBe(true);
+    expect(pages.some((u) => u.includes("/en/plan-du-site"))).toBe(false);
+  });
+
   it("/fr/livres est absent du plan tant qu'aucun livre n'est en vente", async () => {
     const pages = (await sitemap({ id: Promise.resolve("pages") })).map((e) => e.url);
     expect(pageLivresIndexable()).toBe(false);
@@ -160,7 +169,7 @@ describe("plan carrières", () => {
   });
 
   it("SLUGS_OFFRES_REDIRIGEES égale EXACTEMENT les offres redirigées par next.config.ts", () => {
-    const config = readFileSync(join(process.cwd(), "next.config.ts"), "utf8");
+    const config = readFileSync(join(process.cwd(), "src/lib/redirections/regles-next.ts"), "utf8");
     const redirigees = new Set<string>();
     // Sources de la page d'une offre (ni `/postuler`, ni autre suffixe) : forme littérale ou groupe `:slug(a|b)`.
     const re = /"(?:\/:locale\(fr\|en\))?\/carrieres\/(?::slug\(([^)]+)\)|([a-z0-9-]+))"/g;

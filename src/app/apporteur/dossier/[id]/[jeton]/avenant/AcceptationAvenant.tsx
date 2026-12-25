@@ -2,16 +2,39 @@
 // use-client: les 2 cases de l'article 7 de l'avenant, et les deux boutons « J'accepte » /
 // « Je préfère garder ma version actuelle ». Le serveur revérifie tout.
 
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import {
   CASES_AVENANT,
   casesCompletesAvenant,
   casesConnuesAvenant,
+  casesConnuesDe,
+  obligatoiresCochees,
+  type CaseAvenantListe,
 } from "@/features/apporteurs-reseau/avenant/acceptation-regles";
 
 import { accepterAvenantAction, declinerAvenantAction, type Resultat } from "./actions";
+
+/** Identifiant de la liste de cases de l'avenant n° 2 : sert à relire l'état réel des cases au montage. */
+const ID_CASES_AVENANT = "cases-avenant-liste";
+
+/**
+ * Les cases DÉJÀ cochées dans la page rendue par le serveur, avant que React ne reprenne la main (réseau lent : la
+ * personne a pu cocher avant l'hydratation). Lu pendant le premier rendu, avant que React ne remette les cases à leur
+ * état initial. Côté serveur, ou sans la liste dans la page (navigation côté client) : aucune.
+ */
+function casesDejaCochees(): string[] {
+  if (typeof document === "undefined") return [];
+  const liste = document.getElementById(ID_CASES_AVENANT);
+  if (!liste) return [];
+  return Array.from(liste.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked')).map(
+    (c) => c.value,
+  );
+}
+
+/** Abonnement sans objet : `useSyncExternalStore` ne sert ici qu'à distinguer le rendu serveur du montage. */
+const sAbonnerSansRien = () => () => undefined;
 
 const carte = "bg-paper shadow-card rounded-2xl p-4 sm:p-5";
 const boutonPrincipal =
@@ -36,6 +59,7 @@ export function AcceptationAvenant({
   jeton,
   empreinteLue,
   version,
+  cases: liste,
 }: {
   id: string;
   jeton: string;
@@ -43,20 +67,37 @@ export function AcceptationAvenant({
   empreinteLue: string;
   /** Version cible de l'avenant (celle de la ligne en base). */
   version: string;
+  /**
+   * Avenant n° 2 : ses cases (`CASES_AVENANT_2_11`), passées par le serveur, dont une FACULTATIVE. Absent : les
+   * deux cases de l'avenant n° 1, écran inchangé.
+   */
+  cases?: readonly CaseAvenantListe[];
 }) {
   const router = useRouter();
-  const [cases, setCases] = useState<string[]>([]);
+  // Le premier rendu reste celui du serveur (aucune case) : pas d'écart d'hydratation. L'état réel des cases est relu
+  // pendant ce premier rendu, puis repris dès le montage, avant toute peinture.
+  const [dejaCochees] = useState<string[]>(() => (liste ? casesDejaCochees() : []));
+  const monte = useSyncExternalStore(
+    sAbonnerSansRien,
+    () => true,
+    () => false,
+  );
+  const [choix, setChoix] = useState<string[] | null>(null);
+  const cases = choix ?? (monte ? dejaCochees : []);
   const [enCours, demarrer] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
   const [fini, setFini] = useState<"accepte" | "decline" | null>(null);
   const [confirmeRefus, setConfirmeRefus] = useState(false);
 
-  const cochees = casesConnuesAvenant(cases);
-  const completes = casesCompletesAvenant(cases);
+  const cochees = liste ? casesConnuesDe(liste, cases) : casesConnuesAvenant(cases);
+  const completes = liste ? obligatoiresCochees(liste, cases) : casesCompletesAvenant(cases);
 
   function basculer(cle: string) {
     setErreur(null);
-    setCases((c) => (c.includes(cle) ? c.filter((x) => x !== cle) : [...c, cle]));
+    setChoix((c) => {
+      const base = c ?? dejaCochees;
+      return base.includes(cle) ? base.filter((x) => x !== cle) : [...base, cle];
+    });
   }
 
   function envoyer(action: (fd: FormData) => Promise<Resultat>, decision: "accepte" | "decline") {
@@ -125,31 +166,78 @@ export function AcceptationAvenant({
     );
   }
 
-  return (
-    <section aria-labelledby="avenant-cases">
-      <h2 id="avenant-cases" className="font-serif text-[22px] font-medium">
-        Votre choix
-      </h2>
-      <p className="text-fg-soft mt-1 text-[15px]">
-        Les deux cases doivent être cochées pour accepter la mise à jour.
-      </p>
-      {CASES_AVENANT.map((c) => (
+  // Avenant n° 2 : une case facultative ; avenant n° 3 : deux cases, toutes obligatoires.
+  const toutObligatoire = liste?.every((c) => c.obligatoire) ?? false;
+
+  const casesListe = liste ? (
+    <fieldset id={ID_CASES_AVENANT} className="mt-1">
+      <legend className="text-fg-soft text-[15px]">
+        {toutObligatoire
+          ? "Les deux cases doivent être cochées pour accepter la mise à jour."
+          : "Les trois premières cases sont obligatoires pour accepter. La quatrième est facultative : si vous ne la cochez pas, cela ne change rien à la mise à jour."}
+      </legend>
+      {liste.map((c) => (
         <label
           key={c.cle}
           className={`${carte} hover:bg-sand mt-4 flex cursor-pointer items-start gap-3`}
         >
           <input
             type="checkbox"
+            name="cases"
+            value={c.cle}
             checked={cochees.includes(c.cle)}
             onChange={() => basculer(c.cle)}
             className="accent-terracotta mt-1 h-6 w-6 shrink-0"
           />
-          <span className="text-[16px] leading-snug">{c.texte}</span>
+          <span className="text-[16px] leading-snug">
+            {c.libelle}
+            {c.obligatoire ? null : (
+              <span className="text-fg-soft mt-1 block text-[15px]">Facultatif</span>
+            )}
+          </span>
         </label>
       ))}
+    </fieldset>
+  ) : null;
+
+  return (
+    <section aria-labelledby="avenant-cases">
+      <h2 id="avenant-cases" className="font-serif text-[22px] font-medium">
+        Votre choix
+      </h2>
+      {liste ? (
+        casesListe
+      ) : (
+        <p className="text-fg-soft mt-1 text-[15px]">
+          Les deux cases doivent être cochées pour accepter la mise à jour.
+        </p>
+      )}
+      {liste
+        ? null
+        : CASES_AVENANT.map((c) => (
+            <label
+              key={c.cle}
+              className={`${carte} hover:bg-sand mt-4 flex cursor-pointer items-start gap-3`}
+            >
+              <input
+                type="checkbox"
+                checked={cochees.includes(c.cle)}
+                onChange={() => basculer(c.cle)}
+                className="accent-terracotta mt-1 h-6 w-6 shrink-0"
+              />
+              <span className="text-[16px] leading-snug">{c.texte}</span>
+            </label>
+          ))}
       {!completes ? (
         <p className="text-fg-soft mt-4 text-[15px]">
-          Cochez les deux cases avant d&apos;accepter.
+          {liste && !toutObligatoire
+            ? "Cochez les trois cases obligatoires avant d'accepter."
+            : "Cochez les deux cases avant d'accepter."}
+        </p>
+      ) : null}
+      {liste && enCours ? (
+        <p className="text-fg-soft mt-4 text-[15px]" role="status">
+          Envoi de votre réponse…
         </p>
       ) : null}
       <Erreur message={erreur} />

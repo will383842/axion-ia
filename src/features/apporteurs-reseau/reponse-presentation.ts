@@ -26,7 +26,13 @@ import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
 import { avoirEuUneFinDOccupationDepuisLEcartement } from "./file-attente-rang-suivant";
 import { ordreDeFile } from "./file-attente-regles";
 import { lireFenetrePage, type DbFenetre } from "./fenetre-page";
-import { lireAutresOccupants, priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
+import {
+  clientEtablissements,
+  lireAutresOccupants,
+  priseEnChargeSocieteOccupe,
+  type DbSociete,
+} from "./occupation";
+import { optionAppelOccupe, type DbOptionAppel } from "./option-appel";
 import {
   finReservation,
   optionsFenetre,
@@ -193,7 +199,7 @@ export async function premierRangEnAttenteQuiSeraitInforme(
  * SIREN) ne passent pas tous les deux.
  */
 export async function refusBienRecu(
-  db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente">,
+  db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente" | "teamMemberDemande">,
   presentationId: string,
   maintenant: Date,
 ): Promise<string | null> {
@@ -210,7 +216,9 @@ export async function refusBienRecu(
   if (dejaAttribueeAUnAutre(autres, p.apporteurId)) return MESSAGE_DEJA_ATTRIBUEE;
   // G (art. 3.5) : une prise en charge VIVANTE de la Société occupe le périmètre ; « Bien reçu »
   // laisserait l'apporteur et la Société sur la même entreprise.
-  const perimetre = (await lireEtablissements([presentationId])).get(presentationId)!;
+  const perimetre = (await lireEtablissements([presentationId], clientEtablissements(db))).get(
+    presentationId,
+  )!;
   // E9b : ce que la Société a enregistré après la transmission de la demande n'est pas opposable.
   const fenetre = await lireFenetrePage(presentationId, db as unknown as DbFenetre);
   const optionsPage = optionsFenetre(fenetre, p.recueAt);
@@ -236,6 +244,17 @@ export async function refusBienRecu(
     )
   )
     return MESSAGE_SOCIETE_PREMIERE;
+  // Une option d'appel d'un autre apporteur (même échue, tant qu'elle n'est pas reprise) occupe aussi le périmètre :
+  // refus neutre, le texte existant, jamais l'autre apporteur nommé.
+  if (
+    await optionAppelOccupe(db as unknown as DbOptionAppel, {
+      siren: p.siren,
+      siret: perimetre.entreprise ? null : perimetre.siret,
+      saufApporteurId: p.apporteurId,
+      maintenant,
+    })
+  )
+    return MESSAGE_DEJA_ATTRIBUEE;
   // Contrat 2.8 (art. 3.2 / 3.5) : une présentation `terminee` encore dans ses 30 jours de repos
   // occupe toujours l'entreprise (même garde que la saisie : `presentationOccupe`).
   const terminees = autres.filter((a) => a.statut === "terminee");
@@ -346,6 +365,7 @@ export function construireEnvoisReponse(
         ...commun,
         jobId: `entreprise-contact-apporteur-${d.presentation.id}`,
       },
+      // `d.regle` : « reservation » (2.11) y est déjà ramenée à « rendez_vous » (`chargerDonneesEnvoi`).
       d.regle === "rendez_vous"
         ? {
             // Validation par rendez-vous (contrat ≥ 2.8, interrupteur allumé) : l'accusé « 60 jours ».
@@ -424,6 +444,7 @@ export async function chargerDonneesEnvoi(id: string): Promise<
   // (déclaration après l'effet de l'avenant, ou présentation basculée) vaut pour un apporteur
   // dont la signature seule est 2.6. Sans ligne : la règle de l'apporteur, inchangée.
   const reservations = await lireReservations([p.id]);
+  // Voulu : « reservation » (2.11) est ramenée à « rendez_vous » ici ; l'accusé des 60 jours est le même.
   const regle: RegleAttribution = suitLaRegleRendezVous(reservations.get(p.id))
     ? "rendez_vous"
     : regleDe(p.apporteur.signatureApporteur, validationParRendezVousActive());

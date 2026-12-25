@@ -236,7 +236,7 @@ export const PALAISEAU_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit à Palaiseau ?",
-      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis sous 7 jours après la visite sur site.",
+      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis après la visite sur site.",
     },
     {
       q: "Quelles communes voisines de Palaiseau couvrez-vous également ?",
@@ -248,7 +248,7 @@ export const PALAISEAU_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Palaiseau ?",
-      a: "Nous accompagnons en priorité les TPE et PME de la recherche-développement, des sciences appliquées, de la programmation informatique, de l'ingénierie et des sièges sociaux — secteurs très présents sur le cluster Paris-Saclay. Les ETI sont aussi bienvenues.",
+      a: "Nous accompagnons en priorité les TPE et PME de la recherche-développement, des sciences appliquées, de la programmation informatique, de l'ingénierie et des sièges sociaux — secteurs très présents sur le cluster Paris-Saclay.",
     },
   ],
 };

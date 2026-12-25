@@ -21,6 +21,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { hacherToken } from "@/server/qualiopi/tokens/hacher-token";
 import { EnqueteEntrepriseForm } from "@/components/portail/EnqueteEntrepriseForm";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -62,6 +63,25 @@ export default async function EnqueteEntreprisePage({ params }: PageProps) {
 
   const { session } = questionnaire.enrollment;
   const dejaRepondu = questionnaire.reponduAt !== null;
+
+  // Refonte 2027 : clé « portail » (éteinte = page actuelle, inchangée). Même requête, même formulaire.
+  if (await pageNouvelle("portail", "fr")) {
+    const { Enquete2027 } = await import("../../_v2027/Ecrans");
+    return (
+      <Enquete2027
+        titreSession={session.titreSession}
+        client={session.client ? session.client.raisonSociale : null}
+        dateFin={session.dateFin.toLocaleDateString("fr-FR", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        })}
+        dejaRepondu={dejaRepondu}
+      >
+        <EnqueteEntrepriseForm token={token} />
+      </Enquete2027>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-12">

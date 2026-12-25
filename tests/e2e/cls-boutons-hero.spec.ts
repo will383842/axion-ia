@@ -14,24 +14,27 @@ const LARGEURS = [360, 412] as const;
 const LARGEURS_REPLI = [340, 360, 390, 412] as const;
 const TOLERANCE = 1;
 
-async function mesurer(page: Page, selecteurs: string[]) {
-  return page.evaluate((sels) => {
-    const decalage = window.scrollY;
-    const boites = sels.map((s) => {
-      const el = [...document.querySelectorAll("a")].find((a) =>
-        new RegExp(s).test(a.textContent ?? ""),
-      );
-      if (!el) throw new Error(`bouton introuvable : ${s}`);
-      const r = el.getBoundingClientRect();
-      return {
-        top: r.top + decalage,
-        bottom: r.bottom + decalage,
-        height: r.height,
-        width: r.width,
-      };
-    });
-    return { boites, ecart: boites[1]!.top - boites[0]!.bottom };
-  }, selecteurs);
+async function mesurer(page: Page, selecteurs: string[], racine = "body") {
+  return page.evaluate(
+    ([sels, rac]) => {
+      const decalage = window.scrollY;
+      const boites = sels.map((s) => {
+        const el = [...document.querySelectorAll(`${rac} a`)].find((a) =>
+          new RegExp(s).test(a.textContent ?? ""),
+        );
+        if (!el) throw new Error(`bouton introuvable : ${s}`);
+        const r = el.getBoundingClientRect();
+        return {
+          top: r.top + decalage,
+          bottom: r.bottom + decalage,
+          height: r.height,
+          width: r.width,
+        };
+      });
+      return { boites, ecart: boites[1]!.top - boites[0]!.bottom };
+    },
+    [selecteurs, racine] as const,
+  );
 }
 
 async function charger(page: Page, url: string, policeBloquee: boolean) {
@@ -43,15 +46,19 @@ async function charger(page: Page, url: string, policeBloquee: boolean) {
 
 const CAS = [
   {
+    // Accueil v2027 (groupe 1 allumé) : l'étiquette « Notre offre phare · La Journée IA » collée sur le visuel, puis « Réserver un appel » (dans <main>, pas l'en-tête).
     nom: "accueil",
     url: "/fr",
-    boutons: ["réserve un appel", "Découvrir la Journée IA"],
+    boutons: ["Notre offre phare.{0,4}La.Jou", "Réserver un appel"],
+    racine: "main",
     pleineLargeur: false,
   },
   {
     nom: "/appel",
     url: "/fr/appel",
-    boutons: ["Réserver mon Diagnostic IA", "Réserver un appel"],
+    // Page v2027 (clé `appel` à « nouvelle ») : les deux boutons du haut sont les deux portes du parcours.
+    boutons: ["Réserver un appel", "Décrire d.abord mon besoin"],
+    racine: ".portes",
     pleineLargeur: false,
   },
 ] as const;
@@ -66,7 +73,7 @@ for (const largeur of LARGEURS_REPLI) {
         const ctx = await browser.newContext({ viewport: { width: largeur, height: 800 } });
         const page = await ctx.newPage();
         await charger(page, cas.url, bloquee);
-        resultats.push(await mesurer(page, [...cas.boutons]));
+        resultats.push(await mesurer(page, [...cas.boutons], cas.racine));
         await ctx.close();
       }
       const [sans, avec] = resultats as [
@@ -88,21 +95,25 @@ for (const largeur of LARGEURS_REPLI) {
   }
 }
 
-test.describe("pages ServiceHero : boutons empilés pleine largeur sous 640 px", () => {
+test.describe("pages ServiceHero : bouton d'en-tête stable et tactile sous 640 px", () => {
   for (const largeur of LARGEURS) {
+    // /audit v2027 (groupe 2) : l'en-tête n'a plus qu'un bouton, « Réserver un appel », à sa largeur naturelle comme
+    // dans la maquette (236 px à 390 px, non pleine largeur). On contrôle ce bouton : cible tactile (44 px) et même
+    // position avec et sans la police web (c'est ce que mesure le CLS).
     test(`/fr/audit @${largeur} px`, async ({ browser }) => {
-      const ctx = await browser.newContext({ viewport: { width: largeur, height: 800 } });
-      const page = await ctx.newPage();
-      await charger(page, "/fr/audit", false);
-      const liens = page.locator("section").first().locator("h1 ~ div a");
-      const n = await liens.count();
-      expect(n).toBeGreaterThanOrEqual(2);
-      const b0 = (await liens.nth(0).boundingBox())!;
-      const b1 = (await liens.nth(1).boundingBox())!;
-      expect(Math.abs(b0.width - b1.width)).toBeLessThanOrEqual(TOLERANCE);
-      expect(b1.y).toBeGreaterThan(b0.y + b0.height - 1);
-      expect(b0.width).toBeGreaterThan(largeur * 0.8);
-      await ctx.close();
+      const positions: number[] = [];
+      for (const bloquee of [true, false]) {
+        const ctx = await browser.newContext({ viewport: { width: largeur, height: 800 } });
+        const page = await ctx.newPage();
+        await charger(page, "/fr/audit", bloquee);
+        const bouton = page.locator("main a", { hasText: /^Réserver un appel/ }).first();
+        const b0 = (await bouton.boundingBox())!;
+        expect(b0.height).toBeGreaterThanOrEqual(44);
+        expect(b0.width).toBeGreaterThanOrEqual(44);
+        positions.push(b0.y);
+        await ctx.close();
+      }
+      expect(Math.abs(positions[0]! - positions[1]!)).toBeLessThanOrEqual(TOLERANCE);
     });
   }
 });

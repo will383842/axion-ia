@@ -15,6 +15,9 @@ import {
   AdminPagination,
 } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
+import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { prisma } from "@/lib/prisma";
 import { formatDateFr } from "@/lib/format-date-fr";
 import { resolveArticleRoute } from "@/server/content-gen/blog/resolve-article-route";
@@ -258,21 +261,25 @@ function ActionsCell({
   readonly tier: "tier_1_indexable" | "tier_2_noindex_follow" | "tier_3_noindex_nofollow";
   readonly adminPrefix: string;
 }) {
-  async function doDemote() {
+  async function doDemote(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await demoteArticle(articleId);
+    // Le refus (article introuvable, mauvais statut, porte qualité) est renvoyé et affiché.
+    return demoteArticle(articleId);
   }
-  async function doArchive() {
+  async function doArchive(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await archiveArticle(articleId);
+    // Le refus (article introuvable, mauvais statut, porte qualité) est renvoyé et affiché.
+    return archiveArticle(articleId);
   }
-  async function doUnarchive() {
+  async function doUnarchive(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await unarchiveArticle(articleId);
+    // Le refus (article introuvable, mauvais statut, porte qualité) est renvoyé et affiché.
+    return unarchiveArticle(articleId);
   }
-  async function doRollback() {
+  async function doRollback(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await rollbackArticle(articleId);
+    // Le refus (article introuvable, mauvais statut, porte qualité) est renvoyé et affiché.
+    return rollbackArticle(articleId);
   }
 
   return (
@@ -284,44 +291,50 @@ function ActionsCell({
         Éditer
       </Link>
       {status === "published" && tier === "tier_1_indexable" ? (
-        <form action={doDemote}>
-          <button
-            type="submit"
+        <FormulaireAvecRefus action={doDemote}>
+          <ConfirmSubmitButton
+            confirmMessage="Retirer cet article de Google ? Il restera lisible sur le site."
             className="admin-button-ghost admin-button-xs"
             title="Rendre l'article non indexé (ne plus apparaître sur Google)"
           >
             Retirer de Google
-          </button>
-        </form>
+          </ConfirmSubmitButton>
+        </FormulaireAvecRefus>
       ) : null}
       {status === "published" ? (
-        <form action={doArchive}>
-          <button type="submit" className="admin-button-ghost admin-button-xs">
+        <FormulaireAvecRefus action={doArchive}>
+          <ConfirmSubmitButton
+            confirmMessage="Archiver cet article ? Il ne sera plus visible sur le site."
+            className="admin-button-ghost admin-button-xs"
+          >
             Archiver
-          </button>
-        </form>
+          </ConfirmSubmitButton>
+        </FormulaireAvecRefus>
       ) : null}
       {status === "archived" ? (
-        <form action={doUnarchive}>
+        <FormulaireAvecRefus action={doUnarchive}>
           {/* L'auteur voulait un bouton compact, mais `text-[length:…]` était
               INERTE : `.admin-button` vit hors couche et bat les utilitaires.
               `admin-button-sm` est le modificateur prévu pour ça — lui est
               dans la même couche, donc il s'applique réellement. */}
-          <button type="submit" className="admin-button admin-button-sm">
+          <ConfirmSubmitButton
+            confirmMessage="Remettre cet article en ligne ? Il sera de nouveau visible par tous."
+            className="admin-button admin-button-sm"
+          >
             Restaurer
-          </button>
-        </form>
+          </ConfirmSubmitButton>
+        </FormulaireAvecRefus>
       ) : null}
       {status === "published" ? (
-        <form action={doRollback}>
-          <button
-            type="submit"
+        <FormulaireAvecRefus action={doRollback}>
+          <ConfirmSubmitButton
+            confirmMessage="Dépublier cet article ? Il repassera en brouillon et quittera le site."
             className="admin-button-ghost admin-button-xs"
             title="Dépublier : repasse l'article en brouillon (retiré du site)"
           >
             Dépublier
-          </button>
-        </form>
+          </ConfirmSubmitButton>
+        </FormulaireAvecRefus>
       ) : null}
     </div>
   );

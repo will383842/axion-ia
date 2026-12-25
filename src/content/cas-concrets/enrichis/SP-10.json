@@ -1,0 +1,107 @@
+{
+  "id": "SP-10",
+  "requete_principale": "lot d'ingrédient",
+  "titre_question": "Comment savoir où est parti un lot d'ingrédient avec l'IA ?",
+  "meta_description": "Retrouver où est parti un lot d'ingrédient avec l'IA : recettes, fabrications et livraisons reliées, lors d'un exercice interne. Exemple fictif.",
+  "reponse_directe": "L'IA aide à retrouver où est parti un lot d'ingrédient en reliant les recettes, les fabrications et les livraisons aux clients professionnels. Axion-IA.com met en place ce suivi pour vos exercices internes, en TPE et en PME ; la direction qualité contrôle la liste.",
+  "definition": "Retrouver un lot d'ingrédient consiste à suivre son numéro, depuis la réception, jusqu'aux fabrications qui l'ont utilisé et aux clients professionnels livrés.",
+  "intertitres": {
+    "gain": "Suivre le fil sans ouvrir quatre fichiers",
+    "demonstration": "Un lot de farine, trois fabrications",
+    "situation": "L'exercice qui bloque sur une saisie",
+    "moyen": "Du numéro reçu au client livré",
+    "conditions": "Là où la chaîne se rompt",
+    "validation": "La liste relue par la qualité",
+    "questions": "Vos questions sur l'exercice de lot"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA relie le numéro du lot reçu aux fabrications et aux livraisons saisies, puis signale chaque maillon qui manque.",
+  "demonstration": {
+    "entree": [
+      "Exercice interne sur le lot de farine F-214. Recettes avec farine : sablés, biscuits et cake.",
+      "Fabrications : sablés S-31 et biscuits B-18 avec F-214 ; cake C-07, lot de farine non saisi.",
+      "Livraisons : S-31 à l'épicerie Martin, 40 boîtes ; B-18 au café Duval, 25 boîtes ; C-07 à la boutique Sorel, 12 boîtes."
+    ],
+    "traitement": [
+      "Lot de farine saisi : la fabrication est rattachée à F-214.",
+      "Lot non saisi : la ligne reste à vérifier."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : parcours du lot de farine F-214",
+      "colonnes": ["Fabrication", "Farine saisie", "Client livré", "Quantité", "État"],
+      "lignes": [
+        ["Sablés S-31", "F-214", "Épicerie Martin", "40 boîtes", "Relié"],
+        ["Biscuits B-18", "F-214", "Café Duval", "25 boîtes", "Relié"],
+        ["Cake C-07", "non saisi", "Boutique Sorel", "12 boîtes", "À vérifier"]
+      ]
+    },
+    "lecture": "Deux fabrications sont reliées au lot F-214. Pour le cake C-07, la saisie manque : l'équipe cherche la fiche de production avant de conclure qu'il contient ou non ce lot."
+  },
+  "prerequis": [
+    "Le numéro de lot noté à la réception de chaque ingrédient.",
+    "Les recettes avec la liste complète des ingrédients de chaque produit.",
+    "Les bons de livraison qui portent le numéro de fabrication."
+  ],
+  "limites": [
+    "Un lot non saisi en production rompt le lien, et la liste ne peut pas le deviner.",
+    "Un produit repris dans une autre préparation demande une saisie de plus, sinon sa trace s'arrête là."
+  ],
+  "questions_longues": [
+    {
+      "question": "Pourquoi faire un exercice sur un lot choisi ?",
+      "reponse": "Un exercice sur un lot choisi montre où les saisies sont incomplètes, dans un moment calme. Vous partez d'un numéro reçu et vous suivez le chemin jusqu'aux livraisons. Les trous repérés deviennent une courte liste de gestes à corriger avec l'équipe de production."
+    },
+    {
+      "question": "Que faire quand une saisie manque dans la chaîne ?",
+      "reponse": "Une saisie manquante se cherche dans les fiches de production, les cahiers d'atelier ou auprès de la personne présente. Tant que rien ne la confirme, la ligne reste à vérifier. Complétez ensuite la fiche et regardez pourquoi le numéro n'avait pas été noté."
+    },
+    {
+      "question": "Comment noter deux lots utilisés dans une même fabrication ?",
+      "reponse": "Deux lots utilisés dans une même fabrication se notent tous les deux, avec, si possible, l'heure du changement de sac. La fabrication apparaît alors dans le parcours de chacun. Sans ce détail, gardez la fabrication entière rattachée aux deux numéros plutôt que de trancher."
+    },
+    {
+      "question": "Faut-il changer le logiciel de gestion actuel ?",
+      "reponse": "Non, le logiciel actuel peut rester en place s'il permet d'exporter les fabrications et les livraisons. Le rapprochement se fait à partir de ces fichiers et des réceptions notées. Une reprise à la main est à prévoir pour les fiches encore tenues sur papier."
+    },
+    {
+      "question": "L'IA décide-t-elle de retirer un produit ?",
+      "reponse": "Non, l'IA ne décide d'aucun retrait. Elle prépare la liste des fabrications et des clients reliés au lot, et marque ce qui reste incertain. La direction qualité contrôle cette liste, puis décide elle-même de la suite à donner selon vos procédures."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Parcours fictif d'un lot de farine sur trois fabrications ; le cake à vérifier est mis en couleur.",
+    "legende": "Données fictives : une saisie manque pour conclure.",
+    "lignes": [
+      ["Sablés S-31", "Relié"],
+      ["Biscuits B-18", "Relié"],
+      ["Cake C-07", "À vérifier"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un lot d'ingrédient suivi jusqu'aux clients livrés",
+    "resume_court": "Lors d'un exercice interne, recettes, fabrications et livraisons sont reliées pour retrouver où est parti un lot.",
+    "ce_que_ca_change": "L'exercice montre où est parti un lot et quelles saisies manquent. L'équipe sait quels gestes reprendre à la réception et en production.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "La direction qualité choisit un sac de farine reçu le mois dernier et demande où il est parti. On ouvre quatre fichiers, on feuillette un cahier d'atelier, et une fabrication reste sans numéro de lot.",
+    "moyen": "Chaque lot reçu est relié aux recettes, aux fabrications et aux bons de livraison. Depuis un numéro, la liste va jusqu'aux clients professionnels et montre les saisies absentes.",
+    "etapes": [
+      "La qualité décrit recettes et lots",
+      "Les liens entre fichiers sont réglés avec vous",
+      "L'équipe saisit réceptions et fabrications",
+      "La qualité contrôle la liste"
+    ],
+    "validation_humaine": "La direction qualité contrôle la liste ; l'outil ne décide d'aucun retrait.",
+    "formation_associee": "Votre équipe apprend à noter les lots et à mener l'exercice."
+  },
+  "a_verifier_droit": null
+}

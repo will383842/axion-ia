@@ -22,6 +22,7 @@ vi.mock("../roles/pages-reelles", async (orig) => ({
 
 import { pagesProchesDuTitre } from "../roles/pages-reelles";
 import { sendTelegram } from "@/lib/telegram";
+import { prisma } from "@/lib/prisma";
 import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { HOTES_DEFAUT, hotesDepuisUrl } from "../roles/pages-reelles";
@@ -207,6 +208,43 @@ describe("repriseDepuisJson (R4 : points de reprise après l'écriture)", () => 
     });
     expect(r?.verdict).toBeUndefined();
     expect(r?.article).toEqual(article);
+  });
+});
+
+describe("creerPortsChaine : deposerEnRelecture sur la voie API (C44)", () => {
+  const contenuMin = (relectureObligatoire: boolean) => ({ relectureObligatoire }) as never;
+  const brancher = () => {
+    const updateMany = vi.fn(async () => ({ count: 1 }));
+    const upsert = vi.fn(async () => ({}));
+    Object.assign(prisma as object, {
+      contenuBrief: { updateMany },
+      reviewQueue: { upsert },
+    });
+    return { updateMany, upsert };
+  };
+
+  it("fond non corrigé : fiche en attente avec la note de relecture humaine", async () => {
+    const { updateMany, upsert } = brancher();
+    const ports = await creerPortsChaine("j-fond", "blog_article");
+    await ports.deposerEnRelecture(contenuMin(true));
+    expect(updateMany).toHaveBeenCalledTimes(1);
+    expect(upsert).toHaveBeenCalledWith({
+      where: { jobId: "j-fond" },
+      create: {
+        jobId: "j-fond",
+        status: "pending",
+        reviewNotes: "[C44] fond non corrigé, relecture humaine",
+      },
+      update: { reviewNotes: "[C44] fond non corrigé, relecture humaine" },
+    });
+  });
+
+  it("sinon : le brief est confirmé, aucune fiche posée ici", async () => {
+    const { updateMany, upsert } = brancher();
+    const ports = await creerPortsChaine("j-ok", "blog_article");
+    await ports.deposerEnRelecture(contenuMin(false));
+    expect(updateMany).toHaveBeenCalledTimes(1);
+    expect(upsert).not.toHaveBeenCalled();
   });
 });
 

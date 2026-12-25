@@ -39,12 +39,13 @@ import {
 } from "./CaseStudiesFilteredGrid";
 
 import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { PORTEES } from "@/lib/reviews/portees";
 // ISR public — la page est purement statique côté serveur, le filtre joue
 // uniquement côté client (cf. CaseStudiesFilteredGrid). Cache CDN-friendly :
-// `Cache-Control: public, max-age=..., s-maxage=86400, must-revalidate`.
-// Audit Edge 2026-05-15 AGENT 5 §5.7.
-export const revalidate = 86400;
+// `Cache-Control: public, max-age=..., s-maxage=..., must-revalidate`.
+// Audit Edge 2026-05-15 AGENT 5 §5.7. Une heure : le hub suit les vagues ouvertes en base.
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -53,6 +54,12 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : nouveau hub derrière la clé « cas-concrets » (lue avec repli sur « ancienne »). Clé éteinte :
+  // la suite, inchangée, s'applique (pages éteintes par `CAS_CONCRETS_AFFICHES`).
+  if (locale === "fr" && casConcretsAllumes()) {
+    const { metaListe } = await import("./_v2027/meta");
+    return metaListe({ filtres: {}, page: 1, noms: [] });
+  }
   if (!CAS_CONCRETS_AFFICHES) return {};
   const meta = await buildProductMetadata({
     locale,
@@ -82,6 +89,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CaseStudiesListing({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  if (locale === "fr" && casConcretsAllumes()) {
+    setRequestLocale(locale);
+    const [{ donneesHub }, { HubCasConcrets }, { etatEffectif }] = await Promise.all([
+      import("./_v2027/donnees"),
+      import("./_v2027/Hub"),
+      import("@/lib/cas-concrets/etat-effectif"),
+    ]);
+    const donnees = donneesHub({}, 1, await etatEffectif());
+    if (!donnees) notFound();
+    return <HubCasConcrets {...donnees} />;
+  }
   if (!CAS_CONCRETS_AFFICHES) notFound();
   setRequestLocale(locale);
   const loc = locale as Locale;
@@ -122,19 +140,12 @@ export default async function CaseStudiesListing({ params }: Props) {
     { href: "/cas-concrets", label: isFr ? "Cas concrets" : "Case studies" },
   ];
 
-  // ImageObject @graph — construit DEPUIS le manifeste SSOT
-  // `@/lib/seo/page-images` (`PAGE_IMAGES_MANIFEST["/cas-concrets"]`). Le MÊME
-  // manifeste alimente le JSON-LD ImageObject ET le sitemap images → aucune
-  // divergence possible (avant : arrays inline + sitemap figé qui avaient dérivé).
-  // Photos « proof social » : équipe + portrait fondateur, pour Google Images +
-  // AI Overviews sur « cas clients IA », « références entreprise IA Axion-IA.com ».
+  // ImageObject @graph — construit DEPUIS le manifeste `@/lib/seo/page-images`, qui alimente aussi
+  // le plan des images. L'entrée « /cas-concrets » ne déclare aucune image : la valeur est `null`.
   const casConcretsImagesJsonLd = buildPageImageGraphJsonLd({ locale: loc, path: "/cas-concrets" });
 
-  // CollectionPage JSON-LD — porteur VALIDE du `speakable` (h1/h2 + réponses) et
-  // du `primaryImageOfPage` (photo équipe représentative). La page /cas-concrets
-  // est un listing (index des cas clients) → CollectionPage. Nœud AJOUTÉ lors de
-  // la centralisation images SSOT (2026-07-01) : la page n'avait pas encore de
-  // nœud WebPage/CollectionPage porteur du primaryImageOfPage.
+  // CollectionPage JSON-LD — porteur VALIDE du `speakable` (h1/h2 + réponses) et, si le manifeste
+  // en déclare un jour, du `primaryImageOfPage`.
   const collectionPageJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: "/cas-concrets",
@@ -179,9 +190,7 @@ export default async function CaseStudiesListing({ params }: Props) {
           {/* Eyebrow → pastille centrée sur la page, au-dessus de la grille. */}
           <HeroBadge className="mb-8 sm:mb-10">
             <span aria-hidden="true" className="bg-sage inline-block h-1.5 w-1.5 rounded-full" />
-            {isFr
-              ? "Cas réels · de l'artisan au grand groupe"
-              : "Real cases · from artisans to large groups"}
+            {isFr ? "Cas réels · de l'artisan à la PME" : "Real cases · from artisans to SMEs"}
           </HeroBadge>
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-16">
             {/* Colonne gauche — eyebrow + titre + description */}
@@ -266,8 +275,8 @@ export default async function CaseStudiesListing({ params }: Props) {
         <Container className="max-w-3xl">
           <p className="text-fg-soft text-lg leading-relaxed">
             {isFr
-              ? `Chaque cas publié ici représente une mission Axion-IA.com réellement livrée. Aucune fabrication, aucun pilote théorique. Les noms des clients sont anonymisés à leur demande, mais les chiffres, les délais et la méthode sont fidèles à la réalité du terrain. Vous y verrez des contextes très différents — TPE artisanale, PME industrielle, ETI retail, grand compte bancaire — parce que la méthode Axion-IA.com s'adapte à chaque échelle, à condition de cadrer le bon sujet. Si un cas vous parle, on peut sans doute reproduire l'approche chez vous : commencez par un audit ou par le format collectif (1 journée) pour vérifier.`
-              : `Each case study here represents an Axion-IA.com engagement actually delivered. No fabrication, no theoretical pilot. Client names are anonymised on request, but the numbers, timelines and methodology mirror the real fieldwork. You'll see very different contexts — small artisan business, industrial SME, retail mid-cap, large banking account — because the Axion-IA.com method adapts to each scale, provided the right scope is framed. If a case resonates, we can probably reproduce the approach for you: start with an audit or the group format to validate.`}
+              ? `Chaque cas publié ici représente une mission Axion-IA.com réellement livrée. Aucune fabrication, aucun pilote théorique. Les noms des clients sont anonymisés à leur demande, mais les chiffres, les délais et la méthode sont fidèles à la réalité du terrain. Vous y verrez des contextes très différents, de la TPE artisanale à la PME industrielle, parce que la méthode Axion-IA.com s'adapte à chaque échelle, à condition de cadrer le bon sujet. Si un cas vous parle, on peut sans doute reproduire l'approche chez vous : commencez par un audit ou par le format collectif (1 journée) pour vérifier.`
+              : `Each case study here represents an Axion-IA.com engagement actually delivered. No fabrication, no theoretical pilot. Client names are anonymised on request, but the numbers, timelines and methodology mirror the real fieldwork. You'll see very different contexts — small artisan business, industrial SME, retail SME — because the Axion-IA.com method adapts to each scale, provided the right scope is framed. If a case resonates, we can probably reproduce the approach for you: start with an audit or the group format to validate.`}
           </p>
         </Container>
       </Section>
@@ -284,8 +293,8 @@ export default async function CaseStudiesListing({ params }: Props) {
                 </CardTitle>
                 <CardDescription>
                   {isFr
-                    ? "PME, ETI, grand groupe, TPE. Chacune a sa logique : volume, gouvernance, vélocité décision."
-                    : "Small, SME, mid-cap, large account. Each has its logic: volume, governance, decision velocity."}
+                    ? "TPE, PME, association, collectivité. Chacune a sa logique : volume, gouvernance, vélocité décision."
+                    : "Small business, SME. Each has its logic: volume, governance, decision velocity."}
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -345,8 +354,8 @@ export default async function CaseStudiesListing({ params }: Props) {
             src="/illustrations/cas-concrets-mid-1.avif"
             caption={
               isFr
-                ? "Collection éditoriale d'objets opérationnels — chaque cas, sa preuve"
-                : "Editorial collection of operational objects — each case, its proof"
+                ? "Collection éditoriale d'objets opérationnels"
+                : "Editorial collection of operational objects"
             }
             alt={
               isFr

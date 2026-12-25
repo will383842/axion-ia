@@ -62,7 +62,7 @@ function exceptionsDeclarees(source: string): string {
     .join("\n");
 }
 
-const WORKFLOW = ".github/workflows/deploy-coolify.yml";
+const WORKFLOW = ".github/workflows/lighthouse-prod.yml";
 const CONF_DESKTOP = "lighthouserc.postdeploy.json";
 const CONF_MOBILE = "lighthouserc.postdeploy.mobile.json";
 

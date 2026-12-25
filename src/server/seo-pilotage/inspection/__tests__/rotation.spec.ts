@@ -4,6 +4,7 @@ import type { CandidatInspection } from "../priorites";
 import {
   champsDifferents,
   executerRotation,
+  PAUSE_PANNE_MS,
   type DepsRotation,
   type LigneInspection,
 } from "../rotation";
@@ -234,5 +235,82 @@ describe("rotation d'inspection", () => {
     const inspecter = vi.fn().mockResolvedValue({ etat: "ok", resultat: { verdict: "PASS" } });
     await executerRotation(deps([jamais("/fr/a")], { inspecter: inspecter as never }));
     expect(inspecter).toHaveBeenCalledWith("https://axion-ia.com/fr/a");
+  });
+});
+
+describe("défaut 531 : ce qui faisait échouer tout le passage", () => {
+  const pages = (n: number) => Array.from({ length: n }, (_, i) => jamais(`/fr/p${i}`));
+
+  it("une panne de base sur UNE page n'emporte pas les autres", async () => {
+    let n = 0;
+    const d = deps(pages(6), {
+      derniereLigne: async () => {
+        if (++n === 3) throw new Error("Server has closed the connection.");
+        return null;
+      },
+    });
+    const r = await executerRotation(d);
+    expect(r).toMatchObject({ inspectees: 5, echecs: 1, arret: "fini" });
+    expect(d.ecrites).toHaveLength(5);
+    // La page fautive est marquée vue : elle ne revient pas en tête chaque jour.
+    expect(d.vus).toHaveLength(6);
+    expect(d.attentes).toContain(PAUSE_PANNE_MS);
+  });
+
+  it("Redis coupé un instant (quota illisible) : la page est passée sans interroger Google", async () => {
+    const inspecter = vi.fn(async () => ({ etat: "ok" as const, resultat: { verdict: "PASS" } }));
+    const d = deps(pages(3), { inspecter });
+    const reserver = d.magasinQuota.reserver;
+    let n = 0;
+    const r = await executerRotation({
+      ...d,
+      magasinQuota: {
+        reserver: async (...a) => {
+          if (++n === 1) throw new Error("Connection is closed.");
+          return reserver(...a);
+        },
+      },
+    });
+    expect(r).toMatchObject({ inspectees: 2, echecs: 1, arret: "fini" });
+    expect(inspecter).toHaveBeenCalledTimes(2);
+    expect(d.vus).toHaveLength(2);
+  });
+
+  it("base vraiment coupée : 5 pannes de suite, l'erreur remonte (échec visible, jamais un faux « fait »)", async () => {
+    const inspecter = vi.fn(async () => ({ etat: "ok" as const, resultat: { verdict: "PASS" } }));
+    const d = deps(pages(20), {
+      inspecter,
+      ecrireLigne: async () => {
+        throw new Error("Can't reach database server");
+      },
+    });
+    await expect(executerRotation(d)).rejects.toThrow("Can't reach database server");
+    expect(inspecter).toHaveBeenCalledTimes(5);
+  });
+
+  it("table absente : l'erreur remonte tout de suite (le worker fait sauter la tâche)", async () => {
+    const inspecter = vi.fn(async () => ({ etat: "ok" as const, resultat: { verdict: "PASS" } }));
+    const d = deps(pages(3), {
+      inspecter,
+      derniereLigne: async () => {
+        throw Object.assign(new Error("absente"), { code: "P2021" });
+      },
+    });
+    await expect(executerRotation(d)).rejects.toThrow("absente");
+    expect(inspecter).toHaveBeenCalledTimes(1);
+  });
+
+  it("arrêt du worker demandé : la page en cours est finie, aucune autre n'est commencée", async () => {
+    let arret = false;
+    const d = deps(pages(10), {
+      marquerVue: async () => {
+        arret = true;
+      },
+    });
+    const inspecter = vi.fn(d.inspecter);
+    const r = await executerRotation({ ...d, inspecter, arretDemande: () => arret });
+    expect(r).toMatchObject({ inspectees: 1, arret: "arret_worker" });
+    expect(d.ecrites).toHaveLength(1);
+    expect(inspecter).toHaveBeenCalledTimes(1);
   });
 });

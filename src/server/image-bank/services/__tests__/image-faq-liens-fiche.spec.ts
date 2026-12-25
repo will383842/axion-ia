@@ -1,6 +1,14 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
-import { LIENS, OFFRES, lienVille } from "@/server/image-bank/reecriture/faits-autorises";
+import {
+  LIENS,
+  OFFRES,
+  estLienAutorise,
+  lienVille,
+} from "@/server/image-bank/reecriture/faits-autorises";
 import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
 
 import { buildImageFaqItems, lireFaqFiche } from "../image-faq.service";
@@ -60,6 +68,39 @@ describe("buildImageFaqItems avec faqFiche", () => {
   });
 });
 
+describe("liensDeFiche : la page de Grenoble", () => {
+  const grenoble = lienVille("grenoble")!;
+  const lien = [{ href: grenoble, label: "Axion-IA.com à Grenoble" }];
+
+  it("la liste blanche accepte son adresse", () => {
+    expect(grenoble).toBe(`${LIENS.implantations}/auvergne-rhone-alpes/grenoble`);
+    expect(estLienAutorise(grenoble)).toBe(true);
+  });
+  it.each([
+    ["ville", { slug: "x", ville: "Grenoble, France" }],
+    ["slug", { slug: "axion-ia-hero-ville-grenoble-consultant-ia-formation-pme", ville: null }],
+  ])("affichée sur la fiche de Grenoble, reconnue par son %s", (_, fiche) => {
+    expect(liensDeFiche([grenoble], "fr", fiche)).toEqual(lien);
+  });
+  it.each([
+    ["sans fiche", undefined],
+    ["fiche d'une autre ville", { slug: "consultant-ia-lyon", ville: "Lyon" }],
+    ["fiche près de Grenoble", { slug: "consultant-ia-pres-de-grenoble", ville: "Meylan" }],
+    ["fiche sans ville", { slug: "atelier-ia", ville: null }],
+  ])("écartée : %s", (_, fiche) => {
+    expect(liensDeFiche([grenoble, LIENS.contact], "fr", fiche)).toEqual([
+      { href: LIENS.contact, label: "Nous écrire" },
+    ]);
+  });
+  it("la page passe la fiche affichée", () => {
+    const page = readFileSync(
+      path.join(process.cwd(), "src/app/[locale]/galerie/[slug]/page.tsx"),
+      "utf8",
+    );
+    expect(page).toContain("liensDeFiche(tr.liens, locale, ficheAffichee)");
+  });
+});
+
 describe("liensDeFiche", () => {
   const ville = [...VILLES_INDEXEES].map(lienVille).find((l) => l && !l.endsWith("/grenoble"))!;
   it("[] hors français ou hors tableau", () => {
@@ -72,7 +113,7 @@ describe("liensDeFiche", () => {
       { href: LIENS.audit, label: OFFRES.audit.nom },
       { href: LIENS.contact, label: "Nous écrire" },
       { href: LIENS.implantations, label: "Partout en France" },
-      { href: ville, label: expect.stringMatching(/^Axion-IA à \S/) },
+      { href: ville, label: expect.stringMatching(/^Axion-IA\.com à \S/) },
     ]);
   });
   it("refuse /appel, http, //, javascript:, ville non indexée, non-chaîne", () => {

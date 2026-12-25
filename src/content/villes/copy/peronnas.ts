@@ -31,8 +31,8 @@ export const PERONNAS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Péronnas : diagnostic processus métiers TPE artisans BTP, commerces, exploitations agricoles et PME bressoises. Audit sur place dès {{price:audit-flash|flat}}, livrable sous 5 jours.",
-      en: "Audit IA à Péronnas : diagnostic processus métiers TPE artisans BTP, commerces, exploitations agricoles et PME bressoises. Audit sur place dès {{price:audit-flash|flat}}, livrable sous 5 jours.",
+      fr: "Audit IA à Péronnas : diagnostic processus métiers TPE artisans BTP, commerces, exploitations agricoles et PME bressoises. Audit sur place dès {{price:audit-flash|flat}}.",
+      en: "Audit IA à Péronnas : diagnostic processus métiers TPE artisans BTP, commerces, exploitations agricoles et PME bressoises. Audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Intervention IA sur site à Péronnas : automatisation devis, relances, classification photos élevage/cultures, traçabilité et workflows pour TPE/PME du bassin de Bourg-en-Bresse. Dès {{price:intervention-4h|flat}}.",

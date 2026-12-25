@@ -10,9 +10,15 @@
 import { CONSULTATION } from "@/lib/content-disposition";
 import { getSignedUrlR2, isR2Configured } from "@/lib/r2-storage";
 
-import { avenantActif } from "@/features/apporteurs-reseau/avenant/depot";
+import { avenantActif, avenantsAcceptes } from "@/features/apporteurs-reseau/avenant/depot";
 import {
-  avenant28Affiche,
+  cleContratDeLaLigne,
+  nomsDesPieces,
+} from "@/features/apporteurs-reseau/avenant/noms-pieces";
+import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
+import {
+  avenantAffiche,
+  type Avenant28Affiche,
   DOCUMENTS_INTRO,
   DOCUMENTS_NON_SIGNE,
   documentsRemis,
@@ -34,11 +40,14 @@ const VALIDITE_LIEN_AVENANT_S = 15 * 60;
  * Le PDF de l'avenant vit sur le stockage privé, à la clé `pdfCle`. On ne crée aucune route :
  * le lien signé n'est émis qu'après la vérification du lien du dossier, et il expire.
  */
-async function lienPdfAvenant(pdfCle: string | null): Promise<string | null> {
+async function lienPdfAvenant(
+  pdfCle: string | null,
+  nom = "Avenant-2.8-Axion-IA.pdf",
+): Promise<string | null> {
   if (!pdfCle || !isR2Configured()) return null;
   try {
     return await getSignedUrlR2(pdfCle, VALIDITE_LIEN_AVENANT_S, {
-      fichier: { nom: "Avenant-2.8-Axion-IA.pdf", disposition: CONSULTATION },
+      fichier: { nom, disposition: CONSULTATION },
     });
   } catch {
     return null;
@@ -64,9 +73,88 @@ function lienCibleConsole(ctx: ContexteEspace, cle: string): string | null {
 async function lienPdfDeLAvenant(
   ctx: ContexteEspace,
   pdfCle: string | null,
+  versionCible: string,
 ): Promise<string | null> {
   if (estConsole(ctx)) return pdfCle ? `${fiche(ctx)}/avenant/pdf` : null;
-  return lienPdfAvenant(pdfCle);
+  // Le nom du fichier suit la version enregistrée sur la ligne, jamais l'état de l'interrupteur.
+  return versionCible === "2.11" || versionCible === "2.12"
+    ? lienPdfAvenant(pdfCle, `Avenant-${versionCible}-Axion-IA.pdf`)
+    : lienPdfAvenant(pdfCle);
+}
+
+/**
+ * Contrat 2.11 allumé : un PDF d'une ligne d'avenant (l'avenant accepté ou le contrat remis). Apporteur : lien signé
+ * R2 au nom de fichier de la ligne (n° 1 et n° 2 distincts) ; console : la route gardée, avec la ligne.
+ */
+async function lienPieceDeLaLigne(
+  ctx: ContexteEspace,
+  cle: string | null,
+  ligneId: string,
+  quel: "avenant" | "contrat",
+  nom: string,
+): Promise<string | null> {
+  if (!cle) return null;
+  if (estConsole(ctx)) return `${fiche(ctx)}/avenant/pdf?quel=${quel}&ligne=${ligneId}`;
+  if (!isR2Configured()) return null;
+  try {
+    return await getSignedUrlR2(cle, VALIDITE_LIEN_AVENANT_S, {
+      fichier: { nom, disposition: CONSULTATION },
+    });
+  } catch {
+    return null;
+  }
+}
+
+type ItemAvenant = {
+  id: string;
+  vue: Avenant28Affiche;
+  lienContrat: string | null;
+  nomContrat: string;
+};
+
+/** Contrat 2.11 allumé : chaque avenant accepté ou enregistré, avec ses pièces (jamais une seule ligne au hasard). */
+async function avenantsRemis(
+  ctx: ContexteEspace,
+  dossierId: string,
+): Promise<{
+  items: ItemAvenant[];
+  /** La version SIGNÉE (départ du premier avenant accepté), pour la ligne « contrat signé ». */
+  versionSignee: string | null;
+}> {
+  const lignes = await avenantsAcceptes(dossierId);
+  const sorties: ItemAvenant[] = [];
+  for (const l of lignes) {
+    const noms = nomsDesPieces(l.versionCible);
+    const lienPdf = await lienPieceDeLaLigne(ctx, l.pdfCle, l.id, "avenant", noms.avenant);
+    const vue = avenantAffiche(
+      {
+        statut: l.statut,
+        accepteAt: l.accepteAt,
+        enregistreAt: l.enregistreAt,
+        versionDepart: l.versionDepart,
+        versionCible: l.versionCible,
+        preuve: l.preuve,
+      },
+      { espace: ctx.base, lienPdf },
+    );
+    if (!vue) continue;
+    const lienContrat = await lienPieceDeLaLigne(
+      ctx,
+      cleContratDeLaLigne(dossierId, l),
+      l.id,
+      "contrat",
+      noms.contrat,
+    );
+    sorties.push({ id: l.id, vue, lienContrat, nomContrat: `le contrat ${l.versionCible}` });
+  }
+  // « Votre contrat en vigueur » : seulement sur le DERNIER avenant pris d'effet (le n° 2 remplace le n° 1).
+  const dernier = sorties.findLastIndex((x) => x.vue.contratEnVigueur !== null);
+  const items = sorties.map((x, i) =>
+    i === dernier || x.vue.contratEnVigueur === null
+      ? x
+      : { ...x, vue: { ...x.vue, contratEnVigueur: null } },
+  );
+  return { items, versionSignee: lignes[0]?.versionDepart ?? null };
 }
 
 export interface PropsVueDocuments {
@@ -90,7 +178,7 @@ export async function VueDocuments({
   const statutAvenant = avenant?.statut;
   const avenantAccepte = statutAvenant === "accepte" || statutAvenant === "enregistre";
   const vueAvenant = avenant
-    ? avenant28Affiche(
+    ? avenantAffiche(
         {
           statut: avenant.statut,
           accepteAt: avenant.accepteAt,
@@ -101,17 +189,29 @@ export async function VueDocuments({
         },
         {
           espace,
-          lienPdf: avenantAccepte ? await lienPdfDeLAvenant(ctx, avenant.pdfCle) : null,
+          lienPdf: avenantAccepte
+            ? await lienPdfDeLAvenant(ctx, avenant.pdfCle, avenant.versionCible)
+            : null,
         },
       )
     : null;
   const enConsole = estConsole(ctx);
+  // Contrat 2.11 allumé : TOUTES les pièces d'avenant remises (n° 1, 2 et 3). Éteint : la ligne unique d'avant.
+  const remis =
+    sousContrat &&
+    (contrat2_11Actif() || avenant?.versionCible === "2.11" || avenant?.versionCible === "2.12")
+      ? await avenantsRemis(ctx, dossierId)
+      : null;
   const documents = documentsRemis({
     espace,
     sousContrat,
     contratSigneDisponible: aContratSigne,
     livretDisponible: (await lireLivret()) !== null,
-    versionSignee: avenant && avenantAccepte ? avenant.versionDepart : null,
+    versionSignee: remis
+      ? remis.versionSignee
+      : avenant && avenantAccepte
+        ? avenant.versionDepart
+        : null,
   });
 
   return (
@@ -179,7 +279,38 @@ export async function VueDocuments({
             )}
           </li>
         ) : null}
-        {vueAvenant && vueAvenant.statut !== "propose" ? (
+        {remis
+          ? remis.items.map((r) => (
+              <li key={r.id} className="border-border bg-paper rounded-2xl border p-5">
+                <h2 className="font-serif text-[22px] font-medium">{r.vue.titre}</h2>
+                <p className="text-fg-soft mt-1 text-[16px] leading-relaxed">{r.vue.description}</p>
+                {r.vue.href && r.vue.action ? (
+                  <a href={r.vue.href} target="_blank" rel="noopener" className={`${LIEN} mt-1`}>
+                    ↓ {r.vue.action}
+                  </a>
+                ) : null}
+                {r.lienContrat ? (
+                  <a href={r.lienContrat} target="_blank" rel="noopener" className={`${LIEN} mt-1`}>
+                    ↓ Ouvrir {r.nomContrat} (PDF)
+                  </a>
+                ) : null}
+                {r.vue.preuve ? (
+                  <p className="text-fg-soft mt-2 text-[15px] leading-relaxed">
+                    Preuve d&apos;acceptation : accepté le {dateFrancaise(r.vue.preuve.date)},
+                    empreinte du texte accepté{" "}
+                    <span className="font-mono">{r.vue.preuve.empreinteTexteRempli}</span>.
+                  </p>
+                ) : null}
+                {r.vue.contratEnVigueur ? (
+                  <p className="text-fg-soft mt-2 text-[15px] leading-relaxed">
+                    Votre contrat en vigueur est la version {r.vue.contratEnVigueur.version}, à
+                    partir du {dateFrancaise(r.vue.contratEnVigueur.date)}.
+                  </p>
+                ) : null}
+              </li>
+            ))
+          : null}
+        {!remis && vueAvenant && vueAvenant.statut !== "propose" ? (
           <li className="border-border bg-paper rounded-2xl border p-5">
             <h2 className="font-serif text-[22px] font-medium">{vueAvenant.titre}</h2>
             <p className="text-fg-soft mt-1 text-[16px] leading-relaxed">

@@ -1,6 +1,6 @@
 /**
  * Le collaborateur s'est-il opposé aux e-mails ? Source UNIQUE pour `enregistrerDemandePage` (décision d'informer)
- * et `promesseQuatreHeures` (ce que la fiche promet). Adresse = e-mail du dossier `ApporteurReseau`.
+ * et `promesseInformation` (ce que la fiche promet). Adresse = e-mail du dossier `ApporteurReseau`.
  * Pas de dossier, adresse illisible ou contrôle impossible : « opposé » (dans le doute, on n'écrit pas).
  */
 import { prisma } from "@/lib/prisma";

@@ -1,0 +1,109 @@
+{
+  "id": "SA-26",
+  "requete_principale": "créneaux vides des médecins salariés",
+  "titre_question": "L'IA peut-elle repérer les créneaux vides des médecins salariés ?",
+  "meta_description": "Remplir les créneaux vides des médecins salariés avec l'IA : places libres, patients en attente, appels de l'accueil. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut repérer les créneaux vides des médecins salariés et proposer des patients qui attendent une date plus proche. Axion-IA.com met en place ce suivi avec les centres de santé ; l'accueil appelle les patients, et le responsable revoit les vacations avec les médecins.",
+  "definition": "Les créneaux vides des médecins salariés sont les heures de consultation prévues au planning pour lesquelles aucun patient n'a encore pris de rendez-vous.",
+  "intertitres": {
+    "gain": "Mettre les places libres face à l'attente",
+    "demonstration": "Cinq places libres mardi après-midi",
+    "situation": "Des places libres, trois mois d'attente",
+    "moyen": "Du planning à l'appel de l'accueil",
+    "conditions": "Quand la place reste sans patient",
+    "validation": "Qui revoit les horaires du centre ?",
+    "questions": "Vos questions sur les vacations à remplir"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA repère les créneaux sans rendez-vous, classe les demandes en attente par ancienneté et prépare la liste d'appels de l'accueil.",
+  "demonstration": {
+    "entree": [
+      "Lundi 7 septembre 2026. Dermatologie, mardi 8 : libres à 14 h, 14 h 30, 15 h, 15 h 30 et 16 h.",
+      "En attente de dermatologie, disponibles mardi après-midi : Mme Roy (demande du 3 août), M. Blanc (10 août), Mme Noël (21 août)."
+    ],
+    "traitement": [
+      "La demande la plus ancienne reçoit le premier créneau libre.",
+      "Sans patient disponible, le créneau reste à remplir."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : liste d'appels pour le mardi 8 septembre",
+      "colonnes": ["Créneau", "Patient proposé", "Demande du", "État"],
+      "lignes": [
+        ["14 h", "Mme Roy", "3 août", "À appeler"],
+        ["14 h 30", "M. Blanc", "10 août", "À appeler"],
+        ["15 h", "Mme Noël", "21 août", "À appeler"],
+        ["15 h 30", "Aucun", "Aucune", "À remplir"],
+        ["16 h", "Aucun", "Aucune", "À remplir"]
+      ]
+    },
+    "lecture": "Trois appels sont prêts pour l'accueil ce lundi. Deux créneaux restent sans patient : le responsable peut élargir la recherche ou revoir la vacation suivante avec le médecin."
+  },
+  "prerequis": [
+    "Un agenda de rendez-vous relié ou exporté chaque jour.",
+    "Une liste d'attente avec la spécialité et la date de chaque demande.",
+    "Une personne à l'accueil disponible pour passer les appels."
+  ],
+  "limites": [
+    "Un patient inscrit en attente peut avoir déjà consulté ailleurs : seul l'appel permet de le savoir.",
+    "Un créneau libéré le matin même est souvent difficile à proposer, faute de personne disponible à temps.",
+    "La liste ne juge pas l'urgence médicale : cette appréciation reste entre les mains des soignants."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment savoir qui attend une date plus proche ?",
+      "reponse": "Les patients qui attendent une date plus proche se repèrent dès la prise de rendez-vous : l'accueil leur demande s'ils souhaitent être appelés quand une place se libère et quels jours leur conviennent. Cette liste sert ensuite de réserve. Retirez une demande dès que le patient a obtenu une place ou renonce."
+    },
+    {
+      "question": "Les soins urgents passent-ils par la liste d'appels ?",
+      "reponse": "Non, les soins urgents ne passent pas par la liste d'appels, qui ne sert qu'à proposer des places libres à des patients déjà en attente. Le centre garde son circuit habituel pour les urgences. Une demande qui inquiète l'accueil va directement à un soignant, sans attendre."
+    },
+    {
+      "question": "Que faire quand un créneau reste toujours vide ?",
+      "reponse": "Un créneau qui reste vide plusieurs semaines de suite signale un horaire peu demandé. Regardez à quels moments les patients se disent disponibles, puis parlez-en avec le médecin concerné. Vous pouvez ensuite garder cet horaire ou en étudier un autre avec lui."
+    },
+    {
+      "question": "Faut-il changer de logiciel de rendez-vous ?",
+      "reponse": "Non, changer de logiciel de rendez-vous n'est pas un préalable. On vérifie d'abord ce que le vôtre permet : une connexion directe, un export de fichier ou seulement une lecture à l'écran. Si rien ne sort de l'outil, les places libres sont saisies à la main chaque jour."
+    },
+    {
+      "question": "Les consultations de plusieurs spécialités se mélangent-elles ?",
+      "reponse": "Les spécialités ne se mélangent pas quand chaque demande en attente porte la spécialité voulue. Le patient qui attend en dermatologie n'est donc proposé que sur une place de dermatologie. Vérifiez cette information à la saisie : une demande sans spécialité est mise de côté et signalée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois créneaux du tableau fictif et leur état ; celui de 15 h 30, à remplir, est en couleur.",
+    "legende": "Données fictives : la place de 15 h 30 reste sans patient.",
+    "lignes": [
+      ["14 h", "À appeler"],
+      ["15 h", "À appeler"],
+      ["15 h 30", "À remplir"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les places libres des médecins proposées aux patients en attente",
+    "resume_court": "Les créneaux sans rendez-vous sont repérés, et l'accueil reçoit la liste des patients à appeler.",
+    "ce_que_ca_change": "Des heures déjà prévues peuvent accueillir des patients qui attendent. Vous voyez aussi quels horaires restent vides, pour en parler avec les médecins.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Mardi après-midi, le dermatologue a cinq créneaux vides. Au même moment, l'accueil répond à une patiente qu'il n'y a rien avant trois mois. Le médecin est pourtant présent au centre, sans personne à recevoir.",
+    "moyen": "Le planning des vacations est rapproché de l'agenda. Chaque place libre est mise en face d'une demande en attente, la plus ancienne d'abord. L'accueil reçoit ensuite la liste des personnes à appeler, avec chaque horaire.",
+    "etapes": [
+      "Le responsable donne le planning et l'ordre d'appel",
+      "Le planning est relié à l'agenda avec vous",
+      "L'accueil appelle les patients proposés",
+      "Le responsable revoit les horaires avec les médecins"
+    ],
+    "validation_humaine": "L'accueil passe les appels ; le responsable du centre revoit les horaires avec les médecins concernés.",
+    "formation_associee": "Votre équipe apprend à suivre les places libres de la semaine."
+  },
+  "a_verifier_droit": null
+}

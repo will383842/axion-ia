@@ -53,7 +53,7 @@ export const WITTENHEIM_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Wittenheim  : quel budget prévoir ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Wittenheim souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Wittenheim souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les PME logistiques à Wittenheim ?",

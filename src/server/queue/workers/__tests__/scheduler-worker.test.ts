@@ -16,6 +16,7 @@ import type { Job } from "bullmq";
 
 const campaignFindManyMock = vi.fn();
 const campaignUpdateMock = vi.fn();
+const campaignUpdateManyMock = vi.fn();
 const captureWorkerErrorMock = vi.fn();
 
 const capturedProcessor: { fn: ((job: Job) => Promise<void>) | null } = { fn: null };
@@ -25,6 +26,7 @@ vi.mock("@/lib/prisma", () => ({
     coverageCampaign: {
       findMany: () => campaignFindManyMock(),
       update: (args: unknown) => campaignUpdateMock(args),
+      updateMany: (args: unknown) => campaignUpdateManyMock(args),
     },
   },
 }));
@@ -49,6 +51,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   process.env.REDIS_URL = "redis://test.invalid:6379";
   campaignUpdateMock.mockResolvedValue({ id: "campaign-1" });
+  campaignUpdateManyMock.mockResolvedValue({ count: 1 });
 });
 
 function getProcessor() {
@@ -72,12 +75,16 @@ describe("content-gen-scheduler-worker", () => {
     const fn = getProcessor();
     await fn(MOCK_JOB);
 
-    // 2 campagnes passées en running
-    expect(campaignUpdateMock).toHaveBeenCalledTimes(2);
+    // 2 campagnes passées en running, par écriture conditionnelle (jamais par id seul)
+    expect(campaignUpdateMock).not.toHaveBeenCalled();
+    expect(campaignUpdateManyMock).toHaveBeenCalledTimes(2);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const calls = campaignUpdateMock.mock.calls as any[][];
+    const calls = campaignUpdateManyMock.mock.calls as any[][];
     expect(calls[0]?.[0]?.data?.status).toBe("running");
     expect(calls[1]?.[0]?.data?.status).toBe("running");
+    expect(calls[0]?.[0]?.where?.id).toBe("campaign-1");
+    expect(calls[0]?.[0]?.where?.status).toBe("scheduled");
+    expect(calls[0]?.[0]?.where?.startDate?.lte).toBeInstanceOf(Date);
     void pastDate; // used in query filter, not mocked here
   });
 
@@ -88,7 +95,7 @@ describe("content-gen-scheduler-worker", () => {
     const fn = getProcessor();
     await fn(MOCK_JOB);
 
-    expect(campaignUpdateMock).not.toHaveBeenCalled();
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
   });
 
   it("S3: ignore campagnes non-scheduled (status filter est dans la query Prisma)", async () => {
@@ -98,7 +105,7 @@ describe("content-gen-scheduler-worker", () => {
     const fn = getProcessor();
     await fn(MOCK_JOB);
 
-    expect(campaignUpdateMock).not.toHaveBeenCalled();
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
   });
 
   it("S4: idempotent si aucune campagne scheduled", async () => {
@@ -107,7 +114,21 @@ describe("content-gen-scheduler-worker", () => {
     const fn = getProcessor();
     await fn(MOCK_JOB);
 
-    expect(campaignUpdateMock).not.toHaveBeenCalled();
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
     // Pas d'erreur throw
+  });
+
+  it("S5: campagne annulée entre la lecture et l'écriture (count 0) : aucune activation annoncée", async () => {
+    campaignFindManyMock.mockResolvedValue([{ id: "campaign-1", name: "Campagne 1" }]);
+    campaignUpdateManyMock.mockResolvedValue({ count: 0 });
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => undefined);
+
+    const fn = getProcessor();
+    await fn(MOCK_JOB);
+
+    const messages = logSpy.mock.calls.map((c) => String(c[0]));
+    expect(messages.some((m) => m.includes("scheduled → running"))).toBe(false);
+    expect(messages.some((m) => m.includes("activated"))).toBe(false);
+    logSpy.mockRestore();
   });
 });

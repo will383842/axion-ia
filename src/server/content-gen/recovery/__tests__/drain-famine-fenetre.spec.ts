@@ -27,15 +27,22 @@ const findManyMock = vi.fn();
 const countMock = vi.fn();
 const updateMock = vi.fn();
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, unknown> = {
     contentGenJob: {
       findMany: (args: unknown) => findManyMock(args),
       count: (args: unknown) => countMock(args),
+      // Relecture de l'annulation (relance sans statut fourni) : un job échoué, pas annulé.
+      findUnique: async (a: { select?: { status?: boolean } }) =>
+        a.select?.status ? { status: "failed", errorMessage: null, inputPayload: {} } : null,
       update: (args: unknown) => updateMock(args),
+      updateMany: (args: unknown) => updateMock(args),
     },
-  },
-}));
+    reviewQueue: { updateMany: async () => ({ count: 0 }) },
+  };
+  prisma["$transaction"] = async (fn: (tx: unknown) => unknown) => fn(prisma);
+  return { prisma };
+});
 
 import { DEFAULT_RECOVERY_SETTINGS, drainFailedJobs } from "../backlog-recovery";
 
@@ -83,7 +90,7 @@ function servirTable(lignes: ReadonlyArray<ReturnType<typeof job>>) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  updateMock.mockResolvedValue({});
+  updateMock.mockResolvedValue({ count: 1 });
   countMock.mockResolvedValue(0);
 });
 

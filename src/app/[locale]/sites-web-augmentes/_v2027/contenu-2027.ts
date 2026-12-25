@@ -12,8 +12,8 @@ export const CLE_GABARIT = "sites-web-gabarit" as const;
 export const CLE_FEUILLE = "sites-web" as const;
 
 export const CHEMIN_HUB = "/sites-web-augmentes";
-export const DATE_MAJ_ISO = "2026-12-16";
-export const DATE_MAJ_LISIBLE = "16 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-25";
+export const DATE_MAJ_LISIBLE = "25 décembre 2026";
 
 export interface QuestionSw {
   q: string;
@@ -26,20 +26,20 @@ export interface QuestionSw {
 
 export const HUB_TITRE_META = "Chatbot IA : votre site répond aux clients · Axion-IA.com";
 export const HUB_DESCRIPTION_META =
-  "Un chatbot IA répond à vos clients sur votre site, à partir de vos pages, documents et fiches produit, et cite sa source. Sans refonte, sur devis.";
+  "Un chatbot IA répond à vos clients sur votre site, à partir de vos pages, documents et fiches produit, et cite sa source. S’ajoute à votre site, sur devis.";
 export const HUB_OG_ALT =
-  "Un chatbot IA sur votre site web, qui répond avec vos contenus. Axion-IA.com.";
+  "Sites web IA : votre site répond à vos clients, avec vos contenus. Axion-IA.com.";
 export const HUB_H1 = {
-  avant: "Un chatbot IA sur votre site web, qui ",
+  avant: "Sites web IA\u00a0: votre site ",
   accent: "répond",
-  apres: " avec vos contenus",
+  apres: " à vos clients, même le soir et le week-end",
 };
 export const HUB_BREF =
-  "Un chatbot IA répond à vos visiteurs avec vos contenus, cite sa source et passe la main.";
+  "Un chatbot IA répond à vos visiteurs avec vos contenus et cite sa source. Au besoin, il passe la main.";
 
 /** Exemple d'échange de la fenêtre de chat du héros (une illustration, jamais un vrai client). */
 export const HUB_CHAT = {
-  q1: "Vous êtes ouverts le samedi ?",
+  q1: "Vous êtes ouverts le samedi\u202f?",
   a1: "Oui, le samedi matin.",
   src: "Source : page Horaires",
   q2: "Je voudrais un devis sur mesure.",
@@ -51,43 +51,48 @@ export const CHAT_ARIA =
 export const HUB_TRIO = [
   {
     pic: "t-shield",
-    titre: "Tout reste en place",
-    texte: "Design, structure et référencement restent les vôtres.",
+    titre: "Votre site reste intact",
+    texte: "Design, structure et référencement restent en place.",
   },
   {
     pic: "t-box",
-    titre: "On ajoute",
-    texte: "L’IA s’ajoute au site que vous avez déjà.",
+    titre: "Vos outils actuels conservés",
+    texte: "L’IA se branche sur les outils que vous utilisez déjà.",
   },
   { pic: "t-pen", titre: "Vous relisez", texte: "Vous ajustez avant la mise en ligne." },
 ] as const;
 
 export const HUB_BRIQUES: ReadonlyArray<{
   slug: SitesWebSlug;
+  voir: string;
   titre: string;
   texte: string;
   teinte: "a" | "b" | "c" | "d";
 }> = [
   {
     slug: "chatbot-rag",
+    voir: "Voir l’assistant",
     titre: "Un assistant qui répond",
     texte: "Avec vos contenus, source à l’appui.",
     teinte: "a",
   },
   {
     slug: "recherche-semantique",
+    voir: "Voir la recherche",
     titre: "Recherche qui comprend",
     texte: "Le client tape ce qu’il cherche.",
     teinte: "b",
   },
   {
     slug: "recommandation",
+    voir: "Voir les recommandations",
     titre: "Recommandation de produits",
     texte: "Chaque visiteur voit le bon suivant.",
     teinte: "c",
   },
   {
     slug: "personnalisation",
+    voir: "Voir la personnalisation",
     titre: "Personnaliser votre site",
     texte: "Le site s’adapte à qui le visite.",
     teinte: "d",
@@ -105,24 +110,28 @@ export const PLATEFORMES: ReadonlyArray<{ slug: SitesWebSlug; nom: string; lettr
 
 export const HUB_PAGE_BLANCHE: ReadonlyArray<{
   slug: SitesWebSlug;
+  voir: string;
   pic: string;
   titre: string;
   texte: string;
 }> = [
   {
     slug: "plateforme-native",
+    voir: "Voir la plateforme",
     pic: "t-box",
     titre: "Une plateforme sur mesure",
     texte: "L’IA pensée dès la conception, sur vos données.",
   },
   {
     slug: "creer-saas-ia",
+    voir: "Voir votre idée de produit",
     pic: "t-spark",
     titre: "Votre idée de produit",
     texte: "Construite par étapes, que vous testez.",
   },
   {
     slug: "ux-ui-product-design",
+    voir: "Voir le design",
     pic: "t-pen",
     titre: "Le design avant le code",
     texte: "Maquettes et prototype testable.",
@@ -131,13 +140,13 @@ export const HUB_PAGE_BLANCHE: ReadonlyArray<{
 
 export const HUB_ETAPES = [
   { titre: "Vous décrivez votre site", texte: "En visio ou par téléphone." },
-  { titre: "On cadre, vous recevez un devis", texte: "Périmètre, briques et devis écrit." },
-  { titre: "On construit, vous testez", texte: "Étape par étape, sur vos vrais cas." },
+  { titre: "On cadre le projet avec vous", texte: "Périmètre, briques et devis écrit." },
+  { titre: "On construit, vous testez", texte: "Étape par étape, sur vos propres cas." },
   { titre: "Votre assistant est en ligne", texte: "Relais humain réglé, ajustements ensuite." },
 ] as const;
 
 export const HUB_GARDE_FOUS = [
-  { pic: "t-doc", titre: "Il cite ses sources", texte: "Les réponses peuvent indiquer leur page." },
+  { pic: "t-doc", titre: "Il cite ses sources", texte: "Chaque réponse indique sa page." },
   { pic: "t-handshake", titre: "Il passe la main", texte: "Une personne reprend si besoin." },
   { pic: "t-chat", titre: "Il se présente", texte: "Assistant automatique, jamais une personne." },
 ] as const;
@@ -156,6 +165,8 @@ export const HUB_VILLES: ReadonlyArray<{ slug: string; nom: string }> = [
   { slug: "saint-etienne", nom: "Saint-Étienne" },
 ];
 
+export const MICRO_APPEL = "Un échange, en visio ou par téléphone, gratuit et sans engagement.";
+
 const prixJournee = (): string => formatTierPrice(JOURNEE_IA_TIER, "fr");
 
 /** FAQ du hub : 7 questions, texte visible = FAQPage. Le prix de la Journée IA est LU de `pricing.ts`. */
@@ -163,7 +174,7 @@ export function faqHub(): ReadonlyArray<QuestionSw> {
   return [
     {
       q: "Qu’est-ce qu’un chatbot IA pour site web ?",
-      r: "Un chatbot IA pour site web est un assistant qui répond à vos visiteurs à partir de vos propres contenus : pages, documents, fiches produit. Il s’ajoute à votre site actuel, sans le remplacer, et se présente toujours comme un assistant automatique. Ses garde-fous : il cite ses sources, passe la main à une personne et se présente comme un assistant automatique.",
+      r: "Un chatbot IA pour site web est un assistant qui répond à vos visiteurs à partir de vos propres contenus : pages, documents, fiches produit. Il s’ajoute à votre site actuel, sans le remplacer, et se présente toujours comme un assistant automatique. Les garde-fous qui encadrent ses réponses sont détaillés plus haut sur cette page.",
     },
     {
       q: "Faut-il refaire mon site pour ajouter l’IA ?",
@@ -175,7 +186,7 @@ export function faqHub(): ReadonlyArray<QuestionSw> {
     },
     {
       q: "Comment évite-t-il d’inventer une réponse ?",
-      r: "Un chatbot IA s’appuie sur vos contenus et indique, en général, la page d’où vient sa réponse. Quand la question sort de votre sujet ou qu’il n’a pas l’information, il le dit et transmet la demande à une personne. Vous relisez et ajustez ses réponses avant la mise en ligne, sur vos vrais cas.",
+      r: "Un chatbot IA s’appuie sur vos contenus et indique, en général, la page d’où vient sa réponse. Quand la question sort de votre sujet ou qu’il n’a pas l’information, il le dit et transmet la demande à une personne. Vous relisez et ajustez ses réponses avant la mise en ligne, sur vos propres cas.",
     },
     {
       q: "Où passent les données de mes visiteurs ?",
@@ -183,7 +194,7 @@ export function faqHub(): ReadonlyArray<QuestionSw> {
     },
     {
       q: "Combien coûte un chatbot IA sur mon site ?",
-      r: `Un assistant IA sur votre site est facturé sur devis écrit, après un échange sur votre site. Le prix dépend de la plateforme, de la quantité de contenus et des briques choisies : assistant, recherche, recommandation, personnalisation. La Journée IA, elle, a un prix affiché : ${prixJournee()}.`,
+      r: `Un assistant IA sur votre site est facturé sur devis écrit, après un échange sur votre site. Le prix dépend de la plateforme, de la quantité de contenus et des briques choisies : assistant, recherche, recommandation, personnalisation. Le seul prix affiché publiquement par Axion-IA.com est celui de la Journée IA : ${prixJournee()}.`,
     },
     {
       q: "Comment démarrer un chatbot IA sur mon site ?",
@@ -197,7 +208,7 @@ export const HUB_LIENS_FIN: ReadonlyArray<{ texte: string; href: string }> = [
   { texte: "Mise en place de l’IA", href: "/fr/implementation" },
   { texte: "Audit IA", href: "/fr/audit" },
   { texte: "Nous écrire", href: "/fr/contact?type=sites-web" },
-  // Liens du corps de l'ancienne page, gardés en une ligne (FICHE-SEO : perdus à reporter).
+  // Liens du corps de l'ancienne page, absents de la maquette et gardés pour le maillage (FICHE-SEO, « perdus à reporter »).
   { texte: "Formations IA", href: "/fr/formations" },
   { texte: "Coaching IA", href: "/fr/un-a-un" },
   { texte: "Visibilité de l’entreprise", href: "/fr/visibilite-entreprise" },
@@ -285,13 +296,13 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "W",
     variante: "plateforme",
     h1: {
-      avant: "Un assistant IA sur votre site ",
+      avant: "Votre site ",
       accent: "WordPress",
-      apres: " avec vos articles",
+      apres: " répond à vos visiteurs, même le soir",
     },
-    bref: "Un assistant IA répond avec vos articles WordPress, cite sa source et passe la main.",
+    bref: "Un assistant IA répond avec vos articles WordPress et cite sa source. Au besoin, il passe la main.",
     chat: {
-      q1: "Avez-vous un article sur les retours ?",
+      q1: "Avez-vous un article sur les retours\u202f?",
       a1: "Oui, voici l’article sur le sujet.",
       src: "Source : article du blog",
       q2: "Je veux parler à quelqu’un.",
@@ -330,7 +341,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       },
       {
         titre: "On l’ajoute proprement",
-        texte: "Un module léger, sans conflit, testé sur vos vrais cas.",
+        texte: "Un module léger, sans conflit, testé sur vos propres cas.",
       },
       { titre: "On met en ligne", texte: "Relais humain réglé, puis ajustements." },
     ],
@@ -357,8 +368,8 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
         r: "Oui, dans la plupart des cas : il s’ajoute sans modifier vos extensions. Si l’une d’elles gère des contenus particuliers, comme des traductions, des formulaires ou des abonnements, dites-le lors de l’échange : nous regardons ensemble ce que l’assistant peut lire sur votre site.",
       },
     ],
-    voisines: [...PLATEFORMES_AUTRES("wordpress"), "chatbot-rag"],
-    fin: { avant: "Votre WordPress, avec un assistant ", accent: "en plus", apres: "" },
+    voisines: [...PLATEFORMES_AUTRES("wordpress"), "chatbot-rag", "recherche-semantique"],
+    fin: { avant: "Votre WordPress répond, ", accent: "vos équipes avancent", apres: "" },
   },
 
   woocommerce: {
@@ -367,13 +378,13 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "Wc",
     variante: "plateforme",
     h1: {
-      avant: "Un assistant IA pour votre boutique ",
+      avant: "Votre boutique ",
       accent: "WooCommerce",
-      apres: " et vos fiches produit",
+      apres: " répond à vos clients, même le soir",
     },
-    bref: "Un assistant IA répond avec vos fiches produit WooCommerce, cite sa source et passe la main.",
+    bref: "Un assistant IA répond avec vos fiches produit WooCommerce et cite sa source. Au besoin, il passe la main.",
     chat: {
-      q1: "Ce modèle existe en bleu ?",
+      q1: "Ce modèle existe en bleu\u202f?",
       a1: "Oui, voici la fiche produit.",
       src: "Source : fiche produit",
       q2: "Je veux modifier ma commande.",
@@ -439,7 +450,11 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       },
     ],
     voisines: [...PLATEFORMES_AUTRES("woocommerce"), "recommandation"],
-    fin: { avant: "Votre boutique WooCommerce, avec un assistant ", accent: "en plus", apres: "" },
+    fin: {
+      avant: "Votre boutique WooCommerce répond, ",
+      accent: "vos équipes avancent",
+      apres: "",
+    },
   },
 
   shopify: {
@@ -448,13 +463,13 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "S",
     variante: "plateforme",
     h1: {
-      avant: "Un assistant IA pour votre boutique ",
+      avant: "Votre boutique ",
       accent: "Shopify",
-      apres: " qui répond à vos clients",
+      apres: " répond à vos clients, même le soir",
     },
-    bref: "Un assistant IA répond avec vos fiches produit Shopify, cite sa source et passe la main.",
+    bref: "Un assistant IA répond avec vos fiches produit Shopify et cite sa source. Au besoin, il passe la main.",
     chat: {
-      q1: "Livrez-vous en point relais ?",
+      q1: "Livrez-vous en point relais\u202f?",
       a1: "Oui, voici la page Livraison.",
       src: "Source : page Livraison",
       q2: "Mon colis n’est pas arrivé.",
@@ -520,7 +535,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       },
     ],
     voisines: [...PLATEFORMES_AUTRES("shopify"), "recommandation"],
-    fin: { avant: "Votre Shopify, avec un assistant ", accent: "en plus", apres: "" },
+    fin: { avant: "Votre Shopify répond, ", accent: "vos équipes avancent", apres: "" },
   },
 
   prestashop: {
@@ -529,13 +544,13 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "P",
     variante: "plateforme",
     h1: {
-      avant: "Un assistant IA pour votre boutique ",
+      avant: "Votre boutique ",
       accent: "PrestaShop",
-      apres: " et vos fiches produit",
+      apres: " répond à vos clients, même le soir",
     },
-    bref: "Un assistant IA répond avec vos fiches produit PrestaShop, cite sa source et passe la main.",
+    bref: "Un assistant IA répond avec vos fiches produit PrestaShop et cite sa source. Au besoin, il passe la main.",
     chat: {
-      q1: "Avez-vous cette taille en stock ?",
+      q1: "Avez-vous cette taille en stock\u202f?",
       a1: "Voici la fiche du produit.",
       src: "Source : fiche produit",
       q2: "Je veux un devis pour une grosse commande.",
@@ -597,7 +612,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       },
     ],
     voisines: [...PLATEFORMES_AUTRES("prestashop"), "recommandation"],
-    fin: { avant: "Votre PrestaShop, avec un assistant ", accent: "en plus", apres: "" },
+    fin: { avant: "Votre PrestaShop répond, ", accent: "vos équipes avancent", apres: "" },
   },
 
   magento: {
@@ -606,11 +621,11 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "M",
     variante: "plateforme",
     h1: {
-      avant: "Un assistant IA pour votre boutique ",
+      avant: "Votre boutique ",
       accent: "Magento",
-      apres: " et son gros catalogue",
+      apres: " répond à vos clients, même le soir",
     },
-    bref: "Un assistant IA répond avec votre catalogue Magento, cite sa source et passe la main.",
+    bref: "Un assistant IA répond avec votre catalogue Magento et cite sa source. Au besoin, il passe la main.",
     chat: {
       q1: "Je cherche une pièce compatible.",
       a1: "Voici les fiches qui correspondent.",
@@ -667,12 +682,12 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       },
       {
         q: "Qui s’occupe de l’ajout ?",
-        r: "Notre équipe, avec la vôtre : vous décrivez votre boutique, nous préparons et ajoutons l’assistant, puis vous le testez sur vos vrais cas avant la mise en ligne.",
+        r: "Notre équipe, avec la vôtre : vous décrivez votre boutique, nous préparons et ajoutons l’assistant, puis vous le testez sur vos propres cas avant la mise en ligne.",
         lien: { texte: "vous décrivez votre boutique", href: "/fr/appel" },
       },
     ],
     voisines: [...PLATEFORMES_AUTRES("magento"), "recommandation"],
-    fin: { avant: "Votre Magento, avec un assistant ", accent: "en plus", apres: "" },
+    fin: { avant: "Votre Magento répond, ", accent: "vos équipes avancent", apres: "" },
   },
 
   "sans-refonte": {
@@ -681,10 +696,10 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "+",
     variante: "plateforme",
     h1: { avant: "Ajouter l’IA à son site ", accent: "sans refonte", apres: ", quel qu’il soit" },
-    bref: "Un assistant IA s’ajoute à votre site actuel, répond avec vos contenus et passe la main.",
+    bref: "Un assistant IA s’ajoute à votre site actuel et répond avec vos contenus. Au besoin, il passe la main.",
     chat: {
       ...CHAT_STANDARD,
-      q1: "Où trouver vos tarifs de livraison ?",
+      q1: "Où trouver vos tarifs de livraison\u202f?",
       a1: "Voici la page concernée.",
       src: "Source : page du site",
     },
@@ -740,7 +755,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       },
     ],
     voisines: ["wordpress", "woocommerce", "shopify", "prestashop", "magento", "plateforme-native"],
-    fin: { avant: "Votre site, avec un assistant ", accent: "en plus", apres: "" },
+    fin: { avant: "Votre site répond, ", accent: "vos équipes avancent", apres: "" },
   },
 
   "chatbot-rag": {
@@ -749,9 +764,9 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "IA",
     variante: "brique",
     h1: { avant: "Un assistant IA qui ", accent: "répond", apres: " avec vos documents" },
-    bref: "Un assistant IA répond avec vos documents, cite sa source et passe la main à une personne.",
+    bref: "Un assistant IA répond avec vos documents et cite sa source. Au besoin, une personne prend le relais.",
     chat: {
-      q1: "Quelle est votre politique de retour ?",
+      q1: "Quelle est votre politique de retour\u202f?",
       a1: "Voici ce que dit votre page Retours.",
       src: "Source : page Retours",
       q2: "Je veux parler à quelqu’un.",
@@ -831,7 +846,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       accent: "comprend",
       apres: " ce que vos clients cherchent",
     },
-    bref: "Une recherche qui comprend la demande du client et retrouve la bonne page ou le bon produit.",
+    bref: "La recherche comprend la demande du client. Elle retrouve la bonne page ou le bon produit.",
     chat: {
       q1: "Une idée pour un enfant de dix ans",
       a1: "Voici trois idées de votre catalogue.",
@@ -912,7 +927,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "+1",
     variante: "brique",
     h1: { avant: "Recommander le ", accent: "bon produit", apres: " suivant à chaque visiteur" },
-    bref: "Un module de recommandation propose à chaque visiteur le produit suivant le plus pertinent.",
+    bref: "Votre site recommande des produits à chaque visiteur. Il propose le suivant le plus pertinent.",
     chat: {
       q1: "J’ai pris cette perceuse.",
       a1: "Voici des forets qui vont avec.",
@@ -988,7 +1003,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       accent: "chaque visiteur",
       apres: " voit le bon message",
     },
-    bref: "Votre site adapte son message à qui le visite : un visiteur, un parcours, un message pertinent.",
+    bref: "Votre site adapte son message à qui le visite. Chaque visiteur voit un message pertinent pour son parcours.",
     chat: {
       q1: "Je viens pour la première fois.",
       a1: "Voici un parcours pour bien démarrer.",
@@ -1063,9 +1078,9 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       accent: "sur mesure",
       apres: " avec l’IA pensée dès le départ",
     },
-    bref: "Une plateforme sur mesure, avec l’IA pensée dès la conception et construite sur vos données.",
+    bref: "Une plateforme sur mesure est construite sur vos données. L’IA y est pensée dès la conception.",
     chat: {
-      q1: "Où en est mon dossier ?",
+      q1: "Où en est mon dossier\u202f?",
       a1: "Voici son état, d’après vos données.",
       src: "Source : votre dossier",
       q2: "Je veux modifier une décision.",
@@ -1127,9 +1142,9 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "□",
     variante: "page-blanche",
     h1: { avant: "Créer une plateforme en ligne avec l’IA, ", accent: "sur mesure", apres: "" },
-    bref: "Votre idée de produit en ligne devient une plateforme avec l’IA, construite par étapes que vous testez.",
+    bref: "Votre idée de produit en ligne devient une plateforme avec l’IA. Elle est construite par étapes, que vous testez.",
     chat: {
-      q1: "Peux-tu résumer ce dossier ?",
+      q1: "Peux-tu résumer ce dossier\u202f?",
       a1: "Voici le résumé de votre dossier.",
       src: "Source : votre dossier",
       q2: "Je veux le valider.",
@@ -1196,9 +1211,9 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "✎",
     variante: "page-blanche",
     h1: { avant: "Le design UX/UI ", accent: "pensé pour vos visiteurs", apres: ", avant le code" },
-    bref: "Des maquettes et un prototype testable avant le code, pour que votre site soit pensé pour ses visiteurs.",
+    bref: "Vous testez des maquettes et un prototype avant le code. Votre site est pensé pour ses visiteurs.",
     chat: {
-      q1: "Peut-on tester ce parcours ?",
+      q1: "Peut-on tester ce parcours\u202f?",
       a1: "Oui, sur le prototype cliquable.",
       src: "Source : prototype",
       q2: "Je veux changer cet écran.",

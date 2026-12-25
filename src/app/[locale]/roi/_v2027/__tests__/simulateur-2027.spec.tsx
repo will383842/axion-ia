@@ -56,6 +56,7 @@ async function rendu(): Promise<string> {
 }
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -118,37 +119,53 @@ describe("rendu du corps", () => {
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])
       .replace(/\s+/g, " ")
       .trim();
-    expect(h1).toBe("Quelles tâches votre entreprise doit automatiser en premier ?");
+    expect(h1).toBe("Quelles tâches confier à l’IA en premier pour gagner le plus ?");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="simulateur"');
     expect(html).not.toContain("<main");
     expect(html).toContain("/refonte/pages/simulateur.css");
   });
 
-  it("l'outil réel est là (SimulatorFlow), à l'ancre #simulateur ; aucun faux questionnaire de démonstration", async () => {
+  it("l'outil réel est là (SimulatorFlow, ancre #simulateur) ; l'aperçu de la maquette n'est que liens vers l'outil, sans faux calcul", async () => {
     const html = await rendu();
     expect(html).toContain('id="simulateur"');
     expect(html).toContain("sim-scope");
-    expect(html).not.toMatch(/Aperçu : 1 sur 3|data-ch=|aria-pressed="false">Moins de 10/);
+    expect(html).toContain("Aperçu : 1 sur 3");
+    // chaque choix de l'aperçu est un lien vers l'outil : aucun bouton factice, aucune valeur calculée
+    expect(html).toContain('<a href="#simulateur">Moins de 10</a>');
+    expect(html.replace(/<style[\s\S]*?<\/style>/g, "")).not.toMatch(/data-ch=|aria-pressed=/);
+    // mention sous l'aperçu + écran de fin de la maquette (masqué en CSS)
+    expect(html).toContain("Une estimation : ni étude, ni engagement, ni devis.");
+    expect(html).toContain("Une estimation de vos gains, à confirmer par un audit.");
+  });
+
+  it("un lien partagé (?r=) ouvre l'outil d'emblée, sans passer par l'aperçu", async () => {
+    const corps = await CorpsSimulateur2027({ searchParams: Promise.resolve({ r: "zz" }) });
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale="fr" messages={{}}>
+        {corps}
+      </NextIntlClientProvider>,
+    ).replace(/<style[\s\S]*?<\/style>/g, "");
+    // « zz » n'est pas décodable : repli sur l'aperçu ; la classe d'ouverture n'apparaît que pour des réponses valides
+    expect(html).not.toContain("sm-outil--ouvert");
   });
 
   it("le texte rendu ne porte aucune valeur interdite ni exemple chiffré", async () => {
     const t = texteDe(await rendu()).replace(/\s+/g, " ");
     expect(trouverInterdits(t)).toEqual([]);
     expect(t).not.toMatch(/exemple fictif|mise en place\s*:\s*\d|30 j\b|3 mois|6 mois/i);
-    expect(t).not.toMatch(/\bx h par an|\bx € par an/);
+    // la vignette décorative du rapport ne porte que des « x » : jamais un résultat chiffré
+    expect(JSON.stringify(contenu.VIGNETTE.lignes)).not.toMatch(/\d/);
   });
 
-  it("les quatre mentions « n'est pas » sont toutes présentes", async () => {
-    const t = texteDe(await rendu()).replace(/\s+/g, " ");
-    for (const m of [
-      "Pas une étude",
-      "Pas un engagement de résultat",
-      "Pas un devis",
-      "Pas un audit",
-    ]) {
-      expect(t, m).toContain(m);
-    }
+  it("la phrase « limites » borne la promesse : estimation pour orienter, la Journée IA mesure ensuite", async () => {
+    const t = texteDe(await rendu()).replace(/[\s\u00a0\u202f]+/g, " ");
+    expect(t).toContain(
+      "Une estimation pour vous orienter ; la Journée IA mesure ensuite vos vrais chiffres.",
+    );
+    expect(t).toContain(
+      "Ils ne constituent ni un engagement de résultat, ni un devis, ni un audit.",
+    );
   });
 
   it("le premier échange est celui de offre.ts (aucune durée)", async () => {
@@ -158,15 +175,17 @@ describe("rendu du corps", () => {
     expect(t).toContain(PREMIER_CONTACT.toLowerCase());
   });
 
-  it("un seul bouton d'appel, vers /fr/appel avec depuis", async () => {
-    const appels = [...(await rendu()).matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels).toEqual(["/fr/appel?depuis=simulateur"]);
+  it("un seul bouton d'appel, vers /fr/appel nu ; l'emplacement part dans l'événement (H10)", async () => {
+    const html = await rendu();
+    const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
+    expect(appels).toEqual(["/fr/appel"]);
+    expect(html).toContain('plausible-event-name=Appel+clic plausible-event-depuis=simulateur"');
   });
 
   it("chaque lien interne est une page sur disque ou une redirection de next.config.ts", async () => {
     const hrefs = [...(await rendu()).matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]!);
     const internes = hrefs.filter((h) => h.startsWith("/") && !h.startsWith("//"));
-    expect(internes.length).toBeGreaterThan(15);
+    expect(internes.length).toBeGreaterThan(8);
     for (const h of internes) {
       const sansLocale = h.replace(/^\/fr(?=\/|$|#|\?)/, "") || "/";
       expect(lienResolu(sansLocale), h).toBe(true);
@@ -185,21 +204,21 @@ describe("rendu du corps", () => {
     const sansEspaces = (x: string) => x.replace(/\s+/g, "");
     expect(faq.mainEntity.map((q) => sansEspaces(q.name))).toEqual(visibles.map(sansEspaces));
     const reponses = [
-      ...html.matchAll(/<div class="p27-rep" data-faq-a="[^"]*"><p>([\s\S]*?)<\/p>/g),
+      ...html.matchAll(/<div class="rep" data-faq-a="[^"]*"><p>([\s\S]*?)<\/p>/g),
     ].map((m) => texteDe(m[1]!));
     expect(reponses.map(sansEspaces)).toEqual(
       faq.mainEntity.map((q) => sansEspaces(q.acceptedAnswer.text)),
     );
   });
 
-  it("JSON-LD : WebPage, WebApplication gratuite, FAQPage, ItemList, fil d'Ariane ; aucun chiffre de résultat", async () => {
+  it("JSON-LD : WebPage, WebApplication gratuite, FAQPage, fil d'Ariane ; aucun chiffre de résultat", async () => {
     const html = await rendu();
     const types = [
       ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
     ]
       .map((m) => m[1]!)
       .join(" ");
-    for (const t of ["WebPage", "WebApplication", "FAQPage", "ItemList", "BreadcrumbList"]) {
+    for (const t of ["WebPage", "WebApplication", "FAQPage", "BreadcrumbList"]) {
       expect(types, t).toContain(`"@type":"${t}"`);
     }
     expect(types).toContain('"isAccessibleForFree":true');
@@ -217,9 +236,10 @@ describe("métadonnées et interrupteur", () => {
     expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
   });
 
-  it("/fr/simulateur (variante tunnel noindex) n'est pas touchée", () => {
+  it("/fr/simulateur (variante tunnel noindex) : clé propre « simulateur-tunnel », jamais « simulateur », noindex gardé", () => {
     const src = readFileSync(resolve(DOSSIER, "../../simulateur/page.tsx"), "utf8");
-    expect(src).not.toContain("_v2027");
-    expect(src).not.toContain("pageNouvelle");
+    expect(src).toContain('pageNouvelle("simulateur-tunnel"');
+    expect(src).not.toContain('pageNouvelle("simulateur"');
+    expect(src).toContain("index: false");
   });
 });

@@ -19,8 +19,17 @@
  * en parallèle (cf. content-indexnow-worker).
  *
  * Doc : <https://developers.google.com/search/apis/indexing-api/v3/quickstart>
+ *
+ * P-gsc-10 : `SEO_GOOGLE_COMPTE_SERVICE_ENABLED="true"` remplace ce jeton personnel par le compte de
+ * service (portée `indexing` seule), sans aucun retour au jeton personnel.
  */
 
+import {
+  compteServiceActif,
+  compteServiceUtilisable,
+  jetonCompteService,
+  suivreRefusGoogle,
+} from "@/server/google-compte-service";
 import { capturerMessage } from "@/lib/observability/sentry-capture";
 
 interface CachedAccessToken {
@@ -34,6 +43,7 @@ const OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const INDEXING_ENDPOINT = "https://indexing.googleapis.com/v3/urlNotifications:publish";
 
 async function getAccessToken(): Promise<string> {
+  if (compteServiceActif()) return jetonCompteService("indexation");
   if (cachedToken && cachedToken.expiresAt > Date.now() + 60_000) {
     return cachedToken.token;
   }
@@ -81,26 +91,24 @@ async function getAccessToken(): Promise<string> {
  *
  * @param url Pleine URL HTTPS du contenu à signaler (ex: https://axion-ia.com/fr/actualites/abc)
  * @param type `URL_UPDATED` (push update) ou `URL_DELETED` (page supprimée)
- * @returns true si Google a accepté (200/204), false si erreur (worker continue)
+ * @returns `"accepte"` (200/204), `"refuse"` (l'API a répondu une erreur : l'appel a eu lieu et
+ *   compte dans le quota de 200/jour) ou `"non-appele"` (identifiants absents, rafraîchissement
+ *   OAuth en échec : aucun appel à l'API, rien à compter). Le worker continue dans tous les cas.
  */
+export type ResultatPublication = "accepte" | "refuse" | "non-appele";
+
 export async function indexingPublishUrl(
   url: string,
   type: "URL_UPDATED" | "URL_DELETED",
-): Promise<boolean> {
-  if (
-    !process.env["GSC_OAUTH_CLIENT_ID"] ||
-    !process.env["GSC_OAUTH_CLIENT_SECRET"] ||
-    !process.env["INDEXING_OAUTH_REFRESH_TOKEN"]
-  ) {
-    return false;
-  }
+): Promise<ResultatPublication> {
+  if (!isIndexingApiReady()) return "non-appele";
 
   let accessToken: string;
   try {
     accessToken = await getAccessToken();
   } catch (err) {
     console.error("[indexing-client] OAuth refresh failed:", err);
-    return false;
+    return "non-appele";
   }
 
   const res = await fetch(INDEXING_ENDPOINT, {
@@ -113,7 +121,9 @@ export async function indexingPublishUrl(
   });
 
   if (!res.ok) {
-    const text = await res.text().catch(() => "");
+    await suivreRefusGoogle(res, "indexation", accessToken);
+    // Compte de service : le corps de Google n'est jamais recopié (il peut citer le compte).
+    const text = compteServiceActif() ? "" : await res.text().catch(() => "");
     console.error(
       `[indexing-client] publish failed for ${url}: ${res.status} ${text.slice(0, 200)}`,
     );
@@ -128,14 +138,15 @@ export async function indexingPublishUrl(
         extra: { url, type, responseBody: text.slice(0, 500) },
       });
     }
-    return false;
+    return "refuse";
   }
 
-  return true;
+  return "accepte";
 }
 
-/** True si OAuth credentials sont set (helper pour worker check). */
+/** True si OAuth credentials sont set (helper pour worker check), ou la clé du compte de service valide. */
 export function isIndexingApiReady(): boolean {
+  if (compteServiceActif()) return compteServiceUtilisable();
   return Boolean(
     process.env["GSC_OAUTH_CLIENT_ID"] &&
     process.env["GSC_OAUTH_CLIENT_SECRET"] &&

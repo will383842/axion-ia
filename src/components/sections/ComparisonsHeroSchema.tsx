@@ -1,5 +1,5 @@
 // Server Component — schéma visuel du hero /comparaisons.
-// Variante triangle : votre cabinet (terracotta) au centre-haut, 2
+// Variante triangle : Axion-IA.com (terracotta) au centre-haut, 2
 // alternatives (sage et primary) en bas — comparaison neutre et
 // honnête, pas de FUD anti-concurrent.
 //
@@ -22,12 +22,12 @@ export function ComparisonsHeroSchema({
 }: ComparisonsHeroSchemaProps): ReactNode {
   const center = isFr
     ? {
-        eyebrow: "Cabinet IA opérationnel",
+        eyebrow: "Entreprise française de l’IA",
         title: "Axion-IA.com",
         detail: "Diagnostic, plan chiffré, implémentation pilotée. Hébergement UE.",
       }
     : {
-        eyebrow: "Operational AI consultancy",
+        eyebrow: "French AI company",
         title: "Axion-IA.com",
         detail: "Diagnostic, costed plan, piloted implementation. EU hosting.",
       };

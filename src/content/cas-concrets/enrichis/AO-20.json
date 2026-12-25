@@ -1,0 +1,111 @@
+{
+  "id": "AO-20",
+  "requete_principale": "préparer un avenant de chantier",
+  "titre_question": "Comment préparer un avenant de chantier avec l'IA ?",
+  "meta_description": "Préparer un avenant de chantier avec l'IA : fiche client, tarifs et points manquants, puis votre relecture. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer un avenant de chantier à partir de la fiche client et de vos tarifs, puis signaler ce qui manque. Axion-IA.com met en place ce modèle avec les artisans et les PME ; vous complétez, relisez et validez avant l'envoi pour signature.",
+  "definition": "Un avenant de chantier est un document écrit qui décrit un changement apporté aux travaux déjà convenus avec le client, comme un ajout et son prix.",
+  "intertitres": {
+    "gain": "Un accord écrit avant de continuer",
+    "demonstration": "Des prises, une cloison, une date manquante",
+    "situation": "Quand le chantier attend le papier",
+    "moyen": "De la demande au document à signer",
+    "conditions": "Ce que le modèle ne décide pas",
+    "validation": "Qui relit avant la signature ?",
+    "questions": "Vos questions sur les avenants"
+  },
+  "forme": "document",
+  "role_ia": "L'IA remplit votre modèle avec la fiche client et vos tarifs, calcule le total, signale les manques et envoie après votre accord.",
+  "demonstration": {
+    "entree": [
+      "Fiche : M. Exemple, 3 rue des Acacias, devis du 3 avril.",
+      "Demande du 18 mai : deux prises et 8 m² de cloison.",
+      "Tarifs : prise 90 € HT l'unité, cloison 65 € HT le m².",
+      "Nouvelle date de fin : pas encore fixée."
+    ],
+    "traitement": [
+      "Total d'une ligne : quantité × tarif HT.",
+      "Ce qui manque reste marqué « à confirmer ».",
+      "Aucun envoi avant votre accord."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : avenant préparé pour des travaux en plus",
+      "colonnes": ["Ligne", "Quantité", "Prix HT", "Total HT"],
+      "lignes": [
+        ["Prises ajoutées", "2", "90 €", "180 €"],
+        ["Cloison", "8 m²", "65 €", "520 €"],
+        ["Total de l'avenant", "—", "—", "700 €"],
+        ["Nouvelle date de fin", "—", "—", "à confirmer"]
+      ]
+    },
+    "lecture": "L'avenant des travaux en plus totalise 700 € HT, mais la nouvelle date de fin manque. Vous la fixez, relisez tout, puis donnez votre accord pour l'envoi au client."
+  },
+  "prerequis": [
+    "Un modèle d'avenant dont vous avez déjà validé le texte.",
+    "Des fiches clients avec l'adresse et le devis d'origine.",
+    "Une liste de tarifs à jour pour les travaux courants.",
+    "Une personne disponible pour relire le jour de la demande."
+  ],
+  "limites": [
+    "Une demande faite oralement sur le chantier et jamais transmise au bureau ne produit aucun document.",
+    "Des travaux inhabituels, absents de vos tarifs, demandent un chiffrage à la main avant tout envoi.",
+    "Le modèle remplit des cases ; il ne juge pas si le changement demandé est faisable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si le client demande des travaux en plus sur place ?",
+      "reponse": "La personne présente sur le chantier note la demande du client et la transmet au bureau, par message ou à la voix. L'avenant se prépare alors depuis la fiche. Convenez avec votre équipe que les travaux ajoutés commencent après l'accord écrit, et dites-le au client."
+    },
+    {
+      "question": "L'IA peut-elle envoyer l'avenant sans relecture ?",
+      "reponse": "Non, l'IA n'envoie pas l'avenant sans l'accord de la personne responsable. Elle prépare le document et montre les points à confirmer. La personne relit les noms, les quantités, les prix et les dates, puis déclenche l'envoi pour signature sur le téléphone du client."
+    },
+    {
+      "question": "Que se passe-t-il si le client refuse l'avenant ?",
+      "reponse": "Un avenant refusé reste dans le suivi avec la réponse du client, et les travaux ajoutés ne sont pas lancés. Appelez le client pour comprendre : prix, date ou besoin mal compris. Vous pouvez préparer une nouvelle version, clairement datée, en gardant l'ancienne pour mémoire."
+    },
+    {
+      "question": "Peut-on préparer aussi nos attestations et courriers types ?",
+      "reponse": "Les attestations et courriers que vous refaites souvent peuvent aussi devenir des modèles remplis depuis la fiche. Commencez par les deux ou trois documents les plus demandés. Vous validez chaque texte au départ, avec votre conseil habituel si nécessaire, puis une personne relit chaque exemplaire."
+    },
+    {
+      "question": "Comment éviter de repartir d'un ancien document mal corrigé ?",
+      "reponse": "Partez toujours du modèle unique, et non du dernier fichier envoyé à un autre client. Les noms, adresses et références viennent de la fiche choisie. Rangez le modèle en lecture seule, confiez ses corrections à une seule personne et retirez les anciennes copies des ordinateurs."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Recherche du 22/12/2026 (DGCCRF, Médiateur des entreprises) : aucun chiffre officiel trouvé sur les avenants de chantier ou les travaux ajoutés sans écrit.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Avenant fictif : prises, cloison, total hors taxes et date de fin à confirmer, mise en couleur.",
+    "legende": "Données fictives : la date de fin reste à fixer.",
+    "lignes": [
+      ["Prises", "180 €"],
+      ["Cloison", "520 €"],
+      ["Total HT", "700 €"],
+      ["Date de fin", "à confirmer"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "L'avenant demandé se prépare depuis la fiche, puis vous le relisez",
+    "resume_court": "Avenants et attestations se remplissent depuis la fiche, puis partent en signature sur téléphone après votre relecture.",
+    "ce_que_ca_change": "Le client peut recevoir l'écrit pendant que sa demande est encore fraîche. Vous savez ce qui est accepté avant de lancer les travaux ajoutés, et vous gardez une trace claire pour les facturer.",
+    "situation_depart": "Un client demande des travaux en plus et attend un écrit avant de dire oui. Au bureau, on cherche le dernier modèle, change les noms, oublie une date. Trois jours passent, le chantier patiente, l'équipe ignore si elle doit continuer.",
+    "moyen": "Vous choisissez la fiche du client et décrivez le changement. Le modèle reprend ses coordonnées, le devis d'origine et vos tarifs. Le document relu part ensuite vers son téléphone, et sa réponse est rangée avec le chantier.",
+    "etapes": [
+      "Vous choisissez les documents que vous refaites souvent",
+      "Vos modèles sont reliés aux fiches avec vous",
+      "La personne responsable relit chaque document",
+      "Le client signe sur son téléphone"
+    ],
+    "validation_humaine": "La personne responsable complète et relit chaque document avant de déclencher l'envoi.",
+    "formation_associee": "Votre équipe apprend à préparer ses documents courants depuis des modèles."
+  }
+}

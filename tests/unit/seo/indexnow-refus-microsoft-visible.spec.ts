@@ -147,9 +147,9 @@ describe("alerteRefusMicrosoft", () => {
 describe("workflow daily-indexnow-resubmit", () => {
   const wf = readFileSync(path.join(ROOT, ".github/workflows/daily-indexnow-resubmit.yml"), "utf8");
 
-  it("ne référence aucun secret autre qu'INDEXNOW_KEY", () => {
+  it("ne référence aucun secret autre qu'INDEXNOW_KEY et BING_WMT_API_KEY (API Bing directe)", () => {
     const secrets = [...wf.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]);
-    expect(new Set(secrets)).toEqual(new Set(["INDEXNOW_KEY"]));
+    expect(new Set(secrets)).toEqual(new Set(["INDEXNOW_KEY", "BING_WMT_API_KEY"]));
   });
 
   it("documente l'annotation du refus Microsoft", () => {

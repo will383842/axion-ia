@@ -48,6 +48,13 @@ describe("revaliderFicheEquipe", () => {
     expect(m.revalidateAndPurge).toHaveBeenCalledWith(SEPT, m.revalidatePath, "equipe");
   });
 
+  it("départements vides hors de Google : publier ou retirer une fiche revalide le plan, drapeau allumé", async () => {
+    vi.stubEnv("DEPARTEMENTS_VIDES_NOINDEX_ENABLED", "true");
+    await revaliderFicheEquipe("camille");
+    vi.unstubAllEnvs();
+    expect(m.revalidateAndPurge.mock.calls[0]![0]).toContain("/sitemap/implantations.xml");
+  });
+
   it("place les chemins supplémentaires en 6e position, juste après la page de Williams", async () => {
     await revaliderFicheEquipe("camille", ["/fr/implantations/auvergne-rhone-alpes"]);
     const chemins = m.revalidateAndPurge.mock.calls[0]![0] as string[];
@@ -121,12 +128,12 @@ describe("cheminsPublicsFiche", () => {
 });
 
 describe("cheminsMediasFiche (audit ZA D2)", () => {
-  it("image de partage + six adresses de photo ; sans photo, l'image de partage seule", async () => {
+  it("image de partage + douze adresses de photo (actuelles puis anciennes) ; sans photo, l'image de partage seule", async () => {
     const { cheminsMediasFiche } = await import("../chemins-publics");
     expect(cheminsMediasFiche("camille", null)).toEqual(["/api/og/equipe/camille"]);
     const l = cheminsMediasFiche("camille", { jeton: "abcdef0123456789", accord: "f" });
-    expect(l).toHaveLength(7);
-    expect(l[1]).toBe("/equipe/photo/camille-collaboratrice-axion-ia-abcdef01-1024.avif");
-    expect(l[6]).toBe("/equipe/photo/camille-collaboratrice-axion-ia-abcdef01-256.webp");
+    expect(l).toHaveLength(13);
+    expect(l[1]).toBe("/equipe/photo/camille-collaboratrice-axion-ia-abcdef01-l2-1024.avif");
+    expect(l[6]).toBe("/equipe/photo/camille-collaboratrice-axion-ia-abcdef01-l2-256.webp");
   });
 });

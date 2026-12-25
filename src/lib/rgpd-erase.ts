@@ -42,6 +42,7 @@ import {
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
+import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import { decryptPii, encryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
@@ -102,10 +103,25 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
   // Le repli sur `contactEmail` couvre les lignes en clair (chatbot,
   // candidatures, podcast) et celles antérieures au remplissage rétroactif.
   const lookupHash = hashEmailForLookup(email);
+  const ouFiche = {
+    OR: [...(lookupHash ? [{ contactEmailHash: lookupHash }] : []), { contactEmail: email }],
+  };
+  // Les identifiants des fiches se lisent AVANT l'anonymisation : elle remet `contactEmailHash` à NULL, et la
+  // recherche par empreinte ne retrouverait plus rien pour atteindre les demandes et leur journal d'appel.
+  const fiches = await prisma.submission.findMany({ where: ouFiche, select: { id: true } });
+  // Le journal d'appel est neutralisé AVANT l'anonymisation (elle coupe le chemin vers les fiches) : si la
+  // neutralisation échoue, une seconde exécution de la procédure retrouve encore les fiches. Les demandes se lisent
+  // une fois, par fiche ET par empreinte d'affectation (une demande dont la fiche n'a pas d'empreinte n'est atteinte
+  // que par elle, et l'empreinte est remise à NULL plus bas).
+  const demandes = await lireDemandesDesFiches(
+    fiches.map((f) => f.id),
+    lookupHash,
+  );
+  if (demandes.length > 0) {
+    await neutraliserAppelsDesDemandes({ id: { in: demandes } });
+  }
   const result = await prisma.submission.updateMany({
-    where: {
-      OR: [...(lookupHash ? [{ contactEmailHash: lookupHash }] : []), { contactEmail: email }],
-    },
+    where: ouFiche,
     data: {
       contactName: ERASED_PLACEHOLDER,
       contactRole: null,
@@ -144,6 +160,70 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
   }
   return { anonymized: result.count };
 }
+
+const CODES_MIGRATION_PAS_JOUEE = new Set(["P2021", "P2022"]);
+
+/** Identifiants des demandes d'une personne : par fiche, ou par empreinte d'affectation. Table pas migrée : aucune. */
+async function lireDemandesDesFiches(
+  idsFiches: readonly string[],
+  lookupHash: string | null,
+): Promise<string[]> {
+  const ou = [
+    ...(idsFiches.length > 0 ? [{ submissionId: { in: [...idsFiches] } }] : []),
+    ...(lookupHash ? [{ affectationEmpreinteEmail: lookupHash }] : []),
+  ];
+  if (ou.length === 0) return [];
+  try {
+    const lignes = await prisma.teamMemberDemande.findMany({
+      where: { OR: ou },
+      select: { id: true },
+    });
+    return lignes.map((d) => d.id);
+  } catch (e) {
+    if (!CODES_MIGRATION_PAS_JOUEE.has(String((e as { code?: unknown } | null)?.code))) throw e;
+    return [];
+  }
+}
+
+/**
+ * Journal des déclarations d'appel (`team_member_demande_appels`) : « on ne purge pas les personnes ». Pour les
+ * demandes désignées, la personne jointe, la note et le motif de contrôle (chiffrés) sont remis à NULL ; la ligne
+ * (dates, moyen, suite, motif en codes) reste. Les demandes sont mises à l'écart de la campagne (motif
+ * « effacement »). JAMAIS de suppression. Table ou colonne pas encore migrée (fenêtre app/worker) : rien à faire.
+ * Appelée seulement par la procédure d'effacement existante.
+ */
+async function neutraliserAppelsDesDemandes(
+  ouDemande: Prisma.TeamMemberDemandeWhereInput,
+): Promise<void> {
+  try {
+    const demandes = await prisma.teamMemberDemande.findMany({
+      where: ouDemande,
+      select: { id: true },
+    });
+    if (demandes.length > 0) {
+      await prisma.teamMemberDemandeAppel.updateMany({
+        where: { demandeId: { in: demandes.map((d) => d.id) } },
+        data: JOURNAL_APPEL_NEUTRALISE,
+      });
+    }
+  } catch (e) {
+    if (!CODES_MIGRATION_PAS_JOUEE.has(String((e as { code?: unknown } | null)?.code))) throw e;
+  }
+  try {
+    await prisma.teamMemberDemande.updateMany({
+      where: ouDemande,
+      data: {
+        campagneExclueAt: new Date(),
+        campagneExclueMotif: "effacement",
+        campagneExcluePar: null,
+      },
+    });
+  } catch (e) {
+    if (!CODES_MIGRATION_PAS_JOUEE.has(String((e as { code?: unknown } | null)?.code))) throw e;
+  }
+}
+
+const JOURNAL_APPEL_NEUTRALISE = { note: null, personneJointe: null, controleMotif: null } as const;
 
 /**
  * Supprime les RÉPONSES que la personne a envoyées par e-mail à son invitation
@@ -1249,6 +1329,16 @@ export async function eraseCalendlyEventsForEmail(email: string): Promise<EraseC
     await prisma.rendezVousArrivee.updateMany({
       where: { eventUri: { in: urisArrivee } },
       data: { pageArrivee: null, canalArrivee: null },
+    });
+  }
+
+  // Ce que la personne a écrit dans le formulaire de rendez-vous (`rendez_vous_demandes`, `rgpd: dossier-client`) :
+  // l'entreprise et « un mot » (chiffrés) sont vidés AVANT l'anonymisation ci-dessous. NEUTRALISÉE, pas supprimée
+  // (cliquet « les suppressions ne font que baisser ») : la ligne reste, la porte (liste fermée) ne dit rien de la personne.
+  if (urisArrivee.length > 0) {
+    await prisma.rendezVousDemande.updateMany({
+      where: { eventUri: { in: urisArrivee } },
+      data: { entrepriseChiffree: null, unMotChiffre: null },
     });
   }
 
@@ -2784,6 +2874,16 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "table créée par le socle des avis (lot L0), vide : aucun écran ni aucun worker ne l'alimente encore ; son effacement (art. 17) est livré avec le lot RGPD du chantier avis (L12), avant l'ouverture du moindre formulaire d'avis par invitation.",
   },
+  {
+    modele: "ApporteurReseauOpposition",
+    motif:
+      "opposition conservée à l'effacement : elle est la preuve que la personne a refusé l'animation du réseau, et la ligne ne porte ni nom ni adresse (identifiant, date, source).",
+  },
+  {
+    modele: "CrmReseauDementi",
+    motif:
+      "démenti d'une présentation, conservé à l'effacement : la ligne ne contient aucune coordonnée, seulement la référence de la présentation, dont l'effacement remplace le nom et l'e-mail par un marqueur et vide les autres coordonnées.",
+  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -3583,6 +3683,10 @@ export async function eraseReseauApporteurForEmail(
       if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
     }
   }
+  // Les demandes liées à ces présentations (atteintes par l'empreinte de la personne) : journal d'appel neutralisé.
+  if (aAnonymiser.length > 0) {
+    await neutraliserAppelsDesDemandes({ presentationId: { in: aAnonymiser.map((l) => l.id) } });
+  }
   const donneesPresentation = {
     personneNom: ERASED_PLACEHOLDER,
     personneEmail: ERASED_PLACEHOLDER,
@@ -3676,6 +3780,16 @@ export async function eraseReseauApporteurForEmail(
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Journal des déclarations d'appel : SES lignes seulement (par son identifiant). Personne jointe, note et motif de
+  // contrôle (chiffrés) remis à NULL ; la ligne reste. Table ou colonne pas encore migrée : rien à neutraliser.
+  try {
+    await prisma.teamMemberDemandeAppel.updateMany({
+      where: { apporteurId: a.id },
+      data: JOURNAL_APPEL_NEUTRALISE,
+    });
+  } catch (err) {
+    if (!CODES_MIGRATION_PAS_JOUEE.has(String((err as { code?: unknown } | null)?.code))) throw err;
+  }
   // Primes de challenge (lot I, #2464) : « on ne purge pas les personnes ». Une prime à valider ou refusée
   // sans commission est mise à l'écart (jamais supprimée) ; validée, à reprendre ou reprise : pièce comptable, gardée.
   try {
@@ -3687,6 +3801,9 @@ export async function eraseReseauApporteurForEmail(
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Opposition « réseau » (`apporteur_reseau_opposition`) : GARDÉE, dossier conservé ou non. Motif : c'est la
+  // preuve que la personne a refusé l'animation du réseau, et la ligne ne porte ni nom ni adresse (identifiant,
+  // date, source). La supprimer rouvrirait des envois qu'elle a refusés. Aucune écriture ici.
   // Annonces de challenge (fiche A1) : « on ne purge pas les personnes ». La ligne ne porte ni nom ni adresse (un
   // identifiant et l'issue d'un envoi) : elle est GARDÉE, comme les primes. Elle est aussi la barrière « une seule
   // fois » : la supprimer ne retirerait aucune donnée personnelle et rouvrirait un envoi. Aucune écriture ici.
@@ -3708,6 +3825,8 @@ export async function eraseReseauApporteurForEmail(
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Choix « rappel avant la fin d'une offre » : neutralisé (jamais supprimé), dossier conservé ou non.
+  await neutraliserRappelGarde(prisma, a.id);
   if (conserver) {
     await prisma.apporteurReseau.update({
       where: { id: a.id },

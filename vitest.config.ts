@@ -1,6 +1,6 @@
 import { defineConfig } from "vitest/config";
 import path from "node:path";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 // Fichiers des dossiers « serveur » qui GARDENT jsdom (ils touchent window/document/DOM,
 // importent du .tsx, React, testing-library…). Liste générée par grep, fichier par fichier ;
@@ -10,7 +10,28 @@ const fichiersJsdom: string[] = JSON.parse(
   readFileSync(path.resolve(import.meta.dirname, "./vitest.environnement-jsdom.json"), "utf8"),
 );
 
-export default defineConfig({
+/**
+ * 2026-12-23 — la liste des fichiers à lancer peut se lire dans un FICHIER (`LISTE_FICHIERS_DE_TEST`, un
+ * chemin relatif par ligne) au lieu de la ligne de commande : `pnpm` recolle les arguments en un seul,
+ * limité à 131 072 octets par le système, et la suite grossit chaque jour. Variable absente : `include`
+ * ci-dessous. Variable posée mais liste vide, illisible ou citant un fichier absent : échec franc (jamais
+ * « toute la suite » ni « rien » en silence). Les chemins sont échappés : `[locale]` et `(admin)` sont des
+ * caractères de motif pour le moteur qui lit `include`.
+ */
+function fichiersImposes(liste: string): string[] {
+  const fichiers = readFileSync(liste, "utf8")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (fichiers.length === 0) throw new Error(`LISTE_FICHIERS_DE_TEST : liste vide (${liste})`);
+  const absents = fichiers.filter((f) => !existsSync(path.resolve(import.meta.dirname, f)));
+  if (absents.length > 0) {
+    throw new Error(`LISTE_FICHIERS_DE_TEST : fichiers absents : ${absents.join(", ")}`);
+  }
+  return fichiers.map((f) => f.replace(/[\\*?|()[\]{}]|^!|[+@!](?=\()/g, "\\$&"));
+}
+
+const configuration = defineConfig({
   test: {
     // Audit A7 follow-up (2026-05-15) — pool=forks workaround l'incompat
     // Vitest 2.1.x ↔ Node 24+ qui casse le SSR transform par threads
@@ -32,6 +53,10 @@ export default defineConfig({
     // tournent en parallèle sur les 3 forks permis. En local le hook pre-push reste séquentiel (mémoire
     // du PC). Si les 7 tests de workers de mai ressortent : corriger ces tests ou remettre `false`.
     fileParallelism: process.env.GITHUB_ACTIONS === "true",
+    // En CI, un import() à froid d'un gros module serveur dépasse parfois 5 s quand le runner est
+    // chargé (5007 ms et 5150 ms constatés) et bloque des PR sans rapport. 20 s en CI seulement ;
+    // le défaut de 5 s reste en local.
+    testTimeout: process.env.GITHUB_ACTIONS === "true" ? 20_000 : 5_000,
     // Le pool dimensionne encore ses forks sur le nombre de cœurs (CPU - 1),
     // alors que `fileParallelism: false` n'en fait travailler qu'un à la fois.
     // Sur une machine 12 cœurs / 16 Go, jusqu'à onze forks jsdom inactifs
@@ -139,3 +164,8 @@ export default defineConfig({
     },
   },
 });
+
+const liste = process.env.LISTE_FICHIERS_DE_TEST;
+if (liste !== undefined) configuration.test!.include = fichiersImposes(liste);
+
+export default configuration;

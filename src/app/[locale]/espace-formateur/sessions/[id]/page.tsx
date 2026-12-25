@@ -13,10 +13,12 @@
  * C'est volontaire.
  */
 
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
 import { CoquilleFormateur } from "../../_coquille";
+import { HabillageFormateurB } from "../../_habillage-b";
 import { requireFormateur } from "@/server/formateur/guard";
 import { lireFeuilleGroupe } from "@/server/qualiopi/emargement/feuille-groupe";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
@@ -65,7 +67,14 @@ import {
   libelle,
 } from "@/server/formateur/collectif-labels";
 
+import { pageNouvelle } from "@/lib/refonte/choix";
+
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { absolute: "Ma formation · Espace formateur · Axion-IA.com" },
+  robots: { index: false, follow: false },
+};
 
 const dateFmt = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
@@ -146,18 +155,95 @@ export default async function Page({
   const lieu = [session.lieuIntitule, adresse].filter((v): v is string => Boolean(v)).join(" — ");
   const sessionAVenir = session.dateDebut.getTime() > new Date().getTime();
 
+  // Refonte 2027 : vue « feuille de route » derrière la clé « espace-formateur ». Mêmes lectures (faites ci-dessus,
+  // après la garde de propriété), mêmes composants d'action et mêmes actions serveur.
+  if (await pageNouvelle("espace-formateur", "fr")) {
+    const { Formation2027 } = await import("./_v2027/Formation");
+    return (
+      <CoquilleFormateur section="formations">
+        <Formation2027
+          session={session}
+          horaires={horaires}
+          lieu={lieu}
+          contact={contact}
+          effectif={effectif}
+          mission={mission}
+          refusLibre={refusLibre}
+          pageMission={pageMission}
+          sessionAVenir={sessionAVenir}
+          kit={kit}
+          demandeContresignature={<EmargementDemandeContresignature demiJournees={aContresigner} />}
+          finFormation={
+            bilan !== null && "remisParUnAutre" in bilan ? (
+              <BilanRemisParUnAutre message={bilan.message} />
+            ) : bilan !== null ? (
+              <BilanFinFormation
+                sessionId={id}
+                vue={bilan}
+                issue={typeof issueBilan === "string" ? issueBilan : null}
+              />
+            ) : null
+          }
+          evaluation={
+            saisieEvaluation !== null ? (
+              <EvaluationFinaleFormateur
+                sessionId={id}
+                vue={saisieEvaluation}
+                issue={typeof issueEvaluation === "string" ? issueEvaluation : null}
+              />
+            ) : null
+          }
+          emargement={
+            demiJournees === null ? (
+              <p>Feuille d&apos;émargement indisponible.</p>
+            ) : (
+              <EmargementGroupe
+                sessionId={id}
+                demiJournees={demiJournees}
+                signerAction={signerPourStagiaireAction}
+                contresignerAction={contresignerDemiJourneeAction}
+                signaturePourStagiaireFermee={signaturePourStagiaireFermee}
+                contresignaturePapierPossible={papierPossible}
+              />
+            )
+          }
+          releve={
+            etatReleve !== null ? (
+              <SignatureDocument
+                documentGenereId={etatReleve.documentGenereId}
+                titrePiece="Relevé de connexion"
+                numero={etatReleve.numero}
+                parties={etatReleve.parties}
+                peutAgir={etatReleve.peutAgir}
+                mentions={etatReleve.mentions}
+                plafondProbant={etatReleve.plafondProbant}
+                libelleBouton="Signer le relevé"
+                labelSignature="Signature du formateur"
+                signerAction={signerReleveFormateurAction}
+              />
+            ) : null
+          }
+        />
+      </CoquilleFormateur>
+    );
+  }
+
   return (
     <CoquilleFormateur section="formations">
+      <HabillageFormateurB />
       <div className="space-y-6">
         <div>
-          <Link href={FORMATEUR_SESSIONS_PATH} className="text-terracotta text-xs hover:underline">
+          <Link
+            href={FORMATEUR_SESSIONS_PATH}
+            className="text-terracotta efb-tp efb-lien efb-lhaut text-xs hover:underline"
+          >
             ← Mes formations
           </Link>
           <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h1 className="text-mocha font-serif text-2xl font-semibold">{session.titreSession}</h1>
-            <span className="text-fg-muted text-sm">{session.numero}</span>
+            <span className="text-fg-muted efb-t text-sm">{session.numero}</span>
           </div>
-          <p className="text-fg-muted mt-1 text-sm">
+          <p className="text-fg-muted efb-t mt-1 text-sm">
             {libelle(STATUT_SESSION_LABELS, session.statut)}
           </p>
         </div>
@@ -185,50 +271,58 @@ export default async function Page({
         ) : null}
 
         {/* En-tête récapitulatif */}
-        <dl className="border-border grid grid-cols-1 gap-4 rounded-lg border p-4 sm:grid-cols-2">
+        <dl className="border-border efb-carte grid grid-cols-1 gap-4 rounded-lg border p-4 sm:grid-cols-2">
           <div>
-            <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">Dates</dt>
-            <dd className="text-mocha mt-1 text-sm">
+            <dt className="text-fg-muted efb-tp text-xs font-medium tracking-wide uppercase">
+              Dates
+            </dt>
+            <dd className="text-mocha efb-t mt-1 text-sm">
               Du {dateFmt.format(session.dateDebut)}
               <br />
               au {dateFmt.format(session.dateFin)}
             </dd>
           </div>
           <div>
-            <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">Modalité</dt>
-            <dd className="text-mocha mt-1 text-sm">
+            <dt className="text-fg-muted efb-tp text-xs font-medium tracking-wide uppercase">
+              Modalité
+            </dt>
+            <dd className="text-mocha efb-t mt-1 text-sm">
               {libelle(MODALITE_LABELS, session.modalite)}
             </dd>
           </div>
           {horaires ? (
             <div className="sm:col-span-2">
-              <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">
+              <dt className="text-fg-muted efb-tp text-xs font-medium tracking-wide uppercase">
                 Horaires
               </dt>
-              <dd className="text-mocha mt-1 text-sm">{horaires}</dd>
+              <dd className="text-mocha efb-t mt-1 text-sm">{horaires}</dd>
             </div>
           ) : null}
           {lieu ? (
             <div className="sm:col-span-2">
-              <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">Lieu</dt>
-              <dd className="text-mocha mt-1 text-sm">{lieu}</dd>
+              <dt className="text-fg-muted efb-tp text-xs font-medium tracking-wide uppercase">
+                Lieu
+              </dt>
+              <dd className="text-mocha efb-t mt-1 text-sm">{lieu}</dd>
             </div>
           ) : null}
           {session.lieuSalle ? (
             <div>
-              <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">Salle</dt>
-              <dd className="text-mocha mt-1 text-sm">{session.lieuSalle}</dd>
+              <dt className="text-fg-muted efb-tp text-xs font-medium tracking-wide uppercase">
+                Salle
+              </dt>
+              <dd className="text-mocha efb-t mt-1 text-sm">{session.lieuSalle}</dd>
             </div>
           ) : null}
           {session.lieuVisioUrl ? (
             <div className="sm:col-span-2">
-              <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">
+              <dt className="text-fg-muted efb-tp text-xs font-medium tracking-wide uppercase">
                 Visioconférence
               </dt>
-              <dd className="mt-1 text-sm">
+              <dd className="efb-t mt-1 text-sm">
                 <a
                   href={session.lieuVisioUrl}
-                  className="text-terracotta inline-flex min-h-[24px] items-center break-all hover:underline"
+                  className="text-terracotta efb-lien inline-flex min-h-[24px] items-center break-all hover:underline"
                   rel="noopener noreferrer"
                   target="_blank"
                 >
@@ -239,40 +333,42 @@ export default async function Page({
           ) : null}
           {contact ? (
             <div>
-              <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">
+              <dt className="text-fg-muted efb-tp text-xs font-medium tracking-wide uppercase">
                 Contact sur place
               </dt>
-              <dd className="text-mocha mt-1 text-sm">{contact}</dd>
+              <dd className="text-mocha efb-t mt-1 text-sm">{contact}</dd>
             </div>
           ) : null}
           <div>
-            <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">Effectif</dt>
-            <dd className="text-mocha mt-1 text-sm">{effectif}</dd>
+            <dt className="text-fg-muted efb-tp text-xs font-medium tracking-wide uppercase">
+              Effectif
+            </dt>
+            <dd className="text-mocha efb-t mt-1 text-sm">{effectif}</dd>
           </div>
           {session.consignesAcces ? (
             <div className="sm:col-span-2">
-              <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">
+              <dt className="text-fg-muted efb-tp text-xs font-medium tracking-wide uppercase">
                 Consignes d&apos;accès
               </dt>
-              <dd className="text-mocha mt-1 text-sm whitespace-pre-line">
+              <dd className="text-mocha efb-t mt-1 text-sm whitespace-pre-line">
                 {session.consignesAcces}
               </dd>
             </div>
           ) : null}
           {session.dureeReelleHeures !== null ? (
             <div>
-              <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">
+              <dt className="text-fg-muted efb-tp text-xs font-medium tracking-wide uppercase">
                 Durée réelle
               </dt>
-              <dd className="text-mocha mt-1 text-sm">{session.dureeReelleHeures} h</dd>
+              <dd className="text-mocha efb-t mt-1 text-sm">{session.dureeReelleHeures} h</dd>
             </div>
           ) : null}
           <div>
-            <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">
+            <dt className="text-fg-muted efb-tp text-xs font-medium tracking-wide uppercase">
               Votre rôle
             </dt>
             <dd className="mt-1">
-              <span className="bg-sand text-mocha inline-block rounded-full px-3 py-1 text-xs font-medium">
+              <span className="bg-sand text-mocha efb-tp efb-pastille inline-block rounded-full px-3 py-1 text-xs font-medium">
                 {libelle(ROLE_FORMATEUR_LABELS, session.role)}
               </span>
             </dd>
@@ -286,7 +382,7 @@ export default async function Page({
             n'a jamais été faite (affectation antérieure à ce chantier). */}
         {mission !== null && mission.statut === "en_attente" && sessionAVenir ? (
           <section className="space-y-3">
-            <h2 className="text-mocha font-serif text-lg font-semibold">
+            <h2 className="text-mocha efb-tg font-serif text-lg font-semibold">
               Cette mission attend votre réponse
             </h2>
             <MissionReponseForm
@@ -297,7 +393,7 @@ export default async function Page({
             />
           </section>
         ) : mission !== null ? (
-          <p className="text-fg-soft text-sm">
+          <p className="text-fg-soft efb-t text-sm">
             Mission {LIBELLE_STATUT_MISSION[mission.statut].toLowerCase()}
             {mission.reponduAt !== null ? ` le ${dateFmt.format(mission.reponduAt)}` : ""}.
             {session.convocationJ7EnvoyeeAt !== null
@@ -308,7 +404,7 @@ export default async function Page({
                 {" "}
                 <Link
                   href={`${FORMATEUR_BASE_PATH}?mission=${mission.id}`}
-                  className="text-terracotta hover:underline"
+                  className="text-terracotta efb-lien hover:underline"
                 >
                   Voir ma mission
                 </Link>
@@ -319,31 +415,33 @@ export default async function Page({
 
         {/* Kit formateur imprimé — la parade quand l'outil tombe en salle */}
         {kit !== null ? (
-          <div className="border-border rounded-lg border p-4">
-            <h2 className="text-mocha font-serif text-lg font-semibold">Kit formateur imprimé</h2>
-            <p className="text-fg-muted mt-1 text-sm">
+          <div className="border-border efb-carte rounded-lg border p-4">
+            <h2 className="text-mocha efb-tg font-serif text-lg font-semibold">
+              Kit formateur imprimé
+            </h2>
+            <p className="text-fg-muted efb-t mt-1 text-sm">
               Le classeur des plans B : sorties de démonstration, grilles, corrigés et trames. À
               imprimer <strong>avant</strong> la session — c&apos;est ce qui vous reste quand
               l&apos;outil tombe en panne devant la salle.
             </p>
-            <p className="text-fg-muted mt-2 text-xs">
+            <p className="text-fg-muted efb-tp mt-2 text-xs">
               Version&nbsp;{kit.version} · {Math.round(kit.sizeBytes / 1024)}&nbsp;Ko
               {kit.publieLe !== null ? ` · publié le ${dateFmt.format(kit.publieLe)}` : ""}
             </p>
             <a
               href={`/api/espace-formateur/kit/${session.id}`}
-              className="bg-terracotta mt-3 inline-block rounded-md px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+              className="bg-terracotta efb-t efb-bouton mt-3 inline-block rounded-md px-4 py-2 text-sm font-medium text-white hover:opacity-90"
             >
               Télécharger le kit (PDF)
             </a>
-            <p className="text-fg-muted mt-2 text-xs">
+            <p className="text-fg-muted efb-tp mt-2 text-xs">
               Les corrigés sont dedans : ne le laissez pas sur la table des stagiaires.
             </p>
           </div>
         ) : null}
 
         {/* Bandeau de rôle / droit de clôture */}
-        <div className="border-border bg-sand rounded-lg border p-4 text-sm">
+        <div className="border-border bg-sand efb-t efb-carte rounded-lg border p-4 text-sm">
           <p className="text-mocha">
             Vous consultez cette formation en tant que{" "}
             <strong>{libelle(ROLE_FORMATEUR_LABELS, session.role).toLowerCase()}</strong>.
@@ -357,21 +455,21 @@ export default async function Page({
 
         {/* Inscrits */}
         <section className="space-y-3">
-          <h2 className="text-mocha font-serif text-lg font-semibold">
+          <h2 className="text-mocha efb-tg font-serif text-lg font-semibold">
             Participants ({session.inscrits.length})
           </h2>
 
           {session.inscrits.length === 0 ? (
-            <p className="border-border text-fg-muted rounded-lg border border-dashed p-6 text-center text-sm">
+            <p className="border-border text-fg-muted efb-t rounded-lg border border-dashed p-6 text-center text-sm">
               Aucun participant inscrit à cette session pour le moment.
             </p>
           ) : (
             <>
               {/* Tableau desktop */}
-              <div className="border-border hidden overflow-x-auto rounded-lg border sm:block">
-                <table className="w-full text-left text-sm">
+              <div className="border-border efb-carte efb-defil hidden overflow-x-auto rounded-lg border sm:block">
+                <table className="efb-t w-full text-left text-sm">
                   <thead>
-                    <tr className="border-border text-fg-muted border-b text-xs tracking-wide uppercase">
+                    <tr className="border-border text-fg-muted efb-tp border-b text-xs tracking-wide uppercase">
                       <th className="px-4 py-3 font-medium">Participant</th>
                       <th className="px-4 py-3 font-medium">Entreprise</th>
                       <th className="px-4 py-3 font-medium">Fonction</th>
@@ -385,12 +483,12 @@ export default async function Page({
                         <td className="text-mocha px-4 py-3">
                           {p.prenom} {p.nom}
                           {p.besoinAdaptationDeclare === true ? (
-                            <span className="text-fg-muted mt-0.5 block text-xs">
+                            <span className="text-fg-muted efb-tp mt-0.5 block text-xs">
                               besoin d&apos;adaptation déclaré
                             </span>
                           ) : null}
                           {p.mesuresAdaptation !== null ? (
-                            <span className="text-fg-muted mt-0.5 block text-xs">
+                            <span className="text-fg-muted efb-tp mt-0.5 block text-xs">
                               mesures prévues : {p.mesuresAdaptation}
                             </span>
                           ) : null}
@@ -410,26 +508,31 @@ export default async function Page({
               </div>
 
               {/* Cartes mobile */}
-              <ul className="space-y-3 sm:hidden">
+              <ul className="efb-liste space-y-3 sm:hidden">
                 {session.inscrits.map((p) => (
-                  <li key={p.id} className="border-border rounded-lg border p-4 text-sm">
+                  <li
+                    key={p.id}
+                    className="border-border efb-t efb-carte rounded-lg border p-4 text-sm"
+                  >
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-mocha font-medium">
                         {p.prenom} {p.nom}
                       </span>
-                      <span className="text-fg-muted text-xs">
+                      <span className="text-fg-muted efb-tp text-xs">
                         {libelle(STATUT_INSCRIPTION_LABELS, p.statut)}
                       </span>
                     </div>
                     {p.besoinAdaptationDeclare === true ? (
-                      <p className="text-fg-muted mt-1 text-xs">besoin d&apos;adaptation déclaré</p>
+                      <p className="text-fg-muted efb-tp mt-1 text-xs">
+                        besoin d&apos;adaptation déclaré
+                      </p>
                     ) : null}
                     {p.mesuresAdaptation !== null ? (
-                      <p className="text-fg-muted mt-1 text-xs">
+                      <p className="text-fg-muted efb-tp mt-1 text-xs">
                         mesures prévues : {p.mesuresAdaptation}
                       </p>
                     ) : null}
-                    <dl className="text-fg-muted mt-2 space-y-1 text-xs">
+                    <dl className="text-fg-muted efb-tp mt-2 space-y-1 text-xs">
                       <div className="flex gap-2">
                         <dt className="min-w-20">Entreprise</dt>
                         <dd className="text-mocha">{p.entreprise ?? "—"}</dd>
@@ -460,15 +563,15 @@ export default async function Page({
         {/* `id="emargement"` : l'ancre visée par la demande de contresignature —
             dans l'e-mail, en tête de cette page et depuis l'accueil. */}
         <section id="emargement" className="scroll-mt-24 space-y-3">
-          <h2 className="text-espresso font-serif text-xl">Émargement</h2>
-          <p className="text-mocha text-sm">
+          <h2 className="text-mocha font-serif text-xl">Émargement</h2>
+          <p className="text-mocha efb-t text-sm">
             Faites signer un stagiaire qui n&apos;a pas pu utiliser son lien personnel. Vous
             attestez alors de son identité : votre nom sera enregistré avec la signature. Puis
             contresignez chaque demi-journée : c&apos;est la signature du formateur, exigée en plus
             de celle des stagiaires pour que la feuille soit probante.
           </p>
           {demiJournees === null ? (
-            <p className="text-mocha text-sm">Feuille d&apos;émargement indisponible.</p>
+            <p className="text-mocha efb-t text-sm">Feuille d&apos;émargement indisponible.</p>
           ) : (
             <EmargementGroupe
               sessionId={id}
@@ -489,8 +592,8 @@ export default async function Page({
       */}
         {etatReleve !== null && (
           <section className="space-y-3">
-            <h2 className="text-espresso font-serif text-xl">Relevé de connexion</h2>
-            <p className="text-mocha text-sm">
+            <h2 className="text-mocha font-serif text-xl">Relevé de connexion</h2>
+            <p className="text-mocha efb-t text-sm">
               Le relevé atteste la réalité du distanciel. Il porte deux signatures internes : la
               vôtre et le visa du responsable pédagogique.
             </p>

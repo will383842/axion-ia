@@ -1,0 +1,110 @@
+{
+  "id": "OR-21",
+  "requete_principale": "rapport d'activité d'un jardin partagé",
+  "titre_question": "L'IA peut-elle écrire le rapport d'activité d'un jardin partagé ?",
+  "meta_description": "Écrire le rapport d'activité d'un jardin partagé avec l'IA : accueils, ateliers et heures en totaux, conclusions relues. Exemple fictif.",
+  "reponse_directe": "L'IA peut aider à écrire le rapport d'activité d'un jardin partagé à partir de totaux simples : nombre d'accueils, d'ateliers et d'heures d'ouverture. Axion-IA.com met en place ce suivi avec l'association ; la direction relit elle-même les conclusions avant de les publier.",
+  "definition": "Un rapport d'activité d'un jardin partagé présente les accueils, les ateliers et les heures d'ouverture d'une année, puis les conclusions que l'association en tire.",
+  "intertitres": {
+    "gain": "Répondre au financeur avec des totaux",
+    "demonstration": "Trois saisons comptées et additionnées",
+    "situation": "La question posée en fin d'année",
+    "moyen": "Des passages comptés au texte du bilan",
+    "conditions": "Ce que les totaux ne racontent pas",
+    "validation": "Qui relit les conclusions ?",
+    "questions": "Vos questions sur le bilan du jardin"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA additionne les totaux saisis, compare les trois périodes et propose un texte de bilan à corriger.",
+  "demonstration": {
+    "entree": [
+      "Printemps : 120 accueils, 8 ateliers, 90 heures d'ouverture.",
+      "Été : 180 accueils, 6 ateliers, 120 heures d'ouverture.",
+      "Automne : 90 accueils, 4 ateliers, 60 heures d'ouverture. Hiver : jardin fermé."
+    ],
+    "traitement": [
+      "Total de l'année = somme des trois saisons ouvertes.",
+      "Seuls des totaux sont saisis, sans aucun nom.",
+      "La direction corrige le texte avant de le publier."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : activité d'un jardin partagé sur une année",
+      "colonnes": ["Saison", "Accueils", "Ateliers", "Heures ouvertes"],
+      "lignes": [
+        ["Printemps", "120", "8", "90"],
+        ["Été", "180", "6", "120"],
+        ["Automne", "90", "4", "60"],
+        ["Total", "390", "18", "270"]
+      ]
+    },
+    "lecture": "L'été réunit le plus d'accueils, le printemps le plus d'ateliers. La direction relit le texte proposé et choisit ce qu'elle veut en conclure avant de le publier."
+  },
+  "prerequis": [
+    "Un carnet ou un tableau tenu à chaque ouverture.",
+    "Des mesures simples, choisies avec l'équipe en début d'année.",
+    "Une personne qui réunit les totaux à chaque fin de saison."
+  ],
+  "limites": [
+    "Des accueils notés de mémoire en fin de saison donnent des totaux peu fiables.",
+    "Les totaux disent combien, pas pourquoi : une baisse demande à être discutée avec l'équipe.",
+    "Comparer deux années n'a de sens que si la façon de compter est restée la même."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quels indicateurs suivre pour un jardin partagé ?",
+      "reponse": "Pour un jardin partagé, trois indicateurs suffisent au départ : le nombre d'accueils, le nombre d'ateliers et les heures d'ouverture. Ils se notent en quelques secondes. Ajoutez-en un quatrième seulement si l'équipe peut le remplir sans peine et s'en sert pour décider."
+    },
+    {
+      "question": "Faut-il noter le nom des personnes qui viennent ?",
+      "reponse": "Le nom des personnes n'est pas utile au rapport d'activité du jardin : un trait par passage et un total suffisent. Le bilan porte sur l'activité du jardin, pas sur les visiteurs. Cette règle simple rend la saisie rapide et évite de tenir une liste que personne ne relira."
+    },
+    {
+      "question": "L'IA peut-elle rédiger les conclusions du bilan ?",
+      "reponse": "L'IA peut proposer un texte à partir des totaux, par exemple pour décrire la saison la plus active. Elle ne connaît ni la météo ni les travaux de l'année. La direction corrige, ajoute ces éléments et décide de ce qui peut être affirmé publiquement."
+    },
+    {
+      "question": "Que faire quand une saison montre une baisse ?",
+      "reponse": "Une baisse des accueils sur une saison se discute avant d'être commentée. Regardez d'abord les heures d'ouverture et les ateliers proposés, puis les événements connus de l'équipe. Écrivez la cause seulement si vous la connaissez, et indiquez sinon qu'elle reste à comprendre."
+    },
+    {
+      "question": "Le même bilan sert-il à plusieurs financeurs ?",
+      "reponse": "Les mêmes totaux peuvent servir à plusieurs financeurs, avec une présentation adaptée à chaque demande. Gardez une seule source pour les chiffres, afin qu'ils concordent partout. Relisez chaque version : un financeur peut demander une période différente, qu'il faut alors recalculer."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Totaux fictifs des trois saisons du jardin ; les 180 accueils de l'été en couleur.",
+    "legende": "Données fictives : l'été réunit le plus d'accueils.",
+    "lignes": [
+      ["Printemps", "120 accueils"],
+      ["Été", "180 accueils"],
+      ["Automne", "90 accueils"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des totaux notés au fil de l'année pour écrire le bilan",
+    "resume_court": "Accueils, ateliers et heures sont notés en totaux, puis servent à préparer un rapport d'activité que la direction relit.",
+    "ce_que_ca_change": "La réponse au financeur s'appuie sur des totaux notés au fil de l'année, et l'équipe peut discuter des activités à poursuivre.",
+    "ligne_des_comptes": "Subventions et dons",
+    "situation_depart": "En décembre, un financeur demande combien d'accueils et d'ateliers le jardin a proposés. La directrice a de bons souvenirs, mais aucun total écrit. Il faut reconstituer l'année à partir de l'agenda et de la mémoire de chacun.",
+    "moyen": "Les totaux d'accueils, d'ateliers et d'heures sont saisis à chaque ouverture ou fin de saison. Ils sont additionnés, comparés, puis repris dans un texte de bilan que la direction corrige avant publication.",
+    "etapes": [
+      "La direction choisit les mesures avec l'équipe",
+      "L'équipe note les totaux au fil des ouvertures",
+      "Le bilan est préparé depuis ces totaux",
+      "La direction relit les conclusions, puis publie"
+    ],
+    "validation_humaine": "La direction relit les conclusions du rapport avant de les publier.",
+    "formation_associee": "Votre équipe apprend à choisir des indicateurs et à les noter."
+  },
+  "a_verifier_droit": null
+}

@@ -1,7 +1,8 @@
 /**
  * Page département : « Collaborateurs Axion-IA.com dans l'Isère » (G5).
  *
- * Chaque département a TOUJOURS sa page (jamais 404, jamais noindex) : tous les collaborateurs
+ * Chaque département a TOUJOURS sa page (jamais 404) ; `noindex` seulement si elle n'a ni collaborateur publié ni
+ * contenu propre et que le drapeau L10 est allumé (`departements-sans-contenu.ts`). Tous les collaborateurs
  * publiés du département, sans plafond ; s'il y en a moins de trois, les plus proches (départements
  * limitrophes, puis région) avec la phrase de la zone voisine. Rendu serveur, aucun JavaScript client.
  * Segment littéral `departement` : aucun conflit avec `[ville]`.
@@ -24,13 +25,19 @@ import {
 } from "@/content/villes/core";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { lireProvisoiresDuDepartement } from "@/lib/equipe/carte-source";
+import { FicheDepartement } from "@/components/equipe/fiche-departement/FicheDepartement";
+import { lireFicheDepartementAffichee } from "@/lib/equipe/fiche-departement-lecture";
+import {
+  lireGeneriquesDuDepartement,
+  lireProvisoiresDuDepartement,
+} from "@/lib/equipe/carte-source";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import {
   codeDepartementNormal,
   departementsLimitrophes,
   tousLesCodesDepartement,
 } from "@/lib/equipe/departements-limitrophes";
+import { departementsHorsIndex } from "@/lib/equipe/departements-sans-contenu";
 import type { MembrePublic } from "@/lib/equipe/depuis-membre";
 import {
   collaborateursDuDepartement,
@@ -39,6 +46,7 @@ import {
   phraseReponseDepartement,
   titreDepartement,
 } from "@/lib/equipe/zone-departement";
+import { avecApercuACreer, pageACreerNouvelle } from "@/lib/refonte/cles-a-creer";
 import { SITE_URL, buildBreadcrumbJsonLd, buildProductMetadata } from "@/lib/seo";
 
 interface Props {
@@ -80,7 +88,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       en: `/locations/${r.region.slug}/department/${r.code.toLowerCase()}`,
     },
   });
-  return { ...meta, robots: { index: true, follow: true } };
+  const horsIndex = (await departementsHorsIndex()).has(r.code);
+  const indexable: Metadata = { ...meta, robots: { index: !horsIndex, follow: true } };
+  // Refonte 2027 (clé « departement », à créer dans `pages.ts`) : mêmes balises ; en aperçu admin seulement, `noindex`.
+  if (await pageACreerNouvelle("departement", locale)) {
+    return avecApercuACreer("departement", indexable);
+  }
+  return indexable;
 }
 
 async function lireMembres(): Promise<MembrePublic[]> {
@@ -102,10 +116,13 @@ export default async function DepartementPage({ params }: Props) {
   setRequestLocale(locale);
 
   const { code, region } = r;
-  const [membres, arrives] = await Promise.all([
+  const [membres, arrives, ficheLocale, generiques] = await Promise.all([
     lireMembres(),
-    // D3 : pages provisoires visibles (interrupteurs allumés seulement), hors JSON-LD (elles sont en `noindex`).
+    // D3 : pages provisoires visibles (interrupteurs allumés seulement) pour la section « arrivés récemment ».
     lireProvisoiresDuDepartement(code),
+    lireFicheDepartementAffichee(code),
+    // LOCAL-4 : pages génériques visibles, listées dans l'ItemList (elles sont indexables dès qu'elles sont visibles).
+    lireGeneriquesDuDepartement(code),
   ]);
   const zone = collaborateursDuDepartement(membres, code);
   // `resoudre` a déjà validé le code : `zone` ne peut pas être nul ici. Une rupture de cet
@@ -131,17 +148,25 @@ export default async function DepartementPage({ params }: Props) {
     { href: `/implantations/${region.slug}`, label: region.nameFr },
     { href: path, label: nom },
   ];
+  // Une adresse = une ligne : une page générique déjà remplacée par la page finale n'est pas comptée deux fois.
+  const dejaListes = new Set(zone.liste.map((c) => c.slug));
+  const elements = [
+    ...zone.liste.map((c) => ({ slug: c.slug, nom: c.fiche.nom })),
+    ...generiques
+      .filter((g) => !dejaListes.has(g.slug))
+      .map((g) => ({ slug: g.slug, nom: g.prenom })),
+  ];
   const jsonLd = [
     {
       "@type": "ItemList",
       "@id": `${url}#liste`,
       name: titreDepartement(code),
-      numberOfItems: zone.liste.length,
-      itemListElement: zone.liste.map((c, i) => ({
+      numberOfItems: elements.length,
+      itemListElement: elements.map((c, i) => ({
         "@type": "ListItem",
         position: i + 1,
         url: `${SITE_URL}/fr/equipe/${c.slug}`,
-        name: c.fiche.nom,
+        name: c.nom,
       })),
     },
     buildBreadcrumbJsonLd({
@@ -152,6 +177,32 @@ export default async function DepartementPage({ params }: Props) {
       ],
     }),
   ];
+
+  // Refonte 2027 : seule la présentation change. Tout ce qui précède (collaborateurs, zone voisine, villes,
+  // départements voisins, fil d'Ariane, JSON-LD) est transmis tel quel au nouveau corps ; l'ancien rendu suit, inchangé.
+  if (await pageACreerNouvelle("departement", locale)) {
+    const { CorpsDepartement2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsDepartement2027
+        code={code}
+        nom={nom}
+        titre={titreDepartement(code)}
+        phrase={phrase}
+        region={{ slug: region.slug, nameFr: region.nameFr }}
+        liste={zone.liste}
+        proches={zone.proches}
+        arrives={arrives}
+        villes={villes.map((v) => ({ slug: v.slug, nameFr: v.nameFr, region: v.region }))}
+        limitrophes={limitrophes.map((d) => ({
+          code: d.code,
+          nom: nomDepartementAffiche(d.code),
+          regionSlug: d.region.slug,
+        }))}
+        filAriane={filAriane}
+        jsonLd={jsonLd}
+      />
+    );
+  }
 
   const sansPersonne = zone.liste.length === 0;
   return (
@@ -231,6 +282,8 @@ export default async function DepartementPage({ params }: Props) {
           ) : null}
         </Container>
       </section>
+
+      {ficheLocale ? <FicheDepartement fiche={ficheLocale} /> : null}
 
       <nav aria-label="Autour de ce département" className="bg-sand py-10">
         <Container>

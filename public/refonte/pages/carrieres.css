@@ -1,0 +1,958 @@
+/*
+ * Page « Carrières » v2027 : feuille de la page, servie comme FICHIER STATIQUE, liée seulement quand le nouveau corps
+ * est rendu. Toutes les règles sont sous `.p27` : aucune fuite vers l'ancien site. Aucun hex, aucun rgba : jetons de
+ * globals.css. Les cartes d'offre et les vignettes de métier (`car-carte`, `car-vig`) servent aussi à la fiche d'une
+ * offre, qui charge cette feuille. Texte courant ≥ 16 px ; cibles tactiles ≥ 44 px ; dimensions réservées (CLS 0).
+ */
+.p27 .car-nw {
+  white-space: nowrap;
+}
+.p27 .car-pic {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* 1. Premier écran */
+.p27 .car-hero {
+  padding-block: var(--s-2) var(--s-6);
+  overflow: clip;
+  background:
+    radial-gradient(
+      circle at 86% 12%,
+      color-mix(in srgb, var(--color-pep-peche) 75%, transparent),
+      transparent 52%
+    ),
+    var(--color-bg);
+}
+.p27 .car-hero-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 148px;
+  grid-template-areas:
+    "kick kick"
+    "h1 h1"
+    "gros fig"
+    "lead lead"
+    "act act";
+  column-gap: var(--s-2);
+  align-items: center;
+}
+.p27 .car-hero-t {
+  display: contents;
+}
+.p27 .car-kick {
+  grid-area: kick;
+  justify-self: start;
+  display: inline-block;
+  margin: var(--s-1) 0 0;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 800;
+}
+.p27 .car-hero .p27-h--1 {
+  grid-area: h1;
+  margin: var(--s-2) 0 0;
+  font-size: clamp(2.125rem, 1.2rem + 4.2vw, 4.5rem);
+  max-width: 16ch;
+}
+.p27 .car-gros {
+  grid-area: gros;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  margin: var(--s-2) 0 0;
+  font-weight: 800;
+  color: var(--color-mocha);
+}
+.p27 .car-gros b {
+  font-size: clamp(5rem, 24vw, 9rem);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  color: var(--color-terracotta);
+}
+.p27 .car-gros span {
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+.p27 .car-hero-fig {
+  grid-area: fig;
+  margin: 0;
+  align-self: end;
+}
+.p27 .car-badge {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.p27 .car-lead {
+  grid-area: lead;
+  margin: var(--s-2) 0 0;
+  max-width: 40ch;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .car-actions {
+  grid-area: act;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+  margin-top: var(--s-3);
+}
+.p27 .car-actions .p27-btn {
+  width: 100%;
+}
+.p27 .car-btn-contour {
+  background: transparent;
+  color: var(--color-fg);
+  border: 2px solid var(--color-fg);
+  min-height: 48px;
+}
+.p27 .car-btn-contour:hover {
+  background: var(--color-fg);
+  color: var(--color-bg);
+}
+@media (min-width: 768px) {
+  .p27 .car-hero {
+    padding-block: var(--s-2) var(--s-8);
+  }
+  .p27 .car-hero-g {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    grid-template-areas: none;
+    column-gap: var(--s-6);
+  }
+  .p27 .car-hero-t {
+    display: block;
+    min-width: 0;
+  }
+  .p27 .car-hero-fig {
+    grid-area: auto;
+    align-self: center;
+  }
+  .p27 .car-badge {
+    max-width: 440px;
+    margin-inline: auto;
+  }
+  .p27 .car-gros span {
+    font-size: 1.75rem;
+  }
+  .p27 .car-lead {
+    font-size: 1.25rem;
+  }
+  .p27 .car-actions .p27-btn {
+    width: auto;
+  }
+  .p27 .car-btn-contour {
+    min-height: var(--btn-min-h);
+  }
+}
+/* Le badge se balance au bout de son cordon (D22) : état final = état par défaut. */
+.p27 .car-badge-carte {
+  transform-origin: 202px 112px;
+  transform: rotate(5deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .car-badge-carte {
+    animation: car-balance 5s ease-in-out infinite alternate;
+  }
+  @keyframes car-balance {
+    from {
+      transform: rotate(5deg);
+    }
+    to {
+      transform: rotate(-3deg);
+    }
+  }
+}
+.p27 .car-s-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .car-s-peche {
+  fill: var(--color-pep-peche);
+}
+.p27 .car-s-brique {
+  fill: var(--color-terracotta);
+}
+.p27 .car-s-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .car-s-blanc {
+  fill: var(--color-paper);
+}
+.p27 .car-s-lisere {
+  fill: var(--color-bg);
+}
+.p27 .car-s-sable {
+  fill: var(--color-sand);
+}
+.p27 .car-s-encre {
+  fill: var(--color-mocha);
+}
+.p27 .car-s-trait {
+  fill: var(--color-border-strong);
+}
+.p27 .car-s-peau {
+  fill: var(--color-pep-peche);
+}
+.p27 .car-s-pilule {
+  fill: var(--color-terracotta-soft);
+}
+.p27 .car-s-cordon {
+  fill: none;
+  stroke: var(--color-terracotta-deep);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+.p27 .car-s-cordon--2 {
+  stroke: var(--color-terracotta);
+}
+.p27 .car-s-pointille {
+  fill: var(--color-bg);
+  stroke: var(--color-terracotta);
+  stroke-width: 3;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}
+.p27 .car-s-marque {
+  fill: var(--color-paper);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 800;
+}
+.p27 .car-s-mot {
+  fill: var(--color-terracotta-deep);
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+/* 2. Pourquoi nous rejoindre */
+.p27 .car-pq {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .car-pq-l {
+  margin: 0;
+  max-width: 40ch;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-hm-ivoire-doux);
+}
+.p27 .car-plus {
+  margin-top: var(--s-2);
+  max-width: 62ch;
+}
+.p27 .car-plus summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--color-terracotta-on-mocha);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .car-plus p {
+  margin: var(--s-1) 0 0;
+  font-size: 1rem;
+  color: var(--color-hm-ivoire-doux);
+}
+.p27 .car-tuiles {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .car-tuiles li {
+  position: relative;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-hm-mocha-tuile);
+  border: 1px solid var(--color-border-on-mocha);
+}
+.p27 .car-tuiles li:nth-child(1) {
+  background: var(--color-terracotta-deep);
+  border-color: transparent;
+}
+.p27 .car-tuiles li:nth-child(4) {
+  background: var(--color-pep-safran);
+  border-color: transparent;
+  color: var(--color-ink);
+}
+.p27 .car-tuile-p {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+  transform: rotate(-6deg);
+}
+.p27 .car-tuile-p .car-pic {
+  width: 30px;
+  height: 30px;
+}
+.p27 .car-tuiles h3 {
+  margin: var(--s-2) 0 0;
+  font-size: 1.375rem;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.p27 .car-tuiles p {
+  margin: 0.4rem 0 0;
+  font-size: 1rem;
+  color: var(--color-hm-ivoire-doux);
+}
+.p27 .car-tuiles li:nth-child(1) p {
+  color: var(--color-mocha-fg);
+}
+.p27 .car-tuiles li:nth-child(4) p {
+  color: var(--color-ink);
+}
+@media (min-width: 640px) {
+  .p27 .car-tuiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .car-pq {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .car-pq-t {
+    position: sticky;
+    top: 96px;
+  }
+  .p27 .car-tuiles li:nth-child(even) {
+    transform: translateY(var(--s-4));
+  }
+  .p27 .car-tuiles {
+    padding-bottom: var(--s-4);
+  }
+}
+
+/* 3. Les offres */
+.p27 .car-offres-tete {
+  display: grid;
+  gap: var(--s-2);
+  align-items: end;
+  margin-bottom: var(--s-3);
+}
+.p27 .car-offres-tete .p27-h {
+  margin: 0;
+}
+.p27 .car-rech {
+  display: flex;
+  gap: var(--s-1);
+  width: 100%;
+  max-width: 520px;
+}
+.p27 .car-rech input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 1.25rem;
+  border: 2px solid var(--color-border-field);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font: inherit;
+  font-size: 1rem;
+}
+.p27 .car-rech input[type="search"]:focus-visible {
+  border-color: var(--color-terracotta);
+}
+.p27 .car-rech button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.p27 .car-rech button:hover {
+  background: var(--color-ink);
+}
+@media (max-width: 479px) {
+  .p27 .car-rech button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.p27 .car-filtres {
+  display: flex;
+  gap: var(--s-1);
+  margin: 0 calc(var(--gutter) * -1) var(--s-1);
+  padding: 2px var(--gutter) 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.p27 .car-filtres a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.p27 .car-filtres a:hover {
+  border-color: var(--color-terracotta);
+  color: var(--color-terracotta-deep);
+}
+.p27 .car-filtres a[aria-current] {
+  border-color: var(--color-terracotta);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .car-filtres--mode a {
+  border-style: dashed;
+}
+.p27 .car-filtres--mode a[aria-current] {
+  border-style: solid;
+  border-color: var(--color-mocha);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+@media (min-width: 768px) {
+  .p27 .car-offres-tete {
+    grid-template-columns: 1fr auto;
+  }
+  .p27 .car-rech {
+    width: 440px;
+  }
+  .p27 .car-filtres {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+.p27 .car-vide {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  padding: var(--s-4) var(--s-3);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-card);
+}
+.p27 .car-vide p {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.p27 .car-groupes {
+  display: grid;
+  gap: var(--s-6);
+  margin-top: var(--s-4);
+}
+.p27 .car-groupe-t {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 var(--s-2);
+  font-size: clamp(1.375rem, 1rem + 1.2vw, 2rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.p27 .car-groupe-p {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  color: var(--color-ink);
+  transform: rotate(-5deg);
+}
+.p27 .car-groupe-p .car-pic {
+  width: 26px;
+  height: 26px;
+}
+.p27 .car-groupe-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.1em;
+  height: 2.1em;
+  padding: 0 0.5em;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: 0.875rem;
+  letter-spacing: 0;
+}
+.p27 .car-cartes {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .p27 .car-cartes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .car-cartes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Ordinateur large : les petits métiers vont par deux, côte à côte ; un métier de plus de quatre offres prend la largeur. */
+@media (min-width: 1280px) {
+  .p27 .car-groupes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: var(--s-6) var(--s-4);
+    align-items: start;
+  }
+  .p27 .car-cartes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .car-groupe--large {
+    grid-column: 1 / -1;
+  }
+  .p27 .car-groupe--large .car-cartes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Carte d'offre (partagée avec la fiche d'une offre) */
+.p27 .car-carte {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: var(--s-2);
+  align-items: start;
+  height: 100%;
+  padding: 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.p27 .car-carte:hover {
+  border-color: var(--color-terracotta);
+  transform: translateY(-4px) rotate(-0.6deg);
+  box-shadow: 8px 10px 0 var(--color-terracotta-soft);
+}
+.p27 .car-carte-c {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.p27 .car-carte-t {
+  margin: 0;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.p27 .car-carte:hover .car-carte-t {
+  color: var(--color-terracotta-deep);
+}
+.p27 .car-carte-r {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  margin-top: 0.4rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--color-fg-soft);
+}
+.p27 .car-faits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  margin-top: 0.7rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-fg-muted);
+}
+.p27 .car-faits > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.p27 .car-faits .car-pic {
+  width: 18px;
+  height: 18px;
+  color: var(--color-terracotta);
+}
+.p27 .car-neuf {
+  position: absolute;
+  top: -10px;
+  left: 14px;
+  padding: 0.2rem 0.7rem;
+  border: 3px solid var(--color-bg);
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 0.875rem;
+  font-weight: 800;
+  transform: rotate(-6deg);
+}
+/* Vignette de métier : aplat, disque décalé, pictogramme sur tuile inclinée */
+.p27 .car-vig {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  aspect-ratio: 1;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--car-teinte, var(--color-pep-peche));
+}
+.p27 .car-vig::before {
+  content: "";
+  position: absolute;
+  right: -22%;
+  top: -22%;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-paper) 55%, transparent);
+}
+.p27 .car-vig-t {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 58%;
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  transform: rotate(-7deg);
+}
+.p27 .car-vig-p {
+  width: 56%;
+  height: 56%;
+}
+.p27 .car-vig--peche {
+  --car-teinte: var(--color-pep-peche);
+  background: var(--color-pep-peche);
+}
+.p27 .car-vig--safran {
+  --car-teinte: var(--color-pep-safran);
+  background: var(--color-pep-safran);
+}
+.p27 .car-vig--lime {
+  --car-teinte: var(--color-pep-lime);
+  background: var(--color-pep-lime);
+}
+.p27 .car-vig--framboise {
+  --car-teinte: var(--color-pep-framboise-soft);
+  background: var(--color-pep-framboise-soft);
+}
+.p27 .car-vig--jaune {
+  --car-teinte: var(--color-pep-jaune-clair);
+  background: var(--color-pep-jaune-clair);
+}
+.p27 .car-vig--mandarine {
+  --car-teinte: var(--color-pep-mandarine-soft);
+  background: var(--color-pep-mandarine-soft);
+}
+.p27 .car-vig--ocre {
+  --car-teinte: var(--color-ochre-soft);
+  background: var(--color-ochre-soft);
+}
+
+/* 4. Partout en France */
+.p27 .car-fr {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .car-fr-n {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  margin: 0;
+  font-weight: 800;
+}
+.p27 .car-fr-n b {
+  font-size: clamp(5rem, 18vw, 10rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--color-terracotta-deep);
+}
+.p27 .car-fr-n span {
+  font-size: 1.375rem;
+  line-height: 1.15;
+  max-width: 12ch;
+}
+.p27 .car-fr-l {
+  margin: var(--s-2) 0 0;
+  max-width: 46ch;
+  font-weight: 600;
+}
+.p27 .car-note {
+  margin: var(--s-1) 0 0;
+  max-width: 58ch;
+  font-size: 1rem;
+  color: var(--color-fg-soft);
+}
+.p27 .car-fr-v {
+  position: relative;
+  padding-top: var(--s-4);
+}
+.p27 .car-tampon {
+  position: absolute;
+  top: -22px;
+  right: 4px;
+  z-index: 1;
+  padding: 0.5rem 1.1rem;
+  border: 3px solid var(--color-terracotta-deep);
+  border-radius: 14px;
+  background: var(--color-pep-peche);
+  color: var(--color-terracotta-deep);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(7deg);
+}
+.p27 .car-villes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .car-villes li {
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.p27 .car-villes li:nth-child(5n + 2) {
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+.p27 .car-villes li:nth-child(7n + 4) {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .car-villes li:nth-child(3n) {
+  transform: rotate(-2deg);
+}
+.p27 .car-villes li:nth-child(4n + 1) {
+  transform: rotate(1.5deg);
+}
+@media (min-width: 1024px) {
+  .p27 .car-fr {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: var(--s-6);
+    align-items: center;
+  }
+}
+
+/* 5. Questions */
+.p27 .car-faq {
+  display: grid;
+  gap: var(--s-2);
+}
+@media (min-width: 1024px) {
+  .p27 .car-faq {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+}
+
+/* 6. Afficher nos offres sur votre site */
+.p27 .car-wid {
+  display: grid;
+  gap: var(--s-4);
+  align-items: center;
+}
+.p27 .car-wid-l {
+  margin: 0;
+  max-width: 40ch;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.p27 .car-coches {
+  display: grid;
+  gap: 0.5rem;
+  margin: var(--s-3) 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .car-coches li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+}
+.p27 .car-coches .car-pic {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-pep-safran);
+}
+.p27 .car-btn-encre {
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+}
+.p27 .car-btn-encre:hover {
+  background: var(--color-mocha);
+}
+.p27 .p27-sec--safran :focus-visible {
+  outline-color: var(--color-ink);
+}
+.p27 .car-pour {
+  margin: var(--s-3) 0 var(--s-1);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.p27 .car-publics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .car-publics li {
+  padding: 0.3rem 0.85rem;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.p27 .car-apercu {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin-inline: auto;
+  transform: rotate(3deg);
+  filter: drop-shadow(10px 12px 0 var(--color-terracotta-deep));
+}
+@media (min-width: 640px) {
+  .p27 .car-coches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .car-wid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--s-6);
+  }
+}
+
+/* 7. Découvrir Axion-IA.com */
+.p27 .car-dec {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .car-dec-l {
+  margin: 0;
+  color: var(--color-hm-ivoire-doux);
+}
+.p27 .car-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .car-liens a,
+.p27 .car-suivre a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.2rem;
+  border: 2px solid var(--color-border-on-mocha);
+  border-radius: var(--radius-pill);
+  color: var(--color-mocha-fg);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.p27 .car-liens a:hover,
+.p27 .car-suivre a:hover {
+  border-color: var(--color-terracotta-on-mocha);
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .p27-sec--mocha :focus-visible {
+  outline-color: var(--color-mocha-fg);
+}
+.p27 .car-suivre {
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-hm-mocha-tuile);
+}
+.p27 .car-suivre h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.p27 .car-suivre p {
+  margin: 0.25rem 0 var(--s-2);
+  font-size: 1rem;
+  color: var(--color-hm-ivoire-doux);
+}
+.p27 .car-suivre ul {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 1024px) {
+  .p27 .car-dec {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .car-suivre {
+    transform: rotate(2deg);
+  }
+}

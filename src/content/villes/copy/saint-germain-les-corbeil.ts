@@ -53,7 +53,7 @@ export const SAINT_GERMAIN_LES_CORBEIL_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Saint-Germain-lès-Corbeil  : quel budget prévoir ?",
-      a: "L'audit sur place IA à Saint-Germain-lès-Corbeil débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME locales. ROI chiffré et plan d'action livré sous 48h.",
+      a: "L'audit sur place IA à Saint-Germain-lès-Corbeil débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME locales. ROI chiffré et plan d'action écrit.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans de Saint-Germain-lès-Corbeil ?",

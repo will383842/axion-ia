@@ -1,0 +1,110 @@
+{
+  "id": "NV-14",
+  "requete_principale": "rappel avant l'échéance",
+  "titre_question": "Comment envoyer un rappel avant l'échéance avec l'IA ?",
+  "meta_description": "Préparer un rappel avant l'échéance d'un grand client avec l'IA : date prévue, retard en jours et frais de découvert. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut préparer un rappel avant l'échéance prévue sur la facture d'un grand client, puis mesurer chaque retard de règlement en jours. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable administrative relit et envoie, et vous négociez.",
+  "definition": "Un rappel avant l'échéance est un message courtois envoyé quelques jours avant la date prévue sur la facture, pour vérifier que rien ne bloque le règlement.",
+  "intertitres": {
+    "gain": "Parler du retard avec des faits",
+    "demonstration": "Quatre factures d'un donneur d'ordre",
+    "situation": "Le premier client qu'on n'ose pas presser",
+    "moyen": "De la facture au tableau des retards",
+    "conditions": "Ce que le rappel ne règle pas",
+    "validation": "Qui envoie, et qui négocie ?",
+    "questions": "Vos questions sur le rappel au grand client"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les dates des factures, prépare le message avant la date prévue, compte les jours de retard et estime les frais de découvert.",
+  "demonstration": {
+    "entree": [
+      "Lundi 21 décembre 2026. Factures F-101 (20 000 € HT), F-102 (30 000 € HT), F-103 (10 000 € HT), F-104 (40 000 € HT).",
+      "Dates prévues : 30 septembre, 31 octobre, 30 novembre, 31 décembre.",
+      "F-101 payée le 21 octobre, F-102 le 18 novembre ; les autres non réglées.",
+      "Découvert fictif : 5 € par jour et par tranche de 10 000 € HT."
+    ],
+    "traitement": [
+      "Rappel préparé dix jours avant la date prévue.",
+      "Retard compté jusqu'au paiement, ou jusqu'à aujourd'hui."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : retards d'un grand client au 21 décembre",
+      "colonnes": ["Facture", "Date prévue", "Retard", "Frais de découvert", "État"],
+      "lignes": [
+        ["F-101", "30 septembre", "21 jours", "210 €", "Payée"],
+        ["F-102", "31 octobre", "18 jours", "270 €", "Payée"],
+        ["F-103", "30 novembre", "21 jours", "105 €", "Non réglée"],
+        ["F-104", "31 décembre", "0 jour", "0 €", "Rappel à préparer"]
+      ]
+    },
+    "lecture": "Les retards de ces factures représentent 585 € de frais de découvert fictifs à ce jour. Le rappel de F-104 se prépare aujourd'hui, et F-103 mérite un appel à la comptabilité du client."
+  },
+  "prerequis": [
+    "La date prévue inscrite sur chaque facture envoyée au client.",
+    "Le nom d'un contact à la comptabilité de ce client.",
+    "Les dates de règlement relevées sur votre compte bancaire."
+  ],
+  "limites": [
+    "Un rappel courtois ne fait pas payer un client qui manque lui-même de trésorerie ce mois-là.",
+    "Une facture incomplète ou contestée reste bloquée, même si le message est parti à temps."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un rappel avant l'échéance peut-il vexer un grand client ?",
+      "reponse": "Un rappel avant l'échéance est rarement mal pris quand il reste une simple vérification. Le message demande si la facture est bien arrivée et s'il manque une pièce. Vous ajustez le ton avant le premier envoi, et vous pouvez l'adresser à la comptabilité plutôt qu'à votre interlocuteur commercial."
+    },
+    {
+      "question": "Que faire si le grand client ne répond pas au rappel ?",
+      "reponse": "Un rappel resté sans réponse se complète par un appel à la comptabilité du client. Notez la date, la personne jointe et ce qu'elle annonce. Le tableau garde la facture en « Non réglée » après sa date prévue, pour que le sujet revienne à votre point de fin de mois."
+    },
+    {
+      "question": "À quoi sert de chiffrer les frais de découvert ?",
+      "reponse": "Les frais de découvert chiffrés donnent un repère concret pour la négociation annuelle. Vous montrez des factures, des dates prévues et des jours de retard plutôt qu'une impression. Le montant reste une estimation : votre relevé bancaire et votre expert-comptable permettent de la comparer aux frais réellement prélevés."
+    },
+    {
+      "question": "Comment traiter une facture payée en partie ?",
+      "reponse": "Une facture payée en partie reste suivie pour la somme qui manque. Le tableau sépare le montant reçu et le solde, et la date du premier virement reste visible. Vous demandez au client le motif de l'écart, par exemple une ligne contestée, avant de préparer un nouveau message."
+    },
+    {
+      "question": "Un financement de factures peut-il être préparé avec le suivi des factures ?",
+      "reponse": "Un financement de factures peut s'étudier avec votre banque à partir du suivi des factures attendues. Il montre les montants attendus, les dates prévues et l'historique des retards du client. La banque fixe ses conditions, et la décision vous revient, après avis de votre expert-comptable."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de quatre factures d'un client ; la ligne F-104, rappel à préparer, est mise en couleur.",
+    "legende": "Données fictives : un rappel à préparer avant la date prévue.",
+    "lignes": [
+      ["F-101", "21 jours"],
+      ["F-102", "18 jours"],
+      ["F-103", "21 jours"],
+      ["F-104", "Rappel"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le retard de votre premier client suivi facture par facture",
+    "resume_court": "Chaque facture du grand client est suivie : rappel courtois avant la date prévue, jours de retard et frais de découvert estimés.",
+    "ce_que_ca_change": "Vous arrivez en rendez-vous avec la liste des factures, leurs dates prévues et les jours de retard. La discussion porte sur des faits précis.",
+    "ligne_des_comptes": "Créances clients",
+    "situation_depart": "Dans une chaudronnerie de soixante personnes, un donneur d'ordre pèse lourd et règle avec des semaines de retard. Le 25 du mois, on recompte avant de payer l'acier.",
+    "moyen": "Les dates, le contact comptable et les pièces demandées par ce client sont réunis. Un message est préparé dix jours avant la date prévue. Un tableau suit les retards et estime les frais de découvert.",
+    "etapes": [
+      "Votre responsable note les habitudes du client",
+      "Les rappels et le tableau sont réglés avec vous",
+      "La responsable relit et envoie chaque message",
+      "Vous menez la négociation avec ces chiffres"
+    ],
+    "validation_humaine": "La responsable administrative relit et envoie chaque message au nom de l'entreprise. Vous conduisez la négociation avec le client.",
+    "formation_associee": "Votre équipe apprend à relancer un grand client sans abîmer la relation."
+  },
+  "a_verifier_droit": null
+}

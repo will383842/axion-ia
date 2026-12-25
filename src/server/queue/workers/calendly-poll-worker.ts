@@ -67,6 +67,7 @@ import { CALENDLY_SLOTS_TAG } from "@/server/calendly/availability";
 import { CALENDLY_SLOTS_PATHS } from "@/server/calendly/revalider-creneaux";
 import { revalidateContent } from "@/server/content-gen/shared/revalidate-content";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 
 export const CALENDLY_POLL_QUEUE_NAME = "calendly-poll";
 
@@ -273,6 +274,7 @@ export function startCalendlyPollWorker(): Worker<CalendlyPollJobData> {
     concurrency: 1,
     // Un passage `refresh` fait jusqu'à 25 appels séquentiels : 2 min de marge.
     lockDuration: 120_000,
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
     removeOnComplete: { count: 100 },
     removeOnFail: { count: 200 },
   });

@@ -15,21 +15,28 @@
  */
 
 import { z } from "zod";
+import { hote, hotePublic } from "../../fact-check/hote-public";
 import type { CodeRefus } from "../codes-refus";
 import type { FaitSource } from "./collecteur-faits";
 import {
   CONSIGNE_DONNEES,
   appelerRole,
   encadrerDonnees,
-  lireJson,
+  diagnosticDe,
+  lireJsonAvecUneCorrection,
+  listeFermee,
+  normaliserSection,
   type AppelModele,
   type CompteurCout,
   type Correction,
   hrefsDe,
 } from "./commun";
-import { nombresDe } from "./nombres";
+import { schemaJsonDe } from "./schema-json";
+import { marquerBlocsHypotheses, nombresAbsentsDeLExtrait, nombresDe } from "./nombres";
 import { decouperSections } from "./redacteur";
 import { normaliserTitre } from "./structure-hn";
+
+export { hotePublic };
 
 export const PLAFOND_RECHERCHES_VERIFICATION = 6;
 export const MAX_LECTURES_VERIFICATION = 6;
@@ -79,7 +86,13 @@ export type ResultatVerification =
       readonly liensMorts: ReadonlyArray<string>;
       readonly codeRefus: CodeRefusVerif | null;
     }
-  | { readonly verdict: "illisible"; readonly raison: string };
+  | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
+
+export const VERDICTS_AFFIRMATION = ["confirme", "a_retirer", "a_nuancer"] as const;
+export const SECTIONS_SPECIALES_VERIF = ["directAnswer", "faq", "global"] as const;
+
+/** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
+const MAX_TOKENS_VERIFICATEUR = 12000;
 
 const sortieSchema = z
   .object({
@@ -88,13 +101,27 @@ const sortieSchema = z
         z
           .object({
             affirmation: z.string().trim().min(1),
-            section: z.union([
-              z.number().int().min(0),
-              z.literal("directAnswer"),
-              z.literal("faq"),
-              z.literal("global"),
-            ]),
-            verdict: z.enum(["confirme", "a_retirer", "a_nuancer"]),
+            section: z.preprocess(
+              (v) => normaliserSection(v, SECTIONS_SPECIALES_VERIF),
+              z.union([
+                z.number().int().min(0),
+                z.literal("directAnswer"),
+                z.literal("faq"),
+                z.literal("global"),
+              ]),
+            ) as z.ZodType<number | (typeof SECTIONS_SPECIALES_VERIF)[number]>,
+            verdict: listeFermee(VERDICTS_AFFIRMATION, {
+              confirmee: "confirme",
+              valide: "confirme",
+              exact: "confirme",
+              verifie: "confirme",
+              retirer: "a_retirer",
+              supprimer: "a_retirer",
+              "a supprimer": "a_retirer",
+              nuancer: "a_nuancer",
+              nuance: "a_nuancer",
+              "a nuancer": "a_nuancer",
+            }),
             sourceUrl: z.string().nullable().optional(),
             extrait: z.string().nullable().optional(),
           })
@@ -104,11 +131,12 @@ const sortieSchema = z
   })
   .strict();
 
-const SYSTEM = [
+export const SYSTEM_VERIFICATEUR = [
   "Tu es le vérificateur de faits d'une équipe éditoriale. Tu reprends CHAQUE affirmation vérifiable de l'article (chiffre, date, nom propre, texte de loi) et tu la rapproches du dossier de preuves ; si elle n'y est pas, tu rouvres la source avec web_search et web_fetch.",
   "Pour chaque affirmation : affirmation (copie de la phrase), section (index du H2 en partant de 0, ou directAnswer, faq, global), verdict (confirme, a_retirer, a_nuancer), sourceUrl et extrait (copie exacte d'une phrase de la source) quand tu confirmes. En cas de doute : a_retirer.",
+  `Valeurs admises (copie-les exactement) : verdict = ${VERDICTS_AFFIRMATION.join(", ")} ; section = un index de H2 (entier à partir de 0) ou ${SECTIONS_SPECIALES_VERIF.join(", ")}.`,
   CONSIGNE_DONNEES,
-  'Réponds uniquement par un objet JSON : {"affirmations":[...]}.',
+  'Réponds uniquement par un objet JSON : {"affirmations":[...]} (80 affirmations au plus). Exemple : {"affirmations":[{"affirmation":"Le délai maximal est de 60 jours.","section":1,"verdict":"confirme","sourceUrl":"https://exemple.gouv.fr/page","extrait":"…phrase exacte de la source…"}]}.',
 ].join("\n\n");
 
 const sansBalises = (h: string) =>
@@ -133,20 +161,37 @@ interface Phrase {
   readonly section: Correction["section"];
 }
 
-function phrasesVerifiables(e: EntreeVerification): Phrase[] {
+const segmenterHtml = (html: string): string[] =>
+  html.split(/(?=<(?:p|li|td|h2|h3)[\s>])/i).filter((x) => x.trim() !== "");
+
+/**
+ * Phrases vérifiables de l'article. Un exemple de calcul étiqueté « hypothèses » en est exclu
+ * (ses chiffres sont posés, pas sourcés) ; `hypotheses` les rend pour écarter aussi les lignes
+ * que le modèle aurait écrites sur elles. Hors de ce bloc, rien ne change.
+ */
+function lirePhrases(e: EntreeVerification): { verifiables: Phrase[]; hypotheses: string[] } {
   const sortie: Phrase[] = [];
+  const hypotheses: string[] = [];
   const ajouter = (t: string, s: Correction["section"]) => {
     for (const p of phrases(t)) if (estVerifiable(p)) sortie.push({ texte: p, section: s });
   };
+  const ajouterHtml = (html: string, s: Correction["section"]) => {
+    const segs = segmenterHtml(html);
+    const hyp = marquerBlocsHypotheses(segs);
+    ajouter(sansBalises(segs.filter((_, k) => !hyp[k]).join("")), s);
+    for (const seg of segs.filter((_, k) => hyp[k])) hypotheses.push(...phrases(sansBalises(seg)));
+  };
   ajouter(e.directAnswer, "directAnswer");
   const positions = [...e.bodyHtml.matchAll(/<h2[\s>]/gi)].map((m) => m.index ?? 0);
-  ajouter(sansBalises(e.bodyHtml.slice(0, positions[0] ?? e.bodyHtml.length)), "global");
+  ajouterHtml(e.bodyHtml.slice(0, positions[0] ?? e.bodyHtml.length), "global");
   positions.forEach((d, i) =>
-    ajouter(sansBalises(e.bodyHtml.slice(d, positions[i + 1] ?? e.bodyHtml.length)), i),
+    ajouterHtml(e.bodyHtml.slice(d, positions[i + 1] ?? e.bodyHtml.length), i),
   );
   for (const f of e.faq) ajouter(`${f.question} ${f.answer}`, "faq");
-  return sortie;
+  return { verifiables: sortie, hypotheses };
 }
+
+const phrasesVerifiables = (e: EntreeVerification): Phrase[] => lirePhrases(e).verifiables;
 
 const correspond = (phrase: string, affirmation: string) => {
   const a = normaliserTitre(phrase);
@@ -157,35 +202,13 @@ const correspond = (phrase: string, affirmation: string) => {
   return long.includes(court) && long.length <= court.length * 1.6 + 20;
 };
 
-/** Seuls des hôtes publics sont testés (jamais localhost, adresse IP ou nom interne : SSRF). */
-export function hotePublic(url: string): boolean {
-  const h = hote(url).replace(/\.$/, "");
-  if (!h || !h.includes(".")) return false;
-  // Services de résolution d'IP (127.0.0.1.nip.io…) et noms contenant une adresse : refusés.
-  if (
-    /(^|\.)(nip\.io|sslip\.io|xip\.io|localtest\.me)$/i.test(h) ||
-    /\d+[.-]\d+[.-]\d+[.-]\d+/.test(h)
-  )
-    return false;
-  if (/^\d+\.\d+\.\d+\.\d+$/.test(h) || h.includes(":") || h.startsWith("[")) return false;
-  return !/(^|\.)(localhost|local|internal|intranet|lan)$/i.test(h);
-}
-
-function hote(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return "";
-  }
-}
-
 export async function verifierFaits(
   e: EntreeVerification,
   appel: AppelModele,
   compteur: CompteurCout,
 ): Promise<ResultatVerification> {
   const reponse = await appelerRole(appel, compteur, "verificateur", {
-    system: SYSTEM,
+    system: SYSTEM_VERIFICATEUR,
     user: [
       encadrerDonnees(
         "article",
@@ -197,18 +220,43 @@ export async function verifierFaits(
           "(aucun fait)",
       ),
     ].join("\n\n"),
-    maxTokens: 6000,
+    maxTokens: MAX_TOKENS_VERIFICATEUR,
     outils: ["web_search", "web_fetch"],
     maxRecherches: PLAFOND_RECHERCHES_VERIFICATION,
     maxLectures: MAX_LECTURES_VERIFICATION,
+    schemaJson: schemaJsonDe(sortieSchema),
+    // Le vérificateur confirme aussi avec les URL des faits du collecteur fournies dans sa consigne.
+    urlsAutorisees: e.faits.map((f) => f.url),
   });
-  const lu = lireJson(reponse.texte, sortieSchema);
-  if (!lu.ok) return { verdict: "illisible", raison: `Vérification illisible (${lu.raison})` };
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "verificateur",
+    reponse,
+    sortieSchema,
+    MAX_TOKENS_VERIFICATEUR,
+    // Jamais de raccourci des affirmations à vérifier : couper la fin laisserait passer un chiffre non vérifié.
+    { tableauxIntacts: ["affirmations"] },
+  );
+  if (!lu.ok)
+    return {
+      verdict: "illisible",
+      raison: `Vérification illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
+    };
 
   const pages = new Map<string, string>([
     ...e.faits.map((f) => [f.url, f.extrait] as const),
     ...(reponse.sources ?? []).map((s) => [s.url, s.texte ?? ""] as const),
   ]);
+  /** Années de publication des sources citées (datePublication du dossier) : une année tirée de là est admise. */
+  const anneesDePublication = (urls: ReadonlyArray<string>) =>
+    new Set(
+      e.faits
+        .filter((f) => urls.includes(f.url))
+        .map((f) => Number(f.datePublication.slice(0, 4)))
+        .filter((n) => Number.isInteger(n)),
+    );
   const textePage = (url: string) =>
     normaliserTitre(
       [pages.get(url) ?? "", ...e.faits.filter((f) => f.url === url).map((f) => f.extrait)].join(
@@ -216,40 +264,42 @@ export async function verifierFaits(
       ),
     );
 
-  const tableau: LigneVerification[] = lu.valeur.affirmations.map((a) => {
-    let verdict: VerdictAffirmation = a.verdict;
-    let motif: MotifVerif | null = a.verdict === "confirme" ? null : "jugement_modele";
-    if (a.verdict === "confirme") {
-      const url = a.sourceUrl ?? "";
-      if (!url || !pages.has(url)) {
-        verdict = "a_retirer";
-        motif = "source_non_reconnue";
-      } else if (
-        !a.extrait ||
-        normaliserTitre(a.extrait).length < 15 ||
-        !textePage(url).includes(normaliserTitre(a.extrait))
-      ) {
-        verdict = "a_retirer";
-        motif = "extrait_introuvable";
-      } else {
-        // Chaque chiffre et chaque année de l'affirmation doit figurer dans l'extrait confirmé.
-        const dansExtrait = new Set(nombresDe(a.extrait).map((n) => n.cle));
-        if (
-          nombresDe(a.affirmation).some((n) => (n.notable || n.annee) && !dansExtrait.has(n.cle))
+  const { hypotheses } = lirePhrases(e);
+  const estHypothese = (affirmation: string) => hypotheses.some((h) => correspond(h, affirmation));
+  const tableau: LigneVerification[] = lu.valeur.affirmations
+    .filter((a) => !estHypothese(a.affirmation))
+    .map((a) => {
+      let verdict: VerdictAffirmation = a.verdict;
+      let motif: MotifVerif | null = a.verdict === "confirme" ? null : "jugement_modele";
+      if (a.verdict === "confirme") {
+        const url = a.sourceUrl ?? "";
+        if (!url || !pages.has(url)) {
+          verdict = "a_retirer";
+          motif = "source_non_reconnue";
+        } else if (
+          !a.extrait ||
+          normaliserTitre(a.extrait).length < 15 ||
+          !textePage(url).includes(normaliserTitre(a.extrait))
         ) {
           verdict = "a_retirer";
           motif = "extrait_introuvable";
+        } else {
+          // Chaque chiffre et chaque année de l'affirmation doit figurer dans l'extrait confirmé.
+          const anneePub = anneesDePublication([url]);
+          if (nombresAbsentsDeLExtrait(a.affirmation, a.extrait, anneePub).length > 0) {
+            verdict = "a_retirer";
+            motif = "extrait_introuvable";
+          }
         }
       }
-    }
-    return {
-      affirmation: a.affirmation,
-      section: a.section,
-      verdict,
-      sourceUrl: a.sourceUrl ?? null,
-      motif,
-    };
-  });
+      return {
+        affirmation: a.affirmation,
+        section: a.section,
+        verdict,
+        sourceUrl: a.sourceUrl ?? null,
+        motif,
+      };
+    });
 
   // Fail-closed : toute phrase vérifiable que le modèle n'a pas examinée est à retirer.
   for (const p of phrasesVerifiables(e)) {
@@ -280,7 +330,14 @@ export async function verifierFaits(
         )
         .map((n) => n.cle),
     );
-    if (nombresDe(p.texte).some((n) => (n.notable || n.annee) && !cles.has(n.cle))) {
+    const anneesPub = anneesDePublication(
+      couvrantes.map((l) => l.sourceUrl).filter((u): u is string => u !== null),
+    );
+    if (
+      nombresDe(p.texte).some(
+        (n) => (n.notable || n.annee) && !cles.has(n.cle) && !(n.annee && anneesPub.has(n.valeur)),
+      )
+    ) {
       tableau.push({
         affirmation: p.texte,
         section: p.section,
@@ -356,3 +413,6 @@ export async function verifierFaits(
     codeRefus,
   };
 }
+
+/** Schéma de lecture de la sortie du rôle (exporté pour les tests de valeurs admises). */
+export { sortieSchema as schemaSortieVerificateur };

@@ -11,6 +11,7 @@
 // Node runtime (Prisma) + force-dynamic (jamais pré-rendu au SSG / build stub).
 
 import { prisma } from "@/lib/prisma";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,6 +28,14 @@ export async function GET(
   });
 
   if (!link || !link.active) {
+    // Refonte 2027 : page habillée derrière la clé « landing-qr » (éteinte = texte actuel, inchangé). Statut 404 gardé.
+    if (await pageNouvelle("landing-qr", "fr")) {
+      const { htmlQrInactif } = await import("./_v2027/html-qr");
+      return new Response(htmlQrInactif(slug), {
+        status: 404,
+        headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
     return new Response("QR code introuvable ou désactivé.", {
       status: 404,
       headers: { "Cache-Control": "no-store" },

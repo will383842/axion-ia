@@ -11,12 +11,19 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 
+import { pageNouvelle } from "@/lib/refonte/choix";
+
 export const metadata: Metadata = {
   title: "Lien invalide",
   robots: { index: false, follow: false },
 };
 
-export default function AccesInvalidePage() {
+export default async function AccesInvalidePage() {
+  // Refonte 2027 : clé « portail » (éteinte = page actuelle, inchangée).
+  if (await pageNouvelle("portail", "fr")) {
+    const { AccesInvalide2027 } = await import("../_v2027/Ecrans");
+    return <AccesInvalide2027 />;
+  }
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <div className="max-w-md text-center">

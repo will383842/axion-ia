@@ -207,8 +207,8 @@ describe("e-mails du régime garde : textes validés", () => {
     expect(r.subject).toBe("Votre demande est bien arrivée");
     expect(t).toContain("Bonjour Camille,");
     expect(t).toContain("Votre message à Axion-IA.com est bien arrivé.");
-    expect(t).toContain("Vous serez appelée au plus tard aujourd'hui à 19 h.");
-    expect(t).toContain("Personne ne vous a appelée à cette heure ? Répondez à cet e-mail.");
+    expect(t).toContain("Vous êtes rappelé aujourd'hui.");
+    expect(t).toContain("Personne ne vous a rappelée ? Répondez à cet e-mail.");
     expect(r.html).toContain("Écrire à Axion-IA.com");
   });
 

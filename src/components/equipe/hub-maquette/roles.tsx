@@ -5,6 +5,7 @@
  */
 import type { Categorie, FichePublique } from "@/lib/equipe";
 import type { IconePrestation } from "@/components/nav/prestations-nav";
+import { contenuSymbole } from "./Sprite";
 
 export type RoleCle = "spec" | "dev" | "rel" | "part" | "dir";
 
@@ -19,7 +20,27 @@ export const ROLE_DE: Readonly<Record<Categorie, RoleCle>> = {
 
 export const ROLES_ORDRE: ReadonlyArray<RoleCle> = ["spec", "dev", "rel", "part", "dir"];
 
-export function Marque({ role, className = "" }: { role: RoleCle; className?: string }) {
+export function Marque({
+  role,
+  className = "",
+  enLigne = false,
+}: {
+  role: RoleCle;
+  className?: string;
+  /** Dessine la forme dans le SVG lui-même : aucune dépendance au sprite de la page (cartes posées hors du hub). */
+  enLigne?: boolean;
+}) {
+  if (enLigne) {
+    return (
+      <svg
+        className={`mk ${className}`.trim()}
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+        dangerouslySetInnerHTML={{ __html: contenuSymbole(`m-${role}`) }}
+      />
+    );
+  }
   return (
     <svg
       className={`mk ${className}`.trim()}
@@ -74,11 +95,17 @@ export function Visage({
   rang,
   carre = false,
   alignement = "xMidYMax",
+  alt = "",
+  enLigne = false,
 }: {
+  /** Silhouette dessinée dans le SVG lui-même (sans sprite sur la page). */
+  enLigne?: boolean;
   fiche: Pick<FichePublique, "photo" | "accord">;
   rang: number;
   carre?: boolean;
   alignement?: "xMidYMax" | "xMidYMid";
+  /** Texte alternatif du grand portrait ; vide pour une pastille décorative. */
+  alt?: string;
 }) {
   const photo = photoConsentie(fiche);
   const v = photo?.variantes;
@@ -92,7 +119,7 @@ export function Visage({
           src={png}
           width={carre ? 256 : photo.largeur}
           height={carre ? 256 : photo.hauteur}
-          alt=""
+          alt={alt}
           loading="lazy"
           decoding="async"
           className="photo"
@@ -102,7 +129,7 @@ export function Visage({
   }
   if (photo) {
     // eslint-disable-next-line @next/next/no-img-element -- route de photo servie par nos routes
-    return <img src={photo.src} alt="" loading="lazy" decoding="async" className="photo" />;
+    return <img src={photo.src} alt={alt} loading="lazy" decoding="async" className="photo" />;
   }
   return (
     <svg
@@ -111,8 +138,11 @@ export function Visage({
       preserveAspectRatio={`${alignement} slice`}
       aria-hidden="true"
       focusable="false"
+      {...(enLigne
+        ? { dangerouslySetInnerHTML: { __html: contenuSymbole(silhouetteDe(fiche.accord, rang)) } }
+        : {})}
     >
-      <use href={`#hm-${silhouetteDe(fiche.accord, rang)}`} />
+      {enLigne ? undefined : <use href={`#hm-${silhouetteDe(fiche.accord, rang)}`} />}
     </svg>
   );
 }

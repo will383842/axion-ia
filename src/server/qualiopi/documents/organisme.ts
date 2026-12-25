@@ -10,7 +10,7 @@
 
 import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
 import { resolveLegalIdentity } from "@/lib/legal-identity";
-import { isRegimeTva, mentionTva, REGIME_TVA_DEFAUT } from "@/server/qualiopi/legal/tva";
+import { mentionTva, regimeTvaDepuisConfig } from "@/server/qualiopi/legal/tva";
 
 /** Identité complète de l'organisme de formation. */
 export interface OrganismeIdentite {
@@ -152,8 +152,9 @@ export async function getOrganismeIdentite(): Promise<OrganismeIdentite> {
 
   // F25 — la mention TVA se LIT dans la config, elle ne se décrète pas dans un
   // template. `null` pour « assujetti » : rien à porter, et les blocs sont omis.
-  const regimeConfig = await getQualiopiConfig("regime_tva");
-  const mentionTvaRegime = mentionTva(isRegimeTva(regimeConfig) ? regimeConfig : REGIME_TVA_DEFAUT);
+  // Lue par le verrou (`regimeTvaDepuisConfig`), comme les devis et les factures : une exonération
+  // saisie en configuration ne s'imprime sur aucune pièce.
+  const mentionTvaRegime = mentionTva(regimeTvaDepuisConfig(await getQualiopiConfig("regime_tva")));
 
   const emailOrganisme = email || "";
 

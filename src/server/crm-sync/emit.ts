@@ -7,9 +7,13 @@ import {
   CRM_SYNC_TIMEOUT_MS,
   crmSyncSecret,
   crmSyncUrl,
+  EVENEMENT_HISTORIQUE,
   isCrmSyncEnabled,
+  isCrmSyncReseauHistoriqueEnabled,
+  MOTIF_HISTORIQUE_DOSSIER_ILLISIBLE,
   nextAttemptDelayMs,
 } from "./config";
+import { alertCrmSync } from "./alerts";
 import { ENVOI_COUPE, estEnvoiCoupe } from "./coupure-recrutement";
 import {
   BLOQUEE_PAR_OPPOSITION,
@@ -88,6 +92,12 @@ export async function emitOutboxRow(outboxId: string): Promise<EmitResult> {
       });
       return { status: "skipped", error: "bloquée par opposition" };
     }
+  }
+
+  // Historique d'attribution : drapeau et mise à l'écart de l'apporteur relus JUSTE AVANT l'envoi.
+  if (row.eventType === EVENEMENT_HISTORIQUE) {
+    const blocage = await retenirHistorique(outboxId, row.payload);
+    if (blocage) return blocage;
   }
 
   const url = crmSyncUrl();
@@ -209,6 +219,66 @@ export async function emitOutboxRow(outboxId: string): Promise<EmitResult> {
     }
     return { status: "failed", httpStatus, error: "network" };
   }
+}
+
+/** Délai avant de regarder à nouveau une ligne d'historique retenue. */
+const REPORT_HISTORIQUE_MS = 30 * 60_000;
+
+/**
+ * Une ligne d'historique d'attribution peut-elle partir ? `null` : oui. Drapeau refermé (ou mise à
+ * l'écart, ou caractère d'essai, illisible) : reportée, SANS essai consommé. Apporteur écarté ou
+ * dossier d'essai : soldée, jamais envoyée ni supprimée.
+ */
+async function retenirHistorique(outboxId: string, payload: unknown): Promise<EmitResult | null> {
+  const reporter = async (motif: string): Promise<EmitResult> => {
+    await prisma.crmSyncOutbox.update({
+      where: { id: outboxId },
+      data: {
+        status: "failed",
+        nextAttemptAt: new Date(Date.now() + REPORT_HISTORIQUE_MS),
+        lastError: motif,
+      },
+    });
+    return { status: "skipped", error: motif };
+  };
+  if (!isCrmSyncReseauHistoriqueEnabled()) return reporter("envoi fermé (drapeau)");
+
+  const ref = (payload as { payload?: { apporteur_ref?: unknown } } | null)?.payload?.apporteur_ref;
+  const id = typeof ref === "string" ? ref.replace(/^site:apporteur:/, "") : "";
+  const solder = async (motif: string, error: string): Promise<EmitResult> => {
+    await prisma.crmSyncOutbox.update({
+      where: { id: outboxId },
+      data: { status: "gave_up", nextAttemptAt: null, lastError: motif },
+    });
+    return { status: "skipped", error };
+  };
+  try {
+    const { lireEcartes } = await import("./reseau-apporteur");
+    if (!id || (await lireEcartes([id])).has(id))
+      return solder("bloquée : apporteur écarté", "apporteur écarté");
+  } catch {
+    return reporter("mise à l'écart illisible");
+  }
+  try {
+    const { idsApporteursHorsEssai } =
+      await import("@/features/apporteurs-reseau/dossiers-essai-lecture");
+    const illisibles = new Set<string>();
+    const admis = await idsApporteursHorsEssai([id], illisibles);
+    // Illisible n'est pas « essai » : la solder perdrait l'événement sous un faux motif.
+    if (illisibles.has(id)) {
+      const report = await reporter(MOTIF_HISTORIQUE_DOSSIER_ILLISIBLE);
+      await alertCrmSync({
+        kind: "reseau_canal",
+        nature: "historique_illisible",
+        detail: "dossier_illisible",
+      });
+      return report;
+    }
+    if (!admis.has(id)) return solder("bloquée : dossier d'essai", "dossier d'essai");
+  } catch {
+    return reporter("caractère d'essai illisible");
+  }
+  return null;
 }
 
 /**

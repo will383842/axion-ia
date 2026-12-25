@@ -15,9 +15,12 @@
 import type { Locale } from "@/i18n/routing";
 import { BLOG_POSTS } from "@/content/transversal";
 import { listPublishedArticles } from "@/lib/knowledge/readers";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { resolveTier } from "@/content/blog";
+import { altFrOuNull } from "@/lib/image-alt-fr";
 import { prisma } from "@/lib/prisma";
 import { jetonsArticle } from "@/data/external-links/pertinence-sujet";
+import { sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
 
 /** Type d'article surfacé en suggestion (segment public correspondant). */
 export type RelatedArticleType = "blog" | "guides" | "news";
@@ -43,6 +46,11 @@ export interface RelatedArticleItem {
    */
   readonly imageUrl?: string;
   readonly imageAlt?: string;
+  /** F148 (D3) — crédit de la photo (F122 : une photo Unsplash n'est affichée qu'avec nom ET lien). */
+  readonly photographerName?: string;
+  readonly photographerUrl?: string;
+  /** F148 (D3) — rubrique de l'article lié : choisit SON illustration de repli. */
+  readonly categorySlug?: string;
 }
 
 interface FindRelatedOptions {
@@ -193,7 +201,7 @@ export async function findRelatedArticles(opts: FindRelatedOptions): Promise<Rel
       .map((a) => ({
         slug: a.slug,
         title: a.title,
-        excerpt: a.excerpt ?? "",
+        excerpt: sansDocumentsInternes(a.excerpt ?? ""),
         category: a.category?.name ?? null,
         publishedAt: a.publishedAt?.toISOString().slice(0, 10) ?? "",
         readingTime: a.readingTime ? `${a.readingTime} min` : "",
@@ -205,6 +213,13 @@ export async function findRelatedArticles(opts: FindRelatedOptions): Promise<Rel
         // Refonte hubs 2026-07-04 — miniature (spread conditionnel exactOptional).
         ...(a.featuredImage ? { imageUrl: a.featuredImage } : {}),
         ...(a.featuredImageAlt ? { imageAlt: a.featuredImageAlt } : {}),
+        ...(a.featuredImagePhotographerName
+          ? { photographerName: a.featuredImagePhotographerName }
+          : {}),
+        ...(a.featuredImagePhotographerUrl
+          ? { photographerUrl: a.featuredImagePhotographerUrl }
+          : {}),
+        ...(a.category?.slug ? { categorySlug: a.category.slug } : {}),
       }));
   } catch {
     // Stub Proxy build-time → retour []
@@ -219,7 +234,7 @@ export async function findRelatedArticles(opts: FindRelatedOptions): Promise<Rel
       return {
         slug: p.slug,
         title: c.title,
-        excerpt: c.excerpt,
+        excerpt: sansDocumentsInternes(c.excerpt),
         category: p.category,
         publishedAt: p.publishedAt,
         readingTime: p.readingTime,
@@ -282,7 +297,9 @@ async function findRelatedCrossType(opts: {
             publishedAt: true,
             featuredImage: true,
             featuredImageAltFr: true,
-            category: { select: { nameFr: true, nameEn: true } },
+            featuredImagePhotographerName: true,
+            featuredImagePhotographerUrl: true,
+            category: { select: { slug: true, nameFr: true, nameEn: true } },
           },
         },
       },
@@ -291,7 +308,8 @@ async function findRelatedCrossType(opts: {
     });
 
     const items: RelatedArticleItem[] = [];
-    for (const r of rows) {
+    for (const ligne of rows) {
+      const r = { ...ligne, article: sansPhotoCachee(ligne.article) };
       const isNews = r.article?.isNews === true;
       const isGuide = !isNews && r.slug.startsWith("guide-");
       const type: RelatedArticleType = isNews ? "news" : isGuide ? "guides" : "blog";
@@ -303,14 +321,26 @@ async function findRelatedCrossType(opts: {
       items.push({
         slug: r.slug,
         title: r.title,
-        excerpt: r.excerpt ?? "",
+        excerpt: sansDocumentsInternes(r.excerpt ?? ""),
         category: cat ? (locale === "fr" ? cat.nameFr : cat.nameEn) : null,
         publishedAt: r.article?.publishedAt?.toISOString().slice(0, 10) ?? "",
         readingTime: r.article?.readingTime ? `${r.article.readingTime} min` : "",
         source: "db",
         type,
         ...(r.article?.featuredImage ? { imageUrl: r.article.featuredImage } : {}),
-        ...(r.article?.featuredImageAltFr ? { imageAlt: r.article.featuredImageAltFr } : {}),
+        ...(r.article?.featuredImageAltFr
+          ? {
+              imageAlt:
+                altFrOuNull(r.article.featuredImageAltFr, r.title) ?? r.article.featuredImageAltFr,
+            }
+          : {}),
+        ...(r.article?.featuredImagePhotographerName
+          ? { photographerName: r.article.featuredImagePhotographerName }
+          : {}),
+        ...(r.article?.featuredImagePhotographerUrl
+          ? { photographerUrl: r.article.featuredImagePhotographerUrl }
+          : {}),
+        ...(cat?.slug ? { categorySlug: cat.slug } : {}),
       });
     }
 

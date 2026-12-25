@@ -57,7 +57,7 @@ export const EPAGNY_METZ_TESSY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Epagny Metz-Tessy ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME d'Epagny Metz-Tessy. Diagnostic complet des opportunités IA dans votre activité (commerce, services, logistique), ROI chiffré et plan d'action concret sous 5 jours ouvrés.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME d'Epagny Metz-Tessy. Diagnostic complet des opportunités IA dans votre activité (commerce, services, logistique), ROI chiffré et plan d'action concret.",
     },
     {
       q: "Accompagnez-vous les entreprises de logistique à Epagny Metz-Tessy ?",

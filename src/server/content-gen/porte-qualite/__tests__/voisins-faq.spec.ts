@@ -119,7 +119,11 @@ describe("B06 : voisins de la FAQ publiée (sans migration)", () => {
     __viderCacheVecteursFile();
     embedVoyageBatch.mockClear();
     faqFind.mockClear();
+    const alerte = vi.spyOn(console, "warn").mockImplementation(() => {});
     const v = await portsContexteReel().voisins(contenu as never, "cur");
+    // Jamais silencieux : un journal explicite dit que la FAQ n'est pas comparée.
+    expect(alerte.mock.calls.some((c) => String(c[0]).includes("b06_faq_desactivee"))).toBe(true);
+    alerte.mockRestore();
     expect(v.some((x) => x.type === "faq")).toBe(false);
     expect(faqFind).not.toHaveBeenCalled();
     expect(embedVoyageBatch).not.toHaveBeenCalled();

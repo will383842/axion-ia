@@ -647,34 +647,6 @@ export const CSS_HUB = `.hubm {
   color: var(--r-part);
   rotate: 6deg;
 }
-.hubm .stk {
-  left: 60%;
-  top: 70%;
-  width: 34%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--safran);
-  color: var(--ink);
-  rotate: -11deg;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  line-height: 1.05;
-  font-weight: 800;
-  box-shadow:
-    0 16px 26px -14px rgba(30, 6, 0, 0.8),
-    inset 0 0 0 4px var(--safran),
-    inset 0 0 0 6px rgba(20, 16, 14, 0.55);
-  margin: 0;
-  font-size: clamp(0.6875rem, 2.4vw, 0.95rem);
-  padding: 0.4rem;
-}
-.hubm .stk b {
-  display: block;
-  font-size: 2.9em;
-  letter-spacing: -0.05em;
-  line-height: 0.9;
-}
 @media (min-width: 900px) {
   .hubm .hg {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
@@ -1000,9 +972,6 @@ export const CSS_HUB = `.hubm {
   border-radius: 999px;
   padding: 0.12rem 0.7rem;
 }
-.hubm .bulle2 {
-  display: none;
-}
 .hubm .reu svg path {
   fill: url(#hm-fd);
   stroke: var(--color-paper);
@@ -1048,12 +1017,6 @@ export const CSS_HUB = `.hubm {
   font-weight: 700;
   font-size: 1.0625rem;
   line-height: 1.2;
-}
-.hubm .leg .nb2 {
-  font-weight: 800;
-  font-size: 1.75rem;
-  letter-spacing: -0.04em;
-  color: var(--safran);
 }
 .hubm .leg .r-spec {
   --rc: var(--r-spec);
@@ -1132,30 +1095,8 @@ export const CSS_HUB = `.hubm {
     right: auto;
     left: auto;
   }
-  .hubm .cluster,
-  .hubm .pt.ly,
-  .hubm .lyl {
+  .hubm .cluster {
     display: none;
-  }
-  .hubm .bulle2 {
-    display: grid;
-    position: absolute;
-    left: 63.89%;
-    top: 53.3%;
-    width: 44px;
-    height: 44px;
-    translate: -50% -50%;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--ink);
-    color: var(--color-paper);
-    font-weight: 800;
-    font-size: 1.1rem;
-    border: 3px solid var(--ivory);
-    text-decoration: none;
-    box-shadow:
-      0 0 0 2px var(--ink),
-      0 6px 12px -4px rgba(0, 0, 0, 0.6);
   }
   .hubm .tip {
     display: block;
@@ -1249,15 +1190,6 @@ export const CSS_HUB = `.hubm {
 .hubm .role-t .mk {
   width: 40px;
   height: 40px;
-}
-.hubm .role-t small {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--fg2);
-  letter-spacing: 0;
-  background: var(--sand);
-  border-radius: 999px;
-  padding: 0.1rem 0.7rem;
 }
 .hubm .pgrid {
   list-style: none;
@@ -2718,9 +2650,6 @@ export const CSS_HUB = `.hubm {
     font-size: 0.875rem;
     line-height: 1.15;
   }
-  .hubm .leg .nb2 {
-    font-size: 1.4rem;
-  }
   .hubm .regle,
   .hubm .cluster-note {
     font-size: 0.875rem;
@@ -2884,8 +2813,9 @@ export const CSS_HUB = `.hubm {
   .hubm .tl p {
     font-size: 1rem;
   }
+  /* En haut : la pastille ronde dépasse de l'encart, elle ne doit pas être coupée par le bord de la section. */
   .hubm .rej-sec {
-    padding-block: 1.75rem;
+    padding-block: 3.5rem 1.75rem;
   }
   .hubm .dir-txt .l1 {
     font-size: 1.2rem;
@@ -3030,7 +2960,7 @@ export const CSS_HUB = `.hubm {
   background: rgba(20, 16, 14, 0.88);
   color: var(--ivory);
   font-weight: 800;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.1;
   padding: 1px 5px;
   border-radius: 999px;
@@ -3111,7 +3041,7 @@ export const CSS_HUB = `.hubm {
     left: auto;
   }
 }
-.hubm .carte-sec:not(:has([data-f="tous"]:checked)) :is(.cluster, .lyl, .bulle2) {
+.hubm .carte-sec:not(:has([data-f="tous"]:checked)) :is(.cluster, .lyl) {
   display: none;
 }
 .hubm .carte-sec:has([data-f="spec"]:checked) .pt.ly:not([data-role="spec"]),
@@ -3199,9 +3129,6 @@ export const CSS_HUB = `.hubm {
 .hubm .rs {
   flex-wrap: wrap;
 }
-.hubm .rs > span:last-child {
-  white-space: nowrap;
-}
 @media (max-width: 599px) {
   .hubm .rc .vd [aria-hidden] {
     display: none;
@@ -3217,10 +3144,6 @@ export const CSS_HUB = `.hubm {
   .hubm .leg .lb {
     font-size: 1rem;
   }
-}
-.hubm .leg .nb2 {
-  margin-left: auto;
-  padding-right: 0.2rem;
 }
 .hubm .etapes {
   display: none;
@@ -3421,15 +3344,6 @@ export const CSS_HUB = `.hubm {
     width: 64px;
     height: 64px;
   }
-  .hubm .pgrid > .role-t small {
-    position: absolute;
-    top: clamp(1.25rem, 2vw, 1.75rem);
-    right: clamp(1.25rem, 2vw, 1.75rem);
-    background: var(--safran);
-    color: var(--ink);
-    font-size: 1.125rem;
-    padding: 0.2rem 0.85rem;
-  }
   .hubm .pgrid > .role-t::after {
     content: "";
     position: absolute;
@@ -3564,17 +3478,9 @@ export const CSS_HUB = `.hubm {
       var(--color-ink)
     );
   }
-  .hubm .pgrid > .role-t small {
-    position: static;
-    align-self: flex-start;
-    order: 0;
-  }
   .hubm .pgrid > .role-t {
     flex-direction: column;
     justify-content: flex-start;
-  }
-  .hubm .pgrid > .role-t small {
-    margin-top: auto;
   }
   .hubm .pgrid > .pc-call,
   .hubm .pgrid > .pc-join {
@@ -3749,7 +3655,8 @@ export const CSS_HUB = `.hubm {
   display: none;
 }
 @media (hover: none) {
-  .hubm .pt .dot.souris {
+  /* Le lien ne cède sa place au bouton que si la petite fiche existe : un point ne disparaît jamais. */
+  .hubm .pt[data-fiche] .souris {
     display: none;
   }
   .hubm .pt .tact {
@@ -4029,7 +3936,7 @@ export const CSS_HUB = `.hubm {
   margin: 0;
   padding: 0.7rem 0.5rem 0.6rem;
   display: grid;
-  grid-template-rows: 3.6rem auto auto 1fr;
+  grid-template-rows: 3.6rem auto 1fr;
   justify-items: center;
   align-items: start;
   gap: 0.15rem;
@@ -4075,12 +3982,6 @@ export const CSS_HUB = `.hubm {
   outline: 3px solid var(--safran);
   outline-offset: 2px;
   border-radius: 8px;
-}
-.hubm .om-n {
-  font-weight: 800;
-  font-size: 1.125rem;
-  line-height: 1;
-  color: var(--safran);
 }
 .hubm .om-pts {
   display: flex;
@@ -4219,5 +4120,78 @@ export const CSS_HUB = `.hubm {
   font-size: 0.875rem;
   font-weight: 800;
   color: var(--color-pep-framboise-vif);
+}
+
+/* ===== Siège (Grenoble) et rôles ouverts : ajouts du code, jetons de la charte seulement ===== */
+.hubm .pt.siege {
+  z-index: 1;
+}
+.hubm .siege-halo {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px dashed var(--color-terracotta);
+  pointer-events: none;
+}
+.hubm .siege-vl {
+  font-weight: 800;
+}
+.hubm .leg .r-siege {
+  --rc: var(--color-terracotta);
+}
+.hubm .siege-m {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  color: var(--rc);
+}
+.hubm .siege-m .mk {
+  width: 26px;
+  height: 26px;
+  color: var(--rc);
+}
+.hubm .siege-m::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dashed var(--rc);
+}
+.hubm .siege-dot {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  text-decoration: none;
+}
+.hubm .siege-dot .mk {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 2px 3px rgba(40, 20, 0, 0.45));
+}
+.hubm .siege-dot.tact {
+  cursor: pointer;
+}
+.hubm .siege-dot:focus-visible {
+  outline: 3px solid var(--color-paper);
+  outline-offset: 3px;
+}
+
+/* Points plus petits (consigne CARTE-1) : marque 26 px à l'ordinateur, 22 px sous 480 px. */
+.hubm .carte {
+  --sz: 26px;
+}
+@media (max-width: 479px) {
+  .hubm .carte {
+    --sz: 22px;
+  }
 }
 `;

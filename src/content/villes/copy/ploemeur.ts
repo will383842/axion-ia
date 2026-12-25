@@ -53,7 +53,7 @@ export const PLOEMEUR_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Ploemeur  ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE, PME, hôteliers, restaurateurs, professionnels du nautisme et commerçants ploemeurois, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE, PME, hôteliers, restaurateurs, professionnels du nautisme et commerçants ploemeurois, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA et un ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les professionnels du nautisme et de la plaisance à Ploemeur ?",

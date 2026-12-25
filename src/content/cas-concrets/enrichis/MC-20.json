@@ -1,0 +1,110 @@
+{
+  "id": "MC-20",
+  "requete_principale": "suivre les démarches d'obsèques",
+  "titre_question": "Comment suivre les démarches d'obsèques avec l'IA ?",
+  "meta_description": "Suivre les démarches d'obsèques avec l'IA : mairie, cimetière, fleurs et faire-part dans un dossier par famille. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre les démarches d'obsèques en tenant un dossier par famille et en préparant les courriers. Axion-IA.com met en place ce dossier avec les TPE et les PME ; le conseiller vérifie chaque document et valide tout envoi.",
+  "definition": "Suivre les démarches d'obsèques consiste à noter, pour chaque famille, ce qui reste à demander, à réserver ou à confirmer jusqu'à la cérémonie, et qui s'en charge.",
+  "intertitres": {
+    "gain": "Une information donnée une seule fois",
+    "demonstration": "Quatre démarches d'un dossier au 8 mars",
+    "situation": "La même date redemandée trois fois",
+    "moyen": "Du premier appel aux courriers préparés",
+    "conditions": "Quand le dossier devient trompeur",
+    "validation": "Qui parle à la famille ?",
+    "questions": "Vos questions sur le dossier famille"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA reprend les informations saisies pour préparer les courriers, actualise la liste des démarches et signale celles qui attendent une réponse.",
+  "demonstration": {
+    "entree": [
+      "Le 8 mars, 9 h. Dossier Delorme, cérémonie prévue le 11 mars.",
+      "Date de naissance du défunt, notée au premier appel : 4 mai 1941.",
+      "Cimetière : demande envoyée le 7 mars, réponse attendue.",
+      "Fleurs : commande confirmée par le fleuriste.",
+      "Faire-part : texte préparé, accord de la famille attendu."
+    ],
+    "traitement": [
+      "Chaque information saisie une fois est reprise dans les courriers.",
+      "Une démarche reste ouverte tant que sa réponse manque."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : démarches du dossier Delorme au 8 mars",
+      "colonnes": ["Démarche", "Contenu", "État"],
+      "lignes": [
+        ["Mairie", "Courrier avec la naissance au 4 mai 1941", "À relire"],
+        ["Cimetière", "Demande envoyée le 7 mars", "Réponse attendue"],
+        ["Fleurs", "Commande passée au fleuriste", "Confirmée"],
+        ["Faire-part", "Texte préparé", "Accord attendu"]
+      ]
+    },
+    "lecture": "Le conseiller voit trois points encore ouverts avant le 11 : relire le courrier de la mairie, obtenir la réponse du cimetière et recueillir l'accord sur le faire-part."
+  },
+  "prerequis": [
+    "Un seul endroit où l'équipe note chaque information reçue.",
+    "La liste de vos démarches habituelles, cérémonie par cérémonie.",
+    "Des modèles de courriers que vous utilisez déjà à l'agence."
+  ],
+  "limites": [
+    "Une information mal entendue au téléphone sera reprise dans chaque courrier tant que personne ne la corrige.",
+    "Si une réservation se fait par oral sans être notée, le dossier la montre encore à faire.",
+    "Le dossier rappelle les démarches, mais ne remplace ni l'écoute ni le jugement du conseiller."
+  ],
+  "questions_longues": [
+    {
+      "question": "La famille reçoit-elle des messages automatiques ?",
+      "reponse": "La famille ne reçoit aucun message automatique du dossier des obsèques. Les courriers et les textes sont préparés, puis le conseiller les relit et choisit de les transmettre ou non. Les échanges avec les proches restent menés par une personne, au téléphone ou à l'agence, comme aujourd'hui."
+    },
+    {
+      "question": "Peut-on ajouter une démarche imprévue au dossier ?",
+      "reponse": "Une démarche imprévue peut être ajoutée au dossier des obsèques à tout moment, par exemple un musicien ou un transport demandé la veille. Vous lui donnez un nom, une personne chargée et une date. Elle apparaît alors avec les autres points ouverts, jusqu'à ce que quelqu'un la termine."
+    },
+    {
+      "question": "Qui peut lire les informations sur le défunt ?",
+      "reponse": "Les informations sur le défunt sont réservées aux personnes que vous désignez pour suivre le dossier. Vous fixez les droits de chacun avant la mise en service. Vérifiez aussi où les données sont conservées et pendant combien de temps, avec votre conseil habituel si nécessaire."
+    },
+    {
+      "question": "Que se passe-t-il quand un collègue reprend le dossier ?",
+      "reponse": "Le collègue qui reprend le dossier y trouve les souhaits exprimés, les démarches faites et celles qui attendent. Il évite de redemander à la famille ce qui est déjà noté. Une courte note sur le dernier échange l'aide à reprendre la conversation avec le ton juste."
+    },
+    {
+      "question": "Les souhaits de la famille peuvent-ils changer en route ?",
+      "reponse": "Oui, les souhaits de la famille peuvent changer jusqu'à la cérémonie, et le dossier doit suivre. Le conseiller corrige la ligne concernée, puis relit les courriers déjà préparés qui la reprenaient. Un document déjà envoyé n'est pas modifié seul : il faut prévenir son destinataire."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du dossier fictif : mairie à relire, fleurs confirmées, accord sur le faire-part attendu.",
+    "legende": "Données fictives : le faire-part attend encore l'accord de la famille.",
+    "lignes": [
+      ["Mairie", "À relire"],
+      ["Commande fleurs", "Confirmée"],
+      ["Faire-part", "Accord attendu"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un dossier par famille, des souhaits jusqu'aux démarches",
+    "resume_court": "Souhaits, démarches et réservations de chaque famille sont réunis dans un dossier que votre conseiller vérifie.",
+    "ce_que_ca_change": "Le conseiller retrouve en un endroit ce que la famille a déjà dit. Il peut consacrer l'appel à l'écoute, et voir les démarches encore ouvertes.",
+    "situation_depart": "La fille a donné la date de naissance du défunt au téléphone, puis à l'agence. La mairie la demande à son tour, le conseiller rappelle. Les fleurs sont notées sur un carnet, le cimetière sur courriel, le faire-part sur feuille.",
+    "moyen": "Au premier échange, les souhaits et les informations sont saisis dans le dossier. Les courriers reprennent ces données sans nouvelle saisie, et chaque démarche porte un état que l'équipe met à jour.",
+    "etapes": [
+      "Vous recueillez les souhaits de la famille",
+      "Le dossier et les courriers sont réglés avec vous",
+      "L'équipe note démarches et réservations",
+      "Le conseiller vérifie chaque document avant envoi"
+    ],
+    "validation_humaine": "Le conseiller vérifie chaque document et mène les échanges avec la famille ; rien ne part sans son accord.",
+    "formation_associee": "Votre équipe apprend à tenir un dossier complet, avec délicatesse."
+  },
+  "a_verifier_droit": null
+}

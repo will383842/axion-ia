@@ -31,7 +31,7 @@ export const LIBELLE_CASE_KBIS =
 export const BLOCAGE_SIREN_ABSENT =
   "SIREN à vérifier : absent ou invalide. Cliquez d'abord « À compléter » (avec une note qui demande le bon numéro) : l'apporteur le corrige à l'étape 2 de son dossier, puis signe à nouveau.";
 export const BLOCAGE_SIREN_AXION =
-  "SIREN à vérifier : c'est celui d'Axion-IA. Un contrat d'apporteur ne se contresigne pas avec la Société elle-même : cliquez « À compléter » pour demander le numéro de l'apporteur.";
+  "SIREN à vérifier : c'est celui d'Axion-IA.com. Un contrat d'apporteur ne se contresigne pas avec la Société elle-même : cliquez « À compléter » pour demander le numéro de l'apporteur.";
 
 const frDate = (d: Date) =>
   d.toLocaleDateString("fr-FR", {

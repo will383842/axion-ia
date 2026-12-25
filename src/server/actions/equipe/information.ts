@@ -31,8 +31,8 @@ export async function basculerInformationAction(fd: FormData): Promise<void> {
     issue = "ok";
   }
   if (issue === "ok") {
-    // La fiche publique calcule la promesse des 4 heures au rendu : sans cela, une personne mise en pause
-    // garderait « est prévenue et dispose de 4 heures » jusqu'à la prochaine régénération.
+    // La fiche publique calcule au rendu la phrase qui promet une réponse (elle dépend de l'état d'information) :
+    // sans cela, une personne mise en pause garderait la phrase « est prévenue » jusqu'à la prochaine régénération.
     try {
       const m = await prisma.teamMember.findUnique({ where: { id }, select: { slug: true } });
       if (m?.slug) revalidatePath(`/fr/equipe/${m.slug}`);

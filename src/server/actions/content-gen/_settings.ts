@@ -15,6 +15,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { persistContentGenConfig } from "@/server/content-gen/config-store";
+import { CLE_CONFIG_SOUS_DOMAINES } from "@/server/seo-pilotage/hote/sous-domaines";
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
 
 /**
@@ -77,6 +78,28 @@ export async function readContentGenConfig<T>(key: string, defaultValue: T): Pro
   }
 }
 
+/**
+ * Variante STRICTE de `readContentGenConfig` (C44 lot 2) : distingue « ligne absente » de « lecture
+ * impossible » (erreur base), que `readContentGenConfig` confond en rendant le défaut. Pour les
+ * interrupteurs qui doivent échouer FERMÉS. Même absence de garde admin (workers).
+ */
+export type LectureConfigStricte<T> =
+  | { readonly lecture: "ok"; readonly valeur: T; readonly ligneAbsente: boolean }
+  | { readonly lecture: "impossible" };
+
+export async function readContentGenConfigStricte<T>(
+  key: string,
+  defaultValue: T,
+): Promise<LectureConfigStricte<T>> {
+  try {
+    const row = await prisma.contentGenConfig.findUnique({ where: { key } });
+    if (!row) return { lecture: "ok", valeur: defaultValue, ligneAbsente: true };
+    return { lecture: "ok", valeur: row.value as unknown as T, ligneAbsente: false };
+  } catch {
+    return { lecture: "impossible" };
+  }
+}
+
 export async function writeContentGenConfig(
   key: string,
   value: unknown,
@@ -105,7 +128,11 @@ export async function listContentGenConfig(): Promise<
   ReadonlyArray<{ key: string; value: unknown; description: string | null; updatedAt: Date }>
 > {
   await requireAdmin(); // Pass B fix P0-4 — défense en profondeur
-  const rows = await prisma.contentGenConfig.findMany({ orderBy: { key: "asc" } });
+  // R17 : les noms de sous-domaines ne sortent que par leur écran dédié.
+  const rows = await prisma.contentGenConfig.findMany({
+    where: { key: { not: CLE_CONFIG_SOUS_DOMAINES } },
+    orderBy: { key: "asc" },
+  });
   return rows.map((r) => ({
     key: r.key,
     value: r.value as unknown,

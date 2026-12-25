@@ -8,6 +8,7 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { buildProductMetadata, buildCollectionPageJsonLd } from "@/lib/seo";
 import { getPublishedReviews, getAggregateRating } from "@/server/reviews/queries";
@@ -26,6 +27,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, secteur } = await params;
   if (!hasLocale(routing.locales, locale) || !isClientSectorSlug(secteur)) return {};
   const label = clientSectorLabel(secteur);
+  if (await pageNouvelle("avis-facette", locale)) {
+    const { metaFacette2027, titreAvecMarque } = await import("../../_v2027/meta-2027");
+    const { etatFacette } = await import("../../_v2027/facette-ouverte");
+    const etat = await etatFacette({ clientSector: secteur });
+    return avecApercu(
+      "avis-facette",
+      await metaFacette2027({
+        path: `/avis/secteur/${secteur}`,
+        title: titreAvecMarque(`Avis clients, secteur ${label}`, `Avis clients ${label}`),
+        description: `Retours d'expérience de clients Axion-IA.com dans le secteur ${label}.`,
+        ouverte: etat.ouverte,
+      }),
+    );
+  }
   return buildProductMetadata({
     locale,
     path: `/avis/secteur/${secteur}`,
@@ -54,6 +69,23 @@ export default async function AvisSecteurFacetPage({ params }: Props) {
   if (reviews.total < FACET_MIN_COUNT) notFound();
 
   const label = clientSectorLabel(secteur);
+
+  if (await pageNouvelle("avis-facette", locale)) {
+    const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
+    return (
+      <CorpsFacette2027
+        genre="secteur"
+        repere={label}
+        etiquette="Avis par secteur"
+        titre={{ avant: "Avis clients du secteur ", accent: label }}
+        intro={`Ce que disent les clients d'Axion-IA.com dans le secteur ${label}.`}
+        nom={label}
+        chemin={`/avis/secteur/${secteur}`}
+        avis={reviews.items}
+        total={reviews.total}
+      />
+    );
+  }
 
   return (
     <>

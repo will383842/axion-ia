@@ -5,6 +5,7 @@
 // française), et affiche le footer légal France. Empêche toute régression de
 // layout ou de bascule France→Estonie sur l'ensemble du parc email.
 
+import { texteAvenantExemple } from "@/server/email/apercu/payloads-exemple";
 import { SITE_URL } from "@/lib/site-url";
 import { describe, it, expect } from "vitest";
 import { renderEmailTemplate, EMAIL_TEMPLATE_NAMES } from "./index";
@@ -12,6 +13,8 @@ import { renderEmailTemplate, EMAIL_TEMPLATE_NAMES } from "./index";
 // Payload « superset » : les templates ignorent les champs inconnus et ont des
 // fallbacks, donc une seule charge couvre tous les cas (rendu non vide garanti).
 const PAYLOAD: Record<string, unknown> = {
+  // `apporteur-avenant-appel-enregistre` : la copie de l'avenant accepté (le rendu échoue sans elle).
+  texteAvenant: texteAvenantExemple(),
   // E-mail 1 de changement de compte : exige https, l'hôte du site et le chemin de demande.
   lienConfirmer: `https://${new URL(SITE_URL).host}/apporteur/dossier/compte/demande/signature-a`,
   lienBloquer: `https://${new URL(SITE_URL).host}/apporteur/dossier/compte/demande/signature-b`,
@@ -56,6 +59,20 @@ const PAYLOAD: Record<string, unknown> = {
   intituleFormation: "IA appliquée aux entreprises",
   // Le gabarit de demande de présence refuse de se rendre sans lien (jamais de repli).
   lienPresence: "https://axion-ia.com/fr/portail/presence/jeton",
+  // Changement de session (L5d) : le rendu refuse de partir sans « cas » connu.
+  cas: "modification",
+  changements: ["dates"],
+};
+
+// Règle « appel réel » (lot S3) : ces gabarits exigent une charge `v: 1` (échec franc sinon, pas de repli).
+const CHARGE_APPEL: Record<string, unknown> = {
+  v: 1,
+  entreprise: "Atelier Démo",
+  limite: "18 h 00",
+  dateFin: "15 septembre 2026",
+  question: "Quelle était la durée de l'appel ?",
+  decision: "déclaration maintenue",
+  motif: "durée cohérente avec l'historique",
 };
 
 const ESTONIA_LEAKS = ["oü", "estoni", "tallinn", "aki.ee", "registrikood", "eesti"];
@@ -68,7 +85,11 @@ describe("Couverture render — tous les templates email", () => {
   for (const name of EMAIL_TEMPLATE_NAMES) {
     for (const locale of ["fr", "en"] as const) {
       it(`${name} (${locale}) : rend + zéro fuite Estonie + footer France`, async () => {
-        const r = await renderEmailTemplate(name, locale, PAYLOAD);
+        const r = await renderEmailTemplate(
+          name,
+          locale,
+          name.startsWith("demande-appel-") ? { ...PAYLOAD, ...CHARGE_APPEL } : PAYLOAD,
+        );
 
         // Rendu non vide.
         expect(r.subject.length).toBeGreaterThan(3);

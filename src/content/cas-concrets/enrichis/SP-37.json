@@ -1,0 +1,111 @@
+{
+  "id": "SP-37",
+  "requete_principale": "relancer les cavistes",
+  "titre_question": "Comment relancer les cavistes avec l'IA ?",
+  "meta_description": "Relancer les cavistes avec l'IA : rythme de commande, date attendue et message préparé, à relire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un vigneron à relancer les cavistes et les restaurateurs : elle repère qui atteint sa date habituelle de commande et prépare un message pour chacun. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez avant d'envoyer.",
+  "definition": "Relancer les cavistes consiste à recontacter un client professionnel au moment où il passe habituellement commande, avec un message qui tient compte de ses précédents achats.",
+  "intertitres": {
+    "gain": "Reprendre contact au rythme de chaque caviste",
+    "demonstration": "Quatre clients du domaine, deux messages à relire",
+    "situation": "Des commandes prises entre deux cuves",
+    "moyen": "Du carnet de commandes au message",
+    "conditions": "Ce qui trompe le rythme d'achat",
+    "validation": "Qui choisit le message et l'offre ?",
+    "questions": "Vos questions sur les clients professionnels"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit l'historique des commandes, estime la prochaine date attendue pour chaque client et rédige un message que vous relisez.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 15 septembre 2026.",
+      "Cave du Port : cuvée Les Galets commandée le 20 juillet, rythme habituel de six semaines.",
+      "Bistrot Lise : cuvée La Combe commandée le 4 août, rythme habituel de six semaines.",
+      "Cave Morel : commande le 30 juin, rythme habituel de douze semaines.",
+      "Table des Halles : commande le 1er septembre, rythme habituel de huit semaines."
+    ],
+    "traitement": [
+      "Date attendue = dernière commande + rythme habituel.",
+      "Date atteinte : message préparé ; sinon, en attente."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre clients d'un domaine au 15 septembre",
+      "colonnes": ["Client", "Dernière commande", "Date attendue", "État"],
+      "lignes": [
+        ["Cave du Port", "20 juillet", "31 août", "Message préparé"],
+        ["Bistrot Lise", "4 août", "15 septembre", "Message préparé"],
+        ["Cave Morel", "30 juin", "22 septembre", "En attente"],
+        ["Table des Halles", "1er septembre", "27 octobre", "En attente"]
+      ]
+    },
+    "lecture": "La Cave du Port a dépassé sa date de quinze jours. Message préparé : « Bonjour, souhaitez-vous commander à nouveau notre cuvée Les Galets ? » Vous le relisez, comme celui du Bistrot Lise."
+  },
+  "prerequis": [
+    "Des commandes passées notées avec le client et la date.",
+    "Les coordonnées professionnelles de chaque client, regroupées au même endroit.",
+    "Une personne qui note chaque nouvelle commande dès qu'elle arrive."
+  ],
+  "limites": [
+    "Un client aux achats très irréguliers n'a pas de rythme fiable, et la date proposée peut tomber à côté.",
+    "Une commande prise au téléphone mais jamais notée peut déclencher une relance inutile, qui agace le client.",
+    "Le suivi ne connaît ni le stock du caviste ni un changement de carte dont personne ne vous a parlé."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment savoir quand un caviste va commander à nouveau ?",
+      "reponse": "Le moment où un caviste commandera à nouveau s'estime à partir de l'écart entre ses commandes passées. La date obtenue reste une indication : une fête, une saison touristique ou une carte renouvelée peuvent la déplacer. Vous pouvez la corriger à la main pour chaque client, quand vous en savez davantage."
+    },
+    {
+      "question": "Que doit contenir le message envoyé au restaurateur ?",
+      "reponse": "Le message au restaurateur reprend les cuvées déjà commandées, propose d'en commander à nouveau et peut signaler une nouveauté proche de ses goûts. Il reste court et à votre ton. Relisez la disponibilité de chaque vin et le prix hors taxes avant l'envoi : le texte préparé ne les vérifie pas en cave."
+    },
+    {
+      "question": "Peut-on démarrer avec les anciennes factures ?",
+      "reponse": "Oui, les anciennes factures peuvent servir de point de départ pour retrouver les cuvées et les dates de commande de chaque client. Comptez une reprise à relire, surtout si un même établissement apparaît sous plusieurs noms. Les nouvelles commandes viennent ensuite compléter l'historique au fil des saisies."
+    },
+    {
+      "question": "Que faire si un client ne veut plus être relancé ?",
+      "reponse": "Un client qui ne souhaite plus de relance est marqué dans sa fiche, et aucun message n'est préparé pour lui. Notez sa demande dès que vous la recevez, même à l'oral. Son historique de commandes reste consultable, ce qui vous aide à bien le servir quand il revient vers vous."
+    },
+    {
+      "question": "Une cuvée épuisée peut-elle être proposée par erreur ?",
+      "reponse": "Oui, une cuvée épuisée peut être proposée si la liste des vins disponibles n'est pas à jour. Indiquez les fins de stock dès que vous les constatez. La relecture avant envoi reste le moment pour retirer un vin, le remplacer par un autre ou reporter le message."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : dates attendues de commande, celle de la Cave du Port en couleur.",
+    "legende": "Données fictives : une date de commande déjà dépassée.",
+    "lignes": [
+      ["Cave du Port", "31 août"],
+      ["Bistrot Lise", "15 septembre"],
+      ["Cave Morel", "22 septembre"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos cavistes et restaurateurs suivis selon leur rythme de commande",
+    "resume_court": "L'historique de chaque client professionnel est réuni et un message est préparé quand sa date habituelle de commande arrive.",
+    "ce_que_ca_change": "Vous voyez quels clients professionnels arrivent à leur date habituelle de commande, sans le retenir de tête. Les messages sont préparés ; vous choisissez lesquels partent.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Votre domaine sert des cavistes et des restaurants depuis des années. Les commandes arrivent par téléphone, entre deux travaux en cave. Au printemps suivant, vous réalisez qu'un fidèle restaurateur n'a rien commandé depuis l'automne, sans que personne ne l'ait rappelé.",
+    "moyen": "Chaque client professionnel a une fiche avec ses commandes, ses cuvées et son rythme. Quand sa date habituelle arrive, un message est rédigé à partir de cet historique. Vous le relisez, le corrigez, puis décidez de l'envoyer.",
+    "etapes": [
+      "Vous choisissez les clients suivis et le ton",
+      "Les fiches et les rappels sont réglés avec vous",
+      "Chaque commande est notée dès qu'elle arrive",
+      "Vous relisez chaque message avant envoi"
+    ],
+    "validation_humaine": "Vous relisez chaque message, fixez les conditions commerciales et décidez de l'envoi.",
+    "formation_associee": "La formation apprend à repérer un client professionnel qui a dépassé sa date habituelle."
+  },
+  "a_verifier_droit": null
+}

@@ -38,6 +38,7 @@ import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ToolLogo } from "@/components/sections/ToolLogo";
 import { Badge } from "@/components/ui/badge";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { buildProductMetadata, buildWebPageJsonLd, buildFaqSpeakableJsonLd } from "@/lib/seo";
 import { STACK_CATEGORIES, type StackTool } from "@/content/stack-ia";
 import {
@@ -130,16 +131,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : `${tool.name} (${tool.vendor}) — AI tool sheet · Axion-IA.com`;
   const description = detail[loc].summary.slice(0, 158);
 
-  const meta = await buildProductMetadata({
-    locale,
-    path: `/stack-ia/${toolSlug}`,
-    title,
-    description,
-    alternates: {
-      fr: `/stack-ia/${toolSlug}`,
-      en: `/ai-stack/${toolSlug}`,
-    },
-  });
+  const meta = (await pageNouvelle("stack-ia-outil", locale))
+    ? avecApercu("stack-ia-outil", await (await import("./_v2027/meta-2027")).metaOutil2027(tool))
+    : await buildProductMetadata({
+        locale,
+        path: `/stack-ia/${toolSlug}`,
+        title,
+        description,
+        alternates: {
+          fr: `/stack-ia/${toolSlug}`,
+          en: `/ai-stack/${toolSlug}`,
+        },
+      });
 
   // Anti-doorway HCU 2024 : si la fiche tombe sous 200 mots (improbable
   // par construction mais filet de sécurité), on noindex pour ne pas
@@ -159,6 +162,10 @@ export default async function StackToolPage({ params }: Props) {
   setRequestLocale(locale);
 
   const { tool, detail } = resolved;
+  if (await pageNouvelle("stack-ia-outil", locale)) {
+    const { CorpsOutil2027 } = await import("./_v2027/Corps");
+    return <CorpsOutil2027 tool={tool} detail={detail} />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

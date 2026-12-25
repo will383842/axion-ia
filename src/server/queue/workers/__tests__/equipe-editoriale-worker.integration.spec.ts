@@ -28,9 +28,23 @@ const h = vi.hoisted(() => {
     depensesBoucle: [] as number[],
     factCheck: false,
     plafondApresReecriture: false,
+    /** Annulation simulée : `leverSiAnnule` lève, `etatExecution` rend « annule ». */
+    annule: false,
+    /** Rôle pendant lequel l'annulation tombe (après son appel, avant le suivant). */
+    annuleDansRole: null as null | "mailleur" | "conformite",
+    /** Vérification web : ce qu'elle a déjà inscrit au registre (hors rédaction). */
+    coutVerification: 0,
+    /** Coût que la prochaine vérification web simulée inscrit au registre. */
+    coutProchaineVerification: 0,
+    /** La vérification web simulée annule le job après avoir payé. */
+    annuleApresVerification: false,
+    /** Coût que chaque écriture du générateur inscrit au registre. */
+    coutParEcriture: 0,
   };
+  // Les écritures du worker sont conditionnelles (`updateMany`, jeton d'exécution) : même suivi.
+  const ecriture = vi.fn(async (_a?: unknown) => ({ count: 1 }));
   const prisma = {
-    contentGenJob: { findUnique: vi.fn(), update: vi.fn(async () => ({})) },
+    contentGenJob: { findUnique: vi.fn(), update: ecriture, updateMany: ecriture },
     reviewQueue: {
       create: vi.fn(async () => ({})),
       updateMany: vi.fn(async () => ({ count: 0 })),
@@ -105,6 +119,18 @@ vi.mock("bullmq", () => {
   return { Worker, Queue, UnrecoverableError };
 });
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
+// Le faux prisma ne rejoue pas `startedAt` : l'état d'exécution est simulé « à nous » (le cas
+// annulation/relance a sa propre suite : annulation-job-worker.spec.ts).
+vi.mock("@/server/queue/lib/annulation-job", async (importOriginal) => {
+  const reel = await importOriginal<typeof import("@/server/queue/lib/annulation-job")>();
+  return {
+    ...reel,
+    etatExecution: async () => (h.state.annule ? ("annule" as const) : ("a_nous" as const)),
+    leverSiAnnule: async (id: string) => {
+      if (h.state.annule) throw new reel.JobAnnuleError(id);
+    },
+  };
+});
 vi.mock("@/server/content-gen/config-store", () => ({
   readKillSwitchFailSafe: async () => ({ active: false }),
 }));
@@ -135,8 +161,29 @@ vi.mock("@/server/content-gen/providers/blog-claude-ledger", () => ({
     if (h.state.plafondApresReecriture && h.ordre.filter((r) => r === "generateur").length >= 2)
       return 3.5;
     if (h.state.appelsCout >= h.state.echecCoutDepuis) throw new Error("registre muet");
-    return h.state.appelsCout >= h.state.depasseDepuis ? 3.5 : h.state.cout;
+    return h.state.appelsCout >= h.state.depasseDepuis
+      ? 3.5
+      : h.state.cout + h.state.coutVerification;
   },
+  coutHorsVerificationWebJobUsd: async () => h.state.cout,
+}));
+vi.mock("@/server/content-gen/fact-check/verification-web-elargie", async (orig) => ({
+  ...(await orig<object>()),
+  verifierSortie: vi.fn(async (sortie: { totalCostUsd: number }) => {
+    h.ordre.push("verification-web");
+    const cout = h.state.coutProchaineVerification;
+    h.state.coutVerification += cout;
+    if (h.state.annuleApresVerification) h.state.annule = true;
+    return {
+      ...sortie,
+      totalCostUsd: sortie.totalCostUsd + cout,
+      verificationWeb: {
+        statut: "complete",
+        verdicts: [{ affirmation: "a", statut: "verifiee", note: "", sources: [] }],
+        sources: [],
+      },
+    };
+  }),
 }));
 vi.mock("@/server/content-gen/strategie/carte-requetes-source", () => ({
   chargerCarteRequetes: vi.fn(async () => ({})),
@@ -167,6 +214,7 @@ vi.mock("@/server/content-gen/generators", async () => {
           () => "ok",
           (e: Error) => `refus : ${e.message}`,
         );
+        h.state.cout += h.state.coutParEcriture;
         if (h.state.generateur === "ok") return { ...h.articleTest };
         throw Object.assign(new Error("STOP-TEST"), { entree: input });
       }),
@@ -192,6 +240,7 @@ vi.mock("./../content-quality-improver-worker", () => ({
 vi.mock("@/server/content-gen/equipe/circuit-article", () => ({
   mailler: vi.fn(async (o: unknown) => {
     h.ordre.push("mailleur");
+    if (h.state.annuleDansRole === "mailleur") h.state.annule = true;
     return { output: o, decision: "maillé", liens: [] };
   }),
   editerSeoSortie: vi.fn(async (_j: string, o: unknown) => {
@@ -200,6 +249,7 @@ vi.mock("@/server/content-gen/equipe/circuit-article", () => ({
   }),
   conformiteSortie: vi.fn(async () => {
     h.ordre.push("conformite");
+    if (h.state.annuleDansRole === "conformite") h.state.annule = true;
     return { decision: "conforme", constats: [], coutUsd: 0 };
   }),
   enChefSortie: vi.fn(async () => {
@@ -232,22 +282,24 @@ vi.mock("@/server/content-gen/shared/ensure-direct-answer", () => ({
 
 import { addQualityLoopSpend } from "../content-quality-improver-worker";
 import { startContentGenWorker } from "../content-gen-worker";
+import { decisionFactCheckClaude } from "@/server/content-gen/fact-check/fact-check-claude";
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
 import { decider } from "@/server/content-gen/equipe/gardien";
 import { chargerCarteRequetes } from "@/server/content-gen/strategie/carte-requetes-source";
+import { enChefSortie } from "@/server/content-gen/equipe/circuit-article";
 import { releaseKeywordLock } from "@/server/content-gen/lib/keyword-lock";
 import { verifierPlafondJob } from "@/server/content-gen/providers/plafond-job";
 
 const ENV_SAUVEES = { ...process.env };
 
-function lancer() {
+function lancer(contentType = "blog_article") {
   startContentGenWorker();
   const proc = h.state.processeur;
   if (!proc) throw new Error("processeur non capturé");
   return proc({
     data: {
       contentGenJobId: "job-1",
-      contentType: "blog_article",
+      contentType,
       targetSearchIntent: "informational",
       inputPayload: { primaryKeyword: "ia pme" },
     },
@@ -277,6 +329,12 @@ beforeEach(() => {
   h.state.factCheck = false;
   h.state.plafondApresReecriture = false;
   h.state.consoleMarche = true;
+  h.state.annule = false;
+  h.state.annuleDansRole = null;
+  h.state.coutVerification = 0;
+  h.state.coutProchaineVerification = 0;
+  h.state.annuleApresVerification = false;
+  h.state.coutParEcriture = 0;
   vi.mocked(addQualityLoopSpend).mockClear();
   h.prisma.contentGenJob.findUnique.mockResolvedValue({
     id: "job-1",
@@ -393,6 +451,64 @@ describe("worker content-gen : équipe éditoriale allumée", () => {
   });
 });
 
+describe("worker content-gen : barrières enregistrées (AUD-L7b)", () => {
+  it("garde le `detail` de la barrière, marqué comme venant de la génération", async () => {
+    h.state.generateur = "ok";
+    h.state.factCheck = true;
+    const detail = { contredites: 1, non_verifiees: 0, constats: [] };
+    vi.mocked(decisionFactCheckClaude).mockResolvedValueOnce({
+      barriere: { code: "fact-check-claude", libelle: "1 contredite", detail },
+      sources: [],
+      coutUsd: 0,
+      affirmations: 1,
+      recherches: 0,
+    });
+    await lancer().catch(() => undefined);
+    const barrieres = miseAJours().flatMap(
+      (m) =>
+        (m.data["outputJsonRaw"] as { barrieresRelecture?: Array<{ code: string }> } | undefined)
+          ?.barrieresRelecture ?? [],
+    );
+    expect(barrieres).toContainEqual({
+      code: "fact-check-claude",
+      libelle: "1 contredite",
+      detail,
+      origine: "generation",
+    });
+  });
+});
+
+describe("worker content-gen : annulation en pleine équipe (garde réelle)", () => {
+  beforeEach(() => {
+    h.state.generateur = "ok";
+    h.prisma.reviewQueue.create.mockClear();
+  });
+
+  it("annulation pendant le mailleur : ni conformité ni rédacteur en chef (aucun appel payant ne suit)", async () => {
+    h.state.annuleDansRole = "mailleur";
+    await expect(lancer()).resolves.toBeUndefined();
+    expect(h.ordre).toContain("mailleur");
+    expect(h.ordre).not.toContain("conformite");
+    expect(h.ordre).not.toContain("redacteur-en-chef");
+    // Annulé : ni `failed`, ni fiche de relecture, ni statut de fin écrit.
+    expect(miseAJours().map((m) => m.data["status"])).not.toContain("failed");
+    expect(h.prisma.reviewQueue.create).not.toHaveBeenCalled();
+  });
+
+  it("annulation pendant la conformité : le rédacteur en chef (modèle payant) n'est pas appelé", async () => {
+    h.state.annuleDansRole = "conformite";
+    await expect(lancer()).resolves.toBeUndefined();
+    expect(h.ordre).toContain("conformite");
+    expect(h.ordre).not.toContain("redacteur-en-chef");
+    expect(miseAJours().map((m) => m.data["status"])).not.toContain("failed");
+  });
+
+  it("non-régression : sans annulation, le circuit va jusqu'au rédacteur en chef", async () => {
+    await lancer().catch(() => undefined);
+    expect(h.ordre).toContain("redacteur-en-chef");
+  });
+});
+
 const jobEnReprise = async (equipe?: Record<string, unknown>) => {
   const base = await h.prisma.contentGenJob.findUnique();
   h.prisma.contentGenJob.findUnique.mockResolvedValue({
@@ -493,6 +609,54 @@ describe("worker content-gen : restes de la relecture (3e passe)", () => {
       m.data["outputJsonRaw"] ? "journal" : m.data["status"],
     );
     expect(ordreMaj.indexOf("journal")).toBeLessThan(ordreMaj.lastIndexOf("failed"));
+  });
+});
+
+describe("worker content-gen : fiche needs_edits rendue à la relecture (reprise demandée par un humain)", () => {
+  const rendue = {
+    where: { jobId: "job-1", status: "needs_edits" },
+    data: { status: "pending", reviewedBy: null, reviewedAt: null },
+  };
+  beforeEach(() => {
+    h.prisma.reviewQueue.updateMany.mockReset().mockResolvedValue({ count: 1 });
+    h.prisma.reviewQueue.create.mockClear();
+  });
+
+  it("arrêt de l'équipe avant écriture (plafond) : la fiche repasse en pending, pas de création", async () => {
+    await jobEnReprise();
+    h.state.depasseDepuis = 2; // reprise : début (1), plafond avant le stratège (2) → arrêt « plafond »
+    await lancer();
+    expect(sortiePersistee("needs_review")).toBeDefined();
+    expect(h.ordre).toEqual([]);
+    expect(h.prisma.reviewQueue.updateMany).toHaveBeenCalledWith(rendue);
+    expect(h.prisma.reviewQueue.create).not.toHaveBeenCalled();
+  });
+
+  it("plafond de l'équipe à la première écriture : la fiche repasse en pending, pas de création", async () => {
+    await jobEnReprise();
+    h.state.depasseDepuis = 4; // écriture (4) : arrêt de `premiereEcriture`, après le stratège
+    await lancer();
+    expect(h.ordre).not.toContain("generateur");
+    expect(sortiePersistee("needs_review")).toBeDefined();
+    expect(h.prisma.reviewQueue.updateMany).toHaveBeenCalledWith(rendue);
+    expect(h.prisma.reviewQueue.create).not.toHaveBeenCalled();
+  });
+
+  it("plafond du job (BudgetJobEpuiseError, équipe éteinte) : la fiche repasse en pending", async () => {
+    process.env["CONTENT_EQUIPE_EDITORIALE"] = "false";
+    await jobEnReprise();
+    h.state.cout = 1000;
+    await lancer();
+    expect(sortiePersistee("needs_review")).toBeDefined();
+    expect(h.prisma.reviewQueue.updateMany).toHaveBeenCalledWith(rendue);
+    expect(h.prisma.reviewQueue.create).not.toHaveBeenCalled();
+  });
+
+  it("échec définitif (failed) d'une régénération : la fiche n'est pas laissée en needs_edits", async () => {
+    await jobEnReprise();
+    await lancerEtCapter();
+    expect(sortiePersistee("failed")).toBeDefined();
+    expect(h.prisma.reviewQueue.updateMany).toHaveBeenCalledWith(rendue);
   });
 });
 
@@ -601,5 +765,62 @@ describe("worker content-gen : équipe éteinte = chemin d'avant", () => {
     expect(decider).not.toHaveBeenCalled();
     expect(err.entree?.improvementFeedback).toBeUndefined();
     expect(releaseKeywordLock).not.toHaveBeenCalled();
+  });
+});
+
+describe("worker content-gen : équipe et vérification web (AUD-L5b-6)", () => {
+  beforeEach(() => {
+    process.env["CONTENT_GEN_CLAUDE_TYPES"] = "tous";
+    process.env["CONTENU_VERIFICATION_WEB_ELARGIE"] = "true";
+    h.state.generateur = "ok";
+  });
+  const sortieFinale = () =>
+    miseAJours().find((m) => m.data["outputJsonRaw"] && m.data["qualityScore"])!.data;
+
+  it("le plafond de l'équipe lit le cumul hors vérification : 2,40 $ + 0,90 $ ne l'arrêtent pas", async () => {
+    h.state.cout = 2.4;
+    h.state.coutVerification = 0.9;
+    await lancer("guide_pilier");
+    expect(h.ordre).toContain("generateur");
+    expect(h.ordre).toContain("redacteur-en-chef");
+  });
+
+  it("`costUsd` final : le registre total, vérification comprise", async () => {
+    h.state.cout = 2;
+    h.state.coutProchaineVerification = 0.9;
+    await lancer("guide_pilier");
+    expect(h.ordre).toContain("verification-web");
+    expect(sortieFinale()["costUsd"]).toBeCloseTo(2.9);
+  });
+
+  it("reprise arrêtée après paiement : la vérification compte dans le mois de la boucle qualité", async () => {
+    await jobEnReprise();
+    h.state.coutParEcriture = 0.5;
+    h.state.coutProchaineVerification = 0.9;
+    h.state.annuleApresVerification = true;
+    await lancer("guide_pilier");
+    expect(h.ordre).toContain("verification-web");
+    expect(h.ordre).not.toContain("redacteur-en-chef");
+    expect(h.state.depensesBoucle).toHaveLength(1);
+    expect(h.state.depensesBoucle[0]).toBeCloseTo(1.4);
+  });
+
+  it("renvoi : le texte régénéré garde la note payée, signalée « réécrit », sans second appel", async () => {
+    vi.mocked(enChefSortie).mockImplementationOnce(async () => {
+      h.ordre.push("redacteur-en-chef");
+      return {
+        decision: {
+          type: "renvoi",
+          renvois: [{ role: "redacteur", suite: [], criteres: ["Q1"], passages: ["p"] }],
+        },
+        coutJugeUsd: 0.1,
+      } as never;
+    });
+    await lancer("guide_pilier");
+    expect(h.ordre.filter((r) => r === "generateur")).toHaveLength(2);
+    expect(h.ordre.filter((r) => r === "verification-web")).toHaveLength(1);
+    expect(sortieFinale()["outputJsonRaw"]).toMatchObject({
+      verificationWeb: { statut: "complete", texteReecrit: true },
+    });
   });
 });

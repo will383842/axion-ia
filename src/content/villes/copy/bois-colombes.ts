@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOIS_COLOMBES_COPY: VilleCopy = {
   pitchFr:
-    "Bois-Colombes (92), commune résidentielle et tertiaire des Hauts-de-Seine, abrite sièges sociaux, services financiers et numériques, professions libérales et commerces de proximité, à deux pas de La Défense. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME locales, les ETI en complément.",
+    "Bois-Colombes (92), commune résidentielle et tertiaire des Hauts-de-Seine, abrite sièges sociaux, services financiers et numériques, professions libérales et commerces de proximité, à deux pas de La Défense. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME locales.",
   pitchEn:
-    "Bois-Colombes (92), commune résidentielle et tertiaire des Hauts-de-Seine, abrite sièges sociaux, services financiers et numériques, professions libérales et commerces de proximité, à deux pas de La Défense. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME locales, les ETI en complément.",
+    "Bois-Colombes (92), commune résidentielle et tertiaire des Hauts-de-Seine, abrite sièges sociaux, services financiers et numériques, professions libérales et commerces de proximité, à deux pas de La Défense. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME locales.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bois-Colombes et dans tout l'ouest francilien. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services financiers, agences numériques, professions libérales, commerces et services de proximité — puis les ETI et sièges en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bois-Colombes et dans tout l'ouest francilien. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services financiers, agences numériques, professions libérales, commerces et services de proximité. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bois-Colombes et dans tout l'ouest francilien. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services financiers, agences numériques, professions libérales, commerces et services de proximité — puis les ETI et sièges en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bois-Colombes et dans tout l'ouest francilien. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services financiers, agences numériques, professions libérales, commerces et services de proximité. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "tertiaire, services & proximité 92",
   ecosystemFr:
     "Bois-Colombes combine fonctions tertiaires (sièges, services financiers, numérique) et économie résidentielle de proximité, portée par la proximité de La Défense et de Paris. Le tissu est dominé par les TPE/PME de services et les professions libérales.",
@@ -230,7 +230,7 @@ export const BOIS_COLOMBES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bois-Colombes et dans le 92 ?",
-      a: "Oui, Axion-IA.com se déplace sur site à Bois-Colombes, Courbevoie, Asnières, La Défense et dans tout l'ouest francilien. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      a: "Oui, Axion-IA.com se déplace sur site à Bois-Colombes, Courbevoie, Asnières, La Défense et dans tout l'ouest francilien. Nous accompagnons en priorité les TPE et PME.",
     },
     {
       q: "Travaillez-vous avec les cabinets de conseil et services financiers ?",

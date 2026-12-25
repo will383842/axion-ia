@@ -33,6 +33,10 @@ import {
   lireFichesEquipeALier,
   lirePageEquipeDeLApporteur,
 } from "@/features/apporteurs-reseau/page-equipe-console";
+import { BlocSyncCrm } from "@/components/admin/apporteurs/fiche/BlocSyncCrm";
+import { lireSuiviReseau, type SuiviReseau } from "@/server/crm-sync/suivi-reseau";
+import { LienCrm } from "@/components/admin/apporteurs/fiche/LienCrm";
+import { lireLienCrm } from "@/server/crm-sync/lien-crm";
 import { BlocRendezVousCalendly } from "@/components/admin/apporteurs/fiche/BlocRendezVousCalendly";
 import { lireRendezVousCalendlyDeLaFiche } from "@/features/apporteurs-reseau/rendez-vous-calendly-de-la-fiche";
 import { DocumentsRemis } from "@/components/admin/apporteurs/fiche/DocumentsRemis";
@@ -113,6 +117,7 @@ import { EtatKbis } from "@/components/admin/apporteurs/fiche/EtatKbis";
 import { lireAvenantPourLaConsole } from "@/features/apporteurs-reseau/avenant/console";
 import { VERSION_AVENANT_CIBLE } from "@/features/apporteurs-reseau/avenant/console-texte";
 import { dateEffetAvenant } from "@/features/apporteurs-reseau/regle-attribution";
+import { libelleVersionFiche } from "@/features/apporteurs-reseau/avenant/libelle-version-fiche";
 import {
   lireReservations,
   suitLaRegleRendezVous,
@@ -329,11 +334,16 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       ? null
       : `${base}/${d.id}/pieces/${pieceId}`;
 
-  // En-tête (toujours lu) : SIREN, retrait, photo.
-  const [retireAt, siret, photo] = await Promise.all([
+  // En-tête (toujours lu) : SIREN, retrait, photo. Avec eux, le suivi CRM (fiche CRM6) et le lien, pour un
+  // contrat signé ou terminé et sur le seul onglet qui les montre. `null` si le canal ou le lien est éteint.
+  const montreCrm =
+    (d.statut === "signe" || d.statut === "resilie") && onglet === (v10 ? "dossier" : "reseau");
+  const [retireAt, siret, photo, suiviCrm, lienCrm] = await Promise.all([
     retraitDe(d.id),
     siretDe(d.id),
     peutPhoto ? lirePhotoCourante(d.id).catch(() => null) : Promise.resolve(null),
+    montreCrm ? lireSuiviReseau(d.id) : Promise.resolve(null),
+    montreCrm ? lireLienCrm(d.id) : Promise.resolve(null),
   ]);
   // Dernière connexion (en-tête) : lue seulement pour qui a le droit. Jamais d'exception.
   const resumeCnx = voitConnexions ? await resumeConnexions(d.id) : null;
@@ -377,6 +387,8 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         role: acces.role,
         lienDe,
         parrainage: v10 ? { base, adminPrefix } : null,
+        suiviCrm,
+        lienCrm,
       });
       break;
     case "contrat":
@@ -452,7 +464,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       break;
     }
     case "reseau":
-      contenu = await OngletReseau({ fiche, base, adminPrefix });
+      contenu = await OngletReseau({ fiche, base, adminPrefix, suiviCrm, lienCrm });
       break;
     case "fin":
       contenu = await OngletFin({
@@ -595,6 +607,8 @@ async function OngletDossier({
   role,
   lienDe,
   parrainage,
+  suiviCrm,
+  lienCrm,
 }: {
   fiche: Fiche;
   baseEmails: string;
@@ -606,6 +620,8 @@ async function OngletDossier({
   lienDe: (type: string, pieceId: string) => string | null;
   /** IMP-19 (console V10) : la carte « Parrainage et note », ex-onglet « Réseau ». Null = absente. */
   parrainage: { base: string; adminPrefix: string } | null;
+  suiviCrm: SuiviReseau | null;
+  lienCrm: string | null;
 }) {
   const { dossier: d } = fiche;
   const aVerifier = d.statut === "a_verifier";
@@ -787,6 +803,8 @@ async function OngletDossier({
             fiche={fiche}
             base={parrainage.base}
             adminPrefix={parrainage.adminPrefix}
+            suiviCrm={suiviCrm}
+            lienCrm={lienCrm}
           />
         ) : null}
       </div>
@@ -833,14 +851,24 @@ async function OngletContrat({
     typeof fiche.signature?.["version"] === "string" ? fiche.signature["version"] : null;
   const statutAvenant = avenant?.ligne?.statut ?? null;
   const effetAvenant = dateEffetAvenant(avenant?.ligne ?? null);
-  const libelleVersionSignee =
-    versionSignee === null
-      ? null
-      : statutAvenant === "enregistre" && effetAvenant
-        ? `Contrat ${versionSignee} → ${VERSION_AVENANT_CIBLE} (avenant du ${jour(effetAvenant)})`
-        : statutAvenant === "accepte"
-          ? `Contrat ${versionSignee} (avenant ${VERSION_AVENANT_CIBLE} accepté, à enregistrer)`
-          : `Contrat ${versionSignee}`;
+  // La version que la DERNIÈRE ligne met en place (avenant n° 2 : « 2.11 ») ; sans ligne : la cible du n° 1.
+  const cibleAvenant = avenant?.ligne?.versionCible ?? VERSION_AVENANT_CIBLE;
+  const libelleVersionSignee = libelleVersionFiche({
+    versionSignee,
+    ligne: avenant?.ligne ?? null,
+    effetLigne: statutAvenant === "enregistre" ? effetAvenant : null,
+    precedent: avenant?.precedentEnregistre
+      ? {
+          versionCible: avenant.precedentEnregistre.versionCible,
+          effet: dateEffetAvenant({
+            statut: "enregistre",
+            enregistreAt: avenant.precedentEnregistre.enregistreAt,
+          }),
+        }
+      : null,
+    jour,
+    cibleParDefaut: cibleAvenant,
+  });
   const lienEspace = d.statut === "a_verifier" || d.statut === "signe";
   // Un dossier fermé (refusé, terminé) ou une fiche retirée du réseau n'envoie plus rien :
   // `preparerLien` le refuse côté serveur, et le bloc le DIT au lieu de montrer un bouton.
@@ -912,8 +940,11 @@ async function OngletContrat({
       </AdminCard>
 
       <AdminCard as="section">
-        <h2 className="mb-[var(--space-admin-2)] font-semibold">Avenant 2.8</h2>
+        <h2 className="mb-[var(--space-admin-2)] font-semibold">
+          {avenant?.aProposer !== undefined ? "Avenants du contrat" : "Avenant 2.8"}
+        </h2>
         <BlocAvenant
+          {...(avenant?.aProposer !== undefined ? { aProposer: avenant.aProposer } : {})}
           apporteurId={d.id}
           eligibilite={avenant?.eligibilite ?? false}
           versionSignee={avenant?.versionSignee ?? null}
@@ -929,6 +960,11 @@ async function OngletContrat({
                     : null,
                   aPreuve: avenant.ligne.aPreuve,
                   pdfHref: avenant.ligne.pdfCle ? `${base}/${d.id}/avenant/pdf` : null,
+                  ...(avenant.aProposer !== undefined ||
+                  avenant.ligne.versionCible === "2.11" ||
+                  avenant.ligne.versionCible === "2.12"
+                    ? { versionCible: avenant.ligne.versionCible }
+                    : {}),
                 }
               : null
           }
@@ -1321,10 +1357,14 @@ async function OngletReseau({
   fiche,
   base,
   adminPrefix,
+  suiviCrm,
+  lienCrm,
 }: {
   fiche: Fiche;
   base: string;
   adminPrefix: string;
+  suiviCrm: SuiviReseau | null;
+  lienCrm: string | null;
 }) {
   const solde = await lireSoldeNegatif(fiche.dossier.id);
   return (
@@ -1360,6 +1400,8 @@ async function OngletReseau({
           parrainsPossibles={fiche.parrainsPossibles}
           note={fiche.noteInterne}
         />
+        <BlocSyncCrm suivi={suiviCrm} />
+        <LienCrm href={lienCrm} />
       </AdminCard>
       <CumulVigilance v={fiche.vigilance} />
       {solde ? <SoldeNegatifFiche s={solde} /> : null}
@@ -1477,10 +1519,14 @@ function CarteParrainage({
   fiche,
   base,
   adminPrefix,
+  suiviCrm,
+  lienCrm,
 }: {
   fiche: Fiche;
   base: string;
   adminPrefix: string;
+  suiviCrm: SuiviReseau | null;
+  lienCrm: string | null;
 }) {
   return (
     <AdminCard as="section">
@@ -1514,6 +1560,8 @@ function CarteParrainage({
         parrainsPossibles={fiche.parrainsPossibles}
         note={fiche.noteInterne}
       />
+      <BlocSyncCrm suivi={suiviCrm} />
+      <LienCrm href={lienCrm} />
     </AdminCard>
   );
 }

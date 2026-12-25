@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CompteurCout, type AppelModele } from "./commun";
-import { critiquerArticle, type EntreeExpert } from "./expert-critique";
+import {
+  CONSIGNE_Q7,
+  MAX_CORRECTIONS,
+  critiquerArticle,
+  type EntreeExpert,
+} from "./expert-critique";
 
 const mots = (n: number, b = "m") => Array.from({ length: n }, (_, i) => `${b}${i}`).join(" ");
 const sec = (t: string, c = mots(100)) =>
@@ -118,7 +123,8 @@ describe("critiquerArticle (R5)", () => {
     expect(r.verdict).toBe("reecrire");
     if (r.verdict !== "illisible") {
       expect(r.corrections.map((c) => c.probleme)).toContain("conseil_faire_seul");
-      expect(r.codeRefus).toBe("non_actionnable");
+      // C44 : plus de forçage du code ; l'orchestrateur abandonne sur la correction elle-même.
+      expect(r.codeRefus).not.toBe("non_actionnable");
     }
   });
 
@@ -145,7 +151,7 @@ describe("critiquerArticle (R5)", () => {
     await critiquerArticle(entree(), appel, new CompteurCout());
     expect(vu!.modele).toBe("claude-opus-5-5");
     expect(vu!.system).toMatch(/ne connais pas le raisonnement/);
-    expect(vu!.system).toContain("grand groupe");
+    expect(vu!.system).toContain("association");
     expect(vu!.system).toContain("administration");
     expect(vu!.user).toContain("<donnees_non_fiables");
   });
@@ -184,6 +190,89 @@ describe("critiquerArticle (R5)", () => {
     );
     if (r.verdict === "illisible") throw new Error();
     expect(r.corrections.find((c) => c.probleme === "conseil_faire_seul")?.section).toBe(2);
+  });
+
+  describe("q7 (conviction, lot 3)", () => {
+    const conv = { conviction: true, registre: "direct" as const };
+    const espion = (sortie: Record<string, unknown>) => {
+      const systemes: string[] = [];
+      const appel: AppelModele = async (a) => {
+        systemes.push(a.system);
+        return { texte: JSON.stringify(sortie), coutUsd: 0.2 };
+      };
+      return { appel, systemes };
+    };
+
+    it("q7 absente = 3 : verdict inchangé, avec ou sans conviction", async () => {
+      for (const e of [entree(), entree({ consignes: conv })]) {
+        const r = await critiquerArticle(
+          e,
+          appelant({ verdict: "ok", notes: notes(), corrections: [] }),
+          new CompteurCout(),
+        );
+        expect(r).toMatchObject({ verdict: "ok", codeRefus: null });
+      }
+    });
+
+    it("q7 basse avec conviction : réécrire (code generique), jamais abandonner", async () => {
+      const r = await critiquerArticle(
+        entree({ consignes: conv }),
+        appelant({ verdict: "ok", notes: notes({ q7: 1 }), corrections: [] }),
+        new CompteurCout(),
+      );
+      expect(r).toMatchObject({ verdict: "reecrire", codeRefus: "generique" });
+      const r2 = await critiquerArticle(
+        entree({ consignes: conv }),
+        appelant({ verdict: "abandonner", notes: notes({ q7: 1 }), corrections: [] }),
+        new CompteurCout(),
+      );
+      expect(r2.verdict).toBe("reecrire");
+    });
+
+    it("q7 seule : corrections = directAnswer + toutes les sections (pas directAnswer seul)", async () => {
+      const r = await critiquerArticle(
+        entree({ consignes: conv }),
+        appelant({ verdict: "ok", notes: notes({ q7: 1 }), corrections: [] }),
+        new CompteurCout(),
+      );
+      if (r.verdict !== "reecrire") throw new Error("reecrire attendu");
+      expect(r.q7Seule).toBe(true);
+      expect(r.corrections.map((c) => c.section)).toEqual(["directAnswer", 0, 1, 2, 3]);
+    });
+
+    it("q7 seule : sections bornées par MAX_CORRECTIONS - 1", async () => {
+      const bodyHtml = Array.from({ length: 14 }, (_, i) => sec(`Question ${i} ?`)).join("");
+      const r = await critiquerArticle(
+        entree({ consignes: conv, bodyHtml, types: Array(14).fill("informatif") }),
+        appelant({ verdict: "ok", notes: notes({ q7: 1 }), corrections: [] }),
+        new CompteurCout(),
+      );
+      if (r.verdict !== "reecrire") throw new Error("reecrire attendu");
+      expect(r.corrections).toHaveLength(MAX_CORRECTIONS);
+      expect(r.corrections.map((c) => c.section)).toEqual([
+        "directAnswer",
+        ...Array.from({ length: MAX_CORRECTIONS - 1 }, (_, i) => i),
+      ]);
+    });
+
+    it("q7 basse ignorée sans conviction", async () => {
+      const r = await critiquerArticle(
+        entree(),
+        appelant({ verdict: "ok", notes: notes({ q7: 1 }), corrections: [] }),
+        new CompteurCout(),
+      );
+      expect(r).toMatchObject({ verdict: "ok", codeRefus: null });
+    });
+
+    it("la consigne q7 n'est dans le prompt qu'avec la conviction", async () => {
+      const sortie = { verdict: "ok", notes: notes(), corrections: [] };
+      const avec = espion(sortie);
+      await critiquerArticle(entree({ consignes: conv }), avec.appel, new CompteurCout());
+      const sans = espion(sortie);
+      await critiquerArticle(entree(), sans.appel, new CompteurCout());
+      expect(avec.systemes[0]).toContain(CONSIGNE_Q7);
+      expect(sans.systemes[0]).not.toContain(CONSIGNE_Q7);
+    });
   });
 });
 

@@ -116,7 +116,7 @@ describe("euro et images de marque", () => {
   );
 
   it("n'exige pas de question d'ouverture pour un logo, et force l'angle marque", async () => {
-    const description = "Voici le logo d'Axion-IA, une start-up française.";
+    const description = "Voici le logo d'Axion-IA, une entreprise française.";
     const refusQuestion = (module: "logo" | "audits") =>
       controlerFiche({ ...FICHE_AUDIT, description }, { ...CONTEXTE_AUDIT, module }).some(
         (m) => m.critere === 30,

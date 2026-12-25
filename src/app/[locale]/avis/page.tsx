@@ -19,6 +19,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { PenLine, Star, MapPin, ShieldCheck, BadgeCheck, Scale } from "lucide-react";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
@@ -162,6 +163,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!hasLocale(routing.locales, locale)) return {};
   const sp = await searchParams;
   const { hasActiveFilter } = toFilters(sp);
+  // Aucun avis affiché : la page répond 200 mais n'est pas indexée (absente des sitemaps).
+  const aucunAvis = !(await avisPublies());
+  if (await pageNouvelle("avis", locale)) {
+    const { metaHub2027 } = await import("./_v2027/meta-2027");
+    const m = await metaHub2027(hasActiveFilter);
+    return avecApercu("avis", aucunAvis ? { ...m, robots: { index: false, follow: true } } : m);
+  }
   const meta = await buildProductMetadata({
     locale,
     path: "/avis",
@@ -171,20 +179,23 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     alternates: { fr: "/avis", en: "/avis" },
   });
   // Faceted-nav : les combinaisons de filtres sont noindex + canonical vers /avis.
-  if (hasActiveFilter) {
+  if (hasActiveFilter || aucunAvis) {
     return { ...meta, robots: { index: false, follow: true } };
   }
   return meta;
 }
 
 export default async function AvisHubPage({ params, searchParams }: Props) {
-  // Règle automatique (src/content/preuves-sociales.ts) : 404 tant qu'aucun avis
-  // n'est publié. Le 404 est mis en cache ISR (revalidate) puis régénéré : la
-  // page revient seule au premier avis publié, sans redéploiement.
-  if (!(await avisPublies())) notFound();
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Règle automatique (src/content/preuves-sociales.ts) : tant qu'aucun avis n'est
+  // affiché, la page répond 200 avec un état vide (aucune 404 sur le site). Rendue en
+  // ISR (revalidate), elle affiche les avis seule dès qu'ils sont publiés.
+  if (!(await avisPublies())) {
+    const { CorpsHubVide2027 } = await import("./_v2027/CorpsHubVide");
+    return <CorpsHubVide2027 />;
+  }
   const sp = await searchParams;
   const { filters } = toFilters(sp);
 
@@ -203,6 +214,32 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
   const agg = noteGlobaleAffichable(aggBrut);
   const totalPages = Math.max(1, Math.ceil(reviews.total / reviews.pageSize));
   const orgAgg = orgAggregateJsonLd(agg);
+
+  if (await pageNouvelle("avis", locale)) {
+    const { CorpsHub2027 } = await import("./_v2027/CorpsHub");
+    const facettes = (liste: typeof serviceFacets) =>
+      liste.filter((f) => f.count >= FACET_MIN_COUNT).map((f) => ({ key: f.key, count: f.count }));
+    return (
+      <CorpsHub2027
+        avis={reviews.items}
+        total={reviews.total}
+        totalPublies={aggBrut?.reviewCount ?? reviews.total}
+        page={reviews.page}
+        pages={totalPages}
+        agg={agg}
+        services={facettes(serviceFacets.filter((f) => isOffre(f.key)))}
+        secteurs={facettes(sectorFacets.filter((f) => isClientSectorSlug(f.key)))}
+        villes={facettes(cityFacets).slice(0, 24)}
+        departements={facettes(deptFacets).slice(0, 24)}
+        filtres={{
+          ...(sp.note ? { note: sp.note } : {}),
+          ...(sp.service ? { service: sp.service } : {}),
+          ...(sp.secteur ? { secteur: sp.secteur } : {}),
+          ...(sp.q ? { q: sp.q } : {}),
+        }}
+      />
+    );
+  }
 
   const collectionJsonLd = buildCollectionPageJsonLd({
     locale,
@@ -561,7 +598,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
           tone="canvas"
           eyebrow="Organisme de formation"
           title="Une expertise IA"
-          titleEm="certifiée & finançable"
+          titleEm="finançable"
           description="Axion-IA.com est un organisme de formation engagé dans une démarche qualité. Selon votre situation, nos formations peuvent faire l'objet d'une prise en charge."
         >
           <div className="grid items-start gap-6 lg:grid-cols-2">

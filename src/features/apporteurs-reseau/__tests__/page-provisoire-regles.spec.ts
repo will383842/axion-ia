@@ -3,18 +3,21 @@ import { motsInterdits } from "@/lib/equipe/garde-independance";
 import { PHOTO_OBLIGATOIRE_POUR_PUBLIER } from "../page-equipe-regles";
 import {
   AVATAR_AUTORISE_EN_PROVISOIRE,
-  DUREE_MAX_PROVISOIRE_JOURS,
   etatPublic,
-  finMaxProvisoire,
   gabaritProvisoire,
   lieuAffiche,
   peutCreerProvisoire,
+  prenomAvecMajuscule,
   photoExigeePourPublier,
+  STATUTS_PARCOURS_PROVISOIRE,
   type DossierPourProvisoire,
 } from "../page-provisoire-regles";
 
 const OK: DossierPourProvisoire = {
   statut: "signe",
+  contresigne: true,
+  dossierEfface: false,
+  departementDeduit: "38",
   preavisOuvert: false,
   ficheExistante: false,
   interrupteurAllume: true,
@@ -41,12 +44,14 @@ describe("peutCreerProvisoire", () => {
     ["contrat résilié", { statut: "resilie" }, "contrat_non_signe"],
     ["préavis ouvert", { preavisOuvert: true }, "preavis_ouvert"],
     ["fiche déjà là", { ficheExistante: true }, "fiche_existante"],
-    ["sans accord (D19)", { accord: null }, "sans_accord"],
+    ["signé mais non contresigné", { contresigne: false }, "contrat_non_signe"],
+    ["dossier effacé", { dossierEfface: true }, "dossier_efface"],
     [
-      "accord sans date",
-      { accord: { accordAt: null, retireAt: null, departementCode: "38" } },
-      "sans_accord",
+      "sans accord ni département déduit",
+      { accord: null, departementDeduit: null },
+      "sans_departement",
     ],
+    ["département déduit invalide", { accord: null, departementDeduit: "ZZ" }, "sans_departement"],
     [
       "accord retiré",
       { accord: { accordAt: EN_LIGNE, retireAt: MAINTENANT, departementCode: "38" } },
@@ -54,12 +59,18 @@ describe("peutCreerProvisoire", () => {
     ],
     [
       "sans département",
-      { accord: { accordAt: EN_LIGNE, retireAt: null, departementCode: null } },
+      {
+        accord: { accordAt: EN_LIGNE, retireAt: null, departementCode: null },
+        departementDeduit: null,
+      },
       "sans_departement",
     ],
     [
       "département invalide",
-      { accord: { accordAt: EN_LIGNE, retireAt: null, departementCode: "ZZ" } },
+      {
+        accord: { accordAt: EN_LIGNE, retireAt: null, departementCode: "ZZ" },
+        departementDeduit: null,
+      },
       "sans_departement",
     ],
   ] as const)("refuse : %s", (_n, patch, motif) => {
@@ -67,6 +78,17 @@ describe("peutCreerProvisoire", () => {
       ok: false,
       motif,
     });
+  });
+  it("sans accord, avec un département déduit : la page est permise (pas d'accord n'est pas un retrait)", () => {
+    expect(peutCreerProvisoire({ ...OK, accord: null })).toEqual({ ok: true });
+  });
+  it("un retrait EXPLICITE l'emporte, même avec un département déduit", () => {
+    expect(
+      peutCreerProvisoire({
+        ...OK,
+        accord: { accordAt: null, retireAt: MAINTENANT, departementCode: null },
+      }),
+    ).toEqual({ ok: false, motif: "accord_retire" });
   });
   it("accepte la Corse et l'outre-mer", () => {
     for (const code of ["2A", "2B", "971"])
@@ -85,33 +107,31 @@ describe("etatPublic", () => {
     );
   });
   it("provisoire visible pendant tout le parcours de « Ma page »", () => {
-    for (const status of ["provisoire", "en_apercu", "en_preparation", "a_valider"])
+    for (const status of ["provisoire", "en_apercu", "en_preparation", "a_valider", "brouillon"])
       expect(etatPublic({ ...base, status }, ctx)).toBe("provisoire");
   });
-  it("invisible sans mise en ligne, brouillon, retire, effacement, dossier non signé", () => {
+  it("invisible sans mise en ligne, retire, effacement, dossier non signé", () => {
     expect(etatPublic({ ...base, provisoireEnLigneAt: null }, ctx)).toBe("invisible");
     expect(etatPublic(base, { ...ctx, accordRetireAt: ctx.maintenant })).toBe("invisible");
     expect(etatPublic(base, { ...ctx, preavisOuvert: true })).toBe("invisible");
-    expect(etatPublic({ ...base, status: "brouillon" }, ctx)).toBe("invisible");
+    // Brouillon : la page générique reste en ligne si `provisoireEnLigneAt` est posé (D), sinon invisible.
+    expect(etatPublic({ ...base, status: "brouillon", provisoireEnLigneAt: null }, ctx)).toBe(
+      "invisible",
+    );
+    expect(etatPublic(base, { ...ctx, refusActif: true })).toBe("invisible");
+    expect(etatPublic(base, { ...ctx, dossierEssai: true })).toBe("invisible");
     expect(etatPublic({ ...base, status: "retire" }, ctx)).toBe("invisible");
     expect(etatPublic({ ...base, erasureRequestedAt: MAINTENANT }, ctx)).toBe("invisible");
     expect(etatPublic(base, { ...ctx, dossierSigne: false })).toBe("invisible");
   });
-  it("D8 : 90 jours, pas un de plus", () => {
-    const limite = finMaxProvisoire(EN_LIGNE);
-    expect(limite.getTime() - EN_LIGNE.getTime()).toBe(DUREE_MAX_PROVISOIRE_JOURS * 86_400_000);
-    expect(etatPublic(base, { dossierSigne: true, maintenant: limite })).toBe("provisoire");
-    expect(
-      etatPublic(base, { dossierSigne: true, maintenant: new Date(limite.getTime() + 1) }),
-    ).toBe("invisible");
+  it("plus de limite de durée : visible au bout de deux ans, sans accord enregistré", () => {
+    const tard = new Date(EN_LIGNE.getTime() + 2 * 365 * 86_400_000);
+    expect(etatPublic(base, { dossierSigne: true, maintenant: tard, accordRetireAt: null })).toBe(
+      "provisoire",
+    );
   });
-  it("une page publiée n'est jamais soumise aux 90 jours", () => {
-    expect(
-      etatPublic(
-        { ...base, status: "publie", provisoireEnLigneAt: null },
-        { dossierSigne: true, maintenant: new Date("2030-01-01") },
-      ),
-    ).toBe("publie");
+  it("un accord retiré masque toujours la page", () => {
+    expect(etatPublic(base, { ...ctx, accordRetireAt: MAINTENANT })).toBe("invisible");
   });
 });
 
@@ -141,11 +161,22 @@ describe("gabaritProvisoire", () => {
   it("afficherVille sans ville connue : retombe sur le département", () => {
     expect(lieuAffiche({ ...dep, ville: null, afficherVille: true })).toBe("Haute-Savoie");
   });
+  it("la page générique porte « Collaborateur d'Axion-IA.com », jamais « apporteur » ni la ville", () => {
+    const g = gabaritProvisoire(dep, { signeAt });
+    expect(g.role).toBe("Collaborateur d'Axion-IA.com");
+    expect(JSON.stringify(g)).not.toMatch(/apporteur/i);
+  });
   it("noindex, version du gabarit, date d'arrivée réelle", () => {
     const g = gabaritProvisoire(dep, { signeAt });
     expect(g.robots).toBe("noindex, follow");
     expect(g.gabarit).toBe("provisoire-v1");
-    expect(g.blocs[0]).toEqual({ id: "arrivee", texte: "Arrivé(e) en décembre 2026." });
+    expect(g.blocs[0]).toEqual({
+      id: "arrivee",
+      texte: "Dans l'équipe Axion-IA.com depuis décembre 2026.",
+    });
+    // Plus d'écriture à parenthèses, et la description dit à qui écrire.
+    expect(g.blocs[0]?.texte).not.toContain("(e)");
+    expect(g.description).toContain("Écrivez à Camille depuis cette page");
   });
   it("blocs facultatifs seulement s'ils reposent sur des données réelles", () => {
     expect(gabaritProvisoire(dep, { signeAt }).blocs.map((b) => b.id)).toEqual(["arrivee"]);
@@ -171,4 +202,27 @@ describe("gabaritProvisoire", () => {
     expect(g.titre).toBe("Camille · Axion-IA.com");
     expect(g.h1).toBe("Camille");
   });
+});
+
+describe("remplacement : la page finale prend la place de la page générique", () => {
+  const base = { status: "provisoire", provisoireEnLigneAt: EN_LIGNE, erasureRequestedAt: null };
+  it("« publie » n'est jamais un statut de parcours de la générique : un seul état à la fois", () => {
+    expect(STATUTS_PARCOURS_PROVISOIRE.has("publie")).toBe(false);
+    expect(
+      etatPublic({ ...base, status: "publie", provisoireEnLigneAt: EN_LIGNE }, ctxVisible),
+    ).toBe("publie");
+    expect(etatPublic(base, ctxVisible)).toBe("provisoire");
+  });
+});
+const ctxVisible = { dossierSigne: true, maintenant: MAINTENANT };
+
+describe("prenomAvecMajuscule", () => {
+  it.each([
+    ["pierre", "Pierre"],
+    ["JEAN-MARC", "Jean-Marc"],
+    ["marie claire", "Marie Claire"],
+    ["Pierre", "Pierre"],
+    ["JeanMarc", "JeanMarc"],
+    ["éloïse", "Éloïse"],
+  ])("%s → %s", (a, b) => expect(prenomAvecMajuscule(a)).toBe(b));
 });

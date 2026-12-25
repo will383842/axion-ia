@@ -18,6 +18,7 @@ vi.mock("@/features/admin-job-applications/reply-actions", () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 import { ComposerReponse } from "../ComposerReponse";
+import { MOTIF_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -68,6 +69,21 @@ describe("ComposerReponse — rebond", () => {
     await envoyerPuisSonder("failed", "délai dépassé");
     expect(screen.getByRole("button", { name: "Réessayer" })).toBeTruthy();
   });
+
+  it("W1-S3 : `failed` en issue inconnue propose « Marquer comme envoyée »", async () => {
+    await envoyerPuisSonder("failed", MOTIF_ISSUE_INCONNUE);
+    expect(screen.getByRole("button", { name: "Marquer comme envoyée" })).toBeTruthy();
+  });
+
+  it("W1-S3 : `failed` sans issue inconnue (rien n'est parti) ne le propose pas", async () => {
+    await envoyerPuisSonder("failed", "délai dépassé");
+    expect(screen.queryByRole("button", { name: "Marquer comme envoyée" })).toBeNull();
+  });
+
+  it("W1-S3 : un rebond ne propose pas « Marquer comme envoyée »", async () => {
+    await envoyerPuisSonder("bounced", "550 rejeté");
+    expect(screen.queryByRole("button", { name: "Marquer comme envoyée" })).toBeNull();
+  });
 });
 
 describe("ComposerReponse — après un envoi réussi", () => {
@@ -111,6 +127,14 @@ describe("ComposerReponse — rejeu refusé par le serveur", () => {
   it("🔴 A6 : `deja_envoyee` : « Envoyé », sans « Réessayer »", async () => {
     await rejouerApres("deja_envoyee", "sent");
     expect(screen.getByText(/Envoyé/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Réessayer" })).toBeNull();
+  });
+
+  it("🔴 `verification_requise` : la case à cocher s'affiche avant tout renvoi", async () => {
+    await rejouerApres("verification_requise", "failed");
+    expect(screen.getByRole("checkbox")).toBeTruthy();
+    const renvoyer = screen.getByRole("button", { name: "Réessayer l'envoi" });
+    expect((renvoyer as HTMLButtonElement).disabled).toBe(true);
     expect(screen.queryByRole("button", { name: "Réessayer" })).toBeNull();
   });
 

@@ -236,6 +236,44 @@ describe("assemblage de « Mes commissions »", () => {
     expect(v.montants!.htCents).toBe(50_000);
   });
 
+  describe("présentation dont l'appel d'origine est en examen ou non retenu", () => {
+    const e = new Date("2026-11-18T09:00:00Z");
+    const num = "AXI-APP-2026-0014";
+    const facturee = (o: Partial<CommissionLue>) =>
+      lig({ autofactureNumero: num, autofactureAttenteMotif: null, autofactureEmiseAt: e, ...o });
+    const libre = facturee({ id: "a", presentationId: "p2", montantCents: 50_000 });
+    const examen = facturee({ id: "b", presentationId: "p1", montantCents: 20_000 });
+
+    it("la ligne n'est pas comptée « à virer » : même chemin que le litige", () => {
+      const litige = vue([libre, { ...examen, litigeDepuis: e }]).virements;
+      const suspendu = vue([libre, examen], { presentationsSuspendues: new Set(["p1"]) }).virements;
+      expect(suspendu).toEqual(litige);
+      expect(suspendu[0]!.montants!.htCents).toBe(50_000);
+    });
+    it("une pièce dont toutes les lignes sont en examen n'affiche aucun virement", () => {
+      expect(vue([examen], { presentationsSuspendues: new Set(["p1"]) }).virements).toEqual([]);
+    });
+    it("sans examen (absent ou vide) : résultat strictement identique à avant", () => {
+      const avant = vue([libre, examen]);
+      expect(avant.virements[0]!.montants!.htCents).toBe(70_000);
+      expect(vue([libre, examen], { presentationsSuspendues: new Set() })).toEqual(avant);
+      expect(vue([libre, examen], { presentationsSuspendues: new Set(["autre"]) })).toEqual(avant);
+    });
+    it("la raison n'est jamais dite : la vue des lignes est la même, avec ou sans examen", () => {
+      const avec = vue([libre, examen], { presentationsSuspendues: new Set(["p1"]) });
+      const sans = vue([libre, examen]);
+      expect(avec.entreprises).toEqual(sans.entreprises);
+      expect(avec.horsEntreprise).toEqual(sans.horsEntreprise);
+      expect(avec.pieces).toEqual(sans.pieces);
+      expect(JSON.stringify(avec)).not.toMatch(/examen|non retenu|appel/i);
+    });
+    it("une prime sans présentation reste à virer", () => {
+      const prime = facturee({ id: "c", presentationId: null, presentationApporteurId: null });
+      const v = vue([prime], { presentationsSuspendues: new Set(["p1"]) }).virements;
+      expect(v).toHaveLength(1);
+    });
+  });
+
   it("pièces : factures et avoirs, une fois chacun", () => {
     const v = vue([
       lig({

@@ -1,0 +1,221 @@
+/*
+ * Widget embarquable des offres d'emploi v2027 (iframe sur un site tiers) : fond de page transparent, deux thèmes
+ * (clair, sombre), deux variantes (liste compacte, cartes). Feuille STATIQUE, sous `.p27`, jetons de globals.css, aucun
+ * hex, aucun rgba. Chargée après `carrieres.css` (vignettes de métier). Cibles ≥ 44 px ; aucun débordement à 280 px.
+ */
+.p27[data-page="carrieres-widget"] {
+  background: transparent;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.p27 .cwi-coque {
+  padding: 10px 14px 16px 10px;
+}
+.p27 .cwi {
+  --cwi-fond: var(--color-paper);
+  --cwi-texte: var(--color-fg);
+  --cwi-doux: var(--color-fg-muted);
+  --cwi-carte: var(--color-bg);
+  --cwi-trait: var(--color-border);
+  --cwi-accent: var(--color-terracotta);
+  --cwi-accent-texte: var(--color-paper);
+  --cwi-ombre: var(--color-terracotta);
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--cwi-trait);
+  border-radius: 24px;
+  background: var(--cwi-fond);
+  color: var(--cwi-texte);
+  box-shadow: 6px 7px 0 var(--cwi-ombre);
+}
+.p27 .cwi[data-theme="dark"] {
+  --cwi-fond: var(--color-mocha);
+  --cwi-texte: var(--color-mocha-fg);
+  --cwi-doux: var(--color-mocha-fg-muted);
+  --cwi-carte: var(--color-hm-mocha-tuile);
+  --cwi-trait: var(--color-border-on-mocha);
+  --cwi-accent: var(--color-pep-safran);
+  --cwi-accent-texte: var(--color-ink);
+  --cwi-ombre: var(--color-terracotta-on-mocha);
+}
+.p27 .cwi[data-theme="dark"] :focus-visible {
+  outline-color: var(--color-mocha-fg);
+}
+.p27 .cwi-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.p27 .cwi-tete a {
+  display: grid;
+  min-height: 44px;
+  align-content: center;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.15;
+}
+.p27 .cwi-tete a img {
+  display: block;
+  width: 104px;
+  height: 44px;
+  margin-bottom: 6px;
+}
+.p27 .cwi-tete a span {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--cwi-doux);
+}
+.p27 .cwi-cachet {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  transform: rotate(4deg);
+}
+.p27 .cwi-cachet b {
+  font-size: 1.375rem;
+  letter-spacing: -0.03em;
+}
+.p27 .cwi-vide {
+  margin: 0;
+  padding: 24px 8px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--cwi-doux);
+}
+.p27 .cwi-liste {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 4px 0 0;
+  list-style: none;
+}
+.p27 .cwi-liste a {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 20px;
+  gap: 12px;
+  align-items: center;
+  min-height: 64px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--cwi-trait);
+  border-radius: 18px;
+  background: var(--cwi-carte);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+.p27 .cwi-liste a:hover {
+  border-color: var(--cwi-accent);
+  transform: translateX(4px) rotate(-0.4deg);
+}
+.p27 .cwi-liste .car-vig {
+  width: 52px;
+  border-radius: 14px;
+}
+.p27 .cwi-c {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.p27 .cwi-c b {
+  font-size: 1rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.p27 .cwi-r,
+.p27 .cwi-m {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  color: var(--cwi-doux);
+}
+.p27 .cwi-r {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.p27 .cwi-m {
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  font-weight: 700;
+}
+.p27 .cwi-fl {
+  color: var(--cwi-accent);
+}
+.p27 .cwi-neuf {
+  position: absolute;
+  top: -12px;
+  right: 40px;
+  padding: 0.1rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--cwi-accent);
+  color: var(--cwi-accent-texte);
+  font-size: 0.875rem;
+  font-weight: 800;
+  transform: rotate(3deg);
+}
+/* Variante « cartes » : deux colonnes dès que l'iframe est assez large, vignette plus grande */
+@media (min-width: 560px) {
+  .p27 .cwi[data-variant="large"] .cwi-liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .cwi[data-variant="large"] .cwi-liste a {
+    grid-template-columns: 64px minmax(0, 1fr) 20px;
+    height: 100%;
+    padding: 12px 14px 12px 12px;
+    align-items: start;
+  }
+  .p27 .cwi[data-variant="large"] .car-vig {
+    width: 64px;
+    border-radius: 18px;
+  }
+  .p27 .cwi[data-variant="large"] .cwi-fl {
+    align-self: center;
+  }
+}
+.p27 .cwi-pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+.p27 .cwi-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.2rem;
+  border-radius: var(--radius-pill);
+  background: var(--cwi-accent);
+  color: var(--cwi-accent-texte);
+  font-size: 1rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+.p27 .cwi[data-theme="light"] .cwi-btn:hover {
+  background: var(--color-terracotta-deep);
+}
+.p27 .cwi-par {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--cwi-doux);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

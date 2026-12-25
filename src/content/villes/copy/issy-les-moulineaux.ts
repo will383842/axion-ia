@@ -237,7 +237,7 @@ export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit à Issy-les-Moulineaux ?",
-      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis sous 7 jours après la visite sur site.",
+      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis après la visite sur site.",
     },
     {
       q: "Quelles communes voisines d'Issy-les-Moulineaux couvrez-vous ?",
@@ -249,7 +249,7 @@ export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Issy-les-Moulineaux ?",
-      a: "Nous accompagnons en priorité les TPE et PME de la programmation informatique, des télécommunications, des sièges sociaux, de la publicité et des études de marché — secteurs très représentés dans le quartier Val de Seine. Les ETI sont également les bienvenues.",
+      a: "Nous accompagnons en priorité les TPE et PME de la programmation informatique, des télécommunications, des sièges sociaux, de la publicité et des études de marché — secteurs très représentés dans le quartier Val de Seine.",
     },
   ],
 };

@@ -6,18 +6,71 @@
  */
 
 import { extraireApports, type ApportMarque, type TypeApport } from "../apports";
-import { estExterne, liens, nettoyer, texteDe } from "../html";
+import { compterMots, estExterne, liens, nettoyer, texteDe } from "../html";
 import type { ReglagesPorte } from "../reglages";
 import type { ContenuPorte, ContextePorte, ResultatBrut } from "../types";
 
-const RE_EFFECTIF =
-  /(?<![\p{L}\d])(?!20[12]\d\s)\d{1,4}\s*(?:salari[ée]s?|collaborateurs?|employ[ée]s?)(?![\p{L}\d])/iu;
+// Nombres écrits en lettres, liste fermée : unités, dizaines, composés usuels et « -aine ».
+const NOMBRE_LETTRES =
+  "(?:(?:vingt|trente|quarante|cinquante|soixante)(?:[-\\s]+(?:et[-\\s]+)?(?:un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize))?|soixante[-\\s]+dix|quatre[-\\s]+vingts?(?:[-\\s]+(?:un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize))?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|cent|deux\\s+cents?|trois\\s+cents?|quatre\\s+cents?|cinq\\s+cents?)";
+const RE_EFFECTIF = new RegExp(
+  "(?<![\\p{L}\\d])(?!20[12]\\d\\s)\\d{1,4}\\s*(?:salari[ée]s?|collaborateurs?|employ[ée]s?)(?![\\p{L}\\d])" +
+    "|(?<![\\p{L}\\d])" +
+    NOMBRE_LETTRES +
+    "\\s+(?:salari[ée]s|collaborateurs|employ[ée]s)(?![\\p{L}\\d])" +
+    "|(?<![\\p{L}\\d])une?\\s+(?:dizaine|douzaine|quinzaine|vingtaine|trentaine|quarantaine|cinquantaine|soixantaine|centaine)\\s+(?:de\\s+|d['’])(?:salari[ée]s|collaborateurs|employ[ée]s|personnes)(?![\\p{L}\\d])",
+  "iu",
+);
 const RE_ETIQUETTE_TYPE = /\bexemple\s+type\b|\bcas\s+type\b|\bsituation\s+type\b/i;
 const RE_RESULTAT = /\d+(?:[.,]\d+)?\s*(?:%|heures?|h\b|jours?|€|euros?|minutes?)/i;
 const RE_ANNEE = /\b20[12]\d\b/;
 const RE_ANNEE_G = /\b20[12]\d\b/g;
-const RE_ANGLE =
-  /(?<![\p{L}\d])(?:ai\s*act|r[èe]glement\s+europ[ée]en|obligations?\s+de\s+l['’]employeur|droit\s+du\s+travail|cse|fiscalit[ée]|code\s+du\s+travail|calendrier\s+fran[çc]ais)(?![\p{L}\d])/iu;
+// Points propres au contexte français : liste fermée (un « employeur » seul n'en est pas un).
+const RE_ANGLE = new RegExp(
+  "(?<![\\p{L}\\d])(?:" +
+    [
+      "ai\\s*act",
+      "r[èe]glement\\s+europ[ée]en",
+      "obligations?\\s+de\\s+l['’]employeur",
+      "droit\\s+du\\s+travail",
+      "cse",
+      "fiscalit[ée]",
+      "code\\s+du\\s+travail",
+      "calendrier\\s+fran[çc]ais",
+      "r[éèe]glementation\\s+fran[çc]aise",
+      "(?:droit|l[ée]gislation|cadre\\s+juridique|loi)\\s+fran[çc]ais(?:e)?",
+      "rgpd",
+      "cnil",
+      "urssaf",
+      "tva",
+      "pme\\s+fran[çc]aises?",
+      "(?:tpe|entreprises?|employeurs?|dirigeants?)\\s+fran[çc]ai[es]+s?",
+      "march[ée]\\s+fran[çc]ais",
+      "bpifrance",
+      "france\\s+travail",
+      "opco",
+      "en\\s+euros",
+    ].join("|") +
+    ")(?![\\p{L}\\d])",
+  "iu",
+);
+
+// Critère de FORME : un point seulement nommé (« Pensez à la TVA. ») n'est pas un apport.
+export const MOTS_MIN_ANGLE = 12;
+// Une abréviation (art., M., cf.…) ne termine pas la phrase ; « etc. » suivi d'une majuscule, si.
+const RE_FIN_PHRASE =
+  /(?<=[.!?])(?<!(?<![\p{L}\d])(?:[Aa]rt|[Aa]l|[Nn]|M|Mme|[Cc]f|[Ee]x)\.)\s+(?=\p{Lu})/u;
+const phrases = (t: string): string[] => t.split(RE_FIN_PHRASE);
+// Début qui reprend la phrase précédente. « Il » impersonnel (il faut, il y a…) ne reprend rien.
+const RE_REPRISE =
+  /^(?:(?:Elles?|Ils|Celle-ci|Celui-ci|Ce texte|Cette (?:règle|loi|obligation|taxe|aide)|Ces (?:règles|obligations|textes))(?![\p{L}-])|Il(?![\p{L}'’-])(?!\s+(?:(?:ne\s+|n['’])?(?:faut|est|y\s+a|convient|suffit|reste|existe)|(?:ne\s+)?s['’]agit)(?![\p{L}])))/u;
+
+/** Phrase assez longue, ou phrase courte que la suivante reprend et développe. */
+function developpee(p: string, suivante: string | undefined): boolean {
+  if (compterMots(p) >= MOTS_MIN_ANGLE) return true;
+  if (suivante === undefined || !RE_REPRISE.test(suivante)) return false;
+  return compterMots(suivante) >= MOTS_MIN_ANGLE;
+}
 
 function hoteInterneOuSousDomaine(href: string, hotes: ReadonlyArray<string>): boolean {
   try {
@@ -30,7 +83,8 @@ function hoteInterneOuSousDomaine(href: string, hotes: ReadonlyArray<string>): b
   }
 }
 
-function verifier(
+/** `null` = apport vérifié, sinon le motif du refus. Aussi lu par `preparer-sortie.ts`. */
+export function verifierApport(
   a: ApportMarque,
   donneePropre: boolean,
   hotes: ReadonlyArray<string>,
@@ -69,8 +123,13 @@ function verifier(
       if (!RE_ANNEE.test(t)) return "chiffre sans date de la source";
       return null;
     }
-    case "C":
-      return RE_ANGLE.test(t) ? null : "angle sans point propre au contexte français";
+    case "C": {
+      if (!RE_ANGLE.test(t)) return "angle sans point propre au contexte français";
+      const ph = phrases(t);
+      return ph.some((p, i) => RE_ANGLE.test(p) && developpee(p, ph[i + 1]))
+        ? null
+        : `angle seulement nommé : une phrase d'au moins ${MOTS_MIN_ANGLE} mots doit le développer`;
+    }
     case "D":
       return donneePropre
         ? null
@@ -113,7 +172,7 @@ export function evaluerB07(c: ContenuPorte, x: ContextePorte, r: ReglagesPorte):
   const valides = new Set<TypeApport>();
   const preuves: string[] = [];
   for (const a of apports) {
-    const refus = verifier(a, x.donneeProprePresente === true, x.hotesInternes);
+    const refus = verifierApport(a, x.donneeProprePresente === true, x.hotesInternes);
     if (refus === null) {
       valides.add(a.type);
       preuves.push(`${a.type} : vérifié`);

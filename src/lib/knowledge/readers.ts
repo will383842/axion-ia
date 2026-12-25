@@ -12,7 +12,9 @@
  */
 
 import { LectureBaseIndisponibleError } from "./lecture-indisponible";
+import { altFrOuNull } from "@/lib/image-alt-fr";
 import { prisma } from "@/lib/prisma";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { isKbBackendUnifiedFor, type KbBackendTarget } from "./feature-flag";
 import { ALL_GLOSSARY_TERMS_EXTENDED } from "@/content/glossary-extension";
 import {
@@ -22,6 +24,7 @@ import {
   type ServiceSlug,
 } from "@/content/knowledge/services";
 import type { KbType, Locale, IndexationTier, Prisma } from "../../../prisma/generated/client";
+import { photoMontrable, sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
 
 /**
  * Façade uniforme pour le rendu public.
@@ -579,6 +582,11 @@ export async function listFaqsByCategory(category: string): Promise<readonly Faq
 // ARTICLE (blog)
 // ============================================================
 
+/** Sortie publique : aucune mention d'un document interne d'Axion-IA (extrait, méta, corps). */
+function nettoyer(texte: string | null | undefined): string | null {
+  return texte == null ? null : sansDocumentsInternes(texte);
+}
+
 export interface ArticleSummary {
   readonly id: string;
   readonly slug: string;
@@ -605,6 +613,9 @@ export interface ArticleSummary {
   readonly featuredImage: string | null;
   /** Alt sémantique per-locale de la miniature (Article.featuredImageAlt{Fr,En}). */
   readonly featuredImageAlt: string | null;
+  /** F122 — crédit Unsplash de la miniature (nom + page du photographe) ; absent hors photo Unsplash. */
+  readonly featuredImagePhotographerName?: string | null;
+  readonly featuredImagePhotographerUrl?: string | null;
 }
 
 /**
@@ -627,13 +638,13 @@ export async function listPublishedArticles(locale: Locale): Promise<readonly Ar
       },
       orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }],
     });
-    return legacy.map((a) => {
+    return legacy.map(sansPhotoCachee).map((a) => {
       const t = a.translations[0];
       return {
         id: a.id,
         slug: t?.slug ?? a.id,
         title: t?.title ?? "(sans titre)",
-        excerpt: t?.excerpt ?? null,
+        excerpt: nettoyer(t?.excerpt),
         publishedAt: a.publishedAt,
         // Date honnête : celle du texte (traduction), pas Article.updatedAt.
         updatedAt: t?.updatedAt ?? null,
@@ -647,7 +658,12 @@ export async function listPublishedArticles(locale: Locale): Promise<readonly Ar
         indexationTier: a.indexationTier,
         // Miniatures cartes (audit 2026-06-24) — déjà chargé via `include`.
         featuredImage: a.featuredImage ?? null,
-        featuredImageAlt: (locale === "fr" ? a.featuredImageAltFr : a.featuredImageAltEn) ?? null,
+        featuredImageAlt:
+          locale === "fr"
+            ? altFrOuNull(a.featuredImageAltFr, t?.title ?? "article")
+            : (a.featuredImageAltEn ?? null),
+        featuredImagePhotographerName: a.featuredImagePhotographerName ?? null,
+        featuredImagePhotographerUrl: a.featuredImagePhotographerUrl ?? null,
       };
     });
   }
@@ -672,7 +688,7 @@ export async function listPublishedArticles(locale: Locale): Promise<readonly Ar
       id: e.id,
       slug: t?.slug ?? e.slug,
       title: t?.title ?? "(sans titre)",
-      excerpt: t?.excerpt ?? null,
+      excerpt: nettoyer(t?.excerpt),
       publishedAt: e.publishedAt,
       updatedAt: e.updatedAt,
       readingTime: null, // V1 : pas dans KnowledgeEntry direct, à enrichir KB-16 readingTime helper
@@ -701,37 +717,39 @@ export async function findArticleBySlug(
       include: { article: true },
     });
     if (!translation || translation.article.status !== "published") return null;
+    // Une photo cachée de la banque n'est jamais rendue à la lecture.
+    const article = sansPhotoCachee(translation.article);
     return {
       id: translation.article.id,
       type: "article",
       slug: translation.slug,
       title: translation.title,
-      excerpt: translation.excerpt,
-      body: translation.body,
-      bodyText: translation.bodyText,
+      excerpt: nettoyer(translation.excerpt),
+      body: sansDocumentsInternes(translation.body),
+      bodyText: nettoyer(translation.bodyText),
       metaTitle: translation.metaTitle,
-      metaDescription: translation.metaDescription,
+      metaDescription: nettoyer(translation.metaDescription),
       locale: translation.locale,
       publishedAt: translation.article.publishedAt,
       updatedAt: translation.updatedAt,
       // P2-3 — Image hero article (Article.featuredImage DB String?).
-      featuredImage: translation.article.featuredImage ?? null,
+      featuredImage: article.featuredImage ?? null,
       // Recensement OG 2026-08-17 — la colonne que la console écrivait depuis
       // toujours et que personne ne lisait. Elle est per-locale, comme le reste
       // de la traduction. Aucune dimension connue : c'est une URL libre saisie
       // dans le formulaire, pas un asset mesuré.
-      ogImage: translation.ogImage ?? null,
+      ogImage: photoMontrable(translation.ogImage ?? null),
       // VIS-02/03/08 (audit visibilité 2026-06-05) — tier réel, snippet 0 et alt
       // hero pour que /blog/[slug] rende le bon robots + directAnswer + alt.
       indexationTier: translation.article.indexationTier,
       directAnswer: translation.article.directAnswer ?? null,
       featuredImageAlt:
-        (locale === "fr"
-          ? translation.article.featuredImageAltFr
-          : translation.article.featuredImageAltEn) ?? null,
+        locale === "fr"
+          ? altFrOuNull(article.featuredImageAltFr, translation.title)
+          : (article.featuredImageAltEn ?? null),
       // Unsplash hero (Option A 2026-06-16) — attribution CGU §6 (null = image-bank).
-      featuredImagePhotographerName: translation.article.featuredImagePhotographerName ?? null,
-      featuredImagePhotographerUrl: translation.article.featuredImagePhotographerUrl ?? null,
+      featuredImagePhotographerName: article.featuredImagePhotographerName ?? null,
+      featuredImagePhotographerUrl: article.featuredImagePhotographerUrl ?? null,
       // Maillage ville (2026-06-21) — villes mentionnées (inclut la ville ancrée
       // via forceInclude au publish) pour le lien retour article → /implantations.
       mentionedCities: translation.article.mentionedCities ?? [],
@@ -764,11 +782,11 @@ export async function findArticleBySlug(
     type: "article",
     slug: translation.slug,
     title: translation.title,
-    excerpt: translation.excerpt,
-    body: translation.body,
-    bodyText: translation.bodyText,
+    excerpt: nettoyer(translation.excerpt),
+    body: sansDocumentsInternes(translation.body),
+    bodyText: nettoyer(translation.bodyText),
     metaTitle: translation.metaTitle,
-    metaDescription: translation.metaDescription,
+    metaDescription: nettoyer(translation.metaDescription),
     locale: translation.locale,
     publishedAt: translation.entry.publishedAt,
     updatedAt: translation.updatedAt,

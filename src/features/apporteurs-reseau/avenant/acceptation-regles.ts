@@ -38,10 +38,57 @@ export function casesCompletesAvenant(cochees: readonly string[]): boolean {
   return casesConnuesAvenant(cochees).length === CASES_AVENANT.length;
 }
 
+/**
+ * Une case d'acceptation de l'avenant n° 2 (`CASES_AVENANT_2_11`, `texte-avenant-2-11.ts`). La liste est passée par
+ * le serveur à l'écran : ce module reste pur et léger (le composant client n'importe pas le texte de l'avenant).
+ */
+export interface CaseAvenantListe {
+  readonly cle: string;
+  readonly libelle: string;
+  readonly obligatoire: boolean;
+}
+
+/** Ne garde que les clés de `liste`, dans son ordre, sans doublon. */
+export function casesConnuesDe(
+  liste: readonly CaseAvenantListe[],
+  cochees: readonly string[],
+): string[] {
+  const s = new Set(cochees);
+  return liste.filter((c) => s.has(c.cle)).map((c) => c.cle);
+}
+
+/** Toutes les cases OBLIGATOIRES de `liste` sont-elles cochées ? (une case facultative ne compte jamais) */
+export function obligatoiresCochees(
+  liste: readonly CaseAvenantListe[],
+  cochees: readonly string[],
+): boolean {
+  const s = new Set(cochees);
+  return liste.every((c) => !c.obligatoire || s.has(c.cle));
+}
+
+/** Chaque case de `liste`, son libellé EXACT et sa valeur (cochée ou non), pour la preuve. */
+export function detailDesCases(
+  liste: readonly CaseAvenantListe[],
+  cochees: readonly string[],
+): { cle: string; libelle: string; obligatoire: boolean; cochee: boolean }[] {
+  const s = new Set(cochees);
+  return liste.map((c) => ({
+    cle: c.cle,
+    libelle: c.libelle,
+    obligatoire: c.obligatoire,
+    cochee: s.has(c.cle),
+  }));
+}
+
 /** La preuve d'acceptation rangée dans `ApporteurAvenant.preuve` (IP hachée, navigateur, cases, horodatage). */
 export interface PreuveAvenant {
-  /** Les 2 cases cochées (clés, dans l'ordre de l'avenant). */
-  cases: CleCaseAvenant[];
+  /** Les cases cochées (clés, dans l'ordre de l'avenant) : les 2 de l'avenant n° 1, ou celles du n° 2. */
+  cases: string[];
+  /**
+   * Avenant n° 2 seulement : CHAQUE case (cochée ou non), son libellé exact et sa valeur. Absent pour le n° 1
+   * (preuves d'avant inchangées).
+   */
+  casesDetail?: { cle: string; libelle: string; obligatoire: boolean; cochee: boolean }[];
   /** Empreinte de l'IP (`hashIp`), jamais l'IP en clair. */
   ipHash: string | null;
   /** Navigateur résumé (« Chrome sur Android »), jamais l'agent complet. */
@@ -57,8 +104,16 @@ export interface PreuveAvenant {
   texteRempli: string;
   /** SHA-256 du `texteRempli` ci-dessus, distinct de l'empreinte du modèle. */
   texteRempliSha256: string;
-  /** SHA-256 du texte de la version du contrat acceptée (2.8). */
+  /** SHA-256 du texte de la version du contrat acceptée (2.8), ou du MODÈLE 2.11 pour l'avenant n° 2. */
   texteContratSha256: string;
+  /**
+   * Avenant n° 2 seulement : le contrat 2.11 REMPLI au nom de l'apporteur (sans champ `{{…}}`, date du clic comprise),
+   * figé au clic à côté de l'empreinte du modèle. Absent (preuves d'avant, avenant n° 1) : le PDF joint est celui
+   * d'avant.
+   */
+  contratRempli?: string;
+  /** SHA-256 de `contratRempli`. */
+  contratRempliSha256?: string;
   /** Version que l'apporteur quitte (celle qu'il a signée). */
   versionDepart: string;
   /** Version qu'il accepte. */
@@ -66,18 +121,36 @@ export interface PreuveAvenant {
 }
 
 export type RefusAvenant =
-  "non_signe" | "rien_a_accepter" | "cases" | "texte_modifie" | "statut_final";
+  | "non_signe"
+  | "rien_a_accepter"
+  | "cases"
+  | "cases_2_11"
+  | "texte_modifie"
+  | "statut_final"
+  | "dossier_incomplet"
+  | "entreprise_inactive";
 
 export const LIBELLE_REFUS_AVENANT: Readonly<Record<RefusAvenant, string>> = {
   non_signe: "Cette page est réservée aux apporteurs dont le contrat est signé.",
   rien_a_accepter: "Aucune mise à jour de contrat ne vous est actuellement proposée.",
   cases: "Cochez les deux cases avant d'accepter.",
+  cases_2_11: "Cochez les trois cases obligatoires avant d'accepter.",
   texte_modifie:
     "Le texte de l'avenant ou du contrat a été mis à jour depuis l'affichage de cette page. Rechargez la page, relisez-le, puis acceptez.",
   statut_final: "Vous avez déjà répondu à cette mise à jour de contrat.",
+  dossier_incomplet: "Votre dossier est incomplet, écrivez-nous.",
+  entreprise_inactive:
+    "Cette mise à jour ne peut pas être acceptée pour le moment. Écrivez-nous, nous regardons votre dossier avec vous.",
 };
 
 /** Clé R2 du PDF de l'avenant accepté (comme `cleContratApporteur`, avec l'horodatage pour qu'une course n'écrase pas la bonne preuve). */
-export function cleAvenantApporteur(apporteurId: string, sha256: string, at: Date): string {
-  return `apporteurs/${apporteurId}/avenant-2.8-${at.getTime()}-${sha256.slice(0, 8)}.pdf`;
+export function cleAvenantApporteur(
+  apporteurId: string,
+  sha256: string,
+  at: Date,
+  /** « 2.11 » ou « 2.12 » : clé `avenant-<version>-…`, distincte de celle du n° 1. Absent ou autre : la clé d'avant. */
+  versionCible?: string,
+): string {
+  const v = versionCible === "2.12" || versionCible === "2.11" ? versionCible : "2.8";
+  return `apporteurs/${apporteurId}/avenant-${v}-${at.getTime()}-${sha256.slice(0, 8)}.pdf`;
 }

@@ -1,0 +1,111 @@
+{
+  "id": "AA-24",
+  "requete_principale": "avoir fournisseur non reçu",
+  "titre_question": "Comment suivre un avoir fournisseur non reçu avec l'IA ?",
+  "meta_description": "Avoir fournisseur non reçu : suivre avec l'IA les avoirs et remises promis, avec dates, montants et rappels. Exemple sur données fictives et limites.",
+  "reponse_directe": "Pour un avoir fournisseur non reçu, l'IA peut tenir la liste des sommes promises, avec montants, dates et rappels, et préparer chaque réclamation. Axion-IA.com met en place ce suivi avec les TPE et les PME ; un responsable valide chaque envoi.",
+  "definition": "Un avoir fournisseur non reçu est une somme que le fournisseur a promis de déduire, par exemple après un retour, sans vous en envoyer le document.",
+  "intertitres": {
+    "gain": "Garder la trace de chaque promesse",
+    "demonstration": "Quatre sommes promises, une liste à suivre",
+    "situation": "Pourquoi un avoir finit par se perdre",
+    "moyen": "De la promesse au rappel",
+    "conditions": "Ce qu'il faut noter pour réclamer",
+    "validation": "Qui envoie la réclamation ?",
+    "questions": "Vos questions sur les avoirs et remises"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA range chaque promesse avec sa date et son montant, repère ce qui n'est pas reçu ou pas déduit et prépare la réclamation.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 15 mars.",
+      "Carton abîmé : 240 € promis par écrit le 12 janvier, rien reçu.",
+      "Retour : avoir de 180 € reçu le 20 février, jamais déduit.",
+      "Contrat : remise de 30 € par tranche de 1 000 € achetés ; achats de l'an dernier, 18 000 €.",
+      "Appel du 10 mars : 95 € promis, sans écrit."
+    ],
+    "traitement": [
+      "Somme non reçue : à réclamer. Avoir reçu : à déduire.",
+      "Promesse orale : demander un écrit.",
+      "Remise : nombre de tranches × 30 €, à confirmer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des avoirs et remises au 15 mars",
+      "colonnes": ["Promesse", "Somme", "État", "Prochaine action"],
+      "lignes": [
+        ["Carton abîmé, 12 janvier", "240 €", "Non reçu", "Réclamer"],
+        ["Retour, 20 février", "180 €", "Reçu, non déduit", "Déduire du prochain paiement"],
+        ["Remise de l'an dernier", "540 €", "À confirmer", "Envoyer le calcul"],
+        ["Appel du 10 mars", "95 €", "Sans écrit", "Demander confirmation"]
+      ]
+    },
+    "lecture": "La liste suit 1 055 € promis, dont 180 € déjà reçus en avoir mais oubliés au paiement. La remise de 540 € reste à confirmer avec le fournisseur avant toute déduction."
+  },
+  "prerequis": [
+    "Vos conditions de remise écrites dans les contrats ou les courriels.",
+    "Une personne qui note chaque promesse dès qu'elle est faite.",
+    "La liste des factures et des avoirs déjà reçus."
+  ],
+  "limites": [
+    "Une promesse que personne ne note n'entre pas dans la liste et sera sans doute oubliée.",
+    "Si le contrat de remise est flou, le montant calculé reste une estimation à discuter.",
+    "La liste aide à réclamer, mais le fournisseur reste libre de contester la somme demandée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment réclamer un avoir promis mais jamais envoyé ?",
+      "reponse": "Envoyez un message court qui rappelle la date, le motif, le montant et la personne qui a promis l'avoir. Joignez la photo ou le bon de retour si vous l'avez. L'IA prépare ce message ; vous le relisez, puis vous fixez une date de rappel."
+    },
+    {
+      "question": "Faut-il suivre aussi les très petites sommes ?",
+      "reponse": "Oui, les petites sommes promises méritent une ligne, car les noter demande peu d'effort. Vous pouvez ensuite choisir un montant en dessous duquel vous en parlez au prochain échange avec le fournisseur, sans relance écrite. Cette règle vous appartient, et elle se change quand vous le souhaitez."
+    },
+    {
+      "question": "Comment calculer une remise de fin d'année prévue au contrat ?",
+      "reponse": "Pour calculer une remise de fin d'année, partez de la règle écrite au contrat et du total réel de vos achats sur la période concernée. Dans l'exemple fictif, dix-huit tranches de 1 000 € à 30 € donnent 540 €. Vérifiez avec le fournisseur les produits exclus et les retours avant de réclamer."
+    },
+    {
+      "question": "Peut-on retrouver les avoirs promis avant la mise en place ?",
+      "reponse": "Oui, les anciens avoirs promis se retrouvent en partie, si leur trace existe quelque part : courriels, bons de retour, notes de litige. L'IA peut les parcourir et proposer des lignes à vérifier. Une promesse faite seulement de vive voix, jamais notée, ne sera pas retrouvée."
+    },
+    {
+      "question": "Comment savoir qu'un avoir reçu a bien été déduit ?",
+      "reponse": "Comparez chaque avoir reçu avec les paiements suivants faits au même fournisseur. Tant que la déduction n'apparaît pas, la ligne reste ouverte dans la liste. La comptable la voit au moment de préparer le règlement et peut retirer la somme de la facture à payer."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur les avoirs et remises non récupérés.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Liste fictive de quatre sommes promises par des fournisseurs ; la remise de 540 € est mise en évidence.",
+    "legende": "Données fictives : la remise reste à confirmer.",
+    "lignes": [
+      ["Avoir litige", "240 €"],
+      ["Avoir non déduit", "180 €"],
+      ["Remise annuelle", "540 €"],
+      ["Promesse orale", "95 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les avoirs et remises promis par vos fournisseurs restent suivis",
+    "resume_court": "Avoirs et remises promis sont listés avec leur date et leur montant, et un rappel vous invite à réclamer.",
+    "ce_que_ca_change": "Chaque avoir ou remise promis reste visible jusqu'à ce qu'il soit reçu et déduit. Vous savez quoi réclamer, à qui et depuis quand.",
+    "situation_depart": "Après un litige, un fournisseur promet un avoir au téléphone. Les semaines passent, rien n'arrive et plus personne ne s'en souvient. La remise de fin d'année prévue au contrat peut connaître le même sort.",
+    "moyen": "Les promesses sont réunies dans une seule liste : fournisseur, motif, montant, date et état. Un rappel signale les lignes anciennes, et le message de réclamation est préparé pour relecture.",
+    "etapes": [
+      "L'équipe note chaque promesse d'avoir",
+      "La liste et les rappels sont réglés avec vous",
+      "Le responsable valide la réclamation",
+      "La comptable contrôle l'avoir reçu"
+    ],
+    "validation_humaine": "Le responsable relit et valide chaque réclamation avant son envoi au fournisseur.",
+    "formation_associee": "Votre équipe apprend à noter chaque promesse, puis à la réclamer."
+  }
+}

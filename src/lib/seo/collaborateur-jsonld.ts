@@ -68,7 +68,8 @@ export function buildAreaServed(
   const ville = villeAffichable(lieu.ville);
   if (ville) zones.push({ "@type": "City", name: ville });
   const dep = codeDepartementConnu(lieu.departement);
-  if (dep) zones.push({ "@type": "AdministrativeArea", name: `Département ${dep}` });
+  const nomDep = dep ? nomDepartementSansArticle(dep) : null;
+  if (nomDep) zones.push({ "@type": "AdministrativeArea", name: nomDep });
   return zones;
 }
 
@@ -88,7 +89,7 @@ function jobTitleV2(accord: FichePublique["accord"]): string {
     ? "Collaboratrice d'Axion-IA.com"
     : accord === "m"
       ? "Collaborateur d'Axion-IA.com"
-      : "Collaboratrice ou collaborateur d'Axion-IA.com";
+      : "Collaborateur d'Axion-IA.com";
 }
 
 function departementSansArticle(code: string | undefined): string | null {
@@ -335,7 +336,8 @@ export function buildProfilePageCollaborateurJsonLd(
     ...(fiche.photo ? { primaryImageOfPage: { "@id": `${url}#portrait` } } : {}),
     breadcrumb: { "@id": `${url}#breadcrumb` },
     publisher: ORGANISATION,
-    speakable: buildSpeakableSpecification(),
+    // Seulement des sélecteurs présents dans le DOM de la fiche : le `<h1>` et la réponse du héros (`.speakable`).
+    speakable: buildSpeakableSpecification({ selectors: ["h1", ".speakable"] }),
   };
 }
 

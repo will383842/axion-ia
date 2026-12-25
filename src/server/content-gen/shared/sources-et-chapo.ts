@@ -14,6 +14,37 @@ const ANCRE_RE = /(<a\b[^>]*>)([\s\S]*?)(<\/a>)/gi;
 const HREF_RE = /\bhref=["']([^"']+)["']/i;
 const ADRESSE_BRUTE_RE = /^(?:https?:\/\/|www\.)\S+$/i;
 
+/**
+ * Résidu de recherche : libellé d'une REQUÊTE (« Recherche RNCP "Intelligence artificielle" »,
+ * « Résultats de recherche… ») pris pour le nom d'une source. Ce n'est pas un éditeur : on affiche
+ * alors le nom de domaine de l'adresse exacte.
+ */
+export function estLibelleDeRecherche(titre: string): boolean {
+  return /^\s*(?:\*+\s*)?(?:recherche|résultats?\s+de\s+recherche|requête|search(?:\s+results?)?)\b/iu.test(
+    titre,
+  );
+}
+
+/**
+ * Adresse de source nettoyée : espaces, accent grave, apostrophe, guillemet, parenthèse, crochet,
+ * point, virgule ou point-virgule collés en fin sont retirés ; http(s) seulement ; validée par
+ * `new URL()`. Rend null si l'adresse n'est pas exploitable.
+ */
+export function nettoyerUrlSource(url: string | null | undefined): string | null {
+  const brut = (url ?? "")
+    .trim()
+    .replace(/^[`'"(\[<]+/, "")
+    .replace(/[`'")\].,;>\s]+$/u, "");
+  if (!/^https?:\/\//i.test(brut)) return null;
+  try {
+    const u = new URL(brut);
+    if (!u.hostname.includes(".")) return null;
+    return brut;
+  } catch {
+    return null;
+  }
+}
+
 /** Nom de domaine lisible (sans « www. ») ou null si l'adresse est illisible. */
 export function nomDeDomaine(url: string): string | null {
   try {
@@ -22,6 +53,19 @@ export function nomDeDomaine(url: string): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Titre de source lisible : marques Markdown retirées (`**`, `__`, `` ` ``, `*`
+ * d'emphase) ; titre vide ou adresse brute → nom de domaine de `url`.
+ */
+export function titreSourceLisible(titre: string | null | undefined, url: string): string {
+  const net = (titre ?? "")
+    .replace(/\*{1,3}|_{2,3}|`/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (net && !ADRESSE_BRUTE_RE.test(net) && !estLibelleDeRecherche(net)) return net;
+  return nomDeDomaine(url) ?? nomDeDomaine(net) ?? net;
 }
 
 /**
@@ -41,10 +85,10 @@ export function unSeulBlocSources(html: string, aDesCitationsEnBase: boolean): s
   return html.replace(SECTION_SOURCES_RE, (section) =>
     section.replace(ANCRE_RE, (tout, ouvrante: string, texte: string, fermante: string) => {
       const texteNu = texte.replace(/<[^>]*>/g, "").trim();
-      if (!ADRESSE_BRUTE_RE.test(texteNu)) return tout;
-      const href = HREF_RE.exec(ouvrante)?.[1];
-      const domaine = nomDeDomaine(href ?? texteNu) ?? nomDeDomaine(texteNu);
-      return domaine ? `${ouvrante}${domaine}${fermante}` : tout;
+      const href = HREF_RE.exec(ouvrante)?.[1] ?? texteNu;
+      const lisible = titreSourceLisible(texteNu, href);
+      if (!lisible || lisible === texteNu) return tout;
+      return `${ouvrante}${lisible.replace(/&(?![a-z]+;|#\d+;)/gi, "&amp;")}${fermante}`;
     }),
   );
 }

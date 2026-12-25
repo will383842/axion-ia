@@ -1,6 +1,10 @@
 // Contrat 2.8, art. 3.2 — « Rendez-vous annulés à qualifier ».
 // Calendly renvoie `canceler_type: host` quel que soit l'auteur : on ne le déduit jamais, on le demande.
 
+import {
+  FournisseurConfirmation,
+  ZoneConfirmation,
+} from "@/components/admin/apporteurs/entreprises/ConfirmationReponse";
 import Link from "next/link";
 
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
@@ -26,7 +30,7 @@ export default async function AnnulationsRendezVousPage({ params }: PageProps) {
   const administrateur = acces.role === "super_admin" || acces.role === "admin";
   const { aQualifier, enAttenteDeReport } = await lireAnnulationsConsole(new Date());
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <FournisseurConfirmation onglet="page" className="flex flex-col gap-[var(--space-admin-5)]">
       <Link
         href={`/fr/${adminPrefix}/apporteurs/entreprises`}
         className="text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-accent)] underline"
@@ -37,6 +41,7 @@ export default async function AnnulationsRendezVousPage({ params }: PageProps) {
         title="Rendez-vous annulés à qualifier"
         description="Dites qui a annulé chaque rendez-vous. Tant que ce n'est pas fait, la réservation reste retenue."
       />
+      <ZoneConfirmation />
       <AdminCard>
         <h2 className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-lg)] font-semibold">
           À qualifier ({aQualifier.length})
@@ -67,6 +72,6 @@ export default async function AnnulationsRendezVousPage({ params }: PageProps) {
           ))}
         </ul>
       </AdminCard>
-    </div>
+    </FournisseurConfirmation>
   );
 }

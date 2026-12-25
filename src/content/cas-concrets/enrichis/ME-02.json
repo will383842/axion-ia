@@ -1,0 +1,111 @@
+{
+  "id": "ME-02",
+  "requete_principale": "compte rendu de chantier dicté",
+  "titre_question": "Comment obtenir un compte rendu de chantier dicté avec l'IA ?",
+  "meta_description": "Un compte rendu de chantier dicté avec l'IA : photos et notes classées par zone, réserves et suites. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer un compte rendu de chantier dicté : elle range photos et notes par zone, puis rédige réserves, points bloquants et prochaines étapes. Axion-IA.com met en place ce document avec les TPE et les PME ; le chef de chantier corrige avant envoi.",
+  "definition": "Un compte rendu de chantier dicté est un document daté, établi à partir de remarques parlées et de photos, qui réunit constats, réserves, blocages et prochaines étapes.",
+  "intertitres": {
+    "gain": "Garder le détail vu pendant la visite",
+    "demonstration": "Une visite, trois notes et quatre photos",
+    "situation": "La soirée passée à tout rédiger",
+    "moyen": "De la dictée au document relu",
+    "conditions": "Ce que les photos ne disent pas",
+    "validation": "Qui relit avant la diffusion ?",
+    "questions": "Vos questions sur le compte rendu dicté"
+  },
+  "forme": "document",
+  "role_ia": "L'IA transcrit les notes dictées, les associe aux photos, classe chaque constat et signale ce qui reste à préciser.",
+  "demonstration": {
+    "entree": [
+      "Visite du 3 novembre, rénovation d'un appartement.",
+      "Salle de bains, photo 1 : « carreau fendu près de la fenêtre ».",
+      "Cuisine, photo 2 : « arrivée d'eau à déplacer avant les meubles ».",
+      "Couloir, photo 3 : « seconde couche de peinture le 6 novembre ».",
+      "Photo 4 sans note."
+    ],
+    "traitement": [
+      "Défaut constaté : réserve ; travaux empêchés : point bloquant ; travail daté : prochaine étape.",
+      "Photo sans note : « À préciser »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : compte rendu de la visite du 3 novembre",
+      "colonnes": ["Zone", "Constat", "Rubrique", "Photo"],
+      "lignes": [
+        ["Salle de bains", "Carreau fendu près de la fenêtre", "Réserve", "1"],
+        ["Cuisine", "Arrivée d'eau à déplacer", "Point bloquant", "2"],
+        ["Couloir", "Seconde couche le 6 novembre", "Prochaine étape", "3"],
+        ["Non précisée", "Aucune note", "À préciser", "4"]
+      ]
+    },
+    "lecture": "La cuisine ressort comme point bloquant, avant la pose des meubles. La photo 4 attend votre explication : complétez sa ligne ou retirez l'image avant d'envoyer le document."
+  },
+  "prerequis": [
+    "Un téléphone qui prend des photos et enregistre la voix.",
+    "La zone annoncée au début de chaque note dictée.",
+    "Un modèle de compte rendu validé avec le chef de chantier."
+  ],
+  "limites": [
+    "Le bruit d'une machine ou un mot de métier rare peut déformer la transcription d'une note dictée.",
+    "Une photo ne permet pas de mesurer un écart ni de juger la cause d'un défaut.",
+    "Un constat jamais dicté ni photographié manque au document, même s'il a été évoqué oralement."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment dicter une note qui sera bien classée ?",
+      "reponse": "Une note dictée se classe bien quand elle commence par la zone, puis dit le constat et la suite attendue. Par exemple : cuisine, arrivée d'eau à déplacer, avant les meubles. Parlez pendant la visite, à l'écart du bruit, avec une idée par note."
+    },
+    {
+      "question": "Le compte rendu peut-il contenir des erreurs ?",
+      "reponse": "Oui, le compte rendu peut contenir des erreurs, surtout sur les noms, les cotes et les côtés gauche ou droit. Le chef de chantier relit chaque ligne en regardant la photo. Ce qui n'a pas pu être compris reste marqué à préciser au lieu d'être complété au hasard."
+    },
+    {
+      "question": "Que faire sans réseau sur le chantier ?",
+      "reponse": "Sans réseau sur le chantier, les photos et les notes peuvent rester dans le téléphone puis être transmises au retour, selon l'outil choisi. Vérifiez ce point au départ, avec vos appareils. Gardez les fichiers d'origine tant que le compte rendu n'est pas relu et envoyé."
+    },
+    {
+      "question": "Peut-on reprendre les réserves de la visite précédente ?",
+      "reponse": "Oui, les réserves de la visite précédente peuvent figurer en tête du nouveau document, avec leur date. Vous indiquez celles qui sont levées et celles qui restent. L'IA ne les clôt pas d'elle-même d'après une photo : la constatation reste la vôtre, sur place."
+    },
+    {
+      "question": "Que faire des personnes visibles sur les photos ?",
+      "reponse": "Pour les personnes visibles sur les photos, le plus simple est de cadrer seulement l'ouvrage. Si quelqu'un apparaît, recadrez l'image avant l'envoi, ou remplacez-la par une autre prise de vue qui montre le même défaut. Le compte rendu porte sur les travaux, pas sur ceux qui les font."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du compte rendu fictif ; le point bloquant de la cuisine est en couleur.",
+    "legende": "Données fictives : la cuisine bloque la suite.",
+    "lignes": [
+      ["Bains", "Réserve"],
+      ["Cuisine", "Point bloquant"],
+      ["Photo 4", "À préciser"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos photos et notes dictées réunies en compte rendu",
+    "resume_court": "Photos et notes dictées deviennent un compte rendu daté, classé par zone, à relire avant diffusion.",
+    "ce_que_ca_change": "La rédaction part d'un document déjà classé, et non d'une page blanche. Les constats datés et leurs photos se retrouvent quand une question revient.",
+    "situation_depart": "Le chef de chantier prend vingt photos, dicte des remarques dans la camionnette, puis passe la soirée à rédiger le compte rendu pour son client. Le carreau fendu vu le matin dans la salle de bains manque pourtant au document.",
+    "moyen": "Les notes parlées sont transcrites et rapprochées des photos. Chaque constat rejoint sa zone et sa rubrique dans un modèle daté : réserves, blocages, suites. Les éléments incomplets restent clairement signalés.",
+    "etapes": [
+      "Le chef de chantier prend photos et notes",
+      "Le classement et le modèle sont réglés ensemble",
+      "Il relit et corrige chaque constat",
+      "Il diffuse au client et aux autres artisans"
+    ],
+    "validation_humaine": "Le chef de chantier relit et corrige avant toute diffusion au client et aux autres artisans.",
+    "formation_associee": "Votre équipe apprend à dicter des notes claires et à relire.",
+    "ligne_des_comptes": "Charges de personnel"
+  },
+  "a_verifier_droit": null
+}

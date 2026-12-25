@@ -46,6 +46,15 @@ vi.mock("@/server/qualiopi/documents/signature/document-signature-service", () =
 
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: vi.fn() }));
 vi.mock("@/lib/telegram", () => ({ sendTelegram: vi.fn() }));
+// L'alerte « reste à signer » passe par notify() (warn, force, salon Clients) : on la ramène sur
+// le même espion pour garder les assertions sur le texte, sans charger le vrai hub.
+vi.mock("@/server/notifications", () => ({
+  notify: async (i: { payload: { texte: string } }) => {
+    const { sendTelegram: envoyer } = await import("@/lib/telegram");
+    await envoyer({ tag: "AUTO", body: i.payload.texte });
+    return { ok: true, channels: { telegram: "sent" } };
+  },
+}));
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: vi.fn(() => "iphash") }));
 // ⚠️ `Headers.get()` rend `string | null`, JAMAIS `undefined`. Un `Map` nu rend
 // `undefined` et ne reproduit donc PAS le contrat réel — la première version de

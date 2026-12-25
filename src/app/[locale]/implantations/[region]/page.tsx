@@ -13,6 +13,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, MapPin, Building2 } from "lucide-react";
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { routing } from "@/i18n/routing";
 import { fmtPopulation } from "@/lib/intl";
 import { Container } from "@/components/layout/Container";
@@ -25,8 +26,14 @@ import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { CollaborateursProches } from "@/components/equipe/CollaborateursProches";
 import { Link } from "@/i18n/navigation";
+import { LienSimple } from "@/components/nav/LienSimple";
 
 import { REGIONS, getRegion } from "@/content/regions";
+import { DONNEES_OUTRE_MER } from "@/content/regions-outre-mer";
+import { sourcePopulationRegion } from "@/content/sources-locales";
+import { DonneesRegionOutreMer } from "@/components/local/DonneesRegionOutreMer";
+import { SignaturePageLocale } from "@/components/local/SignaturePageLocale";
+import { SourceChiffre } from "@/components/local/SourceChiffre";
 import { getVillesByRegion } from "@/content/villes";
 import { villesPrincipalesIndexees } from "@/content/villes/principales-region";
 import {
@@ -64,11 +71,25 @@ export const dynamicParams = true;
 /** Nombre de villes principales mises en avant (les autres restent dans la liste complète). */
 const NB_VILLES_PRINCIPALES = 12;
 
+/** L'aperçu ne doit jamais casser la page publique : s'il ne peut pas être lu, on sert l'ancienne page. */
+async function nouvelle2027(locale: string): Promise<boolean> {
+  try {
+    return await pageNouvelle("region", locale);
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, region: regionSlug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const region = getRegion(regionSlug);
   if (!region) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await nouvelle2027(locale)) {
+    const { metaRegion } = await import("../_v2027/meta-2027");
+    return avecApercu("region", await metaRegion(region.slug));
+  }
   const meta = await buildProductMetadata({
     locale,
     path: `/implantations/${region.slug}`,
@@ -91,6 +112,11 @@ export default async function RegionPage({ params }: Props) {
   const region = getRegion(regionSlug);
   if (!region) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement). L'ancien code suit, inchangé.
+  if (await nouvelle2027(locale)) {
+    const { CorpsRegion2027 } = await import("../_v2027/CorpsRegion");
+    return <CorpsRegion2027 slug={region.slug} />;
+  }
 
   const villes = getVillesByRegion(region.slug);
   const parPopulation = [...villes].sort((a, b) => b.population - a.population);
@@ -179,16 +205,18 @@ export default async function RegionPage({ params }: Props) {
                 </span>
               ) : null}
             </div>
+            <SourceChiffre source={sourcePopulationRegion(region.slug)} />
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Cta
                 href={lienRendezVous(depuisRegion(region.slug, "haut")) as never}
-                variant="primary"
+                variant="terracotta"
+                className="focus-visible:ring-terracotta"
                 size="lg"
                 shape="pill"
                 track="region_cta_diagnostic"
                 data-source-region={region.slug}
               >
-                Réserver le Diagnostic IA
+                Réserver un premier échange gratuit
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Cta>
               <Cta
@@ -241,16 +269,14 @@ export default async function RegionPage({ params }: Props) {
             </p>
             {principales.length > 0 ? (
               <>
-                <h3
-                  className="text-fg mt-10 text-xl leading-tight font-semibold"
-                  style={{ fontFamily: "var(--font-serif)" }}
-                >
+                <h3 className="text-fg mt-10 text-xl leading-tight font-semibold">
                   {`Villes principales ${enRegion(region)}`}
                 </h3>
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {principales.map((v) => (
                     <li key={v.slug}>
-                      <Link
+                      <LienSimple
+                        locale={locale}
                         href={`/implantations/${region.slug}/${v.slug}` as never}
                         data-cta-tracking="region_ville_principale"
                         data-source-ville={v.slug}
@@ -258,7 +284,7 @@ export default async function RegionPage({ params }: Props) {
                       >
                         {`La Journée IA ${aVille(v.nameFr)}`}
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </Link>
+                      </LienSimple>
                     </li>
                   ))}
                 </ul>
@@ -267,6 +293,23 @@ export default async function RegionPage({ params }: Props) {
           </div>
         </Container>
       </section>
+
+      {/* ── Outre-mer : données propres à la région, sourcées ── */}
+      {DONNEES_OUTRE_MER[region.slug] ? (
+        <section aria-labelledby="region-locale" className="bg-paper border-border border-t py-14">
+          <Container>
+            <div className="mx-auto max-w-3xl">
+              <h2
+                id="region-locale"
+                className="text-fg text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight font-semibold tracking-tight"
+              >
+                {`Les entreprises ${enRegion(region)}, en chiffres`}
+              </h2>
+              <DonneesRegionOutreMer slug={region.slug} />
+            </div>
+          </Container>
+        </section>
+      ) : null}
 
       {/* ── Toutes les villes, par département : chaque ville reste atteignable ── */}
       {villes.length > 0 ? (
@@ -286,10 +329,7 @@ export default async function RegionPage({ params }: Props) {
               >
                 <summary className="hover:bg-sand focus-visible:ring-terracotta flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-5 py-4 transition focus-visible:ring-2 focus-visible:outline-none">
                   <span className="flex items-baseline gap-3">
-                    <span
-                      className="text-fg text-lg leading-tight font-semibold tracking-tight"
-                      style={{ fontFamily: "var(--font-serif)" }}
-                    >
+                    <span className="text-fg text-lg leading-tight font-semibold tracking-tight">
                       {`${nomDepartement({ departement: code })} (${code})`}
                     </span>
                     <span className="text-fg-muted text-sm tabular-nums">
@@ -306,12 +346,13 @@ export default async function RegionPage({ params }: Props) {
                 <ul className="border-border/40 grid grid-cols-2 gap-x-3 gap-y-1 border-t px-5 py-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                   {liste.map((v) => (
                     <li key={v.slug}>
-                      <Link
+                      <LienSimple
+                        locale={locale}
                         href={`/implantations/${region.slug}/${v.slug}` as never}
                         className="text-fg hover:text-terracotta block truncate rounded-md px-2 py-1.5 text-[13px] font-semibold tracking-tight transition"
                       >
                         {v.nameFr}
-                      </Link>
+                      </LienSimple>
                     </li>
                   ))}
                 </ul>
@@ -376,13 +417,12 @@ export default async function RegionPage({ params }: Props) {
             <h2
               id="region-cta-final"
               className="text-paper text-[clamp(1.75rem,3.5vw,2.75rem)] leading-tight font-semibold tracking-tight"
-              style={{ fontFamily: "var(--font-serif)" }}
             >
-              Votre Journée IA commence par 45 minutes gratuites
+              Votre Journée IA commence par un premier échange gratuit
             </h2>
             <p className="text-paper/85 text-base leading-relaxed sm:text-lg">
-              Diagnostic IA de 45 minutes, gratuit et facultatif, en visio ou par téléphone : une
-              première tâche chiffrée, et la date de votre journée fixée ensemble.
+              Premier échange gratuit et facultatif, en visio ou par téléphone : une première tâche
+              chiffrée, et la date de votre journée fixée ensemble.
             </p>
             <Link
               href={lienRendezVous(depuisRegion(region.slug, "bas")) as never}
@@ -390,16 +430,19 @@ export default async function RegionPage({ params }: Props) {
               data-source-region={region.slug}
               className="bg-paper text-terracotta cta-lift focus-visible:ring-paper inline-flex h-14 items-center justify-center gap-2 rounded-full px-7 text-base font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
-              Réserver le Diagnostic IA
+              Réserver un premier échange gratuit
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </Container>
       </section>
 
+      <SignaturePageLocale />
+
       <StickyMobileCta
         href={lienRendezVous(depuisRegion(region.slug, "bas"))}
-        label="Réserver le Diagnostic IA"
+        couleur="terracotta"
+        label="Réserver un premier échange gratuit"
         track="region-sticky-mobile"
         threshold={600}
       />

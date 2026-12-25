@@ -18,18 +18,40 @@
   font-size: var(--fs-small);
   font-weight: 600;
 }
+/* ---- 404 (maquette `39-isolees-erreurs-landings/maquette-404.html`) ---- */
+.p27 .err-404 {
+  padding-block: clamp(1.5rem, 3vw, 3.5rem) clamp(3.25rem, 4.5vw + 1.5rem, 5.75rem);
+  background: linear-gradient(
+    180deg,
+    var(--color-bg) 0%,
+    var(--color-bg) 38%,
+    var(--color-terracotta-soft) 100%
+  );
+  /* Bande brique du bas de la maquette : deux aplats, aucune image. */
+  box-shadow:
+    inset 0 -10px 0 var(--color-terracotta),
+    inset 0 -13px 0 var(--color-pep-mandarine);
+}
+.p27 .err-404 .err-hero {
+  gap: 0;
+}
+.p27 .err-404 .err-puce {
+  box-shadow: var(--shadow-subtle);
+}
 .p27 .err-num {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.04em;
-  font-size: clamp(5rem, 3rem + 16vw, 12rem);
+  margin: var(--s-2) 0;
+  font-size: clamp(6rem, 3rem + 18vw, 15rem);
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.06em;
   color: var(--color-terracotta);
 }
 .p27 .err-o {
+  position: relative;
   display: inline-block;
   width: 0.78em;
   height: 0.78em;
@@ -37,37 +59,90 @@
   background: var(--color-terracotta-soft);
   border: 0.09em solid var(--color-terracotta);
 }
-.p27 .err-hero .p27-h--1 {
-  max-width: 14ch;
-  margin-bottom: 0;
+.p27 .err-o::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.18em;
+  height: 0.18em;
+  border-radius: 50%;
+  background: var(--color-mocha);
+  transform: translate(-50%, -50%);
 }
-.p27 .err-appui {
-  margin: 0;
-  max-width: 36ch;
-  color: var(--color-fg-soft);
+.p27 .err-404 .p27-h--1 {
+  max-width: 13em;
+  margin: var(--s-4) 0 0;
+  font-size: clamp(2rem, 1rem + 5.6vw, 4.75rem);
   text-wrap: balance;
+}
+.p27 .err-soul {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.p27 .err-404 .err-soul svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.12em;
+  width: 100%;
+  height: 0.22em;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-pep-braise);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.p27 .err-404 .err-appui {
+  max-width: 44ch;
+  margin-top: var(--s-4);
+  text-wrap: balance;
+  font-weight: 500;
+  line-height: 1.45;
 }
 .p27 .err-form {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 6px;
   width: 100%;
-  max-width: 46rem;
-  margin-top: var(--s-2);
-  padding: 0.3rem 0.3rem 0.3rem 1.25rem;
+  max-width: 760px;
+  margin-top: var(--s-4);
+  padding: 5px 5px 5px 18px;
   background: var(--color-paper);
   border: 2px solid var(--color-mocha);
   border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
 }
 .p27 .err-form:focus-within {
   outline: var(--focus-ring);
   outline-offset: 3px;
 }
+.p27 .err-loupe {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--color-terracotta);
+}
+.p27 .err-404 svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .err-loupe svg {
+  width: 24px;
+  height: 24px;
+}
 .p27 .err-form input {
   flex: 1;
   min-width: 0;
-  min-height: 48px;
+  min-height: 50px;
   border: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
   font: inherit;
   font-weight: 600;
@@ -79,27 +154,68 @@
   color: var(--color-fg-muted);
   opacity: 1;
 }
+.p27 .err-form input::-webkit-search-cancel-button {
+  appearance: none;
+}
 .p27 .err-form button {
-  min-height: 48px;
-  padding: 0 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 50px;
+  min-height: 50px;
+  padding: 0 14px;
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-terracotta);
   color: var(--color-paper);
   font: inherit;
-  font-weight: 700;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1;
   cursor: pointer;
+  transition: background 0.18s ease;
 }
 .p27 .err-form button:hover {
   background: var(--color-terracotta-deep);
+}
+.p27 .err-form button svg {
+  width: 22px;
+  height: 22px;
+}
+/* Téléphone : le bouton est la flèche seule (nom accessible par `aria-label`), le champ garde toute la largeur. */
+.p27 .err-form-t {
+  display: none;
 }
 .p27 .err-act {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--s-1);
-  margin-top: var(--s-2);
+  gap: 12px;
   width: 100%;
+  margin-top: var(--s-3);
+}
+.p27 .err-contour {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-min-h);
+  padding: 0 22px;
+  border: 2px solid var(--color-mocha);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-mocha);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+.p27 .err-contour:hover {
+  background: var(--color-mocha);
+  color: var(--color-paper);
 }
 .p27 .err-lien {
   display: inline-flex;
@@ -110,30 +226,69 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.p27 .p27-sec .p27-h--2#erreur-chemins {
+  max-width: 22ch;
+  margin-bottom: var(--s-3);
+  font-size: clamp(1.75rem, 1rem + 2.4vw, 3rem);
+}
 .p27 .err-tuiles {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s-2);
+  gap: 12px;
 }
 .p27 .err-tuile {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
   height: 100%;
-  min-height: 88px;
-  padding: var(--s-2);
+  min-height: 112px;
+  padding: 16px;
   background: var(--color-paper);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 20px;
   color: var(--color-fg);
-  font-weight: 700;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 .p27 .err-tuile:hover {
   border-color: var(--color-terracotta);
+  box-shadow: var(--shadow-subtle);
+}
+.p27 .err-tuile b {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.p27 .err-pic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+.p27 .err-pic svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .err-pic .err-pt {
+  fill: var(--color-pep-braise);
+  stroke: none;
 }
 .p27 .err-plein {
   display: grid;
@@ -151,23 +306,87 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+@media (max-width: 767px) {
+  .p27 .err-act .p27-btn,
+  .p27 .err-act .err-contour {
+    width: 100%;
+    max-width: 360px;
+  }
+}
+@media (min-width: 600px) {
+  .p27 .err-form {
+    padding-left: 24px;
+  }
+  .p27 .err-form button {
+    padding: 0 26px;
+  }
+  .p27 .err-form-t {
+    display: inline;
+  }
+}
 @media (min-width: 768px) {
   .p27 .err-act {
     flex-direction: row;
     justify-content: center;
-    gap: var(--s-3);
   }
   .p27 .err-tuiles {
-    gap: var(--s-3);
+    gap: 16px;
+  }
+  .p27 .err-tuile {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    min-height: 104px;
+    padding: 20px 22px;
+  }
+  .p27 .err-tuile b {
+    font-size: 1.1875rem;
   }
 }
 @media (min-width: 1100px) {
   .p27 .err-tuiles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .p27 .err-num {
-    font-size: 4rem;
+    font-size: 4.5rem;
   }
+  .p27 .err-404 .p27-h--1 {
+    font-size: clamp(1.6rem, 6vh, 2.2rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p27 .err-form button,
+  .p27 .err-contour,
+  .p27 .err-tuile {
+    transition: none;
+  }
+}
+
+.p27 .err-vis {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+.p27 .err-vis-fond {
+  fill: var(--color-pep-peche);
+}
+.p27 .err-vis-manche {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .err-vis-tete {
+  fill: var(--color-terracotta);
+}
+.p27 .err-vis-pt {
+  fill: var(--color-pep-safran);
+}
+.p27 .err-vis-ctr {
+  fill: var(--color-paper);
+}
+.p27 .err-fl {
+  margin-left: 0.5em;
+  flex: none;
 }

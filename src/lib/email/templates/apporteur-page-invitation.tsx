@@ -32,7 +32,7 @@ export const COPY_PAGE_INVITATION = {
     title: "Bienvenue : créez votre page web",
     paragraphes: [
       "Votre contrat est signé des deux côtés, et nous sommes heureux de vous compter parmi les collaborateurs et collaboratrices d'Axion-IA.com.",
-      "Si vous le souhaitez, vous pouvez dès maintenant créer votre page sur le site : votre photo, votre parcours, les secteurs que vous connaissez, et deux boutons pour que les dirigeants écrivent à Axion-IA.com ou réservent un appel. Une page, c'est plus de visibilité auprès des dirigeants, donc plus d'occasions de recevoir des demandes, et de là, plus de commissions. Nous ne promettons aucun résultat, mais une personne que l'on voit et que l'on comprend est plus facile à contacter.",
+      "Si vous le souhaitez, vous pouvez dès maintenant créer votre page sur le site : votre photo, votre parcours, les secteurs que vous connaissez, et un bouton pour que les dirigeants vous écrivent. Une personne que l'on voit et que l'on comprend est plus facile à contacter.",
       "Comptez une vingtaine de minutes. Vous pouvez enregistrer vos réponses et reprendre plus tard. Avant toute mise en ligne, vous voyez votre page telle qu'elle sera publiée, et vous pouvez la corriger. Vous pourrez la retirer à tout moment.",
     ],
     cta: "Créer ma page web",
@@ -42,9 +42,10 @@ export const COPY_PAGE_INVITATION = {
   },
   rappel1: {
     subject: "Votre page web, si vous le souhaitez toujours",
+    preview: "Facultative : vous pouvez la créer depuis votre espace, à votre rythme.",
     title: "Votre page web",
     paragraphes: [
-      "Il y a quelques jours, nous vous avons proposé une page à votre prénom sur le site d'Axion-IA.com. Nous vous en reparlons une fois, simplement au cas où notre message vous aurait échappé.",
+      "Il y a quelques jours, nous vous avons proposé une page à votre prénom sur le site d'Axion-IA.com. Nous nous permettons de vous en reparler, au cas où notre message vous aurait échappé.",
       "Cette page reste facultative, et ne pas la demander n'a aucune conséquence.",
     ],
     cta: "Créer ma page web",
@@ -53,6 +54,7 @@ export const COPY_PAGE_INVITATION = {
   },
   rappel2: {
     subject: "Votre page web : notre dernier message à ce sujet",
+    preview: "Elle reste possible depuis votre espace, sans limite de date.",
     title: "Votre page web",
     paragraphes: [
       "C'est notre dernier message au sujet de votre page sur le site d'Axion-IA.com. Si vous la souhaitez un jour, elle reste possible depuis votre espace, rubrique « Ma page web », sans limite de date.",
@@ -64,6 +66,7 @@ export const COPY_PAGE_INVITATION = {
   },
   accordV2: {
     subject: "Votre page web : un nouvel accord, si vous le souhaitez",
+    preview: "Nous ne publions rien sans votre nouvel accord.",
     title: "Un nouvel accord pour votre page",
     paragraphes: [
       "Merci pour les réponses de votre page. Avant de la mettre en ligne, nous avons fait évoluer les pages et l'accord qui les accompagne : votre page est présentée dans la rubrique « Collaborateurs », votre photo porte un petit logo Axion-IA.com, et votre page peut être présentée sur les réseaux sociaux d'Axion-IA.com.",
@@ -131,12 +134,10 @@ export function ApporteurPageInvitationEmail({
       ? p.lienExemple.trim()
       : null;
   const photo = "photo" in c && c.photo === true;
-  const preview =
-    "preview" in c ? c.preview : c === COPY_PAGE_INVITATION.accordV2 ? c.title : c.title;
   return (
     <EmailLayout
       famille="B"
-      preview={preview}
+      preview={c.preview}
       title={c.title}
       locale={locale === "fr" ? "fr" : "en"}
       {...(espace ? { cta: { label: c.cta, href: `${espace}/ma-page` }, ctaSecret: true } : {})}

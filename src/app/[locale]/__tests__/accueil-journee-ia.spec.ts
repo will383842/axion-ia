@@ -25,7 +25,7 @@ import {
 import { formatAmount } from "@/content/pricing";
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { META_DESCRIPTION_MAX, SITE_URL } from "@/lib/seo";
-import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
+import { altSecteur } from "@/content/secteurs/alt-secteurs";
 import { buildJourneeIaServiceJsonLd } from "@/lib/seo/journee-ia-service";
 
 import { CONTENU, DESCRIPTION_META, TITRE } from "../_accueil/contenu";
@@ -89,21 +89,13 @@ describe("accueil : le JSON-LD", () => {
   const noeuds = jsonLdAccueil() as ReadonlyArray<Record<string, unknown>>;
   const types = noeuds.map((n) => n["@type"]);
 
-  it("émet WebPage, Service, FAQPage et le graphe d'images, dans cet ordre", () => {
-    expect(types).toEqual(["WebPage", "Service", "FAQPage", undefined]);
-    expect(Array.isArray(noeuds[3]?.["@graph"])).toBe(true);
-    const graphe = noeuds[3]?.["@graph"] as ReadonlyArray<Record<string, unknown>>;
-    expect(graphe.length).toBeGreaterThan(5);
-    for (const image of graphe) {
-      expect(image["@type"]).toBe("ImageObject");
-    }
+  it("émet WebPage, Service et FAQPage, sans graphe d'images (IMAGES-145)", () => {
+    // La page servie ne montre que des dessins SVG : aucune photo n'est déclarée.
+    expect(types).toEqual(["WebPage", "Service", "FAQPage"]);
   });
 
   it("n'émet aucun nœud que le layout ou une autre page porte déjà", () => {
-    // Les nœuds de premier niveau : les trois premiers, plus les membres du graphe d'images.
-    // (Un ImageObject porte, lui, un `creator` Organization imbriqué : ce n'est pas un nœud.)
-    const graphe = noeuds[3]?.["@graph"] as ReadonlyArray<Record<string, unknown>>;
-    const typesDePremierNiveau = [...noeuds.slice(0, 3), ...graphe].map((n) => n["@type"]);
+    const typesDePremierNiveau = noeuds.map((n) => n["@type"]);
     for (const interdit of ["Organization", "WebSite", "Person", "LocalBusiness"]) {
       expect(typesDePremierNiveau, interdit).not.toContain(interdit);
     }
@@ -132,9 +124,8 @@ describe("accueil : le JSON-LD", () => {
     expect(String(image["url"])).toContain("/api/og/carte/");
     expect(image["width"]).toBe(1200);
     expect(image["height"]).toBe(675);
-    // Le héros n'est plus « représentatif » : sinon deux images principales se disputeraient.
-    const graphe = noeuds[3]?.["@graph"] as ReadonlyArray<Record<string, unknown>>;
-    expect(graphe.some((n) => n["representativeOfPage"] === true)).toBe(false);
+    // Aucune autre image ne se dit « représentative » : sinon deux images principales se disputeraient.
+    expect(JSON.stringify(noeuds)).not.toContain('"representativeOfPage":true');
   });
 
   it("la WebPage est lisible à voix haute sur le titre et l'En bref", () => {
@@ -149,11 +140,9 @@ describe("accueil : le JSON-LD", () => {
     expect(faq).not.toHaveProperty("speakable");
   });
 
-  it("les tuiles secteurs ont le même texte alternatif dans la page et dans le manifeste", () => {
-    const images = PAGE_IMAGES_MANIFEST.find((p) => p.path === "/")?.images ?? [];
+  it("les tuiles secteurs disent le texte alternatif commun de chaque photo", () => {
     for (const tuile of CONTENU.secteurs.tuiles) {
-      const declaree = images.find((i) => i.src === `/illustrations/secteurs/${tuile.slug}.avif`);
-      expect(declaree?.altFr, tuile.slug).toBe(tuile.alt);
+      expect(tuile.alt, tuile.slug).toBe(altSecteur(tuile.slug));
     }
   });
 
@@ -229,6 +218,21 @@ describe("accueil : la garantie et le titre", () => {
     expect(CONTENU.heros.titreEm).toBe(fr.home["heroTitleEm"]);
     expect(CONTENU.heros.titrePartie2).toBe(fr.home["heroTitlePart2"]);
   });
+
+  it("le h1 porte l'accroche du 22/12, plus l'ancienne (« Nous, si. »)", () => {
+    const fr = JSON.parse(lire("src/messages/fr.json")) as { home: Record<string, string> };
+    expect(CONTENU.heros.titrePartie1).toBe("Plus de rentabilité, moins de charges.");
+    expect(CONTENU.heros.titreEm).toBe("Mettez l’IA au travail chez vous.");
+    expect(CONTENU.heros.titrePartie2).toBe("");
+    const titres = [
+      ...Object.values(CONTENU.heros),
+      fr.home["heroTitlePart1"],
+      fr.home["heroTitleEm"],
+      fr.home["heroTitlePart2"],
+    ].join(" ");
+    expect(titres).not.toMatch(/Nous,\s*si\s*\./);
+    expect(titres).not.toContain("par où commencer");
+  });
 });
 
 describe("accueil : le vocabulaire proscrit", () => {
@@ -283,7 +287,7 @@ describe("accueil : le vocabulaire proscrit", () => {
     const tuile = CONTENU.deuxFacons.blocJournee.tuiles[1];
     expect(tuile?.repere).toMatch(/^L’après-midi · 4\s+h de formation$/);
     expect(tuile?.texte).toBe(
-      "Vos équipes, sur leurs vrais dossiers. Une attestation de formation nominative par personne.",
+      "Vos équipes, sur leurs propres dossiers. Une attestation de formation nominative par personne.",
     );
   });
 

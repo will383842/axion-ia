@@ -224,3 +224,22 @@ describe("péremption de l'instantané", () => {
     expect(instantaneEstPerime("n'importe quoi", now)).toBe(true);
   });
 });
+
+describe("aucun jour exploitable : le relevé précédent reste (répétition du 24/12)", () => {
+  const tronquee = Array.from({ length: 10_000 }, () => groupes("2026-12-03")[0]);
+  it.each([
+    ["tronquée", tronquee, "tronquées"],
+    ["vide", [], "aucun passage"],
+  ])("réponse %s : saut anormal, rien n'est écrit", async (_nom, g, motif) => {
+    const upsert = vi.fn();
+    const r = await tacheExploration({
+      env: { ...ENV_OK, EXPLORATION_MAISON_ENABLED: "true" },
+      fetchFn: (async () => repGraphql(g)) as never,
+      maintenant: NOW,
+      prisma: { contentGenConfig: { upsert } } as never,
+    });
+    expect(r).toMatchObject({ issue: "saute", anormal: true });
+    expect(JSON.stringify(r)).toContain(motif);
+    expect(upsert).not.toHaveBeenCalled();
+  });
+});

@@ -11,6 +11,7 @@ export function LoginForm() {
   const [state, formAction, pending] = useActionState(signInAction, initialState);
   const [show2FA, setShow2FA] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [modeSecours, setModeSecours] = useState(false);
 
   // Si l'action retourne requires2FA, on bascule en step 2
   if (!state.ok && "requires2FA" in state && state.requires2FA && !show2FA) {
@@ -59,7 +60,7 @@ export function LoginForm() {
           </button>
         </div>
       </div>
-      {show2FA && (
+      {show2FA && !modeSecours && (
         <div className="admin-field">
           <label htmlFor="totp" className="admin-label">
             Code 2FA (6 chiffres)
@@ -69,6 +70,7 @@ export function LoginForm() {
             name="totp"
             type="text"
             required
+            autoFocus
             autoComplete="one-time-code"
             inputMode="numeric"
             pattern="\d{6}"
@@ -79,8 +81,39 @@ export function LoginForm() {
           />
         </div>
       )}
+      {show2FA && modeSecours && (
+        <div className="admin-field">
+          <label htmlFor="codeSecours" className="admin-label">
+            Code de secours
+          </label>
+          <input
+            id="codeSecours"
+            name="codeSecours"
+            type="text"
+            required
+            autoFocus
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            title="Seize lettres et chiffres, avec ou sans tirets."
+            maxLength={24}
+            className="admin-input admin-input-totp"
+            disabled={pending}
+          />
+        </div>
+      )}
+      {show2FA && (
+        <button
+          type="button"
+          className="admin-link"
+          onClick={() => setModeSecours((v) => !v)}
+          disabled={pending}
+        >
+          {modeSecours ? "Utiliser le code de mon téléphone" : "Je n'ai pas mon téléphone"}
+        </button>
+      )}
       {!state.ok && state.error && (
-        <p role="alert" className="admin-alert admin-alert-error">
+        <p role="alert" aria-live="assertive" className="admin-alert admin-alert-error">
           {state.error}
         </p>
       )}

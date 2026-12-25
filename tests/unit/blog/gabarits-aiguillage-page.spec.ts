@@ -18,13 +18,17 @@ describe("aiguillage dans page.tsx", () => {
     expect(retourV1).toBeGreaterThan(garde);
   });
 
-  it("chargerTypeContenu n'est appelé qu'à l'intérieur de la garde", () => {
-    const appels = [...src.matchAll(/chargerTypeContenu\(/g)].map((m) => m.index!);
-    expect(appels).toHaveLength(1);
-    const garde = src.indexOf("if (gabaritsV2Actifs())");
+  it("chargerJobGabarit n'est appelé qu'à l'intérieur de la garde", () => {
+    const appels = [...src.matchAll(/chargerJobGabarit\(/g)].map((m) => m.index!);
+    // Deux appels : le rendu 2027 (C30) et le bloc des gabarits, chacun sous sa garde.
+    expect(appels).toHaveLength(2);
+    const gardes = [...src.matchAll(/if \(gabaritsV2Actifs\(\)\)/g)].map((m) => m.index!);
     const retourV1 = src.indexOf("return (\n    <>\n      {/* Refonte templates 2026-06-22");
-    expect(appels[0]).toBeGreaterThan(garde);
-    expect(appels[0]).toBeLessThan(retourV1);
+    expect(gardes).toHaveLength(2);
+    appels.forEach((a, i) => {
+      expect(a).toBeGreaterThan(gardes[i]!);
+      expect(a).toBeLessThan(retourV1);
+    });
   });
 
   it("le JSX V1 garde ses marqueurs : max-w-[52rem], « Mis à jour », aucun data-gabarit", () => {
@@ -42,8 +46,8 @@ describe("aiguillage dans page.tsx", () => {
     expect(debut).toBeGreaterThan(0);
     expect(fin).toBeGreaterThan(debut);
     const meta = src.slice(debut, fin);
-    expect(meta).not.toMatch(/gabaritsV2Actifs|chargerTypeContenu|ArticleGabarit/);
-    expect([...src.matchAll(/gabaritsV2Actifs\(\)/g)]).toHaveLength(1);
+    expect(meta).not.toMatch(/gabaritsV2Actifs|chargerJobGabarit|ArticleGabarit/);
+    expect([...src.matchAll(/gabaritsV2Actifs\(\)/g)]).toHaveLength(2);
   });
 
   it("le JSON-LD passé au gabarit est celui de la V1 (articleJsonLd + FAQPage du corps éventuel : l\u2019auteur est émis en ligne depuis le 02/12/2026), sans nouveau nœud", () => {

@@ -62,6 +62,7 @@ import { PastilleTypeRdv } from "@/components/admin/contacts/PastilleTypeRdv";
 import { typeEffectif } from "@/server/calendly/type-effectif";
 import { besoinDuBrut } from "@/server/calendly/type-rendez-vous";
 import { reponsesFormulaire } from "@/features/admin-rendezvous/a-venir";
+import { lireDemandeRendezVous } from "@/features/admin-rendezvous/demande-queries";
 import { libelleEmplacement } from "@/features/admin-rendezvous/bilan-rendez-vous";
 import { peutEngager } from "@/server/auth/habilitations";
 
@@ -113,6 +114,8 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
   const autresInvites = invitesSupplementaires(event.rawPayload);
   const typeRdv = typeEffectif(event);
   const reponses = reponsesFormulaire(event.rawPayload);
+  // Ce que le visiteur a écrit dans notre formulaire (entreprise, « un mot », porte) : table à part, chiffrée.
+  const demande = await lireDemandeRendezVous(event.eventUri);
   // Le point se fait une fois l'appel commencé, jamais sur un appel annulé.
   const peutFaireLePoint =
     event.status !== "canceled" && event.startTime != null && event.startTime <= new Date();
@@ -269,6 +272,32 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
         {/* Les réponses au questionnaire, lisibles (lot L5b) — avant, il fallait
             les chercher dans le JSON replié ci-dessous. Téléphone écarté : il
             est déjà dans le formulaire. */}
+        {demande ? (
+          <div className="admin-card admin-card-wide" data-testid="demande-formulaire">
+            <h2 className="admin-h2">Demande saisie dans le formulaire</h2>
+            <dl className="admin-dl">
+              {demande.porte ? (
+                <div className="contents">
+                  <dt className="admin-dt">Porte d&apos;entrée</dt>
+                  <dd className="admin-dd">{demande.porte}</dd>
+                </div>
+              ) : null}
+              {demande.entreprise ? (
+                <div className="contents">
+                  <dt className="admin-dt">Entreprise ou organisation</dt>
+                  <dd className="admin-dd">{demande.entreprise}</dd>
+                </div>
+              ) : null}
+              {demande.unMot ? (
+                <div className="contents">
+                  <dt className="admin-dt">Un mot sur la demande</dt>
+                  <dd className="admin-dd whitespace-pre-line">{demande.unMot}</dd>
+                </div>
+              ) : null}
+            </dl>
+          </div>
+        ) : null}
+
         {reponses.length > 0 ? (
           <div className="admin-card admin-card-wide">
             <h2 className="admin-h2">Réponses au questionnaire</h2>

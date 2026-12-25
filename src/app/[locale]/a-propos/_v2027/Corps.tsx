@@ -2,26 +2,44 @@
  * À propos, corps v2027 : composant SERVEUR, aucun JavaScript client (aucun « use client » ici ni en dessous).
  * Rendu seulement si `pageNouvelle("a-propos", locale)` (aperçu admin, ou clé à « nouvelle »).
  *
- * La carte de France est le composant existant du site (`CarteHub`), alimenté par la source unique
+ * La carte de France est la carte partagée `CarteFranceUnique`, alimenté par la source unique
  * `lireCarteCollaborateurs()` : membres publiés seulement, jamais un prénom ni une ville écrits ici. Aucun témoignage,
  * logo, avis ni chiffre d'équipe. CSS : `public/refonte/pages/a-propos.css` (statique, sous `.p27`).
  */
-import { ArrowRight, Code2, Compass, Handshake, Puzzle, Sparkles } from "lucide-react";
+import {
+  AppWindow,
+  ArrowRight,
+  Briefcase,
+  ChartColumn,
+  Check,
+  FileText,
+  House,
+  MapPin,
+  MessagesSquare,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  UserPlus,
+  Users,
+  Workflow,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
-import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
+import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 
 import {
   APPEL_FINAL,
@@ -43,19 +61,64 @@ import {
   REJOINDRE,
   TITRE_EQUIPES,
   TITRE_OFFRES,
+  VISUEL_HERO_ALT,
   type IconeEquipe,
 } from "./contenu-2027";
+import { FAQ_RETROUVEE_A_PROPOS, SUJET_FAQ_RETROUVEE_A_PROPOS } from "./faq-retrouvee-2027";
 import { jsonLdAPropos2027 } from "./jsonld-2027";
 
 const BASE = "/refonte/pages/a-propos";
 
+/** Les cinq formes des équipes (maquette 23) : cercle, carré, triangle, losange, hexagone ; couleurs = jetons du site. */
+function Forme({ children, nom }: { children: ReactNode; nom: string }) {
+  return (
+    <svg
+      className={`apr-forme apr-forme--${nom}`}
+      viewBox="0 0 12 12"
+      aria-hidden="true"
+      focusable="false"
+      overflow="visible"
+    >
+      <g strokeWidth="1.2" strokeLinejoin="round">
+        {children}
+      </g>
+    </svg>
+  );
+}
+
 const ICONES: Record<IconeEquipe, ReactNode> = {
-  direction: <Compass aria-hidden="true" focusable="false" />,
-  "specialiste-ia": <Sparkles aria-hidden="true" focusable="false" />,
-  developpeur: <Code2 aria-hidden="true" focusable="false" />,
-  collaborateur: <Handshake aria-hidden="true" focusable="false" />,
-  partenaire: <Puzzle aria-hidden="true" focusable="false" />,
+  direction: (
+    <Forme nom="cercle">
+      <circle cx="6" cy="6" r="5.4" />
+    </Forme>
+  ),
+  "specialiste-ia": (
+    <Forme nom="carre">
+      <rect x="0.5" y="0.5" width="11" height="11" rx="1.5" />
+    </Forme>
+  ),
+  developpeur: (
+    <Forme nom="triangle">
+      <polygon points="6,0.5 11.5,11 0.5,11" />
+    </Forme>
+  ),
+  collaborateur: (
+    <Forme nom="losange">
+      <polygon points="6,0 12,6 6,12 0,6" />
+    </Forme>
+  ),
+  partenaire: (
+    <Forme nom="hexagone">
+      <polygon points="3,0.8 9,0.8 12,6 9,11.2 3,11.2 0,6" />
+    </Forme>
+  ),
 };
+
+/* Pictogrammes décoratifs (maquette 23), dans l'ordre des listes de `contenu-2027.ts` ; rendus côté serveur. */
+const ICONES_OFFRES = [House, Search, Users, Workflow, MessagesSquare, AppWindow] as const;
+const ICONES_SCHEMA = [FileText, Sparkles, Check] as const;
+const ICONES_PASTILLES = [MapPin, ChartColumn, ShieldCheck] as const;
+const ICONES_PORTES = [UserPlus, Briefcase] as const;
 
 function Fleche() {
   return <ArrowRight className="apr-fl" aria-hidden="true" focusable="false" />;
@@ -63,6 +126,7 @@ function Fleche() {
 
 export async function CorpsAPropos2027() {
   const { fiches } = await lireCarteCollaborateurs();
+  const miniFiches = await lireMiniFichesCarte();
   return (
     <CadrePage2027 cle={CLE_PAGE}>
       <FeuillePage2027 cle={CLE_PAGE} />
@@ -83,13 +147,15 @@ export async function CorpsAPropos2027() {
               <p data-en-bref>{EN_BREF}</p>
             </details>
           </div>
-          <ul className="apr-cinq" aria-hidden="true">
-            {EQUIPES.map((e) => (
-              <li key={e.icone}>
-                <span className="apr-pic">{ICONES[e.icone]}</span>
-              </li>
-            ))}
-          </ul>
+          {/* Maquette 23 : Axion-IA.com au centre de ses cinq équipes (pastilles de formes, pas d'icônes). */}
+          <img
+            className="apr-vis"
+            src={`${BASE}/visuels/hero-equipes.svg`}
+            width={560}
+            height={440}
+            alt={VISUEL_HERO_ALT}
+            decoding="async"
+          />
         </div>
       </Section>
 
@@ -112,21 +178,13 @@ export async function CorpsAPropos2027() {
       {/* 3. La carte de France : le composant du site, les membres publiés seulement */}
       <Section fond="peche" id="carte" etiquette="t-carte">
         <div className="apr-carte-g">
-          {fiches.length > 0 ? (
-            <div className="apr-carte">
-              <HubShell>
-                <CarteHub
-                  fiches={fiches}
-                  taille="moyenne"
-                  avecListe={false}
-                  jsonLd={false}
-                  idListe="carte-a-propos"
-                  outreMer={false}
-                  appelHref="/fr/appel?depuis=a-propos-carte"
-                />
-              </HubShell>
-            </div>
-          ) : null}
+          <div className="apr-carte">
+            {fiches.length > 0 ? (
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
+            ) : (
+              <CarteFranceUnique usage="reference" />
+            )}
+          </div>
           <div className="apr-carte-t">
             <Titre niveau={2} id="t-carte" texte={CARTE.titre} />
             <p className="apr-liens">
@@ -155,7 +213,7 @@ export async function CorpsAPropos2027() {
           <div>
             <Titre niveau={2} id="t-fond" texte={DIRIGE.titre} />
             <p className="apr-nom">{DIRIGE.nom}</p>
-            <p>{DIRIGE.role}</p>
+            <p className="apr-role">{DIRIGE.role}</p>
             <p className="apr-liens">
               <Link className="apr-lien" href={`/fr${DIRIGE.lien.href}`} prefetch={false}>
                 {DIRIGE.lien.libelle} <Fleche />
@@ -165,19 +223,33 @@ export async function CorpsAPropos2027() {
         </div>
       </Section>
 
-      {/* 5. L'IA prépare, vous validez */}
+      {/* 5. La méthode : l'IA prépare le travail, vous le validez */}
       <Section id="methode" etiquette="t-meth">
         <Titre niveau={2} id="t-meth" texte={METHODE.titre} />
         <ol className="apr-schema" aria-label="De votre tâche à votre validation">
-          {METHODE.schema.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
+          {METHODE.schema.map((e, i) => {
+            const Icone = ICONES_SCHEMA[i] ?? Check;
+            return (
+              <li key={e}>
+                <span className="apr-sc-ic">
+                  <Icone aria-hidden="true" focusable="false" />
+                </span>
+                {e}
+              </li>
+            );
+          })}
         </ol>
         <p className="apr-valide">{METHODE.phrase}</p>
         <ul className="apr-pastilles">
-          {METHODE.pastilles.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
+          {METHODE.pastilles.map((p, i) => {
+            const Icone = ICONES_PASTILLES[i] ?? Check;
+            return (
+              <li key={p}>
+                <Icone aria-hidden="true" focusable="false" />
+                {p}
+              </li>
+            );
+          })}
         </ul>
       </Section>
 
@@ -185,19 +257,25 @@ export async function CorpsAPropos2027() {
       <Section fond="sable" id="offres" etiquette="t-off">
         <Titre niveau={2} id="t-off" texte={TITRE_OFFRES} />
         <ul className="apr-offres">
-          {OFFRES.map((o) => (
-            <li key={o.href}>
-              <Link className="apr-of" href={`/fr${o.href}`} prefetch={false}>
-                <span className="apr-nm">{o.nom}</span>
-                <span className="apr-sh">{o.phrase}</span>
-                {o.prix ? <span className="apr-px">{o.prix}</span> : null}
-                <span className="apr-dt">{o.detail}</span>
-                <span className="apr-go">
-                  Découvrir <Fleche />
-                </span>
-              </Link>
-            </li>
-          ))}
+          {OFFRES.map((o, i) => {
+            const Icone = ICONES_OFFRES[i] ?? House;
+            return (
+              <li key={o.href}>
+                <Link className="apr-of" href={`/fr${o.href}`} prefetch={false}>
+                  <span className="apr-of-ic">
+                    <Icone aria-hidden="true" focusable="false" />
+                  </span>
+                  <span className="apr-nm">{o.nom}</span>
+                  <span className="apr-sh">{o.phrase}</span>
+                  {o.prix ? <span className="apr-px">{o.prix}</span> : null}
+                  <span className="apr-dt">{o.detail}</span>
+                  <span className="apr-go">
+                    Découvrir <Fleche />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </Section>
 
@@ -206,18 +284,27 @@ export async function CorpsAPropos2027() {
         <div className="apr-rej">
           <div>
             <Titre niveau={2} id="t-rej" texte={REJOINDRE.titre} />
-            <p>{REJOINDRE.appui}</p>
+            <p className="apr-rej-appui">{REJOINDRE.appui}</p>
             <ul className="apr-portes">
-              {REJOINDRE.portes.map((p) => (
-                <li key={p.href}>
-                  <Link className="apr-porte" href={`/fr${p.href}`} prefetch={false}>
-                    <strong>{p.nom}</strong>
-                    <span>{p.phrase}</span>
-                  </Link>
-                </li>
-              ))}
+              {REJOINDRE.portes.map((p, i) => {
+                const Icone = ICONES_PORTES[i] ?? UserPlus;
+                return (
+                  <li key={p.href}>
+                    <Link className="apr-porte" href={`/fr${p.href}`} prefetch={false}>
+                      <span className="apr-porte-ic">
+                        <Icone aria-hidden="true" focusable="false" />
+                      </span>
+                      <span className="apr-porte-t">
+                        <strong>{p.nom}</strong>
+                        <span>{p.phrase}</span>
+                      </span>
+                      <Fleche />
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
-            <p>{REJOINDRE.fin}</p>
+            <p className="apr-rej-fin">{REJOINDRE.fin}</p>
           </div>
           <div>
             <p className="apr-pas-t">{REJOINDRE.titrePas}</p>
@@ -241,7 +328,7 @@ export async function CorpsAPropos2027() {
             </p>
           </div>
           <div>
-            <Faq id="faq-a-propos" questions={FAQ} />
+            <Faq id="faq-a-propos" questions={FAQ} enPlus={FAQ_RETROUVEE_A_PROPOS} />
             <p className="apr-liens">
               {FAQ_LIENS.map((l) => (
                 <Link key={l.href} className="apr-lien" href={`/fr${l.href}`} prefetch={false}>
@@ -253,21 +340,19 @@ export async function CorpsAPropos2027() {
         </div>
       </Section>
 
-      {/* 9. Appel final */}
-      <Section fond="mocha" id="appel-final" etiquette="t-final">
-        <Titre niveau={2} id="t-final" texte={APPEL_FINAL.titre} />
-        <div className="apr-fin-act">
-          <BoutonAppel depuis="a-propos-fin" />
-          <Link className="apr-lien" href={`/fr${APPEL_FINAL.ecrire.href}`} prefetch={false}>
-            {APPEL_FINAL.ecrire.libelle}
-          </Link>
-        </div>
-        <ul className="apr-pastilles">
+      {/* 9. Appel final : bandeau de nuit commun, copie de la maquette 23 */}
+      <BandeauNuit titre={APPEL_FINAL.titre}>
+        <BoutonAppel depuis="a-propos-fin" />
+        <Link className="apr-lien" href={`/fr${APPEL_FINAL.ecrire.href}`} prefetch={false}>
+          {APPEL_FINAL.ecrire.libelle}
+        </Link>
+        <ul className="apr-pastilles apr-pastilles--nuit">
           {APPEL_FINAL.pastilles.map((p) => (
             <li key={p}>{p}</li>
           ))}
         </ul>
-      </Section>
+      </BandeauNuit>
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_A_PROPOS} questions={FAQ_RETROUVEE_A_PROPOS} />
     </CadrePage2027>
   );
 }

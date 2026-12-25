@@ -15,6 +15,7 @@
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 
 import { empreinte, texteDuContrat } from "@/features/apporteurs-reseau/contrat-pdf";
+import { lireVersionASigner } from "@/features/apporteurs-reseau/version-a-signer-lecture";
 import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
 import { vigilanceDemandeeA, type DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
@@ -46,13 +47,18 @@ import {
   pageProvisoireEnLigne,
   surLeSiteProposable,
 } from "@/features/apporteurs-reseau/page-provisoire-espace";
-import { EncartSurLeSite } from "../ma-page/sur-le-site/EncartSurLeSite";
+import { BlocSurLeSite } from "../ma-page/sur-le-site/EncartSurLeSite";
 import { TEXTES_PAGE } from "../ma-page/textes";
 import { lireAccueilDemandes } from "../demandes/lecture";
 import { TEXTES_DEMANDES } from "../demandes/textes-demandes";
+import { TEXTES_GARDE } from "../demandes/textes-garde";
 import { Coquille, EcranEtat } from "../Coquille";
 import { DepotPiece } from "../DepotPiece";
 import { DossierEnLigne, type DossierPublic } from "../DossierEnLigne";
+import {
+  EncartAvenantAppel,
+  lireEtatEncartAvenantAppel,
+} from "../avenant-appel/EncartAvenantAppel";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
 import { texteEtatAvecReste } from "../textes-declaration";
@@ -237,6 +243,7 @@ function AccueilSimple({
   prochainVirement,
   declarations,
   pourDemarrer,
+  encartSurLeSite = null,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
@@ -252,6 +259,8 @@ function AccueilSimple({
   declarations: Awaited<ReturnType<typeof lireDeclarationsDe>>;
   /** « Pour démarrer » (DS-26) : les trois étapes, `null` en console (lecture seule, aucun lien). */
   pourDemarrer: readonly EtapeEtat[] | null;
+  /** « Votre page sur le site » : remonté juste après « À faire maintenant » (visible sans défiler à 390 px). */
+  encartSurLeSite?: React.ReactNode;
 }) {
   const base = contexte.base;
   const console_ = estConsole(contexte);
@@ -310,6 +319,8 @@ function AccueilSimple({
           </ul>
         </section>
       ) : null}
+
+      {encartSurLeSite}
 
       <section aria-labelledby="que-faire" className="mt-6">
         <h2 id="que-faire" className="font-serif text-[24px] font-medium">
@@ -524,7 +535,8 @@ export async function VueAccueil({
       // Accord « page sur le site » donné depuis l'espace (interrupteur `equipe.accord_provisoire_signature`, éteint : rien).
       contexte.mode === "apporteur" ? surLeSiteProposable(dossier.id) : Promise.resolve(false),
       // DEM-1e : lien et encart seulement pour la personne elle-même, et seulement si
-      // `equipe.fenetre_rappel` est allumé (éteint : le HTML d'avant, à l'identique).
+      // `equipe.fenetre_rappel` est allumé (éteint : le HTML d'avant, à l'identique, SAUF une offre déjà posée,
+      // qui reste prenable et s'affiche jusqu'à son heure limite : la lecture des offres ne dépend pas de l'interrupteur).
       contexte.mode === "apporteur"
         ? lireAccueilDemandes(dossier.id, maintenant)
         : Promise.resolve(null),
@@ -560,6 +572,8 @@ export async function VueAccueil({
     if (supportsFichesActifs()) {
       const avenantEnAttente =
         contexte.mode === "apporteur" ? await avenantAttend(dossier.id) : false;
+      const encartAppel =
+        contexte.mode === "apporteur" ? await lireEtatEncartAvenantAppel(dossier.id) : null;
       // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.
       const pourDemarrer =
         contexte.mode === "apporteur" ? await lirePourDemarrer(dossier, base) : null;
@@ -572,6 +586,7 @@ export async function VueAccueil({
           prenom={dossier.prenom}
           titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
         >
+          <EncartAvenantAppel etat={encartAppel} base={base} />
           <AccueilSimple
             dossier={dossier}
             contexte={contexte}
@@ -583,6 +598,11 @@ export async function VueAccueil({
             prochainVirement={prochainVirement}
             declarations={declarations}
             pourDemarrer={pourDemarrer}
+            encartSurLeSite={
+              surLeSite && contexte.mode === "apporteur" ? (
+                <BlocSurLeSite base={base} niveau="h2" />
+              ) : null
+            }
           />
           {contexte.mode === "apporteur" ? (
             <EncartChallenge vue={encartChallenge} id={dossier.id} jeton={contexte.jeton} />
@@ -623,7 +643,7 @@ export async function VueAccueil({
               </ul>
             </section>
           ) : null}
-          {pagePossible || provisoireEnLigne || surLeSite ? (
+          {pagePossible || provisoireEnLigne ? (
             <section className="bg-paper border-border mt-6 rounded-2xl border p-4">
               <h2 className="font-serif text-[22px] font-medium">{TEXTES_PAGE.titre}</h2>
               {pagePossible ? (
@@ -640,7 +660,6 @@ export async function VueAccueil({
                   )}
                 </>
               ) : null}
-              {surLeSite && contexte.mode === "apporteur" ? <EncartSurLeSite base={base} /> : null}
               {provisoireEnLigne && contexte.mode === "apporteur" ? (
                 <p className="mt-2">
                   <a href={`${base}/ma-page/retirer`} className={LIEN}>
@@ -680,6 +699,8 @@ export async function VueAccueil({
       );
     }
 
+    const encartAppelAncien =
+      contexte.mode === "apporteur" ? await lireEtatEncartAvenantAppel(dossier.id) : null;
     return (
       <EspaceCadre
         actif="accueil"
@@ -689,7 +710,17 @@ export async function VueAccueil({
         prenom={dossier.prenom}
         titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
       >
+        <EncartAvenantAppel etat={encartAppelAncien} base={base} />
         {/* 0. DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
+        {demandesAccueil && demandesAccueil.offresEnCours > 0 && contexte.mode === "apporteur" ? (
+          <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[16px]">
+            {TEXTES_GARDE.accueilOffres(demandesAccueil.offresEnCours, demandesAccueil.offreLimite)}{" "}
+            <a href={`${base}/demandes`} className={LIEN}>
+              {TEXTES_GARDE.accueilOffresLien}
+            </a>
+          </p>
+        ) : null}
+
         {demandesAccueil?.fenetreOuverte && contexte.mode === "apporteur" ? (
           <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[16px]">
             {TEXTES_DEMANDES.accueilEncart}{" "}
@@ -736,6 +767,11 @@ export async function VueAccueil({
               </>
             ) : null}
           </section>
+        ) : null}
+
+        {/* 1 bis. « Votre page sur le site » : juste après les alertes, seulement quand l'accord est proposable. */}
+        {surLeSite && contexte.mode === "apporteur" ? (
+          <BlocSurLeSite base={base} niveau="h2" />
         ) : null}
 
         {/* 2. Le héros : la seule action de l'accueil. */}
@@ -852,7 +888,7 @@ export async function VueAccueil({
         )}
 
         {/* 6 ter. Ma page web (lot 39) : un seul bloc, vers l'écran dédié. */}
-        {pagePossible || provisoireEnLigne || surLeSite ? (
+        {pagePossible || provisoireEnLigne ? (
           <section className="bg-paper border-border mt-6 rounded-2xl border p-4">
             <h2 className="font-serif text-[22px] font-medium">{TEXTES_PAGE.titre}</h2>
             {pagePossible ? (
@@ -869,7 +905,6 @@ export async function VueAccueil({
                 )}
               </>
             ) : null}
-            {surLeSite && contexte.mode === "apporteur" ? <EncartSurLeSite base={base} /> : null}
             {provisoireEnLigne && contexte.mode === "apporteur" ? (
               <p className="mt-2">
                 <a href={`${base}/ma-page/retirer`} className={LIEN}>
@@ -986,7 +1021,12 @@ export async function VueAccueil({
           ? 3
           : 4;
 
-  const texte = texteDuContrat(valeursDuContrat(dossier, new Date()));
+  // LA version à signer (même fonction que la signature serveur) : éteint, la version en service comme avant.
+  const choix = await lireVersionASigner(dossier.id);
+  const valeurs = valeursDuContrat(dossier, new Date());
+  const texte = choix.gabarit
+    ? texteDuContrat(valeurs, choix.version, choix.gabarit)
+    : texteDuContrat(valeurs);
   // Empreinte du texte AFFICHÉ, renvoyée à la signature : si le contrat change entre-temps,
   // le serveur refuse au lieu de faire signer un texte que la personne n'a pas lu.
   const empreinteLue = empreinte(texte);
@@ -1003,8 +1043,16 @@ export async function VueAccueil({
         {...(departementsPageProvisoire ? { departementsPageProvisoire } : {})}
         dossier={publicDossier}
         etapeInitiale={etapeInitiale}
-        contrat={<ContratLisible texte={texte} />}
+        contrat={
+          choix.gabarit ? (
+            <ContratLisible texte={texte} tableauxAuClavier />
+          ) : (
+            <ContratLisible texte={texte} />
+          )
+        }
         empreinteLue={empreinteLue}
+        {...(choix.gabarit ? { versionContrat: choix.version } : {})}
+        versionAffichee={choix.version}
         urlPdf={`/apporteur/dossier/${dossier.id}/${jeton}/contrat`}
       />
     </Coquille>

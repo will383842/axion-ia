@@ -87,6 +87,8 @@ describe("telegramGroupFor", () => {
         "REPONSE_NON_REMISE",
         // L5c : réponse reçue d'une personne, SANS donnée personnelle (même gabarit allégé).
         "CONTACT_REPLIED",
+        // Pièce à contresigner : le client vient de signer ; SANS donnée personnelle.
+        "PIECE_A_CONTRESIGNER",
       ].sort(),
     );
   });

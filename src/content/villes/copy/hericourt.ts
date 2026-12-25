@@ -57,7 +57,7 @@ export const HERICOURT_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Héricourt  ?",
-      a: "L'Audit sur place commence à {{price:audit-flash|flat}}, adapté aux TPE et PME industrielles. Diagnostic complet des opportunités IA avec ROI chiffré, livrable sous 5 jours. Tarifs publics consultables sur notre site.",
+      a: "L'Audit sur place commence à {{price:audit-flash|flat}}, adapté aux TPE et PME industrielles. Diagnostic complet des opportunités IA avec ROI chiffré. Tarifs publics consultables sur notre site.",
     },
     {
       q: "Travaillez-vous avec les TPE artisans et commerçants d'Héricourt ?",

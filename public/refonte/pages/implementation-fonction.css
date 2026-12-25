@@ -1,0 +1,391 @@
+/*
+ * `/implementation/par-fonction/<slug>` v2027 : la corbeille du matin. Bloc-notes à spirale du héros, aplat à la
+ * teinte de la fonction, compteur géant des tâches, exemple « reçu → préparé ». Sous `.p27`, jetons seulement.
+ */
+.p27 .fn-t1 {
+  --fn-aplat: var(--color-pep-peche);
+}
+.p27 .fn-t2 {
+  --fn-aplat: var(--color-pep-jaune-clair);
+}
+.p27 .fn-t3 {
+  --fn-aplat: var(--color-pep-lime);
+}
+.p27 .fn-t4 {
+  --fn-aplat: var(--color-sand-deep);
+}
+.p27 .fn .imp-hero {
+  background:
+    radial-gradient(
+      circle at 88% 8%,
+      color-mix(in srgb, var(--fn-aplat) 75%, transparent),
+      transparent 58%
+    ),
+    var(--color-bg);
+}
+/* H1 long (« … et IA : la même équipe … ») : un cran plus petit que la famille */
+.p27 .fn .imp-h1 {
+  font-size: clamp(1.875rem, 1rem + 3.4vw, 3.75rem);
+}
+
+/* ── Héros : bloc-notes ── */
+.p27 .fn-bloc {
+  position: relative;
+  width: min(100%, 500px);
+  margin: 0 auto var(--s-4);
+}
+.p27 .fn-rond {
+  position: absolute;
+  top: -5%;
+  right: -5%;
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fn-aplat);
+}
+.p27 .fn-feuille {
+  position: relative;
+  padding: 26px var(--s-2) var(--s-2);
+  border-radius: 20px;
+  background: var(--color-paper);
+  box-shadow:
+    8px 8px 0 var(--color-sand-deep),
+    0 30px 60px -36px var(--color-mocha);
+  transform: rotate(-2deg);
+}
+.p27 .fn-spirale {
+  position: absolute;
+  top: -10px;
+  left: 8%;
+  right: 8%;
+  display: flex;
+  justify-content: space-between;
+}
+.p27 .fn-spirale i {
+  width: 10px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--color-mocha);
+}
+.p27 .fn-tete {
+  display: none;
+}
+.p27 .fn-feuille ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .fn-feuille li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-fg);
+}
+.p27 .fn-feuille li + li {
+  border-top: 2px dashed var(--color-border);
+}
+.p27 .fn-feuille li:nth-child(n + 4) {
+  display: none;
+}
+.p27 .fn-coche {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.p27 .fn-etq {
+  display: none;
+}
+.p27 .fn-bloc .ac,
+.p27 .fn-scene .ac,
+.p27 .fn-etat .ac {
+  fill: var(--ac, var(--color-pep-safran));
+}
+@media (min-width: 900px) {
+  .p27 .fn-feuille {
+    padding: 34px var(--s-4) var(--s-3);
+    border-radius: 26px;
+  }
+  .p27 .fn-spirale i {
+    width: 12px;
+    height: 30px;
+  }
+  .p27 .fn-tete {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: var(--s-1);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    color: var(--color-terracotta);
+  }
+  .p27 .fn-tete svg {
+    width: 30px;
+    height: 30px;
+    --ac: var(--color-pep-safran);
+  }
+  .p27 .fn-feuille li {
+    padding: 0.75rem 0;
+    font-size: 1.1875rem;
+  }
+  .p27 .fn-feuille li:nth-child(n + 4) {
+    display: flex;
+  }
+  .p27 .fn-coche {
+    width: 30px;
+    height: 30px;
+  }
+  .p27 .fn-etq {
+    position: absolute;
+    left: -8%;
+    bottom: -8%;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.1rem;
+    border-radius: 18px;
+    background: var(--color-mocha);
+    color: var(--color-mocha-fg);
+    font-size: 1rem;
+    font-weight: 800;
+    transform: rotate(3deg);
+    box-shadow: 0 18px 30px -22px var(--color-ink);
+  }
+  .p27 .fn-etq svg {
+    width: 24px;
+    height: 24px;
+    color: var(--color-pep-safran);
+    --ac: var(--color-terracotta-on-mocha);
+  }
+}
+
+/* ── Ce que l'IA prépare : titre + compteur géant ── */
+.p27 .fn-tete-b {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-2);
+  align-items: end;
+}
+.p27 .fn-coches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: var(--s-2) 0 0;
+}
+.p27 .fn-coches i {
+  padding: 0.15rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: var(--fn-aplat);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 700;
+}
+.p27 .fn-geant {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 22px;
+  background: var(--fn-aplat);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.1;
+  transform: rotate(4deg);
+}
+.p27 .fn-geant b {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 4rem;
+  line-height: 0.85;
+  color: var(--color-terracotta-deep);
+}
+.p27 .fn-tuiles .imp-carte:nth-child(4n + 2) .imp-carte-p {
+  background: var(--fn-aplat);
+}
+@media (min-width: 900px) {
+  .p27 .fn-geant {
+    margin-bottom: calc(var(--s-6) * -1);
+    padding: var(--s-3) var(--s-4);
+    border-radius: 32px;
+    font-size: 1.25rem;
+    z-index: 1;
+  }
+  .p27 .fn-geant b {
+    font-size: clamp(8rem, 13vw, 13rem);
+  }
+  .p27 .fn-tuiles.imp-cartes--bento {
+    grid-template-columns: 1.2fr 1fr 1fr;
+    grid-template-rows: none;
+  }
+  .p27 .fn-tuiles .imp-carte:nth-child(n + 2) {
+    padding: var(--s-3);
+  }
+  .p27 .fn-tuiles .imp-carte:nth-child(6):last-child {
+    grid-column: 1 / -1;
+  }
+  .p27 .fn-tuiles .imp-carte:nth-child(7):last-child {
+    grid-column: span 2;
+  }
+  .p27 .fn-tuiles .imp-carte:nth-child(5) {
+    border-color: transparent;
+    background: var(--fn-aplat);
+  }
+  .p27 .fn-tuiles .imp-carte:nth-child(5) p {
+    color: var(--color-fg);
+  }
+  .p27 .fn-tuiles .imp-carte:nth-child(5) .imp-carte-p,
+  .p27 .fn-tuiles .imp-carte:nth-child(5) .imp-carte-q {
+    background: var(--color-paper);
+  }
+}
+
+/* ── Exemple fictif : reçu → préparé, sur mocha ── */
+.p27 .fn-ex {
+  margin: 0;
+}
+.p27 .fn-scene {
+  display: grid;
+  gap: 10px;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .fn-scene li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.p27 .fn-scene span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-pep-jaune-clair);
+  color: var(--color-ink);
+  --ac: var(--color-terracotta);
+}
+.p27 .fn-scene svg {
+  width: 26px;
+  height: 26px;
+}
+.p27 .fn-aa {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+.p27 .fn-recu,
+.p27 .fn-prep {
+  margin: 0;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.p27 .fn-recu b,
+.p27 .fn-prep b {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.p27 .fn-recu {
+  background: var(--color-hm-mocha-clair);
+  color: var(--color-mocha-fg);
+  border-radius: 24px 24px 24px 8px;
+}
+.p27 .fn-recu b {
+  color: var(--color-pep-jaune-clair);
+}
+.p27 .fn-prep {
+  background: var(--color-paper);
+  color: var(--color-fg);
+  border-radius: 24px 24px 8px 24px;
+}
+.p27 .fn-prep b {
+  color: var(--color-terracotta-deep);
+}
+.p27 .fn-fl {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  transform: rotate(90deg);
+}
+.p27 .fn-fl svg {
+  width: 26px;
+  height: 26px;
+}
+.p27 .fn-etat {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: var(--s-2);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-pep-vert);
+}
+.p27 .fn-etat svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  --ac: var(--color-pep-vert-light);
+}
+@media (min-width: 900px) {
+  .p27 .fn-scene {
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: var(--s-4);
+  }
+  .p27 .fn-aa {
+    grid-template-columns: minmax(0, 0.85fr) auto minmax(0, 1.15fr);
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .p27 .fn-recu {
+    transform: rotate(-2deg);
+  }
+  .p27 .fn-prep {
+    padding: var(--s-4);
+    font-size: 1.25rem;
+    transform: rotate(1.2deg);
+  }
+  .p27 .fn-fl {
+    width: 64px;
+    height: 64px;
+    transform: none;
+  }
+}
+
+/* ── Ligne « Autre tâche ? » sous la FAQ ── */
+.p27 .fn-devis {
+  margin: var(--s-2) 0 0;
+  font-weight: 700;
+}
+.p27 .fn-devis a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

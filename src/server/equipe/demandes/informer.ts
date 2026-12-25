@@ -14,6 +14,7 @@ import type { IssuePoseGarde } from "./garde";
 import { libelleLimite } from "./garde-libelles";
 import { calculerFenetre, fenetreRappelActive, reprendreSansFenetre } from "./fenetre";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "./reprise";
+import { REGIME_APPEL, emettreOffre } from "./emetteurs-appel";
 
 export interface DemandeAInformer {
   id: string;
@@ -22,6 +23,11 @@ export interface DemandeAInformer {
   siret: string | null;
   informe: Informe;
   avenantPageId: string | null;
+  /**
+   * Régime écrit sur la ligne à sa création (`appel_v4`, `garde_v3`, ou `null`). Absent : la ligne est relue ; une lecture
+   * impossible vaut « ancienne ligne » (seuls des appelants directs omettent ce champ ; `enregistrer.ts` le passe toujours).
+   */
+  regime?: string | null;
 }
 
 export interface DonneesDemande {
@@ -37,8 +43,6 @@ export interface ResultatInformer {
   informe: boolean;
   motif: Informe;
 }
-
-const MESSAGE_MAX = 1000;
 
 /** « 5 décembre 2026 à 14 h 10 », heure de Paris. */
 function recueLe(d: Date): string {
@@ -82,6 +86,61 @@ async function echec(
   return { informe: false, motif };
 }
 
+/**
+ * Le régime écrit sur la ligne. Une lecture qui ÉCHOUE lève : on ne se replie pas sur l'ancien parcours (fenêtre de 4 h,
+ * coordonnées du client) quand on ignore le régime. L'appelant (`enregistrer.ts`) attrape l'erreur et laisse la main à
+ * Axion-IA.com. Une ligne absente vaut « sans régime ».
+ */
+async function regimeDeLaLigne(id: string): Promise<string | null> {
+  const l = await prisma.teamMemberDemande.findUnique({
+    where: { id },
+    select: { regime: true },
+  });
+  return l?.regime ?? null;
+}
+
+/**
+ * Ligne `appel_v4` : l'e-mail d'offre (A1, `demande-appel-offre`), JAMAIS la fenêtre de 4 h ouvrées ni la reprise « sans
+ * fenêtre ». L'heure limite et la décision viennent de la LIGNE. Une issue de pose autre que « garde » (prise en charge,
+ * doublon, écriture manquée) n'envoie rien ici. `transmiseAt` n'est écrit qu'APRÈS la mise en file. Aucune coordonnée du
+ * client dans la charge.
+ */
+async function informerAppel(
+  demande: DemandeAInformer,
+  donnees: DonneesDemande,
+  maintenant: Date,
+  garde: IssuePoseGarde | undefined,
+): Promise<ResultatInformer> {
+  const non = { informe: false, motif: demande.informe } as const;
+  if (garde !== undefined && garde.statut !== "garde") return non;
+  let r: Awaited<ReturnType<typeof emettreOffre>>;
+  try {
+    r = await emettreOffre(demande.id, donnees.entreprise, maintenant);
+  } catch {
+    r = "indisponible";
+  }
+  if (r === "ignore" || r === "deja") return non;
+  if (r !== "mis-en-file") {
+    const motif: Informe = r === "retenu" ? "non_envoye_opposition" : "non_envoye_erreur";
+    await ecrire(demande, { informe: motif });
+    return { informe: false, motif };
+  }
+  await ecrire(demande, { transmiseAt: maintenant });
+  try {
+    await prisma.teamMemberEvent.create({
+      data: {
+        memberId: demande.memberId,
+        action: "demande.information_envoyee",
+        actor: "systeme",
+        details: { demandeId: demande.id, informe: demande.informe },
+      },
+    });
+  } catch {
+    console.error("[equipe-demande] événement non écrit");
+  }
+  return { informe: true, motif: demande.informe };
+}
+
 export async function informerCollaborateur(
   demande: DemandeAInformer,
   donnees: DonneesDemande,
@@ -97,9 +156,11 @@ export async function informerCollaborateur(
   ) {
     return { informe: false, motif: demande.informe };
   }
+  const regime = demande.regime !== undefined ? demande.regime : await regimeDeLaLigne(demande.id);
+  if (regime === REGIME_APPEL) return informerAppel(demande, donnees, maintenant, garde);
   const fenetre = await fenetreRappelActive();
-  // Régime garde : l'heure limite remplace la fenêtre de 4 heures ouvrées (une seule source d'heures :
-  // `lib/equipe/garde-demande.ts`). Pas de fenêtre ouverte, pas de reprise « sans fenêtre » après l'envoi.
+  // Régime garde ou appel : l'heure limite remplace la fenêtre de rappel de l'ancien régime (une seule source
+  // d'heures : `lib/equipe/garde-demande.ts`). Pas de fenêtre ouverte, pas de reprise « sans fenêtre » après l'envoi.
   // Tout statut posé par `poserGarde` autre que « hors_regime » relève du régime : coordonnées chiffrées,
   // aucune fenêtre de 4 h. Seul « garde » promet une heure limite ; les autres (prise en charge par la Société, doublon) sont
   // « informé sans boutons » (plan § 4).
@@ -113,11 +174,10 @@ export async function informerCollaborateur(
   // Il apprend seulement qu'une demande est arrivée : ni nom, ni e-mail, ni téléphone, ni message du client.
   // Verdict n° 2 (R1) : « non_ecrit » (écriture de l'offre en échec) alors que le régime s'applique échoue FERMÉ : aucune
   // coordonnée ne part, comme pour une prise en charge. Seul « hors_regime » (ou l'absence d'issue) garde l'ancien envoi.
-  const regimeApplique = garde !== undefined && garde.statut !== "hors_regime";
   const sansCoordonnees = garde?.statut === "prise_en_charge" || garde?.statut === "non_ecrit";
   const avecDonnees = avec && !sansCoordonnees;
   // Verdict G4 / avenant [X].18 (b) : sous le régime, AUCUNE coordonnée du client (nom, e-mail, téléphone, message
-  // libre) avant l'acceptation. L'e-mail d'offre ne porte que l'entreprise, la ville et l'indication de rappel ;
+  // libre) avant l'acceptation. L'e-mail ne porte que le nom de l'entreprise et l'indication de rappel ;
   // les coordonnées ne viennent qu'après l'acceptation, dans l'espace.
   const recueAt = donnees.recueAt;
   if (!demande.apporteurId) return echec(demande, "non_envoye_erreur", recueAt, fenetre);
@@ -155,21 +215,8 @@ export async function informerCollaborateur(
         : {}),
     };
     if (avecDonnees) {
-      // Régime garde : ni nom, ni e-mail, ni téléphone, ni message (il contient souvent des coordonnées).
-      Object.assign(payload, {
-        entreprise: donnees.entreprise ?? undefined,
-        siret: demande.siret ?? undefined,
-        ville: donnees.ville ?? undefined,
-      });
-      if (!regimeApplique) {
-        // Constat 12 de l'audit : hors régime, l'e-mail transmet les coordonnées comme avant (parcours inchangé).
-        Object.assign(payload, {
-          contactNom: donnees.contact.nom,
-          contactEmail: donnees.contact.email,
-          contactTelephone: donnees.contact.telephone ?? undefined,
-          message: donnees.message.slice(0, MESSAGE_MAX),
-        });
-      }
+      // Le nom de l'entreprise seul : téléphone, e-mail, nom du contact, message, ville et SIRET restent dans l'espace.
+      payload.entreprise = donnees.entreprise ?? undefined;
     }
 
     const r = await envoyer({

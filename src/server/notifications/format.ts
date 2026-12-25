@@ -129,6 +129,7 @@ const TITLES: Record<NotificationCategory, string> = {
   CANDIDAT_SELF_ERASED: "Un candidat a supprimé sa candidature",
   DEPLOY_SUCCESS: "Déploiement réussi",
   DEPLOY_FAILED: "Échec déploiement",
+  CONTROLE_MISE_EN_LIGNE: "Site en ligne : écart au contrôle",
   BACKUP_SUCCESS: "Sauvegarde réussie",
   BACKUP_FAILED: "Échec sauvegarde",
   INCIDENT_DETECTED: "Incident détecté",
@@ -141,6 +142,7 @@ const TITLES: Record<NotificationCategory, string> = {
   DATA_INCIDENT_ALERT: "Délai CNIL de 72 h",
   REPONSE_NON_REMISE: "Une réponse n'est pas arrivée",
   CONTACT_REPLIED: "Nouvelle réponse d'une personne",
+  PIECE_A_CONTRESIGNER: "Pièce à contresigner",
 };
 
 /**
@@ -174,6 +176,8 @@ const CRM_SYNC_ALERT_LABELS: Record<CrmSyncAlertKind, string> = {
   reconcile_gap: "Enregistrements source sans ligne d'outbox",
   reconcile_failed: "Échec du batch de réconciliation",
   scan_capped: "Balayage d'abonnés plafonné — un optout CRM peut être raté",
+  reseau_canal: "Réseau apporteurs — envoi au CRM en panne",
+  reseau_refus: "Réseau apporteurs — envoi à vérifier (refus, anomalie ou retrait)",
 };
 
 const MD_V2_RESERVED = /[_*[\]()~`>#+\-=|{}.!\\]/g;
@@ -907,7 +911,8 @@ function formatBody(event: NotificationEvent): string {
         .join("\n");
     }
     case "DEPLOY_SUCCESS":
-    case "DEPLOY_FAILED": {
+    case "DEPLOY_FAILED":
+    case "CONTROLE_MISE_EN_LIGNE": {
       const p = event.payload;
       return [
         formatKV("Branche", p.branch),
@@ -1018,6 +1023,8 @@ function formatBody(event: NotificationEvent): string {
       return lignesReponseNonRemise(event.payload)
         .map((l) => escapeMarkdownV2(l))
         .join("\n");
+    case "PIECE_A_CONTRESIGNER":
+      return escapeMarkdownV2(`${event.payload.texte} A contresigner dans la console.`);
     case "CONTACT_REPLIED":
       return lignesContactReplied(event.payload)
         .map((l) => escapeMarkdownV2(l))
@@ -1090,9 +1097,15 @@ export function lignesContactReplied(
 ): string[] {
   const recue = dateValide(p.recueLe);
   const reponse = dateValide(p.receivedAt);
+  const avant = p.pasRappelerAvant ? dateValide(p.pasRappelerAvant) : null;
   return [
     `Demande : ${p.typeDemande ?? "non précisée"}${recue ? `, reçue le ${jourMoisParis(recue)}` : ""}`,
     p.etat === "client" ? "Client" : "Prospect",
+    ...(avant
+      ? [
+          `Une option d'appel est en cours : ne pas rappeler avant le ${jourMoisParis(avant)} à ${heureParis(avant)}.`,
+        ]
+      : []),
     reponse
       ? `Réponse reçue le ${jourMoisParis(reponse)} à ${heureParis(reponse)}`
       : "Réponse reçue",

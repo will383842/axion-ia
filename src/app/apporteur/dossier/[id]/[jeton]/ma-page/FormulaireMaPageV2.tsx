@@ -107,6 +107,11 @@ function Question({
   const titreQ = libelle ?? q.libelle;
   const id = `q-${q.id}`;
   const nom = `q_${q.id}`;
+  // Le champ fautif est relié à son message : un lecteur d'écran dit l'erreur en se posant sur le champ.
+  const idErreur = `${id}-erreur`;
+  const lieErreur = erreur
+    ? ({ "aria-invalid": true, "aria-describedby": idErreur } as const)
+    : ({} as const);
   return (
     <div>
       {q.id === "presenteeComme" || q.id === "secteurs_choix" ? (
@@ -130,7 +135,13 @@ function Question({
         </label>
       )}
       {q.id === "presenteeComme" ? (
-        <div id={id} role="radiogroup" aria-label={q.libelle} className="mt-2 grid gap-2">
+        <div
+          id={id}
+          role="radiogroup"
+          aria-label={q.libelle}
+          {...lieErreur}
+          className="mt-2 grid gap-2"
+        >
           {(
             [
               ["collaboratrice", T.collaboratrice],
@@ -150,7 +161,13 @@ function Question({
           ))}
         </div>
       ) : q.id === "secteurs_choix" ? (
-        <div id={id} role="group" aria-label={q.libelle} className="mt-3 flex flex-wrap gap-2">
+        <div
+          id={id}
+          role="group"
+          aria-label={q.libelle}
+          {...lieErreur}
+          className="mt-3 flex flex-wrap gap-2"
+        >
           {SECTEURS_CHOIX_V2.map((s) => (
             <label
               key={s}
@@ -179,6 +196,7 @@ function Question({
             anneeCourante={annee}
             max={q.max}
             textes={T.periode}
+            idErreurServeur={erreur ? idErreur : undefined}
           />
         </div>
       ) : q.max <= 120 ? (
@@ -189,6 +207,7 @@ function Question({
           defaultValue={valeur}
           className={champ}
           {...(siAutre ? { "aria-required": true } : {})}
+          {...lieErreur}
         />
       ) : (
         <textarea
@@ -198,10 +217,17 @@ function Question({
           maxLength={q.max}
           defaultValue={valeur}
           className={`${champ} py-3 leading-relaxed`}
+          {...lieErreur}
         />
       )}
+      {q.max > 120 && q.id !== "secteurs_choix" && !RE_PERIODE.test(q.id) ? (
+        // Petit écran seulement (CSS) : ni détection d'appareil, ni reconnaissance vocale.
+        <p className={`${aideCls} sm:hidden`} data-aide-micro="">
+          {T.dicter}
+        </p>
+      ) : null}
       {erreur ? (
-        <p role="alert" className="text-terracotta-deep mt-1 text-[18px] font-bold">
+        <p id={idErreur} role="alert" className="text-terracotta-deep mt-1 text-[18px] font-bold">
           {erreur}
         </p>
       ) : null}
@@ -302,7 +328,7 @@ export function FormulaireMaPageV2({
   const messageDuChamp = (q: Question, valeur: string): string | undefined => {
     if (!champsFautifs.has(q.id)) return undefined;
     const manque = (q.min ?? 0) - valeur.trim().length;
-    if (q.min && manque > 0) return T.encore(manque);
+    if (q.min && manque > 0) return T.encore(T.nomsChamps[q.id] ?? q.libelle, q.min, manque);
     return T.erreurs[codeDuChamp.get(q.id) ?? ""];
   };
   const reponses = brouillon?.reponses ?? {};

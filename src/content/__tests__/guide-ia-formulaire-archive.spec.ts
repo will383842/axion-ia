@@ -46,9 +46,11 @@ const FIGEES: ReadonlyArray<readonly [string, string]> = [
   ["guide-mention-perso-v1-2026-09-24", "339cc5e7fbf0aeaa"],
   ["guide-mention-pro-v3-2026-10-11", "bac267e99a9af404"],
   ["guide-mention-perso-v2-2026-10-11", "8e5dae3cf6c15cdc"],
+  ["guide-mention-perso-v3-2026-12-24", "c7326ebcb6129188"],
   ["lettre-reinscription-email-v1-2026-09-24", "64ee6d85b35aab42"],
   ["lettre-reinscription-email-v2-2026-09-25", "331b82ae25e1207c"],
   ["lettre-reinscription-email-v3-2026-09-26", "1979abb533a3b28b"],
+  ["lettre-reinscription-email-v4-2026-12-22", "4e1c1eb46c42c826"],
 ];
 
 /** Ce qui est servi AUJOURD'HUI : version → texte. */

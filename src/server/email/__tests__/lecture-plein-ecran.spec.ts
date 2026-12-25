@@ -1,10 +1,15 @@
 // @vitest-environment node
 // Registre des sources de la lecture plein écran (lot I0b-3) : un registre, pas des `if`.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { VARIANTES_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 import type { EmailJobName } from "@/server/queue/types";
 import { CATALOGUE } from "@/server/email/apercu/catalogue";
 import { SOURCES_LECTURE, corpsServi, enTetesLecturePleinEcran } from "../lecture-plein-ecran";
+
+// La règle du corps lit la liste des e-mails de devis, dont les imports passent par la session.
+vi.mock("@/auth", () => ({ auth: async () => null }));
+// L'interrupteur d'aperçu (refonte 2027, lot E0) lit la session et les cookies : hors requête, il est éteint.
+vi.mock("@/lib/refonte/apercu", () => ({ lireApercu: async () => false }));
 
 describe("registre des sources", () => {
   it("contient envoye et gabarit, chacun avec sa garde de rôle et de forme d'identifiant", () => {
@@ -151,7 +156,7 @@ async function gabaritCharger(): Promise<{ testes: [string, string][]; ignores: 
     for (const v of variantes) {
       const etiquette = v === undefined ? nom : `${nom}?${v}`;
       try {
-        const r = await g.charger(nom, { variante: v });
+        const r = await g.charger(nom, { variante: v, role: "admin" });
         if (r.ok) testes.push([etiquette, r.html]);
         else ignores.push(etiquette);
       } catch {

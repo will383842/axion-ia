@@ -31,8 +31,8 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Morsang-sur-Orge : diagnostic pour TPE tertiaires, professions libérales et artisans de la rive ouest de l'Orge. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
-      en: "Audit IA à Morsang-sur-Orge : diagnostic pour TPE tertiaires, professions libérales et artisans de la rive ouest de l'Orge. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
+      fr: "Audit IA à Morsang-sur-Orge : diagnostic pour TPE tertiaires, professions libérales et artisans de la rive ouest de l'Orge. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Morsang-sur-Orge : diagnostic pour TPE tertiaires, professions libérales et artisans de la rive ouest de l'Orge. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Morsang-sur-Orge : ateliers TPE/PME locales sur cas concrets (automatisation CRM, classification emails, agents IA service client, génération devis).",
@@ -247,7 +247,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le délai d'intervention à Morsang-sur-Orge ?",
-      a: "Audit sur place livré sous 5 jours ouvrés après commande. Les interventions sur site et l'implémentation sont planifiées selon disponibilités, généralement sous 2 à 4 semaines.",
+      a: "L'audit sur place donne lieu à un rapport écrit après commande. Les interventions sur site et l'implémentation sont planifiées selon disponibilités, généralement sous 2 à 4 semaines.",
     },
   ],
 };

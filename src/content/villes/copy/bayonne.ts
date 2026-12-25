@@ -5,16 +5,16 @@ import type { VilleCopy } from "./types";
 
 export const BAYONNE_COPY: VilleCopy = {
   pitchFr:
-    "Bayonne (64), capitale économique du Pays basque à la confluence de la Nive et de l'Adour, conjugue port, agroalimentaire de terroir (jambon, chocolat), commerce, tourisme et sous-traitance aéronautique du bassin Pau-Bayonne. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME bayonnaises, les ETI en complément.",
+    "Bayonne (64), capitale économique du Pays basque à la confluence de la Nive et de l'Adour, conjugue port, agroalimentaire de terroir (jambon, chocolat), commerce, tourisme et sous-traitance aéronautique du bassin Pau-Bayonne. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME bayonnaises.",
   pitchEn:
-    "Bayonne (64), capitale économique du Pays basque à la confluence de la Nive et de l'Adour, conjugue port, agroalimentaire de terroir (jambon, chocolat), commerce, tourisme et sous-traitance aéronautique du bassin Pau-Bayonne. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME bayonnaises, les ETI en complément.",
+    "Bayonne (64), capitale économique du Pays basque à la confluence de la Nive et de l'Adour, conjugue port, agroalimentaire de terroir (jambon, chocolat), commerce, tourisme et sous-traitance aéronautique du bassin Pau-Bayonne. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME bayonnaises.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bayonne et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — artisans de bouche et chocolatiers, négoce du port de l'Adour, commerces du Petit Bayonne, hôtellerie-restauration et sous-traitants aéronautiques — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bayonne et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — artisans de bouche et chocolatiers, négoce du port de l'Adour, commerces du Petit Bayonne, hôtellerie-restauration et sous-traitants aéronautiques. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bayonne et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — artisans de bouche et chocolatiers, négoce du port de l'Adour, commerces du Petit Bayonne, hôtellerie-restauration et sous-traitants aéronautiques — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bayonne et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — artisans de bouche et chocolatiers, négoce du port de l'Adour, commerces du Petit Bayonne, hôtellerie-restauration et sous-traitants aéronautiques. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "port, agroalimentaire & aéronautique",
   ecosystemFr:
-    "Le tissu bayonnais mêle agroalimentaire de terroir (jambon de Bayonne, chocolat), port de commerce et de pêche sur l'Adour, commerce et tourisme, et sous-traitance aéronautique du bassin Pau-Bayonne. Une majorité de TPE et PME familiales, quelques ETI industrielles.",
+    "Le tissu bayonnais mêle agroalimentaire de terroir (jambon de Bayonne, chocolat), port de commerce et de pêche sur l'Adour, commerce et tourisme, et sous-traitance aéronautique du bassin Pau-Bayonne. Une majorité de TPE et PME familiales.",
   ecosystemEn:
     "Le tissu bayonnais mêle agroalimentaire de terroir (jambon de Bayonne, chocolat), port de commerce et de pêche sur l'Adour, commerce et tourisme, et sous-traitance aéronautique du bassin Pau-Bayonne. Une majorité de TPE et PME familiales, quelques ETI industrielles.",
   distancesFr:
@@ -230,7 +230,7 @@ export const BAYONNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bayonne et dans le BAB ?",
-      a: "Oui, Axion-IA.com se déplace sur site à Bayonne, Anglet, Biarritz et dans tout le Pays basque. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      a: "Oui, Axion-IA.com se déplace sur site à Bayonne, Anglet, Biarritz et dans tout le Pays basque. Nous accompagnons en priorité les TPE et PME.",
     },
     {
       q: "Travaillez-vous avec les artisans de bouche et chocolatiers bayonnais ?",

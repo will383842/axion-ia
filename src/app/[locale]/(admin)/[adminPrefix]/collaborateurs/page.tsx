@@ -33,7 +33,7 @@ import {
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Collaborateurs | Axion-IA Admin",
+  title: "Collaborateurs | Axion-IA.com Admin",
   robots: { index: false, follow: false },
 };
 
@@ -105,8 +105,9 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
           État des fonctions des pages des collaborateurs
         </summary>
         <p className="my-2">
-          Ces fonctions s&apos;allument et s&apos;éteignent sur votre demande à Claude. Rien ne se
-          change depuis cet écran.
+          Cet état est en lecture seule : rien ne se change depuis ici. Les fonctions
+          s&apos;allument et s&apos;éteignent depuis l&apos;écran « Interrupteurs » de la console
+          des apporteurs (super administrateur), ou par la commande du pilote.
         </p>
         <EtatInterrupteursEquipe cles={Object.values(CLES_EQUIPE)} />
       </details>

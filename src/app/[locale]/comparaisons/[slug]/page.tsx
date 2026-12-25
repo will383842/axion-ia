@@ -265,8 +265,8 @@ export default async function ComparisonPage({ params }: Props) {
         title={isFr ? "Besoin d'arbitrer pour votre cas ?" : "Need to arbitrate for your case?"}
         description={
           isFr
-            ? "L'audit IA Axion-IA.com livre une recommandation chiffrée en 5 jours."
-            : "The Axion-IA.com AI audit delivers a costed recommendation in 5 days."
+            ? "L'audit IA Axion-IA.com livre une recommandation chiffrée."
+            : "The Axion-IA.com AI audit delivers a costed recommendation."
         }
         cta={
           <Cta href="/audit" size="lg">

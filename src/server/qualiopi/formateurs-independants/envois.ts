@@ -14,8 +14,8 @@
  *   3. le lien « Ouvrir mon espace » est toujours RECALCULÉ, jamais repris du payload.
  *      Tant que l'espace formateur n'existe pas (lot L5), il n'y en a aucun.
  *
- * `apercu()` rend l'e-mail exact sans rien envoyer : la console le montre avant tout
- * envoi décidé par Will, même texte non validé.
+ * `apercuLecteurFormateur()` rend l'e-mail exact, masqué, sans rien envoyer : la console le
+ * montre avant tout envoi décidé par Will, même texte non validé.
  */
 
 import type { GabaritFormateurIndependant } from "@/lib/email/templates/formateur-independant-textes";
@@ -152,6 +152,11 @@ export interface EnvoiFormateur {
    * signature) : le texte, lui, reste exigé validé.
    */
   sansValidation?: boolean;
+  /**
+   * L8-5 — TOUJOURS garé en corbeille, quelles que soient les règles d'envoi : l'e-mail
+   * annonce une indemnité et attend une action humaine. Base muette : rien ne part.
+   */
+  exigerValidation?: boolean;
 }
 
 /** Le texte principal par défaut (pré-remplit « Modifier le texte »). */
@@ -165,7 +170,11 @@ export function texteParDefautFormateur(
   return assemblerParagraphes((vs[e] ?? vs[0]).paragraphes);
 }
 
-export function apercu(
+/**
+ * L'aperçu BRUT (HTML non masqué, avec les liens personnels) : jamais renvoyé au navigateur.
+ * Le navigateur de la console reçoit `apercuLecteurFormateur`, masqué et inerte.
+ */
+export function apercuBrutServeurSeulement(
   e: Pick<EnvoiFormateur, "gabarit" | "destinataire" | "payload">,
 ): Promise<ApercuRendu<GabaritFormateur>> {
   return apercuGabarit(e, texteParDefautFormateur);
@@ -255,6 +264,7 @@ export async function envoyer(e: EnvoiFormateur): Promise<ResultatEnvoiFormateur
       ...(e.attachments ? { attachments: e.attachments } : {}),
       ...(e.priority !== undefined ? { priority: e.priority } : {}),
       ...(e.sansValidation ? { bypassValidation: true } : {}),
+      ...(e.exigerValidation ? { exigerValidation: true } : {}),
     });
     return resultatDeLEnfilage(r);
   } catch {

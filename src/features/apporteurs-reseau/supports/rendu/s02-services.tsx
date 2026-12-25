@@ -42,6 +42,7 @@ import {
   geometrieQr,
   mm,
   themeMaquette,
+  ContactAxion,
 } from "../fiche-pdf-primitives";
 import type { ModeleFiche } from "../modele-fiche";
 import type { PageSurMesure } from "./types";
@@ -711,6 +712,20 @@ function Contact({ m, fp }: { m: ModeleFiche; fp: number }) {
   const W = mm(L + 2 * fp);
   const HH = mm(H_CONTACT);
   const t = themeMaquette(m);
+  if (m.sansApporteur)
+    return (
+      <View
+        style={{ position: "absolute", left: 0, top: mm(Y_CONTACT + fp), width: W, height: HH }}
+      >
+        <ContactAxion
+          fp={fp}
+          hauteur={H_CONTACT}
+          fond={t.contactFond}
+          disque={t.contactDisque}
+          idClip="s02clipContactAxion"
+        />
+      </View>
+    );
   const long = m.nomLignes.length > 1 || m.email.lignes.length > 1;
   const cote = Math.max(31.2, geometrieQr(m.urlQr).cote);
   const blanc = C.papier;
@@ -880,7 +895,7 @@ export const PAGE: PageSurMesure = ({ m, fp }) => {
       <Diagnostic m={m} fp={fp} />
       <Contact m={m} fp={fp} />
       <View style={{ position: "absolute", left: 0, bottom: 0 }}>
-        <Pied t={t} fp={fp} />
+        <Pied t={t} fp={fp} sansApporteur={m.sansApporteur} />
       </View>
     </View>
   );

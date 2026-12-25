@@ -93,7 +93,7 @@ describe("updatePlafondsBlogClaude", () => {
   });
   it("10 saisies invalides n'appellent pas le contrôle de débit", async () => {
     for (let i = 0; i < 10; i++) {
-      const r = await updatePlafondsBlogClaude({ ...ENTREE, jour: "21" });
+      const r = await updatePlafondsBlogClaude({ ...ENTREE, jour: "100.01" });
       expect(r.ok).toBe(false);
     }
     expect(m.rate).not.toHaveBeenCalled();
@@ -104,10 +104,10 @@ describe("updatePlafondsBlogClaude", () => {
     expect(m.rate).not.toHaveBeenCalled();
   });
   it("entrées invalides → ok:false identique au module, rien d'écrit", async () => {
-    const r = await updatePlafondsBlogClaude({ ...ENTREE, jour: "21" });
+    const r = await updatePlafondsBlogClaude({ ...ENTREE, jour: "100.01" });
     let attendu = "";
     try {
-      validerPlafondsBlog({ jour: 21, mois: 10, reserve: 2, jugeMax: 3 }, LIBELLES_ECRAN);
+      validerPlafondsBlog({ jour: 100.01, mois: 10, reserve: 2, jugeMax: 3 }, LIBELLES_ECRAN);
     } catch (e) {
       attendu = (e as Error).message;
     }

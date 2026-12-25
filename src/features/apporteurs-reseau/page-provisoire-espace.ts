@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { exclusionsCommunesPage } from "./page-equipe-eligibilite";
+import { lireFicheProvisoire } from "@/lib/equipe/provisoire-lecture";
 import { STATUTS_PARCOURS_PROVISOIRE } from "./page-provisoire-regles";
 
 export async function pageProvisoireEnLigne(apporteurId: string): Promise<boolean> {
@@ -25,11 +26,31 @@ export async function pageProvisoireEnLigne(apporteurId: string): Promise<boolea
 }
 
 /**
+ * L'adresse (slug) de la page provisoire de cette personne si elle est EN LIGNE, sinon `null`. La réponse passe par
+ * le lecteur public (`lireFicheProvisoire`) : interrupteur, accord, préavis, démission, 90 jours, dossier signé. On
+ * ne dit donc « votre page est en ligne » avec son lien que si l'adresse répond vraiment au public.
+ */
+export async function slugPageProvisoireEnLigne(apporteurId: string): Promise<string | null> {
+  try {
+    const m = await prisma.teamMember.findUnique({
+      where: { apporteurReseauId: apporteurId },
+      select: { slug: true },
+    });
+    if (!m) return null;
+    const fiche = await lireFicheProvisoire(m.slug);
+    return fiche ? fiche.slug : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * « Ma page sur le site » est-elle proposable depuis l'espace ? Oui seulement si `equipe.accord_provisoire_signature`
  * est allumé, si la personne n'a pas déjà un accord actif, si aucune fiche n'est liée à son dossier (une fiche
  * existante, en ligne ou retirée, ne se recrée pas) et si le dossier n'est pas en préavis, résilié, effacé ou retiré
  * (mêmes exclusions que `creerPageProvisoire` : sinon l'accord serait enregistré pour une page qui ne sera jamais
- * créée, et l'écran le promettrait). Le refus de page (B2e) ne bloque pas, comme à la création. Lecture seule ;
+ * créée, et l'écran le promettrait). Le refus de page (B2e) ne bloque pas : l'accord donné ici est un NOUVEL accord
+ * explicite, `enregistrerAccordProvisoire` lève alors le refus (avec trace) ; sans accord, le refus reste. Lecture seule ;
  * au moindre doute ou panne : non.
  */
 export async function surLeSiteProposable(apporteurId: string): Promise<boolean> {

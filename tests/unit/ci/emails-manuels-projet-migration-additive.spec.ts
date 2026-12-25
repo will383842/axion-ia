@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const DOSSIER = join(process.cwd(), "prisma", "migrations", "20261218100000_emails_manuels_projet");
+const DOSSIER = join(process.cwd(), "prisma", "migrations", "20261225100000_emails_manuels_projet");
 const sansCommentaires = (f: string): string =>
   readFileSync(join(DOSSIER, f), "utf8")
     .split("\n")

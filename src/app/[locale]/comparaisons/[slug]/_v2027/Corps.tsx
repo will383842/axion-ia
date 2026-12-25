@@ -13,15 +13,15 @@ import {
   titreFiche,
   type Option2027,
 } from "../../_v2027/contenu-2027";
-import { Picto, VisuelVersus } from "../../_v2027/visuels/Visuels";
+import { PICTOS_VERSUS, Picto, VisuelVersus } from "../../_v2027/visuels/Visuels";
 import { jsonLdFiche2027 } from "./jsonld-2027";
 
-function Carte({ o, cote }: { o: Option2027; cote: "a" | "b" }) {
+function Carte({ o, cote, pic }: { o: Option2027; cote: "a" | "b"; pic: string }) {
   return (
     <article className={`cx-opt cx-opt--${cote}`}>
       <div className="cx-opt-t">
         <span className={`cx-pic ${cote === "a" ? "t" : "j"}`}>
-          <Picto nom={cote === "a" ? "outil" : "projet"} />
+          <Picto nom={pic} />
         </span>
         <div>
           <h3>{o.nom}</h3>
@@ -56,6 +56,7 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
   if (!f) return null;
   const titre = titreFiche(slug);
   const court = titre.replace(/\s*:\s*que choisir\s*\?\s*$/i, "");
+  const pics = PICTOS_VERSUS[Math.max(0, SLUGS_2027.indexOf(slug))] ?? ["logiciel", "mesure"];
   const autres = SLUGS_2027.filter((s) => s !== slug);
   return (
     <CadrePage2027 cle="comparatif-fiche">
@@ -92,8 +93,11 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
           id="t-opt"
         />
         <div className="cx-opts">
-          <Carte o={f.optionA} cote="a" />
-          <Carte o={f.optionB} cote="b" />
+          <Carte o={f.optionA} cote="a" pic={pics[0]} />
+          <span className="cx-ou" aria-hidden="true">
+            ou
+          </span>
+          <Carte o={f.optionB} cote="b" pic={pics[1]} />
         </div>
       </Section>
 
@@ -199,13 +203,15 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
       </Section>
 
       <Section id="faq" etiquette="t-faq">
-        <Titre
-          niveau={2}
-          texte={{ avant: "Vos questions sur ce ", accent: "choix" }}
-          id="t-faq"
-          large
-        />
-        <Faq id={`faq-${slug}`} questions={f.faq} />
+        <div className="cx-faq-g">
+          <Titre
+            niveau={2}
+            texte={{ avant: "Vos questions sur ce ", accent: "choix" }}
+            id="t-faq"
+            large
+          />
+          <Faq id={`faq-${slug}`} questions={f.faq} premiereOuverte />
+        </div>
       </Section>
 
       <Section fond="sable" id="autres" etiquette="t-autres">

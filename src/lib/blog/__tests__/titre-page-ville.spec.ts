@@ -67,3 +67,24 @@ describe("titrePageAvecVille — villes à article", () => {
     expect(t).toBe("IA en Europe à Eu");
   });
 });
+
+describe("titrePageAvecVille — règle de titre unique (45 caractères au plus, sans coupe)", () => {
+  it("préfère la forme titre + « à <Ville> » de 45 caractères au plus", () => {
+    const t = titrePageAvecVille({
+      metaTitle: "Automatiser vos devis clients",
+      title: "Automatiser vos devis clients : le guide complet des dirigeants à Lyon",
+      nomVille: "Lyon",
+    });
+    expect(t).toBe("Automatiser vos devis clients à Lyon");
+    expect(t.length).toBeLessThanOrEqual(45);
+  });
+
+  it("au-delà de 45 caractères : l'ancien comportement reste (titre, puis coupe à 60)", () => {
+    const t = titrePageAvecVille({
+      metaTitle: "Automatiser la gestion des devis de votre PME",
+      title: "Automatiser la gestion des devis de votre PME à Lyon",
+      nomVille: "Lyon",
+    });
+    expect(t).toBe("Automatiser la gestion des devis de votre PME à Lyon");
+  });
+});

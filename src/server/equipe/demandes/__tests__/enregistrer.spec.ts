@@ -33,6 +33,10 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { informerCollaborateur: "equipe.informer_collaborateur" },
   interrupteurEquipeActif: h.interrupteur,
 }));
+// Dossier actif par défaut : les contrôles de réception sont couverts par `reception-controles.spec.ts`.
+vi.mock("@/server/reviews/collaborateur-actif", () => ({
+  collaborateurSollicitable: async () => true,
+}));
 vi.mock("../reglages", () => ({ lireInformation: h.information }));
 vi.mock("@/server/email/opposition", () => ({ estOpposee: h.opposee }));
 vi.mock("../entreprise-libre", () => ({ entrepriseLibre: h.libre }));
@@ -95,6 +99,16 @@ describe("enregistrerDemandePage [E2]", () => {
     });
     expect(data).not.toHaveProperty("fenetreFinAt");
     expect(data).not.toHaveProperty("transmiseAt");
+  });
+
+  it("l'avenant lu est celui de la page (demandes-page-v1), jamais l'avenant de l'option d'appel", async () => {
+    await enregistrerDemandePage(args());
+    expect(h.avenant).toHaveBeenCalledTimes(1);
+    expect(h.avenant.mock.calls[0]![0].where).toEqual({
+      apporteurId: "33333333-3333-4333-8333-333333333333",
+      version: "demandes-page-v1",
+      statut: "accepte",
+    });
   });
 
   // Verdict n° 3 (C3) : une demande qui suit le régime naît AVEC son régime, même si la pose de l'offre échoue ensuite.
@@ -166,7 +180,7 @@ describe("enregistrerDemandePage [E2]", () => {
     });
     expect(h.findUnique).toHaveBeenCalledWith({
       where: { submissionId: "11111111-1111-4111-8111-111111111111" },
-      select: { transmiseAt: true, informe: true },
+      select: { transmiseAt: true, informe: true, regime: true, promesseClientAt: true },
     });
     expect(h.evenement).not.toHaveBeenCalled();
   });

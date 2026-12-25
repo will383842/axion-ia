@@ -243,7 +243,7 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous le plus à Gennevilliers ?",
-      a: "Principalement les TPE/PME du transport, de la logistique fluviale, du négoce de matériaux et du BTP — les coeurs de métier autour du port. Les artisans et commerçants de proximité sont accompagnés en parallèle, et les ETI en complément.",
+      a: "Principalement les TPE/PME du transport, de la logistique fluviale, du négoce de matériaux et du BTP — les coeurs de métier autour du port. Les artisans et commerçants de proximité sont accompagnés en parallèle.",
     },
     {
       q: "Faites-vous du no-code ou du code sur mesure à Gennevilliers ?",

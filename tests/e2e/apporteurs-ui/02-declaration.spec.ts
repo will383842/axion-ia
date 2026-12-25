@@ -13,6 +13,7 @@ import {
   remplirPersonneEtAdresse,
   refuserCookies,
   semer,
+  sirenUnique,
   siretDe,
   type ApporteurSeme,
 } from "./outillage/aides";
@@ -39,7 +40,7 @@ async function remplir(page: Page, siret: string, nom: string, extra: Record<str
 
 let a: ApporteurSeme;
 let b: ApporteurSeme;
-const SIRET = siretDe("987654325"); // SIREN fabriqué, clé de Luhn volontairement fausse : aucune entreprise réelle ; le SIRET complété est valide
+const SIRET = siretDe(sirenUnique()); // SIREN fictif unique par exécution ; le SIRET complété est valide
 const NOM = `Boulangerie Fictive ${Date.now()}`;
 
 test.describe.serial("@apporteur parcours 2 — déclaration", () => {

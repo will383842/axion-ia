@@ -23,7 +23,15 @@ import {
   detecterInterditsSurface,
   type OptionsInterdits,
 } from "@/lib/contenu/interdits-publication";
+import {
+  chiffreDansExtraitActif,
+  controlerChiffresDansExtrait,
+} from "../fact-check/chiffres-dans-extrait";
+import { evaluerTexteABlanc, messageRetenue } from "../porte-qualite/a-blanc";
+import type { EntreeLien } from "../porte-qualite/preparer-sortie";
+import type { ReglagesPorte } from "../porte-qualite/reglages";
 import type { GeneratorOutput } from "../generators/types";
+import { extraitDe } from "../links/extraits-sources";
 import { verifierAccrocheTropProche } from "./anti-redite-accroche";
 import {
   fautesFormulesRefusees,
@@ -76,7 +84,10 @@ export type CodeBarriere =
   | "journee-ia"
   | "equipe-editoriale"
   | "lisibilite-v2"
-  | "image-hero";
+  | "image-hero"
+  | "part-recopiee"
+  | "porte-qualite"
+  | "chiffre-absent-extrait";
 
 export interface BarriereRelecture {
   readonly code: CodeBarriere;
@@ -95,7 +106,9 @@ export type SortiePourBarrieres = Pick<
   | "kbEntryIds"
   | "plannedH2Count"
   | "sortieTronquee"
->;
+> &
+  // Lus seulement par la barrière « porte-qualite » : optionnels, les autres appelants n'en fournissent pas.
+  Partial<Pick<GeneratorOutput, "title" | "metaTitle" | "metaDescription">>;
 
 export interface EntreeBarrieres {
   readonly contentType: string;
@@ -104,6 +117,14 @@ export interface EntreeBarrieres {
   readonly corpus: ReadonlyMap<string, string>;
   /** Le job est ancré sur une ville (cas local), ce qui abaisse le seuil soft-404. */
   readonly ancreVille: boolean;
+  /** Porte qualité allumée (`CONTENT_PORTE_QUALITE === "true"`) et ses réglages. Absent = pas de contrôle. */
+  readonly porte?: {
+    readonly reglages: ReglagesPorte;
+    readonly entreeJob: Record<string, unknown> | null;
+    readonly catalogue: ReadonlyArray<EntreeLien>;
+    readonly maintenant: Date;
+    readonly env: Readonly<Record<string, string | undefined>>;
+  };
 }
 
 /** Nombre de `<h2>` ouvrants dans un HTML. */
@@ -111,7 +132,40 @@ export function compterH2(html: string): number {
   return (html.match(/<h2\b/gi) ?? []).length;
 }
 
-/** Liste les barrières franchies ; tableau vide = rien à signaler. */
+/**
+ * C44 lot 2 : barrières de FORME. Elles préviennent (journal, notes) mais ne retiennent jamais un
+ * article. Toute autre barrière reste bloquante : sortie tronquée, section indisponible, soft-404, aucun
+ * fait de base, porte qualité, fidélité aux fiches, fact-check Claude (FOND (c)), Journée IA (politique
+ * du propriétaire), équipe éditoriale.
+ */
+export const CODES_BARRIERE_AVERTISSEMENT: ReadonlySet<CodeBarriere> = new Set<CodeBarriere>([
+  "moins-de-850-mots",
+  "h2-hors-plan",
+  "accroche-trop-proche",
+  "lisibilite-v2",
+  "image-hero",
+]);
+
+export interface BarrieresSeparees {
+  readonly bloquantes: BarriereRelecture[];
+  readonly avertissements: BarriereRelecture[];
+}
+
+/** Sépare une liste de barrières en bloquantes (FOND) et avertissements (FORME). */
+export function separerBarrieres(liste: ReadonlyArray<BarriereRelecture>): BarrieresSeparees {
+  const bloquantes: BarriereRelecture[] = [];
+  const avertissements: BarriereRelecture[] = [];
+  for (const b of liste)
+    (CODES_BARRIERE_AVERTISSEMENT.has(b.code) ? avertissements : bloquantes).push(b);
+  return { bloquantes, avertissements };
+}
+
+/** Deux listes : `bloquantes` retiennent l'article, `avertissements` sont seulement notés. */
+export function evaluerBarrieres(entree: EntreeBarrieres): BarrieresSeparees {
+  return separerBarrieres(evaluerBarrieresRelecture(entree));
+}
+
+/** Liste TOUTES les barrières franchies (bloquantes et avertissements) ; vide = rien à signaler. */
 export function evaluerBarrieresRelecture(entree: EntreeBarrieres): BarriereRelecture[] {
   const { contentType, output, corpus } = entree;
   const html = output.bodyHtml ?? "";
@@ -162,6 +216,24 @@ export function evaluerBarrieresRelecture(entree: EntreeBarrieres): BarriereRele
     });
   }
 
+  // Porte qualité jouée À BLANC sur le texte final : un défaut que le worker de publication
+  // retiendrait de toute façon est annoncé à la génération, avec sa cause. Actualités seulement
+  // dans ce lot ; les autres types : à décider par Will. N'écrit rien.
+  if (entree.porte && contentType === "blog_from_rss") {
+    const { echecs } = evaluerTexteABlanc({
+      contentType,
+      sortie: output as unknown as Record<string, unknown>,
+      ...entree.porte,
+    });
+    if (echecs.length > 0) {
+      barrieres.push({
+        code: "porte-qualite",
+        libelle: messageRetenue(echecs),
+        detail: { ids: echecs.map((e) => e.id) },
+      });
+    }
+  }
+
   // Décision Will « tout indexable » : ce plancher n'envoie qu'en RELECTURE.
   if (TYPES_PLANCHER_MOTS.has(contentType) && output.wordCount < PLANCHER_MOTS_RELECTURE) {
     barrieres.push({
@@ -209,6 +281,32 @@ export function evaluerBarrieresRelecture(entree: EntreeBarrieres): BarriereRele
       libelle: `Texte difficile à lire : ${lisibilite.map((p) => p.message).join(" ; ")}`,
       detail: { problemes: lisibilite.map((p) => p.code) },
     });
+  }
+
+  // AUD-L5b-1 (CONTENU_CHIFFRE_DANS_EXTRAIT) : chiffre attribué à une source dont l'extrait lu ne
+  // le contient pas. Éteint : aucune lecture d'extrait. Contrôle en erreur : rien n'est retenu.
+  if (chiffreDansExtraitActif()) {
+    try {
+      const { absents } = controlerChiffresDansExtrait(html, extraitDe);
+      const premier = absents[0];
+      if (premier) {
+        const motif =
+          `Chiffre ${premier.nombre} absent de l'extrait de sa source : « ${premier.phrase} »`.slice(
+            0,
+            300,
+          );
+        barrieres.push({
+          code: "chiffre-absent-extrait",
+          libelle: motif,
+          detail: { motif, total: absents.length },
+        });
+      }
+    } catch (err) {
+      console.warn(
+        "[barrieres-publication] contrôle chiffre/extrait impossible :",
+        err instanceof Error ? err.message : String(err),
+      );
+    }
   }
 
   return barrieres;

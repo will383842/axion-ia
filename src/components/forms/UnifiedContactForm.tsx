@@ -84,6 +84,9 @@ import { cn } from "@/lib/utils";
 
 // ---- Labels i18n ----------------------------------------------------------
 
+/** Effectifs proposés dans le formulaire : TPE, PME, puis un seul choix au-delà (la valeur « grande_entreprise » reste acceptée par le schéma, sans être proposée). */
+const EFFECTIFS_PROPOSES = COMPANY_SIZES.filter((s) => s !== "grande_entreprise");
+
 const LABELS = {
   fr: {
     formAriaLabel: "Formulaire de contact Axion-IA.com",
@@ -138,8 +141,8 @@ const LABELS = {
     companySizeOptions: {
       tpe: "TPE — 1 à 19",
       pme: "PME — 20 à 250",
-      eti: "ETI — 250 à 5 000",
-      grande_entreprise: "Grande entreprise — 5 000+",
+      eti: "Plus de 250 personnes",
+      grande_entreprise: "Plus de 5 000 personnes",
     },
     companySector: "Secteur d'activité",
     companySectorPlaceholder: "Industrie, retail, santé…",
@@ -237,7 +240,7 @@ const LABELS = {
     companySizeOptions: {
       tpe: "Small — 1 to 19",
       pme: "SME — 20 to 250",
-      eti: "Mid-cap — 250 to 5,000",
+      eti: "More than 250",
       grande_entreprise: "Enterprise — 5,000+",
     },
     companySector: "Sector",
@@ -801,7 +804,7 @@ function UnifiedContactFormBody({
               size="lg"
               className={`${classeEvenementAppel(champsEquipe.depuisAppel ?? "equipe-page-email")} mt-4`}
             >
-              Réserver un appel (45 min, gratuit)
+              Réserver un appel (gratuit)
             </Cta>
           </>
         ) : null}
@@ -1149,7 +1152,9 @@ function UnifiedContactFormBody({
             </p>
           )}
         </div>
-        <div className="grid gap-1.5">
+        {/* `content-start` : sans lui, la cellule s'étire à la hauteur de sa voisine (aide sous le
+            téléphone) et le champ « Ville » descend d'environ 20 px. */}
+        <div className="grid content-start gap-1.5">
           <Label htmlFor="unified-ville">
             {t.ville}
             <Req />
@@ -1198,7 +1203,10 @@ function UnifiedContactFormBody({
               name="rappelSouhaite"
               className="accent-terracotta mt-1 h-5 w-5 shrink-0"
             />
-            <span>Je souhaite, si possible, être rappelé par {champsEquipe.prenom}</span>
+            <span>
+              J&apos;accepte d&apos;être rappelé(e) par {champsEquipe.prenom} ou par Axion-IA.com au
+              sujet de cette demande.
+            </span>
           </label>
         </div>
       ) : null}
@@ -1317,7 +1325,7 @@ function UnifiedContactFormBody({
           onClick={() => setAdvancedOpen((v) => !v)}
           aria-expanded={advancedOpen}
           aria-controls="unified-advanced"
-          className="group text-fg-soft hover:text-terracotta-deep focus-visible:ring-terracotta inline-flex items-center gap-2 rounded text-[13.5px] font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="group text-fg-soft hover:text-terracotta-deep focus-visible:ring-terracotta -my-2 inline-flex min-h-11 items-center gap-2 rounded text-[13.5px] font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           <ChevronDown
             aria-hidden="true"
@@ -1341,7 +1349,7 @@ function UnifiedContactFormBody({
                 className="border-border-strong bg-paper text-fg focus-visible:border-terracotta focus-visible:ring-terracotta/20 h-12 rounded-lg border px-3 text-base transition focus-visible:ring-4 focus-visible:outline-none"
               >
                 <option value="">{t.selectNone}</option>
-                {COMPANY_SIZES.map((s) => (
+                {EFFECTIFS_PROPOSES.map((s) => (
                   <option key={s} value={s}>
                     {t.companySizeOptions[s]}
                   </option>
@@ -1390,6 +1398,8 @@ function UnifiedContactFormBody({
       <div className="border-border bg-bg flex items-start gap-3 rounded-2xl border p-4">
         <Checkbox
           id="unified-consent"
+          // Contour des champs du socle (3:1 au moins sur l'ivoire) ; cochée : brique, jamais le bleu.
+          className="before:border-border-field data-[state=checked]:before:border-terracotta data-[state=checked]:before:bg-terracotta before:border-2"
           aria-required="true"
           checked={!!consent}
           onCheckedChange={(c) =>

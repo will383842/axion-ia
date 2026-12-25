@@ -11,7 +11,7 @@ import {
   type Passage,
   type TypePassage,
 } from "@/content/ils-parlent-de-nous";
-import { AppelFinal2027, Feuille2027, dateLisible } from "./commun";
+import { AppelFinal2027, Feuille2027, dateLisible, typo } from "./commun";
 import { jsonLdHub2027 } from "./jsonld-2027";
 
 const FAQ = [
@@ -39,6 +39,12 @@ const FAQ = [
 const relLien = (p: Passage) =>
   p.sponsorise ? "sponsored noopener noreferrer external" : "noopener noreferrer external";
 
+/** « Sans contrepartie » ne s'écrit pas au-dessus d'une carte qui dit « contenu sponsorisé ». */
+const introDe = (t: TypePassage, liste: readonly Passage[]): string =>
+  t === "sites" && liste.some((p) => p.sponsorise)
+    ? "Mentions sur des sites et des blogs. Un contenu sponsorisé est signalé sur sa carte."
+    : LIBELLES_TYPES[t].intro;
+
 function Carte({ p }: { p: Passage }) {
   const fiche = (p.type === "videos" || p.type === "podcasts") && p.slug ? p.slug : null;
   const verbe =
@@ -60,7 +66,7 @@ function Carte({ p }: { p: Passage }) {
           </figure>
         ) : null
       ) : estVideo(p) && p.vignette ? (
-        <figure className="ip-cap">
+        <figure className="ip-cap ip-cap--vid">
           {/* eslint-disable-next-line @next/next/no-img-element -- vignette de la plateforme */}
           <img src={p.vignette} alt="" width={480} height={270} loading="lazy" decoding="async" />
         </figure>
@@ -70,11 +76,9 @@ function Carte({ p }: { p: Passage }) {
         {p.auteur ? <span> · par {p.auteur}</span> : null}
         {p.sponsorise ? <span className="ip-spons"> · contenu sponsorisé</span> : null}
       </p>
-      <h3 className="ip-t" id={p.id}>
-        {p.titre}
-      </h3>
+      <Titre niveau={3} texte={typo(p.titre)} id={p.id} />
       {p.type === "presse" || p.type === "sites" ? (
-        <blockquote className="ip-cit">« {p.citation} »</blockquote>
+        <blockquote className="ip-cit">«&nbsp;{p.citation}&nbsp;»</blockquote>
       ) : null}
       <p className="ip-res">{p.resume}</p>
       <p className="ip-ver">
@@ -82,7 +86,7 @@ function Carte({ p }: { p: Passage }) {
       </p>
       {fiche ? (
         <Link className="p27-btn" href={`/fr/ils-parlent-de-nous/${fiche}`} prefetch={false}>
-          Voir la fiche : moments clés
+          {estVideo(p) && p.momentsCles?.length ? "Voir la fiche : moments clés" : "Voir la fiche"}
         </Link>
       ) : (
         <a
@@ -96,6 +100,27 @@ function Carte({ p }: { p: Passage }) {
         </a>
       )}
     </article>
+  );
+}
+
+/** Visuel du premier écran : deux bulles de parole. Décoratif, chaque forme prend un jeton. */
+function Bulles() {
+  return (
+    <svg className="ip-bulles" viewBox="0 0 320 220" aria-hidden="true" focusable="false">
+      <path
+        className="ip-b1"
+        d="M34 10h168a26 26 0 0 1 26 26v70a26 26 0 0 1-26 26H92l-36 32v-32H34A26 26 0 0 1 8 106V36a26 26 0 0 1 26-26Z"
+      />
+      <path className="ip-b1t" d="M44 48h148M44 72h148M44 96h92" />
+      <path
+        className="ip-b2"
+        d="M174 92h112a26 26 0 0 1 26 26v44a26 26 0 0 1-26 26h-10v26l-32-26h-70a26 26 0 0 1-26-26v-44a26 26 0 0 1 26-26Z"
+      />
+      <path
+        className="ip-b2t"
+        d="M204 122l-16 18 16 18M228 122l-16 18 16 18M242 122l16 18-16 18M266 122l16 18-16 18"
+      />
+    </svg>
   );
 }
 
@@ -126,23 +151,26 @@ export function CorpsIlsParlentDeNous2027({ passages }: { passages: readonly Pas
           Articles, vidéos et podcasts qui parlent d’Axion-IA.com. Chaque passage est daté et relié
           à sa source ; nous le résumons avec nos mots et ne recopions jamais un article.
         </p>
+        <Bulles />
       </Section>
-      <nav className="ip-filtres p27-in" aria-label="Aller à un type de passage">
-        <ul>
-          {groupes.map((g) => (
-            <li key={g.t}>
-              <a href={`#${LIBELLES_TYPES[g.t].ancre}`}>
-                {LIBELLES_TYPES[g.t].pluriel} <b>{g.liste.length}</b>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {groupes.length ? (
+        <nav className="ip-filtres p27-in" aria-label="Aller à un type de passage">
+          <ul>
+            {groupes.map((g) => (
+              <li key={g.t}>
+                <a href={`#${LIBELLES_TYPES[g.t].ancre}`}>
+                  {LIBELLES_TYPES[g.t].pluriel} <b>{g.liste.length}</b>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
       {groupes.length ? (
         groupes.map((g) => (
           <Section key={g.t} id={LIBELLES_TYPES[g.t].ancre} etiquette={`h-${g.t}`}>
             <Titre niveau={2} texte={LIBELLES_TYPES[g.t].pluriel} id={`h-${g.t}`} />
-            <p>{LIBELLES_TYPES[g.t].intro}</p>
+            <p className="ip-intro">{introDe(g.t, g.liste)}</p>
             <div className="ip-grille">
               {g.liste.map((p) => (
                 <Carte key={p.id} p={p} />
@@ -171,12 +199,12 @@ export function CorpsIlsParlentDeNous2027({ passages }: { passages: readonly Pas
             vérification. Un contenu sponsorisé est signalé comme tel.
           </li>
         </ul>
-        <p>
-          Vous êtes journaliste ?{" "}
+        <p className="ip-liens">
+          Vous êtes journaliste&nbsp;?{" "}
           <Link href="/fr/presse" prefetch={false}>
             Salle de presse et kit média
           </Link>
-          . Une erreur ?{" "}
+          . Une erreur&nbsp;?{" "}
           <Link href="/fr/corrections" prefetch={false}>
             Corrections
           </Link>
@@ -185,12 +213,14 @@ export function CorpsIlsParlentDeNous2027({ passages }: { passages: readonly Pas
       </Section>
       <Section etiquette="t-faq">
         <Titre niveau={2} texte={{ avant: "Questions ", accent: "fréquentes" }} id="t-faq" />
-        {FAQ.map((f) => (
-          <details key={f.q} className="ip-faq">
-            <summary>{f.q}</summary>
-            <p>{f.r(passages)}</p>
-          </details>
-        ))}
+        <div className="p27-faq ip-faq">
+          {FAQ.map((f) => (
+            <details key={f.q} name="faq-ils-parlent">
+              <summary>{typo(f.q)}</summary>
+              <p className="p27-rep">{f.r(passages)}</p>
+            </details>
+          ))}
+        </div>
       </Section>
       <AppelFinal2027 depuis="ils-parlent-de-nous" />
     </CadrePage2027>

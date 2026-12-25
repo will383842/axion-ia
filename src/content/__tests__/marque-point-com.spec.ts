@@ -32,12 +32,7 @@ describe("marque « Axion-IA.com » (charte § 0)", () => {
 
   it("src/messages/fr.json n'écrit plus « Axion-IA » seul", () => {
     const lignes = readFileSync(join(RACINE, "src/messages/fr.json"), "utf8").split("\n");
-    // « Observatoire Axion-IA 2026 » est la mention de citation exigée par la licence CC BY :
-    // figée, elle reste telle quelle (STUDY_ATTRIBUTION, generateurs et FAQ).
-    const sansAttribution = (l: string) => l.replace(/Observatoire Axion-IA 2026/g, "");
-    expect(lignes.filter((l) => SEUL.test(sansAttribution(l)) && !/alternateName/.test(l))).toEqual(
-      [],
-    );
+    expect(lignes.filter((l) => SEUL.test(l) && !/alternateName/.test(l))).toEqual([]);
   });
 
   it("le gabarit de titre et le nom d'affichage portent .com", () => {

@@ -14,6 +14,7 @@ import { join, relative, sep } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { NOMS_APPEL_TOUS } from "../templates/demande-appel-noms";
 import { GABARITS_DORMANTS, NOMS_GABARITS_DORMANTS } from "../gabarits-dormants";
 
 const RACINE = process.cwd();
@@ -56,7 +57,7 @@ function exempte(chemin: string): boolean {
 }
 
 describe("gabarits en sommeil (L6e)", () => {
-  it("la liste porte les six gabarits de la fiche, chacun avec un motif", () => {
+  it("la liste porte les six gabarits de la fiche, chacun avec un motif ; les gabarits « appel réel » ont tous un émetteur", () => {
     expect([...NOMS_GABARITS_DORMANTS].sort()).toEqual(
       [
         "cancellation-confirmed-by-user",
@@ -67,6 +68,7 @@ describe("gabarits en sommeil (L6e)", () => {
         "rgpd-effacement-confirme",
       ].sort(),
     );
+    for (const nom of NOMS_APPEL_TOUS) expect(NOMS_GABARITS_DORMANTS).not.toContain(nom);
     for (const g of GABARITS_DORMANTS) expect(g.motif.length).toBeGreaterThan(20);
   });
 

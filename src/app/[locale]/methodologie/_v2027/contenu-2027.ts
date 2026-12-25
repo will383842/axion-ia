@@ -3,7 +3,6 @@
  *
  * Source : maquette `33-methodo-transparence/maquette-methodologie.html` + `FICHE-SEO.md` (dépôt des plans).
  * Ce fichier ne lit PAS l'ancien `../page.tsx`. Les faits sont LUS dans le code, jamais retapés :
- *   · délai du rapport     → `DELAI_RAPPORT_JOURS_OUVRES` (`journee-ia-commun.ts`) ;
  *   · règle de remboursement → `SEUIL_REMBOURSEMENT_EUR` (seuil) ; l'article des CGV est cité par son numéro ;
  *   · Bras droit IA        → `BRAS_DROIT_IA.ligne` (rien d'autre : aucune fonction) ;
  *   · premier échange      → `PREMIER_CONTACT` (via `BoutonAppel`), jamais une durée.
@@ -11,11 +10,7 @@
  * Retirés de l'ancienne page (INVENTAIRE § 3) : délais chiffrés de mise en place, « audit en 5 jours », « ROI », durée et
  * coût du HowTo, « intervenant senior », renvoi vers les cas concrets (éteints), photos de banque.
  */
-import {
-  DELAI_RAPPORT_JOURS_OUVRES,
-  REGLE_REMBOURSEMENT,
-  SEUIL_REMBOURSEMENT_EUR,
-} from "@/content/journee-ia-commun";
+import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
 import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
 import { formatAmount } from "@/content/pricing";
 import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
@@ -43,13 +38,14 @@ export const FIL = [
 export const PUBLICS = ["Entreprises", "associations", "collectivités", "administrations"] as const;
 
 export const H1 = {
-  avant: "Notre méthode : de l’audit aux gains ",
+  // Espace insécable avant « : » : le signe passait seul en tête de la deuxième ligne.
+  avant: "Notre méthode\u00a0: de l’audit aux gains ",
   accent: "mesurés",
 } as const;
 
 /** Phrase citable (GEO) : 40 mots au plus. */
 export const EN_BREF =
-  "La méthode d’Axion-IA.com tient en quatre temps : la Journée IA dans vos locaux, un rapport chiffré de vos gains, la mise en place sur devis, puis des indicateurs convenus à l’avance que vous pouvez recompter vous-même.";
+  "La méthode d’Axion-IA.com tient en quatre temps : la Journée IA dans vos locaux, un rapport chiffré, la mise en place sur devis, puis des gains mesurés. Les indicateurs sont convenus à l’avance : vous pouvez les recompter vous-même.";
 
 export const LIEN_JOURNEE = { href: "/fr/journee-ia", libelle: "Voir la Journée IA" } as const;
 
@@ -67,7 +63,7 @@ export const TEMPS = [
   {
     nom: "Le rapport chiffré",
     appui: "Vos gains, tâche par tâche, en heures et en euros.",
-    detail: `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés : les gains sur 12 mois, les tâches classées et un plan d’action sur 90 jours.`,
+    detail: `Les gains sur 12 mois, les tâches classées et un plan d’action sur 90 jours.`,
     livre: "Plan sur 90 jours",
     lien: { href: "/fr/journee-ia", libelle: "Voir le contenu du rapport" },
   },
@@ -109,7 +105,7 @@ export const CALCUL = {
 // ── Le Bras droit IA : la phrase validée, rien d'autre ──────────────────────────────────────────────────────────────
 
 export const BRAS_DROIT = {
-  titre: { avant: "Le Bras droit IA, ", accent: "dès que vous êtes client" },
+  titre: { avant: "Le Bras droit IA, votre assistant ", accent: "intelligent" },
   phrase: BRAS_DROIT_IA.ligne,
   evolue: "Un outil qui évolue : de nouveaux outils s’y ajoutent au fil du temps.",
 } as const;
@@ -179,5 +175,5 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
 // ── Dernier écran ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const APPEL_FINAL = {
-  titre: { avant: "Des gains mesurés, tâche par tâche ? ", accent: "Parlons-en." },
+  titre: { avant: "Des gains mesurés\u202f? ", accent: "Parlons-en." },
 } as const;

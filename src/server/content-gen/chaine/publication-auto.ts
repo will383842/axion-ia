@@ -19,6 +19,8 @@
  *    la raison est enregistrée.
  */
 
+import { estTypeBlogAuto } from "../quality/publication-auto-blog";
+
 /** Clé `ContentGenConfig` : `{ [type]: { actif: boolean, motif?, depuis? } }`. */
 export const CLE_PUBLICATION_AUTO = "publication_auto_par_type";
 
@@ -108,6 +110,15 @@ export async function lireInterrupteursPublicationAuto(
   }
 }
 
+/**
+ * C44 lot 2, décision R7 : les articles du BLOG ne sont plus soumis aux conditions (a) à (c) et aux
+ * indicateurs de la porte (50 relectures humaines, Wilson, abandon relu). Réseaux sociaux et e-mails les
+ * gardent. L'interrupteur, le sujet sensible et l'échantillon restent. Même liste que le worker de publication.
+ */
+export function estTypeBlogSansVerrouRelectures(type: string): boolean {
+  return estTypeBlogAuto(type);
+}
+
 export interface EntreePublicationAuto {
   /** `ContentGenJob.contentType`, ex. « blog_article ». */
   readonly type: string;
@@ -122,6 +133,8 @@ export interface EntreePublicationAuto {
   readonly sujetSensible: boolean;
   /** Tirage uniforme [0, 1) pour l'échantillon de relecture avant publication. */
   readonly tirage: number;
+  /** Article test du plan 2027 (marque `essaiPlan2027`) : jamais automatique (C24). */
+  readonly essai?: boolean;
 }
 
 export interface ResultatPublicationAuto {
@@ -138,22 +151,28 @@ export interface ResultatPublicationAuto {
 export function evaluerPublicationAuto(e: EntreePublicationAuto): ResultatPublicationAuto {
   const raisons: string[] = [];
 
-  if (!Number.isFinite(e.relusHumains) || e.relusHumains < MIN_RELUS_HUMAINS) {
+  // Garde C24 : l'article test reste un brouillon, quels que soient l'accord, le tirage et les interrupteurs.
+  if (e.essai === true) {
+    return { auto: false, raisons: ["article test du plan 2027 : brouillon, jamais automatique"] };
+  }
+
+  const blog = estTypeBlogSansVerrouRelectures(e.type);
+  if (!blog && (!Number.isFinite(e.relusHumains) || e.relusHumains < MIN_RELUS_HUMAINS)) {
     raisons.push(`moins de ${MIN_RELUS_HUMAINS} contenus relus par un humain (${e.relusHumains})`);
   }
   const borne = borneBasseWilson(e.accords, e.relusHumains);
-  if (borne < SEUIL_WILSON) {
+  if (!blog && borne < SEUIL_WILSON) {
     raisons.push(
       `borne basse de Wilson à 95 % trop faible (${(borne * 100).toFixed(1)} % < ${(
         SEUIL_WILSON * 100
       ).toFixed(0)} %)`,
     );
   }
-  if (!Number.isFinite(e.abandonsRelus) || e.abandonsRelus < MIN_ABANDONS_RELUS) {
+  if (!blog && (!Number.isFinite(e.abandonsRelus) || e.abandonsRelus < MIN_ABANDONS_RELUS)) {
     raisons.push("aucun abandon relu : les faux refus ne sont pas mesurés");
   }
   if (!e.activeParWill) raisons.push("interrupteur du type éteint (activation non décidée)");
-  if (!e.indicateursPorteVerts) raisons.push("indicateurs de la porte non verts");
+  if (!blog && !e.indicateursPorteVerts) raisons.push("indicateurs de la porte non verts");
 
   if (raisons.length > 0) return { auto: false, raisons };
 

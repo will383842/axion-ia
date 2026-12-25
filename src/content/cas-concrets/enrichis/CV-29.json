@@ -1,0 +1,111 @@
+{
+  "id": "CV-29",
+  "requete_principale": "client après une intervention",
+  "titre_question": "Comment suivre le client après une intervention avec l'IA ?",
+  "meta_description": "Suivre le client après une intervention avec l'IA : un message « Tout va bien ? » à tous et une alerte le jour même. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut suivre chaque client après une intervention en envoyant à tous un court message « Tout va bien ? » et en signalant les problèmes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; une personne rappelle et décide.",
+  "definition": "Suivre un client après une intervention consiste à prendre de ses nouvelles quelques jours plus tard pour savoir si le travail ou l'appareil lui donne satisfaction.",
+  "intertitres": {
+    "gain": "Entendre le bruit avant la colère",
+    "demonstration": "Quatre réponses, un rappel à faire",
+    "situation": "La chaudière qui fait du bruit",
+    "moyen": "Du chantier terminé au rappel",
+    "conditions": "Les réponses qui n'arrivent pas",
+    "validation": "Un artisan rappelle et tranche",
+    "questions": "Vos questions sur les nouvelles après chantier"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA envoie à chaque client le message prévu, lit les réponses, joint l'historique et prévient la personne désignée en cas de problème.",
+  "demonstration": {
+    "entree": [
+      "Jeudi 10 septembre 2026 : message « Tout va bien ? » envoyé à cinq clients après intervention.",
+      "Mme Perrin : « Oui, merci. » M. Aubry : « La chaudière fait du bruit la nuit. »",
+      "M. Lopez : « Tout fonctionne. » M. Klein : « Rien à signaler. » Mme Ferrand : pas encore de réponse.",
+      "Historique Aubry : chaudière posée le 7 septembre. Personne désignée : Karim."
+    ],
+    "traitement": [
+      "Problème signalé : alerte le jour même avec l'historique.",
+      "Sans réponse : la ligne reste en attente."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : réponses reçues le 10 septembre",
+      "colonnes": ["Client", "Réponse", "Suite"],
+      "lignes": [
+        ["Mme Perrin", "Oui, merci", "Rien à faire"],
+        ["M. Aubry", "Chaudière bruyante", "Karim prévenu"],
+        ["M. Lopez", "Tout fonctionne", "Rien à faire"],
+        ["M. Klein", "Rien à signaler", "Rien à faire"],
+        ["Mme Ferrand", "Pas de réponse", "En attente"]
+      ]
+    },
+    "lecture": "La réponse de M. Aubry remonte le jour même, avec la pose du 7 septembre. Karim le rappelle et décide s'il faut repasser sur place."
+  },
+  "prerequis": [
+    "Les interventions terminées notées avec leur date et le client.",
+    "Un moyen de contact que chaque client consulte réellement.",
+    "Une personne désignée pour rappeler, et son remplaçant."
+  ],
+  "limites": [
+    "Un client qui ne lit pas le message peut rester mécontent sans que vous le sachiez.",
+    "Une réponse ambiguë peut être mal comprise : parcourez aussi celles classées sans problème.",
+    "Le message fait remonter un défaut, mais le diagnostic et la réparation restent sur place."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que dit le message envoyé après l'intervention ?",
+      "reponse": "Le message envoyé après l'intervention demande simplement si tout va bien, avec deux ou trois questions sur le travail réalisé. Il ne contient ni offre ni publicité. Vous choisissez le texte, le jour d'envoi et le ton, pour qu'il ressemble à votre entreprise."
+    },
+    {
+      "question": "Combien de jours attendre avant de prendre des nouvelles ?",
+      "reponse": "Le délai avant de prendre des nouvelles dépend du type d'intervention : assez tôt pour agir, assez tard pour que le client ait utilisé l'installation. Un dépannage et une pose complète peuvent avoir des délais différents. Vous les réglez au départ, puis vous les ajustez selon les retours."
+    },
+    {
+      "question": "Que faire quand un client ne répond pas ?",
+      "reponse": "Un client qui ne répond pas reste en attente sur la liste, sans être considéré comme satisfait. Vous pouvez choisir d'appeler après certaines interventions plus lourdes, ou de laisser la ligne ainsi. Évitez les relances répétées, qui fatiguent et n'apportent pas grand-chose."
+    },
+    {
+      "question": "Qu'a sous les yeux la personne qui rappelle ?",
+      "reponse": "La personne qui rappelle a sous les yeux la réponse du client, la date de l'intervention et ce qui a été posé ou réparé. Elle évite ainsi de faire répéter toute l'histoire. Après l'appel, elle note la suite décidée : conseil donné, passage prévu ou rien à faire."
+    },
+    {
+      "question": "Le suivi après chantier convient-il à un artisan seul ?",
+      "reponse": "Un artisan qui travaille seul peut utiliser le suivi après chantier, à condition de regarder les alertes chaque jour. Les réponses sans problème se parcourent d'un coup d'œil. Celles qui signalent un souci se traitent entre deux chantiers, avec une réponse courte annonçant quand vous rappellerez."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des cinq clients fictifs ; la ligne de M. Aubry, Karim prévenu, est en couleur.",
+    "legende": "Données fictives : un problème remonte le jour même.",
+    "lignes": [
+      ["Perrin", "Oui, merci"],
+      ["Aubry", "Karim prévenu"],
+      ["Ferrand", "En attente"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Prenez des nouvelles de chaque client après l'intervention",
+    "resume_court": "Chaque client reçoit un message « Tout va bien ? » et une personne rappelle quand un problème est signalé.",
+    "ce_que_ca_change": "Un petit défaut peut se signaler tant qu'il est encore simple à reprendre. La bonne personne l'apprend avec l'historique du chantier sous les yeux, sans attendre un appel fâché du client.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "La chaudière est posée, la facture envoyée. Trois jours plus tard, elle fait du bruit la nuit. Le client n'ose pas déranger et en parle à ses voisins. Le chauffagiste l'apprend seulement deux mois plus tard, au détour d'un appel.",
+    "moyen": "Quelques jours après chaque intervention, tous les clients reçoivent un court message avec deux ou trois questions. Les réponses sont lues et rapprochées du chantier. Un problème déclenche, le jour même, une alerte à la personne désignée.",
+    "etapes": [
+      "Vous choisissez le message et le délai",
+      "L'envoi et les alertes sont réglés",
+      "La personne désignée rappelle le client",
+      "Vous relisez les réponses du mois"
+    ],
+    "validation_humaine": "Une personne rappelle le client et décide de la suite à donner.",
+    "formation_associee": "Votre équipe apprend à rappeler un client et à noter la suite."
+  },
+  "a_verifier_droit": null
+}

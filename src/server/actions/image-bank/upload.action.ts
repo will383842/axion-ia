@@ -25,14 +25,22 @@ import { enqueueImageBankEnrich } from "@/server/queue/queues";
 import { slugify } from "@/lib/slug";
 import { SITE_URL } from "@/lib/site-url";
 import { DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
-import { resolveCreditHolder } from "@/server/image-bank/services/image-seo.service";
+import {
+  resolveCreditHolder,
+  resolveCreditLine,
+} from "@/server/image-bank/services/image-seo.service";
 import { pageUrlFor } from "@/server/image-bank/utils/paths";
-import { copyrightNoticeBanque, xmpBanque } from "@/server/image-bank/xmp-banque";
+import { copyrightNoticeBanque, xmpBanque, xmpSansLicence } from "@/server/image-bank/xmp-banque";
 import {
   champsLicenceImport,
   LICENCE_TOUS_DROITS_RESERVES,
+  estSansLicenceAnnoncee,
+  estSousDroitsReserves,
+  libelleDroitsReserves,
+  licenceAffichee,
   mentionDroitsReserves,
 } from "@/server/image-bank/droits-reserves";
+import { photoDuFondateurAuDepot } from "@/content/galerie/photos-fondateur";
 
 // Dossiers sources Axion-IA → module DB auto-détecté
 const SOURCE_FOLDERS = [
@@ -115,21 +123,44 @@ export async function uploadImageAction(formData: FormData): Promise<UploadActio
     // Mêmes valeurs que le JSON-LD de la fiche (`creditText`, `copyrightNotice`, `license`) ;
     // l'année est celle de la création, donc celle de `copyrightYear` (publishedAt ?? createdAt).
     const slugFiche = slugifyAscii(meta.title);
-    const droitsReserves = meta.licenseType === LICENCE_TOUS_DROITS_RESERVES;
+    // Une photo du fondateur (nom du titre) n'est jamais CC BY, quel que soit le choix : le
+    // formulaire propose « CC BY 4.0 » par défaut.
+    const licenceChoisie = photoDuFondateurAuDepot(slugFiche)
+      ? LICENCE_TOUS_DROITS_RESERVES
+      : meta.licenseType;
+    // Un logo (dossier « Logos ») est toujours réservé, même sans choix de licence.
+    const licence = photoDuFondateurAuDepot(slugFiche)
+      ? LICENCE_TOUS_DROITS_RESERVES
+      : licenceAffichee({
+          slug: slugFiche,
+          module: resolvedModule ?? null,
+          licenseType: licenceChoisie ?? null,
+        });
+    const droitsReserves = estSousDroitsReserves({ licenseType: licence });
     const titulaire = resolveCreditHolder(meta.copyrightHolder);
     const imported = await imageImportService.importImage({
       buffer,
       mimetype: file.type,
       originalFilename: file.name,
-      xmp: xmpBanque({
-        creditText: titulaire,
-        copyrightNotice: droitsReserves
-          ? mentionDroitsReserves(titulaire, new Date().getFullYear(), "fr")
-          : copyrightNoticeBanque(titulaire, new Date().getFullYear()),
-        ...(droitsReserves ? { droitsReserves: true } : { licenseUrl: DEFAULT_LICENSE_URL }),
-        ficheUrl: pageUrlFor(SITE_URL, "fr", slugFiche),
-        ...(meta.photographerName ? { createur: meta.photographerName } : {}),
-      }),
+      // Image faite par IA : aucune licence dans le fichier.
+      xmp: estSansLicenceAnnoncee({ licenseType: licence })
+        ? xmpSansLicence({
+            creditText: resolveCreditLine(meta.copyrightHolder),
+            ficheUrl: pageUrlFor(SITE_URL, "fr", slugFiche),
+            createur: meta.photographerName ?? titulaire,
+          })
+        : xmpBanque({
+            creditText: resolveCreditLine(meta.copyrightHolder),
+            titulaire,
+            copyrightNotice: droitsReserves
+              ? mentionDroitsReserves(titulaire, new Date().getFullYear(), "fr", licence)
+              : copyrightNoticeBanque(titulaire, new Date().getFullYear()),
+            ...(droitsReserves
+              ? { droitsReserves: true, conditions: libelleDroitsReserves(licence, "fr") }
+              : { licenseUrl: DEFAULT_LICENSE_URL }),
+            ficheUrl: pageUrlFor(SITE_URL, "fr", slugFiche),
+            createur: meta.photographerName ?? titulaire,
+          }),
     });
 
     // 4) Dedup check via fileHash
@@ -166,7 +197,7 @@ export async function uploadImageAction(formData: FormData): Promise<UploadActio
         fileHash: imported.fileHash,
         slug: slugifyAscii(meta.title),
         ...(meta.keywordsPrimary ? { keywordsPrimary: meta.keywordsPrimary } : {}),
-        ...champsLicenceImport(meta),
+        ...champsLicenceImport({ ...meta, licenseType: licenceChoisie }),
         sourceType: isLogo ? "local" : meta.sourceType,
         isAiGenerated: meta.sourceType === "ai_generated",
         ...(meta.categoryId ? { categoryId: meta.categoryId } : {}),

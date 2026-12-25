@@ -21,18 +21,12 @@ import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { resolveLegalIdentity, LEGAL_IDENTITY_DEFAULTS } from "@/lib/legal-identity";
 import { prixJourneeIa } from "@/content/offre";
 import { lireSnapshotScore } from "@/server/observatoire/score-snapshot";
-import {
-  BAREMES,
-  POIDS,
-  POINTS_OUTILS,
-  POINTS_USAGES,
-  SCORE_VERSION,
-  niveauDe,
-  type CritereId,
-} from "@/lib/score-ia-pme/formule";
+import { POIDS, SCORE_VERSION, type CritereId } from "@/lib/score-ia-pme/formule";
+import { plagesNiveaux, reponsesDuBareme } from "@/lib/score-ia-pme/affichage-formule";
 import { construireQuestions } from "@/content/score-ia-pme/questions";
 import { LIBELLES_SCORE } from "@/lib/score-ia-pme/libelles";
 import {
@@ -61,6 +55,11 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("diagnostic", locale)) {
+    const { metaDiagnostic2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("diagnostic", await metaDiagnostic2027());
+  }
   return {
     // `{ absolute }` : le titre porte DÉJÀ la marque (le gabarit racine ajouterait « · Axion-IA.com »).
     title: { absolute: TITRE_PAGE },
@@ -88,36 +87,6 @@ function formaterDate(iso: string): string {
   });
 }
 
-/** Plages de score de chaque niveau, lues de `niveauDe` (aucune borne recopiée). */
-function plagesNiveaux(): Array<{ niveau: string; de: number; a: number }> {
-  const out: Array<{ niveau: string; de: number; a: number }> = [];
-  for (let s = 0; s <= 100; s += 1) {
-    const n = niveauDe(s);
-    const dernier = out[out.length - 1];
-    if (dernier && dernier.niveau === n) dernier.a = s;
-    else out.push({ niveau: n, de: s, a: s });
-  }
-  return out;
-}
-
-function reponsesDuBareme(critere: CritereId): string {
-  const libelles = LIBELLES_SCORE[critere]?.options ?? {};
-  if (critere === "useCases") {
-    return POINTS_USAGES.map(
-      (p, i) => `${i === POINTS_USAGES.length - 1 ? `${i} et plus` : i} usage(s) : ${p}`,
-    ).join(" · ");
-  }
-  if (critere === "tools") {
-    return POINTS_OUTILS.map(
-      (p, i) => `${i === POINTS_OUTILS.length - 1 ? `${i} et plus` : i} outil(s) : ${p}`,
-    ).join(" · ");
-  }
-  const bareme = BAREMES[critere as keyof typeof BAREMES] as Record<string, number>;
-  return Object.entries(bareme)
-    .map(([v, p]) => `${libelles[v] ?? v} : ${p}`)
-    .join(" · ");
-}
-
 export default async function ScoreIaTpePmePage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -141,6 +110,27 @@ export default async function ScoreIaTpePmePage({ params }: Props) {
   const encadre = encadreInformation(identite.legalName, identite.contactEmail);
   const hrefConfidentialite = `/${locale}/politique-confidentialite#observatoire-ia`;
   const dateMaj = formaterDate(SITE_EDITORIAL_DATE);
+
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. Le questionnaire est le
+  // MÊME composant, avec les MÊMES props. L'ancien code suit, inchangé.
+  if (await pageNouvelle("diagnostic", locale)) {
+    const { CorpsDiagnostic2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsDiagnostic2027
+        dateMaj={dateMaj}
+        flux={
+          <ScoreFlow
+            questions={questions}
+            libellesTaille={libellesTaille}
+            snapshot={snapshot}
+            encadre={encadre}
+            hrefConfidentialite={hrefConfidentialite}
+            prixJournee={prixJourneeIa(locale === "en" ? "en" : "fr")}
+          />
+        }
+      />
+    );
+  }
 
   const jsonLd = {
     "@context": "https://schema.org",

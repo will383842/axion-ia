@@ -34,7 +34,7 @@ import { occupeeParUnAutre } from "../garde-occupation";
 
 const NOW = new Date("2026-12-17T10:00:00Z");
 const e = { siren: "123456789", siret: "12345678900011", apporteurId: "a1", maintenant: NOW };
-const db = {} as never;
+const db = { teamMemberDemande: { findMany: async () => [] } } as never;
 
 beforeEach(() => {
   etat.fenetreAutre = false;

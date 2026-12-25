@@ -1,0 +1,111 @@
+{
+  "id": "PI-44",
+  "requete_principale": "point du matin en magasin",
+  "titre_question": "Comment préparer le point du matin en magasin avec l'IA ?",
+  "meta_description": "Préparer le point du matin en magasin avec l'IA : équipe, livraisons, rendez-vous et retards sur une page. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer le point du matin en magasin : équipe présente, livraisons, rendez-vous, alertes et tâches ouvertes sur une seule page. Axion-IA.com met en place cette page avec les TPE et les PME ; vous choisissez les points affichés et répartissez la journée.",
+  "definition": "Le point du matin en magasin est la vue d'ensemble que le responsable consulte avant l'ouverture pour connaître l'équipe disponible, les arrivées prévues et les urgences.",
+  "intertitres": {
+    "gain": "Voir l'absence avant l'ouverture",
+    "demonstration": "Cinq points avant de lever le rideau",
+    "situation": "Trois logiciels et un cahier",
+    "moyen": "Des sources à la page unique",
+    "conditions": "Quand la page induit en erreur",
+    "validation": "Qui fixe les priorités du jour ?",
+    "questions": "Vos questions sur le point quotidien"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rassemble les informations du jour, place les alertes en tête, signale les données manquantes et met la page à disposition.",
+  "demonstration": {
+    "entree": [
+      "Mercredi 9 septembre, 7 h 30. Planning : trois vendeurs ; Inès s'est déclarée absente.",
+      "Camion de livraison attendu à 9 h 30.",
+      "Commande Caron promise le 8 septembre, non préparée.",
+      "Rendez-vous fournisseur à 11 h ; étiquetage du rayon resté ouvert hier."
+    ],
+    "traitement": [
+      "Absences et promesses dépassées en tête.",
+      "Ensuite, les arrivées par horaire, puis les tâches ouvertes."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : page du 9 septembre avant l'ouverture",
+      "colonnes": ["Rubrique", "Information", "Signal"],
+      "lignes": [
+        ["Équipe", "Inès absente, 2 vendeurs sur 3", "Alerte"],
+        ["Commande", "Caron, promise le 8, non prête", "En retard"],
+        ["Livraison", "Camion à 9 h 30", "Prévue"],
+        ["Rendez-vous", "Fournisseur à 11 h", "Prévu"],
+        ["Tâche d'hier", "Étiquetage du rayon", "Ouverte"]
+      ]
+    },
+    "lecture": "L'absence et la commande en retard arrivent en tête. Vous pouvez confier la réception du camion à un vendeur, préparer la commande Caron et reporter l'étiquetage."
+  },
+  "prerequis": [
+    "Un planning d'équipe tenu à jour, absences comprises.",
+    "Des commandes et des livraisons enregistrées avec leur date.",
+    "Un accès possible aux logiciels, à vérifier au départ."
+  ],
+  "limites": [
+    "Une absence signalée par téléphone et non saisie laisse croire que l'équipe est complète.",
+    "Une page trop chargée se lit mal : gardez seulement les points qui changent une décision du matin.",
+    "Si un logiciel ne peut pas être relié, certaines lignes doivent encore être saisies à la main."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les logiciels du magasin peuvent-ils être reliés ?",
+      "reponse": "Les logiciels du magasin peuvent être reliés quand ils le permettent, ce qui se vérifie un par un au départ. Certains permettent une connexion, d'autres seulement un export de fichier. Quand rien n'est possible, la rubrique concernée reste saisie à la main, et la page l'indique clairement."
+    },
+    {
+      "question": "Que montre le point du matin quand une donnée manque ?",
+      "reponse": "Le point du matin en magasin signale la donnée manquante au lieu de la remplacer par une supposition. Une rubrique vide avec la mention « à vérifier » vaut mieux qu'un horaire inventé. Vous consultez alors la source habituelle, puis vous corrigez la saisie pour que la page du lendemain soit complète."
+    },
+    {
+      "question": "Comment choisir les rubriques à afficher le matin ?",
+      "reponse": "Choisissez les rubriques qui vous font agir avant l'ouverture : présence, arrivées, rendez-vous, promesses aux clients et tâches restées ouvertes. Retirez celles que vous lisez sans jamais rien décider. Revoyez la liste après quelques semaines d'usage, avec les personnes qui ouvrent le magasin."
+    },
+    {
+      "question": "Le point du matin peut-il accueillir une consigne écrite à la main ?",
+      "reponse": "Oui, vous pouvez ajouter au point du matin une consigne à la main, comme une clé à récupérer ou un client à rappeler. La note reste visible tant que vous ne l'avez pas close. Précisez qui peut écrire sur la page, pour éviter des messages contradictoires le même matin."
+    },
+    {
+      "question": "Qui lit le point du matin en l'absence du responsable ?",
+      "reponse": "La personne que vous désignez pour l'ouverture lit le point du matin en magasin quand le responsable est absent. Décidez à l'avance ce qu'elle peut réorganiser seule et ce qui demande un appel. Les informations sensibles sur l'équipe peuvent rester réservées à la direction."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune donnée officielle vérifiée ne porte sur la préparation de la journée d'un magasin.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Page fictive du matin pour un magasin ; l'absence d'Inès est mise en couleur.",
+    "legende": "Données fictives : une absence se voit avant l'ouverture.",
+    "lignes": [
+      ["Équipe", "Inès absente"],
+      ["Commande", "En retard"],
+      ["Livraison", "9 h 30"],
+      ["Fournisseur", "11 h"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Votre journée de magasin réunie sur une page avant l'ouverture",
+    "resume_court": "Équipe présente, livraisons, rendez-vous, alertes et tâches ouvertes tiennent sur une page prête avant votre arrivée.",
+    "ce_que_ca_change": "Une absence ou une commande en retard se traite avant l'ouverture, au lieu d'être découverte quand le client est déjà là.",
+    "situation_depart": "Chaque matin, le responsable ouvre trois logiciels et un cahier. À 9 h 20, il découvre qu'il manque une vendeuse ; un camion arrive à 9 h 30. La commande promise hier à un client attend toujours, sans avoir été signalée.",
+    "moyen": "Les informations viennent de vos logiciels et de vos notes. Elles sont réunies avant votre arrivée sur une page unique, alertes en tête. Ce qui ne peut pas être lu automatiquement est saisi à la main ou signalé manquant.",
+    "etapes": [
+      "Vous choisissez les points à afficher",
+      "Vos sources sont reliées avec vous",
+      "La page est prête avant votre arrivée",
+      "Vous répartissez les priorités avec l'équipe"
+    ],
+    "validation_humaine": "Vous ajustez la liste des points affichés et décidez de la répartition du travail.",
+    "formation_associee": "Votre équipe apprend à lire la page et à répartir la journée."
+  },
+  "a_verifier_droit": null
+}

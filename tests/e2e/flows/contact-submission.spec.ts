@@ -12,7 +12,7 @@ test.describe("Contact form submission", () => {
     await page.waitForLoadState("domcontentloaded");
 
     const nameInput = page.getByLabel(/nom/i).first();
-    const emailInput = page.getByLabel(/email/i).first();
+    const emailInput = page.getByLabel(/e-?mail/i).first();
     const messageInput = page.getByLabel(/message/i).first();
 
     if (await nameInput.isVisible({ timeout: 5000 })) {

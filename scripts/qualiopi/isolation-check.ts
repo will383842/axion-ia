@@ -146,6 +146,35 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // « La session a changé » (L5d) : les tests du gabarit et de sa relecture au départ lisent le
+  // classement et l'empreinte d'état du domaine (règles uniques). Nommés un par un.
+  "src/lib/email/templates/__tests__/session-changement.spec.tsx",
+  "src/server/email/__tests__/relecture-au-depart.session-changement.spec.ts",
+  // Sortie manuelle d'un envoi d'issue inconnue (S6-SORTIE, #4885) : le test vérifie que « parti »
+  // libère bien le devis, avec la vraie règle du domaine (`emailDevisEnAttente`).
+  "src/server/email/__tests__/trancher-issue-outbox.spec.ts",
+  // Qui lit le corps d'un e-mail : la règle consomme le classement des gabarits « devis » ;
+  // son test confronte les droits à ceux des pièces jointes.
+  "src/server/email/droit-corps-email.ts",
+  "src/server/email/__tests__/droit-corps-email.spec.ts",
+  // Aperçu des pièces jointes d'un e-mail (I2-3, #4808, 24/12/2026) : l'écran et la route demandent à
+  // `peutOuvrirPieceJointe` si le lecteur a droit au document. Règle UNIQUE du domaine : la recopier ici la
+  // ferait diverger, donc ouvrirait un document à tort. Les deux tests lisent sa table de cas. Nommés un par un.
+  "src/server/email/pieces-jointes-apercu.ts",
+  "src/server/email/__tests__/pieces-jointes-apercu.spec.ts",
+  "src/app/[locale]/(admin)/[adminPrefix]/emails/piece-jointe/[ref]/route.ts",
+  "src/app/[locale]/(admin)/[adminPrefix]/emails/piece-jointe/[ref]/route.spec.ts",
+  // Pilotage SEO (P-produit-4, 24/12/2026) : relais de l'adaptateur vers la fonction pure `parseCsvRows`,
+  // déjà lue par les imports Search Console (en chemin relatif, donc non vue ici). Aucune donnée du domaine.
+  "src/server/seo-pilotage/adaptateur/axion-server-qualiopi-presence-csv-utils.ts",
+  // Ventes du réseau vers le CRM (23/12/2026) — les factures d'essai ne doivent jamais partir : le filtre
+  // `FACTURE_HORS_ESSAI` est la règle unique du domaine, la recopier ici la ferait diverger.
+  // N'importe que ce module (`essai/perimetre`). Nommé seul.
+  "src/server/crm-sync/ventes-reseau.ts",
+  // Refonte 2027, lot P0 (17/12/2026) : route admin de SPÉCIMENS des PDF charte v2 (filigrane SPÉCIMEN,
+  // données fictives, jamais émis). Elle rend les gabarits du domaine pour les montrer à Williams ; même
+  // rôle que l'aperçu admin des devis. N'importe que ce module. Nommée seule.
+  "src/app/api/admin/refonte-pdf/[piece]/route.ts",
   // Campagne de tests par l'interface des apporteurs (27/11/2026) — l'outillage du bac à sable LOCAL pose
   // une identité d'organisme FICTIVE (SIRET, adresse du siège) par `setQualiopiConfig`, seule voie qui
   // chiffre le SIRET comme la production ; sans elle l'émission d'un avoir est refusée par la conformité.
@@ -154,6 +183,12 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Garantie Journée IA : remboursement de la garantie, avoirs via `genererAvoirFacture` (voie unique) —
   // `lecture.ts` consomme donc vraiment la facturation qualiopi. Nommé seul.
   "src/server/garanties-journee-ia/lecture.ts",
+  // Lien de signature non remis (S5, #4848, 24/12/2026) : quand l'e-mail échoue pour de bon, le lien est
+  // retiré et le précédent rendu. La règle unique vit dans `documents/signature/lien-precedent` ; la recopier
+  // ici la ferait diverger, donc laisserait un lien mort ou en trop. Les deux tests la lisent aussi. Nommés un par un.
+  "src/server/email/lien-signature-echec.ts",
+  "src/server/email/lien-signature-echec.spec.ts",
+  "src/server/queue/workers/__tests__/email-worker.lien-signature-echec.spec.ts",
   // Garantie Journée IA, suivi des remboursements (PR 2/3, 25/11/2026) — la fiche et le formulaire de
   // création appellent les Server Actions du dossier (`actions/qualiopi/garanties-journee-ia`, gardées par
   // `requireAdminWrite` / `requireHabilitation("facturer")` du domaine, journal `ActivityLog` commun) : une
@@ -498,6 +533,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/components/espace-formateur/VueMission.tsx",
   "src/app/[locale]/espace-formateur/_coquille.tsx",
   "src/components/espace-formateur/PropositionSixLignes.tsx",
+  // Le test de l'écran de contresignature : il lit les DEUX mentions du domaine
+  //    (stagiaire, formateur) pour prouver que l'écran montre celle du formateur, sans
+  //    recopier un texte réglementaire dans le test.
+  "src/components/espace-formateur/__tests__/emargement-groupe-texte-du-formateur.spec.tsx",
   // Lot E (M13, M12, M14) — « Mon dossier » de l'espace formateur : l'état des pièces
   //    suivies (règles L13), le dépôt par `deposerPieceFormateur` (antivirus, chiffrement)
   //    et la DEMANDE de changement de compte ou d'adresse, tous bornés au `trainerId` de la
@@ -645,6 +684,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    seuls lecteurs autorisés des clés `formateurs.*`, ADR 0066 (f)). Deux
   //    imports de LECTURE pure, sans écriture ni Next.
   "src/server/email/relecture-au-depart.ts",
+  // Copie de convocation groupée (#4916, 24/12/2026), relue au départ : « inscription active », payeur et lieu
+  // sont les règles du domaine ; les recopier ici laisserait partir une copie périmée. Nommé seul.
+  "src/server/email/relecture-copie-convocation.ts",
   // ── Moteur commun des campagnes de relance (CAMP-3, 08 §12.3) : le passage
   //    lit les interrupteurs du chantier formateurs (seuls lecteurs autorisés des
   //    clés `formateurs.*`) et envoie par l'adaptateur des formateurs. Le registre
@@ -765,6 +807,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    est une propriété de la vraie base, un double ne prouverait rien. Même raison, même dossier
   //    que `versions-concurrentes.spec.ts` ci-dessus.
   "tests/integration/devis/signature-version-remplacee.spec.ts",
+  // ── Commande signée entre la réception d'une demande d'appel et la déclaration (Postgres réel). Le test
+  //    appelle la VRAIE `factureCommissionneeParApporteur` (garde de l'avoir) après le passage quotidien réel :
+  //    c'est elle qui doit voir la commission à venir. Même dossier que les tests ci-dessus, même raison.
+  "tests/integration/apporteurs/commande-reception-appel-postgres.spec.ts",
   // ── Banc @formateurs, scénarios d'ARGENT (vérification 1, équipe C,
   //    2026-10-14). L'exécuteur `tsx` du banc appelle le code serveur RÉEL du
   //    paiement des formateurs (passage par mission, autofacture, virements,
@@ -893,6 +939,25 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    fiche message ci-dessus ; le recopier hors domaine créerait une seconde vérité sur « cette personne
   //    est-elle déjà client ? ». N'importe que ce module du domaine. Nommé seul.
   "src/app/[locale]/(admin)/[adminPrefix]/contacts/personne/[empreinte]/page.tsx",
+  // Relance de devis (B3) : ce test d'intégration appelle la VRAIE `approuverEmailAction` contre un vrai
+  // Postgres, car le verrou de ligne est une propriété de la vraie base (comme ses voisins
+  // `envoi-concurrent-un-seul-envoye`, `versions-concurrentes`, `signature-version-remplacee`). Nommé seul.
+  "tests/integration/devis/relance-version-remplacee.spec.ts",
+  // E-mails en sommeil côté console (#4642) : liste, renvoi et état des gabarits lisent la seule
+  // liste de `financements/sommeil` pour ne pas annoncer « actif » ni renvoyer un e-mail coupé ;
+  // la recopier créerait une seconde vérité. Leurs tests font de même. Nommés seuls.
+  "src/features/admin-emails/query.ts",
+  "src/server/email/apercu/catalogue.ts",
+  "src/server/email/apercu/catalogue.spec.ts",
+  "src/server/email/apercu/__tests__/etat-des-gabarits.spec.ts",
+  "src/lib/email/templates/aucun-gabarit-orphelin.spec.ts",
+  "src/features/admin-emails/__tests__/le-bandeau-distingue-le-stock-de-la-panne.spec.ts",
+  "src/features/admin-emails/__tests__/renvoyer-les-echecs-en-lot.spec.ts",
+  "src/features/admin-emails/__tests__/renvoyer-un-echec.spec.ts",
+  // #4928 et #4930 : tests qui lisent les vraies règles du domaine.
+  "src/app/questionnaire/__tests__/l-alerte-interne-part-meme-pour-un-essai.spec.ts",
+  "src/lib/email/templates/__tests__/session-changement.spec.tsx",
+  "src/server/email/__tests__/relecture-au-depart.session-changement.spec.ts",
 ]);
 
 /**

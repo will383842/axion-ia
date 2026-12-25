@@ -1,0 +1,267 @@
+{
+  "slug": "repondre-aux-appels-d-offres-sans-y-passer-ses-nuits",
+  "requete_principale": "répondre aux appels d'offres plus vite",
+  "titre_question": "Répondre aux appels d'offres plus vite : que faire ?",
+  "meta_description": "Répondre aux appels d'offres plus vite : triez les annonces, choisissez avant d'écrire, rangez vos pièces et préparez un calendrier jusqu'au dépôt.",
+  "reponse_directe": "Pour répondre aux appels d'offres plus vite, commencez par choisir les dossiers qui en valent la peine, puis rangez au même endroit vos pièces et vos références. Axion-IA.com aide les TPE et les PME à préparer ces réponses avec l'IA ; le dirigeant valide.",
+  "definition": "Un appel d'offres est une demande par laquelle un acheteur, public ou privé, invite des entreprises à proposer un prix et une méthode avant de choisir.",
+  "intro": "La date de dépôt approche et vous ouvrez le dossier le soir, après la journée de travail. Il faut lire, chercher des papiers, retrouver un ancien texte, calculer un prix. Tout repose sur une ou deux personnes.\n\nLa rédaction n'est qu'une partie de l'effort. Beaucoup d'heures partent à chercher et à recopier, parfois pour un marché qu'il valait mieux laisser. C'est là qu'il faut agir d'abord.",
+  "signaux": [
+    "Vous lisez le cahier des charges en entier avant de savoir si le marché vous convient.",
+    "Vous cherchez une attestation ou une assurance à chaque nouvelle candidature.",
+    "Vous recopiez les mêmes informations d'un formulaire à l'autre.",
+    "Vous bouclez vos dossiers la veille, tard, avec une relecture trop courte.",
+    "Vous ne savez pas combien de jours vos dernières réponses ont demandés."
+  ],
+  "parties": [
+    {
+      "intertitre": "Filtrer les annonces avant d'ouvrir les dossiers",
+      "texte": "Définissez en quelques lignes ce que vous cherchez : métiers, zone, taille des marchés, délais tenables. Tout ce qui sort de ce cadre s'écarte sans remords.\n\nPour les annonces retenues, lisez d'abord les dates, les pièces demandées et la façon de noter les offres. Ces éléments disent vite si l'effort a un sens.",
+      "cas": [
+        {
+          "id": "AO-01",
+          "slug": "appels-offres-qui-vous-concernent",
+          "phrase": "Vous recevez chaque matin les seules annonces proches de vos métiers et de votre zone, avec l'acheteur, l'objet et la date limite."
+        },
+        {
+          "id": "AO-02",
+          "slug": "fiche-de-lecture-appel-offres",
+          "phrase": "Chaque dossier retenu devient une fiche de deux pages avec les dates, les pièces, les critères de notation et les clauses à surveiller."
+        }
+      ]
+    },
+    {
+      "intertitre": "Dire non aux marchés qui vous coûteraient trop",
+      "texte": "La réponse la plus rapide est celle que vous n'écrivez pas. Avant de commencer, posez quatre questions : savons-nous le faire, avons-nous l'équipe, avons-nous des exemples proches, le prix laissera-t-il une marge ?\n\nAprès chaque dépôt, notez le temps passé et le résultat. Les choix suivants s'appuieront sur des faits.",
+      "cas": [
+        {
+          "id": "AO-03",
+          "slug": "decider-repondre-ou-non-marche",
+          "phrase": "Vous tranchez à partir d'une page qui compare métiers, planning, références et marge attendue, avant d'écrire la moindre ligne de réponse."
+        },
+        {
+          "id": "AO-13",
+          "slug": "tableau-de-bord-appels-offres",
+          "phrase": "Un tableau unique montre le temps passé, le résultat et la marge de chaque réponse, pour concentrer vos efforts sur les bons marchés."
+        }
+      ]
+    },
+    {
+      "intertitre": "Ranger une fois ce qu'on vous demande souvent",
+      "texte": "D'un acheteur à l'autre, les demandes se ressemblent : informations sur l'entreprise, assurances, attestations, exemples de travaux. Rassemblez-les dans un seul dossier, avec leur date de validité.\n\nDésignez une personne qui le tient à jour. Une pièce périmée découverte la veille coûte une soirée de travail.",
+      "cas": [
+        {
+          "id": "AO-04",
+          "slug": "pieces-administratives-toujours-a-jour",
+          "phrase": "Vos pièces administratives sont réunies au même endroit avec leur date de validité, et un rappel part avant chaque échéance."
+        },
+        {
+          "id": "AO-05",
+          "slug": "dossier-candidature-pre-rempli",
+          "phrase": "Les formulaires courants se remplissent depuis la fiche de votre entreprise, les champs inconnus ressortent, et vous relisez avant de signer."
+        },
+        {
+          "id": "AO-11",
+          "slug": "references-et-certificats-en-un-clic",
+          "phrase": "Vous demandez en mots courants trois exemples proches, et retrouvez références, photos, montants et attestations classés par métier."
+        }
+      ]
+    },
+    {
+      "intertitre": "Partir de vos anciens dossiers pour écrire et chiffrer",
+      "texte": "Vos offres passées contiennent déjà vos méthodes, vos moyens et vos prix. Repartez d'elles, puis adaptez à la demande de l'acheteur : son calendrier, ses lieux, ses contraintes.\n\nGardez du temps pour ce qui vous distingue. Un texte passe-partout se reconnaît, et un prix recopié sans vérification peut vous faire travailler à perte.",
+      "cas": [
+        {
+          "id": "AO-06",
+          "slug": "memoire-technique-premiere-version",
+          "phrase": "Vous retravaillez une première version du mémoire technique, tirée de vos dossiers gagnés et organisée selon les critères de notation de l'annonce."
+        },
+        {
+          "id": "AO-09",
+          "slug": "chiffrage-offres-chantiers-passes",
+          "phrase": "Vous obtenez une proposition de prix poste par poste, appuyée sur les coûts réels de vos anciens chantiers, avec les écarts à surveiller."
+        },
+        {
+          "id": "AO-50",
+          "slug": "bordereau-de-prix-prerempli",
+          "phrase": "Le bordereau de prix se remplit avec vos prix de référence, les écarts de total sont signalés et vous ajustez chaque ligne."
+        }
+      ]
+    },
+    {
+      "intertitre": "Mener le dossier sans course la veille",
+      "texte": "Dès que vous décidez de répondre, partez de la date limite et remontez : dépôt, signature, relecture, prix, texte, pièces. Placez le dépôt avant le dernier jour.\n\nSurveillez aussi les changements publiés par l'acheteur. Une offre bâtie sur une ancienne version oblige à tout reprendre dans l'urgence.",
+      "cas": [
+        {
+          "id": "AO-08",
+          "slug": "calendrier-a-rebours-jusqu-au-depot",
+          "phrase": "Un calendrier à rebours dit qui fait quoi et pour quand, avec un rappel à chacun et une dernière vérification la veille."
+        },
+        {
+          "id": "AO-07",
+          "slug": "appel-offres-de-annonce-au-depot",
+          "phrase": "Dans une équipe, chacun reçoit son travail préparé à chaque étape, puis le valide ou le corrige jusqu'au dépôt de l'offre."
+        },
+        {
+          "id": "AO-49",
+          "slug": "modifications-du-marche-suivies",
+          "phrase": "Chaque pièce ajoutée ou modifiée par l'acheteur vous est signalée, et vos questions restent rangées avec les réponses reçues."
+        },
+        {
+          "id": "AO-51",
+          "slug": "controle-final-avant-depot-offre",
+          "phrase": "La veille, la présence, la lisibilité et la signature des pièces sont contrôlées, puis la preuve du dépôt est classée."
+        }
+      ]
+    },
+    {
+      "intertitre": "Transmettre vos promesses à ceux qui exécutent",
+      "texte": "Quand l'acheteur vous retient, le travail commence à peine. L'équipe qui fera le travail doit connaître les dates, les moyens promis et les points délicats.\n\nPréparez ce passage tant que l'offre est fraîche dans les esprits. Vous éviterez de rouvrir le dossier entier au démarrage.",
+      "cas": [
+        {
+          "id": "AO-14",
+          "slug": "marche-gagne-bien-demarre",
+          "phrase": "L'équipe chargée du chantier ou de la prestation reçoit un dossier de lancement avec les engagements pris, les dates clés, les contacts et les points de vigilance."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Choisir entre trois annonces pour une société de nettoyage",
+    "entree": "Une société de nettoyage fictive dispose de six jours pour rédiger ce mois-ci. Trois annonces l'intéressent. Elle estime le travail de chacune avant d'ouvrir son traitement de texte.",
+    "tableau": {
+      "titre": "Exemple fictif : trois annonces comparées avant de rédiger",
+      "colonnes": [
+        "Annonce",
+        "Jours de rédaction",
+        "Équipe disponible",
+        "Exemples proches",
+        "Choix"
+      ],
+      "lignes": [
+        ["Bureaux", "3", "Oui", "3", "Répondre"],
+        ["Gymnase", "5", "Non", "0", "Laisser"],
+        ["Écoles", "2", "Oui", "2", "Répondre"]
+      ]
+    },
+    "lecture": "Les trois réponses demanderaient 10 jours pour 6 disponibles. En laissant le gymnase, sans équipe ni exemple proche, il reste 3 + 2 = 5 jours de rédaction et 1 jour pour relire."
+  },
+  "premier_pas": "Lundi, écrivez sur une feuille vos quatre conditions pour répondre. Appliquez-les à la prochaine annonce avant de lire le reste du dossier.\n\nCréez ensuite un dossier nommé « pièces et références ». Placez-y vos attestations, vos assurances, la présentation de l'entreprise et trois exemples de travaux avec photos. Notez la date de validité des documents.",
+  "limites": [
+    "L'IA peut mal lire une exigence ou en oublier une : les points qui comptent se vérifient toujours dans le document d'origine.",
+    "L'IA ne décide ni de répondre, ni du prix, ni des engagements : ces choix restent les vôtres, et vous signez.",
+    "Une question sur les règles d'un marché ou sur une clause se pose à votre avocat, ou à l'acheteur par le moyen qu'il indique."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment une très petite entreprise peut-elle s'organiser pour répondre à un appel d'offres ?",
+      "reponse": "Une très petite entreprise peut commencer avec un dossier de pièces, une liste de conditions et un calendrier sur une feuille. Ces trois habitudes ne demandent aucun outil nouveau. L'IA devient utile ensuite, pour résumer les dossiers longs et préparer les premiers textes à partir de vos anciennes offres."
+    },
+    {
+      "question": "L'IA peut-elle rédiger toute la réponse ?",
+      "reponse": "L'IA prépare un premier texte, mais elle ne connaît ni le terrain ni les engagements que vous pouvez tenir. Fournissez-lui l'annonce, vos anciennes offres et vos exemples. Puis reprenez chaque partie : moyens, planning, méthode. Une personne relit tout, supprime ce qui est faux et ajoute ce qui vous distingue."
+    },
+    {
+      "question": "Comment répondre à un premier appel d'offres sans anciens dossiers ?",
+      "reponse": "Pour un premier appel d'offres, écrivez d'abord une présentation courte de votre entreprise, de vos moyens et de votre façon de travailler. Ajoutez quelques travaux récents, même pour des particuliers, avec leur accord. Choisissez ensuite un marché simple et proche de votre métier. Ce premier dossier servira de base aux suivants, après correction."
+    },
+    {
+      "question": "Peut-on confier des documents sensibles à une IA ?",
+      "reponse": "Les documents sensibles se confient seulement à un outil dont vous connaissez les conditions : qui lit les fichiers, où ils sont conservés, s'ils servent à entraîner un modèle. Vérifiez aussi ce que vos clients vous autorisent à partager. En cas de doute, retirez les noms et les prix, ou demandez conseil."
+    },
+    {
+      "question": "Que faire quand la date limite est très proche ?",
+      "reponse": "Quand la date limite d'un appel d'offres approche, vérifiez d'abord que les pièces demandées sont disponibles et valables. S'il en manque une, posez la question à l'acheteur par le moyen qu'il indique, avant d'aller plus loin. Répartissez ensuite texte, prix et relecture, avec une heure limite pour chaque étape. Notez ce qui a manqué pour le prochain dossier."
+    },
+    {
+      "question": "Comment apprendre d'une offre refusée ?",
+      "reponse": "Après une offre refusée, demandez à l'acheteur les raisons du choix et votre position sur chaque critère, puis notez la réponse. Comparez avec votre dossier : prix trop haut, exemples trop éloignés, texte trop général. Corrigez le modèle pendant que le souvenir est frais. Pour toute contestation, parlez-en à votre avocat."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de trois annonces comparées avant de rédiger ; le gymnase est laissé, faute d'équipe disponible.",
+    "legende": "Exemple type : choisir avant d'écrire.",
+    "lignes": [
+      ["Bureaux : 3 jours", "Répondre"],
+      ["Gymnase : 5 jours", "Laisser"],
+      ["Écoles : 2 jours", "Répondre"]
+    ],
+    "decisive": 1
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "AO-01",
+      "slug": "appels-offres-qui-vous-concernent"
+    },
+    {
+      "code": "AO-02",
+      "slug": "fiche-de-lecture-appel-offres"
+    },
+    {
+      "code": "AO-03",
+      "slug": "decider-repondre-ou-non-marche"
+    },
+    {
+      "code": "AO-07",
+      "slug": "appel-offres-de-annonce-au-depot"
+    },
+    {
+      "code": "AO-08",
+      "slug": "calendrier-a-rebours-jusqu-au-depot"
+    },
+    {
+      "code": "AO-04",
+      "slug": "pieces-administratives-toujours-a-jour"
+    },
+    {
+      "code": "AO-05",
+      "slug": "dossier-candidature-pre-rempli"
+    },
+    {
+      "code": "AO-06",
+      "slug": "memoire-technique-premiere-version"
+    },
+    {
+      "code": "AO-11",
+      "slug": "references-et-certificats-en-un-clic"
+    },
+    {
+      "code": "AO-09",
+      "slug": "chiffrage-offres-chantiers-passes"
+    },
+    {
+      "code": "AO-50",
+      "slug": "bordereau-de-prix-prerempli"
+    },
+    {
+      "code": "AO-49",
+      "slug": "modifications-du-marche-suivies"
+    },
+    {
+      "code": "AO-51",
+      "slug": "controle-final-avant-depot-offre"
+    },
+    {
+      "code": "AO-13",
+      "slug": "tableau-de-bord-appels-offres"
+    },
+    {
+      "code": "AO-14",
+      "slug": "marche-gagne-bien-demarre"
+    },
+    {
+      "code": "AO-15",
+      "slug": "suivi-marches-en-cours-echeances"
+    },
+    {
+      "code": "AO-12",
+      "slug": "comprendre-pourquoi-on-perd-un-marche"
+    },
+    {
+      "code": "AO-52",
+      "slug": "suivi-des-delais-apres-attribution"
+    }
+  ]
+}

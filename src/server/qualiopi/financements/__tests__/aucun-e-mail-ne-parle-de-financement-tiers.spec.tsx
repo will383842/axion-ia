@@ -179,6 +179,9 @@ const EXCEPTIONS_RENDU: Readonly<Record<string, readonly string[]>> = {
   // de l'article 3.5 du contrat apporteur (texte validé, cf. demande-garde.spec.tsx « n° 3 »),
   // jamais un financement par un tiers. E-mail à l'apporteur, pas à un stagiaire.
   "garde-collaborateur-reprise": ["prise en charge"],
+  // Avenant « option d'appel » : l'e-mail contient la copie du texte accepté par l'apporteur (texte validé), où ces mots
+  // visent le traitement d'une demande, jamais un financement par un tiers. E-mail à l'apporteur, pas à un stagiaire.
+  "apporteur-avenant-appel-enregistre": ["prise en charge"],
 };
 
 /** Les mots interdits trouvés dans un rendu (objet, texte, HTML). */
@@ -265,6 +268,8 @@ const CONNUS: ReadonlySet<string> = new Set([
   "src/server/qualiopi/financements/transmission-remboursement-opco.spec.ts",
   "src/server/qualiopi/financements/transmission-remboursement-opco.ts",
   "src/server/queue/types.ts",
+  // Test du refus au départ : il cite les deux noms pour prouver que le worker les REFUSE en sommeil, aucun envoi.
+  "src/server/queue/workers/__tests__/email-worker-gabarit-inconnu.spec.ts",
   // L9 : la mise en sommeil et sa garde.
   "src/server/qualiopi/financements/sommeil.ts",
   "src/server/qualiopi/financements/__tests__/aucun-e-mail-ne-parle-de-financement-tiers.spec.tsx",

@@ -159,6 +159,25 @@ describe("CadreV10 : téléphone", () => {
     expect(bas).not.toContain("Argent");
   });
 
+  it("zoom 200 % (écran de 195 px) : barre du bas en une colonne, en-tête qui peut passer à la ligne, aucun débordement prévu", () => {
+    const html = cadre();
+    const bas = barre(html);
+    // Une colonne et une hauteur libre sous 240 px ; les 18 px et le nowrap restent.
+    expect(bas).toContain("max-[239px]:grid-cols-1");
+    expect(bas).toContain("max-[239px]:h-auto");
+    expect(bas).toContain("max-[239px]:flex-row");
+    expect(bas).toContain("whitespace-nowrap");
+    expect(bas).toContain("text-[1.125rem]");
+    // L'en-tête : unités en pixels (un texte agrandi ne double plus les cases), titre à 18 px.
+    const entete = /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? "";
+    expect(entete).toContain("h-[56px]");
+    expect(entete).toContain("px-[16px]");
+    expect(entete).not.toMatch(/\bh-14\b|\bsize-12\b|\bpx-4\b/);
+    expect(entete).toContain("text-[18px]");
+    // Le contenu laisse la place de la barre empilée.
+    expect(html).toContain("max-[239px]:pb-[calc(15rem+env(safe-area-inset-bottom))]");
+  });
+
   it("« Plus » : une feuille native (dialog) qui porte les autres rubriques et la déconnexion", () => {
     const bas = barre(cadre());
     expect(bas).toContain("<dialog");

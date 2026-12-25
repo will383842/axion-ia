@@ -1,0 +1,112 @@
+{
+  "id": "AO-10",
+  "requete_principale": "remplir un questionnaire fournisseur",
+  "titre_question": "Comment remplir un questionnaire fournisseur avec l'IA ?",
+  "meta_description": "Remplir un questionnaire fournisseur avec l'IA : réponses déjà relues reprises, anciennes à revoir, questions nouvelles à part. Exemple fictif.",
+  "reponse_directe": "L'IA peut vous aider à remplir un questionnaire fournisseur à partir de réponses que vous avez déjà relues. Axion-IA.com met en place cette bibliothèque avec les TPE et les PME ; vous relisez les reprises et rédigez les nouveautés avant l'envoi.",
+  "definition": "Remplir un questionnaire fournisseur, c'est répondre aux questions d'un client sur vos pratiques, par exemple qualité, sécurité ou environnement, avec des informations exactes et datées.",
+  "intertitres": {
+    "gain": "Ne rédiger que ce qui est nouveau",
+    "demonstration": "Quatre questions d'un client industriel",
+    "situation": "La même question, posée autrement",
+    "moyen": "D'une réponse relue au nouveau formulaire",
+    "conditions": "Quand une reprise devient trompeuse",
+    "validation": "Qui approuve les réponses préremplies ?",
+    "questions": "Vos questions sur les questionnaires clients"
+  },
+  "forme": "document",
+  "role_ia": "L'IA reconnaît les questions déjà traitées, recopie la réponse enregistrée, signale les réponses anciennes et met à part les questions sans réponse.",
+  "demonstration": {
+    "entree": [
+      "Questionnaire d'Atelier Nord ouvert le 15 mars 2027, quatre questions.",
+      "Déchets : « Tri par matière », relue le 12 janvier 2027.",
+      "Pièces : « Contrôle avant départ », relue le 3 février 2027.",
+      "Locaux : « Badge à l'entrée », relue le 8 mars 2025.",
+      "Eau : aucune réponse enregistrée."
+    ],
+    "traitement": [
+      "Une réponse relue il y a plus d'un an est à revoir ; sinon, elle est préremplie.",
+      "Une question sans réponse enregistrée est classée nouvelle."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : questionnaire d'Atelier Nord prérempli le 15 mars",
+      "colonnes": ["Question", "Réponse reprise", "Relue le", "État"],
+      "lignes": [
+        ["Déchets", "Tri par matière", "12 janvier 2027", "Préremplie"],
+        ["Pièces", "Contrôle avant départ", "3 février 2027", "Préremplie"],
+        ["Locaux", "Badge à l'entrée", "8 mars 2025", "À revoir"],
+        ["Eau", "Aucune", "Jamais", "Nouvelle"]
+      ]
+    },
+    "lecture": "Deux réponses sont préremplies. Celle sur les locaux date de plus de deux ans et demande à être revue ; la question sur l'eau reste à rédiger avant l'envoi."
+  },
+  "prerequis": [
+    "Quelques questionnaires déjà remplis, réunis dans un même dossier.",
+    "Une personne capable de dire si chaque réponse reste vraie.",
+    "Des documents à jour à joindre quand un client les demande."
+  ],
+  "limites": [
+    "Deux questions proches en apparence peuvent viser des sites différents et demander des réponses distinctes.",
+    "Une réponse reprise après un changement d'organisation reste fausse tant que personne ne la corrige.",
+    "Un portail client fermé peut obliger à recopier les réponses à la main, ligne par ligne."
+  ],
+  "questions_longues": [
+    {
+      "question": "D'où partir pour constituer la première bibliothèque de réponses ?",
+      "reponse": "La première bibliothèque part des questionnaires que vous avez remplis récemment. Regroupez les questions qui se répètent, puis gardez pour chacune la réponse la plus exacte. Ajoutez la date de relecture et la personne à consulter. Les sujets rares peuvent attendre qu'un client les demande."
+    },
+    {
+      "question": "Que se passe-t-il quand un client formule autrement sa question ?",
+      "reponse": "Une question formulée autrement peut être rapprochée d'une réponse existante par son sens, pas seulement par ses mots. Quand le rapprochement est douteux, la ligne vous est montrée avec la question d'origine. Vous choisissez la bonne réponse, et ce rapprochement peut servir la fois suivante."
+    },
+    {
+      "question": "Peut-on répondre directement dans le fichier envoyé par le client ?",
+      "reponse": "Oui, les réponses peuvent souvent être placées dans le fichier du client quand c'est un tableur ou un document modifiable. Les formats très verrouillés ou les portails en ligne se testent au cas par cas. Relisez toujours l'emplacement des réponses, car un décalage d'une case change leur sens."
+    },
+    {
+      "question": "Que répondre quand la pratique demandée n'existe pas chez vous ?",
+      "reponse": "Une pratique qui n'existe pas chez vous se déclare telle qu'elle est, sans embellir. Vous pouvez indiquer ce que vous faites réellement, ou ce qui est prévu s'il existe un plan décidé. La proposition préparée reste vide tant que vous n'avez rien écrit sur ce sujet."
+    },
+    {
+      "question": "Comment tenir les réponses à jour après un déménagement ?",
+      "reponse": "Après un déménagement, recherchez dans la bibliothèque toutes les réponses qui parlent des locaux, des accès, du stockage et des déchets. Marquez-les à revoir avant le prochain questionnaire. La personne qui connaît le nouveau site les réécrit, puis note la date de sa relecture."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Questionnaire fictif à quatre sujets et leur état ; la réponse sur les locaux, à revoir, est en couleur.",
+    "legende": "Données fictives : une ancienne réponse ressort avant l'envoi.",
+    "lignes": [
+      ["Déchets", "Préremplie"],
+      ["Pièces", "Préremplie"],
+      ["Locaux", "À revoir"],
+      ["Eau", "Nouvelle"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des réponses relues qui servent d'un questionnaire client à l'autre",
+    "resume_court": "Les réponses enregistrées préremplissent chaque nouveau questionnaire, tandis que les réponses anciennes et les questions nouvelles ressortent.",
+    "ce_que_ca_change": "La personne chargée des dossiers concentre sa rédaction sur les sujets nouveaux et sur les réponses à revoir, au lieu de reprendre chaque formulaire depuis le début.",
+    "ligne_des_comptes": "Chiffre d'affaires et charges de personnel",
+    "situation_depart": "Chaque grand client envoie son propre questionnaire sur la qualité, la sécurité ou l'environnement, avec des questions presque identiques. La personne chargée de la qualité fouille alors d'anciens fichiers, recopie, hésite entre deux versions, et repousse la réponse au client.",
+    "moyen": "Vos anciens questionnaires sont découpés en questions et réponses, chacune datée. À l'arrivée d'un nouveau formulaire, ses questions sont comparées à cette bibliothèque et une proposition de réponse est préparée en face de chacune.",
+    "etapes": [
+      "Vous rassemblez les questionnaires déjà remplis",
+      "La bibliothèque de réponses est construite",
+      "La personne chargée de la qualité relit les réponses",
+      "Vous rédigez ensuite les réponses aux questions nouvelles"
+    ],
+    "validation_humaine": "Vous relisez les réponses reprises, corrigez les anciennes et rédigez les nouvelles avant l'envoi.",
+    "formation_associee": "La formation apprend à répondre aux clients sans tout refaire."
+  },
+  "a_verifier_droit": null
+}

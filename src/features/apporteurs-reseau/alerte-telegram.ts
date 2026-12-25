@@ -17,7 +17,13 @@
 import * as Sentry from "@sentry/nextjs";
 
 import { sendTelegramRaw } from "@/server/notifications/channels/telegram";
-import { isDuplicate, libererDedup } from "@/server/notifications/dedup";
+import {
+  conclureEnvoi,
+  isDuplicate,
+  libererDedup,
+  libererEnvoi,
+  reserverEnvoi,
+} from "@/server/notifications/dedup";
 import { prenomEtInitiale } from "@/server/notifications/personne";
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/site-url";
@@ -66,6 +72,56 @@ async function alerter(
 }
 
 /**
+ * Une demande `appel_v4` vient d'être proposée à un apporteur dont l'état au registre public n'est pas connu (aucun
+ * contrôle enregistré, ou un contrôle « introuvable ») : l'équipe vérifie. Salon « Apporteurs » ; une alerte par
+ * apporteur pour la durée de la déduplication. 🔴 Aucune donnée personnelle : le lien de la console seulement.
+ */
+export function alerterRegistreApporteurInconnu(e: {
+  apporteurId: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  return alerter(
+    `appel-registre-inconnu-${e.apporteurId}`,
+    `🔎 Une demande a été proposée à un apporteur dont l'état au registre public n'est pas connu : à vérifier. ${e.lienConsole}`,
+    "appel-registre-inconnu",
+    "apporteurs",
+  );
+}
+
+/**
+ * L'acceptation de l'avenant « option d'appel » a été refusée parce que le contrat en vigueur n'est plus celui du
+ * texte proposé : la console doit refaire la proposition. Salon « Apporteurs » ; 🔴 aucune donnée personnelle : le
+ * lien de la console seulement. Une alerte par apporteur pour la durée de la déduplication.
+ */
+export function alerterAvenantAppelContratChange(e: {
+  apporteurId: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  return alerter(
+    `avenant-appel-contrat-change-${e.apporteurId}`,
+    `📄 Une personne a voulu accepter l'avenant « option d'appel », mais son contrat a changé depuis la proposition : refaites la proposition. ${e.lienConsole}`,
+    "avenant-appel-contrat-change",
+    "apporteurs",
+  );
+}
+
+/**
+ * La première mise en file de la confirmation de l'avenant « option d'appel » a échoué : l'avenant ne prend pas
+ * effet tant qu'elle n'est pas partie. Salon « 🔧 Technique » (groupe `system`) ; 🔴 le lien de la console seulement.
+ */
+export function alerterAvenantAppelMiseEnFileEchouee(e: {
+  ligneId: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  return alerter(
+    `avenant-appel-mise-en-file-${e.ligneId}`,
+    `⚠️ La confirmation de l'avenant « option d'appel » n'a pas pu être mise en file : l'avenant ne prend pas effet. Console, fiche de l'apporteur, « Renvoyer la confirmation ». ${e.lienConsole}`,
+    "avenant-appel-mise-en-file",
+    "system",
+  );
+}
+
+/**
  * Une demande venue de la page d'un collaborateur est en base (Submission) mais sa ligne
  * `team_member_demandes` n'a pas pu être écrite : à rattraper à la main.
  * Salon « Incidents » ; 🔴 aucune donnée personnelle, l'identifiant de la Submission seulement.
@@ -77,6 +133,86 @@ export function alerterDemandeARattraper(submissionId: string): Promise<Statut> 
     "demande-page-a-rattraper",
     "incidents",
   );
+}
+
+/** Résultat d'une alerte urgente (clés « en cours » / « envoyé »). */
+export type StatutUrgent =
+  | "envoye"
+  | "deja_envoye"
+  | "en_cours"
+  | "non_configure"
+  | "echec"
+  /** Redis indisponible et `refuserSansGarde` demandé : rien n'est parti. */
+  | "sans_garde";
+
+const CATEGORIE_URGENTE = "alerte-urgente";
+
+/**
+ * Alerte URGENTE, qui ne doit pas se perdre si le worker s'arrête entre la pose de la clé et l'envoi :
+ * clé « en cours » (120 s) puis clé « envoyé » (7 jours) posée seulement après succès. Ne lève jamais.
+ * Un doublon est possible si l'arrêt survient entre l'envoi et la confirmation (la clé « en cours » expire, l'alerte
+ * repart) ou si Redis est indisponible ; jamais une perte.
+ * `silencieux` : false par défaut (l'alerte sonne). `non_configure` et `echec` sont signalés (journal + Sentry,
+ * niveau erreur) : l'appelant urgent doit les traiter comme un échec visible. Aucune donnée personnelle au journal.
+ * `refuserSansGarde` : si Redis est indisponible (aucune clé ne peut dire ce qui est parti), rien n'est envoyé et le
+ * résultat est `sans_garde` ; l'appelant décide alors s'il envoie quand même (jamais par défaut).
+ */
+export async function alerterUrgent(e: {
+  cle: string;
+  /** Un texte, ou une fonction lue APRÈS la réservation (pas de travail pour une alerte déjà partie ou en cours). */
+  texte: string | (() => string | Promise<string>);
+  etape: string;
+  groupe?: TelegramGroup;
+  silencieux?: boolean;
+  refuserSansGarde?: boolean;
+}): Promise<StatutUrgent> {
+  let reservation: Awaited<ReturnType<typeof reserverEnvoi>> | null = null;
+  try {
+    const cible = resolveTelegramTarget(e.groupe ?? "apporteurs");
+    if (!cible) return signalerUrgent(e.etape, "non_configure");
+    reservation = await reserverEnvoi(CATEGORIE_URGENTE, e.cle);
+    if (reservation.etat === "deja_envoye" || reservation.etat === "en_cours") {
+      return reservation.etat;
+    }
+    if (reservation.etat === "sans_garde" && e.refuserSansGarde) return "sans_garde";
+    const texte = typeof e.texte === "function" ? await e.texte() : e.texte;
+    const ok = await sendTelegramRaw({
+      text: texte,
+      brut: true,
+      silent: e.silencieux ?? false,
+      sansApercuLien: true,
+      chatId: cible.chatId,
+      botToken: cible.botToken,
+    });
+    if (!ok) {
+      await libererEnvoi(reservation);
+      return signalerUrgent(e.etape, "echec");
+    }
+    await conclureEnvoi(reservation);
+    return "envoye";
+  } catch {
+    if (reservation) {
+      try {
+        await libererEnvoi(reservation);
+      } catch {
+        // Expirera d'elle-même.
+      }
+    }
+    return signalerUrgent(e.etape, "echec");
+  }
+}
+
+function signalerUrgent(etape: string, resultat: "non_configure" | "echec"): StatutUrgent {
+  console.error(`[alerte-urgente] alerte Telegram « ${etape} » non partie (${resultat})`);
+  try {
+    Sentry.captureMessage("alerte urgente Telegram non envoyée", {
+      level: "error",
+      tags: { service: "alerte-urgente", etape, resultat },
+    });
+  } catch {
+    // Sentry muet : rien d'autre à faire.
+  }
+  return resultat;
 }
 
 /** Journal et Sentry SANS donnée personnelle : l'étape et le résultat seulement. */
@@ -265,9 +401,13 @@ export function alerterPhotoApporteur(e: {
 }
 
 /**
- * Une demande venue de la page d'un collaborateur n'a pas été rappelée à l'échéance des 4 heures ouvrées
- * (`etape: "reprise"`), puis n'a toujours pas été recontactée par Axion-IA.com après les 2 heures ouvrées
- * suivantes (`etape: "non_recontacte"`). Salon « Clients ». Une alerte par demande et par étape (clé
+ * Une demande venue de la page d'un collaborateur est reprise par Axion-IA.com (`etape: "reprise"`), pour l'un de
+ * trois motifs : `echeance` (la fenêtre de suivi INTERNE de 240 minutes ouvrées, `fenetre-rappel.ts`, est écoulée sans
+ * rappel : elle n'est jamais promise au client) ; `garde_echue` (l'offre de priorité est caduque à son heure limite,
+ * 18 h / 11 h : `heureLimiteGarde`) ; `email_non_remis` (l'e-mail à la personne n'est pas arrivé). Puis elle n'est
+ * toujours pas recontactée 2 heures ouvrées après la reprise (`etape: "non_recontacte"`). Le motif `sans_fenetre`
+ * (demande sans fenêtre de rappel) ne passe que par la seconde étape ; `garde_echue` est l'alerte du régime garde,
+ * sans identité. Salon « Clients ». Une alerte par demande et par étape (clé
  * `demande-page-<étape>-<id>`, 7 jours : le passage du worker ne regarde que les reprises récentes).
  *
  * 🔴 Prénom de la PERSONNE de la page (jamais son nom), nom de l'entreprise et lien console SEULEMENT :
@@ -276,7 +416,7 @@ export function alerterPhotoApporteur(e: {
 export function alerterDemandeNonRappelee(e: {
   demandeId: string;
   etape: "reprise" | "non_recontacte";
-  /** Motif de la reprise : `email_non_remis` = l'e-mail n'est jamais arrivé, les 4 heures ne sont pas écoulées. */
+  /** Motif de la reprise : `email_non_remis` = l'e-mail n'est jamais arrivé, l'offre n'est pas encore caduque. */
   motif?: "echeance" | "email_non_remis" | "garde_echue";
   /** Absents pour `garde_echue` (RGPD C7 : aucune identité dans cette alerte). */
   prenomPersonne?: string;
@@ -287,11 +427,11 @@ export function alerterDemandeNonRappelee(e: {
   const entreprise = e.entreprise ?? "l'entreprise";
   const texte =
     e.etape === "reprise" && e.motif === "garde_echue"
-      ? `⏰ Heure limite passée sans clic : une demande est à appeler par Axion-IA.com. ${e.lienConsole}`
+      ? `⏰ Heure limite passée sans clic (offre caduque) : une demande est à appeler par Axion-IA.com. ${e.lienConsole}`
       : e.etape === "reprise" && e.motif === "email_non_remis"
         ? `⏰ L'e-mail à ${prenom} n'a pas été remis : la demande de ${entreprise} ne lui est pas parvenue. À Axion-IA.com de reprendre : ${e.lienConsole}`
         : e.etape === "reprise"
-          ? `⏰ Les 4 heures ouvrées sont passées : ${prenom} n'a pas rappelé ${entreprise}. À Axion-IA.com de reprendre : ${e.lienConsole}`
+          ? `⏰ La fenêtre de suivi interne est écoulée : la demande de ${entreprise} (page de ${prenom}) n'a pas été rappelée. À Axion-IA.com de reprendre : ${e.lienConsole}`
           : `🚨 ${entreprise} (page de ${prenom}) n'est toujours pas recontactée, 2 heures ouvrées après la reprise par Axion-IA.com : ${e.lienConsole}`;
   return alerter(
     `demande-page-${e.etape}-${e.demandeId}`,

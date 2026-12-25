@@ -43,6 +43,13 @@ export interface ContenuPorte {
   /** ContentGenJob.contentType (ex. "blog_article", "blog_from_rss"). */
   readonly contentType: string;
   readonly titre: string;
+  /**
+   * Gabarit éditorial quand l'appelant le connaît (« faq », « guide », « selection », « chiffres »,
+   * « actualite »…). Absent : les notes GEO le déduisent du type de contenu. Sert aux seules notes GEO.
+   */
+  readonly gabarit?: string | undefined;
+  /** Mot-clé fourni par le générateur (`primaryKeyword`) ; absent quand il n'en a pas. */
+  readonly motCle?: string | undefined;
   readonly metaDescription: string | null;
   /**
    * HTML du corps tel que le générateur le produit (et tel que la base le stocke). Il ne porte

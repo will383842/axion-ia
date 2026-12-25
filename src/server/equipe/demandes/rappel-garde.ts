@@ -69,3 +69,18 @@ export async function apporteursAvecRappel(db: Db = prisma): Promise<string[]> {
     return [];
   }
 }
+
+/**
+ * Effacement RGPD de l'apporteur : le choix est NEUTRALISÉ (`{ "actif": false }`), jamais supprimé. Reçoit le client de
+ * transaction de l'appelant. Aucune ligne = rien à faire. Une erreur remonte (la transaction de l'effacement la voit).
+ */
+export async function neutraliserRappelGarde(
+  tx: Pick<typeof prisma, "siteSetting">,
+  apporteurId: string,
+): Promise<void> {
+  if (!UUID.test(apporteurId)) return;
+  await tx.siteSetting.updateMany({
+    where: { key: cle(apporteurId) },
+    data: { value: { actif: false } },
+  });
+}

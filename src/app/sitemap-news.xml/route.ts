@@ -26,6 +26,7 @@
 // regen automatiquement quand on dépublie/publie une actu (fenêtre 48h
 // glissante).
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { prisma } from "@/lib/prisma";
 import {
   SitemapDbIndisponibleError,
@@ -39,6 +40,7 @@ import { SITE_URL } from "@/lib/seo";
 // dans la fenêtre 48h glissante n'apparaissaient PAS dans sitemap-news → Google
 // News + Top Stories les ignoraient (perte signal lancement / annonce produit).
 import { PRESS_RELEASES } from "@/content/press";
+import { communiqueRetire } from "@/lib/presse/communiques-retires";
 
 // Cap dur imposé par Google News (pas par sitemaps.org 50K) — cap GLOBAL
 // (DB Article isNews + PRESS_RELEASES additionnés). Si l'un des deux flux
@@ -128,6 +130,8 @@ function getRecentPressReleases(): NewsEntry[] {
     const ts = Date.parse(`${release.publishedAt}T00:00:00.000Z`);
     if (!Number.isFinite(ts)) continue;
     if (ts < cutoff) continue;
+    // Retiré : l'adresse redirige (301), jamais citée, quelle que soit la version de la page.
+    if (communiqueRetire({ slug: release.slug, ...release.fr })) continue;
     out.push({
       loc: `${SITE_URL}/fr/presse/${release.slug}`,
       pubDate: new Date(ts).toISOString(),
@@ -172,7 +176,7 @@ export async function listRecentNewsEntries(): Promise<NewsEntry[]> {
     .slice(0, NEWS_SITEMAP_MAX_URLS);
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   let merged: Awaited<ReturnType<typeof listRecentNewsEntries>>;
   try {
     merged = await listRecentNewsEntries();
@@ -208,10 +212,8 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=300, stale-while-revalidate=600, stale-if-error=604800",
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=300, stale-while-revalidate=600, stale-if-error=604800",
   });
 }

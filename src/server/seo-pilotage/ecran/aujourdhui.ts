@@ -3,10 +3,13 @@
  * Entrée = ce que les lectures ont rendu ; `null` = source illisible. Une source illisible produit
  * une phrase qui le dit, JAMAIS un zéro ni un « tout va bien ».
  */
+import { phraseCause } from "./cause-echec";
+import { libelleChampModifie } from "./libelles-champs";
 import { typePageDepuisChemin } from "../donnees/types-page";
 import type { IndexationEcran } from "./indexation";
 import type { EtalonnageIndexation } from "../lecture-unique/etalonnage-indexation";
 import type { SourceEtat } from "./sources";
+import type { VueHoraire } from "./horaire";
 
 const MS_JOUR = 86_400_000;
 export const JOURS_FAITS = 7;
@@ -124,8 +127,8 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
   {
     cle: "sondes",
     libelle: "Contrôles techniques du site",
-    cadence: "chaque mardi",
-    quotidienne: false,
+    cadence: "chaque jour",
+    quotidienne: true,
   },
   {
     cle: "liens",
@@ -225,9 +228,117 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
+    cle: "bing-releve-jour",
+    libelle: "Relevé Bing quotidien",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
     cle: "etalonnage-marque",
     libelle: "Part marque selon le classement officiel de Google",
     cadence: "chaque mercredi",
+    quotidienne: false,
+  },
+  {
+    cle: "motifs-jour",
+    libelle: "Raisons pour lesquelles des pages ne sont pas dans Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "propositions-motifs",
+    libelle: "Corrections proposées pour les pages absentes de Google",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
+    cle: "gsc-horaire",
+    libelle: "Chiffres de Google heure par heure",
+    cadence: "toutes les 3 heures",
+    quotidienne: true,
+  },
+  {
+    cle: "gsc-ia-generative",
+    libelle: "Présence dans les réponses d'IA de Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "echantillon-familles",
+    libelle: "Échantillon « Explorée, non indexée » par famille d'URL",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "analytique-horaire",
+    libelle: "Relevé heure par heure de Cloudflare (erreurs et cache)",
+    cadence: "toutes les heures",
+    quotidienne: true,
+  },
+  {
+    cle: "enrichis-serie",
+    libelle: "Courbe des résultats enrichis (estimation)",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "pages-temoins",
+    libelle: "Pages témoins comparées à chaque mise en ligne",
+    cadence: "toutes les 20 minutes",
+    quotidienne: true,
+  },
+  {
+    cle: "plans-du-site",
+    libelle: "Remplissage des plans du site (alerte à 60 % et 80 % des limites)",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "entite",
+    libelle: "Mêmes faits sur l'entreprise partout (registre, JSON-LD, llms, Wikidata)",
+    cadence: "le 1er de chaque mois",
+    quotidienne: false,
+  },
+  {
+    cle: "sources-trafic",
+    libelle: "Visites venues des autres moteurs et des IA",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
+    cle: "clarity",
+    libelle: "Gêne des visiteurs par page (Microsoft Clarity)",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
+    cle: "offres-google",
+    libelle: "Retraits des offres expirées auprès de Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "veille-google",
+    libelle: "Incidents signalés par la recherche Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "veille-docs-google",
+    libelle: "Nouveautés de la documentation Google à relire",
+    cadence: "chaque mois",
+    quotidienne: false,
+  },
+  {
+    cle: "emails-gsc",
+    libelle: "Messages de Google sur les actions manuelles et la sécurité",
+    cadence: "toutes les heures",
+    quotidienne: true,
+  },
+  {
+    cle: "rapport-mensuel",
+    libelle: "Rapport d'une page envoyé par e-mail chaque mois",
+    cadence: "à partir du 1er lundi du mois",
     quotidienne: false,
   },
 ];
@@ -236,7 +347,7 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
 export interface PassageLu {
   readonly quand: string;
   readonly issue: "fait" | "saute" | "echec";
-  /** Motif du saut (« interrupteur_eteint », « non_branche »…). */
+  /** Motif du saut (« interrupteur_eteint », « non_branche »…) ou code de cause d'un échec (`cause-echec.ts`). */
   readonly motif: string | null;
 }
 export interface TacheLue {
@@ -271,6 +382,8 @@ export interface EntreeAujourdhui {
   readonly depenses: ReadonlyArray<DepenseLue> | null;
   /** Écart import « Pages » / échantillon au-delà du seuil ; absent ou `null` : rien à signaler. */
   readonly etalonnage?: EtalonnageIndexation | null;
+  /** K5 : changements de motifs du dernier relevé quotidien ; `null`/absent = pas de relevé. */
+  readonly motifs?: { readonly nouveaux: number; readonly entrees: number } | null;
   /**
    * P-mesure-4 : alertes de valeur du dernier passage. `undefined` = fonction éteinte (aucun feu) ;
    * `null` = illisible (le feu « Valeurs » dit « indisponible »).
@@ -280,6 +393,8 @@ export interface EntreeAujourdhui {
     readonly titre: string;
     readonly quoi: string;
   }> | null;
+  /** P-mesure-2 : archive des apparences allumée, le relevé devient quotidien. */
+  readonly apparencesQuotidiennes?: boolean;
 }
 
 /** Libellés de `nonVerifie` lus par les feux de l'onglet Santé : constantes PARTAGÉES (un test les relie). */
@@ -320,6 +435,8 @@ export interface LigneTache {
   readonly etat: EtatTache;
   readonly quand: string | null;
   readonly phrase: string;
+  /** Échec seulement : la cause, en une phrase simple. */
+  readonly cause?: string;
 }
 export type Section<T> =
   | { readonly etat: "ok"; readonly lignes: ReadonlyArray<T> }
@@ -337,13 +454,10 @@ export interface VueAujourdhui {
   readonly taches: Section<LigneTache>;
   /** P-mesure-4 : vrai quand les alertes de valeur ont été lues (le feu « Valeurs » peut alors être vert). */
   readonly valeursLues?: boolean;
+  /** P-gsc-4 : absent tant qu'aucun relevé horaire récent n'existe (tâche éteinte par défaut). */
+  readonly horaire?: VueHoraire;
 }
 
-const CHAMPS: Readonly<Record<string, string>> = {
-  metaTitle: "Titre dans Google",
-  metaDescription: "Description dans Google",
-  body: "Texte de l'article",
-};
 const FOURNISSEURS: Readonly<Record<string, string>> = {
   openai: "OpenAI",
   anthropic: "Claude (Anthropic)",
@@ -366,13 +480,13 @@ function etatDeTache(dernier: PassageLu | null): EtatTache {
   return "saute";
 }
 
-function phraseTache(etat: EtatTache, quand: string | null): string {
+function phraseTache(etat: EtatTache, quand: string | null, cause?: string): string {
   const le = quand === null ? "" : ` le ${jourFr(quand)}`;
   switch (etat) {
     case "fait":
       return `Dernier passage${le}.`;
     case "echec":
-      return `A échoué${le}.`;
+      return `A échoué${le}${cause ? ` : ${cause}` : ""}.`;
     case "eteinte":
       return "Éteinte : elle ne tourne pas.";
     case "non_branchee":
@@ -405,7 +519,7 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
       .map<FaitAujourdhui>((c) => ({
         id: c.id,
         page: c.page,
-        champ: CHAMPS[c.champ] ?? c.champ,
+        champ: libelleChampModifie(c.champ),
         le: c.appliqueeLe,
         // Le retour arrière existe (bouton « Annuler » de l'onglet des changements publiés) : on
         // n'y renvoie que pour un changement encore appliqué ou en suivi.
@@ -478,20 +592,27 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
     nonVerifie.push("l'état des tâches automatiques");
   } else {
     const parCle = new Map(e.taches.map((t) => [t.cle, t.dernier]));
-    const lignes = CATALOGUE_TACHES.map<LigneTache>((t) => {
+    const catalogue = e.apparencesQuotidiennes
+      ? CATALOGUE_TACHES.map((t) =>
+          t.cle === "apparences-gsc" ? { ...t, cadence: "chaque jour", quotidienne: true } : t,
+        )
+      : CATALOGUE_TACHES;
+    const lignes = catalogue.map<LigneTache>((t) => {
       const dernier = parCle.get(t.cle) ?? null;
       const etat = etatDeTache(dernier);
+      const cause = etat === "echec" ? phraseCause(dernier?.motif ?? null) : undefined;
       return {
         cle: t.cle,
         libelle: t.libelle,
         cadence: t.cadence,
         etat,
         quand: dernier?.quand ?? null,
-        phrase: phraseTache(etat, dernier?.quand ?? null),
+        phrase: phraseTache(etat, dernier?.quand ?? null, cause),
+        ...(cause ? { cause } : {}),
       };
     });
     lignesTaches = { etat: "ok", lignes };
-    for (const t of CATALOGUE_TACHES) {
+    for (const t of catalogue) {
       const l = lignes.find((x) => x.cle === t.cle)!;
       if (
         l.etat === "echec" &&
@@ -500,7 +621,7 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
       ) {
         problemes.push({
           id: `echec-${t.cle}`,
-          titre: `La tâche « ${t.libelle} » a échoué le ${jourFr(l.quand)}.`,
+          titre: `La tâche « ${t.libelle} » a échoué le ${jourFr(l.quand)}${l.cause ? ` : ${l.cause}` : ""}.`,
           quoiFaire:
             "Elle repart d'elle-même à son prochain passage. Si elle échoue encore, prévenez votre développeur en citant son nom.",
           lien: null,
@@ -567,6 +688,26 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
       quoiFaire:
         "Ne vous fiez pas à la mesure d'échantillon seule : retenez l'export « Pages », et demandez à votre développeur d'élargir ou de réorienter l'échantillon inspecté.",
       lien: { onglet: "indexation", texte: "Voir les pages concernées" },
+    });
+  }
+
+  // Motifs d'exclusion (K5) : un nouveau motif ou une adresse indexable entrée en exclusion.
+  if (e.motifs && (e.motifs.nouveaux > 0 || e.motifs.entrees > 0)) {
+    const morceaux = [
+      e.motifs.nouveaux > 0
+        ? `${e.motifs.nouveaux} ${pluriel(e.motifs.nouveaux, "nouvelle raison", "nouvelles raisons")} de non-présence dans Google`
+        : null,
+      e.motifs.entrees > 0
+        ? `${e.motifs.entrees} ${pluriel(e.motifs.entrees, "page est sortie", "pages sont sorties")} de Google`
+        : null,
+    ].filter((x): x is string => x !== null);
+    problemes.push({
+      id: "motifs-changement",
+      gravite: "alerte",
+      titre: `${morceaux.join(" et ")} depuis le dernier relevé.`,
+      quoiFaire:
+        "Ouvrez « Pages présentes dans Google » : le tableau des raisons montre ce qui a changé.",
+      lien: { onglet: "google", texte: "Voir les raisons" },
     });
   }
 

@@ -1,0 +1,118 @@
+{
+  "id": "NV-68",
+  "requete_principale": "dossier commun entre artisans",
+  "titre_question": "Comment monter un dossier commun entre artisans avec l'IA ?",
+  "meta_description": "Assembler un dossier commun entre artisans avec l'IA : trame partagée, devis manquants et planning. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider plusieurs métiers à assembler un dossier commun entre artisans, où chaque devis reste distinct et au nom de son auteur. Axion-IA.com met en place la trame et le planning ; chaque artisan fixe son prix et relit sa partie.",
+  "definition": "Un dossier commun entre artisans rassemble, pour un même chantier de rénovation, le devis distinct de chaque métier et un planning des interventions.",
+  "intertitres": {
+    "gain": "Voir d'un coup les devis manquants",
+    "demonstration": "Cinq métiers, un devis en attente",
+    "situation": "Le dimanche passé à recoller",
+    "moyen": "De la visite au dossier présenté",
+    "conditions": "Ce qu'un planning ne promet pas",
+    "validation": "Chaque artisan relit sa partie",
+    "questions": "Vos questions sur le dossier partagé"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA range chaque devis dans la trame commune, repère les pièces manquantes et propose un enchaînement des interventions à relire.",
+  "demonstration": {
+    "entree": [
+      "1er avril 2027 : visite faite, dossier à présenter.",
+      "Maçon : devis reçu, 4 jours. Plaquiste : reçu, 3 jours.",
+      "Électricien : reçu, 2 jours. Plombier : devis attendu.",
+      "Menuisier : reçu, 2 jours. Ordre prévu : maçon, plombier, électricien, plaquiste, menuisier."
+    ],
+    "traitement": [
+      "Chaque devis reste séparé, au nom de son artisan.",
+      "Un devis absent est signalé ; les durées reçues s'enchaînent."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossier de rénovation au 1er avril 2027",
+      "colonnes": ["Métier", "Devis", "Durée", "Ordre"],
+      "lignes": [
+        ["Maçon", "Reçu", "4 jours", "1er"],
+        ["Plombier", "Manquant", "Non connue", "2e"],
+        ["Électricien", "Reçu", "2 jours", "3e"],
+        ["Plaquiste", "Reçu", "3 jours", "4e"],
+        ["Menuisier", "Reçu", "2 jours", "5e"]
+      ]
+    },
+    "lecture": "Quatre devis sont là ; celui du plombier manque. Les durées connues font onze jours, sans l'intervention du plombier. Le dossier attend son devis avant d'être présenté."
+  },
+  "prerequis": [
+    "Une trame commune que les cinq artisans acceptent de remplir.",
+    "Des durées estimées par chacun pour sa partie.",
+    "Une personne qui coordonne les envois et les rappels."
+  ],
+  "limites": [
+    "Un devis envoyé hors de la trame doit être replacé à la main par le coordinateur.",
+    "Les durées annoncées restent des estimations : un imprévu peut décaler tout l'enchaînement.",
+    "Le dossier rassemble des devis distincts, sans les fondre en une seule offre."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les autres artisans verront-ils mes prix ?",
+      "reponse": "Vos prix sont visibles selon le réglage que vous choisissez ensemble dès le départ. La trame peut montrer à chacun sa seule partie, et au coordinateur l'ensemble. Décidez-le avant de commencer, car un changement en cours de chantier crée souvent des malentendus entre vous."
+    },
+    {
+      "question": "Que faire si un artisan tarde à envoyer son devis ?",
+      "reponse": "Un devis en retard apparaît comme manquant dans la trame, avec la date de la visite. Un rappel est préparé pour l'artisan concerné, que le coordinateur relit puis envoie. Le dossier n'est présenté au client qu'une fois le devis reçu, ou le lot retiré."
+    },
+    {
+      "question": "Comment enchaîner les interventions des cinq métiers ?",
+      "reponse": "Les interventions s'enchaînent à partir des durées que chacun indique et de l'ordre habituel des métiers. L'IA propose un calendrier, que les artisans relisent. Un message de fin d'intervention prévient le suivant, qui confirme sa date ou signale qu'il ne peut pas venir."
+    },
+    {
+      "question": "Le client reçoit-il un seul document ?",
+      "reponse": "Le client reçoit un dossier commun qui réunit les devis et le planning, où chaque devis reste séparé et au nom de l'artisan qui l'a fait. Une page de présentation rappelle les métiers et l'ordre prévu. Chacun relit sa partie avant que le dossier parte."
+    },
+    {
+      "question": "Peut-on reprendre la trame pour le chantier suivant ?",
+      "reponse": "La trame commune peut être reprise d'un chantier à l'autre, avec les rubriques que les cinq métiers ont l'habitude de remplir. Les montants et les durées sont toujours ressaisis pour la nouvelle visite. Vous la corrigez quand un point a manqué."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre métiers du tableau fictif ; le devis manquant du plombier est mis en couleur.",
+    "legende": "Données fictives : un devis manque encore au dossier.",
+    "lignes": [
+      ["Maçon", "Reçu"],
+      ["Plombier", "Manquant"],
+      ["Plaquiste", "Reçu"],
+      ["Menuisier", "Reçu"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un dossier de rénovation commun, avec chaque devis distinct",
+    "resume_court": "Visite partagée, trame commune, devis manquants repérés et planning des interventions à relire.",
+    "ce_que_ca_change": "Vous voyez quels devis manquent et comment les interventions s'enchaînent, sans recoller les documents un par un.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Cinq artisans proposent ensemble des rénovations. Chacun envoie son devis dans son format, à sa date. Le coordinateur recolle le tout le dimanche, et le client attend trop longtemps. Des semaines passent entre la visite et la présentation de l'ensemble.",
+    "moyen": "La visite se fait ensemble avec des photos partagées. Chaque devis est rangé dans la trame commune, les manques sont signalés et le planning est proposé. Chaque artisan relit sa partie avant que le dossier parte.",
+    "etapes": [
+      "Vous faites une visite et un relevé communs",
+      "La trame commune est réglée avec vous",
+      "Chaque artisan dépose son devis",
+      "Le coordinateur présente le dossier au client"
+    ],
+    "validation_humaine": "Chaque artisan fixe son prix et relit sa partie.",
+    "formation_associee": "Votre équipe apprend à déposer son devis dans la trame commune.",
+    "secteurs": [
+      "groupement d'artisans",
+      "coopérative d'artisans",
+      "réseau d'indépendants",
+      "collectif de consultants"
+    ]
+  },
+  "a_verifier_droit": null
+}

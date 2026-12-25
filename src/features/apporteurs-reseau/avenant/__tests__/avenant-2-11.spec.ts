@@ -9,6 +9,7 @@ import { CONTRAT_VERSION_EN_SERVICE } from "../../contrat-v2-9";
 import { VERSION_AVENANT_CIBLE } from "../console-texte";
 import { NOM_CONTRAT_2_11_JOINT } from "../noms-pieces";
 import {
+  CASES_AVENANT_2_11,
   MARQUEUR_CLAUSE_TRANSITOIRE_2_11,
   TEXTE_AVENANT_2_11,
   TEXTE_CONTRAT_2_11_SHA256,
@@ -79,5 +80,22 @@ describe("avenant n° 2 (2.11) : préparé, pas activé", () => {
     expect(src).toMatch(/rendreContratAvenantPdf\(e: \{\s*texte: string;\s*version: string;/);
     expect(src).toMatch(/rendreAvenantPdf\(e: \{[^}]*versionCible: string;/s);
     expect(NOM_CONTRAT_2_11_JOINT).toBe("Contrat-apporteur-Axion-IA-version-2.11.pdf");
+  });
+
+  it("l'avenant est réservé aux contrats signés en 2.8 ou 2.9", () => {
+    expect(TEXTE_AVENANT_2_11).toContain(
+      "Le présent avenant est réservé aux apporteurs liés par la version 2.8 ou 2.9 du contrat.",
+    );
+    expect(() => remplirTexteAvenant2_11({ ...VALEURS, versionSignee: "2.8" })).not.toThrow();
+    expect(() => remplirTexteAvenant2_11({ ...VALEURS, versionSignee: "2.9" })).not.toThrow();
+    expect(() => remplirTexteAvenant2_11({ ...VALEURS, versionSignee: "2.7" })).toThrow();
+    expect(() => remplirTexteAvenant2_11({ ...VALEURS, versionSignee: "2.11" })).toThrow();
+  });
+
+  it("chaque case d'acceptation figure dans l'avenant ; seule la quatrième est facultative", () => {
+    expect(CASES_AVENANT_2_11).toHaveLength(4);
+    for (const c of CASES_AVENANT_2_11) expect(TEXTE_AVENANT_2_11).toContain(`« ${c.libelle}`);
+    expect(CASES_AVENANT_2_11.map((c) => c.obligatoire)).toEqual([true, true, true, false]);
+    expect(new Set(CASES_AVENANT_2_11.map((c) => c.cle)).size).toBe(4);
   });
 });

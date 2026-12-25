@@ -3,8 +3,9 @@
 //
 // Contraintes de la fiche HUB-1 :
 //   • composant SERVEUR (aucun état, aucune interaction, zéro JS client) ;
-//   • illustration de rubrique (verte) via next/image, largeur + hauteur FIXES (640×400,
-//     cadre `aspect-[16/10]`) → CLS = 0 ;
+//   • photo Unsplash créditée si l'article en a une (F122), sinon illustration de rubrique
+//     (verte), via next/image, largeur + hauteur FIXES (640×360, cadre `aspect-video`)
+//     → CLS = 0 ;
 //   • la première carte de la page est rendue en `priority`, toutes les autres
 //     en `lazy` ;
 //   • le terracotta reste un ACCENT (étiquette de catégorie sur fond doux,
@@ -13,6 +14,13 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { formaterDateAffichee } from "@/lib/seo/date-affichee";
 import { altIllustrationArticle, urlIllustrationArticle } from "@/lib/seo/illustration-article";
+import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
+import { altImagePourLocale } from "@/lib/image-alt-fr";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import { cn } from "@/lib/utils";
 import { libelleCategorieBlog } from "./blog-category-labels";
 
@@ -34,6 +42,9 @@ export interface BlogCardPost {
   readonly categorySlug: string | null;
   readonly featuredImage: string | null;
   readonly featuredImageAlt: string | null;
+  /** F122 — crédit Unsplash (nom + page du photographe), pour une photo Unsplash. */
+  readonly photographerName?: string | null;
+  readonly photographerUrl?: string | null;
 }
 
 export type BlogCardVariant = "featured" | "default" | "side" | "prestation";
@@ -87,6 +98,14 @@ export function BlogArticleCard({
 
   const date = dateDeCarte(post);
   const categoryLabel = libelleCategorieBlog(post.categorySlug, post.category);
+  // F122 : la photo si `featuredImage` existe (Unsplash : crédit complet), sinon l'illustration.
+  const photo = photoAffichable(post.featuredImage, {
+    nom: post.photographerName,
+    url: post.photographerUrl,
+  })
+    ? (post.featuredImage as string)
+    : null;
+  const photoUnsplash = photo !== null && estUrlPhotoUnsplash(photo);
 
   return (
     <article
@@ -108,22 +127,41 @@ export function BlogArticleCard({
         <div
           className={cn(
             "bg-sand relative w-full shrink-0 overflow-hidden",
-            isSide && "aspect-[16/10] lg:aspect-[4/3] lg:w-2/5",
-            !isSide && "aspect-[16/10]",
+            "aspect-video",
+            isSide && "lg:w-2/5",
           )}
         >
-          {/* Illustration de rubrique (PNG déjà dimensionné, mis en cache) : pas de photo de tiers. */}
-          <Image
-            src={urlIllustrationArticle(post.categorySlug)}
-            alt={altIllustrationArticle(categoryLabel)}
-            width={640}
-            height={400}
-            unoptimized
-            priority={priority}
-            loading={priority ? "eager" : "lazy"}
-            sizes={imageSizes}
-            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-          />
+          {photo ? (
+            // Photo servie depuis l'URL Unsplash (largeur adaptée) : cadre 16/9 réservé, CLS = 0.
+            <Image
+              src={photoUnsplash ? urlUnsplashLargeur(photo, 800) : photo}
+              alt={altImagePourLocale(
+                post.featuredImageAlt,
+                post.title,
+                locale === "en" ? "en" : "fr",
+              )}
+              width={640}
+              height={360}
+              unoptimized={photoUnsplash}
+              priority={priority}
+              loading={priority ? "eager" : "lazy"}
+              sizes={imageSizes}
+              className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+            />
+          ) : (
+            /* Illustration de rubrique (PNG déjà dimensionné, mis en cache) quand l'article n'a pas de photo. */
+            <Image
+              src={urlIllustrationArticle(post.categorySlug)}
+              alt={altIllustrationArticle(categoryLabel)}
+              width={640}
+              height={360}
+              unoptimized
+              priority={priority}
+              loading={priority ? "eager" : "lazy"}
+              sizes={imageSizes}
+              className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+            />
+          )}
         </div>
 
         <div
@@ -179,6 +217,13 @@ export function BlogArticleCard({
             {post.readingTime}
             {locale === "fr" ? " de lecture" : " read"}
           </p>
+          {/* Carte déjà cliquable : crédit en texte simple, sans lien imbriqué. */}
+          {photoUnsplash ? (
+            <UnsplashCreditTexte
+              photographerName={post.photographerName}
+              className="text-fg-muted text-[14px] leading-[1.4]"
+            />
+          ) : null}
         </div>
       </Link>
     </article>

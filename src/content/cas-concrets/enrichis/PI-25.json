@@ -1,0 +1,109 @@
+{
+  "id": "PI-25",
+  "requete_principale": "tarifs fournisseurs à unité égale",
+  "titre_question": "L'IA peut-elle comparer les tarifs fournisseurs à unité égale ?",
+  "meta_description": "Comparer les tarifs fournisseurs à unité égale avec l'IA : conditionnements, transport et écarts à vérifier. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut comparer les tarifs fournisseurs à unité égale : elle lit les prix reçus, les ramène au kilo ou à la pièce et signale les articles différents. Axion-IA.com met en place ce tableau avec les TPE et les PME ; l'acheteur décide.",
+  "definition": "Comparer des tarifs fournisseurs à unité égale consiste à ramener chaque prix à une même mesure, comme le kilo, en comptant de la même façon le transport.",
+  "intertitres": {
+    "gain": "Négocier sur une base commune",
+    "demonstration": "Trois sacs d'enduit, un produit différent",
+    "situation": "Des sacs de tailles différentes",
+    "moyen": "Du tarif reçu au prix comparable",
+    "conditions": "Quand deux prix ne se comparent pas",
+    "validation": "Qui juge que deux articles se valent ?",
+    "questions": "Vos questions sur les prix d'achat"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit les tarifs, convertit chaque prix au kilo avec le transport, classe les offres comparables et signale le produit différent.",
+  "demonstration": {
+    "entree": [
+      "Enduit de rebouchage : 500 kg achetés par an (fictif).",
+      "Alba, fournisseur habituel : sac de 25 kg à 30 € HT, transport compris.",
+      "Borel : sac de 20 kg à 22 € HT, plus 1 € HT de transport par sac.",
+      "Cyrus : sac de 10 kg à 10 € HT, transport compris, enduit de finition."
+    ],
+    "traitement": [
+      "Prix au kilo = (prix du sac + transport) ÷ poids.",
+      "Un produit différent reste hors classement tant qu'il n'est pas vérifié."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois tarifs d'enduit ramenés au kilo",
+      "colonnes": ["Fournisseur", "Sac", "Prix HT au kg", "Total HT, 500 kg", "État"],
+      "lignes": [
+        ["Alba", "25 kg", "1,20 €", "600 €", "Fournisseur actuel"],
+        ["Borel", "20 kg", "1,15 €", "575 €", "Offre à étudier"],
+        ["Cyrus", "10 kg", "1,00 €", "500 €", "Équivalence à vérifier"]
+      ]
+    },
+    "lecture": "Borel revient à 575 € HT pour 500 kg, contre 600 € HT chez Alba. Cyrus affiche moins, mais son enduit de finition ne remplace peut-être pas l'enduit de rebouchage."
+  },
+  "prerequis": [
+    "Les tarifs reçus, en PDF, en tableau ou par message.",
+    "La liste des articles les plus achetés, avec leurs quantités.",
+    "Une personne du métier qui juge les équivalences entre produits."
+  ],
+  "limites": [
+    "Un prix lu dans un vieux tarif donne une comparaison fausse, même avec un calcul exact.",
+    "Le délai, la qualité et le minimum de commande peuvent compter davantage que le prix au kilo.",
+    "Une remise accordée oralement et jamais notée n'apparaît pas dans le tableau."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que se passe-t-il quand deux articles se ressemblent seulement ?",
+      "reponse": "Deux articles qui se ressemblent seulement sont signalés et tenus à part du classement. Vous comparez les fiches techniques, demandez un échantillon ou interrogez la personne qui utilise le produit. Tant que rien n'est confirmé, le prix reste visible mais ne désigne aucune offre comme la moins chère."
+    },
+    {
+      "question": "Par quels articles commencer la comparaison des prix ?",
+      "reponse": "Les articles à comparer en premier sont ceux qui pèsent le plus dans vos achats sur une année. Une cinquantaine de références peut constituer un premier périmètre, à adapter à votre activité. Le reste s'ajoute ensuite, une fois les unités et les noms de produits stabilisés."
+    },
+    {
+      "question": "Comment sont traités le transport et les remises ?",
+      "reponse": "Le transport et les remises écrites sont ajoutés ou retirés avant le calcul du prix unitaire. Quand des frais dépendent du montant commandé, le tableau doit préciser la quantité retenue. Une condition floue reste signalée, pour que vous la demandiez au fournisseur avant de comparer."
+    },
+    {
+      "question": "Une hausse de tarif est-elle signalée ?",
+      "reponse": "Oui, une hausse peut être signalée quand un nouveau tarif est déposé et que l'article a déjà un prix enregistré. L'alerte montre l'ancien montant, le nouveau et le fournisseur concerné. Un changement de conditionnement est vérifié avant, car il peut ressembler à une hausse."
+    },
+    {
+      "question": "Les tarifs en PDF sont-ils lus correctement ?",
+      "reponse": "Les tarifs en PDF sont souvent lisibles, mais une page scannée ou un tableau serré peut tromper la lecture. Les valeurs douteuses sont mises à part avec le document d'origine. Avant une négociation, ouvrez toujours la page source des prix que vous allez citer."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Prix au kilo fictifs de trois fournisseurs d'enduit ; la ligne de Borel est mise en couleur.",
+    "legende": "Données fictives : la ligne Borel est à étudier avec l'acheteur.",
+    "lignes": [
+      ["Alba", "1,20 € HT/kg"],
+      ["Borel", "1,15 € HT/kg"],
+      ["Cyrus", "À vérifier"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos tarifs fournisseurs ramenés à la même mesure",
+    "resume_court": "Les tarifs de vos articles principaux sont ramenés à la même unité, et les produits différents sont mis à part.",
+    "ligne_des_comptes": "Achats",
+    "ce_que_ca_change": "Vous préparez l'appel à un fournisseur avec des prix posés sur la même base. Les conditions à éclaircir et les produits à tester sont visibles avant de changer de source.",
+    "situation_depart": "Un tarif arrive en PDF, un autre dans un tableau, le troisième au milieu d'un message. L'un vend par sacs de 25 kg, l'autre par 20 kg. Vous recommandez chez le fournisseur habituel, faute de temps pour refaire les calculs.",
+    "moyen": "Les prix sont relevés dans les documents reçus, rattachés à vos articles, puis convertis dans l'unité choisie. Transport et remises écrites entrent dans le calcul. Toute ligne incertaine renvoie au tarif d'origine, pour que vous puissiez la vérifier.",
+    "etapes": [
+      "Vous transmettez les tarifs reçus",
+      "Unités et articles sont réglés avec vous",
+      "L'acheteur vérifie les équivalences",
+      "Il décide de négocier ou de changer"
+    ],
+    "validation_humaine": "L'acheteur confirme les équivalences et décide de tout changement de fournisseur.",
+    "formation_associee": "Votre équipe apprend à relire une comparaison de prix avant de négocier."
+  },
+  "a_verifier_droit": null
+}

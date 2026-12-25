@@ -12,16 +12,17 @@ import {
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { prisma } from "@/lib/prisma";
 import { formatDateFrShort } from "@/lib/format-date-fr";
+import { moyenneOuNull, moyennePondereeOuNull } from "@/server/content-gen/quality/moyennes-ecran";
 import { getQualityImprovementAttemptsDistribution } from "@/server/actions/content-gen/dashboard";
 
 interface DailyScore {
   readonly day: string;
   readonly count: number;
-  readonly avgSeo: number;
-  readonly avgQuality: number;
-  readonly avgReadability: number;
-  readonly avgFactCheck: number;
-  readonly avgEditorial: number;
+  readonly avgSeo: number | null;
+  readonly avgQuality: number | null;
+  readonly avgReadability: number | null;
+  readonly avgFactCheck: number | null;
+  readonly avgEditorial: number | null;
 }
 
 const WINDOW_DAYS = 30;
@@ -85,8 +86,7 @@ async function loadDailyScores(): Promise<ReadonlyArray<DailyScore>> {
     if (a.editorialScore !== null) b._edit.push(a.editorialScore);
   }
 
-  const avg = (xs: number[]): number =>
-    xs.length === 0 ? 0 : Math.round(xs.reduce((a, b) => a + b, 0) / xs.length);
+  const avg = moyenneOuNull;
 
   return Array.from(buckets.values())
     .map((b) => ({
@@ -173,15 +173,15 @@ async function QualityAttemptsDistributionBlock(): Promise<React.ReactElement> {
   );
 }
 
-function ScoreBar({ label, value, max }: { label: string; value: number; max: number }) {
-  const pct = Math.max(0, Math.min(100, (value / max) * 100));
+function ScoreBar({ label, value, max }: { label: string; value: number | null; max: number }) {
+  const pct = value === null ? 0 : Math.max(0, Math.min(100, (value / max) * 100));
   return (
     <div className="flex items-center gap-[var(--space-admin-3)] text-[length:var(--text-admin-sm)]">
       <span className="w-[100px]">{label}</span>
       <div className="h-[12px] flex-1 overflow-hidden rounded-[var(--radius-admin-sm)] bg-[color:var(--color-admin-surface-soft)]">
         <div style={{ width: `${pct}%` }} className="h-full bg-[color:var(--color-admin-info)]" />
       </div>
-      <span className="w-[40px] text-right tabular-nums">{value}</span>
+      <span className="w-[40px] text-right tabular-nums">{value ?? "—"}</span>
     </div>
   );
 }
@@ -190,15 +190,13 @@ export async function QualityV2(): Promise<React.ReactElement> {
   const dailyScores = await loadDailyScores();
   const totalArticles = dailyScores.reduce((s, d) => s + d.count, 0);
 
-  const globalAvg = (key: keyof DailyScore): number => {
-    if (totalArticles === 0) return 0;
-    let weighted = 0;
-    for (const d of dailyScores) {
-      const v = d[key];
-      if (typeof v === "number") weighted += v * d.count;
-    }
-    return Math.round(weighted / totalArticles);
-  };
+  const globalAvg = (key: keyof DailyScore): number | null =>
+    moyennePondereeOuNull(
+      dailyScores.map((d) => {
+        const v = d[key];
+        return { count: d.count, valeur: typeof v === "number" ? v : null };
+      }),
+    );
 
   const columns: ReadonlyArray<AdminTableColumn<DailyScore>> = [
     {
@@ -209,11 +207,11 @@ export async function QualityV2(): Promise<React.ReactElement> {
       cell: (d) => <span className="tabular-nums">{formatDateFrShort(d.day)}</span>,
     },
     { key: "count", header: "Articles", cell: (d) => d.count },
-    { key: "seo", header: "SEO", cell: (d) => d.avgSeo || "—" },
-    { key: "quality", header: "Qualité", cell: (d) => d.avgQuality || "—" },
-    { key: "readability", header: "Lisibilité", cell: (d) => d.avgReadability || "—" },
-    { key: "factCheck", header: "Vérif. des faits", cell: (d) => d.avgFactCheck || "—" },
-    { key: "editorial", header: "Éditorial", cell: (d) => d.avgEditorial || "—" },
+    { key: "seo", header: "SEO", cell: (d) => d.avgSeo ?? "—" },
+    { key: "quality", header: "Qualité", cell: (d) => d.avgQuality ?? "—" },
+    { key: "readability", header: "Lisibilité", cell: (d) => d.avgReadability ?? "—" },
+    { key: "factCheck", header: "Vérif. des faits", cell: (d) => d.avgFactCheck ?? "—" },
+    { key: "editorial", header: "Éditorial", cell: (d) => d.avgEditorial ?? "—" },
   ];
 
   return (

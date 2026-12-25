@@ -31,6 +31,7 @@ vi.mock("@/auth", () => ({ auth: () => authMock() }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    factCheckClaim: { findMany: async () => [] },
     reviewQueue: {
       updateMany: (args: unknown) => reviewUpdateManyMock(args),
       findUnique: (args: unknown) => reviewFindUniqueMock(args),
@@ -42,6 +43,8 @@ vi.mock("@/lib/prisma", () => ({
       update: (args: unknown) => jobUpdateMock(args),
       updateMany: (args: unknown) => jobUpdateManyMock(args),
     },
+    // Réglages de la boucle qualité lus par requestEdits : aucune ligne = défauts.
+    contentGenConfig: { findUnique: async () => null },
     $transaction: (ops: unknown) => transactionMock(ops),
   },
 }));
@@ -126,8 +129,22 @@ beforeEach(() => {
   revalidatePathMock.mockReturnValue(undefined);
   queueAddMock.mockResolvedValue({ id: "bull-1" });
   // $transaction: execute each item if it's a promise (array form)
-  transactionMock.mockImplementation(async (ops: unknown[]) => {
-    for (const op of ops) await op;
+  // Forme tableau (opérations déjà lancées) ou fonction (transaction interactive).
+  transactionMock.mockImplementation(async (ops: unknown) => {
+    if (typeof ops === "function") {
+      return (ops as (tx: unknown) => Promise<unknown>)({
+        reviewQueue: {
+          updateMany: (args: unknown) => reviewUpdateManyMock(args),
+          findMany: (args: unknown) => reviewFindManyMock(args),
+        },
+        contentGenJob: {
+          update: (args: unknown) => jobUpdateMock(args),
+          updateMany: (args: unknown) => jobUpdateManyMock(args),
+        },
+      });
+    }
+    for (const op of ops as unknown[]) await op;
+    return undefined;
   });
 });
 
@@ -210,11 +227,11 @@ describe("approveReview", () => {
     expect(compensation.where.status).toBe("approved");
   });
 
-  it("double clic : second appel ReviewAlreadyTransitionedError, un seul job enfilé", async () => {
+  it("double clic : second appel refusé (renvoyé), un seul job enfilé", async () => {
     reviewUpdateManyMock.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
     reviewFindUniqueMock.mockResolvedValue({ status: "approved" });
     await approveReview("rev-1");
-    await expect(approveReview("rev-1")).rejects.toThrow("review_already_transitioned");
+    expect(await approveReview("rev-1")).toMatchObject({ ok: false });
     expect(queueAddMock).toHaveBeenCalledTimes(1);
   });
 
@@ -223,10 +240,10 @@ describe("approveReview", () => {
     await expect(approveReview("rev-1")).rejects.toThrow("unauthorized");
   });
 
-  it("throw ReviewAlreadyTransitionedError si count=0", async () => {
+  it("renvoie un refus si count=0", async () => {
     reviewUpdateManyMock.mockResolvedValue({ count: 0 });
     reviewFindUniqueMock.mockResolvedValue({ status: "approved" });
-    await expect(approveReview("rev-1")).rejects.toThrow("review_already_transitioned");
+    expect(await approveReview("rev-1")).toMatchObject({ ok: false });
   });
 
   it("throw ZodError si id vide", async () => {
@@ -261,12 +278,12 @@ describe("rejectReview", () => {
     await expect(rejectReview("rev-1", "ok")).rejects.toThrow("notes_required");
   });
 
-  it("throw ReviewAlreadyTransitionedError si count=0", async () => {
+  it("renvoie un refus si count=0", async () => {
     reviewUpdateManyMock.mockResolvedValue({ count: 0 });
     reviewFindUniqueMock.mockResolvedValue({ status: "rejected" });
-    await expect(rejectReview("rev-1", "notes suffisamment longues")).rejects.toThrow(
-      "review_already_transitioned",
-    );
+    expect(await rejectReview("rev-1", "notes suffisamment longues")).toMatchObject({
+      ok: false,
+    });
   });
 
   it("appelle logActivity avec action reject", async () => {
@@ -288,14 +305,16 @@ describe("rejectReview", () => {
 // ─── requestEdits ─────────────────────────────────────────────────────────────
 
 describe("requestEdits", () => {
+  beforeEach(() => jobUpdateManyMock.mockResolvedValue({ count: 1 }));
+
   it("appelle $transaction pour update review + job", async () => {
     await requestEdits("rev-1", "veuillez ajouter plus de détails concrets");
     expect(transactionMock).toHaveBeenCalled();
   });
 
-  it("throw si comment trop court (<10 chars)", async () => {
-    // 9 chars — below the 10-char minimum enforced after Zod
-    await expect(requestEdits("rev-1", "court123")).rejects.toThrow("comment_required");
+  it("refus lisible (sans exception) si comment trop court (<10 chars)", async () => {
+    // 8 chars — below the 10-char minimum enforced after Zod
+    expect(await requestEdits("rev-1", "court123")).toMatchObject({ ok: false });
   });
 
   it("throw review_not_found si review introuvable", async () => {
@@ -305,11 +324,11 @@ describe("requestEdits", () => {
     );
   });
 
-  it("throw review_not_pending si review déjà traitée", async () => {
+  it("renvoie un refus si la review est déjà traitée", async () => {
     reviewFindUniqueMock.mockResolvedValue({ jobId: "job-1", status: "approved" });
-    await expect(requestEdits("rev-1", "commentaire suffisamment long")).rejects.toThrow(
-      "review_not_pending",
-    );
+    expect(await requestEdits("rev-1", "commentaire suffisamment long")).toMatchObject({
+      ok: false,
+    });
   });
 
   it("appelle logActivity avec action request-edits", async () => {
@@ -330,8 +349,9 @@ describe("promoteToTier1", () => {
     const compensation = reviewUpdateManyMock.mock.calls.map((c) => c[0] as any).at(-1);
     expect(compensation.where.status).toBe("promoted_t1");
     expect(compensation.data).toMatchObject({ status: "pending", promotedToTier1At: null });
-    expect(jobUpdateMock).toHaveBeenLastCalledWith({
-      where: { id: "job-1" },
+    // Promotion depuis « pending » restaurée : le job repart de « publishing » (garde), pas d'ailleurs.
+    expect(jobUpdateManyMock).toHaveBeenLastCalledWith({
+      where: { id: "job-1", status: "publishing" },
       data: { status: "needs_review" },
     });
     expect(activityLogMock).not.toHaveBeenCalled();
@@ -348,10 +368,10 @@ describe("promoteToTier1", () => {
     expect(call[0].data.promotedToTier1At).toBeInstanceOf(Date);
   });
 
-  it("throw ReviewAlreadyTransitionedError si count=0", async () => {
+  it("renvoie un refus si count=0", async () => {
     reviewUpdateManyMock.mockResolvedValue({ count: 0 });
     reviewFindUniqueMock.mockResolvedValue({ status: "rejected" });
-    await expect(promoteToTier1("rev-1")).rejects.toThrow("review_already_transitioned");
+    expect(await promoteToTier1("rev-1")).toMatchObject({ ok: false });
   });
 
   it("appelle logActivity avec action promote-tier1", async () => {
@@ -366,6 +386,14 @@ describe("promoteToTier1", () => {
 // ─── bulkApproveReviews ───────────────────────────────────────────────────────
 
 describe("bulkApproveReviews", () => {
+  it("minScore=0 est relevé au seuil de la boucle (jamais d'approbation de masse sous le seuil)", async () => {
+    reviewFindManyMock.mockResolvedValue([]);
+    await bulkApproveReviews(0, 50);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const where = (reviewFindManyMock.mock.calls[0]![0] as any).where;
+    expect(where.job.qualityScore.gte).toBeGreaterThanOrEqual(75);
+  });
+
   it("envoi raté : la fiche revient en attente et n'est pas comptée approuvée", async () => {
     reviewFindManyMock.mockResolvedValue([{ id: "rev-1", job: { id: "job-1" } }]);
     queueAddMock.mockRejectedValueOnce(new Error("redis down"));
@@ -499,6 +527,7 @@ describe("bulkRejectReviews", () => {
   it("appelle updateMany avec ids des candidats", async () => {
     reviewFindManyMock.mockResolvedValue([{ id: "rev-1" }, { id: "rev-2" }]);
     reviewUpdateManyMock.mockResolvedValue({ count: 2 });
+    jobUpdateManyMock.mockResolvedValue({ count: 2 });
     const result = await bulkRejectReviews(50);
     expect(result.rejected).toBe(2);
   });

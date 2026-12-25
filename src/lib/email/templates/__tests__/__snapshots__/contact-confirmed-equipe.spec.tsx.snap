@@ -1,23 +1,22 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`contact-confirmed [E2] > sans \`equipe\` : texte actuel inchangé (instantané) 1`] = `
+exports[`contact-confirmed [E2] > sans \`equipe\` : accusé de la variante « général » (instantané) 1`] = `
 " 
 
 https://axion-ia.com
 
-Le partenaire IA de bout en bout des PME
+Nous transformons votre entreprise. L’IA est le moyen.
+
+Demande
 
 
-MESSAGE BIEN REÇU
+VOTRE DEMANDE EST BIEN REÇUE
 
-Votre message est bien arrivé. Nous revenons vers vous.
+Bonjour Monsieur Martin, nous avons bien reçu votre demande.
 
-Référence : 11111111-1111-4111-8111-111111111111
+Elle est lue par notre équipe, et nous revenons vers vous.
 
 Si vous ne voyez pas notre réponse, vérifiez vos indésirables.
-
-Bonjour Monsieur Martin,
-Pour les sujets urgents (intervention sous 7 jours), réservez directement un appel avec nous.
 
 Si vous n'êtes pas à l'origine de ce message, ignorez-le ou répondez-nous : nous effaçons vos données.
 
@@ -40,6 +39,6 @@ AXION IA SAS · SAS française
 SIREN 108018631 · TVA FR51108018631 · NDA 84381100438
 Cet enregistrement ne vaut pas agrément de l'État.
 Contact : contact@axion-ia.com
-© 2026 AXION IA SAS — Tous droits réservés.
+© 2026 Axion-IA.com — Tous droits réservés.
 Ne plus recevoir de sollicitations commerciales d'Axion-IA.com https://axion-ia.com/fr/opposition?jeton=exemple"
 `;

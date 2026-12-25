@@ -1,0 +1,331 @@
+[
+  {
+    "slug": "axion-ia-assistant-ia-bras-droit-dirigeant",
+    "module": "proposition",
+    "subModule": "journee-ia",
+    "keywordsPrimary": "assistant IA dirigeant",
+    "alt": "Illustration Axion-IA.com : une silhouette de dirigeant et un assistant stylisé reliés par une trajectoire, titre « Le Bras droit IA »",
+    "caption": "Le Bras droit IA, votre assistant intelligent",
+    "keywords": "assistant IA dirigeant, bras droit IA, Journée IA, audit IA le matin, formation IA l’après-midi, gains identifiés, Bras droit IA, article 4 règlement européen IA"
+  },
+  {
+    "slug": "axion-ia-journee-ia-audit-formation-entreprise",
+    "module": "proposition",
+    "subModule": "journee-ia",
+    "keywordsPrimary": "journée IA",
+    "alt": "Illustration Axion-IA.com : un soleil levant et une lune douce sous des arches, titre « Audit le matin, formation l'après-midi »",
+    "caption": "La Journée IA : audit le matin, formation des équipes l'après-midi",
+    "keywords": "journée IA, audit IA, formation IA entreprise, Journée IA, audit IA le matin, formation IA l’après-midi, gains identifiés, Bras droit IA, article 4 règlement européen IA"
+  },
+  {
+    "slug": "axion-ia-audit-ia-gains-productivite-rentabilite",
+    "module": "audits",
+    "keywordsPrimary": "audit IA entreprise",
+    "alt": "Illustration Axion-IA.com : une courbe montante et des disques qui grossissent, titre « Repérez vos gains avec l'IA »",
+    "caption": "Rentabilité et productivité : repérer et activer les gains avec l'IA",
+    "keywords": "audit IA entreprise, gains de productivité IA, audit IA, cartographie de l’entreprise, gains de productivité, retour sur investissement, plan d’action sur 90 jours"
+  },
+  {
+    "slug": "axion-ia-maitrise-couts-entreprise-ia",
+    "module": "audits",
+    "keywordsPrimary": "maîtrise des coûts IA",
+    "alt": "Illustration Axion-IA.com : des arches croissantes comme des marches vers un soleil, titre « Maîtrisez vos coûts avec l'IA »",
+    "caption": "Transformation d'entreprise par l'IA : maîtriser les coûts",
+    "keywords": "maîtrise des coûts IA, rentabilité IA, audit IA, cartographie de l’entreprise, gains de productivité, retour sur investissement, plan d’action sur 90 jours"
+  },
+  {
+    "slug": "axion-ia-bilan-formation-ia-equipe-autonome",
+    "module": "interventions",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Bilan de formation IA : une équipe devenue autonome, Axion-IA.com",
+    "caption": "Bilan de formation IA : une équipe devenue autonome.",
+    "keywords": "Axion-IA.com, formation IA, intelligence artificielle entreprise, formation intelligence artificielle, formation des équipes, prompt engineering, attestation de formation, partout en France"
+  },
+  {
+    "slug": "axion-ia-equipe-pme-formation-ia-atelier-pratique",
+    "module": "interventions",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Équipe d’entreprise en atelier pratique de formation IA, Axion-IA.com",
+    "caption": "Équipe d’entreprise en atelier pratique de formation IA.",
+    "keywords": "Axion-IA.com, formation IA, intelligence artificielle entreprise, formation intelligence artificielle, formation des équipes, prompt engineering, attestation de formation, partout en France"
+  },
+  {
+    "slug": "axion-ia-formation-intelligence-artificielle-equipes",
+    "module": "interventions",
+    "keywordsPrimary": "formation IA équipes",
+    "alt": "Illustration Axion-IA.com : des silhouettes en groupe dans des arches, titre « Vos équipes, formées à l'IA »",
+    "caption": "Formation IA des équipes : apprendre à utiliser l'IA au quotidien",
+    "keywords": "formation IA équipes, formation intelligence artificielle, formation IA, formation des équipes, prompt engineering, attestation de formation, partout en France"
+  },
+  {
+    "slug": "axion-ia-salle-formation-ia-entreprise-sur-site",
+    "module": "interventions",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Salle de formation IA installée dans l’entreprise, Axion-IA.com",
+    "caption": "Salle de formation IA installée dans l’entreprise.",
+    "keywords": "Axion-IA.com, formation IA, intelligence artificielle entreprise, formation intelligence artificielle, formation des équipes, prompt engineering, attestation de formation, partout en France"
+  },
+  {
+    "slug": "axion-ia-coaching-ia-dirigeants-entreprise",
+    "module": "un-a-un",
+    "subModule": "dirigeant",
+    "keywordsPrimary": "coaching IA dirigeant",
+    "alt": "Illustration Axion-IA.com : deux silhouettes face à face et une flèche vers le soleil, titre « Le Coaching IA des dirigeants »",
+    "caption": "Coaching IA : accompagner les dirigeants dans l'usage de l'IA",
+    "keywords": "coaching IA dirigeant, formation IA individuelle, coaching IA, accompagnement individuel du dirigeant, tête-à-tête, feuille de route IA"
+  },
+  {
+    "slug": "axion-ia-appels-offres-reponses-preparees-ia",
+    "module": "implementations",
+    "subModule": "marches-publics",
+    "keywordsPrimary": "appel d’offres IA",
+    "alt": "Illustration Axion-IA.com : une pile de dossiers et une loupe sur un document, titre « Les appels d'offres, préparés avec l'IA »",
+    "caption": "Appels d'offres : repérer et préparer les réponses avec l'IA",
+    "keywords": "appel d’offres IA, automatisation réponse appel d’offres, automatisation IA, mise en place IA, intégration aux logiciels, tâches répétitives, gain de temps, productivité"
+  },
+  {
+    "slug": "axion-ia-automatisation-devis-entreprise",
+    "module": "implementations",
+    "subModule": "devis-auto",
+    "keywordsPrimary": "automatisation devis",
+    "alt": "Illustration Axion-IA.com : une feuille de devis avec une coche, titre « Vos devis, préparés automatiquement »",
+    "caption": "Générateur de devis : des devis préparés automatiquement",
+    "keywords": "automatisation devis, devis IA, automatisation IA, mise en place IA, intégration aux logiciels, tâches répétitives, gain de temps, productivité"
+  },
+  {
+    "slug": "axion-ia-automatisation-prospection-commerciale-rendez-vous",
+    "module": "implementations",
+    "subModule": "lead-scoring",
+    "keywordsPrimary": "automatisation prospection",
+    "alt": "Illustration Axion-IA.com : trois arches en entonnoir menant à un cachet, titre « De la prospection au rendez-vous »",
+    "caption": "Acquisition de clients automatique : de la prospection au rendez-vous",
+    "keywords": "automatisation prospection, IA commerciale, automatisation IA, mise en place IA, intégration aux logiciels, tâches répétitives, gain de temps, productivité"
+  },
+  {
+    "slug": "axion-ia-automatisation-publication-contenus",
+    "module": "implementations",
+    "subModule": "generation-contenu",
+    "keywordsPrimary": "automatisation publication contenus",
+    "alt": "Illustration Axion-IA.com : une grille de calendrier colorée, titre « Des contenus publiés en continu »",
+    "caption": "Calendrier éditorial et usine à contenus avec l'IA",
+    "keywords": "automatisation publication contenus, automatisation IA, mise en place IA, intégration aux logiciels, tâches répétitives, gain de temps, productivité"
+  },
+  {
+    "slug": "axion-ia-commande-vocale-outils-entreprise-ia",
+    "module": "implementations",
+    "subModule": "productivite",
+    "keywordsPrimary": "commande vocale IA entreprise",
+    "alt": "Illustration Axion-IA.com : un micro et des ondes sonores vers des outils, titre « Parlez à vos outils »",
+    "caption": "Communication à la voix : piloter ses outils en parlant",
+    "keywords": "commande vocale IA entreprise, automatisation IA, mise en place IA, intégration aux logiciels, tâches répétitives, gain de temps, productivité"
+  },
+  {
+    "slug": "axion-ia-creation-contenus-reseaux-sociaux-ia",
+    "module": "implementations",
+    "subModule": "generation-contenu",
+    "keywordsPrimary": "création contenu réseaux sociaux IA",
+    "alt": "Illustration Axion-IA.com : trois cartes de publication inclinées, titre « Vos réseaux sociaux, préparés avec l'IA »",
+    "caption": "Réseaux sociaux : contenus et publications préparés avec l'IA",
+    "keywords": "création contenu réseaux sociaux IA, automatisation IA, mise en place IA, intégration aux logiciels, tâches répétitives, gain de temps, productivité"
+  },
+  {
+    "slug": "axion-ia-crm-ia-suivi-clients-banniere",
+    "module": "implementations",
+    "subModule": "crm-client",
+    "keywordsPrimary": "CRM IA suivi clients",
+    "alt": "Illustration Axion-IA.com : des fiches clients en arche reliées par une trajectoire pointillée, titre « Un CRM qui suit vos clients »",
+    "caption": "CRM Pro : suivre prospects, clients et relances avec l'IA",
+    "keywords": "CRM IA suivi clients, relance client automatique, automatisation IA, mise en place IA, intégration aux logiciels, tâches répétitives, gain de temps, productivité"
+  },
+  {
+    "slug": "axion-ia-sous-titrage-automatique-videos-ia",
+    "module": "implementations",
+    "subModule": "transcription-ia",
+    "keywordsPrimary": "sous-titrage automatique vidéo IA",
+    "alt": "Illustration Axion-IA.com : un écran de lecture vidéo avec sous-titres, titre « Vos vidéos, sous-titrées automatiquement »",
+    "caption": "Studio vidéo IA : créer des vidéos et des sous-titres automatiquement",
+    "keywords": "sous-titrage automatique vidéo IA, automatisation IA, mise en place IA, intégration aux logiciels, tâches répétitives, gain de temps, productivité"
+  },
+  {
+    "slug": "axion-ia-tri-traitement-emails-ia",
+    "module": "implementations",
+    "subModule": "gestion-emails",
+    "keywordsPrimary": "tri e-mails IA",
+    "alt": "Illustration Axion-IA.com : une enveloppe d'où partent trois flux, titre « Vos e-mails, triés et traités »",
+    "caption": "Tri des e-mails et réponses automatiques avec l'IA",
+    "keywords": "tri e-mails IA, automatisation messagerie, automatisation IA, mise en place IA, intégration aux logiciels, tâches répétitives, gain de temps, productivité"
+  },
+  {
+    "slug": "axion-ia-chatbot-ia-site-web-visiteurs",
+    "module": "implementations",
+    "subModule": "personnalisation-web",
+    "keywordsPrimary": "chatbot IA site web",
+    "alt": "Illustration Axion-IA.com : deux bulles de dialogue superposées, titre « Un chatbot qui répond à vos visiteurs »",
+    "caption": "Chatbot IA : un assistant qui répond aux visiteurs d'un site",
+    "keywords": "chatbot IA site web, assistant site internet, site web IA, chatbot, référencement SEO, GEO, visibilité Google et IA"
+  },
+  {
+    "slug": "axion-ia-referencement-seo-geo-visible-google-ia",
+    "module": "implementations",
+    "subModule": "personnalisation-web",
+    "keywordsPrimary": "référencement SEO GEO",
+    "alt": "Illustration Axion-IA.com : une loupe contenant un soleil et une courbe ascendante, titre « Visible sur Google et dans les IA »",
+    "caption": "Outil SEO et GEO : visibilité sur Google et dans les réponses des IA",
+    "keywords": "référencement SEO GEO, visibilité Google IA, site web IA, chatbot, référencement SEO, GEO, visibilité Google et IA"
+  },
+  {
+    "slug": "axion-ia-associations-benevoles-ia-banniere",
+    "module": "graphique",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Visuel associations : alléger le travail administratif des bénévoles avec l’IA, Axion-IA.com (format réseaux sociaux)",
+    "caption": "L’IA allège le travail administratif des associations.",
+    "keywords": "Axion-IA.com, IA entreprise, publication réseaux sociaux, Solocal, PagesJaunes, visuel carré 1080, Open Graph 1200x630"
+  },
+  {
+    "slug": "axion-ia-associations-benevoles-ia-carre",
+    "module": "graphique",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Visuel associations : alléger le travail administratif des bénévoles avec l’IA, Axion-IA.com",
+    "caption": "L’IA allège le travail administratif des associations.",
+    "keywords": "Axion-IA.com, IA entreprise, publication réseaux sociaux, Solocal, PagesJaunes, visuel carré 1080, Open Graph 1200x630"
+  },
+  {
+    "slug": "axion-ia-batiment-devis-chantier-ia-banniere",
+    "module": "graphique",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Visuel bâtiment : l’artisan, secrétaire de son chantier grâce à l’IA, Axion-IA.com (format réseaux sociaux)",
+    "caption": "Devis et paperasse du chantier préparés par l’IA pour les artisans.",
+    "keywords": "Axion-IA.com, IA entreprise, publication réseaux sociaux, Solocal, PagesJaunes, visuel carré 1080, Open Graph 1200x630"
+  },
+  {
+    "slug": "axion-ia-batiment-devis-chantier-ia-carre",
+    "module": "graphique",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Visuel bâtiment : l’artisan, secrétaire de son chantier grâce à l’IA, Axion-IA.com",
+    "caption": "Devis et paperasse du chantier préparés par l’IA pour les artisans.",
+    "keywords": "Axion-IA.com, IA entreprise, publication réseaux sociaux, Solocal, PagesJaunes, visuel carré 1080, Open Graph 1200x630"
+  },
+  {
+    "slug": "axion-ia-bras-droit-ia-assistant-banniere",
+    "module": "graphique",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Visuel Le Bras droit IA, assistant de tous les métiers, Axion-IA.com (format réseaux sociaux)",
+    "caption": "Le Bras droit IA : l’assistant mis à disposition des clients.",
+    "keywords": "Axion-IA.com, IA entreprise, publication réseaux sociaux, Solocal, PagesJaunes, visuel carré 1080, Open Graph 1200x630"
+  },
+  {
+    "slug": "axion-ia-bras-droit-ia-assistant-carre",
+    "module": "graphique",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Visuel Le Bras droit IA, assistant de tous les métiers, Axion-IA.com",
+    "caption": "Le Bras droit IA : l’assistant mis à disposition des clients.",
+    "keywords": "Axion-IA.com, IA entreprise, publication réseaux sociaux, Solocal, PagesJaunes, visuel carré 1080, Open Graph 1200x630"
+  },
+  {
+    "slug": "axion-ia-conseil-ia-taches-avant-logiciels-banniere",
+    "module": "graphique",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Visuel conseil en IA : partir des tâches, jamais des logiciels, Axion-IA.com (format réseaux sociaux)",
+    "caption": "D’abord les tâches, jamais les logiciels.",
+    "keywords": "Axion-IA.com, IA entreprise, publication réseaux sociaux, Solocal, PagesJaunes, visuel carré 1080, Open Graph 1200x630"
+  },
+  {
+    "slug": "axion-ia-conseil-ia-taches-avant-logiciels-carre",
+    "module": "graphique",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Visuel conseil en IA : partir des tâches, jamais des logiciels, Axion-IA.com",
+    "caption": "D’abord les tâches, jamais les logiciels.",
+    "keywords": "Axion-IA.com, IA entreprise, publication réseaux sociaux, Solocal, PagesJaunes, visuel carré 1080, Open Graph 1200x630"
+  },
+  {
+    "slug": "axion-ia-devenir-apporteur-affaires-banniere",
+    "module": "graphique",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Visuel recrutement d’apporteurs d’affaires partout en France, Axion-IA.com (format réseaux sociaux)",
+    "caption": "Axion-IA.com recrute des apporteurs d’affaires partout en France.",
+    "keywords": "Axion-IA.com, IA entreprise, publication réseaux sociaux, Solocal, PagesJaunes, visuel carré 1080, Open Graph 1200x630"
+  },
+  {
+    "slug": "axion-ia-devenir-apporteur-affaires-carre",
+    "module": "graphique",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Visuel recrutement d’apporteurs d’affaires partout en France, Axion-IA.com",
+    "caption": "Axion-IA.com recrute des apporteurs d’affaires partout en France.",
+    "keywords": "Axion-IA.com, IA entreprise, publication réseaux sociaux, Solocal, PagesJaunes, visuel carré 1080, Open Graph 1200x630"
+  },
+  {
+    "slug": "axion-ia-journee-ia-gains-identifies-banniere",
+    "module": "graphique",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Visuel « Au moins 10 000 € de gains identifiés par an » : la Journée IA d’Axion-IA.com (format réseaux sociaux)",
+    "caption": "Au moins 10 000 € de gains identifiés par an, sinon la journée est remboursée.",
+    "keywords": "Axion-IA.com, IA entreprise, publication réseaux sociaux, Solocal, PagesJaunes, visuel carré 1080, Open Graph 1200x630"
+  },
+  {
+    "slug": "axion-ia-journee-ia-gains-identifies-carre",
+    "module": "graphique",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Visuel « Au moins 10 000 € de gains identifiés par an » : la Journée IA d’Axion-IA.com",
+    "caption": "Au moins 10 000 € de gains identifiés par an, sinon la journée est remboursée.",
+    "keywords": "Axion-IA.com, IA entreprise, publication réseaux sociaux, Solocal, PagesJaunes, visuel carré 1080, Open Graph 1200x630"
+  },
+  {
+    "slug": "axion-ia-salaries-heures-rendues-ia-banniere",
+    "module": "graphique",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Visuel salariés : rendre leurs heures aux équipes grâce à l’IA, Axion-IA.com (format réseaux sociaux)",
+    "caption": "Rendre leurs heures aux équipes, sans supprimer de postes.",
+    "keywords": "Axion-IA.com, IA entreprise, publication réseaux sociaux, Solocal, PagesJaunes, visuel carré 1080, Open Graph 1200x630"
+  },
+  {
+    "slug": "axion-ia-salaries-heures-rendues-ia-carre",
+    "module": "graphique",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Visuel salariés : rendre leurs heures aux équipes grâce à l’IA, Axion-IA.com",
+    "caption": "Rendre leurs heures aux équipes, sans supprimer de postes.",
+    "keywords": "Axion-IA.com, IA entreprise, publication réseaux sociaux, Solocal, PagesJaunes, visuel carré 1080, Open Graph 1200x630"
+  },
+  {
+    "slug": "axion-ia-logo-pilule-noir-orange",
+    "module": "logo",
+    "keywordsPrimary": "logo Axion-IA.com",
+    "alt": "Logo d’Axion-IA.com en pilule, noir et orange",
+    "caption": "Logo d’Axion-IA.com, version pilule.",
+    "keywords": "logo Axion-IA.com, identité visuelle, marque"
+  },
+  {
+    "slug": "axion-ia-logo-rond-noir-orange",
+    "module": "logo",
+    "keywordsPrimary": "logo Axion-IA.com",
+    "alt": "Logo rond d’Axion-IA.com, noir et orange",
+    "caption": "Logo d’Axion-IA.com, version ronde.",
+    "keywords": "logo Axion-IA.com, identité visuelle, marque"
+  },
+  {
+    "slug": "axion-ia-espace-travail-ia-tableau-de-bord-banniere",
+    "module": "proposition",
+    "subModule": "equipe",
+    "keywordsPrimary": "bannière Axion-IA.com",
+    "alt": "Bureau avec ordinateur portable affichant un tableau de bord de gains, bannière Axion-IA.com",
+    "caption": "Un espace de travail où l’IA prépare les tâches répétitives.",
+    "keywords": "bannière Axion-IA.com, tableau de bord IA, équipe, entreprise, IA au travail, partout en France"
+  },
+  {
+    "slug": "axion-ia-home-bandeau-team",
+    "module": "proposition",
+    "subModule": "equipe",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Bandeau d’équipe Axion-IA.com, Axion-IA.com",
+    "caption": "Bandeau d’équipe Axion-IA.com.",
+    "keywords": "Axion-IA.com, formation IA, intelligence artificielle entreprise, équipe, entreprise, IA au travail, partout en France"
+  },
+  {
+    "slug": "axion-ia-home-hero-equipe",
+    "module": "proposition",
+    "subModule": "equipe",
+    "keywordsPrimary": "Axion-IA.com",
+    "alt": "Équipe au travail avec l’IA, image d’accueil Axion-IA.com, Axion-IA.com",
+    "caption": "Équipe au travail avec l’IA, image d’accueil Axion-IA.com.",
+    "keywords": "Axion-IA.com, formation IA, intelligence artificielle entreprise, équipe, entreprise, IA au travail, partout en France"
+  }
+]

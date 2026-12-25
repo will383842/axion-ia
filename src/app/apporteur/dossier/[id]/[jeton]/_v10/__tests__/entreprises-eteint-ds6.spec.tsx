@@ -2,6 +2,9 @@
 // près, avec un jeu qui couvre chaque état de déclaration, la prestation et le « hors grille ».
 // L'instantané `__instantanes__/entreprises-avant-ds6.html` a été produit en exécutant ce test sur un
 // arbre de travail de `origin/main` : il ne se régénère JAMAIS pour faire passer ce test.
+// Mis à jour le 2026-12-21, sur décision de Will (consigne « Mes entreprises, la liste en haut ») : dès qu'il y a
+// au moins une déclaration, la page porte un bouton « Déclarer une entreprise » (#declarer), puis la liste, puis le
+// formulaire. Le jeu à 0 déclaration n'a pas bougé d'un octet ; le diff du HTML mis en forme est dans la PR.
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -48,6 +51,10 @@ vi.mock("../../demandes/actions", () => ({
   formulaireRappelPersonne: Object.assign(
     vi.fn(async () => {}),
     { $$FORM_ACTION: () => ({ action: "/__rappel" }) },
+  ),
+  formulaireEssaiPersonne: Object.assign(
+    vi.fn(async () => {}),
+    { $$FORM_ACTION: () => ({ action: "/__essai" }) },
   ),
 }));
 vi.mock("../../demandes/lecture", () => ({

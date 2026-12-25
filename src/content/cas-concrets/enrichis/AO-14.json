@@ -1,0 +1,107 @@
+{
+  "id": "AO-14",
+  "requete_principale": "dossier de lancement d'un marché",
+  "titre_question": "Comment faire le dossier de lancement d'un marché avec l'IA ?",
+  "meta_description": "Préparer le dossier de lancement d'un marché avec l'IA : promesses de l'offre, dates, contacts et points à vérifier. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut préparer le dossier de lancement d'un marché en tirant de votre offre les engagements, dates, contacts et points sensibles. Axion-IA.com met en place ce dossier avec les TPE et les PME ; le chef de projet ajuste le plan.",
+  "definition": "Le dossier de lancement d'un marché réunit ce que l'offre retenue a promis, pour que l'équipe qui exécute sache quoi faire, quand et avec qui.",
+  "intertitres": {
+    "gain": "Démarrer en sachant ce qui a été promis",
+    "demonstration": "Une offre retenue, quatre points transmis",
+    "situation": "Le mémoire resté chez le commercial",
+    "moyen": "De l'offre retenue à la réunion",
+    "conditions": "Ce que les documents ne disent pas",
+    "validation": "Qui fixe le plan de démarrage ?",
+    "questions": "Vos questions sur le relais au chantier"
+  },
+  "forme": "document",
+  "role_ia": "L'IA relit l'offre retenue et le prix, relève les promesses, indique leur source et signale les écarts entre les deux.",
+  "demonstration": {
+    "entree": [
+      "Offre retenue le 9 mars : peinture de bureaux, démarrage le 6 avril.",
+      "Mémoire : planning détaillé remis le 19 mars, Karim comme référent, travaux après 18 h.",
+      "Mémoire : protection des sols par bâches épaisses.",
+      "Prix : aucune ligne pour la protection des sols. Contact de l'acheteur : Mme Leroy."
+    ],
+    "traitement": ["Chaque promesse garde sa source.", "Promesse sans ligne de prix : à vérifier."],
+    "sortie": {
+      "titre": "Exemple fictif : dossier de lancement d'une peinture de bureaux",
+      "colonnes": ["Point promis", "Source", "Suite prévue", "État"],
+      "lignes": [
+        ["Planning détaillé", "Mémoire", "Envoi à Mme Leroy le 19 mars", "À préparer"],
+        ["Référent Karim", "Mémoire", "Prévenir Karim", "À confirmer"],
+        ["Travaux après 18 h", "Mémoire", "Caler l'équipe dès le 6 avril", "À organiser"],
+        ["Protection des sols", "Mémoire, absente du prix", "Chiffrer les bâches", "À vérifier"]
+      ]
+    },
+    "lecture": "Le planning est à préparer pour le 19 mars, dix jours après la nouvelle. La protection des sols, promise sans ligne de prix, se discute avant le démarrage."
+  },
+  "prerequis": [
+    "L'offre envoyée dans sa dernière version, avec le détail du prix.",
+    "Les pièces de l'acheteur et ses contacts, rangés au même endroit.",
+    "Un chef de projet désigné dès que l'offre est retenue."
+  ],
+  "limites": [
+    "Une promesse faite à l'oral pendant une visite n'apparaît dans aucun document relu par l'IA.",
+    "Une ancienne version du mémoire conduit à transmettre des engagements qui ont changé depuis.",
+    "Le dossier signale un écart de prix sans dire comment le régler avec l'acheteur."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quels documents faut-il pour préparer le dossier de lancement ?",
+      "reponse": "Le dossier de lancement se prépare à partir de la dernière offre envoyée, du détail du prix et des documents de l'acheteur. Ajoutez les messages qui ont modifié la demande. Plus les versions sont claires, moins vous risquez de transmettre à l'équipe une promesse abandonnée en route."
+    },
+    {
+      "question": "Comment retrouver les promesses faites à l'oral ?",
+      "reponse": "Les promesses faites à l'oral se retrouvent en interrogeant la personne qui a vendu, avant la réunion de lancement. Demandez-lui ce qui a été dit sur les horaires, les accès et les finitions. Ses réponses sont ajoutées au dossier avec la mention de leur origine."
+    },
+    {
+      "question": "Le dossier sert-il quand le dirigeant fait tout ?",
+      "reponse": "Le dossier de lancement reste utile quand le dirigeant vend et exécute lui-même. Des semaines peuvent séparer l'offre du démarrage, et les détails s'effacent. Une page avec les dates, les contacts et les points promis évite de relire tout le mémoire la veille de commencer."
+    },
+    {
+      "question": "Peut-on préparer le dossier de lancement pour un client privé ?",
+      "reponse": "Le dossier de lancement se prépare aussi pour un client privé, à partir du devis accepté et des échanges qui l'accompagnent. Les rubriques restent proches : ce qui est promis, les dates, les contacts et les points sensibles. Retirez simplement celles qui ne correspondent à rien."
+    },
+    {
+      "question": "Comment transmettre le dossier à l'équipe sur place ?",
+      "reponse": "Le dossier se transmet en réunion courte, puis reste consultable par les personnes qui interviennent. Lisez ensemble les dates proches et les points à vérifier, et donnez un nom à chaque action. Une fiche d'une page suffit sur place ; le détail reste au bureau."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Dossier fictif de lancement : trois lignes du tableau, la protection des sols à vérifier en couleur.",
+    "legende": "Données fictives : un point promis reste à vérifier.",
+    "lignes": [
+      ["Planning", "Le 19 mars"],
+      ["Travaux", "Après 18 h"],
+      ["Sols", "À vérifier"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les promesses de l'offre transmises à l'équipe qui démarre",
+    "resume_court": "Dès que l'offre est retenue, les promesses, dates, contacts et points sensibles sont réunis pour l'équipe qui exécute.",
+    "ce_que_ca_change": "L'équipe découvre tôt ce qui a été promis et peut poser ses questions avant de commencer, au lieu de l'apprendre sur place.",
+    "ligne_des_comptes": "Marge",
+    "situation_depart": "L'offre est retenue et le commercial passe à la suivante. Trois semaines plus tard, le chef d'équipe ouvre le dossier et ignore que des horaires décalés ont été promis. Le client, lui, s'en souvient très bien et attend cet aménagement.",
+    "moyen": "L'offre, le prix et les documents de l'acheteur sont déposés dans un même dossier. L'IA en tire les points promis avec leur source, puis prépare une page à discuter en réunion de lancement.",
+    "etapes": [
+      "Le commercial ajoute les promesses faites à l'oral",
+      "Le modèle de dossier est réglé avec vous",
+      "Le chef de projet ajuste le plan",
+      "L'équipe suit les premières dates prévues"
+    ],
+    "validation_humaine": "Le chef de projet ajuste le plan de lancement en réunion et répartit les actions.",
+    "formation_associee": "Votre équipe apprend à passer le relais du devis au chantier."
+  },
+  "a_verifier_droit": null
+}

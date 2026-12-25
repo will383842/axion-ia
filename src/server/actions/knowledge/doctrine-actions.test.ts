@@ -50,7 +50,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("@/lib/request-ip", () => ({ getClientIp: vi.fn(async () => "127.0.0.1") }));
 
-const FAUTIF = { title: "Siège", excerpt: null, body: "<p>Notre siège est à Grenoble.</p>" };
+const FAUTIF = { title: "Siège", excerpt: null, body: "<p>Le mot Qualiopi figure ici.</p>" };
 const ID = "7d444840-9dc0-11d1-b245-5ffdce74fad2";
 
 beforeEach(() => {
@@ -64,7 +64,7 @@ beforeEach(() => {
 describe("raisonDoctrineEntree", () => {
   it("fiche publique fautive : raison", async () => {
     const { raisonDoctrineEntree } = await import("./_doctrine");
-    expect(await raisonDoctrineEntree(ID)).toMatch(/grenoble/i);
+    expect(await raisonDoctrineEntree(ID)).toMatch(/qualiopi/i);
   });
   it.each([
     ["team", "internal"],
@@ -125,7 +125,7 @@ describe("create-entry et save-draft", () => {
       confidentiality: "public",
     } as never);
     expect(r).toMatchObject({ ok: false, error: "banned_words_violation" });
-    expect(String(r.reason)).toMatch(/grenoble/i);
+    expect(String(r.reason)).toMatch(/qualiopi/i);
   });
   it("create-entry interne : non refusée par la doctrine", async () => {
     const { createEntryAction } = await import("./create-entry");
@@ -157,7 +157,7 @@ describe("ingest", () => {
     type: "help_article",
     domain: "commercial",
     title: "Siège",
-    body: "<p>Notre siège est à Grenoble.</p>",
+    body: "<p>Le mot Qualiopi figure ici.</p>",
     source: { factoryId: "f1" },
   };
   it("fiche destinée au public fautive : rejetée, texte de refus tracé", async () => {
@@ -168,7 +168,7 @@ describe("ingest", () => {
     const update = vi.mocked(prisma.knowledgeIngestRequest.update).mock.calls[0]![0] as {
       data: { rejectReason: string };
     };
-    expect(update.data.rejectReason).toMatch(/Doctrine : .*grenoble/i);
+    expect(update.data.rejectReason).toMatch(/Doctrine : .*qualiopi/i);
   });
   it("fiche interne : pas rejetée par la doctrine", async () => {
     const { ingestEntry } = await import("./ingest");
@@ -191,7 +191,7 @@ describe("update-entry et rollback-version", () => {
       confidentiality: "public",
     } as never);
     expect(r).toMatchObject({ ok: false, error: "banned_words_violation" });
-    expect(String(r.reason)).toMatch(/grenoble/i);
+    expect(String(r.reason)).toMatch(/qualiopi/i);
   });
   it("rollback-version : snapshot fautif sur fiche publique en ligne : refusé", async () => {
     h.entry.status = "published";

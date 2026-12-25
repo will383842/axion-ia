@@ -1,40 +1,63 @@
 /**
- * Contenu des pages « Questions fréquentes » v2027 (hub, thématiques, fiches) et de la page « AI Act ».
+ * Contenu des pages « Questions fréquentes » v2027 (hub, thématiques, fiches) et de la page « Former vos équipes ».
  * Source : maquettes du 16/12/2026 (dépôt des plans, 24-faq et 26-aiact-guide-simulateur) ; corpus : `contenu-faq-2027.ts`.
  * Aucun prix, aucune durée du premier échange : le prix de la Journée IA est lu de `pricing.ts` (jeton `{journee-ia}`).
  */
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 export const CHEMIN_FAQ = "/faq";
-export const DATE_MAJ_ISO = "2026-12-16";
-export const DATE_MAJ_LISIBLE = "16 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-19";
+export const DATE_MAJ_LISIBLE = "19 décembre 2026";
 
 /** Remplace les jetons de prix du corpus par la valeur lue de `pricing.ts` (jamais un montant tapé). */
 export function resoudre(texte: string): string {
   return texte.replaceAll("{journee-ia}", formatTierPrice(JOURNEE_IA_TIER, "fr"));
 }
 
+/**
+ * Typographie française des maquettes : espace insécable avant « ? ! : ; » € % », après « « », dans les nombres
+ * (1 490 €), devant une unité (15 personnes) et après « art. » « p. » « n° ». Le JSON-LD garde le texte brut.
+ */
+export const typo = (t: string): string =>
+  t
+    .replace(/ ([?!:;»€%])/g, "\u00a0$1")
+    .replace(/« /g, "«\u00a0")
+    .replace(/(\d)[\u202f ](?=\d{3}\b)/g, "$1\u00a0")
+    .replace(
+      /(\d) (h|j|jours?|ans?|salariés|pages?|outils|heures?|questions?|mois|€|%)(?![\wÀ-ÿ])/g,
+      "$1\u00a0$2",
+    )
+    .replace(/\b(art\.|p\.|n°) (?=\d)/g, "$1\u00a0");
+
 // ───────────────────────── Hub `/fr/faq`
 export const HUB = {
   titreMeta: "Questions fréquentes sur l’IA en entreprise",
   descriptionMeta:
-    "Combien ça coûte, où vont mes données, par où commencer ? 87 réponses courtes d’Axion-IA.com sur l’IA en entreprise, sans jargon.",
+    "Combien ça coûte, où vont mes données, par où commencer ? 87 réponses courtes d’Axion-IA.com sur l’IA en entreprise, rangées par sujet, sans jargon.",
   h1: "Questions fréquentes sur l’IA en entreprise",
+  h1Accent: { avant: "Questions fréquentes sur l’IA en ", accent: "entreprise" },
   enBref:
-    "Axion-IA.com répond aux questions fréquentes des dirigeants sur l’IA : coût, données, mise en place, formation. Choisissez un sujet ou parcourez toutes les questions ; chaque réponse est courte et claire.",
+    "Axion-IA.com répond aux questions fréquentes des dirigeants sur l’IA : coût, données, mise en place, formation. Choisissez un sujet ou cherchez votre question ; chaque réponse est courte et claire.",
   sujets: { accent: "sujet", avant: "Choisissez votre ", apres: "" },
   demarrer: { avant: "Trois questions pour ", accent: "démarrer" },
   toutes: { avant: "Toutes les ", accent: "questions" },
-  finale: { avant: "Votre question n’est pas ", accent: "là", apres: " ?" },
+  /** Texte de carte propre au hub (la Journée IA est la seule offre au prix affiché ; jeton résolu depuis `pricing.ts`). */
+  departTexte: {
+    "tarifs-publics-transparents":
+      "Sur devis, prestation par prestation. Seule la Journée IA a un prix affiché : {journee-ia}.",
+  } as Record<string, string>,
   /** Les trois questions de départ (identifiants du corpus). */
   depart: ["comment-commencer", "tarifs-publics-transparents", "securite-donnees-ia"],
+  /** Les cinq offres, dans l'ordre. Les automatisations n'ont pas de page à leur nom : leur page est l'index par fonction. */
   offres: [
     { nom: "La Journée IA", href: "/journee-ia" },
-    { nom: "L’audit IA", href: "/audit" },
-    { nom: "Les formations", href: "/formations" },
+    { nom: "L’audit IA approfondi", href: "/audit" },
+    { nom: "Les formations IA", href: "/formations" },
+    { nom: "Les automatisations", href: "/implementation/par-fonction" },
     { nom: "La mise en place", href: "/implementation" },
-    { nom: "Les tarifs", href: "/tarifs" },
   ],
+  /** Lien discret sous la liste : la page des tarifs n'est pas une offre. */
+  tarifs: { nom: "Voir les tarifs", href: "/tarifs" },
 } as const;
 
 /** Teinte de chaque thème : jetons de la charte (jamais d'hex, jamais de menthe). */
@@ -49,82 +72,93 @@ export const TEINTE_THEME: Record<string, string> = {
   "un-a-un": "prune",
 };
 
-export const MENTION_IA =
-  "Contrôlé automatiquement avant publication, conformément à l’article 50 du règlement européen sur l’IA.";
+export const MENTION_IA = "Contrôlé automatiquement avant publication.";
 
-// ───────────────────────── Page « AI Act » (`/fr/faq/ai-act-2026`)
+// ───────────────────────── Page « Former vos équipes » (`/fr/faq/ai-act-2026` : l'adresse ne change pas)
 export const SLUG_AI_ACT = "ai-act-2026";
 
 export const AI_ACT = {
-  titreMeta: "Ce que l’AI Act change pour votre entreprise",
+  titreMeta: "Former vos équipes à bien utiliser l’IA",
   descriptionMeta:
-    "AI Act : ce que l’article 4 demande aux entreprises qui utilisent l’IA, les dates à retenir de 2025 à 2027 et par où commencer, sans jargon.",
-  h1: { avant: "Ce que l’AI Act change pour ", accent: "votre entreprise" },
-  h1Texte: "Ce que l’AI Act change pour votre entreprise",
+    "Nous formons vos équipes à bien utiliser l’IA, dans vos locaux, sur leurs propres tâches. Formation jusqu’à 15 personnes, une attestation par personne.",
+  h1: "Former vos équipes à bien utiliser l’IA",
+  h1Texte: "Former vos équipes à bien utiliser l’IA",
+  /** Date de relecture affichée sur la page (la page porte sa propre date). */
+  majIso: "2026-12-22",
+  majLisible: "22 décembre 2026",
   enBref:
-    "Axion-IA.com résume l’AI Act, le règlement européen sur l’IA, appliqué par étapes. Pour une entreprise qui utilise l’IA, l’article 4 demande des mesures pour favoriser la maîtrise de l’IA du personnel, l’article 50 de la transparence, selon son rôle.",
-  ogAlt: "AI Act : ce qui concerne une entreprise qui utilise l’IA",
+    "Nous formons vos équipes à bien utiliser l’IA. L’objectif : plus d’activité avec la même équipe. Axion-IA.com vient dans vos locaux, partout en France, et chacun travaille sur ses propres tâches.",
+  ogAlt: "Former vos équipes à bien utiliser l’IA, avec Axion-IA.com",
+  filAriane: "Former vos équipes",
   frise: [
-    { date: "2024", titre: "Entrée en vigueur", appui: "Application par étapes." },
-    {
-      date: "2 fév. 2025",
-      titre: "Maîtrise de l’IA et usages interdits",
-      appui: "Articles 4 et 5.",
-    },
-    { date: "2 août 2026", titre: "Transparence", appui: "Article 50, en principe." },
-    { date: "2 déc. 2027", titre: "Haut risque", appui: "Annexe III, après report." },
+    { date: "Matin", titre: "L’audit de vos tâches", appui: "Chaque service nous reçoit." },
+    { date: "Après-midi", titre: "La formation", appui: "Jusqu’à 15 personnes." },
+    { date: "Soir", titre: "Le point avec vous", appui: "Vos priorités, classées." },
+    { date: "Ensuite", titre: "Votre rapport", appui: "En heures et en euros." },
   ],
-  precisionArt4:
-    "Depuis le 27 juillet 2026, l’article 4 est assoupli par le règlement (UE) 2026/1744.",
-  articles: [
+  precisionFrise:
+    "Au-delà de 15 personnes, ou pour d’autres équipes : des formations IA en entreprise, sur devis écrit, après un échange.",
+  acquis: [
+    {
+      n: "1",
+      titre: "Sur leurs propres tâches",
+      ligne: "Chacun travaille sur ses tâches, avec vos outils habituels.",
+      detail: "Des formations concrètes, pas seulement des diapositives.",
+      teinte: "safran2",
+      icone: "form",
+    },
+    {
+      n: "2",
+      titre: "Des règles écrites",
+      ligne: "Un kit règles d’usage de l’IA, commun à toute l’équipe.",
+      detail: "Il est inclus dans la Journée IA.",
+      teinte: "peche",
+      icone: "scale",
+    },
+    {
+      n: "3",
+      titre: "Une attestation par personne",
+      ligne: "Chaque personne formée reçoit la sienne.",
+      detail: "Formation de la Journée IA : jusqu’à 15 personnes.",
+      teinte: "mocha",
+      icone: "pen",
+    },
     {
       n: "4",
-      titre: "Article 4 : Maîtrise de l’IA",
-      ligne: "Prendre des mesures pour que vos équipes sachent utiliser l’IA.",
-      detail:
-        "Les mesures sont adaptées au contexte : la formation en est une, parmi d’autres. Depuis le 27 juillet 2026, l’article est assoupli par le règlement (UE) 2026/1744 : aucun niveau précis n’est imposé à chaque salarié.",
-      teinte: "safran",
-    },
-    {
-      n: "5",
-      titre: "Article 5 : Usages interdits",
-      ligne: "Ne pas recourir aux pratiques que le règlement interdit.",
-      detail: "En vigueur depuis février 2025. La liste est fixée par le règlement lui-même.",
-      teinte: "peche",
-    },
-    {
-      n: "50",
-      titre: "Article 50 : Transparence",
-      ligne: "Dire quand on parle à une IA ; signaler les contenus truqués.",
-      detail:
-        "Selon votre rôle (fournisseur ou déployeur) : informer de l’interaction avec une IA, signaler les hypertrucages et certains textes d’intérêt public générés. En principe depuis le 2 août 2026.",
-      teinte: "mocha",
-    },
-    {
-      n: "III",
-      titre: "Annexe III : Haut risque",
-      ligne: "Recrutement, suivi des salariés : plus tard.",
-      detail: "Les exigences « haut risque » (annexe III) sont reportées au 2 décembre 2027.",
+      titre: "Vous gardez la main",
+      ligne: "Rien ne part sans votre accord.",
+      detail: "Vous fixez avec nous ce que l’on confie à l’IA.",
       teinte: "sable",
+      icone: "audit",
     },
   ],
   roles: [
-    {
-      titre: "Fournisseur",
-      texte: "Vous mettez un système d’IA sur le marché.",
-    },
-    { titre: "Déployeur", texte: "Vous utilisez l’IA dans votre activité." },
+    { titre: "Le dirigeant", texte: "Vous fixez ce que l’on confie à l’IA." },
+    { titre: "Les équipes", texte: "Chacun apprend sur ses propres tâches." },
   ],
   precisionRole:
-    "Utiliser un assistant du marché n’emporte pas les mêmes exigences que publier un système à haut risque.",
+    "Au-delà de 15 personnes, la formation se fait par site, par service ou par équipe, sur devis.",
   gestes: [
-    { titre: "Listez vos usages", texte: "Quels outils d’IA, quelles équipes, quelles données." },
     {
-      titre: "Repérez votre rôle",
-      texte: "Fournisseur ou déployeur : les exigences diffèrent.",
+      titre: "Listez vos usages",
+      texte: "Quels outils d’IA, quelles équipes, quelles données.",
+      icone: "clip",
     },
-    { titre: "Formez et informez", texte: "Des mesures adaptées à vos équipes et à vos usages." },
-    { titre: "Faites valider", texte: "Votre conseil juridique qualifie vos systèmes." },
+    {
+      titre: "Choisissez les tâches",
+      texte: "Celles qui prennent le plus de temps.",
+      icone: "search",
+    },
+    {
+      titre: "Formez vos équipes",
+      texte: "Sur leurs tâches, avec vos outils.",
+      icone: "people",
+    },
+    {
+      titre: "Posez des règles",
+      texte: "Écrites, communes à toute l’équipe.",
+      icone: "contract",
+    },
   ],
   nousFaisons: [
     {
@@ -132,50 +166,48 @@ export const AI_ACT = {
       suite: " à l’IA, jusqu’à 15 personnes, une attestation chacune.",
     },
     {
-      gras: "Vous aider à être en règle",
-      suite: " : un kit conformité IA est inclus dans la Journée IA.",
+      gras: "Poser des règles d’usage",
+      suite: " : un kit règles d’usage de l’IA est inclus dans la Journée IA.",
     },
     {
       gras: "Mettre en place",
-      suite: " des dispositifs techniques : étiquetage, traçabilité, versionnage.",
+      suite: " l’IA dans vos outils, sur devis écrit, après un échange.",
     },
   ],
   nousNeFaisonsPas: [
-    { gras: "Pas de conseil juridique", suite: " : votre conseil analyse votre situation." },
-    { gras: "Pas de qualification", suite: " de vos systèmes d’IA." },
-    { gras: "Ni label", suite: " ni certificat de conformité." },
+    { gras: "Pas de conseil juridique", suite: " : votre conseil analyse vos obligations." },
+    { gras: "Pas seulement des diapositives", suite: " : des formations concrètes." },
+    { gras: "Pas de jargon", suite: " : des mots de tous les jours." },
   ],
   faq: [
     {
-      q: "Mon entreprise est-elle concernée si elle utilise seulement un assistant IA du marché ?",
-      r: "Oui, comme déployeur : vous utilisez un système d’IA dans votre activité. Les exigences ne sont pas celles d’un fournisseur qui publie un système. L’article 4 vous vise ; l’article 50 dépend de votre rôle. Votre conseil juridique qualifie votre situation.",
-    },
-    {
-      q: "Faut-il former tous les salariés pour l’AI Act ?",
-      r: "L’article 4 de l’AI Act demande des mesures pour favoriser la maîtrise de l’IA du personnel, adaptées au contexte. La formation en est une parmi d’autres. Depuis le règlement (UE) 2026/1744, aucun niveau précis n’est imposé à chaque salarié.",
+      q: "Formez-vous nos équipes à l’IA ?",
+      r: "Oui. Nous formons vos équipes à bien utiliser l’IA. La Journée IA comprend la formation de vos équipes l’après-midi, jusqu’à 15 personnes, avec une attestation par personne. Des formations IA en entreprise existent aussi, sur devis écrit, après un échange.",
       lien: { href: "/formations", texte: "Voir les formations IA" },
     },
     {
-      q: "Quelles dates retenir pour l’AI Act ?",
-      r: "Le 2 février 2025 pour la maîtrise de l’IA (art. 4) et les usages interdits (art. 5) ; le 2 août 2026, en principe, pour la transparence (art. 50) ; le 2 décembre 2027 pour le haut risque (annexe III), après report.",
+      q: "Combien de personnes pouvez-vous former ?",
+      r: "La formation de l’après-midi de la Journée IA accueille, du dirigeant aux collaborateurs, jusqu’à 15 personnes. Au-delà, ou pour d’autres équipes : des formations IA en entreprise, sur devis écrit, après un échange.",
     },
     {
-      q: "Qu’est-ce qu’un déployeur ?",
-      r: "C’est l’entreprise qui utilise un système d’IA dans son activité, sans l’avoir mis sur le marché. Le fournisseur, lui, développe ou met le système à disposition. Le règlement gradue les exigences selon ce rôle et selon le niveau de risque.",
+      q: "Où se passe la formation ?",
+      r: "Chez vous, dans vos locaux, partout en France, avec vos outils habituels. Les personnes formées travaillent sur leurs propres tâches.",
     },
     {
-      q: "Le RGPD s’applique-t-il en plus ?",
-      r: "Oui. Le RGPD continue de s’appliquer pleinement aux données personnelles que vos outils d’IA traitent, en parallèle de l’AI Act : les deux textes ne se remplacent pas, ils s’additionnent.",
+      q: "Que reçoit chaque personne formée ?",
+      r: "Une attestation par personne. Votre entreprise reçoit aussi un kit règles d’usage de l’IA, inclus dans la Journée IA : des règles écrites, communes à toute l’équipe.",
+    },
+    {
+      q: "Le RGPD s’applique-t-il aux outils d’IA ?",
+      r: "Oui. Le RGPD s’applique pleinement aux données personnelles que vos outils d’IA traitent.",
       lien: { href: "/faq/rgpd-ia", texte: "Lire : IA et RGPD" },
     },
     {
-      q: "Axion-IA.com peut-il dire si nous sommes en règle ?",
-      r: "Non : ce n’est pas une prestation juridique. Axion-IA.com forme vos équipes, vous aide à être en règle avec un kit conformité IA inclus dans la Journée IA, et met en place des dispositifs techniques. Votre conseil juridique analyse votre situation.",
+      q: "Axion-IA.com donne-t-il un avis juridique ?",
+      r: "Non : ce n’est pas une prestation juridique. Axion-IA.com forme vos équipes à bien utiliser l’IA, fournit un kit règles d’usage de l’IA, inclus dans la Journée IA, et met en place l’IA dans vos outils. Votre conseil juridique analyse vos obligations.",
       lien: { href: "/journee-ia", texte: "Voir la Journée IA" },
     },
   ],
-  sourceUrl: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
-  sourceNom: "Règlement (UE) 2024/1689 sur l’intelligence artificielle (AI Act)",
   lires: [
     { href: "/faq/rgpd-ia", titre: "IA et RGPD", appui: "Vos données personnelles" },
     {
@@ -183,7 +215,18 @@ export const AI_ACT = {
       titre: "Les risques de l’IA",
       appui: "Ce qu’il faut cadrer",
     },
-    { href: "/guide-ia", titre: "Guide IA entreprise", appui: "L’AI Act en clair, p. 25" },
+    { href: "/guide-ia", titre: "Guide IA entreprise", appui: "Le registre des usages" },
   ],
-  finale: { avant: "Un doute sur votre ", accent: "situation", apres: " ?" },
+  finale: { avant: "Des équipes ", accent: "à l’aise", apres: " avec l’IA\u202f? Parlons-en." },
+} as const;
+
+/** Page /faq/par-thematique (vue d'ensemble des sujets) : même corpus, aucune question en doublon. */
+export const THEMATIQUES = {
+  titreMeta: "FAQ IA par sujet : audit, formations, tarifs",
+  descriptionMeta:
+    "Les questions des dirigeants sur l’IA, rangées par sujet : audit, formations, mise en place, tarifs, méthode, sites web et coaching. Réponses courtes.",
+  h1: { avant: "La FAQ de l’IA en entreprise, ", accent: "par sujet" },
+  enBref:
+    "Cette page range les questions fréquentes sur l’IA en entreprise par sujet : formations, mise en place, audit, tarifs, méthode, sites web et coaching. Choisissez un sujet pour lire des réponses courtes, une par une.",
+  sujets: { avant: "Les ", accent: "sujets", apres: " de la FAQ" },
 } as const;

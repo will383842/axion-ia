@@ -5,7 +5,7 @@
  *
  * Règle du seuil (plan F1·F2·F3, § 3) : N = fiches PUBLIÉES et INDEXABLES du type (`membresIndexablesEquipe`,
  * hors Williams et Manon).
- *  - type inactif, sans adresse de hub (repli) ou N = 0 → `absent` (404) ;
+ *  - type inactif, sans adresse de hub (repli) ou N = 0 → `absent` (hub non servi : 307) ;
  *  - N = 1 → `noindex` (page servie `noindex, follow`, hors plan du site, hors `llms.txt`, aucun lien) ;
  *  - N ≥ 2 → `indexable`.
  * Seules les fiches indexables sont montrées : la grille, la carte et l'`ItemList` disent la même chose.
@@ -49,13 +49,14 @@ export function composerHubType(
   type: TypeCollaborateur,
   membres: ReadonlyArray<MembrePublic>,
   points: ReadonlyArray<PointCarteMembre> = [],
+  logoPhoto: boolean = false,
 ): HubType {
   const duType = membres.filter((m) => m.category === type.slug);
   const indexables = type.actif && type.hubSlug ? membresIndexablesEquipe(duType) : [];
   const fiches: FichePublique[] = [];
   let derniereMaj: Date | null = null;
   for (const m of indexables) {
-    const { fiche, contenu } = ficheDepuisMembre(m);
+    const { fiche, contenu } = ficheDepuisMembre(m, { logoPhoto });
     const base = fichePublique(fiche);
     if (!base || base.slug !== m.slug) continue;
     const ligne = base.categorie === "apporteur" ? undefined : contenu.v2?.intitule?.trim();
@@ -68,6 +69,7 @@ export function composerHubType(
   const fichesCarte = fichesCarteDepuisPoints(
     points.filter((p) => montres.has(p.slug)),
     indexables,
+    logoPhoto,
   );
   return {
     type,
@@ -84,6 +86,9 @@ export function composerHubType(
 export function hubsIndexables(
   types: ReadonlyArray<TypeCollaborateur>,
   membres: ReadonlyArray<MembrePublic>,
+  logoPhoto: boolean = false,
 ): HubType[] {
-  return types.map((t) => composerHubType(t, membres)).filter((h) => h.etat === "indexable");
+  return types
+    .map((t) => composerHubType(t, membres, [], logoPhoto))
+    .filter((h) => h.etat === "indexable");
 }

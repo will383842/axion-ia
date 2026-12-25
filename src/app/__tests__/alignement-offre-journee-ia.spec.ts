@@ -9,7 +9,7 @@
  *
  * Ce test garantit, sur ces trois pages :
  *   · la présence du lien vers `/fr/journee-ia` (et d'un rendez-vous `depuis=`) ;
- *   · aucune occurrence de « 7 jours » (le rapport arrive sous `DELAI_RAPPORT_JOURS_OUVRES` jours ouvrés) ;
+ *   · aucune occurrence de « 7 jours » (aucun délai de rapport n'est annoncé en public, décision du 20/12/2026) ;
  *   · aucun montant hors jeton (le seul prix public est celui de La Journée IA,
  *     lu dans `pricing.ts`) ;
  *   · aucun mot interdit.
@@ -28,7 +28,6 @@ import {
   GARANTIE_PHRASE,
   RAPPORT_COMPLET,
   lienDiagnostic,
-  DELAI_RAPPORT_JOURS_OUVRES,
 } from "@/content/journee-ia-commun";
 import { phrasePrixJourneeIa, texteDuRenvoi } from "@/content/renvoi-journee-ia";
 import { getFormationV2 } from "@/content/formations/catalog-v2";
@@ -141,8 +140,8 @@ describe("lien vers /fr/journee-ia sur les trois pages", () => {
 describe("le rapport : sous le délai des CGV, jamais « 7 jours »", () => {
   const SEPT_JOURS = /\b7\s?jours\b|\bsept jours\b|\b7\s?days\b/i;
 
-  it("le bloc de renvoi dit le délai des CGV", () => {
-    expect(RAPPORT_COMPLET).toContain(`Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+  it("le bloc de renvoi annonce le rapport sans délai", () => {
+    expect(RAPPORT_COMPLET).not.toMatch(/jours ouvrés/);
     expect(texteDuRenvoi()).toContain(RAPPORT_COMPLET);
   });
 

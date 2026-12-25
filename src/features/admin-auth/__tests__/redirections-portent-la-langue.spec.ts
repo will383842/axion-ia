@@ -38,10 +38,13 @@ describe("redirections de l'authentification admin", () => {
     ).toEqual([]);
   });
 
-  it("les deux redirections passent bien par le helper", () => {
+  it("les trois redirections passent bien par le helper", () => {
     // Contre-témoin : sans lui, supprimer les deux `redirect` rendrait le test
     // ci-dessus vert en n'ayant plus rien à surveiller.
     const appels = source.match(/redirect\(adminPath\(/g) ?? [];
-    expect(appels.length, "connexion et déconnexion doivent toutes deux rediriger").toBe(2);
+    expect(
+      appels.length,
+      "connexion, déconnexion et changement de téléphone doivent toutes rediriger",
+    ).toBe(3);
   });
 });

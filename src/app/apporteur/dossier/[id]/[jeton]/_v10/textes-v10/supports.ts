@@ -48,7 +48,7 @@ export const TEXTES_SUPPORTS = {
     mentionVerrou: "Votre mention suit celle de votre page.",
     telecharger: "Télécharger ma carte",
     pdfAide:
-      "Une seule carte de 85 × 55 mm, avec 3 mm de fond perdu, en haute qualité d'impression.",
+      "Une seule carte de 85 × 55 mm, avec 1,5 mm de fond perdu, en haute qualité d'impression.",
     recto_pdf: "Recto",
     verso_pdf: "Verso",
     complet_pdf: "Recto et verso",

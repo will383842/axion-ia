@@ -62,6 +62,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # User non-root
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 worker
 
+# P-images-5 : le rapport des doublons et orphelines (tâche `controle-images`) lit ces fichiers.
+# AVANT `node_modules` et `src` : cette couche (32 Mo) reste en cache tant que les images ne changent pas.
+COPY --from=builder --chown=worker:nodejs /app/public/illustrations ./public/illustrations
+
 # Copy node_modules + src + prisma generated client + tsx (worker run via tsx)
 COPY --from=builder --chown=worker:nodejs /app/node_modules ./node_modules
 COPY --from=builder --chown=worker:nodejs /app/src ./src
@@ -100,8 +104,10 @@ ENTRYPOINT ["/sbin/tini", "--"]
 # Pas d'EXPOSE (worker ne sert pas HTTP)
 #
 # Méta-cert 2026-05-15 AGENT 14 P1 — HEALTHCHECK Docker.
-# Le worker ne sert pas HTTP donc on check via `pgrep` que le process tsx
-# principal est encore vivant. Si SIGKILLED (OOM, crash silencieux, fuite
+# Le worker ne sert pas HTTP donc on check via `pgrep` que le process node
+# du worker est encore vivant. Le motif est ANCRÉ (`^node `) : la ligne de
+# commande de tini (`/sbin/tini -- node ... worker.ts`) contient aussi le nom du
+# fichier, et un motif non ancré restait vert même worker mort. Si SIGKILLED (OOM, crash silencieux, fuite
 # mémoire BullMQ → 30 s hang) → Docker marque container `unhealthy` et
 # Coolify peut auto-restart.
 #
@@ -110,11 +116,17 @@ ENTRYPOINT ["/sbin/tini", "--"]
 #  - start-period=60s : laisser le worker boot (Prisma generate + Redis connect)
 #  - retries=3 : 3 fails consécutifs = unhealthy
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-  CMD pgrep -f "tsx src/server/queue/worker" >/dev/null || exit 1
+  CMD pgrep -f "^node .*src/server/queue/worker" >/dev/null || exit 1
 #
 # Fix 2026-05-13 : `node --experimental-strip-types` exige des extensions
 # .ts/.js explicites dans tous les imports relatifs (ESM strict). Le code
 # utilise `import ./workers/email-worker` sans extension (style TS classique).
-# Solution : utiliser tsx (déjà dans node_modules) qui résout les imports
-# TypeScript naturellement comme tsc/vitest/Next.
-CMD ["node_modules/.bin/tsx", "src/server/queue/worker.ts"]
+# Solution : charger tsx (déjà dans node_modules) comme module (`--import tsx`) :
+# les imports TypeScript se résolvent comme sous tsc/vitest/Next.
+#
+# Plafond mémoire EXPLICITE (`--max-old-space-size=1280`, conteneur limité à 2 Go) et UN
+# SEUL processus node (avant : le parent `tsx` + son enfant). Une option en ligne de
+# commande l'emporte sur un `--max-old-space-size` posé dans NODE_OPTIONS (variable de
+# l'hébergeur), sauf si l'hébergeur y pose la variante en pourcentage
+# (`--max-old-space-size-percentage`) ; un `ENV NODE_OPTIONS` dans l'image, lui, serait écrasé.
+CMD ["node", "--max-old-space-size=1280", "--import", "tsx", "src/server/queue/worker.ts"]

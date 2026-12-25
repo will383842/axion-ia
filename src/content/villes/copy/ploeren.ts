@@ -57,7 +57,7 @@ export const PLOEREN_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Ploeren  ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME ploerennaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME ploerennaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les professions libérales de Ploeren ?",

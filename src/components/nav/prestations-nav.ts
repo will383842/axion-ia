@@ -43,8 +43,8 @@ export const PRESTATIONS_NAV: readonly EntreePrestation[] = [
     href: hrefDe("audit"),
     labelFr: "Audit IA",
     labelEn: "AI audit",
-    descriptionFr: "Où vous perdez du temps et de l’argent, chiffré avec vos équipes.",
-    descriptionEn: "Where you lose time and money, quantified with your teams.",
+    descriptionFr: "Où gagner de la marge et du temps.",
+    descriptionEn: "Where to gain margin and time.",
     icone: "audit",
   },
   {

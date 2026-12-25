@@ -6,6 +6,7 @@ import { listHelpArticles, type HelpArticleView } from "@/lib/help-articles/read
 import { slugify } from "@/lib/slug";
 
 import { CORRECTIONS_AIDE } from "./contenu-2027";
+import { STRUCTURE_ARTICLES, type StructureArticleAide } from "./structure-2027";
 
 export interface ArticleAide {
   readonly slug: string;
@@ -15,6 +16,8 @@ export interface ArticleAide {
   readonly extrait: string;
   readonly corps: string;
   readonly lectureMin: number;
+  /** Mise en page de la maquette (blocs, pictogrammes), absente pour un article hors des six. */
+  readonly structure?: StructureArticleAide;
 }
 
 export interface ThemeAide {
@@ -27,14 +30,17 @@ export function vueArticle(a: HelpArticleView): ArticleAide {
   const c = CORRECTIONS_AIDE[a.slug];
   const corps = c?.body ?? a.fr.body;
   const mots = corps.trim().split(/\s+/).length;
+  const s = STRUCTURE_ARTICLES[a.slug];
   return {
     slug: a.slug,
-    categorie: a.category,
+    categorie: s?.categorie ?? a.category,
+    // Le slug du thème vient du nom d'origine : toutes les URL restent.
     categorieSlug: slugify(a.category),
-    titre: a.fr.title,
-    extrait: c?.excerpt ?? a.fr.excerpt,
+    titre: s?.titre ?? a.fr.title,
+    extrait: s?.extrait ?? c?.excerpt ?? a.fr.excerpt,
     corps,
     lectureMin: Math.max(1, Math.ceil(mots / 200)),
+    ...(s ? { structure: s } : {}),
   };
 }
 

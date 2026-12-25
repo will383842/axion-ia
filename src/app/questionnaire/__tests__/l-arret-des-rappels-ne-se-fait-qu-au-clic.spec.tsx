@@ -24,6 +24,8 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/font/local", () => ({ default: () => ({ variable: "" }) }));
 
+vi.mock("@/lib/refonte/choix", () => ({ pageNouvelle: async () => false }));
+
 import {
   jetonArretRelancesPreaudit,
   jetonPreaudit,

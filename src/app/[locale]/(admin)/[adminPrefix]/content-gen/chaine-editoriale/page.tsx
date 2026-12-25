@@ -19,6 +19,7 @@ import {
 import type { Source, VueChaine } from "@/server/content-gen/chaine/vue-console";
 import type { SuiviChaine } from "@/server/content-gen/chaine/vue-job-io";
 import type { PropositionVue } from "@/server/content-gen/chaine/analyse-hebdo/application-prisma";
+import { montantUsd } from "@/lib/montant-usd";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,7 @@ const PERIODES = [7, 30, 90] as const;
 
 const pct = (x: number | null): string =>
   x === null ? "indisponible" : `${Math.round(x * 100)} %`;
-const usd = (x: number | null): string => (x === null ? "indisponible" : `${x.toFixed(2)} $`);
+const usd = (x: number | null): string => (x === null ? "indisponible" : montantUsd(x));
 
 function Indispo({ s }: { s: Extract<Source<unknown>, { etat: "indisponible" }> }) {
   return <p className="admin-meta-block">Indisponible : {s.raison}</p>;

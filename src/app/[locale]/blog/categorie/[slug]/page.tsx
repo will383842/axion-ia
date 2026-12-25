@@ -52,6 +52,8 @@ interface CategoryItem {
   readonly route: "blog" | "actualites" | "guides";
   readonly featuredImage: string | null;
   readonly featuredImageAlt: string | null;
+  readonly photographerName?: string | null;
+  readonly photographerUrl?: string | null;
 }
 
 export async function generateStaticParams() {
@@ -275,8 +277,8 @@ export default async function BlogCategoryPage({ params }: Props) {
                   : `These articles extend the ${label} service`}
               </strong>
               {isFr
-                ? " : des cas d'usage concrets, testés en mission. Vous validez chaque étape."
-                : ": concrete use cases, tested in the field. You validate every step."}
+                ? " : des cas d'usage concrets, testés en mission."
+                : ": concrete use cases, tested in the field."}
             </p>
             <Link
               href={activityCta.href as never}
@@ -306,6 +308,8 @@ export default async function BlogCategoryPage({ params }: Props) {
                   author={featured.author}
                   imageUrl={featured.featuredImage}
                   imageAlt={featured.featuredImageAlt}
+                  photographerName={featured.photographerName ?? null}
+                  photographerUrl={featured.photographerUrl ?? null}
                   locale={loc}
                   priority
                   featured
@@ -336,6 +340,8 @@ export default async function BlogCategoryPage({ params }: Props) {
                   route: p.route,
                   featuredImage: p.featuredImage,
                   featuredImageAlt: p.featuredImageAlt,
+                  photographerName: p.photographerName ?? null,
+                  photographerUrl: p.photographerUrl ?? null,
                 }))}
               />
             ) : (

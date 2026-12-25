@@ -1,9 +1,19 @@
 import type { Metadata } from "next";
+import { sansDateDeCreation } from "@/lib/identite-sans-date-creation";
 import { routing, type Locale } from "@/i18n/routing";
 import { env } from "@/env";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { buildServiceAreasServed } from "@/lib/service-coverage";
-import { FOUNDER, FOUNDER_PERSON_ID, founderUrl, BRAND, CONTACT_PUBLIC } from "@/lib/brand";
+import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
+import {
+  FOUNDER,
+  FOUNDER_PERSON_ID,
+  founderUrl,
+  BRAND,
+  CONTACT_PUBLIC,
+  NOM_ENTITE_JSONLD,
+  NOMS_ALTERNATIFS_JSONLD,
+} from "@/lib/brand";
 import {
   DESCRIPTION_ENTITE_EN,
   DESCRIPTION_ENTITE_FR,
@@ -14,6 +24,14 @@ import { buildOrganizationSameAs } from "@/lib/seo/wikidata-sameas";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { EDITORIAL_BASELINE_ISO, dateModifiedDeChemin } from "@/lib/seo/fraicheur";
 import { getPageImages, getRepresentativePageImage } from "@/lib/seo/page-images";
+import { noeudImageDePartage, type ImageDePartage } from "@/lib/seo/image-de-partage";
+// Titre de la page `/faq/par-thematique` : le même que celui de ses métadonnées (fichier lu seulement).
+// eslint-disable-next-line no-restricted-imports -- une seule source pour ce titre ; dossier non modifiable ici.
+import { THEMATIQUES } from "@/app/[locale]/faq/_v2027/contenu-2027";
+import { creditImageUnsplash, estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
+import { URL_LICENCE_UNSPLASH_SITE } from "@/lib/licence-images";
+import { estFichierFaitParIa } from "@/content/galerie/images-ia";
+import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { buildLocalBusinessSameAsFR } from "@/lib/seo/local-citations";
 
 // SITE_URL vit désormais dans `@/lib/site-url`, un module tier-0 sans autre
@@ -28,7 +46,7 @@ import { buildLocalBusinessSameAsFR } from "@/lib/seo/local-citations";
 import { SITE_URL } from "@/lib/site-url";
 import { OG_IMAGE_LARGEUR, OG_IMAGE_HAUTEUR } from "@/lib/og-format";
 import { surchargeOgPour } from "@/server/seo/og-overrides";
-import { IMAGES_VERSION } from "@/lib/images/cache";
+import { VERSION_CARTES_PAGE } from "@/lib/images/cache";
 import { PRIX_PUBLICS_AFFICHES } from "@/content/pricing";
 import { buildOffresOrganisation } from "@/lib/seo/organisation-offres";
 export { SITE_URL };
@@ -277,6 +295,13 @@ function resolveLocalizedPath(path: string, locale: Locale): string {
 export const META_DESCRIPTION_MAX = 158;
 
 /**
+ * Plafond de la méta-description d'un ARTICLE DE BLOG (`/blog/<slug>`, `ogType: "article"`).
+ * La porte qualité accepte 110 à 160 caractères ; le rendu doit donc servir ces textes
+ * INTACTS. Les autres pages gardent `META_DESCRIPTION_MAX`.
+ */
+export const META_DESCRIPTION_ARTICLE_MAX = 160;
+
+/**
  * Borne une meta description à 158 caractères (anti-troncature SERP Google).
  * Coupe au dernier mot complet sous la limite + ellipse. Perfection 2026 :
  * démontre un contrôle éditorial et évite les « … » imposés par le moteur.
@@ -366,7 +391,7 @@ export function ensureArticleMetaDescription(
   const candidates = [md, (fallbacks.excerpt ?? "").trim(), (fallbacks.directAnswer ?? "").trim()];
   const acceptable = candidates.find((c) => c.length >= META_DESCRIPTION_MIN);
   const best = acceptable ?? candidates.reduce((a, b) => (b.length > a.length ? b : a), "");
-  return best ? truncateMetaDescription(best) : md;
+  return best ? truncateMetaDescription(best, META_DESCRIPTION_ARTICLE_MAX) : md;
 }
 
 /**
@@ -506,11 +531,16 @@ export async function buildProductMetadata({
   const enNorm = normalizePath(en);
   const pathNorm = normalizePath(path);
   // Perfection 2026 — description bornée 158 car (SERP/OG/Twitter cohérents).
-  const metaDescription = truncateMetaDescription(description);
+  // Articles de blog seulement : plafond 160 (méta acceptée par la porte, servie intacte).
+  const plafondDescription =
+    ogType === "article" && /^\/blog\/[^/]+$/.test(path)
+      ? META_DESCRIPTION_ARTICLE_MAX
+      : META_DESCRIPTION_MAX;
+  const metaDescription = truncateMetaDescription(description, plafondDescription);
   // Description de l'APERÇU. Bornée elle aussi : une surcharge trop longue
   // serait tronquée par les réseaux, autant le faire proprement chez nous.
   const ogDescriptionEffective = surcharge?.ogDescription?.trim()
-    ? truncateMetaDescription(surcharge.ogDescription.trim())
+    ? truncateMetaDescription(surcharge.ogDescription.trim(), plafondDescription)
     : metaDescription;
   const languages: Record<string, string> = {
     fr: `/fr${frNorm}`,
@@ -606,13 +636,13 @@ export async function buildProductMetadata({
 export function urlCarteParDefaut(path: string): string {
   const chemin = (path.split("?")[0] ?? "").split("#")[0] ?? "";
   const propre = chemin.replace(/\/+$/, "");
-  return `${SITE_URL}/api/og/carte/page${propre.startsWith("/") ? propre : ""}?v=${IMAGES_VERSION}`;
+  return `${SITE_URL}/api/og/carte/page${propre.startsWith("/") ? propre : ""}?v=${VERSION_CARTES_PAGE}`;
 }
 
 /**
  * URL de la carte d'aperçu d'une page. Avec `path` (chemin sans locale) : carte du système
- * d'images (`/api/og/carte/page/…`). Sans `path` : ancienne carte dynamique `/api/og` (titre,
- * accent et surtitre facultatifs), gardée pour les URL déjà émises. Source unique du calcul :
+ * d'images (`/api/og/carte/page/…`). Sans `path` : ancienne URL `/api/og`, dont la route ignore
+ * désormais tout paramètre et sert la carte « marque » neutre ; à éviter, toujours passer `path`. Source unique du calcul :
  * `buildProductMetadata` l'appelle, et les pages qui déclarent leur `primaryImageOfPage` en
  * JSON-LD s'en servent pour pointer vers la même image que l'aperçu social.
  */
@@ -1213,6 +1243,22 @@ function buildSiegePostalAddress() {
 }
 
 /**
+ * Adresse postale COMPLÈTE du siège, pour le champ `address` du nœud `#organization`
+ * (décision de Will, 2026-12-20 : le pays seul ne suffisait pas aux moteurs).
+ * Lue dans la SSOT `IDENTITE_LEGALE` ; le complément de domiciliation n'est
+ * volontairement PAS émis. `foundingLocation` reste « pays seulement ».
+ */
+function buildSiegePostalAddressComplete() {
+  return {
+    "@type": "PostalAddress",
+    streetAddress: IDENTITE_LEGALE.rue,
+    postalCode: IDENTITE_LEGALE.codePostal,
+    addressLocality: IDENTITE_LEGALE.ville,
+    addressCountry: "FR",
+  } as const;
+}
+
+/**
  * Étiquette le `PropertyValue.propertyID` de l'identifiant légal d'après la
  * FORME de la valeur, au lieu de la supposer.
  *
@@ -1290,9 +1336,9 @@ export function buildOrganizationJsonLd({
     "@context": "https://schema.org",
     "@id": `${SITE_URL}/#organization`,
     "@type": "Organization",
-    name: BRAND.name,
+    name: NOM_ENTITE_JSONLD,
     legalName: BRAND.legalName,
-    alternateName: [...BRAND.alternateName],
+    alternateName: [...NOMS_ALTERNATIFS_JSONLD],
     url: SITE_URL,
     // Logo carré dédié (Knowledge Panel Google) — cf. `BRAND_LOGO`. Émis en
     // ImageObject `#logo` partagé (audit Knowledge Panel 2026-07-06).
@@ -1335,7 +1381,7 @@ export function buildOrganizationJsonLd({
         ...buildOffresOrganisation(SITE_URL, `${SITE_URL}/#organization`, 2),
       ],
     },
-    foundingDate: "2026",
+    ...(sansDateDeCreation() ? {} : { foundingDate: "2026" }),
     // Lieu de fondation : pays seulement (décision Williams 2026-11-08, cf.
     // `buildSiegePostalAddress`). La visibilité Paris / Île-de-France / toute la
     // France reste portée par `areaServed` + les pages pSEO villes/régions.
@@ -1368,9 +1414,8 @@ export function buildOrganizationJsonLd({
       availableLanguage: ["French"],
       ...(env.COMPANY_PHONE ? { telephone: env.COMPANY_PHONE } : {}),
     },
-    // Adresse : pays seulement (décision Williams 2026-11-08). L'adresse du
-    // siège figure dans les mentions légales, pas dans les données structurées.
-    address: buildSiegePostalAddress(),
+    // Adresse du siège complète (décision Will 2026-12-20), sans complément.
+    address: buildSiegePostalAddressComplete(),
     ...(vatID ? { vatID } : {}),
     ...(registrationNumber
       ? {
@@ -1409,8 +1454,41 @@ export function buildOrganizationJsonLd({
   } as const;
 }
 
+/**
+ * Forme compacte de l'entité, servie par le layout hors accueil et /a-propos (H7b L4) :
+ * même `@id` que la forme complète, que ces deux pages émettent.
+ */
+export function buildOrganizationReferenceJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@id": `${SITE_URL}/#organization`,
+    "@type": "Organization",
+    name: NOM_ENTITE_JSONLD,
+    url: SITE_URL,
+    logo: buildBrandLogoImageObject(),
+    // Des pages citent le fondateur par son seul `@id` (auteur, mention) : il reste défini ici.
+    founder: {
+      "@type": "Person",
+      "@id": FOUNDER_PERSON_ID,
+      name: FOUNDER.fullName,
+      url: founderUrl(),
+    },
+  } as const;
+}
+
 interface WebsiteJsonLdInput {
   locale: Locale;
+}
+
+export function buildWebsiteReferenceJsonLd({ locale }: WebsiteJsonLdInput) {
+  return {
+    "@context": "https://schema.org",
+    "@id": `${SITE_URL}/#website`,
+    "@type": "WebSite",
+    name: NOM_ENTITE_JSONLD,
+    url: `${SITE_URL}/${locale}`,
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  } as const;
 }
 
 // WebSite JSON-LD with SearchAction — pairs with `/recherche` (FR) / `/search`
@@ -1425,10 +1503,10 @@ export function buildWebsiteJsonLd({ locale }: WebsiteJsonLdInput) {
     "@context": "https://schema.org",
     "@id": `${SITE_URL}/#website`,
     "@type": "WebSite",
-    name: BRAND.name,
+    name: NOM_ENTITE_JSONLD,
     // Nom de site Google : « Axion IA », « AxionIA » et le domaine sont reliés au même site
     // (Search Console 28/11/2026 : « axion-ia.com » en position 32,7).
-    alternateName: [...BRAND.alternateName],
+    alternateName: [...NOMS_ALTERNATIFS_JSONLD],
     url: `${SITE_URL}/${locale}`,
     inLanguage: locale,
     description: isFr ? DESCRIPTION_SITE_FR : DESCRIPTION_SITE_EN,
@@ -1645,7 +1723,7 @@ export function buildArticleJsonLd({
 }: ArticleJsonLdInput) {
   const isFr = locale === "fr";
   const url = `${SITE_URL}/${locale}${path}`;
-  const resolvedImage = image ?? `${SITE_URL}/api/og?title=${encodeURIComponent(headline)}`;
+  const resolvedImage = image ?? urlCarteParDefaut(path);
   return {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -1659,9 +1737,8 @@ export function buildArticleJsonLd({
      * L'auteur d'un article signé du fondateur cite l'entité canonique, il ne la
      * redécrit pas. Sans `@id`, chaque article créait un `Person` anonyme de plus :
      * des centaines de nœuds homonymes, aucun ne renforçant la fiche `/fr/equipe/williams`.
-     * Les autres auteurs (personas éditoriales) gardent la forme d'avant — leur identité
-     * est gérée par leurs propres fabriques, et leur poser cet `@id` fusionnerait deux
-     * personnes distinctes.
+     * Les autres auteurs reçoivent l'`@id` de LEUR fiche équipe (P-ia-13), jamais celui du
+     * fondateur : le leur poser fusionnerait deux personnes distinctes.
      */
     author: author
       ? author
@@ -1669,6 +1746,14 @@ export function buildArticleJsonLd({
         ? { "@type": "Person", "@id": FOUNDER_PERSON_ID, name: authorName, url: founderUrl() }
         : {
             "@type": "Person",
+            // P-ia-13 : l'auteur non-fondateur reçoit l'`@id` CANONIQUE de sa fiche équipe
+            // (`/fr/equipe/<slug>#person`, comme `idPersonneHub` et `collaborateur-jsonld`),
+            // jamais celui du fondateur, et le même en FR et en EN : un identifiant par locale
+            // ou par page ferait deux personnes.
+            // Un nom libre (espaces, accents) n'est pas une fiche : pas d'`@id` plutôt qu'un faux.
+            ...(authorSlug && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(authorSlug)
+              ? { "@id": `${SITE_URL}/fr/equipe/${authorSlug}#person` }
+              : {}),
             name: authorName,
             url: `${SITE_URL}/${locale}/${isFr ? "a-propos" : "about"}#${authorSlug}`,
           },
@@ -1838,11 +1923,18 @@ interface LocalBusinessJsonLdInput {
  * appliquées automatiquement par `buildLocalBusinessJsonLd` (cf. commentaire
  * de la fonction) — à passer explicitement.
  */
+// Source : les créneaux de réservation (Calendly, heure de Paris). Si les
+// créneaux changent, changer ici et sur les fiches externes en même temps.
 export const DEFAULT_HEADQUARTERS_OPENING_HOURS = [
   {
     dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
     opens: "09:00",
-    closes: "18:00",
+    closes: "19:00",
+  },
+  {
+    dayOfWeek: ["Saturday"],
+    opens: "09:00",
+    closes: "12:00",
   },
 ] as const;
 
@@ -2552,50 +2644,77 @@ export function buildImageGraphJsonLd({
 }: ImageGraphJsonLdInput) {
   return {
     "@context": "https://schema.org",
-    "@graph": images.map((img) => ({
-      "@type": "ImageObject",
-      "@id": `${SITE_URL}${img.src}#image`,
-      contentUrl: `${SITE_URL}${img.src}`,
-      url: `${SITE_URL}${img.src}`,
-      name: img.name,
-      description: img.alt,
-      ...(typeof img.width === "number" ? { width: img.width } : {}),
-      ...(typeof img.height === "number" ? { height: img.height } : {}),
-      encodingFormat: img.encodingFormat ?? "image/png",
-      representativeOfPage: img.representativeOfPage === true,
-      license,
-      // `/cgu` n'a jamais existé : les 141 ImageObject des pages marketing
-      // pointaient un 404 (audit GEO/AEO 2026-08-14, GEO-016). La page réelle
-      // est `/conditions-generales` (EN : `/terms`), résolue via `routing.pathnames`.
-      acquireLicensePage: `${SITE_URL}/${locale}${resolveLocalizedPath("/conditions-generales", locale)}`,
-      creator: {
+    "@graph": images.map((img) => {
+      // Trois cas de droits. 1. Photo Unsplash (IMAGES-125) : licence et crédit
+      // d'origine, jamais nos droits. 2. Portrait du fondateur : tous droits
+      // réservés, jamais CC BY (mentions légales). 3. Autre image : CC BY 4.0, sauf
+      // image faite par IA : ni licence, ni titulaire, ni « © ».
+      const unsplash = estImageUnsplash(img.src);
+      const reservee = !unsplash && estFichierPhotoDuFondateur(img.src);
+      const faiteParIa = !unsplash && estFichierFaitParIa(img.src);
+      // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
+      // l'Organization globale (`/#organization`) pour fusionner l'entité dans
+      // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
+      const organisation = {
         "@type": "Organization",
-        // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
-        // l'Organization globale (`/#organization`) pour fusionner l'entité dans
-        // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
         "@id": `${SITE_URL}/#organization`,
         name: organizationName,
-      },
-      copyrightHolder: {
-        "@type": "Organization",
-        // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
-        // l'Organization globale (`/#organization`) pour fusionner l'entité dans
-        // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
-        "@id": `${SITE_URL}/#organization`,
-        name: organizationName,
-      },
-      copyrightNotice: `© ${organizationName} 2026 — CC BY 4.0`,
-      // creditText : exigé par Google dès qu'on déclare `license` +
-      // `acquireLicensePage` (rapport « Métadonnées d'image » GSC). Sans lui,
-      // warning « Champ creditText manquant ». Texte d'attribution lisible.
-      creditText: organizationName,
-      // datePublished émis seulement si fourni (audit fraîcheur 2026-06-08 :
-      // retrait du défaut BUILD_DATE qui datait les images de ~28 hubs statiques
-      // au timestamp du build). Les pages galerie DB passent leur vraie date via
-      // un autre builder (image-seo.service.ts) — non affectées.
-      ...(img.datePublished ? { datePublished: img.datePublished } : {}),
-      inLanguage: locale,
-    })),
+      };
+      return {
+        "@type": "ImageObject",
+        "@id": `${SITE_URL}${img.src}#image`,
+        contentUrl: `${SITE_URL}${img.src}`,
+        url: `${SITE_URL}${img.src}`,
+        name: img.name,
+        description: img.alt,
+        ...(typeof img.width === "number" ? { width: img.width } : {}),
+        ...(typeof img.height === "number" ? { height: img.height } : {}),
+        encodingFormat: img.encodingFormat ?? "image/png",
+        representativeOfPage: img.representativeOfPage === true,
+        ...(unsplash
+          ? {
+              license: URL_LICENCE_UNSPLASH_SITE,
+              creditText: creditImageUnsplash(img.src, locale === "fr" ? "fr" : "en"),
+            }
+          : {}),
+        // `/cgu` n'a jamais existé : les 141 ImageObject des pages marketing
+        // pointaient un 404 (audit GEO/AEO 2026-08-14, GEO-016). La page réelle
+        // est `/conditions-generales` (EN : `/terms`), résolue via `routing.pathnames`.
+        ...(unsplash || reservee || faiteParIa
+          ? {}
+          : {
+              license,
+              acquireLicensePage: `${SITE_URL}/${locale}${resolveLocalizedPath("/conditions-generales", locale)}`,
+            }),
+        ...(unsplash
+          ? {}
+          : {
+              creator: organisation,
+              ...(faiteParIa
+                ? {}
+                : {
+                    copyrightHolder: organisation,
+                    copyrightNotice: `© ${organizationName} 2026 — ${
+                      !reservee
+                        ? "CC BY 4.0"
+                        : locale === "fr"
+                          ? "Tous droits réservés"
+                          : "All rights reserved"
+                    }`,
+                  }),
+              // creditText : exigé par Google dès qu'on déclare `license` +
+              // `acquireLicensePage` (rapport « Métadonnées d'image » GSC). Sans lui,
+              // warning « Champ creditText manquant ». Texte d'attribution lisible.
+              creditText: organizationName,
+            }),
+        // datePublished émis seulement si fourni (audit fraîcheur 2026-06-08 :
+        // retrait du défaut BUILD_DATE qui datait les images de ~28 hubs statiques
+        // au timestamp du build). Les pages galerie DB passent leur vraie date via
+        // un autre builder (image-seo.service.ts) — non affectées.
+        ...(img.datePublished ? { datePublished: img.datePublished } : {}),
+        inLanguage: locale,
+      };
+    }),
   } as const;
 }
 
@@ -2626,7 +2745,16 @@ function encodingFormatFromSrc(src: string): string {
  */
 export function buildPageImageGraphJsonLd({ locale, path }: { locale: Locale; path: string }) {
   const images = getPageImages(path);
-  if (images.length === 0) return null;
+  if (images.length === 0) {
+    const partage = locale === "fr" ? imageDePartageParDefaut(path) : null;
+    // Même forme (et même type) qu'avec des images au manifeste, sans les champs de licence.
+    return partage
+      ? ({
+          "@context": "https://schema.org",
+          "@graph": [noeudImageDePartage(partage)],
+        } as unknown as ReturnType<typeof buildImageGraphJsonLd>)
+      : null;
+  }
   return buildImageGraphJsonLd({
     locale,
     images: images.map((im) => ({
@@ -2642,13 +2770,39 @@ export function buildPageImageGraphJsonLd({ locale, path }: { locale: Locale; pa
 }
 
 /**
+ * Pages sans photo au manifeste dont le JSON-LD est construit sans leurs métadonnées : chemin →
+ * titre passé à `buildProductMetadata`. Les autres pages sans photo partent de leurs métadonnées
+ * (`jsonLdImagePrincipaleDePartage`).
+ */
+const TITRES_DE_PARTAGE: Readonly<Record<string, string>> = {
+  "/faq/par-thematique": THEMATIQUES.titreMeta,
+};
+
+/**
+ * L'image `og:image` par défaut d'une de ces pages : même calcul que `buildProductMetadata`.
+ * Limite : une surcharge d'aperçu posée depuis la console (lecture en base) n'est pas suivie ici.
+ */
+function imageDePartageParDefaut(path: string): ImageDePartage | null {
+  const titre = TITRES_DE_PARTAGE[path];
+  if (!titre) return null;
+  return {
+    url: urlOgParDefaut({ title: titre, path }),
+    alt: titre,
+    width: OG_IMAGE_LARGEUR,
+    height: OG_IMAGE_HAUTEUR,
+  };
+}
+
+/**
  * Nœud `primaryImageOfPage` pour un WebPage/CollectionPage : référence l'`@id`
  * de l'ImageObject représentatif de la page (déjà émis par
  * `buildPageImageGraphJsonLd`). Retourne `undefined` si la page n'a pas d'image.
  */
 export function buildPrimaryImageOfPage(path: string): { "@id": string } | undefined {
   const rep = getRepresentativePageImage(path);
-  return rep ? { "@id": `${SITE_URL}${rep.src}#image` } : undefined;
+  if (rep) return { "@id": `${SITE_URL}${rep.src}#image` };
+  const partage = imageDePartageParDefaut(path);
+  return partage ? { "@id": `${partage.url}#image` } : undefined;
 }
 
 interface QAPageJsonLdInput {

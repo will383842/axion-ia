@@ -32,9 +32,10 @@ import Link from "next/link";
 import { auth } from "@/auth";
 import { AdminPageShell, AdminPageHeader, AdminCard, AdminBadge } from "@/components/admin/ui";
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
-import { CATALOGUE, LIBELLE_CATEGORIE } from "@/server/email/apercu/catalogue";
+import { CATALOGUE, LIBELLE_CATEGORIE, etatGabarit } from "@/server/email/apercu/catalogue";
 import { PAYLOAD_EXEMPLE, VARIANTES_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 import { renderEmailTemplate } from "@/lib/email/templates";
+import { lireApercu } from "@/lib/refonte/apercu";
 import { enveloppeExpedition } from "@/lib/email/enveloppe";
 import { extrairePreEntete } from "@/lib/email/apercu-lecteur";
 import { estSuperAdmin } from "@/server/auth/habilitations";
@@ -90,10 +91,14 @@ export default async function ApercuGabaritPage({
   let rendu: { subject: string; html: string; text: string } | null = null;
   let erreur: string | null = null;
   try {
-    const r = await renderEmailTemplate(nom, "fr", {
-      ...PAYLOAD_EXEMPLE,
-      ...(variante !== null ? variantes[variante] : {}),
-    });
+    // Aperçu 2027 : l'interrupteur d'aperçu UNIQUE de la refonte (D6). Éteint, le rendu est celui d'avant.
+    const apercu2027 = await lireApercu();
+    const r = await renderEmailTemplate(
+      nom,
+      "fr",
+      { ...PAYLOAD_EXEMPLE, ...(variante !== null ? variantes[variante] : {}) },
+      { apercu2027 },
+    );
     rendu = { subject: r.subject, html: r.html, text: r.text };
   } catch (e) {
     erreur = e instanceof Error ? e.message : String(e);
@@ -102,7 +107,6 @@ export default async function ApercuGabaritPage({
   // Nature : `enqueueEmail` ne la fixe que par l'option `marketing` de l'appelant ;
   // aucun gabarit ne la porte en propre, donc l'aperçu part du transactionnel.
   const enveloppe = enveloppeExpedition({ marketing: false });
-  const dormant = fiche.source === null;
 
   const aValider = estTexteFormateurAValider(nom, variante ?? undefined);
   const etatsTextes = aValider ? await lireEtatsTextes() : null;
@@ -115,6 +119,7 @@ export default async function ApercuGabaritPage({
   const empreinte = aValider
     ? empreinteDuTexte({ gabarit: nom, ...(variante !== null ? { variante } : {}) })
     : "";
+  const etat = etatGabarit(nom, aValider ? valide : null);
   const peutValider = estSuperAdmin((session.user as { role?: string }).role);
 
   return (
@@ -125,13 +130,17 @@ export default async function ApercuGabaritPage({
         meta={
           <>
             <AdminBadge tone="neutral">{LIBELLE_CATEGORIE[fiche.categorie]}</AdminBadge>
-            {dormant ? (
+            {etat === "en-sommeil" ? (
               <AdminBadge tone="warning" dot>
-                dormant — rien ne l&apos;envoie
+                En sommeil — il ne part pas
+              </AdminBadge>
+            ) : etat === "en-attente-de-validation" ? (
+              <AdminBadge tone="warning" dot>
+                En attente de validation — rien ne part
               </AdminBadge>
             ) : (
               <AdminBadge tone="success" dot>
-                actif
+                Actif
               </AdminBadge>
             )}
           </>

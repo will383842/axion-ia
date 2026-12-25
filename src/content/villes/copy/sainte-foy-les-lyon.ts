@@ -236,7 +236,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit IA à Sainte-Foy-lès-Lyon ?",
-      a: "L'Audit sur place sur site dure 4 heures et est programmé sous 5 à 10 jours ouvrés après validation. Le rapport écrit avec cartographie des tâches automatisables et chiffrage des gains est livré sous 5 jours après la visite.",
+      a: "L'Audit sur place sur site dure 4 heures et est programmé sous 5 à 10 jours ouvrés après validation. Le rapport écrit avec cartographie des tâches automatisables et chiffrage des gains est livré après la visite.",
     },
     {
       q: "Comment Axion-IA.com assure-t-il le RGPD pour un cabinet médical ou la santé à Sainte-Foy-lès-Lyon ?",

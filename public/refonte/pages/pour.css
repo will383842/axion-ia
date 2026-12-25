@@ -1,0 +1,112 @@
+/*
+ * Pages « L'IA pour <public> » (/fr/pour/<public>), refonte 2027 : feuille propre à la famille, servie comme FICHIER
+ * STATIQUE et liée seulement quand un corps v2027 est rendu. S'ajoute à `secteurs.css` (héros, cartes de tâche,
+ * offre, Bras droit, pastilles : mêmes classes `sc-*`). Toutes les règles sont sous `.p27`. Aucun hex, aucun rgba :
+ * jetons de globals.css. Source : bloc « 55-pages-publics » des maquettes (19/12/2026).
+ * Téléphone (≤ 767 px) : `.pc-seul` replie le texte secondaire par clip 1 px (jamais `display:none`), il reste dans la
+ * page pour les lecteurs d'écran et les moteurs.
+ */
+.p27 .pub-ill{margin:0;justify-self:center;width:100%;max-width:560px;background:var(--color-hm-france-haut);border-radius:26px;padding:clamp(8px,1.4vw,16px);box-shadow:var(--shadow-card)}
+.p27 .pub-ill img{display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:18px}
+@media(min-width:900px){.p27 .pub-ill{transform:rotate(1.5deg)}}
+.p27 .pub-intro{font:500 clamp(1.0625rem,1rem + .35vw,1.25rem)/1.5 var(--font-sans);max-width:62ch;margin-top:var(--s-3)}
+.p27 .sc-pg .pub-intro{margin-top:var(--s-3)}
+.p27 .sc-micro{font:600 1rem/1.4 var(--font-sans);margin-top:var(--s-3);opacity:.9}
+.p27 .pub-gains{display:grid;gap:14px;margin-top:var(--s-6);list-style:none;padding:0}
+@media(min-width:768px){.p27 .pub-gains{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.p27 .pub-gains{grid-template-columns:repeat(5,1fr)}}
+.p27 .pub-gains li{background:var(--color-paper);border-radius:22px;padding:20px;border:1px solid var(--color-sand-deep);box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:12px;min-width:0}
+.p27 .pub-gains .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--color-terracotta-soft);color:var(--color-terracotta-deep)}
+.p27 .pub-gains li:nth-child(2) .ic{background:var(--color-pep-or-soft)}
+.p27 .pub-gains li:nth-child(3) .ic{background:var(--color-pep-vert-soft)}
+.p27 .pub-gains li:nth-child(4) .ic{background:var(--color-pep-prune-soft)}
+.p27 .pub-gains li:nth-child(5) .ic{background:var(--color-sand-deep)}
+.p27 .pub-gains .ic svg{width:28px;height:28px}
+.p27 .pub-gains h3{font:800 clamp(1.1875rem,1.05rem + .5vw,1.375rem)/1.15 var(--font-sans);letter-spacing:-.02em;overflow-wrap:anywhere;hyphens:auto}
+.p27 .pub-gains p{font:500 1.0625rem/1.45 var(--font-sans);color:var(--color-fg-soft);margin:0}
+.p27 .pq-ac{fill:var(--color-pep-braise);stroke:none}
+@media(min-width:1000px){.p27 .sc-tk.q6{grid-template-columns:repeat(3,1fr)}}
+.p27 .sc-k.k-f{background:var(--color-pep-mandarine-soft)}
+.p27 .sc-k .gf{font:600 1rem/1.4 var(--font-sans);color:var(--color-fg-soft);margin:0;display:flex;gap:8px;align-items:flex-start}
+.p27 .sc-k .gf svg{width:20px;height:20px;flex:none;margin-top:1px;color:var(--color-terracotta-deep)}
+/* FAQ sur fond mocha, bouton `sc-btn-p`, bandeau `sc-nuit` : règles passées dans `secteurs.css` (feuille commune, une seule fois). */
+.p27 .pub-enj{display:grid;gap:14px;margin-top:var(--s-6);list-style:none;padding:0}
+@media(min-width:900px){.p27 .pub-enj{grid-template-columns:repeat(3,1fr)}}
+.p27 .pub-enj li{background:var(--color-paper);border-radius:22px;padding:22px;border-top:6px solid var(--color-terracotta);box-shadow:var(--shadow-card);min-width:0}
+.p27 .pub-enj h3{font:800 clamp(1.1875rem,1.05rem + .5vw,1.375rem)/1.2 var(--font-sans);letter-spacing:-.02em;margin-bottom:8px}
+.p27 .pub-enj p{font:500 1.0625rem/1.5 var(--font-sans);color:var(--color-fg-soft);margin:0}
+.p27 .pub-jr{display:grid;gap:14px;margin-top:var(--s-6);list-style:none;padding:0}
+@media(min-width:900px){.p27 .pub-jr{grid-template-columns:repeat(3,1fr)}}
+.p27 .pub-jr li{background:var(--color-sand);border-radius:22px;padding:22px;position:relative;min-width:0;display:flex;flex-direction:column;gap:10px}
+.p27 .pub-jr .n{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--color-terracotta);color:var(--color-paper);font:800 1.375rem/1 var(--font-sans)}
+.p27 .pub-jr h3{font:800 clamp(1.1875rem,1.05rem + .5vw,1.375rem)/1.2 var(--font-sans);letter-spacing:-.02em}
+.p27 .pub-jr p{font:500 1.0625rem/1.5 var(--font-sans);margin:0}
+.p27 .pub-jr .vis{display:block;width:100%;max-width:220px;height:auto;margin-top:auto}
+.p27 .sc-of .prix ul{list-style:none;padding:0;margin:var(--s-3) 0 0;display:grid;gap:8px}
+.p27 .sc-of .prix li{display:flex;gap:10px;align-items:flex-start;font:600 1.0625rem/1.4 var(--font-sans);color:var(--color-mocha-fg)}
+.p27 .sc-of .prix li::before{content:"";flex:none;width:18px;height:10px;margin-top:5px;border-left:3px solid var(--color-pep-safran);border-bottom:3px solid var(--color-pep-safran);transform:rotate(-45deg)}
+.p27 .sc-of .reg .per{font:700 1.0625rem/1.4 var(--font-sans);margin:0}
+.p27 .sc-pills .pp-i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--color-terracotta-soft);color:var(--color-terracotta-deep);flex:none}
+.p27 .sc-pills .pp-i svg{width:22px;height:22px}
+@media(min-width:1100px){.p27 .sc-pills .pp-i{width:56px;height:56px}.p27 .sc-pills .pp-i svg{width:26px;height:26px}}
+.p27 .sc-pills{margin-top:var(--s-4)}
+.p27 .pub-liens{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:var(--s-4);list-style:none;padding:0}
+.p27 .pub-liens a{color:inherit;display:inline-flex;align-items:center;min-height:44px;font:700 1.0625rem/1.3 var(--font-sans);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:767px){
+.p27 .pc-seul{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
+.p27 .pub-gains.sc-car li{min-height:0}
+/* Les carrousels défilent : leurs textes cachés (position absolue) doivent rester DANS le défilement, sinon ils élargissent la page entière (débordement horizontal de 1100 px au téléphone). */
+.p27 .sc-car{position:relative}
+.p27 .pub-jr .vis{max-width:160px}
+}
+
+/* Marges : `.p27 .sc-pg ul{margin:0}` (secteurs.css) l'emportait sur les règles `.pub-*` ci-dessus. */
+.p27 .sc-pg .pub-gains,
+.p27 .sc-pg .pub-enj,
+.p27 .sc-pg .pub-jr{margin-top:var(--s-6)}
+.p27 .sc-pg .p27-h{margin-bottom:var(--s-3)}
+/* Héros posé DANS le conteneur de Section (sans enfant .in) : deux colonnes dès 900 px, une seule dessous. */
+.p27 .sc-pg .p27-sec:has(.sc-hero){padding-block:clamp(16px,2vw,40px) clamp(48px,6vw,96px)}
+.p27 .sc-pg .p27-in>.sc-hero{padding-block:0;overflow:visible}
+.p27 .sc-pg .p27-in>.sc-hero .p27-h{margin-block:var(--s-4)}
+@media(min-width:900px){.p27 .sc-pg .p27-in>.sc-hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s-6);align-items:center}}
+
+/* ===== Finition (22/12/2026) : règles propres aux pages « pour » (classes `pub-*` ou héros `.p27-in>.sc-hero`). ===== */
+/* Héros : h1 toujours 4 px au moins au-dessus du h2 du socle, 60 px au plus. Le h1 du socle montait à 80 px : cinq lignes à 1 440 px pour « Fédérations… ». */
+.p27 .sc-pg .p27-in>.sc-hero h1.p27-h{font-size:clamp(2.125rem,1.25rem + 3vw,3.75rem);line-height:1.02;letter-spacing:-.045em;max-width:21ch;overflow-wrap:break-word}
+/* « En bref » : ici un <p> (pas le <details> des secteurs), resté sans règle : 16 px collé au titre. Réglages de la maquette. */
+.p27 .sc-pg p.sc-bref{font:500 clamp(1.0625rem,.98rem + .35vw,1.25rem)/1.5 var(--font-sans);max-width:50ch;margin-top:var(--s-4);text-wrap:pretty}
+.p27 .sc-pg .p27-in>.sc-hero .sc-micro{max-width:60ch;text-wrap:pretty}
+/* Sous 900 px le héros n'est pas une grille : l'image touchait la ligne « Un échange… ». */
+@media(max-width:899px){.p27 .sc-pg .p27-in>.sc-hero .pub-ill{margin-top:var(--s-5)}}
+/* Gains, de 768 à 1 099 px : 3 + 2 cartes qui remplissent la ligne (2 colonnes laissaient la 5e carte seule). */
+@media(min-width:768px) and (max-width:1099px){
+.p27 .sc-pg .pub-gains{grid-template-columns:repeat(6,minmax(0,1fr))}
+.p27 .sc-pg .pub-gains li{grid-column:span 2}
+.p27 .sc-pg .pub-gains li:nth-child(n+4){grid-column:span 3}
+}
+/* FAQ : réglages de la maquette (`sc-qr`) posés sur l'accordéon du socle. */
+.p27 .sc-pg .pub-faq .sc-faq{max-width:900px;margin-top:var(--s-5)}
+.p27 .sc-pg .pub-faq .p27-faq{gap:12px}
+.p27 .sc-pg .pub-faq .p27-faq details{border:0;border-radius:18px;padding:0}
+.p27 .sc-pg .pub-faq .p27-faq summary{list-style:none;gap:14px;min-height:64px;padding:12px 18px;border-radius:18px;font:800 clamp(1.0625rem,.98rem + .4vw,1.25rem)/1.25 var(--font-sans);letter-spacing:-.015em}
+.p27 .sc-pg .pub-faq .p27-faq summary::-webkit-details-marker{display:none}
+.p27 .sc-pg .pub-faq .p27-faq summary::after{content:"+";margin-left:auto;flex:none;font:700 1.75rem/1 var(--font-sans);color:var(--color-terracotta)}
+.p27 .sc-pg .pub-faq .p27-faq details[open]>summary::after{content:"–"}
+.p27 .sc-pg .pub-faq .p27-faq .p27-rep{margin:0;padding:0 18px 18px;font:500 1.0625rem/1.55 var(--font-sans);max-width:62ch}
+.p27 .sc-pg .pub-faq .p27-faq summary:focus-visible{outline:3px solid var(--color-pep-safran);outline-offset:3px}
+@media(max-width:767px){
+.p27 .sc-pg .pub-faq .p27-faq summary{padding:12px 16px}
+.p27 .sc-pg .pub-faq .p27-faq .p27-rep{padding:0 16px 16px}
+}
+@media(min-width:1100px){
+.p27 .sc-pg .pub-faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:var(--s-8);align-items:start}
+.p27 .sc-pg .pub-faq .sc-faq{margin-top:0}
+.p27 .sc-pg .pub-faq .sc-qv{display:block;margin-top:var(--s-5)}
+}
+/* Autres publics au téléphone : les six pastilles passent à la ligne (le défilement horizontal coupait la 4e au bord, sans indice). */
+@media(max-width:767px){.p27 .sc-pg .sc-pills.pub-pills{flex-wrap:wrap;overflow:visible;margin-inline:0;padding:0;scroll-snap-type:none;gap:8px}}
+/* Carrousels au téléphone : « Faites défiler » centré sous les points (à gauche il chevauchait les points à 320 px et paraissait décalé). */
+@media(max-width:767px){@supports (scroll-marker-group:after){.p27 .sc-pg .pub-gains+.m-v,.p27 .sc-pg .sc-tk.q6+.m-v{text-align:center;margin-top:6px}}}
+/* Focus sur fond mocha (héros, Bras droit, FAQ) : la brique sur mocha restait sous 3:1, anneau safran comme dans la maquette. */
+.p27 .sc-pg .p27-sec--mocha :focus-visible{outline-color:var(--color-pep-safran)}

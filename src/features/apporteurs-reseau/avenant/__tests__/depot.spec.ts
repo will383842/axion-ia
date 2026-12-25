@@ -26,7 +26,11 @@ vi.mock("@/lib/prisma", () => {
       apporteurAvenant: {
         findFirst: vi.fn(async ({ where, orderBy }: Arg) => {
           let r = lignes.filter((l) => l.apporteurId === where.apporteurId);
-          if (where.statut) r = r.filter(actif);
+          if (typeof where.statut === "string") r = r.filter((l) => l.statut === where.statut);
+          else if (where.statut) {
+            const dans = (where.statut as { in: string[] }).in;
+            r = r.filter((l) => dans.includes(l.statut));
+          }
           if (orderBy) r = [...r].sort((a, b) => b.numero - a.numero);
           return r[0] ?? null;
         }),
@@ -127,6 +131,28 @@ describe("dépôt des avenants", () => {
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce(null);
     await expect(creerProposition(entree())).rejects.toBeInstanceOf(AvenantErreur);
+  });
+
+  it("deux lignes (n° 1 enregistré, n° 2 en cours) : la ligne en cours est rendue d'abord, quel que soit l'ordre", async () => {
+    const un = await creerProposition(entree());
+    await changerStatut(un.id, "accepte", { preuve: {} });
+    await changerStatut(un.id, "enregistre", { enregistreAt: new Date("2026-12-01T00:00:00Z") });
+    expect((await avenantActif(A))?.id).toBe(un.id);
+    // Posée quand l'interrupteur était allumé (éteint, la proposition d'une seconde ligne est refusée).
+    const deux = {
+      id: "id-deux",
+      apporteurId: A,
+      numero: 2,
+      statut: "propose",
+      enregistreAt: null,
+    } as unknown as (typeof lignes)[number];
+    lignes.push(deux);
+    expect((await avenantActif(A))?.id).toBe(deux.id);
+    lignes.reverse();
+    expect((await avenantActif(A))?.id).toBe(deux.id);
+    // le n° 2 retiré : la ligne enregistrée reprend la main
+    await changerStatut(deux.id, "retire");
+    expect((await avenantActif(A))?.id).toBe(un.id);
   });
 
   it("autorise une nouvelle proposition après un refus, numéro suivant", async () => {

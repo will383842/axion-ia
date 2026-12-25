@@ -1,6 +1,6 @@
 /**
- * « Nous écrire » v2027 : formulaire ET action serveur inchangés (même composant que l'ancienne page), garde des valeurs
- * interdites, aucune phrase d'hébergement non prouvée, JSON-LD sans horaires/anglais/UE, liens sur disque, FAQ visible = FAQPage,
+ * « Nous écrire » v2027 : formulaire court à 3 champs, MÊME action serveur que l'ancienne page (le formulaire complet reste
+ * intact pour ses autres usages), garde des valeurs interdites, aucune phrase d'hébergement non prouvée, JSON-LD sans horaires/anglais/UE, liens sur disque, FAQ visible = FAQPage,
  * interrupteur, aucun JS client nouveau.
  */
 import { readFileSync } from "node:fs";
@@ -19,8 +19,8 @@ import { PREMIER_CONTACT } from "@/content/offre";
 // `@/env` refuse tout accès serveur sous jsdom : pas de numéro public dans ce test.
 vi.mock("@/env", () => ({ env: {} }));
 
-vi.mock("@/components/forms/ContactFormDepuis", () => ({
-  ContactFormDepuis: () => <form data-test="formulaire-reel" />,
+vi.mock("@/components/forms/FormulaireContactCourt", () => ({
+  FormulaireContactCourt: () => <form data-test="formulaire-reel" />,
 }));
 
 import * as contenu from "../contenu-2027";
@@ -32,6 +32,7 @@ const PAGE = resolve(DOSSIER, "../page.tsx");
 const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -77,23 +78,31 @@ describe("rendu", () => {
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])
       .replace(/\s+/g, " ")
       .trim();
-    expect(h1).toBe("Contactez l’ équipe Axion-IA.com");
+    expect(h1).toBe("Écrivez à l’ équipe Axion-IA.com");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="contact"');
     expect(html).toContain('data-test="formulaire-reel"');
     expect(html).toContain("/refonte/pages/contact-recherche.css");
     expect(html).not.toContain("<main");
   });
-  it("le formulaire est celui de l'ancienne page (même import) et la Server Action n'est pas touchée", () => {
-    const ancien = readFileSync(PAGE, "utf8");
-    expect(ancien).toContain(
-      'import { ContactFormDepuis } from "@/components/forms/ContactFormDepuis"',
+  it("le formulaire court réutilise la MÊME Server Action ; l'ancien formulaire reste branché sur ses autres pages", () => {
+    const corps = sansCommentaires(lire("Corps.tsx"));
+    expect(corps).toContain(
+      'import { FormulaireContactCourt } from "@/components/forms/FormulaireContactCourt"',
     );
-    expect(sansCommentaires(lire("Corps.tsx"))).toContain(
-      'import { ContactFormDepuis } from "@/components/forms/ContactFormDepuis"',
+    expect(corps).not.toMatch(/features\/unified-contact|action=|honeypot|siteweb/i);
+    const court = sansCommentaires(
+      readFileSync(
+        resolve(DOSSIER, "../../../../components/forms/FormulaireContactCourt.tsx"),
+        "utf8",
+      ),
     );
-    expect(sansCommentaires(lire("Corps.tsx"))).not.toMatch(
-      /features\/unified-contact|action=|honeypot|siteweb/i,
+    expect(court).toContain("submitUnifiedContactAction");
+    expect(court).toContain("<HoneypotField");
+    expect(court).toContain("useTurnstileToken");
+    // L'ancienne page garde son formulaire complet.
+    expect(readFileSync(PAGE, "utf8")).toContain(
+      'import { ContactFormDepuis } from "@/components/forms/ContactFormDepuis"',
     );
   });
   it("le texte rendu ne porte aucune valeur interdite ; le premier échange est celui d'offre.ts", () => {
@@ -144,5 +153,14 @@ describe("interrupteur", () => {
     expect(src.match(/pageNouvelle\("contact"/g)).toHaveLength(2);
     expect(src).toContain('await import("./_v2027/Corps")');
     expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
+  });
+});
+
+describe("police de la page : pas de glissement du texte au changement de police", () => {
+  it("la source précharge la police des pages v2027 (arrivée par #formulaire : CLS = 0)", () => {
+    const source = readFileSync(resolve(DOSSIER, "Corps.tsx"), "utf8");
+    expect(source).toMatch(/preload\(\s*"\/refonte\/polices\/manrope-latin-var\.woff2"/);
+    expect(source).toContain('as: "font"');
+    expect(source).toContain('crossOrigin: "anonymous"');
   });
 });

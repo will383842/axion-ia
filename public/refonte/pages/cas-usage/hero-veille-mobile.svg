@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 250" width="288" height="250" font-family="Manrope, &quot;Segoe UI&quot;, system-ui, sans-serif"><title>Schéma de la veille</title><desc>Des avis publiés passent par votre veille, réglée sur votre métier, et ressortent en une note, avec un premier avis pour chacun.</desc><rect width="288" height="250" rx="16" fill="#f0e9da"/>
+<g transform="translate(0 12)">
+<text x="30" y="30" font-size="16" font-weight="800" fill="#524b41" text-anchor="middle">Avis</text>
+<g fill="#fff" stroke="#524b41" stroke-width="2"><rect x="10" y="44" width="40" height="48" rx="5"/><rect x="10" y="102" width="40" height="48" rx="5"/><rect x="10" y="160" width="40" height="48" rx="5"/></g>
+<g stroke="#524b41" stroke-width="2.5" stroke-linecap="round"><path d="M18 58h24M18 68h24M18 78h14M18 116h24M18 126h24M18 136h14M18 174h24M18 184h24M18 194h14"/></g>
+<g stroke="#b23f16" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M56 68l24 30M56 126l24-8M56 184l24-56"/><path d="M196 126h-4"/></g>
+<circle cx="112" cy="126" r="36" fill="#b23f16"/><g stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"><circle cx="119" cy="121" r="13"/><path d="M129 131l12 12"/></g>
+<text x="112" y="188" font-size="16" font-weight="800" fill="#8c3010" text-anchor="middle">Veille</text>
+<path d="M152 126h14m-6-6 6 6-6 6" stroke="#b23f16" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="226" y="30" font-size="16" font-weight="800" fill="#524b41" text-anchor="middle">Note</text>
+<rect x="170" y="44" width="112" height="164" rx="8" fill="#fff" stroke="#524b41" stroke-width="2"/>
+<rect x="176" y="54" width="100" height="40" rx="20" fill="#e3f1e8" stroke="#4a8a63" stroke-width="2"/><text x="226" y="79" font-size="16" font-weight="800" fill="#245238" text-anchor="middle">À regarder</text>
+<rect x="176" y="104" width="100" height="40" rx="20" fill="#f0e9da" stroke="#524b41" stroke-width="2"/><text x="226" y="129" font-size="16" font-weight="800" fill="#524b41" text-anchor="middle">À écarter</text>
+<rect x="176" y="154" width="100" height="40" rx="20" fill="#e3f1e8" stroke="#4a8a63" stroke-width="2"/><text x="226" y="179" font-size="16" font-weight="800" fill="#245238" text-anchor="middle">À regarder</text>
+</g>
+</svg>

@@ -11,6 +11,7 @@
  */
 
 import { classifyFailure } from "../recovery/failure-classifier";
+import { RESERVATION_PAR_CONTENU_USD } from "../chaine/journee";
 import type { SujetPlan365 } from "./types";
 
 /**
@@ -30,12 +31,17 @@ export const PREFIXE_INTERROMPU_FIGE = "Interrompu (job figé) : ";
 export const CLE_REMISES_PLAN_365 = "plan365_remises_en_jeu";
 /** Clé `ContentGenConfig` : dernière alerte « sujets reportés » (une par état et par jour). */
 export const CLE_ALERTE_PLAN_365 = "plan365_derniere_alerte";
+/** Préfixe de `errorMessage` des abandons de la chaîne (`terminerJobChaine`) : `chaine_abandon_<code>`. */
+export const PREFIXE_ABANDON_CHAINE = "chaine_abandon_";
+/** Préfixe écrit par la suspension du plan (retour arrière) sur les jobs retirés de la file. */
+export const PREFIXE_SUSPENSION_PLAN = "plan365_suspendu";
 /**
- * Coût estimé d'un article (écriture + relecture) en dollars : un sujet n'est enfilé que si le
- * plafond du jour ET celui du mois laissent au moins cette somme. Constante prudente, pas une
- * mesure : la relever coûte un sujet reporté, l'abaisser coûte un job interrompu en route.
+ * Coût estimé d'un article, en dollars : la MÊME constante que la réservation par contenu de la
+ * chaîne (`RESERVATION_PAR_CONTENU_USD`, 3 $). Un sujet n'est enfilé que si le plafond du jour ET
+ * celui du mois laissent au moins cette somme : le plan ne crée plus un job que la réservation
+ * refuserait au premier appel.
  */
-export const COUT_ARTICLE_ESTIME_USD = 1.5;
+export const COUT_ARTICLE_ESTIME_USD = RESERVATION_PAR_CONTENU_USD;
 
 export type CategorieJobPlan =
   | "plafond"
@@ -49,8 +55,11 @@ export type CategorieJobPlan =
   | "echec_definitif"
   | "ecarte_precontrole"
   | "doublon_avant_ia"
+  | "doublon_page_retiree"
   | "perime_clos"
-  | "annule_a_la_main";
+  | "annule_a_la_main"
+  | "abandon_chaine"
+  | "suspendu";
 
 export interface JobPlanVue {
   readonly id: string;
@@ -59,6 +68,11 @@ export interface JobPlanVue {
   readonly status: string;
   readonly errorMessage: string | null;
   readonly retryCount: number;
+  /**
+   * Page citée par un doublon publié : `false` si elle n'est plus publiée (ni redirigée), `true`
+   * si elle l'est encore, absent si inconnu ou sans repère (jamais repris : échec fermé).
+   */
+  readonly pageCiteePubliee?: boolean;
 }
 
 export interface DiagnosticJobPlan {
@@ -102,6 +116,31 @@ export function diagnostiquerJobPlan(job: JobPlanVue): DiagnosticJobPlan {
       : { reprenable: true, categorie, raison };
 
   if (job.status === "cancelled") {
+    if (msg.startsWith("plan365_doublon_publie") && job.pageCiteePubliee === false) {
+      return reprendre(
+        "doublon_page_retiree",
+        `la page citée n'est plus publiée : ${coupe(msg.replace(/^plan365_/, ""))}`,
+      );
+    }
+    if (msg.startsWith(PREFIXE_SUSPENSION_PLAN)) {
+      return {
+        reprenable: false,
+        categorie: "suspendu",
+        raison: "suspendu à la main (retour arrière du plan) : « Remettre en jeu » le reprend",
+      };
+    }
+    // Abandon de la chaîne : décision terminale (porte, plafond de coût…), pas une annulation
+    // humaine. Le préfixe de remise en jeu éventuel est ignoré (un ancien clic ne le masque pas).
+    const sansRemise = msg.startsWith(PREFIXE_REMISE_EN_JEU)
+      ? msg.slice(PREFIXE_REMISE_EN_JEU.length)
+      : msg;
+    if (sansRemise.startsWith(PREFIXE_ABANDON_CHAINE)) {
+      return {
+        reprenable: false,
+        categorie: "abandon_chaine",
+        raison: `abandonné par la chaîne (${coupe(sansRemise.slice(PREFIXE_ABANDON_CHAINE.length))}) : à retitrer ou écarter, pas à remettre en jeu`,
+      };
+    }
     if (msg.startsWith("plan365_")) {
       return {
         reprenable: false,
@@ -137,6 +176,16 @@ export function diagnostiquerJobPlan(job: JobPlanVue): DiagnosticJobPlan {
   }
 
   // failed
+  const sansRemiseEchec = msg.startsWith(PREFIXE_REMISE_EN_JEU)
+    ? msg.slice(PREFIXE_REMISE_EN_JEU.length)
+    : msg;
+  if (sansRemiseEchec.startsWith(PREFIXE_ABANDON_CHAINE)) {
+    return {
+      reprenable: false,
+      categorie: "abandon_chaine",
+      raison: `abandonné par la chaîne (${coupe(sansRemiseEchec.slice(PREFIXE_ABANDON_CHAINE.length))}) : à retitrer ou écarter, pas à remettre en jeu`,
+    };
+  }
   if (msg.startsWith(PREFIXE_INTERROMPU_FIGE)) {
     return reprendre(
       "interrompu_fige",
@@ -151,6 +200,15 @@ export function diagnostiquerJobPlan(job: JobPlanVue): DiagnosticJobPlan {
       reprenable: false,
       categorie: "essais_epuises",
       raison: coupe(msg.slice(PREFIXE_CLOTURE_BALAYAGE.length)),
+    };
+  }
+  // Avant `MOTIFS_PLAFOND` : un appel trop cher le reste au passage suivant (jour et mois, eux,
+  // se libèrent avec le temps et restent repris).
+  if (/plafond_appel/.test(msg)) {
+    return {
+      reprenable: false,
+      categorie: "echec_definitif",
+      raison: `échec qui se reproduirait à l'identique : ${coupe(msg)}`,
     };
   }
   if (/kill switch/i.test(msg)) {
@@ -196,20 +254,36 @@ export interface BudgetCout {
 export function budgetPermetUnArticle(
   b: BudgetCout | "non_applicable" | null,
   cout: number = COUT_ARTICLE_ESTIME_USD,
-): { readonly ok: true } | { readonly ok: false; readonly raison: string } {
+):
+  | { readonly ok: true }
+  | {
+      readonly ok: false;
+      readonly raison: string;
+      readonly illisible?: true;
+      /** Quel plafond bloque (alerte C33) : le jour, le mois du blog, ou illisible. */
+      readonly cause: "jour" | "mois" | "illisible";
+    } {
   if (b === "non_applicable") return { ok: true };
   if (b === null || !Number.isFinite(b.resteJourUsd) || !Number.isFinite(b.resteMoisUsd)) {
-    return { ok: false, raison: "budget illisible" };
+    return {
+      ok: false,
+      illisible: true,
+      cause: "illisible",
+      raison:
+        "budget illisible : plafonds du jour, du mois ou de la réserve absents, base illisible ou fournisseur désactivé",
+    };
   }
   if (b.resteJourUsd < cout) {
     return {
       ok: false,
+      cause: "jour",
       raison: `plafond du jour : ${Math.max(0, b.resteJourUsd).toFixed(2)} $ restants pour ${cout.toFixed(2)} $ estimés`,
     };
   }
   if (b.resteMoisUsd < cout) {
     return {
       ok: false,
+      cause: "mois",
       raison: `plafond du mois : ${Math.max(0, b.resteMoisUsd).toFixed(2)} $ restants pour ${cout.toFixed(2)} $ estimés`,
     };
   }

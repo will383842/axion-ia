@@ -72,6 +72,8 @@ export function PreuvesFiche({
   chiffres: ReadonlyArray<{ valeur: string; libelle: string; icone?: string }>;
 }) {
   const aDesChiffres = chiffres.length >= 2;
+  // Collaborateur (fiche v2) : « en bref » ; le fondateur garde « en chiffres ».
+  const titreRang = contenu.v2 && !fiche.estDirigeantPrincipal ? "en bref" : "en chiffres";
   const reperes = contenu.v2 ? (
     <RepereCollaborateur
       v2={contenu.v2}
@@ -81,9 +83,11 @@ export function PreuvesFiche({
   ) : null;
   if (preuves.length === 0 && !aDesChiffres && !reperes) return null;
   return (
-    <section className="s fond preuves" data-fond="clair" aria-label={`${fiche.nom} en chiffres`}>
+    <section className="s fond preuves" data-fond="clair" aria-label={`${fiche.nom} ${titreRang}`}>
       <div className="w">
-        <p className="h2 rien">{fiche.nom} en chiffres</p>
+        <p className="h2 rien">
+          {fiche.nom} {titreRang}
+        </p>
         {preuves.length > 0 ? (
           <ul className="pr">
             {preuves.map((p) => {

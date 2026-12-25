@@ -9,9 +9,9 @@ export const MILLAU_COPY: VilleCopy = {
   pitchEn:
     "Millau, dans l'Aveyron, est mondialement connue pour son Viaduc et pour son savoir-faire historique de la ganterie et de la mégisserie du cuir, au pied des grands causses et à deux pas du plateau du Roquefort. Son économie mêle artisanat d'excellence, tourisme de plein air, commerces et services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce bassin pour automatiser leurs tâches administratives et libérer du temps, avec un ROI mesurable.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Millau (12, Aveyron). Nous accompagnons en priorité les TPE puis les PME du bassin millavois : ateliers de ganterie et maroquinerie, acteurs du tourisme et des sports de pleine nature, commerces, hôtellerie-restauration et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Millau (12, Aveyron). Nous accompagnons en priorité les TPE puis les PME du bassin millavois : ateliers de ganterie et maroquinerie, acteurs du tourisme et des sports de pleine nature, commerces, hôtellerie-restauration et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Millau (12, Aveyron). Nous accompagnons en priorité les TPE puis les PME du bassin millavois : ateliers de ganterie et maroquinerie, acteurs du tourisme et des sports de pleine nature, commerces, hôtellerie-restauration et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Millau (12, Aveyron). Nous accompagnons en priorité les TPE puis les PME du bassin millavois : ateliers de ganterie et maroquinerie, acteurs du tourisme et des sports de pleine nature, commerces, hôtellerie-restauration et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Tarifs publics, ROI documenté.",
   seoHook: "ganterie cuir & tourisme causses",
   ecosystemFr:
     "Millau conjugue un patrimoine artisanal rare, la ganterie et la mégisserie du cuir, avec une forte économie touristique portée par le Viaduc, les gorges du Tarn et les sports de pleine nature. Le voisinage du plateau de Roquefort ajoute une dimension agroalimentaire reconnue. Ce tissu de TPE et PME, ateliers de maroquinerie, hôtels, restaurants et commerces, gère beaucoup de saisonnalité, de commandes et de relances : autant de processus que l'IA opérationnelle peut fiabiliser et automatiser.",
@@ -238,7 +238,7 @@ export const MILLAU_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les TPE et PME du tourisme à Millau ?",
-      a: "Oui. Hôtels, restaurants et acteurs des sports de nature autour du Viaduc et des gorges du Tarn sont un public clé. Nous automatisons réservations, réponses aux demandes et relances saisonnières. Les ETI restent marginales pour nous.",
+      a: "Oui. Hôtels, restaurants et acteurs des sports de nature autour du Viaduc et des gorges du Tarn sont un public clé. Nous automatisons réservations, réponses aux demandes et relances saisonnières.",
     },
     {
       q: "Quels services pour les commerces de Millau ?",

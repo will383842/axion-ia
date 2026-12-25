@@ -361,7 +361,7 @@ export const KB_AUDITS: readonly KbFact[] = [
   },
   {
     id: "audit-050",
-    text: "Selon Deloitte (State of AI in the Enterprise 5e édition), les secteurs les plus matures en gouvernance IA en France sont la banque (74 % avec audit formel), la santé (52 %), l'assurance (49 %) et l'industrie (41 %).",
+    text: "La maturité en gouvernance de l'IA varie fortement d'un secteur à l'autre : un audit formel situe l'organisation avant d'étendre les usages.",
     source: "Deloitte — State of AI in the Enterprise 5e éd. 2024",
     sourceUrl:
       "https://www.deloitte.com/global/en/services/consulting/research/state-of-generative-ai-in-enterprise.html",
@@ -372,7 +372,7 @@ export const KB_AUDITS: readonly KbFact[] = [
   // ── Méthodologie Axion-IA & retours terrain ───────────────────────────────
   {
     id: "audit-051",
-    text: "L'audit IA Axion-IA suit une méthodologie en 5 étapes : (1) cadrage périmètre, (2) collecte preuves (interviews + revue documentaire + tests techniques), (3) analyse écarts, (4) restitution priorisée, (5) plan d'action 90 jours.",
+    text: "L'audit IA Axion-IA.com suit une méthodologie en 5 étapes : (1) cadrage périmètre, (2) collecte preuves (interviews + revue documentaire + tests techniques), (3) analyse écarts, (4) restitution priorisée, (5) plan d'action 90 jours.",
     source: "Axion-IA — Méthodologie d'audit IA v2.5",
     sourceUrl: "https://axion-ia.com/audits",
     verifiedAt: "2026-05-22",
@@ -381,7 +381,7 @@ export const KB_AUDITS: readonly KbFact[] = [
   },
   {
     id: "audit-052",
-    text: "Le rapport d'audit Axion-IA livre 4 documents : note de synthèse exécutive 2 pages (CODIR), rapport détaillé 30-60 pages (DSI/Conformité), matrice des risques priorisée, plan d'action 90 jours avec coûts estimés.",
+    text: "Le rapport d'audit Axion-IA.com livre 4 documents : note de synthèse exécutive 2 pages (CODIR), rapport détaillé 30-60 pages (DSI/Conformité), matrice des risques priorisée, plan d'action 90 jours avec coûts estimés.",
     source: "Axion-IA — Livrables audit type",
     sourceUrl: "https://axion-ia.com/audits",
     verifiedAt: "2026-05-22",
@@ -390,7 +390,7 @@ export const KB_AUDITS: readonly KbFact[] = [
   },
   {
     id: "audit-053",
-    text: "Axion-IA pratique l'audit en équipe pluridisciplinaire : un expert technique IA, un juriste RGPD/AI Act et un consultant métier — combinaison nécessaire pour couvrir les 3 dimensions (technique, conformité, opérationnelle).",
+    text: "Axion-IA.com pratique l'audit en équipe pluridisciplinaire : un expert technique IA, un juriste RGPD/AI Act et un consultant métier — combinaison nécessaire pour couvrir les 3 dimensions (technique, conformité, opérationnelle).",
     source: "Axion-IA — Composition équipe audit",
     sourceUrl: "https://axion-ia.com/audits",
     verifiedAt: "2026-05-22",
@@ -400,7 +400,7 @@ export const KB_AUDITS: readonly KbFact[] = [
   {
     id: "audit-054",
     // R7 (08/11/2026) : plus aucun montant au public hors Journée IA — sur devis.
-    text: "Audit IA Axion-IA pour votre organisation (3 cas d'usage, 5 jours) : sur devis, parlons-en lors d'un premier échange gratuit et sans engagement.",
+    text: "Audit IA Axion-IA.com pour votre organisation (3 cas d'usage, 5 jours) : sur devis, parlons-en lors d'un premier échange gratuit et sans engagement.",
     source: "Axion-IA — Offre audit 2026",
     sourceUrl: "https://axion-ia.com/audits",
     verifiedAt: "2026-05-22",

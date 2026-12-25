@@ -30,8 +30,8 @@ export const TRELAZE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Trélazé : diagnostic adapté aux TPE artisans, commerçants et PME du bassin est-angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Trélazé : diagnostic adapté aux TPE artisans, commerçants et PME du bassin est-angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Trélazé : diagnostic adapté aux TPE artisans, commerçants et PME du bassin est-angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Trélazé : diagnostic adapté aux TPE artisans, commerçants et PME du bassin est-angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Trélazé : formations pratiques pour équipes TPE/PME, ateliers métier commerce, artisanat ou services. Vos collaborateurs repartent autonomes sur les outils IA.",

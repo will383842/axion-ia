@@ -77,3 +77,20 @@ describe("recuesAvant : le filtre recueAt < limite", () => {
     ).toBe(true);
   });
 });
+
+describe("réservations lues par le client reçu (transaction)", () => {
+  it("perimetreOccupeParPresentation lit les réservations manquantes avec le client de la transaction", async () => {
+    etat.lignes = [{ ...ligne("r1", "2026-11-05T10:00:00Z") }];
+    const global = prisma.presentationReservation.findMany as unknown as ReturnType<typeof vi.fn>;
+    global.mockClear();
+    const findMany = vi.fn(async () => []);
+    const tx = {
+      presentationEntreprise: prisma.presentationEntreprise,
+      teamMemberDemande: (prisma as never as { teamMemberDemande?: unknown }).teamMemberDemande,
+      presentationReservation: { findMany },
+    };
+    await perimetreOccupeParPresentation(tx as never, P, MAINT);
+    expect(findMany).toHaveBeenCalled();
+    expect(global).not.toHaveBeenCalled();
+  });
+});

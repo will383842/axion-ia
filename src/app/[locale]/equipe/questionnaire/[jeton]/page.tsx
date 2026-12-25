@@ -4,7 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { routing } from "@/i18n/routing";
-import { buttonVariants } from "@/components/ui/button";
+import { CadreLiens2027 } from "@/components/equipe/CadreLiens2027";
 import { ChampsQuestionnaire } from "@/components/equipe/questionnaire/ChampsQuestionnaire";
 import { FormulaireQuestionnaire } from "@/components/equipe/questionnaire/FormulaireQuestionnaire";
 import { envoyerQuestionnaireAction } from "@/server/actions/equipe/questionnaire";
@@ -32,31 +32,43 @@ export default async function QuestionnaireEquipePage({ params }: Props) {
 
   const lecture = await lireInvitation(jeton);
 
+  const ouverte = lecture.etat === "ok" ? lecture : null;
+
+  // Un seul formulaire, monté à la même place que le lien vaille encore ou non : l'envoi consomme le jeton et
+  // redessine cette page, et c'est le formulaire qui garde la confirmation à l'écran (COR-AU11).
   return (
-    <div className="mx-auto w-full max-w-xl px-4 pt-6 pb-12 sm:pt-10">
-      {lecture.etat === "ok" ? (
-        <>
-          <h1 className="text-fg font-serif text-3xl font-semibold">Votre page web</h1>
-          <p className="text-fg-soft mt-2 mb-6 text-sm leading-relaxed">
-            Une dizaine de minutes. Seul votre prénom sera affiché. Votre page est relue avant sa
-            mise en ligne, et rien n&apos;est publié sans votre accord.
-          </p>
-          <FormulaireQuestionnaire
-            action={envoyerQuestionnaireAction}
-            classeBouton={buttonVariants()}
-            messageNeutre={MESSAGE_NEUTRE}
-          >
-            <ChampsQuestionnaire jeton={jeton} questions={lecture.invitation.questions} />
-          </FormulaireQuestionnaire>
-        </>
-      ) : (
-        <div role="alert" className="border-border bg-paper rounded-lg border p-6">
-          <h1 className="text-fg font-serif text-xl font-semibold">
-            Ce lien n&apos;est plus valable.
-          </h1>
-          <p className="text-fg-soft mt-2 text-sm">{MESSAGE_NEUTRE}</p>
-        </div>
-      )}
-    </div>
+    <CadreLiens2027 page="equipe-questionnaire">
+      <div className="eql">
+        <FormulaireQuestionnaire
+          action={envoyerQuestionnaireAction}
+          classeBouton="eql-btn"
+          messageNeutre={MESSAGE_NEUTRE}
+          titre={
+            <h1>
+              Votre <em>page web</em>
+            </h1>
+          }
+          introduction={
+            <p className="eql-intro">
+              Une dizaine de minutes. Seul votre prénom sera affiché. Cette page remplace votre page
+              générique : elle est relue avant sa mise en ligne, et votre photo et vos réponses ne
+              sont publiées qu&apos;avec votre accord.
+            </p>
+          }
+          lienMort={
+            ouverte ? null : (
+              <div role="alert" className="eql-fin eql-mort">
+                <h1>Ce lien n&apos;est plus valable.</h1>
+                <p>{MESSAGE_NEUTRE}</p>
+              </div>
+            )
+          }
+        >
+          {ouverte && (
+            <ChampsQuestionnaire jeton={jeton} questions={ouverte.invitation.questions} />
+          )}
+        </FormulaireQuestionnaire>
+      </div>
+    </CadreLiens2027>
   );
 }

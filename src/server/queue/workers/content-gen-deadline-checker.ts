@@ -47,7 +47,7 @@ async function processJob(): Promise<void> {
       status: { in: ["running", "scheduled"] },
       endDate: { lte: now },
     },
-    select: { id: true, name: true, recurringSchedule: true },
+    select: { id: true, name: true, recurringSchedule: true, status: true },
   });
 
   if (toStop.length === 0) {
@@ -56,14 +56,17 @@ async function processJob(): Promise<void> {
 
   for (const campaign of toStop) {
     // 1. Passer la campagne en completed
-    await prisma.coverageCampaign.update({
-      where: { id: campaign.id },
+    //    Écriture gardée par le statut lu : une campagne annulée, archivée ou mise en pause entre
+    //    la lecture et ici n'est pas réécrite ; dans ce cas, rien n'est purgé ni journalisé.
+    const { count: campagneArretee } = await prisma.coverageCampaign.updateMany({
+      where: { id: campaign.id, status: campaign.status },
       data: {
         status: "completed",
         completedAt: now,
         completedReason: "deadline_reached",
       },
     });
+    if (campagneArretee === 0) continue;
 
     // 2. Purger les jobs queued BullMQ (best-effort)
     const queuedJobs = await prisma.contentGenJob.findMany({
@@ -74,7 +77,8 @@ async function processJob(): Promise<void> {
     if (queuedJobs.length > 0) {
       // Update DB status
       await prisma.contentGenJob.updateMany({
-        where: { id: { in: queuedJobs.map((j) => j.id) } },
+        // `status: "queued"` : un job parti en génération depuis la lecture n'est pas écrasé.
+        where: { id: { in: queuedJobs.map((j) => j.id) }, status: "queued" },
         data: {
           status: "cancelled",
           errorMessage: `Campagne ${campaign.id} auto-stoppée (deadline_reached)`,

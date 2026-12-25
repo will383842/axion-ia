@@ -36,22 +36,15 @@ const KW_UNIVERSITE: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Conférencier IA reconnu pour vos grandes écoles : cours magistraux et masterclasses",
-      metaTitle: "Conférencier IA grande école France — Axion-IA",
+      h1: "Conférencier IA pour vos grandes écoles : cours magistraux et masterclasses",
+      metaTitle: "Conférencier IA grande école France — Axion-IA.com",
       metaDescription:
-        "Axion-IA intervient en grandes écoles (HEC, ESSEC, Centrale…) : conférences IA, cours magistraux, ateliers pratiques étudiants M1/M2.",
+        "Axion-IA.com propose aux grandes écoles des conférences IA, des cours magistraux et des ateliers pratiques pour étudiants de M1 et M2.",
       h2Variants: [
         "Thématiques de conférence IA pour grandes écoles",
         "Format d'intervention : cours magistral, masterclass, workshop",
-        "Références : écoles et universités où Axion-IA intervient",
+        "Références : écoles et universités où Axion-IA.com intervient",
       ],
-    },
-    variables: {
-      process: "cours magistraux et conférences IA",
-      resultat: "étudiants opérationnels dès la conférence",
-      chiffre: "1",
-      unite: "session",
-      delai: "dès la première intervention",
     },
     urlCible: "/fr/interventions-formations/universite-grande-ecole",
     canonicalParent: "/fr/interventions-formations",
@@ -69,21 +62,14 @@ const KW_UNIVERSITE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Intervenant IA pour masters management et stratégie : cas concrets B2B",
-      metaTitle: "Intervenant IA master management France — Axion-IA",
+      metaTitle: "Intervenant IA master management France — Axion-IA.com",
       metaDescription:
-        "Axion-IA intervient dans les masters management, stratégie et transformation digitale : IA appliquée au business, cas réels, étudiants engagés.",
+        "Axion-IA.com intervient dans les masters management, stratégie et transformation digitale : IA appliquée au business, cas réels, étudiants engagés.",
       h2Variants: [
         "Contenu d'une intervention IA en master management",
         "Adapter le niveau de l'intervention au programme de master",
         "Évaluation et travaux pratiques IA intégrés au cursus",
       ],
-    },
-    variables: {
-      process: "modules IA en master management",
-      resultat: "NPS étudiants > 8/10",
-      chiffre: "8",
-      unite: "/10 NPS",
-      delai: "dès la session",
     },
     urlCible: "/fr/interventions-formations/universite-grande-ecole",
     canonicalParent: "/fr/interventions-formations",
@@ -100,13 +86,13 @@ const KW_UNIVERSITE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Expert IA pour conférences HEC, Sciences Po, Centrale et autres grandes écoles",
-      metaTitle: "Expert IA HEC Sciences Po conférence — Axion-IA",
+      metaTitle: "Expert IA HEC Sciences Po conférence — Axion-IA.com",
       metaDescription:
-        "Axion-IA propose des experts IA reconnus pour conférences et cours dans les grandes écoles françaises. Créneaux disponibles, formats adaptables.",
+        "Axion-IA.com propose des intervenants IA pour les conférences et cours des grandes écoles françaises, avec des formats adaptables.",
       h2Variants: [
-        "Profil de l'expert IA Axion-IA pour les grandes écoles",
+        "Profil de l'expert IA Axion-IA.com pour les grandes écoles",
         "Disponibilités et tarifs conférencier IA grande école",
-        "Retours des grandes écoles ayant accueilli Axion-IA",
+        "Ce qu'une grande école peut attendre d'une conférence IA",
       ],
     },
     urlCible: "/fr/interventions-formations/universite-grande-ecole",
@@ -126,9 +112,9 @@ const KW_UNIVERSITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Intégrer un module IA dans votre programme ingénieur : contenu, pédagogie et certification",
-      metaTitle: "Module IA programme ingénieur grande école — Axion-IA",
+      metaTitle: "Module IA programme ingénieur grande école — Axion-IA.com",
       metaDescription:
-        "Playbook complet pour intégrer l'IA dans les programmes ingénieur : contenu, ateliers pratiques, évaluation, accréditation. Par Axion-IA.",
+        "Playbook complet pour intégrer l'IA dans les programmes ingénieur : contenu, ateliers pratiques, évaluation, accréditation. Par Axion-IA.com.",
       h2Variants: [
         "Architecture d'un module IA pour élèves ingénieurs",
         "Cas pratiques IA adaptés aux spécialités ingénieur",
@@ -150,9 +136,9 @@ const KW_UNIVERSITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Ateliers pratiques IA pour étudiants de grandes écoles : de la théorie à l'opérationnel",
-      metaTitle: "Atelier pratique IA étudiants grande école — Axion-IA",
+      metaTitle: "Atelier pratique IA étudiants grande école — Axion-IA.com",
       metaDescription:
-        "Ateliers hands-on IA pour étudiants M1/M2 et ingénieurs : prompting, agents IA, automatisation. Cas réels, 100 % pratique. Par Axion-IA.",
+        "Ateliers hands-on IA pour étudiants M1/M2 et ingénieurs : prompting, agents IA, automatisation. Cas réels, 100 % pratique. Par Axion-IA.com.",
       h2Variants: [
         "Déroulé d'un atelier IA pratique pour étudiants",
         "Prérequis et niveaux adaptés : débutant à avancé",
@@ -173,14 +159,14 @@ const KW_UNIVERSITE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Partenariat académique avec un cabinet IA B2B : co-construction de modules et recherche appliquée",
-      metaTitle: "Partenariat académique cabinet IA France — Axion-IA",
+      h1: "Partenariat académique avec un spécialiste IA B2B : co-construction de modules et recherche appliquée",
+      metaTitle: "Partenariat académique spécialiste IA France — Axion-IA.com",
       metaDescription:
-        "Axion-IA noue des partenariats académiques avec les grandes écoles : co-design de modules IA, chaires, projets de recherche appliquée.",
+        "Axion-IA.com propose des partenariats académiques aux grandes écoles : co-design de modules IA, chaires, projets de recherche appliquée.",
       h2Variants: [
-        "Formes de partenariat académique avec Axion-IA",
+        "Formes de partenariat académique avec Axion-IA.com",
         "Chaire IA : co-animation et visibilité pour votre école",
-        "Projets de recherche appliquée IA en partenariat école-cabinet",
+        "Projets de recherche appliquée IA entre école et entreprise",
       ],
     },
     urlCible: "/fr/partenaires/academique",
@@ -199,7 +185,7 @@ const KW_UNIVERSITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment intégrer l'IA dans un programme MBA ou grande école ? Guide pratique",
-      metaTitle: "Comment intégrer l'IA dans un programme MBA ? — Axion-IA",
+      metaTitle: "Comment intégrer l'IA dans un programme MBA ? — Axion-IA.com",
       metaDescription:
         "Contenu, format, certification, partenaires : le guide complet pour intégrer l'IA dans un programme MBA ou grande école en France.",
       h2Variants: [
@@ -224,9 +210,9 @@ const KW_UNIVERSITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Quelle certification IA proposer aux étudiants de grandes écoles en 2026 ?",
-      metaTitle: "Certification IA étudiants grandes écoles — Axion-IA",
+      metaTitle: "Certification IA étudiants grandes écoles — Axion-IA.com",
       metaDescription:
-        "Certifications IA reconnues par les employeurs, formats blended, reconnaissance RNCP : le guide des directeurs pédagogie par Axion-IA.",
+        "Certifications IA reconnues par les employeurs, formats blended, reconnaissance RNCP : le guide des directeurs pédagogie par Axion-IA.com.",
       h2Variants: [
         "Les certifications IA les plus reconnues par les recruteurs",
         "Format et durée des certifications IA pour étudiants",
@@ -250,9 +236,9 @@ const KW_UNIVERSITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'IA comme différenciateur de votre programme grande école : attirer les meilleurs profils",
-      metaTitle: "Différenciateur IA programme grande école — Axion-IA",
+      metaTitle: "Différenciateur IA programme grande école — Axion-IA.com",
       metaDescription:
-        "Un module IA certifiant accroît l'attractivité de votre programme et sa reconnaissance employeurs. Retours d'expérience et benchmark Axion-IA.",
+        "Un module IA peut renforcer l'attractivité de votre programme et intéresser les employeurs. Repères par Axion-IA.com.",
       h2Variants: [
         "IA et classements des grandes écoles : l'impact sur le ranking",
         "Ce qu'attendent les étudiants et les recruteurs d'un programme IA",
@@ -274,26 +260,19 @@ const KW_UNIVERSITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Coaching IA pour directeurs pédagogie de grandes écoles : définir sa stratégie IA en 4 séances",
-      metaTitle: "Coaching IA directeur pédagogie grande école — Axion-IA",
+      metaTitle: "Coaching IA directeur pédagogie grande école — Axion-IA.com",
       metaDescription:
-        "Coaching 1-to-1 pour directeurs pédagogie et DRH de grandes écoles : stratégie IA, sélection partenaires, plan de déploiement. 990 € / 4 séances.",
+        "Coaching 1-to-1 pour directeurs pédagogiques et DRH de grandes écoles : stratégie IA, choix des partenaires, plan de déploiement.",
       h2Variants: [
         "Programme de coaching IA directeurs pédagogie",
         "Résultats attendus après 4 séances de coaching IA",
         "Différence coaching IA vs formation collective pour dirigeants",
       ],
     },
-    variables: {
-      process: "stratégie IA programme pédagogique",
-      resultat: "plan IA programme finalisé en 4 séances",
-      chiffre: "4",
-      unite: "séances",
-      delai: "en 1 mois",
-    },
     urlCible: "/fr/coaching-1-to-1",
     canonicalParent: "/fr/coaching-1-to-1",
     source: "manuel",
-    note: "prix explicite 990€ / 4 séances ; différenciateur fort",
+    note: "différenciateur fort ; aucun prix dans le contenu (sur devis)",
   },
 ];
 
@@ -319,21 +298,14 @@ const KW_COLLECTIVITE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Former les agents municipaux à l'IA : programme sur mesure conforme RGPD et AI Act",
-      metaTitle: "Formation IA agents publics mairie — Axion-IA France",
+      metaTitle: "Formation IA agents publics mairie — Axion-IA.com France",
       metaDescription:
-        "Axion-IA forme les agents de mairie et collectivités à l'IA : usages pratiques, conformité RGPD/AI Act, non-discrimination. Présentiel 1 journée.",
+        "Axion-IA.com forme les agents de mairie et collectivités à l'IA : usages pratiques, conformité RGPD/AI Act, non-discrimination. Présentiel 1 journée.",
       h2Variants: [
         "Programme de formation IA agents municipaux — contenu détaillé",
         "IA et fonctionnaires : ce qui est autorisé, ce qui est interdit",
         "Financement formation IA agents publics : CNFPT et FIF-PL",
       ],
-    },
-    variables: {
-      process: "montée en compétence IA agents publics",
-      resultat: "agents opérationnels dès J+1",
-      chiffre: "1",
-      unite: "jour",
-      delai: "dès la formation",
     },
     urlCible: "/fr/interventions-formations/collectivites",
     canonicalParent: "/fr/interventions-formations",
@@ -351,21 +323,14 @@ const KW_COLLECTIVITE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Audit IA collectivité territoriale : cartographier vos usages et vos obligations légales",
-      metaTitle: "Audit IA collectivité territoriale France — Axion-IA",
+      metaTitle: "Audit IA collectivité territoriale France — Axion-IA.com",
       metaDescription:
-        "Axion-IA audite les processus IA de votre collectivité : conformité AI Act/RGPD, potentiel d'automatisation, feuille de route. Rapport en 48 h.",
+        "Axion-IA.com audite les processus IA de votre collectivité : conformité AI Act et RGPD, potentiel d'automatisation, feuille de route.",
       h2Variants: [
-        "Déroulé de l'audit IA collectivité en 48 h",
+        "Déroulé de l'audit IA collectivité",
         "Ce que l'audit IA identifie dans une mairie ou un EPCI",
         "Rapport d'audit IA collectivité : ce que vous recevez",
       ],
-    },
-    variables: {
-      process: "audit IA et conformité collectivité",
-      resultat: "feuille de route IA conforme en 48 h",
-      chiffre: "48",
-      unite: "heures",
-      delai: "en 48 h",
     },
     urlCible: "/fr/audit/collectivite",
     canonicalParent: "/fr/audit",
@@ -382,9 +347,9 @@ const KW_COLLECTIVITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Déployer l'IA dans votre mairie ou EPCI en conformité avec l'AI Act : guide pratique",
-      metaTitle: "Déployer IA conforme AI Act mairie EPCI — Axion-IA",
+      metaTitle: "Déployer IA conforme AI Act mairie EPCI — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les mairies et EPCI dans le déploiement d'une IA conforme AI Act : registre, évaluation impact, droits citoyens, formation agents.",
+        "Axion-IA.com accompagne les mairies et EPCI dans le déploiement d'une IA conforme AI Act : registre, évaluation impact, droits citoyens, formation agents.",
       h2Variants: [
         "Étapes du déploiement IA conforme dans une collectivité",
         "Registre des systèmes IA obligatoire pour les collectivités",
@@ -408,9 +373,9 @@ const KW_COLLECTIVITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'IA dans l'administration communale française : état des lieux et cas d'usage 2026",
-      metaTitle: "IA administration communale France 2026 — Axion-IA",
+      metaTitle: "IA administration communale France 2026 — Axion-IA.com",
       metaDescription:
-        "Panorama de l'IA dans les communes françaises : chatbot citoyen, back-office automatisé, conformité réglementaire. Guide complet par Axion-IA.",
+        "Panorama de l'IA dans les communes françaises : chatbot citoyen, back-office automatisé, conformité réglementaire. Guide complet par Axion-IA.com.",
       h2Variants: [
         "Quelles collectivités françaises utilisent déjà l'IA ?",
         "IA et relations citoyen : ce qui fonctionne vraiment",
@@ -432,21 +397,14 @@ const KW_COLLECTIVITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser le back-office municipal avec l'IA : zéro saisie redondante, plus de service",
-      metaTitle: "Automatiser back-office mairie IA — Axion-IA France",
+      metaTitle: "Automatiser back-office mairie IA — Axion-IA.com France",
       metaDescription:
-        "Demandes citoyens, courriers administratifs, gestion documents : l'IA réduit de 40 % les saisies manuelles en mairie. Déployé par Axion-IA.",
+        "Demandes citoyennes, courriers, documents : l'IA allège les saisies manuelles en mairie. Déployé par Axion-IA.com.",
       h2Variants: [
         "Processus back-office municipaux automatisables avec l'IA",
-        "Chatbot citoyen : répondre aux demandes 24h/24 sans ressource",
+        "Chatbot citoyen : répondre aux demandes à toute heure",
         "RGPD et AI Act dans l'automatisation back-office mairie",
       ],
-    },
-    variables: {
-      process: "back-office administratif municipal",
-      resultat: "-40 % saisies manuelles agents",
-      chiffre: "40",
-      unite: "%",
-      delai: "en 6 semaines",
     },
     urlCible: "/fr/secteurs/administration-publique",
     canonicalParent: "/fr/secteurs/administration-publique",
@@ -463,20 +421,13 @@ const KW_COLLECTIVITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation agents municipaux à l'intelligence artificielle : programme adapté au secteur public",
-      metaTitle: "Formation agents municipaux IA — Axion-IA France",
+      metaTitle: "Formation agents municipaux IA — Axion-IA.com France",
       metaDescription:
         "Programme de formation IA adapté aux agents municipaux et territoriaux : usages concrets, conformité légale, accompagnement. 1 à 2 jours.",
       h2Variants: [
         "Contenu de la formation IA agents municipaux",
         "IA et service public : ce qui est permis, ce qui est interdit",
       ],
-    },
-    variables: {
-      process: "formation IA agents territoriaux",
-      resultat: "100 % des agents formés opérationnels",
-      chiffre: "100",
-      unite: "% opérationnels",
-      delai: "dès la formation",
     },
     urlCible: "/fr/interventions-formations/collectivites",
     canonicalParent: "/fr/interventions-formations",
@@ -494,13 +445,13 @@ const KW_COLLECTIVITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment les mairies peuvent-elles utiliser l'IA en conformité avec la loi ? Guide 2026",
-      metaTitle: "Comment les mairies peuvent utiliser l'IA ? — Axion-IA",
+      metaTitle: "Comment les mairies peuvent utiliser l'IA ? — Axion-IA.com",
       metaDescription:
-        "Services citoyens, back-office, RH, conformité : les 6 usages IA autorisés pour les mairies et collectivités en 2026. Guide complet Axion-IA.",
+        "Services citoyens, back-office, RH, conformité : les 6 usages IA autorisés pour les mairies et collectivités en 2026. Guide complet Axion-IA.com.",
       h2Variants: [
         "Usages IA autorisés pour une mairie en 2026",
         "Quelles obligations légales AI Act pour les collectivités ?",
-        "Budget IA mairie : de 5 000 € à 50 000 € selon taille",
+        "Budget IA en mairie : ce qui le fait varier selon la taille",
       ],
     },
     urlCible: "/fr/secteurs/administration-publique",
@@ -519,9 +470,9 @@ const KW_COLLECTIVITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Quelles sont les obligations AI Act 2026 pour les collectivités territoriales ?",
-      metaTitle: "Obligations AI Act collectivités 2026 — Axion-IA",
+      metaTitle: "Obligations AI Act collectivités 2026 — Axion-IA.com",
       metaDescription:
-        "Registre IA, évaluation impact, droits citoyens, formation agents : les obligations AI Act 2026 pour les collectivités décryptées par Axion-IA.",
+        "Registre IA, évaluation impact, droits citoyens, formation agents : les obligations AI Act 2026 pour les collectivités décryptées par Axion-IA.com.",
       h2Variants: [
         "Calendrier des obligations AI Act pour les collectivités",
         "Registre des systèmes IA : ce que les collectivités doivent documenter",
@@ -545,21 +496,14 @@ const KW_COLLECTIVITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Réduire les délais de traitement administratif en collectivité grâce à l'IA",
-      metaTitle: "Réduire délais traitement collectivité IA — Axion-IA",
+      metaTitle: "Réduire délais traitement collectivité IA — Axion-IA.com",
       metaDescription:
-        "Comment l'IA réduit de 30 % les délais de traitement des demandes citoyens dans les collectivités. Benchmarks et calculateur ROI Axion-IA.",
+        "Comment l'IA peut raccourcir le traitement des demandes citoyennes dans les collectivités. Guide et simulateur ROI Axion-IA.com.",
       h2Variants: [
         "Délais de traitement administratif avant et après IA",
         "Calculateur ROI IA collectivité : estimez vos gains en 2 min",
         "Qualité de service citoyen et IA : NPS mesuré",
       ],
-    },
-    variables: {
-      process: "traitement demandes citoyens et back-office",
-      resultat: "-30 % délais de traitement",
-      chiffre: "30",
-      unite: "%",
-      delai: "en 3 mois",
     },
     urlCible: "/fr/secteurs/administration-publique",
     canonicalParent: "/fr/secteurs/administration-publique",
@@ -576,21 +520,14 @@ const KW_COLLECTIVITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Améliorer le service citoyen de votre mairie avec l'IA sans recruter",
-      metaTitle: "Améliorer service citoyen mairie IA — Axion-IA France",
+      metaTitle: "Améliorer service citoyen mairie IA — Axion-IA.com France",
       metaDescription:
-        "Chatbot citoyen, traitement automatique des demandes, réponses 24h/24 : comment l'IA améliore la relation citoyen sans coût de recrutement.",
+        "Chatbot citoyen et traitement automatisé des demandes à toute heure : comment l'IA peut améliorer la relation avec les habitants.",
       h2Variants: [
         "Chatbot citoyen mairie : ce qu'il répond en automatique",
         "Satisfaction citoyen et IA : mesurer l'impact",
         "Budget et délai pour déployer un chatbot citoyen IA",
       ],
-    },
-    variables: {
-      process: "service relation citoyen",
-      resultat: "+40 % satisfaction citoyen sans recrutement",
-      chiffre: "40",
-      unite: "%",
-      delai: "en 6 semaines",
     },
     urlCible: "/fr/secteurs/administration-publique",
     canonicalParent: "/fr/secteurs/administration-publique",

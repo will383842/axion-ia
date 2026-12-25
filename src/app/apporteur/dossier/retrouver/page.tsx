@@ -7,6 +7,7 @@
 
 import type { Metadata } from "next";
 
+import { pageNouvelle } from "@/lib/refonte/choix";
 import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 
 import { EcranAcces } from "../[id]/[jeton]/_v10/acces/EcranAcces";
@@ -16,10 +17,19 @@ import { Coquille } from "../[id]/[jeton]/Coquille";
 
 import { FormulaireRetrouver } from "./FormulaireRetrouver";
 
-export const metadata: Metadata = {
+const metadataActuelle: Metadata = {
   title: { absolute: "Retrouver mon espace d'apporteur — Axion-IA.com" },
   robots: { index: false, follow: false },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  // Refonte 2027 : titre de la nouvelle porte seulement si la clé vaut « nouvelle » ou en aperçu admin (toujours `noindex`).
+  if (await pageNouvelle("porte-apporteur", "fr")) {
+    const { TITRE_META } = await import("./_v2027/contenu-2027");
+    return { title: { absolute: TITRE_META }, robots: { index: false, follow: false } };
+  }
+  return metadataActuelle;
+}
 
 export default async function RetrouverMonEspacePage({
   searchParams,
@@ -27,6 +37,11 @@ export default async function RetrouverMonEspacePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const deconnecte = (await searchParams).deconnecte === "1";
+  // Refonte 2027 : nouvelle porte derrière la clé « porte-apporteur » (éteinte = page actuelle, inchangée).
+  if (await pageNouvelle("porte-apporteur", "fr")) {
+    const { PorteApporteur2027 } = await import("./_v2027/PorteApporteur");
+    return <PorteApporteur2027 deconnecte={deconnecte} />;
+  }
   if (espaceV10Actif()) {
     const t = TEXTES_ACCES.retrouver;
     return (

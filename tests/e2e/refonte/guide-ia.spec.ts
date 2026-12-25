@@ -2,7 +2,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test, expect, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+  pageAllumee,
+  robotsAttendu,
+  exigerForme,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -38,16 +47,31 @@ async function servirFeuillesRefonte(page: Page): Promise<void> {
 const FEUILLE = "/refonte/pages/guide-ia.css";
 
 test.describe("Guide IA entreprise v2027, aperçu éteint", () => {
-  test("le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte", async ({
-    page,
-  }) => {
-    const r = await page.goto("/fr/guide-ia");
-    expect(r?.ok()).toBe(true);
-    const html = await page.content();
-    expect(html).not.toContain('data-refonte="2027"');
-    expect(html).not.toContain(FEUILLE);
-    expect(html).not.toContain("/refonte/socle-2027.css");
-  });
+  test(
+    pageAllumee("guide-ia")
+      ? "le public reçoit la nouvelle page : marqueur, feuille, index,follow"
+      : "le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte",
+    async ({ page }) => {
+      const r = await page.goto("/fr/guide-ia");
+      expect(r?.ok()).toBe(true);
+      const html = await page.content();
+      if (pageAllumee("guide-ia")) {
+        expect(html).toContain('data-refonte="2027"');
+        expect(html).toContain('data-page="guide-ia"');
+        expect(html).toContain(FEUILLE);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          robotsAttendu("guide-ia"),
+        );
+      } else {
+        expect(html).not.toContain('data-refonte="2027"');
+        expect(html).not.toContain(FEUILLE);
+        // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+        expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+        expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
+      }
+    },
+  );
 });
 
 test.describe("Guide IA entreprise v2027, aperçu allumé", () => {
@@ -62,7 +86,7 @@ test.describe("Guide IA entreprise v2027, aperçu allumé", () => {
   ] as const;
 
   for (const t of TAILLES) {
-    test(`${t.nom} : H1, noindex, 0 erreur console, axe, pas de débordement, texte ≥ 16 px, images sans déformation`, async ({
+    test(`${t.nom} : H1, robots, 0 erreur console, axe, pas de débordement, texte ≥ 16 px, images sans déformation`, async ({
       page,
     }) => {
       const erreurs: string[] = [];
@@ -81,67 +105,26 @@ test.describe("Guide IA entreprise v2027, aperçu allumé", () => {
       await expect(page.locator('[data-refonte="2027"][data-page="guide-ia"]')).toHaveCount(1);
       await expect(page.locator("h1")).toHaveCount(1);
       await expect(page.locator("h1")).toContainText("Guide IA entreprise");
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        robotsAttendu("guide-ia"),
+      );
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
         "href",
         /\/fr\/guide-ia$/,
       );
 
-      const deborde = await page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      );
-      expect(deborde).toBe(false);
-
-      const petits = await page.evaluate(() => {
-        const trop: string[] = [];
-        for (const el of document.querySelectorAll<HTMLElement>(
-          ".p27 :is(p,li,a,span,b,summary,small,label,button,dt,dd,figcaption)",
-        )) {
-          if (!el.childNodes.length || !el.offsetParent) continue;
-          if (el.closest(".sim-scope, [data-formulaire-guide]")) continue; // îlots existants, non refaits
-          const aTexte = [...el.childNodes].some(
-            (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
-          );
-          if (!aTexte) continue;
-          const px = parseFloat(getComputedStyle(el).fontSize);
-          if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
-        }
-        return trop.slice(0, 5);
-      });
-      expect(petits).toEqual([]);
-
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
       await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
-      const deformees = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLImageElement>(".p27 img")]
-          .filter((i) => i.naturalWidth > 0 && getComputedStyle(i).objectFit !== "cover")
-          .filter((i) => {
-            // Taille de mise en page (offset*) : insensible aux rotations décoratives de la couverture.
-            if (i.offsetWidth === 0) return false;
-            return (
-              Math.abs(i.offsetWidth / i.offsetHeight - i.naturalWidth / i.naturalHeight) > 0.02
-            );
-          })
-          .map((i) => i.getAttribute("src")),
-      );
-      expect(deformees).toEqual([]);
+      await exigerForme(page, { exclure: ".sim-scope, [data-formulaire-guide]" });
 
-      const feuille = await page.evaluate(
-        (f) =>
-          [...document.styleSheets].some(
-            (s) => (s.href ?? "").includes(f) && s.cssRules.length > 0,
-          ),
-        FEUILLE.split("/").pop()!.split("?")[0]!,
-      );
+      const feuille = await feuilleAppliquee(page, FEUILLE.split("/").pop()!.split("?")[0]!);
       expect(feuille).toBe(true);
 
       await axeSansErreur(page);
 
       if (t.nom === "390") {
-        for (const h of await liensDuMain(page)) {
-          const rep = await page.request.get(h, { maxRedirects: 5 });
-          expect(rep.status(), h).toBeLessThan(400);
-        }
+        await verifierLiensDuMain(page);
       }
       expect(erreurs).toEqual([]);
     });

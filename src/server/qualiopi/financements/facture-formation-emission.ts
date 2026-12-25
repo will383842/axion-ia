@@ -37,6 +37,7 @@ import { champsIdentiteManquants } from "@/server/qualiopi/documents/conformite"
 import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
 import {
   computeTotauxFacture,
+  htLigneCents,
   isRegimeTva,
   regimeTvaDepuisConfig,
   REGIME_TVA_DEFAUT,
@@ -702,6 +703,27 @@ async function emettreSansVerrou(
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * Vrai si le HT en base porte l'ancien arrondi de ligne (`Math.round`, demi-centime vers +∞) :
+ * différent de la somme des lignes d'aujourd'hui ET égal à celle d'hier. Tout autre écart (pièce
+ * importée…), ou des lignes absentes ou illisibles, rend faux.
+ */
+export function montantPorteAncienArrondi(montantHtCents: unknown, lignes: unknown): boolean {
+  if (typeof montantHtCents !== "number" || !Array.isArray(lignes) || lignes.length === 0) {
+    return false;
+  }
+  let actuel = 0;
+  let ancien = 0;
+  for (const l of lignes as unknown[]) {
+    if (typeof l !== "object" || l === null) return false;
+    const { quantite, prixUnitaireHtCents } = l as Record<string, unknown>;
+    if (typeof quantite !== "number" || typeof prixUnitaireHtCents !== "number") return false;
+    actuel += htLigneCents({ quantite, prixUnitaireHtCents });
+    ancien += Math.round(quantite * prixUnitaireHtCents);
+  }
+  return montantHtCents !== actuel && montantHtCents === ancien;
+}
+
+/**
  * Génère (ou régénère) le PDF d'une FactureFormation existante, puis stocke
  * documentId sur la facture.
  *
@@ -746,6 +768,16 @@ export async function genererPdfFactureFormation(
     },
   });
   if (!facture) return { error: "Facture introuvable" };
+
+  // Avoir ou facture : le PDF recalculé différerait d'un centime de la base et du FEC.
+  if (montantPorteAncienArrondi(facture.montantHtCents, facture.lignes)) {
+    return {
+      error:
+        facture.documentId != null
+          ? "PDF non régénéré : cette pièce a été émise avec l'ancien arrondi, le PDF d'origine fait foi. Rien n'a été produit."
+          : "PDF non généré : cette pièce a été émise avec l'ancien arrondi et son montant diffère du calcul actuel. Rien n'a été produit.",
+    };
+  }
 
   // `!=` voulu : les fixtures existantes n'ont pas ce champ (undefined → pas un avoir).
   const estAvoir = facture.avoirDeId != null;

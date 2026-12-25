@@ -1,0 +1,484 @@
+[
+  {
+    "slug": "axion-ia-architecte-ia-2027-structure-durable-carre",
+    "lot": "banque-archi-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "En 2027, il vous faut un architecte IA. Architecture IA. Pour une IA bien structurée, qui rapporte dans la durée. Axion-IA.com",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "source": "docs/image-bank/banque-archi-2026-12/sources/01-architecture-ia-un-architecte-ia.jpg",
+    "famille": "architecture-ia",
+    "width": 1080,
+    "height": 1080,
+    "subModule": null,
+    "fiche": {
+      "title": "Architecte IA : par quel chantier commence un grossiste",
+      "alt": "Illustration Axion-IA.com : fond brique, « un architecte » en jaune, « IA » en blanc, flèche jaune en zigzag qui monte",
+      "caption": "Une IA pensée pour tenir dans la durée : le grossiste alimentaire sait quel chantier mener avant quel autre.",
+      "description": "Qui, chez un grossiste alimentaire, décide dans quel ordre relier les outils d'IA ? Un architecte IA est la personne qui organise les chantiers : quels outils, quelles informations reliées, et dans quel ordre. Prenons l'équipe achats. Elle recopie chaque matin les commandes dans un tableau, puis les stocks dans un autre. Un architecte IA commence par le référentiel des articles, car tout le reste s'y accroche. Viennent ensuite les commandes, puis les stocks. Dans le désordre, chaque outil recopie les erreurs du précédent. Chez Axion-IA.com, on regarde d'abord comment votre équipe travaille, tâche par tâche. On forme ensuite vos salariés sur leurs propres dossiers, puis on met en place des outils qui se parlent. Williams Jullin et ses équipes mènent cette démarche avec vous. Le visuel est brique. Les mots « un architecte » sont en lettres jaunes, « IA » en blanc, avec une flèche jaune en zigzag. Un repère de date, 2027, ouvre la phrase. La Journée IA permet déjà de regarder de près vos commandes et vos stocks.",
+      "aiSummary": "Axion-IA.com fixe, pour un grossiste alimentaire, l'ordre des chantiers d'IA : audit, formation, mise en place.",
+      "metaTitle": "Architecte IA pour grossiste alimentaire : une IA durable",
+      "metaDescription": "Un grossiste alimentaire ajoute des outils d'IA au fil de l'eau. L'architecte IA d'Axion-IA.com fixe l'ordre des chantiers pour que l'ensemble dure.",
+      "ogTitle": "Une IA bien structurée, qui dure",
+      "ogDescription": "Avant d'ajouter un outil, fixer l'ordre : c'est le travail de l'architecte IA.",
+      "embedTitle": "Architecte IA : structurer l'IA d'un grossiste alimentaire",
+      "keywordsPrimary": "architecte IA grossiste alimentaire",
+      "keywordsSecondary": [
+        "ordre des chantiers d'IA",
+        "référentiel articles pour grossiste",
+        "plan d'IA pour distribution alimentaire"
+      ],
+      "faq": [
+        {
+          "question": "Qu'est-ce qu'un architecte IA, concrètement, pour un grossiste ?",
+          "reponse": "Un architecte IA fixe l'ordre des chantiers. Pour un grossiste, il décide quels outils servent commandes, stocks et articles. Il choisit aussi quelles informations passent de l'un à l'autre."
+        },
+        {
+          "question": "Pourquoi commencer par le référentiel des articles ?",
+          "reponse": "Le référentiel des articles est le socle : références, unités, fournisseurs. Si les commandes et les stocks s'y accrochent, une correction faite une fois profite aux autres. L'équipe achats valide ce socle."
+        },
+        {
+          "question": "Que fait Axion-IA.com avant de choisir quoi que ce soit ?",
+          "reponse": "Nos équipes regardent comment vos achats, vos commandes et vos livraisons se déroulent, tâche par tâche. Cet état des lieux, un audit, sert à dessiner le plan."
+        },
+        {
+          "question": "Mes salariés devront-ils apprendre de nouveaux outils ?",
+          "reponse": "Vos salariés apprennent surtout à relire et à valider. L'IA se branche sur vos outils actuels. La formation porte sur leurs propres dossiers, avec des consignes simples."
+        }
+      ],
+      "liens": [
+        "/fr/audit",
+        "/fr/formations",
+        "/fr/journee-ia",
+        "/fr/implementation",
+        "/fr/contact"
+      ],
+      "angle": {
+        "profil": "PME",
+        "situation": "commandes, stocks et articles recopiés d'un tableau à l'autre",
+        "secteur": "commerce",
+        "processus": ["achats-stocks", "pilotage-chiffres"],
+        "offre": "audit"
+      }
+    }
+  },
+  {
+    "slug": "axion-ia-architecte-ia-gagner-plus-outils-choisis-carre",
+    "lot": "banque-archi-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Avec un architecte IA, vous gagnez plus. Architecture IA. Chaque outil est choisi pour votre résultat. Axion-IA.com",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "source": "docs/image-bank/banque-archi-2026-12/sources/02-architecture-ia-vous-gagnez-plus.jpg",
+    "famille": "architecture-ia",
+    "width": 1080,
+    "height": 1080,
+    "subModule": null,
+    "fiche": {
+      "title": "Voyages d'affaires : fixer le but avant l'outil d'IA",
+      "alt": "Illustration Axion-IA.com : fond noir, cinq barres croissantes dont la dernière jaune, titre « vous gagnez plus »",
+      "caption": "Chaque outil choisi pour un résultat précis : l'agence décide du but avant l'achat, pas après.",
+      "description": "Quel résultat une agence de voyages d'affaires attend-elle de l'IA avant de choisir un outil ? Certains dirigeants font l'inverse : ils essaient ce qui est à la mode, puis cherchent à quoi cela sert. Prenons une agence dont les conseillers reformulent des demandes de déplacement et comparent des options. Le résultat voulu peut être simple : réduire le délai de proposition au voyageur. De là, l'architecte IA déduit l'outil de chaque étape et laisse de côté ceux qui n'y servent pas. Chez Axion-IA.com, on commence par un audit qui observe le travail des conseillers. On forme ensuite l'équipe sur ses propres dossiers. Williams Jullin et ses collaborateurs vérifient avec vous que chaque outil sert le but fixé. Le visuel est noir, avec cinq barres qui montent de gauche à droite, quatre grises et la dernière jaune. Au-dessus, le titre « vous gagnez plus », et dessous, une phrase sur les outils choisis. La Journée IA aide à écrire noir sur blanc le résultat attendu.",
+      "aiSummary": "Une agence de voyages d'affaires choisit chaque outil d'IA selon le résultat voulu, après audit et formation par Axion-IA.com.",
+      "metaTitle": "Outils d'IA choisis pour votre résultat : agence de voyages",
+      "metaDescription": "Une agence de voyages d'affaires teste des outils d'IA au hasard. L'architecte IA d'Axion-IA.com part du résultat voulu pour choisir chaque outil.",
+      "ogTitle": "Le résultat d'abord, l'outil ensuite",
+      "ogDescription": "Chaque outil d'IA est choisi pour ce que vous voulez obtenir.",
+      "embedTitle": "Outils d'IA choisis pour le résultat : agence de voyages d'affaires",
+      "keywordsPrimary": "choisir ses outils d'IA agence de voyages d'affaires",
+      "keywordsSecondary": [
+        "délai de proposition au voyageur",
+        "choix d'outil IA selon le résultat",
+        "IA pour voyages d'affaires"
+      ],
+      "faq": [
+        {
+          "question": "Comment choisir un outil d'IA quand il en sort chaque semaine ?",
+          "reponse": "Partez de ce que vous voulez obtenir, pas de l'outil. Une fois le résultat écrit, on cherche l'outil qui sert cette étape. Certains outils à la mode n'y répondent pas et sont écartés."
+        },
+        {
+          "question": "Quel résultat fixer pour une agence de voyages d'affaires ?",
+          "reponse": "Fixez un résultat que vous pouvez constater, par exemple le délai de proposition au voyageur. Nous ne promettons aucun niveau de gain."
+        },
+        {
+          "question": "Mes conseillers garderont-ils le contact avec les voyageurs ?",
+          "reponse": "Vos conseillers gardent le contact avec les voyageurs. L'IA prépare un brouillon d'itinéraire ou de relance, le conseiller le relit, l'adapte et l'envoie. Seule la préparation change de mains."
+        },
+        {
+          "question": "Faut-il changer les logiciels de réservation déjà en place ?",
+          "reponse": "Les logiciels de réservation restent en général en place. On relie l'IA à ce que vous utilisez, afin de limiter les ressaisies. Si un changement s'impose, l'audit le dit clairement."
+        }
+      ],
+      "liens": [
+        "/fr/audit",
+        "/fr/journee-ia",
+        "/fr/formations",
+        "/fr/implementation",
+        "/fr/contact"
+      ],
+      "angle": {
+        "profil": "PME",
+        "situation": "outils d'IA essayés sans résultat fixé à l'avance",
+        "secteur": "voyages d'affaires",
+        "processus": ["devis-relances", "suivi-commercial"],
+        "offre": "audit"
+      }
+    }
+  },
+  {
+    "slug": "axion-ia-architecte-ia-proteger-la-marge-depenses-inutiles-carre",
+    "lot": "banque-archi-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "L'architecte IA protège votre marge. Architecture IA. Il écarte les dépenses inutiles avant qu'elles coûtent. Axion-IA.com",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "source": "docs/image-bank/banque-archi-2026-12/sources/03-architecture-ia-protège-votre-marge.jpg",
+    "famille": "architecture-ia",
+    "width": 1080,
+    "height": 1080,
+    "subModule": null,
+    "fiche": {
+      "title": "Aide à domicile : faire le tri dans ses abonnements d'IA",
+      "alt": "Illustration Axion-IA.com : fond jaune, flèche vers le haut, titre « L'architecte IA protège votre marge », bandeau prune",
+      "caption": "Faire l'inventaire des abonnements avant d'en ajouter : la marge d'une structure d'aide à domicile se protège avant la première facture.",
+      "description": "Combien d'abonnements d'IA une structure d'aide à domicile paie-t-elle sans que personne les ouvre ? Quand les outils s'empilent, les frais montent sans que le travail change. Prenons une structure avec des aides à domicile et une petite équipe de coordination. Elle hésite entre plusieurs outils pour les plannings, les comptes rendus de passage et la facturation. L'architecte IA commence par un inventaire : ce qui est déjà payé, qui s'en sert, ce qui fait doublon. Il barre ensuite ce qui ne servira pas. La dépense est écartée avant d'être engagée. Chez Axion-IA.com, tout commence par un audit de la semaine type de la coordination. On forme ensuite les salariés, puis on met en place seulement ce qui a été retenu. Williams Jullin et ses équipes présentent le plan avec les raisons de chaque choix. Le visuel est jaune, avec une grande flèche vers le haut. Le titre « L'architecte IA protège votre marge » est en prune et noir, et un bandeau prune précise la suite. Venez avec la liste de vos abonnements : elle suffit pour ouvrir la discussion.",
+      "aiSummary": "Une structure d'aide à domicile fait auditer ses outils d'IA par Axion-IA.com, afin que le dirigeant dépense en connaissance de cause.",
+      "metaTitle": "Protéger sa marge : écarter les dépenses d'IA inutiles",
+      "metaDescription": "Une structure d'aide à domicile hésite entre plusieurs outils d'IA. L'architecte d'Axion-IA.com écarte les dépenses inutiles avant qu'elles coûtent.",
+      "ogTitle": "Écarter la dépense avant qu'elle coûte",
+      "ogDescription": "Un inventaire des abonnements d'IA, pour retirer ce qui fait doublon.",
+      "embedTitle": "Protéger sa marge : dépenses d'IA inutiles en aide à domicile",
+      "keywordsPrimary": "dépenses IA inutiles aide à domicile",
+      "keywordsSecondary": [
+        "inventaire des abonnements d'IA",
+        "abonnements d'IA en double",
+        "audit d'outils pour services à la personne"
+      ],
+      "faq": [
+        {
+          "question": "Comment repérer les abonnements d'IA en double dans une aide à domicile ?",
+          "reponse": "On dresse la liste des abonnements, de ceux qui s'en servent et de la tâche concernée. Deux outils pour les comptes rendus de passage, par exemple, signalent un doublon à retirer."
+        },
+        {
+          "question": "Dans l'aide à domicile, quelles tâches sont concernées en premier ?",
+          "reponse": "Les plannings, les comptes rendus de passage et la facturation viennent en premier. Ce sont des tâches de bureau répétées. Les gestes auprès des personnes aidées ne sont pas touchés."
+        },
+        {
+          "question": "Axion-IA.com peut-il me dire de ne rien acheter ?",
+          "reponse": "Axion-IA.com peut conclure qu'il ne faut rien acheter, si l'audit montre que vos outils actuels suffisent. Le plan peut aussi proposer de former l'équipe à mieux s'en servir."
+        },
+        {
+          "question": "Qui décide de ce qui est retenu ou écarté ?",
+          "reponse": "Vous décidez de ce qui est retenu ou écarté. Nos équipes présentent le plan avec les raisons de chaque choix. Votre coordination le relit."
+        }
+      ],
+      "liens": [
+        "/fr/audit",
+        "/fr/journee-ia",
+        "/fr/formations",
+        "/fr/implementation",
+        "/fr/contact"
+      ],
+      "angle": {
+        "profil": "PME",
+        "situation": "abonnements d'outils qui s'empilent sans usage clair",
+        "secteur": "services à la personne",
+        "processus": ["paperasse-facturation", "planning"],
+        "offre": "audit"
+      }
+    }
+  },
+  {
+    "slug": "axion-ia-architecte-ia-voir-loin-des-2027-carre",
+    "lot": "banque-archi-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Architecte IA : voir loin dès 2027. Architecture IA. Il dessine l'ensemble avant de construire. Axion-IA.com",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "source": "docs/image-bank/banque-archi-2026-12/sources/04-architecture-ia-voir-loin-dès-2027.jpg",
+    "famille": "architecture-ia",
+    "width": 1080,
+    "height": 1080,
+    "subModule": null,
+    "fiche": {
+      "title": "Groupe de crèches : un plan d'IA commun dès 2027",
+      "alt": "Illustration Axion-IA.com : fond ivoire, longue flèche brique qui monte, titre « voir loin dès 2027 »",
+      "caption": "Une flèche brique qui monte : un groupe de crèches distingue le commun et le propre à chaque site.",
+      "description": "Comment un groupe de crèches garde-t-il une organisation commune quand il ouvre un nouveau site ? Chaque directrice envoie ses présences, ses plannings et ses commandes par des canaux différents. Le siège passe ensuite du temps à rapprocher ces tableaux. Avant d'ajouter un outil, l'architecte IA établit une gouvernance. Il note ce qui est commun à toutes les crèches, ce qui reste propre à chacune, et qui valide. Le siège et les directrices y ont chacun leur rôle. Chez Axion-IA.com, ce plan naît d'un audit mené avec le siège et quelques directrices. On forme ensuite les équipes sur leurs propres dossiers, puis on équipe un site après l'autre. Williams Jullin et ses collaborateurs présentent chaque étape au siège. Le visuel est ivoire, avec une longue flèche brique qui monte vers la droite. Le titre invite à « voir loin dès 2027 », et une phrase en bas parle de dessiner l'ensemble. Racontez-nous votre groupe par la page de contact.",
+      "aiSummary": "Un groupe de crèches obtient d'Axion-IA.com, après audit et formation, un plan d'IA commun à tous ses sites.",
+      "metaTitle": "Groupe de crèches : un architecte IA pour voir loin",
+      "metaDescription": "Un groupe de crèches s'équipe site par site. Avec Axion-IA.com, le siège et les directrices fixent ce qui est commun avant d'ajouter le moindre outil.",
+      "ogTitle": "Voir loin avant de construire",
+      "ogDescription": "Un plan commun pour que chaque crèche et le siège s'y retrouvent.",
+      "embedTitle": "Groupe de crèches : un plan d'IA commun dès 2027",
+      "keywordsPrimary": "plan d'IA groupe de crèches",
+      "keywordsSecondary": [
+        "gouvernance de l'IA multi-sites",
+        "IA pour réseau de crèches",
+        "architecte IA petite enfance"
+      ],
+      "faq": [
+        {
+          "question": "Comment préparer l'IA d'un groupe de crèches qui s'agrandit ?",
+          "reponse": "On écrit d'abord ce qui est commun aux sites, ce qui reste propre à chacun et qui valide. Chaque nouvelle crèche reprend ensuite ce cadre au lieu de repartir de zéro."
+        },
+        {
+          "question": "Les tâches auprès des enfants sont-elles concernées ?",
+          "reponse": "Les tâches auprès des enfants ne sont pas concernées. Le travail se limite au bureau : plannings, présences, commandes, courriers aux familles. Un adulte du site relit avant l'envoi."
+        },
+        {
+          "question": "Faut-il équiper toutes les crèches en même temps ?",
+          "reponse": "Il vaut mieux ne pas équiper toutes les crèches en même temps. On commence par un ou quelques sites, puis on étend. Le plan d'ensemble ordonne ces étapes."
+        },
+        {
+          "question": "Que veut dire « voir loin » pour un dirigeant de groupe ?",
+          "reponse": "Voir loin, c'est choisir aujourd'hui un cadre qui accueillera un nouveau site, une nouvelle règle ou un nouvel usage. Le plan prévoit ces ajouts sans tout reprendre."
+        }
+      ],
+      "liens": ["/fr/audit", "/fr/formations", "/fr/implementation", "/fr/contact"],
+      "angle": {
+        "profil": "ETI",
+        "situation": "plusieurs crèches qui s'organisent chacune avec leurs outils",
+        "secteur": "petite enfance",
+        "processus": ["planning", "pilotage-chiffres"],
+        "offre": "audit"
+      }
+    }
+  },
+  {
+    "slug": "axion-ia-architecte-ia-reduire-les-couts-bon-modele-carre",
+    "lot": "banque-archi-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "L'architecte IA réduit vos coûts. Architecture IA. Le bon modèle et le bon outil pour chaque tâche. Axion-IA.com",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "source": "docs/image-bank/banque-archi-2026-12/sources/05-architecture-ia-réduit-vos-coûts.jpg",
+    "famille": "architecture-ia",
+    "width": 1080,
+    "height": 1080,
+    "subModule": null,
+    "fiche": {
+      "title": "Jardinage en ligne : un moteur d'IA adapté à chaque tâche",
+      "alt": "Illustration Axion-IA.com : fond prune, flèche jaune qui descend en zigzag, titre « réduit vos coûts »",
+      "caption": "Une tâche simple n'a pas besoin du même moteur qu'une tâche délicate : chaque étape reçoit celui qui lui convient.",
+      "description": "Un moteur d'IA puissant est-il nécessaire pour classer des retours de colis ? Dans une boutique de matériel de jardinage en ligne, un même outil sert souvent à tout, et la facture suit. Prenons le service client. Il répond aux questions sur les tondeuses et les sécateurs, trie les retours et prépare des réponses aux clients mécontents. Ces trois tâches n'ont pas les mêmes exigences. L'architecte IA calcule le coût par tâche. Il réserve un moteur soigneux aux réponses délicates et confie le tri à un moteur plus léger. Par « modèle », on entend le moteur d'IA derrière un outil, comme ChatGPT ou Claude. Chez Axion-IA.com, on observe vos tâches, puis on forme l'équipe à choisir et à relire. Williams Jullin et ses équipes règlent ensuite chaque usage avec vous. Le visuel est prune, avec une flèche jaune qui descend en zigzag sous le titre « réduit vos coûts ». Donnez-nous la liste des tâches que vous confiez déjà à l'IA : elle servira de point de départ.",
+      "aiSummary": "Axion-IA.com associe chaque tâche d'une boutique de jardinage en ligne au moteur d'IA qui lui convient, après audit et formation.",
+      "metaTitle": "Le bon outil d'IA par tâche : boutique de jardinage en ligne",
+      "metaDescription": "Une boutique de jardinage en ligne n'a pas besoin du même moteur d'IA pour tout. Axion-IA.com associe chaque tâche à l'outil qui lui convient.",
+      "ogTitle": "Chaque tâche, son moteur",
+      "ogDescription": "Un moteur léger pour le tri, un moteur soigneux pour les réponses délicates.",
+      "embedTitle": "Le bon outil d'IA pour chaque tâche : jardinage en ligne",
+      "keywordsPrimary": "outil d'IA par tâche boutique en ligne jardinage",
+      "keywordsSecondary": [
+        "modèle d'IA moins cher pour une tâche simple",
+        "coût par tâche avec l'IA",
+        "tri des retours de colis"
+      ],
+      "faq": [
+        {
+          "question": "Pourquoi ne pas utiliser le même outil d'IA pour toutes mes tâches ?",
+          "reponse": "Toutes les tâches n'ont pas le même besoin. Classer des retours ne demande pas le soin d'une réponse à un client mécontent. Adapter l'outil à la tâche permet de maîtriser la dépense."
+        },
+        {
+          "question": "Quelles tâches d'une boutique de jardinage sont concernées ?",
+          "reponse": "Les réponses aux questions sur les produits et le tri des retours sont concernés. Pour chacune, nous notons ce que l'outil prépare et ce que votre équipe relit."
+        },
+        {
+          "question": "Comment saurai-je si un outil est le bon ?",
+          "reponse": "On le teste sur vos vrais cas, avec votre équipe. Si le résultat demande trop de corrections, on essaie autre chose. Le choix repose sur ce que vous constatez."
+        },
+        {
+          "question": "Que se passe-t-il si un outil change ou disparaît ?",
+          "reponse": "Si un outil change ou disparaît, on le remplace, et le plan indique ce qui est à reprendre. Un plan clair donne à chaque outil une place précise, et vos équipes savent quelle tâche lui est confiée."
+        }
+      ],
+      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/audit", "/fr/contact"],
+      "angle": {
+        "profil": "PME",
+        "situation": "un seul moteur d'IA utilisé pour des tâches très différentes",
+        "secteur": "commerce",
+        "processus": ["relation-client", "achats-stocks"],
+        "offre": "formations"
+      }
+    }
+  },
+  {
+    "slug": "axion-ia-architecte-ia-equipes-produisent-plus-donnees-connectees-carre",
+    "lot": "banque-archi-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Grâce à l'architecte IA, vos équipes produisent plus. Architecture IA. Outils et données connectés, sans ressaisie. Axion-IA.com",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "source": "docs/image-bank/banque-archi-2026-12/sources/06-architecture-ia-vos-équipes-produisent-plus.jpg",
+    "famille": "architecture-ia",
+    "width": 1080,
+    "height": 1080,
+    "subModule": null,
+    "fiche": {
+      "title": "Ingénierie industrielle : une nomenclature qui fait foi",
+      "alt": "Illustration Axion-IA.com : fond brun rouge, cinq barres croissantes, titre « vos équipes produisent plus »",
+      "caption": "Des outils reliés entre eux : l'information saisie à un endroit peut être reprise ailleurs, sous contrôle de l'équipe.",
+      "description": "Où naît la nomenclature d'un projet industriel, et qui la valide avant qu'elle circule ? Dans une entreprise d'ingénierie industrielle, elle est copiée du bureau d'études au devis, puis au rapport. Chaque version vit de son côté. Le service qualité contrôle une nomenclature qui n'est déjà plus celle du plan. L'architecte IA dessine les liens entre outils et données. Il note quelle version fait foi, par où elle passe et qui la valide. Relier, ici, signifie que les outils d'une même chaîne se transmettent l'information, sous contrôle du service qualité. Chez Axion-IA.com, on commence par regarder le travail tâche par tâche. On forme ensuite les équipes, puis on met en place les liens retenus. Williams Jullin et ses collaborateurs suivent les étapes avec vous. Le visuel est brun rouge, avec cinq barres croissantes, la dernière en saumon clair. Au-dessus, le titre « vos équipes produisent plus ». Parlez-nous d'un projet récent et du chemin suivi par sa nomenclature.",
+      "aiSummary": "Axion-IA.com relie les outils d'une entreprise d'ingénierie industrielle autour d'une nomenclature de référence, après audit, formation et mise en place.",
+      "metaTitle": "Ingénierie industrielle : relier ses outils avec l'IA",
+      "metaDescription": "Une entreprise d'ingénierie recopie les mêmes références d'un outil à l'autre. Axion-IA.com relie les outils et les données sous contrôle de vos équipes.",
+      "ogTitle": "Une nomenclature, un seul exemplaire de référence",
+      "ogDescription": "Des outils reliés entre eux, validés par le service qualité.",
+      "embedTitle": "Outils et données reliés : entreprise d'ingénierie industrielle",
+      "keywordsPrimary": "relier ses outils ingénierie industrielle",
+      "keywordsSecondary": [
+        "relier le logiciel de calcul et le suivi de projet",
+        "nomenclature de référence",
+        "IA pour entreprise d'ingénierie"
+      ],
+      "faq": [
+        {
+          "question": "Que signifie « sans ressaisie » dans un bureau d'études ?",
+          "reponse": "Une référence, une cote ou un nom de client est saisi à l'endroit où il naît. Les autres outils peuvent la reprendre, sans que votre équipe la retape dans le devis ou le rapport."
+        },
+        {
+          "question": "Qui contrôle la fiabilité des informations qui circulent ?",
+          "reponse": "Vos ingénieurs et le service qualité contrôlent les informations. Le plan indique, pour chacune, qui la valide. Une donnée sensible est relue par une personne avant d'être reprise."
+        },
+        {
+          "question": "Que deviennent les informations déjà saisies dans mes anciens outils ?",
+          "reponse": "Les informations déjà saisies restent en place. L'audit indique les liens à créer, ceux à garder et ceux qui ne valent pas l'effort."
+        },
+        {
+          "question": "Qu'est-ce qui change concrètement pour un service qualité ?",
+          "reponse": "Un assistant peut préparer la trame d'un rapport à partir des informations déjà saisies. Le service qualité relit, corrige et signe. Il passe moins de temps à rassembler et plus à vérifier."
+        }
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/formations", "/fr/contact"],
+      "angle": {
+        "profil": "ETI",
+        "situation": "nomenclature retapée entre bureau d'études, devis et rapports",
+        "secteur": "industrie",
+        "processus": ["production-chantier", "qualite"],
+        "offre": "implementation"
+      }
+    }
+  },
+  {
+    "slug": "axion-ia-architecte-ia-du-bricolage-au-solide-2027-carre",
+    "lot": "banque-archi-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "2027 : passez du bricolage au solide. Architecture IA. L'architecte IA organise, relie et fait durer. Axion-IA.com",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "source": "docs/image-bank/banque-archi-2026-12/sources/07-architecture-ia-bricolage-au-solide.jpg",
+    "famille": "architecture-ia",
+    "width": 1080,
+    "height": 1080,
+    "subModule": null,
+    "fiche": {
+      "title": "Du bricolage au solide : l'IA d'une agence événementielle",
+      "alt": "Illustration Axion-IA.com : fond brique, grande flèche vers le haut, titre « bricolage au solide », bandeau jaune",
+      "caption": "Des essais d'IA faits à la main, rangés dans une organisation qui tient : de l'astuce du moment à la méthode.",
+      "description": "Que devient l'IA d'une agence événementielle quand la personne qui connaît les astuces part en congé ? Le bricolage n'a rien de honteux : il a permis d'essayer. Mais il tient à une personne et s'arrête avec elle. Prenons une agence de quelques personnes. Une chargée de projet a ses consignes pour les propositions. Une autre a les siennes pour les plannings de montage. Personne d'autre ne sait les refaire. Dès 2027, l'architecte IA reprend ces essais et garde ce qui marche. Il le range : consignes écrites, outils reliés à vos logiciels, un référent. Chez Axion-IA.com, on part de vos propres dossiers, puis on forme l'équipe. On met ensuite l'ensemble en place à votre façon de travailler. Williams Jullin et ses équipes vous aident à transformer chaque astuce en méthode partagée. Le visuel est brique, avec une grande flèche cuivrée vers le haut. Le titre invite à passer « du bricolage au solide », au-dessus d'un bandeau jaune. Pendant la Journée IA, une première astuce peut déjà devenir une consigne écrite.",
+      "aiSummary": "Les essais d'IA isolés d'une agence événementielle deviennent une méthode écrite grâce à Axion-IA.com, avec audit et formation.",
+      "metaTitle": "Agence événementielle : de l'IA bricolée à une méthode",
+      "metaDescription": "Les astuces d'IA d'une agence événementielle tiennent à une seule personne. Axion-IA.com les range en méthode partagée, rattachée à vos outils.",
+      "ogTitle": "Du bricolage au solide",
+      "ogDescription": "Transformer vos astuces d'IA en méthode que toute l'équipe peut reprendre.",
+      "embedTitle": "Du bricolage au solide : IA d'une agence événementielle",
+      "keywordsPrimary": "IA agence événementielle organisation solide",
+      "keywordsSecondary": [
+        "passer des essais d'IA à une méthode",
+        "consignes d'IA partagées en équipe",
+        "IA durable pour petite agence"
+      ],
+      "faq": [
+        {
+          "question": "Mes essais d'IA actuels sont-ils perdus si je veux structurer ?",
+          "reponse": "Vos essais d'IA ne sont pas perdus : ils servent de point de départ. On repère ce qui marche déjà, on l'écrit clairement et on le met à la disposition de toute l'équipe."
+        },
+        {
+          "question": "Que veut dire « relier » pour une petite agence ?",
+          "reponse": "Relier, c'est faire passer l'information d'un outil à l'autre. Par exemple, d'une demande client à une proposition, puis à un planning de montage."
+        },
+        {
+          "question": "Que se passe-t-il si la personne qui connaît les astuces part ?",
+          "reponse": "Le plan réduit ce risque : les consignes sont écrites et plusieurs personnes apprennent à les refaire. Le savoir dépend moins d'un seul poste."
+        },
+        {
+          "question": "Faut-il prévoir un gros projet pour passer au solide ?",
+          "reponse": "Il ne faut pas de gros projet. On avance par étapes, en commençant par la tâche qui fait perdre le plus de temps."
+        }
+      ],
+      "liens": ["/fr/journee-ia", "/fr/formations", "/fr/implementation", "/fr/contact"],
+      "angle": {
+        "profil": "TPE",
+        "situation": "astuces d'IA connues d'une seule personne de l'équipe",
+        "secteur": "événementiel",
+        "processus": ["devis-relances", "planning"],
+        "offre": "journeeIa"
+      }
+    }
+  },
+  {
+    "slug": "axion-ia-architecte-ia-cap-rentabilite-feuille-de-route-carre",
+    "lot": "banque-archi-2026-12",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Un architecte IA, un cap pour votre rentabilité. Architecture IA. Une feuille de route claire, étape par étape. Axion-IA.com",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "source": "docs/image-bank/banque-archi-2026-12/sources/08-architecture-ia-un-cap-pour-votre-rentabilité.jpg",
+    "famille": "architecture-ia",
+    "width": 1080,
+    "height": 1080,
+    "subModule": null,
+    "fiche": {
+      "title": "Feuille de route IA : un cap pour une coopérative agricole",
+      "alt": "Illustration Axion-IA.com : fond noir, longue flèche dorée qui monte, titre « un cap pour votre rentabilité »",
+      "caption": "Une feuille de route écrite, étape par étape : la coopérative sait où elle va et dans quel ordre.",
+      "description": "Vos équipes veulent avancer sur l'IA, mais personne ne sait par où commencer ? Le visuel est noir. Une longue flèche dorée monte doucement de la gauche vers la droite. Le titre parle d'un cap pour votre rentabilité. Une phrase en bas annonce une feuille de route claire, étape par étape. Pour un dirigeant, l'enjeu est de ne pas se disperser entre trop d'idées. Imaginons une coopérative agricole. Elle collecte, stocke et vend les récoltes de ses adhérents. Les achats d'intrants, le suivi des stocks et les chiffres de campagne passent par des services différents. L'architecte IA propose une feuille de route : une étape simple, puis une autre qui s'appuie sur elle. À chaque étape, il précise qui fait quoi, ce que l'IA prépare et ce que l'équipe relit. Chez Axion-IA.com, on commence par un audit du travail réel, tâche par tâche. On forme ensuite les équipes sur leurs propres dossiers, puis on met en place chaque étape à votre rythme. Williams Jullin et ses collaborateurs présentent la feuille de route avec vous. Parlons-en : écrivez-nous.",
+      "aiSummary": "Une coopérative agricole reçoit d'Axion-IA.com une feuille de route de l'IA : audit, formation, mise en place, étape par étape.",
+      "metaTitle": "Feuille de route IA pour une coopérative agricole",
+      "metaDescription": "Une coopérative agricole veut avancer sur l'IA sans se disperser. Axion-IA.com lui remet une feuille de route claire, à suivre étape par étape.",
+      "ogTitle": "Un cap, étape par étape",
+      "ogDescription": "Une feuille de route claire pour avancer sur l'IA sans vous disperser.",
+      "embedTitle": "Feuille de route IA : coopérative agricole",
+      "keywordsPrimary": "feuille de route IA coopérative agricole",
+      "keywordsSecondary": [
+        "plan d'IA par étapes",
+        "IA pour achats et stocks agricoles",
+        "feuille de route IA par étapes"
+      ],
+      "faq": [
+        {
+          "question": "À quoi ressemble une feuille de route d'IA pour une coopérative ?",
+          "reponse": "Une feuille de route d'IA est un document court. Il liste les étapes, la tâche concernée, la personne responsable, ce que l'IA prépare et ce que l'équipe relit. On y indique aussi ce qu'on ne fait pas."
+        },
+        {
+          "question": "Par quelle étape commencer, quand tout paraît important ?",
+          "reponse": "Commencez par la tâche qui fait perdre le plus de temps ou génère le plus d'erreurs. Elle doit se relire facilement. Cela peut être un suivi de stock ou un document à produire chaque semaine."
+        },
+        {
+          "question": "Axion-IA.com promet-il un niveau de rentabilité ?",
+          "reponse": "Non, Axion-IA.com ne promet aucun niveau de rentabilité : la feuille de route fixe des étapes, pas un résultat. Elle aide à voir ce qui coûte et ce qui rapporte."
+        },
+        {
+          "question": "Comment les services et les adhérents sont-ils associés ?",
+          "reponse": "Les responsables de chaque service décrivent leur travail pendant l'audit, puis sont formés à l'étape qui les concerne. L'avancée suit leur rythme, pas un calendrier imposé."
+        }
+      ],
+      "liens": ["/fr/audit", "/fr/formations", "/fr/implementation", "/fr/contact"],
+      "angle": {
+        "profil": "ETI",
+        "situation": "plusieurs services, pas d'ordre clair pour avancer sur l'IA",
+        "secteur": "agriculture",
+        "processus": ["achats-stocks", "pilotage-chiffres"],
+        "offre": "audit"
+      }
+    }
+  }
+]

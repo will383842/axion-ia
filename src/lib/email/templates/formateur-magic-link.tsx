@@ -4,11 +4,15 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   magicLink: string;
-  formateurNom?: string;
+  /** Envoi depuis la console : la personne n'a rien demandé elle-même. */
+  ouvertParOrganisme?: boolean;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   expiresInMin?: number;
 }
 
@@ -52,17 +56,14 @@ export function FormateurMagicLinkEmail({
          reçoit ainsi le bouton bulletproof Outlook ET le repli en texte brut
          (§3.8), rendus une seule fois pour les 44 gabarits. */
       cta={{ label: "Me connecter", href: p.magicLink }}
+      /* Lien de connexion personnel : jamais recopié sous le bouton. */
+      ctaSecret
       locale={locale}
     >
-      {/* §3.6 — l'information d'abord : les résumés IA affichés dans la boîte de
-          réception se construisent sur les 100 premiers caractères du corps. */}
+      <Text style={emailStyles.paragraphStyle}>{salutation({ prenom: p.prenom }, "fr")}</Text>
       <Text style={emailStyles.paragraphStyle}>
         Votre lien de connexion à l&apos;espace formateur est prêt — il est juste en dessous, et
-        aucun mot de passe n&apos;est nécessaire.
-      </Text>
-      <Text style={emailStyles.paragraphStyle}>
-        Bonjour{p.formateurNom ? ` ${p.formateurNom}` : ""}, un clic suffit pour ouvrir votre
-        espace.
+        aucun mot de passe n&apos;est nécessaire. Un clic suffit pour ouvrir votre espace.
       </Text>
 
       <Text
@@ -72,9 +73,10 @@ export function FormateurMagicLinkEmail({
           color: emailStyles.COLORS.textMuted,
         }}
       >
-        Ce lien est <strong>valable {minutes} minutes</strong> et à <strong>usage unique</strong>.
-        Si vous n&apos;êtes pas à l&apos;origine de cette demande, ignorez simplement cet e-mail —
-        aucun accès ne sera ouvert.
+        Ce lien est <strong>valable {minutes} minutes</strong> et à <strong>usage unique</strong>.{" "}
+        {p.ouvertParOrganisme === true
+          ? "Nous vous envoyons ce lien pour ouvrir votre espace. S'il n'est plus valable, demandez-en un nouveau à l'adresse ci-dessous."
+          : "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail — aucun accès ne sera ouvert."}
       </Text>
       {/*
         Adresse de RETOUR — ajoutée 2026-07-28.

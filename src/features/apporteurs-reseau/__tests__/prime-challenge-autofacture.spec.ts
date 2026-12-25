@@ -8,6 +8,11 @@ const captures = vi.hoisted(() => ({ donnees: [] as Array<Record<string, unknown
 const CHALLENGE = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
 const PRIME = "9c1d0f3a-2b4e-4c8a-8f55-3a7e6d5c4b21";
 
+// Ces tests simulent la base : les tables de l'examen d'appel n'y existent pas. « Aucun examen » = comportement d'avant.
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  examenDisponible: async () => false,
+}));
 vi.mock("@/lib/prisma", async () => {
   const h = await import("./simulateur-tva");
   return {

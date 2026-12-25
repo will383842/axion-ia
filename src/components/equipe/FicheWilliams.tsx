@@ -13,7 +13,7 @@ import {
   ZONE_WILLIAMS,
 } from "@/content/equipe/williams-v10b";
 import { BlocAvis } from "@/components/reviews/BlocAvis";
-import { HAUTEUR_CARTE, LARGEUR_CARTE, projeter } from "@/lib/equipe/geo";
+import { projeter } from "@/lib/equipe/geo";
 import { ActionsFiche } from "./ActionsFiche";
 import { Rassurance } from "./BlocsTransformation";
 import { BarreContact } from "./BarreContact";
@@ -30,7 +30,7 @@ import { ServicesEtDirection } from "./ServicesEtDirection";
 import { CSS_FICHE_V4 } from "./fiche-v4-css";
 import { CSS_FICHE_V4_MOBILE } from "./fiche-v4-mobile-css";
 import { CSS_WILLIAMS } from "./fiche-williams-css";
-import { FOND_FRANCE_PATH } from "./fond-france";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { SPRITE_FICHE_SVG } from "./sprite-fiche";
 import { iconeDe } from "./visuels/icones";
 import { SectionFiche } from "./visuels/SectionFiche";
@@ -257,26 +257,14 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
 
       {/* 8. Où nous intervenons, avec la carte */}
       <SectionPersonne id="zone" titre={ZONE_WILLIAMS.titre} fond="fond" grille="zg">
-        <figure className="cz cz-fr rv">
-          <svg
-            viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}
-            role="img"
-            aria-labelledby="carte-w-titre carte-w-desc"
-          >
-            <title id="carte-w-titre">Là où nous intervenons</title>
-            <desc id="carte-w-desc">
-              Partout en France. Le siège d’Axion-IA.com est à Grenoble.
-            </desc>
-            <path d={FOND_FRANCE_PATH} className="fz" />
-            {GRENOBLE ? <circle cx={GRENOBLE.x} cy={GRENOBLE.y} r="16" className="fp" /> : null}
-          </svg>
-          <span className="pl" aria-hidden="true">
-            Siège · Grenoble
-          </span>
-          <span className="zn" aria-hidden="true">
-            France
-          </span>
-        </figure>
+        <div className="rv">
+          <CarteFranceUnique
+            titre="Là où nous intervenons : partout en France. Le siège d’Axion-IA.com est à Grenoble."
+            taille="moyenne"
+            reperes={[]}
+            ici={GRENOBLE ? { x: GRENOBLE.x, y: GRENOBLE.y, etiquette: "Siège · Grenoble" } : null}
+          />
+        </div>
         <div className="rv">
           <h2 id="zone-titre">{ZONE_WILLIAMS.titre}</h2>
           {v2.zone ? <p className="cit">{v2.zone}</p> : null}

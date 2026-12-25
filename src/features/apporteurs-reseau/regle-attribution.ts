@@ -16,7 +16,8 @@
 
 import { EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE } from "./avenant/console-texte";
 import { CONTRAT_VERSION } from "./contrat-v2";
-import { PROTECTION_MOIS, ajouterMois, finDuNiemeJourParis } from "./regles";
+import { contrat2_11Actif } from "./interrupteur-contrat-2-11";
+import { PROTECTION_MOIS, ajouterMois, debutDeLIntervalle, finDuNiemeJourParis } from "./regles";
 
 /** Durée de la réservation provisoire, à compter de la saisie (`recueAt`). */
 export const RESERVATION_PROVISOIRE_JOURS = 60;
@@ -30,6 +31,35 @@ export type RegleAttribution = "rendez_vous" | "reservation" | null;
 
 /** Première version du contrat qui valide par la RÉSERVATION d'un rendez-vous (lot 5b). */
 export const VERSION_REGLE_RESERVATION = "2.11";
+
+/**
+ * La règle de la réservation a-t-elle une base contractuelle en service ? Oui si le contrat en service
+ * (`CONTRAT_VERSION`) est au moins 2.11, OU si l'interrupteur du contrat 2.11 est allumé : un avenant n° 2 ne peut
+ * être proposé, accepté et enregistré que dans ce cas, et le contrat de l'apporteur qui l'a enregistré contient la
+ * règle. Éteint et `CONTRAT_VERSION` à 2.8 : faux, comme avant.
+ */
+function regleReservationEnService(): boolean {
+  return versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RESERVATION) || contrat2_11Actif();
+}
+
+/**
+ * Deux questions distinctes. « Peut-on PROPOSER le n° 2 ? » reste sous `contrat2_11Actif()`. « Le n° 2 ENREGISTRÉ, ou
+ * le contrat 2.11 SIGNÉ, produit-il son effet ? » se lit sur le dossier lui-même : contrat signé en 2.11, ou avenant
+ * en vigueur à la date jugée qui vise la 2.11 — quels que soient l'interrupteur et la notice publique.
+ */
+function reservationPorteeParLeDossier(
+  signature: unknown,
+  avenant: unknown,
+  date: unknown,
+): boolean {
+  if (versionAtteint(versionDeLaSignature(signature), VERSION_REGLE_RESERVATION)) return true;
+  if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return false;
+  const enVigueur = avenantEnVigueur(avenant, date);
+  return (
+    enVigueur !== null &&
+    versionAtteint(versionCibleUnAvenant(enVigueur), VERSION_REGLE_RESERVATION)
+  );
+}
 
 /** Forme canonique : 1 à 4 composantes de 1 à 4 chiffres, sans zéro de tête (« 2.08 » : refusé). */
 const VERSION_CANONIQUE = /^(0|[1-9]\d{0,3})(\.(0|[1-9]\d{0,3})){0,3}$/;
@@ -98,6 +128,17 @@ export function avenantEnVigueur(avenants: unknown, a: Date): unknown {
     if (x.effet.getTime() <= a.getTime()) retenu = x.avenant;
   }
   return retenu;
+}
+
+/**
+ * Les avenants qui changent les RÈGLES d'attribution : tout sauf l'avenant n° 3 (2.12), qui ne remplace que le
+ * paragraphe « Garantie ». Sans ce filtre, le n° 3 d'un signataire direct de la 2.11 deviendrait son « premier
+ * avenant » et la bascule des présentations en attente changerait (date de référence, clause transitoire).
+ */
+export function sansAvenantGarantie(avenants: unknown): unknown[] {
+  return avenantsEnregistres(avenants)
+    .map((x) => x.avenant)
+    .filter((a) => versionCibleUnAvenant(a) !== "2.12");
 }
 
 /**
@@ -206,7 +247,8 @@ export function regleDe(
   if (!versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RENDEZ_VOUS)) return null;
   // Lot 5b : la réservation suffit, seulement interrupteur 5b allumé ET contrat 2.11 en service.
   const reservationPossible =
-    reservationSuffit && versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RESERVATION);
+    reservationSuffit &&
+    (regleReservationEnService() || reservationPorteeParLeDossier(signature, avenant, recueAt));
   if (versionAuMoins(signature, VERSION_REGLE_RENDEZ_VOUS)) {
     if (!reservationPossible) return "rendez_vous";
     if (versionAuMoins(signature, VERSION_REGLE_RESERVATION)) return "reservation";
@@ -250,7 +292,11 @@ export function modeDeValidation(e: {
   reservationSuffit: boolean;
 }): "reservation" | "tenu" {
   if (e.reservationSuffit !== true) return "tenu";
-  if (!versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RESERVATION)) return "tenu";
+  if (
+    !regleReservationEnService() &&
+    !reservationPorteeParLeDossier(e.signature, e.avenant, e.prisAt)
+  )
+    return "tenu";
   if (e.regleLigne === "reservation") return "reservation";
   if (versionAuMoins(e.signature, VERSION_REGLE_RESERVATION)) return "reservation";
   if (!(e.prisAt instanceof Date) || !Number.isFinite(e.prisAt.getTime())) return "tenu";
@@ -496,11 +542,18 @@ export function rendezVousRecevable(e: {
    * Absent : comportement inchangé.
    */
   modeReservation?: boolean;
+  /**
+   * Réception de la demande `appel_v4` d'où est NÉE cette présentation, par un contact déclaré à temps
+   * (`lireReceptionsAppel`). Ne change QUE la borne basse de la prise : un rendez-vous pris à partir de la
+   * réception compte comme pris pendant la réservation. Absente ou illisible : comportement inchangé.
+   */
+  receptionDemandeAppel?: Date | null;
   maintenant: Date;
 }): { ok: true } | { ok: false; motif: MotifRendezVousRefuse } {
   const pris = e.prisAt.getTime();
+  const debut = debutDeLIntervalle(e.recueAt, e.receptionDemandeAppel);
   if (e.modeReservation === true) {
-    if (!(pris >= e.recueAt.getTime())) {
+    if (!(pris >= debut)) {
       // Même levée que E9b : saisie ET prise dans la fenêtre de page. La réservation suffit alors
       // (contrat 2.11), sans condition de tenue.
       const f = e.fenetrePage;
@@ -518,7 +571,7 @@ export function rendezVousRecevable(e: {
       return { ok: false, motif: "pris_apres_reservation" };
     return { ok: true };
   }
-  if (!(pris >= e.recueAt.getTime())) {
+  if (!(pris >= debut)) {
     const f = e.fenetrePage;
     const recue = e.recueAt.getTime();
     if (

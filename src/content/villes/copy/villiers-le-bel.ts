@@ -31,8 +31,8 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Villiers-le-Bel : diagnostic processus TPE commerce, artisans BTP et PME services / logistique de Roissy Pays de France. Audit sur place dès {{price:audit-flash|flat}}, livrable sous 5 jours.",
-      en: "Audit IA à Villiers-le-Bel : diagnostic processus TPE commerce, artisans BTP et PME services / logistique de Roissy Pays de France. Audit sur place dès {{price:audit-flash|flat}}, livrable sous 5 jours.",
+      fr: "Audit IA à Villiers-le-Bel : diagnostic processus TPE commerce, artisans BTP et PME services / logistique de Roissy Pays de France. Audit sur place dès {{price:audit-flash|flat}}.",
+      en: "Audit IA à Villiers-le-Bel : diagnostic processus TPE commerce, artisans BTP et PME services / logistique de Roissy Pays de France. Audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Intervention IA sur site à Villiers-le-Bel : automatisation devis-facture, relances, classification documents et workflows pour TPE/PME commerce, BTP et services nord-franciliens. Dès {{price:intervention-4h|flat}}.",

@@ -1,5 +1,5 @@
 /**
- * L11 : « Collaborateur Axion-IA.com » fait partie de l'équipe ; jamais le mot « membre » dans un texte
+ * L11 : « Collaborateur d'Axion-IA.com » fait partie de l'équipe ; jamais le mot « membre » dans un texte
  * visible (décision de Will, 13/12/2026) ; le hub est une ItemList ; llms.txt ouvre sur « l'équipe ».
  */
 import { describe, expect, it, vi } from "vitest";

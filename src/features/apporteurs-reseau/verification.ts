@@ -39,7 +39,7 @@ import { avecTexteLibre, envoyer, type EnvoiApporteur, type GabaritApporteur } f
 import { urlDossier } from "./jeton";
 import { signalerErreurReseau } from "./signaler";
 import { programmerInvitationPageApresContresignature } from "./page-equipe-invitation";
-import { creerPageProvisoire } from "./page-provisoire";
+import { creerPageProvisoire, journaliserNonCreation } from "./page-provisoire";
 import { demanderAvisApresContresignature } from "@/server/reviews/a-la-contresignature";
 import { type ResultatRegistre } from "./annuaire";
 import { lireRegistreUneFois } from "./registre-une-fois";
@@ -92,6 +92,8 @@ const dossierUrlSi = (url: string | null): { dossierUrl?: string } =>
  * vraiment à cet apporteur (`regleDe` : contrat 2.8 ET drapeau APPORTEURS_VALIDATION_RDV allumé).
  * Absent : le gabarit garde l'ancien texte (tolère la fenêtre app/worker dans les deux sens).
  */
+// `regleAttribution` (donnees.ts) est calculée sans `reservationSuffit` : elle vaut « rendez_vous » ou null,
+// jamais « reservation » ; l'e-mail annonce donc la même règle à un apporteur 2.8 et à un apporteur 2.11.
 const regleRendezVousSi = (regle: string | null | undefined): { regleRendezVous?: true } =>
   regle === "rendez_vous" ? { regleRendezVous: true } : {};
 
@@ -843,12 +845,23 @@ export async function appliquerDecision(
     } catch (err) {
       signalerErreurReseau("contresignature : code de carte", err);
     }
-    // Page provisoire (facultative, interrupteur `equipe.page_provisoire` éteint par défaut) : seulement pour une
-    // personne qui a coché la case à la signature. Jamais bloquante ; le filet quotidien rattrape un échec.
+    // Page générique (interrupteur `equipe.page_provisoire` éteint par défaut) : mise en ligne dès la
+    // contresignature, sans accord préalable. Jamais bloquante ; un échec est journalisé (sans donnée personnelle)
+    // et le filet quotidien réessaie.
     try {
-      await creerPageProvisoire(apporteurId, maintenant);
+      const creation = await creerPageProvisoire(apporteurId, maintenant);
+      journaliserNonCreation(creation, "contresignature");
     } catch (err) {
       signalerErreurReseau("contresignature : page provisoire", err);
+    }
+    // Fiche locale du département (interrupteur `equipe.fiches_departement`, éteint par défaut) : une tâche de fond,
+    // jamais bloquante ni attendue. La page générique est déjà en ligne ; un échec est rattrapé par le filet quotidien.
+    try {
+      const { demanderFicheDeLApporteur } =
+        await import("@/server/equipe/fiche-departement/demander");
+      await demanderFicheDeLApporteur(apporteurId);
+    } catch (err) {
+      signalerErreurReseau("contresignature : fiche du département", err);
     }
     // Invitation à créer sa page : différée de 15 minutes, même interrupteur que le filet quotidien
     // (`equipe.invitation_auto`). Jamais bloquante ; un échec est rattrapé par le passage quotidien.

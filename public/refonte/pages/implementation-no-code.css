@@ -1,0 +1,309 @@
+/*
+ * `/implementation/no-code` v2027 : les blocs qui s'emboîtent. Jeu de construction du héros, exemple en bloc,
+ * cartes en éventail, étapes en piles sur safran. Sous `.p27`, jetons seulement (aucun hex, aucun rgba).
+ */
+.p27 .imp-hero {
+  background:
+    radial-gradient(
+      circle at 10% 90%,
+      color-mix(in srgb, var(--color-pep-jaune-clair) 75%, transparent),
+      transparent 50%
+    ),
+    var(--color-bg);
+}
+.p27 .nc-blocs {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  width: min(100%, 340px);
+  margin: 0 auto;
+  padding: 18px 0 28px;
+}
+.p27 .nc-tache {
+  position: absolute;
+  inset: 4% -4% -6% 8%;
+  border-radius: 46% 54% 40% 60% / 55% 42% 58% 45%;
+  background: var(--color-pep-peche);
+}
+.p27 .nc-b {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 60px;
+  padding: 0.7rem 1rem;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  box-shadow: 0 8px 0 -2px color-mix(in srgb, var(--color-ink) 30%, transparent);
+}
+/* tenons : deux plots sur le dessus de chaque bloc */
+.p27 .nc-b::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 28px;
+  width: 44px;
+  height: 12px;
+  border-radius: 6px 6px 0 0;
+  background: inherit;
+  box-shadow: 72px 0 0 0 var(--nc-plot);
+}
+.p27 .nc-b svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.p27 .nc-blocs .ac,
+.p27 .nc-ex .ac {
+  fill: var(--ac, var(--color-pep-safran));
+}
+.p27 .nc-b1 {
+  --nc-plot: var(--color-mocha);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  --ac: var(--color-pep-safran);
+}
+.p27 .nc-b2 {
+  --nc-plot: var(--color-terracotta);
+  z-index: 1;
+  margin-left: 12%;
+  margin-right: -2%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  transform: rotate(-3deg);
+  animation: nc-pose 0.7s 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --ac: var(--color-pep-jaune-clair);
+}
+@keyframes nc-pose {
+  from {
+    opacity: 0;
+    transform: translate(40px, -34px) rotate(-12deg);
+  }
+}
+.p27 .nc-b3 {
+  --nc-plot: var(--color-pep-safran);
+  margin-right: 10%;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  --ac: var(--color-terracotta);
+}
+.p27 .nc-pose,
+.p27 .nc-mini {
+  display: none;
+}
+@media (min-width: 900px) {
+  .p27 .nc-blocs {
+    gap: 22px;
+    width: min(100%, 500px);
+    padding: 40px 0 30px;
+  }
+  .p27 .nc-b {
+    min-height: 92px;
+    padding: 1rem 1.5rem;
+    border-radius: 18px;
+    font-size: 1.375rem;
+  }
+  .p27 .nc-b::before {
+    top: -14px;
+    left: 40px;
+    width: 64px;
+    height: 16px;
+    box-shadow: 104px 0 0 0 var(--nc-plot);
+  }
+  .p27 .nc-b svg {
+    width: 38px;
+    height: 38px;
+  }
+  .p27 .nc-pose {
+    position: absolute;
+    z-index: 2;
+    top: 96px;
+    right: -6%;
+    display: block;
+    padding: 0.35rem 1rem;
+    border: 3px solid var(--color-mocha);
+    border-radius: var(--radius-pill);
+    background: var(--color-pep-jaune-clair);
+    color: var(--color-ink);
+    font-size: 1.125rem;
+    font-weight: 800;
+    transform: rotate(8deg);
+  }
+  .p27 .nc-mini {
+    position: absolute;
+    display: block;
+    width: 74px;
+    height: 46px;
+    border-radius: 12px;
+  }
+  .p27 .nc-mini::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 14px;
+    width: 46px;
+    height: 10px;
+    border-radius: 5px 5px 0 0;
+    background: inherit;
+  }
+  .p27 .nc-mini1 {
+    top: -4px;
+    left: -3%;
+    background: var(--color-pep-vert-light);
+    transform: rotate(-14deg);
+  }
+  .p27 .nc-mini2 {
+    bottom: -10px;
+    right: 2%;
+    background: var(--color-terracotta-deep);
+    transform: rotate(10deg);
+  }
+}
+
+/* Tête de la bande : titre, puis l'exemple en bloc */
+.p27 .nc-tete {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .nc-ex {
+  position: relative;
+  display: grid;
+  gap: 0;
+  margin: 12px 0 0;
+  transform: rotate(-1deg);
+}
+.p27 .nc-ex .imp-ex {
+  position: absolute;
+  z-index: 1;
+  top: -26px;
+  right: var(--s-2);
+  transform: rotate(4deg);
+}
+.p27 .nc-ex p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.p27 .nc-ex b {
+  display: block;
+  font-weight: 800;
+}
+.p27 .nc-ex-q,
+.p27 .nc-ex-r {
+  position: relative;
+  padding: 1rem 1.2rem;
+}
+.p27 .nc-ex-q {
+  border-radius: 16px 16px 0 0;
+  background: var(--color-sand);
+  color: var(--color-fg);
+}
+.p27 .nc-ex-q::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 24px;
+  width: 44px;
+  height: 12px;
+  border-radius: 6px 6px 0 0;
+  background: inherit;
+}
+.p27 .nc-ex-r {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .nc-ex-e {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 0 0 16px 16px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-weight: 800;
+}
+.p27 .nc-ex-e svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--color-pep-safran);
+  --ac: var(--color-terracotta-on-mocha);
+}
+@media (min-width: 900px) {
+  .p27 .nc-tete {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: var(--s-8);
+  }
+  .p27 .nc-ex p {
+    font-size: 1.125rem;
+  }
+  .p27 .nc-cartes {
+    margin-top: var(--s-6);
+  }
+}
+
+/* Étapes : piles sur safran, pastilles de mots-clés en blocs */
+.p27 .nc-et-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.p27 .nc-et-tete .p27-h {
+  margin: 0;
+}
+.p27 .nc-coches {
+  display: none;
+}
+.p27 #etapes .imp-etapes b {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  border-radius: 14px;
+}
+@media (min-width: 900px) {
+  .p27 .nc-coches {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .p27 .nc-coches li {
+    padding: 0.5rem 1.1rem;
+    border-radius: 12px;
+    background: var(--color-mocha);
+    color: var(--color-mocha-fg);
+    font-size: 1.125rem;
+    font-weight: 800;
+  }
+  .p27 .nc-coches li:nth-child(2) {
+    background: var(--color-terracotta-deep);
+    color: var(--color-paper);
+    transform: translateY(-10px) rotate(-4deg);
+  }
+  .p27 .nc-coches li:nth-child(3) {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .p27 #etapes .imp-etapes {
+    padding-block: var(--s-2) var(--s-4);
+  }
+  .p27 #etapes .imp-etapes--piles li {
+    box-shadow: 0 10px 0 -2px color-mix(in srgb, var(--color-ink) 25%, transparent);
+  }
+  .p27 #etapes .imp-etapes--piles li:nth-child(even) {
+    background: var(--color-mocha);
+    color: var(--color-mocha-fg);
+  }
+  .p27 #etapes .imp-etapes--piles li:nth-child(even) p {
+    color: var(--color-mocha-fg-muted);
+  }
+  .p27 #etapes .imp-etapes--piles li:nth-child(even) b {
+    background: var(--color-pep-safran);
+    color: var(--color-ink);
+  }
+}

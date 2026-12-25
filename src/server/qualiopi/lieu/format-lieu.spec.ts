@@ -43,6 +43,14 @@ describe("formatLieu", () => {
     ).toBe("Sur site — 11 Av. Paul Verlaine, 38100 Grenoble · Salle B2");
   });
 
+  it("n'écrit pas « Salle » deux fois quand le nom de la salle commence par ce mot", () => {
+    const lieu = (lieuSalle: string) => formatLieu({ lieuVille: "Lyon", lieuSalle });
+    expect(lieu("Salle de réunion, 1er étage")).toBe("Lyon · Salle de réunion, 1er étage");
+    expect(lieu("salle 2")).toBe("Lyon · salle 2");
+    expect(lieu("Sallevert")).toBe("Lyon · Salle Sallevert");
+    expect(formatLieu({ lieuSalle: "Salle Curie" })).toBe("Salle Curie");
+  });
+
   it("rend le type seul quand rien d'autre n'est renseigné", () => {
     expect(formatLieu({ lieuType: "nos_locaux" })).toBe("Nos locaux");
   });

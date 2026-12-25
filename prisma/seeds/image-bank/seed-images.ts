@@ -14,6 +14,7 @@ import {
   REDIRECTIONS_DOUBLONS,
   cibleSlugGalerie,
 } from "../../../src/lib/galerie/redirections-g9-3";
+import { photoDuFondateurAuDepot } from "../../../src/content/galerie/photos-fondateur";
 
 const prisma = new PrismaClient();
 
@@ -266,10 +267,10 @@ const IMAGE_ENTRIES: ImageEntry[] = [
   {
     slug: "axion-ia-analyse-contrat-clauses-risque-68-pages-2-minutes-ia-banniere",
     module: "implementations",
-    width: 1920,
-    height: 1080,
+    width: 1448,
+    height: 1086,
     orientation: "landscape",
-    aspectRatio: "16:9",
+    aspectRatio: "4:3",
     keywordsPrimary: "IA analyse contrat clauses risque pages",
   },
   {
@@ -455,10 +456,10 @@ const IMAGE_ENTRIES: ImageEntry[] = [
   {
     slug: "axion-ia-gestion-factures-comptabilite-capture-extraction-validation-ia-banniere",
     module: "implementations",
-    width: 1920,
-    height: 1080,
+    width: 1448,
+    height: 1086,
     orientation: "landscape",
-    aspectRatio: "16:9",
+    aspectRatio: "4:3",
     keywordsPrimary: "IA gestion factures comptabilite capture extraction",
   },
   {
@@ -572,10 +573,10 @@ const IMAGE_ENTRIES: ImageEntry[] = [
   {
     slug: "axion-ia-rapport-performance-hebdomadaire-automatique-lundi-matin-banniere",
     module: "implementations",
-    width: 1920,
-    height: 1080,
+    width: 1448,
+    height: 1086,
     orientation: "landscape",
-    aspectRatio: "16:9",
+    aspectRatio: "4:3",
     keywordsPrimary: "IA rapport performance hebdomadaire automatique lundi",
   },
   {
@@ -698,10 +699,10 @@ const IMAGE_ENTRIES: ImageEntry[] = [
   {
     slug: "axion-ia-tampon-validation-encre-terracotta-automatisation-documents-banniere",
     module: "implementations",
-    width: 1920,
-    height: 1080,
+    width: 1448,
+    height: 1086,
     orientation: "landscape",
-    aspectRatio: "16:9",
+    aspectRatio: "4:3",
     keywordsPrimary: "IA tampon validation encre terracotta automatisation",
   },
   {
@@ -2261,8 +2262,13 @@ async function main() {
       orientation: dims.orientation,
       aspectRatio: dims.aspectRatio,
       keywordsPrimary: entry.keywordsPrimary ?? null,
-      licenseType: "cc-by-4.0",
-      licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+      // Portrait du fondateur : tous droits réservés, jamais CC BY.
+      ...(photoDuFondateurAuDepot(entry.slug)
+        ? { licenseType: "all-rights-reserved", licenseUrl: null }
+        : {
+            licenseType: "cc-by-4.0",
+            licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+          }),
       copyrightHolder: "Axion-IA",
       sourceType,
       aiModel: null,

@@ -1,0 +1,110 @@
+{
+  "id": "PI-05",
+  "requete_principale": "retrouver un devis signé",
+  "titre_question": "Comment retrouver un devis signé avec l'IA ?",
+  "meta_description": "Retrouver un devis signé avec l'IA : recherche par client, date ou sujet et versions distinguées. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut vous aider à retrouver un devis signé en cherchant par client, date ou sujet dans un classement commun. Axion-IA.com met en place cette recherche avec les TPE et les PME ; vous vérifiez la pièce trouvée avant de l'envoyer.",
+  "definition": "Retrouver un devis signé consiste à sortir, parmi les versions enregistrées pour un client, celle qui porte sa signature, avec la date et le montant.",
+  "intertitres": {
+    "gain": "Répondre pendant que le client attend",
+    "demonstration": "Une demande, trois pièces, la bonne version",
+    "situation": "Trois personnes qui fouillent partout",
+    "moyen": "Du classement commun à la recherche",
+    "conditions": "Quand la recherche ne suffit pas",
+    "validation": "Qui veille au bon rangement ?",
+    "questions": "Vos questions sur la recherche de documents"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit les documents numérisés, propose leur nom et leur classement, puis cherche les pièces d'un client et met le devis signé en tête.",
+  "demonstration": {
+    "entree": [
+      "Au téléphone, Mme Roche demande le devis signé de sa cuisine, établi en 2025.",
+      "Fichier : devis Roche, 3 avril 2025, 8 200 € HT, sans signature.",
+      "Fichier : devis Roche, 18 avril 2025, 8 900 € HT, signé.",
+      "Fichier : bon de livraison Roche, 12 juin 2025, signé.",
+      "Note de marge du chantier Roche, réservée à la direction. La recherche vient de l'accueil."
+    ],
+    "traitement": [
+      "Recherche par nom du client et année.",
+      "La version signée du devis passe en tête.",
+      "Les pièces réservées restent masquées."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : pièces trouvées pour la cliente Roche en 2025",
+      "colonnes": ["Document", "Date", "Montant HT", "État"],
+      "lignes": [
+        ["Devis version 2", "18 avril 2025", "8 900 €", "Signé"],
+        ["Devis version 1", "3 avril 2025", "8 200 €", "Non signé"],
+        ["Bon de livraison", "12 juin 2025", "Sans montant", "Signé"]
+      ]
+    },
+    "lecture": "Le devis signé du 18 avril apparaît en tête, avant l'ancienne version. La note de marge reste masquée à l'accueil. Ouvrez le fichier avant de l'envoyer."
+  },
+  "prerequis": [
+    "Les documents enregistrés en fichiers ou numérisés, lisibles en entier.",
+    "Un plan de classement commun, avec des noms de fichiers cohérents.",
+    "Des accès définis pour chaque personne avant la mise en route."
+  ],
+  "limites": [
+    "Un devis resté dans une boîte mail personnelle ou sur une clé USB n'apparaît pas dans la recherche.",
+    "Une signature pâle ou un document mal numérisé peut être mal lu : ouvrez toujours la pièce trouvée.",
+    "Si deux clients portent le même nom, la recherche doit être précisée par une adresse ou une référence."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les anciens documents sont-ils retrouvables ?",
+      "reponse": "Les anciens documents sont retrouvables s'ils sont enregistrés en fichiers lisibles et rangés dans le classement commun. Vous pouvez commencer par les clients en cours et les pièces les plus demandées. Les archives papier se numérisent ensuite, période par période, selon ce que vous cherchez réellement."
+    },
+    {
+      "question": "Que se passe-t-il quand un devis existe en plusieurs versions ?",
+      "reponse": "Un devis en plusieurs versions s'affiche avec la version signée en tête et les autres en dessous, datées. Les anciennes restent consultables pour comprendre ce qui a changé. Si aucune version ne porte de signature visible, la recherche le signale et ne choisit pas à votre place."
+    },
+    {
+      "question": "Tout le monde peut-il voir les dossiers sensibles ?",
+      "reponse": "Non, les dossiers sensibles ne sont affichés qu'aux personnes autorisées. Les accès sont réglés par rôle avant la mise en route : paie, marges ou dossiers personnels restent réservés. Faites essayer une recherche par une personne de l'équipe, pour vérifier ce qu'elle voit vraiment."
+    },
+    {
+      "question": "Comment nommer les fichiers pour les retrouver facilement ?",
+      "reponse": "Un nom de fichier utile réunit le client, le type de pièce, la date et, pour un devis, sa version. Choisissez une seule règle et appliquez-la aux nouveaux documents. L'IA peut proposer le nom à l'arrivée de la pièce, qu'il reste à vérifier."
+    },
+    {
+      "question": "Peut-on chercher avec des mots approximatifs ?",
+      "reponse": "Oui, une recherche peut partir d'un sujet, comme « cuisine » ou « toiture », quand ce mot figure dans les pièces ou leur classement. Les résultats sont alors plus larges. Ajoutez le nom du client ou l'année pour resserrer, puis contrôlez la date de la pièce choisie."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois pièces fictives d'une cliente ; le devis signé, en version 2, est mis en couleur.",
+    "legende": "Données fictives : la version signée ressort en premier.",
+    "lignes": [
+      ["Devis v2", "Signé"],
+      ["Devis v1", "Non signé"],
+      ["Livraison", "Signé"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le bon document retrouvé pendant l'appel du client",
+    "resume_court": "Un classement commun et une recherche par client, date ou sujet, avec des accès réglés pour chaque personne.",
+    "ce_que_ca_change": "Devis signé ou bon de livraison se cherchent au même endroit. Vous envoyez une pièce vérifiée au lieu d'une copie dont vous doutez.",
+    "situation_depart": "Un client réclame le devis signé de l'an dernier. Trois personnes fouillent mails, dossiers partagés et clés USB. Vingt minutes plus tard, vous envoyez un fichier sans être certain que ce soit le bon ni qu'il soit signé.",
+    "moyen": "Chaque document rejoint un classement commun, sous un nom qui dit client, pièce et date. Une recherche par client, date ou sujet parcourt ce classement et respecte les accès prévus pour chaque personne. La pièce signée passe en tête.",
+    "etapes": [
+      "Vous choisissez le classement et les accès",
+      "La recherche est mise en place avec vous",
+      "L'équipe range les nouvelles pièces",
+      "Une personne désignée contrôle le rangement"
+    ],
+    "validation_humaine": "Une personne désignée vérifie régulièrement que le rangement reste cohérent.",
+    "formation_associee": "Votre équipe apprend à nommer, ranger et retrouver un document."
+  },
+  "a_verifier_droit": null
+}

@@ -7,7 +7,7 @@
  *   · « Sur devis »                → `libelleSurDevis()` (les cinq autres prestations : aucun montant, même si
  *                                    l'interrupteur `PRIX_PUBLICS_AFFICHES` était levé : décision R7 du 08/11) ;
  *   · règle de remboursement       → `REGLE_REMBOURSEMENT` et `CONDITION_GARANTIE` ;
- *   · délai du rapport, effectif   → `DELAI_RAPPORT_JOURS_OUVRES`, `EFFECTIF_MAX` ;
+ *   · effectif                     → `EFFECTIF_MAX` ;
  *   · premier échange              → `PREMIER_CONTACT`, jamais une durée.
  *
  * ÉCARTS VOLONTAIRES avec la maquette (garde R7 `tests/e2e/prix-publics.spec.ts`, qui couvre `/fr/tarifs`) :
@@ -15,11 +15,7 @@
  *     refuse tout montant autre que le prix de la Journée IA et les deux seuils de conditions ;
  *   · la TVA est dite en mots (« la TVA au taux en vigueur s'ajoute sur les factures »), comme l'ancienne page.
  */
-import {
-  CONDITION_GARANTIE,
-  DELAI_RAPPORT_JOURS_OUVRES,
-  REGLE_REMBOURSEMENT,
-} from "@/content/journee-ia-commun";
+import { CONDITION_GARANTIE, REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
 import { EFFECTIF_MAX } from "@/content/formations/effectif";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice, libelleSurDevis } from "@/content/pricing";
@@ -53,8 +49,16 @@ export const FIL = [
   { nom: "Tarifs", href: CHEMIN },
 ] as const;
 
-export const H1 = { avant: "Tarifs IA entreprise : ", accent: "toutes nos prestations" } as const;
-export const APPUI = "Six prestations, un prix affiché, des devis écrits.";
+/** H1 de la maquette (décision de Will, 19/12 : la maquette fait référence). Le titre de la balise `title` ne change pas. */
+export const H1 = {
+  avant: "Tarifs IA entreprise\u00a0: des prix clairs, ",
+  accent: "des gains concrets",
+} as const;
+export const APPUI = `Six prestations, dont la Journée IA à ${PRIX_HT}.`;
+/** Micro-ligne sous le bouton : « … gratuit et sans engagement » (écriture de la maquette). */
+export const MICRO_APPEL = PREMIER_ECHANGE.replace(", sans engagement", " et sans engagement");
+/** Libellé du « En bref » replié au téléphone. */
+export const EN_BREF_TITRE = "En bref";
 
 /** « En bref » citable : 40 mots au plus (N10). */
 export const EN_BREF = `Les tarifs d’Axion-IA.com : la Journée IA coûte ${PRIX_HT}, dans vos locaux, partout en France, jusqu’à ${EFFECTIF_MAX} personnes formées. Formations, audit, coaching, mise en place de l’IA et sites web IA : sur devis écrit.`;
@@ -100,7 +104,7 @@ export const PRESTATIONS: ReadonlyArray<Prestation> = [
     prix: SUR_DEVIS,
     mode: "",
     benefice: "Vos équipes repartent avec des usages concrets.",
-    lien: "Voir les formations",
+    lien: "Voir les Formations IA",
     description: "Formations IA pour les équipes, sur leurs propres tâches.",
   },
   {
@@ -111,7 +115,7 @@ export const PRESTATIONS: ReadonlyArray<Prestation> = [
     prix: SUR_DEVIS,
     mode: "",
     benefice: "Voyez où l’IA vous fait gagner des heures.",
-    lien: "Voir l’audit",
+    lien: "Voir l’Audit IA",
     description: "Audit IA sur mesure : savoir où l’IA rapporte avant d’acheter un outil.",
   },
   {
@@ -122,7 +126,7 @@ export const PRESTATIONS: ReadonlyArray<Prestation> = [
     prix: SUR_DEVIS,
     mode: "",
     benefice: "Un expert, en tête-à-tête, sur vos vraies tâches.",
-    lien: "Voir le coaching",
+    lien: "Voir le Coaching IA",
     description: "Coaching IA individuel, sur vos propres tâches.",
   },
   {
@@ -132,8 +136,8 @@ export const PRESTATIONS: ReadonlyArray<Prestation> = [
     href: "/implementation",
     prix: SUR_DEVIS,
     mode: "",
-    benefice: "L’IA branchée sur vos outils, vos tâches automatisées.",
-    lien: "Voir la mise en place",
+    benefice: "Vos tâches automatisées, l’IA branchée sur vos outils.",
+    lien: "Voir la Mise en place de l’IA",
     description: "Mise en place de l’IA : automatisations et intégrations sur vos outils.",
   },
   {
@@ -144,7 +148,7 @@ export const PRESTATIONS: ReadonlyArray<Prestation> = [
     prix: SUR_DEVIS,
     mode: "",
     benefice: "Un site qui répond à vos visiteurs, même le soir.",
-    lien: "Voir les sites web IA",
+    lien: "Voir les Sites web IA",
     description: "Sites web augmentés par l’IA.",
   },
 ];
@@ -153,17 +157,26 @@ export const TITRE_PRESTATIONS = {
   avant: "Toutes nos prestations, ",
   accent: "en un coup d’œil",
 } as const;
-export const NOTE_HT = "Prix hors taxes. Les devis sont écrits, après un échange gratuit.";
-export const LIEN_CGV = { texte: "CGV, article 47.10", href: "/conditions-generales" } as const;
+export const NOTE_HT = `Prix hors taxes. Les devis sont écrits, après ${PREMIER_CONTACT.replace(", sans engagement", " et sans engagement")}.`;
+export const LIEN_CGV = {
+  texte: "CGV, article 47.10",
+  href: "/conditions-generales#article-47",
+} as const;
 
 // ── Du premier échange au devis ─────────────────────────────────────────────────────────────────────────────────────
 
-export const TITRE_ETAPES = { avant: "Du premier échange ", accent: "au devis" } as const;
+export const TITRE_ETAPES = { avant: "Du premier échange ", accent: "à la mise en route" } as const;
 export const ETAPES: ReadonlyArray<string> = ["Un échange", "Un devis écrit", "Votre signature"];
 
 // ── FAQ : huit questions, texte visible = FAQPage ───────────────────────────────────────────────────────────────────
 
-export const FAQ_TITRE = { avant: "Questions sur les ", accent: "tarifs" } as const;
+export const FAQ_TITRE = { avant: "Vos questions sur les ", accent: "tarifs" } as const;
+/** Signature de la FAQ (maquette) : l’auteur, puis la date. La date reste celle du JSON-LD (`DATE_MAJ_ISO`). */
+export const SIGNATURE_FAQ = {
+  auteur: "Williams Jullin",
+  lien: "/equipe/williams",
+  fonction: "fondateur d’Axion-IA.com",
+} as const;
 
 export const FAQ: ReadonlyArray<QuestionFaq> = [
   {
@@ -176,7 +189,7 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
   },
   {
     q: "Combien coûte la Journée IA, et pour combien de personnes ?",
-    r: `La Journée IA coûte ${PRIX_HT}, quel que soit le nombre de personnes présentes, jusqu’à ${EFFECTIF_MAX} : le prix est forfaitaire. Elle comprend l’audit, la formation, une attestation par personne formée et un rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Rien ne se paie en ligne : vous recevez un devis écrit.`,
+    r: `La Journée IA coûte ${PRIX_HT}, quel que soit le nombre de personnes présentes, jusqu’à ${EFFECTIF_MAX} : le prix est forfaitaire. Elle comprend l’audit, la formation, une attestation par personne formée et un rapport chiffré. Rien ne se paie en ligne : vous recevez un devis écrit.`,
   },
   {
     q: "Pourquoi les autres prestations sont-elles sur devis ?",
@@ -203,6 +216,7 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
 // ── Appel final ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const APPEL_FINAL = {
-  titre: { avant: "Parlons de votre ", accent: "projet" },
+  /** Maquette 23 (bandeau de nuit) : le gain d'abord, l'appel ensuite. */
+  titre: { avant: "Des heures rendues chaque semaine\u00a0? ", accent: "Parlons-en." },
   ecrire: { libelle: "Nous écrire", href: "/contact" },
 } as const;

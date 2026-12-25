@@ -8,6 +8,12 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+// Refonte 2027 : la clé « porte-apporteur » est allumée (lot 11) : ces tests forcent l'ancienne page par le mock de
+// `@/lib/refonte/choix`.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_id: string, meta: unknown) => meta,
+}));
 vi.mock("next/navigation", () => ({
   useParams: () => ({}),
   redirect: vi.fn(),
@@ -24,6 +30,9 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   etatLienDossier: vi.fn(async () => ({ expire: true, versionLien: 1 })),
 }));
 vi.mock("../../actions-lien-expire", () => ({ demanderNouveauLien: vi.fn() }));
+// Porte allumée en version 2027 (lot 11) : ces tests gardent l'ANCIENNE page, celle du retour arrière. La nouvelle est
+// couverte par `retrouver/page.spec.tsx` et `tests/unit/refonte/landings-portes.spec.tsx`.
+vi.mock("@/lib/refonte/choix", () => ({ pageNouvelle: async () => false }));
 vi.mock("@/app/apporteur/dossier/retrouver/actions", () => ({ demanderLienEspace: vi.fn() }));
 
 import * as layout from "@/app/apporteur/layout";

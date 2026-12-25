@@ -16,7 +16,7 @@ export function motInforme(accord: AccordPersonne = "n"): string {
 }
 
 /**
- * 🔑 La promesse des 4 heures n'est faite que si `promesse` (`promesseQuatreHeures` : interrupteurs allumés,
+ * 🔑 La promesse de recontact n'est faite que si `promesse` ( interrupteurs allumés,
  * personne non en pause, accord, pas d'opposition) et toujours avec la condition entière du SIRET : sans SIRET d'entreprise libre, la personne
  * est seulement prévenue (`decision.ts`) et Axion-IA.com répond. L'écran de réussite, lui, dit ce qui s'est
  * vraiment passé (`issue.informe`).
@@ -53,6 +53,11 @@ export function etapesApres(
 ): ReadonlyArray<string> {
   if (provisoire) return TEXTES_ECRIRE_A_PROVISOIRE.etapes;
   return etapesMiseEnRelation(prenom, accord, promesse).map((e) => `${e.titre}. ${e.texte}`);
+}
+
+/** Un rappel n'est annoncé que si la case est cochée ET qu'un numéro a été saisi. */
+export function rappelAnnonce(caseCochee: boolean, telephone: string): boolean {
+  return caseCochee && telephone.trim() !== "";
 }
 
 export type Erreurs = Partial<

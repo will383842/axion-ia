@@ -1,0 +1,106 @@
+{
+  "id": "PI-12",
+  "requete_principale": "marge réelle par produit",
+  "titre_question": "Comment calculer la marge réelle par produit avec l'IA ?",
+  "meta_description": "Calculer la marge réelle par produit avec l'IA : matière, heures, pertes et retours réunis. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut calculer la marge réelle par produit en réunissant prix de vente, matière, heures de travail, pertes et retours. Axion-IA.com met en place ce tableau avec les TPE et les PME ; la direction valide les règles de calcul et décide.",
+  "definition": "La marge réelle par produit est ce qui reste du prix de vente hors taxes après les coûts réellement engagés pour le produire, pertes et retours compris.",
+  "intertitres": {
+    "gain": "Savoir quel produit rapporte",
+    "demonstration": "Trois produits, le plus vendu à zéro",
+    "situation": "Vendre beaucoup sans savoir ce qu'il reste",
+    "moyen": "Des ventes aux coûts complets",
+    "conditions": "Quand le chiffre de marge trompe",
+    "validation": "Qui fixe les règles de calcul ?",
+    "questions": "Vos questions sur la marge par produit"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA réunit les ventes et les coûts saisis, applique vos règles, calcule la marge de chaque produit et colore celles qui fondent.",
+  "demonstration": {
+    "entree": [
+      "Vendus en mars : 40 tables basses à 200 € HT, 15 étagères à 120 € HT, 20 tabourets à 60 € HT.",
+      "Matière par pièce, HT : 90, 45 et 18 €. Pertes et retours : 20, 5 et 2 €.",
+      "Temps par pièce : 3 h, 1 h 30 et 30 min. Heure de travail : 30 € HT."
+    ],
+    "traitement": [
+      "Coût = matière + pertes et retours + temps × 30 € HT.",
+      "Marge = prix de vente − coût, avant frais généraux."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : marge de trois produits avant frais généraux",
+      "colonnes": ["Produit", "Vendus en mars", "Prix HT", "Coût HT", "Marge HT par pièce"],
+      "lignes": [
+        ["Table basse", "40", "200 €", "200 €", "0 €"],
+        ["Étagère", "15", "120 €", "95 €", "25 €"],
+        ["Tabouret", "20", "60 €", "35 €", "25 €"]
+      ]
+    },
+    "lecture": "La table basse se vend le mieux et ne laisse rien, avant même les frais généraux. La direction peut revoir son prix, sa fabrication ou sa place au catalogue."
+  },
+  "prerequis": [
+    "Les ventes par produit, avec les prix hors taxes pratiqués.",
+    "Le coût des matières, au moins pour les produits les plus vendus.",
+    "Une estimation des heures passées, validée par l'atelier ou l'équipe."
+  ],
+  "limites": [
+    "Des heures estimées de mémoire peuvent faire paraître rentable un produit qui ne l'est pas.",
+    "La marge avant frais généraux ne montre pas ce que le loyer et l'administration absorbent ensuite."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment commencer si les coûts ne sont pas suivis ?",
+      "reponse": "Sans suivi des coûts, le calcul de la marge peut commencer par vos dix produits les plus vendus. Notez pour chacun la matière, les heures et les pertes, même estimées, en les signalant comme estimations. Vous remplacez ensuite ces valeurs par des mesures, puis vous ajoutez d'autres produits."
+    },
+    {
+      "question": "Faut-il arrêter un produit à marge faible ?",
+      "reponse": "Non, un produit à marge faible n'est pas forcément à arrêter, car il peut attirer des clients qui achètent autre chose. Regardez les ventes liées, la charge qu'il impose à l'atelier et le prix accepté. Le tableau éclaire ce choix, mais la direction le prend."
+    },
+    {
+      "question": "Comment répartir les frais généraux entre les produits ?",
+      "reponse": "Les frais généraux se répartissent selon une règle simple que la direction choisit, par exemple les heures passées sur chaque produit. Écrivez cette règle, appliquez-la à tous les produits et affichez la marge avant et après. Votre expert-comptable peut vous aider à la choisir."
+    },
+    {
+      "question": "Peut-on calculer la marge par client ou service ?",
+      "reponse": "Oui, la marge peut aussi se calculer par client ou par service quand les ventes et les temps passés leur sont rattachés. Les remises, les déplacements et les retours comptent alors beaucoup. Commencez par une seule vue, puis ajoutez la suivante quand les saisies sont fiables."
+    },
+    {
+      "question": "À quel rythme refaire le calcul des marges ?",
+      "reponse": "Le calcul des marges peut être refait chaque mois, et plus tôt quand un prix de matière change fortement. Gardez les mêmes règles d'un mois à l'autre pour comparer. Une couleur signale les produits dont la marge recule, à vérifier avant de toucher aux prix."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Marge fictive de trois produits ; la table basse, à zéro euro, est mise en couleur.",
+    "legende": "Données fictives : le produit le plus vendu ne laisse rien.",
+    "lignes": [
+      ["Table basse", "0 € HT"],
+      ["Étagère", "25 € HT"],
+      ["Tabouret", "25 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Voyez ce que rapporte vraiment chaque produit avant de revoir un prix",
+    "resume_court": "Ventes et coûts réels sont réunis, et la marge de chaque produit est colorée quand elle commence à fondre.",
+    "ce_que_ca_change": "Vous voyez quels produits rapportent et lesquels coûtent trop, sans attendre la fin de l'année pour revoir un prix.",
+    "situation_depart": "Votre atelier vend beaucoup de tables basses, tout le monde pense qu'elles rapportent. Personne n'a calculé matière, heures et retours. La marge ne se découvre qu'en fin d'année, trop tard pour corriger les prix de la saison.",
+    "moyen": "Les ventes viennent de vos factures ou de votre caisse, les coûts de vos achats et de vos saisies d'heures et de pertes. Un tableau les réunit et applique les mêmes règles à chaque produit.",
+    "etapes": [
+      "La direction valide les règles de calcul",
+      "Les ventes et les coûts sont réunis",
+      "L'équipe complète les heures et les pertes",
+      "La direction décide quoi pousser ou arrêter"
+    ],
+    "validation_humaine": "La direction valide les règles de calcul des coûts.",
+    "formation_associee": "Votre équipe apprend à calculer un coût complet et à décider."
+  },
+  "a_verifier_droit": null
+}

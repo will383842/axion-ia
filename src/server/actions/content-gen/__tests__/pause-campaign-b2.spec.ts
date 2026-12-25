@@ -35,8 +35,9 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     coverageCampaign: {
       update: (args: unknown) => campaignUpdateMock(args),
+      updateMany: (args: unknown) => campaignUpdateMock(args),
       // Sprint Campaign Controls — needed for recurringSchedule lookup in pauseCampaign
-      findUnique: vi.fn(async () => ({ recurringSchedule: null })),
+      findUnique: vi.fn(async () => ({ recurringSchedule: null, status: "running" })),
     },
     contentGenJob: {
       findMany: () => contentGenJobFindManyMock(),
@@ -140,6 +141,25 @@ describe("pauseCampaign — B.2 P0-10 purge BullMQ jobs", () => {
     contentGenJobFindManyMock.mockResolvedValue([{ id: "job-zzz" }]);
     getJobMock.mockResolvedValue(null);
     // Ne doit pas throw
-    await expect(pauseCampaign("campaign-4")).resolves.toBeUndefined();
+    await expect(pauseCampaign("campaign-4")).resolves.toEqual({ ok: true });
+  });
+});
+
+describe("lot F2 — pause gardée sur le statut lu", () => {
+  it("écriture gardée : where = id + statut lu", async () => {
+    contentGenJobFindManyMock.mockResolvedValue([]);
+    await pauseCampaign("campaign-6");
+    const arg = campaignUpdateMock.mock.calls[0]![0] as { where: Record<string, unknown> };
+    expect(arg.where).toEqual({ id: "campaign-6", status: "running" });
+  });
+
+  it("0 ligne modifiée : refus renvoyé, aucune purge de la file", async () => {
+    campaignUpdateMock.mockResolvedValueOnce({ count: 0 } as never);
+    contentGenJobFindManyMock.mockResolvedValue([{ id: "job-1" }]);
+    const r = await pauseCampaign("campaign-7");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.message).toContain("Rechargez la page");
+    expect(contentGenJobFindManyMock).not.toHaveBeenCalled();
+    expect(getJobMock).not.toHaveBeenCalled();
   });
 });

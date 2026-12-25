@@ -7,6 +7,7 @@
 // Ne fait jamais : aucun e-mail, aucun message, aucune alerte.
 // Sans `server-only` ni import de Next : tourne dans le worker.
 
+import { HORS_REGIME_APPEL } from "@/features/apporteurs-reseau/option-appel";
 import { prisma } from "@/lib/prisma";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
@@ -34,7 +35,13 @@ async function inscrire(
   motif: "echeance" | "email_non_remis",
 ): Promise<boolean> {
   const n = await db.teamMemberDemande.updateMany({
-    where: { id: ligne.id, repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
+    where: {
+      id: ligne.id,
+      repriseAt: null,
+      rappelPersonneAt: null,
+      rappelAxionAt: null,
+      ...HORS_REGIME_APPEL,
+    },
     data: { repriseAt, repriseMotif: motif, reprisePar: "systeme" },
   });
   if (n.count !== 1) return false;
@@ -63,6 +70,10 @@ export async function passerRepriseDemandes(
       return { reprises: 0 };
     }
 
+    // Deux horloges, jamais sur la même demande : ici la fenêtre INTERNE de 240 min ouvrées (`fenetreRappelFinAt`,
+    // posée seulement hors régime garde, cf. `informer.ts`). Une demande sous régime garde n'a PAS de fenêtre écrite
+    // (nulle, donc exclue du filtre `lte`) : la Société ne la reprend qu'à l'heure limite de l'offre (18 h / 11 h),
+    // par `passerGardes` (motif `garde_echue`).
     // 1. Échéances passées : la reprise date de la fin de fenêtre, pas de l'heure du passage.
     const echues = await db.teamMemberDemande.findMany({
       where: {
@@ -70,6 +81,7 @@ export async function passerRepriseDemandes(
         repriseAt: null,
         rappelPersonneAt: null,
         rappelAxionAt: null,
+        ...HORS_REGIME_APPEL,
       },
       select: { id: true, memberId: true, fenetreRappelFinAt: true },
       take: LOT,
@@ -86,6 +98,7 @@ export async function passerRepriseDemandes(
         repriseAt: null,
         rappelPersonneAt: null,
         rappelAxionAt: null,
+        ...HORS_REGIME_APPEL,
       },
       select: { id: true, memberId: true },
       take: LOT,

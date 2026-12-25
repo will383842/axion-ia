@@ -210,6 +210,16 @@ export const THEME_DES_IMAGES: Readonly<Record<string, string>> = {
     "tableaux-de-bord-suivi",
   [`${A}reporting-executif-ca-1248000-euros-marge-leads-ia-banniere`]: "tableaux-de-bord-suivi",
   [`${A}williams-jullin-presentation-ia-controle-qualite-industrie`]: "tableaux-de-bord-suivi",
+  // — 9 fiches de la banque 2026-12 (décembre 2026), regardées avant d'être rangées —
+  [`${A}appels-offres-reponses-preparees-ia`]: "veille-marches-publics",
+  [`${A}automatisation-devis-entreprise`]: "devis-factures-relances",
+  [`${A}automatisation-publication-contenus`]: "clients-ventes-service-client",
+  [`${A}commande-vocale-outils-entreprise-ia`]: "tableaux-de-bord-suivi",
+  [`${A}crm-ia-suivi-clients-banniere`]: "clients-ventes-service-client",
+  [`${A}sous-titrage-automatique-videos-ia`]: "reunions-comptes-rendus",
+  [`${A}tri-traitement-emails-ia`]: "emails-courrier",
+  [`${A}chatbot-ia-site-web-visiteurs`]: "clients-ventes-service-client",
+  [`${A}referencement-seo-geo-visible-google-ia`]: "clients-ventes-service-client",
 };
 
 /** Slugs publiés qui ne sont pas dans la graine (cibles de 301 G9-3, fiches renommées). */
@@ -246,8 +256,6 @@ export const VITRINES: Readonly<Record<string, ReadonlyArray<string>>> = {
   "formations-ateliers": [
     `${A}photo-formation-ia-salle-conference-participants-eclairage`,
     `${A}photo-formation-ia-equipe-mixte-exercices-pratiques-resultat`,
-    `${A}photo-formateur-ia-presentation-tableau-equipe-entreprise`,
-    `${A}photo-celebration-formation-ia-reussie-equipe-satisfaite`,
     `${A}williams-jullin-journee-ia-sante`,
     `${A}williams-jullin-discussion-atelier-bureau`,
   ],
@@ -311,7 +319,6 @@ export const VITRINES: Readonly<Record<string, ReadonlyArray<string>>> = {
     `${A}graphique-processus-5-etapes-timeline-infographie`,
   ],
   propositions: [
-    `${A}proposition-globe-4-services-formations-audit-implementations-carre`,
     `${A}proposition-booster-productivite-equipes-automatiser-affiche`,
     `${A}proposition-ia-simplifie-interventions-photo-banniere`,
     `${A}proposition-moins-taches-plus-valeur-carre`,
@@ -348,7 +355,6 @@ export const MODULE_DES_VITRINES_HORS_GRAINE: Readonly<Record<string, string>> =
   [`${A}equipe-1to1-une-personne-grandir-competence-performance-photo-carre`]: "un-a-un",
   [`${A}audit-ia-entreprise-prete-intelligence-artificielle-banniere`]: "audits",
   [`${A}graphique-processus-5-etapes-timeline-infographie`]: "graphique",
-  [`${A}proposition-globe-4-services-formations-audit-implementations-carre`]: "proposition",
   [`${A}proposition-booster-productivite-equipes-automatiser-affiche`]: "proposition",
   [`${A}proposition-ia-simplifie-interventions-photo-banniere`]: "proposition",
   [`${A}proposition-moins-taches-plus-valeur-carre`]: "proposition",
@@ -359,18 +365,139 @@ export const MODULE_DES_VITRINES_HORS_GRAINE: Readonly<Record<string, string>> =
   [`${A}logo-horizontal-fond-blanc-bordure-orange`]: "logo",
 };
 
+/**
+ * Familles de classement des 32 visuels « transformation » et « architecte IA » (décembre 2026,
+ * lots banque-transfo-2026-12 et banque-archi-2026-12). Ces images sont du module `proposition` :
+ * leur famille est donc portée ici, à part de `THEME_DES_IMAGES` (réservé aux 82 images de la
+ * mise en place). DONNÉES SEULES, comme le reste du fichier : chaque image a été regardée avant
+ * d'être rangée (test : classement.familles-2027.spec.ts).
+ */
+export interface FamilleGalerie {
+  readonly cle: string;
+  readonly titre: string;
+}
+
+export const FAMILLES_TRANSFORMATION: ReadonlyArray<FamilleGalerie> = [
+  { cle: "charges-couts", titre: "Charges et coûts" },
+  { cle: "marge-rentabilite", titre: "Marge et rentabilité" },
+  { cle: "chiffre-affaires-ventes", titre: "Chiffre d'affaires et ventes" },
+  { cle: "productivite", titre: "Productivité" },
+  { cle: "transformation", titre: "Transformation" },
+  { cle: "architecture-ia", titre: "Architecture IA" },
+];
+
+export const FAMILLE_DES_IMAGES_2027: Readonly<Record<string, string>> = {
+  // — charges-couts (6) —
+  [`${A}charges-de-personnel-allegees-ia-carre`]: "charges-couts",
+  [`${A}couts-moins-de-saisie-d-erreurs-de-reprises-ia-carre`]: "charges-couts",
+  [`${A}masse-salariale-croissance-sans-recruter-ia-carre`]: "charges-couts",
+  [`${A}frais-generaux-administratif-allege-ia-carre`]: "charges-couts",
+  [`${A}erreurs-de-saisie-donnees-d-un-outil-a-l-autre-ia-carre`]: "charges-couts",
+  [`${A}plus-de-clients-moins-de-charges-ia-carre`]: "charges-couts",
+  // — marge-rentabilite (5) —
+  [`${A}marge-produire-autant-avec-moins-de-couts-ia-carre`]: "marge-rentabilite",
+  [`${A}rentabilite-taches-automatisees-ia-carre`]: "marge-rentabilite",
+  [`${A}resultat-compte-de-resultat-ia-carre`]: "marge-rentabilite",
+  [`${A}couts-maitrises-marge-renforcee-ia-carre`]: "marge-rentabilite",
+  [`${A}transformer-couts-en-marge-tache-par-tache-ia-carre`]: "marge-rentabilite",
+  // — chiffre-affaires-ventes (5) —
+  [`${A}chiffre-d-affaires-prospects-rendez-vous-ia-carre`]: "chiffre-affaires-ventes",
+  [`${A}ventes-prospection-en-continu-ia-carre`]: "chiffre-affaires-ventes",
+  [`${A}devis-envoyes-avant-vos-concurrents-ia-carre`]: "chiffre-affaires-ventes",
+  [`${A}appels-d-offres-reponses-preparees-plus-vite-ia-carre`]: "chiffre-affaires-ventes",
+  [`${A}tresorerie-devis-factures-relances-ia-carre`]: "chiffre-affaires-ventes",
+  // — productivite (4) —
+  [`${A}productivite-equipes-concentrees-sur-l-essentiel-ia-carre`]: "productivite",
+  [`${A}faire-plus-a-effectif-egal-ia-carre`]: "productivite",
+  [`${A}taches-repetitives-automatisation-de-bout-en-bout-ia-carre`]: "productivite",
+  [`${A}delais-de-la-demande-a-la-reponse-sans-attente-ia-carre`]: "productivite",
+  // — transformation (4) —
+  [`${A}entreprise-change-de-dimension-ia-carre`]: "transformation",
+  [`${A}des-resultats-pas-des-gadgets-ia-carre`]: "transformation",
+  [`${A}concurrents-distances-prendre-de-l-avance-ia-carre`]: "transformation",
+  [`${A}entreprise-augmentee-partout-en-france-ia-carre`]: "transformation",
+  // — architecture-ia (8) —
+  [`${A}architecte-ia-2027-structure-durable-carre`]: "architecture-ia",
+  [`${A}architecte-ia-gagner-plus-outils-choisis-carre`]: "architecture-ia",
+  [`${A}architecte-ia-proteger-la-marge-depenses-inutiles-carre`]: "architecture-ia",
+  [`${A}architecte-ia-voir-loin-des-2027-carre`]: "architecture-ia",
+  [`${A}architecte-ia-reduire-les-couts-bon-modele-carre`]: "architecture-ia",
+  [`${A}architecte-ia-equipes-produisent-plus-donnees-connectees-carre`]: "architecture-ia",
+  [`${A}architecte-ia-du-bricolage-au-solide-2027-carre`]: "architecture-ia",
+  [`${A}architecte-ia-cap-rentabilite-feuille-de-route-carre`]: "architecture-ia",
+};
+
+/**
+ * Familles des 27 fiches hors « mise en place » des lots banque-2026-12 et banque-services-2026-12
+ * (décembre 2026) : la clé est celle d'un thème de `THEMES` (rubrique entière), pas une nouvelle
+ * vue. Les 9 fiches « mise en place » de ces lots sont dans `THEME_DES_IMAGES`.
+ * Chaque image a été rangée d'après ce qu'elle montre (test : classement.lots-2026-12.spec.ts).
+ */
+export const FAMILLE_DES_IMAGES_BANQUE_2026_12: Readonly<Record<string, string>> = {
+  [`${A}assistant-ia-bras-droit-dirigeant`]: "propositions",
+  [`${A}journee-ia-audit-formation-entreprise`]: "propositions",
+  [`${A}audit-ia-gains-productivite-rentabilite`]: "audit-ia",
+  [`${A}maitrise-couts-entreprise-ia`]: "audit-ia",
+  [`${A}formation-intelligence-artificielle-equipes`]: "formations-ateliers",
+  [`${A}coaching-ia-dirigeants-entreprise`]: "coaching-individuel",
+  [`${A}associations-benevoles-ia-banniere`]: "infographies",
+  [`${A}associations-benevoles-ia-carre`]: "infographies",
+  [`${A}batiment-devis-chantier-ia-banniere`]: "infographies",
+  [`${A}batiment-devis-chantier-ia-carre`]: "infographies",
+  [`${A}bras-droit-ia-assistant-banniere`]: "infographies",
+  [`${A}bras-droit-ia-assistant-carre`]: "infographies",
+  [`${A}conseil-ia-taches-avant-logiciels-banniere`]: "infographies",
+  [`${A}conseil-ia-taches-avant-logiciels-carre`]: "infographies",
+  [`${A}devenir-apporteur-affaires-banniere`]: "infographies",
+  [`${A}devenir-apporteur-affaires-carre`]: "infographies",
+  [`${A}salaries-heures-rendues-ia-banniere`]: "infographies",
+  [`${A}salaries-heures-rendues-ia-carre`]: "infographies",
+  [`${A}espace-travail-ia-tableau-de-bord-banniere`]: "propositions",
+  [`${A}journee-ia-audit-matin-formation-apres-midi-banniere`]: "propositions",
+  [`${A}journee-ia-rapport-chiffre-plan-action-banniere`]: "propositions",
+  [`${A}journee-ia-journee-deduite-mise-en-place-banniere`]: "propositions",
+  [`${A}transformation-ia-entreprise-audit-formation-integration-banniere`]: "infographies",
+  [`${A}transformation-ia-plus-de-chiffre-affaires-prospection-banniere`]: "infographies",
+  [`${A}transformation-ia-plus-de-rentabilite-tache-par-tache-banniere`]: "infographies",
+  [`${A}transformation-ia-plus-de-productivite-emails-relances-banniere`]: "infographies",
+  [`${A}transformation-ia-charges-de-personnel-allegees-banniere`]: "infographies",
+};
+
 /** Phrase affichée à la place de toute licence sur un logo d'Axion IA (décision du propriétaire). */
-export const MENTION_LOGO_DROITS_RESERVES = "Logo Axion IA : tous droits réservés.";
+export const MENTION_LOGO_DROITS_RESERVES =
+  "Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé.";
 
 /**
  * Vrai si l'image est un logo d'Axion IA : classée dans un thème dont le module est `logo`
  * (`THEMES` + `VITRINES`), ou listée « logo » hors graine, ou de module `logo` en base.
  * Même source que le classement : aucune liste en dur de plus.
  */
-export function imageEstUnLogo(image: { slug?: string | null; module?: string | null }): boolean {
+export function imageEstUnLogo(image: {
+  slug?: string | null;
+  slugCanonique?: string | null;
+  module?: string | null;
+}): boolean {
   if (image.module === "logo") return true;
-  const slug = image.slug;
-  if (!slug) return false;
-  if (MODULE_DES_VITRINES_HORS_GRAINE[slug] === "logo") return true;
-  return THEMES.some((t) => t.module === "logo" && (VITRINES[t.cle] ?? []).includes(slug));
+  // Le slug d'une traduction peut différer du slug de l'image : les deux sont lus.
+  return [image.slug, image.slugCanonique].some(
+    (slug) =>
+      !!slug &&
+      (MODULE_DES_VITRINES_HORS_GRAINE[slug] === "logo" ||
+        THEMES.some((t) => t.module === "logo" && (VITRINES[t.cle] ?? []).includes(slug))),
+  );
+}
+
+/**
+ * Groupe de proximité d'une image pour les « Images voisines » : sa famille 2027
+ * (`FAMILLE_DES_IMAGES_2027`) ou, à défaut, son thème de mise en place (`THEME_DES_IMAGES`).
+ * `null` si l'image n'est classée dans aucun des deux. Les clés ne se recoupent pas.
+ */
+export function groupeDeProximite(slug: string | null | undefined): string | null {
+  if (!slug) return null;
+  return (
+    FAMILLE_DES_IMAGES_2027[slug] ??
+    FAMILLE_DES_IMAGES_BANQUE_2026_12[slug] ??
+    THEME_DES_IMAGES[slug] ??
+    null
+  );
 }

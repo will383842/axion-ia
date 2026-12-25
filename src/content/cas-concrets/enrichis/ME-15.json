@@ -1,0 +1,109 @@
+{
+  "id": "ME-15",
+  "requete_principale": "suivre un retour client",
+  "titre_question": "Comment suivre un retour client avec l'IA ?",
+  "meta_description": "Suivre un retour client avec l'IA : étiquette, colis, remboursement préparé et client prévenu. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre un retour client : envoi de l'étiquette, arrivée du colis, remboursement préparé et messages au client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; une personne valide chaque remboursement et cas particulier.",
+  "definition": "Suivre un retour client consiste à connaître, pour chaque article renvoyé, où en sont l'étiquette, le colis, le remboursement et l'information donnée à la personne.",
+  "intertitres": {
+    "gain": "Savoir où en est chaque colis",
+    "demonstration": "Trois retours suivis sur une liste",
+    "situation": "Une demande, plusieurs outils à ouvrir",
+    "moyen": "De la demande au message envoyé",
+    "conditions": "Les informations à tenir à jour",
+    "validation": "Qui donne le feu vert au remboursement ?",
+    "questions": "Vos questions sur les colis renvoyés"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA envoie l'étiquette, suit le colis, regroupe les motifs, prépare le remboursement et rédige les messages d'avancement au client.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le lundi 5 octobre. Trois retours sont ouverts.",
+      "Commande 1041, veste bleue, taille trop petite, 59 € TTC, étiquette envoyée.",
+      "Commande 1044, veste bleue, taille trop petite, 59 € TTC, colis en route.",
+      "Commande 1043, lampe, couleur différente, 39 € TTC, colis arrivé."
+    ],
+    "traitement": [
+      "Les retours sont regroupés par article et par motif.",
+      "Un colis arrivé déclenche la préparation du remboursement."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des retours au 5 octobre",
+      "colonnes": ["Commande", "Article", "Motif", "État", "Montant TTC"],
+      "lignes": [
+        ["1041", "Veste bleue", "Trop petite", "Étiquette envoyée", "59 €"],
+        ["1044", "Veste bleue", "Trop petite", "Colis en route", "59 €"],
+        ["1043", "Lampe", "Autre couleur", "Colis arrivé, remboursement à valider", "39 €"]
+      ]
+    },
+    "lecture": "Le remboursement de la lampe, 39 €, attend la validation d'une personne. La veste bleue revient deux fois pour la même raison : la fiche produit mérite d'être relue."
+  },
+  "prerequis": [
+    "Un numéro de commande qui accompagne chaque retour jusqu'au bout.",
+    "Vos conditions de retour écrites et connues de l'équipe.",
+    "Une personne désignée pour les remboursements et les cas particuliers."
+  ],
+  "limites": [
+    "Un colis posé à l'entrepôt sans être enregistré reste affiché en route, même s'il est arrivé.",
+    "Un motif choisi au hasard par le client brouille le regroupement des retours par article.",
+    "Le suivi ne remplace pas l'examen du produit quand son état pose une question."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment le client sait-il où en est son retour ?",
+      "reponse": "Le client reçoit un message à chaque étape de son retour : étiquette envoyée, colis arrivé, puis remboursement lancé une fois validé. Vous relisez les modèles de ces messages au départ. Une réponse reçue du client reste visible, pour qu'une personne la traite quand elle pose question."
+    },
+    {
+      "question": "Que se passe-t-il quand le colis n'arrive pas ?",
+      "reponse": "Un colis qui n'arrive pas reste signalé en route sur la liste des retours. Fixez le moment où l'équipe doit s'en inquiéter, puis vérifiez le suivi du transporteur. Une personne contacte ensuite le client et décide elle-même de la suite. Le suivi garde la date de cet échange et la réponse donnée."
+    },
+    {
+      "question": "Que voit-on sur les articles qui reviennent souvent ?",
+      "reponse": "Les articles qui reviennent souvent apparaissent avec leurs motifs regroupés. Vous voyez par exemple qu'une veste est jugée trop petite plusieurs fois. Vous pouvez corriger le guide des tailles, revoir les photos ou interroger le fournisseur. La décision vous revient, après lecture des commentaires."
+    },
+    {
+      "question": "Le remboursement part-il tout seul une fois le colis reçu ?",
+      "reponse": "Non, le remboursement est préparé, mais il ne part pas tout seul. La personne désignée vérifie la commande, le montant et ce que contient le colis, puis donne son accord. Un cas inhabituel, comme un article manquant, reste en attente jusqu'à son examen."
+    },
+    {
+      "question": "Faut-il changer de logiciel de boutique pour suivre les retours ?",
+      "reponse": "Pas forcément : le suivi des retours s'appuie sur les commandes que votre boutique enregistre déjà. La possibilité de les lire et de créer des étiquettes dépend de vos outils et de votre transporteur. Ce point se vérifie avant la mise en place, avec un retour d'essai."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois retours fictifs et leur état ; le remboursement de la commande 1043, à valider, est en couleur.",
+    "legende": "Données fictives : un remboursement attend un accord.",
+    "lignes": [
+      ["Commande 1041", "Étiquette envoyée"],
+      ["Commande 1044", "Colis en route"],
+      ["Commande 1043", "À valider"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les retours suivis de l'étiquette au remboursement",
+    "resume_court": "Étiquette, colis, remboursement préparé et messages au client sont suivis sur une liste, avec les motifs regroupés par article.",
+    "ce_que_ca_change": "Votre équipe voit où en est chaque retour sans ouvrir plusieurs outils. Les motifs regroupés montrent aussi quels articles reviennent et pourquoi.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Un client veut renvoyer un article. Il faut retrouver la commande, créer l'étiquette, guetter le colis et lancer le remboursement. Pendant ce temps, le client écrit pour savoir où cela en est.",
+    "moyen": "Chaque demande ouvre une ligne liée à la commande. L'étiquette part, l'arrivée du colis est notée, le remboursement est préparé et le client reçoit un message à chaque étape.",
+    "etapes": [
+      "Votre équipe écrit ses conditions de retour",
+      "Le suivi et les messages sont réglés avec vous",
+      "L'entrepôt note l'arrivée du colis",
+      "Une personne valide le remboursement"
+    ],
+    "validation_humaine": "Une personne valide chaque remboursement et traite elle-même chaque cas particulier.",
+    "formation_associee": "Votre équipe apprend à traiter un retour selon des règles claires."
+  },
+  "a_verifier_droit": null
+}

@@ -12,22 +12,30 @@
 
 import { keywordPresentInText } from "../shared/keyword-match";
 import { META_LENGTH } from "../shared/meta-length";
-import { clampTitle } from "./article-quality";
+import {
+  extraireUniteEntiere,
+  verifierMetaTitre,
+  type DefautMetaTitre,
+} from "../shared/titre-unique";
 
 export const LIMITE_TITRE = 255;
 export const LIMITE_META_TITRE = 70;
 export const LIMITE_META_DESCRIPTION = 160;
 /**
  * Un metaTitle de REMPLACEMENT (titre repris) suit la même borne que les générateurs et la porte B11
- * (`META_LENGTH.metaTitle.max`, 49 : la page ajoute la marque). `LIMITE_META_TITRE` (70) n'est que
- * la limite de la colonne : sans cela, la publication réécrivait un metaTitle de 40-49 jugé conforme
+ * (`META_LENGTH.metaTitle.max`, 45 : la page ajoute la marque). `LIMITE_META_TITRE` (70) n'est que
+ * la limite de la colonne : sans cela, la publication réécrivait un metaTitle de 38-45 jugé conforme
  * par la porte en un titre de 60-70 caractères.
  */
 export const MAX_META_TITRE_REMPLACEMENT = META_LENGTH.metaTitle.max;
+const LONGUEUR_TITRE_META = META_LENGTH.metaTitle;
 
-/** Titre repris en metaTitle : coupé comme les générateurs (ville gardée en fin de titre). */
-export function titreEnMetaTitre(title: string): string {
-  return clampTitle(title, MAX_META_TITRE_REMPLACEMENT);
+/**
+ * Titre repris en metaTitle : le titre ENTIER, ou son préfixe exact avant « : », « — » ou « – », s'il
+ * fait de 38 à 45 caractères sans défaut. Sinon `null` : on ne coupe jamais (règle titre unique).
+ */
+export function titreEnMetaTitre(title: string): string | null {
+  return extraireUniteEntiere(title);
 }
 
 /**
@@ -68,6 +76,8 @@ export interface MetasResultat {
   readonly corrections: readonly string[];
   /** Défauts non corrigés (journal) : mot-clé absent, titre ou méta non uniques. */
   readonly restes: readonly string[];
+  /** Défauts du metaTitle gardé tel quel (aucun repli sans coupe n'existe) : B11 le retient. */
+  readonly defautsMetaTitre: readonly DefautMetaTitre[];
 }
 
 /** Clé de comparaison : minuscules, sans accent ni ponctuation, espaces réduits. */
@@ -94,27 +104,31 @@ export function preparerMetas(entree: MetasEntree, prises: MetasPrises): MetasRe
   const corrections: string[] = [];
   const restes: string[] = [];
   const title = couperAuMot(entree.title || "Sans titre", LIMITE_TITRE);
-  let metaTitle = entree.metaTitle?.trim() ? entree.metaTitle.trim() : titreEnMetaTitre(title);
+  let metaTitle = entree.metaTitle?.trim()
+    ? entree.metaTitle.trim()
+    : (titreEnMetaTitre(title) ?? "");
   let metaDescription = (entree.metaDescription ?? "").trim();
 
   if (metaDescription.length > LIMITE_META_DESCRIPTION) {
     metaDescription = couperMetaDescription(metaDescription, LIMITE_META_DESCRIPTION);
     corrections.push("metaDescription coupée (fin de phrase ou limite de mot)");
   }
+  // Seule garde de COLONNE (VarChar(70)) : un metaTitle plus long ferait échouer l'écriture. Il est déjà
+  // hors règle (38-45) : B11 l'a retenu en amont, et le défaut est signalé plus bas.
   if (metaTitle.length > LIMITE_META_TITRE) {
     metaTitle = couperAuMot(metaTitle, LIMITE_META_TITRE);
-    corrections.push("metaTitle coupé à une limite de mot");
+    corrections.push("metaTitle coupé à la limite de la colonne (70)");
   }
 
   const mot = entree.motCle?.trim();
   if (mot && !keywordPresentInText(mot, metaTitle)) {
     const repli = titreEnMetaTitre(title);
-    if (keywordPresentInText(mot, title) && keywordPresentInText(mot, repli)) {
+    if (repli && keywordPresentInText(mot, title) && keywordPresentInText(mot, repli)) {
       metaTitle = repli;
       corrections.push(`metaTitle remplacé par le titre (mot-clé « ${mot} »)`);
     } else if (keywordPresentInText(mot, title)) {
       restes.push(
-        `metaTitle sans le mot-clé « ${mot} » (le titre coupé à ${MAX_META_TITRE_REMPLACEMENT} le perd)`,
+        `metaTitle sans le mot-clé « ${mot} » (aucune unité entière de ${LONGUEUR_TITRE_META.min} à ${MAX_META_TITRE_REMPLACEMENT} caractères ne le porte)`,
       );
     } else {
       restes.push(`metaTitle sans le mot-clé « ${mot} » (le titre non plus)`);
@@ -123,7 +137,7 @@ export function preparerMetas(entree: MetasEntree, prises: MetasPrises): MetasRe
 
   if (prises.metaTitres.has(cleUnicite(metaTitle))) {
     const repli = titreEnMetaTitre(title);
-    const motOk = !mot || keywordPresentInText(mot, repli);
+    const motOk = !mot || (repli !== null && keywordPresentInText(mot, repli));
     if (
       repli &&
       cleUnicite(repli) !== cleUnicite(metaTitle) &&
@@ -155,5 +169,7 @@ export function preparerMetas(entree: MetasEntree, prises: MetasPrises): MetasRe
 
   if (prises.titres.has(cleUnicite(title))) restes.push("titre déjà porté par un autre article");
 
-  return { title, metaTitle, metaDescription, corrections, restes };
+  // Aucune coupe, aucun repli inventé : les défauts du metaTitle gardé sont rendus tels quels.
+  const defautsMetaTitre = verifierMetaTitre(metaTitle, { motCle: mot });
+  return { title, metaTitle, metaDescription, corrections, restes, defautsMetaTitre };
 }

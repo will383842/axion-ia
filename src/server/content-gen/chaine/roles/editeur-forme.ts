@@ -20,12 +20,14 @@ import {
   REGLES_MARQUE_PROMPT,
   appelerRole,
   encadrerDonnees,
-  lireJson,
+  diagnosticDe,
+  lireJsonAvecUneCorrection,
   verifierReglesMarque,
   type AppelModele,
   type CompteurCout,
   type Correction,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import { avecConsignes } from "./consignes-editoriales";
 import { nombresDe } from "./nombres";
 import { normaliserTitre } from "./structure-hn";
@@ -59,7 +61,10 @@ export type ResultatEdition =
       readonly problemesResiduels: ReadonlyArray<Correction>;
       readonly avertissements: ReadonlyArray<string>;
     }
-  | { readonly verdict: "illisible"; readonly raison: string };
+  | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
+
+/** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
+const MAX_TOKENS_EDITEUR = 9000;
 
 const sortieSchema = z
   .object({
@@ -72,9 +77,9 @@ const sortieSchema = z
   })
   .strict();
 
-const SYSTEM = [
-  "Tu es l'éditeur d'une équipe éditoriale. Tu corriges la FORME d'un article pour le décideur du public visé (toute organisation, sans priorité) : phrases courtes, voix active, vouvoiement, titres informatifs (3 à 14 mots, jamais « Introduction » ni « Conclusion »), ouvertures de section autonomes (sans pronom de reprise en tête), pas de formule creuse, pas de faux titre en gras.",
-  "Tu ne changes NI le fond, NI le sens d'une réponse, NI aucun chiffre, NI aucun lien source. Tu n'ajoutes ni ne retires aucun H2 et tu gardes leur ordre. Pas de <h1>. Tu peux ajouter un lien interne seulement s'il figure dans la liste fournie. Jamais de lien /appel.",
+export const SYSTEM_EDITEUR = [
+  "Tu es l'éditeur d'une équipe éditoriale. Tu corriges la FORME d'un article pour le décideur du public visé (TPE, PME, association, collectivité…, sans priorité) : phrases courtes, voix active, vouvoiement, titres informatifs (3 à 14 mots, jamais « Introduction » ni « Conclusion »), ouvertures de section autonomes (sans pronom de reprise en tête), pas de formule creuse, pas de faux titre en gras.",
+  "Tu ne changes NI le fond, NI le sens d'une réponse, NI aucun chiffre, NI aucun lien source. Tu n'ajoutes ni ne retires aucun H2 et tu gardes leur ordre. Un H2 en question reste une question ; garde sous chaque H2 la réponse directe dès les 1 à 2 premières phrases (scinde celles de plus de 30 mots), ainsi que les définitions et toutes les questions de la FAQ. Pas de <h1>. Tu peux ajouter un lien interne seulement s'il figure dans la liste fournie. Jamais de lien /appel.",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"directAnswer":"...","bodyHtml":"...","faq":[{"question":"...","answer":"..."}]}.',
@@ -130,7 +135,7 @@ export async function editerForme(
   const { article } = e;
   const avant = analyserArticle(e, article);
   const reponse = await appelerRole(appel, compteur, "editeur", {
-    system: avecConsignes(SYSTEM, e.consignes),
+    system: avecConsignes(SYSTEM_EDITEUR, e.consignes),
     user: [
       encadrerDonnees("reponse-directe", article.directAnswer),
       encadrerDonnees("article", article.bodyHtml),
@@ -141,10 +146,25 @@ export async function editerForme(
       `Plan à respecter : ${e.structure.planHn.map((p) => p.intitule).join(" / ")}`,
       `Liens internes permis : ${e.structure.liensInternes.join(", ") || "(aucun)"}`,
     ].join("\n\n"),
-    maxTokens: 9000,
+    maxTokens: MAX_TOKENS_EDITEUR,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
-  const lu = lireJson(reponse.texte, sortieSchema);
-  if (!lu.ok) return { verdict: "illisible", raison: `Édition illisible (${lu.raison})` };
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "editeur",
+    reponse,
+    sortieSchema,
+    MAX_TOKENS_EDITEUR,
+    // Jamais de FAQ rédigée coupée en silence : au-delà de 20, zod refuse et la correction JSON relance.
+    { tableauxIntacts: ["faq"] },
+  );
+  if (!lu.ok)
+    return {
+      verdict: "illisible",
+      raison: `Édition illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
+    };
 
   const h1 = /<h1[\s>]/i.test(lu.valeur.bodyHtml);
   const propose: ArticleRedige = {
@@ -223,3 +243,5 @@ function avertissements(a: ArticleRedige): string[] {
   }
   return w;
 }
+
+export { sortieSchema as schemaSortieEditeur };

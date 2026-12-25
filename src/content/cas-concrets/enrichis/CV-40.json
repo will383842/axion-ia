@@ -1,0 +1,120 @@
+{
+  "id": "CV-40",
+  "requete_principale": "suivi de commande par message",
+  "titre_question": "Comment envoyer le suivi de commande par message avec l'IA ?",
+  "meta_description": "Envoyer le suivi de commande par message avec l'IA : commande, expédition, passage et travaux annoncés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut prendre en charge le suivi de commande par message : elle prépare et envoie au client une annonce à chaque étape marquée par l'équipe. Axion-IA.com met en place cet envoi avec les TPE et les PME ; vous validez les textes et traitez les exceptions.",
+  "definition": "Le suivi de commande par message consiste à prévenir le client, par SMS ou e-mail, quand sa commande franchit une étape comme l'expédition ou le passage d'un technicien.",
+  "intertitres": {
+    "gain": "Répondre avant que le client n'appelle",
+    "demonstration": "Quatre clients, deux messages déjà partis",
+    "situation": "Le standard pris par les mêmes questions",
+    "moyen": "De l'étape marquée au message envoyé",
+    "conditions": "Quand le message ne suffit pas",
+    "validation": "Qui rappelle en cas de retard ?",
+    "questions": "Vos questions sur les annonces aux clients"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA repère les étapes marquées, complète le message validé avec les bonnes informations, l'envoie et met de côté les cas particuliers.",
+  "demonstration": {
+    "entree": [
+      "Mardi 8 septembre 2026, 16 h. Textes des messages déjà validés.",
+      "Bertin : colis marqué « expédié » aujourd'hui.",
+      "Colas : passage du technicien marqué « prévu » pour jeudi 10 septembre.",
+      "Diaz : livraison repoussée, nouvelle date inconnue.",
+      "Evrard : fin des travaux non marquée."
+    ],
+    "traitement": [
+      "Étape marquée : message envoyé. Étape non marquée : aucun message.",
+      "Date incertaine : cas confié à une personne."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : messages clients au 8 septembre",
+      "colonnes": ["Client", "Étape", "État et message"],
+      "lignes": [
+        [
+          "Bertin",
+          "Expédition",
+          "Envoyé : « Mme Bertin, votre colis a été expédié le 8 septembre. »"
+        ],
+        [
+          "Colas",
+          "Passage le 10 septembre",
+          "Envoyé : « M. Colas, notre technicien passe jeudi 10 septembre. »"
+        ],
+        ["Diaz", "Livraison repoussée", "À traiter"],
+        ["Evrard", "Fin des travaux non marquée", "Aucun message"]
+      ]
+    },
+    "lecture": "Bertin et Colas sont prévenus. Diaz attend un appel, faute de nouvelle date. Pour Evrard, l'équipe vérifie le chantier avant de marquer l'étape : rien ne part avant."
+  },
+  "prerequis": [
+    "Des commandes notées dans un outil ou un fichier partagé.",
+    "Des étapes marquées par l'équipe au moment où elles sont franchies.",
+    "Une coordonnée exacte pour joindre chaque client concerné."
+  ],
+  "limites": [
+    "Si l'équipe oublie de marquer une étape, le client ne reçoit rien et peut rappeler.",
+    "Un message ne remplace pas un appel quand le retard est important ou le client mécontent.",
+    "Un numéro ou une adresse mal saisis envoient l'annonce au mauvais endroit ou nulle part."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelles étapes annoncer au client par message ?",
+      "reponse": "Les étapes à annoncer au client sont celles qui répondent à ses questions habituelles : commande enregistrée, départ, passage prévu ou travaux terminés. Relisez les appels des dernières semaines pour les choisir. Commencez par peu d'étapes, puis ajoutez celles qui manquent vraiment."
+    },
+    {
+      "question": "Que se passe-t-il quand une étape n'est pas marquée ?",
+      "reponse": "Une étape non marquée ne déclenche aucun message au client. Faites du marquage un geste lié au travail lui-même, par exemple au moment de fermer le colis. Une liste des commandes sans mouvement aide l'équipe à vérifier celles qui semblent arrêtées."
+    },
+    {
+      "question": "Comment annoncer un retard sans inquiéter le client ?",
+      "reponse": "Un retard s'annonce simplement, avec ce qui est connu et ce qui se passe ensuite. Si la nouvelle date manque, ne l'inventez pas : indiquez qu'une personne rappellera. Les situations délicates, comme un chantier arrêté chez un particulier, se traitent mieux au téléphone."
+    },
+    {
+      "question": "Le client peut-il répondre au message reçu ?",
+      "reponse": "Le client peut répondre au message si le moyen d'envoi choisi le permet. Décidez qui lit ces réponses et dans quel délai interne. Si personne ne les suit, indiquez clairement dans le texte un numéro ou une adresse où joindre votre équipe."
+    },
+    {
+      "question": "Les messages conviennent-ils aussi aux passages de techniciens ?",
+      "reponse": "Oui, les messages conviennent aux passages de techniciens quand la date et le créneau sont saisis dans le planning. Le client reçoit le créneau prévu. Reportez chaque changement de tournée au planning, sinon l'annonce devient fausse. Si le passage change le jour même, une personne prévient plutôt le client par téléphone."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre clients fictifs ; Diaz, dont la livraison repoussée reste à traiter, est mis en couleur.",
+    "legende": "Données fictives : un retard est confié à une personne.",
+    "lignes": [
+      ["Bertin", "Envoyé"],
+      ["Colas", "Envoyé"],
+      ["Diaz", "À traiter"],
+      ["Evrard", "Aucun message"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le client prévenu par message à chaque étape de sa commande",
+    "resume_court": "Commande, expédition, passage ou fin de travaux : un message part quand l'étape est marquée, et les cas particuliers restent à votre équipe.",
+    "ce_que_ca_change": "Le client reçoit des nouvelles sans avoir à appeler. Votre équipe garde du temps au téléphone pour les retards et les cas particuliers.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "« Où en est ma commande ? » « Quand passe le technicien ? » Ces questions reviennent toute la journée et occupent le standard. La personne à l'accueil cherche la réponse à l'atelier pendant qu'un autre client patiente au téléphone.",
+    "moyen": "Vos textes sont écrits et validés à l'avance. Quand l'équipe marque une étape, le message correspondant est complété avec le nom et la date, puis envoyé. Les retards sans date connue sont confiés à une personne de l'équipe.",
+    "etapes": [
+      "Vous choisissez les étapes à annoncer",
+      "Vos outils sont reliés aux messages",
+      "L'équipe marque les étapes franchies",
+      "Une personne traite les exceptions"
+    ],
+    "validation_humaine": "Vous validez à l'avance le texte de chaque message. La personne que vous désignez rappelle le client en cas de retard ou de demande particulière.",
+    "formation_associee": "Votre équipe apprend à marquer les étapes et à traiter les exceptions."
+  },
+  "a_verifier_droit": null
+}

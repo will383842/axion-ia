@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const PAU_COPY: VilleCopy = {
   pitchFr:
-    "Pau (64000), préfecture des Pyrénées-Atlantiques en Nouvelle-Aquitaine, 80 441 habitants (2023), siège de la Communauté d'agglomération Pau Béarn Pyrénées (227 communes dans la zone d'attraction). Située à 25 km des contreforts pyrénéens et 110 km de la côte atlantique, la ville est structurée par trois piliers économiques : aéronautique (Safran Helicopter Engines, plus grand site mondial de moteurs d'hélicoptères), énergie (TotalEnergies, héritage du gaz de Lacq 1951) et tertiaire (Technopole Hélioparc, UPPA Université de Pau et des Pays de l'Adour). Patrimoine majeur : château de Pau (naissance d'Henri IV en 1553) et boulevard des Pyrénées (1893-1899). Axion-IA.com accompagne TPE/PME locales et ETI du bassin béarnais.",
+    "Pau (64000), préfecture des Pyrénées-Atlantiques en Nouvelle-Aquitaine, 80 441 habitants (2023), siège de la Communauté d'agglomération Pau Béarn Pyrénées (227 communes dans la zone d'attraction). Située à 25 km des contreforts pyrénéens et 110 km de la côte atlantique, la ville est structurée par trois piliers économiques : aéronautique (Safran Helicopter Engines, plus grand site mondial de moteurs d'hélicoptères), énergie (TotalEnergies, héritage du gaz de Lacq 1951) et tertiaire (Technopole Hélioparc, UPPA Université de Pau et des Pays de l'Adour). Patrimoine majeur : château de Pau (naissance d'Henri IV en 1553) et boulevard des Pyrénées (1893-1899). Axion-IA.com accompagne TPE/PME du bassin béarnais.",
   pitchEn:
-    "Pau (64000), préfecture des Pyrénées-Atlantiques en Nouvelle-Aquitaine, 80 441 habitants (2023), siège de la Communauté d'agglomération Pau Béarn Pyrénées (227 communes dans la zone d'attraction). Située à 25 km des contreforts pyrénéens et 110 km de la côte atlantique, la ville est structurée par trois piliers économiques : aéronautique (Safran Helicopter Engines, plus grand site mondial de moteurs d'hélicoptères), énergie (TotalEnergies, héritage du gaz de Lacq 1951) et tertiaire (Technopole Hélioparc, UPPA Université de Pau et des Pays de l'Adour). Patrimoine majeur : château de Pau (naissance d'Henri IV en 1553) et boulevard des Pyrénées (1893-1899). Axion-IA.com accompagne TPE/PME locales et ETI du bassin béarnais.",
+    "Pau (64000), préfecture des Pyrénées-Atlantiques en Nouvelle-Aquitaine, 80 441 habitants (2023), siège de la Communauté d'agglomération Pau Béarn Pyrénées (227 communes dans la zone d'attraction). Située à 25 km des contreforts pyrénéens et 110 km de la côte atlantique, la ville est structurée par trois piliers économiques : aéronautique (Safran Helicopter Engines, plus grand site mondial de moteurs d'hélicoptères), énergie (TotalEnergies, héritage du gaz de Lacq 1951) et tertiaire (Technopole Hélioparc, UPPA Université de Pau et des Pays de l'Adour). Patrimoine majeur : château de Pau (naissance d'Henri IV en 1553) et boulevard des Pyrénées (1893-1899). Axion-IA.com accompagne TPE/PME du bassin béarnais.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pau (64000) et dans toute la Communauté d'agglomération Pau Béarn Pyrénées. Nous accompagnons en priorité les TPE (cabinets libéraux, artisans, commerces béarnais) et PME de services, ainsi que les ETI des filières aéronautique et énergie quand le besoin se présente. Code custom (Python, TypeScript, FastAPI), pas de no-code rigide. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Conformité RGPD et AI Act documentée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pau (64000) et dans toute la Communauté d'agglomération Pau Béarn Pyrénées. Nous accompagnons en priorité les TPE (cabinets libéraux, artisans, commerces béarnais) et PME de services. Code custom (Python, TypeScript, FastAPI), pas de no-code rigide. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Conformité RGPD et AI Act documentée.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pau (64000) et dans toute la Communauté d'agglomération Pau Béarn Pyrénées. Nous accompagnons en priorité les TPE (cabinets libéraux, artisans, commerces béarnais) et PME de services, ainsi que les ETI des filières aéronautique et énergie quand le besoin se présente. Code custom (Python, TypeScript, FastAPI), pas de no-code rigide. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Conformité RGPD et AI Act documentée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pau (64000) et dans toute la Communauté d'agglomération Pau Béarn Pyrénées. Nous accompagnons en priorité les TPE (cabinets libéraux, artisans, commerces béarnais) et PME de services. Code custom (Python, TypeScript, FastAPI), pas de no-code rigide. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Conformité RGPD et AI Act documentée.",
   seoHook: "énergie, hélicoptères Safran & Hélioparc",
   ecosystemFr:
     "Pau structure une aire urbaine de plus de 200 000 habitants et une zone d'attraction de 227 communes. L'économie locale s'appuie sur l'aéronautique (Safran Helicopter Engines, ex-Turbomeca), l'énergie et la pétrochimie (héritage du gisement de gaz de Lacq découvert en 1951, TotalEnergies), la recherche-développement (Technopole Hélioparc, UPPA), l'administration publique (préfecture, services départementaux) et le tertiaire (banque, assurance, conseil). Le tissu TPE/PME compte de nombreux sous-traitants industriels, cabinets libéraux, commerces de centre-ville (rues Joffre, Serviez, Maréchal-Foch) et artisans. Communes limitrophes principales : Jurançon, Bizanos et Gelos.",
@@ -32,8 +32,8 @@ export const PAU_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Pau : diagnostic pour TPE (cabinets libéraux, artisans, commerces béarnais), PME services et ETI sous-traitantes aéronautique/énergie. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 7 jours.",
-      en: "Audit IA à Pau : diagnostic pour TPE (cabinets libéraux, artisans, commerces béarnais), PME services et ETI sous-traitantes aéronautique/énergie. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 7 jours.",
+      fr: "Audit IA à Pau : diagnostic pour TPE (cabinets libéraux, artisans, commerces béarnais), PME services et PME sous-traitantes aéronautique/énergie. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Pau : diagnostic pour TPE (cabinets libéraux, artisans, commerces béarnais), PME services et PME sous-traitantes aéronautique/énergie. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Pau : ateliers adaptés TPE/PME (cabinet, commerce, artisan) ou équipes ingénierie aéronautique. Vos équipes repartent autonomes. Formation 4 h dès {{price:intervention-4h|flat}}.",
@@ -44,8 +44,8 @@ export const PAU_COPY: VilleCopy = {
       en: "Implémentation IA à Pau en code custom : automatisation prise de RDV cabinet libéral, chatbot client commerce, classification documents techniques aéronautique, RAG documentaire pour bureaux d'études énergie, suivi devis artisan.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pau : sessions sur site (centre-ville, Hélioparc, zone Lons) ou en visio pour dirigeants TPE/PME, professions libérales et responsables d'équipe ETI. Dès {{price:intervention-dirigeants|flat}}.",
-      en: "Coaching 1-to-1 à Pau : sessions sur site (centre-ville, Hélioparc, zone Lons) ou en visio pour dirigeants TPE/PME, professions libérales et responsables d'équipe ETI. Dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Coaching 1-to-1 à Pau : sessions sur site (centre-ville, Hélioparc, zone Lons) ou en visio pour dirigeants TPE/PME, professions libérales et responsables d'équipe en PME. Dès {{price:intervention-dirigeants|flat}}.",
+      en: "Coaching 1-to-1 à Pau : sessions sur site (centre-ville, Hélioparc, zone Lons) ou en visio pour dirigeants TPE/PME, professions libérales et responsables d'équipe en PME. Dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -232,7 +232,7 @@ export const PAU_COPY: VilleCopy = {
     },
     {
       q: "Quels sont vos tarifs pour une intervention IA à Pau ?",
-      a: "Audit sur place {{price:audit-flash|flat}} (diagnostic et plan d'action sous 7 jours), Formation 4 h {{price:intervention-4h|flat}} (atelier sur site), Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Tarifs publics affichés, pas de devis opaque.",
+      a: "Audit sur place {{price:audit-flash|flat}} (diagnostic et plan d'action), Formation 4 h {{price:intervention-4h|flat}} (atelier sur site), Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Tarifs publics affichés, pas de devis opaque.",
     },
     {
       q: "Quels délais d'intervention pour une mission à Pau ?",
@@ -244,7 +244,7 @@ export const PAU_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les sous-traitants de Safran Helicopter Engines et TotalEnergies à Pau ?",
-      a: "Oui. Nous travaillons avec les TPE, PME et ETI sous-traitantes aéronautique (usinage de précision, bureaux d'études, contrôle qualité) et énergie (services pétroliers, instrumentation). Cas typiques : RAG documentaire normes EN 9100, classification non-conformités, automatisation reporting client.",
+      a: "Oui. Nous travaillons avec les TPE et PME sous-traitantes aéronautique (usinage de précision, bureaux d'études, contrôle qualité) et énergie (services pétroliers, instrumentation). Cas typiques : RAG documentaire normes EN 9100, classification non-conformités, automatisation reporting client.",
     },
     {
       q: "Proposez-vous un accompagnement pour les cabinets libéraux et commerces du centre-ville de Pau ?",

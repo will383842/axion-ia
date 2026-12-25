@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ elig: vi.fn(), allume: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
-  CLES_EQUIPE: { invitationAuto: "equipe.invitation_auto" },
+  CLES_EQUIPE: { invitationAuto: "equipe.invitation_auto", rappels: "equipe.rappels" },
   interrupteurEquipeActif: m.allume,
 }));
 vi.mock("@/features/apporteurs-reseau/page-equipe-eligibilite", () => ({
@@ -58,7 +58,27 @@ describe("relecture au départ — invitation à créer sa page (rang 0)", () =>
     expect(await lecteur(job({ prenom: "Camille" }))).not.toBeNull();
   });
 
-  it("rappels et accord v2 : inchangés, aucune relecture supplémentaire", async () => {
+  it("rappel en file + interrupteur equipe.rappels éteint au départ : rien ne part", async () => {
+    m.allume.mockImplementation(async (cle: string) => cle !== "equipe.rappels");
+    for (const rappel of [1, 2]) {
+      const r = await lecteur(
+        job({ variante: "invitation", rappel }, `apporteur-page-invitation-app-1-r${rappel}`),
+      );
+      expect(r).toContain("equipe.rappels");
+    }
+  });
+
+  it("rappel en file + interrupteur equipe.rappels allumé : le rappel part", async () => {
+    expect(await lecteur(job({ variante: "invitation", rappel: 1 }, "x-r1"))).toBeNull();
+    expect(m.allume).toHaveBeenCalledWith("equipe.rappels");
+  });
+
+  it("accord v2 : indifférent à equipe.rappels", async () => {
+    m.allume.mockResolvedValue(false);
+    expect(await lecteur(job({ variante: "accord_v2", rappel: 0 }))).toBeNull();
+  });
+
+  it("rappels et accord v2 : inchangés, aucune relecture d'éligibilité", async () => {
     m.elig.mockResolvedValue({ ok: false, motif: "page_demandee" });
     for (const p of [
       { variante: "invitation", rappel: 1 },

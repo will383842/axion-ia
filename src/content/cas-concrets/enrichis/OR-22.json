@@ -1,0 +1,111 @@
+{
+  "id": "OR-22",
+  "requete_principale": "pièces du conseil municipal",
+  "titre_question": "Comment réunir les pièces du conseil municipal avec l'IA ?",
+  "meta_description": "Réunir les pièces du conseil municipal avec l'IA : dossier de séance au même endroit et liste d'actions suivie. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider à réunir les pièces du conseil municipal d'une petite commune et à suivre la liste d'actions datées fournie par la secrétaire de mairie. Axion-IA.com met en place ce dossier ; la commune rédige et valide elle-même ses délibérations.",
+  "definition": "Les pièces du conseil municipal sont l'ordre du jour, les annexes, devis, plans et notes qu'on rassemble avant une séance pour étudier chaque sujet inscrit.",
+  "intertitres": {
+    "gain": "Ouvrir un seul dossier de séance",
+    "demonstration": "Quatre actions, chacune avec sa date",
+    "situation": "L'annexe cherchée au guichet",
+    "moyen": "Du dépôt des pièces à la liste",
+    "conditions": "Ce qui manque encore au dossier",
+    "validation": "Qui écrit les délibérations ?",
+    "questions": "Vos questions sur la séance à préparer"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA range les pièces par sujet, signale celles qui manquent et ordonne par date les tâches fournies.",
+  "demonstration": {
+    "entree": [
+      "Mardi 10 novembre. Séance prévue jeudi 19 novembre.",
+      "La secrétaire fournit : réclamer le devis de toiture le 12, joindre le plan de la salle le 13.",
+      "Imprimer le dossier le 17, ranger les pièces le 20. Devis pas encore reçu."
+    ],
+    "traitement": [
+      "Chaque tâche garde la date fournie.",
+      "Les tâches sont classées par date.",
+      "Une pièce attendue reste signalée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : actions autour de la séance du 19 novembre",
+      "colonnes": ["Date", "Action", "État"],
+      "lignes": [
+        ["12 novembre", "Réclamer le devis de toiture", "Pièce attendue"],
+        ["13 novembre", "Joindre le plan de la salle", "À faire"],
+        ["17 novembre", "Imprimer le dossier", "À faire"],
+        ["20 novembre", "Ranger les pièces", "À faire"]
+      ]
+    },
+    "lecture": "Le 10 novembre, les quatre actions restent à mener et le devis manque. La secrétaire coche chaque ligne au fur et à mesure, avant et après la séance."
+  },
+  "prerequis": [
+    "Un dossier commun où déposer les pièces de la séance.",
+    "La liste des tâches et leurs dates, fournie par la secrétaire.",
+    "Des fichiers lisibles, même simplement scannés ou photographiés."
+  ],
+  "limites": [
+    "Une pièce restée dans une boîte e-mail ou sur un bureau manque au dossier.",
+    "La liste ne devine aucune tâche : ce que la secrétaire n'a pas indiqué n'apparaît pas.",
+    "Un scan illisible doit être refait, même s'il est bien rangé sous le bon sujet."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment ranger les pièces d'une séance par sujet ?",
+      "reponse": "Les pièces d'une séance se rangent sous chaque point de l'ordre du jour : devis, plan, courrier, note. Un nom de fichier avec le sujet et la date aide beaucoup. Ce qui n'entre dans aucun point est mis à part, et la secrétaire décide où le placer."
+    },
+    {
+      "question": "Les élus peuvent-ils consulter le dossier de séance ?",
+      "reponse": "Les élus peuvent consulter le dossier de séance si vous leur ouvrez un accès en lecture ou si vous leur envoyez les pièces. Choisissez le mode qui correspond à leurs habitudes. Gardez une seule version de référence, pour que chacun lise les mêmes documents."
+    },
+    {
+      "question": "D'où viennent les dates de la liste d'actions ?",
+      "reponse": "Les dates de la liste d'actions viennent de la secrétaire de mairie, qui fournit chaque tâche avec son échéance. Aucune date n'est déduite ni ajoutée d'office. Quand une séance se déplace, elle corrige les lignes concernées et la liste se reclasse."
+    },
+    {
+      "question": "Une très petite commune a-t-elle intérêt à réunir les pièces du conseil ?",
+      "reponse": "Une très petite commune a intérêt à réunir les pièces du conseil si une seule personne les cherche à chaque séance entre deux passages au guichet. Regardez la dernière préparation : combien d'endroits avez-vous fouillés ? S'il n'y en a qu'un, votre rangement actuel suffit peut-être."
+    },
+    {
+      "question": "Que faire d'une annexe arrivée à la dernière minute ?",
+      "reponse": "Une annexe arrivée à la dernière minute se dépose sous son sujet, et la date de dépôt reste visible. La secrétaire prévient les élus par le moyen habituel. La suite à donner à ce sujet relève de vos règles internes et de la personne qui vous conseille d'habitude."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre actions fictives autour de la séance ; la réclamation du devis en couleur.",
+    "legende": "Données fictives : le devis de toiture manque encore.",
+    "lignes": [
+      ["12 nov.", "Devis"],
+      ["13 nov.", "Plan"],
+      ["17 nov.", "Impression"],
+      ["20 nov.", "Rangement"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pièces de séance au même endroit et les actions suivies",
+    "resume_court": "La secrétaire de mairie réunit les pièces de séance dans un dossier et suit une liste d'actions qu'elle fournit elle-même.",
+    "ce_que_ca_change": "La secrétaire retrouve une annexe sans fouiller plusieurs endroits et voit, avant comme après la séance, ce qui reste à faire.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Dans une petite commune, la secrétaire de mairie tient l'accueil, les factures et le conseil municipal. Avant la séance, elle cherche une annexe dans ses e-mails et ses classeurs pendant qu'un habitant attend au guichet.",
+    "moyen": "Les pièces déposées sont rangées par point de l'ordre du jour. La secrétaire fournit les tâches et leurs dates ; elles forment une liste classée par date, à cocher avant et après la séance.",
+    "etapes": [
+      "La secrétaire dépose les pièces de séance",
+      "Elle fournit les tâches et leurs dates",
+      "Le dossier et la liste sont préparés",
+      "La commune rédige et valide ses délibérations"
+    ],
+    "validation_humaine": "La commune rédige et valide elle-même ses délibérations.",
+    "formation_associee": "Vous apprenez à tenir un dossier de séance et sa liste d'actions."
+  },
+  "a_verifier_droit": null
+}

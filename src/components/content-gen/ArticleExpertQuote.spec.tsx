@@ -29,12 +29,12 @@ describe("ArticleExpertQuote", () => {
     expect(html).toMatch(/Point de vue d(&#x27;|')Axion-IA/);
   });
 
-  it("n'émet aucun nœud Person, seulement une Organization", () => {
+  it("n'émet aucun nœud Person ni second nœud Organization (F148, D7)", () => {
     const html = rendre({ name: "Williams", title: null, text: TEXTE });
     expect(html).not.toMatch(/"@type":\s*"Person"/);
     expect(html).not.toContain("/equipe/");
-    expect(html).toMatch(/"@type":"Organization"/);
-    expect(html).toContain("#organization");
+    expect(html).not.toContain("application/ld+json");
+    expect(html).not.toContain("#organization");
   });
 
   it("un nom vide ne masque plus l'avis (le texte seul compte)", () => {
@@ -52,7 +52,6 @@ describe("ArticleExpertQuote", () => {
     const interdits = [
       "Nous sommes certifiés Qualiopi et vous accompagnons partout.",
       "Votre formation peut être financée à 100 % par votre OPCO.",
-      "Notre équipe de Grenoble vous répond.",
       "Résultats garantis dès le premier mois.",
     ];
     for (const text of interdits) {

@@ -52,15 +52,21 @@ test.describe("Journey 1 — Discovery via SEO Paris hub @sprint-a", () => {
     // « Nous contacter » (OrangeContactBanner) a disparu avec la vente des 5 services.
     // L'appel à l'action de la page est désormais le diagnostic gratuit, en bas de page,
     // avec un emplacement `depuis=` explicite. On vise l'ancre réelle, bornée au contenu.
-    const ctaFinal = page.locator('main [data-cta-tracking="ville_cta_final_diagnostic"]');
+    // Version v2027 (refonte, page allumée) : plus de « diagnostic » ; le bouton du bas est « Réserver un appel »
+    // lien nu `/fr/appel` (H10), l'emplacement `ville-<ville>-bas` part dans l'événement Plausible (classe du lien).
+    // Ancienne version : l'ancre d'origine.
+    const v2027 = (await page.locator('[data-refonte="2027"]').count()) > 0;
+    const ctaFinal = v2027
+      ? page.locator("main a[href$='/fr/appel'][class*='plausible-event-depuis=ville-paris-bas']")
+      : page.locator('main [data-cta-tracking="ville_cta_final_diagnostic"]');
     await expect(
       ctaFinal,
-      "aucun appel à l'action « diagnostic gratuit » en bas du contenu de la page Paris — " +
+      "aucun appel à l'action en bas du contenu de la page Paris — " +
         "le visiteur arrive au bout de la page sans moyen d'agir",
     ).toBeVisible();
     await expect(ctaFinal).toHaveAttribute(
       "href",
-      /\/appel\?rdv=diagnostic&depuis=ville-paris-bas/,
+      v2027 ? /\/fr\/appel$/ : /\/appel\?rdv=diagnostic&depuis=ville-paris-bas/,
     );
 
     expect(consoleErrors).toEqual([]);
@@ -79,9 +85,10 @@ test.describe("Journey 2 — Navigation page ville vers la Journée IA @sprint-a
     // 2026-11-11 — la page ville ne vend plus « 5 services » : son maillage interne
     // principal mène à la Journée IA. On borne au contenu (`main`) pour ne pas cliquer
     // l'entrée du menu ou du pied de page (cf. l'historique du `.first()` sur le header).
-    const lienJourneeIa = page
-      .locator("main")
-      .locator('[data-cta-tracking="ville_en_bref_journee_ia"]');
+    const v2027 = (await page.locator('[data-refonte="2027"]').count()) > 0;
+    const lienJourneeIa = v2027
+      ? page.locator("main a[href$='/journee-ia']").first()
+      : page.locator("main").locator('[data-cta-tracking="ville_en_bref_journee_ia"]');
     await expect(
       lienJourneeIa,
       "aucun lien vers la Journée IA dans le « En bref » de la page Paris — le maillage " +

@@ -27,6 +27,11 @@
  * console ouvrirait une page reelle au nom de quelqu'un.
  */
 
+import {
+  remplirAcceptationAppel,
+  remplirPropositionAppel,
+  sha256TexteAppel,
+} from "@/features/apporteurs-reseau/avenant-page/texte-option-appel";
 import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-regles";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import { SEUIL_VIGILANCE_LIBELLE } from "@/lib/vigilance";
@@ -42,6 +47,26 @@ const ENCART_EXEMPLE = phrasesDeLEncart({
   finLe: "2027-01-31",
   paiementJusquAu: "2027-03-31",
 });
+
+/** Copie fictive de l'avenant d'appel accepté : le modèle figé, rempli de valeurs d'exemple. */
+export function texteAvenantExemple(): string {
+  const propose = remplirPropositionAppel({
+    societeIdentite: "société par actions simplifiée (exemple)",
+    apporteurPartie: "Camille Exemple",
+    apporteurStatut: "Entrepreneur individuel",
+    apporteurSiren: "123 456 782",
+    apporteurEtablissement: "dont le siège est 1 rue de l'Exemple, 69000 Lyon",
+    apporteurRepresentant: ", agissant en son nom propre",
+    versionSignee: "2.9",
+    dateContresignature: "1 décembre 2026",
+    contratSigneSha256: "a".repeat(64),
+  });
+  return remplirAcceptationAppel(propose, {
+    apporteurSignataire: "Camille EXEMPLE",
+    dateAcceptation: "10 décembre 2026 à 11 h 00 (heure de Paris)",
+    texteSha256: sha256TexteAppel(propose),
+  });
+}
 
 export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   // `apporteur-page-en-ligne` (F1a) : adresse de la page de démonstration, sur le site (le gabarit refuse un autre hôte).
@@ -163,13 +188,16 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   messageLibre: "Bonjour, voici le message d'exemple utilisé pour l'aperçu de ce gabarit.",
   messagePersonnalise: "Bonjour, voici le message d'exemple utilisé pour l'aperçu de ce gabarit.",
   modalite: "Audit IA",
+  // L5d : sans « cas » connu, les e-mails de changement de session refusent de se rendre.
+  cas: "modification",
+  changements: ["dates"],
   moment: "j1",
   montantDu: "1 450,00 €",
   montantLabel: "1 450,00 €",
   montantHtLabel: "1 450,00 €",
   montantTvaLabel: "290,00 €",
   montantTtcLabel: "1 740,00 €",
-  // Demandes gardées (lot L5, sans émetteur allumé) : exemple FICTIF, heures et dates déjà mises en forme.
+  // Offres de priorité (lot L5, sans émetteur allumé) : exemple FICTIF, heures et dates déjà mises en forme.
   limite: "18 h 00",
   rappelA: "17 h 00",
   fonction: "gérante",
@@ -179,12 +207,23 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   creneauLong: "jeudi matin (17 décembre)",
   collaborateur: "Dominique",
   appelLe: "aujourd'hui à 14 h 20",
+  // Règle « appel réel » (lot S3, onze gabarits dormants) : version de charge exigée, et les champs que seuls
+  // ces gabarits lisent. Exemples FICTIFS ; aucune coordonnée de client.
+  v: 1,
+  secteur: "menuiserie",
+  departement: "Rhône",
+  besoin: "gagner du temps sur les devis",
+  dateDeclaration: "17 décembre",
+  question: "Quelle était la durée de l'appel ?",
+  decision: "appel maintenu",
   // `apporteur-file-attente-premier-rang` (gabarit livré avant son émetteur) : exemple FICTIF.
   entreprise: "Société Exemple",
   jusquAu: "12 décembre 2026",
   // `apporteur-avenant-*` (lot S4, sans émetteur) : exemple FICTIF.
   versionSignee: "2.6",
   dateEffet: "15 décembre 2026",
+  // `apporteur-avenant-appel-enregistre` : la copie de l'avenant accepté (texte fictif rempli).
+  texteAvenant: texteAvenantExemple(),
   // `apporteur-releve-mensuel` (gabarit dormant) : exemple FICTIF, tout est facultatif.
   mois: "octobre 2026",
   totalMois: "1 450,00 €",
@@ -339,10 +378,15 @@ export const VARIANTES_EXEMPLE: Readonly<
     "lettre-non-signee": { etape: 2 },
     // Lot C (M11) — mission acceptée sans lettre (étape 3), validée à part.
     "sans-lettre": { etape: 3 },
+    // Lot L8-5 — annulation à moins de 72 heures (étapes 4 et 5).
+    "indemnite-lettre-non-signee": { etape: 4 },
+    "indemnite-sans-lettre": { etape: 5 },
   },
   "formateur-formation-annulee": {
     "lettre-non-signee": { etape: 2 },
     "sans-lettre": { etape: 3 },
+    "indemnite-lettre-non-signee": { etape: 4 },
+    "indemnite-sans-lettre": { etape: 5 },
   },
   // Annonces de l'avoir client (art. 4.5) : sans pièce jointe, montants en chaînes formatées.
   // Exemples en centimes passés par euros() : aucun montant écrit en dur.
@@ -404,16 +448,10 @@ export const VARIANTES_EXEMPLE: Readonly<
   "apporteur-attribution-confirmee": {
     prolongee: { variante: "prolongee" },
   },
-  // E4a : #17 (sans coordonnées) ; la variante par défaut est #7 (avec coordonnées, valeurs fictives).
+  // E4a : aucune coordonnée du client dans l'e-mail ; variante par défaut = demande avec suite dans l'espace, l'autre = sans suite.
   "apporteur-demande-via-page": {
-    "avec-coordonnees": {
+    "avec-espace": {
       entreprise: "Entreprise Exemple",
-      siret: "000 000 000 00000",
-      contactNom: "Alex Exemple",
-      contactTelephone: "00 00 00 00 00",
-      contactEmail: "contact@exemple.invalid",
-      ville: "Lyon",
-      message: "Bonjour, nous aimerions parler d'un projet.",
       rappelSouhaite: true,
       fenetreFin: "15/12",
     },

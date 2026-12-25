@@ -155,6 +155,8 @@ export interface ReportFactureNonViree {
   readonly echeanceLe: string;
   readonly nbLignes: number;
   readonly htCents: number;
+  /** Posé seulement si les régimes de TVA de la facture et de ses avoirs diffèrent. */
+  readonly resteTtcCents?: number;
 }
 
 export interface ReportEnAttenteAutofacture {
@@ -228,7 +230,8 @@ export interface AnomalieReleve {
     | "regle_inconnue"
     | "montant_non_entier"
     | "virement_negatif"
-    | "emission_incoherente";
+    | "emission_incoherente"
+    | "report_negatif";
   readonly detail: string;
 }
 

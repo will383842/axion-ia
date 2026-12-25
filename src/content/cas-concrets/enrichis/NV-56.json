@@ -1,0 +1,111 @@
+{
+  "id": "NV-56",
+  "requete_principale": "invendus en librairie",
+  "titre_question": "Comment retourner les invendus en librairie avec l'IA ?",
+  "meta_description": "Retourner les invendus en librairie avec l'IA : titres à renvoyer, dates saisies et avoirs attendus. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à retourner les invendus en librairie en listant les titres, les dates de retour saisies et les avoirs attendus. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous choisissez les livres gardés et préparez les cartons.",
+  "definition": "Les invendus en librairie sont les exemplaires reçus qui restent en rayon : une partie peut repartir chez le distributeur, selon les conditions convenues avec lui, contre un avoir.",
+  "intertitres": {
+    "gain": "Voir les dates avant le carton",
+    "demonstration": "Quatre titres au point du lundi",
+    "situation": "Le carton qui attend un moment calme",
+    "moyen": "Du livre reçu à l'avoir attendu",
+    "conditions": "Les données qui trompent la liste",
+    "validation": "Le livre que vous défendez",
+    "questions": "Vos questions sur les retours de livres"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rapproche réceptions et ventes, classe les retours à préparer par date et distributeur, puis suit les avoirs attendus.",
+  "demonstration": {
+    "entree": [
+      "Lundi 9 novembre 2026.",
+      "Nord, Les Marées : 6 reçus, 1 vendu, retour avant le 13 novembre.",
+      "Nord, Le Jardin clos : 4 reçus, 1 vendu, retour avant le 30 novembre.",
+      "Sud, Vent d'est : 3 reçus, 1 vendu, retour avant le 20 novembre ; gardé.",
+      "Sud, Nuit blanche : 4 renvoyés le 2 novembre, avoir attendu."
+    ],
+    "traitement": [
+      "En rayon = reçus − vendus ; un seul vendu : retour proposé.",
+      "Les retours non gardés d'abord, par date puis distributeur."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des retours du lundi 9 novembre",
+      "colonnes": ["Titre", "Distributeur", "Exemplaires", "Date", "État"],
+      "lignes": [
+        ["Les Marées", "Nord", "5", "Avant le 13 novembre", "À préparer"],
+        ["Le Jardin clos", "Nord", "3", "Avant le 30 novembre", "À préparer"],
+        ["Vent d'est", "Sud", "2", "Avant le 20 novembre", "Gardé"],
+        ["Nuit blanche", "Sud", "4", "Renvoyé le 2 novembre", "Avoir attendu"]
+      ]
+    },
+    "lecture": "Les Marées passe en premier : quatre jours séparent ce lundi du 13 novembre. Les deux titres Nord peuvent partager un carton, si vous le souhaitez."
+  },
+  "prerequis": [
+    "Les réceptions enregistrées par titre, avec le distributeur concerné.",
+    "Les ventes de la caisse exportables ou consultables chaque semaine.",
+    "Les dates de retour de chaque distributeur, saisies et relues."
+  ],
+  "limites": [
+    "Un livre mis de côté pour un client, mais non noté, paraît disponible au retour.",
+    "Une date de retour mal saisie fausse le classement de tous les titres concernés.",
+    "La liste des retours ignore qu'un auteur local est invité ou qu'une vitrine est prévue, sauf si vous le notez."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment la liste sait-elle quels livres renvoyer ?",
+      "reponse": "La liste des retours repère les titres peu vendus à partir de vos réceptions et de vos ventes en caisse, puis les classe selon les dates que vous avez saisies. Elle propose sans décider. Vous pouvez régler le seuil qui fait apparaître un titre, et l'adapter pour les rayons à rotation lente."
+    },
+    {
+      "question": "Peut-on garder un livre signalé comme invendu ?",
+      "reponse": "Oui, un livre signalé comme invendu peut rester en rayon si vous le souhaitez. Vous notez qu'il est gardé, et il sort de la liste des retours à préparer. Une vitrine, un auteur invité ou un conseil que vous aimez donner sont des raisons que les ventes ne montrent pas."
+    },
+    {
+      "question": "Que faire si les conditions d'un distributeur changent ?",
+      "reponse": "Quand les conditions d'un distributeur changent, corrigez sa fiche avant la prochaine liste, puis vérifiez les titres déjà classés. Notez la source de la nouvelle date, par exemple un message reçu. Si le texte reste peu clair, interrogez votre représentant plutôt que de vous fier à une ancienne habitude."
+    },
+    {
+      "question": "Comment vérifier qu'un avoir de retour est arrivé ?",
+      "reponse": "Un avoir de retour se vérifie en le rapprochant du carton envoyé : distributeur, titres, quantités et montant. La ligne reste en attente tant que le document n'est pas retrouvé. Quand les quantités diffèrent, l'écart est montré, et vous préparez la question à poser au distributeur."
+    },
+    {
+      "question": "Faut-il ressaisir toute la librairie pour démarrer ?",
+      "reponse": "Non, il n'est pas nécessaire de ressaisir toute la librairie pour démarrer. Partez des factures récentes d'un ou deux distributeurs et de l'export de votre caisse, si elle le permet. Les titres plus anciens s'ajoutent au fur et à mesure, après vérification des quantités réellement présentes en rayon."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif des retours : Les Marées, en couleur, Vent d'est gardé, Nuit blanche en attente.",
+    "legende": "Données fictives : un titre est à renvoyer en premier.",
+    "lignes": [
+      ["Les Marées", "13 novembre"],
+      ["Vent d'est", "Gardé"],
+      ["Nuit blanche", "Avoir attendu"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les retours de livres suivis titre par titre",
+    "resume_court": "Chaque lundi, les titres à renvoyer apparaissent avec la date saisie, puis les avoirs attendus restent suivis jusqu'à leur arrivée.",
+    "ce_que_ca_change": "Les cartons se préparent dans l'ordre des dates saisies, distributeur par distributeur. Les avoirs encore attendus restent visibles, ce qui aide à suivre l'argent immobilisé en rayon et les factures à payer.",
+    "ligne_des_comptes": "Stocks et dettes fournisseurs",
+    "situation_depart": "Dans une librairie de trois personnes, les nouveautés arrivent chaque semaine. Les cartons de retours attendent un moment calme, les dates se perdent entre les factures, et en janvier, les étagères restent pleines quand le compte est au plus bas.",
+    "moyen": "Les réceptions de chaque distributeur sont rapprochées des ventes en caisse, titre par titre. Les dates de retour saisies classent la liste du lundi, et chaque carton envoyé ouvre une ligne d'avoir à suivre.",
+    "etapes": [
+      "Vous donnez factures, ventes et dates",
+      "Le rapprochement est réglé avec vous",
+      "Vous choisissez les livres à garder",
+      "Vous préparez les cartons et suivez les avoirs"
+    ],
+    "validation_humaine": "Vous choisissez ce que vous gardez et ce qui part, même quand un titre figure sur la liste.",
+    "formation_associee": "Votre équipe apprend à préparer le carton de retours du lundi."
+  },
+  "a_verifier_droit": null
+}

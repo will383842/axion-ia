@@ -16,7 +16,13 @@ const SORTIE = {
 };
 const PORTE_OK = {
   action: "publier",
-  verdict: { verdict: "publiable", motifs: [], criteres: [{ statut: "ok" }] },
+  verdict: {
+    verdict: "publiable",
+    note: 100,
+    seuilsFiges: { seuilBloque: 70, seuilPublication: 85 },
+    motifs: [],
+    criteres: [{ statut: "ok" }],
+  },
 } as unknown as IssuePointFinal;
 
 const base = {

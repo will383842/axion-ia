@@ -170,7 +170,7 @@ export default async function ComparisonsListPage({ params }: Props) {
               ariaLabel={
                 isFr
                   ? "Schéma comparatif : Axion-IA.com, IA opérationnelle, au centre, encadré par 2 alternatives (SaaS générique, internalisation) — comparaison factuelle sans FUD."
-                  : "Comparison diagram: Axion-IA.com operational AI consultancy at the centre, flanked by 2 alternatives (generic SaaS, in-house team) — factual comparison without FUD."
+                  : "Comparison diagram: Axion-IA.com, a French AI company, at the centre, flanked by 2 alternatives (generic SaaS, in-house team) — factual comparison without FUD."
               }
             />
           </div>
@@ -241,8 +241,8 @@ export default async function ComparisonsListPage({ params }: Props) {
               <CardContent>
                 <p className="text-fg-soft text-sm leading-snug">
                   {isFr
-                    ? "Recommandation par défaut : cabinet IA opérationnel pour cadrage + implémentation packagée. Hybride avec SaaS ciblé sur les fonctions stables."
-                    : "Default recommendation: operational AI consultancy for scoping + packaged implementation. Hybrid with SaaS targeted on stable functions."}
+                    ? "Recommandation par défaut : un accompagnement sur mesure : cadrage, puis mise en place. Hybride avec SaaS ciblé sur les fonctions stables."
+                    : "Default recommendation: tailor-made support for scoping + packaged implementation. Hybrid with SaaS targeted on stable functions."}
                 </p>
               </CardContent>
             </Card>

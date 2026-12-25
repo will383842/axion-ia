@@ -36,7 +36,7 @@ interface Realisation {
 const SEGMENT_LABEL: Record<Segment, { fr: string; en: string }> = {
   TPE: { fr: "TPE", en: "Small business" },
   PME: { fr: "PME", en: "SME" },
-  ETI: { fr: "ETI & grands comptes", en: "Mid-cap & key accounts" },
+  ETI: { fr: "PME multi-sites", en: "Multi-site SME" },
 };
 
 // 8 réalisations web/SaaS — images de la banque Axion-IA.com existante.
@@ -79,10 +79,9 @@ const REALISATIONS: ReadonlyArray<Realisation> = [
       "Contenu, CTAs et offres adaptés au profil de chaque visiteur — sans cookie tiers, RGPD strict.",
     outcomeEn:
       "Content, CTAs and offers adapted to each visitor's profile — no third-party cookie, strict GDPR.",
-    image:
-      "/images/axion-ia-personnalisation-temps-reel-2847-visiteurs-experience-unique-ia-banniere.webp",
-    imageAltFr: "Personnalisation temps réel de l'expérience web par l'IA pour chaque visiteur",
-    imageAltEn: "Real-time AI personalisation of the web experience for each visitor",
+    image: "/images/axion-ia-crm-ia-suivi-clients-banniere.webp",
+    imageAltFr: "Fiches clients empilées, visuel Axion-IA.com « Un CRM qui suit vos clients »",
+    imageAltEn: "Stacked client records, Axion-IA.com visual about a CRM that follows your clients",
   },
   {
     segment: "PME",
@@ -108,10 +107,11 @@ const REALISATIONS: ReadonlyArray<Realisation> = [
       "Chatbot RAG sur vos contenus, relances automatiques, personnalisation par profil client.",
     outcomeEn:
       "RAG chatbot on your content, automatic follow-ups, personalisation by client profile.",
-    image:
-      "/images/axion-ia-onboarding-rh-j-5-j90-90-pourcent-automatise-collaborateur-banniere.webp",
-    imageAltFr: "Portail client avec self-care et onboarding automatisés par l'IA",
-    imageAltEn: "Client portal with AI-automated self-care and onboarding",
+    image: "/images/axion-ia-accueil-client-vip-automatique-onboarding-crm-banniere.webp",
+    imageAltFr:
+      "Tapis rouge déroulé, visuel Axion-IA.com « Chaque nouveau client accueilli comme un VIP »",
+    imageAltEn:
+      "Rolled-out red carpet, Axion-IA.com visual about welcoming each new client like a VIP",
   },
   {
     segment: "PME",
@@ -121,9 +121,10 @@ const REALISATIONS: ReadonlyArray<Realisation> = [
     titleEn: "Semantic search without rebuild",
     outcomeFr: "Recherche par le sens dans la doc et l'interface, greffée via API — zéro downtime.",
     outcomeEn: "Meaning-based search across docs and UI, grafted via API — zero downtime.",
-    image: "/images/axion-ia-accueil-client-vip-automatique-onboarding-crm-banniere.webp",
-    imageAltFr: "Recherche sémantique IA intégrée à une application web existante",
-    imageAltEn: "AI semantic search integrated into an existing web application",
+    image:
+      "/images/axion-ia-tampon-validation-encre-terracotta-automatisation-documents-banniere.webp",
+    imageAltFr: "Tampon de validation à l'encre terracotta, visuel Axion-IA.com sur les documents",
+    imageAltEn: "Validation stamp with terracotta ink, Axion-IA.com visual about documents",
   },
   {
     segment: "PME",

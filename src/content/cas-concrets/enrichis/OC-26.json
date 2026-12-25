@@ -1,0 +1,111 @@
+{
+  "id": "OC-26",
+  "requete_principale": "planifier ses publications saisonnières",
+  "titre_question": "Comment planifier ses publications saisonnières avec l'IA ?",
+  "meta_description": "Planifier ses publications saisonnières avec l'IA : creux du carnet, offre à proposer et textes du mois. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un artisan ou un commerçant à planifier ses publications saisonnières, en partant de ses semaines libres et de ses offres du moment. Axion-IA.com met en place ce plan avec les TPE et les PME ; vous choisissez, corrigez et publiez chaque texte.",
+  "definition": "Planifier ses publications saisonnières, c'est décider à l'avance quelle offre présenter, à quels clients et quel jour, selon les semaines libres à venir et la saison.",
+  "intertitres": {
+    "gain": "Parler de l'offre avant le creux",
+    "demonstration": "Quatre publications prévues en janvier",
+    "situation": "La photo de l'arbre taillé part trop tard",
+    "moyen": "Du carnet de commandes au calendrier",
+    "conditions": "Quand publier ne suffit pas",
+    "validation": "Qui décide de chaque sujet ?",
+    "questions": "Vos questions sur le plan du mois"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA repère les semaines peu remplies dans le carnet, propose sujets et dates, puis rédige des textes à partir de vos mots.",
+  "demonstration": {
+    "entree": [
+      "Lundi 4 janvier 2027 : un paysagiste voit peu de chantiers à partir du 15 février.",
+      "Offres : taille des fruitiers et plantations (particuliers), haies (copropriétés).",
+      "Question fréquente : « Quand faut-il tailler un pommier ? »",
+      "Photos disponibles : un pommier taillé, une haie."
+    ],
+    "traitement": [
+      "Commencer à publier environ six semaines avant la période creuse.",
+      "Une publication par semaine, rythme choisi par le paysagiste, avec une photo disponible ou à prendre."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : publications de janvier d'un paysagiste",
+      "colonnes": ["Date", "Sujet", "Public", "Photo", "État"],
+      "lignes": [
+        ["5 janvier", "Taille des fruitiers", "Particuliers", "Pommier", "À relire"],
+        ["12 janvier", "Question du pommier", "Particuliers", "Pommier", "À relire"],
+        ["19 janvier", "Entretien de haies", "Copropriétés", "Haie", "À relire"],
+        ["26 janvier", "Plantations", "Particuliers", "À prendre", "Photo manquante"]
+      ]
+    },
+    "lecture": "La taille est annoncée dès le 5 janvier, avant le creux de février. Trois publications n'attendent que votre relecture ; pour les plantations, il manque encore la photo à prendre."
+  },
+  "prerequis": [
+    "Un carnet de commandes ou un agenda à jour, même simple.",
+    "La liste de vos offres avec leur saison habituelle.",
+    "Quelques photos de vos travaux ou produits, déjà rangées."
+  ],
+  "limites": [
+    "Un plan de publications n'apporte pas à lui seul des appels : l'effet dépend aussi de votre clientèle.",
+    "Un carnet tenu de mémoire cache les semaines libres et conduit à présenter une offre au mauvais moment.",
+    "Une météo inhabituelle peut décaler la saison : revoyez alors les dates et les sujets."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il publier toutes les semaines ?",
+      "reponse": "Non, le rythme des publications dépend de ce que vous pouvez tenir. Une publication utile tous les quinze jours vaut mieux qu'une série abandonnée. Commencez par les semaines qui précèdent vos creux, puis ajustez d'après le temps disponible et les réactions de vos clients."
+    },
+    {
+      "question": "Les textes proposés vont-ils me ressembler ?",
+      "reponse": "Les textes proposés partent de vos mots, de vos offres et des questions de vos clients. Ils restent des brouillons : remplacez les tournures qui ne sont pas les vôtres, ajoutez un détail de chantier et retirez toute affirmation que vous ne pouvez pas soutenir."
+    },
+    {
+      "question": "Que faire quand le carnet se remplit soudain ?",
+      "reponse": "Un carnet qui se remplit demande de revoir le plan : reportez l'offre ou proposez une date plus lointaine. Les textes déjà préparés peuvent servir plus tard. Évitez d'annoncer une disponibilité que vous n'avez plus, cela déçoit les personnes qui appellent."
+    },
+    {
+      "question": "Peut-on se servir du plan sur plusieurs réseaux ?",
+      "reponse": "Oui, le même plan de publications peut alimenter une page, un réseau social ou une lettre aux clients. Adaptez la longueur et le ton à chaque endroit. Vous publiez vous-même, ou un membre de l'équipe le fait aux dates que vous avez retenues."
+    },
+    {
+      "question": "Comment savoir quel sujet proposer d'abord ?",
+      "reponse": "Le premier sujet à proposer est celui qui peut occuper la période vide et que vos clients doivent réserver à l'avance. Regardez aussi les travaux possibles à cette saison. En cas de doute entre deux offres, choisissez celle que vous savez le mieux illustrer."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre publications fictives de janvier ; celle du 26 janvier, sans photo, est mise en couleur.",
+    "legende": "Données fictives : une photo manque avant la dernière publication.",
+    "lignes": [
+      ["5 janvier", "Fruitiers"],
+      ["12 janvier", "Pommier"],
+      ["19 janvier", "Haies"],
+      ["26 janvier", "Photo manquante"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Quoi publier ce mois-ci pour vos prochaines semaines libres",
+    "resume_court": "Chaque mois, un plan propose quoi présenter, à qui et quel jour, avec des textes préparés pour votre relecture.",
+    "ce_que_ca_change": "Vous présentez une offre de saison avant la période calme. Vos publications ont un but précis : faire connaître ce que vous pouvez encore planifier.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "En janvier, un paysagiste sait que février sera calme, sans avoir le temps d'en parler. La photo d'un arbre taillé ne part que fin février. Les appels arrivent en mars, quand l'agenda déborde et que les jours libres sont passés.",
+    "moyen": "Le carnet montre les semaines libres. Vous indiquez les offres de saison et les questions fréquentes. Un calendrier du mois est alors préparé, avec un brouillon pour chaque date et la photo disponible, ou la mention de celle à prendre.",
+    "etapes": [
+      "Vous indiquez creux et offres de saison",
+      "Le plan du mois est préparé avec vous",
+      "Vous corrigez ou changez chaque sujet",
+      "Vous publiez aux jours retenus"
+    ],
+    "validation_humaine": "Vous choisissez les sujets et relisez chaque texte avant publication.",
+    "formation_associee": "Vous apprenez à choisir vos sujets d'après vos offres et vos semaines libres."
+  },
+  "a_verifier_droit": null
+}

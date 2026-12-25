@@ -1,0 +1,112 @@
+{
+  "id": "OR-28",
+  "requete_principale": "échéances des contrats communaux",
+  "titre_question": "Comment suivre les échéances des contrats communaux avec l'IA ?",
+  "meta_description": "Suivre les échéances des contrats communaux avec l'IA : dates de fin, alertes choisies à l'avance et jours restants. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre les échéances des contrats communaux dans un tableau, avec une alerte à l'avance que vous choisissez. Axion-IA.com met en place ce tableau ; l'agent vérifie chaque date dans le contrat d'origine et décide de la suite.",
+  "definition": "Les échéances des contrats communaux sont les dates où chaque contrat de la commune, comme le nettoyage ou la maintenance, arrive à son terme.",
+  "intertitres": {
+    "gain": "Voir la date avant qu'elle soit là",
+    "demonstration": "Quatre contrats, une alerte déjà ouverte",
+    "situation": "Une date de fin restée dans un classeur",
+    "moyen": "Du contrat à la ligne du tableau",
+    "conditions": "Ce qui peut fausser une alerte",
+    "validation": "Qui vérifie la date et choisit ?",
+    "questions": "Vos questions sur les dates de contrat"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA relève dans chaque contrat la date de fin, calcule la date d'alerte choisie et affiche les jours qui restent.",
+  "demonstration": {
+    "entree": [
+      "Date du jour : 4 janvier 2027. Alerte choisie : 90 jours avant la fin.",
+      "Nettoyage de l'école : fin le 31 mars 2027.",
+      "Maintenance de la chaudière : fin le 30 juin 2027.",
+      "Photocopieur de la mairie : fin le 31 août 2027.",
+      "Entretien des espaces verts : fin le 31 décembre 2027."
+    ],
+    "traitement": [
+      "Date d'alerte = date de fin moins 90 jours.",
+      "Alerte dépassée ou du jour : « Alerte ouverte »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : contrats de la commune au 4 janvier 2027",
+      "colonnes": ["Contrat", "Fin", "Date d'alerte", "Jours restants", "État"],
+      "lignes": [
+        ["Nettoyage", "31 mars", "31 décembre 2026", "86", "Alerte ouverte"],
+        ["Chaudière", "30 juin", "1er avril", "177", "À venir"],
+        ["Photocopieur", "31 août", "2 juin", "239", "À venir"],
+        ["Espaces verts", "31 décembre", "2 octobre", "361", "À venir"]
+      ]
+    },
+    "lecture": "Le nettoyage de l'école a une alerte ouverte depuis le 31 décembre, à 86 jours de la fin. Vérifiez la date dans le contrat, puis décidez de la suite."
+  },
+  "prerequis": [
+    "Une copie de chaque contrat en cours, avec ses avenants.",
+    "Une avance d'alerte choisie pour chaque type de contrat.",
+    "Un agent désigné pour vérifier les dates relevées."
+  ],
+  "limites": [
+    "Un avenant non fourni peut laisser dans le tableau une date de fin dépassée.",
+    "Une date mal lue sur un document numérisé décale l'alerte : comparez avec l'original.",
+    "Le tableau signale une date ; il ne dit pas quelle suite donner au contrat."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelle avance choisir pour l'alerte d'un contrat ?",
+      "reponse": "L'avance d'une alerte se choisit selon le temps dont vos services ont besoin pour se préparer. Un contrat simple peut demander moins d'avance qu'une maintenance technique. Fixez une première durée, observez si elle suffit, puis ajustez-la contrat par contrat avec les personnes concernées."
+    },
+    {
+      "question": "Que faire quand une alerte s'ouvre sur un contrat ?",
+      "reponse": "Une alerte ouverte appelle d'abord une vérification dans le contrat d'origine. Contrôlez la date de fin, puis demandez au service concerné si le besoin reste le même. Notez la suite décidée et la personne chargée sur la ligne du tableau, avec une date pour y revenir."
+    },
+    {
+      "question": "Les contrats anciens et scannés peuvent-ils être lus ?",
+      "reponse": "Les contrats scannés peuvent souvent être lus, mais la qualité de l'image compte beaucoup. Une page de travers ou une mention manuscrite peut être manquée. Pour chaque contrat ancien, l'agent compare la date proposée avec le document, et saisit la date à la main si elle reste incertaine."
+    },
+    {
+      "question": "Où ranger les contrats sans date de fin claire ?",
+      "reponse": "Un contrat sans date de fin claire se range dans une liste à part, à vérifier, plutôt que de recevoir une date supposée. L'agent relit le document, interroge le service ou le conseil habituel, puis complète la ligne. Elle rejoint ensuite le tableau des échéances."
+    },
+    {
+      "question": "Comment ne pas laisser le tableau vieillir ?",
+      "reponse": "Le tableau reste utile si chaque nouveau contrat et chaque avenant y sont ajoutés dès leur arrivée. Désignez une personne pour cette mise à jour et prévoyez une relecture régulière de la liste. Comparez-la aussi avec les factures reçues : un prestataire absent du tableau s'y repère."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Tableau fictif de quatre contrats communaux ; l'alerte ouverte sur le nettoyage est mise en couleur.",
+    "legende": "Données fictives : le contrat de nettoyage demande une décision.",
+    "lignes": [
+      ["Nettoyage", "86 jours"],
+      ["Chaudière", "177 jours"],
+      ["Photocopieur", "239 jours"],
+      ["Espaces verts", "361 jours"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les dates de fin de vos contrats réunies, avec des alertes",
+    "resume_court": "Les contrats de la commune sont réunis dans un tableau avec leur date de fin et une alerte à l'avance choisie par vous.",
+    "ce_que_ca_change": "Vous voyez quels contrats approchent de leur terme avant que la date soit là. Le service concerné peut se préparer au lieu de découvrir la situation après coup.",
+    "ligne_des_comptes": "Achats et services extérieurs",
+    "situation_depart": "Le contrat de nettoyage de l'école est arrivé à son terme sans que personne l'ait vu venir. La date figurait dans un classeur, et la personne qui la connaissait avait changé de poste.",
+    "moyen": "Les contrats sont rassemblés, puis l'IA propose leur date de fin. L'agent la vérifie dans le document. Le tableau calcule la date d'alerte et affiche les lignes à examiner.",
+    "etapes": [
+      "L'agent réunit les contrats et avenants",
+      "Le tableau et les alertes sont réglés avec vous",
+      "L'agent vérifie chaque date relevée",
+      "L'agent décide de la suite à donner"
+    ],
+    "validation_humaine": "L'agent vérifie chaque date dans le contrat d'origine et décide de la suite.",
+    "formation_associee": "Vos agents apprennent à lire les alertes et à tenir le tableau."
+  },
+  "a_verifier_droit": null
+}

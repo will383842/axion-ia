@@ -11,11 +11,21 @@ import { redirect } from "next/navigation";
 import { ArrowRight, ExternalLink, CheckCircle2, AlertTriangle } from "lucide-react";
 import { AdminPageShell, AdminPageHeader, AdminCard, AdminButton } from "@/components/admin/ui";
 import { updatePolicies, type ContentPolicies } from "@/server/actions/content-gen/policies";
+import type { EcarteJournal } from "@/server/content-gen/rss/sujet-actualite-io";
+
+const LIBELLE_REGLE: Record<EcarteJournal["regle"], string> = {
+  meme_annonce: "Même annonce",
+  meme_acteur: "Même entreprise, même nouvelle",
+  secours_lexical: "Titres très proches",
+  saturation_acteur: "Déjà deux actualités récentes sur cette entreprise",
+};
 
 interface Props {
   cfg: ContentPolicies;
   rssSourceCount: number;
   publishedNewsCount: number;
+  /** Actualités écartées pour doublon de sujet sur 14 jours, la plus récente d'abord. */
+  ecartes?: ReadonlyArray<EcarteJournal>;
   adminPrefix: string;
   saved?: boolean;
 }
@@ -43,6 +53,7 @@ export function NewsControlV2({
   cfg,
   rssSourceCount,
   publishedNewsCount,
+  ecartes = [],
   adminPrefix,
   saved = false,
 }: Props): React.ReactElement {
@@ -55,6 +66,7 @@ export function NewsControlV2({
       ...cfg,
       newsAutoPublish: formData.get("newsAutoPublish") === "on",
       rssMaxPerDay: Number(formData.get("rssMaxPerDay") ?? cfg.rssMaxPerDay),
+      rssMaxPerWeek: Number(formData.get("rssMaxPerWeek") ?? cfg.rssMaxPerWeek),
       rssMaxAgeDays: Number(formData.get("rssMaxAgeDays") ?? cfg.rssMaxAgeDays),
     });
     if (!resultat.ok) return resultat;
@@ -120,6 +132,29 @@ export function NewsControlV2({
         </ul>
       </AdminCard>
 
+      <AdminCard className="mb-[var(--space-admin-5)]">
+        <h2 className="admin-h2">Écartés pour doublon (14 jours) : {ecartes.length}</h2>
+        <p className="admin-meta-block">
+          Une actualité est écartée quand une autre source a déjà repris le même sujet : elle
+          n&apos;est pas rédigée et ne coûte rien.
+        </p>
+        {ecartes.length === 0 ? (
+          <p className="admin-meta-block">Aucun doublon écarté pour l&apos;instant.</p>
+        ) : (
+          <ul className="admin-meta-block">
+            {ecartes.map((e) => (
+              <li key={e.hash}>
+                <strong>{new Date(e.date).toLocaleDateString("fr-FR")}</strong> · {e.titreSource} (
+                {e.site}) · même sujet que <a href={`${base}/jobs/${e.avecId}`}>{e.avecTitre}</a> ·{" "}
+                {LIBELLE_REGLE[e.regle]}
+                {e.regle === "saturation_acteur" ? "" : ` · ${Math.round(e.score * 100)} %`}
+                {e.degrade ? " · sans analyse sémantique" : ""}
+              </li>
+            ))}
+          </ul>
+        )}
+      </AdminCard>
+
       <AdminCard>
         <FormulaireAction action={save} messageSucces="Réglages enregistrés.">
           <div className="admin-field">
@@ -150,6 +185,24 @@ export function NewsControlV2({
               min="0"
               max="200"
               defaultValue={cfg.rssMaxPerDay}
+              className="admin-input"
+              required
+            />
+          </div>
+
+          <div className="admin-field">
+            <label htmlFor="rssMaxPerWeek" className="admin-label">
+              Nombre max d&apos;actualités par semaine, sur 7 jours glissants (de 0 à 7 ; 0 = mettre
+              les news en pause). Une seule par jour au plus : seules les plus utiles à un dirigeant
+              de TPE/PME sont retenues
+            </label>
+            <input
+              id="rssMaxPerWeek"
+              name="rssMaxPerWeek"
+              type="number"
+              min="0"
+              max="7"
+              defaultValue={cfg.rssMaxPerWeek}
               className="admin-input"
               required
             />

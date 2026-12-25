@@ -1,0 +1,246 @@
+/*
+ * `/implementation/structuration` v2027 : du tas au tableau. Papier quadrillé, tas de PDF en vrac, flèche à la
+ * main, tableau rangé avec une cellule à relire. Sous `.p27`, jetons seulement (aucun hex, aucun rgba).
+ */
+.p27 .imp-hero:has(.st-vis) {
+  background:
+    linear-gradient(var(--color-border) 1px, transparent 1px) 0 0 / 100% 32px,
+    linear-gradient(90deg, var(--color-border) 1px, transparent 1px) 0 0 / 32px 100%,
+    var(--color-bg);
+}
+.p27 .st-vis {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  margin: 0 auto;
+  width: min(100%, 560px);
+  padding: var(--s-2);
+  border-radius: 28px;
+  background: var(--color-pep-peche);
+}
+.p27 .st-vis > .imp-ex {
+  justify-self: start;
+  background: var(--color-paper);
+}
+.p27 .st-g {
+  display: grid;
+  grid-template-columns: 0.8fr 44px 1.2fr;
+  align-items: center;
+  gap: 6px;
+}
+.p27 .st-tas {
+  position: relative;
+  aspect-ratio: 1 / 1.15;
+}
+.p27 .st-tas i {
+  position: absolute;
+  inset: 8% 14%;
+  border-radius: 4px 14px 4px 4px;
+  background:
+    linear-gradient(var(--color-sand-deep) 0 0) 16% 30% / 60% 6px no-repeat,
+    linear-gradient(var(--color-sand-deep) 0 0) 16% 46% / 68% 6px no-repeat,
+    linear-gradient(var(--color-sand-deep) 0 0) 16% 62% / 44% 6px no-repeat,
+    var(--color-paper);
+  box-shadow: 0 10px 20px -14px var(--color-mocha);
+}
+.p27 .st-tas i:nth-child(1) {
+  transform: rotate(-16deg) translate(-8%, 4%);
+}
+.p27 .st-tas i:nth-child(2) {
+  transform: rotate(11deg) translate(8%, -4%);
+}
+.p27 .st-tas i:nth-child(3) {
+  transform: rotate(-4deg);
+}
+.p27 .st-tas b,
+.p27 .st-tab b {
+  font-size: 1rem;
+  font-weight: 800;
+}
+.p27 .st-tas b {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  padding: 0.1rem 0.6rem;
+  border-radius: 8px;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  transform: translateX(-50%) rotate(-4deg);
+}
+.p27 .st-fleche {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.p27 .st-tab {
+  display: grid;
+  gap: 5px;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--color-paper);
+  box-shadow: 0 18px 34px -24px var(--color-mocha);
+  transform: rotate(2deg);
+}
+.p27 .st-tab b {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-fg);
+}
+.p27 .st-tab b svg {
+  width: 22px;
+  height: 22px;
+  color: var(--color-terracotta-deep);
+}
+.p27 .st-tab .ac,
+.p27 .st-etat .ac {
+  fill: var(--color-pep-safran);
+}
+.p27 .st-l {
+  display: grid;
+  grid-template-columns: 1.3fr 0.8fr 1fr;
+  gap: 5px;
+}
+.p27 .st-l i {
+  height: 22px;
+  border-radius: 6px;
+  background: var(--color-sand);
+}
+.p27 .st-l:first-of-type i {
+  background: var(--color-mocha);
+}
+.p27 .st-l i.st-doute {
+  background: var(--color-pep-safran);
+  box-shadow: 0 0 0 3px var(--color-terracotta);
+  animation: imp-flotte 1.6s ease-in-out infinite;
+}
+.p27 .st-etat {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+.p27 .st-etat svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+@media (min-width: 900px) {
+  .p27 .st-vis {
+    gap: var(--s-2);
+    padding: var(--s-3);
+    transform: rotate(-1deg);
+  }
+  .p27 .st-g {
+    grid-template-columns: 0.8fr 72px 1.2fr;
+    gap: var(--s-1);
+  }
+  .p27 .st-tab {
+    gap: 8px;
+    padding: var(--s-2);
+  }
+  .p27 .st-l {
+    gap: 8px;
+  }
+  .p27 .st-l i {
+    height: 30px;
+  }
+}
+
+/* Bande sable : le quadrillage continue, bento, exemple « reçu → extrait » */
+.p27 #installe {
+  background:
+    linear-gradient(var(--color-sand-deep) 1px, transparent 1px) 0 0 / 100% 32px,
+    linear-gradient(90deg, var(--color-sand-deep) 1px, transparent 1px) 0 0 / 32px 100%,
+    var(--color-sand);
+}
+.p27 .st-ex {
+  position: relative;
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-4) 0 0;
+  padding: var(--s-4) var(--s-3) var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .st-ex > .imp-ex {
+  position: absolute;
+  top: -14px;
+  left: var(--s-3);
+  transform: rotate(-3deg);
+}
+.p27 .st-ex p {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .st-ex p b {
+  display: block;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  color: var(--color-mocha-fg);
+}
+.p27 .st-ex-f {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  transform: rotate(90deg);
+}
+.p27 .st-ex-f svg {
+  width: 24px;
+  height: 24px;
+}
+@media (min-width: 900px) {
+  .p27 .st-ex {
+    grid-template-columns: 1fr 44px 1fr;
+    align-items: center;
+    gap: var(--s-4);
+    margin-inline: 8% 0;
+    padding: var(--s-4);
+    transform: rotate(-0.8deg);
+  }
+  .p27 .st-ex-f {
+    transform: none;
+  }
+}
+
+/* Serpentin sur mocha */
+@media (min-width: 900px) {
+  .p27 #etapes .imp-etapes--serpentin li:not(:last-child)::after {
+    color: var(--color-pep-safran);
+    opacity: 1;
+  }
+  .p27 #etapes .imp-etapes--serpentin li:nth-child(even) {
+    background: var(--color-pep-jaune-clair);
+  }
+  .p27 #etapes .imp-etapes--serpentin li:nth-child(even) p {
+    color: var(--color-fg);
+  }
+}
+
+/* La grande carte du bento porte le quadrillage, en creux */
+@media (min-width: 900px) {
+  .p27 #installe .imp-cartes--bento .imp-carte:first-child {
+    background:
+      linear-gradient(var(--color-terracotta-deep) 2px, transparent 2px) 0 0 / 100% 48px,
+      linear-gradient(90deg, var(--color-terracotta-deep) 2px, transparent 2px) 0 0 / 96px 100%,
+      var(--color-terracotta);
+  }
+  .p27 #installe .imp-cartes--bento .imp-carte:first-child h3,
+  .p27 #installe .imp-cartes--bento .imp-carte:first-child p {
+    justify-self: start;
+    padding: 0.1em 0.3em;
+    margin-left: -0.3em;
+    background: var(--color-terracotta);
+  }
+}

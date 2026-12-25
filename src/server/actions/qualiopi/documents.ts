@@ -149,6 +149,7 @@ import {
 } from "@/server/qualiopi/documents/templates/mandat-opco";
 import { nomOpcoDuClient } from "@/server/qualiopi/financements/opco-referentiel";
 import { publicUrl } from "@/lib/public-url";
+import { fermerEcartesAvantLettreManuelle } from "@/server/qualiopi/formateurs-independants/moteur-mission";
 import {
   assertDossierOuvert,
   assertDossierOuvertSiRegeneration,
@@ -1717,9 +1718,17 @@ export async function genererLettreMissionAction(input: {
     principalTrainerId !== null &&
     (await interrupteurAllume("lettre_v2"))
   ) {
+    // L8-5 — les écartés d'abord : sinon le générateur annulerait leur lettre seul,
+    // et leur indemnité d'annulation ne serait jamais signalée.
+    const lettresAGarder = await fermerEcartesAvantLettreManuelle(
+      sessionId,
+      principalTrainerId,
+      new Date(),
+    );
     const v2 = await genererLettreMissionV2({
       sessionId,
       trainerId: principalTrainerId,
+      ...(lettresAGarder.length > 0 ? { lettresAGarder } : {}),
       ...(rectificationMotif !== undefined ? { rectificationMotif } : {}),
     });
     if (!v2.ok) return { error: v2.erreur };

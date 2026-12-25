@@ -16,6 +16,9 @@ import {
   type PortsPlan365,
 } from "../plan-365";
 import type { SujetPlan365 } from "../types";
+import { PLAN_COMPLET } from "../plan-complet";
+import { appliquerJoursDeplaces } from "../jours-deplaces";
+import { plusJours } from "../jours-calendrier";
 
 function sujet(n: number, jour: string, extra: Partial<SujetPlan365> = {}): SujetPlan365 {
   return {
@@ -337,6 +340,51 @@ describe("debutJourParis", () => {
   });
 });
 
+describe("sujetsDus : volumes de recherche (F158)", () => {
+  const a = sujet(1, "2026-12-01", { motCle: "alpha" });
+  const b = sujet(2, "2026-12-01", { motCle: "beta" });
+  const c = sujet(3, "2026-12-02", { motCle: "gamma" });
+  const ids = (l: ReadonlyArray<SujetPlan365>) => l.map((x) => x.id);
+  it("sans volumes ou carte vide : ordre d'avant (jour cible puis n)", () => {
+    const plan = [c, b, a];
+    const ref = ["C001", "C002", "C003"];
+    expect(ids(sujetsDus(plan, "2026-12-10", new Set()))).toEqual(ref);
+    expect(ids(sujetsDus(plan, "2026-12-10", new Set(), new Set(), 0, new Map()))).toEqual(ref);
+  });
+  it("départage seulement dans le même jour ; un sujet du lendemain ne passe jamais devant", () => {
+    const v = new Map([
+      ["beta", 50],
+      ["gamma", 99_999],
+    ]);
+    expect(ids(sujetsDus([c, b, a], "2026-12-10", new Set(), new Set(), 0, v))).toEqual([
+      "C002",
+      "C001",
+      "C003",
+    ]);
+  });
+  it("la liste prioritaire 2027 reste devant", () => {
+    const p = sujet(9, "2026-12-05", { motCle: "prio", prioritaire: true });
+    const v = new Map([["beta", 500]]);
+    expect(ids(sujetsDus([b, p, a], "2026-12-10", new Set(), new Set(), 0, v))[0]).toBe("C009");
+  });
+});
+
+describe("sujetsDus : péremption d'un titre daté déplacé", () => {
+  it("se compte depuis la date d'origine du plan, pas la date déplacée", () => {
+    const origine = PLAN_COMPLET[0]!;
+    // Déplacé 30 jours après son origine : toujours périmé, le déplacement ne rafraîchit rien.
+    const [deplace] = appliquerJoursDeplaces(
+      [{ ...origine, titreDate: true }],
+      new Map([[origine.id, plusJours(origine.jourCible, 30)]]),
+    ) as [SujetPlan365];
+    const aujourdhui = plusJours(origine.jourCible, 31);
+    expect(sujetsDus([deplace], aujourdhui, new Set())).toHaveLength(0);
+    // Sans déplacement, à 14 jours de l'origine : encore dû.
+    const intact = { ...origine, titreDate: true };
+    expect(sujetsDus([intact], plusJours(origine.jourCible, 14), new Set())).toHaveLength(1);
+  });
+});
+
 describe("sujetsDus", () => {
   it("titre daté : sauté à 15 jours de retard, pris à 14", () => {
     const s = sujet(1, "2026-12-01", { titreDate: true });
@@ -372,13 +420,19 @@ describe("preControleSujet", () => {
     });
     expect(preControleSujet(s, [], opts)).toBeNull();
   });
-  it("une ville exclue écarte (règle de marque)", () => {
-    const ville = ["Gre", "noble"].join("");
+  it("un sujet hors cible écarte (règle de marque)", () => {
     const s = sujet(1, "2026-12-01", {
-      question: `Une PME de ${ville} peut-elle utiliser l'IA ?`,
-      motCle: `IA PME ${ville}`,
+      question: "Comment l'IA sert-elle une maison de luxe ?",
+      motCle: "IA maison de luxe",
     });
     expect(preControleSujet(s, [], opts)?.code).toBe("regle_de_marque");
+  });
+  it("Grenoble, le siège, n'écarte plus un sujet", () => {
+    const s = sujet(1, "2026-12-01", {
+      question: "Une PME de Grenoble peut-elle utiliser l'IA ?",
+      motCle: "IA PME Grenoble",
+    });
+    expect(preControleSujet(s, [], opts)).toBeNull();
   });
   it("un titre publié identique écarte (doublon)", () => {
     const s = sujet(1, "2026-12-01");
@@ -431,6 +485,12 @@ describe("preControleSujet", () => {
       }),
     ).toBeNull();
   });
+  it("un slug déjà pris écarte, publié ou en file, sans ajouter de suffixe", () => {
+    const s = sujet(1, "2026-12-01", { motCle: "automatiser les notes de frais" });
+    const autre = { titre: "Sans rapport aucun", slug: "automatiser-notes-frais" };
+    expect(preControleSujet(s, [autre], opts)?.code).toBe("doublon_publie");
+    expect(preControleSujet(s, [], { ...opts, enFile: [autre] })?.code).toBe("doublon_en_file");
+  });
   it("un sujet sain passe", () => {
     expect(
       preControleSujet(sujet(1, "2026-12-01"), [{ titre: "Rien à voir", slug: "rien" }], opts),
@@ -447,6 +507,8 @@ describe("chargeUtilePlan365", () => {
     expect(c.inputPayload.primaryKeyword).toBe(s.question);
     expect(c.inputPayload.allowKeywordIntent).toBe(false);
     expect(c.inputPayload.plan365.id).toBe("C007");
+    expect(c.inputPayload.plan365.typeDuTitre).toBe(1);
+    expect(c.inputPayload.plan365.modele).toBe("guide");
     expect(c.targetSearchIntent).toBe("commercial_investigation");
     expect(chargeUtilePlan365(sujet(1, "2026-12-01")).targetSearchIntent).toBe("informational");
     expect(
@@ -479,5 +541,59 @@ describe("debutMoisParisPlan365", () => {
     expect(debutMoisParisPlan365(new Date("2026-12-31T23:30:00Z")).toISOString()).toBe(
       "2026-12-31T23:00:00.000Z",
     );
+  });
+});
+
+describe("F156 L8 : port joursDeplaces", () => {
+  const AUJOURDHUI = "2026-12-10T10:00:00Z"; // PLAN: C001..C012 = 2026-12-01..12
+
+  it("port absent : mêmes issues qu'avant", async () => {
+    const a = ports({ now: AUJOURDHUI });
+    const b = ports({ now: AUJOURDHUI, joursDeplaces: async () => new Map() });
+    const ra = await tickPlan365(a.p, PLAN, 3);
+    const rb = await tickPlan365(b.p, PLAN, 3);
+    expect(rb).toEqual(ra);
+    expect(b.enfiles).toEqual(a.enfiles);
+  });
+
+  it("port présent : le sujet déplacé plus tard n'est pas enfilé avant sa date", async () => {
+    const deplaces = new Map([["C001", "2026-12-20"]]);
+    const { p, enfiles } = ports({ now: AUJOURDHUI, joursDeplaces: async () => deplaces });
+    await tickPlan365(p, PLAN, 3);
+    expect(enfiles).not.toContain("C001");
+    expect(enfiles).toEqual(["C002"]);
+  });
+
+  it("port présent : sujet déplacé plus tôt, enfilé à la nouvelle date", async () => {
+    const deplaces = new Map([["C012", "2026-12-05"]]);
+    const { p, enfiles } = ports({
+      now: AUJOURDHUI,
+      faits: ["C001", "C002", "C003", "C004", "C005", "C006", "C007", "C008", "C009"],
+      joursDeplaces: async () => deplaces,
+    });
+    await tickPlan365(p, PLAN, 3);
+    // C010 est dû le 10, C012 déplacé au 5 passe avant lui (plus ancien d'abord).
+    expect(enfiles).toEqual(["C012"]);
+  });
+
+  it("port qui lève : issue « erreur » mémorisée, enfiler jamais appelé", async () => {
+    const enregistrerIssue = vi.fn(async (..._a: unknown[]) => undefined);
+    const { p, enfiles } = ports({
+      now: AUJOURDHUI,
+      enregistrerIssue,
+      joursDeplaces: async () => {
+        throw new Error("base illisible");
+      },
+    });
+    await expect(tickPlan365(p, PLAN, 3)).rejects.toThrow("base illisible");
+    expect(enfiles).toEqual([]);
+    expect(enregistrerIssue.mock.calls[0]?.[0]).toMatchObject({ issue: "erreur" });
+  });
+
+  it("plan éteint : le port n'est jamais appelé", async () => {
+    const joursDeplaces = vi.fn(async () => new Map<string, string>());
+    const { p } = ports({ env: {}, joursDeplaces });
+    expect(await tickPlan365(p, PLAN, 3)).toEqual({ issue: "eteint", placesConsommees: 0 });
+    expect(joursDeplaces).not.toHaveBeenCalled();
   });
 });

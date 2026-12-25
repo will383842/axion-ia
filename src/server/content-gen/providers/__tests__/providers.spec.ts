@@ -6,12 +6,23 @@
  * ajoutés Sprint 1 Day 2.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { openaiProvider } from "../openai";
 import { anthropicProvider } from "../anthropic";
 import { perplexityProvider } from "../perplexity";
 import { unsplashProvider } from "../unsplash";
 import { ProviderError } from "../IProvider";
+
+// La réservation de plafond par job lit la base : hors sujet ici (testée dans plafond-cout-job.spec.ts).
+vi.mock("../plafond-job", async (orig) => ({
+  ...(await orig<typeof import("../plafond-job")>()),
+  avecReservationJob: async (
+    _j: unknown,
+    _p: unknown,
+    _e: unknown,
+    appel: () => Promise<unknown>,
+  ) => appel(),
+}));
 
 describe("Content Generator providers — stub contract (Sprint 1 Day 1)", () => {
   it("openaiProvider exposes key + supportedRoles", () => {

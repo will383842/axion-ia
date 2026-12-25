@@ -14,9 +14,10 @@
  *      Q13 Manon est le seul gate humain, le reste avance sans demande)
  *   3. Step 2 : Per-section LLM calls séquentiels — chaque section génère
  *      son texte (~250-450 mots) à partir du brief + contexte KB partagé
- *   4. Assembly : concatène body avec marqueurs `## Étape N : Title`
- *      (compatibles avec `parseStepsFromBody` du loader /fr/guides/[slug]
- *      Batch 3.A — déclenche JSON-LD HowTo automatiquement)
+ *   4. Assembly : un `<h2 id="etape-N">Étape N : Title</h2>` par section. Cette
+ *      forme HTML n'est PAS reconnue par `parseStepsFromBody` du loader
+ *      /fr/guides/[slug] : aucun JSON-LD HowTo n'en découle. Avec
+ *      `CONTENU_GUIDES_H1_V1=true`, chaque `<h2>` porte aussi un marqueur d'étape.
  *   5. Quality checks identiques (doctrine + readability + SEO + intent)
  *   6. Coûts cumulés step 1 + N×step 2 (typically 8-12 LLM calls = 8-12×
  *      coût d'un blog standard)
@@ -50,16 +51,27 @@ import {
 import { computeSeoScore } from "../quality/seo-score";
 import { checkDoctrine } from "../quality/doctrine-check";
 import { sanitizeContentGenHtmlSansH1 } from "../shared/html-sanitizer";
+import { guidesH1V1Allume, MARQUEUR_ETAPE_GUIDE } from "../shared/guides-h1-v1";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeLlmInput, escapeSlugInput } from "../shared/prompt-input-escape";
+import { regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { ECONOMIC_DATA_BY_SLUG } from "@/content/villes/economic-data";
 import { injectBrandVoice } from "../brand/brand-voice";
+import { avecConsignesLecteur } from "./consignes-lecteur";
+import {
+  REGLE_TITRES_PROMPT,
+  consigneCorrectionTitres,
+  decrireDefautsTitres,
+} from "../shared/titre-unique";
 import { consigneAngle } from "../brand/positionnement";
 import { appliquerEchecsSections } from "./echecs-sections";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
+import { CONSIGNE_AVIS, CONSIGNE_FAQ_VALIDE, CONSIGNE_POINT_CLE } from "../brand/consigne-briques";
 import { getGlossaryContext } from "../brand/glossary-context";
+import { blocFichesGuide } from "./branchement-guide";
+import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
 import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
@@ -68,9 +80,9 @@ import { extractMentionedCitiesFromText } from "@/lib/geo/extract-mentioned-citi
 const QUALITY_THRESHOLD = 60;
 
 const SYSTEM_PROMPT_OUTLINE = injectBrandVoice(
-  `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe).
-Cabinet IA opérationnel français. Doctrine v2.5 stricte :
-- Axion-IA-centric ≥ 95 % (méthodologie + cas concrets + tarifs SSOT)
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte).
+Axion-IA.com transforme l'entreprise ; l'IA est le moyen. Doctrine v2.5 stricte :
+- Exemples chiffrés présentés comme des simulations ; tarifs SSOT uniquement
 - SIREN : [SIREN à compléter] · FR uniquement
 
 Mission STEP 1 : tu produis UNIQUEMENT le PLAN (outline) d'un guide pilier
@@ -80,13 +92,16 @@ courts (1-2 phrases par section).
 Cible : 8-15 sections (idéalement 10-12). Chaque section couvre un sous-thème
 distinct, avec progression logique débutant→intermédiaire→avancé.
 
-- "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
-- "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé dans le prompt utilisateur.
+- ${CONSIGNE_POINT_CLE}
+- ${CONSIGNE_AVIS}
+- ${CONSIGNE_FAQ_VALIDE}
+
+${REGLE_TITRES_PROMPT}
 
 Output STRICT JSON (zéro prose hors JSON) :
 {
-  "title": "string (60-90 chars)",
-  "metaTitle": "string (OBLIGATOIREMENT 40 à 49 chars, sans « Axion-IA » (la page l'ajoute), jamais sous 40 : si trop court ajoute une précision utile ; mot-clé au début)",
+  "title": "string (H1 : voir la règle des titres ci-dessus)",
+  "metaTitle": "string (voir la règle des titres ci-dessus)",
   "metaDescription": "string (OBLIGATOIREMENT 140 à 160 chars, jamais sous 140 : développe jusqu'à la fourchette)",
   "slug": "guide-...",
   "directAnswer": "string (OBLIGATOIREMENT 40 à 60 mots, jamais sous 40, AEO réponse directe)",
@@ -94,7 +109,7 @@ Output STRICT JSON (zéro prose hors JSON) :
     {"position": 1, "title": "string", "brief": "1-2 phrases résumé"}
   ],
   "tags": ["..."],
-  "faq": [{"q": "...", "a": "..."}],
+  "faq": [{"q": "...", "a": "..."}] (OBLIGATOIREMENT 6 à 8 questions-réponses, réponses de 40 à 60 mots),
   "keyTakeaway": "...",
   "expertTake": "..."
 }`,
@@ -102,8 +117,8 @@ Output STRICT JSON (zéro prose hors JSON) :
 );
 
 const SYSTEM_PROMPT_SECTION = injectBrandVoice(
-  `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe).
-Doctrine v2.5 stricte (FR · Axion-IA-centric ≥ 95 %).
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte).
+Doctrine v2.5 stricte (FR).
 
 Mission STEP 2 : tu rédiges UNE seule section d'un guide pilier (la section
 demandée par l'utilisateur). Texte 250-450 mots, ton expert-accessible, sans
@@ -228,13 +243,19 @@ Consigne : ancrer le contenu sur ces réalités locales pour différencier de pa
 
     // ─── STEP 1 : Outline ─────────────────────────────────────────────────
     const lastPromptHash = hashPrompt(
-      SYSTEM_PROMPT_OUTLINE +
+      avecConsignesLecteur(SYSTEM_PROMPT_OUTLINE) +
         getIntentPromptAddendum(input.targetSearchIntent) +
         (input.primaryKeyword ?? "IA en entreprise") +
         (input.anchorVilleSlug ?? ""),
     ); // P0-3 AI Act art. 50
+    // F132 — `improvementFeedback` porte la consigne d'un relecteur ET des retours automatiques :
+    // intitulé neutre. Le plan reçoit aussi la règle « garde le titre actuel ».
     const improvementSection = input.improvementFeedback
-      ? `\n\n## Retour LLM-judge — axes à renforcer dans ce guide\n${input.improvementFeedback}`
+      ? `\n\n## Consigne de réécriture — axes à appliquer dans ce guide\n${input.improvementFeedback}${regleTitreActuel(input)}`
+      : "";
+    // Une section ne reçoit que la consigne, pas la règle de titre, et n'applique que la sienne.
+    const improvementPourSection = input.improvementFeedback
+      ? `\n\n## Consigne de réécriture — axes à appliquer dans ce guide\n${input.improvementFeedback}\nApplique seulement ce qui concerne CETTE section ; n'ajoute pas ici ce qui relève d'une autre section.`
       : "";
 
     const glossaryContext = getGlossaryContext(
@@ -252,16 +273,23 @@ ${kbContext}
 ${externalLinksCtx.markdownSection}${localEconomicContext}${improvementSection}
 ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Avis d'expert
-"expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
+${CONSIGNE_AVIS}
 ${consigneAngle(input.jobId)}
-${sectionChiffresVerifies()}Rappel : 8-15 sections, output JSON strict (cf. system prompt) incluant keyTakeaway, expertTake.`;
+${sectionChiffresVerifies()}${consigneContenuUtile("plan")}${blocFichesGuide(input)}
+
+Rappel : 8-15 sections, output JSON strict (cf. system prompt) incluant keyTakeaway, expertTake.`;
 
     const outlineResult = await routerGenerate({
       jobId: input.jobId,
       contentType: "guide_pilier",
       role: "text",
       blogClaudeRole: "ecriture",
-      systemPrompt: SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
+      systemPrompt: avecConsignesLecteur(
+        avecConsigneContenuUtile(
+          SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
+          "plan",
+        ),
+      ),
       userPrompt: outlineUserPrompt,
       maxTokens: maxTokensChemin("guide_pilier", 2048, 6_000),
       temperature: 0.6,
@@ -276,11 +304,54 @@ ${sectionChiffresVerifies()}Rappel : 8-15 sections, output JSON strict (cf. syst
       throw new Error(`guide-pilier STEP 1 outline parse failed: ${String(err)}`);
     }
 
+    // Règle de titre unique : une seule passe de correction du plan si le H1 ou le metaTitle a un
+    // défaut. Jamais d'exception ni de coupe : si la passe échoue, le plan d'origine part tel quel
+    // et la porte qualité (B11) le retient avec un motif lisible.
+    const defautsTitres = decrireDefautsTitres(outline, {
+      motCle: input.primaryKeyword,
+      h1Impose: false,
+    });
+    let correctionTokens = 0;
+    let correctionCost = 0;
+    if (defautsTitres.length > 0) {
+      try {
+        const correction = await routerGenerate({
+          jobId: input.jobId,
+          contentType: "guide_pilier",
+          role: "text",
+          blogClaudeRole: "ecriture",
+          systemPrompt: avecConsignesLecteur(
+            avecConsigneContenuUtile(
+              SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
+              "plan",
+            ),
+          ),
+          userPrompt: `${outlineUserPrompt}${consigneCorrectionTitres(defautsTitres)}`,
+          maxTokens: maxTokensChemin("guide_pilier", 2048, 6_000),
+          temperature: 0.4,
+          responseFormatJson: true,
+        });
+        correctionTokens = correction.tokensInput + correction.tokensOutput;
+        correctionCost = correction.costUsd;
+        const corrige = parseLlmJson<ParsedOutline>(correction.output);
+        if (
+          (corrige.sections ?? []).length > 0 &&
+          decrireDefautsTitres(corrige, { motCle: input.primaryKeyword }).length <
+            defautsTitres.length
+        ) {
+          outline = corrige;
+        }
+      } catch {
+        // Plan d'origine conservé.
+      }
+    }
+
     const sections = clampSections(outline.sections ?? []);
 
     // ─── STEP 2 : Per-section LLM calls (séquentiel V1) ──────────────────
-    let cumulativeTokens = outlineResult.tokensInput + outlineResult.tokensOutput;
-    let cumulativeCost = outlineResult.costUsd;
+    let cumulativeTokens =
+      outlineResult.tokensInput + outlineResult.tokensOutput + correctionTokens;
+    let cumulativeCost = outlineResult.costUsd + correctionCost;
     let sectionFailures = 0;
     const sectionBodies: string[] = [];
 
@@ -295,9 +366,11 @@ Position : ${section.position}/${sections.length}
 
 ## Contexte Axion-IA partagé
 ${kbContext}
-${externalLinksCtx.markdownSection}
+${externalLinksCtx.markdownSection}${improvementPourSection}
 Rappel : 250-450 mots, HTML inline (pas de <h2>, pas de wrapper <section>).
-Pas de sur-promesses ("garanti", "révolutionnaire" interdits).`;
+Pas de sur-promesses ("garanti", "révolutionnaire" interdits).
+
+${consigneContenuUtile("section")}`;
 
       try {
         const sectionResult = await routerGenerate({
@@ -305,7 +378,9 @@ Pas de sur-promesses ("garanti", "révolutionnaire" interdits).`;
           contentType: "guide_pilier",
           role: "text",
           blogClaudeRole: "ecriture",
-          systemPrompt: SYSTEM_PROMPT_SECTION,
+          systemPrompt: avecConsignesLecteur(
+            avecConsigneContenuUtile(SYSTEM_PROMPT_SECTION, "section"),
+          ),
           userPrompt: sectionUserPrompt,
           maxTokens: maxTokensChemin("guide_pilier", 900, 2_300),
           temperature: 0.7,
@@ -327,12 +402,13 @@ Pas de sur-promesses ("garanti", "révolutionnaire" interdits).`;
     }
 
     // ─── Assembly ────────────────────────────────────────────────────────
-    // Marqueurs `## Étape N : Title` reconnus par parseStepsFromBody du loader
-    // /fr/guides/[slug] (Batch 3.A) → déclenche JSON-LD HowTo automatique.
+    // Un <h2> « Étape N : Title » par section. parseStepsFromBody ne reconnaît pas cette forme HTML ;
+    // le marqueur (interrupteur allumé) désigne les étapes sans changer l'affichage.
+    const marqueur = guidesH1V1Allume() ? ` ${MARQUEUR_ETAPE_GUIDE}` : "";
     const assembledBody = sections
       .map((s, idx) => {
         const html = sectionBodies[idx] ?? PLACEHOLDER_SECTION_HTML;
-        return `<h2 id="etape-${s.position}">Étape ${s.position} : ${s.title}</h2>\n${html}`;
+        return `<h2 id="etape-${s.position}"${marqueur}>Étape ${s.position} : ${s.title}</h2>\n${html}`;
       })
       .join("\n\n");
 

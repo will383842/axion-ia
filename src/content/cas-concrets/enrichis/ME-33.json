@@ -1,0 +1,109 @@
+{
+  "id": "ME-33",
+  "requete_principale": "commandes reçues par e-mail",
+  "titre_question": "Comment saisir les commandes reçues par e-mail avec l'IA ?",
+  "meta_description": "Saisir les commandes reçues par e-mail avec l'IA : brouillons rapprochés du tarif, écarts signalés. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut lire les commandes reçues par e-mail, les rapprocher de vos références et tarifs, puis préparer un brouillon qui montre les écarts. Axion-IA.com met en place cette saisie avec les TPE et les PME ; l'assistante relit avant tout enregistrement.",
+  "definition": "Les commandes reçues par e-mail sont les demandes d'achat que des clients écrivent dans un message ou joignent en document, et qu'il faut ensuite saisir.",
+  "intertitres": {
+    "gain": "Repérer l'écart avant la livraison",
+    "demonstration": "Trois lignes commandées, deux à éclaircir",
+    "situation": "Un chiffre inversé, vu à la livraison",
+    "moyen": "Du message au brouillon",
+    "conditions": "Ce que la lecture laisse passer",
+    "validation": "Que vérifie l'assistante avant d'enregistrer ?",
+    "questions": "Vos questions sur les commandes par messagerie"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit le message, relie chaque ligne à vos références, compare les prix au tarif et prépare un brouillon avec les écarts.",
+  "demonstration": {
+    "entree": [
+      "Commande de la société Dumas reçue par message (fictive).",
+      "20 boîtes, réf. A10, à 8 € HT ; 5 cartons, réf. B22, à 30 € HT.",
+      "2 rouleaux « X-bleu », sans prix indiqué.",
+      "Votre tarif : A10 à 8 € HT, B22 à 32 € HT ; « X-bleu » absent."
+    ],
+    "traitement": [
+      "Chaque référence est recherchée dans votre liste.",
+      "Un prix différent ou une référence inconnue est signalé, sans correction automatique."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : brouillon de la commande Dumas",
+      "colonnes": ["Référence", "Quantité", "Prix HT commandé", "Prix HT tarif", "État"],
+      "lignes": [
+        ["A10", "20 boîtes", "8 €", "8 €", "Conforme au tarif"],
+        ["B22", "5 cartons", "30 €", "32 €", "Écart de prix"],
+        ["X-bleu", "2 rouleaux", "Non indiqué", "Absent", "Référence inconnue"]
+      ]
+    },
+    "lecture": "Sur le carton B22, l'écart est de 2 € HT, soit 10 € HT pour cinq. L'assistante interroge Dumas sur ce prix et sur « X-bleu » avant d'enregistrer la commande."
+  },
+  "prerequis": [
+    "Une liste de références et de tarifs à jour, exportable.",
+    "Quelques commandes réelles de formes variées pour les essais.",
+    "Un logiciel de gestion capable de recevoir des données, à vérifier."
+  ],
+  "limites": [
+    "Une écriture manuscrite ou un scan penché peut donner une mauvaise quantité sans alerte.",
+    "Un tarif particulier convenu au téléphone, puis oublié, fait apparaître un écart qui n'en est pas un.",
+    "Une modification envoyée dans un second message doit être rapprochée de la première commande."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand le client utilise ses propres références ?",
+      "reponse": "Les références propres à un client peuvent être reliées aux vôtres dans une table de correspondance. Vous la complétez lorsqu'une référence inconnue a été identifiée. Tant que le lien n'est pas confirmé, la ligne reste signalée dans le brouillon, au lieu d'être rattachée à un article approchant."
+    },
+    {
+      "question": "Un logiciel de gestion ancien peut-il recevoir les brouillons ?",
+      "reponse": "Un logiciel ancien peut parfois recevoir les brouillons par un fichier d'import, parfois pas du tout. Ce point se vérifie avant tout engagement, avec un essai. Sans import possible, le brouillon peut rester une liste relue que l'assistante reprend, ce qui limite l'intérêt."
+    },
+    {
+      "question": "Les commandes écrites dans le corps du message sont-elles lues ?",
+      "reponse": "Les commandes écrites dans le corps d'un message peuvent être lues, comme celles des pièces jointes. Les formulations vagues, telles que « comme la dernière fois », demandent une vérification. L'assistante retrouve alors la commande précédente ou appelle le client avant de compléter les lignes."
+    },
+    {
+      "question": "Comment repérer une commande envoyée deux fois ?",
+      "reponse": "Une commande envoyée deux fois peut être signalée quand le numéro, le client et les lignes se retrouvent. Sans numéro, la ressemblance ne suffit pas, car certains clients commandent régulièrement les mêmes quantités. Le signalement invite à comparer les deux messages avant d'écarter l'un des deux."
+    },
+    {
+      "question": "Que se passe-t-il quand la lecture est incertaine ?",
+      "reponse": "Une lecture incertaine laisse la case signalée, avec le document d'origine à côté. L'assistante lit elle-même la quantité ou la référence, puis complète le brouillon. Mieux vaut une case à remplir qu'un chiffre deviné, qui ne se découvrirait qu'à la préparation ou à la livraison."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Brouillon fictif de trois lignes de commande ; l'écart de prix sur B22 est mis en couleur.",
+    "legende": "Données fictives : un prix et une référence sont à éclaircir.",
+    "lignes": [
+      ["A10", "Conforme"],
+      ["B22", "Écart de prix"],
+      ["X-bleu", "Inconnue"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les commandes par message préparées en brouillon à relire",
+    "resume_court": "Chaque commande reçue devient un brouillon rapproché de vos références et tarifs, avec les écarts à éclaircir.",
+    "ligne_des_comptes": "Charges de personnel",
+    "ce_que_ca_change": "L'assistante part d'un brouillon au lieu d'un écran vide et concentre son attention sur les lignes signalées. Les questions au client peuvent partir avant la préparation.",
+    "situation_depart": "Le lundi, les messages s'empilent : un bon de commande joint, trois lignes écrites à la volée, une référence qui n'est pas la vôtre. L'assistante recopie tout dans le logiciel. Un seul chiffre inversé ne ressort qu'au moment de la livraison.",
+    "moyen": "Le message ou la pièce jointe est lu, puis chaque ligne est rapprochée de votre liste d'articles et de votre tarif. Le résultat forme un brouillon, avec les différences en évidence et le message d'origine à portée de main.",
+    "etapes": [
+      "L'assistante fournit références, tarifs et exemples",
+      "La lecture est réglée avec vous",
+      "Elle relit chaque brouillon",
+      "Elle éclaircit les écarts, puis enregistre"
+    ],
+    "validation_humaine": "L'assistante relit chaque brouillon et traite les écarts avant de l'enregistrer.",
+    "formation_associee": "Votre équipe apprend à vérifier un brouillon de commande ligne par ligne."
+  },
+  "a_verifier_droit": null
+}

@@ -15,7 +15,10 @@ import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
 import { alerterAnnulationAQualifier } from "./alerte-telegram-annulation";
-import { clesSansRetenue, echeanceQualification } from "./annulation-rendez-vous-regles";
+import { echeanceQualification } from "./annulation-rendez-vous-regles";
+import { lireAvenantsEnregistres } from "./avenant/depot";
+import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
+import { modeDeValidation } from "./regle-attribution";
 import { tableAbsente } from "./reservation-presentation";
 import {
   type EtatSourceRendezVous,
@@ -29,7 +32,7 @@ import { MESSAGE_DEJA_VALIDEE, validerParRendezVous } from "./validation-rendez-
 
 const PAGE_MAX = 5000;
 
-export const MOTIF_ANNULE_PAR_AXION = "Rendez-vous annulé par Axion IA, réputé tenu (art. 3.2)";
+export const MOTIF_ANNULE_PAR_AXION = "Rendez-vous annulé par Axion-IA.com, réputé tenu (art. 3.2)";
 export const ACTEUR_ANNULATION_AXION = "systeme:annulation-axion";
 
 type Candidat = {
@@ -69,6 +72,9 @@ async function reportAutomatique(cle: string): Promise<string | null> {
 export async function constaterAnnulations(maintenant: Date): Promise<number> {
   let reservations;
   try {
+    // Lignes « rendez_vous » seules : une ligne « reservation » est déjà acquise à la RÉSERVATION. Mais
+    // une ligne « rendez_vous » peut appartenir à un contrat 2.11 (écrite interrupteur éteint) : le tri par
+    // contrat se fait plus bas (`modeDeValidation`), comme `validation-rendez-vous.ts`.
     reservations = await prisma.presentationReservation.findMany({
       where: { regle: "rendez_vous", echueAt: null, valideeAt: null },
       select: {
@@ -85,6 +91,42 @@ export async function constaterAnnulations(maintenant: Date): Promise<number> {
   }
   if (reservations.length === 0) return 0;
   const ids = reservations.map((r) => r.presentationId);
+  // Contrat 2.11 (art. 3.2) : l'attribution est définitive dès la réservation, même si le rendez-vous est
+  // ensuite annulé. Jugé sur le CONTRAT (`modeDeValidation` : signature, avenant, date de prise), comme
+  // `validation-rendez-vous.ts`, et non sur la ligne écrite à la saisie. Interrupteur éteint : jamais lu,
+  // `modeDeValidation` rendrait « tenu », rien ne change.
+  const suffit = reservationSuffitActive();
+  const contrats = new Map<string, { apporteurId: string; signature: unknown }>();
+  let avenants = new Map<string, unknown[]>();
+  if (suffit) {
+    const presentations = await prisma.presentationEntreprise.findMany({
+      where: { id: { in: ids } },
+      select: {
+        id: true,
+        apporteurId: true,
+        apporteur: { select: { signatureApporteur: true } },
+      },
+    });
+    for (const p of presentations)
+      contrats.set(p.id, {
+        apporteurId: p.apporteurId,
+        signature: p.apporteur.signatureApporteur,
+      });
+    avenants = await lireAvenantsEnregistres([...new Set(presentations.map((p) => p.apporteurId))]);
+  }
+  const reservationSuffitPour = (presentationId: string, prisAt: Date): boolean => {
+    const k = contrats.get(presentationId);
+    if (!suffit || !k) return false;
+    return (
+      modeDeValidation({
+        regleLigne: "rendez_vous",
+        signature: k.signature,
+        avenant: avenants.get(k.apporteurId) ?? null,
+        prisAt,
+        reservationSuffit: true,
+      }) === "reservation"
+    );
+  };
   const candidats = new Map<string, Candidat>();
   const clef = (p: string, c: string) => `${p}|${c}`;
   try {
@@ -132,6 +174,8 @@ export async function constaterAnnulations(maintenant: Date): Promise<number> {
   let creees = 0;
   for (const c of candidats.values()) {
     if (dejaLa.has(clef(c.presentationId, c.cle))) continue;
+    // 2.11 : un rendez-vous annulé ne retient ni n'éteint rien, la réservation a déjà validé.
+    if (reservationSuffitPour(c.presentationId, c.prisAt)) continue;
     const source = await lireSourceRendezVous(prisma, c.cle);
     if (!source || !rendezVousNonTenu(source)) continue;
     const r = await prisma.annulationRendezVousPresentation.createMany({
@@ -155,7 +199,7 @@ export async function constaterAnnulations(maintenant: Date): Promise<number> {
       code: "apporteur_annulation_a_qualifier",
       titre: "Rendez-vous annulé à qualifier",
       message:
-        "Un rendez-vous pris pendant une réservation a été annulé ou n'a pas eu lieu. Dites dans la console qui l'a annulé (Axion IA ou l'entreprise) : tant que ce n'est pas fait, la réservation reste retenue (Apporteurs › Entreprises › Rendez-vous annulés).",
+        "Un rendez-vous pris pendant une réservation a été annulé ou n'a pas eu lieu. Dites dans la console qui l'a annulé (Axion-IA.com ou l'entreprise) : tant que ce n'est pas fait, la réservation reste retenue (Apporteurs › Entreprises › Rendez-vous annulés).",
       cibleType: "PresentationEntreprise",
       cibleId: c.presentationId,
       maintenant,
@@ -284,9 +328,9 @@ export async function validerAnnulationsAxion(maintenant: Date): Promise<number>
       await alerteInterne({
         jobId: `apporteur-annulation-axion-erreur-${l.id}`,
         code: "apporteur_annulation_axion_erreur",
-        titre: "Rendez-vous annulé par Axion IA : erreur de validation",
+        titre: "Rendez-vous annulé par Axion-IA.com : erreur de validation",
         message:
-          "La validation « annulé par Axion IA, réputé tenu » a échoué sur une erreur technique. Elle sera retentée au prochain passage ; si l'alerte revient, regardez les journaux.",
+          "La validation « annulé par Axion-IA.com, réputé tenu » a échoué sur une erreur technique. Elle sera retentée au prochain passage ; si l'alerte revient, regardez les journaux.",
         cibleType: "PresentationEntreprise",
         cibleId: l.presentationId,
         maintenant,
@@ -303,8 +347,8 @@ export async function validerAnnulationsAxion(maintenant: Date): Promise<number>
       await alerteInterne({
         jobId: `apporteur-annulation-axion-refus-${l.id}`,
         code: "apporteur_annulation_axion_refusee",
-        titre: "Rendez-vous annulé par Axion IA : validation refusée",
-        message: `La validation « annulé par Axion IA, réputé tenu » n'a pas pu se faire : ${r.message}`,
+        titre: "Rendez-vous annulé par Axion-IA.com : validation refusée",
+        message: `La validation « annulé par Axion-IA.com, réputé tenu » n'a pas pu se faire : ${r.message}`,
         cibleType: "PresentationEntreprise",
         cibleId: l.presentationId,
         maintenant,
@@ -314,27 +358,5 @@ export async function validerAnnulationsAxion(maintenant: Date): Promise<number>
   return validees;
 }
 
-/** Les clés de rendez-vous qui ne retiennent PLUS la réservation (entreprise, sans report, 15 jours passés). */
-export async function clesQuiNeRetiennentPlus(
-  presentationId: string,
-  maintenant: Date,
-): Promise<Set<string>> {
-  try {
-    const lignes = await prisma.annulationRendezVousPresentation.findMany({
-      where: { presentationId },
-      select: { rendezVousCle: true, auteur: true, constateeAt: true, reportCle: true },
-    });
-    return clesSansRetenue(
-      lignes.map((l) => ({
-        rendezVousCle: l.rendezVousCle,
-        auteur: l.auteur === "axion" || l.auteur === "entreprise" ? l.auteur : null,
-        constateeAt: l.constateeAt,
-        reportCle: l.reportCle,
-      })),
-      maintenant,
-    );
-  } catch (err) {
-    if (!tableAbsente(err)) throw err;
-    return new Set();
-  }
-}
+// Déplacée dans un module léger (lu aussi par le worker d'e-mails) ; les appelants gardent ce chemin.
+export { clesQuiNeRetiennentPlus } from "./propositions-ouvertes";

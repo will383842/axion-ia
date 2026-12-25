@@ -34,7 +34,7 @@ import { ensureAsciiSlug } from "../utils/slug";
 import type { EnrichInput, EnrichResult } from "../types";
 import {
   extraitRefuse,
-  forbiddenClaimsFor,
+  extraitRefuseImage,
   type ForbiddenClaimsContext,
 } from "../utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
@@ -48,7 +48,7 @@ function creerMessage(
 }
 const detector = new ImageCountryDetectorService();
 
-const SYSTEM_PROMPT = `Tu es un expert SEO/AEO/GEO 2026 pour la banque d'images d'Axion-IA (Axion IA SAS), start-up française avec des collaborateurs.
+const SYSTEM_PROMPT = `Tu es un expert SEO/AEO/GEO 2026 pour la banque d'images d'Axion-IA (Axion IA SAS), entreprise française avec des collaborateurs.
 
 Tu analyses des images et produis des métadonnées optimisées pour :
 1. Google Images (alt, caption, license, geo)
@@ -168,24 +168,61 @@ export class ImageSeoEnrichmentService {
   async enrichAndSave(input: EnrichInput): Promise<void> {
     const enriched = await this.enrich(input);
 
+    // IMG-01 : hors régénération demandée, tout champ déjà posé (à la main, ou par l'import) n'est
+    // jamais remplacé, ni par une autre valeur ni par du vide ; seuls les champs vides sont remplis.
+    // L'existant est lu dans la MÊME transaction que l'écriture.
+    const garder = input.mode !== "regenerate";
+    const vide = (v: unknown): boolean =>
+      v === null ||
+      v === undefined ||
+      (Array.isArray(v) && v.length === 0) ||
+      (typeof v === "string" && v.trim() === "");
+
     await prisma.$transaction(async (tx) => {
+      const actuelle = garder
+        ? await tx.imageAssetTranslation.findUnique({
+            where: { imageId_languageCode: { imageId: input.imageId, languageCode: input.lang } },
+            select: {
+              alt: true,
+              caption: true,
+              description: true,
+              aiSummary: true,
+              embedTitle: true,
+              metaTitle: true,
+              metaDescription: true,
+              embeddedText: true,
+            },
+          })
+        : null;
+      const motsCles = garder
+        ? await tx.imageAsset.findUnique({
+            where: { id: input.imageId },
+            select: { keywordsPrimary: true, keywordsSecondary: true },
+          })
+        : null;
+      const remplir = (v: unknown): boolean => !actuelle || vide(v);
+
       await tx.imageAssetTranslation.upsert({
         where: {
           imageId_languageCode: { imageId: input.imageId, languageCode: input.lang },
         },
         update: {
-          alt: enriched.alt,
-          caption: enriched.caption,
-          description: enriched.description,
-          aiSummary: enriched.aiSummary,
-          embedTitle: enriched.embedTitle,
-          metaTitle: enriched.metaTitle,
-          metaDescription: enriched.metaDescription,
-          ...(enriched.embeddedTextCaption
-            ? { embeddedText: enriched.embeddedTextCaption }
-            : enriched.embeddedTextRejetee
-              ? { embeddedText: null }
-              : {}),
+          ...(remplir(actuelle?.alt) ? { alt: enriched.alt } : {}),
+          ...(remplir(actuelle?.caption) ? { caption: enriched.caption } : {}),
+          ...(remplir(actuelle?.description) ? { description: enriched.description } : {}),
+          ...(remplir(actuelle?.aiSummary) ? { aiSummary: enriched.aiSummary } : {}),
+          ...(remplir(actuelle?.embedTitle) ? { embedTitle: enriched.embedTitle } : {}),
+          ...(remplir(actuelle?.metaTitle) ? { metaTitle: enriched.metaTitle } : {}),
+          ...(remplir(actuelle?.metaDescription)
+            ? { metaDescription: enriched.metaDescription }
+            : {}),
+          ...(remplir(actuelle?.embeddedText)
+            ? enriched.embeddedTextCaption
+              ? { embeddedText: enriched.embeddedTextCaption }
+              : enriched.embeddedTextRejetee
+                ? { embeddedText: null }
+                : {}
+            : {}),
         },
         create: {
           imageId: input.imageId,
@@ -207,8 +244,12 @@ export class ImageSeoEnrichmentService {
       await tx.imageAsset.update({
         where: { id: input.imageId },
         data: {
-          keywordsPrimary: enriched.keywordsPrimary,
-          keywordsSecondary: enriched.keywordsSecondary,
+          ...(!motsCles || vide(motsCles.keywordsPrimary)
+            ? { keywordsPrimary: enriched.keywordsPrimary }
+            : {}),
+          ...(!motsCles || vide(motsCles.keywordsSecondary)
+            ? { keywordsSecondary: enriched.keywordsSecondary }
+            : {}),
           ...(enriched.geoPlacename ? { geoPlacename: enriched.geoPlacename } : {}),
           ...(enriched.geoRegion ? { geoRegion: enriched.geoRegion } : {}),
           ...(enriched.geoPosition ? { geoPosition: enriched.geoPosition } : {}),
@@ -284,7 +325,7 @@ export class ImageSeoEnrichmentService {
       const t = r.embeddedTextCaption;
       const extrait =
         extraitRefuse(FORBIDDEN_PRODUCTION_MENTION, t) ??
-        extraitRefuse(forbiddenClaimsFor("embeddedTextCaption", contexte), t);
+        extraitRefuseImage("embeddedTextCaption", contexte, t);
       if (extrait !== null) {
         console.warn(
           `[image-seo-enrichment] embeddedTextCaption écarté : promesse interdite ou mention de production dans le texte visible : « ${extrait} »`,
@@ -310,7 +351,7 @@ export class ImageSeoEnrichmentService {
         throw new Error(`[image-seo-enrichment] Mention du procédé de création dans ${nom}`);
       }
       // Règle de fer : ni prix d'offre, ni « garanti », ni superlatif, ni nombre de consultants.
-      const extrait = extraitRefuse(forbiddenClaimsFor(nom, contexte), valeur);
+      const extrait = extraitRefuseImage(nom, contexte, valeur);
       if (extrait !== null) {
         throw new Error(
           `[image-seo-enrichment] Promesse interdite (prix, garanti, superlatif) dans ${nom} : « ${extrait} »`,

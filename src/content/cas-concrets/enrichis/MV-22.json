@@ -1,0 +1,111 @@
+{
+  "id": "MV-22",
+  "requete_principale": "inventaire des contrats avant cession",
+  "titre_question": "Comment faire l'inventaire des contrats avant cession avec l'IA ?",
+  "meta_description": "Dresser l'inventaire des contrats avant cession avec l'IA : partie, durée, montant et page à relire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut dresser l'inventaire des contrats avant cession, avec la partie, la durée, le montant et la page à relire. Axion-IA.com met en place cet inventaire avec les TPE et les PME ; vous ajoutez les contrats manquants et votre avocat dit l'effet des clauses.",
+  "definition": "Un inventaire des contrats avant cession est la liste des accords de l'entreprise, avec la partie concernée, la durée, le montant et la page à relire.",
+  "intertitres": {
+    "gain": "Présenter une liste au lieu d'une pile",
+    "demonstration": "Trois contrats trouvés, un à rechercher",
+    "situation": "La liste que l'acheteur réclame",
+    "moyen": "Des fichiers éparpillés au tableau",
+    "conditions": "Les accords qui échappent au tri",
+    "validation": "Qui dit ce qu'une clause entraîne ?",
+    "questions": "Vos questions sur la liste des contrats"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit les contrats réunis, relève partie, durée, montant et page des passages à relire, et garde visibles les accords sans fichier.",
+  "demonstration": {
+    "entree": [
+      "Contrat transport Vial : 36 mois, 14 400 € HT par an.",
+      "Contrat client Brun : 24 mois, 30 000 € HT par an.",
+      "Location du copieur chez Lorme : 48 mois, 1 800 € HT par an.",
+      "Passages sur la fin du contrat : Vial page 6, Brun page 3, Lorme page 2.",
+      "Vous signalez la maintenance du compresseur par Tessier, sans fichier."
+    ],
+    "traitement": [
+      "Chaque information est recopiée avec la page d'origine.",
+      "Un accord sans fichier reste dans la liste, marqué « À retrouver »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : inventaire de quatre contrats avant la vente",
+      "colonnes": ["Partie", "Durée", "Montant HT/an", "Page", "État"],
+      "lignes": [
+        ["Vial, transport", "36 mois", "14 400 €", "p. 6", "À relire"],
+        ["Brun, client", "24 mois", "30 000 €", "p. 3", "À relire"],
+        ["Lorme, copieur", "48 mois", "1 800 €", "p. 2", "À relire"],
+        ["Tessier, compresseur", "Inconnue", "Inconnu", "Aucune", "À retrouver"]
+      ]
+    },
+    "lecture": "Trois contrats ont une page à montrer à l'avocat. Le contrat du compresseur, que vous avez signalé, reste à demander à Tessier avant de compléter la ligne."
+  },
+  "prerequis": [
+    "Les contrats en fichiers ou en papier prêt à être numérisé.",
+    "Une personne qui connaît les fournisseurs, les clients et les locations.",
+    "Un avocat choisi pour lire les contrats de la liste."
+  ],
+  "limites": [
+    "Un accord passé par simple courriel peut manquer si personne ne pense à le signaler.",
+    "Un contrat mal numérisé peut donner un montant ou une durée mal recopiés.",
+    "La liste situe un passage à relire, sans dire ce qu'il change pour la vente."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que fait-on d'un contrat introuvable ?",
+      "reponse": "Un contrat introuvable reste inscrit dans l'inventaire avec la mention « À retrouver » et ce que vous en savez. Demandez une copie à l'autre partie, en notant la date de la demande. La ligne se complète quand le document arrive, avec la page à relire."
+    },
+    {
+      "question": "Comment repérer les contrats que j'ai oubliés ?",
+      "reponse": "Les contrats oubliés se repèrent en comparant l'inventaire aux factures reçues et émises : une facture qui revient chaque mois sans contrat dans la liste mérite une recherche. Interrogez aussi les personnes qui commandent au quotidien. Vous ajoutez ensuite chaque accord manquant à la liste."
+    },
+    {
+      "question": "L'inventaire remplace-t-il la lecture par l'avocat ?",
+      "reponse": "Non, l'inventaire ne remplace pas la lecture par l'avocat. Il lui indique les documents réunis et les pages à ouvrir. L'avocat lit les contrats et dit l'effet de chaque clause ; il peut aussi demander des passages que la liste n'avait pas relevés."
+    },
+    {
+      "question": "Quand commencer l'inventaire avant une vente ?",
+      "reponse": "L'inventaire gagne à être commencé dès que la vente est envisagée, avant qu'un acheteur ne réclame la liste. Vous avez alors le temps de retrouver les fichiers manquants sans presser vos équipes. Mettez la liste à jour à chaque nouvel accord signalé, jusqu'au moment des échanges."
+    },
+    {
+      "question": "Les montants peuvent-ils être comparés d'un contrat à l'autre ?",
+      "reponse": "Oui, les montants se comparent quand ils sont ramenés à la même base, par exemple par an et hors taxes. Un tarif variable ou à l'usage est noté comme tel, sans total inventé. Vous vérifiez les chiffres importants sur la page d'origine avant de les reprendre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes de l'inventaire fictif ; le contrat Tessier, à retrouver, est mis en couleur.",
+    "legende": "Données fictives : un accord manque encore à l'appel.",
+    "lignes": [
+      ["Vial", "À relire"],
+      ["Brun", "À relire"],
+      ["Tessier", "À retrouver"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "L'inventaire de vos contrats prêt avant la cession",
+    "resume_court": "Les contrats réunis sont listés avec partie, durée, montant et page à relire, les manquants restant visibles.",
+    "ce_que_ca_change": "Vous abordez les échanges avec une liste des accords connus et des documents à retrouver. Votre avocat sait quelles pages ouvrir.",
+    "ligne_des_comptes": "Honoraires",
+    "situation_depart": "Un acheteur demande la liste de vos contrats : clients, fournisseurs, baux, locations. Vous en citez de mémoire une partie. Les autres dorment dans des classeurs, des messageries ou chez la personne qui les a négociés.",
+    "moyen": "Les contrats connus sont réunis et lus. Un tableau reprend la partie, la durée, le montant et la page de chaque passage à relire. Vous y ajoutez les accords absents, qui restent signalés jusqu'à leur arrivée.",
+    "etapes": [
+      "Vous rassemblez les contrats connus",
+      "L'inventaire est préparé avec vous",
+      "Vous complétez avec les contrats manquants",
+      "Votre avocat lit les contrats"
+    ],
+    "validation_humaine": "Vous complétez la liste, et l'avocat lit les contrats pour dire l'effet des clauses.",
+    "formation_associee": "Votre équipe apprend à tenir l'inventaire et à y rattacher chaque nouveau contrat."
+  },
+  "a_verifier_droit": null
+}

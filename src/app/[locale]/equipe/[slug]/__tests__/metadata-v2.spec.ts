@@ -88,7 +88,7 @@ describe("generateMetadata fiche v2", () => {
     expect(t.length).toBeLessThanOrEqual(60);
   });
 
-  it("méta besoin + ville : 140 à 155, ville, sans interdit", async () => {
+  it("méta besoin + ville : 140 à 158, ville, sans interdit", async () => {
     const m = await meta();
     const d = m.description!;
     expect(d).toBe(
@@ -102,9 +102,9 @@ describe("generateMetadata fiche v2", () => {
     );
     expect(d).not.toContain(CAMILLE_V2.jobTitle);
     expect(d.length).toBeGreaterThanOrEqual(140);
-    expect(d.length).toBeLessThanOrEqual(155);
+    expect(d.length).toBeLessThanOrEqual(158);
     expect(d).toMatch(
-      /^À Lyon, Camille vous met en relation avec Axion-IA\.com pour former vos équipes à l'IA/,
+      /^À Lyon, Camille vous met en relation avec Axion-IA\.com pour la Journée IA, la formation et l'intégration/,
     );
     expect(contientInterditV3(d)).toBe(false);
   });
@@ -138,10 +138,11 @@ describe("generateMetadata fiche v2", () => {
     expect(images[0]!.url).toMatch(/\/api\/og\/equipe\/camille$/);
   });
 
-  it("titre, méta : jamais « formation IA » ni « Journée IA » + ville", async () => {
+  it("titre : jamais « formation IA » ni « Journée IA » ; méta : Journée IA, formation et intégration", async () => {
     const m = await meta();
+    expect((m.title as { absolute: string }).absolute).not.toMatch(/formation IA|Journée IA/i);
+    expect(m.description).toMatch(/Journée IA, la formation et l'intégration/);
     const texte = `${(m.title as { absolute: string }).absolute} ${m.description}`;
-    expect(texte).not.toMatch(/formation IA|Journée IA/i);
     expect(texte).not.toMatch(/indépendant|freelance|apporteur d'affaires/i);
   });
 

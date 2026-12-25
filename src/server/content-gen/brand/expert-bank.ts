@@ -12,7 +12,7 @@
  * de mots dans la bouche d'une personne fictive ou tierce.
  *
  * Depuis le 24/10/2026 (lot L3), l'avis n'est plus signé d'une personne mais de
- * « Point de vue d'Axion-IA » (`SIGNATURE_AVIS`) ; `ArticleExpertQuote` n'émet
+ * « Point de vue d'Axion-IA.com » (`SIGNATURE_AVIS`) ; `ArticleExpertQuote` n'émet
  * plus de nœud `Person` pour l'avis. Les experts ci-dessous servent au routage
  * du sujet et aux pages /equipe, pas à la signature.
  * Manon a une page dédiée `/equipe/manon` (AuthorProfile) ; Williams a SA page
@@ -49,7 +49,7 @@ export const INTERNAL_EXPERTS: ReadonlyArray<InternalExpert> = [
     displayName: "Manon",
     // Plume IA DÉCLARÉE (audit d'harmonie du 08/11/2026, n°16) : jamais « experte IA
     // chez Axion-IA », jamais présentée comme une personne de l'équipe.
-    title: "Plume IA d'Axion-IA, assistance IA supervisée par l'équipe",
+    title: "Plume IA d'Axion-IA.com, assistance IA supervisée par l'équipe",
     domains: [
       "ia",
       "intelligence artificielle",
@@ -68,7 +68,7 @@ export const INTERNAL_EXPERTS: ReadonlyArray<InternalExpert> = [
     // displayName = affichage UI. Dérivés du SSOT `FOUNDER`.
     name: FOUNDER.fullName,
     displayName: FOUNDER.displayName,
-    title: "Fondateur d'Axion-IA",
+    title: "Fondateur d'Axion-IA.com",
     domains: [
       "strategie",
       "dirigeant",
@@ -140,12 +140,12 @@ export function expertByKey(key: string): InternalExpert | null {
  */
 export const SIGNATURE_AVIS = {
   name: "Axion-IA",
-  title: "Point de vue d'Axion-IA",
+  title: "Point de vue d'Axion-IA.com",
 } as const;
 
 /**
  * Construit l'`expertQuote` final à partir du texte rédigé par le LLM.
- * La signature est TOUJOURS « Point de vue d'Axion-IA » (jamais une personne,
+ * La signature est TOUJOURS « Point de vue d'Axion-IA.com » (jamais une personne,
  * jamais le LLM). L'expert choisi par `pickInternalExpert` reste accepté pour ne
  * pas changer les appels des générateurs : il oriente le sujet, pas la signature.
  * Retourne `undefined` si le texte est vide → le bloc ne se rend pas (CLS=0).

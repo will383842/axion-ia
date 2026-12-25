@@ -1,4 +1,4 @@
-// Annecy (74010) — data économique enrichie sourcée V3 multi-taille.
+// Annecy (74010) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 ville #27 — 2026-05-18.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -290,7 +290,7 @@ export const ANNECY_ECONOMIC_DATA: VilleEconomicData = {
     },
   ],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV : pas de liste consolidée publique par ville sans extraction
   // dataset officiel. Champ vide en V1 pour respecter zéro invention. À

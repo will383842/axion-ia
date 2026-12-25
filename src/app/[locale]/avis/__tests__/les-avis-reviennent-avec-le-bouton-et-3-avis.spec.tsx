@@ -11,6 +11,7 @@
 //   ≥ 5 avis       → note affichée ;
 //   /avis/deposer  → ouverte quel que soit le nombre d'avis.
 import type { ReactElement, ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { avisNonPublies, unAvis, type FauxAvis } from "./faux-prisma-avis";
 
@@ -202,9 +203,9 @@ describe("page service (ServiceReviewsSection)", () => {
 });
 
 describe("hub /avis et détail", () => {
-  it("0 avis publié → 404 (notFound)", async () => {
+  it("0 avis publié → le hub répond 200 (état vide), le détail reste en 404", async () => {
     poser(avisNonPublies());
-    await expect(AvisHubPage({ params, searchParams: Promise.resolve({}) })).rejects.toThrow(/404/);
+    await expect(AvisHubPage({ params, searchParams: Promise.resolve({}) })).resolves.toBeTruthy();
     const cache = avisNonPublies()[1]!;
     poser([cache]);
     await expect(
@@ -212,9 +213,9 @@ describe("hub /avis et détail", () => {
     ).rejects.toThrow(/404/);
   });
 
-  it("2 avis publiés → 404 ; 3 avis publiés → le hub revient", async () => {
+  it("2 avis publiés → état vide (200) ; 3 avis publiés → le hub complet revient", async () => {
     poser(publies(2));
-    await expect(AvisHubPage({ params, searchParams: Promise.resolve({}) })).rejects.toThrow(/404/);
+    await expect(AvisHubPage({ params, searchParams: Promise.resolve({}) })).resolves.toBeTruthy();
     poser(publies(3));
     await expect(AvisHubPage({ params, searchParams: Promise.resolve({}) })).resolves.toBeTruthy();
   });
@@ -235,18 +236,16 @@ describe("/avis/deposer — toujours ouvert", () => {
     poser(publies(n));
     const page = await DeposerAvisPage({ params });
     expect(page).toBeTruthy();
-    // Le lien vers le hub /avis ne figure que si le hub existe.
-    const liensHub = trouver(page, (e) => (e.props as { href?: unknown }).href === "/avis");
-    const fil = trouver(page, (e) => Array.isArray((e.props as { items?: unknown }).items));
-    const filVersHub = fil.some((e) =>
-      ((e.props as { items: { href: string }[] }).items ?? []).some((i) => i.href === "/avis"),
-    );
+    // Page allumée (clé « avis-deposer ») : le Corps reçoit `hubOuvert`, et le lien vers le hub /avis
+    // ne figure que si le hub existe (au moins 3 avis publiés).
+    const hubOuvert = (page as ReactElement<{ hubOuvert: boolean }>).props.hubOuvert;
+    expect(hubOuvert).toBe(n >= 3);
+    const html = renderToStaticMarkup(page as ReactElement);
+    const liensHub = html.match(/href="\/fr\/avis"/g) ?? [];
     if (n < 3) {
       expect(liensHub).toHaveLength(0);
-      expect(filVersHub).toBe(false);
     } else {
       expect(liensHub.length).toBeGreaterThan(0);
-      expect(filVersHub).toBe(true);
     }
   });
 });

@@ -1,0 +1,109 @@
+{
+  "id": "ME-13",
+  "requete_principale": "commande en ligne sans ressaisie",
+  "titre_question": "Comment traiter une commande en ligne sans ressaisie avec l'IA ?",
+  "meta_description": "Traiter une commande en ligne sans ressaisie avec l'IA : facture, stock, comptabilité et anomalies à contrôler. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider à traiter une commande en ligne sans ressaisie : facture créée, stock mis à jour, vente transmise à la comptabilité. Axion-IA.com met en place cette liaison avec les TPE et les PME ; vous contrôlez les anomalies et les exceptions.",
+  "definition": "Traiter une commande en ligne sans ressaisie consiste à transmettre ses informations du site marchand à la facturation, au stock et à la comptabilité, sans les recopier.",
+  "intertitres": {
+    "gain": "La commande saisie par le client suffit",
+    "demonstration": "Trois commandes, une mise en attente",
+    "situation": "Le même article recopié trois fois",
+    "moyen": "Du panier aux écritures",
+    "conditions": "Là où la liaison se grippe",
+    "validation": "Qui traite les commandes bloquées ?",
+    "questions": "Vos questions sur la liaison avec la boutique"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rapproche chaque article du catalogue et du stock, puis signale les incohérences ; la liaison transmet les commandes conformes.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027, boutique d'un caviste. Stock : 24 bouteilles de rouge, 10 coffrets, 2 bouteilles de blanc.",
+      "Commande 101 : 6 rouges à 12 € HT.",
+      "Commande 102 : 3 coffrets à 30 € HT.",
+      "Commande 103 : 4 blancs à 9 € HT."
+    ],
+    "traitement": [
+      "Stock suffisant : facture créée, stock diminué, vente transmise.",
+      "Stock insuffisant : commande mise en attente, rien n'est transmis."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de trois commandes du 8 mars",
+      "colonnes": ["Commande", "Total HT", "Stock après", "Facture et vente", "État"],
+      "lignes": [
+        ["101", "72 €", "18 rouges", "Créées et transmises", "Traitée"],
+        ["102", "90 €", "7 coffrets", "Créées et transmises", "Traitée"],
+        ["103", "36 €", "2 blancs", "Non créées", "En attente"]
+      ]
+    },
+    "lecture": "Deux commandes passent, pour 162 € HT au total. La troisième commande demande 4 bouteilles alors qu'il en reste 2 : vous décidez quoi proposer au client."
+  },
+  "prerequis": [
+    "Des références identiques sur le site, la facturation et le stock.",
+    "Un stock compté récemment, article par article, avant la mise en service.",
+    "Des logiciels capables d'échanger des données, à vérifier ensemble.",
+    "Une personne désignée pour ouvrir chaque jour la liste d'anomalies."
+  ],
+  "limites": [
+    "Une vente au comptoir non enregistrée fausse le stock affiché, et la liaison ne le voit pas.",
+    "Les retours, remplacements et remises exceptionnelles demandent des règles précises ou une reprise à la main.",
+    "Si un logiciel ne permet aucun échange, la liaison reste partielle et une saisie subsiste."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que se passe-t-il si la liaison tombe en panne ?",
+      "reponse": "Une liaison en panne laisse les commandes dans la boutique, sans les transmettre aux autres outils. Une alerte est prévue pour vous prévenir. Décidez à l'avance qui reprend la main, comment noter les commandes déjà saisies à la main et quand relancer l'envoi, pour ne rien passer deux fois."
+    },
+    {
+      "question": "Nos logiciels actuels peuvent-ils être reliés ?",
+      "reponse": "Vos logiciels actuels peuvent être reliés s'ils permettent d'échanger des données, par connexion directe ou par fichiers. La vérification se fait avant tout engagement, outil par outil. La liaison est parfois partielle : par exemple le stock à jour, mais les écritures transmises par un fichier."
+    },
+    {
+      "question": "Que devient une commande annulée ou retournée ?",
+      "reponse": "Une commande annulée ou retournée suit une règle différente d'une vente normale, à définir avec vous. Au départ, mieux vaut la placer dans la liste des exceptions. Vous vérifiez l'état de l'article avant de le remettre en stock, et votre comptable indique comment traiter l'écriture."
+    },
+    {
+      "question": "Faut-il encore vérifier les chiffres en fin de mois ?",
+      "reponse": "Oui, les chiffres doivent encore être vérifiés en fin de mois, même sans recopie. Comparez les ventes de la boutique, les factures et ce que la comptabilité a reçu, puis comptez quelques articles en rayon. Un écart révèle souvent une vente hors site ou une référence mal reliée."
+    },
+    {
+      "question": "Comment gérer deux références qui se ressemblent ?",
+      "reponse": "Deux références proches se distinguent par un code propre à chacune, repris à l'identique dans tous les outils. Un libellé seul prête à confusion, surtout entre deux millésimes ou deux tailles. Quand le code manque ou ne correspond pas, la commande rejoint la liste des anomalies."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois commandes fictives : deux traitées, la commande 103 en attente, mise en couleur.",
+    "legende": "Données fictives : une commande attend votre décision.",
+    "lignes": [
+      ["Commande 101", "Traitée"],
+      ["Commande 102", "Traitée"],
+      ["Commande 103", "En attente"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "De la commande en ligne à la facture et au stock",
+    "resume_court": "Les informations d'une commande passent à la facturation, au stock et à la comptabilité, et les anomalies sont mises de côté.",
+    "ce_que_ca_change": "Les commandes conformes n'ont plus à être recopiées. Votre attention va à la liste des anomalies, à traiter avant qu'un client attende un article manquant.",
+    "situation_depart": "À chaque commande web, la gérante copie les informations dans le logiciel de facturation, retire les articles dans un tableau, puis envoie les ventes mensuelles au comptable. Un jour chargé, une ligne saute et le tableau diffère des rayons.",
+    "moyen": "La commande passée sur le site fournit le client, les articles et les prix. Ces informations alimentent la facturation, le stock puis la comptabilité. Une incohérence, comme un stock trop bas, arrête la chaîne et rejoint la liste à contrôler.",
+    "etapes": [
+      "Vous décrivez le parcours d'une commande",
+      "Vos logiciels sont vérifiés puis reliés avec vous",
+      "Le comptable vérifie les premières écritures",
+      "Vous contrôlez ensuite la liste des anomalies"
+    ],
+    "validation_humaine": "Vous contrôlez la liste des anomalies et décidez des exceptions.",
+    "formation_associee": "Votre équipe apprend à suivre une commande jusqu'à la comptabilité."
+  },
+  "a_verifier_droit": null
+}

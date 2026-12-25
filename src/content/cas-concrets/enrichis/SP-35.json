@@ -1,0 +1,109 @@
+{
+  "id": "SP-35",
+  "requete_principale": "livraison au quai",
+  "titre_question": "Comment contrôler une livraison au quai avec l'IA ?",
+  "meta_description": "Contrôler une livraison au quai d'entrepôt avec l'IA : reçu comparé au commandé, écarts photographiés et message préparé. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à contrôler une livraison au quai en comparant les cartons comptés à la commande, puis en préparant le message au fournisseur. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; le responsable décide des réclamations.",
+  "definition": "Contrôler une livraison au quai consiste à comparer, à l'arrivée du camion, les références et quantités reçues à celles commandées, et à noter les colis abîmés.",
+  "intertitres": {
+    "gain": "Voir l'écart pendant que le camion est là",
+    "demonstration": "Un camion, quatre références, des manques",
+    "situation": "Le manque découvert après le départ",
+    "moyen": "De la commande à la tablette du cariste",
+    "conditions": "Ce que le quai ne montre pas",
+    "validation": "Qui choisit la réclamation à envoyer ?",
+    "questions": "Vos questions sur le contrôle à quai"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA compare le comptage à la commande, liste les écarts, prépare le message au fournisseur et enregistre en stock les cartons acceptés.",
+  "demonstration": {
+    "entree": [
+      "Commande : 40 cartons A10, 24 cartons B20, 12 cartons C30.",
+      "Comptage au quai : 40 A10, 21 B20 et 12 C35, aucun C30.",
+      "Un carton A10 écrasé, photographié par le cariste."
+    ],
+    "traitement": [
+      "Cartons manquants = quantité commandée − quantité reçue.",
+      "Toute référence non commandée et tout carton abîmé sont signalés et mis de côté ; les autres cartons reçus entrent en stock."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : contrôle d'un camion livré à l'entrepôt",
+      "colonnes": ["Référence", "Commandé", "Reçu", "Constat", "Mis en stock"],
+      "lignes": [
+        ["A10", "40", "40", "1 carton écrasé", "39"],
+        ["B20", "24", "21", "3 cartons manquants", "21"],
+        ["C30", "12", "0", "12 cartons manquants", "0"],
+        ["C35", "0", "12", "Non commandé", "0"]
+      ]
+    },
+    "lecture": "Le camion apporte 73 cartons pour 76 commandés. Message préparé, à relire : « Il manque 3 cartons B20 et 12 C30. Un carton A10 est écrasé et 12 C35 n'étaient pas commandés. Que proposez-vous ? »"
+  },
+  "prerequis": [
+    "La commande attendue, consultable au quai avant le déchargement.",
+    "Une tablette ou un téléphone chargé, avec appareil photo.",
+    "Un emplacement pour isoler les cartons abîmés ou non commandés."
+  ],
+  "limites": [
+    "Un carton intact à l'extérieur peut cacher un contenu faux ou incomplet, invisible au quai.",
+    "Une commande modifiée par téléphone, puis non corrigée, fait apparaître des écarts qui n'existent pas.",
+    "Le stock reflète le comptage saisi : un carton oublié fausse la quantité enregistrée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le chauffeur attend pendant le contrôle : est-ce tenable ?",
+      "reponse": "Le contrôle reste tenable s'il porte d'abord sur le nombre de colis, les références visibles et les dégâts apparents. L'ouverture des cartons peut se faire ensuite, à l'écart du quai. Décidez à l'avance ce qui se vérifie devant le chauffeur, selon vos produits."
+    },
+    {
+      "question": "Les codes-barres sont-ils nécessaires pour compter ?",
+      "reponse": "Non, les codes-barres ne sont pas nécessaires, même s'ils rendent la saisie plus rapide quand les fournisseurs en posent. Le cariste peut choisir la référence dans la liste de la commande et taper la quantité. Vérifiez les références proches, qui se confondent facilement."
+    },
+    {
+      "question": "Comment le fournisseur est-il prévenu d'un écart ?",
+      "reponse": "Le fournisseur est prévenu par un message préparé à partir des écarts relevés, avec références, quantités et photos. Le responsable d'entrepôt le relit puis l'envoie. Il peut retirer une ligne s'il sait qu'un solde de commande doit arriver par un autre camion."
+    },
+    {
+      "question": "Que faire des cartons livrés sans avoir été commandés ?",
+      "reponse": "Les cartons non commandés sont mis de côté et notés à part, sans être mélangés au stock disponible. Le responsable demande au fournisseur s'il les reprend ou les remplace. Sur la fiche, la référence manquante reste visible tant que la bonne marchandise n'est pas arrivée."
+    },
+    {
+      "question": "Et si la commande arrive en plusieurs fois ?",
+      "reponse": "Une commande livrée en plusieurs fois se suit en gardant le reste attendu après chaque camion. Le cariste compare alors la nouvelle arrivée à ce qui manque encore. Indiquez qu'une livraison est partielle, pour ne pas réclamer des cartons annoncés pour plus tard."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du contrôle fictif : B20 et C30 manquants, C35 non commandé ; C30 en couleur.",
+    "legende": "Données fictives : la référence C30 manque entièrement.",
+    "lignes": [
+      ["B20", "3 manquants"],
+      ["C30", "12 manquants"],
+      ["C35", "Non commandé"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La livraison comparée à la commande dès l'arrivée",
+    "resume_court": "Le cariste compte et photographie les anomalies ; le message au fournisseur est préparé à partir des écarts relevés.",
+    "ce_que_ca_change": "Les écarts apparaissent au moment du déchargement, photos à l'appui. Le responsable peut réclamer tôt, et le stock part des cartons comptés et acceptés.",
+    "ligne_des_comptes": "Achats et stocks",
+    "situation_depart": "Un camion livre l'entrepôt. Le cariste compte très vite, puis range. Quelques jours plus tard, on découvre des cartons absents et des références différentes de la commande. Le fournisseur répond que rien n'a été signalé à l'arrivée de cette marchandise.",
+    "moyen": "La commande attendue s'affiche sur la tablette. Le cariste saisit ce qu'il compte et photographie les anomalies. Les écarts sont alors listés, le message au fournisseur est préparé et les cartons acceptés sont portés en stock.",
+    "etapes": [
+      "Vous choisissez les points à vérifier au quai",
+      "La tablette est réglée avec vous",
+      "Le cariste compte et photographie",
+      "Le responsable décide des réclamations"
+    ],
+    "validation_humaine": "Le responsable d'entrepôt choisit les réclamations à adresser au fournisseur, puis les envoie.",
+    "formation_associee": "Votre équipe apprend à contrôler une livraison sur le quai."
+  },
+  "a_verifier_droit": null
+}

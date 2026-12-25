@@ -1,0 +1,387 @@
+/*
+ * Espace formateur v2027 : pièces communes des vues (conteneur `.fv`, titres, feuillet de date, pastilles, liens,
+ * états vides). Fichier STATIQUE lié seulement quand une vue v2027 est rendue. Toutes les règles sont sous `.p27`.
+ * Aucun hex, aucun rgb : jetons de globals.css. Charte § 13.8 : socle seul, orange brique seule couleur d'action.
+ * Texte courant 16 px au moins, cibles tactiles de 44 px au moins.
+ */
+/* La largeur utile suit le site quand une vue v2027 est rendue (pas de colonne étroite perdue à l'ordinateur). */
+.p27 .ef:has(.fv) .ef-hd-in,
+.p27 .ef:has(.fv) .ef-wrap {
+  max-width: var(--container);
+}
+.p27 .ef-mn-in:has(> .fv) {
+  max-width: none;
+}
+.p27 .fv {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-fg);
+}
+.p27 .fv p,
+.p27 .fv ul,
+.p27 .fv ol,
+.p27 .fv dl,
+.p27 .fv dd {
+  margin: 0;
+}
+.p27 .fv ul,
+.p27 .fv ol {
+  padding: 0;
+  list-style: none;
+}
+.p27 .fv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.p27 .fv .fv-h1 {
+  margin: 0;
+  font: 800 clamp(2.5rem, 1.4rem + 5vw, 4.5rem) / 0.98 var(--font-sans);
+  letter-spacing: -0.045em;
+  color: var(--color-fg);
+  text-wrap: balance;
+}
+.p27 .fv .fv-h2 {
+  margin: 0;
+  font: 800 clamp(1.375rem, 1.15rem + 1vw, 1.875rem) / 1.12 var(--font-sans);
+  letter-spacing: -0.03em;
+  color: var(--color-fg);
+  text-wrap: balance;
+}
+.p27 .fv .fv-h3 {
+  margin: 0;
+  font: 800 1.125rem / 1.25 var(--font-sans);
+  letter-spacing: -0.015em;
+  color: var(--color-fg);
+}
+.p27 .fv-kick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+.p27 .fv .fv-sec {
+  margin-top: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+  scroll-margin-top: 96px;
+}
+.p27 .fv-note {
+  max-width: 62ch;
+  color: var(--color-fg-soft);
+  font-size: 1rem;
+}
+.p27 .fv-pic {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+/* Disque à pictogramme : pêche du socle, trait brique foncé (6,62:1). */
+.p27 .fv-rond {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+.p27 .fv-rond--grand {
+  width: 72px;
+  height: 72px;
+}
+.p27 .fv-rond--grand .fv-pic {
+  width: 36px;
+  height: 36px;
+}
+/* Feuillet de calendrier : bandeau brique (texte blanc 5,81:1), jour en grand. */
+.p27 .fv-feuillet {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  width: 76px;
+  flex: none;
+  align-self: start;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--color-paper);
+  box-shadow:
+    0 0 0 1px var(--color-sand-deep),
+    0 10px 22px -14px var(--color-mocha);
+  text-align: center;
+}
+.p27 .fv-feuillet-m {
+  width: 100%;
+  padding: 3px 0 4px;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+}
+.p27 .fv-feuillet-j {
+  padding-top: 4px;
+  font: 800 2.125rem / 1 var(--font-sans);
+  letter-spacing: -0.05em;
+  color: var(--color-fg);
+}
+.p27 .fv-feuillet-a {
+  padding-bottom: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-fg-muted);
+}
+.p27 .fv-pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.p27 .fv-pastille--attente {
+  background: var(--color-sand);
+  color: var(--color-fg);
+}
+.p27 .fv-pastille--cours {
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+.p27 .fv-pastille--fait {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .fv-pastille--arret {
+  background: var(--color-paper);
+  color: var(--color-fg-soft);
+  box-shadow: inset 0 0 0 2px var(--color-border-strong);
+  text-decoration: line-through;
+}
+.p27 .fv a.fv-lien {
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.p27 .fv a.fv-lien:hover {
+  color: var(--color-terracotta);
+}
+.p27 .fv a.fv-lien--haut {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.p27 .fv a.fv-retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--color-fg-soft);
+  font-weight: 800;
+  text-decoration: none;
+}
+.p27 .fv a.fv-retour .fv-pic {
+  width: 20px;
+  height: 20px;
+  transform: scaleX(-1);
+}
+.p27 .fv a.fv-retour:hover {
+  color: var(--color-terracotta-deep);
+}
+/* Bouton secondaire : contour (charte § 9), jamais plus fort que le bouton brique. */
+.p27 .fv .fv-btn2 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid var(--color-fg);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-fg);
+  font: 800 1rem var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.p27 .fv .fv-btn2:hover {
+  background: var(--color-fg);
+  color: var(--color-paper);
+}
+/* État vide : calme, jamais un écran blanc. */
+.p27 .fv-vide {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: clamp(1.75rem, 1rem + 3vw, 3rem) 20px;
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  text-align: center;
+}
+.p27 .fv-vide p {
+  max-width: 46ch;
+  color: var(--color-fg-soft);
+}
+/* Message de retour (succès, refus) : bandeau lisible, l'état est dans le texte. */
+.p27 .fv-retour-msg {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--color-sand);
+  border-left: 6px solid var(--color-terracotta);
+  font-weight: 700;
+}
+.p27 .fv :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--color-mocha);
+  outline-offset: 3px;
+}
+/*
+ * Composants existants de l'espace (formulaires, signature, échéances) : la remise à zéro des marges du socle efface
+ * les écarts `space-y-*`, le texte touchait les champs et les boutons.
+ */
+.p27 .fv .space-y-2 > * + * {
+  margin-top: 8px;
+}
+.p27 .fv .space-y-3 > * + * {
+  margin-top: 12px;
+}
+.p27 .fv .space-y-4 > * + * {
+  margin-top: 16px;
+}
+/*
+ * Blocs d'action de l'espace (suivi, émargement, réponse à une mission) : boutons en pilule de 56 px et champs à
+ * angles de 18 px (charte § 9). Habillage seul : les classes visées sont celles que les composants portent déjà.
+ */
+.p27 .fv button.efb-t:is(.bg-terracotta, .bg-neutral-900, .efa-btn2, .border-neutral-900, [aria-pressed]),
+.p27 .fv .efb-carte a.efb-bouton.bg-terracotta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--radius-pill);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.p27 .fv button.efb-t:is(.bg-terracotta, .bg-neutral-900),
+.p27 .fv .efb-carte a.efb-bouton.bg-terracotta {
+  border: 0;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+/* Indisponible : aplat sable, texte lisible (jamais une simple transparence). */
+.p27 .fv button.efb-t:is(.bg-terracotta, .bg-neutral-900):disabled {
+  background: var(--color-sand-deep);
+  color: var(--color-mocha-soft);
+  opacity: 1;
+}
+.p27 .fv button.efb-t:is(.bg-terracotta, .bg-neutral-900):hover:not(:disabled),
+.p27 .fv .efb-carte a.efb-bouton.bg-terracotta:hover {
+  background: var(--color-terracotta-deep);
+  opacity: 1;
+}
+.p27 .fv button.efb-t:is(.efa-btn2, .border-neutral-900) {
+  border: 2px solid var(--color-fg);
+}
+.p27 .fv button.efb-t:is(.efa-btn2, .border-neutral-900):hover:not(:disabled) {
+  background: var(--color-fg);
+  color: var(--color-paper);
+}
+.p27 .fv :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea).efb-champ {
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 2px solid var(--color-border-field);
+  border-radius: 18px;
+  background-color: var(--color-paper);
+}
+.p27 .fv textarea.efb-champ {
+  min-height: 104px;
+}
+.p27 .fv :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea).efb-champ:focus-visible {
+  border-color: var(--color-terracotta);
+  outline: 3px solid var(--color-mocha);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--color-terracotta-soft);
+}
+/* Téléphone : aucun texte sous 16 px (les onglets du bas gardent leur taille, cinq tiennent dans 390 px). */
+@media (max-width: 767px) {
+  .p27 .fv .fv-kick,
+  .p27 .fv .fv-pastille,
+  .p27 .fv .fv-feuillet-m,
+  .p27 .fv .fv-feuillet-a,
+  .p27 .fv.fa .fa-ticket span,
+  .p27 .fv .fa-mission-t small,
+  .p27 .fv .fo-chemise--1 small,
+  .p27 .fv .fo-onglet,
+  .p27 .fv .fn-num,
+  .p27 .fv.fn .fn-tuile dt,
+  .p27 .fv .fn-kit-meta,
+  .p27 .fv .fn-poste,
+  .p27 .fv .fn-adaptation,
+  .p27 .fv .fn-statut,
+  .p27 .fv .fn-presence,
+  .p27 .fv .ff-agenda-l,
+  .p27 .fv .ff-num,
+  .p27 .fv .fh-recu-entete,
+  .p27 .fv .fh-montant small,
+  .p27 .fv .fm-numero,
+  .p27 .fv .fm-ligne dt,
+  .p27 .fv .fp-form p,
+  .p27 .fv .fp-aide,
+  .p27 .fv .fd-etape-n,
+  .p27 .fv .fd-etape-d,
+  .p27 .fv .fs-compteurs > span,
+  .p27 .fv dl dt,
+  .p27 .fv table th,
+  .p27 .fv .efb-t,
+  .p27 .fv .efb-tp,
+  .p27 .fv span.efb-pastille,
+  .p27 .fv summary {
+    font-size: 1rem;
+  }
+  /* Échéances : le bouton passe sous le texte au lieu de l'écraser dans une colonne de 80 px. */
+  .p27 .fv .fa-echeances ol > li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .p27 .fv .fa-echeances ol > li > a {
+    justify-content: center;
+  }
+}
+/* Apparition au défilement : l'état final est l'état par défaut ; rien si le mouvement est réduit. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .p27 .fv-sec {
+      animation: fv-monte linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
+    }
+  }
+}
+@keyframes fv-monte {
+  /* Glissement seul : une opacité partielle rendait le texte illisible tant que la section n'était pas entrée. */
+  from {
+    translate: 0 22px;
+  }
+  to {
+    translate: 0 0;
+  }
+}

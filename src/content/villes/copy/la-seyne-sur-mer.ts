@@ -34,8 +34,8 @@ export const LA_SEYNE_SUR_MER_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à La Seyne-sur-Mer — diagnostic des goulots opérationnels chez les TPE/PME du tourisme, de la restauration, du nautisme et des PME industrielles autour de CNIM. Audit sur place dès {{price:audit-flash|flat}}, livré sous 5 jours.",
-      en: "Audit IA à La Seyne-sur-Mer — diagnostic des goulots opérationnels chez les TPE/PME du tourisme, de la restauration, du nautisme et des PME industrielles autour de CNIM. Audit sur place dès {{price:audit-flash|flat}}, livré sous 5 jours.",
+      fr: "Audit IA à La Seyne-sur-Mer — diagnostic des goulots opérationnels chez les TPE/PME du tourisme, de la restauration, du nautisme et des PME industrielles autour de CNIM. Audit sur place dès {{price:audit-flash|flat}}.",
+      en: "Audit IA à La Seyne-sur-Mer — diagnostic des goulots opérationnels chez les TPE/PME du tourisme, de la restauration, du nautisme et des PME industrielles autour de CNIM. Audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Intervention sur site à La Seyne-sur-Mer — Williams intervient pour cadrer et déployer un agent IA opérationnel (réservations, planning équipes, OCR factures fournisseurs, reporting saisonnier). Formation 4 h dès {{price:intervention-4h|flat}}.",
@@ -230,7 +230,7 @@ export const LA_SEYNE_SUR_MER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour un audit IA à La Seyne-sur-Mer ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site à La Seyne-sur-Mer, livré sous 5 jours ouvrés. Formation 4 h dès {{price:intervention-4h|flat}}, implémentation complète dès {{price:impl-poc|entry}}. Tous nos tarifs sont publics et fixes.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site à La Seyne-sur-Mer. Formation 4 h dès {{price:intervention-4h|flat}}, implémentation complète dès {{price:impl-poc|entry}}. Tous nos tarifs sont publics et fixes.",
     },
     {
       q: "Vous déplacez-vous à La Seyne-sur-Mer ?",
@@ -238,11 +238,11 @@ export const LA_SEYNE_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à La Seyne-sur-Mer ?",
-      a: "Une formation collective est planifiée sous 5 à 10 jours ouvrés après validation du devis. L'Audit sur place est livré sous 5 jours. Les implémentations complètes s'étalent sur 4 à 8 semaines selon la complexité fonctionnelle.",
+      a: "Une formation collective est planifiée sous 5 à 10 jours ouvrés après validation du devis. L'Audit sur place est remis par écrit. Les implémentations complètes s'étalent sur 4 à 8 semaines selon la complexité fonctionnelle.",
     },
     {
       q: "Quels secteurs économiques seynois ciblez-vous en priorité ?",
-      a: "Nous accompagnons en priorité les TPE et PME du tourisme et de la restauration (Sablettes, Tamaris), de la plaisance et du nautisme, de l'artisanat BTP, des PME industrielles autour de CNIM, et de la santé libérale. Les ETI sont accompagnées de façon plus marginale.",
+      a: "Nous accompagnons en priorité les TPE et PME du tourisme et de la restauration (Sablettes, Tamaris), de la plaisance et du nautisme, de l'artisanat BTP, des PME industrielles autour de CNIM, et de la santé libérale.",
     },
     {
       q: "Intervenez-vous aussi dans les communes proches de La Seyne-sur-Mer ?",

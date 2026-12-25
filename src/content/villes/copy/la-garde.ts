@@ -9,9 +9,9 @@ export const LA_GARDE_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de La Garde, ville de la métropole toulonnaise et siège de l'Université de Toulon, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, relances et gestion client au profit des commerces, services et acteurs du tissu universitaire et tertiaire local.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de La Garde à intégrer l'intelligence artificielle dans leur quotidien. Sur cette commune varoise de la métropole de Toulon, marquée par son université, ses zones commerciales et son tissu de services, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME, les ETI restant marginales dans notre clientèle locale.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de La Garde à intégrer l'intelligence artificielle dans leur quotidien. Sur cette commune varoise de la métropole de Toulon, marquée par son université, ses zones commerciales et son tissu de services, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de La Garde à intégrer l'intelligence artificielle dans leur quotidien. Sur cette commune varoise de la métropole de Toulon, marquée par son université, ses zones commerciales et son tissu de services, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME, les ETI restant marginales dans notre clientèle locale.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de La Garde à intégrer l'intelligence artificielle dans leur quotidien. Sur cette commune varoise de la métropole de Toulon, marquée par son université, ses zones commerciales et son tissu de services, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME.",
   seoHook: "pôle universitaire & commerce",
   ecosystemFr:
     "La Garde est l'une des villes clés de la métropole toulonnaise, où se concentrent l'Université de Toulon, de grandes zones commerciales et un tissu dense de services aux entreprises et aux particuliers. Commerce de détail, restauration, artisanat du bâtiment, professions libérales et activités numériques liées au campus composent une économie de TPE et de PME tournée vers la consommation et les services. Ces structures gagnent à automatiser devis, relances, prise de rendez-vous et gestion administrative. Axion-IA.com cible en priorité ces TPE commerçantes et de services, puis les PME tertiaires de l'agglomération.",
@@ -238,7 +238,7 @@ export const LA_GARDE_COPY: VilleCopy = {
     },
     {
       q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com à La Garde ?",
-      a: "Non. Nous accompagnons en priorité les TPE puis les PME du Var. Les commerces et artisans de quelques salariés sont notre cœur de cible, les ETI restant marginales dans notre clientèle.",
+      a: "Non. Nous accompagnons en priorité les TPE puis les PME du Var. Les commerces et artisans de quelques salariés sont notre cœur de cible.",
     },
     {
       q: "Axion-IA.com intervient-il dans les communes autour de La Garde ?",

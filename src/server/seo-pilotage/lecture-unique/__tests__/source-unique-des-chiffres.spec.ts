@@ -6,7 +6,8 @@
  * Plausible (`api/v2/query`) réapparaît hors des modules canoniques.
  *
  * Les fichiers de la DETTE sont les anciens calculs pas encore redirigés (lots C6 à C9) : la liste
- * ne peut que RÉTRÉCIR. Une entrée qui ne contient plus le motif fait échouer le test (« retire-la »),
+ * ne peut que RÉTRÉCIR. DETTE « clics Google » et « Plausible » VIDE depuis C9e (L5) : toute
+ * réapparition est un défaut. Une entrée qui ne contient plus le motif fait échouer le test (« retire-la »),
  * et un nouveau fichier fautif ne peut pas y être ajouté sans que ce test le dise en revue.
  */
 import { describe, it, expect } from "vitest";
@@ -15,7 +16,24 @@ import path from "node:path";
 
 const RACINE = path.resolve(__dirname, "../../../../..");
 
-const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; dette: string[] }> = [
+/**
+ * GARDES (C9d) : fichiers qui lisent le journal des coûts pour APPLIQUER un plafond, pas pour
+ * l'afficher, avec un filtre qui leur est propre (certains sous verrou, dans la transaction de la
+ * réservation). Chaque entrée porte sa justification ; la liste ne peut que rétrécir (une garde qui
+ * ne porte plus le motif fait échouer le test, et le nombre de gardes est figé).
+ */
+interface Garde {
+  readonly fichier: string;
+  readonly justification: string;
+}
+
+const MOTIFS: ReadonlyArray<{
+  nom: string;
+  re: RegExp;
+  canoniques: string[];
+  dette: string[];
+  gardes?: ReadonlyArray<Garde>;
+}> = [
   {
     nom: "clics Google (gscPageJour.groupBy/aggregate)",
     re: /gscPageJour\.(groupBy|aggregate)\b/,
@@ -24,27 +42,20 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
       // Liste des chemins DISTINCTS (GROUP BY, aucun clic ni impression lus) : pas un chiffre à unifier.
       "src/server/seo-pilotage/inventaire/chemins-gsc.ts",
     ],
-    dette: [
-      "src/server/content-gen/suivi/tache.ts",
-      "src/server/queue/workers/content-monitoring-worker.ts",
-      "src/server/seo-pilotage/rapport-donnees.ts",
-      "src/server/seo-pilotage/sources-site/tache.ts",
-      "src/server/seo-pilotage/actions/mesure-tache.ts",
-      "src/server/seo-pilotage/inspection/donnees.ts",
-      "src/server/seo-pilotage/opportunites/tache.ts",
-      "src/server/seo-pilotage/equipe/dossier.ts",
-    ],
+    dette: [],
   },
   {
     nom: "dépenses (costLedger.groupBy/aggregate)",
     re: /costLedger\.(groupBy|aggregate)\b/,
     canoniques: ["src/server/seo-pilotage/lecture-unique/depenses.ts"],
-    dette: [
-      "src/server/content-gen/providers/blog-claude-ledger.ts",
-      "src/server/content-gen/chaine/branchement/execution-io.ts",
-      "src/server/content-gen/chaine/vue-job-io.ts",
-      "src/server/queue/workers/content-quality-improver-worker.ts",
-      "scripts/content-gen/essai-blog-claude-brouillon.ts",
+    // C9d : dette VIDE. Toute réapparition est un défaut.
+    dette: [],
+    gardes: [
+      {
+        fichier: "src/server/content-gen/providers/blog-claude-ledger.ts",
+        justification:
+          "`coutCumuleJobUsd`, lecture du plafond de 3 $ par article : une panne est levée (plafond non vérifiable = relecture humaine), jamais zéro.",
+      },
     ],
   },
   {
@@ -52,21 +63,36 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     re: /FROM\s+"?cost_ledger"?/,
     // C8a : la lecture d'affichage par poste (7 j / semaine / mois, heure de Paris).
     canoniques: ["src/server/seo-pilotage/lecture-unique/depenses.ts"],
-    // Plafonds journaliers/mensuels du chemin Claude : à garder ou à rediriger en C8.
-    dette: [
-      "src/server/content-gen/providers/blog-claude-ledger.ts",
-      "src/server/content-gen/plan-365/plan-365-io.ts",
-      "src/server/seo-pilotage/alertes/tache.ts",
+    dette: [],
+    gardes: [
+      {
+        fichier: "src/server/content-gen/providers/blog-claude-ledger.ts",
+        justification:
+          "Cumuls jour/mois du contenu et du pilotage relus SOUS VERROU, dans la transaction de la réservation : c'est le plafond lui-même.",
+      },
+      {
+        fichier: "src/server/content-gen/plan-365/plan-365-io.ts",
+        justification:
+          "Somme Anthropic du mois comparée au plafond du plan 365 avant de lancer un lot ; filtre propre (jobs de contenu) ; un échec rend NaN = plafond non vérifiable, jamais zéro.",
+      },
+      {
+        fichier: "src/server/seo-pilotage/alertes/tache.ts",
+        justification:
+          "L'alerte « plafond du pilotage approché » doit relire le MÊME filtre que le plafond appliqué par `blog-claude-ledger` (origine pilotage) : une lecture d'affichage pourrait diverger.",
+      },
+      {
+        fichier: "src/server/content-gen/providers/plafond-job.ts",
+        justification:
+          "F159 : plafond de coût PAR JOB, cumul d'un seul job relu avant un appel payant ; ce n'est pas un chiffre affiché.",
+      },
     ],
   },
   {
     nom: "dépenses (costLedger.findMany sommé côté JS)",
     re: /costLedger\.findMany\b/,
-    canoniques: [],
-    dette: [
-      "src/server/content-gen/chaine/vue-console-io.ts",
-      "src/server/content-gen/chaine/analyse-hebdo/tache.ts",
-    ],
+    // C9d : les lignes (job × rôle) des tableaux de la chaîne passent par `lireCoutsParJobEtRole`.
+    canoniques: ["src/server/seo-pilotage/lecture-unique/depenses.ts"],
+    dette: [],
   },
   {
     nom: "clics Google (SQL brut FROM gsc_page_jours)",
@@ -85,26 +111,40 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     // V2-4 (plan K) : l'inventaire des adresses connues. Canonique : K6, `lecture-unique/inventaire.ts`.
     nom: "inventaire des adresses (seoUrlConnue.groupBy/aggregate/count)",
     re: /seoUrlConnue\.(groupBy|aggregate|count)\b/,
-    canoniques: ["src/server/seo-pilotage/lecture-unique/inventaire.ts"],
+    // K5 : le compte quotidien des motifs (groupBy par code et famille, adresses entrées en exclusion).
+    canoniques: [
+      "src/server/seo-pilotage/lecture-unique/inventaire.ts",
+      "src/server/seo-pilotage/motifs/compte-jour.ts",
+    ],
     dette: [],
   },
   {
-    // V2-3 (plan K) : motifs d'exclusion par jour. Canonique à venir (K5 : `lecture-unique/motifs.ts`).
+    // V2-3 (plan K) : motifs d'exclusion par jour. Canoniques : K5 (`lecture-unique/motifs.ts`, `motifs/compte-jour.ts`).
     nom: "motifs d'exclusion par jour (seoMotifJour.findMany/groupBy/aggregate)",
     re: /seoMotifJour\.(findMany|groupBy|aggregate)\b/,
     // P-mesure-6 : l'export « Pages » (série csv indexe / non_indexe) sert à étalonner l'échantillon.
-    canoniques: ["src/server/seo-pilotage/lecture-unique/etalonnage-indexation.ts"],
+    // K5 : la lecture unique (90 jours, console) et le compte quotidien (historique de la veille, 28 jours).
+    canoniques: [
+      "src/server/seo-pilotage/lecture-unique/etalonnage-indexation.ts",
+      "src/server/seo-pilotage/lecture-unique/motifs.ts",
+      "src/server/seo-pilotage/motifs/compte-jour.ts",
+      // N12 : dernières valeurs des rapports « Améliorations » importés (onglet Google).
+      "src/server/seo-pilotage/lecture-unique/enrichis-google.ts",
+      // P-bing-5 : lit la seule source `bing_releve` (compteurs du relevé Bing), pas des motifs d'exclusion.
+      "src/server/seo-pilotage/lecture-unique/ia-bing.ts",
+    ],
     dette: [],
   },
   {
-    // V2-6 (plan K) : les empreintes par page. Lues seulement par le suivi (qui compare) ; le lecteur du
-    // plan du site (K8 : `lecture-unique/lastmod-reel.ts`) s'ajoutera à cette liste.
+    // V2-6 (plan K) : les empreintes par page. Lues par le suivi (qui compare) et par les plans du site (K8).
     nom: "empreintes de pages (seoPageEmpreinte.findMany)",
     re: /seoPageEmpreinte\.findMany\b/,
     canoniques: [
       "src/server/seo-pilotage/empreintes/suivi.ts",
       // R22 : compteur hebdomadaire (lecture seule, ne garde que des nombres, jamais une empreinte).
       "src/server/seo-pilotage/empreintes/compteur-equipe.ts",
+      // K8 : `<lastmod>` des plans du site (chemin et date seulement).
+      "src/lib/seo/lastmod-reel.ts",
     ],
     dette: [],
   },
@@ -172,7 +212,7 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     nom: "visites Plausible (api/v2/query)",
     re: /api\/v2\/query/,
     canoniques: ["src/server/seo-pilotage/sources-site/plausible.ts"],
-    dette: ["src/server/equipe/chiffres/plausible-page.ts", "src/server/analytics/visites-ia.ts"],
+    dette: [],
   },
 ];
 
@@ -219,8 +259,9 @@ describe("source unique des chiffres", () => {
       const contenant = TOUS.filter(({ f }) => m.re.test(lire(f))).map((x) => x.rel);
 
       it("aucun deuxième calcul hors modules canoniques et dette connue", () => {
+        const gardes = (m.gardes ?? []).map((g) => g.fichier);
         const inattendus = contenant.filter(
-          (r) => !m.canoniques.includes(r) && !m.dette.includes(r),
+          (r) => !m.canoniques.includes(r) && !m.dette.includes(r) && !gardes.includes(r),
         );
         expect(
           inattendus,
@@ -233,11 +274,27 @@ describe("source unique des chiffres", () => {
         expect(perimes, "Retire-les de la dette : le calcul a été redirigé.").toEqual([]);
       });
 
+      it("chaque garde porte encore le motif et sa justification (liste décroissante)", () => {
+        for (const g of m.gardes ?? []) {
+          expect(
+            contenant,
+            `${g.fichier} ne porte plus le motif : retire-le des gardes.`,
+          ).toContain(g.fichier);
+          expect(g.justification.length).toBeGreaterThan(40);
+        }
+      });
+
       it.skipIf(m.canoniques.length === 0)("le module canonique porte bien le calcul", () => {
         for (const c of m.canoniques) expect(contenant).toContain(c);
       });
     });
   }
+
+  it("aucune garde de plafond ajoutée sans le dire", () => {
+    const gardes = MOTIFS.flatMap((m) => (m.gardes ?? []).map((g) => g.fichier));
+    expect(gardes).toHaveLength(5);
+    expect(new Set(gardes).size).toBe(4);
+  });
 
   it("la liste « À faire maintenant » n'est construite qu'à un seul endroit", () => {
     const definitions = TOUS.filter(({ f }) =>

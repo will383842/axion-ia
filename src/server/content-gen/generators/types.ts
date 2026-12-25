@@ -6,6 +6,7 @@
  * Cf. _AUDIT/PROMPT-CONTENT-GENERATOR-MASTER-2026.md § 6.
  */
 
+import type { VersionPrecedente } from "../correction/versions";
 import type {
   CompanySize,
   ContentType,
@@ -16,6 +17,7 @@ import type {
 import type { UnsplashSelectedPhoto } from "../providers/unsplash";
 import type { DossierPreuves } from "../fact-check/verificateur-deux-phases";
 import type { QualityProfile } from "../profiles/quality-profile-table";
+import type { VerdictAffirmation } from "../clients/claude-search";
 
 export interface GeneratorBaseInput {
   readonly jobId: string;
@@ -23,6 +25,8 @@ export interface GeneratorBaseInput {
   readonly targetSearchIntent: SearchIntent;
   readonly targetAudienceSize?: CompanySize;
   readonly targetAudienceOrganisation?: OrganisationType;
+  /** F145 — modèle du titre (Plan 365) : décide de la forme imposée au plan et au corps. */
+  readonly modeleTitre?: string;
   readonly anchorVilleSlug?: string;
   readonly anchorDepartementCode?: string;
   readonly anchorRegionSlug?: string;
@@ -50,6 +54,12 @@ export interface GeneratorBaseInput {
    */
   readonly improvementFeedback?: string;
   /**
+   * F132 — Titre et metaTitle de l'article réécrit, lus dans la sortie précédente. Renseignés par le
+   * worker seulement en réécriture ; le plan garde le titre actuel sauf si la consigne le change.
+   */
+  readonly ancienTitre?: string;
+  readonly ancienMetaTitle?: string;
+  /**
    * Dossier de preuves de la phase A du vérificateur (équipe éditoriale, PR 6). Facultatif :
    * absent = pas de dossier. Lu seulement quand `CONTENT_EQUIPE_EDITORIALE` vaut « true ».
    */
@@ -62,6 +72,8 @@ export interface GeneratorBaseInput {
   readonly rssItemTitle?: string;
   readonly rssItemSummary?: string;
   readonly rssItemLink?: string;
+  /** Date de publication de l'item RSS (ISO), lue de `inputPayload.rssPubDate` : aucun champ en base. */
+  readonly rssItemPublishedAt?: string;
   /**
    * Override de template DB (console /content-gen/templates) résolu par le
    * worker via `resolveTemplateOverride(contentType)`. Si présent, son
@@ -173,6 +185,37 @@ export interface GeneratorOutput {
    * publication automatique. Absent = aucune coupure.
    */
   readonly sortieTronquee?: boolean;
+  /**
+   * Actualité générée sans lien de la page source (`rssItemLink` absent) : aucune source réelle à
+   * citer. Le worker de publication la compte « 0 source » pour la porte de complétude.
+   */
+  readonly sourceActualiteAbsente?: boolean;
+  /** F135 — Textes d'avant une demande de modifications, le plus récent en premier. */
+  readonly versionsPrecedentes?: ReadonlyArray<VersionPrecedente>;
+  /** F135 — URL retirées à la demande d'un relecteur : jamais réinjectées ensuite. */
+  readonly sourcesRetirees?: ReadonlyArray<string>;
+  /**
+   * AUD-L5b-2 — Résultat de la vérification web élargie (guides, FAQ, définitions, comparatifs,
+   * cas). Une note pour la relecture, jamais une barrière. Absent = réglage éteint.
+   */
+  readonly verificationWeb?: {
+    readonly statut: "complete" | "partielle" | "impossible";
+    readonly raison?: string;
+    readonly verdicts: ReadonlyArray<VerdictAffirmation>;
+    readonly sources: ReadonlyArray<{ url: string; title: string }>;
+    /** AUD-L5b-6 — texte réécrit depuis cette vérification (note reportée, rien de repayé). */
+    readonly texteReecrit?: boolean;
+  };
+  /**
+   * AUD-L5b-5 — vérification web abandonnée APRÈS paiement, sans aucun verdict : raison. Sert
+   * seulement à ne pas la repayer à la reprise du brouillon.
+   */
+  readonly verificationWebAbandonnee?: string;
+  /** F135 — Bilan de la dernière correction ciblée demandée par un relecteur. */
+  readonly correctionHumaine?: {
+    readonly pointsNonTraites: ReadonlyArray<string>;
+    readonly appliques: number;
+  };
 }
 
 export interface Generator<TInput extends GeneratorBaseInput = GeneratorBaseInput> {

@@ -13,11 +13,20 @@ import {
   CLE_DEROGATION_RESERVES,
   derogationReservesValide,
 } from "../fact-check/derogation-reserves";
+import { refusFaitDementi } from "../faits-dementis";
+import { readContentGenConfigDirect } from "../config-store";
+import { seuilMinDepuisReglage } from "../quality/reglages-boucle-defauts";
 import { entreeJournalApprobation, type PortsApprobation } from "./approbation";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 class ReservesChangees extends Error {}
+
+/** Seuil de la boucle qualité ; réglage illisible → défaut partagé (75), comme `lireSeuilBoucle`. */
+async function lireSeuil(): Promise<number> {
+  const reglage = await readContentGenConfigDirect<unknown>("quality_loop", {}).catch(() => ({}));
+  return seuilMinDepuisReglage(reglage);
+}
 
 export function creerPortsApprobation(): PortsApprobation {
   return {
@@ -30,6 +39,7 @@ export function creerPortsApprobation(): PortsApprobation {
           createdBy: true,
           contentType: true,
           outputJsonRaw: true,
+          qualityScore: true,
           reviewQueue: { select: { id: true, status: true } },
         },
       });
@@ -47,6 +57,7 @@ export function creerPortsApprobation(): PortsApprobation {
         sortie:
           o && typeof o === "object" && !Array.isArray(o) ? (o as Record<string, unknown>) : null,
         articleExiste: article !== null,
+        qualityScore: job.qualityScore,
         review: job.reviewQueue,
       };
     },
@@ -57,11 +68,19 @@ export function creerPortsApprobation(): PortsApprobation {
       });
       return u ? { id: u.id, email: u.email, role: u.role, actif: u.status === "active" } : null;
     },
+    seuilBoucle: lireSeuil,
     fileDisponible: () => Boolean(process.env.REDIS_URL),
+    faitDementi: (reviewId) => refusFaitDementi(prisma, reviewId),
     approuver: async (reviewId, validateurId, options) => {
+      // Seuil rejoué dans la requête atomique (note inconnue : pas de refus).
+      const seuil = await lireSeuil();
       const approuverFiche = (client: Pick<typeof prisma, "reviewQueue">) =>
         client.reviewQueue.updateMany({
-          where: { id: reviewId, status: "pending" },
+          where: {
+            id: reviewId,
+            status: "pending",
+            job: { OR: [{ qualityScore: null }, { qualityScore: { gte: seuil } }] },
+          },
           data: {
             status: "approved",
             reviewedBy: validateurId,

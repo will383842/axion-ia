@@ -12,7 +12,10 @@ export function EcranEnvoyeEcrireA({
   accord,
   issue,
   depuisAppel,
+  rappelSouhaite = false,
 }: {
+  /** La case de rappel était cochée ET un numéro a été saisi (décidé par le formulaire) : l'écran le confirme, sans délai. */
+  rappelSouhaite?: boolean;
   prenom: string;
   accord: AccordPersonne;
   issue: IssueEquipe | null;
@@ -40,6 +43,11 @@ export function EcranEnvoyeEcrireA({
           ? corpsReussiteEquipe(prenom, issue, accord)
           : "Axion-IA.com a bien reçu votre message et vous répond."}
       </p>
+      {rappelSouhaite ? (
+        <p className="text-fg-soft mt-2 text-base leading-relaxed">
+          Vous acceptez d&apos;être rappelé(e) : c&apos;est noté.
+        </p>
+      ) : null}
       <p className="text-fg-soft mt-2 text-base leading-relaxed">
         Une simple question ? Nous vous répondons par e-mail.
       </p>
@@ -49,7 +57,7 @@ export function EcranEnvoyeEcrireA({
         size="lg"
         className={`${classeEvenementAppel(depuisAppel)} mt-4`}
       >
-        Réserver un appel (45 min, gratuit)
+        Réserver un appel (gratuit)
       </Cta>
     </div>
   );

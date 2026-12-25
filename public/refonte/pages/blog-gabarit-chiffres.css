@@ -1,0 +1,105 @@
+/* Blog 2027 : gabarit Chiffres (bandeau, chiffres géants, barres, lecture). Jetons seulement. */
+.bl-prose .g-band {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+  align-items: center;
+  margin: var(--s-4, 16px) 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--color-sable, #f1ece1);
+  font: 500 1.0625rem/1.4 var(--font-sans);
+  color: var(--color-mocha, #2a2520);
+}
+.bl-prose .g-band a {
+  color: var(--color-terracotta, #c24a1b);
+  font-weight: 700;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.bl-prose .g-ess {
+  margin: var(--s-5, 24px) 0;
+}
+.bl-prose .g-big {
+  list-style: none;
+  padding: 0;
+  margin: var(--s-4, 16px) 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(200px, 1fr);
+}
+.bl-prose .g-big li {
+  background: var(--color-mocha, #2a2520);
+  color: var(--color-mocha-fg, #faf8f3);
+  border-radius: 22px;
+  padding: 20px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.bl-prose .g-big b {
+  font: 800 clamp(2.5rem, 9vw, 3.5rem) / 1 var(--font-sans);
+  color: var(--color-pep-safran, #ffb000);
+}
+.bl-prose .g-big span {
+  font: 500 1.0625rem/1.5 var(--font-sans);
+}
+.bl-prose .g-big small {
+  font: 500 1rem/1.4 var(--font-sans);
+  opacity: 0.85;
+}
+.bl-prose .g-bars {
+  list-style: none;
+  padding: 0;
+  margin: var(--s-4, 16px) 0;
+  display: grid;
+  gap: 14px;
+}
+.bl-prose .g-bars .l {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 600 1.0625rem/1.4 var(--font-sans);
+}
+.bl-prose .g-bars .p {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--color-sable, #f1ece1);
+  overflow: hidden;
+}
+.bl-prose .g-bars i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--color-terracotta, #c24a1b);
+}
+.bl-prose .g-note {
+  font: 500 1rem/1.5 var(--font-sans);
+  opacity: 0.85;
+}
+.bl-prose .g-lire {
+  margin: var(--s-5, 24px) 0;
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--color-sable, #f1ece1);
+}
+.bl-prose .g-lire dl {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.bl-prose .g-lire dt {
+  font: 800 1.0625rem/1.3 var(--font-sans);
+  color: var(--color-terracotta, #c24a1b);
+}
+.bl-prose .g-lire dd {
+  margin: 0;
+  font: 500 1.0625rem/1.5 var(--font-sans);
+}
+@media (min-width: 700px) {
+  .bl-prose .g-big {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}

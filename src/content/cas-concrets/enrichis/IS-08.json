@@ -1,0 +1,112 @@
+{
+  "id": "IS-08",
+  "requete_principale": "fermer les accès d'un salarié",
+  "titre_question": "Comment fermer les accès d'un salarié avec l'IA ?",
+  "meta_description": "Fermer les accès d'un salarié avec l'IA, à son départ : comptes, licences, matériel, clients à transmettre. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à fermer les accès d'un salarié qui part, en préparant la liste des comptes, licences et clients à traiter. Axion-IA.com met en place cette liste avec les TPE et les PME ; un responsable confirme chaque retrait avant de clore la ligne.",
+  "definition": "Fermer les accès d'un salarié consiste à retirer, à la date de son départ, ses droits sur la messagerie, les logiciels, la banque en ligne et les outils partagés.",
+  "intertitres": {
+    "gain": "Repérer ce qui reste ouvert au départ",
+    "demonstration": "Cinq lignes à traiter pour le départ",
+    "situation": "Des comptes encore ouverts des mois après",
+    "moyen": "De la date de départ à la liste",
+    "conditions": "Quand un accès échappe à la liste",
+    "validation": "Qui confirme chaque retrait ?",
+    "questions": "Vos questions sur le départ d'un collaborateur"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA compose la liste des retraits à partir des comptes enregistrés, propose les dates et signale les lignes restées sans confirmation.",
+  "demonstration": {
+    "entree": [
+      "Lundi 2 novembre 2026. Départ de Lucas fixé au vendredi 13 novembre.",
+      "Comptes enregistrés : messagerie, facturation, banque en ligne.",
+      "Licence d'un logiciel de dessin et ligne mobile à son nom.",
+      "Clients suivis par Lucas : 3, à préparer par Nadia pour le 9 novembre."
+    ],
+    "traitement": [
+      "Veille du départ : banque, par le dirigeant. Jour même : autres retraits, par le responsable.",
+      "Chaque ligne reste ouverte tant qu'un responsable ne l'a pas confirmée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : liste de départ de Lucas au 2 novembre",
+      "colonnes": ["À traiter", "Date prévue", "Suivi par", "État"],
+      "lignes": [
+        ["Banque en ligne", "12 novembre", "Dirigeant", "À faire"],
+        ["Messagerie et facturation", "13 novembre", "Responsable", "À faire"],
+        ["Licence dessin", "13 novembre", "Responsable", "À faire"],
+        ["Ligne mobile", "13 novembre", "Responsable", "À faire"],
+        ["Trois clients", "9 novembre", "Nadia", "À préparer"]
+      ]
+    },
+    "lecture": "L'accès bancaire est retiré la veille du départ. Les clients sont à préparer pour le 9 : Nadia peut les reprendre avec Lucas avant son départ, le vendredi 13."
+  },
+  "prerequis": [
+    "La date de départ, connue et notée dès que possible.",
+    "Un relevé des comptes et matériels remis à chaque personne.",
+    "Un responsable désigné pour confirmer chaque retrait effectué."
+  ],
+  "limites": [
+    "Un compte ouvert par le salarié avec sa seule adresse peut manquer à la liste.",
+    "La liste de départ ne ferme rien toute seule : chaque retrait reste à faire et à vérifier.",
+    "Un mot de passe commun non changé laisse un accès ouvert, même si tout est coché."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment retrouver les outils auxquels la personne avait accès ?",
+      "reponse": "Les outils d'une personne qui part se retrouvent à partir des droits notés à son arrivée, des comptes liés à son adresse et des licences payées. L'équipe complète ce qui manque avant le départ. Demandez aussi à la personne concernée quels services elle utilise, y compris les plus petits."
+    },
+    {
+      "question": "Et si le départ est annoncé le jour même ?",
+      "reponse": "Un départ annoncé le jour même se traite avec la même liste de retraits, lancée aussitôt, les accès sensibles en tête. Commencez par la banque en ligne, la messagerie et les mots de passe partagés. La liste est d'autant plus utile que les comptes de chacun étaient notés à l'avance."
+    },
+    {
+      "question": "Que faire des mots de passe partagés par l'équipe ?",
+      "reponse": "Les mots de passe partagés sont à changer au moment du départ, même si le compte de la personne est déjà fermé. La liste indique les outils concernés et qui s'en charge. Donnez ensuite le nouveau mot de passe aux seules personnes qui utilisent encore cet outil."
+    },
+    {
+      "question": "Comment savoir qu'une licence est bien arrêtée ?",
+      "reponse": "Une licence est considérée comme arrêtée quand le responsable a reçu la confirmation du fournisseur et l'a notée sur la liste. Cocher la ligne avant cette réponse donne une fausse tranquillité. Vérifiez ensuite, sur le relevé bancaire ou la facture suivante, qu'aucun prélèvement ne continue."
+    },
+    {
+      "question": "Les clients sont-ils prévenus automatiquement du changement ?",
+      "reponse": "Non, les clients ne sont pas prévenus automatiquement : un message peut être préparé pour chacun, puis relu et envoyé par la personne qui reprend le suivi. Nommez ce nouveau contact clairement. Décidez aussi qui répond quand un client appelle encore l'ancien numéro."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Liste fictive de départ, trois lignes du tableau ; les clients à préparer en couleur.",
+    "legende": "Données fictives : les clients se préparent avant le jour du départ.",
+    "lignes": [
+      ["Banque", "À faire"],
+      ["Ligne mobile", "À faire"],
+      ["Clients", "À préparer"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Au départ d'un salarié, les accès, les licences et les clients suivis",
+    "resume_court": "Une liste réunit les accès à fermer, les licences à arrêter, le matériel à rendre et les clients à confier.",
+    "ce_que_ca_change": "Vous voyez quels accès, licences et lignes restent ouverts après un départ, et à qui chaque client doit désormais écrire.",
+    "situation_depart": "Un salarié quitte l'entreprise un vendredi. Des mois plus tard, vous découvrez que sa messagerie, ses accès au logiciel de facturation et à la banque en ligne sont restés ouverts, et qu'une licence logicielle à son nom reste prélevée.",
+    "moyen": "Dès la date de départ saisie, une liste est composée à partir des comptes, matériels et clients notés au nom de la personne. Chaque ligne reçoit une date et un responsable, puis attend sa confirmation avant d'être close.",
+    "etapes": [
+      "Vous saisissez la date du départ",
+      "La liste est préparée avec vos relevés d'accès",
+      "L'équipe fait chaque retrait puis le confirme",
+      "Vous contrôlez les lignes encore ouvertes"
+    ],
+    "validation_humaine": "Un responsable confirme chaque retrait, et vous contrôlez les lignes encore ouvertes.",
+    "formation_associee": "Votre équipe apprend à clore un départ, ligne par ligne.",
+    "ligne_des_comptes": "Licences, lignes de téléphone, pertes exceptionnelles",
+    "tache": "Fermer les accès, arrêter les licences et transmettre les clients au départ d'un salarié."
+  },
+  "a_verifier_droit": null
+}

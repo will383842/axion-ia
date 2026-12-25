@@ -1,0 +1,108 @@
+{
+  "id": "IS-07",
+  "requete_principale": "accès d'un nouveau salarié",
+  "titre_question": "Comment préparer les accès d'un nouveau salarié avec l'IA ?",
+  "meta_description": "Préparer les accès d'un nouveau salarié avec l'IA : matériel, comptes, droits à valider et rappels. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut suivre la préparation des accès d'un nouveau salarié : matériel demandé, comptes à créer, droits selon le poste et rappels aux responsables. Axion-IA.com met en place ce suivi avec les TPE et les PME ; un responsable valide les droits.",
+  "definition": "Les accès d'un nouveau salarié sont les comptes, mots de passe et droits sur les dossiers et logiciels dont il a besoin pour travailler à son poste.",
+  "intertitres": {
+    "gain": "Une arrivée préparée, tâche par tâche",
+    "demonstration": "À une semaine de l'arrivée de Léa",
+    "situation": "Chacun pense que l'autre s'en occupe",
+    "moyen": "De l'arrivée annoncée aux rappels",
+    "conditions": "Ce que la liste ne voit pas",
+    "validation": "Qui accorde les droits ?",
+    "questions": "Vos questions sur la préparation d'un poste"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA prépare la liste selon le poste, envoie les demandes et les rappels, et signale les tâches encore bloquées.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027 : Léa, assistante commerciale, arrive le lundi 15 mars.",
+      "Modèle du poste : ordinateur, adresse e-mail, dossiers commerciaux, logiciel de devis.",
+      "Nadia valide les droits pour le 9 ; Marc, qui a demandé l'ordinateur, finit matériel et comptes pour le 11 ; Julie remet les mots de passe le 15."
+    ],
+    "traitement": [
+      "Aucun compte n'est créé avant la validation des droits.",
+      "Une tâche non cochée déclenche un rappel à son responsable."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : préparation du poste de Léa au 8 mars",
+      "colonnes": ["Tâche", "Responsable", "Pour le", "État"],
+      "lignes": [
+        ["Droits du poste", "Nadia", "9 mars", "À valider"],
+        ["Comptes et e-mail", "Marc", "11 mars", "En attente"],
+        ["Ordinateur", "Marc", "11 mars", "Demandé"],
+        ["Mots de passe", "Julie", "15 mars", "À remettre"]
+      ]
+    },
+    "lecture": "La validation de Nadia commande la suite : sans elle, les comptes restent en attente. L'ordinateur est déjà demandé. Les mots de passe seront remis en main propre."
+  },
+  "prerequis": [
+    "Un modèle de droits par poste, relu par le responsable concerné.",
+    "La date d'arrivée et le poste communiqués assez tôt à l'équipe.",
+    "Un nom pour chaque tâche, en interne ou chez votre prestataire."
+  ],
+  "limites": [
+    "Un matériel en rupture chez le fournisseur reste absent, même si la demande est partie tôt.",
+    "Un accès oublié dans le modèle du poste sera oublié à chaque arrivée tant qu'il manque.",
+    "Une case cochée par habitude ne prouve pas que le compte fonctionne : faites un essai."
+  ],
+  "questions_longues": [
+    {
+      "question": "La liste d'arrivée sert-elle si nous embauchons rarement ?",
+      "reponse": "Oui, une liste d'arrivée sert aussi quand les embauches sont rares, car personne ne se souvient précisément de la précédente. Elle garde les tâches, les noms et l'ordre à suivre. Relisez-la à chaque nouvelle arrivée : les logiciels et les personnes ont pu changer entre-temps."
+    },
+    {
+      "question": "Qui prépare l'ordinateur quand nous n'avons pas d'informaticien ?",
+      "reponse": "Sans informaticien, l'ordinateur est préparé par la personne que vous désignez, en interne ou chez votre prestataire. La liste inscrit son nom et la date attendue. Envoyez la demande assez tôt, et prévoyez un poste de prêt au cas où la livraison prendrait du retard."
+    },
+    {
+      "question": "L'IA crée-t-elle elle-même les comptes et les mots de passe ?",
+      "reponse": "Non, l'IA ne crée ni comptes ni mots de passe : elle suit les tâches et relance les personnes désignées. La création reste faite par votre équipe, après validation des droits. Les mots de passe sont remis en main propre et ne figurent pas dans la liste."
+    },
+    {
+      "question": "Faut-il donner les mêmes droits à tous les postes ?",
+      "reponse": "Non, les droits se règlent poste par poste, selon ce que la personne doit réellement consulter ou modifier. Partez d'un modèle limité, que le responsable complète au besoin. Un stagiaire ou un intérimaire peut avoir un modèle plus restreint, avec une date prévue pour revoir ses accès."
+    },
+    {
+      "question": "Que faire si la date d'arrivée change ?",
+      "reponse": "Si la date d'arrivée change, modifiez-la dans la liste : les échéances et les rappels sont recalculés à partir d'elle. Vérifiez tout de même les demandes déjà parties, comme une commande de matériel ou une licence de logiciel. Prévenez aussi les personnes concernées pour éviter un accueil le mauvais jour."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : droits à valider, en couleur, comptes en attente, ordinateur demandé.",
+    "legende": "Données fictives : la validation des droits passe d'abord.",
+    "lignes": [
+      ["Droits du poste", "À valider"],
+      ["Comptes", "En attente"],
+      ["Ordinateur", "Demandé"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Matériel et accès à préparer avant l'arrivée d'un nouveau salarié",
+    "resume_court": "Ordinateur, comptes et droits sont listés dès l'arrivée annoncée, avec un responsable par tâche et les points encore ouverts.",
+    "ce_que_ca_change": "Vous voyez avant le jour d'arrivée ce qui manque encore et qui doit agir. Les demandes ne reposent plus sur la mémoire d'une seule personne.",
+    "situation_depart": "Le lundi de son arrivée, la nouvelle recrue attend un ordinateur, une adresse e-mail, puis l'accès aux dossiers. Trois personnes sont sollicitées, chacune pensant qu'une autre s'en était occupée. En attendant, elle lit des documents sur un coin de table.",
+    "moyen": "Quand l'arrivée est confirmée, la liste du poste est créée. Chaque tâche reçoit un responsable et une date ; les demandes partent, puis les rappels. Les comptes attendent que les droits du poste soient validés.",
+    "etapes": [
+      "Vous fixez les outils et droits de chaque poste",
+      "La liste d'arrivée est réglée avec vous",
+      "Le responsable valide les droits avant toute création",
+      "Chaque personne concernée prépare et coche sa part"
+    ],
+    "validation_humaine": "Un responsable valide les droits à donner avant la création des comptes.",
+    "formation_associee": "Votre équipe apprend à préparer le poste et les accès d'une arrivée."
+  },
+  "a_verifier_droit": null
+}

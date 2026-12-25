@@ -1,0 +1,111 @@
+{
+  "id": "PI-29",
+  "requete_principale": "conflits d'un planning de chantiers",
+  "titre_question": "L'IA peut-elle repérer les conflits d'un planning de chantiers ?",
+  "meta_description": "Repérer les conflits d'un planning de chantiers avec l'IA : équipes, matériel et absences croisés avant le départ. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut repérer les conflits d'un planning de chantiers en croisant équipes, horaires et matériel, puis proposer des réaffectations. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; le responsable choisit la solution avant que l'équipe soit prévenue.",
+  "definition": "Les conflits d'un planning de chantiers sont les situations où une personne, une équipe ou un matériel manque, ou se trouve attendu à deux endroits au même moment.",
+  "intertitres": {
+    "gain": "Voir le conflit de planning dès la veille",
+    "demonstration": "Une nacelle, une absence, trois chantiers",
+    "situation": "La soirée passée à rappeler chacun",
+    "moyen": "Des chantiers notés aux propositions",
+    "conditions": "Les imprévus que l'agenda ignore",
+    "validation": "Qui choisit entre deux chantiers ?",
+    "questions": "Vos questions sur le planning des équipes"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA croise les équipes, les horaires et le matériel notés, signale chaque conflit et propose une solution parmi les disponibilités connues.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027 : préparation du mardi 9 mars.",
+      "Toiture Durand : équipe de Marc, 8 h à 12 h, avec la nacelle.",
+      "Façade Petit : équipe de Nina, 10 h à 16 h, même nacelle, une heure de transfert.",
+      "Carrelage Morel : Yanis, toute la journée, noté absent mardi.",
+      "Hugo, carreleur, est libre mardi matin."
+    ],
+    "traitement": [
+      "Même matériel aux mêmes heures : conflit ; le premier chantier le garde.",
+      "Personne attendue mais notée absente : conflit.",
+      "Proposer seulement des personnes et des heures notées libres, transfert compris."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : planning du mardi 9 mars à arbitrer",
+      "colonnes": ["Chantier", "Équipe", "Conflit", "Proposition"],
+      "lignes": [
+        ["Durand", "Marc", "Nacelle, 10 h à 12 h", "Inchangé"],
+        ["Petit", "Nina", "Nacelle, 10 h à 12 h", "Dès 13 h"],
+        ["Morel", "Yanis", "Absence", "Hugo matin"]
+      ]
+    },
+    "lecture": "Nina aurait la nacelle à 13 heures et Hugo prendrait la matinée chez Morel. La fin du chantier Petit et l'après-midi chez Morel restent à régler avec les clients."
+  },
+  "prerequis": [
+    "Les chantiers saisis avec leurs heures et leur matériel.",
+    "Les absences notées dès qu'elles sont connues.",
+    "Les savoir-faire de chacun indiqués dans la liste d'équipe."
+  ],
+  "limites": [
+    "Un chantier qui déborde sans que personne le signale fait paraître libre une équipe encore occupée.",
+    "La proposition ignore les accès difficiles ou les préférences d'un client si rien n'est noté.",
+    "Une panne découverte le matin même oblige à revoir le planning à la main, puis à prévenir."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment l'IA choisit-elle la personne proposée en remplacement ?",
+      "reponse": "L'IA choisit parmi les personnes notées libres à ces heures et possédant le savoir-faire demandé. Elle ne devine pas une compétence absente de la liste. Quand plusieurs personnes conviennent, elle les présente, et le responsable retient celle qui lui semble la mieux placée."
+    },
+    {
+      "question": "Les trajets entre chantiers entrent-ils dans le calcul ?",
+      "reponse": "Les trajets entre chantiers peuvent entrer dans le calcul si les adresses sont saisies. La proposition évite alors d'enchaîner deux lieux trop éloignés pour le créneau prévu. La circulation et le chargement restent incertains : prévoyez une marge, que vous réglez selon votre secteur."
+    },
+    {
+      "question": "Que fait-on quand aucune solution ne tient ?",
+      "reponse": "Quand aucune solution ne tient, le conflit reste affiché comme non résolu, avec ce qui manque : personne, matériel ou créneau. Le responsable peut alors reporter un chantier, louer un équipement ou appeler le client. L'outil ne force pas une affectation impossible."
+    },
+    {
+      "question": "Comment l'équipe apprend-elle que son programme change ?",
+      "reponse": "L'équipe apprend le changement par un message envoyé après le choix du responsable, avec le nouveau lieu, l'heure et le matériel. Demandez une réponse courte pour savoir qui a lu. Sans réponse, un appel reste le moyen le plus sûr avant le départ."
+    },
+    {
+      "question": "Faut-il abandonner le tableau blanc du dépôt ?",
+      "reponse": "Le tableau blanc du dépôt peut rester pour l'affichage, à condition qu'une seule source fasse foi. Choisissez l'agenda partagé comme référence et recopiez-le au mur chaque soir. Deux plannings modifiés chacun de leur côté recréent les conflits que vous voulez repérer."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois propositions fictives de planning ; la façade Petit, décalée à 13 heures, est mise en couleur.",
+    "legende": "Données fictives : la nacelle passe d'une équipe à l'autre.",
+    "lignes": [
+      ["Durand", "Inchangé"],
+      ["Petit", "Dès 13 h"],
+      ["Morel", "Hugo matin"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Équipes, chantiers et matériel sur un même planning",
+    "resume_court": "Un agenda commun met en regard équipes, chantiers et matériel, signale les conflits et propose des réaffectations.",
+    "ce_que_ca_change": "Un matériel demandé deux fois ou une absence apparaît la veille, quand un client peut encore être prévenu à temps. Vous choisissez entre des options écrites, sans tout reconstruire de tête.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Un chantier prend du retard, un autre est avancé, un carreleur annonce son absence. La nacelle est attendue à deux adresses différentes. Vous passez la soirée au téléphone pour rappeler chacun, avec un planning en papier déjà couvert de ratures.",
+    "moyen": "Chantiers, équipes et matériel sont saisis dans un agenda commun. Quand deux besoins se croisent ou qu'une personne manque, le conflit est signalé avec des propositions tirées des disponibilités notées, que le responsable peut retenir ou écarter.",
+    "etapes": [
+      "Vous listez équipes, chantiers et matériel",
+      "L'agenda commun est mis en place",
+      "Le responsable choisit la réaffectation",
+      "Chaque équipe reçoit son nouveau programme"
+    ],
+    "validation_humaine": "Le responsable choisit la solution parmi les propositions ou en décide une autre, puis fait prévenir l'équipe.",
+    "formation_associee": "Votre équipe apprend à choisir une réaffectation."
+  },
+  "a_verifier_droit": null
+}

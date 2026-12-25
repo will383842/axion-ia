@@ -20,6 +20,7 @@
 //   - Mount AdminSessionExpiryWarning (mitigation §3.6 — heartbeat 5min).
 // V1 visuel intact ; les ajouts sont passifs jusqu'à la PR 5/6.
 
+import { compterMenu } from "@/features/console-contenus/compteurs";
 import { compterCollaborateursAValider } from "@/server/admin/collaborateurs-nav-counts";
 import { compterDemandesNav } from "@/server/admin/demandes-nav-counts";
 import {
@@ -141,6 +142,8 @@ import { peutConsulter } from "@/server/auth/habilitations";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { prefixeAdminAttendu, segmentConsole } from "@/lib/prefixe-admin";
 import { metadataConsole } from "@/lib/titre-console";
+// H7 L2 : la console charge la feuille complète, en plus de `public.css` du layout `[locale]`.
+import "@/app/globals.css";
 import "@/app/admin.css";
 import "@/app/print.css";
 
@@ -376,6 +379,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   let staleJobOffersCount = 0;
   // Pastille « Rendez-vous » — seulement pour qui peut voir les appels.
   let rendezVousAFaireCount = 0;
+  // Pastille « Générateur de contenus » : nombre à relire (compteur existant, mis en cache 30 s).
+  let contenusARelireCount = 0;
   // Pastilles du groupe « Apporteurs d'affaires » (fail-soft interne → 0).
   let apporteursCounts: ApporteursNavCounts = APPORTEURS_NAV_VIDES;
   // Pastilles du groupe « Formateurs freelance » (lot F) : rien n'est lu groupe éteint.
@@ -410,6 +415,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       avisNavCounts,
       collaborateursNavAValider,
       demandesNavARappeler,
+      contenusARelire,
     ] = await Promise.all([
       getFailedJobsCount().catch(() => 0),
       prisma.contentGenConfig
@@ -437,6 +443,9 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       compterAvisAValider().catch(() => AVIS_A_VALIDER_VIDES),
       compterCollaborateursAValider().catch(() => 0),
       compterDemandesNav(new Date()).catch(() => ({ maintenant: 0, nonRecontactes: 0 })),
+      compterMenu()
+        .then((c) => c.aRelire)
+        .catch(() => 0),
     ]);
 
     failedJobsCount = failedCount;
@@ -451,6 +460,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     avisCounts = avisNavCounts;
     collaborateursAValider = collaborateursNavAValider;
     demandesARappeler = demandesNavARappeler;
+    contenusARelireCount = contenusARelire;
 
     // Build notification items from DB anomaly alerts.
     for (const row of anomalyRows) {
@@ -498,7 +508,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       notificationItems.push({
         id: "failed_jobs",
         title: `${failedJobsCount} job${failedJobsCount > 1 ? "s" : ""} en échec`,
-        href: `${adminBase}/content-gen/jobs`,
+        href: `${adminBase}/content-gen/jobs?echecs=recents`,
         severity: "destructive",
         createdAt: new Date().toISOString(),
       });
@@ -614,6 +624,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             qualiopiCounts={qualiopiCounts}
             staleJobOffersCount={staleJobOffersCount}
             rendezVousAFaireCount={rendezVousAFaireCount}
+            contenusARelireCount={contenusARelireCount}
             apporteursCounts={apporteursCounts}
             formateursCounts={formateursCounts}
             avisCounts={avisCounts}

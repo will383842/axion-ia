@@ -11,6 +11,7 @@
 // part nulle part a la même tête qu'un appel qui marche.
 // Gardé par `lib/__tests__/le-worker-initialise-sentry.spec.ts`.
 import { initialiserSentryWorker } from "./lib/sentry-worker-init";
+import { demarrerTraceMemoire } from "./lib/trace-memoire";
 
 import { startEmailWorker } from "./workers/email-worker";
 import { startRetentionPurgeWorker } from "./workers/retention-purge-worker";
@@ -25,6 +26,7 @@ import {
   startAlertesClientsCronsWorker,
   rattraperRecapSiManque,
 } from "./workers/alertes-clients-crons-worker";
+import { remplirCiblesAuDemarrage } from "@/server/content-gen/keywords-cibles";
 import { startContentGenWorker } from "./workers/content-gen-worker";
 import { startOrchestratorWorker } from "./workers/content-orchestrator-worker";
 import { startQualityImproverWorker } from "./workers/content-quality-improver-worker";
@@ -65,9 +67,8 @@ import { startSiteRouteAnomalyDetectorWorker } from "./workers/site-route-anomal
 // Onglet « Toutes les URLs » 2026-06-08 — découverte « vivante » + trafic GSC
 import { startSiteRouteDiscoveryWorker } from "./workers/site-route-discovery-worker";
 import { startSiteRouteGscWorker } from "./workers/site-route-gsc-worker";
-// Sprint v7 Phase 9 + Phase 13 — workers env-gated (throw si flag !=true).
+// Sprint v7 Phase 13 — worker env-gated (throw si flag !=true).
 // Démarrent uniquement si l'opérateur active explicitement le flag Coolify.
-import { startGscHcuMonitorWorker } from "./workers/gsc-hcu-monitor-worker";
 import { startContentRefreshWorker } from "./workers/content-refresh-worker";
 // Qualiopi — Formation Engine T4 (génération IA pédagogique).
 import { startFormationEngineWorker } from "./workers/qualiopi-formation-engine-worker";
@@ -81,6 +82,7 @@ import { startChatbotIngestWorker } from "./workers/chatbot-ingest-worker";
 // Chantier visio (PR 4) — balayage du dossier client (sous DOSSIER_BALAYAGE_ENABLED) et de l'enregistreur (toujours).
 import { startVisioBalayageWorker } from "./workers/visio-balayage-worker";
 import { startAvisWorker } from "./workers/avis-worker";
+import { startCasConcretsVaguesWorker } from "./workers/cas-concrets-vagues-worker";
 import { startPagesCollaborateursWorker } from "./workers/content-pages-collaborateurs-worker";
 import { startSeoPilotageWorker } from "./workers/seo-pilotage-worker";
 import { startChaineSuiviWorker } from "./workers/content-suivi-worker";
@@ -96,6 +98,7 @@ import { startVisioWorker } from "./workers/visio-worker";
 import { startOpcoSiroImportWorker } from "./workers/opco-siro-import-worker";
 import { bootRepeatableJobs } from "./queues";
 import { isBullmqDisabled } from "./connection";
+import { publierReleveInterrupteurs } from "@/server/seo-pilotage/interrupteurs/releve";
 import { ligneJournalCleIndexNow } from "@/lib/indexnow-empreinte";
 
 /** Durée max du drain à l'arrêt (≥ durée réelle d'un job de génération). */
@@ -106,6 +109,10 @@ async function main() {
     console.warn("→ Axion-IA · BULLMQ_DISABLED=true, worker process aborting (intentional).");
     process.exit(0);
   }
+
+  // Trace de redémarrage (mémoire, verdict du précédent arrêt) : avant le lancement des workers,
+  // inerte si WORKER_TRACE_DISABLED=true, jamais bloquante (cf. lib/trace-memoire.ts).
+  const trace = demarrerTraceMemoire();
 
   // AVANT tout démarrage de worker : une erreur levée pendant le boot, avant
   // l'initialisation, ne serait capturée par personne. Placé après la sortie
@@ -120,6 +127,10 @@ async function main() {
   // Diagnostic de la clé IndexNow (P-bing-1) : empreinte seulement, jamais la clé. Comparée par le
   // workflow `diagnostic-cle-indexnow.yml` à celle du secret GitHub et du fichier statique.
   console.log(ligneJournalCleIndexNow(process.env));
+
+  // État des interrupteurs SEO vu par CE conteneur, pour la console (Visibilité, onglet Santé) :
+  // allumé / éteint seulement, jamais une valeur. Non attendu : une panne Redis ne bloque rien.
+  void publierReleveInterrupteurs();
 
   const workers = [
     startEmailWorker(),
@@ -207,7 +218,6 @@ async function main() {
     // Sprint v7 Phase 9 + Phase 13 — workers env-gated.
     // Conditionnal spread : si flag !=true, le worker throw au start. On évite
     // le throw en n'appelant le constructeur que si le flag est true.
-    ...(process.env.GSC_HCU_MONITOR_ENABLED === "true" ? [startGscHcuMonitorWorker()] : []),
     ...(process.env.CONTENT_REFRESH_ENABLED === "true" ? [startContentRefreshWorker()] : []),
     // Qualiopi Formation Engine T4 — génération IA pédagogique (toujours actif).
     startFormationEngineWorker(),
@@ -229,6 +239,8 @@ async function main() {
     // défaut : sans interrupteur `avis.demandes.*` allumé (et date `depuis`), le passage ne crée ni
     // n'envoie rien ; table absente (worker plus récent que la migration) ⇒ journal, aucun envoi.
     startAvisWorker(),
+    // Cas concrets : horloge de l'ouverture automatique des vagues (arrêtée tant que la console ne dit rien).
+    startCasConcretsVaguesWorker(),
     // Pages des collaborateurs (RED-1b) — TOUJOURS démarré, ÉTEINT par défaut : sans
     // `equipe.redaction_auto` la tâche ne lit rien et n'appelle rien.
     startPagesCollaborateursWorker(),
@@ -244,9 +256,80 @@ async function main() {
         return l === null ? null : l.map(({ cle, ...r }) => ({ page: cle, ...r }));
       },
       {
+        // P-bing-5 : lectures du relevé Bing quotidien (importées paresseusement ; éteint par `BING_RELEVE_ENABLED`).
+        lecturesBingJour: {
+          quota: async () =>
+            (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetQuota(),
+          statsExploration: async () =>
+            (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetCrawlStats(),
+          erreursExploration: async () =>
+            (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetCrawlIssues(),
+          plans: async () =>
+            (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetFeeds(),
+          trafic: async () =>
+            (
+              await import("@/server/content-gen/seo/bing-wmt-client")
+            ).bingWmtGetRankAndTrafficStats(),
+          infoUrl: async (u) =>
+            (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetUrlInfo(u),
+          // P-bing-5 : relevé élargi, éteint par `BING_RELEVE_ELARGI_ENABLED` (lu dans la tâche).
+          elargi: async (pages) =>
+            (await import("@/server/seo-pilotage/bing/brancher-elargi")).brancherBingElargi(pages),
+          // P-bing-6 : éteint par `BING_MEDECIN_ENABLED` (lu dans la tâche).
+          medecin: async () =>
+            (await import("@/server/seo-pilotage/bing/brancher-elargi")).brancherBingMedecin(),
+        },
         // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
-        mesureEffets: async (d) =>
-          (await import("@/server/seo-pilotage/actions/mesure-tache")).tacheMesureEffets(d),
+        // P-mesure-8 : la mesure des PR de code SEO suit, dans le même passage ; éteinte par
+        // `SEO_MESURE_PR_ENABLED`, et son échec ne touche pas la mesure des modifications.
+        mesureEffets: async (d) => {
+          const issue = await (
+            await import("@/server/seo-pilotage/actions/mesure-tache")
+          ).tacheMesureEffets(d);
+          try {
+            await (await import("@/server/seo-pilotage/mesure-pr/tache")).tacheMesurePr(d);
+          } catch {
+            console.warn("[seo-pilotage-worker] mesure-pr en échec");
+          }
+          // K10-auto : corrections automatiques du jour, éteintes sans SEO_CORRECTIONS_AUTO_ENABLED.
+          try {
+            const { tacheCorrectionsAuto } =
+              await import("@/server/seo-pilotage/corrections-auto/tache");
+            const c = await tacheCorrectionsAuto(d);
+            if (c.issue === "fait")
+              console.warn(
+                `[seo-pilotage] corrections-auto : ${c.retirees} retrait(s), ${c.remises} remise(s)`,
+              );
+          } catch {
+            console.warn("[seo-pilotage-worker] corrections-auto en échec");
+          }
+          return issue;
+        },
+        // F158 : volumes de recherche (étape de `bing-releve`), éteints par `BING_VOLUMES_ENABLED`.
+        volumesMotsCles: async ({ prisma }) => {
+          const [{ tacheVolumesMotsCles }, bing] = await Promise.all([
+            import("@/server/seo-pilotage/volumes-mots-cles/tache"),
+            import("@/server/content-gen/seo/bing-wmt-client"),
+          ]);
+          const r = await tacheVolumesMotsCles({
+            prisma,
+            lireKw: bing.bingWmtGetKeywordStats,
+            lireRequetesBing: async () => {
+              const l = await bing.bingWmtGetQueryStats();
+              return l === null ? null : l.map((x) => ({ cle: x.cle, impressions: x.impressions }));
+            },
+            pause: (ms) => new Promise((ok) => setTimeout(ok, ms)),
+            horloge: () => new Date(),
+          });
+          // Des nombres et des motifs fixes seulement.
+          if (r.issue === "fait") {
+            console.log(
+              `[seo-pilotage-worker] volumes-mots-cles : ${r.mesures} mesure(s), ${r.restants} restant(s), arrêt ${r.arret}`,
+            );
+            return { issue: "fait" };
+          }
+          return r;
+        },
         // R9 : maillage par lots tournants de 300 pages (plan complet, page lue avec son statut réel,
         // état dans ContentGenConfig), importé paresseusement. Éteint par `LIENS_PILOTAGE_ENABLED`.
         liensRotation: {
@@ -315,10 +398,15 @@ async function main() {
     startOpcoSiroImportWorker(),
   ];
 
+  trace.observerWorkers(workers);
+
   await bootRepeatableJobs();
   // Alertes clients — conteneur arrêté à 7 h 30 : on envoie le récap du jour maintenant (le jobId
   // de l'e-mail interdit tout doublon). En arrière-plan : ne retarde ni ne fait échouer le boot.
   void rattraperRecapSiManque();
+  // SUJ-S1 — colonnes cible des mots-clés : passage borné et rejouable au démarrage, ÉTEINT par
+  // défaut (`SUJETS_CIBLES_ENABLED="true"`). En arrière-plan : un échec ne gêne pas le démarrage.
+  void remplirCiblesAuDemarrage();
   // INT-T02 — même verrou : drapeau fermé, aucune file `partners-sync` n'est créée.
   if (canalPartnersOuvert()) await programmerRelaisPartners();
 
@@ -330,6 +418,7 @@ async function main() {
   // jusqu'à 10 min. ⚠️ Le délai d'arrêt du conteneur worker dans Coolify doit être AU MOINS
   // égal (≥ 10 min), sinon Docker tue le processus avant la fin du drain.
   const shutdown = async (signal: string) => {
+    trace.signalerArret(signal);
     console.log(`\n[worker] ${signal} received, draining (10 min max)…`);
     const drainTimeout = new Promise<void>((resolve) => setTimeout(resolve, DRAIN_TIMEOUT_MS));
     const drainAll = Promise.all(workers.map((w) => w.close()));

@@ -53,11 +53,11 @@ export const CORTE_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les structures liées à l'Université de Corse ?",
-      a: "Oui, nous accompagnons les structures en lien avec l'Université de Corse Pasquale Paoli : start-ups spin-off, labos, associations étudiantes et prestataires locaux. Diagnostic IA adapté à l'écosystème recherche et formation.",
+      a: "Oui, nous accompagnons les structures en lien avec l'Université de Corse Pasquale Paoli : start-ups spin-off, labos, associations étudiantes et prestataires locaux. Audit IA adapté à l'écosystème recherche et formation.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Corte  ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME cortenaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME cortenaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré.",
     },
     {
       q: "Quels services IA pour les acteurs touristiques de Corte ?",

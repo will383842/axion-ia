@@ -4,6 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const etat = vi.hoisted(() => ({ publie: false }));
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_id: string, meta: unknown) => meta,
+}));
+
 vi.mock("@/content/recrutement/commission-publique", () => ({
   get COMMISSIONS_PUBLIQUES_AFFICHEES() {
     return etat.publie;

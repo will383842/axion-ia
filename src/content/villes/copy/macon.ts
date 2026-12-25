@@ -9,9 +9,9 @@ export const MACON_COPY: VilleCopy = {
   pitchEn:
     "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Mâcon — domaines viticoles du Mâconnais, négoce de vins, agroalimentaire, commerce le long de la Saône. Nous concevons des automatisations sobres et durables, sans dépendance à un éditeur.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Mâcon, porte sud de la Bourgogne adossée au vignoble Mâconnais (Pouilly-Fuissé) et à la Saône. Nous intervenons sur site auprès des domaines viticoles, du négoce de vins, de l'agroalimentaire et du commerce de centre-ville pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni enfermement technologique ; les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Mâcon, porte sud de la Bourgogne adossée au vignoble Mâconnais (Pouilly-Fuissé) et à la Saône. Nous intervenons sur site auprès des domaines viticoles, du négoce de vins, de l'agroalimentaire et du commerce de centre-ville pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans frais cachés ni enfermement technologique.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Mâcon, porte sud de la Bourgogne adossée au vignoble Mâconnais (Pouilly-Fuissé) et à la Saône. Nous intervenons sur site auprès des domaines viticoles, du négoce de vins, de l'agroalimentaire et du commerce de centre-ville pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni enfermement technologique ; les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Mâcon, porte sud de la Bourgogne adossée au vignoble Mâconnais (Pouilly-Fuissé) et à la Saône. Nous intervenons sur site auprès des domaines viticoles, du négoce de vins, de l'agroalimentaire et du commerce de centre-ville pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans frais cachés ni enfermement technologique.",
   seoHook: "vins du Mâconnais & agroalimentaire",
   ecosystemFr:
     "Mâcon vit au rythme du vignoble Mâconnais et de ses AOP prestigieuses comme le Pouilly-Fuissé, structuré autour de caves coopératives et de maisons de négoce qui exportent dans le monde entier. La Saône irrigue une logistique fluviale et un tissu agroalimentaire actif, tandis que le commerce et les services portent l'économie d'une ville chère à Lamartine. Pour ces TPE et PME, l'IA bien dosée fluidifie la gestion commerciale, le suivi des stocks et la relation client sans alourdir des structures déjà sobres.",
@@ -136,7 +136,7 @@ export const MACON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sites et plateformes hébergés dans l'Union européenne, conformes RGPD, sans verrou éditeur ni abonnement caché : code, contenus et briques IA restent votre propriété et restent portables vers tout prestataire ou repris en interne. Devis clair à partir de 24-48 h selon la complexité, kick-off en présentiel à Mâcon ou dans le bassin, et formation de vos équipes à l'autonomie complète avant notre départ. UX/UI, mobile, e-commerce multi-CMS et IA sont réalisés en interne, sans sous-traitance opaque.",
+          "Sites et plateformes hébergés dans l'Union européenne, conformes RGPD, sans verrou éditeur ni frais cachés : code, contenus et briques IA restent votre propriété et restent portables vers tout prestataire ou repris en interne. Devis clair à partir de 24-48 h selon la complexité, kick-off en présentiel à Mâcon ou dans le bassin, et formation de vos équipes à l'autonomie complète avant notre départ. UX/UI, mobile, e-commerce multi-CMS et IA sont réalisés en interne, sans sous-traitance opaque.",
       },
       en: {
         hero: "In Mâcon, Axion-IA.com builds AI-augmented websites and SaaS platforms for the area's real economy: the Mâconnais wine export trade (Pouilly-Fuissé, Saint-Véran, Viré-Clessé, Mâcon-Villages appellations and cooperatives such as Cave de Lugny), the heavyweight food industry — Eckes-Granini/Joker and its juice plant, Régilait in Saint-Martin-Belle-Roche — and the freight logistics clustered at the A6/A40/A406 crossroads. UX/UI, mobile, multi-CMS e-commerce and AI (RAG chatbot, semantic search, multilingual product-sheet generation) are built bespoke, hosted in the European Union and GDPR-compliant, with no vendor lock-in. Quotes from 24-48 h depending on complexity.",
@@ -222,7 +222,7 @@ export const MACON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sites and platforms hosted in the European Union, GDPR-compliant, with no vendor lock-in or hidden subscription: code, content and AI blocks remain your property and stay portable to any provider or taken back in-house. Clear quote from 24-48 h depending on complexity, in-person kick-off in Mâcon or the surrounding area, and training of your teams to full autonomy before we leave. UX/UI, mobile, multi-CMS e-commerce and AI are delivered in-house, with no opaque subcontracting.",
+          "Sites and platforms hosted in the European Union, GDPR-compliant, with no vendor lock-in or hidden fees: code, content and AI blocks remain your property and stay portable to any provider or taken back in-house. Clear quote from 24-48 h depending on complexity, in-person kick-off in Mâcon or the surrounding area, and training of your teams to full autonomy before we leave. UX/UI, mobile, multi-CMS e-commerce and AI are delivered in-house, with no opaque subcontracting.",
       },
     },
   },
@@ -242,7 +242,7 @@ export const MACON_COPY: VilleCopy = {
     },
     {
       q: "Vos tarifs sont-ils annoncés à l'avance ?",
-      a: "Oui. Axion-IA.com publie une grille tarifaire claire, sans devis opaque ni abonnement caché. Vous connaissez le coût d'un audit ou d'une intervention à Mâcon avant de vous engager.",
+      a: "Oui. Axion-IA.com publie une grille tarifaire claire, sans devis opaque ni frais cachés. Vous connaissez le coût d'un audit ou d'une intervention à Mâcon avant de vous engager.",
     },
     {
       q: "Mes données restent-elles protégées et conformes au RGPD ?",

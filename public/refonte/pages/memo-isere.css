@@ -1,0 +1,536 @@
+/*
+ * « Le Mémo de l'Isère » v2027 (`/fr/memo-isere`) : « la coupure de presse ». Fichier STATIQUE, écrit dans le HTML
+ * seulement quand le nouveau corps est rendu. Toutes les règles sont sous `.p27`. Aucun hex, aucun rgba : jetons de
+ * globals.css. Téléphone et ordinateur sont deux compositions (ordre des blocs du premier écran, colonnes).
+ * Texte courant ≥ 16 px, cibles tactiles ≥ 44 px, dessin à dimensions réservées (CLS 0).
+ */
+
+/* 1. Premier écran */
+.p27 .mi-hero {
+  overflow: clip;
+  padding-block: var(--s-1) var(--s-3);
+  background:
+    radial-gradient(
+      circle at 100% 100%,
+      color-mix(in srgb, var(--color-pep-peche) 70%, transparent),
+      transparent 55%
+    ),
+    var(--color-bg);
+}
+.p27 .mi-hero-g {
+  display: grid;
+  gap: var(--s-1);
+}
+.p27 .mi-hero-t,
+.p27 .mi-hero-a {
+  min-width: 0;
+}
+.p27 .mi-kick {
+  display: inline-block;
+  margin: var(--s-1) 0;
+  padding: 0.4rem 0.9rem;
+  border: 2px dashed var(--color-terracotta);
+  border-radius: 10px;
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  line-height: 1.3;
+  transform: rotate(-1.5deg);
+}
+.p27 .mi-hero .p27-h--1 {
+  margin: 0;
+  font-size: clamp(2rem, 0.9rem + 5vw, 4.25rem);
+}
+.p27 .mi-hero-fig {
+  margin: 0;
+}
+.p27 .mi-ill {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: clamp(11.5rem, 30svh, 17rem);
+  margin-inline: auto;
+}
+.p27 .mi-lead {
+  margin: 0 0 var(--s-1);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  color: var(--color-fg-muted);
+}
+.p27 .mi-cta {
+  width: 100%;
+  min-height: 3.5rem;
+  margin: 0;
+  line-height: 1.2;
+}
+.p27 .mi-hero .p27-micro {
+  text-align: center;
+}
+@media (min-width: 768px) {
+  .p27 .mi-hero {
+    padding-block: var(--s-2) var(--s-6);
+  }
+  .p27 .mi-hero-g {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "t fig" "a fig";
+    column-gap: var(--s-6);
+    align-items: center;
+  }
+  .p27 .mi-hero-t {
+    grid-area: t;
+    align-self: end;
+  }
+  .p27 .mi-hero-a {
+    grid-area: a;
+    align-self: start;
+    margin-top: var(--s-2);
+  }
+  .p27 .mi-hero-fig {
+    grid-area: fig;
+  }
+  .p27 .mi-ill {
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+  }
+  .p27 .mi-lead {
+    font-size: 1.5rem;
+  }
+  .p27 .mi-cta {
+    width: auto;
+  }
+  .p27 .mi-hero .p27-micro {
+    text-align: left;
+  }
+}
+
+/* Papier déchiré */
+.p27 .mi-dechirure {
+  display: block;
+  width: 100%;
+  height: clamp(0.9rem, 2vw, 1.75rem);
+}
+.p27 .mi-dechirure--ivoire {
+  fill: var(--color-bg);
+}
+
+/* 2. Comment ça marche : la page de journal */
+.p27 .mi-comment {
+  padding-bottom: var(--sec-v);
+  background: var(--color-paper);
+}
+.p27 .mi-comment .p27-in {
+  padding-top: var(--s-4);
+}
+.p27 .mi-tete {
+  display: grid;
+  gap: var(--s-2);
+  padding-bottom: var(--s-3);
+  border-bottom: 4px double var(--color-fg);
+}
+.p27 .mi-tete .p27-h {
+  margin: 0;
+}
+.p27 .mi-bref {
+  max-width: 64ch;
+}
+.p27 .mi-bref p {
+  margin: 0;
+}
+.p27 .mi-bref .mi-bref-t {
+  margin-bottom: 0.25rem;
+  font-size: var(--fs-small);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-terracotta-deep);
+}
+.p27 .mi-colonnes {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .mi-colonnes li {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  column-gap: var(--s-2);
+  align-items: center;
+  padding-block: var(--s-2);
+  border-bottom: 1px solid var(--color-border-strong);
+}
+.p27 .mi-num {
+  grid-row: 1 / 3;
+  font-family: var(--font-serif);
+  font-size: 3.75rem;
+  font-style: italic;
+  line-height: 1;
+  color: var(--color-terracotta);
+}
+.p27 .mi-colonnes h3 {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.15;
+  font-weight: 800;
+}
+.p27 .mi-colonnes p {
+  margin: 0.2rem 0 0;
+  color: var(--color-fg-muted);
+}
+@media (min-width: 900px) {
+  .p27 .mi-tete {
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: var(--s-6);
+    align-items: end;
+  }
+  .p27 .mi-colonnes {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .p27 .mi-colonnes li {
+    display: block;
+    padding: var(--s-3) var(--s-3) var(--s-2);
+    border-bottom: 0;
+    border-left: 1px solid var(--color-border-strong);
+  }
+  .p27 .mi-colonnes li:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .p27 .mi-num {
+    display: block;
+    font-size: 6.5rem;
+  }
+  .p27 .mi-colonnes h3 {
+    margin-top: var(--s-1);
+    font-size: 1.5rem;
+  }
+  .p27 .mi-colonnes li:last-child .mi-num {
+    color: var(--color-pep-vert);
+  }
+}
+
+/* 3. Ce qu'il faut : les tampons */
+.p27 .mi-faut {
+  padding-block: var(--sec-v);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .mi-faut .p27-acc {
+  color: var(--color-terracotta-deep);
+}
+.p27 .mi-faut-g {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .mi-tampons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .mi-tampons li {
+  padding: 0.7rem 1.1rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 12px;
+  outline: 1px solid var(--color-ink);
+  outline-offset: 3px;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+.p27 .mi-tampons li:nth-child(2) {
+  border-color: var(--color-terracotta-deep);
+  outline-color: var(--color-terracotta-deep);
+  color: var(--color-terracotta-deep);
+  transform: rotate(2deg);
+}
+.p27 .mi-tampons li:nth-child(3) {
+  transform: rotate(-1deg);
+}
+.p27 .mi-com {
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  transform: rotate(1deg);
+}
+.p27 .mi-com-gros {
+  margin: 0;
+  font-size: clamp(1.25rem, 0.9rem + 1.6vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.p27 .mi-com-gros b {
+  display: block;
+  font-size: clamp(2.5rem, 1rem + 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  color: var(--color-pep-safran);
+}
+.p27 .mi-com-detail {
+  margin: var(--s-2) 0 var(--s-3);
+  font-size: var(--fs-small);
+  color: var(--color-mocha-fg-muted);
+}
+@media (min-width: 900px) {
+  .p27 .mi-faut-g {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-8);
+    align-items: center;
+  }
+  .p27 .mi-tampons {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-3);
+  }
+  .p27 .mi-tampons li {
+    font-size: 1.625rem;
+  }
+  .p27 .mi-tampons li:nth-child(2) {
+    margin-left: var(--s-6);
+  }
+  .p27 .mi-com {
+    padding: var(--s-6);
+  }
+}
+
+/* 4. Questions */
+.p27 .mi-faq {
+  padding-block: var(--sec-v);
+  background: var(--color-bg);
+}
+.p27 .mi-faq-g {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .mi-maj {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27 .mi-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .mi-liens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 900px) {
+  .p27 .mi-faq-g {
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: var(--s-6);
+    align-items: start;
+  }
+}
+
+/* 5. Dernier écran */
+.p27 .mi-fin {
+  padding-block: var(--sec-v);
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+.p27 .mi-fin .p27-acc {
+  color: var(--color-pep-jaune-clair);
+}
+.p27 .mi-fin-in {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .mi-fin .p27-h {
+  margin: 0;
+}
+.p27 .mi-btn--clair {
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+}
+.p27 .mi-btn--clair:hover {
+  background: var(--color-sand);
+}
+@media (min-width: 1024px) {
+  .p27 .mi-fin-in {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+/* Barre collante, téléphone seulement ; elle se retire quand un bouton de la page est à l'écran */
+.p27 .mi-barre {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: var(--s-1) var(--gutter) max(var(--s-1), env(safe-area-inset-bottom));
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+}
+@media (min-width: 768px) {
+  .p27 .mi-barre {
+    display: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  .p27 .mi {
+    timeline-scope: --mi-haut, --mi-milieu, --mi-fin;
+  }
+  .p27 .mi-hero-a {
+    view-timeline: --mi-haut block;
+  }
+  .p27 .mi-com {
+    view-timeline: --mi-milieu block;
+  }
+  .p27 .mi-fin {
+    view-timeline: --mi-fin block;
+  }
+  .p27 .mi-barre {
+    animation:
+      mi-cache linear,
+      mi-cache linear,
+      mi-cache linear;
+    animation-timeline: --mi-haut, --mi-milieu, --mi-fin;
+    animation-range:
+      entry 0% exit 100%,
+      entry 0% exit 100%,
+      entry 0% exit 100%;
+  }
+  @keyframes mi-cache {
+    from,
+    to {
+      transform: translateY(110%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .mi-s-stylo {
+    stroke-dasharray: 1200;
+    animation: mi-trace 1.1s 0.2s ease-out both;
+  }
+  .p27 .mi-tampons li,
+  .p27 .mi-com {
+    transition: transform var(--duration-fast) ease-out;
+  }
+  .p27 .mi-tampons li:hover,
+  .p27 .mi-com:hover {
+    transform: rotate(0deg);
+  }
+  @keyframes mi-trace {
+    from {
+      stroke-dashoffset: 1200;
+    }
+  }
+}
+
+/* Dessin : chaque forme prend un jeton */
+.p27 .mi-s-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .mi-s-ombre {
+  fill: color-mix(in srgb, var(--color-mocha) 18%, transparent);
+}
+.p27 .mi-s-papier {
+  fill: var(--color-paper);
+  stroke: var(--color-border);
+  stroke-width: 2;
+}
+.p27 .mi-s-titre {
+  fill: var(--color-fg);
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 600;
+}
+.p27 .mi-s-filet {
+  fill: none;
+  stroke: var(--color-fg);
+  stroke-width: 4;
+}
+.p27 .mi-s-filet--fin {
+  stroke-width: 1;
+}
+.p27 .mi-s-col {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.p27 .mi-s-photo {
+  fill: var(--color-sand);
+}
+.p27 .mi-s-photo-trait {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.p27 .mi-s-annonce {
+  fill: var(--color-pep-peche);
+}
+.p27 .mi-s-decoupe {
+  fill: none;
+  stroke: var(--color-mocha);
+  stroke-width: 2;
+  stroke-dasharray: 7 6;
+}
+.p27 .mi-s-mention {
+  fill: var(--color-terracotta-deep);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.p27 .mi-s-accroche {
+  fill: var(--color-ink);
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 800;
+}
+.p27 .mi-s-appui {
+  fill: var(--color-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.p27 .mi-s-brique {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .mi-s-bouton {
+  fill: var(--color-paper);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+.p27 .mi-s-stylo {
+  fill: none;
+  stroke: var(--color-terracotta);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .mi-s-stylo--2 {
+  stroke-width: 4;
+}
+.p27 .mi-s-stylo--fleche {
+  stroke: var(--color-mocha);
+  stroke-width: 5;
+}
+.p27 .mi-s-main {
+  fill: var(--color-mocha);
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-style: italic;
+}

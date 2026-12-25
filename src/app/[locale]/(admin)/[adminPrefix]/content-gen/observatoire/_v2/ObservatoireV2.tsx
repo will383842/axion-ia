@@ -8,6 +8,8 @@ import {
   regenerateBarometerAnalysisForm,
   generateBarometerArticleForm,
 } from "@/server/actions/observatoire/admin";
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { TriangleAlert } from "lucide-react";
 
 const INSIGHT_LABELS: Record<string, string> = {
@@ -85,11 +87,14 @@ export async function ObservatoireV2(): Promise<React.ReactElement> {
           Crée une analyse de l&apos;Observatoire, adossée aux chiffres RÉELS du dernier relevé, et
           l&apos;envoie en relecture. Refusée si aucun échantillon réel n&apos;existe.
         </p>
-        <form action={generateBarometerArticleForm} className="mt-[var(--space-admin-4)]">
-          <button type="submit" className="admin-button-cta">
+        <FormulaireAvecRefus
+          action={generateBarometerArticleForm}
+          className="mt-[var(--space-admin-4)]"
+        >
+          <SubmitButton className="admin-button-cta" pendingLabel="Mise en file…">
             Générer un article
-          </button>
-        </form>
+          </SubmitButton>
+        </FormulaireAvecRefus>
       </AdminCard>
 
       <AdminCard variant="compact" className="mb-[var(--space-admin-5)]">

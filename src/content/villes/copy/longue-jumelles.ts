@@ -30,8 +30,8 @@ export const LONGUE_JUMELLES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Longué-Jumelles : diagnostic adapté aux exploitants agricoles, champignonnistes et TPE/PME du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Longué-Jumelles : diagnostic adapté aux exploitants agricoles, champignonnistes et TPE/PME du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Longué-Jumelles : diagnostic adapté aux exploitants agricoles, champignonnistes et TPE/PME du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Longué-Jumelles : diagnostic adapté aux exploitants agricoles, champignonnistes et TPE/PME du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Longué-Jumelles : formations pour équipes agricoles, agroalimentaires et commerciales. Ateliers pratiques adaptés au contexte Baugeois.",

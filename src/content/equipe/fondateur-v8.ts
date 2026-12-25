@@ -15,19 +15,20 @@
  */
 
 import { FOUNDER } from "@/lib/brand";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 
 /** Date de révision des textes v8 : plancher de `dateModified` quand la page v2 est servie. */
 export const FONDATEUR_V8_REVISION_DATE = "2026-12-08T00:00:00.000Z";
 
 export const FONDATEUR_V8 = {
   titreSeo: `${FOUNDER.fullName}, fondateur d’Axion-IA.com`,
-  metaDescription: `Axion-IA.com : des équipes qui prennent en charge vos tâches, installent l’IA dans vos outils et rendent du temps au dirigeant. ${FOUNDER.fullName}, fondateur, dirige l’équipe.`,
+  metaDescription: `${FOUNDER.fullName}, fondateur d’Axion-IA.com : une équipe qui prend vos tâches en charge et installe l’IA dans vos outils, partout en France.`,
   /** Sous-titre du héros (réponse de tête). */
-  accroche: "Nous prenons vos tâches en charge et nous vous rendons du temps.",
+  accroche: SLOGAN_AXION_COURT,
   /** Description du `Person` (aucun fait biographique). */
   descriptionPerson: `${FOUNDER.fullName} est le fondateur d’Axion-IA.com et dirige son équipe de collaborateurs et de spécialistes.`,
   altPortrait: `Portrait de ${FOUNDER.fullName}, fondateur d’Axion-IA.com`,
-  bandeReperes: ["Partout en France", "Données dans l’UE", "Start-up française"],
+  bandeReperes: ["Partout en France", "Données dans l’UE", "Entreprise française"],
   ceQueNousFaisons: {
     titre: "Ce que nous faisons",
     reponse: "Nous prenons des tâches en charge et installons l’IA dans vos outils.",
@@ -66,7 +67,7 @@ export function faqFondateurV8({
     {
       id: "qui-est-derriere",
       question: "Qui est derrière Axion-IA.com ?",
-      reponse: `Une start-up française. ${FOUNDER.fullName}, fondateur et CEO, dirige collaborateurs et spécialistes.`,
+      reponse: `Une entreprise française. ${FOUNDER.fullName}, fondateur et CEO, dirige collaborateurs et spécialistes.`,
     },
     {
       id: "concretement",
@@ -77,7 +78,7 @@ export function faqFondateurV8({
     {
       id: "par-ou-commencer",
       question: "Par où commencer ?",
-      reponse: "Par un Diagnostic IA, sans engagement, en visio ou par téléphone.",
+      reponse: "Par une Journée IA, sans engagement, en visio ou par téléphone.",
     },
     {
       id: "partout-en-france",

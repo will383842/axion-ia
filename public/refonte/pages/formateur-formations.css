@@ -1,0 +1,239 @@
+/*
+ * Espace formateur v2027, « Mes formations ». Idée visuelle : L'AGENDA (page d'agenda pêche à anneaux, feuillets de
+ * date). Fichier STATIQUE lié seulement quand la vue est rendue ; toutes les règles sous `.p27 .ff`.
+ * Aucun hex, aucun rgb : jetons de globals.css. Socle seul, brique = seule couleur d'action.
+ */
+.p27 .ff-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+}
+.p27 .ff-hero-t {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.p27 .ff-phrase {
+  max-width: 30ch;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+/* La page d'agenda : pêche du socle, anneaux mocha, chiffre brique foncé (6,62:1). */
+.p27 .ff-agenda {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 128px;
+  min-height: 150px;
+  padding: 26px 12px 14px;
+  border-radius: 26px;
+  background: var(--color-terracotta-soft);
+  rotate: 4deg;
+}
+.p27 .ff-agenda-anneaux {
+  position: absolute;
+  top: -9px;
+  left: 22px;
+  right: 22px;
+  height: 22px;
+  background: radial-gradient(circle at 50% 50%, var(--color-mocha) 0 6px, transparent 7px) 0 0 / 28px 22px
+    repeat-x;
+}
+.p27 .ff-agenda b {
+  font: 800 4.25rem / 0.9 var(--font-sans);
+  letter-spacing: -0.06em;
+  color: var(--color-terracotta-deep);
+  font-variant-numeric: tabular-nums;
+}
+.p27 .ff-agenda-l {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: var(--color-fg);
+}
+.p27 .ff-etats {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.p27 .ff-etats li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-sand);
+  font-weight: 700;
+}
+.p27 .ff-etats b {
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.p27 .ff-liste {
+  display: grid;
+  gap: 14px;
+}
+.p27 .ff a.ff-carte {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  height: 100%;
+  padding: 16px 16px 18px;
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-sand-deep);
+  color: var(--color-fg);
+  text-decoration: none;
+}
+.p27 .ff a.ff-carte:hover {
+  box-shadow: 0 0 0 2px var(--color-terracotta);
+}
+.p27 .ff-carte .fv-feuillet {
+  rotate: -3deg;
+  margin-top: 4px;
+}
+.p27 .ff-carte-c {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.p27 .ff-carte-haut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  /* La flèche ronde occupe le coin : le numéro passe à la ligne plutôt que dessous. */
+  padding-right: 52px;
+  min-height: 44px;
+}
+.p27 .ff-num {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-fg-muted);
+}
+.p27 .ff-titre {
+  padding-right: 40px;
+  font: 800 1.25rem / 1.18 var(--font-sans);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.p27 .ff-ligne,
+.p27 .ff-role,
+.p27 .ff-inscrits {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-fg-soft);
+  font-weight: 600;
+}
+.p27 .ff-carte .fv-pic {
+  width: 20px;
+  height: 20px;
+  color: var(--color-terracotta);
+}
+.p27 .ff-bas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 2px dotted var(--color-border-strong);
+}
+.p27 .ff-role {
+  color: var(--color-fg);
+  font-weight: 800;
+}
+.p27 .ff-go {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-sand);
+  color: var(--color-terracotta-deep);
+}
+.p27 .ff a.ff-carte:hover .ff-go {
+  background: var(--color-terracotta);
+}
+.p27 .ff a.ff-carte:hover .ff-go .fv-pic {
+  color: var(--color-paper);
+}
+.p27 .ff .ff-go .fv-pic {
+  color: var(--color-terracotta-deep);
+}
+@media (min-width: 900px) {
+  .p27 .ff-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 20px 56px;
+    padding: 12px 40px 12px 0;
+  }
+  .p27 .ff-hero-t {
+    gap: 18px;
+  }
+  .p27 .ff-phrase {
+    font-size: 1.25rem;
+  }
+  .p27 .ff-agenda {
+    width: 250px;
+    min-height: 270px;
+    padding: 44px 20px 24px;
+    border-radius: 40px;
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+  .p27 .ff-agenda-anneaux {
+    top: -12px;
+    left: 40px;
+    right: 40px;
+    height: 30px;
+    background-size: 42px 30px;
+    background-image: radial-gradient(circle at 50% 50%, var(--color-mocha) 0 9px, transparent 10px);
+  }
+  .p27 .ff-agenda b {
+    font-size: 9rem;
+  }
+  .p27 .ff-agenda-l {
+    font-size: 1.375rem;
+  }
+  .p27 .ff-etats {
+    grid-column: 1;
+  }
+  .p27 .ff-liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .p27 .ff a.ff-carte {
+    gap: 20px;
+    padding: 22px 24px;
+  }
+  .p27 .ff-carte .fv-feuillet {
+    width: 92px;
+  }
+  .p27 .ff-titre {
+    font-size: 1.4375rem;
+  }
+}
+@media (min-width: 1500px) {
+  .p27 .ff-liste {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .ff a.ff-carte {
+    transition: translate 0.2s ease;
+  }
+  .p27 .ff a.ff-carte:hover {
+    translate: 0 -4px;
+  }
+}

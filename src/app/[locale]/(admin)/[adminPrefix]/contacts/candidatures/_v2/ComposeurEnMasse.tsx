@@ -22,11 +22,16 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 
-import { repondreEnMasseAction } from "@/features/admin-job-applications/actions-reponse-en-masse";
-import type {
-  EtatReponseEnMasse,
-  MotifEcart,
-} from "@/features/admin-job-applications/reponse-en-masse";
+import {
+  apercuReponseEnMasseAction,
+  repondreEnMasseAction,
+  type EtatApercuEnMasse,
+  type EtatEnvoiGroupe,
+} from "@/features/admin-job-applications/actions-reponse-en-masse";
+import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
+
+import { useApercuVif } from "./useApercuVif";
+import type { EcartPrepare, MotifEcart } from "@/features/admin-job-applications/reponse-en-masse";
 
 /**
  * Un modèle, réduit à ce que l'écran en a besoin.
@@ -48,7 +53,14 @@ export interface ModeleProposable {
   readonly corps: string;
 }
 
-const INITIAL: EtatReponseEnMasse = {
+/** La saisie est portée par la clé : l'aperçu reçu est toujours celui de CE texte. */
+function chargerApercu(cle: string) {
+  return apercuReponseEnMasseAction(
+    JSON.parse(cle) as Parameters<typeof apercuReponseEnMasseAction>[0],
+  );
+}
+
+const INITIAL: EtatEnvoiGroupe = {
   ok: true,
   envoyees: 0,
   ecartees: 0,
@@ -70,6 +82,23 @@ const PHRASE_MOTIF: Record<MotifEcart, string> = {
   ecriture_impossible: "échec technique — rien n'a été écrit",
   dossier_introuvable: "dossier disparu depuis la sélection",
 };
+
+/** Les dossiers écartés, désignés par leur identifiant : avant l'envoi comme après. */
+function ListeEcartes({ ecartes }: { ecartes: readonly EcartPrepare[] }): React.ReactElement {
+  return (
+    <ul className="mt-[var(--space-admin-2)]">
+      {ecartes.map((d) => (
+        <li key={d.id} className="admin-meta-small">
+          {/* L'identifiant PLUTÔT que le nom : le compte rendu ne doit
+              pas remettre à l'écran l'identité de gens à qui on n'écrit
+              justement pas. Il suffit à retrouver la fiche. */}
+          <code>{d.id.slice(0, 8)}</code> — {PHRASE_MOTIF[d.motif]}
+          {d.variables.length > 0 ? ` (${d.variables.join(", ")})` : ""}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 interface Props {
   readonly modeles: readonly ModeleProposable[];
@@ -115,13 +144,17 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
    * seule source commune est le `<form>` qui les enveloppe tous deux.
    */
   const detailsRef = useRef<HTMLDetailsElement>(null);
-  const [nbSelectionnes, setNbSelectionnes] = useState(0);
+  const [selection, setSelection] = useState("");
+  const nbSelectionnes = selection ? selection.split(",").length : 0;
+  const [ouvert, setOuvert] = useState(false);
+  const [voir, setVoir] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     const form = detailsRef.current?.closest("form");
     if (!form) return;
     const compter = (): void => {
-      setNbSelectionnes(form.querySelectorAll('input[name="ids"]:checked').length);
+      const coches = form.querySelectorAll<HTMLInputElement>('input[name="ids"]:checked');
+      setSelection(Array.from(coches, (c) => c.value).join(","));
     };
     compter();
     // `change` bubbles depuis chaque case cochée de la table, même si elle vit
@@ -129,22 +162,6 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
     form.addEventListener("change", compter);
     return () => form.removeEventListener("change", compter);
   }, []);
-
-  /**
-   * 🔑 `confirme` est DÉRIVÉ, pas synchronisé par effet.
-   *
-   * La première version réarmait la confirmation dans un `useEffect` dépendant
-   * de `[nbSelectionnes, objet, corps, choisi]` — `setState` synchrone dans un
-   * effet, que la garde `react-hooks/set-state-in-effect` refuse à raison
-   * (cascade de rendus). On mémorise à la place l'EMPREINTE de ce qui a été
-   * confirmé ; tant que rien n'a changé, l'empreinte actuelle y correspond
-   * encore. Toute retouche — sélection OU texte — change l'empreinte, et la
-   * confirmation retombe SANS écriture d'état supplémentaire : c'est une
-   * lecture, pas une synchronisation.
-   */
-  const [confirmePour, setConfirmePour] = useState<string | null>(null);
-  const empreinteActuelle = `${nbSelectionnes}|${choisi}|${objet}|${corps}`;
-  const confirme = confirmePour === empreinteActuelle;
 
   function choisirModele(id: string): void {
     const m = modeles.find((x) => x.value === id);
@@ -157,13 +174,69 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
     setRetouche(true);
   }
 
-  const total = etat.ok ? etat.envoyees + etat.ecartees + etat.echouees : 0;
+  const dejaEnFile = etat.ok ? (etat.dejaEnFile ?? 0) : 0;
+  const total = etat.ok ? etat.envoyees + etat.ecartees + etat.echouees + dejaEnFile : 0;
   const dejaEnvoye = etat.ok && total > 0 && !retouche;
   const messagePret = objet.trim().length > 0 && corps.trim().length > 0;
-  const envoiPossible = messagePret && nbSelectionnes > 0 && confirme && !enCours && !dejaEnvoye;
+
+  const apercuPossible =
+    ouvert && nbSelectionnes > 0 && objet.trim().length >= 2 && corps.trim().length > 0;
+  const { resultat: apercu, enEchec } = useApercuVif(
+    apercuPossible
+      ? JSON.stringify({
+          ids: selection.split(","),
+          subject: objet,
+          bodyMarkdown: corps,
+          modele: choisi,
+          voir,
+        })
+      : null,
+    chargerApercu,
+  );
+
+  /**
+   * Combien recevront et qui est écarté, pour CETTE sélection et CE texte. Gardé à part de
+   * l'aperçu : changer le candidat regardé le recalcule, mais ne change pas ces nombres.
+   */
+  const saisie = JSON.stringify([selection, objet, corps]);
+  const [bilan, setBilan] = useState<{
+    saisie: string;
+    source: EtatApercuEnMasse;
+    nombre: number;
+    ecartes: readonly EcartPrepare[];
+  } | null>(null);
+  // Un rendu en échec porte quand même le nombre et les écartés.
+  if (apercu?.nombre !== undefined && apercu.ecartes && bilan?.source !== apercu) {
+    setBilan({ saisie, source: apercu, nombre: apercu.nombre, ecartes: apercu.ecartes });
+  }
+  const connu = bilan?.saisie === saisie ? bilan : null;
+  const nbRecevront = connu ? connu.nombre : nbSelectionnes;
+  const nbEcartes = connu ? connu.ecartes.length : 0;
+
+  /**
+   * 🔑 `confirme` est DÉRIVÉ, pas synchronisé par effet.
+   *
+   * La première version réarmait la confirmation dans un `useEffect` dépendant
+   * de `[selection, objet, corps, choisi]` — `setState` synchrone dans un
+   * effet, que la garde `react-hooks/set-state-in-effect` refuse à raison
+   * (cascade de rendus). On mémorise à la place l'EMPREINTE de ce qui a été
+   * confirmé ; tant que rien n'a changé, l'empreinte actuelle y correspond
+   * encore. Toute retouche — sélection OU texte — change l'empreinte, et la
+   * confirmation retombe SANS écriture d'état supplémentaire : c'est une
+   * lecture, pas une synchronisation.
+   */
+  const [confirmePour, setConfirmePour] = useState<string | null>(null);
+  const empreinteActuelle = `${selection}|${choisi}|${objet}|${corps}|${nbRecevront}`;
+  const confirme = confirmePour === empreinteActuelle;
+
+  const envoiPossible = messagePret && nbRecevront > 0 && confirme && !enCours && !dejaEnvoye;
 
   return (
-    <details ref={detailsRef} className="mt-[var(--space-admin-4)]">
+    <details
+      ref={detailsRef}
+      className="mt-[var(--space-admin-4)]"
+      onToggle={(e) => setOuvert(e.currentTarget.open)}
+    >
       <summary className="admin-label cursor-pointer">Écrire à la sélection</summary>
 
       <div className="mt-[var(--space-admin-3)] flex flex-col gap-[var(--space-admin-3)]">
@@ -175,7 +248,17 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
           }
           role="status"
         >
-          {nbSelectionnes > 0 ? (
+          {nbSelectionnes === 0 ? (
+            "Aucune candidature cochée dans le tableau — rien ne partira."
+          ) : nbEcartes > 0 ? (
+            <>
+              <strong>
+                {nbSelectionnes} sélectionné{nbSelectionnes > 1 ? "s" : ""}
+              </strong>{" "}
+              : {nbRecevront} {nbRecevront > 1 ? "vont" : "va"} recevoir ce message, {nbEcartes}{" "}
+              écarté{nbEcartes > 1 ? "s" : ""} (détail sous l’aperçu).
+            </>
+          ) : (
             <>
               <strong>
                 {nbSelectionnes} destinataire{nbSelectionnes > 1 ? "s" : ""}
@@ -183,8 +266,6 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
               sélectionné{nbSelectionnes > 1 ? "s" : ""} {nbSelectionnes > 1 ? "vont" : "va"}{" "}
               recevoir ce message.
             </>
-          ) : (
-            "Aucune candidature cochée dans le tableau — rien ne partira."
           )}
         </p>
 
@@ -287,6 +368,65 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
           />
         </div>
 
+        {/* APERÇU — calculé par le serveur avec le rendu de l'envoi. Le choix du destinataire
+            n'a pas de `name` : il ne part pas avec le formulaire. */}
+        <div className="admin-field">
+          <span className="admin-label">Aperçu</span>
+          {apercu?.ok && apercu.apercu ? (
+            <>
+              <p aria-live="polite">
+                <strong>
+                  {apercu.nombre} personne{apercu.nombre > 1 ? "s" : ""}
+                </strong>{" "}
+                recevr{apercu.nombre > 1 ? "ont" : "a"} cet e-mail.
+              </p>
+              <label className="admin-label" htmlFor="masse-apercu-de">
+                Voir l’e-mail de
+              </label>
+              <select
+                id="masse-apercu-de"
+                className="admin-input"
+                value={apercu.apercu.id}
+                onChange={(e) => setVoir(e.target.value)}
+              >
+                {apercu.choix.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.libelle}
+                  </option>
+                ))}
+              </select>
+              <LecteurEmail
+                a={apercu.apercu.destinataire}
+                html={apercu.apercu.html}
+                objet={apercu.apercu.objet}
+                liensOuvrables
+                titre="Aperçu de l’envoi groupé"
+              />
+            </>
+          ) : (
+            <p className="admin-meta-small" aria-live="polite">
+              {!apercuPossible
+                ? "Cochez des candidatures et rédigez le message pour voir l’aperçu."
+                : apercu
+                  ? apercu.ok
+                    ? "Personne ne recevrait cet e-mail."
+                    : apercu.error
+                  : enEchec
+                    ? "Aperçu indisponible pour le moment."
+                    : "Préparation de l’aperçu…"}
+            </p>
+          )}
+          {connu && connu.ecartes.length > 0 ? (
+            <div className="admin-alert admin-alert-warning">
+              <p>
+                {nbEcartes} dossier{nbEcartes > 1 ? "s" : ""} écarté{nbEcartes > 1 ? "s" : ""}, qui
+                ne recevr{nbEcartes > 1 ? "ont" : "a"} rien :
+              </p>
+              <ListeEcartes ecartes={connu.ecartes} />
+            </div>
+          ) : null}
+        </div>
+
         {/* 🔑 CONFIRMATION EXPLICITE, DISTINCTE DU BOUTON D'ENVOI.
             Le bouton seul ne suffit pas : un recruteur qui l'atteint au clavier
             ou à la souris peut ne jamais avoir relu le nombre au-dessus. Cette
@@ -299,11 +439,16 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
             id="masse-confirmer"
             type="checkbox"
             checked={confirme}
-            disabled={nbSelectionnes === 0}
+            disabled={nbRecevront === 0}
             onChange={(e) => setConfirmePour(e.target.checked ? empreinteActuelle : null)}
           />{" "}
           Je confirme l’envoi de ce message à{" "}
-          {nbSelectionnes > 0 ? `ces ${nbSelectionnes} destinataires` : "la sélection"}.
+          {nbRecevront > 1
+            ? `ces ${nbRecevront} destinataires`
+            : nbRecevront === 1
+              ? "ce destinataire"
+              : "la sélection"}
+          .
         </label>
 
         <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
@@ -371,22 +516,13 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
               {etat.echouees > 0
                 ? ` · ${etat.echouees} en échec d’envoi, rejouable${etat.echouees > 1 ? "s" : ""} depuis la fiche`
                 : ""}
+              {dejaEnFile > 0
+                ? ` · ${dejaEnFile} non renvoyé${dejaEnFile > 1 ? "s" : ""} : le même message est déjà en cours d’envoi, déjà parti depuis moins de 24 h, ou à vérifier dans ZeptoMail (voir la fiche)`
+                : ""}
               .
             </p>
 
-            {etat.details.length > 0 ? (
-              <ul className="mt-[var(--space-admin-2)]">
-                {etat.details.map((d) => (
-                  <li key={d.id} className="admin-meta-small">
-                    {/* L'identifiant PLUTÔT que le nom : le compte rendu ne doit
-                        pas remettre à l'écran l'identité de gens à qui on n'a
-                        justement rien envoyé. Il suffit à retrouver la fiche. */}
-                    <code>{d.id.slice(0, 8)}</code> — {PHRASE_MOTIF[d.motif]}
-                    {d.variables.length > 0 ? ` (${d.variables.join(", ")})` : ""}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            {etat.details.length > 0 ? <ListeEcartes ecartes={etat.details} /> : null}
           </div>
         ) : null}
       </div>

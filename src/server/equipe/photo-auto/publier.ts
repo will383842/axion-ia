@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 
 import { alerterPhotoApporteur } from "@/features/apporteurs-reseau/alerte-telegram";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
-import { adressePhoto, accordPourPhoto } from "@/lib/equipe/photo-adresse";
+import { adressePhoto, adressePhotoAncienne, accordPourPhoto } from "@/lib/equipe/photo-adresse";
 import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 
 import { jetonDeUrl } from "../photo-variantes";
@@ -109,6 +109,17 @@ export type ResultatPublication =
   | { ok: true; ancienJeton: string | null; ancienPhotoId: string | null }
   | { ok: false; raison: "limite" | "erreur" };
 
+/** La photo servie et son accord sont ceux de la première lecture. */
+function memePhoto(a: Fiche, b: Fiche): boolean {
+  return (
+    a.photoUrl256 === b.photoUrl256 &&
+    a.photoStoragePath === b.photoStoragePath &&
+    a.photoAlt === b.photoAlt &&
+    a.photoConsentAt?.getTime() === b.photoConsentAt?.getTime() &&
+    a.photoValideeAt?.getTime() === b.photoValideeAt?.getTime()
+  );
+}
+
 /** § 4.2 : tout se passe sous le verrou de la fiche, en une transaction. */
 export async function publierDansTransaction(
   tx: Tx,
@@ -142,27 +153,41 @@ export async function publierDansTransaction(
   const actuelle = await tx.teamMemberPhoto.findFirst({
     where: { memberId: fiche.id, etat: "publiee" },
   });
-  const aEcrire = await tx.teamMember.updateMany({
-    where: { id: fiche.id, updatedAt: fiche.updatedAt, erasureRequestedAt: null },
-    data: {
-      photoKind: "reelle",
-      photoStoragePath: cible.originalPath,
-      photoUrl256: `/api/equipe/photo/${e.jeton}/256`,
-      photoUrl1024: `/api/equipe/photo/${e.jeton}/1024`,
-      photoEtat: "validee",
-      photoValideeAt: maintenant,
-      photoValideeParAdminId: null,
-      photoRefusMotif: null,
-      photoAlt: fiche.photoAlt ?? `Photo de ${fiche.firstName}`,
-      ...(fiche.photoConsentAt
-        ? {}
-        : {
-            photoConsentAt: maintenant,
-            photoConsentVersion: TEAM_CONSENT_VERSION_COURANTE.photo.version,
-            consentSource: "espace_apporteur",
-          }),
-    },
-  });
+  const ecrire = (version: Date) =>
+    tx.teamMember.updateMany({
+      where: { id: fiche.id, updatedAt: version, erasureRequestedAt: null },
+      data: {
+        photoKind: "reelle",
+        photoStoragePath: cible.originalPath,
+        photoUrl256: `/api/equipe/photo/${e.jeton}/256`,
+        photoUrl1024: `/api/equipe/photo/${e.jeton}/1024`,
+        photoEtat: "validee",
+        photoValideeAt: maintenant,
+        photoValideeParAdminId: null,
+        photoRefusMotif: null,
+        photoAlt: fiche.photoAlt ?? `Photo de ${fiche.firstName}`,
+        ...(fiche.photoConsentAt
+          ? {}
+          : {
+              photoConsentAt: maintenant,
+              photoConsentVersion: TEAM_CONSENT_VERSION_COURANTE.photo.version,
+              consentSource: "espace_apporteur",
+            }),
+      },
+    });
+  let aEcrire = await ecrire(fiche.updatedAt);
+  if (aEcrire.count !== 1) {
+    // La version a pu bouger pour autre chose (fin d'un cycle du chef) : une relecture, un seul nouvel essai,
+    // jamais si la photo de la fiche a changé entre-temps (choix plus récent de la personne).
+    const relue = await tx.teamMember.findUnique({
+      where: { id: fiche.id },
+      select: SELECT_FICHE,
+    });
+    if (!relue || ficheBloquee(relue) || !memePhoto(fiche, relue)) {
+      return { ok: false, raison: "erreur" };
+    }
+    aEcrire = await ecrire(relue.updatedAt);
+  }
   if (aEcrire.count !== 1) return { ok: false, raison: "erreur" };
 
   if (actuelle) {
@@ -189,16 +214,17 @@ export async function publierDansTransaction(
   return { ok: true, ancienJeton: actuelle?.jeton ?? null, ancienPhotoId: actuelle?.id ?? null };
 }
 
-/** Adresses d'une ancienne photo à purger : API historique et six adresses lisibles. */
+/** Adresses d'une ancienne photo à purger : API historique et douze adresses lisibles (actuelles et anciennes). */
 export function anciennesAdresses(
   slug: string,
   accord: ReturnType<typeof accordPourPhoto>,
   ancienJeton: string,
 ): string[] {
   const lisibles = ([1024, 640, 256] as const).flatMap((l) =>
-    (["avif", "webp"] as const).map((f) =>
-      adressePhoto({ slug, accord, jeton: ancienJeton }, l, f),
-    ),
+    (["avif", "webp"] as const).flatMap((f) => [
+      adressePhoto({ slug, accord, jeton: ancienJeton }, l, f, true),
+      adressePhotoAncienne({ slug, accord, jeton: ancienJeton }, l, f),
+    ]),
   );
   return [
     `/api/equipe/photo/${ancienJeton}/256`,

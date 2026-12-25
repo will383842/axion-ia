@@ -5,9 +5,9 @@ import { AdminBadge, AdminCard, AdminEmptyState, AdminTable } from "@/components
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
-import { deposerLectureMensuelleSeo } from "@/server/actions/content-gen/pilotage-lecture-mensuelle";
 import {
-  CLES_LIGNES,
+  clesActives,
+  jourDeParis,
   LIBELLES_LIGNES,
   QUESTIONS_COPILOT,
   libelleEtat,
@@ -25,6 +25,9 @@ import {
   type OngletGscLu,
   type PassageEquipe,
 } from "@/server/seo-pilotage/ecran/equipe";
+import { lireMotifsAValider } from "@/server/seo-pilotage/ecran/valider-correction";
+import { FormulaireLecture } from "./FormulaireLecture";
+import { ValiderCorrection } from "./ValiderCorrection";
 
 const STATUTS: Readonly<
   Record<ApiGsc, { tone: "success" | "warning" | "destructive"; texte: string }>
@@ -42,7 +45,6 @@ const TONS_ETAT: Readonly<Record<EtatLecture, "success" | "warning" | "destructi
   alerte: "destructive",
   non_lu: "warning",
 };
-const CHAMP = "rounded border border-[color:var(--color-admin-border)] px-2 py-1 text-sm w-full";
 const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 const dollars = (n: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD" }).format(n);
@@ -64,7 +66,7 @@ const colonnesCompteur: AdminTableColumn<CompteurEquipe>[] = [
 
 /** `voitLArgent` : seuls les administrateurs voient les coûts (un éditeur ne les voit pas). */
 export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?: boolean } = {}) {
-  const aujourdhui = new Date().toISOString().slice(0, 10);
+  const aujourdhui = jourDeParis(new Date());
   const equipe = await lireEquipe(prisma, { redis, aujourdhui });
   if (equipe === null) {
     return (
@@ -76,6 +78,7 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
       </AdminCard>
     );
   }
+  const aValider = await lireMotifsAValider(prisma, { maintenant: new Date() });
   const compteurs = empreintesActif() ? await lireCompteursEquipe(prisma) : undefined;
   const colonnesOnglets: AdminTableColumn<OngletGscLu>[] = [
     {
@@ -130,6 +133,14 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
           </p>
         ) : (
           <>
+            {lecture.aRefaire && (
+              <p className="text-sm text-[color:var(--color-admin-warning-fg)]">
+                <strong>Rappel : la lecture mensuelle de la Search Console est à faire.</strong>{" "}
+                {lecture.dernierPassage === null
+                  ? "Aucun passage enregistré."
+                  : `Dernier passage le ${jourFr(lecture.dernierPassage.le)}, il y a ${lecture.dernierPassage.ageJours} jours.`}
+              </p>
+            )}
             <p className="admin-meta-block">
               <AdminBadge tone={TONS_ETAT[lecture.global]}>
                 {libelleEtat(lecture.global)}
@@ -148,47 +159,13 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
             </ul>
           </>
         )}
-        <form action={deposerLectureMensuelleSeo} className="space-y-3">
-          <label className="block text-sm">
-            Date de la lecture (AAAA-MM-JJ)
-            <input name="lueLe" required defaultValue={aujourdhui} className={CHAMP} />
-          </label>
-          {CLES_LIGNES.map((cle) => (
-            <fieldset key={cle} className="space-y-1">
-              <legend className="text-sm font-medium">{LIBELLES_LIGNES[cle]}</legend>
-              <select
-                name={`statut_${cle}`}
-                aria-label={`Statut : ${LIBELLES_LIGNES[cle]}`}
-                defaultValue="non_lue"
-                className={CHAMP}
-              >
-                <option value="non_lue">Non lue</option>
-                <option value="rien_a_signaler">Rien à signaler</option>
-                <option value="a_signaler">À signaler (note obligatoire)</option>
-              </select>
-              <input
-                name={`note_${cle}`}
-                maxLength={1000}
-                placeholder="Note"
-                aria-label={`Note : ${LIBELLES_LIGNES[cle]}`}
-                className={CHAMP}
-              />
-            </fieldset>
-          ))}
-          {QUESTIONS_COPILOT.map((q, i) => (
-            <label key={q} className="block text-sm">
-              {q}
-              <input name={`copilot_${i}`} required maxLength={1000} className={CHAMP} />
-            </label>
-          ))}
-          <button
-            type="submit"
-            className="rounded bg-[color:var(--color-admin-accent)] px-3 py-1 text-sm font-semibold text-white"
-          >
-            Déposer la lecture
-          </button>
-        </form>
+        <FormulaireLecture
+          aujourdhui={aujourdhui}
+          lignes={clesActives().map((cle) => ({ cle, libelle: LIBELLES_LIGNES[cle] }))}
+          questions={QUESTIONS_COPILOT}
+        />
       </section>
+      <ValiderCorrection vue={aValider} />
       <section aria-labelledby="eq-onglets" className="space-y-2">
         <h2 id="eq-onglets" className="text-base font-semibold">
           Les 15 rubriques de Google Search Console
@@ -241,7 +218,8 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
           Derniers passages de l&apos;équipe
         </h2>
         <p className="admin-meta-block">
-          Seuls le jour, le mode, le nombre de chantiers{voitLArgent ? " et le coût" : ""} sont
+          Seuls le jour, le mode
+          {voitLArgent ? ", le nombre de chantiers et le coût" : " et le nombre de chantiers"} sont
           montrés. Le détail du rapport reste privé.
         </p>
         <AdminTable

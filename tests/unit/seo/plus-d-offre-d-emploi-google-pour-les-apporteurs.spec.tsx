@@ -17,6 +17,11 @@ import { join } from "node:path";
 import { isValidElement, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_id: string, meta: unknown) => meta,
+}));
+
 vi.mock("next-intl/server", () => ({
   setRequestLocale: vi.fn(),
   getLocale: vi.fn(async () => "fr"),

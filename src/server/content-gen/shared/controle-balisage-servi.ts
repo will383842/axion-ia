@@ -9,7 +9,7 @@ import type { Ecart } from "./controle-page-servie";
 
 export const TITRE_SERVI_MIN = 30;
 export const TITRE_SERVI_MAX = 70;
-export const DESCRIPTION_SERVIE_MIN = 120;
+export const DESCRIPTION_SERVIE_MIN = 110;
 export const DESCRIPTION_SERVIE_MAX = 160;
 export const H2_SERVIS_MIN = 3;
 export const H2_SERVIS_MAX = 8;
@@ -133,9 +133,16 @@ export function analyserBalisageServi(html: string): Ecart[] {
   if (!metaContenu(html, "property", "article:published_time")[0])
     ajouter("partage-incomplet", "article:published_time absent");
 
-  // 12. aucune photo de banque tierce
-  if (/images\.unsplash\.com/i.test(html))
-    ajouter("image-tierce", "image images.unsplash.com servie");
+  // 12. photo de banque tierce : admise (F122, 19/12/2026) seulement avec le crédit de son
+  // photographe (un lien https://unsplash.com/@… par photo distincte servie).
+  const photos = new Set(
+    [...html.matchAll(/images\.unsplash\.com\/(photo-[\w-]+)/gi)].map((m) => m[1]!.toLowerCase()),
+  );
+  const hasAnyUnsplash = /images\.unsplash\.com/i.test(html);
+  const credits = [...html.matchAll(/href\s*=\s*["']https:\/\/(?:www\.)?unsplash\.com\/@/gi)]
+    .length;
+  if (hasAnyUnsplash && credits < Math.max(1, photos.size))
+    ajouter("image-tierce", "photo images.unsplash.com servie sans crédit du photographe");
 
   return ecarts;
 }

@@ -1,0 +1,178 @@
+{
+  "slug": "factures-et-dossiers-rejetes",
+  "requete_principale": "facture rejetée",
+  "titre_question": "Facture rejetée : que faire pour être enfin payé ?",
+  "meta_description": "Facture rejetée ou dossier retourné : trouvez le motif, réunissez la pièce qui manque, renvoyez et contrôlez les envois suivants avant le départ.",
+  "reponse_directe": "Devant une facture rejetée, commencez par obtenir le motif exact, par écrit, puis corrigez ce point et vérifiez les autres pièces attendues avant de renvoyer. Axion-IA.com aide les TPE et les PME à contrôler chaque envoi avec l'IA ; une personne valide.",
+  "definition": "Une facture rejetée est une facture que le destinataire refuse de traiter en l'état, souvent parce qu'une information ou une pièce attendue manque ou ne concorde pas.",
+  "intro": "Le travail est fait, la facture est partie, et vous attendez. Puis un message arrive, ou pire, rien du tout : en appelant, vous apprenez qu'elle est bloquée.\n\nLe même sort touche les dossiers d'aide, les réclamations et les soldes de chantier. Une pièce absente suffit à tout arrêter. La première étape consiste à connaître le motif et à le noter.\n\nPendant ce temps, les salaires et les fournisseurs n'attendent pas. Chaque envoi bloqué est de l'argent que vous attendez et que vous ne pouvez pas encore utiliser.",
+  "signaux": [
+    "Vous apprenez qu'une facture est bloquée seulement quand vous relancez le client.",
+    "Vous renvoyez plusieurs fois le même dossier pour des pièces différentes.",
+    "Vous cherchez un bon signé après le départ de la facture.",
+    "Vous savez qu'un collègue connaît les exigences d'un client, sans trace écrite.",
+    "Vous laissez passer des réclamations parce que les preuves sont trop longues à réunir.",
+    "Vous attendez le solde d'un chantier sans savoir quels points restent à reprendre."
+  ],
+  "parties": [
+    {
+      "intertitre": "Noter ce que chaque client exige avant de payer",
+      "texte": "Reprenez les derniers envois refusés et classez-les par motif : numéro de commande absent, bon non signé, mauvaise adresse, mauvais portail. Écrivez ensuite, pour chaque client important, ce qu'il demande pour traiter une facture.\n\nCette fiche se consulte avant chaque envoi. La personne qui facture y voit ce qu'il faut joindre, et à qui le demander.\n\nMettez-la à jour dès qu'un nouveau motif apparaît. Pour les mentions à porter sur vos factures, adressez-vous à votre expert-comptable.",
+      "cas": [
+        {
+          "id": "NV-05",
+          "slug": "faites-accepter-factures-premier-coup-encaissez-echeance",
+          "phrase": "Vous obtenez un contrôle de chaque facture d'après la fiche du client, la pièce manquante demandée et les blocages classés par motif."
+        }
+      ]
+    },
+    {
+      "intertitre": "Constituer le dossier dès le début du chantier",
+      "texte": "Un dossier se complète mal dans l'urgence. Dès la commande, dressez la liste des pièces à demander au client, avec la personne qui s'en charge. Suivez ce qui est reçu, ce qui manque et ce qui a été déposé.\n\nLe client sait ainsi ce qu'on attend encore de lui, et l'équipe voit quel dossier avancer cette semaine.\n\nLes conditions propres à chaque organisme se vérifient auprès de lui, à chaque dépôt.",
+      "cas": [
+        {
+          "id": "SP-64",
+          "slug": "dossiers-d-aides-et-de-raccordement-prepares",
+          "phrase": "Pour vos chantiers d'énergie ou de rénovation, les dossiers d'aides et de raccordement sont préparés avec les pièces à réclamer au client."
+        }
+      ]
+    },
+    {
+      "intertitre": "Lever ce qui bloque le solde du chantier",
+      "texte": "Une dernière facture attend parfois parce que le client signale des points à reprendre. Notez chacun d'eux avec une photo, un responsable et une date. Faites constater la reprise, puis présentez le solde avec cet historique.\n\nRegardez la liste chaque semaine. Un point sans responsable ou sans date risque de rester ouvert, et la dernière facture avec lui.\n\nPour les conditions de paiement du solde, relisez votre contrat avec votre avocat.",
+      "cas": [
+        {
+          "id": "ME-03",
+          "slug": "reserves-de-chantier-suivies-jusqu-levee",
+          "phrase": "Chaque réserve du client est suivie jusqu'à sa levée, avec photo, responsable et date, et une confirmation qui lui est envoyée."
+        }
+      ]
+    },
+    {
+      "intertitre": "Réunir les preuves d'un envoi qui a mal tourné",
+      "texte": "Un envoi contesté ou une réclamation se défendent avec des faits datés. Rangez la preuve de départ, la preuve de remise, les photos et les réponses au même endroit, sous la même référence.\n\nSans ces éléments, il faut reconstituer l'histoire de mémoire, et le dossier attend. Traitez les réclamations au fil de l'eau, tant que les preuves sont faciles à retrouver.",
+      "cas": [
+        {
+          "id": "SP-24",
+          "slug": "colis-perdus-reclames-aux-transporteurs",
+          "phrase": "Pour un colis perdu ou abîmé, les preuves sont réunies et la demande au transporteur préparée, puis ses réponses restent suivies."
+        }
+      ]
+    },
+    {
+      "intertitre": "Retracer le matériel confié à un patient",
+      "texte": "Chez un prestataire de santé ou un loueur de matériel médical, un appareil passe de la livraison aux contrôles, puis à la reprise. Si ces dates sont notées à des endroits différents, répondre à une contestation de facture devient long.\n\nTenez une fiche par appareil, mise à jour à chaque passage.",
+      "cas": [
+        {
+          "id": "SA-29",
+          "slug": "materiel-livre-chez-le-patient-suivi",
+          "phrase": "Vous savez pour chaque appareil confié à un patient quand il a été livré, contrôlé ou repris, avec une trace à consulter."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Trier cinq factures refusées selon leur motif",
+    "entree": "Une entreprise fictive de nettoyage reprend cinq factures refusées. Elle a demandé le motif à chaque client, puis cherche si l'élément réclamé se trouve déjà dans ses dossiers.",
+    "tableau": {
+      "titre": "Exemple fictif : cinq factures refusées, motif et suite à donner",
+      "colonnes": ["Facture", "Montant", "Motif du refus", "Élément retrouvé", "Action"],
+      "lignes": [
+        ["F1", "2 000 €", "Numéro de commande absent", "Oui", "Transmettre le numéro"],
+        ["F2", "1 500 €", "Bon signé absent", "Non", "Demander le bon"],
+        ["F3", "900 €", "Mauvais portail", "Oui", "Déposer sur le bon portail"],
+        ["F4", "3 000 €", "Numéro de commande absent", "Non", "Appeler l'acheteur"],
+        ["F5", "600 €", "Bon signé absent", "Oui", "Transmettre le bon"]
+      ]
+    },
+    "lecture": "Sur 8 000 € bloqués, 3 500 € peuvent repartir avec ce que l'entreprise a déjà : envoyez d'abord F1, F3 et F5. Il manque un élément pour F2 et F4, soit 4 500 € : cherchez ensuite celui de F4, la plus élevée."
+  },
+  "premier_pas": "Lundi, rassemblez les factures et les dossiers revenus ces derniers mois. Pour chacun, écrivez sur une ligne le client, le montant, le motif et ce qu'il reste à fournir. Appelez lorsque le motif n'est pas clair.\n\nRenvoyez d'abord ce qui est complet. Cherchez ensuite les pièces manquantes, en commençant par le montant le plus élevé. Puis créez la fiche du client qui revient le plus souvent dans votre liste.\n\nAvant le prochain envoi à ce client, relisez la fiche et vérifiez chaque pièce. Désignez la personne qui le fera quand vous serez absent.",
+  "limites": [
+    "L'IA ne fait pas accepter un envoi à la place du client ou de l'organisme : ils restent seuls à traiter votre demande.",
+    "L'IA ne dit pas si un refus est fondé : en cas de désaccord, consultez votre expert-comptable ou votre avocat.",
+    "L'IA contrôle ce qui est écrit dans vos fiches : une exigence oubliée ou périmée ne sera pas repérée.",
+    "L'IA prépare les pièces et signale les manques, mais une personne relit chaque envoi avant qu'il parte."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Pourquoi une facture revient-elle sans avoir été payée ?",
+      "reponse": "Une facture revient souvent parce que le destinataire ne peut pas la rapprocher de sa commande ou de la prestation reçue. Le numéro attendu manque, un bon n'est pas joint, ou l'envoi est arrivé au mauvais endroit. Demandez le motif précis avant de corriger, sinon le même refus peut se reproduire."
+    },
+    {
+      "question": "Comment savoir qu'une facture est bloquée avant l'échéance ?",
+      "reponse": "Contactez le service comptable du client quelques jours après l'envoi de la facture, pour les montants importants ou les nouveaux clients. Demandez simplement si la facture est bien reçue et complète. Lorsqu'un portail de dépôt existe, consultez son statut à jour fixe. Notez la réponse, le nom de votre interlocuteur et la suite attendue."
+    },
+    {
+      "question": "Que faire si le client ne donne aucun motif ?",
+      "reponse": "Écrivez au service comptable avec le numéro de la facture, son montant et sa date d'envoi, et demandez ce qui empêche son traitement. Appelez ensuite votre contact habituel, qui peut orienter la demande. Gardez une trace des échanges. Si le silence dure, parlez-en à votre expert-comptable."
+    },
+    {
+      "question": "Faut-il refaire la facture ou seulement ajouter la pièce ?",
+      "reponse": "Refaire la facture ou ajouter la pièce dépend du motif du refus, et la façon de corriger une facture relève de votre expert-comptable. Lorsqu'il manque seulement un document joint, demandez au client s'il peut le recevoir séparément. Dans les deux cas, vérifiez toutes les autres exigences avant de renvoyer, pour éviter un second aller-retour."
+    },
+    {
+      "question": "Comment éviter qu'un dossier d'aide reparte incomplet ?",
+      "reponse": "Pour un dossier d'aide, partez de la liste des pièces demandées par l'organisme, vérifiée au moment du dépôt. Associez à chaque pièce une personne et un état : demandée, reçue, relue. Contrôlez la concordance des noms, des adresses et des montants entre les documents. Ne déposez qu'après une relecture complète par un responsable."
+    },
+    {
+      "question": "Une petite équipe peut-elle contrôler ses factures avant envoi ?",
+      "reponse": "Une petite équipe peut contrôler ses factures avant envoi avec une fiche courte par client et une vérification au moment de facturer. Commencez par les clients qui refusent le plus d'envois. Les personnes de terrain transmettent le bon signé dès la fin de l'intervention, pendant que chacun s'en souvient encore."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de quatre des cinq factures refusées ; F4, la plus élevée à compléter, vient en tête.",
+    "legende": "Exemple type : parmi les factures à compléter, commencer par la plus grosse.",
+    "lignes": [
+      ["F4 : à compléter", "3 000 €"],
+      ["F1 : prête", "2 000 €"],
+      ["F2 : à compléter", "1 500 €"],
+      ["F3 : prête", "900 €"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "NV-05",
+      "slug": "faites-accepter-factures-premier-coup-encaissez-echeance"
+    },
+    {
+      "code": "NV-24",
+      "slug": "deposez-vos-factures-publiques-bonnes-premier-coup"
+    },
+    {
+      "code": "AA-12",
+      "slug": "facture-electronique-mise-en-route"
+    },
+    {
+      "code": "MC-44",
+      "slug": "dossiers-aides-chantiers-mise-en-service"
+    },
+    {
+      "code": "SP-64",
+      "slug": "dossiers-d-aides-et-de-raccordement-prepares"
+    },
+    {
+      "code": "ME-22",
+      "slug": "dossiers-de-financement-complets-a-temps"
+    },
+    {
+      "code": "NV-25",
+      "slug": "recuperez-vos-retenues-garantie-leur-date-liberation"
+    },
+    {
+      "code": "ME-03",
+      "slug": "reserves-de-chantier-suivies-jusqu-levee"
+    },
+    {
+      "code": "SP-24",
+      "slug": "colis-perdus-reclames-aux-transporteurs"
+    },
+    {
+      "code": "SA-29",
+      "slug": "materiel-livre-chez-le-patient-suivi"
+    }
+  ]
+}

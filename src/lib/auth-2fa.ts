@@ -31,6 +31,11 @@ export function generate2FASecret(
   return { secret, otpauthUrl };
 }
 
+/** URI otpauth d'un secret déjà existant (réouverture de l'écran d'activation). */
+export function otpauthUri(account: string, secret: string, issuer = "Axion-IA"): string {
+  return generateURI({ issuer, label: account, secret });
+}
+
 /**
  * Valide un code TOTP 6 digits contre le secret stocke.
  * Comparaison constant-time + tolerance ±30s pour absorber le clock-skew.

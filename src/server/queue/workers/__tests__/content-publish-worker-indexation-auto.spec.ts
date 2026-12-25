@@ -66,7 +66,10 @@ vi.mock("@/lib/prisma", () => {
       update: vi.fn().mockResolvedValue({}),
       create: vi.fn().mockResolvedValue({}),
     },
-    contentGenJob: { update: vi.fn().mockResolvedValue({}) },
+    contentGenJob: {
+      update: vi.fn().mockResolvedValue({}),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+    },
   };
   const prisma = {
     article: { count: vi.fn().mockResolvedValue(0), findFirst: vi.fn().mockResolvedValue(null) },
@@ -79,7 +82,19 @@ vi.mock("@/lib/prisma", () => {
   return { prisma };
 });
 
-vi.mock("@/server/actions/content-gen/_settings", () => ({ readContentGenConfig: readConfigMock }));
+// Le coupe-circuit est lu en fail-SAFE (lot F2) : ces tests exercent le reste de la publication.
+vi.mock("@/server/content-gen/config-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/config-store")>()),
+  readKillSwitchFailSafe: async () => ({ active: false }),
+}));
+vi.mock("@/server/actions/content-gen/_settings", () => ({
+  readContentGenConfig: readConfigMock,
+  // Variante stricte (C44 lot 2) : même source ; « ligne absente » = défaut rendu tel quel.
+  readContentGenConfigStricte: async (k: string, def: unknown) => {
+    const v = await readConfigMock(k, def);
+    return { lecture: "ok", valeur: v, ligneAbsente: v === def };
+  },
+}));
 vi.mock("@/server/content-gen/shared/generation-log", () => ({
   logStep: vi.fn().mockResolvedValue(undefined),
   logStepError: vi.fn().mockResolvedValue(undefined),
@@ -124,8 +139,16 @@ const JOB = {
 const POLITIQUE_LIBRE = {
   publicationSansRelectureAutorisee: true,
   factoryAutoPublishAllBlogTypes: true,
+  // C44 lot 2 (R7) : interrupteur du blog coupé, ces tests figent la voie « politique libre » d’avant.
+  publicationAutoBlog: false,
 };
-const publiable = { verdict: "publiable", motifs: [], criteres: [{ id: "B01", statut: "ok" }] };
+const publiable = {
+  verdict: "publiable",
+  note: 100,
+  seuilsFiges: { seuilBloque: 70, seuilPublication: 85 },
+  motifs: [],
+  criteres: [{ id: "B01", statut: "ok" }],
+};
 const ENV_VERIF: Record<string, string> = {
   CONTENT_GEN_FACTCHECK_CLAUDE: "true",
   CONTENT_GEN_BLOG_CLAUDE: "true",
@@ -142,10 +165,10 @@ function revue(opts: { reviewedBy?: string | null; contentType?: string; marqueu
       contentType: opts.contentType ?? "blog_from_title",
       factCheckScore: null,
       outputJsonRaw: {
-        title: "Titre",
+        title: "Le coût d'une formation IA expliqué aux dirigeants",
         slug: "titre",
         body: "x",
-        metaTitle: "Le coût d'une formation IA expliqué aux dirigeants",
+        metaTitle: "Coût d'une formation IA : le vrai budget",
         metaDescription:
           "Combien coûte une formation à l'IA pour une entreprise, ce qui change le prix et comment comparer les offres avant de décider pour votre équipe.",
         // Trois H2 : l'écran SEO avant publication (audit § 6) exige 3 à 8 sections.

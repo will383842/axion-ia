@@ -1,8 +1,18 @@
 /**
  * Courbe d'évolution des constats phares : SVG serveur, un point par relevé daté, valeurs lues de l'historique.
- * Quatre séries distinguées par la couleur ET par le tracé (pointillés), et un tableau complet en dessous.
+ * Quatre séries distinguées par la couleur ET par le tracé (tirets, pointillés, liseré), et un tableau complet en dessous.
+ * Le tracé s'étire dans une zone dont la hauteur est fixée par la feuille (`preserveAspectRatio="none"`) : les traits et
+ * les points gardent leur épaisseur à toute largeur (`non-scaling-stroke`) ; les graduations et les dates sont du texte
+ * HTML (16 px), jamais du texte réduit avec le dessin.
  */
-const SERIES: ReadonlyArray<{ cle: string; nom: string; couleur: string; tirets?: string }> = [
+const SERIES: ReadonlyArray<{
+  cle: string;
+  nom: string;
+  couleur: string;
+  tirets?: string;
+  /** Liseré encre sous le trait : le safran seul n'atteint pas 3:1 sur le papier. */
+  lisere?: boolean;
+}> = [
   { cle: "competitors_use_ai", nom: "Concurrents équipés", couleur: "var(--color-terracotta)" },
   {
     cle: "no_formal_strategy",
@@ -16,7 +26,12 @@ const SERIES: ReadonlyArray<{ cle: string; nom: string; couleur: string; tirets?
     couleur: "var(--color-terracotta-deep)",
     tirets: "3 5",
   },
-  { cle: "investment_intent", nom: "Prêts à investir", couleur: "var(--color-pep-safran)" },
+  {
+    cle: "investment_intent",
+    nom: "Prêts à investir",
+    couleur: "var(--color-pep-safran)",
+    lisere: true,
+  },
 ];
 
 export interface PointHistorique {
@@ -33,62 +48,116 @@ const dateCourte = (iso: string) =>
     timeZone: "UTC",
   });
 
+const GRADUATIONS = [100, 75, 50, 25, 0] as const;
+
 export function Courbe({ points }: { points: ReadonlyArray<PointHistorique> }) {
-  const L = 640;
-  const H = 260;
-  const px = 40;
-  const py = 20;
-  const x = (i: number) => px + (i * (L - 2 * px)) / Math.max(1, points.length - 1);
-  const y = (v: number) => H - py - (Math.min(100, Math.max(0, v)) * (H - 2 * py)) / 100;
+  const x = (i: number) => (points.length > 1 ? (i * 100) / (points.length - 1) : 50);
+  const y = (v: number) => 100 - Math.min(100, Math.max(0, v));
+  // Dates de l'axe : premier et dernier relevé aux deux bords, relevé médian posé à SA position (pas au centre).
+  const iMilieu = Math.floor((points.length - 1) / 2);
+  const milieu = points.length >= 3 && iMilieu > 0 ? points[iMilieu] : undefined;
+  const premier = points[0];
+  const dernier = points[points.length - 1];
+  const trace = (cle: string) =>
+    points.map((p, i) => `${x(i)},${y(p.insights[cle] ?? 0)}`).join(" ");
   return (
     <div>
-      <svg
-        className="cx-courbe"
-        viewBox={`0 0 ${L} ${H}`}
-        role="img"
-        aria-label={`Évolution des quatre constats phares sur ${points.length} relevés datés, du ${dateCourte(points[0]?.computedAt ?? "")} au ${dateCourte(points[points.length - 1]?.computedAt ?? "")}`}
-      >
-        {[0, 50, 100].map((g) => (
-          <g key={g}>
+      <div className="cx-graphe">
+        <div className="cx-graphe-y" aria-hidden="true">
+          {GRADUATIONS.filter((g) => g % 50 === 0).map((g) => (
+            <span key={g} style={{ top: `${100 - g}%` }}>{`${g}\u00a0%`}</span>
+          ))}
+        </div>
+        <svg
+          className="cx-courbe"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={`Évolution des quatre constats phares sur ${points.length} relevés datés, du ${dateCourte(points[0]?.computedAt ?? "")} au ${dateCourte(points[points.length - 1]?.computedAt ?? "")}`}
+        >
+          {GRADUATIONS.map((g) => (
             <line
-              x1={px}
-              x2={L - px}
+              key={g}
+              x1="0"
+              x2="100"
               y1={y(g)}
               y2={y(g)}
               stroke="var(--color-sand-deep)"
-              strokeWidth="1"
+              strokeWidth={g % 50 === 0 ? 2 : 1}
+              vectorEffect="non-scaling-stroke"
             />
-            <text
-              x={px - 8}
-              y={y(g) + 5}
-              textAnchor="end"
-              fontSize="16"
-              fill="var(--color-fg-soft)"
-            >
-              {g}
-            </text>
-          </g>
-        ))}
-        {SERIES.map((s) => (
-          <polyline
-            key={s.cle}
-            fill="none"
-            stroke={s.couleur}
-            strokeWidth="4"
-            strokeDasharray={s.tirets}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            points={points.map((p, i) => `${x(i)},${y(p.insights[s.cle] ?? 0)}`).join(" ")}
-          />
-        ))}
-      </svg>
+          ))}
+          {SERIES.map((s) => (
+            <g key={s.cle} fill="none" strokeLinecap="round" strokeLinejoin="round">
+              {s.lisere ? (
+                <polyline
+                  stroke="var(--color-ink)"
+                  strokeWidth="7"
+                  vectorEffect="non-scaling-stroke"
+                  points={trace(s.cle)}
+                />
+              ) : null}
+              <polyline
+                stroke={s.couleur}
+                strokeWidth="4"
+                strokeDasharray={s.tirets}
+                vectorEffect="non-scaling-stroke"
+                points={trace(s.cle)}
+              />
+            </g>
+          ))}
+          {/* Points : segments de longueur nulle à bouts ronds, donc des disques qui ne se déforment pas. */}
+          {SERIES.map((s) =>
+            points.map((p, i) => {
+              const d = `M${x(i)} ${y(p.insights[s.cle] ?? 0)}h0`;
+              return (
+                <g key={`${s.cle}-${p.computedAt}`} fill="none" strokeLinecap="round">
+                  <path
+                    d={d}
+                    stroke={s.lisere ? "var(--color-ink)" : s.couleur}
+                    strokeWidth="13"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <path
+                    d={d}
+                    stroke={s.lisere ? s.couleur : "var(--color-paper)"}
+                    strokeWidth="7"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </g>
+              );
+            }),
+          )}
+        </svg>
+        <div className="cx-axe" aria-hidden="true">
+          {premier ? <span>{dateCourte(premier.computedAt)}</span> : null}
+          {milieu ? (
+            <span className="cx-axe-m" style={{ left: `${x(iMilieu)}%` }}>
+              {dateCourte(milieu.computedAt)}
+            </span>
+          ) : null}
+          {dernier && dernier !== premier ? <span>{dateCourte(dernier.computedAt)}</span> : null}
+        </div>
+      </div>
+      <p className="cx-n">Part des répondants, de 0 à 100 %, à chaque relevé daté.</p>
       <ul className="cx-legende">
         {SERIES.map((s) => (
           <li key={s.cle}>
             <svg width="36" height="12" viewBox="0 0 36 12" aria-hidden="true">
+              {s.lisere ? (
+                <line
+                  x1="4"
+                  x2="32"
+                  y1="6"
+                  y2="6"
+                  stroke="var(--color-ink)"
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                />
+              ) : null}
               <line
-                x1="2"
-                x2="34"
+                x1="4"
+                x2="32"
                 y1="6"
                 y2="6"
                 stroke={s.couleur}
@@ -103,7 +172,12 @@ export function Courbe({ points }: { points: ReadonlyArray<PointHistorique> }) {
       </ul>
       <details className="cx-plie">
         <summary>Voir les valeurs de chaque relevé</summary>
-        <div className="cx-defile-tab">
+        <div
+          className="cx-defile-tab"
+          role="region"
+          aria-label="Valeurs de chaque relevé"
+          tabIndex={0}
+        >
           <table className="cx-tab-simple">
             <caption className="cx-sr">Parts (en %) de chaque constat, relevé par relevé</caption>
             <thead>

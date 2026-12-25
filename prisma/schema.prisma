@@ -1849,6 +1849,7 @@ model AdminUser {
   emailsManuelsEcrits         EmailManuel[]         @relation("EmailManuelEcritPar")
   reservationsInterditesCreees  InterdictionReservation[] @relation("InterdictionReservationCreePar")
   reservationsInterditesLevees  InterdictionReservation[] @relation("InterdictionReservationLevePar")
+  codesSecours                  AdminCodeSecours[]
 
   @@index([role])
   @@index([status])
@@ -3835,6 +3836,10 @@ model Keyword {
   isLocal        Boolean   @default(false) @map("is_local")
   cityIds        String[]  @default([]) @map("city_ids")
   searchVolume   Int?      @map("search_volume")
+  /// SUJ-S1 : page du site visée, priorité (1 = maintenant) et taille visée. Vide = inconnu.
+  urlCible       String?   @map("url_cible") @db.VarChar(255)
+  priorite       Int?      @db.SmallInt
+  cible          String?   @db.VarChar(60)
   difficulty     Int?
   clusterId      String?   @map("cluster_id") @db.VarChar(60)
   usageCount     Int       @default(0) @map("usage_count")
@@ -4719,6 +4724,19 @@ enum AdminInboxEntity {
   podcast_request
 
   @@map("admin_inbox_entity")
+}
+
+/// rgpd: technique — empreintes de codes de secours d'un compte d'administration ; aucune donnée d'un client ni d'un stagiaire ; supprimées avec le compte (cascade)
+model AdminCodeSecours {
+  id          String    @id @default(uuid()) @db.Uuid
+  adminUserId String    @map("admin_user_id") @db.Uuid
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  codeHash    String    @map("code_hash") @db.VarChar(255)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  usedAt      DateTime? @map("used_at")
+
+  @@unique([adminUserId, codeHash])
+  @@map("admin_codes_secours")
 }
 
 model AdminInboxRead {
@@ -13264,6 +13282,54 @@ model CrmDossierSynchro {
   @@map("crm_dossier_synchro")
 }
 
+/// État de la synchro vers le CRM Pro de la fiche d'un apporteur contresigné : une ligne par
+/// apporteur, pour retenir quelle version a été envoyée. `version` : nombre d'acquittements ;
+/// `empreinte` / `emisLe` : dernier envoi ACQUITTÉ ; `acquitteLe` : dernier 200 du CRM ;
+/// `empreinteRefusee` / `refuseLe` : dernier envoi refusé ; `dernierCode` / `dernierEssaiLe` : dernier essai ;
+/// `empreinteIndicateurs` : réservée aux indicateurs (V2-36b) ; `crmVuLe` / `crmEmpreinte` : dernier
+/// changement reçu DU CRM. Aucun code ne la lit ni ne l'écrit pour l'instant.
+/// La table ne contient ni nom, ni e-mail, ni téléphone, ni IBAN, ni commission.
+/// Sans clé étrangère, et c'est voulu : rien ne la supprime en cascade avec la fiche.
+/// rgpd: technique — identifiant interne d'apporteur, compteur, dates, code de réponse et empreintes de synchro ; ni nom, e-mail, téléphone, IBAN ni commission
+model CrmReseauSynchro {
+  apporteurId          String    @id @map("apporteur_id") @db.Uuid
+  version              Int       @default(0)
+  empreinte            String?   @db.VarChar(64)
+  empreinteIndicateurs String?   @map("empreinte_indicateurs") @db.VarChar(64)
+  emisLe               DateTime? @map("emis_le") @db.Timestamptz(3)
+  crmVuLe              DateTime? @map("crm_vu_le") @db.Timestamptz(3)
+  crmEmpreinte         String?   @map("crm_empreinte") @db.VarChar(64)
+  acquitteLe           DateTime? @map("acquitte_le") @db.Timestamptz(3)
+  empreinteRefusee     String?   @map("empreinte_refusee") @db.VarChar(64)
+  refuseLe             DateTime? @map("refuse_le") @db.Timestamptz(3)
+  dernierCode          String?   @map("dernier_code") @db.VarChar(32)
+  dernierEssaiLe       DateTime? @map("dernier_essai_le") @db.Timestamptz(3)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("crm_reseau_synchro")
+}
+
+/// Suivi de l'envoi au CRM des déclarations de prospect, UNE ligne par présentation.
+/// `emisLe` / `acquitteLe` / `refuseLe` : dates d'envoi, d'acquittement et de refus ;
+/// `resultat` / `dernierCode` : réponse reçue ; `dernierEssaiLe` / `essais` : tentatives.
+/// Aucun code ne la lit ni ne l'écrit pour l'instant. Sans clé étrangère, et c'est voulu.
+/// rgpd: technique — identifiant interne de présentation, dates, résultat, code de réponse et compteur d'essais ; aucune donnée personnelle
+model CrmReseauDeclarationSynchro {
+  presentationId String    @id @map("presentation_id") @db.Uuid
+  emisLe         DateTime? @map("emis_le") @db.Timestamptz(3)
+  acquitteLe     DateTime? @map("acquitte_le") @db.Timestamptz(3)
+  refuseLe       DateTime? @map("refuse_le") @db.Timestamptz(3)
+  dernierEssaiLe DateTime? @map("dernier_essai_le") @db.Timestamptz(3)
+  resultat       String?   @db.VarChar(64)
+  dernierCode    String?   @map("dernier_code") @db.VarChar(32)
+  essais         Int       @default(0)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("crm_reseau_declaration_synchro")
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // FILE DE SORTIE vers Axion Partners (INT-T02, partners/ADR-0022 point 15).
 //
@@ -16671,7 +16737,7 @@ enum RegimeTvaApporteur {
 }
 
 /// Un apporteur du réseau (démarrage manuel). Nom, e-mail, téléphone et IBAN
-/// sont CHIFFRÉS (`encryptPii`) ; l'e-mail porte en plus son empreinte de recherche.
+/// sont CHIFFRÉS (`chiffrer-parole`) ; l'e-mail porte en plus son empreinte de recherche.
 /// rgpd: dossier-client
 model ApporteurReseau {
   id                            String                @id @default(uuid()) @db.Uuid
@@ -16824,8 +16890,9 @@ model ApporteurReseauSiret {
 }
 
 /// Avenant 2.8 proposé à un apporteur déjà signé en 2.6 (#2512, lot S1). Table séparée SANS clé étrangère,
-/// comme `ApporteurReseauSiret` (fenêtre app/worker). Une seule ligne active par apporteur : index unique
-/// partiel SQL (statut IN propose, accepte, enregistre), non exprimable dans ce schéma.
+/// comme `ApporteurReseauSiret` (fenêtre app/worker). Deux index uniques partiels SQL, non exprimables dans ce
+/// schéma (migration 20261219230000) : une seule ligne EN COURS (statut IN propose, accepte) par apporteur, et une
+/// seule ligne `enregistre` par apporteur ET par `versionCible` (l'avenant n° 1 enregistré n'empêche plus le n° 2).
 /// `statut` : chaîne contrôlée par CHECK (propose | accepte | enregistre | decline | retire), pas d'enum Postgres.
 /// `enregistreAt` = date d'effet de l'avenant, fixée une seule fois.
 /// rgpd: dossier-client
@@ -17478,7 +17545,7 @@ model CommissionApporteur {
   /// Reprise : numéro de l'AVOIR d'autofacture (même série), distinct de l'autofacture d'imputation.
   avoirNumero              String?                   @map("avoir_numero") @db.VarChar(40)
   /// Autofacture impossible faute de donnée de l'apporteur : ce qui manque, et depuis quand
-  /// (première détection). Effacé à l'émission de l'autofacture.
+  /// (première détection). À l'émission, le motif est effacé ; la date est gardée.
   autofactureAttenteMotif  String?                   @map("autofacture_attente_motif") @db.VarChar(200)
   /// Code fermé de la règle de commission appliquée (relevé mensuel, plan § 5.3). Posé au calcul, jamais rétroactivement : NULL = commission antérieure.
   regleAppliquee           String?                   @map("regle_appliquee") @db.VarChar(40)
@@ -19806,6 +19873,49 @@ model GscPageJour {
   @@map("gsc_page_jours")
 }
 
+/// Archive jour × type d'apparence dans les résultats Google (P-mesure-2), recherche web.
+/// rgpd: technique — compteurs agrégés par type d'affichage ; aucune donnée sur une personne
+model GscApparenceJour {
+  id          Int      @id @default(autoincrement())
+  jour        DateTime @db.Date
+  type        String   @db.VarChar(80)
+  clics       Int      @default(0)
+  impressions Int      @default(0)
+  ctr         Float    @default(0)
+  position    Float    @default(0)
+  /// Jour récent, encore susceptible de changer (`dataState: all`).
+  provisoire  Boolean  @default(false)
+  creeLe      DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([jour, type], map: "gsc_apparence_jours_jour_type_key")
+  @@index([type, jour], map: "gsc_apparence_jours_type_jour_idx")
+  @@map("gsc_apparence_jours")
+}
+
+/// Résultats enrichis lus à l'inspection d'URL, un état par chemin × jour × type (P-mesure-3).
+/// Type `_aucun` = page sans aucun résultat enrichi. Aucune purge ici (P-mesure-7).
+/// rgpd: technique — types et compteurs de données structurées de pages publiques ; aucune donnée sur une personne
+model GscInspectionEnrichi {
+  id                  Int       @id @default(autoincrement())
+  chemin              String    @db.VarChar(1000)
+  jour                DateTime  @db.Date
+  type                String    @db.VarChar(80)
+  elements            Int       @default(0)
+  /// Éléments sans aucun problème ERROR.
+  valides             Int       @default(0)
+  erreurs             Int       @default(0)
+  avertissements      Int       @default(0)
+  verdict             String?   @db.VarChar(40)
+  problemes           Json?
+  dernierPassageRobot DateTime? @map("dernier_passage_robot") @db.Timestamptz(3)
+  creeLe              DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([chemin, jour, type], map: "gsc_inspection_enrichi_chemin_jour_type_key")
+  @@index([type, jour], map: "gsc_inspection_enrichi_type_jour_idx")
+  @@index([jour], map: "gsc_inspection_enrichi_jour_idx")
+  @@map("gsc_inspection_enrichi")
+}
+
 /// Dictionnaire des requêtes (texte unique). Le texte passe le filtre de données personnelles
 /// AVANT stockage (e-mail, téléphone, nom connu) ; ligne purgée sous 3 impressions cumulées
 /// sur 90 jours (seul l'agrégat de la page reste).
@@ -19935,10 +20045,41 @@ model SeoModification {
   mesureApres Json?     @map("mesure_apres")
   /// traite | temoin
   groupe      String?   @db.VarChar(20)
+  /// Registre unique (P-autonomie-8). Vide = inconnu (lignes antérieures comprises).
+  recette     String?   @db.VarChar(60)
+  /// clics | indexation
+  indicateur  String?   @db.VarChar(20)
+  /// Gabarit ou type de page : l'ensemble sur lequel les verdicts se regroupent.
+  pool        String?   @db.VarChar(80)
+  prNumero    Int?      @map("pr_numero")
+  shaDeploye  String?   @map("sha_deploye") @db.VarChar(40)
+  /// Témoins figés au premier relevé : `{ chemins }`.
+  temoinGele  Json?     @map("temoin_gele")
+  verdict     String?   @db.VarChar(30)
 
   @@index([cibleType, cibleId, appliqueeLe], map: "seo_modifications_cible_appliquee_idx")
   @@index([etat, proposeeLe], map: "seo_modifications_etat_proposee_idx")
   @@map("seo_modifications")
+}
+
+/// Redirections 301 validées à l'écran (K10), lues par le proxy via `/api/interne/redirections`.
+/// `etat` : active | annulee (chaîne, pas d'énumération). Jamais supprimée : annuler change l'état.
+/// Contraintes CHECK hors schéma (migration.sql) : état connu, adresses internes, source ≠ cible.
+/// rgpd: technique — chemins publics du site ; `auteur` et `annuleePar` = identifiant admin seulement
+model SeoRedirection {
+  id         String    @id @default(cuid())
+  source     String    @unique(map: "seo_redirections_source_key") @db.VarChar(500)
+  cible      String    @db.VarChar(500)
+  etat       String    @default("active") @db.VarChar(20)
+  motif      String    @db.VarChar(300)
+  auteur     String    @db.VarChar(80)
+  creeLe     DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+  annuleeLe  DateTime? @map("annulee_le") @db.Timestamptz(3)
+  annuleePar String?   @map("annulee_par") @db.VarChar(80)
+
+  @@index([etat, creeLe], map: "seo_redirections_etat_cree_le_idx")
+  @@index([cible], map: "seo_redirections_cible_idx")
+  @@map("seo_redirections")
 }
 
 /// Collaborateur affiché sur /fr/equipe/{slug} (personnes réelles uniquement). La plume IA reste dans
@@ -20485,7 +20626,7 @@ model TeamPageInvitation {
 }
 
 /// Demande reçue par une page de collaborateur : une demande = une `Submission`. Sans clé étrangère.
-/// rgpd: technique — identifiants, SIRET/SIREN de l'établissement, dates et états ; aucun nom, téléphone ni message ; seule `affectation_empreinte_email` (empreinte HMAC de l'e-mail de l'interlocuteur, donnée pseudonymisée) est remise à NULL par eraseSubmissionsForEmail, comme `contact_email_hash` (la personne est dans submissions)
+/// rgpd: technique — identifiants, SIRET/SIREN de l'établissement, dates et états (dont état de l'option d'appel, prolongations, envoi C2, prise de l'appel, origine du SIRET, mise à l'écart de la campagne : codes et dates seulement) ; aucun nom, téléphone ni message ; seule `affectation_empreinte_email` (empreinte HMAC de l'e-mail de l'interlocuteur, donnée pseudonymisée) est remise à NULL par eraseSubmissionsForEmail, comme `contact_email_hash` (la personne est dans submissions)
 model TeamMemberDemande {
   id                        String    @id @default(uuid()) @db.Uuid
   submissionId              String    @unique @map("submission_id") @db.Uuid
@@ -20561,6 +20702,26 @@ model TeamMemberDemande {
   derogationPar             String?   @map("derogation_par") @db.VarChar(64)
   /// 15 caractères au moins (garde en code), sans nom ni coordonnée.
   derogationMotif           String?   @map("derogation_motif")
+  /// Fin de l'option ou de l'essai en cours. Une option échue GARDE la place (index partiel) tant que `appelEtat` n'a pas quitté `option`/`essai`.
+  appelJusquAt              DateTime? @map("appel_jusqu_at") @db.Timestamptz(3)
+  /// Nombre de prolongations : vide = 0 ; le plafond de 2 est tenu par le code, pas par la base.
+  appelProlongations        Int?      @map("appel_prolongations") @db.SmallInt
+  /// Identifiant du contact joint (sans clé étrangère).
+  appelContactId            String?   @map("appel_contact_id") @db.Uuid
+  /// État de l'option d'appel : `option` | `essai` | … (liste tenue par le code ; texte, pas d'énumération Postgres).
+  /// Une option échue garde la place tant que cet état n'a pas quitté `option`/`essai` : le code doit la libérer avant d'en poser une autre sur le même SIRET.
+  appelEtat                 String?   @map("appel_etat") @db.VarChar(16)
+  c2EnvoyeAt                DateTime? @map("c2_envoye_at") @db.Timestamptz(3)
+  campagneExclueAt          DateTime? @map("campagne_exclue_at") @db.Timestamptz(3)
+  campagneExclueMotif       String?   @map("campagne_exclue_motif") @db.VarChar(20)
+  /// Identifiant d'administrateur, jamais un nom.
+  campagneExcluePar         String?   @map("campagne_exclue_par") @db.VarChar(64)
+  /// Origine du SIRET : `saisi` | `suggestion` | `equipe` (liste tenue par le code) ; vide = ligne ancienne.
+  siretOrigine              String?   @map("siret_origine") @db.VarChar(12)
+  /// Envoi C2 demandé, avant la mise en file (`c2_envoye_at` = mis en file).
+  c2DemandeAt               DateTime? @map("c2_demande_at") @db.Timestamptz(3)
+  /// Date de la prise de l'appel.
+  appelPrisAt               DateTime? @map("appel_pris_at") @db.Timestamptz(3)
   /// `en_cours` | `devis` | `commande` | `sans_suite` | `deja_cliente` | `doublon`
   issue                     String    @default("en_cours") @db.VarChar(20)
   issueAt                   DateTime? @map("issue_at") @db.Timestamptz(3)
@@ -20578,6 +20739,9 @@ model TeamMemberDemande {
   @@index([affectation, affectationAt])
   @@index([affectationEmpreinteEmail])
   @@index([gardeJusquAt])
+  // ⚠️ Index unique PARTIEL en SQL (migration `demandes_appel_reel`), que Prisma ne sait pas déclarer :
+  // `team_member_demandes_une_option_par_siret` sur (siret) `WHERE appel_etat IN ('option','essai')` (par établissement ; les lignes sans SIRET ne sont pas couvertes, c'est voulu).
+  @@index([appelEtat, appelJusquAt])
   @@map("team_member_demandes")
 }
 
@@ -20655,6 +20819,7 @@ model ApporteurAffectationForcee {
 
   @@index([apporteurId])
   @@index([siren])
+  @@index([demandeId])
   @@map("apporteur_affectations_forcees")
 }
 
@@ -20677,6 +20842,46 @@ model ApporteurPageProvisoireAccord {
   majAt           DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
 
   @@map("apporteur_page_provisoire_accords")
+}
+
+/// Journal des déclarations d'appel d'une demande (essai ou contact) : une ligne = une déclaration, jamais modifiée sauf contrôle. Sans clé étrangère.
+/// rgpd: dossier-client — déclarations d'essai et de contact (dates, moyen, suite et motif en codes fermés), personne jointe, note et motif de contrôle CHIFFRÉS ; aucune statistique par apporteur
+/// ⚠️ Index unique PARTIEL en SQL (migration `demandes_appel_reel`), que Prisma ne sait pas déclarer :
+/// `team_member_demande_appels_remplace_une_fois` sur (remplace_id) `WHERE remplace_id IS NOT NULL`.
+model TeamMemberDemandeAppel {
+  id                   String    @id @default(uuid()) @db.Uuid
+  demandeId            String    @map("demande_id") @db.Uuid
+  apporteurId          String?   @map("apporteur_id") @db.Uuid
+  /// Valeur fermée tenue par le code.
+  auteur               String    @db.VarChar(10)
+  /// Identifiant d'administrateur, jamais un nom.
+  saisiPar             String?   @map("saisi_par") @db.VarChar(64)
+  nature               String    @db.VarChar(12)
+  faitAt               DateTime  @map("fait_at") @db.Timestamptz(3)
+  declareAt            DateTime  @default(now()) @map("declare_at") @db.Timestamptz(3)
+  moyen                String    @db.VarChar(20)
+  /// Chiffré.
+  personneJointe       String?   @map("personne_jointe")
+  suite                String?   @db.VarChar(20)
+  motifSansSuite       String?   @map("motif_sans_suite") @db.VarChar(20)
+  suiteAt              DateTime? @map("suite_at") @db.Timestamptz(3)
+  /// Chiffrée.
+  note                 String?
+  certificationVersion String?   @map("certification_version") @db.VarChar(20)
+  remplaceId           String?   @map("remplace_id") @db.Uuid
+  /// Clé d'envoi (UUID tiré par l'écran) : un même envoi rejoué ne crée pas deux lignes ; vide = ligne sans clé (deux NULL ne se heurtent pas).
+  cleEnvoi             String?   @map("cle_envoi") @db.Uuid
+  controle             String    @db.VarChar(16)
+  controleAt           DateTime? @map("controle_at") @db.Timestamptz(3)
+  /// Identifiant d'administrateur, jamais un nom.
+  controlePar          String?   @map("controle_par") @db.VarChar(64)
+  /// Chiffré.
+  controleMotif        String?   @map("controle_motif")
+
+  @@unique([demandeId, cleEnvoi], map: "team_member_demande_appels_demande_id_cle_envoi_key")
+  @@index([demandeId, declareAt])
+  @@index([controle, declareAt])
+  @@map("team_member_demande_appels")
 }
 
 /// Suivi d'une demande de page par la personne : un geste (joint, pas joint, prévu), son choix, une note facultative de 280 caractères au plus. Sans clé étrangère.
@@ -20758,6 +20963,7 @@ model RobotIaJour {
 /// Panel GEO (P11) : une question posée à Claude + `web_search`, un jour donné. On garde les URL et
 /// domaines cités, la présence et le rang d'axion-ia.com ; JAMAIS le texte intégral de la réponse.
 /// `question_id` + `version` désignent la question de la liste validée par Will.
+/// `marque_citee` et `faits_exacts` (P-ia-5) sont calculés en mémoire ; NULL = non mesuré.
 /// rgpd: technique — questions génériques de dirigeants et URL publiques citées ; aucune donnée sur une personne
 model GeoPanelReponse {
   id            Int      @id @default(autoincrement())
@@ -20772,6 +20978,10 @@ model GeoPanelReponse {
   rang          Int?
   nbRecherches  Int      @default(0) @map("nb_recherches")
   coutUsd       Float    @default(0) @map("cout_usd")
+  /// La réponse nomme la marque, avec ou sans lien.
+  marqueCitee   Boolean? @map("marque_citee")
+  /// « vrai », « faux » ou « absent ».
+  faitsExacts   String?  @map("faits_exacts") @db.VarChar(6)
   creeLe        DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
 
   @@unique([date, questionId, version, moteur], map: "geo_panel_reponses_cle_key")
@@ -20794,6 +21004,35 @@ model BingPageSemaine {
   @@unique([semaine, page], map: "bing_pages_semaine_cle_key")
   @@index([semaine], map: "bing_pages_semaine_semaine_idx")
   @@map("bing_pages_semaine")
+}
+
+/// Séries datées du pilotage (P-mesure-7) : un résumé chiffré par clé et par jour, sans chemin de page.
+/// rgpd: technique — états et compteurs agrégés du site public ; aucune donnée sur une personne
+model SeoSerieJour {
+  id     Int      @id @default(autoincrement())
+  cle    String   @db.VarChar(60)
+  jour   DateTime @db.Date
+  valeur Json
+  creeLe DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([cle, jour], map: "seo_series_jour_cle_jour_key")
+  @@map("seo_series_jour")
+}
+
+/// Cumul mensuel (P-mesure-7), conservé sans limite. `purgeLe` = le détail du mois a été supprimé :
+/// la ligne est alors scellée.
+/// rgpd: technique — cumuls de mesures techniques ; aucune donnée sur une personne
+model SeoSerieMois {
+  id        Int       @id @default(autoincrement())
+  cle       String    @db.VarChar(80)
+  mois      DateTime  @db.Date
+  valeur    Json
+  nbLignes  Int       @map("nb_lignes")
+  calculeLe DateTime  @map("calcule_le") @db.Timestamptz(3)
+  purgeLe   DateTime? @map("purge_le") @db.Timestamptz(3)
+
+  @@unique([cle, mois], map: "seo_series_mois_cle_mois_key")
+  @@map("seo_series_mois")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -20994,6 +21233,27 @@ model RendezVousArrivee {
   createdAt    DateTime @default(now()) @map("created_at")
 
   @@map("rendez_vous_arrivees")
+}
+
+/// Ce que le visiteur a écrit dans le formulaire de rendez-vous (contrat du 16/12/2026) : son entreprise, « un mot »
+/// sur sa demande et la porte par laquelle il est venu. Écrite par l'action de réservation APRÈS le succès chez Calendly,
+/// une ligne par rendez-vous. L'entreprise et le mot sont CHIFFRÉS (`chiffrer-parole`) ; la porte est une liste fermée.
+/// Rattachée à la personne par `event_uri` (celui de `calendly_events`) : exportée (art. 15, `rgpd-dossier-client.ts`) et
+/// vidée avec elle (art. 17, `rgpd-erase.ts`). Aucune suppression automatique (ordre de Will) ; la ligne n'est jamais supprimée.
+/// rgpd: dossier-client
+model RendezVousDemande {
+  id                 String   @id @default(cuid())
+  /// URI de l'événement Calendly réservé (clé d'unicité : un rendez-vous, une demande).
+  eventUri           String   @unique @map("event_uri") @db.VarChar(255)
+  /// Entreprise ou organisation (≤ 120 caractères avant chiffrement), chiffrée par `chiffrer-parole`.
+  entrepriseChiffree String?  @map("entreprise_chiffree") @db.Text
+  /// « Un mot sur votre demande » (≤ 500 caractères avant chiffrement), chiffré par `chiffrer-parole`.
+  unMotChiffre       String?  @map("un_mot_chiffre") @db.Text
+  /// `rendez-vous` | `demande-diagnostic` ; NULL = formulaire d'avant les deux portes.
+  porte              String?  @db.VarChar(24)
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  @@map("rendez_vous_demandes")
 }
 
 /// Proposition de l'analyste hebdomadaire : rien ne s'applique seul (§ 7.4).
@@ -21436,4 +21696,44 @@ model ApporteurPaiementTelegramJeton {
 
   @@index([expireAt], map: "apporteur_paiement_telegram_jeton_expire_idx")
   @@map("apporteur_paiement_telegram_jeton")
+}
+
+/// Opposition d'un apporteur, reçue du CRM Pro : une ligne par apporteur. `opposeeLe` : date de
+/// l'opposition ; `source` : `crm_optout` ou `crm_newsletter` (CHECK en base) ; `eventId` :
+/// évènement reçu. Aucun code ne la lit ni ne l'écrit pour l'instant.
+/// La table ne contient ni nom, ni adresse, ni e-mail, ni téléphone. Sans clé étrangère, voulu.
+/// rgpd: dossier-client
+model ApporteurReseauOpposition {
+  apporteurId String   @id @map("apporteur_id") @db.Uuid
+  opposeeLe   DateTime @map("opposee_le") @db.Timestamptz(3)
+  source      String
+  eventId     String?  @map("event_id")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("apporteur_reseau_opposition")
+}
+
+/// Démenti d'une présentation et suivi de son envoi au CRM Pro : une ligne par présentation.
+/// `dementiPar` : `entreprise` ou `personne` (CHECK en base) ; `saisiLe` / `confirmeLe` : saisie puis
+/// confirmation ; `emisLe` / `acquitteLe` / `resultat` : envoi et réponse ; `refuseLe` / `dernierCode` /
+/// `dernierEssaiLe` / `essais` : refus et essais. La console écrit la saisie et la confirmation ; rien ne l'envoie encore.
+/// La table ne contient ni nom, ni adresse, ni e-mail, ni téléphone. Sans clé étrangère, voulu.
+/// rgpd: dossier-client
+model CrmReseauDementi {
+  presentationId String    @id @map("presentation_id") @db.Uuid
+  dementiPar     String    @map("dementi_par")
+  saisiLe        DateTime  @map("saisi_le") @db.Timestamptz(3)
+  confirmeLe     DateTime? @map("confirme_le") @db.Timestamptz(3)
+  emisLe         DateTime? @map("emis_le") @db.Timestamptz(3)
+  acquitteLe     DateTime? @map("acquitte_le") @db.Timestamptz(3)
+  resultat       String?
+  refuseLe       DateTime? @map("refuse_le") @db.Timestamptz(3)
+  dernierCode    String?   @map("dernier_code")
+  dernierEssaiLe DateTime? @map("dernier_essai_le") @db.Timestamptz(3)
+  essais         Int       @default(0)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("crm_reseau_dementi")
 }

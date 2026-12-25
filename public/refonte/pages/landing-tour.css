@@ -1,0 +1,696 @@
+/*
+ * Tour France IA v2027 (`/tour-france-ia`) : « l'itinéraire ». Fichier STATIQUE, écrit dans le HTML seulement quand
+ * le nouveau corps est rendu. Toutes les règles sont sous `.p27`. Aucun hex, aucun rgba : jetons de globals.css.
+ * Téléphone et ordinateur sont deux compositions (`.tf-m` court, `.tf-d` complet ; ordre des blocs du premier écran).
+ * Texte courant ≥ 16 px, cibles tactiles ≥ 44 px, dessins à dimensions réservées (CLS 0).
+ */
+.p27 .tf-m {
+  display: inline;
+}
+.p27 .tf-d {
+  display: none;
+}
+.p27 .tf-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 768px) {
+  .p27 .tf-m {
+    display: none;
+  }
+  .p27 .tf-d {
+    display: inline;
+  }
+}
+
+/* En-tête du tunnel : le logo seul */
+.p27 .tf-entete {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-paper);
+}
+.p27 .tf-entete-in {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+}
+.p27 .tf-logo {
+  margin: 0;
+  font-family: var(--font-fraunces, serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--color-fg);
+}
+.p27 .tf-logo em {
+  color: var(--color-terracotta);
+}
+
+/* 1. Premier écran */
+.p27 .tf-hero {
+  overflow: clip;
+  padding-block: var(--s-2) var(--s-3);
+  background:
+    radial-gradient(
+      circle at 0% 100%,
+      color-mix(in srgb, var(--color-pep-peche) 60%, transparent),
+      transparent 50%
+    ),
+    var(--color-bg);
+}
+.p27 .tf-hero-g {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .tf-hero-t,
+.p27 .tf-hero-a {
+  min-width: 0;
+}
+.p27 .tf-kick {
+  display: inline-block;
+  margin: 0 0 var(--s-1);
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  transform: rotate(-2deg);
+}
+.p27 .tf-hero .p27-h--1 {
+  margin: 0;
+  font-size: clamp(1.875rem, 0.8rem + 4.6vw, 4rem);
+}
+.p27 .tf-hero-fig {
+  margin: 0;
+}
+.p27 .tf-carte {
+  position: relative;
+  height: clamp(12rem, 31svh, 16rem);
+  aspect-ratio: 1000 / 962;
+  margin-inline: auto;
+}
+.p27 .tf-hero-fig {
+  padding: var(--s-2);
+  border-radius: 28px;
+  background: var(--color-mocha);
+}
+.p27 .tf-carte-fond,
+.p27 .tf-carte-trajet {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.p27 .tf-billet {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  width: max-content;
+  padding: 0.5rem 0.9rem 0.6rem;
+  border-radius: 14px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  line-height: 1.15;
+  box-shadow: 5px 5px 0 var(--color-terracotta);
+  transform: translate(-108%, -50%) rotate(-5deg);
+}
+.p27 .tf-billet small {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-terracotta-deep);
+}
+.p27 .tf-billet b {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.p27 .tf-billet span {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-fg-muted);
+}
+.p27 .tf-lead {
+  margin: 0 0 var(--s-2);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  color: var(--color-fg-muted);
+}
+.p27 .tf-cta {
+  width: 100%;
+  min-height: 3.5rem;
+}
+.p27 .tf-hero .p27-micro {
+  text-align: center;
+}
+@media (min-width: 768px) {
+  .p27 .tf-hero {
+    padding-block: var(--s-4) var(--s-6);
+  }
+  .p27 .tf-hero-g {
+    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-areas: "t fig" "a fig";
+    column-gap: var(--s-6);
+    align-items: center;
+  }
+  .p27 .tf-hero-t {
+    grid-area: t;
+    align-self: end;
+  }
+  .p27 .tf-hero-a {
+    grid-area: a;
+    align-self: start;
+  }
+  .p27 .tf-hero-fig {
+    grid-area: fig;
+    padding: var(--s-4);
+    border-radius: 40px;
+    transform: rotate(1.5deg);
+  }
+  .p27 .tf-carte {
+    width: 100%;
+    max-width: 30rem;
+    height: auto;
+  }
+  .p27 .tf-billet {
+    padding: 0.8rem 1.25rem 0.9rem;
+    border-radius: 18px;
+    box-shadow: 8px 8px 0 var(--color-terracotta);
+  }
+  .p27 .tf-billet b {
+    font-size: 1.625rem;
+  }
+  .p27 .tf-billet span {
+    font-size: 1rem;
+  }
+  .p27 .tf-lead {
+    max-width: 40ch;
+    font-size: 1.3125rem;
+  }
+  .p27 .tf-cta {
+    width: auto;
+  }
+  .p27 .tf-hero .p27-micro {
+    text-align: left;
+  }
+}
+@media (min-width: 1280px) {
+  .p27 .tf-hero {
+    padding-block: var(--s-4) var(--s-6);
+  }
+}
+
+/* 2. Les trois temps */
+.p27 .tf-temps {
+  padding-block: var(--sec-v);
+  background: var(--color-sand);
+}
+.p27 .tf-temps-tete {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .tf-bref {
+  max-width: 62ch;
+  padding: var(--s-2) var(--s-3);
+  border-left: 6px solid var(--color-terracotta);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: var(--color-paper);
+}
+.p27 .tf-bref p {
+  margin: 0;
+}
+.p27 .tf-bref .tf-bref-t {
+  margin-bottom: 0.25rem;
+  font-size: var(--fs-small);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .tf-temps-z {
+  position: relative;
+  margin-top: var(--s-4);
+}
+.p27 .tf-route {
+  display: none;
+}
+.p27 .tf-etapes {
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .tf-etapes li {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  grid-template-areas: "s r" "s h" "s p";
+  column-gap: var(--s-2);
+  align-content: center;
+}
+.p27 .tf-scene {
+  grid-area: s;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+}
+.p27 .tf-repere {
+  grid-area: r;
+  justify-self: start;
+  margin: 0 0 0.25rem;
+  padding: 0.15rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+.p27 .tf-etapes h3 {
+  grid-area: h;
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.15;
+  font-weight: 800;
+}
+.p27 .tf-etape-p {
+  grid-area: p;
+  margin: 0.2rem 0 0;
+  color: var(--color-fg-muted);
+}
+@media (min-width: 900px) {
+  .p27 .tf-temps-tete {
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: var(--s-6);
+    align-items: end;
+  }
+  .p27 .tf-route {
+    position: absolute;
+    inset: 22% 0 auto;
+    display: block;
+    width: 100%;
+    height: 7rem;
+    fill: none;
+    stroke: var(--color-terracotta);
+    stroke-width: 5;
+    stroke-dasharray: 3 16;
+    stroke-linecap: round;
+  }
+  .p27 .tf-etapes {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-6);
+  }
+  .p27 .tf-etapes li {
+    display: block;
+  }
+  .p27 .tf-etapes li:nth-child(1) {
+    transform: rotate(-2deg);
+  }
+  .p27 .tf-etapes li:nth-child(2) {
+    transform: translateY(2rem) rotate(1deg);
+  }
+  .p27 .tf-etapes li:nth-child(3) {
+    transform: rotate(2deg);
+  }
+  .p27 .tf-scene {
+    border: 6px solid var(--color-paper);
+    border-radius: 26px;
+  }
+  .p27 .tf-repere {
+    display: inline-block;
+    margin: var(--s-2) 0 0.4rem;
+    font-size: 1rem;
+  }
+  .p27 .tf-etapes h3 {
+    font-size: 1.75rem;
+  }
+  .p27 .tf-temps {
+    padding-bottom: calc(var(--sec-v) + 2rem);
+  }
+}
+
+/* Vague */
+.p27 .tf-vague {
+  display: block;
+  width: 100%;
+  height: clamp(1.5rem, 4vw, 3.5rem);
+}
+.p27 .tf-vague--sable {
+  fill: var(--color-sand);
+}
+
+/* 3. Les conditions */
+.p27 .tf-cond {
+  padding-bottom: var(--sec-v);
+  background: var(--color-pep-peche);
+  color: var(--color-ink);
+}
+.p27 .tf-cond .p27-in {
+  padding-top: var(--s-4);
+}
+.p27 .tf-cond .p27-acc {
+  color: var(--color-terracotta-deep);
+}
+.p27 .tf-cond-tete {
+  display: grid;
+  gap: var(--s-2);
+  align-items: end;
+}
+.p27 .tf-cond-tete .p27-h {
+  margin: 0;
+}
+.p27 .tf-places {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  height: auto;
+}
+.p27 .tf-cartes {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .tf-carte-c {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .tf-carte-c b {
+  flex: none;
+  min-width: 1.1ch;
+  font-size: clamp(3.5rem, 2rem + 6vw, 6.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--color-terracotta);
+}
+.p27 .tf-carte-c--visio {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .tf-carte-c--visio b {
+  color: var(--color-pep-safran);
+}
+.p27 .tf-carte-c--podcast {
+  background: var(--color-pep-safran);
+}
+.p27 .tf-carte-c--podcast b {
+  color: var(--color-ink);
+}
+.p27 .tf-seuil {
+  margin: var(--s-3) 0 0;
+  max-width: 62ch;
+  font-weight: 600;
+}
+.p27 .tf-cond [data-tdf-compteur] {
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 800;
+}
+.p27 .tf-lien {
+  margin: var(--s-1) 0 0;
+}
+.p27 .tf-lien a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 900px) {
+  .p27 .tf-cond-tete {
+    grid-template-columns: 1fr auto;
+  }
+  .p27 .tf-cartes {
+    grid-template-columns: 1.3fr 1fr 1fr;
+    margin-top: var(--s-4);
+  }
+  .p27 .tf-carte-c {
+    display: grid;
+    align-content: space-between;
+    min-height: 15rem;
+    padding: var(--s-3);
+    font-size: 1.5rem;
+  }
+  .p27 .tf-carte-c--visio {
+    transform: translateY(1.5rem) rotate(-1.5deg);
+  }
+  .p27 .tf-carte-c--podcast {
+    transform: rotate(2deg);
+  }
+  .p27 .tf-seuil {
+    margin-top: var(--s-6);
+  }
+}
+
+/* 4. Questions */
+.p27 .tf-faq {
+  padding-block: var(--sec-v);
+  background: var(--color-bg);
+}
+.p27 .tf-faq-g {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .tf-maj {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+@media (min-width: 900px) {
+  .p27 .tf-faq-g {
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: var(--s-6);
+    align-items: start;
+  }
+}
+
+/* 5. Dernier écran */
+.p27 .tf-fin {
+  padding-block: var(--sec-v);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .tf-fin .p27-acc {
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .tf-fin .p27-micro {
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .tf-fin-in {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .tf-fin .p27-h {
+  margin: 0;
+}
+.p27 .tf-btn--clair {
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+}
+.p27 .tf-btn--clair:hover {
+  background: var(--color-sand);
+}
+@media (min-width: 1024px) {
+  .p27 .tf-fin-in {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+/* Pied du tunnel */
+.p27 .tf-pied {
+  padding-block: var(--s-4);
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27 .tf-pied p {
+  margin: 0;
+}
+.p27 .tf-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .tf-liens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+}
+
+/* Barre collante, téléphone seulement ; elle se retire quand un bouton de la page est à l'écran */
+.p27 .tf-barre {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: var(--s-1) var(--gutter) max(var(--s-1), env(safe-area-inset-bottom));
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+}
+@media (min-width: 768px) {
+  .p27 .tf-barre {
+    display: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  .p27 .tf {
+    timeline-scope: --tf-haut, --tf-fin;
+  }
+  .p27 .tf-hero-a {
+    view-timeline: --tf-haut block;
+  }
+  .p27 .tf-fin {
+    view-timeline: --tf-fin block;
+  }
+  .p27 .tf-barre {
+    animation:
+      tf-cache linear,
+      tf-cache linear;
+    animation-timeline: --tf-haut, --tf-fin;
+    animation-range:
+      entry 0% exit 100%,
+      entry 0% exit 100%;
+  }
+  @keyframes tf-cache {
+    from,
+    to {
+      transform: translateY(110%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .tf-s-trajet {
+    animation: tf-avance 1.6s ease-out both;
+  }
+  .p27 .tf-s-halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tf-pouls 2.4s ease-in-out infinite;
+  }
+  .p27 .tf-carte-c {
+    transition: transform var(--duration-fast) ease-out;
+  }
+  .p27 .tf-carte-c:hover {
+    transform: translateY(-4px) rotate(0deg);
+  }
+  @keyframes tf-avance {
+    from {
+      stroke-dashoffset: 400;
+      opacity: 0.2;
+    }
+  }
+  @keyframes tf-pouls {
+    50% {
+      transform: scale(1.25);
+      opacity: 0.15;
+    }
+  }
+}
+
+/* Dessins : chaque forme prend un jeton */
+.p27 .tf-s-trajet {
+  fill: none;
+  stroke: var(--color-pep-safran);
+  stroke-width: 9;
+  stroke-dasharray: 4 24;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .tf-s-arret {
+  fill: var(--color-mocha);
+  stroke: var(--color-pep-safran);
+  stroke-width: 7;
+}
+.p27 .tf-s-halo {
+  fill: var(--color-terracotta);
+  opacity: 0.35;
+}
+.p27 .tf-s-etape {
+  fill: var(--color-terracotta);
+  stroke: var(--color-paper);
+  stroke-width: 8;
+}
+.p27 .tf-s-peche {
+  fill: var(--color-pep-peche);
+}
+.p27 .tf-s-or-doux {
+  fill: var(--color-pep-or-soft);
+}
+.p27 .tf-s-vert-doux {
+  fill: var(--color-pep-vert-soft);
+}
+.p27 .tf-s-vert {
+  fill: var(--color-pep-vert);
+}
+.p27 .tf-s-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .tf-s-brique {
+  fill: var(--color-terracotta);
+}
+.p27 .tf-s-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .tf-s-blanc {
+  fill: var(--color-paper);
+}
+.p27 .tf-s-ivoire {
+  fill: var(--color-bg);
+}
+.p27 .tf-s-trait {
+  fill: var(--color-border-strong);
+}
+.p27 .tf-s-peau {
+  fill: color-mix(in srgb, var(--color-terracotta) 18%, var(--color-pep-peche));
+}
+.p27 .tf-s-peau2 {
+  fill: color-mix(in srgb, var(--color-terracotta) 40%, var(--color-pep-peche));
+}
+.p27 .tf-s-courbe {
+  fill: none;
+  stroke: var(--color-terracotta);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .tf-s-bras {
+  fill: none;
+  stroke: var(--color-mocha);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+.p27 .tf-s-place {
+  fill: color-mix(in srgb, var(--color-paper) 55%, transparent);
+  stroke: var(--color-terracotta-deep);
+  stroke-width: 3;
+  stroke-dasharray: 7 6;
+  stroke-linejoin: round;
+}
+.p27 .tf-s-place-porte {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .tf-s-place-vitre {
+  fill: var(--color-pep-safran);
+}

@@ -30,7 +30,8 @@ import {
   TRIO,
 } from "./contenu-2027";
 import { jsonLdTransparence2027 } from "./jsonld-2027";
-import { Coche } from "./visuels";
+import { Coche, PiedProduction } from "./visuels";
+import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 
 const FEUILLE = "methodo-transparence";
 
@@ -87,7 +88,11 @@ export function CorpsTransparence2027() {
 
       {/* 2. Qui fait quoi */}
       <Section id="qui" etiquette="t-qui">
-        <Titre niveau={2} id="t-qui" texte={{ avant: "Qui fait ", accent: "quoi" }} />
+        <Titre
+          niveau={2}
+          id="t-qui"
+          texte={{ avant: "Qui fait quoi\u00a0: l’IA ou ", accent: "l’équipe" }}
+        />
         <div className="mt-duo">
           {[QUI.ia, QUI.equipe].map((c) => (
             <div key={c.titre} className="mt-col">
@@ -100,9 +105,6 @@ export function CorpsTransparence2027() {
             </div>
           ))}
         </div>
-        <p className="mt-note" role="note">
-          {QUI.note}
-        </p>
       </Section>
 
       {/* 3. Vos données et vos droits */}
@@ -139,9 +141,9 @@ export function CorpsTransparence2027() {
           niveau={2}
           id="t-cadre"
           large
-          texte={{ avant: "Ce que nous ", accent: "ne faisons pas" }}
+          texte={{ avant: "Nos engagements sur ", accent: "l’IA" }}
         />
-        <ul className="mt-gros">
+        <ul className="mt-gros mt-gros--deux">
           {NE_FAISONS_PAS.map((n) => (
             <li key={n}>{n}</li>
           ))}
@@ -150,7 +152,7 @@ export function CorpsTransparence2027() {
 
       {/* 5. Questions (texte visible = FAQPage) */}
       <Section id="questions" etiquette="t-faq">
-        <Titre niveau={2} id="t-faq" large texte="Questions sur l’IA et vos données" />
+        <Titre niveau={2} id="t-faq" large texte="Questions sur l’IA" />
         <Faq id="faq-transparence" questions={FAQ} />
       </Section>
 
@@ -159,14 +161,17 @@ export function CorpsTransparence2027() {
         <Titre niveau={2} id="t-final" large texte={FIN.titre} />
         <p className="mt-sous">{FIN.appui}</p>
         <div className="mt-actions">
-          <Link className="p27-btn" href={FIN.contact.href} prefetch={false}>
+          <BoutonAppel depuis="transparence" micro />
+        </div>
+        <p className="mt-fin-q">
+          Une question ?{" "}
+          <Link className="mt-lien" href={FIN.contact.href} prefetch={false}>
             {FIN.contact.libelle}
           </Link>
-          <Link className="mt-lien" href={FIN.charte.href} prefetch={false}>
-            {FIN.charte.libelle}
-          </Link>
-        </div>
+          .
+        </p>
       </Section>
+      <PiedProduction iso={DATE_MAJ_ISO} lisible={DATE_MAJ_LISIBLE} />
     </CadrePage2027>
   );
 }

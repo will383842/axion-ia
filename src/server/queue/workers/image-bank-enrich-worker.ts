@@ -25,7 +25,7 @@ export function startImageBankEnrichWorker(): Worker<ImageBankEnrichJobData, voi
       const { ImageSeoEnrichmentService } =
         await import("@/server/image-bank/services/image-seo-enrichment.service");
       const enricher = new ImageSeoEnrichmentService();
-      await enricher.enrichAndSave({ imageId, lang: "fr", mode: "regenerate" });
+      await enricher.enrichAndSave({ imageId, lang: "fr", mode: "auto" });
     },
     {
       connection: getBullConnectionOrThrow(),

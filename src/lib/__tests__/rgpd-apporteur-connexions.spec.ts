@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({ connexions: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseauSiret: { findUnique: async () => null },
+    crmReseauSynchro: { findUnique: async () => null },
     apporteurReseau: {
       findUnique: async () => ({
         id: "11111111-1111-4111-8111-111111111111",
@@ -31,6 +32,7 @@ vi.mock("@/lib/prisma", () => ({
     pieceApporteur: { findMany: async () => [] },
     commissionApporteur: { findMany: async () => [] },
     apporteurMessageRecu: { findMany: async () => [] },
+    apporteurReseauOpposition: { findUnique: async () => null },
     apporteurAppel: { findMany: async () => [] },
     teamPageBrouillon: { findUnique: async () => null },
     teamPageRefus: { findUnique: async () => null },
@@ -40,7 +42,9 @@ vi.mock("@/lib/prisma", () => ({
     teamMemberPhoto: { findMany: async () => [] },
     apporteurConnexion: { findMany: (...a: unknown[]) => m.connexions(...a) },
     apporteurBlocageDeclaration: { findMany: async () => [] },
+    teamMemberDemandeAppel: { findMany: async () => [] },
     apporteurIndisponibilite: { findMany: async () => [] },
+    siteSetting: { updateMany: async () => ({ count: 0 }), findUnique: async () => null },
     apporteurChangementEmail: {
       findMany: async () => [],
       findFirst: async () => null,
@@ -48,6 +52,7 @@ vi.mock("@/lib/prisma", () => ({
     },
   },
 }));
+vi.mock("@/lib/chiffrer-parole", () => ({ dechiffrerParoleOuNull: (v: string | null) => v }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
 

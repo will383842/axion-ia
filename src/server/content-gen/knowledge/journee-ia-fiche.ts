@@ -13,7 +13,6 @@
 
 import {
   CONDITION_GARANTIE,
-  DELAI_RAPPORT_JOURS_OUVRES,
   GARANTIE_PHRASE,
   JETON_PRIX,
   REGLE_REMBOURSEMENT,
@@ -43,7 +42,6 @@ const SEUIL_TEXTE = String(seuilGarantieEur()).replace(/\B(?=(\d{3})+$)/g, "\u20
 
 /** Ce que le modèle ne doit jamais écrire à propos de la Journée IA. */
 export const INTERDITS_JOURNEE_IA: readonly InterditJourneeIA[] = [
-  { libelle: "« Grenoble »", motif: /grenobl/ },
   {
     libelle:
       "toute mention du déplacement, de l'hébergement ou des repas (frais, inclus, offert, pris en charge)",
@@ -121,9 +119,9 @@ export function construireFicheJourneeIA(): string {
   return [
     "FICHE JOURNÉE IA — faits à respecter à la lettre :",
     "- Format : une seule journée en présentiel, dans les locaux de l'entreprise, partout en France.",
-    "- Audience : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État) qui partent de zéro, sans prérequis.",
+    "- Audience : les TPE, PME, associations, fédérations, collectivités et administrations qui partent de zéro, sans prérequis.",
     `- Prix : prix unique, un seul montant jamais comparé à un autre. À écrire par le jeton \`${JETON_PRIX_JOURNEE_IA}\` (résolu au rendu en « ${prix} »), jamais recopié en chiffres.`,
-    `- Rapport : remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`,
+    `- Rapport : remis après la journée (aucun délai annoncé dans les textes publics).`,
     `- Remboursement : ${GARANTIE_PHRASE} Les gains identifiés sont une estimation du rapport, jamais une promesse. Le seuil est un montant fixe (${SEUIL_TEXTE} € HT par an), jamais un multiple du prix.`,
     `- ${CONDITION_GARANTIE} Citer cette condition chaque fois que le remboursement est cité.`,
     "- Pour le paiement, la réservation et les modalités contractuelles : renvoyer aux CGV et au rendez-vous avec l'équipe.",
@@ -163,9 +161,9 @@ export function faitsJourneeIAPourRelecture(): string {
     `- Prix : ${prix}. Prix unique et SEUL prix public : tout autre montant, remise, prix barré ou « à partir de » est une contradiction.`,
     `- Remboursement : ${GARANTIE_PHRASE} Il porte sur les gains IDENTIFIÉS dans le rapport, jamais sur des gains obtenus. Aucun autre seuil, aucun multiple du prix.`,
     `- ${CONDITION_GARANTIE} La présence du décideur est exigée pendant l'audit.`,
-    `- Rapport remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`,
+    `- Rapport remis après la journée (aucun délai annoncé dans les textes publics).`,
     "- Format : une seule journée en présentiel, dans les locaux de l'entreprise (audit le matin, formation l'après-midi). La Journée IA elle-même n'est jamais à distance.",
-    "- Zone : partout en France. Les pages n'annoncent aucune ville d'implantation comme base d'intervention : en annoncer une est une contradiction. « Grenoble » ne s'écrit jamais, pas même comme siège social : le nommer est une contradiction.",
+    "- Zone : partout en France. Les pages n'annoncent aucune ville d'implantation comme base d'intervention : en annoncer une est une contradiction. Grenoble (le siège) peut être citée, jamais comme seule zone d'action.",
     "- Déplacement : sujet interdit. Un article ne mentionne jamais de frais de déplacement, d'hébergement ou de repas, quels qu'ils soient (gratuits, inclus, compris dans une région, facturés, en sus). Toute mention est une contradiction. Seule formule permise : « dans vos locaux, partout en France ».",
     "- Acompte : les pages renvoient aux CGV. Aucun montant ni taux d'acompte n'est annoncé : en annoncer un est une contradiction. Écrire qu'un acompte est demandé, ou qu'il n'est pas remboursé en cas d'annulation, est permis et n'est PAS une contradiction. Selon les CGV (art. 47.6), l'acompte versé par un client professionnel ou une personne morale non professionnelle reste acquis en cas d'annulation par le client, quel que soit le délai ; seule la personne physique non professionnelle est remboursée (inutile de le mentionner). Un article qui promet un remboursement de l'acompte à un client professionnel est une contradiction.",
   ].join("\n");

@@ -43,8 +43,8 @@ describe("poser-plafonds-blog-claude", () => {
   });
 
   it.each([
-    [["--jour", "21", "--mois", "100", "--reserve", "1", "--juge-max", "1"]],
-    [["--jour", "5", "--mois", "301", "--reserve", "1", "--juge-max", "1"]],
+    [["--jour", "100.01", "--mois", "1000", "--reserve", "1", "--juge-max", "1"]],
+    [["--jour", "5", "--mois", "1000.01", "--reserve", "1", "--juge-max", "1"]],
     [["--jour", "0", "--mois", "100", "--reserve", "1", "--juge-max", "1"]],
     [["--jour", "9", "--mois", "7", "--reserve", "1", "--juge-max", "1"]],
     [["--jour", "7", "--mois", "4", "--reserve", "1", "--juge-max", "1"]],
@@ -91,8 +91,8 @@ describe("poser-plafonds-blog-claude", () => {
       }
       return "";
     };
-    expect(msg(["--jour", "21", "--mois", "10", "--reserve", "2", "--juge-max", "3"])).toBe(
-      "--jour hors bornes de garde (0 < jour ≤ 20)",
+    expect(msg(["--jour", "100.01", "--mois", "1000", "--reserve", "2", "--juge-max", "3"])).toBe(
+      "--jour hors bornes de garde (0 < jour ≤ 100)",
     );
     expect(msg(["--jour", "9", "--mois", "7", "--reserve", "2", "--juge-max", "3"])).toBe(
       "--jour ne peut pas dépasser --mois",

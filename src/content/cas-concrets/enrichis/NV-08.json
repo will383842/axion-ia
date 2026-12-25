@@ -1,0 +1,108 @@
+{
+  "id": "NV-08",
+  "requete_principale": "compte de résultat par activité",
+  "titre_question": "Comment faire un compte de résultat par activité avec l'IA ?",
+  "meta_description": "Produire un compte de résultat par activité avec l'IA : ventes, achats, heures et charges communes par métier. Exemple fictif, conditions et limites.",
+  "reponse_directe": "L'IA peut préparer un compte de résultat par activité à partir des ventes, des achats, des heures du planning et des charges communes. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous validez la répartition avec votre expert-comptable.",
+  "definition": "Un compte de résultat par activité montre, pour chaque métier de l'entreprise, les ventes, les dépenses qui lui sont rattachées et ce qu'il reste sur la période.",
+  "intertitres": {
+    "gain": "Savoir quel métier fait vivre l'entreprise",
+    "demonstration": "Trois métiers, un trimestre, trois résultats",
+    "situation": "Un seul résultat pour trois métiers",
+    "moyen": "Des factures et du planning au tableau",
+    "conditions": "Quand la découpe trompe",
+    "validation": "Qui fixe la règle de répartition ?",
+    "questions": "Vos questions sur le résultat par métier"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rattache chaque achat et chaque heure à une activité, calcule ce qu'il reste par métier et signale les lignes à classer.",
+  "demonstration": {
+    "entree": [
+      "Pisciniste, trimestre fictif. Ventes HT : construction 180 000 €, entretien 90 000 €, magasin 60 000 €.",
+      "Achats HT, même ordre : 95 000 €, 18 000 €, 36 000 €.",
+      "Autres charges (salaires selon les heures du planning, véhicules, charges communes), même ordre : 85 000 €, 51 000 €, 21 000 €."
+    ],
+    "traitement": [
+      "Reste = ventes − achats − autres charges rattachées.",
+      "La règle de répartition validée s'applique aux trois activités."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : résultat trimestriel de trois activités d'un pisciniste",
+      "colonnes": ["Activité", "Ventes HT", "Achats HT", "Autres charges", "Reste HT"],
+      "lignes": [
+        ["Construction", "180 000 €", "95 000 €", "85 000 €", "0 €"],
+        ["Entretien", "90 000 €", "18 000 €", "51 000 €", "21 000 €"],
+        ["Magasin", "60 000 €", "36 000 €", "21 000 €", "3 000 €"]
+      ]
+    },
+    "lecture": "La construction vend le plus mais ne laisse rien ce trimestre ; l'entretien laisse 21 000 € HT. Avant de changer un tarif, vérifiez les heures rattachées et la saison."
+  },
+  "prerequis": [
+    "Des factures d'achat lisibles, avec le chantier ou l'usage.",
+    "Un planning où chaque heure porte une des activités.",
+    "Une répartition des charges communes arrêtée avec votre expert-comptable."
+  ],
+  "limites": [
+    "Des heures notées de mémoire en fin de mois faussent le résultat de chaque métier.",
+    "Un trimestre seul peut tromper quand l'activité est saisonnière : comparez plusieurs périodes avant de décider.",
+    "La règle de partage des charges communes change les résultats : gardez-la stable pour comparer."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment répartir le loyer et le salaire du dirigeant ?",
+      "reponse": "Le loyer et le salaire du dirigeant se répartissent selon une clé choisie avec votre expert-comptable, par exemple les heures, la surface ou les ventes. Aucune clé n'est neutre. Essayez-en deux sur un même trimestre : si le classement des métiers change, la décision demande plus de prudence."
+    },
+    {
+      "question": "Que faire d'un achat qui sert à plusieurs métiers ?",
+      "reponse": "Un achat qui sert à plusieurs métiers est partagé selon une règle écrite, ou placé dans les charges communes quand le partage serait arbitraire. L'IA le signale comme ligne à classer. Vous tranchez une fois, puis la même règle est proposée pour les achats semblables suivants."
+    },
+    {
+      "question": "Peut-on tester dix contrats d'entretien de plus ?",
+      "reponse": "Oui, vous pouvez tester dix contrats d'entretien de plus en indiquant leur prix, leurs achats et les heures qu'ils demandent. Le tableau recalcule le reste de cette activité. Vérifiez aussi que l'équipe a le temps disponible, car un essai sur le papier ne recrute personne."
+    },
+    {
+      "question": "Le tableau par métier remplace-t-il la comptabilité de l'entreprise ?",
+      "reponse": "Non, le tableau par métier ne remplace pas la comptabilité : il la découpe pour vous aider à décider. Comparez son total avec les chiffres de votre expert-comptable à chaque clôture. Un écart signale souvent une facture non rattachée, une période différente ou une charge oubliée."
+    },
+    {
+      "question": "Le résultat par métier montre-t-il la trésorerie mobilisée ?",
+      "reponse": "La trésorerie mobilisée par chaque métier ne se lit pas dans le seul résultat. Les acomptes, les stocks du magasin et les factures clients en attente doivent être suivis à côté. Ils peuvent être ajoutés au tableau si vos logiciels permettent de les rattacher à une activité."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Résultat fictif de trois activités d'un pisciniste ; la construction, à zéro, est mise en couleur.",
+    "legende": "Données fictives : le métier qui vend le plus ne laisse rien.",
+    "lignes": [
+      ["Construction", "0 € HT"],
+      ["Entretien", "21 000 € HT"],
+      ["Magasin", "3 000 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Ce que laisse chaque métier, trimestre après trimestre",
+    "resume_court": "Chaque trimestre, un compte de résultat par activité montre ce que chaque métier laisse, à partir des achats, des ventes et du planning.",
+    "ce_que_ca_change": "Vous comparez vos métiers sur des chiffres rattachés plutôt que sur une seule impression. Vous pouvez ensuite revoir un tarif, déplacer une équipe ou examiner une hypothèse avant de vous engager.",
+    "situation_depart": "Un pisciniste de douze personnes construit des bassins, les entretient et tient un magasin. La comptabilité n'affiche qu'un résultat. Le dirigeant pense que la construction fait vivre l'entreprise, y place ses meilleurs techniciens, sans voir ce que laisse chaque métier.",
+    "moyen": "Chaque vente, facture d'achat et heure du planning reçoit une activité. Les charges communes sont partagées selon la règle validée. Un tableau est préparé chaque trimestre, avec les lignes encore à classer.",
+    "etapes": [
+      "La répartition est arrêtée avec l'expert-comptable",
+      "Achats et heures sont rattachés avec vous",
+      "L'équipe indique l'activité au planning",
+      "Vous classez les lignes douteuses",
+      "Vous lisez le résultat chaque trimestre"
+    ],
+    "validation_humaine": "Vous et votre expert-comptable validez la façon de répartir les charges communes.",
+    "formation_associee": "Votre équipe apprend à rattacher chaque heure et chaque achat à une activité."
+  },
+  "a_verifier_droit": null
+}

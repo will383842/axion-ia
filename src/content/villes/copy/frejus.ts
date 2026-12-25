@@ -9,9 +9,9 @@ export const FREJUS_COPY: VilleCopy = {
   pitchEn:
     "À Fréjus, sur la Côte d'Azur varoise, Axion-IA.com accompagne les TPE et PME du tourisme, de l'hôtellerie, du commerce et de la construction. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à gérer leur saisonnalité, sans complexité technique ni jargon inutile.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Fréjus pour accompagner les TPE et PME locales. Entre le patrimoine romain de ses arènes, son port, son tourisme balnéaire, la base navale et la proximité du massif de l'Estérel, la ville vit d'une économie fortement touristique et saisonnière. Auprès des hôtels, restaurants, commerces et artisans, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Fréjus pour accompagner les TPE et PME locales. Entre le patrimoine romain de ses arènes, son port, son tourisme balnéaire, la base navale et la proximité du massif de l'Estérel, la ville vit d'une économie fortement touristique et saisonnière. Auprès des hôtels, restaurants, commerces et artisans, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Fréjus pour accompagner les TPE et PME locales. Entre le patrimoine romain de ses arènes, son port, son tourisme balnéaire, la base navale et la proximité du massif de l'Estérel, la ville vit d'une économie fortement touristique et saisonnière. Auprès des hôtels, restaurants, commerces et artisans, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Fréjus pour accompagner les TPE et PME locales. Entre le patrimoine romain de ses arènes, son port, son tourisme balnéaire, la base navale et la proximité du massif de l'Estérel, la ville vit d'une économie fortement touristique et saisonnière. Auprès des hôtels, restaurants, commerces et artisans, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME.",
   seoHook: "tourisme, hôtellerie & littoral",
   ecosystemFr:
     "Fréjus est une station de la Côte d'Azur varoise dont l'économie repose largement sur le tourisme. Son riche patrimoine romain, dont ses arènes, son port de plaisance, ses plages et la proximité du massif de l'Estérel attirent une clientèle nombreuse, soutenue par une forte activité d'hôtellerie, de restauration et de commerce. La présence militaire, avec une base navale, complète ce paysage. L'économie y est marquée par une saisonnalité prononcée. Ce tissu de TPE et PME, qui doit absorber les pics estivaux avec des équipes réduites, trouve dans Axion-IA.com un partenaire concret pour automatiser et fluidifier ses opérations.",
@@ -234,7 +234,7 @@ export const FREJUS_COPY: VilleCopy = {
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Fréjus ?",
-      a: "Nous accompagnons en priorité les TPE et PME : hôtellerie, restauration, commerce, loisirs, construction et artisanat. Les ETI restent un cas marginal. Notre approche convient aux structures qui veulent un résultat concret et rapide.",
+      a: "Nous accompagnons en priorité les TPE et PME : hôtellerie, restauration, commerce, loisirs, construction et artisanat. Notre approche convient aux structures qui veulent un résultat concret et rapide.",
     },
     {
       q: "Comment l'IA aide-t-elle face à la saisonnalité touristique de Fréjus ?",

@@ -5,7 +5,7 @@ vi.mock("./actions", () => ({ accorderSurLeSiteAction: vi.fn() }));
 
 import { ACCORD_PROVISOIRE } from "@/features/apporteurs-reseau/page-provisoire-textes";
 
-import { EncartSurLeSite } from "./EncartSurLeSite";
+import { BlocSurLeSite } from "./EncartSurLeSite";
 import { FormulaireSurLeSite } from "./FormulaireSurLeSite";
 import { TEXTES_SUR_LE_SITE } from "./textes";
 
@@ -67,14 +67,21 @@ describe("FormulaireSurLeSite : même case, mêmes textes qu'à la signature", (
   });
 });
 
-describe("EncartSurLeSite et textes", () => {
+describe("BlocSurLeSite et textes", () => {
   it("lien vers l'écran, vocabulaire public sans « apporteur »", () => {
-    const { container } = render(<EncartSurLeSite base="/apporteur/dossier/i/j" />);
+    const { container } = render(<BlocSurLeSite base="/apporteur/dossier/i/j" />);
     expect(container.querySelector("a")?.getAttribute("href")).toBe(
       "/apporteur/dossier/i/j/ma-page/sur-le-site",
     );
+    expect(container.querySelector("h2")?.textContent).toBe(TEXTES_SUR_LE_SITE.encartTitre);
+    expect(container.querySelector("a")?.className).toContain("focus-visible:outline-2");
     const tout = `${container.textContent} ${Object.values(TEXTES_SUR_LE_SITE).join(" ")}`;
     expect(tout).not.toMatch(/apporteur/i);
     expect(tout).toMatch(/collaboratrice ou collaborateur d'Axion-IA\.com/i);
+  });
+  it("niveau h3 sur demande", () => {
+    const { container } = render(<BlocSurLeSite base="/x" niveau="h3" />);
+    expect(container.querySelector("h3")).not.toBeNull();
+    expect(container.querySelector("h2")).toBeNull();
   });
 });

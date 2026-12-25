@@ -128,7 +128,7 @@ export const ARLES_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les entreprises du port fluvial et des zones d'activités d'Arles ?",
-            a: "Oui. Le port fluvial d'Arles, seul du Rhône à recevoir des navires de 3000 tonnes, et la Z.I. Nord (200 entreprises sur 45 ha) ont des besoins de portails clients, de suivi documentaire douanier et logistique, et d'automatisation des devis. Nous développons des plateformes métier sur mesure pour ces TPE, PME et ETI.",
+            a: "Oui. Le port fluvial d'Arles, seul du Rhône à recevoir des navires de 3000 tonnes, et la Z.I. Nord (200 entreprises sur 45 ha) ont des besoins de portails clients, de suivi documentaire douanier et logistique, et d'automatisation des devis. Nous développons des plateformes métier sur mesure pour ces TPE et PME.",
           },
           {
             q: "Le site et les données restent-ils notre propriété ?",
@@ -214,7 +214,7 @@ export const ARLES_COPY: VilleCopy = {
           },
           {
             q: "Do you work with river-port and activity-zone companies in Arles?",
-            a: "Yes. The Arles river port, the only one on the Rhône receiving 3,000-tonne vessels, and the Z.I. Nord (200 companies on 45 ha) need client portals, customs and logistics document tracking, and quote automation. We build custom business platforms for these micro-businesses, SMEs and mid-caps.",
+            a: "Yes. The Arles river port, the only one on the Rhône receiving 3,000-tonne vessels, and the Z.I. Nord (200 companies on 45 ha) need client portals, customs and logistics document tracking, and quote automation. We build custom business platforms for these micro-businesses and SMEs.",
           },
           {
             q: "Do the site and data remain our property?",

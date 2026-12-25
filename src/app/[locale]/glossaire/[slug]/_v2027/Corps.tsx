@@ -3,7 +3,6 @@ import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
-import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { FAQ_GLOBAL } from "@/content/transversal";
 import {
   ALL_GLOSSARY_TERMS_EXTENDED,
@@ -15,7 +14,11 @@ import {
   isGlossaryTermIndexable,
 } from "@/content/glossary-extension";
 import { LIBELLES_FAQ_2027, offreFiche2027 } from "@/content/contenu-2027/glossaire-ressources";
-import { AppelFinal2027, Feuille2027, Heros2027, dateLisible } from "../../_v2027/commun";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+import { FeuillesGlossaire2027, NuitFinale2027, dateLisible } from "../../_v2027/commun";
+import { PICTO_FAMILLE, Picto2027 } from "../../_v2027/Pictos";
+import { HerosFiche2027 } from "./HerosFiche";
+import { QUESTIONS_FAQ } from "../../../faq/_v2027/contenu-faq-2027";
 import { jsonLdFiche2027 } from "./jsonld-2027";
 
 /**
@@ -35,44 +38,40 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
   const related = getRelatedGlossaryTerms(slug, 5);
   const offre = offreFiche2027(term.offre);
   const categorie = GLOSSARY_CATEGORY_LABELS[term.category];
-  const rang = ALL_GLOSSARY_TERMS_EXTENDED.findIndex((t) => t.slug === slug);
-  const suivant = ALL_GLOSSARY_TERMS_EXTENDED[rang + 1];
-  const precedent = rang > 0 ? ALL_GLOSSARY_TERMS_EXTENDED[rang - 1] : undefined;
+  const famille = ALL_GLOSSARY_TERMS_EXTENDED.filter((t) => t.category === term.category);
+  const rang = famille.findIndex((t) => t.slug === slug);
+  const suivant = famille[rang + 1];
+  const precedent = rang > 0 ? famille[rang - 1] : undefined;
   const faqLiees = (GLOSSARY_FAQ_LINKS[slug] ?? [])
     .map((id) => FAQ_GLOBAL.find((f) => f.id === id))
     .filter((f): f is NonNullable<typeof f> => Boolean(f))
-    .map((f) => ({ id: f.id, question: LIBELLES_FAQ_2027[f.id] ?? f.fr.question }));
+    .map((f) => ({
+      id: f.id,
+      question:
+        LIBELLES_FAQ_2027[f.id] ?? QUESTIONS_FAQ.find((q) => q.id === f.id)?.q ?? f.fr.question,
+    }));
   const titre = titreFiche2027(term.term);
+  const nbFamille = ALL_GLOSSARY_TERMS_EXTENDED.filter((t) => t.category === term.category).length;
 
   return (
     <CadrePage2027 cle="glossaire-fiche">
-      <Feuille2027 />
+      <FeuillesGlossaire2027 />
+      <FeuillePage2027 cle="glossaire-fiche" />
       {isGlossaryTermIndexable(slug) ? (
         <link rel="alternate" type="text/markdown" href={`/api/markdown/glossaire/${slug}`} />
       ) : null}
       <JsonLd graphe={jsonLdFiche2027(term, titre)} />
-      <Heros2027
-        fond="brique"
-        fil={[
-          { nom: "Accueil", href: "/" },
-          { nom: "Glossaire", href: "/glossaire" },
-          { nom: term.term, href: `/glossaire/${slug}` },
-        ]}
-        retour={{ nom: "Glossaire", href: "/glossaire" }}
-        haut={
-          <p>
-            <Link
-              className="gr-cap"
-              href={`/fr/glossaire#famille-${term.category}`}
-              prefetch={false}
-            >
-              {categorie}
-            </Link>
-          </p>
-        }
+      <HerosFiche2027
+        slug={slug}
+        terme={term.term}
         titre={titre}
-        brefAttrs={{ "data-aeo": "glossary-definition" }}
-        bref={<p data-en-bref>{term.definition}</p>}
+        definition={term.definition}
+        famille={categorie}
+        ancreFamille={`famille-${term.category}`}
+        picto={PICTO_FAMILLE[term.category]}
+        rang={rang + 1}
+        total={nbFamille}
+        alias={term.aliases}
         maj={
           <>
             Mis à jour le{" "}
@@ -85,23 +84,37 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
         <h2 id="t-comp" className="gr-sr">
           Comprendre en trois temps
         </h2>
-        <ul className="gr-trio">
+        <ul className="gr-trio" tabIndex={0} aria-label="Comprendre en trois temps">
           <li>
-            <h3>Comment ça marche</h3>
+            <span className="gr-pt">
+              <Picto2027 nom="cog" />
+            </span>
+            <h2>Comment ça marche</h2>
             <p>{term.fonctionnement}</p>
           </li>
           <li className="gr-ex">
-            <h3>Un exemple en entreprise</h3>
+            <span className="gr-pt">
+              <Picto2027 nom="dossier" />
+            </span>
+            <h2>Un exemple en entreprise</h2>
             <p>{term.exemple}</p>
           </li>
-          <li>
-            <h3>Erreur fréquente ou limite</h3>
+          <li className="gr-lim">
+            <span className="gr-pt">
+              <Picto2027 nom="bouclier" />
+            </span>
+            <h2>Erreur fréquente ou limite</h2>
             <p>{term.limite}</p>
           </li>
         </ul>
+        <span className="gr-vue" aria-hidden="true">
+          ● ○ ○
+        </span>
         {term.aliases.length > 0 ? (
           <>
-            <Titre niveau={3} texte="Aussi appelé" />
+            <h2 className="gr-h3" id="t-al">
+              Aussi appelé
+            </h2>
             <ul className="gr-chips">
               {term.aliases.map((a) => (
                 <li key={a}>{a}</li>
@@ -114,10 +127,10 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
       {related.length > 0 ? (
         <Section fond="sable" id="lies" etiquette="t-li">
           <Titre niveau={2} texte={{ avant: "Termes ", accent: "liés" }} id="t-li" />
-          <ul className="gr-liste">
+          <ul className="gr-lies" tabIndex={0} aria-label="Termes liés">
             {related.map((r) => (
               <li key={r.slug}>
-                <Link className="gr-t" href={`/fr/glossaire/${r.slug}`} prefetch={false}>
+                <Link href={`/fr/glossaire/${r.slug}`} prefetch={false}>
                   {r.term}
                 </Link>
                 <span>{r.definition}</span>
@@ -130,11 +143,12 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
       <Section id="suite" etiquette="t-suite">
         <Titre niveau={2} texte={{ avant: "Pour aller ", accent: "plus loin" }} id="t-suite" />
         {faqLiees.length > 0 ? (
-          <ul className="gr-liste">
+          <ul className="gr-faq">
             {faqLiees.map((f) => (
               <li key={f.id}>
-                <Link className="gr-t" href={`/fr/faq/${f.id}`} prefetch={false}>
-                  {f.question}
+                <Link href={`/fr/faq/${f.id}`} prefetch={false}>
+                  <span>{f.question}</span>
+                  <Picto2027 nom="fleche" />
                 </Link>
               </li>
             ))}
@@ -145,12 +159,11 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
           <Link href={`/fr${offre.href}`} prefetch={false}>
             {offre.lien}
           </Link>
-          .
         </p>
         <div className="gr-pn">
           {precedent ? (
             <Link
-              className="gr-lien"
+              className="gr-lf"
               href={`/fr/glossaire/${precedent.slug}`}
               prefetch={false}
               aria-label={`Mot précédent : ${precedent.term}`}
@@ -162,7 +175,7 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
           )}
           {suivant ? (
             <Link
-              className="gr-lien"
+              className="gr-lf"
               href={`/fr/glossaire/${suivant.slug}`}
               prefetch={false}
               aria-label={`Mot suivant : ${suivant.term}`}
@@ -181,11 +194,9 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
         </p>
       </Section>
 
-      <InfographiesDeLaPage chemin={`/fr/glossaire/${slug}`} locale="fr" />
-
-      <AppelFinal2027
-        titre={{ avant: "Parlons de ", accent: "votre entreprise" }}
+      <NuitFinale2027
         depuis="glossaire-fiche"
+        appui="Un échange, en visio ou par téléphone, gratuit et sans engagement."
       />
     </CadrePage2027>
   );

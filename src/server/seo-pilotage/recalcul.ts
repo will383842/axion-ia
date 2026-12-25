@@ -13,7 +13,7 @@
  */
 import type { PrismaClient } from "../../../prisma/generated/client";
 
-import { buildArticleUrl } from "@/server/content-gen/indexing/url-builder";
+import { buildArticleUrl } from "./adaptateur/axion-server-content-gen-indexing-url-builder";
 import { normaliserChemin, positionMoyenne } from "./donnees";
 import { ajouterJours, enDate, enJour } from "./ingestion/dates";
 import { buildStub, estTableAbsente, pilotageSeoActif } from "./interrupteur";
@@ -219,7 +219,12 @@ export async function recalculerKeywordTracking(
       publishedAt: { lte: seuil },
       indexationTier: { in: ["tier_1_indexable", "tier_2_noindex_follow"] },
     },
-    include: { translations: { where: { locale: "fr" } } },
+    select: {
+      id: true,
+      isNews: true,
+      templateVariant: true,
+      translations: { where: { locale: "fr" }, select: { slug: true } },
+    },
     take: ARTICLES_MAX,
     orderBy: { publishedAt: "desc" },
   });

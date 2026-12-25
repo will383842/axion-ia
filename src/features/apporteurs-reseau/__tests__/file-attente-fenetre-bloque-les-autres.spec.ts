@@ -45,7 +45,7 @@ vi.mock("@/lib/prisma", () => {
     $transaction: async (f: (t: unknown) => unknown) => f(prisma),
     presentationReservation: { findMany: vi.fn(async () => []) },
     // Offre de priorité (offre-acceptee.ts) : aucune demande acceptée ne porte cette présentation.
-    teamMemberDemande: { findFirst: vi.fn(async () => null) },
+    teamMemberDemande: { findFirst: vi.fn(async () => null), findMany: vi.fn(async () => []) },
     declarationEnAttente: {
       findMany: vi.fn(async (a: { where: Record<string, unknown> }) =>
         m.file.filter((l) => correspond(l, a.where)),

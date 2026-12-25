@@ -45,6 +45,8 @@ const MODULE_EXPORT_GUIDE_RESEAU = "src/lib/rgpd-guide-reseau.ts";
 // en exception dans `EXCEPTIONS_EFFACEMENT_DOSSIER`.
 const MODULE_AVIS = "src/lib/rgpd-avis.ts";
 const MODULE_EFFACEMENT = "src/lib/rgpd-erase.ts";
+// Export du client (art. 15) pour le régime « appel » : lit le journal des déclarations d'appel.
+const MODULE_EXPORT_DEMANDES = "src/server/equipe/demandes/export-client.ts";
 const ROUTE_EXPORT = "src/app/api/gdpr-export/route.ts";
 
 /** Date (AAAAMMJJHHMMSS) de la migration qui crée chaque table. */
@@ -155,7 +157,8 @@ describe("les tables du dossier client suivent la personne", () => {
       lire(MODULE_EXPORT) +
       lire(MODULE_EXPORT_RESEAU) +
       lire(MODULE_EXPORT_GUIDE_RESEAU) +
-      lire(MODULE_AVIS),
+      lire(MODULE_AVIS) +
+      lire(MODULE_EXPORT_DEMANDES),
     efface: lire(MODULE_EFFACEMENT),
   };
 
@@ -190,6 +193,8 @@ describe("les tables du dossier client suivent la personne", () => {
     // Lot I4, fiche F1b : les deux tables des e-mails écrits à la main ont leur export (art. 15) et
     // leur traitement d'effacement réels ; la liste est donc vide. Une future table créée par
     // migration seule s'ajoute ICI (avec ses relations) ET à une exception « sans écrivain ».
+    // Lot 8 de l'appel réel (2026-12-19) : le journal des déclarations d'appel a son export et sa neutralisation
+    // réels (voir le test dédié plus bas) ; son exception « sans écrivain » est retirée.
     const TABLES_SANS_ECRIVAIN: readonly TableSansEcrivain[] = [];
     expect(sansEcrivain.map((m) => m[1]).sort()).toEqual(
       TABLES_SANS_ECRIVAIN.map((t) => t.modele).sort(),
@@ -212,6 +217,17 @@ describe("les tables du dossier client suivent la personne", () => {
       fautifs,
       "du code écrit dans une table déclarée « sans écrivain » : brancher l'export et l'effacement réels, puis retirer l'exception",
     ).toEqual([]);
+  });
+
+  it("le journal des déclarations d'appel est LU par l'export client et par l'export apporteur, MUTÉ par l'effacement, et n'est plus une exception", () => {
+    const acces = "teamMemberDemandeAppel";
+    expect(lit(lire(MODULE_EXPORT_DEMANDES), acces), "export client").toBe(true);
+    expect(lit(lire(MODULE_EXPORT_RESEAU), acces), "export apporteur").toBe(true);
+    expect(mute(lire(MODULE_EFFACEMENT), acces), "effacement").toBe(true);
+    expect(declare(lire(MODULE_EXPORT), "TeamMemberDemandeAppel")).toBe(false);
+    expect(declare(lire(MODULE_EFFACEMENT), "TeamMemberDemandeAppel")).toBe(false);
+    // Jamais de suppression : le journal est neutralisé, pas purgé.
+    expect(lire(MODULE_EFFACEMENT)).not.toMatch(/\.teamMemberDemandeAppel\.(delete|deleteMany)\b/);
   });
 
   describe("contre-témoins : la détection d'écrivain voit chaque forme d'écriture, jamais une lecture", () => {

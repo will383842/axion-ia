@@ -6,30 +6,35 @@
  *   · premier échange       → `PREMIER_CONTACT` (`offre.ts`), jamais une durée ni « Diagnostic IA ».
  * Le coaching est SUR DEVIS : aucun prix, aucun délai chiffré, aucune garantie de résultat.
  */
+import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 export const CLE_PAGE = "coaching" as const;
 export const CHEMIN = "/un-a-un";
-export const DATE_MAJ_ISO = "2026-12-16";
-export const DATE_MAJ_LISIBLE = "16 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-19";
+export const DATE_MAJ_LISIBLE = "19 décembre 2026";
 
 /** « 1 490 € HT », lu dans `pricing.ts`. */
 export const PRIX_JOURNEE_HT: string = formatTierPrice(JOURNEE_IA_TIER, "fr");
 
-/** Le gabarit du layout ajoute « · Axion-IA.com » : le titre rendu est celui de la FICHE-SEO (55 caractères). */
-export const TITRE_META = "Coaching IA : dirigeant ou collaborateur";
+/**
+ * Le gabarit du layout ajoute « · Axion-IA.com » : titre rendu de 58 caractères. « individuel » est le mot-clé de
+ * l'ancienne page (« Coaching IA individuel »), remis dans le title et dans la réponse sous le H1 (audit GEO du 22/12).
+ */
+export const TITRE_META = "Coaching IA individuel : dirigeants, cadres";
 export const MARQUE_TITRE = " · Axion-IA.com";
 export const DESCRIPTION_META =
   "Coaching IA : une journée en tête-à-tête avec un expert, sur vos vraies tâches, et un livrable écrit à votre nom. Dirigeant ou collaborateur. Sur devis.";
 export const OG_IMAGE_ALT =
   "Coaching IA : une journée à deux, sur vos vraies tâches. Axion-IA.com.";
 
+/** H1 de la maquette du 19/12 ; la FICHE-SEO écrivait « une journée à deux, sur vos vraies tâches » : la maquette prime (consigne du 20/12). */
 export const H1 = {
-  avant: "Coaching IA : une journée à deux, sur ",
-  accent: "vos",
-  apres: " vraies tâches",
+  avant: "Coaching IA : en une journée, vos tâches ",
+  accent: "allégées",
+  apres: ".",
 } as const;
-export const H1_TEXTE = "Coaching IA : une journée à deux, sur vos vraies tâches";
+export const H1_TEXTE = "Coaching IA : en une journée, vos tâches allégées.";
 
 export const FIL = [
   { nom: "Accueil", href: "/" },
@@ -37,14 +42,10 @@ export const FIL = [
 ] as const;
 
 export const EN_BREF =
-  "Le Coaching IA d’Axion-IA.com est une journée de travail en tête-à-tête avec un expert, pour un dirigeant ou un collaborateur, sur ses vraies tâches, chez vous ou à distance. Elle donne un livrable écrit à son nom. Sur devis.";
-
-export const ALT_HEROS =
-  "Deux personnes face à face autour d’un ordinateur : un expert Axion-IA.com et vous, avec une liste de tâches cochées à côté";
-export const PASTILLE_HEROS = "Un expert, vous";
+  "Le Coaching IA individuel d’Axion-IA.com est une journée en tête-à-tête avec un expert, pour un dirigeant ou un collaborateur, sur ses vraies tâches, chez vous ou à distance. Elle donne un livrable écrit à son nom. Sur devis.";
 
 export const PROFILS = {
-  titre: { avant: "Coaching IA : dirigeant ou ", accent: "collaborateur" },
+  titre: { avant: "Dirigeant ou collaborateur : ", accent: "du temps rendu" },
   dirigeant: { titre: "Le dirigeant", phrase: "Il repart avec une note de cadrage." },
   collaborateur: {
     titre: "Le collaborateur clé",
@@ -59,7 +60,7 @@ export const PROFILS = {
 } as const;
 
 export const DEROULE = {
-  titre: { avant: "Le Coaching IA en quatre ", accent: "temps" },
+  titre: { avant: "Quatre temps pour ", accent: "reprendre la main" },
   etapes: [
     { titre: "On prépare", texte: "Votre poste, vos outils." },
     {
@@ -112,7 +113,7 @@ export const CHOIX = {
     {
       id: "journee",
       titre: "La Journée IA",
-      qui: `Formation : jusqu’à ${PERSONNES_JOURNEE} personnes`,
+      qui: `Jusqu’à ${PERSONNES_JOURNEE} personnes`,
       prix: PRIX_JOURNEE_HT,
       personnes: PERSONNES_JOURNEE,
       lien: { href: "/fr/journee-ia", libelle: "Voir la Journée IA" },
@@ -165,7 +166,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionCoaching> = [
   },
   {
     q: "Que se passe-t-il pendant le Coaching IA ?",
-    r: "Le Coaching IA se déroule en quatre temps : la préparation de votre poste et de vos outils, un premier échange pour choisir les dossiers, la journée à deux avec un expert Axion-IA.com sur vos vrais dossiers, puis le livrable écrit. On utilise les assistants courants (ChatGPT, Claude, Gemini) ; les délais sont précisés au devis.",
+    r: "Le Coaching IA se déroule en quatre temps : la préparation de votre poste et de vos outils, un premier échange pour choisir les dossiers, la journée à deux avec un expert Axion-IA.com sur vos propres dossiers, puis le livrable écrit. On utilise les assistants courants (ChatGPT, Claude, Gemini) ; les délais sont précisés au devis.",
   },
   {
     q: "Que reçois-je après la journée ?",
@@ -173,7 +174,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionCoaching> = [
   },
   {
     q: "Coaching IA, Journée IA ou formation : que choisir ?",
-    r: `Le Coaching IA porte sur une seule personne et son poste. La Journée IA (${PRIX_JOURNEE_HT}) audite vos tâches le matin, dans vos locaux ; sa formation de l’après-midi accueille jusqu’à ${PERSONNES_JOURNEE} personnes. La formation fait monter un groupe en compétence sur un thème du catalogue. Un échange gratuit aide à choisir.`,
+    r: `Le Coaching IA porte sur une seule personne et son poste. La Journée IA (${PRIX_JOURNEE_HT}) audite vos tâches le matin, dans vos locaux, puis forme jusqu’à ${PERSONNES_JOURNEE} personnes l’après-midi. La formation fait monter un groupe en compétence sur un thème du catalogue. Un échange gratuit aide à choisir.`,
     liens: [
       { texte: "La Journée IA", href: "/fr/journee-ia" },
       { texte: "La formation", href: "/fr/formations" },
@@ -185,7 +186,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionCoaching> = [
   },
   {
     q: "Combien coûte le Coaching IA ?",
-    r: `Le Coaching IA est sur devis : le montant dépend du profil, du format et du lieu. Le seul prix affiché par Axion-IA.com est celui de la Journée IA, ${PRIX_JOURNEE_HT}. Pour un coaching, un premier échange gratuit, en visio ou par téléphone et sans engagement, permet de cadrer votre besoin avant tout devis.`,
+    r: `Le Coaching IA est sur devis : le montant dépend du profil, du format et du lieu. Le seul prix affiché par Axion-IA.com est celui de la Journée IA, ${PRIX_JOURNEE_HT}. Pour un coaching, ${PREMIER_CONTACT}, permet de cadrer votre besoin avant tout devis.`,
   },
   {
     q: "Peut-on compter sur un résultat chiffré ?",
@@ -195,7 +196,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionCoaching> = [
 
 /** Au téléphone, trois questions d’emblée ; les autres sont dans « Plus de questions » (toutes dans le HTML). */
 export const FAQ_VISIBLES_D_EMBLEE = 3;
-export const FAQ_TITRE = { avant: "Questions sur le Coaching ", accent: "IA" } as const;
+export const FAQ_TITRE = { avant: "Vos questions sur le Coaching ", accent: "IA" } as const;
 
 export const APPEL_FINAL = {
   titre: { avant: "Quelle tâche allégeons-nous en ", accent: "premier", apres: " ?" },

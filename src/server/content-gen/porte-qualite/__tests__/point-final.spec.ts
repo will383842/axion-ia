@@ -6,7 +6,6 @@ import {
   appliquerPointFinal,
   controlerTexteHorsArticle,
   evaluerB17,
-  evaluerDerogationHumaine,
   lireCoupeCircuit,
   pointFinalActif,
   type LigneVerdictPointFinal,
@@ -17,7 +16,8 @@ import { contexteValide, corpsValide, LIENS_SAINS, REPONSE_DIRECTE } from "./fix
 // Sortie réaliste du générateur : le corps n'a pas de <h1> (le gabarit le rend), et la
 // méta-description sert de chapô sous le H1 (B11c : 20 mots au moins).
 const sortie = {
-  title: "Comment démarrer avec l'IA dans une PME",
+  title: "Démarrer avec l'IA dans une PME : les 4 premières étapes",
+  metaTitle: "Démarrer avec l'IA dans une PME en 4 étapes",
   metaDescription:
     "Les premières étapes concrètes pour un dirigeant de PME qui veut démarrer avec l'IA sans se tromper, choisir un premier usage utile et mesurer le gain.",
   bodyHtml: corpsValide().replace(/<h1>.*?<\/h1>\s*/, ""),
@@ -143,7 +143,7 @@ describe("allumé : échec fermé", () => {
     const r = await appliquerPointFinal(
       {
         ...entree,
-        sortie: { ...sortie, bodyHtml: `${corpsValide()}<p>Nous venons de Grenoble.</p>` },
+        sortie: { ...sortie, bodyHtml: `${corpsValide()}<p>Nous sommes certifiés Qualiopi.</p>` },
       },
       d,
       ON,
@@ -157,7 +157,7 @@ describe("chemins 5 et 6 : B01 et B03 hors articles", () => {
   const faute = {
     contentType: "faq",
     titre: "Q",
-    corpsHtml: "<p>Notre équipe est à Grenoble.</p>",
+    corpsHtml: "<p>Nous sommes certifiés Qualiopi.</p>",
   };
   it("éteint : ne refuse rien", () => {
     expect(controlerTexteHorsArticle(faute, {}).refuse).toBe(false);
@@ -234,7 +234,6 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
     expect(r.action).toBe("publier");
     if (r.action !== "publier") throw new Error("inattendu");
     expect(r.verdict.verdict).toBe("publiable");
-    expect(r.derogation).toBeUndefined();
     const ligne = dd.ecrireVerdict.mock.calls[0]![0] as unknown as Record<string, unknown>;
     expect(ligne.decidePar).toBeUndefined();
     expect(JSON.stringify(ligne.criteres)).toContain("pas encore branché");
@@ -301,15 +300,15 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
     if (r.action === "retenir") expect(r.code).toContain("B01");
   });
 
-  it("REFUS : un critère ÉCRIT mais non évalué (B05, B06, B13 source indisponible)", async () => {
-    // Sans enrichissement : B05, B06 et B13 sont écrits mais non évalués.
+  it("C50 : sources indisponibles (B05, B06, B13 non évalués) : noté, jamais bloquant", async () => {
+    // Sans enrichissement : B05, B06 et B13 sont écrits mais non évalués (panne de source, pas un défaut du texte).
     const r = await appliquerPointFinal(
       { ...humain, sortie: { ...sortie, ...PREUVE } },
       deps(),
       ON,
     );
-    expect(r.action).toBe("retenir");
-    if (r.action === "retenir") expect(r.code).toContain("B05");
+    expect(r.action).toBe("publier");
+    if (r.action === "publier") expect(r.notesForme?.join(" ")).toMatch(/B05/);
   });
 
   it("REFUS : verdict non enregistrable", async () => {
@@ -352,50 +351,198 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
     expect(r.action).toBe("reporter");
   });
 
-  it("évaluerDerogationHumaine : refus unitaires (échec, écrit non évalué, REGLAGES, note)", () => {
-    const base = {
-      versionPorte: "v",
-      verdict: "bloque" as const,
-      note: 90,
-      criteres: [
-        { id: "B01", classe: "dur" as const, statut: "ok" as const, raison: null, preuves: [] },
-      ],
-      motifs: [{ id: "B02", classe: "dur" as const, statut: "non_evalue" as const, raison: "x" }],
-      criteresAbsents: ["B02"],
-      seuilsFiges: { seuilBloque: 60, seuilPublication: 80 } as never,
-    };
-    expect(evaluerDerogationHumaine(base, PREUVE).accordee).toBe(true);
-    expect(evaluerDerogationHumaine(base, {}).accordee).toBe(false);
-    const echec = { ...base, criteres: [{ ...base.criteres[0]!, statut: "echec" as const }] };
-    expect(evaluerDerogationHumaine(echec, PREUVE).accordee).toBe(false);
-    const ecritNonEvalue = {
-      ...base,
-      criteres: [{ ...base.criteres[0]!, id: "B05", statut: "non_evalue" as const }],
-      motifs: [
-        { id: "B05", classe: "derogeable" as const, statut: "non_evalue" as const, raison: "x" },
-      ],
-      criteresAbsents: [],
-    };
-    expect(evaluerDerogationHumaine(ecritNonEvalue, PREUVE).accordee).toBe(false);
-    const reglages = {
-      ...base,
-      criteres: [],
-      motifs: [
-        { id: "REGLAGES", classe: "dur" as const, statut: "non_evalue" as const, raison: "x" },
-      ],
-    };
-    expect(evaluerDerogationHumaine(reglages, PREUVE).accordee).toBe(false);
-    expect(evaluerDerogationHumaine({ ...base, note: 59 }, PREUVE).accordee).toBe(false);
-    expect(evaluerDerogationHumaine({ ...base, note: 60 }, PREUVE).accordee).toBe(true);
-    expect(evaluerDerogationHumaine({ ...base, verdict: "publiable" }, PREUVE).accordee).toBe(
-      false,
-    );
-  });
-
   it("le worker transmet reviewedBy au point final", () => {
     const s = readFileSync("src/server/queue/workers/content-publish-worker.ts", "utf8");
     expect(s).toMatch(
-      /appliquerPointFinalPorte\(\s*cgJob\.id,\s*cgJob\.contentType,\s*output,\s*review\.reviewedBy,?\s*\)/,
+      /appliquerPointFinalPorte\(\s*cgJob\.id,\s*cgJob\.contentType,\s*sortiePorte,\s*review\.reviewedBy,?\s*\)/,
     );
+  });
+});
+
+// ── AUD-L6 (P0-4, P0-5) : retenue sur le chemin sans relecture humaine ───────────────
+describe("sans humain : doublon non contrôlé ou sujet déjà couvert = retenu", () => {
+  const verifiee = { ...sortie, factCheckClaudePasse: true };
+  const d = (surcharge: Partial<ContextePorte> = {}) =>
+    deps(
+      {},
+      {
+        enrichirContexte: async (base: ContextePorte): Promise<ContextePorte> => ({
+          ...base,
+          intention: contexteValide().intention,
+          voisinsSemantiques: { etat: "ok", valeur: [] },
+          pageProprietaire: { etat: "ok", valeur: null },
+          etatLiens: LIENS_SAINS,
+          ...surcharge,
+        }),
+      },
+    );
+  const intention = (etat: string, reserveePourCeContenu = false): Partial<ContextePorte> => ({
+    intention: {
+      etat: "ok",
+      valeur: {
+        requeteNormalisee: "demarrer ia pme",
+        etat,
+        pageProprietaire: null,
+        reserveePourCeContenu,
+      },
+    },
+  });
+  const auto = (s: Partial<ContextePorte> = {}) =>
+    appliquerPointFinal({ ...entree, sortie: verifiee }, d(s), ON);
+  const humain = (s: Partial<ContextePorte>) =>
+    appliquerPointFinal({ ...entree, sortie: verifiee, validePar: "admin-1" }, d(s), ON);
+  const panne: Partial<ContextePorte> = {
+    voisinsSemantiques: { etat: "indisponible", raison: "1 article(s) publié(s) sans vecteur" },
+  };
+
+  it("cas normal : contrôle passé, sujet libre ou réservé par ce contenu : publié", async () => {
+    expect((await auto()).action).toBe("publier");
+    expect((await auto(intention("reservee", true))).action).toBe("publier");
+  });
+  it("contrôle de ressemblance en panne : retenu avec la cause ; l'humain publie", async () => {
+    const r = await auto(panne);
+    expect(r).toMatchObject({ action: "retenir", code: "porte_doublon_non_controle" });
+    if (r.action === "retenir") expect(r.raison).toContain("sans vecteur");
+    expect((await humain(panne)).action).toBe("publier");
+  });
+  it("source des intentions en panne seule : ne retient pas pour « sujet déjà couvert »", async () => {
+    const r = await auto({ intention: { etat: "indisponible", raison: "x" } });
+    expect(r.action).toBe("publier");
+  });
+  it("état de sujet inconnu : ne retient pas pour « sujet déjà couvert »", async () => {
+    expect((await auto(intention("etat_inconnu"))).action).toBe("publier");
+  });
+  it("sujet déjà couvert : retenu avec le motif ; l'humain publie", async () => {
+    for (const etat of ["couverte", "reservee", "a_fusionner"]) {
+      const r = await auto(intention(etat));
+      expect(r, etat).toMatchObject({ action: "retenir", code: "porte_sujet_deja_couvert" });
+      expect((await humain(intention(etat))).action, etat).toBe("publier");
+    }
+  });
+});
+
+// ── AUD-L6-SUITES-DOUBLON : le contrôle non effectué est rejoué une fois (titres, sans appel payant) ──
+describe("sans humain : doublon non contrôlé, rejeu puis alerte", () => {
+  const verifiee = { ...sortie, factCheckClaudePasse: true };
+  const panne: Partial<ContextePorte> = {
+    voisinsSemantiques: { etat: "indisponible", raison: "1 article(s) publié(s) sans vecteur" },
+  };
+  const monter = (
+    rejouer: () => Promise<{ detail: string } | null>,
+    surcharge: Partial<ContextePorte> = panne,
+  ) => {
+    const rejouerDoublon = vi.fn(rejouer);
+    const alerterDoublonEnPanne = vi.fn(async () => undefined);
+    const alerterComparaisonSensEnPanne = vi.fn(async () => undefined);
+    const d = deps(
+      {},
+      {
+        rejouerDoublon,
+        alerterDoublonEnPanne,
+        alerterComparaisonSensEnPanne,
+        enrichirContexte: async (base: ContextePorte): Promise<ContextePorte> => ({
+          ...base,
+          intention: contexteValide().intention,
+          voisinsSemantiques: { etat: "ok", valeur: [] },
+          pageProprietaire: { etat: "ok", valeur: null },
+          etatLiens: LIENS_SAINS,
+          ...surcharge,
+        }),
+      },
+    );
+    return { d, rejouerDoublon, alerterDoublonEnPanne, alerterComparaisonSensEnPanne };
+  };
+  const lancer = (d: ReturnType<typeof deps>, extra: Record<string, unknown> = {}) =>
+    appliquerPointFinal({ ...entree, sortie: verifiee, ...extra }, d, ON);
+  const aucun = async () => null;
+  const enPanne = async (): Promise<never> => {
+    throw new Error("base coupée");
+  };
+
+  it("le rejeu répond « aucun doublon » : publié, alerte « sens en panne » demandée une fois", async () => {
+    const m = monter(aucun);
+    expect((await lancer(m.d)).action).toBe("publier");
+    expect(m.rejouerDoublon).toHaveBeenCalledTimes(1);
+    expect(m.rejouerDoublon).toHaveBeenCalledWith(
+      expect.objectContaining({ jobId: "j1", titre: sortie.title }),
+    );
+    expect(m.alerterDoublonEnPanne).not.toHaveBeenCalled();
+    expect(m.alerterComparaisonSensEnPanne).toHaveBeenCalledTimes(1);
+  });
+  it("le rejeu trouve un doublon : retenu avec le motif doublon, alerte « sens en panne »", async () => {
+    const m = monter(async () => ({ detail: "titre proche de « X »" }));
+    const r = await lancer(m.d);
+    expect(r).toMatchObject({ action: "retenir", code: "porte_doublon_sujet" });
+    if (r.action === "retenir") expect(r.raison).toContain("titre proche de « X »");
+    expect(m.alerterDoublonEnPanne).not.toHaveBeenCalled();
+    expect(m.alerterComparaisonSensEnPanne).toHaveBeenCalledTimes(1);
+  });
+  it("l'alerte « sens en panne » qui échoue ne change pas la décision", async () => {
+    const libre = monter(aucun);
+    libre.alerterComparaisonSensEnPanne.mockRejectedValueOnce(new Error("redis"));
+    expect((await lancer(libre.d)).action).toBe("publier");
+    const doublon = monter(async () => ({ detail: "titre proche" }));
+    doublon.alerterComparaisonSensEnPanne.mockRejectedValueOnce(new Error("redis"));
+    expect(await lancer(doublon.d)).toMatchObject({ code: "porte_doublon_sujet" });
+  });
+  it("sans rejeu branché : retenu comme avant, aucune alerte", async () => {
+    const m = monter(aucun);
+    const d = { ...m.d, rejouerDoublon: undefined };
+    expect(await lancer(d)).toMatchObject({
+      action: "retenir",
+      code: "porte_doublon_non_controle",
+    });
+    expect(m.alerterDoublonEnPanne).not.toHaveBeenCalled();
+    expect(m.alerterComparaisonSensEnPanne).not.toHaveBeenCalled();
+  });
+  it("le rejeu échoue : retenu comme avant, alerte demandée ; alerte en panne sans effet", async () => {
+    const m = monter(enPanne);
+    expect(await lancer(m.d)).toMatchObject({
+      action: "retenir",
+      code: "porte_doublon_non_controle",
+    });
+    expect(m.alerterDoublonEnPanne).toHaveBeenCalledTimes(1);
+    expect(m.alerterComparaisonSensEnPanne).not.toHaveBeenCalled();
+    m.alerterDoublonEnPanne.mockRejectedValueOnce(new Error("redis"));
+    expect(await lancer(m.d)).toMatchObject({
+      action: "retenir",
+      code: "porte_doublon_non_controle",
+    });
+  });
+  it("jamais publié si une autre raison retient : sujet déjà couvert, faits non vérifiés", async () => {
+    const couverte = monter(aucun, {
+      ...panne,
+      intention: {
+        etat: "ok",
+        valeur: {
+          requeteNormalisee: "demarrer ia pme",
+          etat: "couverte",
+          pageProprietaire: null,
+          reserveePourCeContenu: false,
+        },
+      },
+    });
+    expect(await lancer(couverte.d)).toMatchObject({ code: "porte_sujet_deja_couvert" });
+    const faits = monter(aucun);
+    expect(await lancer(faits.d, { sortie })).toMatchObject({ code: "porte_faits_non_verifies" });
+    expect(faits.rejouerDoublon).not.toHaveBeenCalled();
+  });
+  it("aucun rejeu : contrôle par le sens passé, humain, ou cosinus illisible (reste retenu)", async () => {
+    const ok = monter(aucun, {});
+    expect((await lancer(ok.d)).action).toBe("publier");
+    expect(ok.rejouerDoublon).not.toHaveBeenCalled();
+    expect(ok.alerterDoublonEnPanne).not.toHaveBeenCalled();
+    expect(ok.alerterComparaisonSensEnPanne).not.toHaveBeenCalled();
+    const humain = monter(aucun);
+    await lancer(humain.d, { validePar: "admin-1" });
+    expect(humain.rejouerDoublon).not.toHaveBeenCalled();
+    const illisible = monter(aucun, {
+      voisinsSemantiques: {
+        etat: "ok",
+        valeur: [{ id: "a", type: "article", url: null, etat: "publie", cosinus: Number.NaN }],
+      },
+    });
+    expect(await lancer(illisible.d)).toMatchObject({ code: "porte_doublon_non_controle" });
+    expect(illisible.rejouerDoublon).not.toHaveBeenCalled();
   });
 });

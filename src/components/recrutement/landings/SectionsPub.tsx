@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LienReservationApporteur } from "./LienReservationApporteur";
-import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
+
 import type { Chiffres } from "./chiffres";
 import {
   EN_BREF_APPORTEURS_CORPS,
@@ -116,7 +116,7 @@ export function SectionsPub({
             {!annonce && (
               <div className="form-carte v-pub" id="contact" aria-labelledby="f-titre">
                 <span className="canal">
-                  <span className="pt" aria-hidden="true"></span>15 minutes en visio, sans
+                  <span className="pt" aria-hidden="true"></span>Un court échange en visio, sans
                   engagement
                 </span>
                 <h2 id="f-titre">Réservez votre échange en visio</h2>
@@ -313,8 +313,8 @@ export function SectionsPub({
                       </svg>
                     </span>
                     <span className="t">
-                      <b>Dans leurs locaux, partout en France.</b> Rapport et plan d’action sur 90
-                      jours sous {DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.
+                      <b>Dans leurs locaux, partout en France.</b> Rapport chiffré et plan d’action
+                      sur 90 jours.
                     </span>
                   </li>
                 </ul>

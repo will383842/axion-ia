@@ -12,11 +12,13 @@ import type { ExternalLink, ExternalLinkAuthority, SelectExternalLinksOptions } 
 import { isCompetitorDomain } from "./types";
 import { bonusSujet, departageStable, jetonsSujet, malusGeo } from "./pertinence-sujet";
 import { ALL_EXTERNAL_LINKS } from "./master";
+import { estLienFinancementFormation } from "./hors-sujet-formation";
 
 function passesHardFilters(
   link: ExternalLink,
   minAuthority: ExternalLinkAuthority,
   language: "fr" | "en",
+  autoriserFinancementFormation = false,
 ): boolean {
   return (
     (link.status === "active" || link.status === "redirect_acceptable") &&
@@ -25,7 +27,8 @@ function passesHardFilters(
     link.indexable &&
     link.isHttps &&
     link.language === language &&
-    link.authority >= minAuthority
+    link.authority >= minAuthority &&
+    (autoriserFinancementFormation || !estLienFinancementFormation(link))
   );
 }
 
@@ -45,10 +48,13 @@ export function selectExternalLinksPure(
     language = "fr",
     rotationMode = "round_robin",
     maxRecentUsageHours = 24,
+    autoriserFinancementFormation = false,
   } = opts;
 
   let candidates = pool.filter(
-    (link) => passesHardFilters(link, minAuthority, language) && !excludeIds.includes(link.id),
+    (link) =>
+      passesHardFilters(link, minAuthority, language, autoriserFinancementFormation) &&
+      !excludeIds.includes(link.id),
   );
 
   if (vertical) {

@@ -89,7 +89,8 @@ test.describe("@guide-ia premier écran mobile", () => {
     await expect(barre).not.toBeInViewport();
 
     // Au milieu de la page : le premier formulaire est dépassé, le second loin.
-    await page.locator("#guide-sommaire").scrollIntoViewIfNeeded();
+    // Sommaire : #guide-sommaire (ancienne page) ou #sommaire (v2027).
+    await page.locator("#guide-sommaire, #sommaire").first().scrollIntoViewIfNeeded();
     await expect(barre).toBeInViewport();
 
     // Devant le second formulaire : la barre s'efface.

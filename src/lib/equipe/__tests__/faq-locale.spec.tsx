@@ -49,6 +49,18 @@ function membre(slug = "camille"): MembrePublic {
   };
 }
 
+describe("FAQ localisée : toutes tailles et tous types d'organisations", () => {
+  it("aucune réponse ne réduit le public à « TPE et de PME » ou « une TPE ou une PME »", () => {
+    for (const slug of ["camille", "thomas", "a", "zoe-martin"]) {
+      for (const q of faqLocalisee("Camille", slug, { ville: "Lyon", region: REGION })) {
+        expect(q.answer).not.toMatch(/TPE et de PME|TPE ou une PME/);
+        expect(nbMots(q.answer)).toBeGreaterThanOrEqual(MOTS_MIN);
+        expect(nbMots(q.answer)).toBeLessThanOrEqual(MOTS_MAX);
+      }
+    }
+  });
+});
+
 describe("FAQ localisée (P1-1)", () => {
   it("deux questions, ville et région citées, réponses de 40 à 60 mots, Journée IA en premier", () => {
     for (const slug of ["camille", "thomas", "a", "zoe-martin", "le-mans-1", "x9"]) {

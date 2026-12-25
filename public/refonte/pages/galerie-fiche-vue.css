@@ -1,0 +1,168 @@
+/*
+ * Vue agrandie d'une image de la galerie (`_v2027/VueEnGrand.tsx`) : FICHIER STATIQUE, écrit juste avant la vue, donc
+ * APRÈS l'image de la page. Dans `galerie-fiche.css`, ces règles passaient avant l'image et retardaient son affichage au
+ * téléphone (LCP +45 ms mesuré). Jetons de globals.css, aucun hex, aucun rgba. Préfixe `gf-vue`.
+ */
+/* Vue agrandie, plein écran, sans animation. Fermée, elle n'est pas affichée : son image n'est donc pas demandée. */
+.p27 .gf-vue:popover-open {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px var(--s-2);
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 0;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .gf-vue :focus-visible {
+  outline-color: var(--color-mocha-fg);
+}
+.p27 .gf-vue-fond {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  cursor: zoom-out;
+}
+.p27 .gf-fermer {
+  position: relative;
+  grid-area: 1 / 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.25rem 0 0.9rem;
+  background: var(--color-mocha-fg);
+  border-radius: var(--radius-pill);
+  color: var(--color-terracotta-deep);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.p27 .gf-fermer:hover {
+  background: var(--color-paper);
+}
+.p27 .gf-fermer svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.p27 .gf-vue-titre {
+  grid-area: 1 / 1;
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  pointer-events: none;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.p27 .gf-vue-lu {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* La zone laisse passer les clics vers le bouton de fermeture posé derrière ; l'image, elle, les garde. */
+.p27 .gf-vue-image {
+  position: relative;
+  grid-area: 2 / 1 / 3 / 3;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  container-type: size;
+  pointer-events: none;
+}
+/* Même calcul que dans le cadre : entière, à ses proportions, jamais agrandie au-delà de sa taille. */
+.p27 .gf-vue-image img {
+  display: block;
+  width: min(100cqw, 100cqh * var(--l) / var(--h), var(--l) * 1px);
+  max-width: none;
+  height: auto;
+  margin: auto;
+  /* Logos à fond transparent : leur texte noir ne se lirait pas sur le fond sombre. */
+  background: var(--color-sand);
+  border-radius: 8px;
+  pointer-events: auto;
+}
+.p27 .gf-vue-pied {
+  position: relative;
+  grid-area: 3 / 1 / 4 / 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--s-3);
+  margin: 0;
+  pointer-events: none;
+}
+.p27 .gf-vue-pied > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  pointer-events: auto;
+}
+.p27 .gf-vue-pied a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .gf-reel {
+  cursor: pointer;
+}
+.p27 .gf-reel input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--color-terracotta);
+}
+/* Taille réelle : utile sur un écran étroit (lire une infographie au téléphone) ; l'image défile dans la vue. */
+@media (min-width: 1024px) {
+  .p27 .gf-reel {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .p27 .gf-vue:has(.gf-reel :checked) .gf-vue-image img {
+    width: calc(var(--l) * 1px);
+  }
+}
+@media (max-width: 1023px) and (pointer: fine) {
+  .p27 .gf-vue:has(.gf-reel :checked) .gf-vue-image {
+    pointer-events: auto;
+  }
+}
+/* Vue ouverte : la page derrière ne défile plus et ne prend plus ni le focus ni la lecture (elle est couverte).
+   Seules règles hors `.p27` : elles ne valent que sur une page qui porte cette vue, ouverte. */
+:root:has(.gf-vue:popover-open) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  /* La place gardée pour la barre de défilement prend le fond de la vue, pas le fond clair du site. */
+  background: var(--color-mocha);
+}
+body:has(.gf-vue:popover-open),
+body:has(.gf-vue:popover-open) .gf-pli > summary :is(h2, .gf-ico) {
+  visibility: hidden;
+}
+.p27 .gf-vue:popover-open {
+  visibility: visible;
+}

@@ -33,14 +33,16 @@ describe(NOM, () => {
     expect(r.subject).toBe("Votre demande à Axion-IA.com : on en parle ?");
     expect(t).toContain("Bonjour Madame Dupont,");
     expect(t).toContain(
-      "Vous avez écrit à Axion-IA.com le 3 décembre 2026. Nous serions heureux d'en parler avec vous.",
+      "vous avez écrit à Axion-IA.com le 3 décembre 2026. Nous serions heureux d'en parler avec vous.",
     );
     expect(t).toContain(
-      "Le plus simple : choisissez un créneau pour un Diagnostic IA, en visio ou par téléphone.",
+      "Le plus simple : choisissez un créneau pour un échange gratuit, en visio ou par téléphone.",
     );
-    expect(t).toContain("Réserver un appel (45 min, gratuit)");
+    expect(t).toContain("Réserver un appel (gratuit)");
     expect(t).toContain("Une simple question ? Répondez à cet e-mail.");
-    expect(t).toContain("Référence : ref-demande-1");
+    // D11 : l'identifiant interne n'est plus montré à l'entreprise.
+    expect(t).not.toContain("Référence");
+    expect(t).not.toContain("ref-demande-1");
     expect(t).not.toContain("dernier");
     expect(r.html).toContain("/fr/appel?depuis=email-relance-page-1");
   });
@@ -48,17 +50,17 @@ describe(NOM, () => {
   it("J+7 : objet, mot « dernier », lien -2", async () => {
     const r = await rendre("j7");
     const t = plat(r.text);
-    expect(r.subject).toBe("Souhaitez-vous que nous clôturions votre demande ?");
+    expect(r.subject).toBe("Votre demande à Axion-IA.com est-elle toujours d'actualité ?");
     expect(t).toContain(
-      "Vous avez écrit à Axion-IA.com le 3 décembre 2026. Sans nouvelles de votre part, nous clôturerons votre demande. Ce message est le dernier à ce sujet.",
+      "vous avez écrit à Axion-IA.com le 3 décembre 2026. Sans nouvelles de votre part, nous ne vous relancerons plus. Ce message est le dernier à ce sujet.",
     );
     expect(t).toContain(
       "Si votre projet est toujours d'actualité, répondez simplement à cet e-mail ou choisissez un créneau :",
     );
     // §14.3 #16 : pas de ligne « Une simple question ? » (la phrase « répondez simplement » la remplace).
     expect(t).not.toContain("Une simple question");
-    expect(t).toContain("Réserver un appel (45 min, gratuit)");
-    expect(t).toContain("Référence : ref-demande-1");
+    expect(t).toContain("Réserver un appel (gratuit)");
+    expect(t).not.toContain("Référence");
     expect(r.html).toContain("/fr/appel?depuis=email-relance-page-2");
     expect(r.html).not.toContain("depuis=email-relance-page-1");
   });

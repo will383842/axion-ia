@@ -11,6 +11,16 @@ import { estJourCivilOuvre } from "@/lib/jours-ouvres";
 
 export const PLAGE_OUVREE = { debutHeure: 9, finHeure: 19 } as const;
 
+/**
+ * Calendrier facultatif. Sans lui, le comportement est celui de tout temps (lundi à vendredi hors
+ * fériés de métropole, 9 h à 19 h). Avec lui : `estJourOuvre` remplace le test de jour, et
+ * `heureFermeture(jour)` peut avancer la fermeture d'un jour (undefined = 19 h).
+ */
+export type CalendrierHeuresOuvrees = {
+  readonly estJourOuvre: (jour: string) => boolean;
+  readonly heureFermeture?: (jour: string) => number | undefined;
+};
+
 const MINUTE_MS = 60_000;
 /** Garde contre une erreur de calendrier : jamais plus de 30 jours civils parcourus à l'ajout. */
 const JOURS_MAX_AJOUT = 30;
@@ -39,10 +49,14 @@ function heureLocale(h: number): string {
 }
 
 /** Ouverture et fermeture d'un jour civil de Paris, ou null si le jour est chômé. */
-function plageDuJour(cle: string): { ouverture: number; fermeture: number } | null {
-  if (!estJourCivilOuvre(cle)) return null;
+function plageDuJour(
+  cle: string,
+  calendrier?: CalendrierHeuresOuvrees,
+): { ouverture: number; fermeture: number } | null {
+  if (!(calendrier ? calendrier.estJourOuvre(cle) : estJourCivilOuvre(cle))) return null;
+  const heureFin = calendrier?.heureFermeture?.(cle) ?? PLAGE_OUVREE.finHeure;
   const ouverture = fromParisLocalInput(`${cle}T${heureLocale(PLAGE_OUVREE.debutHeure)}`);
-  const fermeture = fromParisLocalInput(`${cle}T${heureLocale(PLAGE_OUVREE.finHeure)}`);
+  const fermeture = fromParisLocalInput(`${cle}T${heureLocale(heureFin)}`);
   if (!ouverture || !fermeture) throw new Error(`jour civil invalide : ${cle}`);
   return { ouverture: ouverture.getTime(), fermeture: fermeture.getTime() };
 }
@@ -52,13 +66,17 @@ function plageDuJour(cle: string): { ouverture: number; fermeture: number } | nu
  * Hors plage, le compteur attend la prochaine ouverture. Lève une exception si le calendrier
  * ne donne pas assez de minutes ouvrées en 30 jours : l'appelant ne pose alors aucune fenêtre.
  */
-export function ajouterMinutesOuvrees(depuis: Date, minutes: number): Date {
+export function ajouterMinutesOuvrees(
+  depuis: Date,
+  minutes: number,
+  calendrier?: CalendrierHeuresOuvrees,
+): Date {
   if (!Number.isFinite(minutes) || minutes <= 0) return new Date(depuis.getTime());
   let reste = minutes;
   let curseur = depuis.getTime();
   let cle = clePourParis(depuis);
   for (let i = 0; i < JOURS_MAX_AJOUT; i += 1) {
-    const plage = plageDuJour(cle);
+    const plage = plageDuJour(cle, calendrier);
     if (plage) {
       const debut = Math.max(curseur, plage.ouverture);
       const dispo = Math.max(0, (plage.fermeture - debut) / MINUTE_MS);
@@ -74,7 +92,11 @@ export function ajouterMinutesOuvrees(depuis: Date, minutes: number): Date {
 }
 
 /** Minutes ouvrées entre a et b (0 si b ≤ a). */
-export function minutesOuvreesEntre(a: Date, b: Date): number {
+export function minutesOuvreesEntre(
+  a: Date,
+  b: Date,
+  calendrier?: CalendrierHeuresOuvrees,
+): number {
   const debutMs = a.getTime();
   const finMs = b.getTime();
   if (!(finMs > debutMs)) return 0;
@@ -82,7 +104,7 @@ export function minutesOuvreesEntre(a: Date, b: Date): number {
   let cle = clePourParis(a);
   let total = 0;
   for (let i = 0; i < JOURS_MAX_MESURE; i += 1) {
-    const plage = plageDuJour(cle);
+    const plage = plageDuJour(cle, calendrier);
     if (plage) {
       const de = Math.max(debutMs, plage.ouverture);
       const jusqua = Math.min(finMs, plage.fermeture);

@@ -13,6 +13,9 @@ import { QuitterPortailButton } from "@/components/portail/QuitterPortailButton"
 import { quitterPortailAction } from "@/server/actions/qualiopi/portail";
 import type { EspaceStagiaire } from "@/server/qualiopi/portail/portail-service";
 
+import { pageNouvelle } from "@/lib/refonte/choix";
+import { lirePedagogie } from "@/server/qualiopi/pedagogie/interrupteur";
+
 import { chargerEspaceStagiaire, questionnairesEnAttente, type RaisonRefus } from "./_chargement";
 
 /**
@@ -24,7 +27,7 @@ function base(locale: string): string {
   return `/${locale}/portail/mon-espace`;
 }
 
-export type SectionStagiaire = "accueil" | "formations" | "documents" | "compte";
+export type SectionStagiaire = "accueil" | "formations" | "documents" | "supports" | "compte";
 
 /**
  * L'ordre suit le parcours : ce qu'on doit faire, ce qu'on suit, ce qu'on garde,
@@ -76,9 +79,75 @@ export interface CoquilleStagiaireProps {
 
 export async function CoquilleStagiaire({ section, locale, children }: CoquilleStagiaireProps) {
   const resultat = await chargerEspaceStagiaire();
-  if (resultat.etat === "refus") return <AccesRefuse raison={resultat.raison} />;
+  // Refonte 2027 : clé « portail » (éteinte = coquille actuelle, inchangée).
+  const nouveau = await pageNouvelle("portail", "fr");
+  if (resultat.etat === "refus") {
+    if (nouveau) {
+      const { ChassisJeton } = await import("../_v2027/pieces");
+      const { AccesRefuse2027 } = await import("../_v2027/Espace");
+      return (
+        <ChassisJeton etiquette="stagiaire">
+          <AccesRefuse2027 message={MESSAGES_REFUS[resultat.raison]} />
+        </ChassisJeton>
+      );
+    }
+    return <AccesRefuse raison={resultat.raison} />;
+  }
 
   const { espace } = resultat;
+  if (nouveau) {
+    const { ChassisStagiaire } = await import("../_v2027/pieces");
+    const base2027 = base(locale);
+    const aFaire = questionnairesEnAttente(espace).length;
+    const supportsOuverts = (await lirePedagogie()) !== "eteint";
+    return (
+      <ChassisStagiaire
+        navigation={[
+          { cle: "accueil", href: base2027, libelle: "À faire", court: "À faire", icone: "home" },
+          {
+            cle: "formations",
+            href: `${base2027}/formations`,
+            libelle: "Mes formations",
+            court: "Formations",
+            icone: "cal",
+          },
+          {
+            cle: "documents",
+            href: `${base2027}/documents`,
+            libelle: "Mes documents",
+            court: "Documents",
+            icone: "doc",
+          },
+          ...(supportsOuverts
+            ? [
+                {
+                  cle: "supports",
+                  href: `${base2027}/supports`,
+                  libelle: "Mes supports",
+                  court: "Supports",
+                  icone: "book" as const,
+                  onglet: false,
+                },
+              ]
+            : []),
+          {
+            cle: "compte",
+            href: `${base2027}/mon-compte`,
+            libelle: "Mon compte",
+            court: "Compte",
+            icone: "user",
+          },
+        ]}
+        actif={section}
+        actifOnglet={section === "supports" ? "documents" : section}
+        nom={`${espace.trainee.prenom} ${espace.trainee.nom}`.trim()}
+        enAttente={aFaire}
+        sortie={<QuitterPortailButton quitterAction={quitterPortailAction} locale={locale} />}
+      >
+        {children(espace)}
+      </ChassisStagiaire>
+    );
+  }
 
   return (
     <EspaceShell
@@ -101,12 +170,14 @@ export async function CoquilleStagiaire({ section, locale, children }: CoquilleS
  * doit continuer à dire « contactez l'organisme de formation » : il couvre aussi
  * les pannes Prisma et les échecs de déchiffrement.
  */
+const MESSAGES_REFUS: Record<RaisonRefus, string> = {
+  absente: "Vous n’êtes pas connecté. Utilisez le lien qui vous a été transmis par courriel.",
+  expiree: "Votre lien a expiré ou a été révoqué. Demandez-en un nouveau pour vous reconnecter.",
+  introuvable: "Votre profil est introuvable. Contactez l’organisme de formation.",
+};
+
 function AccesRefuse({ raison }: { raison: RaisonRefus }) {
-  const messages: Record<RaisonRefus, string> = {
-    absente: "Vous n’êtes pas connecté. Utilisez le lien qui vous a été transmis par courriel.",
-    expiree: "Votre lien a expiré ou a été révoqué. Demandez-en un nouveau pour vous reconnecter.",
-    introuvable: "Votre profil est introuvable. Contactez l’organisme de formation.",
-  };
+  const messages = MESSAGES_REFUS;
 
   return (
     <div className="bg-bg flex min-h-screen items-center justify-center px-4">

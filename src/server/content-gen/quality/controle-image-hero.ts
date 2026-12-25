@@ -9,8 +9,14 @@
  * Ce contrôle LIT l'image avant publication : existence, type, dimensions minimales, poids maximal,
  * et résolution de l'og:image. Toute anomalie ajoute une barrière « image-hero » : le contenu part
  * en RELECTURE HUMAINE avec le motif, jamais refusé ni dé-indexé. Une image hors charte (banque
- * tierce, hôte extérieur) est BLOQUANTE comme les autres motifs (charte v3.4, fin des photos Unsplash). Les contenus déjà en ligne ne
- * sont jamais relus par ce module (il n'est appelé qu'à la génération).
+ * tierce, hôte extérieur) est BLOQUANTE comme les autres motifs.
+ *
+ * F122 (19/12/2026) : une photo https d'`images.unsplash.com` AVEC le nom et le lien de son
+ * photographe est ADMISE (elle ne part plus en relecture) ; sans crédit complet, barrière
+ * « credit-absent ». Tout autre hôte extérieur reste refusé. La photo est lue à la largeur où elle
+ * sera servie (`urlUnsplashLargeur`, 1200 px) : type, dimensions et poids sont contrôlés comme pour
+ * une image du site, sans seuil assoupli. Les contenus déjà en ligne ne sont jamais relus par ce
+ * module (il n'est appelé qu'à la génération).
  *
  * Règles réutilisées, pas dupliquées (système d'images publiques, #3759 et #3763) :
  *   · dimensions : `og-format.ts` (1200 de large au moins, zone sûre 630 de haut — `formats.ts`) ;
@@ -31,6 +37,13 @@ import { OG_IMAGE_LARGEUR } from "@/lib/og-format";
 import { ZONE_SURE } from "@/lib/images/formats";
 import { RACINES_IMAGES_ADMISES } from "@/lib/images/regles";
 import { CHEMIN_IMAGES } from "@/lib/images/url";
+import {
+  HOTE_UNSPLASH_IMAGES,
+  creditPhotoComplet,
+  estUrlPhotoUnsplash,
+  urlUnsplashLargeur,
+  type CreditPhoto,
+} from "@/lib/images/photo-unsplash";
 import { ssrfSafeFetch } from "@/lib/ssrf-safe-fetch";
 import type { BarriereRelecture } from "./barrieres-publication";
 
@@ -50,6 +63,7 @@ export type MotifImageHero =
   | "url-invalide"
   | "hote-non-autorise"
   | "hors-charte"
+  | "credit-absent"
   | "injoignable"
   | "http-erreur"
   | "type-non-admis"
@@ -82,9 +96,14 @@ export interface EntreeControleImage {
   readonly image: string | null | undefined;
   /** Origine canonique du site (`SITE_URL`), sans barre finale. */
   readonly origine: string;
+  /** Crédit du photographe (nom + page Unsplash) : exigé pour une photo `images.unsplash.com`. */
+  readonly credit?: CreditPhoto | null | undefined;
   readonly lire?: LireImage;
   readonly delaiMs?: number;
 }
+
+/** Largeur (px) à laquelle une photo Unsplash est lue et servie en en-tête. */
+export const IMAGE_HERO_LARGEUR_UNSPLASH = IMAGE_HERO_LARGEUR_MIN;
 
 /** Hôtes lisibles : le site lui-même (et sa variante `www`). Rien d'autre n'est jamais appelé. */
 export function hotesAutorises(origine: string): ReadonlySet<string> {
@@ -184,15 +203,32 @@ export async function controlerImageHero(entree: EntreeControleImage): Promise<R
   }
   detail["og_image"] = url.slice(0, 200);
 
-  const cible = new URL(url);
-  const hotes = hotesAutorises(entree.origine);
+  let cible = new URL(url);
+  const hotes = new Set(hotesAutorises(entree.origine));
+  let urlLue = url;
+  if (estUrlPhotoUnsplash(url)) {
+    // Photo Unsplash : admise seulement avec son crédit complet (nom + lien du photographe).
+    if (!creditPhotoComplet(entree.credit)) {
+      motifs.push("credit-absent");
+      detail["hote"] = cible.hostname;
+      return fin();
+    }
+    hotes.add(HOTE_UNSPLASH_IMAGES);
+    urlLue = urlUnsplashLargeur(url, IMAGE_HERO_LARGEUR_UNSPLASH);
+    cible = new URL(urlLue);
+    detail["photo_unsplash"] = true;
+  }
   if (!hotes.has(cible.hostname.toLowerCase())) {
-    // Photo de banque tierce (Unsplash…) ou hôte inconnu : charte v3.4, jamais lue (anti-SSRF).
+    // Hôte extérieur autre qu'une photo Unsplash créditée : jamais lu (anti-SSRF).
     motifs.push("hote-non-autorise", "hors-charte");
     detail["hote"] = cible.hostname;
     return fin();
   }
-  if (!cheminDeLaMarque(cible.pathname) && !cible.pathname.startsWith("/image-bank/")) {
+  if (
+    !detail["photo_unsplash"] &&
+    !cheminDeLaMarque(cible.pathname) &&
+    !cible.pathname.startsWith("/image-bank/")
+  ) {
     motifs.push("hors-charte");
   }
 
@@ -200,7 +236,7 @@ export async function controlerImageHero(entree: EntreeControleImage): Promise<R
   const delai = entree.delaiMs ?? IMAGE_HERO_DELAI_MS;
   let lecture: LectureImage;
   try {
-    lecture = await lire(url, IMAGE_HERO_OCTETS_MAX, delai);
+    lecture = await lire(urlLue, IMAGE_HERO_OCTETS_MAX, delai);
   } catch (e) {
     motifs.push("injoignable", "og-non-resolue");
     detail["erreur"] = (e instanceof Error ? e.message : String(e)).slice(0, 160);
@@ -253,6 +289,7 @@ const LIBELLES: Record<MotifImageHero, string> = {
   "url-invalide": "adresse d'image invalide",
   "hote-non-autorise": "image hébergée hors du site (hôte non autorisé)",
   "hors-charte": "image hors charte (banque tierce ou hors banque de la marque)",
+  "credit-absent": "photo Unsplash sans nom ni lien du photographe (crédit obligatoire)",
   injoignable: "image injoignable (délai dépassé ou refus réseau)",
   "http-erreur": "image introuvable (réponse HTTP en erreur)",
   "type-non-admis": "type d'image non admis (JPEG ou PNG seulement)",

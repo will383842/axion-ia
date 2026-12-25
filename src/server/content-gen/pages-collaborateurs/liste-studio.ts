@@ -98,6 +98,7 @@ export function construireListeStudio(
   membres: readonly MembreListeStudio[],
   exclus: ReadonlySet<string>,
   siteUrl: string,
+  logoPhoto: boolean = false,
 ): FicheListeStudio[] {
   const base = siteUrl.replace(/\/+$/, "");
   const liste: FicheListeStudio[] = [];
@@ -127,7 +128,7 @@ export function construireListeStudio(
         choisitLaVille: m.afficherVille,
       }),
       urlPage: `${base}/fr/equipe/${m.slug}`,
-      urlPhoto: base + adressePhoto({ slug: m.slug, accord, jeton }, 1024, "webp"),
+      urlPhoto: base + adressePhoto({ slug: m.slug, accord, jeton }, 1024, "webp", logoPhoto),
       secteurs: secteurs(m.categoryAnswers),
       publieLe: m.publishedAt.toISOString(),
     });

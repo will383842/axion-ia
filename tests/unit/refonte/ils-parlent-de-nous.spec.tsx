@@ -141,6 +141,15 @@ describe("rendu serveur", () => {
     expect(html).toContain("Une courte citation de test.");
     expect(html).toContain('rel="noopener noreferrer external"');
   });
+  it("socle : titres de carte et questions passent par les classes communes", () => {
+    expect((html.match(/<h3[^>]*class="p27-h p27-h--3"/g) ?? []).length).toBe(4);
+    expect(html).toContain('class="p27-faq ip-faq"');
+    expect((html.match(/class="p27-rep"/g) ?? []).length).toBe(3);
+    expect(html).not.toContain("<main");
+    const fiche = renderToStaticMarkup(<CorpsFiche2027 p={video} />);
+    expect(fiche).toContain('class="p27-faq ip-faq"');
+    expect(fiche).not.toContain("<main");
+  });
   it("capture : dimensions réelles et alt ; état vide sans passage", () => {
     expect(html).toContain('width="1400"');
     expect(html).toContain('height="300"');
@@ -160,11 +169,51 @@ describe("rendu serveur", () => {
     };
     expect(org.subjectOf).toHaveLength(0);
   });
+  it("carte : « moments clés » seulement s'il y en a ; « sans contrepartie » jamais au-dessus d'un sponsorisé", () => {
+    const rendu = (p: Passage) =>
+      renderToStaticMarkup(<CorpsIlsParlentDeNous2027 passages={[p]} />);
+    expect(rendu(video)).toContain("Voir la fiche : moments clés");
+    const sans = rendu({ ...video, momentsCles: [] });
+    expect(sans).toContain(">Voir la fiche</a>");
+    expect(sans).not.toContain("moments clés");
+    expect(rendu(article(1, { type: "sites" }))).toContain("sans contrepartie");
+    expect(rendu(article(1, { type: "sites", sponsorise: true }))).not.toContain(
+      "sans contrepartie",
+    );
+  });
   it("fiche : moments clés liés par ?t=, transcription dans le HTML", () => {
     const f = renderToStaticMarkup(<CorpsFiche2027 p={video} />);
     expect(f).toContain("?t=130");
     expect(f).toContain("Texte de test.");
     expect((f.match(/<h1/g) ?? []).length).toBe(1);
+  });
+  it("fiche de podcast : « Le podcast » et « Écouter », jamais « La vidéo » ; façade sans vignette", () => {
+    const podcast: PassageVideo = {
+      ...video,
+      id: "fixture-podcast",
+      type: "podcasts",
+      titre: "Fixture podcast de test",
+      media: "Podcast de test",
+      resume: "Résumé de test d’un podcast, écrit par nous, de plus de quarante caractères.",
+      slug: "fixture-podcast",
+    };
+    const facade = (h: string) => /<a class="ip-facade"[\s\S]*?<\/a>/.exec(h)?.[0] ?? "";
+    const f = renderToStaticMarkup(<CorpsFiche2027 p={podcast} autres={[]} />);
+    expect(f).toMatch(/<h2[^>]*>(?:<[^>]+>)*Le podcast</);
+    expect(f).toContain("Écouter chez Podcast de test (nouvel onglet)");
+    expect(f.replace(/<script[\s\S]*?<\/script>/g, "")).not.toMatch(/la vidéo/i);
+    // Sans vignette : la façade reste un lien lisible, sans image de fond vide.
+    expect(facade(f)).toContain(">Écouter</span>");
+    expect(facade(f)).toContain(`href="${podcast.url}"`);
+    expect(facade(f)).not.toMatch(/style=|background-image|undefined/);
+    // Témoins : la vidéo garde ses libellés, et une vignette fournie est bien posée.
+    const v = renderToStaticMarkup(<CorpsFiche2027 p={video} autres={[]} />);
+    expect(v).toMatch(/<h2[^>]*>(?:<[^>]+>)*La vidéo</);
+    expect(facade(v)).toContain(">Voir la vidéo</span>");
+    const avec = renderToStaticMarkup(
+      <CorpsFiche2027 p={{ ...podcast, vignette: "/v.webp" }} autres={[]} />,
+    );
+    expect(facade(avec)).toContain("background-image:url(/v.webp)");
   });
 });
 

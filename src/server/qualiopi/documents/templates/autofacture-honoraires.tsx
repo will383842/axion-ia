@@ -278,6 +278,12 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
           ) : null}
         </DocSection>
 
+        {/*
+          Recette lot 2, D5 : le titre et l'en-tête du tableau ne restent jamais seuls en bas de page. Cette vue
+          vide demande ~90 pt de place derrière elle (titre + en-tête + première ligne) ; à défaut, la section
+          passe en entier à la page suivante. Aucun montant ni aucun texte ne change.
+        */}
+        <View minPresenceAhead={90} />
         <DocSection title={avoir ? "Détail de l'avoir" : "Détail des honoraires"}>
           <DataTable
             columns={[

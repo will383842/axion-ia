@@ -1,0 +1,109 @@
+{
+  "id": "CV-11",
+  "requete_principale": "facture d'acompte à la signature",
+  "titre_question": "Comment préparer la facture d'acompte à la signature avec l'IA ?",
+  "meta_description": "Préparer la facture d'acompte à la signature avec l'IA : fiche client, commande et équipe prévenue. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut préparer la facture d'acompte à la signature du devis, ouvrir la commande, créer la fiche client et prévenir l'équipe concernée. Axion-IA.com met en place cet enchaînement avec les TPE et les PME ; une personne vérifie l'acompte avant l'envoi.",
+  "definition": "Une facture d'acompte demande au client de régler une partie convenue de sa commande avant la fin du travail, souvent avant les premiers achats.",
+  "intertitres": {
+    "gain": "La demande d'acompte prête dès la signature",
+    "demonstration": "Un devis signé, quatre étapes à suivre",
+    "situation": "Quand l'acompte part dix jours trop tard",
+    "moyen": "Ce qui se déclenche après la signature",
+    "conditions": "Ce qu'il faut décider avant",
+    "validation": "Qui vérifie avant l'envoi ?",
+    "questions": "Vos questions sur l'acompte"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA lit le devis signé, prépare la fiche, la commande et la facture d'acompte, puis prévient les personnes désignées.",
+  "demonstration": {
+    "entree": [
+      "Le 12 avril : devis 58 signé par la boutique Arc-en-ciel.",
+      "Montant du devis : 8 400 € ; acompte prévu au devis : 2 500 €.",
+      "Pose prévue le 6 mai ; panneaux à commander.",
+      "Rôles : assistante (fiche), gérant (acompte), atelier (commande et achats)."
+    ],
+    "traitement": [
+      "La signature ouvre la fiche, la commande et la facture d'acompte.",
+      "Les achats attendent le règlement noté ou votre décision."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : étapes à suivre après la signature d'un devis",
+      "colonnes": ["Étape", "Responsable", "État", "Date", "Détail"],
+      "lignes": [
+        ["Fiche client", "Assistante", "Créée", "12 avril", "Boutique Arc-en-ciel"],
+        ["Commande", "Atelier", "Ouverte", "12 avril", "Devis 58, pose le 6 mai"],
+        ["Facture d'acompte", "Gérant", "À vérifier", "12 avril", "2 500 €"],
+        ["Achat des panneaux", "Atelier", "En attente", "—", "Acompte non reçu"]
+      ]
+    },
+    "lecture": "Le jour de la signature, la facture de 2 500 € attend le contrôle du gérant. L'atelier, prévenu par message, voit la pose du 6 mai et ne commande pas encore les panneaux."
+  },
+  "prerequis": [
+    "Un devis qui indique clairement le montant de l'acompte prévu.",
+    "Un responsable pour vérifier et envoyer chaque demande d'acompte.",
+    "Des outils de devis et de facturation que l'on peut relier.",
+    "Une règle simple pour engager ou non les achats."
+  ],
+  "limites": [
+    "Un devis signé sur papier et resté dans le camion ne déclenche rien tant qu'il n'est pas saisi.",
+    "Préparer la facture ne fait pas payer : un acompte non réglé demande toujours votre suivi.",
+    "Une commande modifiée après la signature oblige à revoir la facture préparée avant de l'envoyer."
+  ],
+  "questions_longues": [
+    {
+      "question": "La demande d'acompte part-elle sans contrôle ?",
+      "reponse": "Non, la demande d'acompte attend qu'une personne la vérifie avant l'envoi. Le montant proposé reprend ce qui est écrit au devis signé. Vous contrôlez le nom, la somme et la référence de la commande, puis vous envoyez ou vous corrigez. Pour un contrat signé chez un particulier, demandez d'abord à votre avocat quand l'encaisser."
+    },
+    {
+      "question": "Et si mes outils ne communiquent pas entre eux ?",
+      "reponse": "On regarde d'abord ce qui peut réellement être relié entre vos devis, votre facturation et le suivi d'atelier. Le reste est listé avec une solution simple, comme une saisie unique ou un message à l'équipe. Vous décidez ensuite ce qui vaut la peine."
+    },
+    {
+      "question": "Que se passe-t-il si l'acompte n'est pas réglé ?",
+      "reponse": "Un acompte non réglé reste visible dans le suivi, et vous décidez d'attendre ou de relancer avant d'engager les achats. La relance reste à votre nom. Prévenez aussi l'atelier si la date de pose doit bouger, et notez ce qui a été convenu avec le client."
+    },
+    {
+      "question": "Comment l'équipe sait-elle qu'un devis vient d'être signé ?",
+      "reponse": "Les personnes désignées reçoivent un message dès que la signature du devis est enregistrée, avec la référence, la date prévue et ce qu'elles ont à faire. Choisissez qui doit être prévenu pour chaque type de commande, afin d'éviter des messages que personne ne lit."
+    },
+    {
+      "question": "Peut-on commander les matériaux avant de recevoir l'acompte ?",
+      "reponse": "Oui, les matériaux peuvent être commandés avant l'acompte si vous le décidez, par exemple pour un délai de fournisseur long ou un client que vous connaissez bien. Le suivi montre alors que l'argent est avancé de votre côté. Gardez une trace de cette décision et surveillez le règlement."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié n'explique ce problème.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre étapes fictives après signature ; la facture d'acompte reste à vérifier.",
+    "legende": "Données fictives : les achats attendent l'acompte.",
+    "lignes": [
+      ["Fiche client", "Créée"],
+      ["Acompte", "À vérifier"],
+      ["Achats", "En attente"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Demandez l'acompte avant d'engager les achats de la commande",
+    "resume_court": "Dès la signature, la commande s'ouvre, la fiche client se crée, l'acompte est préparé et l'équipe concernée est prévenue.",
+    "ce_que_ca_change": "La demande d'acompte est prête le jour de la signature, avant que les matériaux soient commandés. L'atelier démarre avec les informations du devis.",
+    "situation_depart": "Le client signe un vendredi. Lundi, toute l'équipe est sur un chantier. L'acompte est demandé dix jours plus tard, alors que vous avez déjà payé les matériaux de votre poche.",
+    "moyen": "Le devis signé sert de point de départ : le nom du client, le montant de l'acompte et la date prévue sont repris dans la fiche, la commande et la facture. Chaque personne désignée reçoit ensuite sa tâche.",
+    "etapes": [
+      "Vous fixez ce qui doit suivre chaque signature",
+      "La signature est reliée à vos outils",
+      "Une personne vérifie puis envoie l'acompte",
+      "L'équipe concernée lance la commande"
+    ],
+    "validation_humaine": "L'acompte est vérifié par une personne avant l'envoi.",
+    "formation_associee": "Votre équipe apprend à vérifier un acompte et à lancer la commande."
+  }
+}

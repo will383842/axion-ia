@@ -13,25 +13,44 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Link } from "@/i18n/navigation";
+import { avisPublies } from "@/server/reviews/presence";
 import { buildProductMetadata, buildWebPageJsonLd } from "@/lib/seo";
-import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
+import { RUBRIQUES } from "@/lib/reviews/charte-rubriques";
 
 interface Props {
   params: Promise<{ locale: string }>;
 }
 
-export const revalidate = 86400;
+// 1 h (et non 24 h) : le noindex suit la présence d'avis publiés.
+export const revalidate = 3600;
 
 const TITRE = "Comment nous contrôlons les avis";
+
+// Famille d'avis éteinte (bouton éteint ou moins de 3 avis) : page ouverte mais hors de Google.
+async function horsGoogleSiEteint(meta: Metadata): Promise<Metadata> {
+  if (!(await avisPublies())) return { ...meta, robots: { index: false, follow: true } };
+  return meta;
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  return buildProductMetadata({
+  if (await pageNouvelle("avis-charte", locale)) {
+    const { metaStatique2027, DESCRIPTION_CHARTE, TITRE_CHARTE } =
+      await import("../_v2027/meta-2027");
+    return horsGoogleSiEteint(
+      avecApercu(
+        "avis-charte",
+        await metaStatique2027("/avis/charte", TITRE_CHARTE, DESCRIPTION_CHARTE),
+      ),
+    );
+  }
+  const meta = await buildProductMetadata({
     locale,
     path: "/avis/charte",
     title: `${TITRE} · Axion-IA.com`,
@@ -39,80 +58,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       "Qui peut déposer un avis, comment chaque avis est relu, ce qui est publié, dans quel ordre et pendant combien de temps. Les règles d'Axion-IA.com, en clair.",
     alternates: { fr: "/avis/charte", en: "/avis/charte" },
   });
+  return horsGoogleSiEteint(meta);
 }
-
-const RUBRIQUES: ReadonlyArray<{ titre: string; corps: ReadonlyArray<string> }> = [
-  {
-    titre: "Qui peut déposer un avis",
-    corps: [
-      "Les clients d'Axion-IA.com peuvent déposer un avis sur la prestation qu'ils ont vécue : Journée IA, formation, audit, mise en place de l'IA, accompagnement 1-à-1, site web augmenté par l'IA.",
-      "Certains clients reçoivent d'abord une invitation par e-mail après leur prestation. Les collaborateurs d'Axion-IA.com peuvent aussi donner leur avis, sur invitation seulement. Leurs avis sont séparés de ceux des clients et portent une mention claire.",
-    ],
-  },
-  {
-    titre: "Comment chaque avis est contrôlé",
-    corps: [
-      "Chaque avis est relu à la main par le fondateur avant publication. Nous vérifions que l'avis vient bien d'une personne réelle, qu'il parle d'une expérience réelle avec Axion-IA.com, et qu'il ne contient ni propos illégaux ni données personnelles d'un tiers.",
-      "Le badge « Expérience vérifiée » signifie que l'avis a été reçu grâce à une invitation envoyée après une prestation réelle. Un avis déposé sans invitation est publié sans ce badge.",
-    ],
-  },
-  {
-    titre: "Ce qui est publié",
-    corps: [
-      "Nous publions les avis positifs comme les avis négatifs. Une note basse n'est jamais une raison de refuser un avis.",
-      "Chaque avis est affiché avec le prénom et l'initiale de son auteur, sa note, la prestation concernée, la date de l'expérience (mois et année) et la date de publication. L'entreprise de l'auteur n'apparaît que s'il l'a choisi.",
-    ],
-  },
-  {
-    titre: "Dans quel ordre les avis sont affichés",
-    corps: [
-      "Dans l'ordre chronologique : du plus récent au plus ancien, par date de publication. Nous ne trions jamais les avis par note et nous ne mettons aucun avis en avant.",
-    ],
-  },
-  {
-    titre: "Combien de temps nous mettons à publier",
-    corps: [
-      "Nous publions ou refusons un avis dans un délai de 15 jours ouvrés après sa réception.",
-      "Un avis publié reste affiché 5 ans après la date de l'expérience, puis il est archivé. Un avis qui n'a pas été publié est supprimé au bout de 12 mois.",
-    ],
-  },
-  {
-    titre: "Pourquoi un avis peut être refusé",
-    corps: [
-      "Un avis est refusé s'il semble faux ou écrit par quelqu'un qui n'a pas vécu la prestation, s'il contient des propos illégaux, injurieux ou des données personnelles d'un tiers, s'il n'a aucun lien avec Axion-IA.com, ou s'il est en double.",
-      "Quand un avis est refusé, nous écrivons à son auteur pour lui en donner la raison.",
-    ],
-  },
-  {
-    titre: "Aucune contrepartie",
-    corps: [
-      "Nous ne donnons ni remise, ni cadeau, ni avantage en échange d'un avis, et nous n'en demandons pas un en particulier : un client est libre de dire ce qu'il pense. Quand nous invitons un client à donner son avis, l'invitation est la même quelle que soit la satisfaction attendue.",
-    ],
-  },
-  {
-    titre: "Notre réponse",
-    corps: [
-      "Axion-IA.com peut répondre publiquement à un avis. Sa réponse est affichée sous l'avis, clairement identifiée. L'auteur ne peut pas être contraint à modifier son avis.",
-    ],
-  },
-  {
-    titre: "Modifier ou retirer son avis",
-    corps: [
-      `Vous pouvez demander à tout moment de modifier ou de retirer votre avis en écrivant à ${COORDONNEES_PUBLIQUES.contactEmail}. Nous répondons rapidement et nous traitons votre demande sans condition.`,
-    ],
-  },
-  {
-    titre: "Les avis de nos collaborateurs",
-    corps: [
-      "Les collaborateurs d'Axion-IA.com travaillent à leur compte et sont rémunérés à la commission. Leurs avis sont publiés séparément de ceux des clients, avec cette mention, sans note moyenne.",
-    ],
-  },
-];
 
 export default async function CharteAvisPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("avis-charte", locale)) {
+    const { CorpsCharte2027 } = await import("../_v2027/CorpsCharte");
+    return <CorpsCharte2027 />;
+  }
 
   return (
     <>

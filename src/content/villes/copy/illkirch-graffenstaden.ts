@@ -43,8 +43,8 @@ const VILLE_COPY: VilleCopy = {
       en: "Formation collective à Illkirch-Graffenstaden pour PME alsaciennes : automatisation devis-relances, OCR factures multilingues FR-DE, suivi qualité production. Code custom livré, pas de SaaS verrouillant. Dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation d'agents IA à Illkirch-Graffenstaden pour PME-ETI bas-rhinoises : tri automatique des emails clients multilingues, génération de comptes rendus R&D, intégration ERP-CRM existant. Tarifs publics, devis sur cadrage.",
-      en: "Implémentation d'agents IA à Illkirch-Graffenstaden pour PME-ETI bas-rhinoises : tri automatique des emails clients multilingues, génération de comptes rendus R&D, intégration ERP-CRM existant. Tarifs publics, devis sur cadrage.",
+      fr: "Implémentation d'agents IA à Illkirch-Graffenstaden pour PME bas-rhinoises : tri automatique des emails clients multilingues, génération de comptes rendus R&D, intégration ERP-CRM existant. Tarifs publics, devis sur cadrage.",
+      en: "Implémentation d'agents IA à Illkirch-Graffenstaden pour PME bas-rhinoises : tri automatique des emails clients multilingues, génération de comptes rendus R&D, intégration ERP-CRM existant. Tarifs publics, devis sur cadrage.",
     },
     unAUn: {
       fr: "Accompagnement 1-à-1 à Illkirch-Graffenstaden pour dirigeants de TPE et PME du Parc d'Innovation ou de la sous-traitance industrielle : 4 sessions appliquées à votre métier. À partir de {{price:intervention-dirigeants|flat}}.",
@@ -125,7 +125,7 @@ const VILLE_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis sur un site ou un SaaS à Illkirch-Graffenstaden ?",
-            a: "Devis à partir de 24 à 48 h selon la complexité, après un premier échange de cadrage. Pour un site vitrine TPE le périmètre est rapide à chiffrer ; pour une plateforme SaaS IA-native d'ETI biotech ou industrielle, le devis détaille architecture, intégrations LIMS/ERP et couche IA.",
+            a: "Devis à partir de 24 à 48 h selon la complexité, après un premier échange de cadrage. Pour un site vitrine TPE le périmètre est rapide à chiffrer ; pour une plateforme SaaS IA-native de PME biotech ou industrielle, le devis détaille architecture, intégrations LIMS/ERP et couche IA.",
           },
           {
             q: "Vos sites et plateformes sont-ils conformes au RGPD ?",
@@ -211,7 +211,7 @@ const VILLE_COPY: VilleCopy = {
           },
           {
             q: "How quickly can I get a quote for a site or SaaS in Illkirch-Graffenstaden?",
-            a: "Quote from 24 to 48 hours depending on complexity, after an initial framing call. For a TPE brochure site the scope is quick to price; for an AI-native SaaS platform for a biotech or industrial mid-cap, the quote details architecture, LIMS/ERP integrations and the AI layer.",
+            a: "Quote from 24 to 48 hours depending on complexity, after an initial framing call. For a TPE brochure site the scope is quick to price; for an AI-native SaaS platform for a biotech or industrial SME, the quote details architecture, LIMS/ERP integrations and the AI layer.",
           },
           {
             q: "Are your sites and platforms GDPR-compliant?",
@@ -239,7 +239,7 @@ const VILLE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux Axion-IA.com accompagne-t-il à Illkirch-Graffenstaden ?",
-      a: "Principalement les TPE-PME du Parc d'Innovation (biotech, IT, ingénierie), la sous-traitance mécanique du sud strasbourgeois, les artisans et commerces de la Krimmeri à Graffenstaden, les cabinets libéraux. Pas de spécialisation grands groupes.",
+      a: "Principalement les TPE-PME du Parc d'Innovation (biotech, IT, ingénierie), la sous-traitance mécanique du sud strasbourgeois, les artisans et commerces de la Krimmeri à Graffenstaden, les cabinets libéraux.",
     },
     {
       q: "Quel délai pour démarrer une mission à Illkirch-Graffenstaden ?",

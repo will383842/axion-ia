@@ -18,7 +18,8 @@ export const TEXTES_SUR_LE_SITE = {
   bouton: "Donner mon accord",
   retourEspace: "Retour à mon espace",
   /** Résultats (adresse `?ok=` / `?e=`). */
-  ok: "Votre accord est enregistré. Votre page sera mise en ligne dès que possible ; vous pouvez la retirer à tout moment depuis votre espace.",
+  ok: "Votre accord est enregistré. Votre page est en ligne ; vous pouvez la retirer à tout moment depuis votre espace.",
+  voirMaPage: "Voir ma page",
   okSansPage:
     "Votre accord est enregistré. Axion-IA.com mettra votre page en ligne dès que ce sera possible.",
   erreurCase:

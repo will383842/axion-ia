@@ -40,6 +40,14 @@ vi.mock("./notification-interne-devis", () => ({
   ficheDevisDePiece: h.fiche,
 }));
 vi.mock("@/lib/telegram", () => ({ sendTelegram: h.telegram }));
+// L'alerte « reste à signer » passe désormais par notify() (warn, force, salon Clients) : on la
+// ramène sur le même espion pour garder les assertions sur le texte.
+vi.mock("@/server/notifications", () => ({
+  notify: async (i: { payload: { texte: string } }) => {
+    await h.telegram({ tag: "AUTO", body: i.payload.texte });
+    return { ok: true, channels: { telegram: "sent" } };
+  },
+}));
 vi.mock("./transmission-exemplaire", () => ({
   transmettreExemplaireSigne: h.transmettre,
   transmettreCopiePartielle: h.copie,
@@ -191,6 +199,53 @@ describe("signature partielle", () => {
     expect(corps).not.toMatch(/@/);
     expect(h.copie).toHaveBeenCalledOnce();
     expect(h.copie).toHaveBeenCalledWith(DOC, "formateur");
+  });
+});
+
+describe("copie partielle : un échec se voit (L5b-S1)", () => {
+  const partielle = () =>
+    ctx({ statutSignature: "partielle", partie: "formateur", acteur: { type: "signataire" } });
+  const messages = async () =>
+    vi.mocked((await import("@sentry/nextjs")).captureMessage).mock.calls;
+
+  it.each(["rendu_impossible", "archivage_impossible", "file_indisponible"])(
+    "%s : un message Sentry, motif, identifiant et type seulement",
+    async (motif) => {
+      h.copie.mockResolvedValue({ ok: false, motif });
+      await apresSignature(partielle());
+      expect(await messages()).toEqual([
+        [
+          "Copie de signature non transmise",
+          {
+            level: "warning",
+            tags: { action: "apresSignature:copie_partielle", motif },
+            extra: { documentGenereId: DOC, type: "lettre_mission" },
+          },
+        ],
+      ]);
+    },
+  );
+
+  it.each(["organisme", "pas_partielle", "annulee", "aucun_destinataire"])(
+    "%s : aucun message",
+    async (motif) => {
+      h.copie.mockResolvedValue({ ok: false, motif });
+      await apresSignature(partielle());
+      expect(h.copie).toHaveBeenCalledOnce();
+      expect(await messages()).toEqual([]);
+    },
+  );
+
+  it("copie partie : aucun message", async () => {
+    await apresSignature(partielle());
+    expect(h.copie).toHaveBeenCalledOnce();
+    expect(await messages()).toEqual([]);
+  });
+
+  it("l'échec ne change pas le résultat de la signature ni la suite", async () => {
+    h.copie.mockResolvedValue({ ok: false, motif: "file_indisponible" });
+    await expect(apresSignature(partielle())).resolves.toEqual({ activationRefusee: null });
+    expect(h.reevaluer).toHaveBeenCalledOnce();
   });
 });
 

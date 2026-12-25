@@ -1,4 +1,4 @@
-import { TYPE_JOB_POSTING } from "@/lib/seo/job-posting";
+import { TYPE_JOB_POSTING } from "../adaptateur/axion-lib-seo-job-posting";
 
 /**
  * Pages témoins : une par gabarit (P-dc-1). `chemin` fixe, ou `motif` résolu par le plan du site
@@ -39,6 +39,7 @@ export const TEMOINS: ReadonlyArray<Temoin> = [
   { gabarit: "equipe-fiche", motif: /^\/fr\/equipe\/[^/]+$/, attendus: ["Person"] },
   { gabarit: "centre-aide", chemin: "/fr/centre-aide", attendus: ["BreadcrumbList"] },
   { gabarit: "cas-concrets", chemin: "/fr/cas-concrets", attendus: ["BreadcrumbList"] },
+  { gabarit: "cas-usage", chemin: "/fr/ce-que-l-ia-fait", attendus: ["BreadcrumbList"] },
   { gabarit: "galerie", chemin: "/fr/galerie", attendus: ["BreadcrumbList"] },
   { gabarit: "videos", chemin: "/fr/videos", attendus: ["BreadcrumbList"] },
   { gabarit: "mentions-legales", chemin: "/fr/mentions-legales" },

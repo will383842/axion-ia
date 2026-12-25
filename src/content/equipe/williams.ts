@@ -22,8 +22,8 @@
  * 🔴 RÈGLES DE LANGUE
  *  - Axion-IA.com est une équipe : « nous », « l'équipe d'Axion-IA.com ». Williams en
  *    est le dirigeant, jamais un indépendant.
- *  - « start-up » est le mot principal pour Axion-IA.com (`NATURE_AXION_IA`),
- *    « entreprise » en alternance ; jamais « agence ».
+ *  - « entreprise française » pour Axion-IA.com (`NATURE_AXION_IA`), décision de
+ *    Williams du 24/12/2026 ; jamais « start-up » ni « agence ».
  *  - « aide à », jamais « garantit ». La seule garantie citée est celle de la
  *    Journée IA, injectée depuis `journee-ia-commun.ts`, jamais retapée.
  *  - Aucun prix, aucun gain chiffré promis, aucune ville, aucun mot de succès.
@@ -38,12 +38,7 @@ import type {
   LienFiche,
   ReponseDirecte,
 } from "@/lib/equipe/contenu";
-import {
-  CIBLE_PUBLIQUE,
-  CONDITION_GARANTIE,
-  DELAI_RAPPORT_JOURS_OUVRES,
-  GARANTIE_PHRASE,
-} from "@/content/journee-ia-commun";
+import { CIBLE_PUBLIQUE, CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 
 /**
  * Date de dernière révision ÉDITORIALE de la fiche — `dateModified` du
@@ -58,7 +53,7 @@ import {
 export const WILLIAMS_REVISION_DATE = "2026-11-28T00:00:00.000Z";
 
 /** Mot principal pour désigner Axion-IA.com (une seule source pour les trois endroits clés). */
-export const NATURE_AXION_IA = "start-up";
+export const NATURE_AXION_IA = "entreprise";
 
 /** Fonction affichée sous le H1 et dans la figcaption : exactement `Person.jobTitle` (JSON-LD). */
 export const WILLIAMS_FONCTION = FOUNDER.jobTitleFr;
@@ -73,26 +68,26 @@ export const WILLIAMS_SOUS_TITRE = `${WILLIAMS_FONCTION} · ${WILLIAMS_TAGLINE}`
 export const WILLIAMS_TITRE_SEO = `${FOUNDER.fullName}, fondateur et CEO d’Axion-IA.com`;
 
 /** Meta description. */
-export const WILLIAMS_META_DESCRIPTION = `${FOUNDER.fullName} est le fondateur et CEO d’Axion-IA.com, ${NATURE_AXION_IA} française. Axion-IA.com aide les PME à passer à l’IA avec un vrai plan, partout en France.`;
+export const WILLIAMS_META_DESCRIPTION = `${FOUNDER.fullName} est le fondateur et CEO d’Axion-IA.com, ${NATURE_AXION_IA} française. Axion-IA.com aide les PME à passer à l’IA avec un plan, partout en France.`;
 
 /**
  * Réponse de tête (AEO). Phrase auto-portante : nom + fonction + entité +
  * périmètre, puis la porte d'entrée. Aucune référence à « cette page » : une
  * citation extraite du contexte doit rester vraie.
  */
-export const WILLIAMS_LEAD = `${FOUNDER.fullName} dirige Axion-IA.com, la ${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
+export const WILLIAMS_LEAD = `${FOUNDER.fullName} dirige Axion-IA.com, l’${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
 
 /**
  * Description de l'entité Person (JSON-LD) : même sens que la réponse de tête, mais à la 3e
  * personne et sans « nous », pour rester vraie hors contexte.
  */
-export const WILLIAMS_DESCRIPTION_PERSON = `${FOUNDER.fullName} dirige Axion-IA.com, la ${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs d’Axion-IA.com chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
+export const WILLIAMS_DESCRIPTION_PERSON = `${FOUNDER.fullName} dirige Axion-IA.com, l’${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs d’Axion-IA.com chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
 
 /**
  * Doctrine en une phrase — reprise en `abstract` du `ProfilePage`.
  */
 export const WILLIAMS_DOCTRINE =
-  "Nous chiffrons ce que chaque tâche coûte, nous essayons à petite échelle sur de vrais dossiers, puis le dirigeant tranche : ce qui rapporte est installé de A à Z, le reste est abandonné.";
+  "Nous chiffrons ce que chaque tâche coûte, nous essayons à petite échelle sur les propres dossiers de l'entreprise, puis le dirigeant tranche : ce qui rapporte est installé de A à Z, le reste est abandonné.";
 
 /**
  * Fiche d'identité — rendue en `<dl>` et reprise en `Person` JSON-LD.
@@ -164,7 +159,7 @@ export const WILLIAMS_LIENS_INTERNES: ReadonlyArray<LienFiche> = [
   { href: "/formations/secteurs", libelle: "Les formations par secteur" },
   { href: "/un-a-un", libelle: "Le coaching individuel" },
   { href: "/equipe", libelle: "L'équipe d'Axion-IA.com" },
-  { href: "/appel", libelle: "Réserver un Diagnostic IA" },
+  { href: "/appel", libelle: "Réserver un Audit IA" },
   { href: "/contact", libelle: "Écrire à Axion-IA.com" },
 ];
 
@@ -249,10 +244,10 @@ export const WILLIAMS_JOURNEE_IA = {
     },
     {
       titre: "Ensuite : vous avez vos chiffres.",
-      // Le délai exact vient de l'art. 47.1 (c) des CGV, jamais retapé.
+      // Aucun délai de remise du rapport n'est annoncé (décision du dirigeant, 20/12/2026).
       texte: "",
       puces: [
-        `Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`,
+        "Rapport complet, remis après la journée.",
         "Vos gains chiffrés.",
         "Les tâches à automatiser classées par rentabilité.",
         "Votre plan d'action sur 90 jours.",
@@ -362,7 +357,7 @@ export const WILLIAMS_METHODE = {
     {
       numero: "2",
       titre: "Essayer",
-      texte: "Un test sur vos vrais dossiers, avec vos équipes, à petite échelle.",
+      texte: "Un test sur vos propres dossiers, avec vos équipes, à petite échelle.",
       obtenu: "La preuve sur votre terrain",
     },
     {
@@ -412,7 +407,7 @@ export const WILLIAMS_APPEL_FINAL = {
   titre: "Parlons de votre entreprise",
   texte:
     "Dès le premier échange, vous savez où votre entreprise perd du temps et de l'argent, et ce que l'équipe d'Axion-IA.com peut prendre en charge. Sans engagement, en visio ou par téléphone.",
-  bouton: "Réserver mon Diagnostic IA",
+  bouton: "Réserver mon Audit IA",
   boutonSecondaire: "Écrire à Axion-IA.com",
 } as const;
 
@@ -447,7 +442,7 @@ export const WILLIAMS_ENTETES = {
     surTitre: "Méthode",
     question: "Quelle méthode suit Axion-IA.com pour installer l'IA ?",
     reponse:
-      "Axion-IA.com suit une méthode en trois temps : Chiffrer, Essayer, Trancher. L'équipe mesure d'abord ce que chaque tâche coûte en heures et en euros, teste l'IA à petite échelle sur de vrais dossiers, puis le dirigeant décide : ce qui rapporte est installé de A à Z, le reste est abandonné.",
+      "Axion-IA.com suit une méthode en trois temps : Chiffrer, Essayer, Trancher. L'équipe mesure d'abord ce que chaque tâche coûte en heures et en euros, teste l'IA à petite échelle sur les propres dossiers de l'entreprise, puis le dirigeant décide : ce qui rapporte est installé de A à Z, le reste est abandonné.",
   },
   "journee-ia": {
     surTitre: "Journée IA",
@@ -637,7 +632,7 @@ export function buildWilliamsFaq({
     {
       id: "qui-est-williams-jullin",
       question: `Qui est ${FOUNDER.fullName} ?`,
-      answer: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il s'est tourné vers l'IA et a fondé Axion-IA.com, une ${NATURE_AXION_IA} française, pour la mettre au service des TPE et des PME. Sa façon de travailler : partir du métier du dirigeant, mesurer avant d'agir, tester sur de vrais dossiers, puis laisser le dirigeant trancher.`,
+      answer: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il s'est tourné vers l'IA et a fondé Axion-IA.com, une ${NATURE_AXION_IA} française, pour la mettre au service des TPE et des PME. Sa façon de travailler : partir du métier du dirigeant, mesurer avant d'agir, tester sur les propres dossiers de l'entreprise, puis laisser le dirigeant trancher.`,
     },
     {
       id: "qui-a-fonde-axion-ia",

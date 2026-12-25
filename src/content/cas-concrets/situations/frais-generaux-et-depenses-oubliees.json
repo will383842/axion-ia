@@ -1,0 +1,236 @@
+{
+  "slug": "frais-generaux-et-depenses-oubliees",
+  "requete_principale": "réduire les frais généraux",
+  "titre_question": "Réduire les frais généraux : que faire ?",
+  "meta_description": "Réduire les frais généraux : listez les dépenses qui reviennent, coupez ce qui ne sert plus et revoyez chaque contrat avant sa reconduction.",
+  "reponse_directe": "Pour réduire les frais généraux, listez d'abord chaque dépense qui revient, avec son montant, la personne qui s'en sert et sa prochaine date de reconduction. Axion-IA.com aide les TPE et les PME à tenir cette liste avec l'IA ; le dirigeant décide quoi garder.",
+  "definition": "Les frais généraux sont les dépenses qui font fonctionner l'entreprise sans entrer directement dans ce qu'elle vend, comme le loyer, le téléphone ou les logiciels.",
+  "intro": "Aucune de ces dépenses ne paraît grave. Un logiciel pris à l'essai, une ligne gardée par prudence, un contrat reconduit parce que personne n'a regardé la date. Puis le total monte et vous ne savez plus d'où vient la hausse.\n\nChercher une grosse dépense à supprimer donne rarement la réponse. Regardez ligne par ligne ce qui revient, qui l'utilise et jusqu'à quand vous êtes engagé. Ce travail de lecture et de rapprochement est celui que l'IA peut préparer.",
+  "signaux": [
+    "Vous découvrez un prélèvement sans savoir à quoi il correspond.",
+    "Vous payez des outils que plus personne n'ouvre dans l'équipe.",
+    "Vous apprenez qu'un contrat est reparti pour une période au moment de vouloir l'arrêter.",
+    "Vous voyez une ligne « divers » grossir dans vos comptes sans pouvoir l'expliquer.",
+    "Vous recevez des factures d'achats que vous n'aviez pas vu passer."
+  ],
+  "parties": [
+    {
+      "intertitre": "Ranger chaque dépense sur la bonne ligne",
+      "texte": "Des charges mal classées cachent la hausse des dépenses. Si la même dépense change de ligne d'un mois à l'autre, aucune comparaison n'est fiable.\n\nFixez avec votre comptable quelques lignes claires. Puis faites valider les cas nouveaux. Vous lisez ensuite des totaux que vous pouvez comparer d'une année sur l'autre.",
+      "cas": [
+        {
+          "id": "AA-04",
+          "slug": "charges-bien-classees-ligne-par-ligne",
+          "phrase": "Vous obtenez pour chaque dépense une proposition de classement tirée de vos habitudes, et vous voyez enfin quelle ligne de charges dérape."
+        },
+        {
+          "id": "AA-23",
+          "slug": "reperez-hausses-et-abonnements-oublies",
+          "phrase": "Vous recevez chaque mois la liste des hausses de prix et des services inutilisés, avant de choisir quoi renégocier ou résilier."
+        }
+      ]
+    },
+    {
+      "intertitre": "Couper ce qui ne sert plus à personne",
+      "texte": "Mettez un nom en face de chaque licence, de chaque ligne et de chaque outil. Une dépense sans nom est la première à examiner.\n\nPensez aussi aux départs. Un compte resté ouvert peut continuer à être facturé et laisser un accès à quelqu'un qui n'est plus là.",
+      "cas": [
+        {
+          "id": "IS-11",
+          "slug": "abonnements-payes-pour-personnes-parties",
+          "phrase": "Vous voyez chaque licence et chaque ligne face à son utilisateur et à son prélèvement, puis vous choisissez ce qui doit s'arrêter."
+        },
+        {
+          "id": "IS-08",
+          "slug": "depart-salarie-acces-fermes-clients-transmis",
+          "phrase": "Au départ d'un salarié, vous suivez une liste des accès à fermer et des services à arrêter, avec une trace de chaque étape."
+        },
+        {
+          "id": "IS-34",
+          "slug": "une-page-par-mois-informatique",
+          "phrase": "Vous lisez chaque mois une page claire sur ce que fait votre informaticien, ce qui reste en retard et ce que vous devez décider."
+        },
+        {
+          "id": "NV-03",
+          "slug": "arretez-payer-location-materiel-qui-ne-sert",
+          "phrase": "Vous savez quel matériel loué est encore dehors, sur quel chantier, et la demande de reprise est prête dès la fin du besoin."
+        },
+        {
+          "id": "CV-22",
+          "slug": "fichier-clients-propre-avant-chaque-envoi",
+          "phrase": "Avant chaque envoi aux clients, vous validez les fiches à fusionner pour limiter les courriers payés qui n'arrivent pas."
+        }
+      ]
+    },
+    {
+      "intertitre": "Prendre les contrats avant qu'ils repartent",
+      "texte": "Un contrat se discute plus facilement tant que vous pouvez encore partir. Rassemblez assurances, locations, maintenance, téléphonie et logiciels au même endroit.\n\nNotez pour chacun la date de fin, le préavis écrit dans le contrat et le montant. En cas de doute sur une clause, demandez l'avis de votre avocat.",
+      "cas": [
+        {
+          "id": "JC-17",
+          "slug": "registre-des-contrats-et-dates-cles",
+          "phrase": "Vous réunissez dans un seul registre tous les contrats signés, leurs durées et leurs montants, et la direction connaît enfin ses engagements."
+        },
+        {
+          "id": "AA-25",
+          "slug": "alertes-avant-la-reconduction-des-contrats",
+          "phrase": "Vous êtes prévenu assez tôt avant chaque reconduction, avec la clause utile sous les yeux, pour reconduire, renégocier ou résilier."
+        },
+        {
+          "id": "AA-52",
+          "slug": "factures-d-energie-et-telephonie-controlees",
+          "phrase": "Vous comparez vos factures d'énergie et de téléphone par mois et par site, et repérez la ligne ou la consommation anormale."
+        }
+      ]
+    },
+    {
+      "intertitre": "Décider avant d'acheter, pas à la facture",
+      "texte": "Une dépense se discute avant la commande. Ensuite, il ne reste qu'à la payer.\n\nChoisissez un montant à partir duquel un accord est nécessaire. La demande doit rester courte : quoi, pourquoi, pour qui et combien. Sinon, l'équipe la contournera.",
+      "cas": [
+        {
+          "id": "AA-47",
+          "slug": "demandes-d-achat-validees-selon-le-montant",
+          "phrase": "Vous voyez chaque demande d'achat avant la commande, envoyée au bon responsable selon son montant, et les besoins communs peuvent être groupés."
+        },
+        {
+          "id": "TR-06",
+          "slug": "materiel-garanties-assurances-valeur-comptable",
+          "phrase": "Vous gardez pour chaque appareil sa facture et la durée de couverture, pour vérifier avec le vendeur si une réparation est prise en charge avant de la payer."
+        }
+      ]
+    },
+    {
+      "intertitre": "Écouter ceux qui voient la dépense",
+      "texte": "Votre équipe voit ce que les comptes ne montrent pas : un produit jeté, un trajet inutile, un réglage qui gaspille la matière.\n\nDemandez une idée par personne, notez-la et répondez, même pour dire non. Sans réponse, les propositions s'arrêtent vite.",
+      "cas": [
+        {
+          "id": "OC-43",
+          "slug": "idees-de-l-equipe-chiffrees-et-suivies",
+          "phrase": "Vous recueillez les idées de l'équipe avec ce que chacune évite de dépenser, et son auteur reçoit une réponse sur la suite."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Trier quatre dépenses qui reviennent",
+    "entree": "Nous sommes le 5 janvier. Une petite entreprise fictive relève quatre dépenses mensuelles. Les licences et l'ancienne ligne n'ont aucun utilisateur connu.",
+    "tableau": {
+      "titre": "Exemple fictif : quatre dépenses régulières à revoir en janvier",
+      "colonnes": ["Dépense", "Par mois", "Par an", "Prochaine date", "Première action"],
+      "lignes": [
+        ["Contrat de nettoyage", "300 €", "3 600 €", "1er juin", "Comparer une autre offre"],
+        ["Location de la fontaine à eau", "150 €", "1 800 €", "15 avril", "Relire le contrat"],
+        ["Licences de logiciel", "60 €", "720 €", "1er mars", "Confirmer l'absence d'usage"],
+        ["Ancienne ligne téléphonique", "40 €", "480 €", "À retrouver", "Vérifier puis résilier"]
+      ]
+    },
+    "lecture": "Les quatre lignes pèsent 550 € par mois, soit 6 600 € par an. Les licences et l'ancienne ligne représentent 1 200 € par an sans utilisateur connu : elles se vérifient d'abord. Le contrat de la fontaine se relit avant le 15 avril, celui du nettoyage avant juin."
+  },
+  "premier_pas": "Lundi, ouvrez vos relevés bancaires des trois derniers mois. Surlignez chaque prélèvement qui revient. Recopiez-le sur une feuille avec son nom, son montant et la personne qui s'en sert.\n\nAjoutez les dépenses payées une fois par an, que trois mois de relevés peuvent manquer. Puis entourez chaque ligne sans nom. Choisissez-en une et vérifiez dans le contrat comment l'arrêter.",
+  "limites": [
+    "L'IA repère des écarts, mais elle ne sait pas toujours pourquoi une dépense existe : une ligne peu utilisée peut rester nécessaire.",
+    "L'IA ne résilie rien et ne négocie pas à votre place : une personne valide chaque arrêt avant qu'il parte.",
+    "L'IA ne remplace ni votre comptable pour le classement des dépenses, ni votre avocat pour la lecture d'un contrat.",
+    "L'IA ne voit que les documents fournis : un paiement fait avec une carte personnelle ou une facture égarée lui échappe."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Par quelle dépense commencer quand tout semble nécessaire ?",
+      "reponse": "Commencez par les dépenses qui n'ont aucun utilisateur connu. Elles se vérifient sans toucher au travail de l'équipe. Passez ensuite aux contrats dont la date de reconduction approche, puis aux plus gros montants. Cet ordre vous évite de débattre d'une dépense utile pendant qu'une dépense oubliée continue de partir."
+    },
+    {
+      "question": "Comment retrouver toutes les dépenses qui reviennent ?",
+      "reponse": "Pour retrouver les dépenses qui reviennent, croisez les relevés bancaires, les relevés de cartes, les factures reçues par courriel et les notes de frais. Un service pris par un salarié avec sa propre carte n'apparaît souvent que dans ces notes. Demandez enfin à chacun les outils utilisés, puis comparez avec ce que vous payez."
+    },
+    {
+      "question": "Que peut faire l'IA avec mes factures ?",
+      "reponse": "L'IA peut lire vos factures, relever le fournisseur, le montant et la date, puis comparer chaque mois au précédent. Elle signale les hausses, les lignes nouvelles et les services qui se ressemblent. Vous vérifiez chaque signalement sur la facture, car une hausse peut venir d'un usage réel."
+    },
+    {
+      "question": "Faut-il changer de fournisseur dès qu'un prix monte ?",
+      "reponse": "Une hausse de prix justifie d'abord une question au fournisseur, pas un départ immédiat. Demandez ce qui a changé, comparez avec une autre offre et comptez le travail du changement. Regardez aussi la date à laquelle votre contrat permet de partir. Vous négociez mieux quand vous connaissez cette date."
+    },
+    {
+      "question": "À quelle fréquence revoir les frais généraux ?",
+      "reponse": "Une courte revue des frais généraux chaque mois suffit pour suivre les hausses et les nouvelles lignes. Gardez une revue plus complète une fois par an, contrat par contrat, avec votre comptable. Entre les deux, les alertes de reconduction vous ramènent aux contrats au moment où une décision reste possible."
+    },
+    {
+      "question": "Comment réduire une dépense sans braquer l'équipe ?",
+      "reponse": "Expliquez ce que vous cherchez : les dépenses qui ne servent plus, pas les personnes qui les ont engagées. Demandez à ceux qui utilisent un outil ce qu'ils perdraient sans lui. Annoncez la date d'arrêt à l'avance et prévoyez où iront les fichiers. Puis dites ce qui a été décidé."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de quatre dépenses régulières avec leur coût par an ; les licences sans utilisateur sont à vérifier.",
+    "legende": "Exemple type : vérifier d'abord les dépenses sans utilisateur.",
+    "lignes": [
+      ["Nettoyage", "3 600 €"],
+      ["Fontaine à eau", "1 800 €"],
+      ["Licences", "720 €"],
+      ["Ancienne ligne", "480 €"]
+    ],
+    "decisive": 2
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "AA-04",
+      "slug": "charges-bien-classees-ligne-par-ligne"
+    },
+    {
+      "code": "AA-23",
+      "slug": "reperez-hausses-et-abonnements-oublies"
+    },
+    {
+      "code": "AA-25",
+      "slug": "alertes-avant-la-reconduction-des-contrats"
+    },
+    {
+      "code": "AA-52",
+      "slug": "factures-d-energie-et-telephonie-controlees"
+    },
+    {
+      "code": "AA-47",
+      "slug": "demandes-d-achat-validees-selon-le-montant"
+    },
+    {
+      "code": "IS-11",
+      "slug": "abonnements-payes-pour-personnes-parties"
+    },
+    {
+      "code": "IS-34",
+      "slug": "une-page-par-mois-informatique"
+    },
+    {
+      "code": "NV-03",
+      "slug": "arretez-payer-location-materiel-qui-ne-sert"
+    },
+    {
+      "code": "IS-08",
+      "slug": "depart-salarie-acces-fermes-clients-transmis"
+    },
+    {
+      "code": "JC-17",
+      "slug": "registre-des-contrats-et-dates-cles"
+    },
+    {
+      "code": "OC-43",
+      "slug": "idees-de-l-equipe-chiffrees-et-suivies"
+    },
+    {
+      "code": "TR-06",
+      "slug": "materiel-garanties-assurances-valeur-comptable"
+    },
+    {
+      "code": "MV-07",
+      "slug": "loyers-negocies-avant-les-echeances-du-bail"
+    },
+    {
+      "code": "G-13",
+      "slug": "qui-peut-engager-quelle-depense"
+    },
+    {
+      "code": "CV-22",
+      "slug": "fichier-clients-propre-avant-chaque-envoi"
+    }
+  ]
+}

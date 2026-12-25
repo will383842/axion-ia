@@ -81,12 +81,12 @@ export function BilanRemisParUnAutre({ message }: { readonly message: string }) 
     <section
       id="fin-de-formation"
       aria-labelledby="fin-de-formation-titre"
-      className="border-border scroll-mt-24 space-y-2 rounded-lg border p-4 sm:p-5"
+      className="border-border efb-carte scroll-mt-24 space-y-2 rounded-lg border p-4 sm:p-5"
     >
-      <h2 id="fin-de-formation-titre" className="text-espresso font-serif text-xl">
+      <h2 id="fin-de-formation-titre" className="text-mocha font-serif text-xl">
         Fin de formation
       </h2>
-      <p className="text-mocha text-sm">{message}</p>
+      <p className="text-mocha efb-t text-sm">{message}</p>
     </section>
   );
 }
@@ -103,20 +103,20 @@ export function BilanFinFormation({
     <section
       id="fin-de-formation"
       aria-labelledby="fin-de-formation-titre"
-      className="border-terracotta scroll-mt-24 space-y-5 rounded-lg border-2 p-4 sm:p-5"
+      className="border-terracotta efb-carte scroll-mt-24 space-y-5 rounded-lg border-2 p-4 sm:p-5"
     >
-      <h2 id="fin-de-formation-titre" className="text-espresso font-serif text-xl">
+      <h2 id="fin-de-formation-titre" className="text-mocha font-serif text-xl">
         Fin de formation
       </h2>
 
       {issue === "termine_ok" || vue.etat.termine ? (
         <div className="bg-sand rounded-lg p-5 text-center">
           <p className="text-mocha text-2xl font-semibold">Merci, c&apos;est terminé.</p>
-          <p className="text-mocha mt-2 text-sm">
+          <p className="text-mocha efb-t mt-2 text-sm">
             Votre bilan est enregistré
             {vue.termineAt !== null ? ` le ${dateFmt.format(vue.termineAt)}` : ""}.
           </p>
-          <p className="text-fg-muted mt-1 text-sm">
+          <p className="text-fg-muted efb-t mt-1 text-sm">
             {vue.stagiaires.length > 0
               ? `${evalues} stagiaire${evalues > 1 ? "s" : ""} évalué${evalues > 1 ? "s" : ""}, votre avis donné.`
               : "Votre avis est donné."}
@@ -124,16 +124,16 @@ export function BilanFinFormation({
         </div>
       ) : (
         <>
-          <p className="text-mocha text-sm">Trois étapes, quelques minutes.</p>
+          <p className="text-mocha efb-t text-sm">Trois étapes, quelques minutes.</p>
           {vue.attenduPourPaiement && vue.motifPaiement !== null ? (
-            <p className="text-mocha bg-sand rounded-md px-3 py-2 text-sm">
+            <p className="text-mocha bg-sand efb-t rounded-md px-3 py-2 text-sm">
               Paiement : {vue.motifPaiement}.
             </p>
           ) : null}
           {message !== undefined ? (
             <p
               role="status"
-              className={`rounded-md px-3 py-2 text-sm font-medium ${message.ok ? "bg-sand text-mocha" : "border-terracotta text-mocha border"}`}
+              className={`efb-t rounded-md px-3 py-2 text-sm font-medium ${message.ok ? "bg-sand text-mocha" : "border-terracotta text-mocha border"}`}
             >
               {message.texte}
             </p>
@@ -148,16 +148,19 @@ export function BilanFinFormation({
               </span>
             </h3>
             {vue.stagiaires.length === 0 ? (
-              <p className="text-fg-muted text-sm">Aucun stagiaire présent à évaluer.</p>
+              <p className="text-fg-muted efb-t text-sm">Aucun stagiaire présent à évaluer.</p>
             ) : (
-              <ul className="space-y-3">
+              <ul className="efb-liste space-y-3">
                 {vue.stagiaires.map((s) => (
-                  <li key={s.enrollmentId} className="border-border rounded-lg border p-3">
+                  <li
+                    key={s.enrollmentId}
+                    className="border-border efb-carte rounded-lg border p-3"
+                  >
                     <p className="text-mocha font-medium">
                       {s.prenom} {s.nom}
                     </p>
                     {s.finale !== null ? (
-                      <p className="text-fg-muted mt-1 text-sm">
+                      <p className="text-fg-muted efb-t mt-1 text-sm">
                         ✓ Évalué : {NIVEAU[s.finale.niveauGlobal] ?? s.finale.niveauGlobal}
                       </p>
                     ) : (
@@ -166,7 +169,7 @@ export function BilanFinFormation({
                         <input type="hidden" name="enrollmentId" value={s.enrollmentId} />
                         {vue.objectifs.map((objectif, k) => (
                           <fieldset key={objectif} className="space-y-1.5">
-                            <legend className="text-mocha text-sm">{objectif}</legend>
+                            <legend className="text-mocha efb-t text-sm">{objectif}</legend>
                             <div className="grid grid-cols-3 gap-2">
                               {NOTES.map((n) => (
                                 <label key={n.valeur} className="cursor-pointer">
@@ -183,7 +186,7 @@ export function BilanFinFormation({
                             </div>
                           </fieldset>
                         ))}
-                        <button type="submit" className={BOUTON}>
+                        <button type="submit" className={`efb-envoi ${BOUTON}`}>
                           Enregistrer
                         </button>
                       </form>
@@ -198,7 +201,7 @@ export function BilanFinFormation({
           <div className="space-y-3">
             <h3 className="text-mocha text-base font-semibold">2. Votre avis sur la session</h3>
             {vue.avis !== null ? (
-              <div className="border-border rounded-lg border p-3 text-sm">
+              <div className="border-border efb-t efb-carte rounded-lg border p-3 text-sm">
                 <p className="text-fg-muted">
                   ✓ Avis donné{vue.avis.note !== null ? ` · ${vue.avis.note}/5` : ""}
                 </p>
@@ -215,11 +218,11 @@ export function BilanFinFormation({
           <div className="space-y-3">
             <h3 className="text-mocha text-base font-semibold">3. Terminer</h3>
             {vue.etat.peutTerminer ? (
-              <p className="text-mocha text-sm">
+              <p className="text-mocha efb-t text-sm">
                 Tout est prêt. Une fois terminé, plus rien ne change.
               </p>
             ) : (
-              <ul className="text-fg-muted list-disc pl-5 text-sm">
+              <ul className="text-fg-muted efb-t list-disc pl-5 text-sm">
                 {vue.etat.restants > 0 ? (
                   <li>
                     {vue.etat.restants} stagiaire{vue.etat.restants > 1 ? "s" : ""} à évaluer
@@ -233,7 +236,7 @@ export function BilanFinFormation({
               <button
                 type="submit"
                 disabled={!vue.etat.peutTerminer}
-                className={`${BOUTON} disabled:cursor-not-allowed disabled:opacity-40`}
+                className={`efb-envoi ${BOUTON} disabled:cursor-not-allowed disabled:opacity-40`}
               >
                 Terminer
               </button>

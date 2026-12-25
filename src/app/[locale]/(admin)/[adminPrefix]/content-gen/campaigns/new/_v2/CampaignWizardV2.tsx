@@ -27,6 +27,7 @@ import { toast } from "sonner";
 import { AdminBadge, AdminCard, AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { cn } from "@/lib/utils";
 import { createCampaignFromWizard } from "@/server/actions/content-gen/campaign-wizard";
+import { TEXTE_ESTIMATION_COUT, coutAfficheUsd } from "@/server/content-gen/shared/cout-affiche";
 import {
   WIZARD_SECTIONS_CAMPAGNE,
   WIZARD_CONTENT_TYPE_LABELS,
@@ -239,10 +240,7 @@ const QUICK_TYPES: QuickType[] = [
 ];
 
 // M7 — Estimation coût & durée (affichage indicatif côté wizard).
-// Hypothèses internes : ~0,03 $ / contenu (Sonnet + juges + embeddings),
-// ~1,5 min de génération effective / contenu réparti sur les workers.
-const EST_COST_PER_ARTICLE_USD = 0.03;
-const EST_MINUTES_PER_ARTICLE = 1.5;
+// Coût affiché : estimation prudente (cout-affiche.ts), pas une mesure.
 
 /** Horizon sur lequel l'estimation est faite : un mois de production. */
 const JOURS_ESTIMATION = 30;
@@ -254,7 +252,7 @@ function estimateTotals(dailyArticles: number): { totalArticles: number; costUsd
   // affichait donc « ~30 jours » comme une estimation, alors que c'est la
   // définition même du volume — un mois de production. On nomme la chose.
   const totalArticles = Math.max(0, Math.round(dailyArticles * JOURS_ESTIMATION));
-  const costUsd = totalArticles * EST_COST_PER_ARTICLE_USD;
+  const costUsd = coutAfficheUsd(totalArticles);
   return { totalArticles, costUsd };
 }
 
@@ -301,7 +299,7 @@ export function CampaignWizardV2({
       step: 1,
       serviceSector: presetSeed?.serviceSector ?? null,
       name: presetName ? `Campagne ${presetName}` : "",
-      dailyArticles: presetSeed?.dailyArticles ?? 200,
+      dailyArticles: presetSeed?.dailyArticles ?? 5,
       targetPerCity: presetSeed?.targetPerCity ?? 50,
       villeScopeMode: hasVille ? "custom_subset" : "global_queue",
       customVilleSlugs: hasVille ? [villeSlug] : [],
@@ -353,6 +351,23 @@ export function CampaignWizardV2({
       toast.error("Choisissez une verticale (étape 2)");
       return;
     }
+    // « Contenu local » : sans ville, rien de local à écrire. Refus clair, pas de lancement.
+    if (
+      action === "launch" &&
+      // Hors « villes choisies », les villes saisies puis abandonnées ne comptent pas.
+      (state.villeScopeMode !== "custom_subset" || state.customVilleSlugs.length === 0) &&
+      QUICK_TYPES.some((qt) => qt.id === "contenu_local" && isQuickTypeActive(qt))
+    ) {
+      toast.error("« Contenu local » demande au moins une ville : choisissez-en une (étape 3).");
+      return;
+    }
+    // Confirmation avant un lancement : une annulation n'envoie rien.
+    if (action === "launch") {
+      const volume = est.totalArticles.toLocaleString("fr-FR");
+      const cout = formatCost(est.costUsd).replace("~", "");
+      const texte = `Lancer "${state.name.trim()}" ? ${state.dailyArticles} contenus par jour, environ ${volume} en ${JOURS_ESTIMATION} jours, soit environ ${cout} si tout est produit. Le plafond de dépense du jour s'applique.`;
+      if (!window.confirm(texte)) return;
+    }
     update("submitting", true);
     try {
       // Axe 5 — recompose audienceMix « SIZE:ORG » depuis les poids par taille.
@@ -389,7 +404,24 @@ export function CampaignWizardV2({
         durationMode: state.durationMode,
         action,
       });
-      toast.success(action === "launch" ? "Campagne lancée" : "Brouillon enregistré");
+      if (!result.ok) {
+        // Refus métier : message affiché, saisie conservée.
+        toast.error(result.message);
+        update("submitting", false);
+        return;
+      }
+      if (result.status === "scheduled") {
+        const date = new Date(state.startDate).toLocaleDateString("fr-FR", {
+          // La date saisie est lue à minuit UTC : on l'affiche à l'heure de Paris, pas du navigateur.
+          timeZone: "Europe/Paris",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+        toast.success(`Campagne programmée : elle démarrera le ${date}.`);
+      } else {
+        toast.success(action === "launch" ? "Campagne lancée" : "Brouillon enregistré");
+      }
       // M8 — redirection vers le détail de la campagne créée.
       router.push(`${base}/coverage/${result.campaignId}`);
     } catch (err) {
@@ -670,7 +702,7 @@ export function CampaignWizardV2({
                   checked={state.villeScopeMode === "global_queue"}
                   onChange={() => update("villeScopeMode", "global_queue")}
                 />
-                Toutes les villes (file globale, ordre « Ordre de génération »)
+                Aucune ville précise (articles nationaux, sans ville)
               </label>
               <label className="flex items-center gap-2">
                 <input
@@ -742,8 +774,8 @@ export function CampaignWizardV2({
                   </label>
                 ) : null}
                 <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-soft)]">
-                  Étend les villes <strong>choisies</strong> aux communes proches (la file globale
-                  n&apos;est pas étendue).
+                  Étend les villes <strong>choisies</strong> aux communes proches (sans ville
+                  choisie, rien n&apos;est étendu).
                 </span>
               </div>
             </div>
@@ -976,9 +1008,7 @@ export function CampaignWizardV2({
               </div>
             </dl>
             <p className="mt-[var(--space-admin-2,4px)] text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-soft)]">
-              Estimation indicative ({formatCost(EST_COST_PER_ARTICLE_USD)} et ~
-              {EST_MINUTES_PER_ARTICLE} min par contenu). Le coût réel dépend des fournisseurs IA
-              configurés.
+              {TEXTE_ESTIMATION_COUT}
             </p>
           </div>
         </AdminCard>
@@ -1007,7 +1037,7 @@ export function CampaignWizardV2({
               </dt>
               <dd className="font-semibold">
                 {state.villeScopeMode === "global_queue"
-                  ? "Toutes les villes"
+                  ? "Aucune ville précise (articles nationaux)"
                   : `Sélection (${state.customVilleSlugs.length})`}
               </dd>
             </div>

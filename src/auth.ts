@@ -16,6 +16,9 @@ import { authConfig } from "./auth.config";
 import { prisma } from "./lib/prisma";
 import { verifierCode2FAStocke } from "./lib/auth-2fa-secret";
 import { verifyPasswordSafe } from "./lib/auth-password";
+import { connecterParCodeSecours } from "./lib/auth-codes-secours";
+import { ipDepuisEntetes } from "./lib/client-ip-core";
+import { reserverCodeTotp } from "./lib/auth-anti-rejeu-totp";
 import { checkRateLimit } from "./lib/rate-limit";
 import {
   LIMITE_CONNEXION_COMPTE,
@@ -23,7 +26,7 @@ import {
   cleConnexionCompte,
   cleConnexionIp,
 } from "./lib/limites-connexion-admin";
-import { signInSchema } from "./lib/schemas/auth";
+import { champOptionnel, signInSchema } from "./lib/schemas/auth";
 import { rafraichirJetonAdmin } from "./lib/auth-jeton-admin";
 import type { AdminRole } from "../prisma/generated/client";
 
@@ -44,6 +47,12 @@ declare module "next-auth" {
 // allow first-login bootstrap. To re-enforce, restore in the requires2FA
 // expression below: `|| _ROLES_REQUIRING_2FA.has(user.role)`.
 const _ROLES_REQUIRING_2FA: ReadonlySet<AdminRole> = new Set(["super_admin", "admin"]);
+
+async function journaliserEchec2FA(adminUserId: string, ip: string, reason: string) {
+  await prisma.activityLog.create({
+    data: { adminUserId, action: "auth.login.failed", ipAddress: ip, changes: { reason } },
+  });
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -68,9 +77,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Mot de passe", type: "password" },
         totp: { label: "Code 2FA", type: "text" },
-        ipAddress: { type: "hidden" },
+        codeSecours: { label: "Code de secours", type: "text" },
       },
-      async authorize(raw) {
+      async authorize(raw, requete) {
         // Audit E2E 2026-05-11 P0-CONF-07 — debug dump credentials retiré.
         // Le dump précédent loggait email + IP + tailles de password (PII) à
         // chaque tentative de login → fuitait dans Sentry breadcrumbs (P0-CONF-06).
@@ -94,23 +103,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // raw.totp arrive comme "undefined" (string 9 chars), pas la valeur
         // undefined. Le filter ci-dessous traite tous les cas no-totp:
         // null, undefined, "", "undefined" (string) → undefined réel.
-        const totpRaw = raw?.totp;
-        const totpNorm =
-          typeof totpRaw === "string" && totpRaw && totpRaw !== "undefined" ? totpRaw : undefined;
         const parsed = signInSchema.safeParse({
           email: raw?.email,
           password: raw?.password,
-          totp: totpNorm,
+          totp: champOptionnel(raw?.totp),
+          codeSecours: champOptionnel(raw?.codeSecours),
         });
         if (!parsed.success) {
           console.error(
             "[authorize-debug] Zod safeParse FAILED:",
-            JSON.stringify(parsed.error.issues),
+            JSON.stringify(parsed.error.issues.map((i) => i.path.join("."))),
           );
           return null;
         }
-        const { email, password, totp } = parsed.data;
-        const ip = typeof raw?.ipAddress === "string" ? raw.ipAddress : "unknown";
+        const { email, password, totp, codeSecours } = parsed.data;
+        // 🔑 L'adresse vient des EN-TÊTES de la requête, jamais du formulaire :
+        //    `/api/auth/callback/credentials` est joignable directement, et un
+        //    champ du corps est écrit par celui qui attaque.
+        const ip = requete?.headers ? ipDepuisEntetes(requete.headers) : "unknown";
 
         // 2. Rate limit composite IP + email. Plafonds : SSOT
         //    `lib/limites-connexion-admin.ts` (plus de littéral recopié ici).
@@ -167,41 +177,55 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // Secret encore en clair (antérieur au chiffrement au repos) : réécrit
         // chiffré avec la mise à jour de connexion ci-dessous.
         let secret2FAChiffre: string | null = null;
+        let viaCodeSecours = false;
         if (requires2FA) {
           if (!user.twoFactorSecret) {
             // 2FA enabled but no secret — corrupted state, refuse.
             return null;
           }
-          if (!totp) return null;
-          const verification = verifierCode2FAStocke(user.id, totp, user.twoFactorSecret);
-          if (!verification.valide) {
-            await prisma.activityLog.create({
-              data: {
-                adminUserId: user.id,
-                action: "auth.login.failed",
-                ipAddress: ip,
-                changes: { reason: "invalid_2fa" },
-              },
-            });
-            return null;
+          if (!totp && !codeSecours) return null;
+          if (codeSecours) {
+            // Code de secours : usage unique, consommé dans la transaction qui
+            // écrit la connexion. Table absente ou base en erreur : refus.
+            const consomme = await connecterParCodeSecours(prisma, user.id, codeSecours, ip);
+            if (!consomme) {
+              await journaliserEchec2FA(user.id, ip, "invalid_backup_code");
+              return null;
+            }
+            viaCodeSecours = true;
+          } else if (totp) {
+            const verification = verifierCode2FAStocke(user.id, totp, user.twoFactorSecret);
+            if (!verification.valide) {
+              await journaliserEchec2FA(user.id, ip, "invalid_2fa");
+              return null;
+            }
+            // Anti-rejeu : le même code TOTP ne sert qu'une fois (120 s couvrent
+            // sa fenêtre de tolérance). Redis muet : refus, comme le compteur.
+            if (!(await reserverCodeTotp(user.id, totp))) {
+              await journaliserEchec2FA(user.id, ip, "replayed_2fa");
+              return null;
+            }
+            secret2FAChiffre = verification.aReecrire;
           }
-          secret2FAChiffre = verification.aReecrire;
         }
 
-        // 6. Success — log + update lastLogin*
-        await prisma.adminUser.update({
-          where: { id: user.id },
-          data: {
-            lastLoginAt: new Date(),
-            lastLoginIp: ip,
-            ...(secret2FAChiffre ? { twoFactorSecret: secret2FAChiffre } : {}),
-          },
-        });
+        // 6. Success — log + update lastLogin* (déjà fait pour un code de secours)
+        if (!viaCodeSecours) {
+          await prisma.adminUser.update({
+            where: { id: user.id },
+            data: {
+              lastLoginAt: new Date(),
+              lastLoginIp: ip,
+              ...(secret2FAChiffre ? { twoFactorSecret: secret2FAChiffre } : {}),
+            },
+          });
+        }
         await prisma.activityLog.create({
           data: {
             adminUserId: user.id,
             action: "auth.login.success",
             ipAddress: ip,
+            ...(viaCodeSecours ? { changes: { via: "backup_code" } } : {}),
           },
         });
 

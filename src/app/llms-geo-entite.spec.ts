@@ -32,13 +32,11 @@ import {
   GARANTIE_PHRASE,
   RAPPORT_COMPLET,
   remplacerJetons,
-  DELAI_RAPPORT_JOURS_OUVRES,
 } from "@/content/journee-ia-commun";
 import {
   ACCESSIBILITE_LLMS,
   FACTURATION_LLMS,
   HEBERGEMENT_LLMS,
-  LIBELLE_SITES_WEB_FR,
   MOTS_INTERDITS_LLMS,
   enteteLlms,
   languesLlms,
@@ -87,7 +85,7 @@ describe("2. La Journée IA : description, garantie et rapport, mot pour mot", (
       expect(corps).toContain(remplacerJetons(DESCRIPTION_SERVICE_JOURNEE_IA));
       expect(corps).toContain(GARANTIE_PHRASE);
       expect(corps).toContain(CONDITION_GARANTIE);
-      expect(corps).toContain(`remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+      expect(corps).not.toMatch(/remis sous \d+ jours ouvrés/);
       expect(corps).toContain("2 à 4 h d’audit");
       expect(corps).not.toContain("{{");
     },
@@ -113,7 +111,8 @@ describe("3. Mots proscrits", () => {
     ]) {
       expect(corps).not.toContain(exact);
     }
-    expect(corps).toContain(`[${LIBELLE_SITES_WEB_FR}](${SITE}/fr/sites-web-augmentes)`);
+    // Lot L14 : le module « sites web » n'est pas une des cinq offres, il n'est plus listé.
+    expect(corps).not.toContain(`${SITE}/fr/sites-web-augmentes`);
   }, 30_000);
 
   it("llms-full.txt : aucun, FAQ partagée comprise", async () => {

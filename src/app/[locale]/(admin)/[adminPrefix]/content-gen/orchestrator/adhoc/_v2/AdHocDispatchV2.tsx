@@ -5,6 +5,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { dispatchAdHocJob } from "@/server/actions/content-gen/adhoc";
+import {
+  MESSAGE_DEJA_LANCEE,
+  MESSAGE_LANCEMENT_REUSSI,
+} from "@/server/content-gen/queue/lancement-manuel-messages";
 
 // NB : `landing_ville` est VOLONTAIREMENT absent — généré par script CLI
 // uniquement (hors REGISTRY content-gen, cf. generators/index.ts). Le proposer
@@ -46,10 +50,14 @@ export function AdHocDispatchV2({ adminPrefix }: Props) {
   const [campaignId, setCampaignId] = useState("");
   const [lastJobId, setLastJobId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [refus, setRefus] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setRefus(null);
+    // L'ancien lien ne doit pas rester affiché pendant (ni après un refus de) ce nouvel envoi.
+    setLastJobId(null);
     try {
       const result = await dispatchAdHocJob({
         contentType: contentType as Parameters<typeof dispatchAdHocJob>[0]["contentType"],
@@ -58,8 +66,14 @@ export function AdHocDispatchV2({ adminPrefix }: Props) {
         searchIntent: searchIntent as Parameters<typeof dispatchAdHocJob>[0]["searchIntent"],
         ...(campaignId ? { campaignId } : {}),
       });
+      if (!result.ok) {
+        // Refus métier renvoyé par l'action : on le montre dans la page, pas seulement en alerte.
+        setRefus(result.message);
+        toast.error(result.message);
+        return;
+      }
       setLastJobId(result.jobId);
-      toast.success("Génération lancée. Suivez-la depuis la carte ci-dessous.");
+      toast.success(result.dejaLance ? MESSAGE_DEJA_LANCEE : MESSAGE_LANCEMENT_REUSSI);
     } catch (err) {
       // Détail technique en console — le toast porte un message métier fixe.
       console.error("[adhoc-dispatch] dispatch du job en échec :", err);
@@ -170,6 +184,11 @@ export function AdHocDispatchV2({ adminPrefix }: Props) {
         <button type="submit" disabled={loading} className="admin-button">
           {loading ? "Lancement…" : "Lancer la génération"}
         </button>
+        {refus ? (
+          <p role="alert" className="admin-meta-block">
+            {refus}
+          </p>
+        ) : null}
       </form>
 
       {lastJobId && (

@@ -104,6 +104,7 @@ import {
   type MessageZoho,
 } from "@/server/zoho-mail/client";
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
+import { tracerIssueEmission } from "@/server/equipe/demandes/trace-emission";
 import { INTERRUPTEUR_CONTACTS } from "@/features/commercial-application/reponse-laissee-aux-contacts";
 // Constante seulement (lecture) : le gabarit de l'invitation apporteur, pour savoir si le relevé des
 // apporteurs rattachera ce message. Rien n'y est modifié.
@@ -789,8 +790,10 @@ async function releverContacts(
       extraitChiffre = isEncryptedPii(chiffre) ? chiffre : null;
     }
 
+    let idReponse: string | null = null;
     try {
-      await prisma.submissionInboundReply.create({
+      const cree = await prisma.submissionInboundReply.create({
+        select: { id: true },
         data: {
           submissionId: r.rattachement.submissionId,
           receivedAt: m.receivedAt,
@@ -811,6 +814,7 @@ async function releverContacts(
           notifieLe: null, // posé par `alerterReponsesRecues` (lot L5c), une fois l'alerte faite
         },
       });
+      idReponse = typeof cree?.id === "string" ? cree.id : null;
     } catch (e) {
       const code = (e as { code?: unknown } | null)?.code;
       if (code === "P2002") {
@@ -843,7 +847,12 @@ async function releverContacts(
     enregistrees.humaines += 1;
     // Un message classé indésirable par Zoho n'a pas été vu par un humain : il s'ajoute au fil mais
     // ne remet pas la demande « à traiter » (le fil le dit).
-    if (!r.c.indesirable) await remettreAtraiter(r.rattachement.submissionId);
+    if (!r.c.indesirable) {
+      await remettreAtraiter(r.rattachement.submissionId);
+      // Règle « appel réel » : un e-mail à l'apporteur PAR réponse humaine (jamais une réponse automatique, jamais un
+      // message du dossier « Spam », ni ci-dessus ni ici). Rien ne part si la demande n'est pas du régime appel.
+      if (idReponse) await prevenirApporteurDeLaReponse(r.rattachement.submissionId, idReponse);
+    }
   }
 
   if (reportes === 0) await avancer(curseurMax);
@@ -867,6 +876,61 @@ async function releverContacts(
     reportes,
     erreurs,
   });
+}
+
+/** Jamais bloquant : le relevé ne dépend pas de l'e-mail à l'apporteur (aucune coordonnée au journal). */
+async function prevenirApporteurDeLaReponse(
+  submissionId: string,
+  idReponse: string,
+): Promise<void> {
+  try {
+    const { emettreReponseClient } = await import("@/server/equipe/demandes/emetteurs-appel");
+    const issue = await emettreReponseClient(submissionId, idReponse);
+    // Le résultat est lu : un refus ou un « indisponible » laisse une ligne de fiche (avec l'identifiant de la réponse).
+    await tracerIssueEmission({
+      submissionId,
+      gabarit: "demande-appel-reponse",
+      issue,
+      replyId: idReponse,
+    });
+  } catch (e) {
+    console.warn(
+      `[reponses-contacts] e-mail à l'apporteur non mis en file (${nomErreurNeutre(e)}).`,
+    );
+    await tracerIssueEmission({
+      submissionId,
+      gabarit: "demande-appel-reponse",
+      issue: "echec",
+      replyId: idReponse,
+    });
+  }
+}
+
+/**
+ * Demande sous option d'appel EN COURS (régime `appel_v4`, option ou essai dont l'heure n'est pas passée) : l'heure
+ * avant laquelle personne ne doit rappeler le client. `null` partout ailleurs, et sur toute lecture en échec.
+ */
+export async function pasRappelerAvant(
+  submissionId: string,
+  maintenant: Date,
+): Promise<Date | null> {
+  try {
+    const d = await prisma.teamMemberDemande.findUnique({
+      where: { submissionId },
+      select: { regime: true, appelEtat: true, appelJusquAt: true },
+    });
+    if (
+      d?.regime === "appel_v4" &&
+      (d.appelEtat === "option" || d.appelEtat === "essai") &&
+      d.appelJusquAt &&
+      d.appelJusquAt.getTime() > maintenant.getTime()
+    ) {
+      return d.appelJusquAt;
+    }
+  } catch {
+    // Pas d'indication plutôt qu'une alerte perdue.
+  }
+  return null;
 }
 
 // ── L5c : l'alerte Telegram ──────────────────────────────────────────────────
@@ -950,9 +1014,11 @@ export async function alerterReponsesRecues(maintenant: Date): Promise<number> {
           typeof d === "object" && d !== null && !Array.isArray(d)
             ? (d as Record<string, unknown>)["unifiedType"]
             : undefined;
+        const avantLe = await pasRappelerAvant(l.submissionId, maintenant);
         const resultat = await notify({
           category: "CONTACT_REPLIED",
           payload: {
+            ...(avantLe ? { pasRappelerAvant: avantLe.toISOString() } : {}),
             submissionId: l.submissionId,
             typeDemande: resolveSubmissionLabel(
               l.submission.type,

@@ -17,6 +17,10 @@
  * 3. **`push` limité à `main`** : Gate A et Gate D tournent après chaque fusion ;
  *    couverture, Gate B et verdicts n'y tournent pas (`!= 'push'`).
  *
+ * 🟢 2026-12-20 (CI-LOT1, PR A) : un brouillon ne paraît JAMAIS vert. Le job
+ * `brouillon-differe` annule le run ; Gate A et Gate D sautent aussi en brouillon ;
+ * les verdicts s'écrivent `${{ !cancelled() && … }}`.
+ *
  * ⛔ Ce que cette garde interdit aussi : `paths`/`paths-ignore` au niveau du
  * workflow (les contextes exigés resteraient « en attente » et bloqueraient
  * toutes les fusions), et tout renommage des 4 contextes exigés.
@@ -75,9 +79,25 @@ describe("CI-LOT1 — brouillon sans CI lourde, typecheck unique, pas de push", 
     expect(code(yaml)).toMatch(/^ {2}push:\s*\n {4}branches: \[main\]\s*$/m);
   });
 
-  it("push main léger (2026-12-17) : Gate D saute sur push, Gate A reste sans condition d'événement", () => {
+  it("push main léger (2026-12-17) : Gate D saute sur push, Gate A reste sans condition d'événement `push`", () => {
     expect(conditionDuJob(job("gate-d-migration"))).toContain("github.event_name != 'push'");
     expect(job("gate-a")).not.toMatch(/github\.event_name != 'push'/);
+  });
+
+  it("`brouillon-differe` : premier job, condition brouillon, sans needs, annule le run, n'avale aucune erreur", () => {
+    const corps = job("brouillon-differe");
+    expect(yaml.search(/^ {2}brouillon-differe:\s*$/m)).toBeLessThan(
+      yaml.search(/^ {2}gate-0:\s*$/m),
+    );
+    expect(corps).toMatch(/^ {4}name: Brouillon · CI différée\s*$/m);
+    expect(conditionDuJob(corps)).toBe(
+      "github.event_name == 'pull_request' && github.event.pull_request.draft",
+    );
+    expect(corps).not.toMatch(/^ {4}needs:/m);
+    expect(corps).toContain("gh run cancel");
+    expect(corps).toContain("github.run_id");
+    expect(code(corps)).not.toContain("|| true");
+    expect(code(corps)).not.toContain("continue-on-error");
   });
 
   it("aucun `paths` / `paths-ignore` sur un déclencheur (les contextes exigés resteraient en attente)", () => {
@@ -98,7 +118,13 @@ describe("CI-LOT1 — brouillon sans CI lourde, typecheck unique, pas de push", 
     }
   });
 
-  for (const id of ["gate-a-couverture-morceau", "gate-b-build", "gate-b"]) {
+  for (const id of [
+    "gate-a",
+    "gate-d-migration",
+    "gate-a-couverture-morceau",
+    "gate-b-build",
+    "gate-b",
+  ]) {
     it(`« ${id} » saute sur une PR en brouillon`, () => {
       const cond = conditionDuJob(job(id));
       expect(cond, `« ${id} » n'a plus de condition de job`).not.toBeNull();
@@ -123,14 +149,16 @@ describe("CI-LOT1 — brouillon sans CI lourde, typecheck unique, pas de push", 
     });
   }
 
-  it("les verdicts gardent `always()` (une tranche rouge doit rendre un verdict ROUGE, pas `skipped`)", () => {
-    expect(conditionDuJob(job("gate-a-couverture"))).toMatch(/^always\(\) && /);
-    expect(conditionDuJob(job("gate-b-verdict"))).toMatch(/^always\(\) && /);
+  it("les verdicts s'écrivent `${{ !cancelled() && … }}` (une tranche rouge rend un verdict ROUGE, pas `skipped`)", () => {
+    expect(conditionDuJob(job("gate-a-couverture"))).toMatch(/^\$\{\{ !cancelled\(\) && /);
+    expect(conditionDuJob(job("gate-b-verdict"))).toMatch(/^\$\{\{ !cancelled\(\) && /);
   });
 
-  it("Gate A et Gate D ne dépendent PAS de l'état brouillon (gitleaks, anti-SIREN… tournent toujours)", () => {
-    expect(job("gate-a")).not.toContain("draft");
-    expect(job("gate-d-migration")).not.toContain("draft");
+  it("l'Ombre (liste) se déclenche sur un morceau rouge OU sur la variable `OMBRE_TOUJOURS`", () => {
+    const cond = conditionDuJob(job("ombre-liste"));
+    expect(cond).toContain(
+      "(needs.gate-a-couverture-morceau.result == 'failure' || vars.OMBRE_TOUJOURS == 'true')",
+    );
   });
 
   it("Gate B : l'étape Build pose SKIP_NEXT_TYPECHECK, et Gate A lance toujours `pnpm typecheck`", () => {

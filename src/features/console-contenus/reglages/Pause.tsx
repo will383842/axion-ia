@@ -1,0 +1,98 @@
+// Carte « Publication automatique » (lot L7). Composant serveur ; seuls les boutons sont clients.
+// `etat === null` : lecture impossible (base factice du build, erreur) → on le dit, sans boutons.
+
+import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
+import { mettreEnPause, reprendre } from "./actions";
+
+export interface EtatPause {
+  readonly active: boolean;
+  readonly activatedAt?: string;
+  readonly reason?: string;
+}
+
+function dateFr(iso: string | undefined): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleString("fr-FR", {
+    timeZone: "Europe/Paris",
+    dateStyle: "long",
+    timeStyle: "short",
+  });
+}
+
+export function Pause({
+  etat,
+  peutAgir,
+  erreur = null,
+}: {
+  etat: EtatPause | null;
+  /** Message de refus renvoyé par l'action (`?erreur=`). */
+  erreur?: string | null;
+  /** Rôle autorisé à agir (administrateurs) : sinon les boutons sont masqués. */
+  peutAgir: boolean;
+}) {
+  const depuis = dateFr(etat?.activatedAt);
+  const enPause = etat?.active === true;
+  return (
+    <section
+      className="cc-carte cc-reg-pause"
+      aria-labelledby="reg-pause-titre"
+      data-etat={etat === null ? "inconnu" : enPause ? "pause" : "active"}
+    >
+      <div>
+        <h3 id="reg-pause-titre">Publication automatique</h3>
+        <div className="cc-info">
+          <span>
+            {etat === null
+              ? "L’état n’a pas pu être lu. Réessayez dans un instant."
+              : enPause
+                ? `Aucun écrit ne part tant que la pause dure${depuis ? ` (depuis le ${depuis})` : ""}.`
+                : "Les articles approuvés sont publiés tout de suite."}
+          </span>
+        </div>
+        {enPause && etat?.reason ? <div className="cc-info">Motif : {etat.reason}</div> : null}
+        {erreur ? (
+          <p role="alert" className="cc-tag cc-framb">
+            {erreur}
+          </p>
+        ) : null}
+      </div>
+      {etat === null ? (
+        <span className="cc-tag cc-sable">État inconnu</span>
+      ) : (
+        <span className={enPause ? "cc-inter cc-off" : "cc-inter"} role="status">
+          <i aria-hidden="true" />
+          {enPause ? "En pause" : "Allumée"}
+        </span>
+      )}
+      {etat !== null && peutAgir ? (
+        enPause ? (
+          <form action={reprendre}>
+            <SubmitButton className="cc-btn cc-btn-p cc-sm" pendingLabel="Reprise…">
+              Reprendre
+            </SubmitButton>
+          </form>
+        ) : (
+          <details className="cc-menu-plus cc-reg-fenetre">
+            <summary className="cc-btn cc-btn-s cc-sm">Tout mettre en pause</summary>
+            <form action={mettreEnPause} className="cc-reg-form">
+              <label htmlFor="reg-motif">Motif de la pause (obligatoire)</label>
+              <input id="reg-motif" name="motif" type="text" required maxLength={280} />
+              <ConfirmSubmitButton
+                className="cc-btn cc-btn-s cc-sm"
+                confirmMessage="Mettre toute la publication automatique en pause ? Plus rien ne partira jusqu’à la reprise."
+              >
+                Confirmer la pause
+              </ConfirmSubmitButton>
+            </form>
+          </details>
+        )
+      ) : null}
+      {etat !== null && !peutAgir ? (
+        <span className="cc-info">Seuls les administrateurs peuvent agir ici.</span>
+      ) : null}
+    </section>
+  );
+}

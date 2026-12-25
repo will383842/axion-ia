@@ -1,7 +1,8 @@
-import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
+import { FICHIERS_LOGO } from "@/lib/images/logo";
 import { urlLicenceDesImages } from "@/lib/licence-images";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -40,6 +41,8 @@ import {
   composerLogo,
   jetonDeUrl,
   nomDisque,
+  PART_LARGEUR_LOGO,
+  poseCartouche,
   purgerVariantesDuJeton,
   tousLesNomsDisque,
 } from "../photo-variantes";
@@ -78,14 +81,15 @@ beforeEach(() => {
 });
 
 describe("noms", () => {
-  it("14 noms par jeton, un seul gabarit", () => {
+  it("20 noms par jeton (dont 6 anciens `-l`, purgés), un seul gabarit", () => {
     const j = "b".repeat(32);
     const noms = tousLesNomsDisque(j);
-    expect(noms).toHaveLength(14);
-    expect(new Set(noms).size).toBe(14);
+    expect(noms).toHaveLength(20);
+    expect(new Set(noms).size).toBe(20);
     expect(nomDisque(j, 1024, "avif", false)).toBe(`${j}-p1024.avif`);
-    expect(nomDisque(j, 640, "webp", true)).toBe(`${j}-p640-l.webp`);
-    expect(nomDisque(j, 256, "webp", true)).toBe(`${j}-c256-l.webp`);
+    expect(nomDisque(j, 640, "webp", true)).toBe(`${j}-p640-l2.webp`);
+    expect(nomDisque(j, 256, "webp", true)).toBe(`${j}-c256-l2.webp`);
+    expect(noms).toContain(`${j}-p640-l.webp`);
     expect(noms).toContain(`${j}-256.webp`);
     expect(noms).toContain(`${j}-1024.webp`);
   });
@@ -131,14 +135,25 @@ describe("composerLogo (pixels bruts)", () => {
     const avec = await composerLogo(base, L, H);
     const a = await sharp(base).removeAlpha().raw().toBuffer();
     const b = await sharp(avec).removeAlpha().raw().toBuffer();
-    const zone = Math.round(L * 0.14);
+    // Vraie pose du cartouche (logo 28 % de la largeur, cadre blanc, marge 4 %), calculée avec les
+    // constantes et la fonction de `photo-variantes`, sur la hauteur réelle du logo redimensionné.
+    const logoRedimensionne = await sharp(
+      readFileSync(join(process.cwd(), "public", FICHIERS_LOGO.clair)),
+    )
+      .resize({ width: Math.round(L * PART_LARGEUR_LOGO) })
+      .png()
+      .toBuffer();
+    const hauteurLogo = (await sharp(logoRedimensionne).metadata()).height ?? 0;
+    expect(hauteurLogo).toBeGreaterThan(0);
+    const pose = poseCartouche(L, H, hauteurLogo);
     let dehors = 0;
     let dedans = 0;
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < L; x++) {
         const i = (y * L + x) * 3;
         const different = a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2];
-        const dansLeCarre = x >= L - zone && y >= H - zone;
+        const dansLeCarre =
+          x >= pose.gauche && x < pose.gauche + pose.l && y >= pose.haut && y < pose.haut + pose.h;
         if (different && !dansLeCarre) dehors++;
         if (different && dansLeCarre) dedans++;
       }
@@ -159,7 +174,7 @@ describe("purges", () => {
     expect(r.ok).toBe(true);
     const pub = join(racine, "public");
     const fichiers = readdirSync(pub);
-    expect(fichiers).toHaveLength(14);
+    expect(fichiers).toHaveLength(14); // 2 hérités + 12 variantes (les 6 anciens `-l` ne sont jamais écrits)
     const data = m.tm.updateMany.mock.calls[0]![0].data;
     const restants = await purgerFichiers({
       photoStoragePath: null,

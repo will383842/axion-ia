@@ -57,16 +57,22 @@ const PAGES: ReadonlyArray<[string, string]> = [
 ];
 const SOURCES_FAMILLE = [
   `${A}/glossaire/_v2027/Corps.tsx`,
+  `${A}/glossaire/_v2027/Pictos.tsx`,
+  `${A}/glossaire/_v2027/RechercheMots.tsx`,
   `${A}/glossaire/_v2027/commun.tsx`,
   `${A}/glossaire/_v2027/contenu-2027.ts`,
   `${A}/glossaire/_v2027/jsonld-2027.ts`,
   `${A}/glossaire/_v2027/meta-2027.ts`,
   `${A}/glossaire/[slug]/_v2027/Corps.tsx`,
+  `${A}/glossaire/[slug]/_v2027/HerosFiche.tsx`,
   `${A}/glossaire/[slug]/_v2027/jsonld-2027.ts`,
   `${A}/glossaire/[slug]/_v2027/meta-2027.ts`,
   `${A}/ressources/_v2027/Corps.tsx`,
   `${A}/ressources/_v2027/contenu-2027.ts`,
   `${A}/ressources/_v2027/meta-2027.ts`,
+  `${A}/ressources/_v2027/final-2027.tsx`,
+  `${A}/ressources/_v2027/icones-2027.tsx`,
+  `${A}/ressources/barometre-ia-tpe-pme-2027/_v2027/contenu-2027.ts`,
   `${A}/ressources/barometre-ia-tpe-pme-2027/_v2027/Corps.tsx`,
   `${A}/ressources/barometre-ia-tpe-pme-2027/_v2027/meta-2027.ts`,
   "src/content/contenu-2027/glossaire-ressources.ts",
@@ -86,9 +92,9 @@ const h1 = (html: string) =>
   );
 
 describe("interrupteur", () => {
-  it("les quatre clés de la famille valent « ancienne » sur main", () => {
+  it("glossaire, fiche, ressources et barometre (allumé au lot 3) sont « nouvelle »", () => {
     for (const [cle] of PAGES) {
-      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("ancienne");
+      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("nouvelle");
     }
   });
   it("chaque page.tsx porte pageNouvelle(<clé>) et n'importe _v2027 qu'à la demande", () => {
@@ -182,6 +188,12 @@ describe("rendu serveur du glossaire", () => {
     expect(h1(html)).toEqual(["Glossaire de l’IA en entreprise"]);
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain("/refonte/pages/glossaire-ressources.css");
+    expect(html).toContain("/refonte/pages/glossaire.css");
+    expect(html).toContain("Rechercher un mot");
+    expect(html).toMatch(/Comment <em[^>]*>lire<\/em> ce glossaire/);
+    expect(html).toContain(`Les ${ALL_GLOSSARY_TERMS_EXTENDED.length} mots, famille par`);
+    expect(html).toContain("chez vous");
+    expect(html).toContain("Parlons-en.");
     expect((html.match(/<dt>/g) ?? []).length).toBe(ALL_GLOSSARY_TERMS_EXTENDED.length);
     expect((html.match(/"@type":"DefinedTerm"/g) ?? []).length).toBe(
       ALL_GLOSSARY_TERMS_EXTENDED.length,
@@ -204,6 +216,7 @@ describe("rendu serveur du glossaire", () => {
       expect(titres, t.slug).toHaveLength(1);
       expect((titres[0] ?? "").split(/\s+/).length, t.slug).toBeLessThanOrEqual(10);
       expect(html, t.slug).toContain('data-aeo="glossary-definition"');
+      expect(html, t.slug).toContain("Qu’est-ce que «");
       expect(html, t.slug).toContain("Un exemple en entreprise");
       expect(html, t.slug).not.toContain("Exemple dans une PME");
       expect(html, t.slug).toContain('"@type":"DefinedTerm"');
@@ -212,6 +225,18 @@ describe("rendu serveur du glossaire", () => {
       for (const m of html.matchAll(/href="\/fr\/glossaire\/([a-z0-9-]+)"/g)) {
         expect(slugs.has(m[1] ?? ""), `${t.slug} -> ${m[1]}`).toBe(true);
       }
+    }
+  });
+
+  it("premier écran de la fiche : bouton d'appel vers /fr/appel, insécable avant les deux-points du h1", async () => {
+    const { CorpsFiche2027 } = await import(`@/app/[locale]/glossaire/[slug]/_v2027/Corps`);
+    for (const t of ALL_GLOSSARY_TERMS_EXTENDED) {
+      const html = renderToStaticMarkup(<CorpsFiche2027 slug={t.slug} />);
+      const heros = html.match(/<section[^>]*class="gf-hero"[\s\S]*?<\/section>/)?.[0] ?? "";
+      // H10 : lien nu, l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
+      expect(heros, t.slug).toMatch(/<a [^>]*href="\/fr\/appel"/);
+      expect(heros, t.slug).toMatch(/plausible-event-depuis=glossaire-fiche"/);
+      expect(heros, t.slug).toMatch(/\u00a0: <em[^>]*>définition simple<\/em><\/h1>/);
     }
   });
 
@@ -227,12 +252,12 @@ describe("rendu serveur des ressources et du baromètre", () => {
   it("ressources : un h1, flux RSS, liens des dix portes, publications de la base, ItemList", async () => {
     const { CorpsRessources2027 } = await import(`@/app/[locale]/ressources/_v2027/Corps`);
     const html = renderToStaticMarkup(await CorpsRessources2027());
-    expect(h1(html)).toEqual(["Ressources IA gratuites pour les dirigeants"]);
+    expect(h1(html)).toEqual(["Ressources IA pour décider plus vite"]);
     expect(html).toContain('href="/fr/ressources/feed.xml"');
     expect(html).toContain("Un article de test");
     expect(html).toContain('"@type":"ItemList"');
     expect(html).toContain('"@type":"CollectionPage"');
-    expect(html).toContain(`>${ALL_GLOSSARY_TERMS_EXTENDED.length}<`);
+    expect(html).toMatch(new RegExp(`>${ALL_GLOSSARY_TERMS_EXTENDED.length} ?<`));
     // Bande baromètre : trois valeurs lues dans EVOLUTION (dernière colonne de chaque ligne).
     const { EVOLUTION } = await import("@/content/barometre-2027/donnees");
     for (const l of EVOLUTION.lignes) expect(html).toContain(`<b>${l[l.length - 1]}</b>`);
@@ -256,7 +281,77 @@ describe("rendu serveur des ressources et du baromètre", () => {
     expect(html).toContain('"@type":"Article"');
     expect(t).not.toMatch(/chiffre d.affaires/i);
     expect(t).not.toMatch(/pour un dirigeant de TPE ou PME/);
-    expect(t).toContain("Ce que cela veut dire pour un dirigeant");
+    expect(t).toContain("Ce que cela change pour votre avance");
+  });
+
+  /** Lignes du tableau dont la légende est `titre`, découpées en cellules (HTML brut). */
+  const lignesDuTableau = (html: string, titre: string): string[][] => {
+    const table = [...html.matchAll(/<table[\s\S]*?<\/table>/g)]
+      .map((m) => m[0])
+      .find((x) => texte(x).includes(titre));
+    const corps = /<tbody[\s\S]*<\/tbody>/.exec(table ?? "")?.[0] ?? "";
+    return [...corps.matchAll(/<tr[\s\S]*?<\/tr>/g)].map((l) =>
+      [...l[0].matchAll(/<t[hd][\s\S]*?<\/t[hd]>/g)].map((c) => c[0]),
+    );
+  };
+  const compact = (html: string) => texte(html).replace(/\s+/g, " ").trim();
+  const BARRE = '<i style="--w:';
+
+  it("baromètre : « 46 % (page) / 47 % (rapport) » garde sa précision à côté de la valeur", async () => {
+    const { PAR_SECTEUR, USAGES } = await import("@/content/barometre-2027/donnees");
+    const { CorpsBarometre2027 } = await import(
+      `@/app/[locale]/ressources/barometre-ia-tpe-pme-2027/_v2027/Corps`
+    );
+    const html = renderToStaticMarkup(<CorpsBarometre2027 />);
+    const cellule = (secteur: string) =>
+      lignesDuTableau(html, PAR_SECTEUR.titre).find((l) => compact(l[0] ?? "") === secteur)?.[1];
+    const finance = cellule("Activités financières");
+    expect(finance).toMatch(/<b>46 %<small> \(page\) \/ 47 % \(rapport\)<\/small><\/b>/);
+    // Sans précision, aucun <small> vide.
+    expect(cellule("Services à la personne")).toContain("<b>45 %</b>");
+    // Aucune cellule ne perd un caractère de sa donnée.
+    for (const t of [PAR_SECTEUR, USAGES]) {
+      expect(
+        lignesDuTableau(html, t.titre).map((l) => l.map(compact)),
+        t.titre,
+      ).toEqual(t.lignes);
+    }
+  });
+
+  it("baromètre : les freins UE27 ne portent une barre que sur la dernière colonne, les séries sur toutes", async () => {
+    const { EVOLUTION, FREINS_UE27 } = await import("@/content/barometre-2027/donnees");
+    const { CorpsBarometre2027 } = await import(
+      `@/app/[locale]/ressources/barometre-ia-tpe-pme-2027/_v2027/Corps`
+    );
+    const html = renderToStaticMarkup(<CorpsBarometre2027 />);
+    const freins = lignesDuTableau(html, FREINS_UE27.titre);
+    expect(freins).toHaveLength(FREINS_UE27.lignes.length);
+    for (const l of freins) {
+      expect(l.map((c) => c.includes(BARRE))).toEqual([false, false, true]);
+    }
+    const evolution = lignesDuTableau(html, EVOLUTION.titre);
+    expect(evolution).toHaveLength(EVOLUTION.lignes.length);
+    for (const l of evolution) {
+      expect(l.map((c) => c.includes(BARRE))).toEqual([false, true, true, true]);
+    }
+  });
+});
+
+describe("feuille du glossaire", () => {
+  const brut = lire("public/refonte/pages/glossaire.css");
+  const css = brut.replace(/\/\*[\s\S]*?\*\//g, "");
+  it("aucun hex, aucun rgba, aucune « menthe »", () => {
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|%23|rgba?\(|menthe/i);
+  });
+  it("toutes les règles sont sous .p27 ; ≤ 8 Ko gzip", () => {
+    const hors = [...css.matchAll(/([^{}@]+)\{/g)]
+      .map((m) => (m[1] ?? "").trim())
+      .filter((x) => x && !/^(?:from|to|\d+%|media\b.*)$/.test(x))
+      .flatMap((x) => x.split(","))
+      .map((x) => x.trim())
+      .filter((x) => x && !x.startsWith(".p27"));
+    expect(hors).toEqual([]);
+    expect(gzipSync(brut).length).toBeLessThanOrEqual(8 * 1024);
   });
 });
 

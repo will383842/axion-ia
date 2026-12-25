@@ -313,7 +313,7 @@ export const TEXTES_FORMATEUR = {
           "Votre dossier et votre contrat signé nous sont bien parvenus, merci.",
           "La copie du contrat que vous avez signé est en pièce jointe.",
           "Nous relisons maintenant votre dossier, en le rapprochant du registre public des entreprises.",
-          "Vous recevrez ensuite par e-mail votre contrat contresigné et l'accès à votre espace.",
+          "Si tout est en ordre, vous recevrez ensuite par e-mail votre contrat contresigné et l'accès à votre espace.",
         ],
         boutons: [],
       },
@@ -658,7 +658,7 @@ export const TEXTES_FORMATEUR = {
         objetPropose: null,
         paragraphes: [
           "Votre lettre de mission pour [intitulé] est prête.",
-          "Elle couvre [N] journée(s) et [M] demi-journée(s), du [date de début] au [date de fin], à [lieu].",
+          "Elle couvre [journées], [période], à [lieu].",
           "Elle rappelle votre contrat de sous-traitance, vos honoraires ([total] € HT) et le forfait de déplacement [le cas échéant].",
           "Elle rappelle aussi comment vous êtes payé : nous établissons votre facture dès que tout est complet (feuilles de présence signées et, pour le dernier mois, bilan de fin de formation s'il vous revient), et le virement part au plus tard 30 jours après la date de cette facture.",
         ],
@@ -749,7 +749,6 @@ export const TEXTES_FORMATEUR = {
         paragraphes: [
           "La mission [intitulé] du [date] ne vous est plus confiée.",
           "La raison : [motif : changement d'organisation du client / autre choix d'Axion].",
-          "Comme le prévoit votre lettre de mission, la moitié des honoraires des journées annulées vous sera réglée, hors forfait de déplacement.",
           "Cela ne remet pas en cause notre collaboration : d'autres missions pourront vous être proposées.",
         ],
         boutons: [],
@@ -782,6 +781,33 @@ export const TEXTES_FORMATEUR = {
         ],
         boutons: [],
       },
+      // Lot L8-5 — annulation à moins de 72 heures : retenus en corbeille, à valider.
+      {
+        etape: "indemnité, lettre non signée",
+        objet: "Une mission ne vous est plus confiée",
+        objetPropose: "La mission [intitulé] ne vous est plus confiée",
+        paragraphes: [
+          "La mission [intitulé] du [date] ne vous est plus confiée.",
+          "La raison : [motif].",
+          "La lettre de mission, que vous n'aviez pas encore signée, est annulée.",
+          "Votre contrat prévoit, pour une annulation à moins de 72 heures, la moitié des honoraires des journées annulées, hors forfait de déplacement. Elle vous sera réglée au plus tard 30 jours après la date de l'annulation.",
+          "Cela ne remet pas en cause notre collaboration : d'autres missions pourront vous être proposées.",
+        ],
+        boutons: [],
+      },
+      {
+        etape: "indemnité, sans lettre",
+        objet: "Une mission ne vous est plus confiée",
+        objetPropose: "La mission [intitulé] ne vous est plus confiée",
+        paragraphes: [
+          "La mission [intitulé] du [date] ne vous est plus confiée.",
+          "La raison : [motif].",
+          "Nous ne vous avions pas encore adressé de lettre de mission.",
+          "Votre contrat prévoit, pour une annulation à moins de 72 heures, la moitié des honoraires des journées annulées, hors forfait de déplacement. Elle vous sera réglée au plus tard 30 jours après la date de l'annulation.",
+          "Cela ne remet pas en cause notre collaboration : d'autres missions pourront vous être proposées.",
+        ],
+        boutons: [],
+      },
     ],
   },
   "formateur-formation-annulee": {
@@ -796,10 +822,7 @@ export const TEXTES_FORMATEUR = {
         etape: null,
         objet: "La formation [intitulé] du [date] est annulée",
         objetPropose: null,
-        paragraphes: [
-          "La formation [intitulé] du [date] est annulée, et votre mission avec elle.",
-          "Comme le prévoit votre lettre de mission, la moitié des honoraires des journées annulées vous sera réglée, hors forfait de déplacement.",
-        ],
+        paragraphes: ["La formation [intitulé] du [date] est annulée, et votre mission avec elle."],
         boutons: [],
       },
       // Fin de mission (L11e) — lettre émise mais pas encore signée : aucune
@@ -823,6 +846,29 @@ export const TEXTES_FORMATEUR = {
         paragraphes: [
           "La formation [intitulé] du [date] est annulée, et votre mission avec elle.",
           "Nous ne vous avions pas encore adressé de lettre de mission : vous n'avez rien à faire.",
+        ],
+        boutons: [],
+      },
+      // Lot L8-5 — annulation à moins de 72 heures : retenus en corbeille, à valider.
+      {
+        etape: "indemnité, lettre non signée",
+        objet: "La formation [intitulé] du [date] est annulée",
+        objetPropose: null,
+        paragraphes: [
+          "La formation [intitulé] du [date] est annulée, et votre mission avec elle.",
+          "La lettre de mission, que vous n'aviez pas encore signée, est annulée.",
+          "Votre contrat prévoit, pour une annulation à moins de 72 heures, la moitié des honoraires des journées annulées, hors forfait de déplacement. Elle vous sera réglée au plus tard 30 jours après la date de l'annulation.",
+        ],
+        boutons: [],
+      },
+      {
+        etape: "indemnité, sans lettre",
+        objet: "La formation [intitulé] du [date] est annulée",
+        objetPropose: null,
+        paragraphes: [
+          "La formation [intitulé] du [date] est annulée, et votre mission avec elle.",
+          "Nous ne vous avions pas encore adressé de lettre de mission.",
+          "Votre contrat prévoit, pour une annulation à moins de 72 heures, la moitié des honoraires des journées annulées, hors forfait de déplacement. Elle vous sera réglée au plus tard 30 jours après la date de l'annulation.",
         ],
         boutons: [],
       },
@@ -1301,16 +1347,27 @@ export const TEXTES_FORMATEUR = {
     famille: "B",
     interne: false,
     sollicitation: false,
+    // L'envoi (`texteFinCollaboration`) part de ces deux variantes, et d'elles seules.
     variantes: [
       {
-        etape: null,
+        etape: "avec préavis",
         objet: "Fin de notre collaboration",
         objetPropose: null,
         paragraphes: [
-          "Notre collaboration prend fin à compter du [date], [motif : à votre demande / à notre demande, avec un préavis de [30/60/90] jours / entreprise ou numéro de déclaration devenus caducs / manquement grave].",
-          "Les missions déjà acceptées sont menées à terme et payées selon votre contrat.\nLes journées déjà réalisées vous sont payées selon votre contrat ; les missions qui n'ont pas commencé sont retirées.",
-          "Vos relevés et vos factures vous parviendront par e-mail.",
-          "Pour les consulter, vous pouvez aussi retrouver votre espace avec votre adresse habituelle.",
+          "Notre collaboration prend fin à compter du [date], [motif : à votre demande / à notre demande, avec un préavis de 30, 60 ou 90 jours].",
+          "Les missions déjà acceptées sont menées à terme et payées selon votre contrat.",
+          "Vos relevés et vos factures vous parviendront par e-mail. Vous pouvez retrouver votre espace avec votre adresse habituelle pour les consulter.",
+        ],
+        boutons: [],
+      },
+      {
+        etape: "sans préavis",
+        objet: "Fin de notre collaboration",
+        objetPropose: null,
+        paragraphes: [
+          "Notre collaboration prend fin à compter du [date], [motif : entreprise ou numéro de déclaration devenus caducs / manquement grave].",
+          "Les journées déjà réalisées vous sont payées selon votre contrat ; les missions qui n'ont pas commencé sont retirées.",
+          "Vos relevés et vos factures vous parviendront par e-mail. Vous pouvez retrouver votre espace avec votre adresse habituelle pour les consulter.",
         ],
         boutons: [],
       },
@@ -1361,10 +1418,10 @@ export const TEXTES_FORMATEUR = {
     ],
   },
   "formateur-email-modifie": {
-    code: "F61",
+    code: "F62",
     titre: "Adresse e-mail modifiée",
     quand:
-      "l'équipe change, depuis la console, l'adresse e-mail d'un formateur indépendant. Part à l'**ancienne** adresse seulement, et ne contient jamais la nouvelle.",
+      "l'équipe change, depuis la console, l'adresse e-mail d'un formateur indépendant. Part à l'ancienne adresse seulement, et ne contient jamais la nouvelle.",
     famille: "B",
     interne: false,
     sollicitation: false,

@@ -24,6 +24,7 @@
  * hébergement, repas et régions relèvent des CGV, jamais d'une fiche.
  */
 
+import { grenobleSeule } from "@/lib/grenoble-siege";
 import { REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
 
 import { verifierDoctrineTraduction } from "./banned-words";
@@ -164,8 +165,10 @@ const SIEGE_A_RE =
 function presenceLocale(texte: string): boolean {
   for (const re of [PRESENCE_LOCALE_RE, PRESENCE_NOUS_RE, SIEGE_A_RE]) {
     for (const m of texte.matchAll(re)) {
-      const lieu = texte.charAt((m.index ?? 0) + m[0].length);
-      if (/\p{Lu}/u.test(lieu)) return true;
+      const apres = texte.slice((m.index ?? 0) + m[0].length);
+      // Le SIÈGE, à Grenoble, avec « partout en France » : permis (ni agence ni base locale).
+      if (/si[èe]ge/i.test(m[0]) && apres.startsWith("Grenoble") && !grenobleSeule(texte)) continue;
+      if (/\p{Lu}/u.test(apres.charAt(0))) return true;
     }
   }
   return false;
@@ -221,16 +224,17 @@ function reglesDuPack(texte: string): string[] {
   if (/\bbarr[ée]e?s?(?![\p{L}])/iu.test(texte))
     raisons.push("prix barré interdit : un seul prix affiché");
   if (/\bcumulables?\b/i.test(texte)) raisons.push("déduction : jamais cumulable");
+  // Décision du dirigeant (20/12/2026) : aucun délai de remise du rapport n'est annoncé, ni « 10 jours ouvrés » ni autre.
   for (const m of texte.matchAll(/(\d+|[a-zé]+)\s+jours?\s+(ouvr[a-zé]*|calendaires?)/gi))
-    if ((m[1] !== "10" && m[1]?.toLowerCase() !== "dix") || !/^ouvr[ée]s?$/i.test(m[2] ?? ""))
-      raisons.push(`délai du rapport : 10 jours ouvrés, pas « ${m[0]} »`);
+    raisons.push(`délai du rapport : aucun délai annoncé, pas « ${m[0]} »`);
   if (/\bttc\b/i.test(texte)) raisons.push("« TTC » interdit : seul prix affiché = 1 490 € HT");
   if (MONTANT_K.test(texte)) raisons.push("montant en k€ interdit");
   if (NOMBRE_SANS_DEVISE_HT.test(texte)) raisons.push("nombre sans devise suivi de « HT »");
   if (REDUCTION.test(texte)) raisons.push("réduction, rabais ou « offert » : un seul prix affiché");
   if (TOUR_FRANCE_IA.test(texte)) raisons.push("« Tour France IA » exclu de ce pack");
   if (/\bremises?\b/i.test(texte)) raisons.push("remise : un seul prix affiché, sans remise");
-  if (/\bgrenoble\b/i.test(texte)) raisons.push("« Grenoble » interdit en communication");
+  if (grenobleSeule(texte))
+    raisons.push("« Grenoble » (siège) jamais seule zone : écrire aussi « partout en France »");
   if (
     /financ(?:ement|er|é)|finan[cç]able|subvention|prise en charge (?:de la journ[ée]e|de la formation|par votre op|financi)|op[ée]rateur de comp[ée]tences/i.test(
       texte,
@@ -308,10 +312,10 @@ function reglesDuPack(texte: string): string[] {
       /rapport/i.test(ph) &&
       !/devis/i.test(ph) &&
       /(?:sous|dans|en|d[ée]lai\s+de|d[ée]lai\s+d[’']environ|apr[èe]s)\s+(?:les\s+|le\s+|un\s+|une\s+)?(?:\d+|[a-zé]+)\s*(?:h\b|heures?|jours?|semaines?|mois)\b|lendemain|quinzaine|huitaine|dans le mois/iu.test(
-        ph.replace(/\b(?:10|dix)\s+jours\s+ouvr[ée]s\b/gi, ""),
+        ph,
       )
     )
-      raisons.push("délai du rapport : 10 jours ouvrés, aucun autre délai chiffré");
+      raisons.push("délai du rapport : aucun délai annoncé");
     if (/mille\s+(?:\p{L}+[\s-]+){0,6}euros?/iu.test(ph))
       raisons.push("montant en euros écrit en lettres interdit");
     if (

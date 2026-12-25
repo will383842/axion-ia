@@ -74,6 +74,37 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.p27 .ac-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.p27 .ac-rech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  margin: var(--s-2) 0 0;
+}
+.p27 .ac-rech input {
+  flex: 1 1 14rem;
+  min-height: 56px;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+}
+.p27 .ac-rech .p27-btn {
+  border: 0;
+  cursor: pointer;
+}
+.p27 .ac-plus-fiches {
+  margin: var(--s-4) 0 0;
+}
 .p27 .ac-maj {
   margin: var(--s-1) 0 0;
   font-size: var(--fs-small);
@@ -88,6 +119,12 @@
   overflow: hidden;
   background: var(--color-sand);
   border-radius: var(--radius-card);
+}
+.p27 .ac-credit {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  opacity: 0.75;
 }
 .p27 .ac-cadre img {
   width: 100%;
@@ -403,7 +440,19 @@
 }
 .p27 .ac-art ul,
 .p27 .ac-art ol {
-  padding-left: 1.25rem;
+  padding-left: 1.5rem;
+}
+.p27 .ac-art ul,
+.p27 .ac-boite ul {
+  list-style: disc;
+}
+.p27 .ac-art ol,
+.p27 .ac-boite ol,
+.p27 .ac-som ol {
+  list-style: decimal;
+}
+.p27 .ac-art li::marker {
+  color: var(--color-terracotta-deep);
 }
 .p27 .ac-art a {
   color: var(--color-terracotta-deep);
@@ -519,4 +568,341 @@
 .p27 .ac-som a {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/*
+ * ===== Finition visuelle (22/12/2026) =====
+ * Règles des pages actualités, brève, connaissances, guides, outils IA et cartographie. La galerie charge aussi cette
+ * feuille : elle est exclue par `:not([data-page^="galerie"])`, son rendu ne change pas.
+ */
+
+/* H1 longs : gabarit « titre long » des maquettes (3 lignes au plus à l'ordinateur) */
+.p27:not([data-page^="galerie"]) .ac-hero .p27-h--1 {
+  max-width: 20ch;
+  font-size: clamp(2rem, 0.9rem + 4.6vw, 3.5rem);
+  line-height: 1.05;
+}
+/* Deux colonnes : le titre suit la largeur de sa colonne (3 lignes à 1 024 px comme à 1 440 px) */
+@media (min-width: 900px) {
+  .p27:not([data-page^="galerie"]) .ac-hero .p27-h--1 {
+    font-size: clamp(2.5rem, 3.6vw, 3.5rem);
+  }
+}
+.p27:not([data-page^="galerie"]) .ac-top .p27-h--1 {
+  max-width: 21ch;
+  margin-top: 0.75rem;
+  font-size: clamp(2rem, 0.95rem + 4.6vw, 3.875rem);
+  line-height: 1.05;
+}
+/* Fiche de connaissance au titre long (plus de 60 caractères, sans la variante « large ») : 3 lignes à l'ordinateur */
+.p27[data-page="connaissances"] .ac-top .p27-h--1:not(.p27-h--large) {
+  max-width: 30ch;
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+  line-height: 1.1;
+}
+/* Téléphone : le fil d'Ariane (liens de 44 px) suffit, sans le titre de la page ni le lien de retour en double */
+@media (max-width: 767px) {
+  .p27:not([data-page^="galerie"]) .ac-retour {
+    display: none;
+  }
+  .p27:not([data-page^="galerie"]) .ac-top .p27-fil li[aria-current] {
+    display: none;
+  }
+}
+.p27:not([data-page^="galerie"]) .ac-pastille {
+  margin: var(--s-2) 0 var(--s-1);
+  font-weight: 800;
+  rotate: -2deg;
+  box-shadow: 3px 3px 0 var(--color-mocha);
+}
+.p27:not([data-page^="galerie"]) .ac-maj {
+  color: var(--color-fg-soft);
+}
+.p27:not([data-page^="galerie"]) .ac-lien:hover {
+  text-decoration-thickness: 2px;
+}
+.p27:not([data-page^="galerie"]) .p27-in > p:not([class]) {
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+.p27:not([data-page^="galerie"]) .ac-hero .ac-pict {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0;
+}
+.p27:not([data-page^="galerie"]) .ac-pict b {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+/* État vide d'une liste */
+.p27:not([data-page^="galerie"]) .ac-vide {
+  max-width: 45rem;
+  margin: var(--s-3) 0 0;
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-card);
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+/* Cartes et tuiles : titre Manrope 800 (charte § 7), carte entière cliquable, pied aligné */
+.p27:not([data-page^="galerie"]) .ac-carte,
+.p27:not([data-page^="galerie"]) .ac-une,
+.p27:not([data-page^="galerie"]) .ac-tuile {
+  position: relative;
+}
+.p27:not([data-page^="galerie"]) .ac-t {
+  font-family: var(--font-sans);
+  font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.p27:not([data-page^="galerie"]) .ac-une .ac-t {
+  font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem);
+  line-height: 1.15;
+}
+.p27:not([data-page^="galerie"]) .ac-t a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+.p27:not([data-page^="galerie"]) .ac-t a:focus-visible {
+  outline: none;
+}
+.p27:not([data-page^="galerie"]) .ac-t a:focus-visible::after {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+.p27:not([data-page^="galerie"]) .ac-carte .ac-txt {
+  flex: 1;
+}
+.p27:not([data-page^="galerie"]) .ac-txt .ac-src,
+.p27:not([data-page^="galerie"]) .ac-tuile .ac-meta {
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+.p27:not([data-page^="galerie"]) .ac-chapo {
+  text-wrap: pretty;
+}
+/* Une date ne se coupe jamais en deux lignes */
+.p27:not([data-page^="galerie"]) .ac-src time,
+.p27:not([data-page^="galerie"]) .ac-meta time,
+.p27:not([data-page^="galerie"]) .ac-by time {
+  white-space: nowrap;
+}
+/* Recherche : champ et bouton sur une ligne dès 360 px */
+.p27:not([data-page^="galerie"]) .ac-rech input {
+  flex-basis: 10rem;
+  min-width: 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .p27:not([data-page^="galerie"]) .ac-carte,
+  .p27:not([data-page^="galerie"]) .ac-une,
+  .p27:not([data-page^="galerie"]) .ac-tuile {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .p27:not([data-page^="galerie"]) .ac-carte:hover,
+  .p27:not([data-page^="galerie"]) .ac-une:hover,
+  .p27:not([data-page^="galerie"]) .ac-tuile:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px color-mix(in srgb, var(--color-mocha) 12%, transparent);
+  }
+}
+
+/* Chiffre-clé : Fraunces italique de couleur (maquettes) */
+.p27:not([data-page^="galerie"]) .ac-nb {
+  color: var(--color-terracotta);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings:
+    "opsz" 144,
+    "SOFT" 100;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+.p27:not([data-page^="galerie"]) .ac-tuile--sombre .ac-nb {
+  color: var(--color-pep-safran);
+}
+.p27:not([data-page^="galerie"]) .ac-tuile--brique .ac-nb {
+  color: var(--color-paper);
+}
+
+/* Article : en-tête aligné sur le corps, typographie du texte long */
+.p27:not([data-page^="galerie"]) .ac-top .p27-in {
+  max-width: var(--container);
+}
+.p27:not([data-page^="galerie"]) .ac-top .ac-fig,
+.p27:not([data-page^="galerie"]) .ac-top .ac-chiffre {
+  max-width: 62rem;
+}
+.p27:not([data-page^="galerie"]) .ac-chapo-h {
+  text-wrap: pretty;
+}
+.p27:not([data-page^="galerie"]) .ac-art,
+.p27:not([data-page^="galerie"]) .ac-ess,
+.p27:not([data-page^="galerie"]) .ac-ia {
+  max-width: 45rem;
+}
+.p27:not([data-page^="galerie"]) .ac-art {
+  line-height: 1.65;
+}
+.p27:not([data-page^="galerie"]) .ac-art h2,
+.p27:not([data-page^="galerie"]) .ac-art h3 {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.p27:not([data-page^="galerie"]) .ac-art h2 {
+  margin: var(--s-6) 0 var(--s-2);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  letter-spacing: -0.03em;
+}
+.p27:not([data-page^="galerie"]) .ac-art h3 {
+  margin: var(--s-4) 0 var(--s-1);
+  font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  letter-spacing: -0.02em;
+}
+.p27:not([data-page^="galerie"]) .ac-art > div > :first-child,
+.p27:not([data-page^="galerie"]) .ac-art > :first-child:not(div) {
+  margin-top: 0;
+}
+.p27:not([data-page^="galerie"]) .ac-art p {
+  text-wrap: pretty;
+}
+.p27:not([data-page^="galerie"]) .ac-art ul {
+  list-style: disc;
+}
+.p27:not([data-page^="galerie"]) .ac-art ol {
+  list-style: decimal;
+}
+.p27:not([data-page^="galerie"]) .ac-art li {
+  margin: 0.35rem 0;
+  padding-left: 0.25rem;
+}
+.p27:not([data-page^="galerie"]) .ac-art li::marker {
+  color: var(--color-terracotta);
+  font-weight: 800;
+}
+.p27:not([data-page^="galerie"]) .ac-art figure {
+  margin: var(--s-4) 0;
+}
+.p27:not([data-page^="galerie"]) .ac-art img {
+  display: block;
+  border-radius: var(--radius-card);
+}
+.p27:not([data-page^="galerie"]) .ac-art figcaption {
+  margin-top: 0.5rem;
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27:not([data-page^="galerie"]) .ac-art table {
+  margin: var(--s-3) 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.p27:not([data-page^="galerie"]) .ac-art th {
+  background: var(--color-sand);
+  font-weight: 800;
+}
+.p27:not([data-page^="galerie"]) .ac-art blockquote,
+.p27:not([data-page^="galerie"]) .ac-ess blockquote {
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  font-style: italic;
+  font-variation-settings:
+    "opsz" 144,
+    "SOFT" 100;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.p27:not([data-page^="galerie"]) .ac-art blockquote {
+  margin: var(--s-4) 0;
+  padding: 0.25rem 0 0.25rem var(--s-3);
+}
+.p27:not([data-page^="galerie"]) .ac-art blockquote p {
+  margin: 0;
+}
+.p27:not([data-page^="galerie"]) .ac-ess {
+  padding: var(--s-3);
+  background: var(--color-terracotta-soft);
+}
+.p27:not([data-page^="galerie"]) .ac-ess h2 {
+  color: var(--color-terracotta-deep);
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.p27:not([data-page^="galerie"]) .ac-ess p {
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.p27:not([data-page^="galerie"]) figure.ac-ess {
+  margin: var(--s-4) 0 0;
+}
+.p27:not([data-page^="galerie"]) .ac-ess blockquote {
+  margin: 0;
+}
+.p27:not([data-page^="galerie"]) .ac-ess figcaption {
+  margin-top: 0.75rem;
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+/* Colonne latérale : suit la lecture à l'ordinateur, liens de 44 px */
+@media (min-width: 900px) {
+  .p27:not([data-page^="galerie"]) .ac-corps--lat .ac-aside {
+    position: sticky;
+    top: calc(var(--header-total-h, 4.5rem) + 1rem);
+  }
+}
+.p27:not([data-page^="galerie"]) .ac-boite b,
+.p27:not([data-page^="galerie"]) .ac-som b {
+  color: var(--color-terracotta-deep);
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.p27:not([data-page^="galerie"]) .ac-som {
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+}
+.p27:not([data-page^="galerie"]) .ac-som ol {
+  list-style: decimal;
+  font-weight: 600;
+}
+.p27:not([data-page^="galerie"]) .ac-boite ul {
+  padding-left: 0;
+  list-style: none;
+}
+.p27:not([data-page^="galerie"]) .ac-som li::marker {
+  color: var(--color-terracotta);
+  font-weight: 800;
+}
+.p27:not([data-page^="galerie"]) .ac-som a,
+.p27:not([data-page^="galerie"]) .ac-boite li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  line-height: 1.35;
+}
+
+/* Dernier écran : la micro-ligne passe sous le bouton et les liens */
+.p27:not([data-page^="galerie"]) #appel-final .ac-act .p27-micro {
+  order: 9;
+  flex-basis: 100%;
+  margin: 0;
 }

@@ -135,6 +135,9 @@ export type EmailJobName =
   // de l'entreprise (P-12, étapes 3 et 4).
   | "qualiopi-presence-confirmation"
   | "qualiopi-presence-entreprise"
+  // L5d — « la session a changé », préparé par le bouton « Prévenir les inscrits ».
+  | "session-changement-stagiaire"
+  | "session-changement-entreprise"
   | "qualiopi-attestation-disponible"
   | "qualiopi-relance-impayee"
   | "qualiopi-portail-acces"
@@ -239,6 +242,18 @@ export type EmailJobName =
   | "garde-collaborateur-annulee"
   | "garde-client-temoin"
   | "garde-client-message"
+  // Règle « appel réel » (lot S3) : émis par `equipe/demandes/emetteurs-appel.ts` ; aucun repli sûr (charge `v: 1` exigée).
+  | "demande-appel-offre"
+  | "demande-appel-rappel-offre"
+  | "demande-appel-coordonnees"
+  | "demande-appel-rappeler"
+  | "demande-appel-delai-fini"
+  | "demande-appel-reservee"
+  | "demande-appel-reponse"
+  | "demande-appel-attribuee"
+  | "demande-appel-question-declaration"
+  | "demande-appel-decision-declaration"
+  | "demande-appel-client-essai"
   | "entreprise-demande-page-relance"
   // Pages collaborateurs, B3a1 : livré au worker AVANT son émetteur (B3a2).
   | "apporteur-page-invitation"
@@ -268,6 +283,9 @@ export type EmailJobName =
   | "apporteur-avenant-propose"
   | "apporteur-avenant-relance"
   | "apporteur-avenant-enregistre"
+  | "apporteur-avenant-appel-enregistre"
+  // Examen d'appel « non retenu » : nom propre, SANS `gabaritRepli` (un worker plus ancien ne rend jamais le texte générique).
+  | "apporteur-examen-appel-non-retenu"
   // Lot L4 2026-08-14 — information RGPD au stock de candidatures avant
   // intégration au vivier (lien d'opposition, fenêtre de 30 jours).
   | "vivier-information"
@@ -290,6 +308,8 @@ export type EmailJobName =
   // Questionnaire de cadrage EN LIGNE (2026-10-01) — e-mail INTERNE : un client
   // a envoyé ses réponses. Aucune réponse dans le message, un lien vers la console.
   | "questionnaire-reponses-recues"
+  // L5c, temps 1 — accusé au CLIENT de ses réponses de cadrage, enfilé par l'action de la page publique.
+  | "questionnaire-cadrage-recu"
   // Devis signé par le client (2026-11-04) — e-mail INTERNE (numéro + lien console, aucune donnée
   // personnelle), enfilé après la signature par lien (`notification-interne-devis.ts`).
   | "devis-signe-a-contresigner"
@@ -575,9 +595,17 @@ export interface SiteRouteGscJobData {
  */
 export const EQUIPE_TEXTES_QUEUE_NAME = "equipe-textes";
 
-export interface EquipeTextesJobData {
+export interface EquipeTextesTacheClassique {
   readonly tache: string;
   readonly ameliorationId: string;
   /** Tâches `examiner` / `reprendre` : l'examen à traiter (l'émetteur pose aussi `ameliorationId` à la même valeur). */
   readonly examenId?: string;
 }
+
+/** Fiche locale par département : le code seul (aucun nom, aucune personne). Pas d'`ameliorationId`. */
+export interface EquipeTextesFicheDepartement {
+  readonly tache: "fiche_departement";
+  readonly codeDepartement: string;
+}
+
+export type EquipeTextesJobData = EquipeTextesTacheClassique | EquipeTextesFicheDepartement;

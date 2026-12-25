@@ -1,0 +1,111 @@
+{
+  "id": "PI-33",
+  "requete_principale": "emprunt du matériel de chantier",
+  "titre_question": "Comment suivre l'emprunt du matériel de chantier avec l'IA ?",
+  "meta_description": "Suivre l'emprunt du matériel de chantier avec l'IA : qui l'a pris, où il est, quel entretien approche. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut suivre l'emprunt du matériel de chantier : qui a pris quoi, depuis quand, et quel entretien est à prévoir. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous confirmez les retours douteux et les entretiens réalisés.",
+  "definition": "L'emprunt du matériel de chantier est la sortie d'un outil ou d'un véhicule pour un chantier, notée avec le nom de l'équipe, la date et le retour au dépôt.",
+  "intertitres": {
+    "gain": "Chercher au bon endroit avant de louer",
+    "demonstration": "Quatre équipements, un seul noté disponible",
+    "situation": "La carotteuse était dans une camionnette",
+    "moyen": "De la sortie notée au rappel",
+    "conditions": "Ce qu'une liste ne localise pas",
+    "validation": "Qui confirme un retour ?",
+    "questions": "Vos questions sur le dépôt et les sorties"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les sorties, les retours et les dates saisies, signale ce qui manque et prépare un rappel avant chaque échéance.",
+  "demonstration": {
+    "entree": [
+      "Lundi 5 avril 2027.",
+      "Carotteuse : prise par l'équipe de Marc le 30 mars, retour prévu le 31 mars, non noté.",
+      "Perforateur : rendu au dépôt le 2 avril.",
+      "Fourgon 2 : confié à l'équipe de Lina tout le mois, révision le 9 avril.",
+      "Nacelle : au dépôt, entretien prévu le 1er avril, non confirmé."
+    ],
+    "traitement": [
+      "Entretien dépassé sans confirmation : « En retard ».",
+      "Retour dépassé et non noté : « Retour à confirmer ».",
+      "Échéance sous sept jours : « À prévoir » ; sinon, au dépôt : « Disponible »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : le matériel au matin du 5 avril",
+      "colonnes": ["Matériel", "Dernier lieu noté", "Date", "État"],
+      "lignes": [
+        ["Nacelle", "Dépôt", "Entretien : 1er avril", "En retard"],
+        ["Carotteuse", "Équipe de Marc", "Sortie : 30 mars", "Retour à confirmer"],
+        ["Fourgon 2", "Équipe de Lina", "Révision : 9 avril", "À prévoir"],
+        ["Perforateur", "Dépôt", "Retour : 2 avril", "Disponible"]
+      ]
+    },
+    "lecture": "Avant de louer une carotteuse, vous appelez l'équipe de Marc. L'entretien de la nacelle est dépassé de quatre jours : vous la laissez au dépôt jusqu'à confirmation."
+  },
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "prerequis": [
+    "Un inventaire du matériel et des véhicules, même incomplet.",
+    "Une personne désignée par équipe pour noter sorties et retours.",
+    "Les dates d'entretien connues, reprises de vos carnets ou factures."
+  ],
+  "limites": [
+    "Un outil prêté de la main à la main, sans note, reste affiché au mauvais endroit.",
+    "La liste indique le dernier lieu déclaré ; elle ne localise pas un objet perdu ou volé."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il poser des balises sur les outils ?",
+      "reponse": "Les balises ne sont pas nécessaires pour commencer : une sortie et un retour notés sur téléphone donnent déjà le dernier lieu connu. Vous pourrez les envisager plus tard, pour quelques équipements coûteux qui circulent beaucoup, après avoir vu ce que la simple note ne règle pas."
+    },
+    {
+      "question": "Comment noter une sortie sans ralentir le départ ?",
+      "reponse": "Une sortie se note en choisissant l'outil et l'équipe sur un téléphone, ou en scannant une étiquette collée dessus si vous en posez. Prévoyez le geste au dépôt, au moment du chargement. Essayez d'abord avec les quelques équipements que vous cherchez le plus souvent."
+    },
+    {
+      "question": "Que devient un outil cassé dans la liste ?",
+      "reponse": "Un outil cassé est marqué hors service par la personne qui le signale, avec une courte note et la date. Il ne figure plus parmi les équipements disponibles. Vous choisissez ensuite de le réparer, de le remplacer ou d'en louer un, avec l'information sous les yeux."
+    },
+    {
+      "question": "Peut-on réserver un équipement pour un chantier à venir ?",
+      "reponse": "Une réservation peut être ajoutée à la liste, avec le chantier, le jour et l'équipe qui en a besoin. Deux demandes sur le même outil sont alors signalées avant le départ. Vous arbitrez la priorité, ou vous prévoyez une location à temps."
+    },
+    {
+      "question": "Par où commencer l'inventaire du dépôt ?",
+      "reponse": "L'inventaire peut commencer par les équipements chers, partagés ou souvent cherchés : carotteuse, nacelle, fourgons, groupes électrogènes. Des photos et une ligne par objet suffisent au départ. Les petits consommables peuvent rester hors de la liste, pour qu'elle reste courte et réellement tenue."
+    }
+  ],
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : nacelle en retard, mise en couleur, carotteuse à confirmer, fourgon à prévoir.",
+    "legende": "Données fictives : un entretien dépassé ressort avant le départ des équipes.",
+    "lignes": [
+      ["Nacelle", "En retard"],
+      ["Carotteuse", "Retour à confirmer"],
+      ["Fourgon 2", "À prévoir"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Sachez qui a pris le matériel et quel entretien approche",
+    "resume_court": "Matériel et véhicules sont listés avec leur dernier lieu noté, l'équipe qui les utilise et les prochaines échéances saisies.",
+    "ce_que_ca_change": "Avant de louer ou de racheter un outil, vous voyez qui l'a pris en dernier. Les entretiens proches apparaissent assez tôt pour les caler entre deux chantiers.",
+    "ligne_des_comptes": "Charges externes",
+    "situation_depart": "La carotteuse est introuvable. On en loue une pour la journée. Vendredi, celle de l'entreprise réapparaît dans la camionnette d'une autre équipe. C'est la troisième location de l'année pour un outil déjà acheté, faute de savoir qui l'avait.",
+    "moyen": "Chaque équipement a sa fiche : dernier lieu, équipe, dates de sortie, de retour et d'entretien. Les sorties et retours notés sur téléphone alimentent la liste commune ; avant chaque échéance saisie, un rappel est préparé pour la personne désignée.",
+    "etapes": [
+      "Vous inventoriez matériel et véhicules",
+      "La liste est réglée avec vous",
+      "Les équipes notent sorties et retours",
+      "Vous traitez les retards et les rappels à venir"
+    ],
+    "validation_humaine": "Vous confirmez les retours douteux et les entretiens réalisés.",
+    "formation_associee": "Votre équipe apprend à noter une sortie, un retour et un entretien."
+  },
+  "a_verifier_droit": null
+}

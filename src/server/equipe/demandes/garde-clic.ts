@@ -10,7 +10,7 @@
  *    le premier). La date de réception reste sur la présentation (`recueAt`) pour le rang et pour l'exception du
  *    rendez-vous pris entre réception et acceptation ; elle ne raccourcit JAMAIS la réservation ;
  *  · l'acceptation vaut ÉCHANGE (avenant [X].3, verdict G1) : aucun geste de suivi « joint » n'est écrit (ce serait un
- *    compte rendu que l'avenant écarte), et la réservation née d'ici ne peut être ni démentie ni constatée au titre de
+ *    compte rendu que l'avenant écarte), et la réservation née d'ici (et non une présentation déjà déclarée, simplement liée) ne peut être ni démentie ni constatée au titre de
  *    3.7 (`offre-acceptee.ts`, lu depuis la demande liée) ;
  *  · concurrence acceptation / caducité : même ligne, deux écritures conditionnelles opposées
  *    (`gardeJusquAt > / <= maintenant`), Postgres n'en laisse passer qu'une ; la présentation n'est créée que si
@@ -21,6 +21,13 @@
  *    nom ou sans e-mail n'empêche rien. Seule une autre occupation survenue entre-temps refuse, avec un message vrai, et
  *    rien n'est écrit : jamais un « réservée » affiché sans réservation.
  *
+ * Pannes de lecture : la lecture de la fiche de l'apporteur (SIREN) se fait dans la transaction ; une erreur de base
+ * à cet endroit annule l'acceptation (refus générique `MESSAGE_REFUS`, rien n'est écrit). C'est distinct de la panne du
+ * calcul « même entreprise » (`estEntrepriseDeLApporteur`), qui laisse passer et prévient l'équipe.
+ *
+ * Une présentation déjà déclarée par l'apporteur avant l'acceptation et liée ici telle quelle n'est PAS « née d'une
+ * acceptation » : `offre-acceptee.ts` la distingue par sa date de création et elle reste démentissable.
+ *
  * Aucun e-mail ni aucune vérification auprès du client. Les coordonnées du client ne sortent ni dans un journal ni dans
  * un message.
  *
@@ -28,10 +35,23 @@
  * Une offre DÉJÀ posée reste ouverte jusqu'à son heure limite et le clic reste accepté : la Société ne retire pas une
  * offre avant son délai, et l'offre ne devient jamais caduque parce que le clic aurait été refusé.
  */
-import { enregistrerEtablissement } from "@/features/apporteurs-reseau/etablissement-presentation";
+import {
+  enregistrerEtablissement,
+  lireEtablissements,
+  memePerimetre,
+  siretNet,
+} from "@/features/apporteurs-reseau/etablissement-presentation";
 import { lireAvenantEnregistre } from "@/features/apporteurs-reseau/avenant/depot";
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
-import { finReservation, regleDe } from "@/features/apporteurs-reseau/regle-attribution";
+import { reservationSuffitActive } from "@/features/apporteurs-reseau/interrupteur-reservation-suffit";
+import { estEntrepriseDeLApporteur } from "@/features/apporteurs-reseau/presentations";
+import {
+  finReservation,
+  presentationOccupe,
+  regleDe,
+  versReservationProvisoire,
+} from "@/features/apporteurs-reseau/regle-attribution";
+import { lireReservations } from "@/features/apporteurs-reseau/reservation-presentation";
 import {
   OPTIONS_SERIALIZABLE,
   avecRelanceSerialisation,
@@ -41,19 +61,21 @@ import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 import { ISSUE_ACCEPTEE, REGIME_GARDE } from "./garde-repository";
+import {
+  MESSAGE_APRES_HEURE,
+  MESSAGE_DEJA,
+  MESSAGE_NON_RESERVABLE,
+  MESSAGE_REFUS,
+  RAISONS_REFUS,
+  type Raison,
+} from "./garde-messages";
 import { occupeeParUnAutre } from "./garde-occupation";
 
 export const ISSUES_CLIC = [ISSUE_ACCEPTEE] as const;
 export type IssueClic = (typeof ISSUES_CLIC)[number];
 
-export const MESSAGE_APRES_HEURE =
-  "L'offre est terminée : Axion-IA.com s'occupe de cette demande. Une question ? Répondez à l'e-mail reçu.";
-export const MESSAGE_DEJA = "Vous avez déjà pris cette demande.";
-export const MESSAGE_REFUS = "Cette réponse n'a pas pu être enregistrée.";
-export const MESSAGE_NON_RESERVABLE =
-  "Cette demande ne peut pas être prise ici : Axion-IA.com s'en occupe.";
-
-type Raison = "apres_heure" | "refus" | "indisponible" | "non_reservable";
+export { MESSAGE_APRES_HEURE, MESSAGE_DEJA, MESSAGE_NON_RESERVABLE, MESSAGE_REFUS, RAISONS_REFUS };
+export type { Raison };
 
 export type ResultatClicGarde =
   | { ok: true; deja: false }
@@ -199,13 +221,44 @@ async function reserver(
   // MÊME verrou que `creerPresentation`, `prendreEnCharge` et l'affectation forcée, en première requête.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
 
+  // Lu sous le verrou, dans la transaction : la fiche de l'apporteur ne peut pas changer entre la lecture et l'écriture.
+  const moi = await tx.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { siren: true, signatureApporteur: true },
+  });
+  // Même entreprise que celle de l'apporteur : non réservable (message neutre existant), transaction annulée.
+  // Deux valeurs vides ne sont jamais égales (`sirenNormalise`). Rien au-delà du même SIREN.
+  if (estEntrepriseDeLApporteur({ siren: moi?.siren ?? null }, siren)) return false;
+
   const siennes = await tx.presentationEntreprise.findMany({
     where: { apporteurId, siren, statut: { in: ["reservee", "confirmee"] } },
-    select: { id: true },
+    select: { id: true, statut: true, protegeeJusquAt: true, recueAt: true },
   });
   if (siennes.length > 0) {
-    // Déjà réservée ou suivie par cet apporteur : aucune seconde présentation, la réservation existe.
-    return true;
+    // Une présentation existante ne suffit que si elle porte sur le MÊME périmètre ET occupe encore à cet instant.
+    const ids = siennes.map((p) => p.id);
+    const perimetre = { siret: siretNet(d.siret), entreprise: false, exclus: [] };
+    const etabs = await lireEtablissements(ids, tx);
+    const reservations = await lireReservations(ids, tx);
+    const vivante = siennes.find(
+      (p) =>
+        memePerimetre(perimetre, etabs.get(p.id)!) &&
+        presentationOccupe(
+          p,
+          maintenant,
+          versReservationProvisoire(p.recueAt, reservations.get(p.id)),
+        ),
+    );
+    if (vivante) {
+      // Liée telle quelle : ses dates ne bougent pas.
+      await tx.teamMemberDemande.updateMany({
+        where: { id: d.id, apporteurId, presentationId: null },
+        data: { presentationId: vivante.id },
+      });
+      return true;
+    }
+    // Sinon (autre établissement, réservation échue) : chemin normal d'une nouvelle présentation. Aucune contrainte
+    // unique ne porte sur (apporteur, SIREN) : seul `codeReservation` est unique, et il n'est pas posé ici.
   }
 
   // Le conflit avec une autre personne est tranché à la réception (`poserGarde`). Si une autre occupation est apparue
@@ -240,19 +293,16 @@ async function reserver(
   });
   if (d.siret) await enregistrerEtablissement(c.id, d.siret, false, tx);
 
-  const signature = (
-    await tx.apporteurReseau.findUnique({
-      where: { id: apporteurId },
-      select: { signatureApporteur: true },
-    })
-  )?.signatureApporteur;
+  const signature = moi?.signatureApporteur;
   const avenant = await lireAvenantEnregistre(apporteurId).catch(() => null);
-  const regle = regleDe(signature, validationParRendezVousActive(), avenant, maintenant);
-  if (regle === "rendez_vous") {
+  const regle = regleDe(signature, validationParRendezVousActive(), avenant, maintenant, {
+    reservationSuffit: reservationSuffitActive(),
+  });
+  if (regle === "rendez_vous" || regle === "reservation") {
     await tx.presentationReservation.create({
       data: {
         presentationId: c.id,
-        regle: "rendez_vous",
+        regle,
         // Avenant [X].4 : la réservation court depuis l'ACCEPTATION, pas depuis la réception.
         reserveeJusquAt: finReservation(maintenant),
       },

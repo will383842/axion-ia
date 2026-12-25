@@ -19,6 +19,8 @@
  */
 
 import "server-only";
+
+import { emettreSansContexte } from "@/lib/observability/emettre-sans-contexte";
 import { assurerCodeReservation } from "./code-reservation-base";
 import { lienReservationActif } from "./interrupteur-lien-reservation";
 import { MESSAGE_VAUT_ECHANGE, presentationNeeDUneAcceptation } from "./offre-acceptee";
@@ -32,7 +34,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { normaliserTelephone } from "@/lib/telephone";
+import { recouperApporteur } from "@/server/equipe/demandes/recoupement-apporteur";
 import type { Prisma, StatutPresentation } from "../../../prisma/generated/client";
 import {
   apresDateCroissante,
@@ -66,6 +68,7 @@ import {
   versReservationProvisoire,
 } from "./regle-attribution";
 import { finDeProtection } from "./regles";
+import type { FiltrePresentations } from "./filtre-siren";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
 import { finReservation, optionsFenetre, regleDe, type FenetrePage } from "./regle-attribution";
@@ -88,8 +91,21 @@ import {
 } from "./declaration-champs";
 import { annoncerRefus } from "./refus-annonce";
 import { annoncerAttribution } from "./attribution-annonce";
-import { mettreEnAttente } from "./file-attente";
-import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
+import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
+import {
+  apresClotureAutreDeclaration,
+  ClotureAppelPerdue,
+  cloreDemandesPourAutreDeclaration,
+  MESSAGE_CLOTURE_PERDUE,
+  estDuTitulaire,
+  lireDemandesAppelOuvertes,
+  MESSAGE_DEMANDE_EN_COURS,
+} from "./cloture-autre-declaration";
+import {
+  perimetreOccupeParPresentation,
+  priseEnChargeSocieteOccupe,
+  type DbSociete,
+} from "./occupation";
 
 // Déplacés dans `reponse-presentation.ts` (module sans `server-only`, atteint par le worker).
 export {
@@ -119,7 +135,12 @@ import {
 
 // ── Signalements avant de répondre ───────────────────────────────────────
 
-export { devisSigneNonFacture, lireSignalements, nomComplet } from "./signalements-presentation";
+export {
+  devisSigneNonFacture,
+  lireSignalements,
+  nomComplet,
+  signalementDejaConnue,
+} from "./signalements-presentation";
 export type { Signalement } from "./signalements-presentation";
 import { nomComplet, type Signalement } from "./signalements-presentation";
 
@@ -137,6 +158,25 @@ function suffixePosterieur(d: Date | undefined): string {
   return ` — postérieur à la transmission du ${jj} : inopposable (avenant Demandes reçues par votre page)`;
 }
 
+/** « Demande reçue le 12 décembre 2026 à 9 h 30 », heure de Paris. */
+export function demandeRecueLe(d: Date): string {
+  const o: Record<string, string> = {};
+  for (const p of new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(d))
+    o[p.type] = p.value;
+  const heure = `${Number(o["hour"])} h${o["minute"] === "00" ? "" : ` ${o["minute"]}`}`;
+  return `Demande reçue le ${dateCourte(d)} à ${heure}`;
+}
+
+/** Réception `appel_v4` : l'élément est postérieur, l'équipe juge (jamais « déjà connue » d'office). */
+function suffixeReception(d: Date): string {
+  return ` — postérieur à la demande, à juger. ${demandeRecueLe(d)}`;
+}
+
 export function libelleSignalement(s: Signalement): string {
   switch (s.type) {
     case "deja_presentee":
@@ -144,11 +184,18 @@ export function libelleSignalement(s: Signalement): string {
         ? `Déjà présentée par ${s.apporteur} (en attente de réponse)`
         : `Déjà présentée par ${s.apporteur}, protégée${s.jusquAu ? ` jusqu'au ${dateCourte(s.jusquAu)}` : ""}`;
     case "facture_recente":
+      if (s.demandeRecueLe)
+        return `${s.nombre} facture(s) émise(s)${suffixeReception(s.demandeRecueLe)}`;
       return `Déjà cliente : ${s.nombre} facture(s) ces 24 derniers mois${suffixePosterieur(s.posterieureA)}`;
     case "devis_recent":
+      if (s.demandeRecueLe) return `${s.nombre} devis émis${suffixeReception(s.demandeRecueLe)}`;
       return `${s.nombre} devis émis ces 6 derniers mois${suffixePosterieur(s.posterieurA)}`;
     case "devis_signe_non_facture":
+      if (s.demandeRecueLe)
+        return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)${suffixeReception(s.demandeRecueLe)}`;
       return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)`;
+    case "deja_cliente":
+      return "Déjà cliente : à examiner avant de valider";
   }
 }
 
@@ -245,13 +292,22 @@ async function avenantEnregistreDe(apporteurId: string): Promise<unknown> {
 
 /** Pourquoi une déclaration est refusée avant d'être écrite (les messages s'adressent à l'apporteur). */
 export type MotifRefusApporteur =
-  "doublon" | "date_nouveau_contact" | "apres_terme" | "coordonnees_apporteur";
+  "doublon" | "date_nouveau_contact" | "apres_terme" | "coordonnees_apporteur" | "demande_en_cours";
 
 export const MESSAGE_DOUBLON_CONSOLE =
   "Cet apporteur a déjà présenté cette entreprise : elle est encore en cours.";
 export const MESSAGE_DATE_NOUVEAU_CONTACT = "Indiquez la date du nouveau contact.";
+/** Console : l'équipe sait lequel des deux refus s'est produit (l'apporteur, lui, ne reçoit que le message neutre). */
+export const MESSAGE_EQUIPE_COORDONNEES_APPORTEUR =
+  "Refusée : l'e-mail ou le téléphone de la personne est celui de l'apporteur lui-même.";
+export const MESSAGE_EQUIPE_ENTREPRISE_APPORTEUR =
+  "Refusée : cette entreprise est celle de l'apporteur (SIREN de sa fiche, ou un autre de ses établissements).";
+/**
+ * Refus NEUTRE (coordonnées de l'apporteur ou entreprise de l'apporteur) : il ne dit pas lequel des deux, et il
+ * n'invite pas à retaper : il renvoie vers Axion-IA.com (recette lot 2, D6).
+ */
 export const MESSAGE_COORDONNEES_APPORTEUR =
-  "Indiquez les coordonnées de la personne de l'entreprise.";
+  "Nous ne pouvons pas enregistrer cette déclaration telle quelle. Inutile de la retaper : écrivez-nous à contact@axion-ia.com (Axion-IA.com), nous la regarderons avec vous.";
 
 const FORMAT_JOUR = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
@@ -283,14 +339,59 @@ export function estCoordonneeDeLApporteur(
   apporteur: { emailHash: string | null; telephone: string | null },
 ): boolean {
   // Par empreinte (HMAC normalisé, comme l'index de recherche) : pas de déchiffrement de l'e-mail.
-  const miens = hashEmailForLookup(s.personneEmail);
-  if (miens && apporteur.emailHash && miens === apporteur.emailHash) return true;
-  const tel = (v: string | null | undefined) => {
-    const t = (v ?? "").trim();
-    return t ? normaliserTelephone(t) : "";
-  };
-  const sienT = tel(decryptPii(apporteur.telephone));
-  return !!sienT && sienT === tel(s.personneTelephone);
+  return (
+    recouperApporteur({
+      apporteur: {
+        emailHash: apporteur.emailHash,
+        telephone: decryptPii(apporteur.telephone),
+        siren: null,
+      },
+      presentee: {
+        emailHash: hashEmailForLookup(s.personneEmail),
+        telephone: s.personneTelephone,
+        siren: null,
+      },
+    }).certain.length > 0
+  );
+}
+
+/**
+ * Même SIREN que l'entreprise de l'apporteur (SIREN lu côté serveur sur sa fiche, jamais dans le formulaire).
+ * Le refus est un cas attendu, pas une panne : trace interne de niveau info, code seul, aucun numéro,
+ * aucune donnée de personne, et jamais une erreur Sentry. La décision est calculée hors de toute trace :
+ * une panne de la trace ne lève jamais le refus. La trace est émise dans un scope isolé qui retire la
+ * requête et l'utilisateur de l'événement (saisie de rattrapage de la console comprise).
+ *
+ * Choix assumé, ouvert en cas de panne : si le calcul du recoupement lui-même lève, la déclaration PASSE
+ * (rien n'est refusé sur une panne) et l'erreur est remontée à l'équipe (captureException, sans donnée de
+ * personne). Figé par un test : il rougit si ce `return false` devient `return true`.
+ */
+export function estEntrepriseDeLApporteur(
+  apporteur: { siren: string | null },
+  siret: string,
+): boolean {
+  let refus = false;
+  try {
+    const r = recouperApporteur({
+      apporteur: { emailHash: null, telephone: null, siren: apporteur.siren },
+      presentee: { emailHash: null, telephone: null, siren: siret },
+    });
+    refus = r.certain.includes("meme-siren");
+  } catch (e) {
+    emettreSansContexte((sentry) =>
+      sentry.captureException(e, { tags: { coherence_demande: "panne-recoupement" } }),
+    );
+    return false;
+  }
+  if (refus) {
+    emettreSansContexte((sentry) =>
+      sentry.captureMessage("coherence meme-siren", {
+        level: "info",
+        tags: { coherence_demande: "meme-siren" },
+      }),
+    );
+  }
+  return refus;
 }
 
 /**
@@ -355,7 +456,7 @@ async function refusSousVerrou(e: {
 
 export async function creerPresentation(
   s: SaisiePresentation,
-  maintenant: Date = new Date(),
+  maintenantImpose?: Date,
   options: { refuserSiFerme?: boolean; fenetrePage?: FenetrePage | null } = {},
 ): Promise<
   | {
@@ -366,8 +467,16 @@ export async function creerPresentation(
       /** Entreprise déjà prise en charge par la Société : la déclaration est en file, ou la file est pleine. */
       attente?: "en_attente" | "file_complete";
     }
-  | { ok: false; message: string; etatRegistre?: EtatRegistre; refus?: MotifRefusApporteur }
+  | {
+      ok: false;
+      message: string;
+      /** Console seulement : le motif précis d'un refus neutre (jamais rendu à l'apporteur ni à l'entreprise). */
+      messageEquipe?: string;
+      etatRegistre?: EtatRegistre;
+      refus?: MotifRefusApporteur;
+    }
 > {
+  const maintenant = maintenantImpose ?? new Date();
   const siret = s.siret.replace(/\s+/g, "");
   if (!siretValide(siret))
     return { ok: false, message: "Numéro SIRET invalide : vérifiez les 14 chiffres." };
@@ -382,7 +491,13 @@ export async function creerPresentation(
   const recueAt = maintenant;
   const apporteur = await prisma.apporteurReseau.findUnique({
     where: { id: s.apporteurId },
-    select: { statut: true, signatureApporteur: true, emailHash: true, telephone: true },
+    select: {
+      statut: true,
+      signatureApporteur: true,
+      emailHash: true,
+      telephone: true,
+      siren: true,
+    },
   });
   if (!apporteur || apporteur.statut !== "signe") {
     return { ok: false, message: "Choisissez un apporteur dont le contrat est signé." };
@@ -397,7 +512,22 @@ export async function creerPresentation(
   // Anti-abus (2026-12) : on ne présente pas l'apporteur lui-même. E-mail (minuscules) ou téléphone
   // (forme normalisée) de la personne identiques à ceux de l'apporteur : refus, avant toute écriture.
   if (estCoordonneeDeLApporteur(s, apporteur)) {
-    return { ok: false, message: MESSAGE_COORDONNEES_APPORTEUR, refus: "coordonnees_apporteur" };
+    return {
+      ok: false,
+      message: MESSAGE_COORDONNEES_APPORTEUR,
+      messageEquipe: MESSAGE_EQUIPE_COORDONNEES_APPORTEUR,
+      refus: "coordonnees_apporteur",
+    };
+  }
+  // Même sortie, même message neutre : l'entreprise présentée est celle de l'apporteur (SIREN de sa fiche,
+  // SIRET d'un autre établissement compris). Avant toute écriture et toute lecture du registre.
+  if (estEntrepriseDeLApporteur(apporteur, siret)) {
+    return {
+      ok: false,
+      message: MESSAGE_COORDONNEES_APPORTEUR,
+      messageEquipe: MESSAGE_EQUIPE_ENTREPRISE_APPORTEUR,
+      refus: "coordonnees_apporteur",
+    };
   }
   // Une seule lecture du registre public par création (plan T2) : nom si champ vide, ville, état.
   let nomRegistre = "";
@@ -451,6 +581,9 @@ export async function creerPresentation(
       // pris à la première requête, avant l'attente du verrou) ; P2034 est rejoué. Art. 3.5 : une prise
       // en charge de la Société ne refuse plus la saisie, la file d'attente la prend.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
+      // Heure du jugement des demandes d'appel (offres et options échues ou non) : prise ICI, dans la fonction relancée,
+      // jamais avant la transaction (un rejeu après conflit juge à l'heure du rejeu). Heure imposée (tests) : gardée.
+      const jugeAt = maintenantImpose ?? new Date();
       // Contrôles de l'apporteur lui-même, SOUS le verrou : deux envois simultanés de la même
       // déclaration sont départagés par la sérialisation (Serializable + verrou) : celui qui lit un état
       // périmé échoue en P2034 et est REJOUÉ, et voit alors le premier. Ce n'est pas le verrou seul qui
@@ -462,9 +595,19 @@ export async function creerPresentation(
         moi,
         dateEchange: s.dateEchange,
         suitRegleRendezVous: regle !== null,
-        maintenant,
+        maintenant: jugeAt,
       });
       if (refus) return { refus: refus.refus, motif: refus.motif };
+      // Régime « appel_v4 » : une proposition ou une option ouverte sur le périmètre refuse son TITULAIRE (il est renvoyé
+      // à sa demande). Un AUTRE apporteur déclare normalement ; si sa déclaration réserve l'entreprise, la demande du
+      // titulaire est close plus bas, dans cette transaction et sous ce verrou. On ne nomme personne.
+      const demandesAppel = await lireDemandesAppelOuvertes(tx, {
+        siren,
+        siret: moi.entreprise ? null : siret,
+        maintenant: jugeAt,
+      });
+      if (demandesAppel.some((d) => d.bloquante && estDuTitulaire(d, s.apporteurId)))
+        return { refus: MESSAGE_DEMANDE_EN_COURS, motif: "demande_en_cours" };
       // Art. 3.5 : une entreprise prise en charge par la Société, À LA DATE DE RÉCEPTION, met
       // l'apporteur en file d'attente. La déclaration naît écartée (`deja_connue`) et en file : elle
       // ne réserve rien, ne peut être payée par aucun chemin (commissions, confirmation tacite,
@@ -507,19 +650,53 @@ export async function creerPresentation(
       // table absente) : la transaction s'annule et la création échoue, jamais de repli silencieux
       // vers l'ancienne règle.
       if (regle !== null) await enregistrerReservation(c.id, finReservation(recueAt), tx, regle);
-      return c;
+      // `appel_v4` : la déclaration d'un autre RÉSERVE-t-elle l'entreprise ? Oui si aucune présentation d'un autre
+      // apporteur ne retient le périmètre à la réception et si aucun premier rang de file d'attente d'un autre n'a ses
+      // quinze jours. Alors les demandes ouvertes d'un autre titulaire sont closes, dans cette transaction.
+      const aClore = demandesAppel.filter((d) => !estDuTitulaire(d, s.apporteurId));
+      if (aClore.length === 0) return c;
+      const perimetre = { siren, siret, entreprise: entiere };
+      const reserve =
+        !(await perimetreOccupeParPresentation(
+          tx as unknown as Parameters<typeof perimetreOccupeParPresentation>[0],
+          perimetre,
+          jugeAt,
+          {
+            saufApporteurId: s.apporteurId,
+          },
+        )) &&
+        !(await fenetreOuverteParUnAutre(
+          { siren, apporteurId: s.apporteurId },
+          moi,
+          jugeAt,
+          tx as never,
+        ));
+      if (!reserve) return c;
+      const closes = await cloreDemandesPourAutreDeclaration(tx, {
+        ouvertes: aClore,
+        apporteurId: s.apporteurId,
+        recueAt,
+      });
+      return { ...c, closes };
     }, OPTIONS_SERIALIZABLE),
   ).catch((e: unknown) => {
     if (e instanceof ConflitSerialisationError) return "conflit" as const;
+    // Une clôture d'une autre demande n'a pas pris : la transaction est annulée, rien n'est écrit.
+    if (e instanceof ClotureAppelPerdue) return "cloture_perdue" as const;
     throw e;
   });
   if (cree === "conflit") return { ok: false, message: MESSAGE_CONFLIT_SERIALISATION };
+  if (cree === "cloture_perdue") return { ok: false, message: MESSAGE_CLOTURE_PERDUE };
   if ("motif" in cree) {
     const r = cree as unknown as { refus: string; motif: MotifRefusApporteur };
     return { ok: false, message: r.refus, refus: r.motif };
   }
   // Ne lève jamais : la présentation est déjà écrite.
   await enregistrerConstat(cree.id, constat, maintenant);
+  // `appel_v4` : demandes d'autres titulaires closes par cette déclaration. Trace après la transaction, jamais
+  // bloquante ; l'espace du titulaire dit « Cette demande n'est plus disponible. », sans nom ni cause.
+  if ("closes" in cree && cree.closes && cree.closes.length > 0)
+    await apresClotureAutreDeclaration(cree.closes);
   // Lien de réservation personnel : code posé APRÈS la création, hors transaction et hors verrou (aucune règle de
   // déclaration n'en dépend). Éteint : rien. Colonne absente ou toute erreur : la déclaration reste créée.
   if (lienReservationActif() && !("attente" in cree && cree.attente)) {
@@ -602,6 +779,11 @@ function filtreOnglet(onglet: OngletPresentations) {
   }
 }
 
+/** CRM5 : ajoute le SIREN à un filtre d'onglet ; sans SIREN, le filtre est rendu tel quel. */
+function avecSiren(where: Prisma.PresentationEntrepriseWhereInput, siren: string | undefined) {
+  return siren ? { AND: [where, { siren }] } : where;
+}
+
 /**
  * Une page de présentations (IMP-20a) : curseur sur `(recueAt, id)`, au plus 100 lignes, et la page dit
  * s'il y a une suite. Fin du plafond silencieux de 300 lignes.
@@ -610,6 +792,7 @@ function filtreOnglet(onglet: OngletPresentations) {
 export async function lirePresentationsPage(
   onglet: OngletPresentations,
   requete: RequetePage,
+  filtreDemande?: FiltrePresentations,
 ): Promise<PageCurseur<PresentationVue>> {
   const croissant = onglet === "a-traiter";
   const apres = croissant
@@ -617,7 +800,15 @@ export async function lirePresentationsPage(
     : apresDateDecroissante("recueAt", requete.apres);
   const filtre = filtreOnglet(onglet);
   const lues = await prisma.presentationEntreprise.findMany({
-    where: apres ? { AND: [filtre, { OR: apres }] } : filtre,
+    where: apres
+      ? {
+          AND: [
+            filtre,
+            { OR: apres },
+            ...(filtreDemande?.siren ? [{ siren: filtreDemande.siren }] : []),
+          ],
+        }
+      : avecSiren(filtre, filtreDemande?.siren),
     orderBy: [{ recueAt: croissant ? "asc" : "desc" }, { id: "asc" }],
     take: requete.take,
     include: { apporteur: { select: { prenom: true, nom: true } } },
@@ -675,11 +866,16 @@ async function vuesPresentations(lignes: LignePresentation[]): Promise<Presentat
   }));
 }
 
-export async function compterParOnglet(): Promise<Record<OngletPresentations, number>> {
+export async function compterParOnglet(
+  filtreDemande?: FiltrePresentations,
+): Promise<Record<OngletPresentations, number>> {
+  const siren = filtreDemande?.siren;
   const [a, p, t] = await Promise.all([
-    prisma.presentationEntreprise.count({ where: filtreOnglet("a-traiter") }),
-    prisma.presentationEntreprise.count({ where: filtreOnglet("protegees") }),
-    prisma.presentationEntreprise.count(),
+    prisma.presentationEntreprise.count({ where: avecSiren(filtreOnglet("a-traiter"), siren) }),
+    prisma.presentationEntreprise.count({ where: avecSiren(filtreOnglet("protegees"), siren) }),
+    siren
+      ? prisma.presentationEntreprise.count({ where: { siren } })
+      : prisma.presentationEntreprise.count(),
   ]);
   return { "a-traiter": a, protegees: p, toutes: t };
 }

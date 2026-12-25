@@ -4,6 +4,7 @@
  * filtrés par son périmètre, avec téléchargement à la demande.
  */
 
+import { pageNouvelle } from "@/lib/refonte/choix";
 import { requireRecipient } from "@/server/ressources/guard";
 import { listDocumentsForRecipientEmail } from "@/server/ressources/queries";
 import { DocumentDownloadList } from "@/components/espace-ressources/DocumentDownloadList";
@@ -11,6 +12,12 @@ import { DocumentDownloadList } from "@/components/espace-ressources/DocumentDow
 export default async function RessourcesPage(): Promise<React.ReactElement> {
   const session = await requireRecipient();
   const documents = await listDocumentsForRecipientEmail(session.email);
+
+  // Refonte 2027 : habillage de la maquette « mes documents » (éteint = page actuelle, inchangée).
+  if (await pageNouvelle("espace-ressources", "fr")) {
+    const { MesDocuments2027 } = await import("./_v2027/MesDocuments");
+    return <MesDocuments2027 documents={documents} personne={session.nom ?? session.email} />;
+  }
 
   return (
     <div className="space-y-5">

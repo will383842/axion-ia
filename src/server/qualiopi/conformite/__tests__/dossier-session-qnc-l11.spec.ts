@@ -17,6 +17,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import JSZip from "jszip";
 
+// Seule la clé du marqueur est lue ; le vrai module charge la session et la base.
+vi.mock("@/server/qualiopi/documents/signature/lien-a-l-envoi", () => ({
+  CLE_MARQUEUR: "lienSignatureALEnvoi",
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     trainingSession: { findUnique: vi.fn() },
@@ -239,7 +243,7 @@ describe("actif : dossier complet, original remplacé gardé hors voyants", () =
     expect(r!.dossierComplet).toBe(true);
     const complet = await zip.file("dossier-complet/index.txt")!.async("string");
     expect(complet).toContain("Remplacée par AXI-ATT-2026-002");
-    expect(mockModele).toHaveBeenCalledWith("s1", { role: "admin" });
+    expect(mockModele).toHaveBeenCalledWith("s1", { role: "admin" }, { copiesEntieres: true });
   });
 
   it("🔒 indicateur 10 : réservé au référent ; nominatif pour lui seul", async () => {

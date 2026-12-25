@@ -1,0 +1,111 @@
+{
+  "id": "AO-01",
+  "requete_principale": "veille quotidienne des appels d'offres",
+  "titre_question": "L'IA peut-elle faire la veille quotidienne des appels d'offres ?",
+  "meta_description": "La veille quotidienne des appels d'offres avec l'IA : métiers, zone et taille filtrés, message du matin. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut faire votre veille quotidienne des appels d'offres : elle écarte les annonces hors critères et vous envoie chaque matin les autres. Axion-IA.com met en place ce tri avec les TPE et les PME ; vous décidez pour chaque annonce retenue.",
+  "definition": "La veille quotidienne des appels d'offres consiste à consulter chaque jour les nouvelles annonces et à garder celles qui correspondent à l'entreprise.",
+  "intertitres": {
+    "gain": "Les annonces utiles réunies chaque matin",
+    "demonstration": "Six annonces fictives, trois dans le message",
+    "situation": "Quand la bonne annonce passe inaperçue",
+    "moyen": "Des critères au message du matin",
+    "conditions": "Ce qui peut fausser le tri",
+    "validation": "Quelle suite donner à chaque annonce ?",
+    "questions": "Vos questions sur la veille des marchés"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les nouvelles annonces, les compare à vos critères, écarte les autres avec un motif et envoie le message du matin.",
+  "demonstration": {
+    "entree": [
+      "Mardi 6 octobre 2026. Critères : peinture ou sols, Ille-et-Vilaine, jusqu'à 150 000 € HT.",
+      "Annonce A : peinture d'une école, Ille-et-Vilaine, 40 000 € HT, limite le 27 octobre.",
+      "B : sols d'un gymnase, Ille-et-Vilaine, 90 000 € HT, limite le 16 octobre. C : toiture, même département.",
+      "D : peinture, Finistère. E : peinture, Ille-et-Vilaine, 600 000 € HT. F : sols, même département, montant absent, limite le 30 octobre."
+    ],
+    "traitement": [
+      "Hors critères : annonce écartée, motif noté.",
+      "Montant absent : annonce gardée « à vérifier ».",
+      "Date limite la plus proche en tête."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : message du matin du 6 octobre 2026",
+      "colonnes": ["Annonce", "Montant HT", "Date limite", "État"],
+      "lignes": [
+        ["B, sols d'un gymnase", "90 000 €", "16 octobre", "À regarder"],
+        ["A, peinture d'une école", "40 000 €", "27 octobre", "À regarder"],
+        ["F, sols", "non indiqué", "30 octobre", "À vérifier"],
+        ["C, D et E", "—", "—", "Écartées"]
+      ]
+    },
+    "lecture": "Trois annonces arrivent dans le message, le gymnase en tête : sa limite tombe dans 10 jours. Les trois autres sont écartées, avec leur motif consultable."
+  },
+  "prerequis": [
+    "Vos métiers et votre zone décrits en quelques phrases simples.",
+    "Une fourchette de montants que votre équipe sait réellement réaliser.",
+    "La liste des sites d'annonces que vous consultez aujourd'hui.",
+    "Une personne qui lit le message et classe chaque annonce."
+  ],
+  "limites": [
+    "Une annonce mal rédigée, ou classée sous un autre métier, peut être écartée alors qu'elle vous convenait.",
+    "Certains sites se consultent difficilement de façon automatique : leurs annonces restent alors à parcourir à la main.",
+    "Le message résume l'annonce, mais ne remplace pas la lecture complète du dossier avant de répondre."
+  ],
+  "questions_longues": [
+    {
+      "question": "La veille peut-elle écarter une annonce qui vous convenait ?",
+      "reponse": "La veille peut écarter à tort une annonce, surtout quand son intitulé emploie d'autres mots que les vôtres. Les premières semaines, comparez le message avec vos recherches habituelles et relisez la liste des annonces écartées. Vous ajoutez ensuite les mots manquants ou élargissez la zone."
+    },
+    {
+      "question": "Que faire d'une annonce sans montant indiqué ?",
+      "reponse": "Une annonce sans montant indiqué est gardée dans le message de veille des appels d'offres avec la mention à vérifier, au lieu d'être écartée. Vous ouvrez le dossier de l'acheteur pour juger l'importance du travail : surfaces, durée, lots. Vous pouvez aussi choisir de la laisser, en notant pourquoi."
+    },
+    {
+      "question": "Comment décrire vos métiers pour obtenir un tri utile ?",
+      "reponse": "Décrivez vos métiers avec les mots de vos clients publics et avec les vôtres : peinture intérieure, ravalement, revêtements de sol. Ajoutez ce que vous refusez, par exemple les travaux en grande hauteur. Quelques anciennes annonces intéressantes et quelques mauvaises aident à régler le tri."
+    },
+    {
+      "question": "Le message du matin remplace-t-il les sites d'annonces ?",
+      "reponse": "Le message du matin remplace surtout la recherche, pas le passage sur le site de l'acheteur. Vous y retournez pour télécharger le dossier complet et lire toutes les pièces avant de décider. Gardez aussi un contrôle de temps en temps sur les sites, pour vérifier que rien ne manque."
+    },
+    {
+      "question": "La veille peut-elle couvrir deux métiers différents ?",
+      "reponse": "La veille peut couvrir deux métiers différents, chacun avec ses mots, sa zone et sa fourchette de montants. Le message les présente séparément, pour que la bonne personne lise sa partie. Commencez par le métier principal, puis ajoutez le second une fois le premier tri réglé."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif, les annonces du message ; le gymnase, limite la plus proche, est en couleur.",
+    "legende": "Données fictives : le gymnase passe en tête.",
+    "lignes": [
+      ["Gymnase", "16 octobre"],
+      ["École", "27 octobre"],
+      ["Sols F", "À vérifier"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque matin, les annonces de marchés qui répondent à vos critères",
+    "resume_court": "Chaque matin, un court message réunit les annonces liées à vos métiers et à votre zone, avec leur date limite.",
+    "ce_que_ca_change": "Vous voyez tôt les marchés qui répondent à vos critères et gardez votre attention pour les annonces qui méritent une étude.",
+    "situation_depart": "Vous ouvrez les sites d'annonces le soir, après le chantier. La plupart des avis ne vous concernent pas. Celui qui vous convenait est paru un mardi chargé, et vous le découvrez quand il reste très peu de temps pour répondre.",
+    "moyen": "Vous décrivez vos métiers, votre zone et la taille des marchés visés. Chaque jour, les nouvelles annonces sont comparées à cette description. Celles qui passent sont résumées dans un message : acheteur, objet, montant s'il figure et date limite.",
+    "etapes": [
+      "Vous fixez vos métiers, zone et montants",
+      "Le tri quotidien est réglé avec vous",
+      "Vous classez chaque annonce du message",
+      "Vous ajustez les critères au fil des semaines"
+    ],
+    "validation_humaine": "Vous décidez pour chaque annonce : y aller, regarder plus tard ou laisser.",
+    "formation_associee": "Votre équipe apprend à choisir ses marchés et à décrire ses critères."
+  },
+  "a_verifier_droit": null
+}

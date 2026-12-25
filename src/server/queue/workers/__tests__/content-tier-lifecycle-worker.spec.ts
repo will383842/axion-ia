@@ -260,6 +260,55 @@ describe("content-tier-lifecycle-worker — Sub-agent D Sprint S+5 P2-10", () =>
     expect(revalInput.paths).toContain("/sitemap.xml");
   });
 
+  it("boucle des tâches planifiées : aucun champ de corps demandé (select, jamais include) + maxStartedAttempts", async () => {
+    const article = makeArticle({
+      id: "art-select",
+      slug: "audit-select",
+      publishedAt: new Date(Date.now() - 30 * 86_400_000),
+      indexationTier: "tier_2_noindex_follow",
+    });
+    articleFindManyMock
+      .mockResolvedValueOnce([article])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([]);
+    fetchCtrMock.mockResolvedValue({ ctr: 0.04, impressions: 200, clicks: 8 });
+
+    await loadAndRunProcessor();
+
+    for (const [args] of articleFindManyMock.mock.calls as Array<[Record<string, unknown>]>) {
+      expect(args).not.toHaveProperty("include");
+      expect(args).toHaveProperty("select");
+    }
+    const premier = articleFindManyMock.mock.calls[0]?.[0] as {
+      select: Record<string, unknown> & { translations: { select: Record<string, boolean> } };
+    };
+    // Seuls les champs lus par le code ; aucun corps / contenu.
+    expect(Object.keys(premier.select).sort()).toEqual(
+      [
+        "id",
+        "indexationTier",
+        "isNews",
+        "promotedAt",
+        "publishedAt",
+        "templateVariant",
+        "translations",
+      ].sort(),
+    );
+    expect(premier.select.translations.select).toEqual({ slug: true });
+    // Mêmes décisions qu'avant : promotion de l'article.
+    expect(articleUpdateMock).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "art-select" } }),
+    );
+
+    const { Worker } = await import("bullmq");
+    const opts = (
+      Worker as unknown as {
+        mock: { calls: Array<[string, unknown, { maxStartedAttempts?: number }]> };
+      }
+    ).mock.calls[0]?.[2];
+    expect(opts?.maxStartedAttempts).toBe(3);
+  });
+
   it("Fix 2026-08-15 D9 : promote ne déclenche PAS de revalidation (périmètre demote uniquement)", async () => {
     const article = makeArticle({
       id: "art-promote-noreval",

@@ -1,0 +1,406 @@
+/**
+ * Blocs communs aux pièces « attestations » en charte v2 (refonte 2027, lot P4).
+ *
+ * Reprend, au style de `charte/v2`, les blocs que les gabarits actuels tirent de
+ * `templates/charte-documents-formation.tsx` (charte v1, bleue) et de `base-layout.tsx` : phrase
+ * certificative, ligne de résultat, QR de vérification, cadre de signature et de cachet, encadré
+ * d'avertissement, durée mise en avant, section, zone de signatures avec preuves.
+ *
+ * ⚠️ Aucun TEXTE n'est ajouté, retiré ni réécrit : chaque bloc imprime exactement les mêmes chaînes,
+ * dans le même ordre, que son homologue actuel (`attestations-2027.spec.tsx` le vérifie pièce par
+ * pièce). Seuls changent les couleurs (jetons de `charte/v2`, aucun bleu) et la mise en page.
+ *
+ * Fonctions PURES (aucun hook). Non importé par le code de production : seules les pièces v2027 et
+ * leurs tests l'utilisent. NE PAS "use client".
+ */
+
+import React from "react";
+import { Image, StyleSheet, Text, View } from "@react-pdf/renderer";
+import type { PreuveSignature } from "@/server/qualiopi/documents/base-layout";
+import {
+  CHARTE2_COULEURS as C,
+  CHARTE2_ESPACES as E,
+  CHARTE2_TYPO as T,
+  Carte,
+  Encadre,
+  Titre,
+} from "@/server/qualiopi/documents/charte/v2";
+
+const G = T.graisses;
+
+const s = StyleSheet.create({
+  paragraphe: {
+    fontSize: T.corps.taille,
+    lineHeight: T.corps.interligne,
+    color: C.texte,
+    marginBottom: 4,
+  },
+  phraseGrande: { fontSize: 12 },
+  note: {
+    fontSize: T.legende.taille,
+    lineHeight: T.corps.interligne,
+    color: C.doux,
+    fontStyle: "italic",
+    marginTop: 4,
+  },
+  resultat: {
+    flexDirection: "row",
+    paddingVertical: 4,
+    borderBottomWidth: 0.6,
+    borderBottomColor: C.sableProfond,
+  },
+  resultatLibelle: {
+    width: 150,
+    fontSize: T.libelle.taille,
+    fontWeight: G.grasse,
+    color: C.doux,
+  },
+  resultatValeur: { flex: 1, fontSize: T.courant.taille, color: C.texte },
+  qr: { flexDirection: "row", alignItems: "flex-start" },
+  qrImage: { width: 90, height: 90, marginRight: 12 },
+  qrTexte: { flex: 1 },
+  qrToken: {
+    fontSize: T.legende.taille,
+    fontFamily: "Inconsolata",
+    color: C.texte,
+    marginBottom: 2,
+  },
+  qrUrl: { fontSize: T.legende.taille, color: C.briqueProfonde, marginBottom: 2 },
+  signature: { flexDirection: "row" },
+  signatureCadre: {
+    flex: 1,
+    minHeight: 84,
+    padding: 10,
+    borderWidth: 0.85,
+    borderColor: C.bordureForte,
+    borderRadius: E.rayonCarte,
+    backgroundColor: C.papier,
+  },
+  duree: {
+    backgroundColor: C.peche,
+    borderRadius: E.rayonTotal,
+    paddingVertical: 11,
+    paddingHorizontal: 13,
+    marginBottom: E.ecartBlocs,
+  },
+  dureeLibelle: {
+    fontSize: T.libelle.taille,
+    fontWeight: G.grasse,
+    color: C.briqueProfonde,
+    marginBottom: 3,
+  },
+  dureeValeur: { fontSize: T.montantTotal.taille, fontWeight: G.extra, color: C.texte },
+  dureeNote: { fontSize: T.legende.taille, color: C.texte, fontStyle: "italic", marginTop: 3 },
+  question: {
+    fontSize: T.libelle.taille,
+    color: C.doux,
+    fontWeight: G.grasse,
+    marginBottom: 2,
+  },
+  reponse: { fontSize: T.courant.taille, color: C.texte, marginBottom: 8 },
+  niveauRow: { flexDirection: "row", marginBottom: 4 },
+  niveauObjectif: { fontSize: T.courant.taille, color: C.texte, flex: 1, paddingRight: 8 },
+  niveauValeur: { fontSize: T.courant.taille, color: C.texte, width: 150 },
+  preuveNom: { fontSize: T.courant.taille, color: C.texte, marginBottom: 4 },
+  preuveQualite: { fontSize: T.legende.taille, color: C.doux, marginBottom: 4 },
+  preuveTrace: { height: 44, marginBottom: 4, objectFit: "contain", objectPositionX: "0%" },
+  preuveMention: {
+    fontSize: T.legende.taille,
+    color: C.doux,
+    fontStyle: "italic",
+    marginBottom: 2,
+  },
+  preuveHorodatage: { fontSize: T.legende.taille, color: C.texte, marginTop: 2 },
+  // 8 pt : jamais sous le plancher de la charte (l'actuelle imprime l'empreinte en 6 pt).
+  preuveEmpreinte: { fontSize: T.legende.taille, color: C.doux, marginTop: 2 },
+  approuve: { fontSize: T.legende.taille, fontStyle: "italic", color: C.doux, marginBottom: 4 },
+  mentionSignature: {
+    fontSize: T.legende.taille,
+    color: C.doux,
+    fontStyle: "italic",
+    marginTop: 18,
+  },
+  titreSignature: {
+    fontSize: T.titre3.taille,
+    fontWeight: G.extra,
+    color: C.texte,
+    marginBottom: 3,
+  },
+});
+
+/** Paragraphe de corps de texte. */
+export function Paragraphe({
+  gras = false,
+  children,
+}: {
+  gras?: boolean;
+  children: React.ReactNode;
+}): React.ReactElement {
+  return (
+    <Text style={gras ? [s.paragraphe, { fontWeight: G.grasse }] : s.paragraphe}>{children}</Text>
+  );
+}
+
+/** Note légale ou d'explication : petite, en italique. */
+export function NoteLegale({ children }: { children: React.ReactNode }): React.ReactElement {
+  return <Text style={s.note}>{children}</Text>;
+}
+
+/** Carte sans titre qui porte une phrase de l'organisme (phrase certificative, mention légale). */
+export function CartePhrase({
+  phrase,
+  note,
+  grande = false,
+}: {
+  phrase?: string;
+  note?: string;
+  grande?: boolean;
+}): React.ReactElement {
+  return (
+    <Carte>
+      {phrase ? <Text style={[s.paragraphe, grande ? s.phraseGrande : {}]}>{phrase}</Text> : null}
+      {note ? <NoteLegale>{note}</NoteLegale> : null}
+    </Carte>
+  );
+}
+
+/** Ligne libellé / valeur des résultats. */
+export function LigneResultat({
+  libelle,
+  valeur,
+}: {
+  libelle: string;
+  valeur: string;
+}): React.ReactElement {
+  return (
+    <View style={s.resultat} wrap={false}>
+      <Text style={s.resultatLibelle}>{libelle}</Text>
+      <Text style={s.resultatValeur}>{valeur}</Text>
+    </View>
+  );
+}
+
+/** Bloc de vérification d'authenticité : QR (si fourni), jeton, adresse, phrase d'explication. */
+export function BlocVerification({
+  qrDataUrl,
+  qrToken,
+  url,
+  explication,
+}: {
+  qrDataUrl?: string | undefined;
+  qrToken: string;
+  url: string;
+  explication: string;
+}): React.ReactElement {
+  return (
+    <Carte titre="Vérification d'authenticité" insecable>
+      <View style={s.qr}>
+        {qrDataUrl ? (
+          // eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf/renderer n'a pas d'attribut alt
+          <Image src={qrDataUrl} style={s.qrImage} />
+        ) : null}
+        <View style={s.qrTexte}>
+          <Text style={s.qrToken}>{`Token : ${qrToken}`}</Text>
+          <Text style={s.qrUrl}>{url}</Text>
+          <NoteLegale>{explication}</NoteLegale>
+        </View>
+      </View>
+    </Carte>
+  );
+}
+
+/** Carte « Signature et cachet » : un cadre de signature (lieu, date, signataire) et un cadre de cachet. */
+export function CarteSignatureCachet({ lignes }: { lignes: string[] }): React.ReactElement {
+  return (
+    <Carte titre="Signature et cachet" insecable>
+      <View style={s.signature}>
+        <View style={s.signatureCadre}>
+          {lignes.map((ligne, i) => (
+            <Paragraphe key={i}>{ligne}</Paragraphe>
+          ))}
+        </View>
+        <View style={{ width: 10 }} />
+        <View style={s.signatureCadre}>
+          <Paragraphe>Cachet de l&apos;organisme</Paragraphe>
+        </View>
+      </View>
+    </Carte>
+  );
+}
+
+/** Encadré d'avertissement (ex. « Attestation partielle ») : pêche, liseré brique. */
+export function EncadreAvertissement({
+  titre,
+  children,
+}: {
+  titre: string;
+  children: React.ReactNode;
+}): React.ReactElement {
+  return (
+    <Encadre titre={titre} variante="peche">
+      {children}
+    </Encadre>
+  );
+}
+
+/** Bloc de durée mis en avant (certificat de réalisation). */
+export function BlocDuree({
+  libelle,
+  valeur,
+  note,
+}: {
+  libelle: string;
+  valeur: string;
+  note: string;
+}): React.ReactElement {
+  return (
+    <View style={s.duree} wrap={false}>
+      <Text style={s.dureeLibelle}>{libelle}</Text>
+      <Text style={s.dureeValeur}>{valeur}</Text>
+      <Text style={s.dureeNote}>{note}</Text>
+    </View>
+  );
+}
+
+/** Section titrée (homologue de `DocSection`). */
+export function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}): React.ReactElement {
+  return (
+    <View>
+      <Titre niveau={2}>{title}</Titre>
+      {children}
+    </View>
+  );
+}
+
+/** Question / réponse des pièces remplies ; sans réponse : « Non renseigné » (rien n'est déduit). */
+export function Reponse({
+  question,
+  valeur,
+}: {
+  question: string;
+  valeur: string | null;
+}): React.ReactElement {
+  return (
+    <View>
+      <Text style={s.question}>{question}</Text>
+      <Text style={s.reponse}>{valeur ?? "Non renseigné"}</Text>
+    </View>
+  );
+}
+
+/** Ligne objectif / niveau déclaré (positionnement rempli). */
+export function LigneNiveau({
+  objectif,
+  libelle,
+}: {
+  objectif: string;
+  libelle: string;
+}): React.ReactElement {
+  return (
+    <View style={s.niveauRow}>
+      <Text style={s.niveauObjectif}>{objectif}</Text>
+      <Text style={s.niveauValeur}>{libelle}</Text>
+    </View>
+  );
+}
+
+/** Texte « réponse » nu (utilisé pour le « Non renseigné » d'une liste vide). */
+export function TexteReponse({ children }: { children: React.ReactNode }): React.ReactElement {
+  return <Text style={s.reponse}>{children}</Text>;
+}
+
+/** Paragraphe en gras posé dans l'en-tête d'une pièce (mention d'ouverture). */
+export function MentionOuverture({ children }: { children: React.ReactNode }): React.ReactElement {
+  return <Paragraphe gras>{children}</Paragraphe>;
+}
+
+// ------------------------------------------------------------
+// Zone de signatures avec preuves (homologue de `SignatureZone`)
+// ------------------------------------------------------------
+
+function PreuveApposee({ preuve }: { preuve: PreuveSignature }): React.ReactElement {
+  return (
+    <View>
+      <Text style={s.preuveNom}>{preuve.signataireNom}</Text>
+      {preuve.signataireQualite ? (
+        <Text style={s.preuveQualite}>{preuve.signataireQualite}</Text>
+      ) : null}
+
+      {preuve.imageSrc ? (
+        // eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf/renderer n'a pas d'attribut alt
+        <Image src={preuve.imageSrc} style={s.preuveTrace} />
+      ) : preuve.imagePurgee === true ? (
+        <Text style={s.preuveMention}>
+          Image de la signature supprimée à la demande du signataire (art. 17 RGPD). La signature
+          reste établie et son empreinte vérifiable.
+        </Text>
+      ) : preuve.provider === "docuseal" ? (
+        <Text style={s.preuveMention}>
+          Signature électronique simple recueillie via DocuSeal (outil auto-hébergé). Le PDF signé
+          et le journal d&apos;audit du fournisseur sont conservés par l&apos;organisme.
+        </Text>
+      ) : preuve.methode === "confirmation_accessible" ? (
+        <Text style={s.preuveMention}>
+          Signature recueillie par confirmation nominative, sans tracé manuscrit (modalité
+          accessible). Elle a la même valeur qu&apos;une signature tracée.
+        </Text>
+      ) : preuve.mentionPapier !== undefined ? null : (
+        <Text style={s.preuveMention}>Image de signature indisponible.</Text>
+      )}
+
+      {preuve.mentionPapier === undefined ? (
+        <Text style={s.preuveHorodatage}>{`Signé le ${preuve.signeAtLisible}`}</Text>
+      ) : null}
+      {preuve.mentionPapier !== undefined ? (
+        <Text style={s.preuveMention}>{preuve.mentionPapier}</Text>
+      ) : preuve.methode === "papier_scanne" ? (
+        <Text style={s.preuveMention}>
+          Signature manuscrite sur papier, versée au dossier par l&apos;organisme.
+        </Text>
+      ) : null}
+      <Text style={s.preuveEmpreinte}>{`Empreinte : ${preuve.empreinte}`}</Text>
+    </View>
+  );
+}
+
+export interface PartieSignature {
+  titre: string;
+  nom?: string;
+  mention?: string;
+  signature?: PreuveSignature | null;
+}
+
+/** Zone de 1 à 3 cadres de signature ; sans preuve : cadre vide à remplir au stylo (« Lu et approuvé »). */
+export function ZoneSignatures({ parties }: { parties: PartieSignature[] }): React.ReactElement {
+  return (
+    <View wrap={false} style={{ marginTop: 10, marginBottom: E.ecartBlocs }}>
+      <View style={s.signature}>
+        {parties.map((p, i) => (
+          <React.Fragment key={i}>
+            {i > 0 ? <View style={{ width: 10 }} /> : null}
+            <View style={s.signatureCadre}>
+              <Text style={s.titreSignature}>{p.titre}</Text>
+              {p.signature ? (
+                <PreuveApposee preuve={p.signature} />
+              ) : (
+                <>
+                  <Text style={s.approuve}>Lu et approuvé</Text>
+                  {p.nom ? <Text style={s.preuveNom}>{p.nom}</Text> : null}
+                  <Text style={s.mentionSignature}>
+                    {p.mention ?? "Nom, qualité, signature et cachet"}
+                  </Text>
+                </>
+              )}
+            </View>
+          </React.Fragment>
+        ))}
+      </View>
+    </View>
+  );
+}

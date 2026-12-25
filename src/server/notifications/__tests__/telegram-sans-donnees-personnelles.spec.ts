@@ -309,6 +309,7 @@ const PAYLOADS: Record<NotificationCategory, Record<string, unknown>> = {
   },
   DEPLOY_SUCCESS: { sha: "abc1234" },
   DEPLOY_FAILED: { sha: "abc1234" },
+  CONTROLE_MISE_EN_LIGNE: { sha: "abc1234-warm" },
   BACKUP_SUCCESS: { type: "db" },
   BACKUP_FAILED: { type: "db" },
   INCIDENT_DETECTED: { title: "Incident" },
@@ -332,6 +333,9 @@ const PAYLOADS: Record<NotificationCategory, Record<string, unknown>> = {
     recueLe: "2026-12-09T08:00:00.000Z",
     receivedAt: "2026-12-11T07:47:00.000Z",
     etat: "prospect",
+  },
+  PIECE_A_CONTRESIGNER: {
+    texte: "✍️ Devis AXI-DEV-2026-0042 : signature reçue (client). Reste à signer : organisme.",
   },
 };
 
@@ -447,7 +451,7 @@ describe("Telegram — le salon « Clients » est la SEULE exception, et elle es
     for (const c of ALL_NOTIFICATION_CATEGORIES) {
       // Seule exception : l'alerte de livraison (L4b). Elle PART au salon « Clients » mais n'a
       // ni gabarit complet ni doublon privé : aucune donnée personnelle dans son payload.
-      if (c === "REPONSE_NON_REMISE" || c === "CONTACT_REPLIED") {
+      if (c === "REPONSE_NON_REMISE" || c === "CONTACT_REPLIED" || c === "PIECE_A_CONTRESIGNER") {
         expect(estCategorieClient(c), c).toBe(false);
         continue;
       }
@@ -503,7 +507,11 @@ const IDENTIFIANT_INTERDIT =
   /\b(e-?mail\w*|\w*Email|contact_email|telephone|tel|phone|\w*Phone|nom|nomComplet|contactName|inviteeName|leaderName|authorName|fullName|lastName|question|besoin_resume|besoin|motivation\w*|salary\w*|answersText|answers|excerpt|activityExcerpt|adresse|address|iban|bic|rib)\b|\b(input|data|d|p|payload|body|values)\.message\b/;
 
 function sourcesDeSrc(): string[] {
-  return execFileSync("git", ["ls-files", "src/**/*.ts", "src/**/*.tsx"], { encoding: "utf-8" })
+  return execFileSync("git", ["ls-files", "src/**/*.ts", "src/**/*.tsx"], {
+    encoding: "utf-8",
+    // La liste approche 1 Mo, la limite par défaut (ENOBUFS au-delà).
+    maxBuffer: 64 * 1024 * 1024,
+  })
     .trim()
     .split("\n")
     .filter((f) => !/__tests__|\.(spec|test)\.tsx?$/.test(f));
@@ -560,5 +568,48 @@ describe("Telegram (corps écrits à la main) — aucune interpolation de donné
 
   it("🔴 aucun corps Telegram de src/ n'interpole e-mail, téléphone, nom complet ou texte saisi", () => {
     expect(corpsSuspects()).toEqual([]);
+  });
+});
+
+// ─── 3. Le résumé du jour des demandes ─────────────────────────────────────────────────────
+//
+// Il part par `alerterUrgent` (donc hors du détecteur ci-dessus) : son texte et ses requêtes sont gardés ici.
+
+describe("Telegram — résumé du jour des demandes : totaux globaux, aucune donnée personnelle", () => {
+  const MAINTENANT = new Date("2026-12-15T08:00:00Z");
+  const DONNEES = {
+    aAppeler: 3,
+    chezCollaborateur: 2,
+    finLaPlusProche: new Date("2026-12-15T11:00:00Z"),
+    recues: 4,
+    appeleesParCollaborateur: 1,
+    essaisEnCours: 1,
+    passeesAAxion: 2,
+    nonAppelees: [{ entreprise: "Exemple SARL", collaborateur: "Anne", depuis: MAINTENANT }],
+    lienAAppeler: "https://exemple.invalid/admin/demandes",
+    lienTout: "https://exemple.invalid/admin/demandes",
+  };
+
+  it("le texte porte l'entreprise et le prénom du collaborateur, et rien de plus", async () => {
+    const { texteResumeDuJour } = await import("@/server/equipe/demandes/resume-du-jour-texte");
+    const texte = texteResumeDuJour(DONNEES, MAINTENANT);
+    expect(texte).toContain("Exemple SARL");
+    expect(texte).toContain("page de Anne");
+    for (const interdit of INTERDITS) expect(texte).not.toContain(interdit);
+    expect(texte).not.toMatch(/@|\+33|\b0[1-9](?:[ .]?\d{2}){4}\b/);
+  });
+
+  it("🔴 les requêtes ne lisent ni téléphone, ni note, ni personne jointe ; nom et e-mail seulement pour repérer un test", () => {
+    const source = readFileSync("src/server/equipe/demandes/resume-du-jour.ts", "utf-8")
+      .split("\n")
+      .filter((l) => !/^\s*(\/\/|\/?\*)/.test(l))
+      .join("\n");
+    expect(source).not.toMatch(/contact_phone|personne_jointe|controle_motif|\bnote\b/);
+    // Nom et e-mail : une seule requête, celle des demandes de test, et jamais interpolés dans un texte.
+    expect(source.match(/contact_name/g)).toHaveLength(1);
+    expect(source.match(/contact_email/g)).toHaveLength(1);
+    // Aucune ventilation par collaborateur dans les totaux.
+    expect(source).not.toMatch(/GROUP BY|group by/);
+    expect(source).not.toMatch(/apporteur_id|apporteurId/);
   });
 });

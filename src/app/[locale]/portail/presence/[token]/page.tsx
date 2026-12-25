@@ -17,6 +17,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { lireEtatPresence } from "@/server/qualiopi/confirmation-presence/reponse";
 import { repondrePresenceAction } from "@/server/actions/qualiopi/presence-public";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -64,10 +65,42 @@ export default async function PresencePage({ params, searchParams }: PageProps) 
       detail:
         "Ce lien ne permet plus de confirmer une présence. Contactez votre organisme de formation.",
     };
+    // Refonte 2027 : clé « portail » (éteinte = page actuelle, inchangée).
+    if (await pageNouvelle("portail", "fr")) {
+      const { Presence2027 } = await import("../../_v2027/Ecrans");
+      return <Presence2027 etat={{ type: "refus", titre: m.titre, detail: m.detail }} />;
+    }
     return (
       <Cadre titre={m.titre}>
         <p className="mt-2 text-sm text-gray-600">{m.detail}</p>
       </Cadre>
+    );
+  }
+
+  // Refonte 2027 : même formulaire (action serveur et champs inchangés), nouvelle présentation.
+  if (await pageNouvelle("portail", "fr")) {
+    const { Presence2027 } = await import("../../_v2027/Ecrans");
+    return (
+      <Presence2027
+        etat={{
+          type: "question",
+          titreFormation: etat.titreFormation,
+          dateDebut: etat.dateDebutFormation,
+          tropDeTentatives: sp.e === "trop_de_tentatives",
+          derniereReponse: etat.derniereReponse,
+        }}
+        formulaire={(c) => (
+          <form action={repondrePresenceAction} className={c.conteneur}>
+            <input type="hidden" name="token" value={token} />
+            <button type="submit" name="choix" value="oui" className={c.principal}>
+              Je serai présent(e)
+            </button>
+            <button type="submit" name="choix" value="non" className={c.secondaire}>
+              Je ne pourrai pas venir
+            </button>
+          </form>
+        )}
+      />
     );
   }
 

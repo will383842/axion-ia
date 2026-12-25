@@ -13,6 +13,9 @@ import { gzipSync } from "node:zlib";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+/** La feuille de la page est écrite dans le HTML (`<style>`) : ses sélecteurs ne sont pas du balisage. */
+const sansFeuille = (html: string): string => html.replace(/<style[\s\S]*?<\/style>/g, "");
+
 import { REFONTE } from "@/lib/refonte/pages";
 import { COMPARISONS } from "@/content/comparaisons";
 import { sansCommentaires, trouverInterdits } from "./outils/garde-valeurs";
@@ -132,9 +135,9 @@ beforeEach(() => {
 });
 
 describe("interrupteur", () => {
-  it("les trois clés de la famille valent « ancienne » sur main", () => {
+  it("les trois clés de la famille valent « nouvelle » (allumées, lot 3)", () => {
     for (const [cle] of PAGES)
-      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("ancienne");
+      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("nouvelle");
   });
   it("chaque page.tsx porte pageNouvelle(<clé>) et n'importe _v2027 qu'à la demande", () => {
     for (const [cle, f] of PAGES) {
@@ -254,7 +257,10 @@ describe("rendu serveur de l'observatoire", () => {
   it("sans réponse réelle : « enquête en cours », aucune part, h1, Dataset avec variables visibles", async () => {
     const { CorpsObservatoire2027 } = await import(`@/app/[locale]/observatoire-ia/_v2027/Corps`);
     const { STUDY_VARIABLES_MEASURED } = await import("@/content/observatoire/study");
-    const html = renderToStaticMarkup(await CorpsObservatoire2027({}));
+    const html = sansFeuille(renderToStaticMarkup(await CorpsObservatoire2027({})));
+    // Audit GEO du 22/12/2026, § 3.5 : le bouton vise la cible finale, plus l'adresse qui répond 301.
+    expect(html).not.toContain("/observatoire-ia/participer");
+    expect(html).toContain('href="/fr/diagnostic#observatoire"');
     expect(h1(html)).toEqual(["L’Observatoire de l’IA dans les entreprises françaises 2026"]);
     expect(html).not.toContain("cx-phare");
     expect(html).not.toMatch(/xx\s?%/i);
@@ -269,7 +275,7 @@ describe("rendu serveur de l'observatoire", () => {
   it("avec des réponses réelles : parts lues du relevé, segments, courbe et tableau des relevés", async () => {
     etat.reelles = 120;
     const { CorpsObservatoire2027 } = await import(`@/app/[locale]/observatoire-ia/_v2027/Corps`);
-    const html = renderToStaticMarkup(await CorpsObservatoire2027({}));
+    const html = sansFeuille(renderToStaticMarkup(await CorpsObservatoire2027({})));
     expect(html).toContain("<span>61</span>");
     expect(html).toContain("Concurrents équipés");
     expect(html).toContain("Petites et moyennes");
@@ -281,7 +287,7 @@ describe("rendu serveur de l'observatoire", () => {
   it("relevé qui contient des réponses de démonstration : total et parts hors `seed:`, sans courbe", async () => {
     etat.reelles = 90;
     const { CorpsObservatoire2027 } = await import(`@/app/[locale]/observatoire-ia/_v2027/Corps`);
-    const html = renderToStaticMarkup(await CorpsObservatoire2027({}));
+    const html = sansFeuille(renderToStaticMarkup(await CorpsObservatoire2027({})));
     expect(etat.appels.at(-1)).toMatchObject({ sansSeed: true });
     expect(html).toContain("results.basedOn:90");
     expect(html).not.toContain("results.basedOn:120");
@@ -293,7 +299,7 @@ describe("rendu serveur de l'observatoire", () => {
     etat.demonstration = 30;
     etat.appels.length = 0;
     const { CorpsObservatoire2027 } = await import(`@/app/[locale]/observatoire-ia/_v2027/Corps`);
-    const html = renderToStaticMarkup(await CorpsObservatoire2027({}));
+    const html = sansFeuille(renderToStaticMarkup(await CorpsObservatoire2027({})));
     expect(etat.appels.at(-1)).toMatchObject({ sansSeed: true });
     expect(html).not.toContain("results.basedOn:120");
     expect(html).not.toContain("cx-courbe");

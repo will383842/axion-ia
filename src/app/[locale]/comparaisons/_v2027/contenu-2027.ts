@@ -6,7 +6,7 @@
  */
 import { COMPARISONS } from "@/content/comparaisons";
 
-export const MAJ_COMPARATIFS_2027 = "2026-12-16";
+export const MAJ_COMPARATIFS_2027 = "2026-12-19";
 
 /**
  * Date de consultation des sources (AAAA-MM-JJ). `null` tant qu'un humain n'a pas ouvert chaque lien : la mention
@@ -16,7 +16,7 @@ export const DATE_CONSULTATION_SOURCES: string | null = null;
 
 export const TITRE_HUB_2027 = "Comparatifs IA : que choisir ? · Axion-IA.com";
 export const DESCRIPTION_HUB_2027 =
-  "Trois comparatifs avec critères, limites, sources citées et notre intérêt déclaré.";
+  "Logiciel IA, projet sur mesure, prestataire ou équipe interne : trois comparatifs avec critères, limites, sources citées et notre intérêt déclaré.";
 
 export const BREF_HUB_2027 =
   "Axion-IA.com compare les façons de mettre l’IA au travail : logiciel prêt à l’emploi, projet sur mesure, prestataire ou équipe interne. Chaque comparatif donne points forts, limites et sources de chaque option, et dit en tête que nous en sommes une.";
@@ -363,13 +363,7 @@ export const FICHES_2027: Readonly<Record<string, Fiche2027>> = {
         alors: "Une personne référente en interne, appuyée par un prestataire.",
       },
     ],
-    sources: [
-      {
-        nom: "Règlement européen sur l’IA (AI Act), texte officiel",
-        url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
-        note: "Le texte de référence sur l’IA en Europe : il s’applique quel que soit le choix.",
-      },
-    ],
+    sources: [CNIL],
     limites: [
       "Aucun prix ni seuil de rentabilité : ils dépendent de votre situation.",
       "Aucun classement ni note : le bon choix dépend de la régularité de vos projets.",
@@ -401,4 +395,9 @@ export const SLUGS_2027: ReadonlyArray<string> = COMPARISONS.map((c) => c.slug);
 /** Le texte du H1 de la fiche vient de l'existant (`fr.title`) : « …que choisir ? ». */
 export function titreFiche(slug: string): string {
   return COMPARISONS.find((c) => c.slug === slug)?.fr.title ?? "";
+}
+
+/** Insécable avant « : », « ? » et « ! » : jamais de ponctuation seule en début de ligne dans une carte. */
+export function insecable(texte: string): string {
+  return texte.replace(/ ([:?!])/g, "\u00a0$1");
 }

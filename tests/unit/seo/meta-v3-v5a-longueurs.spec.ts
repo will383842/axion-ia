@@ -26,9 +26,9 @@ const MOTS_INTERDITS = [
 const PAGES_ECRITES_EN_DUR: ReadonlyArray<{ page: string; title: string; description?: string }> = [
   {
     page: "/fr/carrieres",
-    title: "Emploi start-up IA : nos offres ouvertes · Axion-IA",
+    title: "Emploi IA : nos offres ouvertes · Axion-IA",
     description:
-      "Axion-IA, start-up française de l’IA en entreprise, recrute. Voyez les postes ouverts et postulez sur le site, ou envoyez une candidature spontanée.",
+      "Axion-IA, entreprise française de l’IA, recrute. Voyez les postes ouverts et postulez sur le site, ou envoyez une candidature spontanée.",
   },
   {
     page: "/fr/audit/cible",
@@ -37,10 +37,6 @@ const PAGES_ECRITES_EN_DUR: ReadonlyArray<{ page: string; title: string; descrip
   {
     page: "/fr/audit/strategique-pme",
     title: "Audit stratégique IA PME : décidez sur chiffres · Axion-IA",
-  },
-  {
-    page: "/fr/audit/strategique-eti",
-    title: "Audit IA ETI et grand groupe : plan et règles · Axion-IA",
   },
   {
     page: "/fr/implementation/par-fonction",
@@ -72,7 +68,7 @@ describe("SEO méta V3 / V5a : longueurs des pages touchées", () => {
   });
 
   it("audits : méta-descriptions propres (≤ 160) et premiers paragraphes", () => {
-    for (const tier of ["audit-cible", "audit-strategique-pme", "audit-strategique-eti"] as const) {
+    for (const tier of ["audit-cible", "audit-strategique-pme"] as const) {
       const c = AUDIT_DETAIL_CONFIGS[tier];
       expect(c.metaDescriptionFr, tier).toBeTruthy();
       verifier(tier, "description", c.metaDescriptionFr ?? "", MAX_DESC);

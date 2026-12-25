@@ -18,37 +18,9 @@
   height: 24px;
   background: linear-gradient(180deg, var(--color-pep-mandarine) 0 4px, var(--color-terracotta) 4px);
 }
-.p27 .fm-hero-in {
-  display: grid;
-  gap: var(--s-6);
-  align-items: center;
-}
-@media (min-width: 900px) {
-  .p27 .fm-hero-in {
-    grid-template-columns: 1.1fr 0.9fr;
-  }
-}
-.p27 .fm-hero-in > * {
-  min-width: 0;
-}
-.p27 .fm-hero .p27-h--1 {
-  font-size: clamp(2.5rem, 0.4rem + 9vw, 5rem);
-  max-width: 13ch;
-}
 .p27 .fm-fiche .p27-h--1 {
   font-size: clamp(2.25rem, 0.6rem + 7.5vw, 4.5rem);
   max-width: 14ch;
-}
-.p27 .fm-appui {
-  margin: var(--s-3) 0 0;
-  max-width: 34ch;
-  font-size: clamp(1.125rem, 1rem + 0.8vw, 1.5rem);
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--color-fg-soft);
-}
-.p27 .fm-act {
-  margin-top: var(--s-4);
 }
 .p27 .p27-fil {
   margin-bottom: var(--s-3);
@@ -81,61 +53,6 @@
 .p27 .fm-pills li:nth-child(3) {
   background: var(--color-pep-safran);
   color: var(--color-ink);
-}
-
-/* Trois tuiles du hub */
-.p27 .fm-fan {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-2);
-  align-items: end;
-  width: 100%;
-  max-width: 520px;
-  margin-inline: auto;
-}
-.p27 .fm-fan a {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--s-1);
-  aspect-ratio: 3 / 4;
-  padding: clamp(10px, 2vw, 20px);
-  border-radius: 22px;
-  text-decoration: none;
-  transition: transform 0.25s ease;
-}
-.p27 .fm-fan a:nth-child(1) {
-  background: var(--color-terracotta);
-  color: var(--color-paper);
-  transform: rotate(-4deg);
-}
-.p27 .fm-fan a:nth-child(2) {
-  background: var(--color-mocha);
-  color: var(--color-mocha-fg);
-  transform: translateY(-14px);
-}
-.p27 .fm-fan a:nth-child(3) {
-  background: var(--color-pep-safran);
-  color: var(--color-ink);
-  transform: rotate(4deg);
-}
-.p27 .fm-fan a:hover {
-  transform: translateY(-6px);
-}
-.p27 .fm-fan svg {
-  width: 32px;
-  height: 32px;
-}
-.p27 .fm-fan b {
-  font-size: clamp(2.4rem, 1rem + 6vw, 4.4rem);
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.05em;
-}
-.p27 .fm-fan span {
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.15;
 }
 
 /* Par où commencer */
@@ -196,6 +113,7 @@
   border: 1px solid var(--color-paper);
   font-size: 1rem;
   font-weight: 800;
+  line-height: 1;
 }
 .p27 .fm-fleche,
 .p27 .fm-fl {
@@ -297,6 +215,7 @@
   border-radius: 50%;
   background: var(--color-terracotta-soft);
   color: var(--color-terracotta-deep);
+  --ac: var(--color-pep-braise);
 }
 .p27 .fm-pic svg {
   width: 28px;
@@ -377,9 +296,10 @@
   width: 84px;
   height: 84px;
   background: var(--color-mocha-soft);
-  border: 2px solid var(--color-pep-safran);
+  border: 2px solid color-mix(in srgb, var(--color-pep-safran) 50%, transparent);
   color: var(--color-mocha-fg);
-  transition: transform 0.2s ease;
+  --ac: var(--color-pep-safran);
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 .p27 .fm-r .fm-pic svg {
   width: 40px;
@@ -389,6 +309,7 @@
   transform: translateY(-6px);
   background: var(--color-pep-safran);
   color: var(--color-ink);
+  --ac: var(--color-ink);
 }
 .p27 .fm-r .fm-n {
   font-size: 1rem;
@@ -419,12 +340,6 @@
   line-height: 1;
   transition: transform 0.2s ease;
 }
-.p27 .fm-tags li:nth-child(even) .fm-tag {
-  background: var(--color-terracotta);
-}
-.p27 .fm-tags li:nth-child(3n) .fm-tag {
-  background: var(--color-mocha);
-}
 .p27 .fm-tag:hover {
   transform: translateY(-5px);
 }
@@ -432,32 +347,11 @@
   flex: none;
   width: 28px;
   height: 28px;
-  color: var(--color-pep-safran);
+  color: var(--color-paper);
+  --ac: var(--color-pep-safran);
 }
 .p27 .fm-tous {
   margin: var(--s-4) 0 0;
-}
-.p27 .fm-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: var(--btn-min-h);
-  padding: 0.85rem 1.75rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-terracotta);
-  color: var(--color-paper);
-  font-size: 1.125rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.p27 .fm-btn--clair {
-  background: var(--color-paper);
-  color: var(--color-ink);
-}
-.p27 .fm-btn svg {
-  width: 20px;
-  height: 20px;
 }
 
 /* Séminaire et rendez-vous réguliers */
@@ -708,6 +602,7 @@
   height: 44px;
   background: var(--color-mocha);
   color: var(--color-mocha-fg);
+  --ac: var(--color-pep-safran);
 }
 .p27 .fm-c .fm-n {
   font-size: 1rem;
@@ -839,6 +734,687 @@
   .p27 .fm-fan a:hover,
   .p27 .fm-r:hover .fm-pic,
   .p27 .fm-tag:hover {
+    transform: none;
+  }
+}
+
+/* ===== Alignement sur les maquettes du 19/12 (hub + fiche) : héros avec illustration, passe téléphone ===== */
+.p27 .fm-hero-in {
+  display: grid;
+  gap: var(--s-6);
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .p27 .fm-hero-in {
+    grid-template-columns: 1.1fr 0.9fr;
+  }
+}
+.p27 .fm-fiche .fm-hero-in {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .p27 .fm-fiche .fm-hero-in {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+.p27 .fm-hero-in > * {
+  min-width: 0;
+}
+.p27 .fm-hero .p27-h--1,
+.p27 .fm-fiche .p27-h--1 {
+  font-size: clamp(2.5rem, 1rem + 4.4vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  max-width: 15ch;
+  text-wrap: balance;
+  margin: 0;
+}
+.p27 .fm-soul {
+  position: relative;
+  display: inline-block;
+}
+.p27 .fm-soul svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.12em;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 200 / 14;
+  overflow: visible;
+  color: var(--color-pep-braise);
+}
+.p27 .fm-appui {
+  margin: var(--s-3) 0 0;
+  max-width: 24ch;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-fg-soft);
+}
+.p27 .fm-appui-long {
+  margin: var(--s-2) 0 0;
+  max-width: 52ch;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--color-fg-soft);
+}
+.p27 .fm-act {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+.p27 .fm-act .p27-micro {
+  margin: 0;
+}
+/* Illustration du héros (même habillage que l'accueil et la Journée IA) ; les trois tuiles la chevauchent. */
+.p27 .fm-vis {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  max-width: 580px;
+  justify-self: end;
+  align-self: center;
+}
+.p27 .fm-vis > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 28px;
+  background: var(--color-sand);
+  box-shadow: var(--shadow-card);
+}
+@media (max-width: 1023px) {
+  .p27 .fm-vis {
+    justify-self: center;
+  }
+}
+.p27 .fm-vis > .fm-fan {
+  position: absolute;
+  left: -18px;
+  bottom: -34px;
+  width: 480px;
+  max-width: none;
+  margin: 0;
+  transform: scale(0.58);
+  transform-origin: 0 100%;
+}
+.p27 .fm-fan {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+  align-items: end;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+}
+.p27 .fm-fan a {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s-1);
+  aspect-ratio: 3 / 4;
+  padding: clamp(12px, 2vw, 20px);
+  border-radius: 22px;
+  text-decoration: none;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.25s ease;
+}
+.p27 .fm-fan a:nth-child(1) {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  transform: rotate(-4deg);
+}
+.p27 .fm-fan a:nth-child(2) {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  transform: translateY(-14px);
+}
+.p27 .fm-fan a:nth-child(3) {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  transform: rotate(4deg);
+}
+.p27 .fm-fan a:hover {
+  transform: translateY(-6px) rotate(0);
+}
+.p27 .fm-fan svg {
+  width: 34px;
+  height: 34px;
+}
+.p27 .fm-fan b {
+  font-size: clamp(2.6rem, 1rem + 7vw, 4.6rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+.p27 .fm-fan span {
+  font-size: clamp(1rem, 0.8rem + 0.5vw, 1.1rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.p27 .fm-nuit .p27-nuit-in {
+  justify-items: center;
+  text-align: center;
+}
+.p27 .fm-nuit .p27-nuit-t {
+  align-items: center;
+}
+.p27 .fm-nuit .p27-nuit-act {
+  flex-direction: column;
+  justify-content: center;
+}
+.p27 .fm-nuit .fm-liens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 22px;
+  margin-top: var(--s-2);
+}
+.p27 .fm-nuit .fm-liens a {
+  color: var(--color-hm-ivoire-doux);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.p27 .fm-nuit .fm-liens a:hover {
+  color: var(--color-paper);
+}
+
+/* Téléphone (≤ 767 px) : version pensée à part, comme la maquette. Le texte replié reste dans le HTML (clip 1 px). */
+@media (max-width: 767px) {
+  .p27 .fm-vis {
+    max-width: 440px;
+    margin-inline: auto;
+  }
+  .p27 .fm-vis > img {
+    border-radius: 22px;
+  }
+  .p27 .fm-vis > .fm-fan,
+  .p27 .fm-appui-long,
+  .p27 .fm-maj,
+  .p27 .fm-voisines,
+  .p27 .fm-b,
+  .p27 .fm-leg2,
+  .p27 .fm-nuit .fm-liens {
+    display: none;
+  }
+  .p27 p.fm-d {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  .p27 .fm-hero .p27-fil,
+  .p27 .fm-fiche .p27-fil,
+  .p27 .fm-hero .fm-appui,
+  .p27 .fm-fiche .fm-appui {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* Bouton de la maquette (flèche, ombre) : même règle que l'accueil et les tarifs. */
+.p27 .btn-p {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 28px;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--color-terracotta) 55%, transparent);
+  transition: background 0.18s ease;
+}
+.p27 .btn-p svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.18s ease;
+}
+.p27 .btn-p:hover {
+  background: var(--color-terracotta-deep);
+}
+.p27 .btn-p:hover svg {
+  transform: translateX(4px);
+}
+.p27 .btn-p.clair {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--color-ink) 50%, transparent);
+}
+.p27 .btn-p.clair:hover {
+  background: var(--color-paper);
+}
+.p27 .fm-act .p27-micro {
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-fg);
+}
+@media (max-width: 767px) {
+  .p27 .fm-nuit .btn-p {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Titres de section et fil d'Ariane de la maquette */
+.p27 .p27-in > .p27-h--2 {
+  font-size: clamp(1.85rem, 1rem + 4vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  margin-bottom: var(--s-6);
+  overflow-wrap: anywhere;
+}
+.p27 .p27-in > .p27-h--2.p27-h--large {
+  max-width: 20ch;
+}
+.p27 .fm-hero .p27-fil,
+.p27 .fm-fiche .p27-fil {
+  margin-bottom: var(--s-2);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .fm-hero .p27-fil ol,
+.p27 .fm-fiche .p27-fil ol {
+  align-items: center;
+  gap: 6px;
+  font-size: inherit;
+}
+.p27 .fm-hero .p27-fil li,
+.p27 .fm-fiche .p27-fil li {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.p27 .fm-hero .p27-fil li + li::before,
+.p27 .fm-fiche .p27-fil li + li::before {
+  content: "›";
+  margin-right: 6px;
+  color: inherit;
+}
+.p27 .fm-hero .p27-fil a,
+.p27 .fm-fiche .p27-fil a {
+  min-height: 44px;
+  color: inherit;
+}
+
+/* Questions : cartes de la maquette (rayon 20, pastille +/−) */
+.p27 .p27-faq {
+  gap: var(--s-2);
+}
+.p27 .p27-faq details {
+  border-radius: 20px;
+  padding: 0 var(--s-3);
+}
+.p27 .p27-faq summary {
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 64px;
+  padding-block: 12px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  list-style: none;
+}
+.p27 .p27-faq summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .p27-faq summary::after {
+  content: "+" / "";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.p27 .p27-faq details[open] summary::after {
+  content: "−" / "";
+}
+.p27 .p27-faq .p27-rep {
+  margin: 0;
+  padding-bottom: var(--s-3);
+  max-width: 64ch;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+.p27 .fm-maj {
+  margin-top: var(--s-3);
+}
+
+/* Téléphone : les quatre formations générales défilent (scroll-snap, CSS seul), comme les cartes de la maquette */
+@media (max-width: 599px) {
+  .p27 .fm-grid4 {
+    display: flex;
+    gap: 12px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 6px var(--gutter) 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .p27 .fm-grid4::-webkit-scrollbar {
+    display: none;
+  }
+  .p27 .fm-grid4 > * {
+    flex: 0 0 80%;
+    min-width: 0;
+    scroll-snap-align: center;
+  }
+}
+
+/* Pictogrammes à deux traits : la pastille d'accent suit --ac ; le sprite ne prend aucune place. */
+.p27 .ac {
+  fill: var(--ac, var(--color-pep-braise));
+  stroke: none;
+}
+.p27 .sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.p27 .fm-fan svg {
+  --ac: currentColor;
+}
+
+/* Séminaire et rendez-vous réguliers : bande brique de la maquette, cartes encre, flèche simple */
+.p27 .p27-sec--brique {
+  background: var(--color-terracotta);
+  color: var(--color-mocha-fg);
+}
+.p27 .fm-nw {
+  white-space: nowrap;
+}
+.p27 .fm-dd .fm-go {
+  align-self: flex-start;
+  width: auto;
+  height: auto;
+  margin-top: auto;
+  background: none;
+  color: var(--color-pep-safran);
+}
+.p27 .fm-dd .fm-go svg {
+  width: 18px;
+  height: 18px;
+}
+.p27 .fm-dd .fm-n {
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+.p27 .fm-dd .fm-d {
+  margin: 0;
+  color: var(--color-hm-ivoire-doux);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.p27 .fm-big small {
+  font-size: max(1rem, 0.35em);
+}
+@media (max-width: 599px) {
+  .p27 .fm-dd {
+    min-height: 0;
+    padding: var(--s-3);
+  }
+  .p27 .fm-dd--reg .fm-go-l {
+    margin-top: 4px;
+  }
+}
+.p27 .fm-mini span {
+  line-height: 1;
+}
+@media (max-width: 599px) {
+  .p27 .fm-tag {
+    font-size: 1rem;
+  }
+}
+.p27 .fm-nuit .p27-h {
+  font-size: clamp(1.85rem, 1rem + 4vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  max-width: 20ch;
+}
+.p27 .fm-nuit .p27-nuit-st {
+  max-width: 36ch;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem);
+  line-height: 1.4;
+}
+.p27 .fm-nuit .p27-nuit-in {
+  gap: var(--s-3);
+}
+.p27 .fm-nuit picture {
+  margin-top: var(--s-6);
+}
+
+/* Fiche : illustrations avant / après (décor), situations, voisines */
+.p27 .fm-av-ill {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  aspect-ratio: 220 / 150;
+}
+.p27 .fm-i-fond1 {
+  fill: var(--color-border-on-mocha);
+}
+.p27 .fm-i-fond2 {
+  fill: var(--color-fg-muted);
+}
+.p27 .fm-i-page,
+.p27 .fm-i-feuille {
+  fill: var(--color-mocha-fg);
+}
+.p27 .fm-i-feuille {
+  fill: var(--color-paper);
+}
+.p27 .fm-i-titre,
+.p27 .fm-i-texte,
+.p27 .fm-i-pastille {
+  fill: var(--color-mocha);
+}
+.p27 .fm-i-ligne {
+  fill: var(--color-mocha-fg-muted);
+}
+.p27 .fm-i-accent {
+  fill: var(--color-terracotta);
+}
+.p27 .fm-i-coche {
+  stroke: var(--color-pep-safran);
+}
+.p27 .fm-ab-av,
+.p27 .fm-ab-ap {
+  align-items: flex-start;
+}
+.p27 .fm-ab-av .fm-k,
+.p27 .fm-ab-ap .fm-k {
+  margin-top: auto;
+}
+.p27 .fm-ab .fm-fl svg {
+  color: var(--color-pep-safran);
+}
+.p27 .fm-voisines a {
+  gap: 8px;
+}
+.p27 .fm-voisines svg {
+  width: 20px;
+  height: 20px;
+  --ac: var(--color-pep-braise);
+}
+
+/* « Le détail… » : repliables de la maquette (signe + à droite) */
+.p27 .fm-plus summary {
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-block: 12px;
+  list-style: none;
+}
+.p27 .fm-plus summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .fm-plus summary::after {
+  content: "+" / "";
+  font-size: 1.4rem;
+  color: var(--color-terracotta);
+}
+.p27 .fm-plus details[open] summary::after {
+  content: "−" / "";
+}
+@media (max-width: 599px) {
+  .p27 .fm-barre {
+    height: 24px;
+  }
+}
+.p27 .fm-fiche .fm-appui {
+  margin-top: var(--s-2);
+  max-width: 28ch;
+  font-size: clamp(1.15rem, 1rem + 0.8vw, 1.5rem);
+  line-height: 1.3;
+}
+.p27 .p27-sec--mocha .p27-acc {
+  color: var(--color-pep-safran);
+}
+.p27 .p27-sec--safran .p27-acc {
+  color: var(--color-terracotta-deep);
+}
+
+/* ===== Finition du 22/12 : pastilles d'accent, cartes, rythme des questions, métiers en une rangée ===== */
+/* Dans l'arbre d'un <use>, « .p27 .ac » ne s'applique pas (le sélecteur descendant ne traverse pas l'instance) : la
+   pastille restait noire. Le remplissage est donc hérité du <svg> ; les traits gardent fill="none" (posé sur leur <g>). */
+.p27 svg:has(> use[href^="#t-"]) {
+  fill: var(--ac, var(--color-pep-braise));
+}
+
+/* Cartes : ombre douce de la maquette, survol qui s'élève sans à-coup */
+.p27 .fm-g,
+.p27 .fm-etape--b {
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--color-mocha) 6%, transparent),
+    0 10px 30px -14px color-mix(in srgb, var(--color-mocha) 22%, transparent);
+}
+.p27 .fm-g,
+.p27 .fm-etape {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+@media (hover: hover) {
+  .p27 .fm-g:hover {
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--color-mocha) 6%, transparent),
+      0 22px 44px -18px color-mix(in srgb, var(--color-mocha) 30%, transparent);
+  }
+  .p27 .fm-g:hover .fm-go svg,
+  .p27 .fm-etape:hover .fm-go svg {
+    transform: translateX(2px);
+  }
+}
+.p27 .fm-go svg {
+  transition: transform 0.2s ease;
+}
+.p27 .fm-n,
+.p27 .fm-t {
+  text-wrap: balance;
+}
+.p27 .fm-d,
+.p27 .fm-b,
+.p27 .p27-faq .p27-rep {
+  text-wrap: pretty;
+}
+
+/* Métiers : les neuf ronds tiennent sur une rangée dès 1000 px (plus de rangée orpheline de quatre), le rond réagit
+   aussi au clavier */
+@media (min-width: 1000px) {
+  .p27 .fm-ronds {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    column-gap: var(--s-1);
+  }
+}
+.p27 .fm-r:focus-visible .fm-pic {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  --ac: var(--color-ink);
+}
+.p27 .p27-sec--mocha .fm-r:focus-visible {
+  outline-color: var(--color-pep-safran);
+  border-radius: 12px;
+}
+.p27 .fm-tag:focus-visible {
+  outline-color: var(--color-ink);
+}
+
+/* Questions : un seul pas de 12 px entre toutes les cartes (le groupe « Plus de questions » était à 8 px sous des
+   cartes à 16 px), carte ouverte et survol marqués */
+.p27 .p27-faq,
+.p27 .p27-faq .p27-faq-autres {
+  gap: 12px;
+}
+.p27 .p27-faq-autres > details {
+  margin-top: 12px;
+}
+.p27 .p27-faq-autres[open] > summary {
+  margin-bottom: 0;
+}
+@media (min-width: 768px) {
+  .p27 .p27-faq-autres::details-content {
+    gap: 12px;
+  }
+  .p27 .p27-faq-autres > details {
+    margin-top: 0;
+  }
+}
+.p27 .p27-faq details:not(.p27-faq-autres) {
+  transition: border-color 0.2s ease;
+}
+.p27 .p27-faq details[open]:not(.p27-faq-autres) {
+  border-color: var(--color-terracotta);
+}
+.p27 .p27-faq details:not(.p27-faq-autres) > summary::after {
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+@media (hover: hover) {
+  .p27 .p27-faq details:not(.p27-faq-autres) > summary:hover::after {
+    background: var(--color-terracotta);
+    color: var(--color-paper);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p27 .fm-g,
+  .p27 .fm-etape,
+  .p27 .fm-go svg,
+  .p27 .p27-faq details,
+  .p27 .p27-faq summary::after {
+    transition: none;
+  }
+  .p27 a.fm-etape:hover,
+  .p27 .fm-g:hover,
+  .p27 .fm-g:hover .fm-go svg,
+  .p27 .fm-etape:hover .fm-go svg {
     transform: none;
   }
 }

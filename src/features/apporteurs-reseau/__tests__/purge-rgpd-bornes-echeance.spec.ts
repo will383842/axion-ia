@@ -49,15 +49,15 @@ describe.each(["essai", "appliquer"] as const)("échéance de purge, mode %s", (
     expect(bilan.parRegle.refuse_6mois).toBe(0);
     expect(ecrit).toBe(false);
   });
-  it("pile à l'échéance : on purge", async () => {
+  it("pile à l'échéance : on compte, sans rien écrire", async () => {
     const { bilan, ecrit } = await passer(0, mode);
     expect(bilan.purgees).toBe(1);
     expect(bilan.parRegle.refuse_6mois).toBe(1);
-    expect(ecrit).toBe(mode === "appliquer");
+    expect(ecrit).toBe(false);
   });
-  it("une milliseconde après l'échéance : on purge", async () => {
+  it("une milliseconde après l'échéance : on compte, sans rien écrire", async () => {
     const { bilan, ecrit } = await passer(1, mode);
     expect(bilan.purgees).toBe(1);
-    expect(ecrit).toBe(mode === "appliquer");
+    expect(ecrit).toBe(false);
   });
 });

@@ -1,0 +1,113 @@
+{
+  "id": "AA-53",
+  "requete_principale": "budget en trois scénarios",
+  "titre_question": "Comment construire un budget en trois scénarios avec l'IA ?",
+  "meta_description": "Construire un budget en trois scénarios avec l'IA : prudent, attendu, favorable, puis le réel du mois. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à construire un budget en trois scénarios, prudent, attendu et favorable, puis à placer le réel du mois en regard. Axion-IA.com met en place ce budget avec les TPE et les PME ; vous fixez les hypothèses et décidez des corrections.",
+  "definition": "Un budget en trois scénarios présente les mêmes recettes et dépenses selon des hypothèses prudente, attendue et favorable, pour préparer vos décisions avant que la situation change.",
+  "intertitres": {
+    "gain": "Tester une baisse avant qu'elle arrive",
+    "demonstration": "Un mois de septembre face aux trois hypothèses",
+    "situation": "Un budget de janvier resté figé",
+    "moyen": "Douze mois de chiffres comme point de départ",
+    "conditions": "Ce que trois versions ne prévoient pas",
+    "validation": "Qui fixe les hypothèses de vente ?",
+    "questions": "Vos questions sur les hypothèses et les écarts"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA classe vos chiffres passés par ligne, calcule le résultat de chaque hypothèse et signale les écarts entre le réel et le prévu.",
+  "demonstration": {
+    "entree": [
+      "Prudent : ventes 40 000, achats 16 000, salaires 18 000, loyers 3 000 €.",
+      "Attendu : ventes 50 000, achats 20 000, salaires 18 000, loyers 3 000 €.",
+      "Favorable : ventes 58 000, achats 23 200, salaires 19 500 avec un renfort, loyers 3 000 €.",
+      "Réel de septembre : ventes 46 000, achats 21 500, salaires 18 000, loyers 3 000 €."
+    ],
+    "traitement": [
+      "Montants mensuels : ventes, achats et loyers hors taxes, salaires en coût pour l'entreprise.",
+      "Résultat = ventes − achats − salaires − loyers.",
+      "Le réel se compare au scénario attendu."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois scénarios et le réel de septembre",
+      "colonnes": ["Ligne", "Prudent", "Attendu", "Favorable", "Réel"],
+      "lignes": [
+        ["Ventes", "40 000 €", "50 000 €", "58 000 €", "46 000 €"],
+        ["Achats", "16 000 €", "20 000 €", "23 200 €", "21 500 €"],
+        ["Salaires", "18 000 €", "18 000 €", "19 500 €", "18 000 €"],
+        ["Loyers", "3 000 €", "3 000 €", "3 000 €", "3 000 €"],
+        ["Résultat", "3 000 €", "9 000 €", "12 300 €", "3 500 €"]
+      ]
+    },
+    "lecture": "Le résultat réel est inférieur de 5 500 € à l'attendu : 4 000 € de ventes en moins et 1 500 € d'achats en plus. Ce sont les deux lignes à examiner avant de revoir vos hypothèses."
+  },
+  "prerequis": [
+    "Douze mois de ventes et de dépenses, rangés par poste.",
+    "Vos hypothèses connues : commandes, embauche envisagée, hausse de prix.",
+    "Des chiffres du mois disponibles assez tôt pour agir."
+  ],
+  "limites": [
+    "Une année passée très inhabituelle donne une base trompeuse tant que vous ne la corrigez pas.",
+    "Les trois versions ne couvrent pas tous les imprévus, comme la défaillance soudaine d'un client important.",
+    "Un résultat positif ne dit rien des dates d'encaissement : la trésorerie se suit à part."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment choisir les hypothèses du scénario prudent ?",
+      "reponse": "Les hypothèses du scénario prudent partent d'un risque que vous pouvez nommer : un client qui réduit ses commandes, un prix d'achat qui monte, un mois creux. Chiffrez l'effet de chaque risque séparément. Une baisse appliquée au hasard à toutes les lignes n'aide pas à décider."
+    },
+    {
+      "question": "Peut-on mesurer l'effet d'une embauche avant de la décider ?",
+      "reponse": "Oui, l'effet d'une embauche peut être ajouté à chaque scénario, à partir de la date envisagée. Vous voyez le résultat avec et sans ce poste. Le coût complet à retenir se confirme avec votre expert-comptable, et les ventes attendues restent une hypothèse de votre part."
+    },
+    {
+      "question": "Que faire quand le réel s'éloigne des trois versions ?",
+      "reponse": "Un résultat réel hors des trois versions du budget indique que les hypothèses ne décrivent plus votre activité. Cherchez d'abord une saisie manquante ou une facture classée au mauvais mois. Si les chiffres sont justes, révisez les scénarios et notez ce qui a changé."
+    },
+    {
+      "question": "Faut-il détailler chaque dépense du budget ?",
+      "reponse": "Non, un budget lisible regroupe les petites dépenses et détaille celles sur lesquelles vous pouvez agir. Une dizaine de postes est souvent plus facile à relire qu'une longue liste. Gardez la possibilité d'ouvrir un poste pour voir les factures quand il dérape."
+    },
+    {
+      "question": "En quoi l'IA diffère-t-elle d'un fichier de budget habituel ?",
+      "reponse": "L'IA apporte surtout le rangement des factures par poste et le commentaire des écarts, à partir de vos exports. Les additions, un tableur les fait très bien. Le classement proposé reste à relire, car une dépense mal rangée fausse la comparaison du mois."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Résultats fictifs des trois scénarios et du réel de septembre ; le réel est en couleur.",
+    "legende": "Données fictives : le réel reste sous le scénario attendu.",
+    "lignes": [
+      ["Prudent", "3 000 €"],
+      ["Attendu", "9 000 €"],
+      ["Favorable", "12 300 €"],
+      ["Réel", "3 500 €"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Trois scénarios de budget et le réel du mois en regard",
+    "resume_court": "Trois versions du budget partent de vos chiffres, et le réel se place à côté du prévu chaque mois.",
+    "ce_que_ca_change": "Vous regardez l'effet d'une embauche, d'un achat ou d'un prix avant de trancher. En cours d'année, l'écart désigne les lignes à examiner sans attendre la clôture.",
+    "ligne_des_comptes": "Résultat, toutes les lignes",
+    "situation_depart": "Le budget a été bâti en janvier, sur une seule hypothèse de ventes. En juin, votre plus gros client annonce qu'il réduit ses commandes. Le fichier n'a pas bougé, et personne ne sait dire quand la baisse se fera sentir.",
+    "moyen": "Vos douze derniers mois sont repris ligne par ligne. Trois versions sont calculées avec vos hypothèses, puis le réel s'ajoute chaque mois, avec les lignes qui s'écartent du prévu et les dépenses en cause.",
+    "etapes": [
+      "Vous fournissez douze mois de chiffres",
+      "Vous fixez les hypothèses de chaque version",
+      "Les trois versions sont calculées et relues avec vous",
+      "Vous examinez les écarts chaque mois"
+    ],
+    "validation_humaine": "Vous fixez les hypothèses et prenez les décisions.",
+    "formation_associee": "Votre équipe apprend à changer une hypothèse et à en lire l'effet."
+  },
+  "a_verifier_droit": null
+}

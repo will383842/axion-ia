@@ -54,7 +54,7 @@ describe("apporteur-lien-espace", () => {
       origine: "console",
     });
     expect(subject).toBe("Le lien de votre espace d'apporteur");
-    expect(text).toContain("Voici le lien de votre espace d'apporteur Axion-IA.");
+    expect(text).toContain("Voici le lien de votre espace d'apporteur Axion-IA.com.");
     expect(text).toContain("Ce lien vous est personnel : ne le transférez pas.");
     // Le CORPS seul : le pied commun de la famille A (« Vous n'êtes pas à l'origine de cette
     // demande ? Écrivez-nous ») appartient au gabarit de base, partagé par tous ses e-mails.

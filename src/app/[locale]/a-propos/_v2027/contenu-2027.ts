@@ -4,7 +4,7 @@
  * Source : maquette `23-tarifs-a-propos/maquette-a-propos.html` + `FICHE-SEO.md` (dépôt des plans).
  * Ce fichier ne lit PAS l'ancien `../page.tsx`. Les faits sont LUS dans le code, jamais retapés :
  *   · fondateur            → `FOUNDER` (`brand.ts`) ; cité dans « Qui dirige » et dans une seule réponse de FAQ ;
- *   · raison sociale       → `BRAND.legalName` ; numéro de déclaration → `NUMERO_DECLARATION_ACTIVITE` ;
+ *   · raison sociale       → jamais écrite ici (mentions légales seulement) ; numéro de déclaration → `NUMERO_DECLARATION_ACTIVITE` ;
  *   · cinq équipes         → `CATEGORIES` (`src/lib/equipe/categories.ts`) : libellés pluriels ;
  *   · offres et prix       → `pricing.ts` (la Journée IA) ; les autres prestations : « sur devis », jamais un montant ;
  *   · premier échange      → `PREMIER_CONTACT` (`offre.ts`), jamais une durée.
@@ -13,13 +13,10 @@
  * avis, aucun témoignage, aucun logo ; Qualiopi jamais cité ; rien sur l'étranger ni l'outre-mer ; le fondateur ne
  * « vient » pas et n'« anime » pas la Journée IA.
  */
-import { BRAND, FOUNDER } from "@/lib/brand";
+import { FOUNDER } from "@/lib/brand";
 import { CATEGORIES } from "@/lib/equipe/categories";
 import { EFFECTIF_MAX } from "@/content/formations/effectif";
-import {
-  DELAI_RAPPORT_JOURS_OUVRES,
-  NUMERO_DECLARATION_ACTIVITE,
-} from "@/content/journee-ia-commun";
+import { NUMERO_DECLARATION_ACTIVITE } from "@/content/journee-ia-commun";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
@@ -35,12 +32,12 @@ export const PRIX_HT: string = formatTierPrice(JOURNEE_IA_TIER, "fr");
 // ── Métadonnées (FICHE-SEO) ─────────────────────────────────────────────────────────────────────────────────────────
 
 /** Titre ABSOLU (le gabarit ne s'y ajoute pas deux fois : la marque est dans le titre). */
-export const TITRE_META = "Start-up française de l’IA en entreprise · Axion-IA.com";
+export const TITRE_META = "À propos : entreprise française de l’IA · Axion-IA.com";
 
-export const DESCRIPTION_META = `Axion-IA.com, start-up française de l’IA en entreprise fondée par ${FOUNDER.fullName} : spécialistes IA, développeurs et collaborateurs, partout en France.`;
+export const DESCRIPTION_META = `Axion-IA.com, entreprise française de l’IA fondée par ${FOUNDER.fullName} : spécialistes IA, développeurs et collaborateurs, partout en France.`;
 
 export const OG_IMAGE_ALT =
-  "Axion-IA.com, start-up française de l’IA en entreprise : cinq équipes qui se complètent, partout en France.";
+  "Axion-IA.com, entreprise française de l’IA : cinq équipes qui se complètent, partout en France.";
 
 // ── Héros ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -50,15 +47,15 @@ export const FIL = [
 ] as const;
 
 export const H1 = {
-  avant: "Axion-IA.com, start-up française de ",
+  avant: "Axion-IA.com, entreprise française de ",
   accent: "l’IA",
-  apres: " en entreprise",
+  apres: "",
 } as const;
 export const APPUI = "Nous intervenons partout en France.";
 
 /** « En bref » citable, 40 mots au plus : le fondateur n'y figure pas. */
 export const EN_BREF =
-  "Axion-IA.com est une start-up française de l’IA en entreprise. Ses équipes (direction, spécialistes IA, développeurs, collaborateurs, partenaires) aident les entreprises, associations et collectivités à passer à l’IA, partout en France.";
+  "Axion-IA.com est une entreprise française de l’IA. Ses équipes (direction, spécialistes IA, développeurs, collaborateurs, partenaires) aident les entreprises, associations et collectivités à passer à l’IA, partout en France.";
 
 // ── Des équipes qui se complètent : libellés lus de `CATEGORIES` ───────────────────────────────────────────────────
 
@@ -116,10 +113,10 @@ export const DIRIGE = {
   alt: `Portrait de ${FOUNDER.fullName}, fondateur d’Axion-IA.com`,
 } as const;
 
-// ── L'IA prépare, vous validez ──────────────────────────────────────────────────────────────────────────────────────
+// ── La méthode : vous validez ──────────────────────────────────────────────────────────────────────────────────────
 
 export const METHODE = {
-  titre: { avant: "L’IA prépare, ", accent: "vous validez" },
+  titre: { avant: "L’IA prépare le travail, ", accent: "vous le validez" },
   schema: ["Votre tâche", "L’IA prépare", "Vous validez"],
   phrase: "Une personne de votre équipe valide toujours.",
   pastilles: ["Chez vous", "Un rapport chiffré", "Site hébergé en Europe"],
@@ -144,7 +141,7 @@ export const OFFRES: ReadonlyArray<Offre> = [
     href: "/journee-ia",
     phrase: "Audit et formation, chez vous.",
     prix: PRIX_HT,
-    detail: `Le matin, l’audit de vos tâches ; l’après-midi, la formation de vos équipes (jusqu’à ${EFFECTIF_MAX}, une attestation par personne), dans vos locaux, partout en France. Rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. ${PRIX_HT} la journée.`,
+    detail: `Le matin, l’audit de vos tâches ; l’après-midi, la formation de vos équipes (jusqu’à ${EFFECTIF_MAX}, une attestation par personne), dans vos locaux, partout en France. Rapport chiffré, en heures et en euros. ${PRIX_HT} la journée.`,
   },
   {
     nom: "Audit IA",
@@ -215,7 +212,7 @@ export const FAQ_TITRE = { avant: "Questions sur ", accent: "Axion-IA.com" } as 
 export const FAQ: ReadonlyArray<QuestionFaq> = [
   {
     q: "Qu’est-ce qu’Axion-IA.com ?",
-    r: "Axion-IA.com est une start-up française de l’IA en entreprise. Elle aide les entreprises, associations et collectivités à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard : audit, formation, mise en place de solutions sur mesure, coaching et sites web augmentés. Son point de départ : la Journée IA.",
+    r: "Axion-IA.com est une entreprise française de l’IA. Elle aide les entreprises, associations et collectivités à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard : audit, formation, mise en place de solutions sur mesure, coaching et sites web augmentés. Son point de départ : la Journée IA.",
   },
   {
     q: "Qui dirige Axion-IA.com ?",
@@ -231,7 +228,7 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
   },
   {
     q: "Axion-IA.com est-elle une société enregistrée ?",
-    r: `Oui. Axion-IA.com est le nom public d’${BRAND.legalName}, société française ; ses coordonnées légales figurent dans les mentions légales. En tant qu’organisme de formation, elle est enregistrée sous le numéro ${NUMERO_DECLARATION_ACTIVITE}. Cet enregistrement ne vaut pas agrément de l’État.`,
+    r: `Oui. Axion-IA.com est une société française ; sa raison sociale et ses coordonnées légales figurent dans les mentions légales. En tant qu’organisme de formation, elle est enregistrée sous le numéro ${NUMERO_DECLARATION_ACTIVITE}. Cet enregistrement ne vaut pas agrément de l’État.`,
   },
   {
     q: "Où Axion-IA.com héberge-t-elle mes données ?",
@@ -258,7 +255,11 @@ export const FAQ_LIENS = [
 // ── Appel final ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const APPEL_FINAL = {
-  titre: { avant: "Parlons de votre ", accent: "entreprise" },
+  titre: { avant: "Des heures rendues chaque semaine\u00a0? ", accent: "Parlons-en." },
   ecrire: { libelle: "Nous écrire", href: "/contact" },
   pastilles: ["Un échange gratuit", "Sans engagement", "En visio ou par téléphone"],
 } as const;
+
+/** Texte alternatif du visuel du héros (maquette 23) : la marque au centre de ses cinq équipes. */
+export const VISUEL_HERO_ALT =
+  "Axion-IA.com au centre de ses cinq équipes : direction, spécialistes IA, développeurs, collaborateurs et partenaires";

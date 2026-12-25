@@ -1,0 +1,113 @@
+{
+  "id": "SP-41",
+  "requete_principale": "suivre une candidature en école",
+  "titre_question": "Comment suivre une candidature en école avec l'IA ?",
+  "meta_description": "Suivre une candidature en école avec l'IA : réponses, relances et pièces manquantes préparées. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre une candidature en école, de la première question à l'inscription, avec réponses, relances et rappels préparés. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez chaque message avant envoi et décidez des admissions.",
+  "definition": "Suivre une candidature en école consiste à noter chaque demande d'un candidat, la formation visée, le dernier échange et la prochaine action jusqu'à l'inscription.",
+  "intertitres": {
+    "gain": "Voir quelle demande attend encore",
+    "demonstration": "Quatre candidats, quatre messages à relire",
+    "situation": "Une demande restée chez une collègue absente",
+    "moyen": "De la première question au dossier complet",
+    "conditions": "Ce qui laisse un candidat de côté",
+    "validation": "Qui mène les entretiens et admet ?",
+    "questions": "Vos questions sur le suivi des candidats"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe chaque demande, repère la prochaine action et prépare la réponse, la relance, le rappel ou la demande de pièce.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 10 mars 2027. Réunion d'information le 18 mars.",
+      "Adam, Cuisine : question reçue le 9 mars, sans réponse.",
+      "Lina, Vente : réponse envoyée le 2 mars, aucun retour.",
+      "Noé, Vente : inscrit à la réunion.",
+      "Sara, Cuisine : dossier commencé, relevé de notes absent."
+    ],
+    "traitement": [
+      "Question sans réponse : préparer une réponse.",
+      "Silence depuis plus de 7 jours : préparer une relance.",
+      "Réunion proche ou pièce absente : préparer le rappel ou la demande."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre candidats au 10 mars",
+      "colonnes": ["Candidat", "Formation", "Dernier point", "Message préparé", "État"],
+      "lignes": [
+        ["Adam", "Cuisine", "Question du 9 mars", "Réponse", "À relire"],
+        ["Lina", "Vente", "Réponse du 2 mars", "Relance", "À relire"],
+        ["Noé", "Vente", "Réunion du 18 mars", "Rappel", "À relire"],
+        ["Sara", "Cuisine", "Relevé de notes absent", "Demande de pièce", "À relire"]
+      ]
+    },
+    "lecture": "Quatre messages attendent votre relecture. Lina n'a pas répondu depuis 8 jours : une relance est proposée. Sara reçoit, après votre accord, la demande du relevé manquant."
+  },
+  "prerequis": [
+    "Un seul endroit où arrivent les demandes des candidats.",
+    "La liste des formations, avec dates et pièces demandées.",
+    "Des réponses types rédigées avec le responsable des admissions.",
+    "Une personne qui note chaque appel et chaque visite."
+  ],
+  "limites": [
+    "Une question posée au téléphone et jamais notée n'entre dans aucun suivi ni aucune relance.",
+    "Une réponse type trop générale peut décevoir un candidat dont la situation sort de l'ordinaire.",
+    "Le suivi montre où en est chaque dossier, mais il ne remplace pas l'entretien avec le candidat."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelles informations demander au candidat avant de lui répondre ?",
+      "reponse": "Une réponse utile à un candidat demande au minimum la formation visée, la question posée et un moyen de le recontacter. Quand une information manque, le suivi le signale et vous pouvez la demander. Vous évitez ainsi un message général qui ne répond pas à ce que la personne voulait savoir."
+    },
+    {
+      "question": "Combien de relances prévoir pour un candidat silencieux ?",
+      "reponse": "Le nombre de relances à un candidat silencieux est une règle que vous fixez au départ, avec le délai entre deux messages. Le suivi propose seulement la suivante dans ce cadre. Un candidat qui dit ne plus être intéressé est noté comme tel, et aucune nouvelle relance n'est préparée."
+    },
+    {
+      "question": "L'IA choisit-elle les candidats à retenir ?",
+      "reponse": "Non, l'IA ne choisit aucun candidat et ne classe pas les personnes entre elles. Elle suit des démarches : question reçue, réponse, réunion, pièces du dossier. Les entretiens, l'appréciation d'un projet et la décision d'admission restent entre les mains du responsable des admissions et de son équipe."
+    },
+    {
+      "question": "Comment traiter une demande arrivée par un salon étudiant ?",
+      "reponse": "Une demande recueillie sur un salon peut être ajoutée au suivi à partir d'une fiche papier ou d'une saisie rapide sur place. Notez la formation évoquée, la question et la date de la rencontre. Une première réponse est ensuite préparée, que vous relisez en ajoutant le détail échangé sur le stand."
+    },
+    {
+      "question": "Que faire d'un dossier encore incomplet juste avant la rentrée ?",
+      "reponse": "Un dossier encore incomplet à l'approche de la rentrée mérite un appel plutôt qu'un nouveau message écrit. Le suivi montre les pièces absentes et les demandes déjà envoyées, ce qui prépare la conversation. Vous décidez ensuite de relancer, d'attendre ou de proposer une session suivante au candidat."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du suivi fictif : Adam, Lina et Sara ; la relance de Lina est mise en couleur.",
+    "legende": "Données fictives : une relance proposée après le silence d'un candidat.",
+    "lignes": [
+      ["Adam", "Réponse"],
+      ["Lina", "Relance"],
+      ["Sara", "Demande de pièce"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les demandes des candidats suivies jusqu'à l'inscription",
+    "resume_court": "Chaque demande est notée avec la formation visée, et la réponse, la relance ou le rappel est préparé pour votre relecture.",
+    "ce_que_ca_change": "Vous voyez quels candidats attendent une réponse ou une relance, et quels dossiers restent incomplets avant la rentrée.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un candidat écrit au sujet de la formation de cuisine. Sa demande reste dans la boîte d'une collègue absente. Trois semaines plus tard, personne ne sait s'il a reçu une réponse, ni s'il reste intéressé par la rentrée.",
+    "moyen": "Chaque demande rejoint une liste unique avec la formation visée et le dernier échange. Selon la situation, un message est préparé. Vous le relisez et l'envoyez ; la fiche indique alors la prochaine étape.",
+    "etapes": [
+      "Votre équipe décrit les formations et les réponses",
+      "Le suivi des demandes est réglé avec vous",
+      "Vous relisez et envoyez les messages préparés",
+      "Le responsable mène les entretiens et décide des admissions"
+    ],
+    "validation_humaine": "Le responsable des admissions relit les messages, mène les entretiens et décide des admissions.",
+    "formation_associee": "Votre équipe apprend à relancer un candidat au bon moment."
+  },
+  "a_verifier_droit": null
+}

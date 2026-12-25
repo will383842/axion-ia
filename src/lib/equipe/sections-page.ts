@@ -65,7 +65,7 @@ export const SECTIONS_PAGE: readonly SectionPageDef[] = [
   },
   {
     id: "secteurs",
-    titre: "Les secteurs que {Prénom} connaît",
+    titre: "Des exemples de secteurs que {Prénom} connaît",
     questions: [
       "secteurs_choix",
       "secteur_autre",

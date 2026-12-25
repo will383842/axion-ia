@@ -1,0 +1,112 @@
+{
+  "id": "PI-14",
+  "requete_principale": "budget consommé par chantier",
+  "titre_question": "Comment suivre le budget consommé par chantier avec l'IA ?",
+  "meta_description": "Suivre le budget consommé par chantier avec l'IA : avancement, dépenses, retards et rendez-vous sur un tableau. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut suivre le budget consommé par chantier en le rapprochant de l'avancement confirmé, avec les retards et le prochain rendez-vous. Axion-IA.com met en place ce tableau avec les TPE et les PME ; le responsable de chantier confirme l'avancement saisi.",
+  "definition": "Le budget consommé par chantier est la part des sommes prévues qui est déjà dépensée en achats, sous-traitance et heures, à comparer avec le travail réellement fait.",
+  "intertitres": {
+    "gain": "Voir la dérive pendant le chantier",
+    "demonstration": "Quatre chantiers, trois points à traiter",
+    "situation": "Tout est dans la tête du conducteur",
+    "moyen": "Des saisies du terrain au tableau",
+    "conditions": "Ce qui peut masquer une dérive",
+    "validation": "Qui confirme l'avancement ?",
+    "questions": "Vos questions sur le suivi des chantiers"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA réunit les dépenses et l'avancement saisis, calcule un repère par chantier et signale dérives, retards et informations manquantes.",
+  "demonstration": {
+    "entree": [
+      "Lundi 5 octobre. Montants HT : budget, dépensé, avancement confirmé, rendez-vous.",
+      "Aubert : 20 000 €, 9 000 €, moitié, le 7 octobre.",
+      "Noyer : 12 000 €, 10 500 €, moitié, le 8 octobre.",
+      "Mercier : 8 000 €, 5 000 €, trois quarts, pose du 1er octobre non faite, le 6.",
+      "Lenoir : 15 000 €, 4 000 €, non confirmé, le 9."
+    ],
+    "traitement": [
+      "Repère de dépense = budget × avancement confirmé.",
+      "Au-dessus du repère : « À vérifier ».",
+      "Étape non faite : « En retard » ; avancement absent : « À confirmer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre chantiers ouverts au 5 octobre",
+      "colonnes": ["Chantier", "Dépensé sur budget HT", "Avancement", "Rendez-vous", "Signal"],
+      "lignes": [
+        ["Aubert", "9 000 sur 20 000 €", "Moitié", "7 octobre", "Rien à signaler"],
+        ["Noyer", "10 500 sur 12 000 €", "Moitié", "8 octobre", "À vérifier"],
+        ["Mercier", "5 000 sur 8 000 €", "Trois quarts", "6 octobre", "En retard"],
+        ["Lenoir", "4 000 sur 15 000 €", "Non confirmé", "9 octobre", "À confirmer"]
+      ]
+    },
+    "lecture": "Noyer dépasse son repère de 4 500 € HT à mi-parcours. La dirigeante peut examiner ses achats, replanifier la pose chez Mercier et demander l'avancement de Lenoir."
+  },
+  "prerequis": [
+    "Un budget prévu pour chaque chantier ouvert, même simple.",
+    "Les achats et les heures enregistrés avec le nom du chantier.",
+    "Un responsable qui confirme l'avancement sur le terrain chaque semaine."
+  ],
+  "limites": [
+    "Une facture de fournisseur arrivée tard fait paraître la dépense plus faible qu'elle ne l'est réellement.",
+    "Le repère suppose une dépense régulière, ce qui trompe quand les matériaux sont achetés tous au départ.",
+    "Un avancement estimé trop haut masque une dérive : le tableau reprend ce qui lui est déclaré."
+  ],
+  "questions_longues": [
+    {
+      "question": "Qui saisit l'avancement de chaque chantier ?",
+      "reponse": "Le responsable de chantier saisit l'avancement, en quelques gestes, depuis le terrain ou au retour. Convenez d'une échelle simple, comme le quart, la moitié ou les trois quarts. Sans saisie récente, le tableau affiche que l'information reste à confirmer au lieu de supposer un chiffre."
+    },
+    {
+      "question": "Le budget consommé affiché est-il précis ?",
+      "reponse": "Le budget consommé affiché dépend des achats, des heures et des factures de sous-traitance réellement enregistrés. Une commande passée mais non facturée peut manquer. Décidez si les commandes en cours comptent, et gardez la même règle pour tous les chantiers afin de pouvoir les comparer."
+    },
+    {
+      "question": "Comment traiter un chantier qui démarre par de gros achats ?",
+      "reponse": "Un chantier qui démarre par de gros achats dépasse souvent le repère sans dériver pour autant. Indiquez un budget par poste, matériaux et main-d'œuvre, ou notez l'achat anticipé. Le signal invite à regarder le détail : il ne conclut pas que la marge est perdue."
+    },
+    {
+      "question": "Les clients voient-ils le tableau de suivi des chantiers ?",
+      "reponse": "Non, les clients ne voient pas le tableau de suivi des chantiers, sauf si vous choisissez de leur en montrer une partie. Il sert d'abord à piloter vos chantiers en interne. Définissez les accès au départ : les montants peuvent rester réservés à la direction, et le planning être ouvert à l'équipe."
+    },
+    {
+      "question": "Que faire quand un chantier est signalé à vérifier ?",
+      "reponse": "Pour un chantier signalé à vérifier, commencez par contrôler les saisies, car un achat affecté au mauvais chantier suffit à créer un faux signal. Si les chiffres sont justes, voyez avec le responsable ce qui a coûté plus que prévu. Vous pouvez alors revoir la suite du travail ou parler d'un supplément au client."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre chantiers fictifs ; Noyer, dont la dépense est à vérifier, est en couleur.",
+    "legende": "Données fictives : la dépense d'un chantier devance son avancement.",
+    "lignes": [
+      ["Noyer", "À vérifier"],
+      ["Mercier", "En retard"],
+      ["Lenoir", "À confirmer"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos chantiers ouverts, avec dépenses et avancement sur un tableau",
+    "resume_court": "Chaque chantier montre son avancement confirmé, son budget consommé, ses retards et le prochain rendez-vous.",
+    "ligne_des_comptes": "Achats, sous-traitance et charges de personnel",
+    "ce_que_ca_change": "Une dépense qui devance le travail peut se voir en cours de route. La dirigeante intervient pendant qu'il reste des choix pour protéger la marge.",
+    "situation_depart": "Dix chantiers sont ouverts en même temps. Le conducteur de travaux a tout en tête, l'équipe l'appelle pour savoir où aller, et la dirigeante ignore lesquels dépensent plus vite qu'ils n'avancent. La dirigeante le découvre seulement à la facture finale.",
+    "moyen": "Les achats, les heures et l'avancement saisis sont rassemblés par chantier. Le tableau rapproche la dépense du travail fait et affiche les retards et le prochain rendez-vous. Les informations manquantes restent visibles.",
+    "etapes": [
+      "Vous listez les chantiers et leurs budgets",
+      "Le tableau et ses repères sont réglés avec vous",
+      "Le responsable de chantier confirme l'avancement",
+      "La dirigeante examine les écarts et agit"
+    ],
+    "validation_humaine": "Le responsable de chantier confirme l'avancement saisi sur le terrain.",
+    "formation_associee": "Votre équipe apprend à saisir l'avancement et à réagir aux écarts."
+  },
+  "a_verifier_droit": null
+}

@@ -67,39 +67,40 @@ function rendre() {
   });
   const publique = fichePublique(fiche);
   if (!publique) throw new Error("fiche refusée");
-  return render(<ProfilCollaborateur fiche={publique} contenu={contenu} />);
+  return render(<ProfilCollaborateur fiche={publique} contenu={contenu} contactPage />);
 }
 
 const LEGALE = "Les collaborateurs d'Axion-IA.com exercent sous leur propre statut professionnel.";
 
 describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => {
-  it("deux paires de boutons (haut, bas) aux mêmes href ; la barre fixe du téléphone est celle du haut", () => {
+  it("un bouton (haut, bas) au même href ; la barre collante du téléphone porte le même bouton", () => {
     const { container } = rendre();
-    const paire = (zone: string) => [
-      container.querySelector(`a[data-cta$="${zone}-contact"]`)?.getAttribute("href"),
-      container.querySelector(`a[data-cta$="${zone}-appel"]`)?.getAttribute("href"),
-    ];
-    const haut = paire("hero");
-    expect(haut[0]).toMatch(/^\/(fr\/)?contact/);
-    expect(haut[1]).toBe("/appel?depuis=equipe-camille-lyon");
-    expect(paire("cta")).toEqual(haut);
-    // Maquettes : sous 600 px, les boutons du héros deviennent la barre fixe en bas de l'écran (CSS seul) ;
-    // il n'y a plus de troisième paire de boutons.
-    expect(container.querySelector('a[data-cta*="-barre-"]')).toBeNull();
+    const bouton = (zone: string) =>
+      container.querySelector(`a[data-cta$="${zone}-contact"]`)?.getAttribute("href");
+    const haut = bouton("hero");
+    expect(haut).toBe("/equipe/camille-lyon/contact");
+    expect(bouton("cta")).toBe(haut);
+    expect(container.querySelector('a[data-cta$="-appel"]')).toBeNull();
+    // Sous 600 px, le bouton du héros reste DANS le flux (il ne recouvre plus le texte) ; la barre collante
+    // « Écrire à X » n'apparaît qu'après le héros et s'efface sur le bandeau final (CSS seule).
+    const barre = container.querySelector('nav[aria-label="Écrire à Camille"]');
+    expect(barre).not.toBeNull();
+    expect(barre?.querySelector("a")?.getAttribute("href")).toBe(haut);
     expect(container.querySelector('nav[aria-label="Contacter Axion-IA.com"]')).toBeNull();
     const css = container.querySelector("style")?.textContent ?? "";
-    expect(css).toMatch(/@media\(max-width:599px\)\{\.fv4 \.hero \.actions\{position:fixed;/);
+    expect(css).not.toMatch(/\.fv4 \.hero \.actions\{position:fixed/);
   });
 
-  it("bandeau final : « Écrire à X », visio en possibilité secondaire, encart citation de la fiche", () => {
+  it("bandeau final : « Écrire à X », encart citation de la fiche", () => {
     const { container } = rendre();
     const h2 = container.querySelector("#appel-titre");
     expect(h2?.tagName).toBe("H2");
     expect(h2?.textContent).toBe("Écrire à Camille");
     expect(container.querySelector("#appel .ch")?.textContent).toBe("Sans engagement.");
     expect(container.querySelector("#appel .ras")?.textContent).toContain(
-      "Votre message arrive chez Axion-IA.com, qui vous répond. Vous pouvez aussi réserver une visio.",
+      "Votre message arrive chez Axion-IA.com, qui vous répond.",
     );
+    expect(container.querySelector("#appel .ras")?.textContent).not.toContain("visio");
     // L'encart reprend un texte de la fiche (sa région) ; sans texte, pas d'encart.
     const encart = container.querySelector("#appel blockquote.enc");
     if (encart) expect(encart.getAttribute("data-origine")).toBe("personne");

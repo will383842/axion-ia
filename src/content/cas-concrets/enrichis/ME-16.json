@@ -1,0 +1,109 @@
+{
+  "id": "ME-16",
+  "requete_principale": "réunir les ventes des marketplaces",
+  "titre_question": "Comment réunir les ventes des marketplaces avec l'IA ?",
+  "meta_description": "Réunir les ventes des marketplaces avec l'IA : boutique, commissions, frais d'envoi et stock commun. Exemple sur données fictives, écarts et limites.",
+  "reponse_directe": "L'IA peut aider à réunir les ventes des marketplaces et de votre boutique, avec commissions, frais d'envoi et stock commun. Axion-IA.com met en place ce tableau avec les TPE et les PME ; vous contrôlez les écarts avant d'ajuster prix ou stocks.",
+  "definition": "Réunir les ventes des marketplaces consiste à rassembler dans un même tableau les ventes, commissions, frais d'envoi et stocks de la boutique et de chaque place de marché.",
+  "intertitres": {
+    "gain": "Voir ce que chaque canal laisse",
+    "demonstration": "Trois canaux, un écart de stock",
+    "situation": "Trois relevés à additionner le lundi",
+    "moyen": "Des relevés au tableau commun",
+    "conditions": "Ce que le tableau ne montre pas",
+    "validation": "Qui ajuste les prix et les stocks ?",
+    "questions": "Vos questions sur les canaux de vente"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit les relevés de chaque canal, les range dans les mêmes colonnes, calcule ce qui reste après frais et signale les écarts de stock.",
+  "demonstration": {
+    "entree": [
+      "Semaine du 5 octobre, lampe de bureau : 40 en stock au départ, 22 en réserve à la fin.",
+      "Boutique : 6 vendues, 300 € HT, commission 0 €, envois 36 € HT.",
+      "Place A : 8 vendues, 400 € HT, commission 60 € HT, envois 48 € HT.",
+      "Place B : 3 vendues, 150 € HT, commission 18 € HT, envois 18 € HT."
+    ],
+    "traitement": [
+      "Reste après frais = ventes − commission − envois.",
+      "Stock attendu = stock de départ − quantités vendues, comparé à la réserve."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : ventes d'une lampe sur trois canaux",
+      "colonnes": ["Canal", "Ventes HT", "Commission HT", "Envois HT", "Reste HT"],
+      "lignes": [
+        ["Boutique", "300 €", "0 €", "36 €", "264 €"],
+        ["Place A", "400 €", "60 €", "48 €", "292 €"],
+        ["Place B", "150 €", "18 €", "18 €", "114 €"],
+        ["Total", "850 €", "78 €", "102 €", "670 €"]
+      ]
+    },
+    "lecture": "Le stock attendu est de 23 lampes, la réserve en compte 22 : écart d'une unité à vérifier. Le reste affiché ne déduit pas le coût d'achat."
+  },
+  "prerequis": [
+    "Des relevés exportables pour chaque canal de vente utilisé.",
+    "Une même référence pour chaque article sur tous les canaux.",
+    "Un stock de départ compté et daté avant la comparaison."
+  ],
+  "limites": [
+    "Un retour client non enregistré crée un écart de stock qui n'est pas une erreur.",
+    "Si une place change le format de son relevé, la lecture doit être ajustée avant usage.",
+    "Sans le coût d'achat saisi, le reste affiché n'est pas votre bénéfice sur l'article."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le stock est-il mis à jour à la seconde sur chaque canal ?",
+      "reponse": "Le stock commun n'est pas forcément mis à jour à la seconde, car chaque place de marché a son propre rythme d'échange. Sur un article rare, gardez une réserve qui n'est pas mise en vente. Vérifiez au départ à quel moment chaque canal transmet ses commandes."
+    },
+    {
+      "question": "Pourquoi deux places affichent-elles des commissions si différentes ?",
+      "reponse": "Les commissions diffèrent parce que chaque place applique ses propres conditions, parfois selon la catégorie de l'article ou les services choisis. Le tableau reprend le montant inscrit sur le relevé, sans le recalculer. Pour comprendre une ligne, consultez les conditions de la place concernée ou son service vendeur."
+    },
+    {
+      "question": "Que faire quand le stock attendu ne tombe pas juste ?",
+      "reponse": "Un stock qui ne tombe pas juste se vérifie d'abord par un comptage de l'article, puis par la recherche d'un retour, d'une casse ou d'une commande annulée. Notez la cause trouvée. Ne corrigez pas la quantité affichée sur les places avant de savoir d'où vient la différence."
+    },
+    {
+      "question": "Peut-on comparer les canaux sans le coût d'achat ?",
+      "reponse": "Oui, les canaux peuvent être comparés sans le coût d'achat, mais seulement sur les ventes, les commissions et les frais d'envoi. Cela montre ce qui reste après ces frais, pas le bénéfice. Ajoutez le coût de chaque article quand vous le connaissez, avec sa date."
+    },
+    {
+      "question": "Les retours et les remboursements sont-ils comptés ?",
+      "reponse": "Les retours et les remboursements peuvent être comptés quand le relevé ou votre boutique les indique clairement. Ils viennent alors en déduction du canal concerné, à la date retenue ensemble. Un retour arrivé sans référence reste à rattacher à la main, avant de conclure sur la semaine."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : reste après frais par canal, place A en couleur.",
+    "legende": "Données fictives : ce que chaque canal laisse après ses frais.",
+    "lignes": [
+      ["Boutique", "264 € HT"],
+      ["Place A", "292 € HT"],
+      ["Place B", "114 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les ventes des places de marché réunies avec celles de votre boutique",
+    "resume_court": "Ventes, commissions, frais d'envoi et stock de chaque canal sont réunis dans un tableau, avec les écarts à vérifier.",
+    "ce_que_ca_change": "Vous voyez ce que chaque canal laisse après ses frais, et les écarts de stock ressortent pour être vérifiés avant de toucher aux prix.",
+    "situation_depart": "Vous vendez sur votre boutique et deux places de marché. Chaque lundi, vous additionnez à la main trois relevés, rapprochez des commissions qui ne se ressemblent pas, puis vous vous demandez si le stock affiché partout est bien le même.",
+    "moyen": "Chaque canal fournit son relevé, par liaison ou par fichier exporté. Les lignes sont rattachées à la même référence d'article, puis réunies avec les commissions et les envois. Le stock attendu est comparé à votre dernier comptage.",
+    "etapes": [
+      "Vous donnez les accès ou les relevés",
+      "Le tableau commun est réglé avec vous",
+      "Votre équipe explique les écarts signalés",
+      "Vous ajustez ensuite les prix et les stocks"
+    ],
+    "validation_humaine": "Vous contrôlez les écarts avant d'ajuster les prix ou les stocks.",
+    "formation_associee": "Votre équipe apprend à comparer les ventes et les commissions par canal."
+  },
+  "a_verifier_droit": null
+}

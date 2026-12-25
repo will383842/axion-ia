@@ -57,11 +57,36 @@ test.describe("SEO/AEO JSON-LD", () => {
   test("FAQ page exposes FAQPage schema", async ({ page }) => {
     await page.goto("/fr/faq");
     const jsonLd = await getJsonLd(page);
-    const hasFaqPage = jsonLd.some((n) => {
-      const t = Array.isArray(n["@type"]) ? n["@type"] : [n["@type"]];
-      return t.includes("FAQPage");
-    });
-    expect(hasFaqPage).toBe(true);
+    const types = jsonLd.flatMap((n) => (Array.isArray(n["@type"]) ? n["@type"] : [n["@type"]]));
+    if (await page.locator('[data-refonte="2027"]').count()) {
+      // Hub v2027 : règle de Williams (16/12), pas de FAQPage là où les réponses ne sont pas visibles.
+      // Le FAQPage du hub ne porte donc que les questions « pour démarrer », dont la réponse est à l'écran ;
+      // les questions de l'index restent portées par la thématique et la fiche.
+      expect(types).toContain("CollectionPage");
+      const plat = (t: string) => t.replace(/\s+/g, " ").trim();
+      // Texte de la page sans les scripts (le JSON-LD lui-même n'est pas « à l'écran ») ni les styles.
+      const ecran = plat(
+        await page.evaluate(() => {
+          const copie = document.body.cloneNode(true) as HTMLElement;
+          copie.querySelectorAll("script,style,noscript,template").forEach((n) => n.remove());
+          return copie.textContent ?? "";
+        }),
+      );
+      const faqHub = jsonLd.find((n) => [n["@type"]].flat().includes("FAQPage")) as
+        { mainEntity?: Array<{ name: string; acceptedAnswer: { text: string } }> } | undefined;
+      expect(faqHub?.mainEntity?.length ?? 0).toBeGreaterThan(0);
+      for (const q of faqHub?.mainEntity ?? []) {
+        expect(ecran, q.name).toContain(plat(q.name));
+        expect(ecran, q.name).toContain(plat(q.acceptedAnswer.text));
+      }
+      await page.goto("/fr/faq/securite-donnees-ia");
+      const fiche = (await getJsonLd(page)).flatMap((n) =>
+        Array.isArray(n["@type"]) ? n["@type"] : [n["@type"]],
+      );
+      expect(fiche).toContain("FAQPage");
+    } else {
+      expect(types).toContain("FAQPage");
+    }
   });
 
   test("intervention essentielle page has Service or Product schema", async ({ page }) => {

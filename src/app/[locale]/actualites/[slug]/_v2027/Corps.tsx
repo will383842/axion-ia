@@ -1,3 +1,7 @@
+import { champsImageJsonLd } from "@/lib/images/image-json-ld";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
+import { franciserAlts } from "@/server/content-gen/blog/transformations";
+import { altFrOuNull } from "@/lib/image-alt-fr";
 import Link from "next/link";
 import type { Prisma } from "../../../../../../prisma/generated/client";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -6,8 +10,10 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { UnsplashCredit } from "@/components/media/UnsplashCredit";
+import { estUrlPhotoUnsplash, photoAffichable } from "@/lib/images/photo-unsplash";
 import { prisma } from "@/lib/prisma";
-import { ensureArticleMetaDescription, SITE_URL } from "@/lib/seo";
+import { buildWebPageJsonLd, ensureArticleMetaDescription, SITE_URL } from "@/lib/seo";
 import { buildNewsArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import {
   altIllustrationParCategorie,
@@ -29,12 +35,19 @@ import {
   findRelatedArticles,
   segmentForArticleType,
 } from "@/server/content-gen/links/related-articles";
-import { loadAdjacentArticlesByType, loadPeopleAlsoAsk } from "@/server/content-gen/blog/loader";
+import { loadAdjacentArticlesByType } from "@/server/content-gen/blog/loader";
 import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import { faqPageUnique } from "@/components/content-gen/faq-page-unique";
 import { itemsPourJsonLd } from "@/components/content-gen/ArticleFaq";
 import { aDesSourcesAffichables, sourceAffichable } from "@/components/content-gen/ArticleSources";
-import { AppelFinal2027, Feuille2027, Visuel, dateCourte, dateLongue } from "../../_v2027/commun";
+import {
+  AppelFinal2027,
+  Feuille2027,
+  Visuel,
+  dateCourte,
+  dateLongue,
+  typoFr,
+} from "../../_v2027/commun";
 import { MENTION_IA_2027 } from "../../_v2027/contenu-2027";
 
 /** La brève chargée par `page.tsx` (traduction française + article, auteur et rubrique). */
@@ -90,7 +103,32 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
   const sourceName = article.newsSourceName;
   const citations = await citationsDe(article.id);
   const mots = compterMotsTexte(t.bodyText ?? t.body);
-  const imageUrl = t.ogImage ?? article.featuredImage ?? undefined;
+  // Photo Unsplash sans crédit complet : pas affichée, donc pas déclarée (illustration à la place).
+  const imageDeclaree = t.ogImage ?? article.featuredImage;
+  const imageUrl =
+    imageDeclaree &&
+    (!estUrlPhotoUnsplash(imageDeclaree) ||
+      photoAffichable(imageDeclaree, {
+        nom: article.featuredImagePhotographerName,
+        url: article.featuredImagePhotographerUrl,
+      }))
+      ? imageDeclaree
+      : undefined;
+  // F131 — alt et crédit photo du JSON-LD = ceux de la page (même calcul que le blog). Seulement
+  // quand l'image déclarée EST la photo de couverture ; une image de partage distincte reste telle
+  // quelle (pas de crédit d'une autre photo). Le nom de la source média reste dans `sourceName`.
+  const imageNews =
+    imageUrl && imageUrl === article.featuredImage
+      ? champsImageJsonLd({
+          src: article.featuredImage,
+          alt: article.featuredImageAltFr,
+          titre: t.title,
+          locale: "fr",
+          photographerName: article.featuredImagePhotographerName,
+          photographerUrl: article.featuredImagePhotographerUrl,
+          siteUrl: SITE_URL,
+        })
+      : null;
   const rubrique = article.newsCategory ?? article.category?.id ?? undefined;
   const updatedIso = t.updatedAt ? t.updatedAt.toISOString().slice(0, 10) : null;
   const montreMaj =
@@ -114,7 +152,7 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
   const sommaire = aHtml
     ? buildToc(
         unSeulBlocSources(
-          sanitizeContentGenHtml(t.body),
+          franciserAlts(sansDocumentsInternes(sanitizeContentGenHtml(t.body)), t.title),
           aDesSourcesAffichables(citations.map((c) => ({ name: c.title, url: c.url }))),
         ),
       )
@@ -142,28 +180,51 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
     urlSegment: "actualites",
     ...(sourceUrl ? { sourceUrl } : {}),
     ...(sourceName ? { sourceName } : {}),
-    ...(imageUrl
-      ? {
-          imageUrl: imageUrl.startsWith("http")
-            ? imageUrl
-            : `${SITE_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`,
-        }
-      : { imagesJsonLd: imagesJsonLdIllustration(article.category?.slug, SITE_URL) }),
+    ...(imageNews
+      ? imageNews
+      : imageUrl
+        ? {
+            imageUrl: imageUrl.startsWith("http")
+              ? imageUrl
+              : `${SITE_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`,
+          }
+        : { imagesJsonLd: imagesJsonLdIllustration(article.category?.slug, SITE_URL) }),
     auteur: auteurArticleJsonLd(),
     ...(rubrique ? { section: rubrique } : {}),
     ...(article.publishedAtDateline ? { dateline: article.publishedAtDateline } : {}),
     ...(citations.length > 0 ? { citations } : {}),
   });
 
-  const [liees, adjacentes, questionsAssociees] = await Promise.all([
+  // La page elle-même (l'article la cite par `mainEntityOfPage`) : date, passages à lire, article porté.
+  const pageJsonLd = buildWebPageJsonLd({
+    locale: "fr",
+    path: `/actualites/${slug}`,
+    id: `${SITE_URL}/fr/actualites/${slug}`,
+    name: t.title,
+    description: description(t),
+    dateModified: (t.updatedAt ?? article.publishedAt ?? article.createdAt).toISOString(),
+    mainEntity: { "@id": `${SITE_URL}/fr/actualites/${slug}#article` },
+    speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
+  });
+
+  const [liees, adjacentes] = await Promise.all([
     findRelatedArticles({ currentSlug: slug, currentTitle: t.title, locale: "fr", limit: 3 }),
     loadAdjacentArticlesByType(slug, "fr", "news"),
-    loadPeopleAlsoAsk(slug, "fr"),
   ]);
 
-  const photo = article.featuredImage ?? urlIllustrationArticle(article.category?.slug);
-  const altPhoto = article.featuredImage
-    ? (article.featuredImageAltFr ?? t.title)
+  // F122 : une photo Unsplash sans crédit complet n'est pas montrée (illustration de rubrique).
+  const photoOk =
+    !!article.featuredImage &&
+    (!estUrlPhotoUnsplash(article.featuredImage) ||
+      photoAffichable(article.featuredImage, {
+        nom: article.featuredImagePhotographerName,
+        url: article.featuredImagePhotographerUrl,
+      }));
+  const photo = photoOk
+    ? (article.featuredImage as string)
+    : urlIllustrationArticle(article.category?.slug);
+  const altPhoto = photoOk
+    ? (altFrOuNull(article.featuredImageAltFr, t.title) ?? t.title)
     : altIllustrationParCategorie(article.category?.slug);
   const lead = chapo(t.excerpt, t.bodyText ?? t.body);
   const sources = citations.filter((c) => sourceAffichable({ name: c.title, url: c.url }));
@@ -171,8 +232,11 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
   const coupe = titreEntier.indexOf(" : ");
   const titre =
     coupe > 0
-      ? { avant: `${titreEntier.slice(0, coupe + 3)}`, accent: titreEntier.slice(coupe + 3) }
-      : titreEntier;
+      ? {
+          avant: `${typoFr(titreEntier.slice(0, coupe))}\u00a0: `,
+          accent: typoFr(titreEntier.slice(coupe + 3)),
+        }
+      : typoFr(titreEntier);
   const toc = sommaire?.toc ?? [];
 
   return (
@@ -188,6 +252,7 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
       ) : null}
       <JsonLd
         graphe={[
+          pageJsonLd,
           newsJsonLd,
           faqCorps,
           liees.length > 0
@@ -255,19 +320,29 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
                 prioritaire
                 tailles="(min-width: 1024px) 900px, 100vw"
               />
-              {article.featuredImage && article.featuredImagePhotographerName ? (
+              {photoOk && article.featuredImagePhotographerName ? (
                 <figcaption>
-                  Photo :{" "}
-                  {article.featuredImagePhotographerUrl ? (
-                    <a
-                      href={article.featuredImagePhotographerUrl}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      {article.featuredImagePhotographerName}
-                    </a>
+                  {estUrlPhotoUnsplash(article.featuredImage) ? (
+                    // Condition Unsplash : « Photo : Nom sur Unsplash », deux liens.
+                    <UnsplashCredit
+                      photographerName={article.featuredImagePhotographerName}
+                      photographerUrl={article.featuredImagePhotographerUrl}
+                    />
                   ) : (
-                    article.featuredImagePhotographerName
+                    <>
+                      Photo :{" "}
+                      {article.featuredImagePhotographerUrl ? (
+                        <a
+                          href={article.featuredImagePhotographerUrl}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >
+                          {article.featuredImagePhotographerName}
+                        </a>
+                      ) : (
+                        article.featuredImagePhotographerName
+                      )}
+                    </>
                   )}
                 </figcaption>
               ) : null}
@@ -370,23 +445,6 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
         </Section>
       ) : null}
 
-      {questionsAssociees.length > 0 ? (
-        <Section id="questions-associees" etiquette="t-qa">
-          <Titre niveau={2} texte={{ avant: "Questions ", accent: "associées" }} id="t-qa" />
-          <ul className="ac-pict">
-            {questionsAssociees.map((q) => (
-              <li key={q.href}>
-                <div>
-                  <Link className="ac-lien" href={q.href} prefetch={false}>
-                    {q.question}
-                  </Link>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
-
       {liees.length > 0 || adjacentes.prev || adjacentes.next ? (
         <Section fond="sable" id="lire-aussi" etiquette="t-lire-aussi">
           <Titre niveau={2} texte={{ avant: "À lire ", accent: "aussi" }} id="t-lire-aussi" />
@@ -407,10 +465,10 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
                       <div className="ac-txt">
                         <h3 className="ac-t">
                           <Link href={href} prefetch={false}>
-                            {r.title}
+                            {typoFr(r.title)}
                           </Link>
                         </h3>
-                        {r.excerpt ? <p className="ac-chapo">{r.excerpt}</p> : null}
+                        {r.excerpt ? <p className="ac-chapo">{typoFr(r.excerpt)}</p> : null}
                         {r.publishedAt ? (
                           <p className="ac-src">
                             {/^\d{4}-\d{2}-\d{2}/.test(r.publishedAt)
@@ -428,12 +486,12 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
           <p className="ac-plus">
             {adjacentes.prev ? (
               <Link className="ac-lien" href={adjacentes.prev.href} prefetch={false}>
-                ‹ {adjacentes.prev.title}
+                ‹ {typoFr(adjacentes.prev.title)}
               </Link>
             ) : null}
             {adjacentes.next ? (
               <Link className="ac-lien" href={adjacentes.next.href} prefetch={false}>
-                {adjacentes.next.title} ›
+                {typoFr(adjacentes.next.title)} ›
               </Link>
             ) : null}
             <Link className="ac-lien" href="/fr/actualites" prefetch={false}>
@@ -444,7 +502,7 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
       ) : null}
 
       <AppelFinal2027
-        titre={{ avant: "Un sujet à regarder ", accent: "chez vous", apres: " ?" }}
+        titre={{ avant: "Un sujet à regarder ", accent: "chez vous", apres: "\u00a0?" }}
         depuis="actualite"
       />
     </CadrePage2027>

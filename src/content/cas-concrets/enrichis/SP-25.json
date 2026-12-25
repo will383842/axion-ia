@@ -1,0 +1,109 @@
+{
+  "id": "SP-25",
+  "requete_principale": "marge par plat entre restaurants",
+  "titre_question": "Comment comparer la marge par plat entre restaurants avec l'IA ?",
+  "meta_description": "Comparer la marge par plat entre restaurants avec l'IA : grammages et prix d'achat côte à côte. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut comparer la marge par plat entre restaurants à partir des recettes, des prix de carte et des factures d'achat de chaque adresse. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; vous décidez ensuite quoi revoir avec vos chefs.",
+  "definition": "La marge par plat entre restaurants désigne, pour une même assiette, le prix de vente hors taxes moins le coût des ingrédients, calculé de la même façon dans chaque établissement.",
+  "intertitres": {
+    "gain": "Savoir d'où vient l'écart",
+    "demonstration": "Un burger, trois adresses, trois résultats",
+    "situation": "Le même nom sur trois cartes",
+    "moyen": "Des factures aux assiettes",
+    "conditions": "Ce que les ingrédients ne disent pas",
+    "validation": "Qui fixe la recette commune ?",
+    "questions": "Vos questions sur les plats comparés"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit les factures et les fiches recettes, calcule le coût des ingrédients de chaque assiette et met les écarts côte à côte.",
+  "demonstration": {
+    "entree": [
+      "Burger vendu 14 € HT aux trois adresses.",
+      "Autres ingrédients : 2,10 € HT par assiette, partout.",
+      "Centre : 150 g de viande, achetée 12 € HT le kilo.",
+      "Gare : 150 g, à 14 € HT le kilo.",
+      "Port : 180 g, à 14 € HT le kilo."
+    ],
+    "traitement": [
+      "Coût HT = viande pesée × prix au kilo + autres ingrédients.",
+      "Marge HT = prix de vente HT − coût HT."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : le même burger aux trois adresses",
+      "colonnes": ["Adresse", "Viande", "Coût HT", "Marge HT", "Écart avec Centre"],
+      "lignes": [
+        ["Centre", "150 g", "3,90 €", "10,10 €", "0 €"],
+        ["Gare", "150 g", "4,20 €", "9,80 €", "−0,30 €"],
+        ["Port", "180 g", "4,62 €", "9,38 €", "−0,72 €"]
+      ]
+    },
+    "lecture": "Au Port, l'écart de 0,72 € HT se sépare en deux : 0,30 € dû au prix d'achat et 0,42 € aux trente grammes de viande servis en plus dans cette cuisine."
+  },
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "prerequis": [
+    "Les factures d'achat des trois adresses, sur la même période.",
+    "Une fiche recette pour chaque plat que vous voulez comparer.",
+    "Les prix de carte et les ventes de chaque établissement."
+  ],
+  "limites": [
+    "Si la fiche recette diffère de ce que sert la cuisine, le coût calculé reste théorique.",
+    "Le calcul porte sur les ingrédients : il ignore le loyer, l'équipe, les pertes non notées et l'énergie."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il des fiches recettes complètes pour commencer ?",
+      "reponse": "Des fiches recettes sur vos plats les plus vendus suffisent pour commencer, avec le poids des ingrédients chers. Les autres plats s'ajoutent ensuite. Faites peser quelques assiettes au service : le grammage réel compte plus que celui écrit sur une ancienne fiche."
+    },
+    {
+      "question": "Les factures papier des fournisseurs sont-elles lisibles ?",
+      "reponse": "Les factures papier peuvent être lues à partir d'une photo ou d'un scan net. Les unités demandent de l'attention : un prix au colis, à la pièce ou au kilo ne se compare pas directement. Les montants douteux sont signalés pour que vous les vérifiiez."
+    },
+    {
+      "question": "Comment comparer deux restaurants qui achètent des produits différents ?",
+      "reponse": "Des produits différents se comparent ligne par ligne, en affichant le fournisseur et la qualité à côté du prix. Un écart peut venir d'un choix assumé, comme une viande locale. Les chefs disent alors si les deux références sont réellement interchangeables avant toute décision."
+    },
+    {
+      "question": "Les chefs doivent-ils tous cuisiner de la même façon ?",
+      "reponse": "Les chefs gardent leur façon de travailler tant que vous n'avez pas choisi de recette commune. La comparaison sert à en parler sur des bases précises : un grammage, une garniture, un fournisseur. Un écart justifié par la clientèle d'une adresse peut tout à fait être conservé."
+    },
+    {
+      "question": "À quel rythme refaire la comparaison des plats ?",
+      "reponse": "La comparaison peut être refaite chaque mois, ou dès qu'un prix d'achat important change. Gardez la même période pour les trois adresses, sinon une hausse récente fausse le classement. Commencez par quelques plats, puis élargissez quand la lecture vous paraît fiable et utile."
+    }
+  ],
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Marge fictive du même burger dans trois restaurants ; le Port, à 9,38 € HT, ressort en couleur.",
+    "legende": "Données fictives : le même plat ne laisse pas la même marge partout.",
+    "lignes": [
+      ["Centre", "10,10 € HT"],
+      ["Gare", "9,80 € HT"],
+      ["Port", "9,38 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le même plat comparé entre vos trois adresses",
+    "resume_court": "Recettes, grammages et achats de vos restaurants sont comparés plat par plat, pour voir d'où viennent les écarts de marge.",
+    "ce_que_ca_change": "Vous voyez si l'écart vient du fournisseur ou de la portion servie, et vous choisissez quoi revoir avec chaque chef sans commencer par changer la carte.",
+    "ligne_des_comptes": "Achats de matières premières",
+    "situation_depart": "Vous avez trois restaurants. Le même burger rapporte bien ici, un peu moins là, et moins encore dans le troisième. La viande vient de fournisseurs différents, et un cuisinier en met trente grammes de plus, sans que personne le mesure.",
+    "moyen": "Les fiches recettes, les prix de carte et les factures de chaque établissement sont rassemblés. Le coût de chaque assiette est calculé de la même manière partout, puis les résultats sont présentés côte à côte avec l'écart de chaque adresse.",
+    "etapes": [
+      "Vous choisissez les plats à comparer",
+      "La lecture des achats est réglée avec vous",
+      "Les chefs pèsent les portions réelles",
+      "Vous décidez ensemble des ajustements"
+    ],
+    "validation_humaine": "La direction et les chefs décident ensemble des plats communs et des tarifs.",
+    "formation_associee": "Votre équipe apprend à comparer un même plat entre deux adresses."
+  },
+  "a_verifier_droit": null
+}

@@ -23,6 +23,13 @@ import { getClientIp } from "@/lib/client-ip";
 import { hashPassword } from "@/lib/auth-password";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { adminPath } from "@/lib/admin-path";
+import {
+  appliquerCreationCompte,
+  appliquerMiseAJourCompte,
+  appliquerReinitialisation2FA,
+  appliquerReinitialisationMotDePasse,
+  MSG_EMAIL_PRIS,
+} from "./regles-comptes";
 import type { AdminRole, AdminStatus } from "../../../prisma/generated/client";
 
 async function requireSuperAdmin() {
@@ -30,6 +37,13 @@ async function requireSuperAdmin() {
   if (!session?.user?.id) throw new Error("unauthorized");
   const role = (session.user as { role?: string }).role;
   if (role !== "super_admin") throw new Error("forbidden");
+  // Première barrière ; le rôle est relu sous verrou dans la transaction d'écriture.
+  const compte = await prisma.adminUser.findUnique({
+    where: { id: session.user.id },
+    select: { role: true, status: true },
+  });
+  if (!compte) throw new Error("unauthorized");
+  if (compte.role !== "super_admin" || compte.status !== "active") throw new Error("forbidden");
   return { userId: session.user.id, role };
 }
 async function requireAdminRead() {
@@ -174,34 +188,21 @@ export async function createAdminUserAction(
 
   try {
     const passwordHash = await hashPassword(parsed.data.password);
-    const user = await prisma.$transaction(async (tx) => {
-      const u = await tx.adminUser.create({
-        data: {
-          name: parsed.data.name,
-          email: parsed.data.email,
-          passwordHash,
-          role: parsed.data.role,
-          status: "active",
-        },
-      });
-      await tx.activityLog.create({
-        data: {
-          adminUserId: session.userId,
-          action: "user.created",
-          targetType: "admin_user",
-          targetId: u.id,
-          changes: { email: parsed.data.email, role: parsed.data.role },
-          ipAddress: await getClientIp(),
-        },
-      });
-      return u;
+    const user = await appliquerCreationCompte(prisma, {
+      appelantId: session.userId,
+      nom: parsed.data.name,
+      email: parsed.data.email,
+      passwordHash,
+      role: parsed.data.role,
+      adresseIp: await getClientIp(),
     });
+    if (!user.ok) return user;
     revalidatePath(adminPath("fr", "users"));
     return { ok: true, id: user.id };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "internal";
     if (msg.includes("Unique") || msg.includes("unique")) {
-      return { ok: false, error: "Email déjà utilisé." };
+      return { ok: false, error: MSG_EMAIL_PRIS };
     }
     return { ok: false, error: "Erreur interne." };
   }
@@ -225,7 +226,6 @@ export async function updateAdminUserAction(
 ): Promise<UpdateUserState> {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, error: "Session expirée." };
-  const callerRole = (session.user as { role?: string }).role;
 
   const parsed = updateSchema.safeParse({
     id: formData.get("id"),
@@ -235,36 +235,20 @@ export async function updateAdminUserAction(
   });
   if (!parsed.success) return { ok: false, error: "Champs invalides." };
 
-  // Role change reservée au super_admin
-  if (parsed.data.role && callerRole !== "super_admin") {
-    return { ok: false, error: "Changement de rôle réservé au super-admin." };
-  }
-  // admin peut suspendre mais pas se modifier lui-meme
-  if (callerRole !== "super_admin" && callerRole !== "admin") {
-    return { ok: false, error: "Permission insuffisante." };
-  }
+  // Le rôle de l'appelant est relu en base, dans la transaction (regles-comptes.ts).
   if (parsed.data.id === session.user.id && parsed.data.status === "suspended") {
     return { ok: false, error: "Impossible de se suspendre soi-même." };
   }
 
-  const data: Record<string, unknown> = {};
-  if (parsed.data.name) data.name = parsed.data.name;
-  if (parsed.data.role) data.role = parsed.data.role;
-  if (parsed.data.status) data.status = parsed.data.status;
-
-  await prisma.$transaction([
-    prisma.adminUser.update({ where: { id: parsed.data.id }, data }),
-    prisma.activityLog.create({
-      data: {
-        adminUserId: session.user.id,
-        action: "user.updated",
-        targetType: "admin_user",
-        targetId: parsed.data.id,
-        changes: data as Record<string, string>,
-        ipAddress: await getClientIp(),
-      },
-    }),
-  ]);
+  const resultat = await appliquerMiseAJourCompte(prisma, {
+    appelantId: session.user.id,
+    cibleId: parsed.data.id,
+    nom: parsed.data.name,
+    role: parsed.data.role,
+    statut: parsed.data.status,
+    adresseIp: await getClientIp(),
+  });
+  if (!resultat.ok) return resultat;
   revalidatePath(adminPath("fr", "users"));
   return { ok: true };
 }
@@ -300,25 +284,12 @@ export async function reset2FACrossUserAction(
   const parsed = reset2FASchema.safeParse({ id: formData.get("id") });
   if (!parsed.success) return { ok: false, error: "ID invalide." };
 
-  await prisma.$transaction([
-    prisma.adminUser.update({
-      where: { id: parsed.data.id },
-      data: {
-        twoFactorEnabled: false,
-        twoFactorVerified: false,
-        twoFactorSecret: null,
-      },
-    }),
-    prisma.activityLog.create({
-      data: {
-        adminUserId: session.userId,
-        action: "user.2fa_reset_cross",
-        targetType: "admin_user",
-        targetId: parsed.data.id,
-        ipAddress: ip,
-      },
-    }),
-  ]);
+  const resultat = await appliquerReinitialisation2FA(prisma, {
+    appelantId: session.userId,
+    cibleId: parsed.data.id,
+    adresseIp: ip,
+  });
+  if (!resultat.ok) return resultat;
   revalidatePath(adminPath("fr", "users"));
   return { ok: true };
 }
@@ -350,21 +321,13 @@ export async function resetPasswordCrossUserAction(
   if (!parsed.success) return { ok: false, error: "Champs invalides." };
 
   const passwordHash = await hashPassword(parsed.data.newPassword);
-  await prisma.$transaction([
-    prisma.adminUser.update({
-      where: { id: parsed.data.id },
-      data: { passwordHash },
-    }),
-    prisma.activityLog.create({
-      data: {
-        adminUserId: session.userId,
-        action: "user.password_reset_cross",
-        targetType: "admin_user",
-        targetId: parsed.data.id,
-        ipAddress: await getClientIp(),
-      },
-    }),
-  ]);
+  const resultat = await appliquerReinitialisationMotDePasse(prisma, {
+    appelantId: session.userId,
+    cibleId: parsed.data.id,
+    passwordHash,
+    adresseIp: await getClientIp(),
+  });
+  if (!resultat.ok) return resultat;
   revalidatePath(adminPath("fr", "users"));
   return { ok: true };
 }

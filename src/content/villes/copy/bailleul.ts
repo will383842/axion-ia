@@ -30,8 +30,8 @@ export const BAILLEUL_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Bailleul : diagnostic adapté aux TPE artisans, PME agroalimentaire et brasserie, commerçants et professions libérales de la Flandre française. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Bailleul : diagnostic adapté aux TPE artisans, PME agroalimentaire et brasserie, commerçants et professions libérales de la Flandre française. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Bailleul : diagnostic adapté aux TPE artisans, PME agroalimentaire et brasserie, commerçants et professions libérales de la Flandre française. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Bailleul : diagnostic adapté aux TPE artisans, PME agroalimentaire et brasserie, commerçants et professions libérales de la Flandre française. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Bailleul : formations adaptées TPE/PME agroalimentaire et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
@@ -53,7 +53,7 @@ export const BAILLEUL_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Bailleul  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Bailleul souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Bailleul souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les PME agroalimentaire à Bailleul ?",

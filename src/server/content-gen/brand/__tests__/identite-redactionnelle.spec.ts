@@ -21,19 +21,21 @@ const TYPES = [
   "type_inconnu",
 ];
 
-describe("Manon : plume IA déclarée", () => {
-  it.each(TYPES)("%s : le bloc ne présente jamais Manon comme une experte de l'équipe", (t) => {
+describe("Identité rédactionnelle : auteur Williams Jullin, aucune persona prénommée (C28)", () => {
+  it.each(TYPES)("%s : le bloc n'introduit aucune persona prénommée", (t) => {
     const bloc = getBrandVoiceForContentType(t);
-    // La seule occurrence permise est l'interdiction elle-même.
-    expect(bloc.replace("« experte IA chez Axion-IA »", "")).not.toMatch(/experte/i);
-    expect(bloc).toMatch(/plume IA/i);
-    expect(bloc).toMatch(/assistance IA générative/i);
-    expect(bloc).toMatch(/supervisée par l'équipe Axion-IA/);
+    expect(bloc.replace(/ni « Manon », ni un autre/, "")).not.toMatch(/Auteur : Manon/);
+    expect(bloc).not.toMatch(/Signature : "L'équipe/);
+    expect(bloc).toMatch(/Williams Jullin/);
+    expect(bloc).toMatch(/Axion-IA\.com/);
+    expect(bloc).not.toMatch(/experte/i);
   });
 
-  it("le bloc par défaut interdit explicitement « experte IA chez Axion-IA »", () => {
+  it("le bloc par défaut interdit prénom de persona, signature de fin et « Axion-IA » seul", () => {
     const bloc = injectBrandVoice("x");
-    expect(bloc).toMatch(/JAMAIS[^\n]*« experte IA chez Axion-IA »/);
+    expect(bloc).toMatch(/AUCUN prénom de persona/);
+    expect(bloc).toMatch(/aucune signature de fin/);
+    expect(bloc).toMatch(/jamais « Axion-IA » seul/);
     expect(bloc).toMatch(/prime sur toute formulation précédente/);
   });
 

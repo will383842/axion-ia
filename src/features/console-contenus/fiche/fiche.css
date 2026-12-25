@@ -1,0 +1,44 @@
+/* Fiche d'un contenu (lot L5) : classes préfixées `cc-`, importé par ApercuSite uniquement. */
+.cc-app .cc-fiche-cible,
+.cc-app .cc-fiche button {
+  min-height: 44px;
+}
+.cc-app .cc-fiche-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 12px 0;
+}
+.cc-app .cc-fiche-actions form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cc-app .cc-fiche-actions textarea {
+  min-height: 96px;
+  min-width: min(100%, 360px);
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--cc-sable-f);
+  font: inherit;
+}
+.cc-app .cc-fiche-erreur {
+  background: var(--cc-framb-doux);
+  color: var(--cc-framboise);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 700;
+}
+.cc-app .cc-fiche-fait {
+  background: var(--cc-lime);
+  color: var(--cc-vert);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 700;
+}
+.cc-app .cc-fiche-voisins {
+  margin: 16px 0;
+  color: var(--cc-fg2);
+  font-size: 14px;
+}

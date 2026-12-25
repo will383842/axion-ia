@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // (lien, statut, cases, empreinte, preuve, PDF, écriture), pas Prisma, R2 ni le rendu PDF.
 const h = vi.hoisted(() => ({
   lireDossierParLien: vi.fn(),
+  bloquee: vi.fn(),
   findFirst: vi.fn(),
   findUnique: vi.fn(),
   changerStatut: vi.fn(),
@@ -23,6 +24,9 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("../../registre-apporteur-actif", () => ({
+  entrepriseApporteurBloquee: (...a: unknown[]) => h.bloquee(...a),
+}));
 vi.mock("../../donnees", () => ({
   lireDossierParLien: (...a: unknown[]) => h.lireDossierParLien(...a),
 }));
@@ -53,6 +57,7 @@ vi.mock("@/lib/r2-storage", () => ({
 
 import { CONTRAT_V2_MARKDOWN } from "../../contrat-v2";
 import { deciderAvenant } from "../acceptation";
+import { LIBELLE_REFUS_AVENANT } from "../acceptation-regles";
 import { CLES_CASES_AVENANT } from "../acceptation-regles";
 
 const A = "00000000-0000-4000-8000-000000000001";
@@ -86,6 +91,7 @@ const dossierSigne = (extra: Record<string, unknown> = {}) => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.bloquee.mockResolvedValue(false);
   h.lireDossierParLien.mockResolvedValue(dossierSigne());
   h.findFirst.mockResolvedValue(avenant());
   h.changerStatut.mockResolvedValue(avenant({ statut: "accepte" }));
@@ -256,7 +262,7 @@ describe("garder sa version (decline)", () => {
       cases: [],
       ipHash: null,
       userAgent: null,
-      empreinteLue: "",
+      empreinteLue: SHA,
       maintenant: MAINTENANT,
     });
     expect(r).toEqual({ ok: true, statut: "decline" });
@@ -284,7 +290,7 @@ describe("idempotence", () => {
       cases: [],
       ipHash: null,
       userAgent: null,
-      empreinteLue: "",
+      empreinteLue: SHA,
     });
     expect(r).toEqual({ ok: true, statut: "decline" });
     expect(h.changerStatut).not.toHaveBeenCalled();
@@ -296,5 +302,48 @@ describe("idempotence", () => {
     const r = await accepter();
     expect(r).toEqual({ ok: true, statut: "accepte" });
     expect(h.changerStatut).toHaveBeenCalledTimes(1);
+  });
+});
+
+const refuserSansCase = () =>
+  deciderAvenant({
+    apporteurId: A,
+    jeton: JETON,
+    decision: "decline",
+    cases: [],
+    ipHash: null,
+    userAgent: null,
+    empreinteLue: SHA,
+    maintenant: MAINTENANT,
+  });
+
+describe("entreprise fermée au registre public", () => {
+  it("fermée : « accepte » refusé avec le libellé, aucune écriture", async () => {
+    h.bloquee.mockResolvedValue(true);
+    const r = await accepter();
+    expect(r).toEqual({
+      ok: false,
+      raison: "refus",
+      message: LIBELLE_REFUS_AVENANT.entreprise_inactive,
+    });
+    expect(h.changerStatut).not.toHaveBeenCalled();
+    expect(h.rendreAvenantPdf).not.toHaveBeenCalled();
+    expect(h.uploadToR2).not.toHaveBeenCalled();
+  });
+  it("lecture en panne : refus, rien n'est écrit", async () => {
+    h.bloquee.mockRejectedValue(new Error("base indisponible"));
+    const r = await accepter();
+    expect(r).toMatchObject({
+      ok: false,
+      raison: "panne",
+      message: LIBELLE_REFUS_AVENANT.entreprise_inactive,
+    });
+    expect(h.changerStatut).not.toHaveBeenCalled();
+  });
+  it("fermée : « decline » passe toujours", async () => {
+    h.bloquee.mockResolvedValue(true);
+    h.changerStatut.mockResolvedValue(avenant({ statut: "decline" }));
+    expect(await refuserSansCase()).toEqual({ ok: true, statut: "decline" });
+    expect(h.bloquee).not.toHaveBeenCalled();
   });
 });

@@ -1,6 +1,7 @@
 // Aides communes des specs du bac à sable : semeur, e-mail « capturé » (file BullMQ du Redis LOCAL,
 // aucun worker, rien n'est envoyé), captures d'écran.
 import { execSync } from "node:child_process";
+import { randomInt } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -81,6 +82,29 @@ export async function remplirPersonneEtAdresse(
   await page.locator('input[name="adresseVille"]').fill("Lyon");
   await page.locator('input[name="personnePrenom"]').fill(personne.prenom);
   await page.locator('input[name="personneNomFamille"]').fill(personne.nom);
+}
+
+/**
+ * SIREN fictif valide (clé de Luhn), tiré au hasard sur 8 chiffres (crypto.randomInt) : deux workers ou deux
+ * specs en parallèle ne se partagent pas la même entreprise.
+ *
+ * Aucune donnée réelle : le numéro est aléatoire. À la déclaration d'une entreprise, l'application interroge
+ * en lecture seule le registre public (`recherche-entreprises.api.gouv.fr`, via `constaterRegistre`, pas
+ * l'API INSEE directe) ; un SIREN inventé y est « introuvable » et l'état « indisponible » est toléré par
+ * l'application (jamais bloquant). Le bouchon de ce registre n'existe qu'au niveau de l'hôte, dans le bac à
+ * sable dédié (`apporteur-parcours-complet/outillage/faux-services.mjs`) : il n'est pas posé en Gate B.
+ */
+export function sirenUnique(): string {
+  const graine = String(randomInt(0, 100_000_000)).padStart(8, "0");
+  const somme = [...graine].reverse().reduce((s, c, i) => {
+    let d = Number(c);
+    if (i % 2 === 0) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    return s + d;
+  }, 0);
+  return `${graine}${(10 - (somme % 10)) % 10}`;
 }
 
 /** SIRET fictif (clé de Luhn valide) d'un SIREN fictif. */

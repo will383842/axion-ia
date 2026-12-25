@@ -13,6 +13,10 @@ export type Informe =
   /** La page est provisoire (« Ma page » pas encore validée) : tout reste chez Axion-IA.com. */
   | "non_envoye_page_provisoire"
   | "non_envoye_opposition"
+  /** L'entreprise qui écrit est celle du collaborateur lui-même (même SIREN) : tout reste chez Axion-IA.com. */
+  | "non_envoye_meme_entreprise"
+  /** Le dossier du collaborateur n'est plus actif (résilié, retiré…) : tout reste chez Axion-IA.com. */
+  | "non_envoye_dossier_inactif"
   | "non_envoye_erreur";
 
 export interface EntreeDecision {
@@ -28,9 +32,22 @@ export interface EntreeDecision {
   siret: string | null;
   /** `null` = contrôle impossible : compte comme « non libre ». */
   entrepriseLibre: boolean | null;
+  /**
+   * Le dossier du collaborateur est-il encore actif (`collaborateurSollicitable`) ? `null` = lecture en échec : échec
+   * FERMÉ (`non_envoye_erreur`). Absent : non contrôlé (seuls des appelants de test l'omettent).
+   */
+  dossierActif?: boolean | null;
+  /**
+   * L'entreprise qui écrit est-elle celle du collaborateur (`memeEntrepriseQueLApporteur`) ? `null` = lecture en échec :
+   * échec FERMÉ (`non_envoye_erreur`). Absent : non contrôlé (seuls des appelants de test l'omettent).
+   */
+  memeEntreprise?: boolean | null;
 }
 
-/** Jamais `non_envoye_erreur` : ce motif est posé à l'envoi (E4b). */
+/**
+ * `non_envoye_erreur` n'est rendu ici que pour une lecture en échec du dossier du collaborateur ; sinon ce motif est posé
+ * à l'envoi (E4b).
+ */
 export function decisionInformation(e: EntreeDecision): {
   motif: Informe;
   avecCoordonnees: boolean;
@@ -39,6 +56,14 @@ export function decisionInformation(e: EntreeDecision): {
   // Juste après l'interrupteur, avant la pause, l'accord et l'opposition : une page provisoire ne transmet jamais.
   if (e.pageProvisoire === true)
     return { motif: "non_envoye_page_provisoire", avecCoordonnees: false };
+  // Contrôles valables pour TOUS les régimes (ancien, garde, appel) : dossier plus actif, ou entreprise du collaborateur
+  // lui-même. Rien n'est transmis, aucune offre ; la demande reste chez Axion-IA.com. Lecture en échec : fermé.
+  if (e.dossierActif === null || e.memeEntreprise === null)
+    return { motif: "non_envoye_erreur", avecCoordonnees: false };
+  if (e.dossierActif === false)
+    return { motif: "non_envoye_dossier_inactif", avecCoordonnees: false };
+  if (e.memeEntreprise === true)
+    return { motif: "non_envoye_meme_entreprise", avecCoordonnees: false };
   if (e.reglage === "pause") return { motif: "non_envoye_pause", avecCoordonnees: false };
   if (!e.accordV2) return { motif: "non_envoye_accord_manquant", avecCoordonnees: false };
   if (e.opposeCollaborateur) return { motif: "non_envoye_opposition", avecCoordonnees: false };

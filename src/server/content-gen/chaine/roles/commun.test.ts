@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { PREMIER_CONTACT } from "@/content/offre";
 import {
@@ -14,6 +14,9 @@ import {
   hrefInterdit,
   peutSeReecrire,
   lireJson,
+  lireJsonAvecUneCorrection,
+  formaterDiagnostic,
+  tronquerProprement,
   modeleAutorise,
   verifierReglesMarque,
   type AppelModele,
@@ -22,9 +25,6 @@ import {
 const faux =
   (texte: string, coutUsd = 0.1): AppelModele =>
   async () => ({ texte, coutUsd });
-
-// Le nom de la ville du siège n'est jamais écrit en clair : il est construit ici.
-const VILLE = ["Gre", "noble"].join("");
 
 describe("modèles par rôle (conception § 6.1)", () => {
   it("Opus pour brief, rédaction, expert ; Sonnet ailleurs", () => {
@@ -47,9 +47,9 @@ describe("modèles par rôle (conception § 6.1)", () => {
 });
 
 describe("plafonds de la conception (§ 4)", () => {
-  it("3 $ par contenu lancé et 2 réécritures au plus", () => {
+  it("3 $ par contenu lancé et 1 réécriture au plus", () => {
     expect(PLAFOND_COUT_CONTENU_USD).toBe(3);
-    expect(MAX_REECRITURES).toBe(2);
+    expect(MAX_REECRITURES).toBe(1);
   });
   it("chaque plafond de rôle reste sous le plafond du contenu", () => {
     for (const v of Object.values(PLAFOND_ROLE_USD)) expect(v).toBeLessThanOrEqual(3);
@@ -136,7 +136,14 @@ describe("lireJson", () => {
   it("refuse un JSON invalide ou hors schéma, sans lever", () => {
     expect(lireJson("pas du json", schema).ok).toBe(false);
     expect(lireJson('{"a":"x"}', schema).ok).toBe(false);
-    expect(lireJson('{"a":1,"b":2}', schema).ok).toBe(false);
+    expect(lireJson('{"a":1}x{', schema).ok).toBe(true);
+  });
+  it("retire une clé en trop (forme) et la note, sans refuser", () => {
+    expect(lireJson('{"a":1,"b":2}', schema)).toEqual({
+      ok: true,
+      valeur: { a: 1 },
+      formeCorrigee: ["b : clé en trop retirée"],
+    });
   });
 });
 
@@ -150,23 +157,38 @@ describe("encadrerDonnees : une page lue est une donnée, jamais une consigne", 
 });
 
 describe("règles de marque (§ 9)", () => {
-  it(`refuse ${VILLE}, /appel, Calendly, avocat, frais de déplacement, prix barré`, () => {
-    expect(verifierReglesMarque(`Notre équipe à ${VILLE}`)).toContain("ville_siege");
+  it(`refuse /appel, Calendly, avocat, frais de déplacement, prix barré`, () => {
     expect(verifierReglesMarque("Réservez sur /appel")).toContain("lien_appel");
     expect(verifierReglesMarque("via Calendly")).toContain("calendly");
     expect(verifierReglesMarque("relu par un avocat")).toContain("avocat");
     expect(verifierReglesMarque("hors frais de déplacement")).toContain("frais_deplacement");
     expect(verifierReglesMarque("<s>990 €</s> 790 €")).toContain("prix_barre");
   });
-  it("refuse la ville du siège en lettres séparées et son gentilé", () => {
-    const lettres = [...VILLE.toLowerCase()];
-    expect(verifierReglesMarque(`Notre équipe à ${lettres.join(" ")}`)).toContain("ville_siege");
-    expect(verifierReglesMarque(`Notre équipe à ${lettres.join(".")}`)).toContain("ville_siege");
-    expect(verifierReglesMarque(`Notre équipe à ${lettres.join("-")}`)).toContain("ville_siege");
-    expect(verifierReglesMarque(`Un cabinet ${VILLE.slice(0, -1).toLowerCase()}ois`)).toContain(
-      "ville_siege",
-    );
-    expect(verifierReglesMarque("Partout en France")).not.toContain("ville_siege");
+  it.each([
+    "Nous intervenons uniquement à Grenoble",
+    "Axion-IA.com n'intervient qu'à Grenoble",
+    "nous intervenons à Grenoble et ses environs",
+    "Nous venons dans vos locaux à Grenoble.",
+    "formation seulement dans l'agglomération de Grenoble",
+    "exclusivement sur la région de Grenoble",
+    "Nous intervenons à Grenoble uniquement.",
+  ])("refuse Grenoble comme seule zone d'action : %s", (texte) => {
+    expect(verifierReglesMarque(texte)).toContain("ville_siege");
+  });
+  it.each([
+    "Notre siège est à Grenoble et nous intervenons partout en France.",
+    "pas seulement à Grenoble : partout en France",
+    "Une PME de Grenoble relance ses devis.",
+    "Notre équipe, dont le siège est à Grenoble, se déplace partout en France.",
+    "Nous intervenons à Grenoble comme partout en France.",
+    "Grenoble accueille un salon de l'IA.",
+  ])("accepte une mention de Grenoble, le siège : %s", (texte) => {
+    expect(verifierReglesMarque(texte)).not.toContain("ville_siege");
+  });
+  it("la consigne dit le siège et l'intervention partout en France", () => {
+    expect(REGLES_MARQUE_PROMPT).toContain("Son siège est à Grenoble");
+    expect(REGLES_MARQUE_PROMPT).toContain("partout en France");
+    expect(REGLES_MARQUE_PROMPT).not.toContain("Aucune ville d'implantation");
   });
   it("le premier pas est un échange avec une personne, jamais l'étiquette « Diagnostic IA »", () => {
     expect(REGLES_MARQUE_PROMPT.replace(/jamais l.étiquette « Diagnostic IA »/, "")).not.toMatch(
@@ -255,5 +277,92 @@ describe("règles de marque (§ 9)", () => {
     expect(peutSeReecrire({ section: 2, probleme: "x", attendu: "y" })).toBe(true);
     expect(peutSeReecrire({ section: "faq", probleme: "x", attendu: "y" })).toBe(true);
     expect(peutSeReecrire({ section: "global", probleme: "x", attendu: "y" })).toBe(false);
+  });
+});
+
+describe("règle de marque cta_multiple : un seul appel à l'action", () => {
+  const lien = (href: string, t = "Texte") => `<a href="${href}">${t}</a>`;
+  it("0 appel à l'action : ok", () => {
+    expect(verifierReglesMarque(`<p>Du fond, ${lien("/ressources/guide")}.</p>`)).not.toContain(
+      "cta_multiple",
+    );
+    expect(verifierReglesMarque("Du texte sans lien")).not.toContain("cta_multiple");
+  });
+  it("1 appel à l'action : ok", () => {
+    expect(verifierReglesMarque(`<p>${lien("/fr/contact")}</p>`)).not.toContain("cta_multiple");
+  });
+  it("2 appels à l'action : refus, quelle que soit la forme", () => {
+    const deux = `<p>${lien("/fr/contact")}</p><p>${lien("/fr/journee-ia")}</p>`;
+    expect(verifierReglesMarque(deux)).toContain("cta_multiple");
+    expect(verifierReglesMarque(`${lien("/contact")}${lien("/contact")}`)).toContain(
+      "cta_multiple",
+    );
+    expect(verifierReglesMarque(`${lien("/en/request-quote")}${lien("/demande-devis")}`)).toContain(
+      "cta_multiple",
+    );
+    expect(verifierReglesMarque(`${lien("/CONTACT/")}${lien("/inscription?x=1")}`)).toContain(
+      "cta_multiple",
+    );
+    expect(
+      verifierReglesMarque(`${lien("https://axion-ia.com/fr/contact")}${lien("mailto:a@b.c")}`),
+    ).toContain("cta_multiple");
+    expect(verifierReglesMarque(`${lien("/rendez-vous")}<button>Go</button>`)).toContain(
+      "cta_multiple",
+    );
+  });
+  it("les liens d'information ne comptent pas", () => {
+    const infos = `${lien("/fr/ressources/guide")}${lien("/fr/blog/article")}${lien("/fr/formations")}${lien("https://exemple.org/contact")}`;
+    expect(verifierReglesMarque(infos + lien("/fr/contact"))).not.toContain("cta_multiple");
+  });
+  it("faux positifs courants : ressemblance de nom, simple texte, ancre", () => {
+    const faux =
+      `${lien("/fr/contacts-utiles")}${lien("/fr/blog/contact-center-ia")}` +
+      `${lien("/fr/blog/inscription-registre")}${lien("#contact")}${lien("/fr/journee-ia-bilan")}`;
+    expect(verifierReglesMarque(`${faux}${lien("/fr/contact")}`)).not.toContain("cta_multiple");
+    expect(
+      verifierReglesMarque("Écrivez via la page contact ou la page contact, ou /contact /contact"),
+    ).not.toContain("cta_multiple");
+  });
+});
+
+describe("C27quater : troncature propre, stop_reason", () => {
+  it("tronquerProprement : au mot entier, jamais au-delà du maximum, texte court inchangé", () => {
+    expect(tronquerProprement("  court  ", 50)).toBe("court");
+    const long = "mot ".repeat(200);
+    const t = tronquerProprement(long, 100);
+    expect(t.length).toBeLessThanOrEqual(100);
+    expect(t.endsWith("…")).toBe(true);
+    expect(t).not.toMatch(/mo…$/);
+    expect(tronquerProprement(`${"a".repeat(70)}. ${"b".repeat(60)}`, 100)).toBe(
+      `${"a".repeat(70)}.`,
+    );
+  });
+
+  it("le stop_reason entre au diagnostic ; max_tokens est signalé tronqué", async () => {
+    const appel = vi.fn<AppelModele>(async () => ({ texte: "{}", coutUsd: 0 }));
+    const r = await lireJsonAvecUneCorrection(
+      appel,
+      new CompteurCout(),
+      "redacteur",
+      { texte: '{"a": 1', coutUsd: 0, arret: "max_tokens" },
+      z.object({ a: z.number() }),
+      9000,
+    );
+    expect(r.ok).toBe(false);
+    expect(formaterDiagnostic(r.diagnostic!)).toContain("max_tokens (réponse TRONQUÉE");
+  });
+
+  it("C37b : un appel 2 déjà mis en forme et coupé par max_tokens ne relance pas la relance courte", async () => {
+    const appel = vi.fn<AppelModele>(async () => ({ texte: '{"a": 1}', coutUsd: 0 }));
+    const r = await lireJsonAvecUneCorrection(
+      appel,
+      new CompteurCout(),
+      "redacteur",
+      { texte: '{"a": 1', coutUsd: 0, arret: "max_tokens", dejaMisEnForme: true },
+      z.object({ a: z.number() }),
+      9000,
+    );
+    expect(r.ok).toBe(false);
+    expect(appel).not.toHaveBeenCalled();
   });
 });

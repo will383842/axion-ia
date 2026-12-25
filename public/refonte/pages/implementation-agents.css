@@ -1,0 +1,229 @@
+/*
+ * `/implementation/agents` v2027 : le bon à valider. Fiche d'action posée sur le journal, interrupteur « Vous
+ * validez », tampons du trajet, escalier de l'autonomie. Sous `.p27`, jetons seulement (aucun hex, aucun rgba).
+ */
+.p27 .ag-vis {
+  position: relative;
+  margin: 0 auto;
+  width: min(100%, 500px);
+}
+.p27 .ag-journal {
+  display: none;
+}
+.p27 .ag-bon {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: var(--s-2);
+  border-radius: 26px;
+  background: var(--color-paper);
+  box-shadow: 0 30px 60px -36px var(--color-mocha);
+  transform: rotate(-1.4deg);
+}
+.p27 .ag-bon .imp-ex {
+  justify-self: start;
+}
+.p27 .ag-recu,
+.p27 .ag-prep {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.p27 .ag-recu b,
+.p27 .ag-prep b {
+  display: block;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .ag-prep {
+  padding: 0.7rem 1rem;
+  border-left: 5px solid var(--color-terracotta);
+  border-radius: 6px 18px 18px 6px;
+  background: var(--color-terracotta-soft);
+  color: var(--color-fg);
+}
+.p27 .ag-prep span {
+  display: none;
+}
+.p27 .ag-val {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 20px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .ag-val strong {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.p27 .ag-inter {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  width: 76px;
+  height: 44px;
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-vert-light);
+}
+.p27 .ag-inter i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-paper);
+  box-shadow: 0 3px 8px -3px var(--color-ink);
+  animation: ag-bascule 0.6s 0.5s ease both;
+}
+@keyframes ag-bascule {
+  from {
+    transform: translateX(-32px);
+  }
+}
+.p27 .ag-etat {
+  display: none;
+}
+.p27 .ag-etat .ac,
+.p27 .ag-tampons .ac {
+  fill: var(--ac, var(--color-pep-safran));
+}
+@media (min-width: 900px) {
+  .p27 .ag-vis {
+    padding: 0 0 4.5rem 18%;
+  }
+  .p27 .ag-journal {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    align-items: end;
+    gap: var(--s-2);
+    width: 78%;
+    height: 62%;
+    padding: var(--s-2) var(--s-3);
+    border-radius: 26px;
+    background: var(--color-mocha);
+    color: var(--color-mocha-fg);
+    font-size: 1rem;
+    font-weight: 800;
+    transform: rotate(-5deg);
+  }
+  .p27 .ag-journal span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .p27 .ag-journal i {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-pep-vert-light);
+  }
+  .p27 .ag-journal u {
+    display: none;
+  }
+  .p27 .ag-bon {
+    gap: 14px;
+    padding: var(--s-3);
+    transform: rotate(2deg);
+  }
+  .p27 .ag-recu,
+  .p27 .ag-prep {
+    font-size: 1.125rem;
+  }
+  .p27 .ag-prep span {
+    display: block;
+  }
+  .p27 .ag-val {
+    padding: 0.8rem 1rem;
+  }
+  .p27 .ag-val strong {
+    font-size: 1.5rem;
+  }
+  .p27 .ag-etat {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--color-pep-vert);
+  }
+  .p27 .ag-etat svg {
+    width: 22px;
+    height: 22px;
+    --ac: var(--color-pep-vert-light);
+  }
+}
+
+/* Héros : halo à gauche (le visuel est à gauche) */
+.p27 .imp-hero:has(.ag-vis) {
+  background:
+    radial-gradient(
+      circle at 12% 30%,
+      color-mix(in srgb, var(--color-pep-jaune-clair) 75%, transparent),
+      transparent 50%
+    ),
+    var(--color-bg);
+}
+
+/* Trajet d'une tâche : trois tampons reliés */
+.p27 .ag-tampons {
+  display: grid;
+  gap: 8px;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.p27 .ag-tampons li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.p27 .ag-tampons span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px dashed var(--color-terracotta);
+  border-radius: 50%;
+  color: var(--color-terracotta-deep);
+  --ac: var(--color-pep-safran);
+}
+.p27 .ag-tampons svg {
+  width: 24px;
+  height: 24px;
+}
+@media (min-width: 900px) {
+  .p27 .ag-tampons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    margin-bottom: var(--s-3);
+  }
+  .p27 .ag-tampons li:nth-child(odd) span {
+    transform: rotate(-8deg);
+  }
+  .p27 .ag-tampons li:nth-child(even) span {
+    transform: rotate(6deg);
+  }
+  .p27 .ag-tampons li + li::before {
+    content: "";
+    width: var(--s-4);
+    margin-right: var(--s-2);
+    border-top: 3px dotted var(--color-terracotta);
+  }
+}
+
+/* Escalier sur mocha */
+@media (min-width: 900px) {
+  .p27 #etapes .imp-etapes--escalier {
+    margin-top: var(--s-2);
+  }
+}

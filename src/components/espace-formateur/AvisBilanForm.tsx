@@ -68,11 +68,15 @@ export function AvisBilanForm({ sessionId, bouton, choix }: AvisBilanFormProps) 
             maxLength={2000}
             rows={4}
             defaultValue={etat?.commentaire ?? ""}
-            className="border-border text-mocha w-full rounded-lg border p-3 text-base"
+            className="border-border text-mocha efb-zone efb-champ w-full rounded-lg border p-3 text-base"
           />
         </label>
       </div>
-      <button type="submit" disabled={enCours} className={`${bouton} disabled:opacity-60`}>
+      <button
+        type="submit"
+        disabled={enCours}
+        className={`efb-envoi ${bouton} disabled:opacity-60`}
+      >
         {enCours ? "Envoi…" : "Enregistrer mon avis"}
       </button>
     </form>

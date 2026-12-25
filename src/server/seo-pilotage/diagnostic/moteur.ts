@@ -25,6 +25,12 @@ export interface EntreeDiagnostic {
   readonly motsDuContenu?: number;
   readonly titreEnDouble?: boolean;
   readonly descriptionEnDouble?: boolean;
+  /** R10 : constats de l'instantané `seo:titres-descriptions` ; absents = non constatés. */
+  readonly titreAbsent?: boolean;
+  readonly descriptionAbsente?: boolean;
+  readonly titreGabarit?: boolean;
+  readonly anneePerimee?: boolean;
+  readonly bourrage?: boolean;
 }
 
 export const SEUIL_CONTENU_MINCE = 300;
@@ -98,6 +104,11 @@ export function constaterCausesInternes(e: EntreeDiagnostic): CauseInterne[] {
     r.push("contenu_mince");
   if (e.titreEnDouble === true) r.push("titre_en_double");
   if (e.descriptionEnDouble === true) r.push("description_en_double");
+  if (e.titreAbsent === true) r.push("titre_absent");
+  if (e.descriptionAbsente === true) r.push("description_absente");
+  if (e.titreGabarit === true) r.push("titre_gabarit");
+  if (e.anneePerimee === true) r.push("annee_perimee");
+  if (e.bourrage === true) r.push("bourrage_mots_cles");
   return r;
 }
 

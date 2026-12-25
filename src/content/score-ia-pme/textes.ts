@@ -3,6 +3,7 @@
 // Aucun chiffre en dur hors 4 (minutes), 15, 5, 30, 45 ; les autres viennent des constantes
 // ou de `formule.ts` (test T-7). Aucun mot interdit (Qualiopi, OPCO, financement…).
 
+import { PREMIER_CONTACT } from "@/content/offre";
 import { NB_CARACTERES } from "@/lib/score-ia-pme/code-retrait";
 import {
   CONSENT_VERSION,
@@ -63,9 +64,10 @@ export const ECRANS = {
       titre: "La Journée IA",
       texte: "Un audit le matin, une formation l'après-midi, chez vous.",
     },
+    // « Diagnostic IA » et la durée de l'appel sont interdits en public (registre, 16/12/2026) : le libellé est celui du bouton.
     appel: {
-      titre: "Diagnostic IA",
-      texte: "Un appel gratuit de 45 minutes pour faire le point ensemble.",
+      titre: "Réserver un appel",
+      texte: `${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}.`,
     },
   },
 } as const;

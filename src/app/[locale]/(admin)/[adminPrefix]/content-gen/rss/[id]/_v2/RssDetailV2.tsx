@@ -14,6 +14,8 @@ import {
   type RssSourceInput,
   type RssSourceRow,
 } from "@/server/actions/content-gen/rss-sources";
+import { MESSAGES_CHAMPS_RSS, refusDeSaisie } from "@/server/actions/content-gen/_refus-saisie";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { RSS_VERTICALE_OPTIONS } from "@/components/admin/content-gen/rss-verticale-options";
 
 interface Props {
@@ -31,22 +33,27 @@ export function RssDetailV2({ adminPrefix, source }: Props): React.ReactElement 
     redirect(`/fr/${adminPrefix}/content-gen/rss`);
   }
 
-  async function update(formData: FormData) {
+  async function update(formData: FormData): Promise<ResultatAction> {
     "use server";
     const verticaleRaw = String(formData.get("verticale") ?? "");
-    await updateRssSourceInDb(id, {
-      url: String(formData.get("url") ?? ""),
-      name: String(formData.get("name") ?? ""),
-      tags: String(formData.get("tags") ?? "")
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
-      pollIntervalMin: Number(formData.get("pollIntervalMin") ?? 60),
-      autoPublish: formData.get("autoPublish") === "on",
-      enabled: formData.get("enabled") === "on",
-      verticale: verticaleRaw === "" ? null : (verticaleRaw as RssSourceInput["verticale"]),
-      language: String(formData.get("language") ?? "fr"),
-    });
+    // Refus RENVOYÉ (Next masque le texte d'une erreur levée) ; redirect HORS du try.
+    try {
+      await updateRssSourceInDb(id, {
+        url: String(formData.get("url") ?? ""),
+        name: String(formData.get("name") ?? ""),
+        tags: String(formData.get("tags") ?? "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        pollIntervalMin: Number(formData.get("pollIntervalMin") ?? 60),
+        autoPublish: formData.get("autoPublish") === "on",
+        enabled: formData.get("enabled") === "on",
+        verticale: verticaleRaw === "" ? null : (verticaleRaw as RssSourceInput["verticale"]),
+        language: String(formData.get("language") ?? "fr"),
+      });
+    } catch (e) {
+      return { ok: false, message: refusDeSaisie(e, MESSAGES_CHAMPS_RSS) };
+    }
     redirect(`/fr/${adminPrefix}/content-gen/rss`);
   }
 
@@ -69,7 +76,7 @@ export function RssDetailV2({ adminPrefix, source }: Props): React.ReactElement 
 
       <AdminCard className="mb-[var(--space-admin-5)]">
         <h2 className="admin-h2">Éditer la source</h2>
-        <form action={update}>
+        <FormulaireAction action={update}>
           <div className="admin-filters-grid">
             <div className="admin-field">
               <label htmlFor="url" className="admin-label">
@@ -175,7 +182,7 @@ export function RssDetailV2({ adminPrefix, source }: Props): React.ReactElement 
               Enregistrer les modifications
             </button>
           </div>
-        </form>
+        </FormulaireAction>
         <p className="admin-meta-block mt-[var(--space-admin-4)]">
           Échecs consécutifs : {source.failureCount}
         </p>

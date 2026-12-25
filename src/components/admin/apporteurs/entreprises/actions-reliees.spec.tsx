@@ -159,10 +159,61 @@ describe("ActionsPresentation", () => {
 
   it("« Noter le démenti » : dementirPresentationAction", async () => {
     rendre();
+    fireEvent.click(screen.getByLabelText("L'entreprise"));
     fireEvent.click(screen.getByLabelText(/ne pas connaître l.apporteur/));
     fireEvent.click(screen.getByRole("button", { name: "Noter le démenti" }));
     await waitFor(() => expect(h.dementir).toHaveBeenCalledTimes(1));
-    expect(champs(h.dementir)).toMatchObject({ id: "p1", confirmer: "oui" });
+    expect(champs(h.dementir)).toMatchObject({
+      id: "p1",
+      confirmer: "oui",
+      dementiPar: "entreprise",
+    });
+  });
+
+  it("« Noter le démenti » : « La personne contactée » part avec `dementiPar`", async () => {
+    rendre();
+    fireEvent.click(screen.getByLabelText("La personne contactée"));
+    fireEvent.click(screen.getByLabelText(/ne pas connaître l.apporteur/));
+    fireEvent.click(screen.getByRole("button", { name: "Noter le démenti" }));
+    await waitFor(() => expect(h.dementir).toHaveBeenCalledTimes(1));
+    expect(champs(h.dementir)).toMatchObject({ dementiPar: "personne" });
+  });
+
+  it("« Qui le dit ? » : aucun choix par défaut, et rien ne part sans choix", () => {
+    rendre();
+    const groupe = screen.getByRole("group", { name: "Qui le dit ?" });
+    const radios = within(groupe).getAllByRole("radio") as HTMLInputElement[];
+    expect(radios.map((r) => [r.value, r.checked, r.required])).toEqual([
+      ["entreprise", false, true],
+      ["personne", false, true],
+    ]);
+    fireEvent.click(screen.getByLabelText(/ne pas connaître l.apporteur/));
+    fireEvent.click(screen.getByRole("button", { name: "Noter le démenti" }));
+    expect(h.dementir).not.toHaveBeenCalled();
+  });
+
+  it("« Qui le dit ? » : deux fiches à l'écran gardent chacune leur choix, sans id en double", () => {
+    const { container } = render(
+      <>
+        {["p1", "p2"].map((id) => (
+          <ActionsPresentation
+            key={id}
+            id={id}
+            peutConfirmer={false}
+            peutDementir
+            note={null}
+            aujourdhui="2026-12-04"
+          />
+        ))}
+      </>,
+    );
+    const [a, b] = screen.getAllByLabelText("L'entreprise") as HTMLInputElement[];
+    fireEvent.click(a!);
+    fireEvent.click(screen.getAllByLabelText("La personne contactée")[1]!);
+    expect(a!.checked).toBe(true);
+    expect(b!.checked).toBe(false);
+    const ids = [...container.querySelectorAll("[id]")].map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("« Constater le manquement » : constaterManquementAction, avec les faits", async () => {
@@ -222,9 +273,9 @@ describe("EtendreALEntreprise", () => {
 });
 
 describe("PriseEnChargeSociete", () => {
-  it("« Prise en charge par Axion IA » puis « Oui, prendre en charge » : prendreEnChargeAction", async () => {
+  it("« Prise en charge par Axion-IA.com » puis « Oui, prendre en charge » : prendreEnChargeAction", async () => {
     render(<PriseEnChargeSociete />);
-    fireEvent.click(screen.getByRole("button", { name: "Prise en charge par Axion IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Prise en charge par Axion-IA.com" }));
     fireEvent.change(screen.getByLabelText(/^SIREN/), { target: { value: "123456789" } });
     fireEvent.click(screen.getByRole("button", { name: "Oui, prendre en charge" }));
     await waitFor(() => expect(h.prendreEnCharge).toHaveBeenCalledTimes(1));
@@ -258,7 +309,7 @@ describe("AnnulationRendezVous", () => {
     fireEvent.click(screen.getByRole("button", { name: "Annulé ou manqué par l'entreprise" }));
     await waitFor(() => expect(h.qualifier).toHaveBeenCalledTimes(1));
     expect(champs(h.qualifier)).toMatchObject({ id: "a1" });
-    fireEvent.click(screen.getByRole("button", { name: "Annulé par Axion IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Annulé par Axion-IA.com" }));
     await waitFor(() => expect(h.qualifier).toHaveBeenCalledTimes(2));
   });
 

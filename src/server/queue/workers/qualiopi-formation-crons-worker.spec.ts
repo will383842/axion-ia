@@ -83,6 +83,12 @@ vi.mock("@/server/qualiopi/notifications/notifications-service", () => ({
   notifierAlerteInterne: vi.fn(),
 }));
 
+// L5f (b) — le regroupement des copies a ses propres tests ; ici, son BRANCHEMENT.
+const mockCopies = vi.fn(async (_m: Date) => ({ prepares: 0, erreurs: 0 }));
+vi.mock("@/server/qualiopi/notifications/copies-convocation-entreprise", () => ({
+  preparerCopiesConvocationEntreprise: (m: Date) => mockCopies(m),
+}));
+
 vi.mock("@/server/qualiopi/evaluations/attestation-service", () => ({
   // ⚠️ Le défaut par défaut compte. `vi.fn()` nu rend `undefined` ; depuis que
   // l'appelant LIT `{ resultat }`, un mock nu ferait tomber chaque appel dans le
@@ -349,6 +355,30 @@ describe("handleConvocationJ5 — sélection par ÉTAT, pas par fenêtre de date
     ).resolves.toBeUndefined();
 
     expect(mockEnvoyerConvocation).toHaveBeenCalledTimes(3);
+  });
+
+  it("L5f : les copies groupées viennent APRÈS les convocations, et leur échec n'en bloque aucune", async () => {
+    mockPrisma.enrollment.findMany.mockResolvedValue([{ id: "e-1" }, { id: "e-2" }]);
+    mockEnvoyerConvocation.mockResolvedValue(true);
+    mockCopies.mockRejectedValueOnce(new Error("base muette"));
+    const erreur = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      await expect(
+        formationCronsHandler({
+          type: "formation-crons.convocation-j5",
+          tick: "2026-06-06T08:00:00Z",
+        }),
+      ).resolves.toBeUndefined();
+      expect(mockEnvoyerConvocation).toHaveBeenCalledTimes(2);
+      expect(mockCopies).toHaveBeenCalledTimes(1);
+      expect(mockCopies.mock.invocationCallOrder[0]!).toBeGreaterThan(
+        mockEnvoyerConvocation.mock.invocationCallOrder[1]!,
+      );
+      // La suite du passage (écart ind. 9) s'exécute quand même.
+      expect(mockPrisma.enrollment.count).toHaveBeenCalled();
+    } finally {
+      erreur.mockRestore();
+    }
   });
 
   /**
@@ -725,6 +755,22 @@ describe("handleFacturesRetard — échéances manquantes (via formationCronsHan
       contactNom: "Mme Martin",
       contactEmail: "compta@acme.example",
     },
+  });
+
+  it("TTC non renseigné : la relance proposée réclame HT + TVA", async () => {
+    mockPrisma.factureFormation.findMany.mockResolvedValue([
+      {
+        ...factureEchue(false),
+        montantHtCents: 100_000,
+        montantTvaCents: 20_000,
+        montantTtcCents: null,
+      },
+    ]);
+
+    await lancer();
+
+    const data = mockPrisma.relanceProposee.create.mock.calls[0]?.[0]?.data;
+    expect(String(data?.suggestion)).toContain("1200.00 € TTC");
   });
 
   it("🔴 M7 — en SUBROGATION, la relance vise l'OPCO et le DIT", async () => {
@@ -2192,5 +2238,48 @@ describe("formation-crons.demandes-contresignature — la demande part seule", (
       source.indexOf('jobId: "formation-crons-demandes-contresignature-cron"'),
     );
     expect(bloc).toContain('pattern: "25 * * * *"');
+  });
+});
+
+describe("handleFacturesRetard — facture éteinte par avoir", () => {
+  const JOUR_MS = 24 * 60 * 60 * 1000;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    delete process.env["DATABASE_URL"];
+    mockPrisma.factureFormation.updateMany.mockResolvedValue({ count: 1 });
+    mockPrisma.relanceProposee.findFirst.mockResolvedValue(null);
+    mockPrisma.relanceProposee.create.mockResolvedValue({ id: "relance-1" });
+  });
+
+  // HT entièrement annulé par l'avoir, 1 centime de TVA d'arrondi restant.
+  it("ni passage en retard ni proposition", async () => {
+    mockPrisma.factureFormation.findMany.mockResolvedValue([
+      {
+        id: "fac-1",
+        numero: "AXI-FACT-TEST-1",
+        statut: "emise",
+        echeanceAt: new Date(Date.now() - 45 * JOUR_MS),
+        emiseAt: new Date(Date.now() - 90 * JOUR_MS),
+        createdAt: new Date(Date.now() - 90 * JOUR_MS),
+        montantHtCents: 1_000,
+        montantTvaCents: 201,
+        montantTtcCents: 1_201,
+        client: { delaiPaiementJours: null },
+        payments: [],
+        avoirs: [{ montantHtCents: -1_000, montantTvaCents: -200, montantTtcCents: -1_200 }],
+      },
+    ]);
+
+    await formationCronsHandler({
+      type: "formation-crons.factures-retard",
+      tick: "2026-08-02T06:30:00Z",
+    });
+
+    expect(mockPrisma.factureFormation.updateMany).not.toHaveBeenCalled();
+    expect(mockPrisma.relanceProposee.create).not.toHaveBeenCalled();
+    const select = mockPrisma.factureFormation.findMany.mock.calls[0]![0].select;
+    expect(select.montantTvaCents).toBe(true);
+    expect(select.avoirs.select.montantTvaCents).toBe(true);
   });
 });

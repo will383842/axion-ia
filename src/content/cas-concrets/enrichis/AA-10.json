@@ -1,0 +1,121 @@
+{
+  "id": "AA-10",
+  "requete_principale": "facturer les contrats récurrents",
+  "titre_question": "Comment facturer les contrats récurrents avec l'IA ?",
+  "meta_description": "Facturer les contrats récurrents avec l'IA : factures préparées à échéance, prix revus et suspensions visibles. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à facturer les contrats récurrents : elle prépare les factures à la date convenue et signale un prix à revoir ou une quantité manquante. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; vous validez avant envoi.",
+  "definition": "Facturer les contrats récurrents consiste à établir, aux dates convenues avec chaque client, les factures de forfaits, de maintenance ou de loyers qui reviennent d'une période à l'autre.",
+  "intertitres": {
+    "gain": "Chaque échéance apparaît dans une liste",
+    "demonstration": "Quatre contrats à l'échéance, quatre situations",
+    "situation": "L'oubli qu'on découvre trop tard",
+    "moyen": "Du contrat à la facture proposée",
+    "conditions": "Quand le calendrier se trompe",
+    "validation": "Qui valide avant le départ ?",
+    "questions": "Vos questions sur la facturation récurrente"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA prépare les factures prévues au calendrier, signale prix, suspensions et quantités manquantes, puis envoie uniquement les factures que vous avez validées.",
+  "demonstration": {
+    "entree": [
+      "Lundi 1er mars 2027 : quatre contrats arrivent à échéance.",
+      "Alma, maintenance : 240 € HT par mois.",
+      "Brière, forfait : 90 € HT, puis 95 € HT dès mars selon le contrat.",
+      "Costa, maintenance : 180 € HT, suspension notée le 20 février.",
+      "Delta : 35 € HT par intervention, nombre non saisi."
+    ],
+    "traitement": [
+      "Préparer chaque facture au montant prévu à cette date.",
+      "Retenir les factures suspendues ou incomplètes."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : factures à échéance le 1er mars 2027",
+      "colonnes": ["Client", "Montant HT", "État"],
+      "lignes": [
+        ["Alma", "240 €", "Prête à valider"],
+        ["Brière", "95 €", "Nouveau prix à valider"],
+        ["Costa", "180 €", "Suspendue"],
+        ["Delta", "À calculer", "Quantité à saisir"]
+      ]
+    },
+    "lecture": "Aucune facture n'est encore partie. Vous pouvez valider Alma, vérifier le nouveau prix de Brière, confirmer la suspension de Costa et demander le nombre d'interventions pour Delta."
+  },
+  "prerequis": [
+    "La liste des contrats en cours avec leurs dates.",
+    "Les prix et les règles de révision écrits pour chaque contrat.",
+    "Un outil de facturation qui accepte l'import ou la connexion."
+  ],
+  "limites": [
+    "Un contrat modifié par téléphone mais jamais mis à jour produira une proposition de facture erronée.",
+    "Les montants liés à une quantité restent incomplets tant que personne ne l'a saisie.",
+    "Le calendrier de facturation récurrente ne suit pas les règlements : une facture envoyée n'est pas une facture payée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment intégrer une révision de prix prévue au contrat ?",
+      "reponse": "Une révision de prix prévue au contrat est inscrite au calendrier avec sa date et sa règle. À l'échéance, le nouveau montant est calculé ou repris, puis présenté comme une proposition. Vous le comparez au contrat avant de valider. En cas de doute, demandez l'avis de votre conseil habituel."
+    },
+    {
+      "question": "Que devient la facture d'un forfait suspendu ?",
+      "reponse": "La facture d'un forfait suspendu reste visible avec l'état « Suspendue » et ne part pas. La personne qui reçoit la demande note la date de suspension et, si elle est connue, la reprise. Au récapitulatif suivant, vous vérifiez que le contrat est toujours dans la bonne situation."
+    },
+    {
+      "question": "L'IA envoie-t-elle les factures toute seule ?",
+      "reponse": "L'IA n'envoie aucune facture avant votre accord. Elle prépare un récapitulatif avec les montants et les points à vérifier. Vous pouvez valider, modifier ou suspendre chaque ligne. Seules les factures validées partent ensuite, par le moyen d'envoi que vous avez choisi."
+    },
+    {
+      "question": "Comment traiter un montant qui change chaque mois ?",
+      "reponse": "Un montant qui change chaque mois se calcule à partir d'une quantité enregistrée, par exemple des heures d'intervention ou un nombre d'utilisateurs. Si cette donnée manque, la facture reste incomplète. La personne désignée la saisit et vérifie le calcul avant de présenter la ligne à votre validation."
+    },
+    {
+      "question": "Faut-il abandonner notre logiciel de facturation actuel ?",
+      "reponse": "Votre logiciel de facturation actuel peut être conservé s'il permet de préparer ou d'importer les factures du calendrier. Cette possibilité se vérifie au départ avec vos fichiers réels. Sinon, le calendrier sert de liste de travail et une personne crée les factures dans votre outil habituel."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre contrats fictifs à échéance ; le nouveau prix de Brière, à valider, est mis en couleur.",
+    "legende": "Données fictives : un prix révisé attend votre accord.",
+    "lignes": [
+      ["Alma", "240 €"],
+      ["Brière", "95 €"],
+      ["Costa", "Suspendue"],
+      ["Delta", "À saisir"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos factures récurrentes préparées à la date prévue au contrat",
+    "resume_court": "Chaque contrat apparaît à son échéance, avec la facture proposée et les points à vérifier avant envoi.",
+    "ce_que_ca_change": "Vous voyez à chaque échéance quels contrats sont prêts à facturer, lesquels sont suspendus et quelles informations manquent, sans reconstituer la liste de mémoire. Les prix à revoir ressortent avant l'envoi.",
+    "situation_depart": "Contrats de maintenance, forfaits, loyers : chaque début de mois, quelqu'un se demande qui a déjà été facturé. Un client passé à un nouveau tarif reçoit l'ancien, un contrat oublié n'est découvert que des mois après. Chacun tient sa liste.",
+    "moyen": "Les contrats, leurs dates, leurs prix et leurs révisions alimentent un calendrier. À l'échéance, les factures proposées sont réunies dans un récapitulatif. Les suspensions et les quantités manquantes y restent visibles jusqu'à votre décision. Rien ne part sans votre accord.",
+    "etapes": [
+      "Vous rassemblez les contrats et dates",
+      "Le calendrier est réglé avec vous",
+      "Vous contrôlez le récapitulatif",
+      "L'équipe signale tout contrat arrêté"
+    ],
+    "validation_humaine": "Vous validez, modifiez ou suspendez chaque facture du récapitulatif avant son envoi.",
+    "formation_associee": "Votre équipe apprend à tenir le calendrier et revoir les prix.",
+    "secteurs": [
+      "agence",
+      "entreprise de services",
+      "syndic",
+      "société de maintenance",
+      "gestion locative",
+      "cabinet",
+      "vente en ligne (forfaits)",
+      "enseignement"
+    ]
+  },
+  "a_verifier_droit": null
+}

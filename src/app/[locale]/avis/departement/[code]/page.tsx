@@ -8,6 +8,7 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { buildProductMetadata, buildCollectionPageJsonLd } from "@/lib/seo";
 import { getPublishedReviews, getAggregateRating } from "@/server/reviews/queries";
@@ -29,6 +30,20 @@ function isDeptCode(code: string): boolean {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, code } = await params;
   if (!hasLocale(routing.locales, locale) || !isDeptCode(code)) return {};
+  if (await pageNouvelle("avis-facette", locale)) {
+    const { metaFacette2027, titreAvecMarque } = await import("../../_v2027/meta-2027");
+    const { etatFacette } = await import("../../_v2027/facette-ouverte");
+    const etat = await etatFacette({ departmentCode: code });
+    return avecApercu(
+      "avis-facette",
+      await metaFacette2027({
+        path: `/avis/departement/${code}`,
+        title: titreAvecMarque(`Avis clients, département ${code}`),
+        description: `Retours d'expérience de clients Axion-IA.com dans le département ${code}.`,
+        ouverte: etat.ouverte,
+      }),
+    );
+  }
   return buildProductMetadata({
     locale,
     path: `/avis/departement/${code}`,
@@ -57,6 +72,23 @@ export default async function AvisDepartementFacetPage({ params }: Props) {
   if (reviews.total < FACET_MIN_COUNT) notFound();
 
   const label = `Département ${code}`;
+
+  if (await pageNouvelle("avis-facette", locale)) {
+    const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
+    return (
+      <CorpsFacette2027
+        genre="departement"
+        repere={code}
+        etiquette="Avis par département"
+        titre={{ avant: "Avis clients du ", accent: label.toLowerCase() }}
+        intro={`Les retours d'expérience de clients d'Axion-IA.com dans le ${label.toLowerCase()}.`}
+        nom={label}
+        chemin={`/avis/departement/${code}`}
+        avis={reviews.items}
+        total={reviews.total}
+      />
+    );
+  }
 
   return (
     <>

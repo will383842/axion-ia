@@ -1,7 +1,8 @@
 /**
  * Panel GEO (P11) : chaque jour ouvré, 3 questions de la liste VALIDÉE sont posées à Claude
  * (Sonnet 5.5 + `web_search`, `max_uses: 2`, sortie ≈ 1 000 jetons, `user_location` France). On garde
- * les URL et domaines cités, la présence et le rang d'axion-ia.com ; JAMAIS le texte de la réponse.
+ * les URL et domaines cités, la présence et le rang d'axion-ia.com. Le texte de la réponse n'est gardé
+ * (G8, `concurrents.ts`) QUE si Will a validé une liste de concurrents dans la console : sinon JAMAIS.
  *
  * ÉTEINT par défaut, à trois verrous : `CONTENT_PILOTAGE_SEO` (worker), clé `geo_panel`
  * `{ actif: true }` de `la table de réglages du contenu`, et une liste de questions validée par Will
@@ -10,6 +11,10 @@
  * Argent (fail-closed) : un job porteur de P0 (`origine: "pilotage"`, sous-plafonds 2 $/jour et
  * 30 $/mois) + `assertPlafondsClaude` RÉSERVENT le coût maximal AVANT chaque appel ; le premier refus
  * arrête la passe. Le coût réel solde la réservation. Aucun appel réseau dans les tests (injection).
+ *
+ * V2 (P-ia-5), derrière `PANEL_GEO_V2_ENABLED` : 3 tirages par question, par moteur et par mois
+ * (`tirages.ts`), inscrits AVANT l'appel (`registre-tirages.ts`), et deux mesures tirées du texte en
+ * mémoire (`mention.ts`). Porte de coût inchangée.
  */
 import type { PrismaClient } from "../../../../../prisma/generated/client";
 import {
@@ -24,8 +29,14 @@ import { assertPlafondsClaude, interrupteurBlogClaude, MODELES } from "../../pro
 import { BlogClaudeRefusError, solderReservation } from "../../providers/blog-claude-ledger";
 import { creerJobPorteur, type JobPorteur } from "../../providers/job-porteur";
 import type { GenerationRequest } from "../../providers/IProvider";
+import { DOMAINE_SITE } from "./domaine-site";
+import { construireReponseGardee } from "./concurrents";
+import { garderReponse, lireConfig } from "./stockage-concurrents";
+import { faitsExacts, marqueCitee } from "./mention";
 import { moteursExternes, type MoteurExterne } from "./moteurs";
 import { listeValidee, type QuestionPanel } from "./panel-questions";
+import { lireTiragesDuMois, prendreTirage, type TirageParti } from "./registre-tirages";
+import { panelGeoV2Actif, tiragesDuJour } from "./tirages";
 
 export const CLE_CONFIG_PANEL = "geo_panel";
 export const CLE_CONFIG_QUESTIONS = "geo_panel_questions";
@@ -33,7 +44,7 @@ export const MOTEUR_PANEL = "claude-web-search";
 export const QUESTIONS_PAR_JOUR = 3;
 export const MAX_RECHERCHES_PANEL = 2;
 export const MAX_TOKENS_PANEL = 1000;
-export const DOMAINE_SITE = "axion-ia.com";
+export { DOMAINE_SITE };
 const MAX_URLS = 15;
 const MAX_DOMAINES = 15;
 /** Plafond de coût d'UNE passe (3 questions) sur le job porteur, en dollars. */
@@ -158,6 +169,8 @@ export interface DepsPanel {
 export interface ReponsePanel extends AnalysePanel {
   readonly nbRecherches: number;
   readonly coutUsd: number;
+  /** G8 : texte de la réponse ; gardé SEULEMENT si la liste de concurrents est validée (voir `concurrents.ts`). */
+  readonly texte?: string;
 }
 
 export async function poserQuestion(
@@ -234,7 +247,17 @@ export async function poserQuestion(
   if (erreurs > 0 && sources.size === 0) throw new Error("Recherche web indisponible");
   // On mesure la CITATION (liens des blocs de texte de la réponse), pas la simple présence dans les
   // résultats de recherche. Sans citation, la liste est vide : présente = false.
-  return { ...analyserSources(urlsCitees(rep)), nbRecherches, coutUsd };
+  const texte = rep.content
+    .filter((b) => b.type === "text" && typeof b.text === "string")
+    .map((b) => b.text as string)
+    .join("\n")
+    .trim();
+  return {
+    ...analyserSources(urlsCitees(rep)),
+    nbRecherches,
+    coutUsd,
+    ...(texte ? { texte } : {}),
+  };
 }
 
 /**
@@ -264,7 +287,12 @@ export async function poserQuestionExterne(
   );
   const rep = await moteur.interroger(question.texte);
   await solder(accord.reservation.id, rep.coutUsd, rep.tokens);
-  return { ...analyserSources(rep.urls), nbRecherches: rep.nbRecherches, coutUsd: rep.coutUsd };
+  return {
+    ...analyserSources(rep.urls),
+    nbRecherches: rep.nbRecherches,
+    coutUsd: rep.coutUsd,
+    ...(rep.texte ? { texte: rep.texte } : {}),
+  };
 }
 
 // ── Tâche `panel-geo` ─────────────────────────────────────────────────────────
@@ -286,7 +314,30 @@ export type IssuePanelGeo =
       readonly indisponibles: ReadonlyArray<string>;
     };
 
-type PrismaPanel = Pick<PrismaClient, "contentGenConfig" | "geoPanelReponse">;
+type PrismaPanel = Pick<PrismaClient, "contentGenConfig" | "geoPanelReponse" | "$transaction">;
+
+/** V2 : un autre passage a pris ce tirage, ou la question a ses trois tirages du mois. Aucun appel parti. */
+class TirageDejaPris extends Error {}
+
+/** Porte de coût, PUIS inscription du tirage, PUIS appel. Sans inscription, la réservation est rendue. */
+function avecRegistre(deps: DepsPanel, prisma: PrismaPanel, t: TirageParti): DepsPanel {
+  const reserver = deps.reserver ?? assertPlafondsClaude;
+  const solder = deps.solder ?? solderReservation;
+  return {
+    ...deps,
+    reserver: async (...args) => {
+      const accord = await reserver(...args);
+      let pris = false;
+      try {
+        pris = await prendreTirage(prisma, t);
+      } finally {
+        if (!pris) await solder(accord.reservation.id, 0, { input: 0, output: 0 });
+      }
+      if (!pris) throw new TirageDejaPris();
+      return accord;
+    },
+  };
+}
 
 const enJourParis = (d: Date): string =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(d);
@@ -320,25 +371,53 @@ export async function tachePanelGeo(
   const indisponibles = deps.moteursIndisponibles ?? externes.indisponibles;
   const moteurs: ReadonlyArray<{
     readonly id: string;
-    readonly poser: (q: QuestionPanel, p: JobPorteur) => Promise<ReponsePanel>;
+    readonly poser: (q: QuestionPanel, p: JobPorteur, d: DepsPanel) => Promise<ReponsePanel>;
   }> = [
-    { id: MOTEUR_PANEL, poser: (q, p) => poserQuestion(q, p, deps) },
+    { id: MOTEUR_PANEL, poser: poserQuestion },
     ...externes.actifs.map((m) => ({
       id: m.id,
-      poser: (q: QuestionPanel, p: JobPorteur) => poserQuestionExterne(m, q, p, deps),
+      poser: (q: QuestionPanel, p: JobPorteur, d: DepsPanel) => poserQuestionExterne(m, q, p, d),
     })),
   ];
 
+  // G8 : sans liste de concurrents validée en console, le texte des réponses n'est jamais gardé.
+  const concurrents = await lireConfig(prisma).catch(() => null);
+
+  const v2 = panelGeoV2Actif();
   const date = new Date(`${jour}T00:00:00Z`);
-  const existantes = await prisma.geoPanelReponse.findMany({
-    where: { date, version: liste.version, moteur: { in: moteurs.map((m) => m.id) } },
-    select: { questionId: true, moteur: true },
-  });
+  let existantes: ReadonlyArray<TirageParti>;
+  if (v2) {
+    try {
+      existantes = await lireTiragesDuMois(prisma, jour);
+    } catch (err) {
+      // Worker en avance sur la migration : l'écriture échouerait APRÈS l'appel payé. Rien ne part.
+      if ((err as { code?: unknown })?.code === "P2022") return saute("colonnes_v2_absentes", true);
+      throw err;
+    }
+  } else {
+    const lignes = await prisma.geoPanelReponse.findMany({
+      where: { date, version: liste.version, moteur: { in: moteurs.map((m) => m.id) } },
+      select: { questionId: true, moteur: true },
+    });
+    existantes = lignes.map((l) => ({ ...l, jour }));
+  }
+  const duMois = (id: string) => existantes.filter((e) => e.moteur === id);
   const faitesPar = (id: string) =>
-    new Set(existantes.filter((e) => e.moteur === id).map((e) => e.questionId));
-  const aFaire = moteurs.map((m) => ({
+    new Set(
+      duMois(id)
+        .filter((e) => e.jour === jour)
+        .map((e) => e.questionId),
+    );
+  // V2 : le moteur le moins servi du mois passe le premier, sinon un plafond atteint chaque jour
+  // reporterait toujours les tirages du même.
+  const ordre = v2
+    ? [...moteurs].sort((a, b) => duMois(a.id).length - duMois(b.id).length)
+    : moteurs;
+  const aFaire = ordre.map((m) => ({
     moteur: m,
-    restantes: du_jour.filter((q) => !faitesPar(m.id).has(q.id)),
+    restantes: (v2 ? tiragesDuJour(liste.questions, duMois(m.id), jour) : du_jour).filter(
+      (q) => !faitesPar(m.id).has(q.id),
+    ),
   }));
   const dejaFaites = faitesPar(MOTEUR_PANEL).size;
   if (aFaire.every((x) => x.restantes.length === 0))
@@ -363,7 +442,11 @@ export async function tachePanelGeo(
   for (const { moteur, restantes } of aFaire) {
     for (const q of restantes) {
       try {
-        const r = await moteur.poser(q, porteur);
+        const r = await moteur.poser(
+          q,
+          porteur,
+          v2 ? avecRegistre(deps, prisma, { questionId: q.id, moteur: moteur.id, jour }) : deps,
+        );
         await prisma.geoPanelReponse.create({
           data: {
             date,
@@ -377,9 +460,30 @@ export async function tachePanelGeo(
             rang: r.rang,
             nbRecherches: r.nbRecherches,
             coutUsd: r.coutUsd,
+            // Sans texte, rien n'est mesuré : la colonne reste vide, jamais « non cité ».
+            ...(v2 && r.texte
+              ? { marqueCitee: marqueCitee(r.texte), faitsExacts: faitsExacts(r.texte) }
+              : {}),
           },
+          // Ne relit que l'identifiant : un worker en avance sur la migration n'échoue pas ici.
+          select: { id: true },
         });
         posees += 1;
+        if (concurrents?.actif && r.texte) {
+          // Garder la réponse ne doit jamais coûter la mesure : une panne ici est sans conséquence.
+          await garderReponse(
+            prisma,
+            construireReponseGardee({
+              date: jour,
+              questionId: q.id,
+              moteur: moteur.id,
+              question: q.texte,
+              texte: r.texte,
+              urls: r.urls,
+              config: concurrents,
+            }),
+          ).catch(() => undefined);
+        }
       } catch (err) {
         if (err instanceof BlogClaudeRefusError) {
           // La porte de coût est commune : un refus arrête TOUTE la passe, jamais de repli.
@@ -392,6 +496,7 @@ export async function tachePanelGeo(
             indisponibles,
           };
         }
+        if (err instanceof TirageDejaPris) continue;
         // Une panne n'arrête que CE moteur : les autres continuent.
         arret ??= "appel_en_echec";
         break;

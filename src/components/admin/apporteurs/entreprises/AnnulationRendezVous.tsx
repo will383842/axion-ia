@@ -9,10 +9,13 @@ import {
 } from "@/features/apporteurs-reseau/actions-annulations";
 import type { EtatAction } from "@/features/apporteurs-reseau/actions-presentations";
 
+import { useAnnonceDuResultat } from "./ConfirmationReponse";
+
 const INITIAL: EtatAction = { etat: "initial" };
 
 function Retour({ etat }: { etat: EtatAction }) {
-  if (etat.etat === "ok") return <span role="status">{etat.message}</span>;
+  const annonce = useAnnonceDuResultat(etat);
+  if (etat.etat === "ok") return annonce ? null : <span role="status">{etat.message}</span>;
   if (etat.etat === "erreur")
     return (
       <span role="alert" className="text-[color:var(--color-admin-destructive)]">
@@ -39,7 +42,7 @@ export function QualifierAnnulation({ id }: { id: string }) {
           className="admin-button-secondary"
           disabled={enCours}
         >
-          Annulé par Axion IA
+          Annulé par Axion-IA.com
         </button>
         <button
           type="submit"

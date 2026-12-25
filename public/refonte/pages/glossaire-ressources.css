@@ -541,3 +541,98 @@
 .p27 small {
   font-size: var(--fs-small);
 }
+
+/* >>> MAQUETTE 29 (généré, ne pas éditer en dessous) */
+/*
+ * Maquettes 29 (glossaire, fiche, ressources) : reprise de la maquette, sous `.p27[data-page]` (aucune fuite vers blog,
+ * actualités, comparaisons… qui partagent la feuille de la famille). Jetons de globals.css, aucun hex, aucun rgba.
+ * Largeur utile et rythme vertical de la maquette (1 240 px, 72 px au téléphone, 118 px à 1 440 px).
+ */
+.p27[data-page="glossaire"],.p27[data-page="glossaire-fiche"],.p27[data-page="ressources"]{--gutter:clamp(16px,4vw,48px);--container:calc(1240px + 2 * var(--gutter));--sec-v:clamp(72px,6vw + 2rem,160px);--gr-trait:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C25 2 40 13 62 7S100 3 120 8s48 5 77-3' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");font-size:1rem;line-height:1.5}
+.p27[data-page="glossaire"] h1,.p27[data-page="glossaire-fiche"] h1,.p27[data-page="ressources"] h1,.p27[data-page="glossaire"] h2,.p27[data-page="glossaire-fiche"] h2,.p27[data-page="ressources"] h2,.p27[data-page="glossaire"] h3,.p27[data-page="glossaire-fiche"] h3,.p27[data-page="ressources"] h3,.p27[data-page="glossaire"] p,.p27[data-page="glossaire-fiche"] p,.p27[data-page="ressources"] p,.p27[data-page="glossaire"] ul,.p27[data-page="glossaire-fiche"] ul,.p27[data-page="ressources"] ul,.p27[data-page="glossaire"] ol,.p27[data-page="glossaire-fiche"] ol,.p27[data-page="ressources"] ol,.p27[data-page="glossaire"] dl,.p27[data-page="glossaire-fiche"] dl,.p27[data-page="ressources"] dl,.p27[data-page="glossaire"] dd,.p27[data-page="glossaire-fiche"] dd,.p27[data-page="ressources"] dd,.p27[data-page="glossaire"] figure,.p27[data-page="glossaire-fiche"] figure,.p27[data-page="ressources"] figure{margin:0}
+.p27[data-page="glossaire"] ul,.p27[data-page="glossaire-fiche"] ul,.p27[data-page="ressources"] ul,.p27[data-page="glossaire"] ol,.p27[data-page="glossaire-fiche"] ol,.p27[data-page="ressources"] ol{padding:0;list-style:none}
+.p27[data-page="glossaire"] .p27-sec:not(.gr-hero)>.p27-in,.p27[data-page="glossaire-fiche"] .p27-sec:not(.gr-hero)>.p27-in,.p27[data-page="ressources"] .p27-sec:not(.gr-hero)>.p27-in{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.p27[data-page="glossaire"] .p27-sec:not(.gr-hero)>.p27-in>*,.p27[data-page="glossaire-fiche"] .p27-sec:not(.gr-hero)>.p27-in>*,.p27[data-page="ressources"] .p27-sec:not(.gr-hero)>.p27-in>*{min-width:0}
+.p27[data-page="glossaire"] .p27-h--2,.p27[data-page="glossaire-fiche"] .p27-h--2,.p27[data-page="ressources"] .p27-h--2{font:800 clamp(1.85rem,1rem + 4vw,4.5rem)/1.04 var(--font-sans);letter-spacing:-.04em;max-width:16ch;overflow-wrap:anywhere;text-wrap:balance}
+.p27[data-page="glossaire"] .p27-h--2.p27-h--large,.p27[data-page="glossaire-fiche"] .p27-h--2.p27-h--large,.p27[data-page="ressources"] .p27-h--2.p27-h--large{max-width:20ch}
+.p27[data-page="glossaire"] .p27-sec--mocha .p27-acc,.p27[data-page="glossaire-fiche"] .p27-sec--mocha .p27-acc,.p27[data-page="ressources"] .p27-sec--mocha .p27-acc,.p27[data-page="glossaire"] .p27-sec--mocha .p27-acc,.p27[data-page="glossaire-fiche"] .p27-sec--mocha .p27-acc,.p27[data-page="ressources"] .p27-sec--mocha .p27-acc{color:var(--color-pep-safran)}
+.p27[data-page="glossaire"] .p27-sec--safran .p27-acc,.p27[data-page="glossaire-fiche"] .p27-sec--safran .p27-acc,.p27[data-page="ressources"] .p27-sec--safran .p27-acc{color:var(--color-terracotta-deep)}
+.p27[data-page="glossaire"] .p27-sec--sable .p27-acc,.p27[data-page="glossaire-fiche"] .p27-sec--sable .p27-acc,.p27[data-page="ressources"] .p27-sec--sable .p27-acc{color:var(--color-terracotta)}
+.p27[data-page="glossaire"] .gr-sr,.p27[data-page="glossaire-fiche"] .gr-sr,.p27[data-page="ressources"] .gr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.p27[data-page="glossaire"] .gr-h3,.p27[data-page="glossaire-fiche"] .gr-h3,.p27[data-page="ressources"] .gr-h3{font:800 clamp(1.125rem,1rem + .4vw,1.375rem)/1.2 var(--font-sans);letter-spacing:-.015em;margin-top:32px}
+
+/* Héros */
+.p27[data-page="glossaire"] .gr-hero,.p27[data-page="glossaire-fiche"] .gr-hero,.p27[data-page="ressources"] .gr-hero{position:relative;overflow:hidden;background:var(--color-terracotta);color:var(--color-mocha-fg)}
+.p27[data-page="glossaire"] .gr-hero>.p27-in,.p27[data-page="glossaire-fiche"] .gr-hero>.p27-in,.p27[data-page="ressources"] .gr-hero>.p27-in{display:grid;gap:32px;align-items:center}
+.p27[data-page="glossaire"] .gr-hero>.p27-in>div,.p27[data-page="glossaire-fiche"] .gr-hero>.p27-in>div,.p27[data-page="ressources"] .gr-hero>.p27-in>div{min-width:0}
+.p27[data-page="glossaire"] .gr-hero .p27-fil,.p27[data-page="glossaire-fiche"] .gr-hero .p27-fil,.p27[data-page="ressources"] .gr-hero .p27-fil{margin:0 0 24px;font:600 1rem/1.3 var(--font-sans)}
+.p27[data-page="glossaire"] .gr-hero .p27-fil ol,.p27[data-page="glossaire-fiche"] .gr-hero .p27-fil ol,.p27[data-page="ressources"] .gr-hero .p27-fil ol{display:flex;flex-wrap:wrap;gap:6px 10px}
+.p27[data-page="glossaire"] .gr-hero .p27-fil li,.p27[data-page="glossaire-fiche"] .gr-hero .p27-fil li,.p27[data-page="ressources"] .gr-hero .p27-fil li{display:flex;align-items:center;color:inherit}
+.p27[data-page="glossaire"] .gr-hero .p27-fil li+li::before,.p27[data-page="glossaire-fiche"] .gr-hero .p27-fil li+li::before,.p27[data-page="ressources"] .gr-hero .p27-fil li+li::before{content:"›";margin-right:10px;color:inherit;opacity:.7}
+.p27[data-page="glossaire"] .gr-hero .p27-fil a,.p27[data-page="glossaire-fiche"] .gr-hero .p27-fil a,.p27[data-page="ressources"] .gr-hero .p27-fil a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 6px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.p27[data-page="glossaire"] .gr-hero .gr-retour,.p27[data-page="glossaire-fiche"] .gr-hero .gr-retour,.p27[data-page="ressources"] .gr-hero .gr-retour{display:none}
+.p27[data-page="glossaire"] .gr-hero .p27-h--1,.p27[data-page="glossaire-fiche"] .gr-hero .p27-h--1,.p27[data-page="ressources"] .gr-hero .p27-h--1{font:800 clamp(2.25rem,.9rem + 6vw,4.5rem)/1.02 var(--font-sans);letter-spacing:-.05em;max-width:16ch;margin:0;overflow-wrap:anywhere;text-wrap:balance}
+.p27[data-page="glossaire"] .gr-hero .p27-acc,.p27[data-page="glossaire-fiche"] .gr-hero .p27-acc,.p27[data-page="ressources"] .gr-hero .p27-acc{position:relative;color:var(--color-pep-jaune-clair);padding-bottom:.05em}
+.p27[data-page="ressources"] .gr-hero{background:var(--color-ink)}
+.p27[data-page="ressources"] .gr-hero .p27-acc{color:var(--color-pep-safran)}
+.p27[data-page="glossaire-fiche"] .gr-hero .p27-h--1,.p27[data-page="ressources"] .gr-hero .p27-h--1{max-width:19ch;font-size:clamp(2rem,.8rem + 5vw,3.75rem)}
+.p27[data-page="glossaire"] .gr-hero .p27-acc::after,.p27[data-page="ressources"] .gr-hero .p27-acc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.28em;background-color:var(--color-hm-peche-claire);-webkit-mask:var(--gr-trait) no-repeat 0 100%/100% 100%;mask:var(--gr-trait) no-repeat 0 100%/100% 100%;pointer-events:none}
+.p27[data-page="glossaire"] .gr-bref,.p27[data-page="glossaire-fiche"] .gr-bref,.p27[data-page="ressources"] .gr-bref{margin:24px 0 0;padding:16px 20px;background:var(--color-paper);color:var(--color-fg);border-radius:18px;max-width:58ch;font:500 1.0625rem/1.55 var(--font-sans)}
+.p27[data-page="glossaire"] .gr-bref b,.p27[data-page="glossaire-fiche"] .gr-bref b,.p27[data-page="ressources"] .gr-bref b{display:block;font:800 .875rem/1 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--color-terracotta);margin-bottom:8px}
+.p27[data-page="glossaire"] .gr-bref p,.p27[data-page="glossaire-fiche"] .gr-bref p,.p27[data-page="ressources"] .gr-bref p{font:inherit;margin:0}
+.p27[data-page="glossaire"] .gr-hero .gr-maj,.p27[data-page="glossaire-fiche"] .gr-hero .gr-maj,.p27[data-page="ressources"] .gr-hero .gr-maj{margin:16px 0 0;font:600 .9375rem/1.3 var(--font-sans)}
+.p27[data-page="glossaire"] .gr-hero .gr-vis,.p27[data-page="glossaire-fiche"] .gr-hero .gr-vis,.p27[data-page="ressources"] .gr-hero .gr-vis{width:100%;max-width:220px;justify-self:center}
+.p27[data-page="glossaire"] .gr-hero .gr-vis svg,.p27[data-page="glossaire-fiche"] .gr-hero .gr-vis svg,.p27[data-page="ressources"] .gr-hero .gr-vis svg{display:block;width:100%;height:auto}
+.p27[data-page="glossaire"] .gr-act,.p27[data-page="glossaire-fiche"] .gr-act,.p27[data-page="ressources"] .gr-act{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:32px 0 0}
+.p27[data-page="glossaire"] .gr-btn,.p27[data-page="glossaire-fiche"] .gr-btn,.p27[data-page="ressources"] .gr-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:var(--radius-pill);background:var(--color-terracotta);color:var(--color-paper);font:800 1.0625rem/1 var(--font-sans);text-decoration:none;box-shadow:0 10px 24px -10px color-mix(in srgb,var(--color-terracotta) 55%,transparent);transition:background .18s var(--ease-out-editorial)}
+.p27[data-page="glossaire"] .gr-btn:hover,.p27[data-page="glossaire-fiche"] .gr-btn:hover,.p27[data-page="ressources"] .gr-btn:hover{background:var(--color-terracotta-deep)}
+.p27[data-page="glossaire"] .gr-btn svg,.p27[data-page="glossaire-fiche"] .gr-btn svg,.p27[data-page="ressources"] .gr-btn svg{width:20px;height:20px;flex:none;transition:transform .18s var(--ease-out-editorial)}
+.p27[data-page="glossaire"] .gr-btn:hover svg,.p27[data-page="glossaire-fiche"] .gr-btn:hover svg,.p27[data-page="ressources"] .gr-btn:hover svg{transform:translateX(4px)}
+.p27[data-page="glossaire"] .gr-lf,.p27[data-page="glossaire-fiche"] .gr-lf,.p27[data-page="ressources"] .gr-lf{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:700 1rem/1.3 var(--font-sans);color:var(--color-terracotta);text-decoration:none}
+.p27[data-page="glossaire"] .gr-lf:hover,.p27[data-page="glossaire-fiche"] .gr-lf:hover,.p27[data-page="ressources"] .gr-lf:hover{text-decoration:underline;text-underline-offset:4px}
+.p27[data-page="glossaire"] .gr-lf svg,.p27[data-page="glossaire-fiche"] .gr-lf svg,.p27[data-page="ressources"] .gr-lf svg{width:18px;height:18px;flex:none}
+.p27[data-page="glossaire"] .gr-hero .gr-lf,.p27[data-page="glossaire-fiche"] .gr-hero .gr-lf,.p27[data-page="ressources"] .gr-hero .gr-lf{color:inherit}
+@media (min-width:900px){
+.p27[data-page="glossaire"] .gr-hero>.p27-in,.p27[data-page="glossaire-fiche"] .gr-hero>.p27-in,.p27[data-page="ressources"] .gr-hero>.p27-in{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px}
+.p27[data-page="glossaire"] .gr-hero .gr-vis,.p27[data-page="glossaire-fiche"] .gr-hero .gr-vis,.p27[data-page="ressources"] .gr-hero .gr-vis{max-width:480px}
+}
+
+/* Bandeau de nuit */
+.p27[data-page="glossaire"] .gr-nuit,.p27[data-page="glossaire-fiche"] .gr-nuit,.p27[data-page="ressources"] .gr-nuit{position:relative;overflow:hidden;background:var(--color-ink);color:var(--color-mocha-fg);padding-top:var(--sec-v);text-align:center}
+.p27[data-page="glossaire"] .gr-nuit>.p27-in,.p27[data-page="glossaire-fiche"] .gr-nuit>.p27-in,.p27[data-page="ressources"] .gr-nuit>.p27-in{display:flex;flex-direction:column;align-items:center;gap:24px;position:relative;z-index:2}
+.p27[data-page="glossaire"] .gr-nuit .p27-h,.p27[data-page="glossaire-fiche"] .gr-nuit .p27-h,.p27[data-page="ressources"] .gr-nuit .p27-h{max-width:20ch;color:var(--color-pep-safran);font:800 clamp(1.85rem,1rem + 4vw,4.5rem)/1.04 var(--font-sans);letter-spacing:-.04em}
+.p27[data-page="glossaire"] .gr-nuit .p27-acc,.p27[data-page="glossaire-fiche"] .gr-nuit .p27-acc,.p27[data-page="ressources"] .gr-nuit .p27-acc{color:var(--color-pep-jaune-clair)}
+.p27[data-page="glossaire"] .gr-nuit-st,.p27[data-page="glossaire-fiche"] .gr-nuit-st,.p27[data-page="ressources"] .gr-nuit-st{color:var(--color-hm-ivoire-doux);font:600 clamp(1.1875rem,1rem + .6vw,1.5rem)/1.3 var(--font-sans);letter-spacing:-.01em;max-width:34ch;text-wrap:pretty}
+.p27[data-page="glossaire"] .gr-nuit-act,.p27[data-page="glossaire-fiche"] .gr-nuit-act,.p27[data-page="ressources"] .gr-nuit-act{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:12px}
+.p27[data-page="glossaire"] .gr-nuit .gr-lf,.p27[data-page="glossaire-fiche"] .gr-nuit .gr-lf,.p27[data-page="ressources"] .gr-nuit .gr-lf{color:var(--color-mocha-fg);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.p27[data-page="glossaire"] .gr-nuit :focus-visible,.p27[data-page="glossaire-fiche"] .gr-nuit :focus-visible,.p27[data-page="ressources"] .gr-nuit :focus-visible{outline-color:var(--color-pep-safran)}
+.p27[data-page="glossaire"] .gr-nuit picture,.p27[data-page="glossaire-fiche"] .gr-nuit picture,.p27[data-page="ressources"] .gr-nuit picture{display:block;position:relative;z-index:1;margin-top:48px}
+.p27[data-page="glossaire"] .gr-nuit img,.p27[data-page="glossaire-fiche"] .gr-nuit img,.p27[data-page="ressources"] .gr-nuit img{display:block;width:100%;height:auto;aspect-ratio:1440/300}
+
+@media (max-width:767px){
+.p27[data-page="glossaire"] .gr-hero>.p27-in,.p27[data-page="glossaire-fiche"] .gr-hero>.p27-in,.p27[data-page="ressources"] .gr-hero>.p27-in{gap:16px}
+.p27[data-page="glossaire"] .gr-hero .p27-fil,.p27[data-page="glossaire-fiche"] .gr-hero .p27-fil,.p27[data-page="ressources"] .gr-hero .p27-fil{display:none}
+.p27[data-page="glossaire"] .gr-hero .gr-retour,.p27[data-page="glossaire-fiche"] .gr-hero .gr-retour,.p27[data-page="ressources"] .gr-hero .gr-retour{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 4px;margin:0 0 8px;font:700 1rem/1 var(--font-sans);text-decoration:none;color:inherit}
+.p27[data-page="glossaire"] .gr-hero .p27-h--1,.p27[data-page="glossaire-fiche"] .gr-hero .p27-h--1,.p27[data-page="ressources"] .gr-hero .p27-h--1{font-size:clamp(2.125rem,9.4vw,3rem)}
+.p27[data-page="glossaire-fiche"] .gr-hero .p27-h--1,.p27[data-page="ressources"] .gr-hero .p27-h--1{font-size:clamp(2.125rem,8.8vw,2.6rem)}
+.p27[data-page="glossaire"] .gr-bref,.p27[data-page="glossaire-fiche"] .gr-bref,.p27[data-page="ressources"] .gr-bref{margin-top:16px;font-size:1rem;padding:14px 16px}
+.p27[data-page="glossaire"] .gr-hero .gr-maj,.p27[data-page="glossaire-fiche"] .gr-hero .gr-maj,.p27[data-page="ressources"] .gr-hero .gr-maj{font-size:1rem;margin-top:12px}
+.p27[data-page="glossaire"] .gr-hero .gr-vis,.p27[data-page="glossaire-fiche"] .gr-hero .gr-vis,.p27[data-page="ressources"] .gr-hero .gr-vis{max-width:180px;justify-self:start}
+.p27[data-page="glossaire"] .gr-act,.p27[data-page="glossaire-fiche"] .gr-act,.p27[data-page="ressources"] .gr-act{margin-top:16px;gap:8px 16px}
+.p27[data-page="glossaire"] .gr-btn,.p27[data-page="glossaire-fiche"] .gr-btn,.p27[data-page="ressources"] .gr-btn{width:100%}
+.p27[data-page="glossaire"] .gr-nuit-act,.p27[data-page="glossaire-fiche"] .gr-nuit-act,.p27[data-page="ressources"] .gr-nuit-act{width:100%}
+.p27[data-page="glossaire"] .gr-nuit-st,.p27[data-page="glossaire-fiche"] .gr-nuit-st,.p27[data-page="ressources"] .gr-nuit-st{font-size:1rem}
+.p27[data-page="glossaire"] .gr-nuit img,.p27[data-page="glossaire-fiche"] .gr-nuit img,.p27[data-page="ressources"] .gr-nuit img{aspect-ratio:390/180}
+}
+@media (prefers-reduced-motion:reduce){.p27[data-page="glossaire"] .gr-btn,.p27[data-page="glossaire-fiche"] .gr-btn,.p27[data-page="ressources"] .gr-btn,.p27[data-page="glossaire"] .gr-btn svg,.p27[data-page="glossaire-fiche"] .gr-btn svg,.p27[data-page="ressources"] .gr-btn svg{transition:none}}
+.p27[data-page="glossaire"] .gr-maj:empty,.p27[data-page="glossaire-fiche"] .gr-maj:empty,.p27[data-page="ressources"] .gr-maj:empty{display:none}
+
+/* Plancher de lisibilité (E2E-C2) : « En bref » et date de mise à jour à 16 px au moins, à toutes les largeurs. */
+.p27[data-page="glossaire"] .gr-bref b,
+.p27[data-page="glossaire-fiche"] .gr-bref b,
+.p27[data-page="ressources"] .gr-bref b,
+.p27[data-page="glossaire"] .gr-hero .gr-maj,
+.p27[data-page="glossaire-fiche"] .gr-hero .gr-maj,
+.p27[data-page="ressources"] .gr-hero .gr-maj {
+  font-size: 1rem;
+}

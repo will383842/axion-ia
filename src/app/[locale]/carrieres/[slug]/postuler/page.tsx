@@ -20,6 +20,13 @@ import {
   lireEtatsEntree,
   lireEtatsFormateurs,
 } from "@/server/qualiopi/formateurs-independants/etats-entree";
+import { pageNouvelle } from "@/lib/refonte/choix";
+import type { PageRefonte } from "@/lib/refonte/pages";
+
+import { titreOngletOffre } from "../textes-offre";
+
+/** Clé proposée, absente de `pages.ts` (réservé) : sans elle, la version 2027 ne se voit qu'en aperçu admin. Même valeur que dans `_v2027/cles.ts`. */
+const CLE_POSTULER = "carriere-postuler" as PageRefonte;
 
 export const revalidate = 3600;
 
@@ -33,10 +40,11 @@ export async function generateMetadata({
   const isFr = locale === "fr";
   const offer = await getJobOfferBySlug(slug);
   const title = offer ? (isFr ? offer.titleFr : offer.titleEn) : isFr ? "offre" : "role";
+  const titreOnglet = titreOngletOffre(isFr ? `Postuler · ${title}` : `Apply · ${title}`);
   const base = await buildProductMetadata({
     locale: locale as Locale,
     path: `/carrieres/${slug}/postuler`,
-    title: isFr ? `Postuler · ${title} · Axion-IA.com` : `Apply · ${title} · Axion-IA.com`,
+    title: titreOnglet,
     // L14 — une offre d'intervenant ne promet pas un « CV optionnel » : le CV de
     // moins de 24 mois est une pièce vérifiée au parcours.
     description: estOffreIntervenant(offer)
@@ -47,7 +55,7 @@ export async function generateMetadata({
         ? "Postulez en quelques minutes — CV optionnel."
         : "Apply in a few minutes — CV optional.",
   });
-  return { ...base, robots: { index: false, follow: true } };
+  return { ...base, title: { absolute: titreOnglet }, robots: { index: false, follow: true } };
 }
 
 export default async function PostulerPage({
@@ -68,6 +76,8 @@ export default async function PostulerPage({
   // L0c-1 — formulaire du formateur indépendant (interrupteur
   // `formateurs.formulaire_freelance`, coupé = la page d'aujourd'hui).
   const [entree, formateurs] = await Promise.all([lireEtatsEntree(), lireEtatsFormateurs()]);
+  // Refonte 2027 : nouvelle présentation derrière la clé « carriere-postuler » (page `noindex`, inchangé).
+  const nouvelle = await pageNouvelle(CLE_POSTULER, locale);
   if (
     modeFormateurFreelance({
       formulaireAllume: entree.formulaire_freelance,
@@ -75,6 +85,18 @@ export default async function PostulerPage({
       offre: offer,
     })
   ) {
+    // Refonte 2027 : même formulaire, mêmes props ; seule la présentation change.
+    if (nouvelle) {
+      const { CorpsPostuler2027 } = await import("./_v2027/Corps");
+      return (
+        <CorpsPostuler2027 slug={offer.slug} titre={title} variante="independant">
+          <FormulaireFormateurFreelance
+            offerId={offer.id}
+            invitationAuto={formateurs.invitation_auto}
+          />
+        </CorpsPostuler2027>
+      );
+    }
     return (
       <Section tone="halo-cool" className="pt-12 sm:pt-14 lg:pt-20">
         <Container>
@@ -109,6 +131,28 @@ export default async function PostulerPage({
   const screeningQuestions: ScreeningQuestion[] = Array.isArray(offer.screeningQuestions)
     ? (offer.screeningQuestions as unknown as ScreeningQuestion[])
     : [];
+
+  // Refonte 2027 : même formulaire, mêmes props ; seule la présentation change.
+  if (nouvelle) {
+    const { CorpsPostuler2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsPostuler2027
+        slug={offer.slug}
+        titre={title}
+        variante={compact ? "court" : estOffreIntervenant(offer) ? "intervenant" : "standard"}
+      >
+        <JobApplicationForm
+          offerId={offer.id}
+          requiresDriverLicense={offer.requiresDriverLicense}
+          requiresVehicle={offer.requiresVehicle}
+          screeningQuestions={screeningQuestions}
+          freelance={offer.employmentType === "CONTRACTOR"}
+          compact={compact}
+          sansPretention={offer.category === "commercial"}
+        />
+      </CorpsPostuler2027>
+    );
+  }
 
   // Haut de page : l'espacement d'un hero (`Section` titleAs="h1"), pas celui
   // d'une section de contenu — 96 px de vide sur mobile avant le fil d'Ariane

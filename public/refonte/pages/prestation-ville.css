@@ -1,0 +1,367 @@
+/*
+ * Prestation × ville v2027 (5 familles, un gabarit) : feuille de la famille, servie comme FICHIER STATIQUE, liée par
+ * <link precedence> seulement quand le nouveau corps est rendu. Toutes les règles sont sous `.p27` : aucune fuite vers
+ * l'ancien site. Aucun hex, aucun rgba : jetons de globals.css. Texte ≥ 16 px ; cibles tactiles ≥ 44 px ; dimensions
+ * réservées (CLS 0). Le contenu est entier sans JavaScript. Source : maquette-prestation-ville.html (19/12/2026).
+ *
+ * DEUX MISES EN PAGE, pas une seule réduite : TÉLÉPHONE (< 1024 px) = bandeau-visuel au-dessus du texte, étapes en frise
+ * verticale, tâches en liste cochée, barre d'appel fixe en bas ; ORDINATEUR (≥ 1024 px) = héros en deux colonnes, étapes
+ * en frise horizontale, tâches en grille 2 × 2, aucune barre fixe.
+ */
+.p27 .pv-pg {
+  position: relative;
+  overflow-x: clip;
+  padding-bottom: 5.5rem; /* place de la barre d'appel (téléphone) */
+}
+.p27 .pv-pg .p27-fil a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 6px;
+}
+.p27 .pv-pg .p27-fil [aria-current] {
+  padding-inline: 6px;
+}
+.p27 .pv-pg .p27-h--1 {
+  font: 800 clamp(1.9rem, 0.9rem + 5vw, 3.4rem) / 1.05 var(--font-sans);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  max-width: 24ch;
+}
+.p27 .pv-chip {
+  display: inline-block;
+  margin: 0 0 var(--s-2);
+  padding: 0.4rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper, transparent);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.p27 .pv-appui {
+  max-width: 56ch;
+  margin: var(--s-2) 0;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
+.p27 .pv-sous {
+  margin: 0 0 var(--s-3);
+  font-size: var(--fs-body);
+}
+.p27 .pv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  margin-top: var(--s-3);
+}
+.p27 .pv-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: inherit;
+}
+
+/* ── Héros : carte-visuel de la famille (hauteur réservée) ── */
+.p27 .pv-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  text-align: center;
+}
+.p27 .pv-hero-tx {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.p27 .pv-hero-tx .pv-chip {
+  order: 9;
+  margin: var(--s-3) 0 0;
+}
+.p27 .pv-actions {
+  justify-content: center;
+  width: 100%;
+}
+.p27 .pv-actions .p27-btn {
+  width: 100%;
+  justify-content: center;
+}
+.p27 .pv-carte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  min-height: 22rem;
+  padding: var(--s-4) var(--s-3);
+  border-radius: var(--radius-card);
+  background: linear-gradient(160deg, var(--color-terracotta), color-mix(in srgb, var(--color-terracotta) 55%, var(--color-mocha)));
+  color: var(--color-paper);
+}
+.p27 .pv-carte-picto {
+  display: inline-flex;
+  width: 8rem;
+  height: 8rem;
+  margin-bottom: auto;
+  margin-top: var(--s-4);
+}
+.p27 .pv-carte-picto svg {
+  width: 100%;
+  height: 100%;
+}
+.p27 .pv-carte p {
+  margin: 0;
+}
+.p27 .pv-carte-n {
+  font: 800 var(--fs-h3) / 1.15 var(--font-sans);
+}
+.p27 .pv-carte-s,
+.p27 .pv-carte-r {
+  font-size: var(--fs-small);
+}
+
+/* ── Étapes : frise verticale (téléphone) ── */
+.p27 .pv-etapes {
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .pv-etapes::before {
+  content: "";
+  position: absolute;
+  inset-block: 1.5rem;
+  inset-inline-start: 1.5rem;
+  width: 3px;
+  background: var(--color-terracotta);
+  opacity: 0.35;
+}
+.p27 .pv-etapes li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 3rem;
+  padding-inline-start: 4rem;
+  font-size: var(--fs-body);
+}
+.p27 .pv-etapes strong {
+  font: 800 var(--fs-h3) / 1.2 var(--font-sans);
+}
+.p27 .pv-num {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font: 800 1.25rem / 1 var(--font-sans);
+}
+
+/* ── Tâches : liste cochée (téléphone) ── */
+.p27 .pv-taches {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .pv-taches li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-size: var(--fs-body);
+}
+.p27 .pv-taches svg {
+  flex: none;
+  color: var(--color-terracotta);
+}
+
+/* ── Local réel, passerelle, FAQ, autres prestations, appel ── */
+.p27 .pv-local {
+  display: grid;
+  gap: var(--s-2);
+  max-width: 62ch;
+  margin: var(--s-3) 0;
+  padding-inline-start: 1.25rem;
+  font-size: var(--fs-body);
+}
+.p27 .pv-passerelle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  align-items: flex-start;
+}
+.p27 .pv-prix {
+  margin: var(--s-1) 0;
+  font: 800 var(--fs-h2) / 1.1 var(--font-sans);
+}
+.p27 .pv-regle {
+  max-width: 62ch;
+  margin: 0;
+  font-size: var(--fs-body);
+}
+.p27 .pv-faq-g {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .pv-bref {
+  max-width: 48ch;
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-body);
+}
+.p27 .pv-autres {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .pv-autres a {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  column-gap: var(--s-2);
+  align-items: center;
+  min-height: 44px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  text-decoration: none;
+  font-size: var(--fs-body);
+}
+.p27 .pv-autre-i {
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  width: 3rem;
+  height: 3rem;
+  color: var(--color-terracotta);
+}
+.p27 .pv-autre-i svg {
+  width: 100%;
+  height: 100%;
+}
+.p27 .pv-autres a span:last-child {
+  font-size: var(--fs-small);
+}
+.p27 .pv-appel {
+  max-width: 62ch;
+}
+
+/* ── Barre d'appel fixe : TÉLÉPHONE seulement ── */
+.p27 .pv-barre {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding: var(--s-1) var(--gutter);
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+}
+.p27 .pv-barre .p27-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ── ORDINATEUR : autre mise en page ── */
+@media (min-width: 1024px) {
+  .p27 .pv-pg {
+    padding-bottom: 0;
+  }
+  .p27 .pv-barre {
+    display: none;
+  }
+  .p27 .pv-hero {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-8);
+  }
+  .p27 .pv-hero {
+    text-align: left;
+  }
+  .p27 .pv-hero-tx {
+    flex: 1 1 0;
+    align-items: flex-start;
+  }
+  .p27 .pv-hero-tx .pv-chip {
+    order: 0;
+    margin: 0 0 var(--s-2);
+  }
+  .p27 .pv-actions {
+    justify-content: flex-start;
+    width: auto;
+  }
+  .p27 .pv-actions .p27-btn {
+    width: auto;
+  }
+  .p27 .pv-carte {
+    flex: 0 0 24rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--s-1);
+    min-height: 22rem;
+    padding: var(--s-6);
+  }
+  .p27 .pv-carte-picto {
+    width: 8rem;
+    height: 8rem;
+    margin-bottom: var(--s-2);
+  }
+  .p27 .pv-etapes {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-4);
+  }
+  .p27 .pv-etapes::before {
+    inset-block: auto;
+    inset-inline: 1.5rem 1.5rem;
+    top: 1.5rem;
+    width: auto;
+    height: 3px;
+  }
+  .p27 .pv-etapes li {
+    padding-inline-start: 0;
+    padding-top: 4.25rem;
+  }
+  .p27 .pv-taches {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--s-3);
+  }
+  .p27 .pv-taches li {
+    min-height: 6rem;
+    padding: var(--s-3) var(--s-4);
+  }
+  .p27 .pv-passerelle {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .p27 .pv-faq-g {
+    grid-template-columns: 1fr 2fr;
+    gap: var(--s-6);
+  }
+  .p27 .pv-autres {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

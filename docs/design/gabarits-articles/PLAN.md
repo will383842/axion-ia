@@ -325,11 +325,11 @@ Le contenu d'un encadré est du **texte réel** dans le DOM (jamais dans `::befo
 ### 15.3 Appels à l'action (spécialiste conversion)
 
 - **Carte collante (≥ 1024 px)**, titrée « Passer de la lecture à l'action » :
-  1. « Diagnostic IA, 45 min » (libellé exact du site, `method1Title`), bouton principal bleu, vers `/fr/appel?rdv=diagnostic&depuis=<gabarit>-colonne` ;
+  1. « Premier échange gratuit » (nouveau libellé, clé propre aux gabarits ; ne pas reprendre `method1Title`, qui porte encore l'ancien libellé), bouton principal bleu, vers `/fr/appel?rdv=diagnostic&depuis=<gabarit>-colonne` ;
   2. « Découvrir la Journée IA », en terracotta, vers `/fr/journee-ia` ;
   3. « Écrire un message », en contour, vers `/fr/contact`.
      Réassurance : uniquement des libellés existants du site (« Confirmation immédiate », « Annulable en un clic », « Partout en France »). **Qualiopi n'est jamais écrit en dur** : il n'apparaît que si `getQualiopiPublicIdentity()` renvoie une identité. La garantie de la Journée IA n'est pas citée (elle renvoie à un prix).
-- **Barre fixe (< 1024 px)** : « Journée IA » · « Diagnostic IA » (au centre, en bleu, avec une pastille « 45 min ») · « Message ». Elle fait 56 px de haut minimum et tient compte de `safe-area-inset-bottom`. Le `body` réserve sa hauteur en bas de page, et le focus n'est jamais masqué. Chaque `aria-label` contient le texte visible (2.5.3).
+- **Barre fixe (< 1024 px)** : « Journée IA » · « Premier échange » (au centre, en bleu) · « Message ». Elle fait 56 px de haut minimum et tient compte de `safe-area-inset-bottom`. Le `body` réserve sa hauteur en bas de page, et le focus n'est jamais masqué. Chaque `aria-label` contient le texte visible (2.5.3).
 - **Un seul élément du DOM** sert à la fois de carte et de barre, repositionné en CSS : pas de doublon de liens pour les moteurs. Liens internes simples (ni `nofollow`, ni `target`, ni UTM) ; la mesure passe par le paramètre `depuis` et un attribut `data-cta`.
 - **Bouton principal des encarts selon le gabarit** : Journée IA pour Guide, Sélection, Étude de cas et Chiffres ; « Écrire un message » pour la FAQ ; Diagnostic pour les autres. Le guide pilier a deux encarts au milieu.
 - **Preuve de valeur sans faux témoignage** : déroulé du diagnostic en 3 étapes (libellés du site), ce que remet la Journée IA (attestation, rapport de priorités), et la phrase du site « Nous n'annonçons jamais un gain à l'avance. »
@@ -338,10 +338,10 @@ Le contenu d'un encadré est du **texte réel** dans le DOM (jamais dans `::befo
 ### 15.3 bis Décisions issues de l'arbitrage qualité (2 tours)
 
 - **Boutons dès le premier écran sur ordinateur.** La carte d'actions est posée dans le bandeau du héros (terracotta depuis la v3), puis reste collante. Le sommaire collant se place dessous, dans la hauteur qui reste : fondu en bas et indication « ↓ suite du sommaire » quand il défile. La réassurance est masquée sous 860 px de hauteur d'écran.
-- ~~Bouton bleu « Diagnostic IA, 45 min » dans le bandeau de navigation du site~~ : **abandonné en v3**. L'en-tête est le `Header` réel, inchangé (son bouton « Réserver un appel » garde `depuis=entete`) ; le `depuis=<gabarit>-entete` des maquettes n'est pas repris. Toute retouche de l'en-tête global reste une PR distincte, sur décision de Will.
+- ~~Bouton bleu « Premier échange gratuit » dans le bandeau de navigation du site~~ : **abandonné en v3**. L'en-tête est le `Header` réel, inchangé (son bouton « Réserver un appel » garde `depuis=entete`) ; le `depuis=<gabarit>-entete` des maquettes n'est pas repris. Toute retouche de l'en-tête global reste une PR distincte, sur décision de Will.
 - **Un signe propre à chaque gabarit dans l'en-tête** (« RAG. », « A ou B », « ≈ 10 % », « Art. 4 », jalons…), en décor `aria-hidden`.
 - **Typographie française** : espace fine insécable devant ? ! ; et insécable devant : et dans les « ». À appliquer au rendu des textes d'interface, via les messages.
-- **Promesses vérifiées contre le site** : le rapport et le plan d'action à 90 jours de la Journée IA arrivent **sous 10 jours ouvrés**, pas le jour même.
+- **Promesses vérifiées contre le site** : le rapport de la Journée IA est remis après la journée, sans délai annoncé.
 
 ### 15.4 Visuel signature de chaque gabarit
 
@@ -405,7 +405,7 @@ Référence : les maquettes v3 de `maquettes-v2/` (le dossier garde son nom), fu
 
 **Points ouverts pour Will avant S2** :
 
-- **Bleu.** Les maquettes v3 emploient encore `--color-primary` (`#1a4dd9`) : bouton « Diagnostic IA, 45 min » (`btn--bleu`) dans la carte, la barre mobile et les encarts, liens du texte, anneau de focus clair, thème « Cadre légal » de la FAQ, et même le bouton Journée IA des encarts du milieu des maquettes Étude de cas, Chiffres et Guide pilier. La marque est terracotta : soit Will accepte le bleu comme couleur d'action (comme le « Réserver un appel » de l'en-tête réel), soit ces boutons passent en terracotta. En attendant, Journée IA est toujours en terracotta (§15.3).
+- **Bleu.** Les maquettes v3 emploient encore `--color-primary` (`#1a4dd9`) : bouton du premier échange (`btn--bleu`, dont les maquettes portent encore l'ancien libellé, avec une durée : écrire « Premier échange gratuit », sans durée) dans la carte, la barre mobile et les encarts, liens du texte, anneau de focus clair, thème « Cadre légal » de la FAQ, et même le bouton Journée IA des encarts du milieu des maquettes Étude de cas, Chiffres et Guide pilier. La marque est terracotta : soit Will accepte le bleu comme couleur d'action (comme le « Réserver un appel » de l'en-tête réel), soit ces boutons passent en terracotta. En attendant, Journée IA est toujours en terracotta (§15.3).
 - **Photos des maquettes Comparatif et Chiffres** : `…-comparatif-…-infographie.webp` est une infographie, et `…-avant-apres-tableau-bord-45-pourcent-photo-carre.webp` annonce un chiffre de résultat. Elles sont exclues de la table de repli.
 - **Libellés de prise de rendez-vous** : la réassurance « Confirmation immédiate · Annulable en un clic » et le déroulé « Vous choisissez un créneau » décrivent une prise de rendez-vous en ligne pour le Diagnostic (page `/appel`) ; à confirmer au regard de l'interdit « réservation directe ».
-- `maquettes-v2/index.html` annonce encore « un bouton bleu Diagnostic IA, 45 min » dans le bandeau du site : texte périmé, les maquettes elles-mêmes montrent l'en-tête réel (« Réserver un appel »).
+- `maquettes-v2/index.html` annonce encore un bouton bleu de rendez-vous dans le bandeau du site : texte périmé, les maquettes elles-mêmes montrent l'en-tête réel (« Réserver un appel »).

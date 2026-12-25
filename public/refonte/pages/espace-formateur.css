@@ -1,0 +1,216 @@
+/*
+ * Espace formateur v2027 : coquille (en-tête de l'espace, menu à gauche sur ordinateur, onglets en bas sur téléphone).
+ * Fichier STATIQUE lié seulement quand la coquille v2027 est rendue. Toutes les règles sont sous `.p27 .ef`.
+ * Aucun hex : jetons de globals.css. Cibles tactiles ≥ 44 px. Le logo et le pied sont ceux du site (header/footer v2027).
+ */
+.p27 .ef {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+}
+.p27 .ef-hd {
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-sand-deep);
+}
+.p27 .ef-hd-in {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+}
+.p27 .ef-lbl {
+  font-weight: 800;
+  font-size: 0.9375rem;
+  color: var(--color-mocha);
+  line-height: 1.15;
+}
+.p27 .ef-lbl small {
+  display: none;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+  font-size: 0.8125rem;
+}
+.p27 .ef-user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.p27 .ef-av {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-sand);
+  color: var(--color-terracotta-deep);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.875rem;
+}
+/* Bouton « Se déconnecter » : le formulaire serveur existant, habillé comme le lien de la maquette. */
+.p27 .ef-quit button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  background: none;
+  border: 0;
+  color: var(--color-mocha);
+  font: 700 0.9375rem var(--font-sans);
+  cursor: pointer;
+}
+.p27 .ef-quit button:hover {
+  text-decoration: underline;
+}
+.p27 .ef-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.p27 .ef-nav-d {
+  display: none;
+}
+.p27 .ef-mn {
+  flex: 1;
+  min-width: 0;
+  padding: 22px 16px 40px;
+}
+.p27 .ef-mn-in {
+  max-width: 760px;
+}
+.p27 .ef-tabs {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--color-paper);
+  border-top: 1px solid var(--color-sand-deep);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.p27 .ef-tb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  text-decoration: none;
+  color: var(--color-fg-soft);
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 0 2px;
+  border-top: 3px solid transparent;
+}
+.p27 .ef-tb svg {
+  width: 24px;
+  height: 24px;
+}
+.p27 .ef-tb[aria-current="page"] {
+  color: var(--color-terracotta-deep);
+  border-top-color: var(--color-terracotta);
+}
+.p27 .ef-bdg {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 6px);
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  padding: 0 5px;
+}
+.p27 .ef-note {
+  margin: 0 0 24px;
+  padding: 14px;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-lg);
+  background: var(--color-sand);
+  font-weight: 700;
+}
+@media (min-width: 900px) {
+  .p27 .ef-hd-in {
+    padding: 10px 24px;
+  }
+  .p27 .ef-lbl small {
+    display: block;
+  }
+  .p27 .ef-wrap {
+    flex-direction: row;
+  }
+  .p27 .ef-tabs {
+    display: none;
+  }
+  .p27 .ef-nav-d {
+    display: block;
+    width: 256px;
+    flex: none;
+    padding: 28px 8px 28px 24px;
+  }
+  .p27 .ef-nav-d a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    font-weight: 700;
+    color: var(--color-fg-soft);
+  }
+  .p27 .ef-nav-d a + a {
+    margin-top: 4px;
+  }
+  .p27 .ef-nav-d a:hover {
+    background: var(--color-sand);
+  }
+  .p27 .ef-nav-d a[aria-current="page"] {
+    background: var(--color-sand);
+    color: var(--color-terracotta-deep);
+  }
+  .p27 .ef-nav-d svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+  .p27 .ef-nav-d .ef-bdg {
+    position: static;
+    margin-left: auto;
+  }
+  .p27 .ef-mn {
+    padding: 32px 24px 56px;
+  }
+  .p27 .ef-mn-in {
+    max-width: 880px;
+  }
+}
+/* Téléphone : 16 px pour le nom de l'espace et la déconnexion. */
+@media (max-width: 767px) {
+  .p27 .ef-lbl,
+  .p27 .ef-quit button {
+    font-size: 1rem;
+  }
+}
+/* Ordinateur : 14 px au moins. */
+.p27 .ef-lbl small {
+  font-size: 0.875rem;
+}
+.p27 .ef a:focus-visible,
+.p27 .ef button:focus-visible {
+  outline: 3px solid var(--color-mocha);
+  outline-offset: 2px;
+}

@@ -1,13 +1,26 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+// S6-SORTIE : composant serveur asynchrone, testé à part ; jsdom ne sait pas le rendre.
+vi.mock("@/components/admin/qualiopi/EmailsIssueInconnue", () => ({
+  EmailsIssueInconnue: () => null,
+}));
 
 import { EmailOutboxItem } from "@/components/admin/qualiopi/EmailOutboxItem";
 import { EmailAutomationSettings } from "@/components/admin/qualiopi/EmailAutomationSettings";
+import { DroitsPiecesEmails } from "@/components/admin/qualiopi/droits-pieces-emails";
 
 const ok = async () => ({ data: { id: "x", envoye: true } });
+const apercuOk = async () => ({ data: { html: "<p>Aperçu</p>" } });
+
+// Cas joués par un administrateur : le droit sur les PDF réservés est accordé.
+const commeAdmin = {
+  wrapper: ({ children }: { children: React.ReactNode }) => (
+    <DroitsPiecesEmails peutOuvrirPdf>{children}</DroitsPiecesEmails>
+  ),
+};
 
 function item() {
   return render(
@@ -25,6 +38,7 @@ function item() {
       nbPiecesJointes={2}
       accepteMessagePersonnalise
       approuverAction={ok}
+      apercuAction={apercuOk}
       refuserAction={async () => ({ data: { id: "e1" } })}
     />,
   );
@@ -42,9 +56,15 @@ describe("EmailOutboxItem — refonte visuelle", () => {
     expect(container.querySelector("dl")).not.toBeNull();
   });
 
-  it("« Approuver et envoyer » reste désactivé tant que la case n'est pas cochée", () => {
+  it("« Approuver et envoyer » reste désactivé tant que la case n'est pas cochée", async () => {
     item();
     const bouton = screen.getByRole("button", { name: "Approuver et envoyer" });
+    expect((bouton as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: /Voir l.e-mail/ }));
+    await waitFor(() =>
+      expect((screen.getByRole("checkbox") as HTMLInputElement).disabled).toBe(false),
+    );
+    // L'aperçu seul ne suffit pas : la case reste à cocher.
     expect((bouton as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("checkbox"));
     expect((bouton as HTMLButtonElement).disabled).toBe(false);
@@ -96,7 +116,7 @@ describe("EmailAutomationSettings — refonte visuelle", () => {
     HTMLDialogElement.prototype.showModal = function showModal() {
       this.setAttribute("open", "");
     };
-    render(<EmailAutomationSettings {...props} reglages={[]} />);
+    render(<EmailAutomationSettings {...props} reglages={[]} />, commeAdmin);
     fireEvent.change(screen.getByLabelText("Mode"), { target: { value: "auto" } });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer la règle" }));
     expect(await screen.findByText(/en envoi AUTOMATIQUE/)).toBeTruthy();
@@ -108,7 +128,11 @@ const INTERDIT = /qualiopi|opco|financement|prise en charge|certification|cpf/i;
 // Chaînes déjà présentes sur main (chemins d'import) — ni ajoutées ni retirées.
 const LISTE_BLANCHE = new Set([
   "@/components/admin/qualiopi/EmailOutboxItem",
+  "@/components/admin/qualiopi/EmailsIssueInconnue",
   "@/components/admin/qualiopi/EmailAutomationSettings",
+  // Chemins d'import des droits sur les PDF réservés : jamais affichés.
+  "@/components/admin/qualiopi/droits-pieces-emails",
+  "@/server/qualiopi/emails/outbox-piece-pdf",
   "@/server/actions/qualiopi/email-outbox",
   "@/components/admin/qualiopi/emails-devis-details",
   "@/server/qualiopi/devis/relance-devis-sans-objet",
@@ -157,6 +181,7 @@ describe("correctifs après relecture", () => {
         reglages={[regle]}
         supprimerAction={async () => ({ error: "Suppression impossible." })}
       />,
+      commeAdmin,
     );
     fireEvent.click(screen.getByRole("button", { name: /^Retirer la règle/ }));
     const alerte = await screen.findByRole("alert");
@@ -183,6 +208,7 @@ describe("correctifs après relecture", () => {
         nbPiecesJointes={1}
         accepteMessagePersonnalise={false}
         approuverAction={ok}
+        apercuAction={apercuOk}
         refuserAction={async () => ({ data: { id: "e2" } })}
       />,
     );

@@ -196,6 +196,7 @@ describe("lecture [DEM-1i]", () => {
         findMany: async () => [{ id: "m1", firstName: "Marie", locationLabel: "Lyon" }],
       },
       emailLog: { findMany: async () => [] },
+      apporteurAffectationForcee: { findMany: async () => [] },
     } as never;
     const r = await lireFileRappel(MAINT, db);
     expect(r.tuiles).toEqual({ maintenant: 0, nonRecontactes: 0, fenetres: 1 });
@@ -208,5 +209,46 @@ describe("lecture [DEM-1i]", () => {
       },
     } as never);
     expect(vide.cartes).toEqual([]);
+  });
+});
+
+describe("régime appel : motifs de reprise lisibles dans la file", () => {
+  it.each(["appel_echu", "appel_sans_offre"] as const)(
+    "le motif %s ne s'affiche jamais tel quel",
+    (motif) => {
+      const base = entree().ligne;
+      const c = construireCarte(
+        entree({
+          ligne: {
+            ...base,
+            regime: "appel_v4",
+            fenetreRappelFinAt: null,
+            repriseAt: paris("2026-12-08T10:00"),
+            repriseMotif: motif,
+          },
+        }),
+        MAINT,
+      );
+      expect(c.motif).toBe("Appel non pris");
+      expect(JSON.stringify(c)).not.toContain("appel_");
+    },
+  );
+
+  it("appel_sans_offre sur une ligne hors régime appel : « Demande à traiter », jamais le motif brut", () => {
+    const base = entree().ligne;
+    const c = construireCarte(
+      entree({
+        ligne: {
+          ...base,
+          regime: "garde_v3",
+          fenetreRappelFinAt: paris("2026-12-08T09:00"),
+          repriseAt: paris("2026-12-08T10:00"),
+          repriseMotif: "appel_sans_offre",
+        },
+      }),
+      MAINT,
+    );
+    expect(c.motif).toBe("Demande à traiter");
+    expect(JSON.stringify(c)).not.toContain("appel_");
   });
 });

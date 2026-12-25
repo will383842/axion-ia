@@ -247,21 +247,22 @@ describe("submitLeadApporteurAction", () => {
     }
   });
 
-  it("enregistre la version v3 du consentement, dans la ligne ET dans le registre de preuve", async () => {
+  it("enregistre la version v4 du consentement, dans la ligne ET dans le registre de preuve", async () => {
     // 2026-09-19 (B4) — le texte coché ne promet plus d'appel et ne dit plus
     // « jamais transmises » : la preuve doit pointer vers CE texte. Valeur
     // littérale, et non la constante : recopier la constante ne testerait rien.
     // (Le dossier complet, lui, enregistre sa propre version — pas celle-ci.)
     // v3 (2026-10-07) : la case ne promet plus « 24 mois après la clôture ».
-    const v2 = "lead-apporteur-facebook-v3-2026-10-07";
+    // v4 (2026-12-23) : « Axion-IA.com » en entier.
+    const version = "lead-apporteur-facebook-v4-2026-12-23";
     await submitLeadApporteurAction({ ok: false, error: "" }, formulaire(valide));
 
     const args = creer.mock.calls[0]?.[0] as CreateArgs;
-    expect(args.data.details.consentVersion).toBe(v2);
+    expect(args.data.details.consentVersion).toBe(version);
 
     expect(consentement).toHaveBeenCalledTimes(1);
     expect(consentement.mock.calls[0]?.[0]).toMatchObject({
-      consentVersion: v2,
+      consentVersion: version,
       formRef: "lead-apporteur-facebook",
       action: "optin",
     });

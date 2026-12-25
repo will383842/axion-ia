@@ -10,6 +10,7 @@ import {
   LIBELLES_SCRIPT,
   fusionnerExtraConfig,
   lireNombreStrict,
+  lirePlafondsBlogEffectifs,
   lirePlafondsBlogExistants,
   validerPlafondsBlog,
 } from "../blog-claude-plafonds";
@@ -38,6 +39,19 @@ describe("validerPlafondsBlog", () => {
       blog_claude_reserve_qualiopi_usd: 2,
       blog_claude_juge_max_jour: 3,
     });
+  });
+  it("C35 : 100 $/jour et 1 000 $/mois acceptés, 100,01 et 1 000,01 refusés", () => {
+    const ok = { jour: 100, mois: 1000, reserve: 0, jugeMax: 1 };
+    expect(() => validerPlafondsBlog(ok)).not.toThrow();
+    expect(() => validerPlafondsBlog({ ...ok, jour: 100.01 })).toThrow(ErreurPlafondsBlog);
+    expect(() => validerPlafondsBlog({ ...ok, mois: 1000.01 })).toThrow(ErreurPlafondsBlog);
+    expect(() => validerPlafondsBlog({ ...ok, jour: 100.01 })).toThrow("≤ 100)");
+    expect(() => validerPlafondsBlog({ ...ok, mois: 1000.01 })).toThrow("≤ 1000)");
+  });
+  it("C35 : les valeurs déjà enregistrées (20 / 300) sont lues à l'identique", () => {
+    const extra = { blog_claude_daily_cap_usd: 20, blog_claude_monthly_cap_usd: 300 };
+    expect(lirePlafondsBlogExistants(extra)).toMatchObject({ jour: 20, mois: 300 });
+    expect(lirePlafondsBlogEffectifs(extra)).toEqual({ jour: 20, mois: 300 });
   });
   it("accepte les bornes exactes", () => {
     expect(() =>
@@ -68,10 +82,10 @@ describe("validerPlafondsBlog", () => {
   });
   it.each([
     [{ jour: 0 }],
-    [{ jour: 21 }],
+    [{ jour: 100.01, mois: 1000 }],
     [{ jour: -1 }],
     [{ mois: 0 }],
-    [{ mois: 301 }],
+    [{ mois: 1000.01 }],
     [{ jour: 9, mois: 7 }],
     [{ reserve: -0.01 }],
     [{ jugeMax: 0 }],
@@ -89,8 +103,8 @@ describe("validerPlafondsBlog", () => {
       }
       return "";
     };
-    expect(m({ jour: 21 })).toBe("--jour hors bornes de garde (0 < jour ≤ 20)");
-    expect(m({ mois: 301 })).toBe("--mois hors bornes de garde (0 < mois ≤ 300)");
+    expect(m({ jour: 100.01, mois: 1000 })).toBe("--jour hors bornes de garde (0 < jour ≤ 100)");
+    expect(m({ mois: 1000.01 })).toBe("--mois hors bornes de garde (0 < mois ≤ 1000)");
     expect(m({ jour: 9, mois: 7 })).toBe("--jour ne peut pas dépasser --mois");
     expect(m({ reserve: -1 })).toBe("--reserve doit être ≥ 0");
     expect(m({ jugeMax: 0 })).toBe("--juge-max : entier entre 1 et 500");
@@ -104,7 +118,9 @@ describe("validerPlafondsBlog", () => {
       }
       return "";
     };
-    expect(m({ jour: 21 })).toBe("Plafond du jour hors bornes de garde (0 < jour ≤ 20)");
+    expect(m({ jour: 100.01, mois: 1000 })).toBe(
+      "Plafond du jour hors bornes de garde (0 < jour ≤ 100)",
+    );
     expect(m({ jour: 9, mois: 7 })).toBe(
       "Plafond du jour ne peut pas dépasser Plafond mensuel du contenu via Claude",
     );
@@ -151,8 +167,8 @@ describe("plafonds par défaut de l'équipe éditoriale", () => {
     const m = await import("../blog-claude-plafonds");
     expect(m.PLAFOND_JOUR_DEFAUT_USD).toBe(10);
     expect(m.PLAFOND_MOIS_DEFAUT_USD).toBe(200);
-    expect(m.BORNE_JOUR_USD).toBe(20);
-    expect(m.BORNE_MOIS_USD).toBe(300);
+    expect(m.BORNE_JOUR_USD).toBe(100);
+    expect(m.BORNE_MOIS_USD).toBe(1000);
     expect(m.lirePlafondsBlogEffectifs(undefined)).toMatchObject({ jour: 10, mois: 200 });
     expect(m.lirePlafondsBlogEffectifs({ blog_claude_daily_cap_usd: 5 })).toMatchObject({
       jour: 5,
@@ -174,7 +190,7 @@ describe("plafonds par défaut de l'équipe éditoriale", () => {
     expect(
       m.lirePlafondsBlogEffectifs({
         blog_claude_daily_cap_usd: 5,
-        blog_claude_monthly_cap_usd: 400,
+        blog_claude_monthly_cap_usd: 1000.01,
       }),
     ).toEqual({ jour: 5, mois: 200 });
     expect(m.plafondsCoherents(Number.NaN, 10)).toBe(false);

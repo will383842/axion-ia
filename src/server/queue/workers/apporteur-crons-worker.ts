@@ -102,7 +102,7 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
     return;
   }
   if (est("demandes-reprise")) {
-    await passerReprise();
+    await passerReprise(job);
     return;
   }
   if (est("demandes-pages")) {
@@ -260,7 +260,9 @@ async function passerRetourSansNouvelles(job: Job<ApporteurCronJobData>): Promis
   }
 }
 
-async function noterReussite(nom: "reseau-quotidien" | "reseau-facturation"): Promise<void> {
+async function noterReussite(
+  nom: "reseau-quotidien" | "reseau-facturation" | "demandes-reprise",
+): Promise<void> {
   try {
     const { noterPassageReussi } =
       await import("@/features/apporteurs-reseau/surveillance-passages");
@@ -277,10 +279,26 @@ async function noterReussite(nom: "reseau-quotidien" | "reseau-facturation"): Pr
  */
 async function passerSurveillance(job: Job<ApporteurCronJobData>): Promise<void> {
   try {
-    const { verifierPassages } = await import("@/features/apporteurs-reseau/surveillance-passages");
-    const signales = await verifierPassages();
-    if (signales.length > 0) {
-      console.warn(`[apporteur-crons] passage(s) en retard signalé(s) : ${signales.join(", ")}`);
+    const { verifierPassages, verifierPassageDemandes } =
+      await import("@/features/apporteurs-reseau/surveillance-passages");
+    try {
+      const signales = await verifierPassages();
+      if (signales.length > 0) {
+        console.warn(`[apporteur-crons] passage(s) en retard signalé(s) : ${signales.join(", ")}`);
+      }
+    } catch (err) {
+      console.error("[apporteur-crons] surveillance des passages en échec :", nomErreurNeutre(err));
+      captureWorkerError(
+        "apporteur-crons",
+        APPORTEUR_CRONS_QUEUE_NAME,
+        job,
+        erreurNeutre(err, "apporteur-crons"),
+      );
+    }
+    // Contrôle des demandes à part : sa panne ne masque pas celle des passages d'argent (et inversement).
+    // Il tourne dans CE worker : un worker à l'arrêt complet ne peut pas s'alerter (supervision Coolify).
+    if (await verifierPassageDemandes()) {
+      console.warn("[apporteur-crons] passage des demandes : message envoyé (retard ou rétabli)");
     }
   } catch (err) {
     console.error("[apporteur-crons] surveillance des passages en échec :", nomErreurNeutre(err));
@@ -449,7 +467,137 @@ async function passerSonde(): Promise<void> {
 }
 
 /** DEM-1c : inscrit les reprises à l'échéance de la fenêtre de rappel. Ne contacte personne. */
-async function passerReprise(): Promise<void> {
+async function passerReprise(job: Job<ApporteurCronJobData>): Promise<void> {
+  // Offres et options d'appel échues (régime appel_v4) : HORS interrupteur, volontairement (une demande déjà promise
+  // au client doit toujours revenir à l'équipe). Jamais bloquant, même si le chargement du module échoue.
+  try {
+    const { passerEcheancesAppel } = await import("@/server/equipe/demandes/echeance-appel");
+    const e = await passerEcheancesAppel(new Date());
+    if (e.reprises + e.sansOffre + e.repares > 0) {
+      console.warn(
+        `[demandes-appel] ${e.reprises} échéance(s), ${e.sansOffre} sans offre, ${e.repares} prise(s) en charge réparée(s)`,
+      );
+    }
+    // Erreurs déjà neutres (nom seulement) ; au plus trois par passage pour ne pas inonder Sentry.
+    for (const echec of e.echecs.slice(0, 3)) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] passage non terminé :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "demandes-appel"),
+    );
+  }
+  // Rattrapage des e-mails d'appel jamais partis (processus mort entre la transaction et la mise en file). Éteint avec
+  // `equipe.garde_demandes`. Jamais bloquant : un échec est signalé (nom seulement) et le passage continue.
+  try {
+    const { passerRattrapageEmailsAppel } =
+      await import("@/server/equipe/demandes/rattrapage-emails-appel");
+    // Les abandons sont signalés par le passage lui-même, AVANT l'écriture de leur trace (aucun signalement perdu),
+    // avec leur propre plafond ; seuls les échecs ordinaires sont plafonnés ci-dessous.
+    const t = await passerRattrapageEmailsAppel(new Date(), undefined, {
+      signaler: (echec) =>
+        captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec),
+    });
+    if (t.rattrapes + t.abandons > 0 || t.interrompu) {
+      console.warn(
+        `[demandes-appel] e-mails d'appel : ${t.rattrapes} remis en file, ${t.abandons} abandonné(s)` +
+          (t.interrompu ? " — passage arrêté à sa borne de durée, repris au suivant" : ""),
+      );
+    }
+    for (const echec of t.echecs.slice(0, 3)) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] rattrapage non terminé :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "demandes-appel-rattrapage"),
+    );
+  }
+  // Rappel avant la fin de l'offre (A2) : éteint avec `equipe.e_mails_demande_appel`. Jamais bloquant.
+  try {
+    const { passerRappelsOffreAppel } = await import("@/server/equipe/demandes/rappel-offre-appel");
+    const r = await passerRappelsOffreAppel(new Date());
+    if (r.mis > 0) console.warn(`[demandes-appel] rappels de fin d'offre : ${r.mis} mis en file`);
+    for (const echec of r.echecs.slice(0, 3)) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] rappels de fin d'offre non passés :", nomErreurNeutre(err));
+  }
+  // Décisions d'examen « maintenu » dont l'e-mail n'est pas parti (A10b) : même interrupteur, essais bornés, aucun doublon.
+  try {
+    const { rejouerDecisionsMaintenues } =
+      await import("@/server/equipe/demandes/decision-maintenue");
+    const r = await rejouerDecisionsMaintenues(new Date());
+    if (r.rejouees > 0) {
+      console.warn(`[demandes-appel] décisions d'examen : ${r.rejouees} remise(s) en file`);
+    }
+    for (const echec of r.echecs) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] décisions d'examen non rejouées :", nomErreurNeutre(err));
+  }
+  // Courriers d'examen d'appel clos « non retenu » jamais partis : rejoués (une clé d'envoi par ligne, aucun doublon).
+  try {
+    const { rejouerCourriersExamen } =
+      await import("@/server/equipe/demandes/courrier-examen-defavorable");
+    const c = await rejouerCourriersExamen(new Date());
+    if (c.envoyes + c.signales > 0) {
+      console.warn(
+        `[demandes-appel] courriers d'examen : ${c.envoyes} rejoué(s), ${c.signales} signalé(s)`,
+      );
+    }
+    for (const echec of c.echecs.slice(0, 3)) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] courriers d'examen non rejoués :", nomErreurNeutre(err));
+  }
+  // Examens d'appel sans décision à leur borne : le virement redevient « à faire », l'équipe est alertée une fois.
+  try {
+    const { passerBornesVersementsEnExamen } =
+      await import("@/features/apporteurs-reseau/versements-en-examen");
+    const b = await passerBornesVersementsEnExamen(new Date());
+    if (b.liberees > 0) {
+      console.warn(`[demandes-appel] virements en examen : ${b.liberees} de nouveau à faire`);
+    }
+    for (const echec of b.echecs.slice(0, 3)) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] bornes d'examen non passées :", nomErreurNeutre(err));
+  }
+  // Alertes internes du régime appel, APRÈS l'échéance et sa réparation : une panne ici n'arrête rien.
+  try {
+    const { passerAlertesAppel } = await import("@/server/equipe/demandes/alertes-appel");
+    const r = await passerAlertesAppel(new Date());
+    if (r.envoyees + r.echecs > 0) {
+      console.warn(
+        `[demandes-appel] alertes : ${r.envoyees} envoyée(s), ${r.echecs} en échec, ${r.replis} repli(s)`,
+      );
+    }
+  } catch (err) {
+    console.error("[demandes-appel] alertes non terminées :", nomErreurNeutre(err));
+  }
+  // Résumé du jour des demandes : jours ouvrés, de 9 h à 12 h (Paris), une fois par jour. APRÈS les alertes d'appel,
+  // dans son propre try/catch : une panne ici n'arrête rien. Hors fenêtre, le module ne lit rien.
+  try {
+    const { passerResumeDuJour } = await import("@/server/equipe/demandes/resume-du-jour");
+    const r = await passerResumeDuJour(new Date());
+    if (r.statut === "envoye" || r.statut === "repli" || r.statut === "echec") {
+      console.warn(`[demandes-resume] ${r.statut}`);
+    }
+  } catch (err) {
+    console.error("[demandes-resume] non terminé :", nomErreurNeutre(err));
+  }
   // Régime garde (lot L3) : rappel une heure avant, puis bascule « à appeler par nous ». Éteint par défaut
   // (`equipe.garde_demandes`) : le passage sort sans rien lire. Jamais bloquant pour la reprise habituelle.
   try {
@@ -458,8 +606,15 @@ async function passerReprise(): Promise<void> {
     if (g.rappels + g.reprises > 0) {
       console.warn(`[demandes-garde] ${g.rappels} rappel(s), ${g.reprises} reprise(s)`);
     }
-  } catch {
-    console.error("[demandes-garde] passage non terminé");
+  } catch (err) {
+    console.error("[demandes-garde] passage non terminé :", nomErreurNeutre(err));
+    // Nom d'étape et nom d'erreur seulement (aucune donnée personnelle). Le passage continue.
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "demandes-garde"),
+    );
   }
   const { passerRepriseDemandes } = await import("@/server/equipe/demandes/reprise");
   const r = await passerRepriseDemandes(new Date());
@@ -472,6 +627,8 @@ async function passerReprise(): Promise<void> {
       `[demandes-reprise] alertes : ${a.reprise} échéance(s), ${a.nonRecontacte} non recontactée(s)`,
     );
   }
+  // Fin atteinte sans exception : le passage est « réussi » (surveillé par `verifierPassageDemandes`).
+  await noterReussite("demandes-reprise");
 }
 
 /** E7b : relances J+2 / J+7 de l'entreprise après une demande faite depuis une page. */

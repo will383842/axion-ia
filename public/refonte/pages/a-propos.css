@@ -293,3 +293,622 @@
     align-items: start;
   }
 }
+
+/* Carte de France (style apporteurs) : grande, centrée, pleine largeur de la section ; le texte passe dessous. */
+.p27 .apr-carte-g {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ── Alignement sur la maquette 23 (comparaison 20/12 à 1 440 et 390 px) ─────────────────────────────────────────── */
+/* Héros : visuel « la marque au centre de ses cinq équipes » à droite. */
+.p27 .apr-vis {
+  display: block;
+  width: min(100%, 560px);
+  height: auto;
+  aspect-ratio: 560 / 440;
+  justify-self: center;
+}
+.p27 .apr-hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .p27 .apr-hero {
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: var(--s-6);
+  }
+}
+/* « En bref » : encadré toujours lisible à l'ordinateur (le résumé n'est repliable qu'au téléphone). */
+.p27 .apr-bref p {
+  max-width: 56ch;
+  margin: var(--s-1) 0 0;
+  padding: 14px 18px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 16px;
+}
+@media (min-width: 768px) {
+  .p27 details.apr-bref > summary {
+    display: none;
+  }
+  .p27 details.apr-bref::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+  .p27 .apr-bref p {
+    margin-top: 0;
+  }
+}
+/* Équipes : pastilles blanches rondes portant la forme de couleur, noms en safran Manrope 800, cinq colonnes. */
+.p27 .apr-eq .apr-pic {
+  width: 4rem;
+  height: 4rem;
+  background: var(--color-mocha-fg);
+}
+.p27 .apr-forme {
+  width: 2.125rem;
+  height: 2.125rem;
+  stroke: var(--color-bg);
+}
+.p27 .apr-forme--cercle g {
+  fill: var(--color-terracotta);
+}
+.p27 .apr-forme--carre g {
+  fill: var(--color-plum);
+}
+.p27 .apr-forme--triangle g {
+  fill: var(--color-sage);
+}
+.p27 .apr-forme--losange g {
+  fill: var(--color-ochre);
+}
+.p27 .apr-forme--hexagone g {
+  fill: var(--color-fg-muted);
+}
+.p27 .apr-eq .apr-h3 {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-pep-safran);
+}
+@media (min-width: 1100px) {
+  .p27 .apr-chaine {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: relative;
+  }
+  .p27 .apr-chaine .apr-eq {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+/* Appel final : pastilles de la scène de nuit. */
+.p27 .apr-pastilles--nuit {
+  flex: 1 0 100%;
+  justify-content: center;
+}
+
+/* ══ Finition visuelle (22/12, comparaison à la maquette 23 à 1 440, 1 024, 390 et 360 px) ═════════════════════════════
+   Hiérarchie des titres, héros, chaîne des équipes reliée, portrait rond, schéma en trois tuiles, cartes d'offres avec
+   pictogramme, portes et pas de « Rejoindre », signes de la FAQ, états de survol. Aucun texte changé. */
+
+/* Héros : dégradé doux et filet brique en pied (maquette), titre sur quatre lignes au plus, appui en chapeau. */
+.p27 .p27-sec:has(.apr-hero) {
+  padding-top: var(--s-3);
+  background: linear-gradient(var(--color-bg) 30%, var(--color-terracotta-soft));
+  border-bottom: 12px solid var(--color-terracotta);
+}
+.p27 .apr-hero .p27-fil {
+  margin-bottom: var(--s-2);
+}
+/* Largeur en `em` calée pour que l'équilibrage ne coupe jamais « start-up » au trait d'union (mesuré de 320 à 1 920 px). */
+.p27 .apr-hero .p27-h--1 {
+  font-size: clamp(2rem, 10vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  max-width: 8.9em;
+  margin-bottom: var(--s-2);
+}
+@media (min-width: 900px) {
+  .p27 .apr-hero .p27-h--1 {
+    font-size: clamp(2.5rem, 5vw, 4.75rem);
+  }
+}
+.p27 .apr-hero .p27-h--1 .p27-acc {
+  background: linear-gradient(var(--color-pep-mandarine), var(--color-pep-mandarine)) 0 96% / 100% 0.06em no-repeat;
+  padding-bottom: 0.04em;
+}
+.p27 .apr-appui {
+  font: 600 clamp(1.1875rem, 1rem + 0.6vw, 1.5rem) / 1.3 var(--font-sans);
+  letter-spacing: -0.01em;
+  color: var(--color-fg-soft);
+}
+.p27 .apr-bref summary {
+  width: fit-content;
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .apr-bref p {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--color-fg-soft);
+  background: color-mix(in srgb, var(--color-paper) 80%, transparent);
+}
+
+/* Équipes : trame de points discrète, accent safran, pastilles reliées par un pointillé (vertical au téléphone). */
+.p27 .p27-sec--mocha:has(.apr-chaine) {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-mocha-fg) 6%, transparent) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+}
+.p27 .p27-sec--mocha:has(.apr-chaine) .p27-acc {
+  color: var(--color-pep-safran);
+}
+.p27 .apr-chaine {
+  position: relative;
+  margin-top: var(--s-4);
+}
+.p27 .apr-eq .apr-pic {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 6px var(--color-mocha);
+}
+.p27 .apr-eq p {
+  font: 500 1.0625rem/1.3 var(--font-sans);
+  color: var(--color-mocha-fg);
+}
+.p27 .apr-eq .apr-h3 {
+  font-size: clamp(1.3rem, 1.1rem + 0.5vw, 1.5rem);
+  line-height: 1.1;
+  margin-bottom: 2px;
+}
+@media (max-width: 767px) {
+  .p27 .apr-chaine::before {
+    content: "";
+    position: absolute;
+    left: calc(2rem - 1.5px);
+    top: 2rem;
+    bottom: 2rem;
+    border-left: 3px dashed color-mix(in srgb, var(--color-mocha-fg) 35%, transparent);
+  }
+}
+@media (min-width: 1100px) {
+  .p27 .apr-chaine {
+    gap: var(--s-4);
+  }
+  .p27 .apr-chaine::before {
+    content: "";
+    position: absolute;
+    left: 2rem;
+    right: calc((100% - 4 * var(--s-4)) / 5 - 2rem);
+    top: calc(2rem - 1.5px);
+    border-top: 3px dashed color-mix(in srgb, var(--color-mocha-fg) 35%, transparent);
+  }
+  .p27 .apr-chaine .apr-eq {
+    gap: var(--s-3);
+  }
+}
+
+/* Carte : fond doux de la maquette ; liens fléchés en brique, sans soulignement au repos. */
+.p27 #carte {
+  background: var(--color-terracotta-soft);
+}
+.p27 .apr-liens .apr-lien:has(.apr-fl) {
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  text-decoration: none;
+}
+.p27 .p27-sec--brique .apr-liens .apr-lien:has(.apr-fl),
+.p27 .p27-sec--mocha .apr-liens .apr-lien:has(.apr-fl) {
+  color: inherit;
+}
+.p27 .apr-lien:has(.apr-fl):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Qui dirige : portrait rond cerclé de blanc, nom en Manrope 800, rôle en appui. */
+.p27 .apr-fond {
+  justify-items: center;
+  text-align: center;
+  gap: var(--s-3);
+}
+.p27 .apr-fond .p27-h {
+  margin-inline: auto;
+  margin-bottom: var(--s-1);
+}
+.p27 .apr-photo {
+  width: min(64vw, 15rem);
+  border-radius: 50%;
+  border: 8px solid var(--color-paper);
+  background: var(--color-pep-safran);
+  box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+.p27 .apr-nom {
+  font: 800 clamp(1.4rem, 1.1rem + 1.2vw, 2rem) / 1.15 var(--font-sans);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.p27 .apr-role {
+  margin: 0;
+  font: 600 clamp(1.125rem, 1rem + 0.5vw, 1.375rem) / 1.3 var(--font-sans);
+  color: var(--color-fg-soft);
+}
+.p27 .apr-fond .apr-liens {
+  justify-content: center;
+}
+@media (min-width: 768px) {
+  .p27 .apr-fond {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: var(--s-6);
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+  }
+  .p27 .apr-fond .p27-h {
+    margin-inline: 0;
+  }
+  .p27 .apr-photo {
+    width: min(100%, 20rem);
+    justify-self: center;
+  }
+  .p27 .apr-fond .apr-liens {
+    justify-content: flex-start;
+  }
+}
+
+/* Méthode : trois tuiles reliées par une flèche (papier, brique, safran), phrase et pastilles centrées. */
+.p27 .apr-schema {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 0;
+  margin: var(--s-4) auto var(--s-3);
+  max-width: 44rem;
+}
+.p27 .apr-schema li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 11rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 8.5rem;
+  padding: 1rem 0.5rem;
+  border: 2px solid var(--color-sand-deep);
+  border-radius: 24px;
+  font: 800 1rem/1.15 var(--font-sans);
+  letter-spacing: -0.015em;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: var(--ombre-1, 0 1px 2px color-mix(in srgb, var(--color-ink) 8%, transparent));
+}
+.p27 .apr-schema li + li {
+  margin-left: 2.25rem;
+}
+.p27 .apr-schema li + li::before {
+  content: "";
+  position: absolute;
+  left: calc(-2.25rem - 2px + (2.25rem - 1.5rem) / 2);
+  top: 50%;
+  width: 1.5rem;
+  height: 1.5rem;
+  translate: 0 -50%;
+  background: var(--color-terracotta);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M13 5l7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M13 5l7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.p27 .apr-schema li:nth-child(2) {
+  background: var(--color-terracotta);
+  border-color: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .apr-schema li:nth-child(3) {
+  background: var(--color-pep-safran);
+  border-color: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .apr-sc-ic {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--color-sand);
+  color: var(--color-terracotta-deep);
+}
+.p27 .apr-schema li:nth-child(2) .apr-sc-ic {
+  background: color-mix(in srgb, var(--color-paper) 16%, transparent);
+  color: var(--color-pep-safran);
+}
+.p27 .apr-schema li:nth-child(3) .apr-sc-ic {
+  background: var(--color-ink);
+  color: var(--color-pep-safran);
+}
+.p27 .apr-sc-ic svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  stroke-width: 2.4;
+}
+.p27 .apr-valide {
+  text-align: center;
+  font-size: 1.125rem;
+}
+.p27 #methode .apr-pastilles {
+  justify-content: center;
+}
+.p27 #methode .apr-pastilles li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.4rem 1rem;
+  border-color: var(--color-sand-deep);
+  background: var(--color-paper);
+  font-weight: 700;
+}
+.p27 #methode .apr-pastilles svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--color-terracotta);
+}
+@media (min-width: 768px) {
+  .p27 .apr-schema li {
+    min-height: 10rem;
+    font-size: 1.25rem;
+    border-radius: 28px;
+  }
+  .p27 .apr-schema li + li {
+    margin-left: 3.5rem;
+  }
+  .p27 .apr-schema li + li::before {
+    left: calc(-3.5rem - 2px + (3.5rem - 2rem) / 2);
+    width: 2rem;
+    height: 2rem;
+  }
+  .p27 .apr-sc-ic {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+  .p27 .apr-sc-ic svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+
+/* Offres : pictogramme en pastille brique, titres en Manrope 800, « Découvrir » calé en pied de carte. */
+.p27 .apr-of {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: var(--s-3) var(--s-3) var(--s-2);
+  border-color: var(--color-sand-deep);
+  box-shadow: var(--ombre-1, 0 1px 2px color-mix(in srgb, var(--color-ink) 8%, transparent));
+}
+.p27 .apr-of-ic {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .apr-of-ic svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.p27 .apr-offres li:nth-child(3n + 2) .apr-of-ic {
+  background: var(--color-ink);
+}
+.p27 .apr-offres li:nth-child(3n) .apr-of-ic {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .apr-nm {
+  font: 800 clamp(1.3rem, 1.2rem + 0.3vw, 1.4rem) / 1.15 var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.p27 .apr-sh {
+  font: 700 1.0625rem/1.35 var(--font-sans);
+  color: var(--color-fg-soft);
+}
+.p27 .apr-px {
+  font: 800 1.5rem/1.1 var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.p27 .apr-dt {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-fg-soft);
+}
+.p27 .apr-go {
+  margin-top: auto;
+  padding-top: 0.25rem;
+  font-weight: 800;
+  font-size: 1rem;
+}
+@media (min-width: 640px) and (max-width: 767px) {
+  .p27 .apr-offres {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Rejoindre : portes en cartes claires (pictogramme, texte, flèche), pas numérotés en pastilles. */
+.p27 .apr-rej {
+  align-items: center;
+}
+.p27 .apr-rej .p27-h {
+  margin-bottom: var(--s-2);
+}
+.p27 .apr-rej-appui {
+  margin: 0 0 var(--s-3);
+  max-width: 30ch;
+  font: 600 clamp(1.1875rem, 1rem + 0.6vw, 1.5rem) / 1.3 var(--font-sans);
+  letter-spacing: -0.01em;
+}
+.p27 .apr-portes {
+  gap: 0.75rem;
+  max-width: 36rem;
+}
+.p27 .apr-porte {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 72px;
+  padding: 0.75rem 1.25rem 0.75rem 1rem;
+  border: 0;
+  border-radius: 20px;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--color-ink) 60%, transparent);
+}
+.p27 .apr-porte-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .apr-porte-ic svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.p27 .apr-porte-t {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.p27 .apr-porte-t strong {
+  font: 800 1.1875rem/1.2 var(--font-sans);
+  letter-spacing: -0.015em;
+  color: var(--color-terracotta-deep);
+}
+.p27 .apr-porte-t span {
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--color-fg-soft);
+}
+.p27 .apr-porte > .apr-fl {
+  flex: none;
+  color: var(--color-terracotta);
+}
+.p27 .apr-rej-fin {
+  margin: var(--s-2) 0 0;
+  font: 600 1.0625rem/1.4 var(--font-sans);
+}
+.p27 .apr-pas-t {
+  margin-bottom: var(--s-2);
+  font-size: 1.0625rem;
+  letter-spacing: 0.01em;
+}
+.p27 .apr-pas {
+  gap: var(--s-2);
+  margin: 0;
+}
+.p27 .apr-pas li {
+  align-items: center;
+  font: 600 clamp(1.0625rem, 1rem + 0.4vw, 1.25rem) / 1.35 var(--font-sans);
+}
+.p27 .apr-pas li::before {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+  font: 800 1.5rem/1 var(--font-sans);
+}
+@media (min-width: 1100px) {
+  .p27 .apr-rej {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+}
+
+/* FAQ : signe « + » (« − » ouverte), comme la maquette ; titre qui reste en vue à l'ordinateur. */
+.p27 .apr-faq .p27-faq details > summary {
+  list-style: none;
+  gap: var(--s-2);
+  justify-content: space-between;
+  font-weight: 700;
+  text-wrap: pretty;
+}
+.p27 .apr-faq .p27-faq details > summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .apr-faq .p27-faq details > summary::after {
+  content: "+" / "";
+  flex: none;
+  font: 400 1.75rem/1 var(--font-sans);
+  color: var(--color-terracotta);
+}
+.p27 .apr-faq .p27-faq details[open] > summary::after {
+  content: "\2212" / "";
+}
+.p27 .apr-faq .p27-faq details[open] {
+  background: var(--color-terracotta-soft);
+  border-color: var(--color-terracotta-soft);
+}
+.p27 .apr-faq .p27-faq .p27-rep {
+  max-width: 68ch;
+  color: var(--color-fg-soft);
+}
+.p27 .apr-faq .apr-liens {
+  margin-top: var(--s-3);
+  font-size: 1rem;
+}
+@media (min-width: 1100px) {
+  .p27 .apr-faq-t {
+    position: sticky;
+    top: calc(var(--header-h, 72px) + var(--s-3));
+  }
+}
+
+/* Appel final : pastilles alignées sur le titre, bord adouci. */
+.p27 .apr-pastilles--nuit {
+  justify-content: flex-start;
+  margin-top: 0;
+}
+.p27 .apr-pastilles--nuit li {
+  border-color: color-mix(in srgb, var(--color-mocha-fg) 45%, transparent);
+  font-weight: 600;
+}
+
+/* États : survol et appui sobres (désactivés par `prefers-reduced-motion`, règle du socle). */
+.p27 .apr-of,
+.p27 .apr-porte {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+.p27 .apr-fl {
+  transition: transform 0.18s ease;
+}
+@media (hover: hover) {
+  .p27 .apr-of:hover,
+  .p27 .apr-porte:hover {
+    transform: translateY(-2px);
+  }
+  .p27 .apr-of:hover {
+    box-shadow: 0 18px 32px -22px color-mix(in srgb, var(--color-ink) 55%, transparent);
+  }
+  .p27 .apr-of:hover .apr-fl,
+  .p27 .apr-porte:hover > .apr-fl,
+  .p27 .apr-lien:hover .apr-fl {
+    transform: translateX(3px);
+  }
+}
+.p27 .p27-sec--brique :focus-visible {
+  outline-color: var(--color-pep-safran);
+}

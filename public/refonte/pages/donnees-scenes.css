@@ -1,0 +1,81 @@
+/*
+ * Pages « données personnelles » v2027 (désabonnement, mes données, export, opposition au vivier) : passe « grille
+ * qualité » du 22/12/2026. FICHIER STATIQUE, chargé APRÈS `legal.css` et `donnees-privees.css`, qu'il ne modifie pas.
+ * Tout est sous `.p27 .x-pg`. Aucun hex, aucun rgba : jetons de globals.css. Aucun JavaScript.
+ * Ce qu'elle apporte : héros au halo pêche de la page étalon (à la place du dégradé et du filet), une scène propre à
+ * chaque page à la place du bouclier commun, chiffres en étiquettes inclinées, cartes à ombre pleine décalée,
+ * droits numérotés aux couleurs de la scène, vignette composée à part au téléphone.
+ */
+.p27 .x-pg .l-hero {
+  background:
+    radial-gradient(circle at 88% 6%, color-mix(in srgb, var(--color-pep-peche) 72%, transparent), transparent 52%),
+    radial-gradient(circle at 4% 100%, color-mix(in srgb, var(--color-pep-or-soft) 80%, transparent), transparent 40%),
+    var(--color-bg);
+  box-shadow: none;
+  overflow: clip;
+  padding-block: var(--s-2) var(--s-4);
+}
+.p27 .x-pg .l-chip {
+  display: inline-block; margin-top: var(--s-1); padding: 0.4rem 0.9rem; border-radius: var(--radius-pill);
+  background: var(--color-paper); border: 1px solid var(--color-border);
+}
+.p27 .x-pg .l-hero .p27-h--1 { font-size: clamp(2.25rem, 1.2rem + 4vw, 4.25rem); line-height: 1.02; }
+.p27 .x-pg .l-hero .p27-acc { display: inline-block; rotate: -1.5deg; transform-origin: left bottom; }
+
+/* La scène de la page (SVG dans le HTML, 400 × 320 posés : CLS 0). */
+.p27 .x-pg .l-vis { display: block; order: -1; justify-self: start; width: auto; max-width: none; }
+.p27 .x-pg .l-vis .us-scene { display: block; width: 168px; height: auto; overflow: visible; rotate: -3deg; font-family: var(--font-sans); }
+
+/* Chiffres : deux étiquettes posées de travers, comme des tampons. */
+.p27 .x-pg .l-chiffres { gap: 14px 18px; }
+.p27 .x-pg .l-chiffres li {
+  padding: 10px 16px 12px; border-radius: 18px; background: var(--color-paper);
+  border: 2px solid var(--color-mocha); box-shadow: 5px 5px 0 var(--color-pep-peche); rotate: -1.5deg;
+}
+.p27 .x-pg .l-chiffres li:nth-child(even) { rotate: 1.5deg; box-shadow: 5px 5px 0 var(--color-pep-safran); }
+.p27 .x-pg .l-chiffres b { color: var(--color-terracotta); }
+
+/* Cartes d'action et d'état : ombre pleine décalée, plus de bloc « droit ». */
+.p27 .x-pg .x-vide { box-shadow: 10px 10px 0 var(--color-pep-peche); border-radius: 28px 28px 28px 8px; }
+.p27 .x-pg .x-statut { box-shadow: 8px 8px 0 var(--color-sand-deep); }
+.p27 .x-pg .x-statut.ok { box-shadow: 8px 8px 0 var(--color-pep-vert-soft); }
+.p27 .x-pg .x-statut.ko { box-shadow: 8px 8px 0 var(--color-pep-peche); }
+.p27 .x-pg .x-bloc { padding-block: clamp(28px, 3.5vw, 64px); }
+
+/* Six droits : numérotés aux couleurs de la scène (la couleur n'est jamais seule : le numéro et le titre disent tout). */
+.p27 .x-pg .x-droits { counter-reset: d; }
+.p27 .x-pg .x-droits > li { counter-increment: d; }
+.p27 .x-pg .x-droits summary::before {
+  content: counter(d); flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--color-terracotta); color: var(--color-paper); font-weight: 800; font-size: 1.125rem; line-height: 1;
+}
+.p27 .x-pg .x-droits > li:nth-child(3n + 2) summary::before { background: var(--color-pep-safran); color: var(--color-mocha); }
+.p27 .x-pg .x-droits > li:nth-child(3n) summary::before { background: var(--color-pep-vert); }
+.p27 .x-pg .x-droits > li:nth-child(4) summary::before { background: var(--color-mocha); }
+.p27 .x-pg .x-droits details { border: 2px solid var(--color-mocha); transition: translate 0.2s ease, box-shadow 0.2s ease; }
+.p27 .x-pg .x-etapes li { border: 2px solid var(--color-mocha); }
+.p27 .x-pg .x-etapes li:nth-child(2) { background: var(--color-mocha); color: var(--color-mocha-fg); }
+.p27 .x-pg .x-etapes li:nth-child(2) span { color: var(--color-mocha-fg); }
+.p27 .x-pg .x-etapes li:nth-child(2)::before { background: var(--color-pep-safran); color: var(--color-mocha); }
+
+@media (min-width: 900px) {
+  .p27 .x-pg .l-hero { padding-block: var(--s-3) var(--s-6); }
+  .p27 .x-pg .l-hero-g { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: center; }
+  .p27 .x-pg .l-vis { order: 0; justify-self: center; }
+  .p27 .x-pg .l-vis .us-scene { width: 100%; max-width: 500px; rotate: 3deg; }
+  .p27 .x-pg .x-droits details:hover { translate: -3px -3px; box-shadow: 6px 6px 0 var(--color-pep-peche); }
+  .p27 .x-pg .x-etapes li:nth-child(2) { translate: 0 14px; }
+}
+@media (max-width: 767px) {
+  /* Le gabarit commun cachait ou rétrécissait le visuel : ici la vignette ouvre la page. */
+  .p27 .x-pg .l-vis { display: block; max-width: none; }
+  .p27 .x-pg .l-hero-g { gap: var(--s-1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .x-pg .l-vis .us-scene { animation: dn-pose 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes dn-pose {
+    from { opacity: 0; translate: 0 14px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+@media print { .p27 .x-pg .l-vis { display: none; } }

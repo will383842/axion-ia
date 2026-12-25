@@ -69,15 +69,17 @@ describe("bloc de positionnement", () => {
     expect(BLOC_POSITIONNEMENT).not.toMatch(/45\s*min/i);
   });
 
-  it("vise toutes les organisations, sans ordre de priorité, et refuse « PME seulement »", () => {
+  it("vise les TPE et les PME et les organisations du public, rien pour les ETI ni les grands groupes", () => {
     for (const bloc of [BLOC_POSITIONNEMENT, BLOC_POSITIONNEMENT_ACTUALITE]) {
-      expect(bloc).toContain(
-        "toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État)",
-      );
-      expect(bloc).toContain("sans ordre de priorité");
-      expect(bloc).toContain("jamais « PME seulement »");
+      expect(bloc).toContain("les TPE et les PME de tous les métiers");
+      expect(bloc).toContain("collectivités et administrations");
+      expect(bloc).toContain("N'écris aucun texte pour les ETI ni pour les grands groupes");
+      expect(bloc).toContain("n'écris jamais qu'on ne s'en occupe pas");
+      expect(bloc).not.toContain("sans ordre de priorité");
+      expect(bloc).not.toMatch(/PME, ETI|ETI, grands groupes|d'ETI|assureur/);
       expect(bloc).not.toContain("Ne présentez jamais les offres comme destinées");
     }
+    expect(BLOC_POSITIONNEMENT).not.toMatch(/direction d'un grand groupe|DSI|DRH/);
   });
 
   it("n'écrit ni prix en chiffres ni 30 minutes dans l'offre", () => {

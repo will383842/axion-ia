@@ -1,0 +1,111 @@
+{
+  "id": "NV-62",
+  "requete_principale": "devis de voyage en autocar",
+  "titre_question": "Comment préparer un devis de voyage en autocar avec l'IA ?",
+  "meta_description": "Préparer un devis de voyage en autocar avec l'IA : kilomètres, trajet à vide, péages et stationnement. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un autocariste à préparer un devis de voyage en autocar, avec les kilomètres, le trajet à vide, les péages et le stationnement. Axion-IA.com met en place ce calcul avec les TPE et les PME ; l'exploitant vérifie chaque devis avant de l'envoyer.",
+  "definition": "Préparer un devis de voyage en autocar consiste à chiffrer un trajet demandé en comptant la route avec passagers, le trajet à vide et les frais annexes.",
+  "intertitres": {
+    "gain": "Des devis qui partent avec leurs frais",
+    "demonstration": "Une sortie d'école chiffrée ligne par ligne",
+    "situation": "Entre deux urgences, le devis attend",
+    "moyen": "De la demande au projet de devis",
+    "conditions": "Quand la demande reste floue",
+    "validation": "L'exploitant décide avant d'envoyer",
+    "questions": "Vos questions sur les devis de groupes"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit la demande, additionne les kilomètres avec et sans passagers, applique votre grille et prépare un projet de devis.",
+  "demonstration": {
+    "entree": [
+      "Demande d'une école : aller-retour, 120 km avec élèves.",
+      "Trajet à vide depuis le dépôt : 40 km au total.",
+      "Grille fictive HT : 3 € par km avec passagers, 2 € à vide.",
+      "Péages 24 € HT, stationnement 15 € HT."
+    ],
+    "traitement": [
+      "Prix = kilomètres × tarif de la grille, plus péages et stationnement.",
+      "Toute information manquante est signalée avant le calcul."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : devis préparé pour la sortie d'une école",
+      "colonnes": ["Poste", "Quantité", "Prix HT", "Total HT"],
+      "lignes": [
+        ["Route avec élèves", "120 km", "3 €", "360 €"],
+        ["Trajet à vide", "40 km", "2 €", "80 €"],
+        ["Péages", "1 forfait", "24 €", "24 €"],
+        ["Stationnement", "1 forfait", "15 €", "15 €"]
+      ]
+    },
+    "lecture": "Le projet de devis atteint 479 € hors taxes. Sans le trajet à vide, 80 € auraient disparu du prix. L'exploitant vérifie qu'un car est libre avant l'envoi."
+  },
+  "prerequis": [
+    "Une grille de prix écrite, kilomètres et forfaits compris.",
+    "L'adresse du dépôt et la liste des cars disponibles.",
+    "Une personne qui relit chaque projet avant de l'envoyer."
+  ],
+  "limites": [
+    "Une demande sans horaire ni adresse précise donne un calcul provisoire, à compléter avant envoi.",
+    "Un itinéraire avec travaux ou détour imposé peut changer les kilomètres réellement parcourus.",
+    "Le calcul porte sur les coûts du trajet ; l'exploitant organise lui-même le service du conducteur."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire d'une demande imprécise d'un professeur ?",
+      "reponse": "Une demande imprécise est signalée avec la liste des informations manquantes : date, horaires, adresses et nombre de passagers. Un message de questions est préparé, que l'exploitant relit puis envoie. Le calcul reprend quand les réponses arrivent, sans supposer une valeur à la place du client."
+    },
+    {
+      "question": "Les prix spéciaux pour les clubs sont-ils repris ?",
+      "reponse": "Les prix spéciaux pour les clubs peuvent figurer dans votre grille, avec la condition qui les déclenche. Le projet de devis indique alors le tarif appliqué. Vous gardez la main sur chaque remise, que vous pouvez modifier ou retirer avant que le document parte."
+    },
+    {
+      "question": "Les péages et le stationnement sont-ils toujours connus ?",
+      "reponse": "Les péages et le stationnement ne sont pas toujours connus au moment du devis, surtout pour un lieu nouveau. La ligne est alors marquée à vérifier, avec une valeur que vous saisissez. Vous pouvez aussi indiquer au client que ce poste sera précisé, selon vos conditions habituelles."
+    },
+    {
+      "question": "Comment relancer un devis resté sans réponse ?",
+      "reponse": "Un devis sans réponse peut être relancé après dix jours, un délai que vous réglez. Un message court rappelle le trajet, la date et le montant proposé. Vous le relisez avant l'envoi, et vous arrêtez la relance si le client a répondu par téléphone."
+    },
+    {
+      "question": "Peut-on chiffrer plusieurs variantes d'un voyage ?",
+      "reponse": "Plusieurs variantes d'un même voyage peuvent être chiffrées à partir de la même demande, par exemple un car plus petit ou un horaire différent. Chaque projet reprend ses kilomètres et ses frais. L'exploitant choisit lesquelles proposer au client, et dans quel ordre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Devis fictif en quatre postes ; le trajet à vide à 80 € est en couleur.",
+    "legende": "Données fictives : le trajet à vide compte aussi.",
+    "lignes": [
+      ["Avec élèves", "360 € HT"],
+      ["À vide", "80 € HT"],
+      ["Péages", "24 € HT"],
+      ["Stationnement", "15 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des devis de voyage préparés avec le trajet à vide",
+    "resume_court": "Kilomètres, trajet à vide, péages et stationnement sont additionnés dans un projet de devis à vérifier.",
+    "ce_que_ca_change": "Le projet de devis arrive avec ses frais détaillés, et vous voyez ce que coûte le trajet à vide avant d'envoyer votre prix.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Des écoles et des clubs demandent des prix chaque jour. Vous calculez entre deux urgences de planning, et la réponse attend. Le trajet à vide ou les péages sont parfois oubliés. Certains devis partent trois jours plus tard.",
+    "moyen": "La demande est lue, puis les kilomètres depuis le dépôt, à vide et avec passagers, sont chiffrés selon votre grille. Péages et stationnement s'ajoutent au projet de devis. L'exploitant vérifie ce projet avant envoi.",
+    "etapes": [
+      "Vous transmettez votre grille de prix",
+      "La lecture des demandes est réglée avec vous",
+      "Vous organisez le service du conducteur",
+      "Vous envoyez le devis que vous avez vérifié"
+    ],
+    "validation_humaine": "L'exploitant organise le service du conducteur et vérifie chaque devis avant l'envoi.",
+    "formation_associee": "Votre équipe apprend à contrôler un devis préparé avant l'envoi."
+  },
+  "a_verifier_droit": null
+}

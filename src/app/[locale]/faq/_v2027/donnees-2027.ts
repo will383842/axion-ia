@@ -20,7 +20,8 @@ export function phrases(texte: string): string[] {
 }
 
 /**
- * « En bref » d'une fiche : les premières phrases de la réponse, 30 à 45 mots (jamais coupé au milieu d'une phrase),
+ * « En bref » d'une fiche : les premières phrases de la réponse, 30 à 45 mots (jamais coupé au milieu d'une phrase) ;
+ * deux phrases au moins tant qu'elles tiennent en 62 mots (une seule phrase se cite mal, audit du 25/12/2026),
  * et `suite` : le reste de la réponse, par paragraphes, sans rien perdre ni répéter.
  */
 export function decouperReponse(paragraphes: ReadonlyArray<string>): {
@@ -32,9 +33,9 @@ export function decouperReponse(paragraphes: ReadonlyArray<string>): {
   const retenues: string[] = [];
   for (const p of toutes) {
     const total = mots([...retenues, p].join(" "));
-    if (retenues.length > 0 && total > 45) break;
+    if (retenues.length > 0 && total > (retenues.length === 1 ? 62 : 45)) break;
     retenues.push(p);
-    if (total >= 30) break;
+    if (total >= 30 && retenues.length >= 2) break;
   }
   let reste = retenues.length;
   const suite: string[] = [];
@@ -70,6 +71,16 @@ export const questionParId = (id: string): QuestionFaq2027 | undefined =>
   QUESTIONS.find((q) => q.id === id);
 export const questionsDuTheme = (slug: string): QuestionFaq2027[] =>
   QUESTIONS.filter((q) => q.cat === slug);
+
+/**
+ * Réponse abrégée des pages thématiques (maquette 24-faq) : la première phrase de la réponse, plus la suivante si la
+ * première est très courte (moins de 6 mots). La fiche porte la réponse entière.
+ */
+export function resumeReponse(q: QuestionFaq2027): string {
+  const ph = phrases(q.reponse[0] ?? "");
+  const premiere = ph[0] ?? "";
+  return mots(premiere) < 6 && ph[1] ? `${premiere} ${ph[1]}` : premiere;
+}
 
 /** Texte brut d'une réponse (= texte du JSON-LD ; identique au texte visible). */
 export const texteReponse = (q: QuestionFaq2027): string => q.reponse.join(" ");

@@ -30,23 +30,33 @@ export interface DataQualityInput {
   readonly directAnswer: string | null;
   /** Nombre de liens externes RÉELS détectés dans le corps (detection.valid). */
   readonly citationCount: number;
+  /**
+   * Actualité (blog_from_rss) AVEC lien source : une seule source est normale, le manque de citations
+   * est de la FORME (C50) : noté dans `notes`, jamais bloquant. Absent/faux : le comportement historique
+   * (motif bloquant). Une actualité SANS lien source (C28) ne passe pas ce drapeau : elle reste retenue.
+   */
+  readonly citationsEnForme?: boolean;
 }
 
 export interface DataQualityResult {
   readonly ok: boolean;
+  /** Motifs qui retiennent (fond). */
   readonly reasons: ReadonlyArray<string>;
+  /** Défauts de forme, notés : ne retiennent jamais. */
+  readonly notes: ReadonlyArray<string>;
 }
 
-const MIN_DIRECT_ANSWER_WORDS = 40;
-const MIN_KEY_TAKEAWAY_WORDS = 5;
-const MIN_EXPERT_QUOTE_WORDS = 15;
-const MIN_FAQ_ITEMS = 4;
-const MIN_CITATIONS = 2;
+export const MIN_DIRECT_ANSWER_WORDS = 40;
+export const MIN_KEY_TAKEAWAY_WORDS = 5;
+export const MIN_EXPERT_QUOTE_WORDS = 15;
+export const MIN_FAQ_ITEMS = 4;
+export const MIN_CITATIONS = 2;
 
-const wordCount = (s: string): number => s.trim().split(/\s+/).filter(Boolean).length;
+export const wordCount = (s: string): number => s.trim().split(/\s+/).filter(Boolean).length;
 
 export function validateDataQuality(input: DataQualityInput): DataQualityResult {
   const reasons: string[] = [];
+  const notes: string[] = [];
   const isNews = input.contentType === "blog_from_rss";
 
   // Réponse directe citable (Position 0 / AI Overview) — tous types.
@@ -62,7 +72,9 @@ export function validateDataQuality(input: DataQualityInput): DataQualityResult 
 
   // Sources / E-E-A-T — ≥ 2 citations externes réelles.
   if (input.citationCount < MIN_CITATIONS) {
-    reasons.push(`citations externes insuffisantes (${input.citationCount}/${MIN_CITATIONS})`);
+    const motif = `citations externes insuffisantes (${input.citationCount}/${MIN_CITATIONS})`;
+    if (isNews && input.citationsEnForme === true) notes.push(motif);
+    else reasons.push(motif);
   }
 
   // Point clé + avis d'expert : exigés pour blog/guides (pas la veille RSS).
@@ -79,5 +91,5 @@ export function validateDataQuality(input: DataQualityInput): DataQualityResult 
     }
   }
 
-  return { ok: reasons.length === 0, reasons };
+  return { ok: reasons.length === 0, reasons, notes };
 }

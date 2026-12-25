@@ -22,7 +22,7 @@ export function corpsValide(options: { h2?: number; motsParSection?: number } = 
     (_, i) => `<h2>Question ${i + 1} du dirigeant ?</h2><p>${mots(m)}</p>`,
   ).join("\n");
   return [
-    "<h1>Comment démarrer avec l'IA dans une PME</h1>",
+    "<h1>Démarrer avec l'IA dans une PME : les 4 premières étapes</h1>",
     `<p>${REPONSE_DIRECTE}</p>`,
     sections,
     "<!--apport:A--><p>Exemple type : une PME de 40 salariés gagne 6 heures par semaine en rangeant ses tâches.</p><!--/apport-->",
@@ -34,13 +34,13 @@ export function corpsValide(options: { h2?: number; motsParSection?: number } = 
 export function contenuValide(surcharge: Partial<ContenuPorte> = {}): ContenuPorte {
   return {
     contentType: "blog_article",
-    titre: "Comment démarrer avec l'IA dans une PME",
+    titre: "Démarrer avec l'IA dans une PME : les 4 premières étapes",
     metaDescription:
       "Les premières étapes concrètes pour un dirigeant de PME qui veut démarrer avec l'IA : choisir une tâche, mesurer le gain, puis étendre.",
     corpsHtml: corpsValide(),
     directAnswer: REPONSE_DIRECTE,
     keyTakeaway: "Commencez par une seule tâche répétitive, mesurez le gain, puis étendez.",
-    champsSupplementaires: {},
+    champsSupplementaires: { metaTitle: "Démarrer avec l'IA dans une PME en 4 étapes" },
     auteur: { nom: "Plume IA d'Axion-IA", type: "Organization", reel: true },
     datePublished: "2026-11-01",
     dateModified: null,

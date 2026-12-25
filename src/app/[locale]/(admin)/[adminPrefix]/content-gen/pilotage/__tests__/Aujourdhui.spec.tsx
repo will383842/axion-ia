@@ -84,3 +84,32 @@ describe("Aujourdhui (rendu)", () => {
     expect(h).toContain("État inconnu");
   });
 });
+
+describe("courbe horaire (P-gsc-4)", () => {
+  it("absente sans relevé ; présente avec repère de mise en ligne et heures partielles", () => {
+    expect(rendre(sain)).not.toContain("Google, heure par heure");
+    const point = (h: number, partiel: boolean) => ({
+      heure: `2026-12-04T0${h}:00:00.000Z`,
+      clics: 1,
+      impressions: 10,
+      partiel,
+    });
+    const h = renderToStaticMarkup(
+      <Aujourdhui
+        base={BASE}
+        vue={{
+          ...construireAujourdhui(sain),
+          horaire: {
+            calculeLe: "2026-12-04T09:13:00.000Z",
+            points: [point(5, false), point(6, false), point(7, true)],
+            misesEnLigne: [{ sha: "abcdef1", le: "2026-12-04T06:30:00.000Z", prs: [12] }],
+          },
+        }}
+      />,
+    );
+    expect(h).toContain("Google, heure par heure");
+    expect(h).toContain("abcdef1");
+    expect(h).toContain("stroke-dasharray");
+    expect(h).toContain("partielles");
+  });
+});

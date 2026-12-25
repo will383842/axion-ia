@@ -1,0 +1,109 @@
+{
+  "id": "OR-19",
+  "requete_principale": "registre des dates de mandats",
+  "titre_question": "Comment tenir un registre des dates de mandats avec l'IA ?",
+  "meta_description": "Tenir un registre des dates de mandats avec l'IA : nom, fonction, date de fin et date d'alerte au même endroit. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider à tenir un registre des dates de mandats : elle range les noms et les fonctions, calcule chaque date d'alerte et la signale à temps. Axion-IA.com met en place ce registre ; le secrétaire général saisit et vérifie chaque date.",
+  "definition": "Un registre des dates de mandats est la liste des personnes élues ou désignées, avec leur fonction, la date de fin saisie et la date d'alerte choisie.",
+  "intertitres": {
+    "gain": "Voir les fins de mandat venir",
+    "demonstration": "Trois mandats, une alerte déjà passée",
+    "situation": "La date que personne ne regardait",
+    "moyen": "Des dates saisies aux alertes",
+    "conditions": "Quand le registre se trompe",
+    "validation": "Qui saisit les dates ?",
+    "questions": "Vos questions sur les dates à surveiller"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA reprend les dates saisies, calcule chaque date d'alerte selon l'avance choisie et signale les alertes atteintes.",
+  "demonstration": {
+    "entree": [
+      "Lundi 5 octobre 2026. Alerte réglée 60 jours avant la fin.",
+      "Mme Arnaud, trésorière : fin saisie au 15 novembre 2026.",
+      "M. Costa, représentant à la fédération : fin au 31 décembre 2026. Mme Diaz, présidente : fin au 31 mars 2027."
+    ],
+    "traitement": [
+      "Date d'alerte = date de fin moins 60 jours.",
+      "La fin la plus proche passe en tête.",
+      "Une alerte atteinte est mise en évidence."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : registre des mandats au 5 octobre 2026",
+      "colonnes": ["Nom", "Fonction", "Date de fin", "Date d'alerte"],
+      "lignes": [
+        ["Mme Arnaud", "Trésorière", "15 novembre 2026", "16 septembre 2026"],
+        ["M. Costa", "Représentant à la fédération", "31 décembre 2026", "1er novembre 2026"],
+        ["Mme Diaz", "Présidente", "31 mars 2027", "30 janvier 2027"]
+      ]
+    },
+    "lecture": "L'alerte de la trésorière, au 16 septembre, est déjà passée : il reste 41 jours avant la fin. Les deux autres alertes sont encore à venir."
+  },
+  "prerequis": [
+    "La liste des personnes, avec leur fonction et leur date de fin.",
+    "Une avance d'alerte choisie par l'organisation.",
+    "Le secrétaire général disponible pour vérifier les saisies."
+  ],
+  "limites": [
+    "Une date de fin mal saisie donne une alerte fausse : comparez-la à vos documents de référence.",
+    "Le registre signale une échéance, mais ne prépare ni la réunion ni la suite à donner.",
+    "Un changement de personne non reporté laisse un ancien nom dans la liste."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelles informations figurent dans le registre des mandats ?",
+      "reponse": "Le registre des mandats contient quatre informations par ligne : le nom, la fonction, la date de fin saisie et la date d'alerte. Rien de plus. Cette liste courte se relit vite en réunion de bureau et se corrige facilement quand une personne change de fonction."
+    },
+    {
+      "question": "Comment choisir l'avance des dates d'alerte ?",
+      "reponse": "L'avance des alertes de fin de mandat se choisit selon le temps dont votre organisation a besoin pour s'en occuper. Partez de vos habitudes de réunion et de la charge du secrétariat. Vous pouvez la régler différemment d'une fonction à l'autre, puis la revoir après une première année."
+    },
+    {
+      "question": "Les représentants dans d'autres structures figurent-ils au registre des mandats ?",
+      "reponse": "Les représentants envoyés dans d'autres structures figurent dans le registre des mandats, avec leur fonction et leur date de fin. Ce sont souvent les plus oubliés, car leurs réunions se tiennent ailleurs. Précisez la structure dans le libellé de la fonction pour les reconnaître."
+    },
+    {
+      "question": "Qui reçoit l'alerte quand une date approche ?",
+      "reponse": "L'alerte de fin de mandat arrive à la personne que vous désignez, par exemple le secrétaire général. Choisissez aussi un remplaçant pour les périodes d'absence. Le message rappelle le nom, la fonction et la date de fin, ce qui permet d'inscrire le sujet à la prochaine réunion."
+    },
+    {
+      "question": "Comment reprendre des dates éparpillées dans plusieurs fichiers ?",
+      "reponse": "Des dates éparpillées se reprennent en les rassemblant dans un seul tableau, puis en comparant les lignes qui se contredisent. Le secrétaire général tranche et vérifie chaque date avant de l'enregistrer. Une date inconnue reste vide et signalée, plutôt que devinée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois mandats fictifs avec leur date de fin ; la trésorière est mise en couleur.",
+    "legende": "Données fictives : une alerte est déjà passée.",
+    "lignes": [
+      ["Trésorière", "15 nov. 2026"],
+      ["Représentant", "31 déc. 2026"],
+      ["Présidente", "31 mars 2027"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les dates de fin de mandat réunies avec une alerte",
+    "resume_court": "Nom, fonction, date de fin et date d'alerte sont réunis dans un registre, pour voir les échéances approcher.",
+    "ce_que_ca_change": "Les fins de mandat apparaissent à l'avance dans une seule liste : le bureau peut inscrire le sujet à une prochaine réunion.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Au moment d'un dossier à envoyer, on s'aperçoit que le mandat de la trésorière est terminé depuis des mois. Les dates sont dans d'anciens fichiers et dans la mémoire de quelques personnes. Personne n'a de vue d'ensemble.",
+    "moyen": "Les noms, fonctions et dates de fin saisies sont réunis dans un registre. La date d'alerte se calcule avec l'avance choisie, et les fins de mandat les plus proches remontent en tête de la liste.",
+    "etapes": [
+      "Le secrétaire général rassemble les dates connues",
+      "Il saisit et vérifie chaque date",
+      "Le registre et les alertes sont réglés",
+      "Une alerte signale les fins qui approchent"
+    ],
+    "validation_humaine": "Le secrétaire général saisit et vérifie chaque date du registre.",
+    "formation_associee": "Votre équipe apprend à tenir le registre et à lire les alertes."
+  },
+  "a_verifier_droit": null
+}

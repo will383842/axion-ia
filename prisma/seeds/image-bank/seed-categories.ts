@@ -27,7 +27,7 @@ const CATEGORIES: ReadonlyArray<CategorySeed> = [
     sortOrder: 20,
     name: { fr: "Audits", en: "Audits" },
     description: {
-      fr: "Visuels des audits IA opérationnels (flash, ciblés, stratégiques PME/ETI).",
+      fr: "Visuels des audits IA opérationnels (flash, ciblés, stratégiques PME).",
       en: "Visuals from operational AI audits (flash, targeted, strategic SMB/mid-market).",
     },
   },

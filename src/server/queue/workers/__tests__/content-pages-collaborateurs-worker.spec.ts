@@ -18,6 +18,11 @@ const { executerTacheAgent } = vi.hoisted(() => ({
 }));
 vi.mock("@/server/content-gen/pages-collaborateurs/taches-agents", () => ({ executerTacheAgent }));
 
+const { traiterFicheDepartement } = vi.hoisted(() => ({
+  traiterFicheDepartement: vi.fn().mockResolvedValue("eteint"),
+}));
+vi.mock("@/server/equipe/fiche-departement/traiter", () => ({ traiterFicheDepartement }));
+
 import { processJob } from "../content-pages-collaborateurs-worker";
 
 afterEach(() => vi.restoreAllMocks());
@@ -74,5 +79,14 @@ describe("worker de la file equipe-textes", () => {
     expect(executerTacheAgent).toHaveBeenCalledWith("chef", "c1");
     expect(executerTacheAgent).toHaveBeenCalledWith("analyse_locale", "l1");
     expect(warn).not.toHaveBeenCalledWith("[pages-collaborateurs-worker] tâche inconnue ignorée");
+  });
+
+  it("tâche fiche_departement : aiguillée avec le seul code, sans ameliorationId", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await processJob({
+      data: { tache: "fiche_departement", codeDepartement: "38" },
+    } as Parameters<typeof processJob>[0]);
+    expect(traiterFicheDepartement).toHaveBeenCalledWith("38");
+    expect(executerSimilarite).not.toHaveBeenCalled();
   });
 });

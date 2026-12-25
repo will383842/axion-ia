@@ -53,7 +53,7 @@ export const LA_MEZIERE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à La Mézière  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE, PME, commerçants Cap Malo, artisans et professions libérales mézièroises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE, PME, commerçants Cap Malo, artisans et professions libérales mézièroises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les commerces de la zone Cap Malo ?",

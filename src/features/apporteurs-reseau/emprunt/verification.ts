@@ -180,6 +180,7 @@ export type ActeInterditEnEmprunt =
   | "signature_contrat"
   | "avenant"
   | "avenant_page"
+  | "avenant_appel"
   | "iban_saisie"
   | "siren_societe"
   | "changement_compte"
@@ -191,12 +192,16 @@ export type ActeInterditEnEmprunt =
   | "validation_apercu"
   | "refus_ma_page"
   | "annulation_refus_ma_page"
-  | "effacement_demandes_contact";
+  | "effacement_demandes_contact"
+  | "acceptation_offre"
+  | "geste_appel"
+  | "declaration_entreprise";
 
 const ACTES_SIGNATURE: ReadonlySet<string> = new Set([
   "signature_contrat",
   "avenant",
   "avenant_page",
+  "avenant_appel",
 ]);
 /** Actes d'ARGENT : leur nom est inscrit au journal même quand ils sont permis (dossier d'essai). */
 const ACTES_ARGENT: ReadonlySet<string> = new Set([
@@ -244,10 +249,10 @@ export async function acteInterditEnEmprunt(
   return true;
 }
 
-/** Les trois actes de signature : cas particulier de `acteInterditEnEmprunt` (message propre). */
+/** Les actes de signature : cas particulier de `acteInterditEnEmprunt` (message propre). */
 export async function signatureInterditeEnEmprunt(
   apporteurId: string,
-  acte: "signature_contrat" | "avenant" | "avenant_page",
+  acte: "signature_contrat" | "avenant" | "avenant_page" | "avenant_appel",
 ): Promise<boolean> {
   return acteInterditEnEmprunt(apporteurId, acte);
 }

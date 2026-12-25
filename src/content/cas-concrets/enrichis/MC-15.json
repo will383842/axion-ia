@@ -1,0 +1,111 @@
+{
+  "id": "MC-15",
+  "requete_principale": "coordonner les prestataires d'un événement",
+  "titre_question": "L'IA peut-elle coordonner les prestataires d'un événement ?",
+  "meta_description": "Coordonner les prestataires d'un événement avec l'IA : horaires, accès, confirmations et rappels au planning. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à coordonner les prestataires d'un événement : planning partagé, envoi à chacun de ses horaires et accès, rappels et report des réponses. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous tranchez et validez.",
+  "definition": "Coordonner les prestataires d'un événement consiste à donner à chaque intervenant ses horaires, ses accès et ses contacts, puis à vérifier qu'il les a confirmés avant le jour J.",
+  "intertitres": {
+    "gain": "Savoir qui n'a pas encore confirmé",
+    "demonstration": "Quatre prestataires, un créneau à trancher",
+    "situation": "Le plan d'accès jamais reçu",
+    "moyen": "Du planning aux messages de confirmation",
+    "conditions": "Quand le planning ne suffit pas",
+    "validation": "Qui tranche les conflits d'horaires ?",
+    "questions": "Vos questions sur le planning partagé"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA prépare la fiche de chaque prestataire, envoie messages et rappels convenus, reporte les réponses et signale les horaires qui se chevauchent.",
+  "demonstration": {
+    "entree": [
+      "Lundi 7 septembre 2026. Mariage le samedi 12, salle ouverte à partir de 9 h.",
+      "Fleuriste à 9 h 30, sonorisation à 14 h, traiteur à 16 h, photographe à 15 h.",
+      "Réponses : fleuriste et photographe confirment ; traiteur demande 15 h.",
+      "Sonorisation : aucune réponse. Un seul véhicule peut décharger à la fois."
+    ],
+    "traitement": [
+      "Sans réponse : rappel envoyé selon la règle convenue.",
+      "Heure demandée déjà prise : signalée, jamais modifiée seule."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : confirmations des prestataires d'un mariage le 12 septembre",
+      "colonnes": ["Prestataire", "Arrivée", "Réponse", "Suite"],
+      "lignes": [
+        ["Fleuriste", "9 h 30", "Confirmé", "Rien à faire"],
+        ["Sonorisation", "14 h", "Aucune", "Rappel envoyé"],
+        ["Photographe", "15 h", "Confirmé", "Rien à faire"],
+        ["Traiteur", "16 h", "Demande 15 h", "À trancher"]
+      ]
+    },
+    "lecture": "Deux prestataires ont confirmé, la sonorisation a reçu un rappel et le traiteur demande l'heure du photographe. L'organisatrice tranche avant de valider le planning du samedi."
+  },
+  "prerequis": [
+    "Une fiche par prestataire avec contact et mode de réponse.",
+    "Les horaires, accès et contraintes du lieu écrits à l'avance.",
+    "Des règles convenues pour les messages et les rappels automatiques."
+  ],
+  "limites": [
+    "Un prestataire qui ne lit pas ses messages doit toujours être appelé par l'organisatrice.",
+    "Une contrainte du lieu jamais saisie, comme un accès fermé, ne sera pas signalée.",
+    "Une confirmation indique que le message a été accepté, pas que la personne arrivera à l'heure."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un prestataire doit-il installer une application ?",
+      "reponse": "Non, un prestataire peut recevoir un lien ou un message et répondre depuis son téléphone, sans rien installer. Le mode retenu se choisit avec chaque intervenant. Pour celui qui préfère la voix, l'organisatrice appelle puis note elle-même la réponse dans le planning."
+    },
+    {
+      "question": "Chaque intervenant voit-il les tarifs des autres ?",
+      "reponse": "Non, chaque intervenant reçoit seulement ce qui le concerne : son horaire, son accès, ses contacts et ses besoins techniques. Les tarifs n'ont pas à figurer dans le planning partagé. Vérifiez la fiche d'un prestataire avant le premier envoi pour contrôler ce qu'elle montre."
+    },
+    {
+      "question": "Les rappels partent-ils sans que je les relise ?",
+      "reponse": "Les rappels convenus peuvent partir seuls, avec un texte et un moment que vous avez approuvés au départ. Tout message qui sort de cette règle, comme un changement d'horaire discuté, reste à relire. Vous pouvez aussi suspendre les envois d'un événement."
+    },
+    {
+      "question": "Que faire d'un changement d'horaire le jour même ?",
+      "reponse": "Un changement d'horaire le jour même se saisit une fois dans le planning, après votre décision. Les personnes concernées reçoivent le nouveau créneau et sont invitées à confirmer. Si l'une ne répond pas rapidement, appelez-la : un message envoyé n'est pas un message lu."
+    },
+    {
+      "question": "Peut-on réutiliser le planning d'un événement précédent ?",
+      "reponse": "Oui, le planning d'un événement précédent peut servir de trame pour un nouveau mariage ou séminaire. Les étapes habituelles sont reprises, puis les dates, le lieu et les intervenants sont remplacés. Relisez les accès et les contacts, qui changent souvent d'une fois à l'autre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Réponses fictives de quatre prestataires ; celle du traiteur, à trancher, est mise en couleur.",
+    "legende": "Données fictives : un horaire attend votre décision.",
+    "lignes": [
+      ["Fleuriste", "Confirmé"],
+      ["Sonorisation", "Rappel envoyé"],
+      ["Photographe", "Confirmé"],
+      ["Traiteur", "À trancher"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un planning d'événement partagé avec chaque prestataire",
+    "resume_court": "Chaque prestataire reçoit ses horaires et ses accès, et vous voyez d'un coup d'œil qui n'a pas encore confirmé.",
+    "ce_que_ca_change": "Vous repérez avant le jour J les réponses manquantes et les horaires en conflit. Vous pouvez appeler le prestataire concerné ou revoir un créneau sans attendre la veille.",
+    "ligne_des_comptes": "Frais imprévus et prestations vendues",
+    "situation_depart": "Pour un mariage, l'organisatrice jongle entre traiteur, sonorisation, fleuriste et lieu. Les horaires sont dans des e-mails et messages séparés. La veille, un prestataire réclame le plan d'accès et un autre annonce qu'il arrivera plus tôt.",
+    "moyen": "Un planning est ouvert pour chaque événement, avec horaires, accès, contacts et besoins techniques. Chaque intervenant reçoit sa partie. Confirmations et rappels partent selon la règle choisie. Les réponses s'inscrivent dans le planning, avec les conflits signalés.",
+    "etapes": [
+      "L'organisatrice décrit l'événement et les intervenants",
+      "Axion-IA.com met en place planning et rappels",
+      "Chaque prestataire confirme ce qui le concerne",
+      "L'organisatrice tranche, puis valide le planning"
+    ],
+    "validation_humaine": "L'organisatrice valide le planning final et tranche les conflits entre prestataires.",
+    "formation_associee": "Votre équipe apprend à tenir le planning partagé d'un événement."
+  },
+  "a_verifier_droit": null
+}

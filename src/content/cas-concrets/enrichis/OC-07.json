@@ -1,0 +1,110 @@
+{
+  "id": "OC-07",
+  "requete_principale": "tâches après une réunion d'équipe",
+  "titre_question": "Comment noter les tâches après une réunion d'équipe avec l'IA ?",
+  "meta_description": "Noter les tâches après une réunion d'équipe avec l'IA : de vos notes aux décisions, responsables et dates, relus avant envoi. Exemple fictif.",
+  "reponse_directe": "L'IA peut tirer les tâches après une réunion d'équipe à partir de vos notes écrites : décisions, personnes responsables, dates et rappels avant l'échéance. Axion-IA.com met en place ce suivi ; l'organisateur relit lui-même les décisions et les tâches avant tout envoi.",
+  "definition": "Les tâches après une réunion d'équipe sont les actions décidées ensemble, chacune confiée à une personne avec une date, pour que la décision soit suivie d'effet.",
+  "intertitres": {
+    "gain": "Repartir avec un nom et une date",
+    "demonstration": "Quatre décisions, une ligne à compléter",
+    "situation": "Qui devait appeler le fournisseur ?",
+    "moyen": "Des notes à la liste envoyée",
+    "conditions": "Les notes trop courtes trompent",
+    "validation": "Qui relit la liste des tâches ?",
+    "questions": "Vos questions sur le suivi des décisions"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA repère les décisions dans vos notes, propose tâches, responsables et dates, signale les manques et prépare les rappels.",
+  "demonstration": {
+    "entree": [
+      "Réunion d'équipe du lundi 14 septembre. Notes écrites par Nadia, organisatrice.",
+      "« Marc appelle le fournisseur d'emballages pour le 18. Léa met à jour l'affichage du stock pour le 21. »",
+      "« Hugo prépare le planning de l'inventaire pour le 25. Commander des étiquettes : à voir. »"
+    ],
+    "traitement": [
+      "Une décision devient une tâche avec un nom et une date.",
+      "Ce qui manque est signalé « À compléter ».",
+      "Rien ne part avant la relecture de l'organisateur ; un rappel suit la veille de l'échéance."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : tâches tirées des notes du 14 septembre",
+      "colonnes": ["Tâche", "Responsable", "Échéance", "État"],
+      "lignes": [
+        ["Appeler le fournisseur", "Marc", "18 septembre", "À relire"],
+        ["Mettre à jour l'affichage", "Léa", "21 septembre", "À relire"],
+        ["Planning d'inventaire", "Hugo", "25 septembre", "À relire"],
+        ["Commander des étiquettes", "Non indiqué", "Non indiquée", "À compléter"]
+      ]
+    },
+    "lecture": "Trois tâches sont prêtes pour la relecture. La commande d'étiquettes n'a ni nom ni date : Nadia les ajoute elle-même avant d'envoyer la liste à l'équipe."
+  },
+  "prerequis": [
+    "Des notes écrites ou un résumé dicté après la réunion.",
+    "Une liste à jour des personnes de l'équipe et leurs adresses.",
+    "Un organisateur désigné pour relire avant chaque envoi."
+  ],
+  "limites": [
+    "Une décision qui ne figure ni dans les notes ni dans le résumé dicté n'apparaîtra dans aucune tâche.",
+    "Des formules comme « on s'en occupe » ne désignent personne : la ligne reste à compléter à la main.",
+    "Un rappel ne fait pas le travail : un dossier bloqué demande encore une discussion entre les personnes concernées."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment préparer des notes que l'IA peut bien lire ?",
+      "reponse": "Des notes faciles à lire par l'IA tiennent en une ligne par décision, avec le verbe d'action, le prénom et la date quand ils sont connus. Inutile de rédiger des phrases complètes. Si vous préférez, dictez un court résumé juste après la réunion, tant que les échanges sont frais."
+    },
+    {
+      "question": "Faut-il un compte rendu complet pour suivre les décisions ?",
+      "reponse": "Un compte rendu complet n'est pas nécessaire pour suivre les décisions : une liste de tâches avec responsables et dates suffit souvent à une réunion d'équipe ordinaire. Vous pouvez ajouter deux phrases de contexte sous une décision délicate, pour que la personne absente comprenne le choix retenu."
+    },
+    {
+      "question": "Quand les rappels des tâches partent-ils ?",
+      "reponse": "Les rappels des tâches partent avant l'échéance, au moment que vous réglez, par exemple la veille ou quelques jours plus tôt. Ils s'adressent à la personne chargée de l'action. Une tâche marquée comme faite n'est plus rappelée, et une date déplacée déplace aussi son rappel."
+    },
+    {
+      "question": "Que faire d'une décision sans responsable désigné ?",
+      "reponse": "Une décision sans responsable reste dans la liste avec la mention « À compléter ». L'organisateur choisit un nom avant l'envoi, ou la reporte à la réunion suivante. Évitez d'attribuer une tâche à toute l'équipe : chacun risque de penser qu'un collègue s'en charge."
+    },
+    {
+      "question": "La liste convient-elle aux personnes absentes de la réunion ?",
+      "reponse": "Oui, la liste convient aux personnes absentes de la réunion, car elle montre ce qui a été décidé, qui agit et pour quand. Elle ne restitue pas les discussions. Si une absence concerne le responsable d'une tâche, prévenez-le directement avant de lui confirmer l'échéance."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois tâches fictives sur quatre ; la commande d'étiquettes, à compléter, est mise en couleur.",
+    "legende": "Données fictives : une décision attend encore un nom et une date.",
+    "lignes": [
+      ["Fournisseur", "À relire"],
+      ["Affichage", "À relire"],
+      ["Étiquettes", "À compléter"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos notes de réunion changées en tâches datées, relues puis envoyées",
+    "resume_court": "Des notes ou un résumé dicté après la réunion donnent une liste de tâches avec noms et dates, relue avant envoi.",
+    "ce_que_ca_change": "Chaque décision retenue porte un nom et une date. L'équipe retrouve ce qu'elle doit faire sans reconstituer la réunion de mémoire.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "La réunion se termine et chacun repart avec sa mémoire. Le compte rendu attend trois jours. Deux semaines plus tard, quelqu'un demande qui devait appeler le fournisseur d'emballages, et personne ne sait répondre. La commande n'a pas été relancée.",
+    "moyen": "Vos notes, ou le résumé dicté par l'organisateur après la réunion, sont analysés. Les décisions deviennent des tâches avec responsable et échéance. Après la relecture de l'organisateur, chacun reçoit les siennes, puis un rappel avant la date.",
+    "etapes": [
+      "L'organisateur note ou dicte les décisions",
+      "Les tâches et les rappels sont préparés",
+      "L'organisateur relit, complète et envoie",
+      "Chacun suit ses tâches et ses dates"
+    ],
+    "validation_humaine": "L'organisateur relit les décisions et les tâches avant tout envoi à l'équipe.",
+    "formation_associee": "Votre équipe apprend à noter une décision pour qu'elle soit suivie."
+  },
+  "a_verifier_droit": null
+}

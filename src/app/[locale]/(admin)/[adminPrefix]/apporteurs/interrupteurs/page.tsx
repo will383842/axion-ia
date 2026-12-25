@@ -7,12 +7,26 @@ import { AdminBadge, AdminCard, AdminPageHeader, AdminPageShell } from "@/compon
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { dateFr } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { lireInterrupteursConsole } from "@/features/apporteurs-reseau/console/interrupteurs-lecture";
-import { MESSAGE_RISQUE } from "@/features/apporteurs-reseau/console/interrupteurs-registre";
+import {
+  CLE_LISTE_FORCAGE,
+  MENTION_NON_BRANCHE,
+  MESSAGE_RISQUE,
+} from "@/features/apporteurs-reseau/console/interrupteurs-registre";
 import { basculerInterrupteurEquipeAction } from "@/server/actions/apporteurs/interrupteurs";
 import { gardePage } from "@/server/auth/garde-page";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
+
+/** Le nom technique (clé ou variable) reste disponible, replié. */
+function DetailTechnique({ nom }: { nom: string }) {
+  return (
+    <details className="text-[length:var(--text-admin-sm)]">
+      <summary className="cursor-pointer">Détail technique</summary>
+      <code>{nom}</code>
+    </details>
+  );
+}
 
 export default async function InterrupteursApporteursPage({
   params,
@@ -44,40 +58,82 @@ export default async function InterrupteursApporteursPage({
         </p>
       ) : null}
 
-      <AdminCard as="section">
-        <h2 className="mb-[var(--space-admin-3)] font-semibold">Interrupteurs modifiables ici</h2>
-        <p className="mb-[var(--space-admin-3)]">
-          Chaque changement demande une confirmation et s&apos;inscrit au journal d&apos;activité
-          (qui, quand, ancien et nouvel état).
-        </p>
-        <ul className="flex flex-col gap-[var(--space-admin-4)]">
-          {vue.equipe.map((i) => (
-            <li key={i.cle} className="flex flex-col gap-1" data-cle={i.cle}>
-              <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
-                <strong>{i.libelle}</strong>
-                <AdminBadge tone={i.actif ? "success" : "neutral"} dot>
-                  {i.actif ? "Allumé" : "Éteint"}
-                </AdminBadge>
-                {i.risque ? (
-                  <AdminBadge tone="warning">
-                    {i.risque === "argent" ? "Touche à l'argent" : "Fait partir des envois"}
+      {vue.groupes.map((g) => (
+        <AdminCard as="section" key={g.id}>
+          <h2 className="mb-[var(--space-admin-3)] font-semibold" data-theme={g.id}>
+            {g.titre}
+          </h2>
+          <ul className="flex flex-col gap-[var(--space-admin-4)]">
+            {g.lignes.map((i) => (
+              <li key={i.cle} className="flex flex-col gap-1" data-cle={i.cle}>
+                <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
+                  <strong>{i.libelle}</strong>
+                  <AdminBadge tone={i.actif ? "success" : "neutral"} dot>
+                    {i.actif ? "Allumé" : "Éteint"}
                   </AdminBadge>
+                  {i.nonBranche ? (
+                    <AdminBadge tone="warning">{MENTION_NON_BRANCHE}</AdminBadge>
+                  ) : null}
+                  {i.risque ? (
+                    <AdminBadge tone="warning">
+                      {i.risque === "argent" ? "Touche à l'argent" : "Fait partir des envois"}
+                    </AdminBadge>
+                  ) : null}
+                  {i.actif && i.depuis ? <span>depuis le {dateFr(i.depuis)}</span> : null}
+                </div>
+                <span>
+                  {i.actif ? "Allumé" : "Éteint"} : {i.actif ? i.effet : i.effetEteint}.
+                </span>
+                {i.nonBranche ? (
+                  <span>Rien ne le lit encore : l&apos;allumer ne change rien.</span>
                 ) : null}
-                {i.actif && i.depuis ? <span>depuis le {dateFr(i.depuis)}</span> : null}
+                {i.risque ? <span>{MESSAGE_RISQUE[i.risque]}</span> : null}
+                <DetailTechnique nom={i.cle} />
+                <BasculeInterrupteurEquipe
+                  cle={i.cle}
+                  libelle={i.libelle}
+                  actif={i.actif}
+                  risque={i.risque}
+                  desactive={!peutPiloter}
+                  action={basculerInterrupteurEquipeAction}
+                />
+              </li>
+            ))}
+          </ul>
+        </AdminCard>
+      ))}
+
+      <AdminCard as="section">
+        <h2 className="mb-[var(--space-admin-3)] font-semibold">Sous-réglages (lecture seule)</h2>
+        <p className="mb-[var(--space-admin-3)]">
+          Posés par la commande du pilote. Ils ne comptent que si l&apos;interrupteur parent est
+          allumé.
+        </p>
+        <ul className="flex flex-col gap-[var(--space-admin-3)]">
+          {vue.sousReglages.map((r) => (
+            <li key={r.cle} className="flex flex-col gap-1" data-reglage={r.cle}>
+              <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
+                <strong>{r.libelle}</strong>
+                <AdminBadge tone={r.actif ? "success" : "neutral"} dot>
+                  {r.actif ? "Allumé" : "Éteint"}
+                </AdminBadge>
+                {!r.parentActif ? <AdminBadge tone="neutral">Parent éteint</AdminBadge> : null}
               </div>
-              <span>Ce que ça change : {i.effet}.</span>
-              {i.risque ? <span>{MESSAGE_RISQUE[i.risque]}</span> : null}
-              <code>{i.cle}</code>
-              <BasculeInterrupteurEquipe
-                cle={i.cle}
-                libelle={i.libelle}
-                actif={i.actif}
-                risque={i.risque}
-                desactive={!peutPiloter}
-                action={basculerInterrupteurEquipeAction}
-              />
+              <span>Parent : {r.parentLibelle}.</span>
+              <DetailTechnique nom={r.cle} />
             </li>
           ))}
+          <li className="flex flex-col gap-1" data-reglage={CLE_LISTE_FORCAGE}>
+            <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
+              <strong>Comptes autorisés à forcer une mise en ligne</strong>
+              <AdminBadge tone={vue.nbAutorisesForcage > 0 ? "warning" : "neutral"}>
+                {vue.nbAutorisesForcage === 0
+                  ? "Personne"
+                  : `${vue.nbAutorisesForcage} compte${vue.nbAutorisesForcage > 1 ? "s" : ""}`}
+              </AdminBadge>
+            </div>
+            <DetailTechnique nom={CLE_LISTE_FORCAGE} />
+          </li>
         </ul>
       </AdminCard>
 
@@ -96,6 +152,9 @@ export default async function InterrupteursApporteursPage({
                 <AdminBadge tone={v.actif ? "success" : "neutral"} dot>
                   {v.actif ? "Allumé" : "Éteint"}
                 </AdminBadge>
+                {v.nonBranche ? (
+                  <AdminBadge tone="warning">{MENTION_NON_BRANCHE}</AdminBadge>
+                ) : null}
                 {v.risque ? (
                   <AdminBadge tone="warning">
                     {v.risque === "argent" ? "Touche à l'argent" : "Fait partir des envois"}
@@ -103,7 +162,7 @@ export default async function InterrupteursApporteursPage({
                 ) : null}
               </div>
               <span>Ce que ça change : {v.effet}</span>
-              <code>{v.nom}</code>
+              <DetailTechnique nom={v.nom} />
             </li>
           ))}
         </ul>

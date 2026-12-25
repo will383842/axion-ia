@@ -38,6 +38,8 @@ import {
   TEXTES_FORMATEUR,
   type GabaritFormateurIndependant,
 } from "@/lib/email/templates/formateur-independant-textes";
+import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
+import { NOMS_GABARITS_DORMANTS } from "@/lib/email/gabarits-dormants";
 
 export type CategorieEmail =
   "rendez-vous" | "formation" | "commerce" | "recrutement" | "rgpd" | "divers";
@@ -208,7 +210,8 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   },
   "contact-confirmed": {
     categorie: "rendez-vous",
-    quand: "Formulaire /contact envoyé, demande générale",
+    quand:
+      "Formulaire /contact envoyé, toute demande sauf audit, mise en place et devis (Journée IA, formation, presse, candidature…), et toute demande adressée à un membre de l'équipe",
     destinataire: "le demandeur",
     source: "features/unified-contact/traiter.ts",
   },
@@ -237,6 +240,18 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand: "La veille de la session — porte le lien de connexion en entier",
     destinataire: "le stagiaire",
     source: "server/qualiopi/notifications/notifications-service.ts",
+  },
+  "session-changement-stagiaire": {
+    categorie: "formation",
+    quand: "Session annulée, reportée ou modifiée : information du stagiaire, sur clic",
+    destinataire: "le stagiaire",
+    source: "server/actions/qualiopi/session-prevenir-inscrits.ts",
+  },
+  "session-changement-entreprise": {
+    categorie: "formation",
+    quand: "Session annulée, reportée ou modifiée : information de l'entreprise, sur clic",
+    destinataire: "l'entreprise",
+    source: "server/actions/qualiopi/session-prevenir-inscrits.ts",
   },
   "formateur-mission-proposee": {
     categorie: "formation",
@@ -706,7 +721,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "garde-collaborateur-rappel": {
     categorie: "recrutement",
     quand:
-      "Une heure avant la fin de l'offre, seulement si le collaborateur a coché le rappel — interrupteur equipe.garde_demandes éteint, rien ne part",
+      "Une heure avant l'heure limite, seulement si le collaborateur a coché le rappel — interrupteur equipe.garde_demandes éteint, rien ne part",
     destinataire: "le collaborateur concerné",
     // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
     source: "features/apporteurs-reseau/envois.ts",
@@ -714,7 +729,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "garde-collaborateur-reprise": {
     categorie: "recrutement",
     quand:
-      "Fin d'une offre non acceptée : Axion-IA.com s'en occupe, prise en charge de la règle commune de l'article 3.5, pas une pénalité — non émis par le passage actuel, rien ne part",
+      "Heure limite passée sans clic : Axion-IA.com s'en occupe, pas une pénalité — non émis par le passage actuel, rien ne part",
     destinataire: "le collaborateur concerné",
     // Le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (liste des gabarits) : même convention que ci-dessus.
     source: "features/apporteurs-reseau/envois.ts",
@@ -758,6 +773,83 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "le client",
     // Plus émis : dormant (seul son libellé de console reste, exempté dans `aucun-gabarit-orphelin.spec.ts`).
     source: null,
+  },
+  "demande-appel-offre": {
+    categorie: "recrutement",
+    quand:
+      "Une entreprise écrit et accepte d'être rappelée : offre jusqu'à l'heure limite (A1) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-rappel-offre": {
+    categorie: "recrutement",
+    quand:
+      "Rappel avant la fin de l'offre, si le collaborateur l'a demandé (A2) — émis seulement si l'interrupteur « E-mails de suivi des demandes d'appel » est allumé : éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-coordonnees": {
+    categorie: "recrutement",
+    quand:
+      "Le collaborateur a pris la demande : ses coordonnées sont dans son espace (A3) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-rappeler": {
+    categorie: "recrutement",
+    quand:
+      "Un essai sans réponse est noté : il peut rappeler jusqu'à l'heure limite (A5) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-delai-fini": {
+    categorie: "recrutement",
+    quand:
+      "Le délai est terminé : Axion-IA.com s'occupe de la demande (A6) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-reservee": {
+    categorie: "recrutement",
+    quand:
+      "L'appel est noté : l'entreprise est réservée (A7) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-reponse": {
+    categorie: "recrutement",
+    quand:
+      "L'entreprise a répondu au message (A8) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-attribuee": {
+    categorie: "recrutement",
+    quand:
+      "Axion-IA.com attribue l'entreprise au collaborateur (A9) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-question-declaration": {
+    categorie: "recrutement",
+    quand:
+      "Une question de l'équipe sur une déclaration d'appel (A10a), posée depuis la fiche de la demande — émis seulement si l'interrupteur « E-mails de suivi des demandes d'appel » est allumé : éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-decision-declaration": {
+    categorie: "recrutement",
+    quand:
+      "La décision de l'équipe sur une déclaration d'appel (A10b) — émis seulement si l'interrupteur « E-mails de suivi des demandes d'appel » est allumé : éteint, rien ne part",
+    destinataire: "le collaborateur concerné",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
+  },
+  "demande-appel-client-essai": {
+    categorie: "recrutement",
+    quand:
+      "Le collaborateur a essayé de joindre le client (C2) — émis seulement sous la règle « appel réel » : interrupteur éteint, rien ne part",
+    destinataire: "le client",
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "entreprise-demande-page-relance": {
     categorie: "commerce",
@@ -867,6 +959,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur qui a présenté l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-examen-appel-non-retenu": {
+    categorie: "recrutement",
+    quand:
+      "Un examen d'appel est clos « non retenu » dans la console (faits relus avant l'envoi, droit de contester par écrit) ; envoi éteint tant que equipe.console_appels n'est pas allumé",
+    destinataire: "l'apporteur dont la demande a fait l'objet de l'examen",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-proposition-ecartee": {
     categorie: "recrutement",
     quand:
@@ -947,6 +1046,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "À l'enregistrement de l'acceptation de l'avenant par la console (date d'effet), avec l'avenant, le contrat 2.8 et la preuve d'acceptation en pièces jointes",
     destinataire: "l'apporteur qui a accepté l'avenant",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-avenant-appel-enregistre": {
+    categorie: "recrutement",
+    quand:
+      "Après l'acceptation de l'avenant « option d'appel » depuis l'espace de l'apporteur, avec la copie de l'avenant dans le message",
+    destinataire: "l'apporteur qui a accepté l'avenant « option d'appel »",
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-virement-fait": {
@@ -1035,7 +1141,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "questionnaire-avant-audit": {
     categorie: "rendez-vous",
     quand:
-      "Quand Will clique « Envoyer » sur le questionnaire de pré-audit d'une rencontre (aperçu exact avant) — jamais automatique",
+      "Quand Will clique « Envoyer » sur le questionnaire de pré-audit d'une rencontre (aperçu exact avant) — jamais automatique. Joint, au choix de Will (cases à cocher), les fiches client du catalogue en PDF, sans apporteur, et l'affiche Journée IA",
     destinataire: "la personne à qui Will envoie le questionnaire",
     source: "features/questionnaire-preaudit/envoyer.ts",
   },
@@ -1086,6 +1192,14 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Un client envoie ses réponses au questionnaire de cadrage en ligne (lien secret du projet) — aucune réponse dans le message",
     destinataire: "interne",
+    source: "app/questionnaire/[id]/[jeton]/actions.ts",
+  },
+
+  "questionnaire-cadrage-recu": {
+    categorie: "rendez-vous",
+    quand:
+      "Un client envoie ses réponses au questionnaire de cadrage en ligne — accusé au seul contact désigné du questionnaire, une fois, sans aucune réponse recopiée",
+    destinataire: "le contact désigné du questionnaire",
     source: "app/questionnaire/[id]/[jeton]/actions.ts",
   },
 
@@ -1249,7 +1363,24 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   },
 };
 
-/** Les gabarits que rien n'envoie. Dérivé, jamais recopié. */
-export const DORMANTS: ReadonlyArray<EmailJobName> = (
+/** Tous les gabarits déclarés, triés. La seule source des décomptes de la console. */
+export const NOMS_GABARITS: readonly EmailJobName[] = (
   Object.keys(CATALOGUE) as EmailJobName[]
-).filter((n) => CATALOGUE[n].source === null);
+).sort();
+
+export type EtatGabarit = "actif" | "en-sommeil" | "en-attente-de-validation";
+
+/**
+ * Ce gabarit part-il ? `texteValide` vaut `null` quand le gabarit n'a pas de texte à valider.
+ * « En sommeil » l'emporte : un gabarit que rien n'émet ne part pas, validé ou non.
+ */
+export function etatGabarit(nom: EmailJobName, texteValide: boolean | null): EtatGabarit {
+  const dormant = CATALOGUE[nom].source === null || NOMS_GABARITS_DORMANTS.includes(nom);
+  if (dormant || gabaritEnSommeil(nom)) return "en-sommeil";
+  return texteValide === false ? "en-attente-de-validation" : "actif";
+}
+
+/** Les gabarits que rien n'envoie. Dérivé, jamais recopié. */
+export const DORMANTS: ReadonlyArray<EmailJobName> = NOMS_GABARITS.filter(
+  (n) => etatGabarit(n, null) === "en-sommeil",
+);

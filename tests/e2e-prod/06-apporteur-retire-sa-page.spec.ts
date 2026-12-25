@@ -22,7 +22,7 @@ test("page en ligne : l'espace propose le retrait et le QR code", async ({ page 
   await expect(page.getByRole("link", { name: "Non, garder ma page" })).toBeVisible();
 });
 
-test("retrait confirmé : 404 en moins d'une minute, absente des plans et du llms", async ({
+test("retrait confirmé : renvoi 307 en moins d'une minute, absente des plans et du llms", async ({
   page,
   request,
 }) => {
@@ -43,10 +43,11 @@ test("retrait confirmé : 404 en moins d'une minute, absente des plans et du llm
   await page.getByRole("button", { name: /Oui, retirer ma (page|demande)/ }).click();
   await expect(page.getByText("Votre page web est retirée.")).toBeVisible();
 
-  // Attendu après #3411 : 404 (et plus 308 vers /fr/equipe).
+  // Décision du 22/12 : une adresse qui a été en ligne garde un renvoi direct (307) vers le formulaire d'Axion-IA.com.
   await expect(async () => {
     const r = await request.get(`/fr/equipe/${d.slug}`, { maxRedirects: 0 });
-    expect(r.status(), "308 = correctif B3 (#3411) pas en ligne").toBe(404);
+    expect(r.status(), "renvoi 307 attendu").toBe(307);
+    expect(r.headers()["location"] ?? "").toMatch(/\/fr\/contact\?depuis=relais-equipe/);
   }).toPass({ timeout: 60_000, intervals: [10_000] });
   await expect(async () => {
     const xml = await (await request.get("/sitemap/pages.xml")).text();

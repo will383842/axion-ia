@@ -13,6 +13,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Link2, ShieldCheck, Sparkles } from "lucide-react";
 import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { Cta } from "@/components/marketing/Cta";
@@ -48,6 +49,11 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("visibilite-entreprise", locale)) {
+    const { metaVisibilite2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("visibilite-entreprise", await metaVisibilite2027());
+  }
   const isFr = locale === "fr";
   const title = isFr
     ? "Votre entreprise présentée sur Axion-IA.com · Axion-IA.com"
@@ -65,6 +71,11 @@ export default async function VisibiliteClient({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("visibilite-entreprise", locale)) {
+    const { CorpsVisibilite2027 } = await import("./_v2027/Corps");
+    return <CorpsVisibilite2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

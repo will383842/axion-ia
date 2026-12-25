@@ -33,7 +33,7 @@ const BOUTON =
   "bg-terracotta inline-flex min-h-12 w-full items-center justify-center rounded-lg px-5 text-base font-semibold text-white hover:opacity-90 sm:w-auto";
 const CHOIX =
   "border-border text-mocha peer-checked:bg-terracotta peer-checked:border-terracotta peer-focus-visible:ring-terracotta flex min-h-12 items-center justify-center rounded-lg border px-3 text-center text-sm font-medium peer-checked:text-white peer-focus-visible:ring-2";
-const CHAMP = "border-border text-mocha w-full rounded-lg border p-3 text-sm";
+const CHAMP = "border-border text-mocha w-full rounded-lg border p-3 text-sm efb-t efb-champ";
 
 export function EvaluationFinaleFormateur({
   sessionId,
@@ -55,38 +55,38 @@ export function EvaluationFinaleFormateur({
     <section
       id="evaluation-finale"
       aria-labelledby="evaluation-finale-titre"
-      className="border-border scroll-mt-24 space-y-4 rounded-lg border p-4 sm:p-5"
+      className="border-border efb-carte scroll-mt-24 space-y-4 rounded-lg border p-4 sm:p-5"
     >
-      <h2 id="evaluation-finale-titre" className="text-espresso font-serif text-xl">
+      <h2 id="evaluation-finale-titre" className="text-mocha font-serif text-xl">
         Évaluation finale{" "}
         <span className="text-fg-muted text-base font-normal">
           ({evalues} sur {vue.stagiaires.length})
         </span>
       </h2>
-      <p className="text-mocha text-sm">
+      <p className="text-mocha efb-t text-sm">
         Pour chaque objectif : une note et votre observation. La grille d&apos;évaluation est
         produite à partir de ce que vous saisissez.
       </p>
       {message !== undefined ? (
         <p
           role="status"
-          className={`rounded-md px-3 py-2 text-sm font-medium ${message.ok ? "bg-sand text-mocha" : "border-terracotta text-mocha border"}`}
+          className={`efb-t rounded-md px-3 py-2 text-sm font-medium ${message.ok ? "bg-sand text-mocha" : "border-terracotta text-mocha border"}`}
         >
           {message.texte}
         </p>
       ) : null}
 
       {vue.stagiaires.length === 0 ? (
-        <p className="text-fg-muted text-sm">Aucun stagiaire à évaluer.</p>
+        <p className="text-fg-muted efb-t text-sm">Aucun stagiaire à évaluer.</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="efb-liste space-y-3">
           {vue.stagiaires.map((s) => (
-            <li key={s.enrollmentId} className="border-border rounded-lg border p-3">
+            <li key={s.enrollmentId} className="border-border efb-carte rounded-lg border p-3">
               <p className="text-mocha font-medium">
                 {s.prenom} {s.nom}
               </p>
               {s.finale !== null ? (
-                <p className="text-fg-muted mt-1 text-sm">
+                <p className="text-fg-muted efb-t mt-1 text-sm">
                   ✓ Évalué : {NIVEAU[s.finale.niveauGlobal] ?? s.finale.niveauGlobal} ·{" "}
                   {s.finale.reussite ? "réussite" : "non validé"}
                 </p>
@@ -96,7 +96,7 @@ export function EvaluationFinaleFormateur({
                   <input type="hidden" name="enrollmentId" value={s.enrollmentId} />
                   {vue.objectifs.map((objectif, k) => (
                     <fieldset key={objectif} className="space-y-1.5">
-                      <legend className="text-mocha text-sm font-medium">{objectif}</legend>
+                      <legend className="text-mocha efb-t text-sm font-medium">{objectif}</legend>
                       <div className="grid grid-cols-3 gap-2">
                         {NOTES.map((n) => (
                           <label key={n.valeur} className="cursor-pointer">
@@ -112,7 +112,7 @@ export function EvaluationFinaleFormateur({
                         ))}
                       </div>
                       <label
-                        className="text-fg-muted block text-xs"
+                        className="text-fg-muted efb-tp block text-xs"
                         htmlFor={`obs-${s.enrollmentId}-${k}`}
                       >
                         Votre observation (obligatoire)
@@ -124,13 +124,13 @@ export function EvaluationFinaleFormateur({
                         minLength={OBSERVATION_MIN}
                         maxLength={OBSERVATION_MAX}
                         rows={2}
-                        className={CHAMP}
+                        className={`efb-zone ${CHAMP}`}
                       />
                     </fieldset>
                   ))}
                   <div className="space-y-1.5">
                     <label
-                      className="text-fg-muted block text-xs"
+                      className="text-fg-muted efb-tp block text-xs"
                       htmlFor={`rec-${s.enrollmentId}`}
                     >
                       Recommandations (facultatif)
@@ -140,10 +140,10 @@ export function EvaluationFinaleFormateur({
                       name="recommandations"
                       maxLength={RECOMMANDATIONS_MAX}
                       rows={2}
-                      className={CHAMP}
+                      className={`efb-zone ${CHAMP}`}
                     />
                   </div>
-                  <button type="submit" className={BOUTON}>
+                  <button type="submit" className={`efb-envoi ${BOUTON}`}>
                     Enregistrer l&apos;évaluation
                   </button>
                 </form>

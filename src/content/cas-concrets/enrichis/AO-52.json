@@ -1,0 +1,109 @@
+{
+  "id": "AO-52",
+  "requete_principale": "pièces d'un marché gagné",
+  "titre_question": "Comment réunir les pièces d'un marché gagné avec l'IA ?",
+  "meta_description": "Réunir les pièces d'un marché gagné avec l'IA : demandes de l'acheteur, date reçue, responsable, suppléant et état. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à réunir les pièces d'un marché gagné en relevant la demande de l'acheteur, sa date écrite, le responsable et l'état. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez et envoyez les pièces.",
+  "definition": "Réunir les pièces d'un marché gagné consiste à rassembler les documents que l'acheteur demande à l'entreprise retenue, avant la date écrite dans son message.",
+  "intertitres": {
+    "gain": "Le message lu même pendant une absence",
+    "demonstration": "Trois pièces et un relais",
+    "situation": "Un courriel que personne n'a vu",
+    "moyen": "De la demande à la liste",
+    "conditions": "Les angles morts du suivi",
+    "validation": "Qui envoie les pièces à l'acheteur ?",
+    "questions": "Vos questions après une offre retenue"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit le message de l'acheteur, liste les pièces demandées, recopie la date écrite et signale au suppléant l'absence du responsable.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre 2026 : sur l'adresse partagée, l'acheteur écrit à Hugo que votre offre est retenue.",
+      "Pièces demandées avant le 21 septembre : attestation d'assurance, relevé d'identité bancaire, planning de démarrage.",
+      "Hugo est en congé ; sa suppléante est Sarah.",
+      "Dans le dossier : le relevé d'identité bancaire. Le planning est à rédiger."
+    ],
+    "traitement": [
+      "La date est celle écrite par l'acheteur, jamais calculée.",
+      "Responsable absent : la liste passe au suppléant."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : pièces demandées après une offre retenue",
+      "colonnes": ["Pièce", "Date écrite", "Responsable", "État"],
+      "lignes": [
+        ["Attestation d'assurance", "21 septembre", "Sarah", "À demander"],
+        ["Relevé d'identité bancaire", "21 septembre", "Sarah", "Prêt à relire"],
+        ["Planning de démarrage", "21 septembre", "Sarah", "À rédiger"]
+      ]
+    },
+    "lecture": "Hugo est en congé : Sarah reprend les trois lignes. Le relevé attend sa relecture, l'attestation reste à demander et le planning à rédiger avant le 21 septembre."
+  },
+  "prerequis": [
+    "Une adresse partagée qui reçoit les messages des acheteurs.",
+    "Un suppléant nommé pour chaque responsable de réponse.",
+    "Un dossier unique pour les documents souvent demandés."
+  ],
+  "limites": [
+    "Un message arrivé seulement dans une boîte personnelle fermée ne peut pas être lu par le suivi.",
+    "Une pièce jointe scannée peut donner une date mal lue : comparez-la avec le document d'origine.",
+    "La liste signale une pièce présente dans le dossier, sans juger si l'acheteur l'acceptera."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment le suppléant apprend-il qu'il doit prendre la main ?",
+      "reponse": "Le suppléant apprend qu'il doit prendre la main par une alerte, dès que le responsable est noté absent. Cette alerte contient le message de l'acheteur, la date écrite et la liste des pièces. Il faut pour cela que les absences soient tenues à jour dans le planning partagé."
+    },
+    {
+      "question": "D'où vient la date affichée en face de chaque pièce ?",
+      "reponse": "La date affichée en face de chaque pièce vient du message reçu de l'acheteur, recopiée telle qu'il l'a écrite. L'outil n'en calcule aucune. Quand le message ne contient pas de date lisible, la case reste vide et la personne chargée pose la question à l'acheteur."
+    },
+    {
+      "question": "Que faire si l'acheteur ajoute une pièce ensuite ?",
+      "reponse": "Une pièce ajoutée ensuite par l'acheteur devient une nouvelle ligne, avec la date indiquée dans son second message. Les lignes déjà envoyées gardent leur état. La personne chargée relit les deux messages côte à côte, au cas où une demande précédente aurait été précisée ou remplacée."
+    },
+    {
+      "question": "Le suivi envoie-t-il les documents tout seul ?",
+      "reponse": "Le suivi n'envoie aucun document à l'acheteur de lui-même. Il rassemble la liste, indique ce qui est dans le dossier et ce qui manque. Une personne ouvre chaque fichier, vérifie que c'est le bon, puis l'envoie par le canal demandé et note la ligne comme envoyée."
+    },
+    {
+      "question": "Peut-on préparer les pièces courantes avant de répondre ?",
+      "reponse": "Les pièces courantes peuvent être réunies dans un dossier avant même de répondre à un appel d'offres. Au moment où votre offre est retenue, la liste montre celles qui sont déjà là. Ouvrez-les tout de même, car un document ancien peut ne plus convenir à cette demande."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois pièces fictives d'un marché gagné ; l'attestation d'assurance, encore à demander, est en couleur.",
+    "legende": "Données fictives : la suppléante reprend la liste.",
+    "lignes": [
+      ["Attestation", "À demander"],
+      ["RIB", "Prêt à relire"],
+      ["Planning", "À rédiger"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pièces demandées par l'acheteur suivies dès que votre offre est retenue",
+    "resume_court": "Pièces demandées, date écrite par l'acheteur, responsable et état tiennent sur une seule liste.",
+    "ce_que_ca_change": "Vous voyez quelles pièces manquent, qui s'en charge et la date écrite par l'acheteur, même quand la personne qui a reçu son message est absente et que son suppléant doit prendre la suite.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Bonne nouvelle : votre offre est retenue. L'acheteur demande trois documents à lui transmettre avant une date précise. Son message arrive chez Hugo, parti en congé. Au bureau, personne ne sait que ce message est là, ni quelles pièces réunir.",
+    "moyen": "Le message de l'acheteur est lu sur une adresse partagée. Les pièces demandées deviennent une liste avec la date écrite, un responsable et un état. Si le responsable est absent, son suppléant est alerté et reprend la suite.",
+    "etapes": [
+      "Vous désignez responsables et suppléants",
+      "La lecture des messages est réglée avec vous",
+      "La liste se remplit à la réception",
+      "Vous relisez et envoyez les pièces"
+    ],
+    "validation_humaine": "La personne chargée relit chaque pièce et l'envoie elle-même.",
+    "formation_associee": "Votre équipe apprend à passer le relais sur une réponse retenue."
+  },
+  "a_verifier_droit": null
+}

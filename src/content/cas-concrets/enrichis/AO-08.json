@@ -1,0 +1,113 @@
+{
+  "id": "AO-08",
+  "requete_principale": "rétroplanning d'appel d'offres",
+  "titre_question": "Comment bâtir un rétroplanning d'appel d'offres avec l'IA ?",
+  "meta_description": "Bâtir un rétroplanning d'appel d'offres avec l'IA : tâches, personnes et rappels placés avant la date de dépôt. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut bâtir un rétroplanning d'appel d'offres en plaçant tâches, personnes et rappels avant la date limite de dépôt. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; le responsable l'ajuste puis lance lui-même la dernière vérification.",
+  "definition": "Un rétroplanning d'appel d'offres est un calendrier construit à l'envers, qui part de la date limite de dépôt pour fixer quand chaque pièce de la réponse doit être prête.",
+  "intertitres": {
+    "gain": "Relire le prix à tête reposée",
+    "demonstration": "Cinq échéances avant le vendredi midi",
+    "situation": "La course du mercredi soir",
+    "moyen": "De la date limite aux rappels",
+    "conditions": "Ce qui bouscule le calendrier",
+    "validation": "Qui ajuste les échéances ?",
+    "questions": "Vos questions sur la réponse à rebours"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA calcule les échéances à partir de vos repères, propose le calendrier, puis envoie à chacun les rappels de ses tâches.",
+  "demonstration": {
+    "entree": [
+      "Lundi 9 novembre ; limite : vendredi 27 novembre à midi.",
+      "Julie : pièces, essai et dépôt ; Nadia : mémoire ; Marc : prix.",
+      "Vous relisez le prix et vérifiez le dossier ; dépôt visé le 26.",
+      "Relecture deux jours avant le dépôt ; prix quatre jours avant la relecture.",
+      "Mémoire deux jours avant le prix ; pièces cinq jours avant le mémoire."
+    ],
+    "traitement": [
+      "Remonter depuis le 26, en jours de calendrier.",
+      "Chaque échéance nomme qui s'en charge."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : calendrier à rebours d'une réponse en novembre",
+      "colonnes": ["Échéance", "Tâche", "Personne", "État"],
+      "lignes": [
+        ["13 novembre", "Pièces et essai du dépôt", "Julie", "À faire"],
+        ["18 novembre", "Mémoire technique", "Nadia", "À faire"],
+        ["20 novembre", "Prix", "Marc", "À faire"],
+        ["24 novembre", "Relecture du prix", "Vous", "À faire"],
+        ["26 novembre", "Vérification et dépôt", "Vous et Julie", "À faire"]
+      ]
+    },
+    "lecture": "Le dépôt visé précède la limite d'un jour et vous relisez le prix le 24. Vous pouvez déplacer une échéance avant que les rappels ne partent."
+  },
+  "prerequis": [
+    "La date et l'heure limites lues dans le dossier de consultation.",
+    "Une personne désignée pour chaque partie de la réponse.",
+    "Vos repères de durée pour le prix, le mémoire et la relecture."
+  ],
+  "limites": [
+    "Un calendrier ne raccourcit pas le travail : une réponse décidée trop tard reste difficile à tenir.",
+    "Une date modifiée par l'acheteur n'est prise en compte que si quelqu'un la saisit dans le calendrier.",
+    "Un rappel reçu n'indique pas que la tâche avance : demandez à chacun de cocher son travail."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que se passe-t-il quand l'acheteur repousse la date limite ?",
+      "reponse": "Une date limite repoussée se saisit dans le calendrier, qui recalcule alors les échéances à partir de vos repères. Vous relisez la nouvelle version avant que les rappels ne reprennent. Vérifiez aussi les documents publiés avec le report : le contenu demandé peut avoir changé en même temps."
+    },
+    {
+      "question": "Les rappels automatiques vont-ils agacer l'équipe ?",
+      "reponse": "Les rappels restent supportables quand chacun ne reçoit que ceux de ses propres tâches, à un rythme réglé avec vous. Un message avant l'échéance et un autre le jour prévu suffisent souvent. Une tâche cochée comme terminée ne doit plus déclencher de relance, ce qui suppose de la cocher."
+    },
+    {
+      "question": "Pourquoi essayer la plateforme de dépôt si tôt ?",
+      "reponse": "Essayer la plateforme de dépôt tôt laisse le temps de régler un accès oublié, un mot de passe perdu ou un fichier trop lourd. Ces incidents prennent parfois plus de temps que prévu. L'essai se fait sans envoyer votre réponse ; notez qui l'a fait et ce qui reste à régler."
+    },
+    {
+      "question": "Comment placer les tâches quand il reste peu de jours ?",
+      "reponse": "Quand il reste peu de jours, commencez par les tâches qui dépendent d'une personne extérieure, puis réservez la relecture du prix. L'IA peut proposer un calendrier resserré et montrer les tâches qui se chevauchent. C'est à vous de juger s'il reste raisonnable de répondre à cette consultation."
+    },
+    {
+      "question": "Peut-on réutiliser le calendrier pour la réponse suivante ?",
+      "reponse": "Oui, le calendrier d'une réponse peut servir de modèle pour la suivante. Vous gardez les tâches et les repères de durée, puis changez la date limite et les personnes. Après chaque dépôt, notez ce qui a pris plus de temps que prévu, afin d'ajuster les repères."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre des cinq échéances fictives de novembre ; le dépôt du 26 est mis en couleur.",
+    "legende": "Données fictives : le dépôt est visé avant la date limite.",
+    "lignes": [
+      ["13 novembre", "Pièces"],
+      ["18 novembre", "Mémoire"],
+      ["20 novembre", "Prix"],
+      ["26 novembre", "Dépôt"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos tâches de réponse placées à rebours de la date de dépôt",
+    "resume_court": "Dès que vous décidez de répondre, un calendrier à rebours dit qui fait quoi et rappelle chacun avant ses échéances.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "ce_que_ca_change": "Vous voyez tôt ce qui manque et gardez du temps pour relire le prix, au lieu de tout découvrir la veille du dépôt.",
+    "situation_depart": "La limite est un vendredi à midi. On ouvre enfin le dossier le mercredi soir : une pièce manque, la plateforme de dépôt rame et le prix est chiffré tard la nuit. À la consultation suivante, la course recommence.",
+    "moyen": "Vous donnez la date limite, les personnes et vos repères de durée. Le calendrier à rebours est calculé, puis, après vos ajustements, chaque personne reçoit les rappels de ses tâches.",
+    "etapes": [
+      "Vous saisissez la date limite et les personnes",
+      "Le calendrier et les rappels sont réglés avec vous",
+      "Chacun suit et coche ses échéances",
+      "Vous lancez la dernière vérification la veille"
+    ],
+    "validation_humaine": "Le responsable du dossier ajuste le calendrier proposé.",
+    "formation_associee": "Votre équipe apprend à organiser une réponse à rebours du dépôt."
+  },
+  "a_verifier_droit": null
+}

@@ -19,6 +19,7 @@ import sitemap from "@/app/sitemap";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/seo";
 import { isRoutableArticleSlug } from "@/server/content-gen/blog/resolve-article-route";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 
 export interface ArticleBlogLlms {
   readonly titre: string;
@@ -98,7 +99,7 @@ export async function articlesBlogPourLlms(
       .map((l) => ({
         titre: titreSansCrochets(l.title),
         url: parSlug.get(l.slug)?.url ?? "",
-        resume: resumeCourt(l.excerpt || l.metaDescription),
+        resume: resumeCourt(sansDocumentsInternes(l.excerpt || l.metaDescription || "")),
       }))
       .filter((a) => a.titre !== "" && a.url !== "");
   } catch {
@@ -170,7 +171,7 @@ export async function actualitesPourLlms(): Promise<ReadonlyArray<ArticleBlogLlm
       .map((l) => ({
         titre: titreSansCrochets(l.title),
         url: `${site}/fr/actualites/${l.slug}`,
-        resume: resumeCourt(l.excerpt || l.metaDescription),
+        resume: resumeCourt(sansDocumentsInternes(l.excerpt || l.metaDescription || "")),
       }))
       .filter((a) => a.titre !== "");
   } catch {

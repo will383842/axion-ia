@@ -147,3 +147,16 @@ describe("l'affiche de l'espace", () => {
     expect(src).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 });
+
+// D-04a (recette lot 3) : les liens du pied de l'affiche sont sur fond mocha ; le terracotta
+// foncé y donne un contraste insuffisant (axe color-contrast). Ils prennent la teinte prévue
+// pour le texte sur mocha.
+describe("liens du pied de l'affiche : contraste sur mocha", () => {
+  it("aucun lien du pied n'est en terracotta-deep", () => {
+    const html = rendre(DECEMBRE, { ...LIENS, pdf: "/p/1" } as typeof LIENS);
+    const liens = html.match(/<a\b[^>]*>/g) ?? [];
+    expect(liens.length).toBeGreaterThan(0);
+    expect(liens.filter((a) => a.includes("text-terracotta-deep"))).toEqual([]);
+    expect(html).toContain("text-terracotta-on-mocha");
+  });
+});

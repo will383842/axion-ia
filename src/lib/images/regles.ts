@@ -65,6 +65,8 @@ const INTERDITS: readonly Interdit[] = [
     raison: "jamais dater l'expérience IA (« depuis 20xx »)",
   },
   { motif: /!/, raison: "point d'exclamation interdit" },
+  // Règle des images GÉNÉRÉES (cartes, partage) : le mot n'y figure jamais. Les photos Unsplash
+  // créditées des articles (F122) ne passent pas par ces règles de texte.
   { motif: /\bunsplash\b/i, raison: "photo de banque d'images tierce" },
   { motif: /[€$£]|\b(?:euros?|eur|ttc|ht)\b/i, raison: "prix et montants interdits" },
   { motif: /\b(?:prix|tarifs?)\b/i, raison: "prix et montants interdits" },
@@ -207,7 +209,7 @@ export const SCHEMAS = {
       ...BASE,
       titre: titre.default("Transformer votre entreprise par l'IA"),
       accent: court(30).default("IA"),
-      sousTitre: court(120).default("Start-up française. Nous auditons, formons et réalisons."),
+      sousTitre: court(120).default("Entreprise française. Nous auditons, formons et réalisons."),
     }),
   ),
   /** Carte service : fond orange (mandarine) ou safran. */

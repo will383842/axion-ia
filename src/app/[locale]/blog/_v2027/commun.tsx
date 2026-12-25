@@ -7,6 +7,13 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { Section, type FondSection } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
+import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
+import { altImageArticle } from "@/lib/image-alt-fr";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import {
   altIllustrationParCategorie,
   urlIllustrationArticle,
@@ -84,6 +91,36 @@ export interface CarteArticle2027 {
   readonly route?: "blog" | "actualites" | "guides";
   /** Faux = affiché mais absent de l'ItemList (articles non indexables des facettes). */
   readonly indexable?: boolean;
+  /**
+   * Photo de l'article (F122) : présente seulement si `featuredImage` existe ET qu'elle est
+   * affichable (photo Unsplash avec crédit complet, ou chemin local). Sinon : illustration.
+   */
+  readonly photo?: PhotoCarte | undefined;
+}
+
+export interface PhotoCarte {
+  readonly src: string;
+  readonly alt: string;
+  /** Nom du photographe (texte simple sur la carte) ; `null` pour une image locale. */
+  readonly credit: string | null;
+}
+
+/** Photo d'une carte depuis les champs de la base, ou `undefined` (illustration de rubrique). */
+export function photoDeCarte(
+  featuredImage: string | null | undefined,
+  alt: string | null | undefined,
+  titre: string,
+  photographerName: string | null | undefined,
+  photographerUrl: string | null | undefined,
+): PhotoCarte | undefined {
+  if (!photoAffichable(featuredImage, { nom: photographerName, url: photographerUrl })) {
+    return undefined;
+  }
+  return {
+    src: featuredImage as string,
+    alt: altImageArticle(alt, titre, "fr"),
+    credit: estUrlPhotoUnsplash(featuredImage) ? (photographerName ?? "").trim() : null,
+  };
 }
 
 export function hrefArticle(a: Pick<CarteArticle2027, "slug" | "route">): string {
@@ -124,6 +161,31 @@ export function ImageRubrique({
   );
 }
 
+/** Photo de carte : servie depuis l'URL Unsplash (largeur adaptée), cadre 16/9 réservé (CLS = 0). */
+export function ImagePhoto({
+  photo,
+  priorite = false,
+  classe = "bl-ph",
+}: {
+  photo: PhotoCarte;
+  priorite?: boolean;
+  classe?: string;
+}) {
+  const unsplash = estUrlPhotoUnsplash(photo.src);
+  return (
+    <Image
+      className={classe}
+      src={unsplash ? urlUnsplashLargeur(photo.src, 640) : photo.src}
+      alt=""
+      width={1200}
+      height={675}
+      sizes="(max-width: 767px) 90vw, (max-width: 1100px) 45vw, 400px"
+      unoptimized={unsplash}
+      {...(priorite ? { priority: true } : { loading: "lazy" as const })}
+    />
+  );
+}
+
 export function MetaLecture({ lecture, publieLe }: { lecture: string; publieLe: string }) {
   const j = jourIso(publieLe);
   return (
@@ -154,7 +216,11 @@ export function CarteArticle({
   return (
     <article className="bl-card">
       <Link className="bl-img" href={href} prefetch={false} tabIndex={-1} aria-hidden="true">
-        <ImageRubrique categorySlug={a.categorySlug} priorite={priorite} />
+        {a.photo ? (
+          <ImagePhoto photo={a.photo} priorite={priorite} />
+        ) : (
+          <ImageRubrique categorySlug={a.categorySlug} priorite={priorite} />
+        )}
       </Link>
       <div className="bl-txt">
         <p className={`bl-kick bl-tt--${teinteDe(a.categorySlug)}`}>
@@ -167,6 +233,8 @@ export function CarteArticle({
         </T>
         {a.chapo ? <p className="bl-chapo">{a.chapo}</p> : null}
         <MetaLecture lecture={a.lecture} publieLe={a.publieLe} />
+        {/* Carte déjà cliquable : crédit en texte simple, sans lien imbriqué. */}
+        <UnsplashCreditTexte photographerName={a.photo?.credit} className="bl-credit" />
       </div>
     </article>
   );
@@ -175,14 +243,20 @@ export function CarteArticle({
 export function GrilleArticles({
   articles,
   prioriteDuPremier = false,
+  id,
 }: {
   articles: ReadonlyArray<CarteArticle2027>;
   prioriteDuPremier?: boolean;
+  id?: string;
 }) {
   return (
-    <ul className="bl-grille">
+    <ul className="bl-grille" id={id}>
       {articles.map((a, i) => (
-        <li key={`${a.route ?? "blog"}/${a.slug}`}>
+        <li
+          key={`${a.route ?? "blog"}/${a.slug}`}
+          data-t={a.titre}
+          data-d={jourIso(a.publieLe) ?? ""}
+        >
           <CarteArticle a={a} priorite={prioriteDuPremier && i === 0} />
         </li>
       ))}
@@ -289,22 +363,96 @@ export function Heros2027({
   );
 }
 
+/** Petit picto de flèche (maquette : « i-arrow »), décoratif. */
+export function Fleche() {
+  return (
+    <svg
+      className="bl-ico"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+/** Picto RSS (maquette : « i-rss »), décoratif. */
+export function PictoRss() {
+  return (
+    <svg
+      className="bl-ico"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" />
+      <circle cx="5" cy="19" r="1.5" />
+    </svg>
+  );
+}
+
 /** Dernier écran commun : un seul bouton « Réserver un appel » (adresse du registre), jamais de durée. */
-export function AppelFinal2027({ depuis }: { depuis: string }) {
+export function AppelFinal2027({
+  depuis,
+  titre = { avant: "Du temps rendu à vos équipes, ", accent: "chez vous", apres: " ? Parlons-en." },
+}: {
+  depuis: string;
+  titre?: TexteAccent;
+}) {
   return (
     <Section fond="mocha" id="appel-final" etiquette="t-final">
-      <Titre
-        niveau={2}
-        texte={{ avant: "Passer de la lecture à ", accent: "votre entreprise" }}
-        id="t-final"
-        large
-      />
+      <Titre niveau={2} texte={titre} id="t-final" large />
+      <p className="p27-micro">
+        Un échange, en visio ou par téléphone, gratuit et sans engagement.
+      </p>
       <div className="bl-act">
-        <BoutonAppel depuis={depuis} micro />
+        <BoutonAppel depuis={depuis} />
         <Link className="bl-lien" href="/fr/journee-ia" prefetch={false}>
           Voir la Journée IA
         </Link>
       </div>
     </Section>
+  );
+}
+
+/**
+ * État vide d'une liste d'articles : un encart posé, un titre, une phrase et une sortie vers le blog.
+ * Jamais un paragraphe nu. `role="status"` n'est pas posé : le contenu est statique, pas une annonce.
+ */
+export function EtatVide({
+  titre,
+  texte,
+  lien = true,
+}: {
+  titre: string;
+  texte: string;
+  lien?: boolean;
+}) {
+  return (
+    <div className="bl-vide">
+      <p className="bl-vide-t">{titre}</p>
+      <p className="bl-vide-p">{texte}</p>
+      {lien ? (
+        <p className="bl-plus">
+          <Link className="bl-lien" href="/fr/blog" prefetch={false}>
+            <Fleche /> Voir tous les articles du blog
+          </Link>
+        </p>
+      ) : null}
+    </div>
   );
 }

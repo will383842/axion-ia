@@ -117,6 +117,7 @@ vi.mock("./DossierEnLigne", () => ({ DossierEnLigne: () => null }));
 vi.mock("./ContratLisible", () => ({ ContratLisible: () => null }));
 
 import Page from "./page";
+import { TEXTES } from "./textes";
 
 const rendre = async (): Promise<string> =>
   renderToStaticMarkup(await Page({ params: Promise.resolve({ id: ID, jeton: "jeton-valide" }) }));
@@ -168,6 +169,20 @@ describe("accueil simplifié (fiches allumées)", () => {
     expect(texte(html)).not.toMatch(/apporteur/i);
   });
 
+  it("l'encart « Votre page sur le site » vient juste après « À faire maintenant » et avant « Que voulez-vous faire ? »", async () => {
+    h.surLeSite = true;
+    h.vigilance = true;
+    const html = await rendre();
+    const urgent = html.indexOf("data-a-faire");
+    const encart = html.indexOf('data-encart="sur-le-site"');
+    const actions = html.indexOf('id="que-faire"');
+    expect(urgent).toBeGreaterThan(-1);
+    expect(encart).toBeGreaterThan(urgent);
+    expect(encart).toBeLessThan(actions);
+    // Un seul encart, et plus dans « Ma page web » en bas de l'accueil.
+    expect(html.split('data-encart="sur-le-site"')).toHaveLength(2);
+  });
+
   it("accord non proposable : aucun encart, l'accueil d'avant", async () => {
     const html = await rendre();
     expect(html).not.toContain("ma-page/sur-le-site");
@@ -207,7 +222,7 @@ describe("accueil simplifié (fiches allumées)", () => {
     const html = await rendre();
     const t = texte(html);
     expect(html).toContain("data-pour-demarrer");
-    expect(t).toContain("Faire ma page web");
+    expect(t).toContain("Créer ma page web");
     expect(t).toContain("Récupérer mes visuels");
     expect(t).toContain("Mes cartes et fiches");
     expect(t).toContain("Après la page");
@@ -245,6 +260,27 @@ describe("accueil simplifié (fiches allumées)", () => {
     h.avenant = { statut: "accepte" };
     const html = await rendre();
     expect(texte(html)).not.toContain("avenant");
+  });
+
+  it("accueil d'avant (interrupteur éteint) : l'encart vient après les alertes et avant « Une entreprise à nous présenter ? »", async () => {
+    delete process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED;
+    h.surLeSite = true;
+    h.vigilance = true;
+    const html = await rendre();
+    const encart = html.indexOf('data-encart="sur-le-site"');
+    const alerte = html.indexOf(TEXTES.signeLigneVigilance);
+    const heros = html.indexOf("Une entreprise à nous présenter ?");
+    expect(encart).toBeGreaterThan(-1);
+    expect(heros).toBeGreaterThan(-1);
+    expect(alerte).toBeGreaterThan(-1);
+    expect(encart).toBeGreaterThan(alerte);
+    expect(encart).toBeLessThan(heros);
+    expect(html.split('data-encart="sur-le-site"')).toHaveLength(2);
+  });
+
+  it("accueil d'avant : accord non proposable, aucun encart", async () => {
+    delete process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED;
+    expect(await rendre()).not.toContain('data-encart="sur-le-site"');
   });
 
   it("interrupteur éteint : l'accueil d'avant (vignettes, « Dernières nouvelles »)", async () => {

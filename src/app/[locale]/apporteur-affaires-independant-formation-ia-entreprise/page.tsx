@@ -29,6 +29,7 @@ import { chiffresApporteurs } from "@/components/recrutement/landings/chiffres";
 import { SectionsPrincipale } from "@/components/recrutement/landings/SectionsPrincipale";
 import { ShellLanding } from "@/components/recrutement/landings/ShellLanding";
 import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 export const revalidate = 3600;
 
@@ -47,6 +48,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : métadonnées de la nouvelle landing si la clé vaut « nouvelle » ou en aperçu admin (noindex).
+  if (await pageNouvelle("landing-annonce", locale)) {
+    const { metaAnnexeApporteurs2027 } = await import("../devenir-commercial-ia/_v2027/meta-2027");
+    return avecApercu("landing-annonce", await metaAnnexeApporteurs2027("independant", locale));
+  }
   return {
     ...(await buildProductMetadata({
       locale,
@@ -66,6 +72,12 @@ export default async function ApporteurAffairesPage({ params }: Props) {
 
   // Aucune certification affirmée ici : lecture du drapeau pour le registre des surfaces.
   void isQualiopiCertificationObtenue();
+
+  // Refonte 2027 : nouveau corps derrière la clé des landings d'annonce (éteinte = page actuelle, inchangée).
+  if (await pageNouvelle("landing-annonce", locale)) {
+    const { PageAnnexeApporteurs2027 } = await import("../devenir-commercial-ia/_v2027/PageAnnexe");
+    return PageAnnexeApporteurs2027({ locale, annexe: "independant", Mesure: LandingViewTracker });
+  }
 
   const p = chiffresApporteurs();
 

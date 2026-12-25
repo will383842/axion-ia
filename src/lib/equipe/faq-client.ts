@@ -3,7 +3,7 @@
  * DSI pose vraiment (« Qui contacter à Nantes pour former mon équipe à l'IA ? »), jamais « apporteur ».
  * Réponses courtes, en deux phrases, tirées des textes déjà validés du gabarit : la personne présente
  * Axion-IA.com et met en relation, elle ne réalise pas la prestation ; Axion-IA.com prend en charge.
- * Aucun prix, aucun délai ni chiffre autre que la fenêtre de 4 heures de la personne (`promesse-reponse.ts`), dite seulement si elle est vraie.
+ * Aucun prix, aucun délai ni chiffre ; la promesse de recontact (`promesse-reponse.ts`) n'est dite que si elle est vraie.
  */
 import type { QuestionFiche } from "./contenu";
 import { localiserDansDepartement } from "./departements";
@@ -32,7 +32,7 @@ export function faqClient(
   prenom: string,
   accord: "f" | "m" | "n",
   lieu: LieuFaqClient,
-  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; défaut : rien promis. */
+  /** Promesse de recontact permise ; défaut : rien promis. */
   promesse = false,
 ): QuestionFiche[] {
   const ou = lieuPhrase(lieu);

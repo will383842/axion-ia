@@ -48,9 +48,11 @@ export function EnteteEntreprisesV10({
 export function TiroirRepondreV10({
   id,
   nomFamilleSuggere,
+  entreprise,
 }: {
   id: string;
   nomFamilleSuggere: string;
+  entreprise?: string | undefined;
 }): React.ReactElement {
   return (
     <details className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)]">
@@ -58,7 +60,11 @@ export function TiroirRepondreV10({
         Répondre
       </summary>
       <div className="px-4 pb-4">
-        <ReponsePresentation id={id} nomFamilleSuggere={nomFamilleSuggere} />
+        <ReponsePresentation
+          id={id}
+          nomFamilleSuggere={nomFamilleSuggere}
+          entreprise={entreprise}
+        />
       </div>
     </details>
   );

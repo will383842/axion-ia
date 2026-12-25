@@ -8,8 +8,10 @@
 
 "use server";
 
+import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import { estJobPorteur } from "@/server/content-gen/providers/job-porteur";
+import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 import * as Sentry from "@sentry/nextjs";
 
 import { Queue } from "bullmq";
@@ -23,18 +25,23 @@ import type {
 } from "../../../../prisma/generated/client";
 import { periodeVersBornes } from "@/server/content-gen/shared/jobs-period";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
+import { rendreFicheSansEchec } from "@/server/content-gen/quality/demande-humaine-io";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées : sans elles, les
 // files ad-hoc créées ici héritaient du défaut BullMQ (1 seule tentative).
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 // Fix 2026-08-15 (audit e2e) — motif remove-then-enqueue + DB→queued + retryCount
 // centralisé : la mutation DB n'a lieu qu'APRÈS la vérification d'un job en vol,
 // ce qui élimine la fenêtre « queued en DB, absent de Redis » (zombie).
-import { requeueContentGenJob } from "@/server/content-gen/recovery/backlog-recovery";
+import {
+  requeueContentGenJob,
+  retirerRegenerationQualite,
+} from "@/server/content-gen/recovery/backlog-recovery";
 import { PREFIXE_CLE_PLAN_365 } from "@/server/content-gen/plan-365/plan-365";
 // Audit UX 2026-08-01 — colonne « Titre » sur la liste des jobs (repli sûr
 // tant que le job n'a pas fini de générer, cf. docblock `extractJobTitle`).
-import { extractJobTitle } from "@/server/content-gen/shared/admin-labels";
-import { debutFenetreEchecsRecents } from "@/server/content-gen/shared/fenetre-echecs-recents";
+import { CONTENT_TYPE_LABELS_FR, extractJobTitle } from "@/server/content-gen/shared/admin-labels";
+import type { ResultatAction } from "./_roles";
+import { filtreEchecsRecents } from "@/server/content-gen/shared/fenetre-echecs-recents";
 import { requireAdmin, requireSuperAdmin } from "./_auth";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
@@ -59,17 +66,10 @@ const ContentGenJobStatusSchema = z.enum([
   "quarantined_critical",
   "quarantined_factcheck",
 ]);
-const ContentTypeSchema = z.enum([
-  "landing_ville",
-  "blog_article",
-  "blog_from_rss",
-  "blog_from_keywords",
-  "blog_from_title",
-  "comparison",
-  "guide_pilier",
-  "qa_derived",
-  "faq_standalone",
-]);
+// Les 22 types de l'enum (SSOT des libellés) : l'ancienne liste de 9 faisait échouer le filtre sur les 13 autres.
+const ContentTypeSchema = z.enum(
+  Object.keys(CONTENT_TYPE_LABELS_FR) as [ContentType, ...ContentType[]],
+);
 const ServiceSectorSchema = z.enum([
   "interventions_formations",
   "audits",
@@ -88,6 +88,7 @@ const JobsListFiltersSchema = z
     search: z.string().max(500).optional(),
     dateDebut: z.string().max(10).optional(),
     dateFin: z.string().max(10).optional(),
+    echecsRecents: z.boolean().optional(),
     page: z.number().int().min(1).max(100_000).optional(),
   })
   .strict();
@@ -149,6 +150,8 @@ export interface JobsListFilters {
   /** Période (AAAA-MM-JJ, bornes incluses) sur la date de création. */
   readonly dateDebut?: string;
   readonly dateFin?: string;
+  /** Vue de la notification « jobs en échec » : même règle que le compteur. */
+  readonly echecsRecents?: boolean;
   readonly page?: number;
 }
 
@@ -193,6 +196,8 @@ export async function listJobs(filters: JobsListFilters = {}): Promise<JobsListR
   const periode = periodeVersBornes(filters.dateDebut, filters.dateFin);
   const where = {
     ...(periode.gte || periode.lt ? { createdAt: periode } : {}),
+    // Sous `AND` : ne pas écraser le `status` ni le `OR` de la recherche.
+    ...(filters.echecsRecents ? { AND: [filtreEchecsRecents()] } : {}),
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.contentType ? { contentType: filters.contentType } : {}),
     ...(filters.templateId ? { templateId: filters.templateId } : {}),
@@ -264,7 +269,7 @@ export async function getJob(id: string) {
   return r;
 }
 
-export async function retryJob(id: string): Promise<void> {
+export async function retryJob(id: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   JobIdSchema.parse(id);
@@ -273,6 +278,8 @@ export async function retryJob(id: string): Promise<void> {
     // L'ancien code passait le statut à `queued` PUIS appelait un enqueue qui
     // pouvait refuser en silence (landing_ville CLI-only, REDIS_URL absent,
     // job en vol) : job zombie garanti + faux succès affiché à l'admin.
+    // Lot E2 : un refus métier est RENVOYÉ (Next masque le texte d'une erreur levée) ;
+    // une erreur technique (Redis absent, base) reste levée.
     const dbJob = await prisma.contentGenJob.findUnique({
       where: { id },
       select: {
@@ -286,35 +293,32 @@ export async function retryJob(id: string): Promise<void> {
       },
     });
     if (!dbJob) {
-      throw new Error("job_introuvable : ce job n'existe pas (ou plus) en base.");
+      return { ok: false, message: "Cette génération n'existe plus." };
     }
     if (dbJob.idempotencyKey.startsWith(PREFIXE_CLE_PLAN_365)) {
-      throw new Error(
-        "plan365_non_rejouable_ici : les sujets du plan 365 se remettent en jeu depuis l'écran « Plan 365 » (cadence de 5 par jour, budget et raison visibles).",
-      );
+      return { ok: false, message: "Ce sujet se relance depuis l'écran Plan 365." };
     }
     if (estJobPorteur(dbJob)) {
-      throw new Error(
-        "porteur_non_rejouable : job porteur de la porte de coût, il ne porte aucune génération.",
-      );
+      return {
+        ok: false,
+        message: "Cette ligne sert seulement à réserver la dépense : elle ne se relance pas.",
+      };
     }
-    if (estJobEssaiClaude({ inputPayload: dbJob.inputPayload })) {
-      throw new Error(
-        "essai_non_rejouable : brouillon d'essai Claude, il ne se rejoue jamais (le worker le publierait).",
-      );
+    if (estJobEssaiClaude(dbJob)) {
+      return {
+        ok: false,
+        message: "Ce brouillon d'essai ne se relance jamais : il pourrait être publié par erreur.",
+      };
     }
     if (dbJob.contentType === "landing_ville") {
-      throw new Error(
-        "landing_ville_non_rejouable : ce type de job est généré par CLI uniquement " +
-          "(hors REGISTRY worker) — le rejouer créerait un job que le worker refuserait.",
-      );
+      return { ok: false, message: "Ce type de page ne se relance pas depuis cet écran." };
     }
     if (!RETRYABLE_JOB_STATUSES.includes(dbJob.status)) {
-      throw new Error(
-        `retry_refuse_statut_${dbJob.status} : seuls les jobs en échec, annulés ou en ` +
-          "quarantaine peuvent être rejoués (rejouer un job publié re-générerait et " +
-          "re-publierait par-dessus le contenu en ligne).",
-      );
+      return {
+        ok: false,
+        message:
+          "Seules les générations en échec, annulées ou mises de côté peuvent être relancées.",
+      };
     }
     const queue = getContentGenQueue();
     if (!queue) {
@@ -326,9 +330,11 @@ export async function retryJob(id: string): Promise<void> {
     // job en vol : aucune fenêtre d'état incohérent.
     const enfile = await requeueContentGenJob(queue, dbJob, { effacerBrouillon: true });
     if (!enfile) {
-      throw new Error(
-        "job_deja_en_vol : un job BullMQ actif porte déjà cette clé — rien n'a été modifié.",
-      );
+      return {
+        ok: false,
+        message:
+          "Relance impossible : la génération est déjà en cours, ou son état n'a pas pu être relu. La relance n'a pas eu lieu (le brouillon a pu être effacé), réessayez.",
+      };
     }
     revalidatePath(adminBase());
     revalidatePath(`${adminBase()}/${id}`);
@@ -338,13 +344,14 @@ export async function retryJob(id: string): Promise<void> {
       targetType: "ContentGenJob",
       targetId: id,
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "retryJob" } });
     throw e;
   }
 }
 
-export async function cancelJob(id: string): Promise<void> {
+export async function cancelJob(id: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   JobIdSchema.parse(id);
@@ -353,8 +360,10 @@ export async function cancelJob(id: string): Promise<void> {
     // terminal : annuler un job `published` écrasait son statut en `cancelled`
     // alors que le contenu reste en ligne (état menteur). `updateMany` filtré
     // = atomique, pas de fenêtre entre lecture et écriture.
+    // Un job `failed` reste annulable : sans cela, le drain des échecs relançables pouvait le
+    // réveiller et il ne s'arrêtait plus.
     const res = await prisma.contentGenJob.updateMany({
-      where: { id, status: { notIn: ["published", "cancelled", "failed"] } },
+      where: { id, status: { notIn: ["published", "cancelled"] } },
       data: {
         status: "cancelled",
         errorMessage: "Annulé manuellement par admin",
@@ -362,11 +371,16 @@ export async function cancelJob(id: string): Promise<void> {
       },
     });
     if (res.count === 0) {
-      throw new Error(
-        "annulation_refusee : job introuvable ou déjà dans un statut terminal " +
-          "(publié, annulé ou en échec) — rien n'a été modifié.",
-      );
+      return {
+        ok: false,
+        message:
+          "Cette génération est introuvable ou déjà terminée (publiée ou annulée) : rien n'a été modifié.",
+      };
     }
+    // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
+    await rendreFicheSansEchec(id);
+    // Le sujet réservé par ce job redevient libre.
+    await libererIntentionsDeJobsEcartes([id]);
     // Best-effort : si un job BullMQ est encore waiting/delayed, on le purge.
     const queue = getContentGenQueue();
     if (queue) {
@@ -376,6 +390,8 @@ export async function cancelJob(id: string): Promise<void> {
       } catch {
         // Le job est peut-être en cours (active) — laisse le worker finir.
       }
+      // Régénération de la boucle qualité éventuellement reportée dans la même file.
+      await retirerRegenerationQualite(queue, id);
     }
     revalidatePath(adminBase());
     revalidatePath(`${adminBase()}/${id}`);
@@ -385,6 +401,7 @@ export async function cancelJob(id: string): Promise<void> {
       targetType: "ContentGenJob",
       targetId: id,
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "cancelJob" } });
     throw e;
@@ -409,24 +426,29 @@ export async function getFailedJobsCount(): Promise<number> {
   // FENETRE_ECHECS_RECENTS_JOURS derniers jours. RIEN n'est supprimé ni annulé :
   // annuler un job creuse un trou définitif dans le plan (plan-order.spec.ts),
   // et la liste complète des échecs reste consultable dans Génération de contenu.
-  return prisma.contentGenJob.count({
-    where: {
-      status: { in: ["failed", "quarantined_critical", "quarantined_factcheck"] },
-      updatedAt: { gte: debutFenetreEchecsRecents() },
-    },
-  });
+  // La date retenue et ses limites : voir `filtreEchecsRecents` (partagé avec `listJobs`).
+  return prisma.contentGenJob.count({ where: filtreEchecsRecents() });
 }
 
-export async function retryAllFailed(): Promise<number> {
+/** Résultat d'un geste « en lot » : le nombre traité, ou un refus lisible (jamais une erreur levée). */
+export type ResultatLot =
+  | { readonly ok: true; readonly count: number; readonly message: string }
+  | { readonly ok: false; readonly message: string };
+
+const pluriel = (n: number, mot: string, fin: string) =>
+  `${n} ${mot}${n > 1 ? "s" : ""} ${fin}${n > 1 ? "s" : ""}`;
+
+export async function retryAllFailed(): Promise<ResultatLot> {
   const session = await requireAdmin();
   try {
     // Fix 2026-08-15 (audit e2e, E1) — REDIS_URL absent : l'ancien chemin muait
     // la DB puis abandonnait en silence job par job. On refuse d'emblée.
     const queue = getContentGenQueue();
     if (!queue) {
-      throw new Error(
-        "redis_indisponible : REDIS_URL absent — impossible d'enfiler les jobs, rien n'a été modifié.",
-      );
+      return {
+        ok: false,
+        message: "La file de génération est injoignable (REDIS_URL absent) : rien n'a été relancé.",
+      };
     }
     // Fix 2026-08-15 (audit e2e, E1/E2) — les `landing_ville` sont exclus dès la
     // requête : CLI-only, l'enqueue les refusait en silence tout en les comptant
@@ -449,7 +471,7 @@ export async function retryAllFailed(): Promise<number> {
     });
     if (failed.length === 0) {
       revalidatePath(adminBase());
-      return 0;
+      return { ok: true, count: 0, message: "Aucun job en échec à relancer." };
     }
     // Fix 2026-08-15 (audit e2e, E2) — plus d'`updateMany` en amont : chaque job
     // ne passe à `queued` qu'au moment de son PROPRE enfilage réussi (via le
@@ -496,7 +518,18 @@ export async function retryAllFailed(): Promise<number> {
         notEnqueued: notEnqueued.length,
       },
     });
-    return enqueued;
+    return {
+      ok: true,
+      count: enqueued,
+      message:
+        `${pluriel(enqueued, "job", "relancé")}.` +
+        (skippedInFlight.length > 0
+          ? ` ${skippedInFlight.length} déjà en cours (non touchés).`
+          : "") +
+        (notEnqueued.length > 0
+          ? ` ${notEnqueued.length} non remis en file (repris par le balayage).`
+          : ""),
+    };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "retryAllFailed" } });
     throw e;
@@ -513,6 +546,26 @@ const DELETABLE_JOB_STATUSES: ReadonlyArray<ContentGenJobStatus> = [
 ];
 
 /**
+ * Filtre commun du compteur et de la suppression (F130). Sont EXCLUS : les jobs du dépôt manuel
+ * (texte humain) et ceux dont l'id est le `generatedByJobId` d'un article : les supprimer ferait
+ * perdre à l'article la preuve de son origine (il deviendrait « origine inconnue », non régénérable).
+ */
+async function filtreJobsSupprimables() {
+  const lies = await prisma.article.findMany({
+    where: { generatedByJobId: { not: null } },
+    select: { generatedByJobId: true },
+    distinct: ["generatedByJobId"],
+  });
+  const idsLies = lies.map((a) => a.generatedByJobId).filter((v): v is string => !!v);
+  return {
+    status: { in: [...DELETABLE_JOB_STATUSES] },
+    // `not` seul écarterait aussi les `createdBy` NULL en SQL : on les garde explicitement.
+    OR: [{ createdBy: null }, { createdBy: { not: CREATEUR_DEPOT } }],
+    ...(idsLies.length > 0 ? { id: { notIn: idsLies } } : {}),
+  };
+}
+
+/**
  * Compte les jobs que `deleteFailedJobs` supprimerait. Fix 2026-08-15 (E3) —
  * sert à afficher le nombre exact dans l'UI de confirmation : l'admin doit le
  * retaper pour que la suppression soit acceptée.
@@ -520,9 +573,7 @@ const DELETABLE_JOB_STATUSES: ReadonlyArray<ContentGenJobStatus> = [
 export async function countDeletableFailedJobs(): Promise<number> {
   // Fix 2026-08-15 (audit e2e, E5) — endpoint POST public sans garde sinon.
   await requireAdmin();
-  return prisma.contentGenJob.count({
-    where: { status: { in: [...DELETABLE_JOB_STATUSES] } },
-  });
+  return prisma.contentGenJob.count({ where: await filtreJobsSupprimables() });
 }
 
 /**
@@ -547,22 +598,23 @@ export async function countDeletableFailedJobs(): Promise<number> {
  *     le comptage et le clic).
  * Retourne le nombre de jobs supprimés.
  */
-export async function deleteFailedJobs(confirmationCount: number): Promise<number> {
+export async function deleteFailedJobs(confirmationCount: number): Promise<ResultatLot> {
   const session = await requireSuperAdmin();
   z.number().int().min(0).max(1_000_000).parse(confirmationCount);
   try {
     const rows = await prisma.contentGenJob.findMany({
-      where: { status: { in: [...DELETABLE_JOB_STATUSES] } },
+      where: await filtreJobsSupprimables(),
       select: { id: true },
     });
     if (rows.length !== confirmationCount) {
-      throw new Error(
-        `confirmation_invalide : ${rows.length} jobs seraient supprimés définitivement, ` +
-          `mais la confirmation portait sur ${confirmationCount}. Rechargez la page et ` +
-          "retapez le nombre exact affiché.",
-      );
+      return {
+        ok: false,
+        message:
+          `${rows.length} jobs seraient supprimés définitivement, mais la confirmation portait sur ` +
+          `${confirmationCount}. Rien n'a été supprimé : rechargez la page et retapez le nombre exact affiché.`,
+      };
     }
-    if (rows.length === 0) return 0;
+    if (rows.length === 0) return { ok: true, count: 0, message: "Aucun job à supprimer." };
     const res = await prisma.contentGenJob.deleteMany({
       where: { id: { in: rows.map((r) => r.id) } },
     });
@@ -573,7 +625,7 @@ export async function deleteFailedJobs(confirmationCount: number): Promise<numbe
       targetType: "ContentGenJob",
       changes: { count: res.count, confirmationCount },
     });
-    return res.count;
+    return { ok: true, count: res.count, message: `${pluriel(res.count, "job", "supprimé")}.` };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "deleteFailedJobs" } });
     throw e;

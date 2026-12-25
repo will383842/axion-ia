@@ -1,0 +1,109 @@
+{
+  "id": "CV-09",
+  "requete_principale": "retrouver un ancien devis",
+  "titre_question": "Comment retrouver un ancien devis avec l'IA ?",
+  "meta_description": "Retrouver un ancien devis avec l'IA : posez votre question, comparez les chantiers proches et ouvrez l'original. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à retrouver un ancien devis à partir d'une question posée avec vos mots, avec son montant HT et son résultat. Axion-IA.com met en place cette recherche avec les TPE et les PME ; vous ouvrez l'original avant de fixer votre prix.",
+  "definition": "Retrouver un ancien devis, c'est remettre la main sur un chiffrage passé comparable, avec son détail, son montant et la réponse du client, avant de préparer un nouveau prix.",
+  "intertitres": {
+    "gain": "Repartir d'un chantier déjà chiffré",
+    "demonstration": "Une question, trois devis proches",
+    "situation": "La demi-heure passée dans les classeurs",
+    "moyen": "Comment la recherche remonte au devis",
+    "conditions": "Quand l'ancien prix vous égare",
+    "validation": "Qui fixe le nouveau montant ?",
+    "questions": "Vos questions sur les anciens devis"
+  },
+  "forme": "document",
+  "role_ia": "L'IA cherche dans les devis rassemblés ceux qui ressemblent à votre demande, affiche montant et résultat, et renvoie à chaque original.",
+  "demonstration": {
+    "entree": [
+      "Question posée : « ravalement de façade pour une copropriété, combien avions-nous chiffré ? »",
+      "Dossier 2024-031 : copropriété Les Tilleuls, façade 420 m², 18 900 € HT, accepté.",
+      "Dossier 2025-012 : copropriété Bellevue, façade 650 m², 31 200 € HT, refusé.",
+      "Dossier 2025-047 : maison Perrin, façade 140 m², 7 400 € HT, accepté."
+    ],
+    "traitement": [
+      "Même type de travaux et de client : classé en premier.",
+      "Surface, montant HT et résultat repris du dossier d'origine."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : anciens devis proches d'un ravalement en copropriété",
+      "colonnes": ["Devis", "Surface", "Montant HT", "Résultat", "Proximité"],
+      "lignes": [
+        ["2024-031 Tilleuls", "420 m²", "18 900 €", "Accepté", "Proche"],
+        ["2025-012 Bellevue", "650 m²", "31 200 €", "Refusé", "Proche"],
+        ["2025-047 Perrin", "140 m²", "7 400 €", "Accepté", "Client différent"]
+      ]
+    },
+    "lecture": "Les Tilleuls, accepté, et Bellevue, refusé, donnent deux repères en copropriété. Ouvrez les deux originaux avant de chiffrer, car les accès et les matériaux peuvent différer."
+  },
+  "prerequis": [
+    "Vos anciens devis en fichiers, ou en scans lisibles à rassembler.",
+    "Le résultat de chaque devis, même noté après coup.",
+    "La liste des personnes autorisées à voir montants et marges."
+  ],
+  "limites": [
+    "Un devis ancien reflète des prix d'achat et des conditions de chantier qui ont pu changer depuis.",
+    "Si le résultat n'a jamais été noté, la recherche retrouve le montant sans dire s'il a convaincu.",
+    "Une ressemblance de mots ne prouve pas que deux chantiers demandent le même travail."
+  ],
+  "questions_longues": [
+    {
+      "question": "Mes anciens devis en PDF et sur papier sont-ils exploitables ?",
+      "reponse": "Oui, d'anciens devis en PDF ou sur papier sont exploitables s'ils sont lisibles. Le papier est d'abord scanné, puis un échantillon est comparé aux originaux. Une page coupée, raturée ou manuscrite peut rester illisible : elle est alors signalée, et vous la complétez à la main."
+    },
+    {
+      "question": "Peut-on reprendre tel quel le prix d'un ancien devis ?",
+      "reponse": "Non, le prix d'un ancien devis sert de repère et ne se recopie pas. Les achats, la surface, l'accès au chantier ou le délai demandé ont pu changer. Reprenez la liste des postes, actualisez chaque montant avec vos tarifs du moment, puis relisez le total."
+    },
+    {
+      "question": "La marge de chaque ancien chantier apparaît-elle ?",
+      "reponse": "La marge d'un ancien chantier apparaît seulement si vous l'avez notée ou si vos coûts permettent de la reconstituer. Un devis seul indique un prix proposé, pas ce que le chantier a coûté. Sans ce suivi, la case reste vide plutôt que remplie par une estimation."
+    },
+    {
+      "question": "Qui peut consulter les anciens montants ?",
+      "reponse": "Les personnes que vous désignez peuvent consulter les anciens montants, et elles seules. Vous pouvez par exemple ouvrir la recherche à l'équipe qui chiffre et réserver les marges au dirigeant. Ces droits se règlent au départ, puis se revoient à chaque arrivée ou départ."
+    },
+    {
+      "question": "Comment vérifier que le devis retrouvé est le bon ?",
+      "reponse": "Le devis retrouvé se vérifie en ouvrant le document d'origine, lié à chaque ligne de la réponse. Contrôlez le client, la date, la description des travaux et le montant. Cherchez aussi une version plus récente : un devis révisé peut avoir remplacé le premier."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Montants HT de trois devis fictifs ; celui des Tilleuls, 18 900 €, est mis en couleur.",
+    "legende": "Données fictives : trois chantiers passés comme repères.",
+    "lignes": [
+      ["Tilleuls", "18 900 € HT"],
+      ["Bellevue", "31 200 € HT"],
+      ["Perrin", "7 400 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Retrouvez vos anciens devis en posant une question",
+    "resume_court": "Vos anciens devis sont réunis ; une question suffit pour chercher un travail semblable, son montant et la réponse du client.",
+    "ce_que_ca_change": "Vous préparez un nouveau prix à partir de chantiers que vous avez déjà chiffrés, avec la réponse obtenue sous les yeux quand elle a été notée.",
+    "ligne_des_comptes": "Prix de vente des devis",
+    "situation_depart": "Un syndic demande un prix pour un ravalement. Vous vous souvenez d'un chantier semblable, il y a environ deux ans, sans retrouver le montant. Il faut ouvrir les classeurs, les dossiers de l'ordinateur et la messagerie, parfois pour rien.",
+    "moyen": "Vos devis sont réunis au même endroit, avec la date, le client, les travaux et la réponse reçue. Vous décrivez le chantier avec vos mots. La recherche propose les dossiers les plus proches, chacun relié au document d'origine.",
+    "etapes": [
+      "Vous rassemblez avec nous les anciens devis",
+      "Axion-IA.com met en place la recherche par question",
+      "La personne qui chiffre ouvre le devis d'origine",
+      "Elle actualise les postes et fixe le nouveau prix"
+    ],
+    "validation_humaine": "La personne qui chiffre ouvre l'original, juge si le chantier est comparable et fixe elle-même le prix.",
+    "formation_associee": "Votre équipe apprend à interroger ses anciens devis et à vérifier la source."
+  },
+  "a_verifier_droit": null
+}

@@ -1,0 +1,542 @@
+/*
+ * /fr/apporteur-affaires/video/merci v2027 : « le billet de rendez-vous ». Feuille servie comme FICHIER STATIQUE,
+ * liée seulement quand le nouveau corps est rendu. Tout est sous `.p27`. Aucun hex, aucun rgb : jetons de globals.css.
+ * Conçue sans maquette (accord de Will du 22/12/2026), sur la charte et la tenue de /fr/devenir-commercial-ia.
+ */
+.p27 .avm-hero {
+  position: relative;
+  overflow: clip;
+  padding-block: var(--s-4) var(--s-6);
+  background:
+    radial-gradient(
+      circle at 0% 0%,
+      color-mix(in srgb, var(--color-pep-peche) 80%, transparent),
+      transparent 46%
+    ),
+    var(--color-bg);
+}
+.p27 .avm-g {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .avm-t {
+  min-width: 0;
+}
+.p27 .avm-titre {
+  position: relative;
+  display: inline-block;
+}
+.p27 .avm-hero .p27-h--1 {
+  position: relative;
+  margin: 0;
+  font-size: clamp(3.5rem, 1.6rem + 9.5vw, 8.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+.p27 .avm-hero .p27-acc {
+  display: block;
+  color: var(--color-terracotta);
+}
+.p27 .avm-lead {
+  max-width: 30ch;
+  margin: var(--s-2) 0 0;
+  font-size: clamp(1.1875rem, 1rem + 0.8vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Confettis de réussite (D9) : huit formes, immobiles par défaut */
+.p27 .avm-confettis {
+  position: absolute;
+  top: -12px;
+  bottom: -8px;
+  left: 62%;
+  width: 190px;
+  pointer-events: none;
+}
+.p27 .avm-c {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: var(--color-pep-safran);
+}
+.p27 .avm-c--rond {
+  border-radius: 50%;
+}
+.p27 .avm-c--carre {
+  border-radius: 4px;
+  rotate: 18deg;
+}
+.p27 .avm-c--triangle {
+  background: var(--color-pep-framboise);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  rotate: -14deg;
+}
+.p27 .avm-c--anneau {
+  border: 4px solid var(--color-terracotta);
+  border-radius: 50%;
+  background: none;
+}
+.p27 .avm-c--trait {
+  width: 26px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-mocha);
+  rotate: -28deg;
+}
+.p27 .avm-c--1 {
+  top: 4%;
+  left: 58%;
+}
+.p27 .avm-c--2 {
+  top: 26%;
+  left: 86%;
+  background: var(--color-terracotta-on-mocha);
+}
+.p27 .avm-c--3 {
+  top: 2%;
+  left: 78%;
+}
+.p27 .avm-c--4 {
+  top: 52%;
+  left: 96%;
+}
+.p27 .avm-c--5 {
+  top: 12%;
+  left: 96%;
+}
+.p27 .avm-c--6 {
+  top: 76%;
+  left: 82%;
+  width: 10px;
+  height: 10px;
+  background: var(--color-pep-framboise);
+}
+.p27 .avm-c--7 {
+  top: -6%;
+  left: 40%;
+  width: 12px;
+  height: 12px;
+  background: var(--color-terracotta);
+}
+.p27 .avm-c--8 {
+  top: 40%;
+  left: 72%;
+  width: 12px;
+  height: 12px;
+  border-color: var(--color-pep-safran);
+}
+
+/* Le fil des trois moments */
+.p27 .avm-picto {
+  width: 24px;
+  height: 24px;
+  stroke: currentcolor;
+}
+.p27 .avm-fil {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-1);
+  max-width: 460px;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .avm-fil::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: 16%;
+  right: 16%;
+  border-top: 4px dotted var(--color-terracotta);
+}
+.p27 .avm-fil li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  text-align: center;
+}
+.p27 .avm-fil span {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--color-bg);
+  border-radius: 50%;
+  box-sizing: content-box;
+  margin: -4px;
+  background: var(--color-paper);
+  color: var(--color-fg-muted);
+  box-shadow: inset 0 0 0 2px var(--color-sand-deep);
+}
+.p27 .avm-fil b {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-fg-soft);
+}
+.p27 .avm-fil--fait span {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  box-shadow: none;
+}
+.p27 .avm-fil--ici span {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  box-shadow: none;
+}
+.p27 .avm-fil--ici b {
+  font-weight: 800;
+  color: var(--color-fg);
+}
+
+/* Le billet */
+.p27 .avm-billet-z {
+  position: relative;
+  min-width: 0;
+}
+.p27 .avm-plaque {
+  position: absolute;
+  inset: 12px -6px -10px 6px;
+  border-radius: 32px;
+  background: var(--color-pep-safran);
+  transform: rotate(2deg);
+}
+.p27 .avm-billet {
+  position: relative;
+  display: grid;
+  border-radius: 28px;
+  background: var(--color-paper);
+  box-shadow: 0 30px 60px -34px color-mix(in srgb, var(--color-terracotta-deep) 80%, transparent);
+}
+.p27 .avm-talon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 84px;
+  border-radius: 28px 28px 0 0;
+  background: linear-gradient(135deg, var(--color-terracotta-deep), var(--color-terracotta));
+  color: var(--color-paper);
+}
+.p27 .avm-talon .avm-picto {
+  width: 48px;
+  height: 48px;
+}
+/* Perforations : deux encoches de la couleur de la page et une ligne de points entre le talon et le billet. */
+.p27 .avm-talon::before,
+.p27 .avm-talon::after {
+  content: "";
+  position: absolute;
+  bottom: -14px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+}
+.p27 .avm-talon::before {
+  left: -14px;
+  background: var(--color-bg);
+}
+.p27 .avm-talon::after {
+  right: -14px;
+}
+.p27 .avm-corps {
+  min-width: 0;
+  padding: var(--s-3) var(--s-2);
+  border-top: 4px dotted var(--color-sand-deep);
+}
+.p27 .avm-hero--cal .avm-corps {
+  padding: var(--s-2) 6px 6px;
+}
+.p27 .avm-bouton {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+  padding-block: var(--s-2);
+  text-align: center;
+}
+.p27 .avm-bouton .p27-btn {
+  width: 100%;
+  min-height: var(--btn-min-h);
+  font-size: 1.1875rem;
+}
+.p27 .avm-bouton-m {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .avm-repli {
+  padding: var(--s-4) var(--s-2);
+}
+.p27 .avm-email {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  max-width: 56ch;
+  margin: var(--s-1) 0 0;
+  padding: var(--s-2);
+  border: 2px dashed var(--color-fg-muted);
+  border-radius: var(--radius-card);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--color-fg-soft);
+}
+.p27 .avm-email .avm-picto {
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  stroke: var(--color-terracotta);
+}
+
+/* Le kit */
+.p27 .avm-kit {
+  padding-block: var(--sec-v);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  border-radius: 50% 50% 0 0 / clamp(24px, 3.6vw, 48px) clamp(24px, 3.6vw, 48px) 0 0;
+}
+.p27 .avm-kit-c {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+}
+.p27 .avm-kit-p {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 22px;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  transform: rotate(-6deg);
+}
+.p27 .avm-kit-p .avm-picto {
+  width: 34px;
+  height: 34px;
+}
+/* Sur fond sombre : bouton ivoire chaud à texte brique foncé (charte § 9). */
+.p27 .avm-kit-c > a {
+  min-height: 56px;
+  border: 0;
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+}
+.p27 .avm-kit-c > a:hover {
+  background: var(--color-paper);
+}
+.p27 .avm-kit h2 {
+  max-width: 22ch;
+  margin: 0;
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+@media (min-width: 600px) {
+  .p27 .avm-bouton .p27-btn {
+    width: auto;
+    padding-inline: 2.5rem;
+  }
+  .p27 .avm-corps {
+    padding: var(--s-4);
+  }
+  .p27 .avm-hero--cal .avm-corps {
+    padding: var(--s-2);
+  }
+}
+@media (min-width: 900px) {
+  .p27 .avm-hero {
+    padding-block: var(--s-6) var(--s-8);
+  }
+  .p27 .avm-g {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "t billet" "email billet";
+    gap: var(--s-3) var(--s-8);
+    align-items: center;
+  }
+  .p27 .avm-t {
+    grid-area: t;
+    align-self: end;
+  }
+  .p27 .avm-email {
+    grid-area: email;
+    align-self: start;
+  }
+  .p27 .avm-billet-z {
+    grid-area: billet;
+  }
+  /* Le billet se lit de gauche à droite : talon, perforation, billet. */
+  .p27 .avm-billet {
+    grid-template-columns: 148px 1fr;
+    min-height: 340px;
+    transform: rotate(-1.5deg);
+  }
+  .p27 .avm-talon {
+    border-radius: 28px 0 0 28px;
+  }
+  .p27 .avm-talon .avm-picto {
+    width: 72px;
+    height: 72px;
+  }
+  .p27 .avm-talon::before,
+  .p27 .avm-talon::after {
+    left: auto;
+    right: -14px;
+    bottom: auto;
+  }
+  .p27 .avm-talon::before {
+    top: -14px;
+  }
+  .p27 .avm-talon::after {
+    bottom: -14px;
+    background: var(--color-pep-safran);
+  }
+  .p27 .avm-corps {
+    display: grid;
+    align-content: center;
+    border-top: 0;
+    border-left: 4px dotted var(--color-sand-deep);
+  }
+  .p27 .avm-plaque {
+    inset: 18px -14px -16px 14px;
+    transform: rotate(2.5deg);
+  }
+  /* Avec le calendrier : le billet prend toute la largeur, sous le titre. */
+  .p27 .avm-hero--cal .avm-g {
+    grid-template-columns: 1fr;
+    grid-template-areas: "t" "billet" "email";
+  }
+  .p27 .avm-hero--cal .avm-t {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 var(--s-6);
+    align-items: end;
+  }
+  .p27 .avm-hero--cal .avm-titre {
+    grid-row: 1 / 3;
+  }
+  .p27 .avm-hero--cal .p27-h--1 {
+    font-size: clamp(3.5rem, 7vw, 6.5rem);
+  }
+  .p27 .avm-hero--cal .avm-fil {
+    margin-top: var(--s-2);
+  }
+  .p27 .avm-hero--cal .avm-billet-z {
+    width: min(100%, 1080px);
+    margin-inline: auto;
+  }
+  .p27 .avm-hero--cal .avm-billet {
+    grid-template-columns: 96px 1fr;
+    transform: none;
+  }
+  .p27 .avm-hero--cal .avm-email {
+    justify-self: center;
+  }
+  .p27 .avm-kit-c {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--s-4);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .avm-c {
+    animation: avm-flotte 6s ease-in-out infinite alternate;
+  }
+  .p27 .avm-c:nth-child(even) {
+    animation-duration: 7.5s;
+    animation-direction: alternate-reverse;
+  }
+  .p27 .avm-bouton .p27-btn {
+    transition: transform 0.2s ease;
+  }
+  .p27 .avm-bouton .p27-btn:hover {
+    transform: translateY(-2px);
+  }
+}
+@keyframes avm-flotte {
+  from {
+    translate: 0 6px;
+  }
+  to {
+    translate: 0 -10px;
+  }
+}
+
+/* ── Coquille du tunnel (bloc commun aux trois pages apporteurs, recopié dans chaque feuille) ── */
+.p27 .atn {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.p27 .atn-barre {
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-sand-deep);
+}
+.p27 .atn-barre-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 60px;
+}
+.p27 .atn-logo {
+  display: block;
+  width: auto;
+  height: 44px;
+}
+.p27 .atn-contexte {
+  padding: 0.3rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: right;
+}
+.p27 .atn-pied {
+  margin-top: auto;
+  padding-block: var(--s-3);
+  background: var(--color-paper);
+  border-top: 1px solid var(--color-sand-deep);
+  color: var(--color-fg-muted);
+  font-size: 0.9375rem;
+}
+.p27 .atn-pied-in {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.p27 .atn-pied p {
+  margin: 0;
+}
+.p27 .atn-pied nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+}
+.p27 .atn-pied a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.p27 .atn-pied a:hover {
+  color: var(--color-fg);
+}
+@media (min-width: 768px) {
+  .p27 .atn-pied-in {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

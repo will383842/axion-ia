@@ -31,8 +31,8 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Bruay-la-Buissière : diagnostic concret pour commerces, artisans BTP, plasturgistes et transporteurs du bassin minier. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
-      en: "Audit IA à Bruay-la-Buissière : diagnostic concret pour commerces, artisans BTP, plasturgistes et transporteurs du bassin minier. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
+      fr: "Audit IA à Bruay-la-Buissière : diagnostic concret pour commerces, artisans BTP, plasturgistes et transporteurs du bassin minier. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Bruay-la-Buissière : diagnostic concret pour commerces, artisans BTP, plasturgistes et transporteurs du bassin minier. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Bruay-la-Buissière : ateliers TPE/PME locales, formation équipes sur cas métier (devis BTP, facturation, gestion stock commerce, planification logistique).",

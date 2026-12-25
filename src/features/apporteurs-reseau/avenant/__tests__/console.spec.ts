@@ -13,8 +13,12 @@ const h = vi.hoisted(() => ({
   findManyAvenant: vi.fn(),
   findManyApporteur: vi.fn(),
   pieces: vi.fn(),
+  bloquee: vi.fn(),
 }));
 
+vi.mock("../../registre-apporteur-actif", () => ({
+  entrepriseApporteurBloquee: (...a: unknown[]) => h.bloquee(...a),
+}));
 vi.mock("../pieces", () => ({
   piecesDeLAvenantEnregistre: (...a: unknown[]) => h.pieces(...a),
 }));
@@ -32,6 +36,7 @@ vi.mock("../depot", () => {
   return {
     AvenantErreur,
     STATUTS_ACTIFS: ["propose", "accepte", "enregistre"],
+    STATUTS_EN_COURS: ["propose", "accepte"],
     avenantActif: (...a: unknown[]) => h.avenantActif(...a),
     creerProposition: (...a: unknown[]) => h.creerProposition(...a),
   };
@@ -98,6 +103,7 @@ beforeEach(() => {
   h.apporteur = null;
   h.ligneActive = null;
   h.urlDossier.mockReturnValue(LIEN);
+  h.bloquee.mockResolvedValue(false);
   h.envoyer.mockResolvedValue("envoye");
   h.creerProposition.mockResolvedValue({ id: "L1", statut: "propose", numero: 1 });
   h.avenantActif.mockImplementation(async () => h.ligneActive);
@@ -546,5 +552,55 @@ describe("lectures de la console", () => {
     const r = await lireAvenantsDesApporteurs(["A1", "A2"], new Date("2026-11-20T00:00:00Z"));
     expect(r["A1"]).toEqual({ statut: "propose", relancePossible: true });
     expect(r["A2"]).toEqual({ statut: "enregistre", relancePossible: false });
+  });
+
+  it("lireAvenantsDesApporteurs : deux lignes, la ligne en cours l'emporte quel que soit l'ordre de lecture", async () => {
+    const deja = {
+      apporteurId: "A1",
+      proposeAt: new Date("2026-11-01T00:00:00Z"),
+      relanceAt: null,
+    };
+    const un = { ...deja, statut: "enregistre" };
+    const deux = { ...deja, statut: "propose" };
+    for (const ordre of [
+      [un, deux],
+      [deux, un],
+    ]) {
+      h.findManyAvenant.mockResolvedValue(ordre);
+      const r = await lireAvenantsDesApporteurs(["A1"], new Date("2026-11-20T00:00:00Z"));
+      expect(r["A1"]).toEqual({ statut: "propose", relancePossible: true });
+    }
+    expect(h.findManyAvenant.mock.calls.at(-1)?.[0]).toMatchObject({
+      orderBy: { numero: "desc" },
+    });
+  });
+});
+
+describe("enregistrer l'acceptation : entreprise fermée au registre public", () => {
+  const maintenant = new Date("2026-11-28T10:00:00Z");
+  const ligneAcceptee = { id: "L1", statut: "accepte", pdfCle: "avenants/L1.pdf" };
+  const MESSAGE =
+    "Acceptation non enregistrée : l'entreprise de l'apporteur n'est plus active au registre public (ou le registre n'a pas pu être lu).";
+
+  it("fermée : ni lecture des pièces, ni réservation, ni e-mail", async () => {
+    h.apporteur = apporteurEligible();
+    h.ligneActive = ligneAcceptee;
+    h.bloquee.mockResolvedValue(true);
+    const r = await enregistrerAcceptationAvenant(ID, maintenant);
+    expect(r).toEqual({ ok: false, message: MESSAGE });
+    expect(h.pieces).not.toHaveBeenCalled();
+    expect(h.updateMany).not.toHaveBeenCalled();
+    expect(h.envoyer).not.toHaveBeenCalled();
+  });
+
+  it("lecture en panne : même refus, rien n'est écrit", async () => {
+    h.apporteur = apporteurEligible();
+    h.ligneActive = ligneAcceptee;
+    h.bloquee.mockRejectedValue(new Error("base indisponible"));
+    const r = await enregistrerAcceptationAvenant(ID, maintenant);
+    expect(r).toEqual({ ok: false, message: MESSAGE });
+    expect(h.pieces).not.toHaveBeenCalled();
+    expect(h.updateMany).not.toHaveBeenCalled();
+    expect(h.envoyer).not.toHaveBeenCalled();
   });
 });

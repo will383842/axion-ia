@@ -1,4 +1,5 @@
 /** Admin — modifier une fiche collaborateur, publier ou dépublier, lire le journal. */
+import { libelleJournalCollaborateur } from "@/server/equipe/libelles-journal";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -13,11 +14,11 @@ import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale"
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { ExamenPage } from "@/components/admin/collaborateurs/ExamenPage";
 import { lireExamenConsole } from "@/components/admin/collaborateurs/examen-donnees";
-import { peutForcerPublication } from "@/components/admin/collaborateurs/forcage-autorise";
 import { VisibleParGoogle } from "@/components/admin/collaborateurs/VisibleParGoogle";
 import { visibiliteDe } from "@/components/admin/collaborateurs/visibilite-de";
 import { ChiffresPage } from "@/components/admin/collaborateurs/ChiffresPage";
 import { prisma } from "@/lib/prisma";
+import { photoBloquePublication } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { idSchema } from "@/lib/equipe/console/schemas";
 import { InformationDemandes } from "@/components/admin/collaborateurs/InformationDemandes";
 import { lireControle } from "@/lib/equipe/controle-publication-lecture";
@@ -27,7 +28,7 @@ import { lireInformation } from "@/server/equipe/demandes/reglages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Fiche collaborateur | Axion-IA Admin",
+  title: "Fiche collaborateur | Axion-IA.com Admin",
   robots: { index: false, follow: false },
 };
 
@@ -63,7 +64,6 @@ export default async function CollaborateurPage({
   const similarite = (await lireSimilarites([m.id])).get(m.id) ?? null;
   const initial = ficheInitiale(m, similarite);
   const examen = m.status !== "publie" ? await lireExamenConsole(m) : null;
-  const peutForcer = examen ? await peutForcerPublication() : false;
   // Fiche v2 : textes section par section ; leur « Historique » remplace le « Journal » (CON-1b).
   const textes = m.questionnaireVersion === "v2" ? await chargerTextesConsole(m) : undefined;
   return (
@@ -76,8 +76,12 @@ export default async function CollaborateurPage({
           etat={examen.etat}
           examen={examen.examen}
           raisons={examen.raisons}
-          peutForcer={peutForcer}
           resultat={resultatExamen}
+          photo={
+            photoBloquePublication(m) && (m.photoKind === "reelle" || m.photoEtat === "a_refaire")
+              ? { aRefaire: m.photoEtat === "a_refaire", surAValider: false }
+              : undefined
+          }
         />
       ) : null}
       {m.status !== "publie" ? <VisibleParGoogle visibilite={visibiliteDe(m)} /> : null}
@@ -113,7 +117,8 @@ export default async function CollaborateurPage({
           <ul className="mt-2 space-y-1">
             {journal.map((e) => (
               <li key={e.id}>
-                {e.createdAt.toISOString().slice(0, 16).replace("T", " ")} · {e.action} · {e.actor}
+                {e.createdAt.toISOString().slice(0, 16).replace("T", " ")} ·{" "}
+                {libelleJournalCollaborateur(e.action)} · {e.actor}
               </li>
             ))}
           </ul>

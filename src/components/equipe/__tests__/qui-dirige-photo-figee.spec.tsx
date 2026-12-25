@@ -26,8 +26,10 @@ describe("QuiDirigeFiche : câblage de la photo figée", () => {
     expect(src).toMatch(/portrait-13/);
   });
 
-  it("la page fondateur affiche la photo home-founder-william", () => {
+  it("la page fondateur affiche le portrait unique du fondateur", () => {
     const { container } = render(<QuiDirigeFiche surPageFondateur />);
-    expect(container.querySelector("img")?.getAttribute("src")).toContain("home-founder-william");
+    expect(container.querySelector("img")?.getAttribute("src")).toContain(
+      "axion-ia-williams-jullin-fondateur-portrait",
+    );
   });
 });

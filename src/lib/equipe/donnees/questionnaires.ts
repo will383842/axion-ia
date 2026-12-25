@@ -120,7 +120,7 @@ const QUESTIONS_CATEGORIE_V1: Record<TeamCategory, readonly Question[]> = {
       "Les types d'entreprises que vous connaissez le mieux (secteurs, tailles)",
       true,
     ),
-    q("pourquoi_axion", "Pourquoi présentez-vous Axion IA aux dirigeants ?", true),
+    q("pourquoi_axion", "Pourquoi présentez-vous Axion-IA.com aux dirigeants ?", true),
     q("premier_echange", "Comment se passe un premier échange avec vous, concrètement ?", true, {
       indexabilite: "exemple",
     }),
@@ -166,7 +166,7 @@ const QUESTIONS_CATEGORIE_V1: Record<TeamCategory, readonly Question[]> = {
       "Les technologies que vous maîtrisez vraiment (langages, outils d'IA, bases de données)",
       true,
     ),
-    q("experiences", "Vos expériences avant Axion IA (postes, durées)", false, {
+    q("experiences", "Vos expériences avant Axion-IA.com (postes, durées)", false, {
       indexabilite: "parcours",
     }),
     q(
@@ -219,7 +219,7 @@ const QUESTIONS_CATEGORIE_V1: Record<TeamCategory, readonly Question[]> = {
   specialiste_ia: [
     q("formations", "Les formations ou accompagnements que vous animez (intitulés simples)", true),
     q("secteurs", "Les métiers et secteurs que vous connaissez le mieux", true),
-    q("parcours", "Votre parcours avant Axion IA (postes, durées, secteurs)", false, {
+    q("parcours", "Votre parcours avant Axion-IA.com (postes, durées, secteurs)", false, {
       indexabilite: "parcours",
     }),
     q(
@@ -266,10 +266,10 @@ const QUESTIONS_CATEGORIE_V1: Record<TeamCategory, readonly Question[]> = {
       "Votre structure et son métier en une phrase (le nom n'est affiché qu'avec votre accord)",
       true,
     ),
-    q("apport", "Ce que vous apportez de complémentaire aux missions d'Axion IA", true),
+    q("apport", "Ce que vous apportez de complémentaire aux missions d'Axion-IA.com", true),
     q(
       "collaboration",
-      "Depuis quand et comment vous travaillez avec l'équipe Axion IA (qui fait quoi)",
+      "Depuis quand et comment vous travaillez avec l'équipe Axion-IA.com (qui fait quoi)",
       true,
     ),
     q("secteurs", "Les secteurs ou types d'entreprises que vous connaissez le mieux", false),
@@ -318,6 +318,18 @@ export interface Questionnaire {
 
 // ─── Questionnaire v2 « Ma page » (apporteur) ───────────────────────────────────
 
+/**
+ * SOURCE UNIQUE des longueurs minimales de la saisie v2 : le schéma Zod (serveur), le compteur sous le champ et les
+ * messages d'erreur les lisent ici, jamais recopiées. Elles sont courtes exprès : la personne donne la matière.
+ * La complétude (`indexabilite.ts`) et l'examen avant mise en ligne (`examen/bornes.ts`) les lisent aussi.
+ */
+export const MINIMUMS_MA_PAGE_V2 = {
+  presentation: 40,
+  chemin_ia: 30,
+  pourquoi_axion: 20,
+  parcours: 10,
+} as const;
+
 type OptionsV2 = Partial<
   Pick<Question, "max" | "min" | "terrain" | "indexabilite" | "section" | "obligatoire">
 >;
@@ -357,7 +369,7 @@ function etapeV2(n: 1 | 2 | 3 | 4): Question[] {
       {
         max: 160,
         obligatoire: requise,
-        ...(requise ? { min: PARCOURS_MIN_V2 } : {}),
+        ...(requise ? { min: MINIMUMS_MA_PAGE_V2.parcours } : {}),
         indexabilite: "parcours",
         section: "parcours",
       },
@@ -467,9 +479,6 @@ function secteurV2(n: 1 | 2 | 3): Question[] {
   ];
 }
 
-/** Longueur minimale de l'étape 1 (= `PARCOURS_MIN_CARACTERES` d'`indexabilite.ts`, sinon l'étape serait jugée incomplète). */
-const PARCOURS_MIN_V2 = 20;
-
 /** Titres et aides des groupes d'écran de « Ma page » (lus par B2b). */
 export const GROUPES_MA_PAGE_V2: Record<GroupeMaPage, { titre: string; aide?: string }> = {
   photo: { titre: "Votre photo" },
@@ -480,8 +489,8 @@ export const GROUPES_MA_PAGE_V2: Record<GroupeMaPage, { titre: string; aide?: st
     aide: "Vos métiers ou expériences d'avant, du plus ancien au plus récent. Une étape suffit pour publier.",
   },
   secteurs: {
-    titre: "Les secteurs que vous connaissez le mieux (de 2 à 5)",
-    aide: "Cochez de 2 à 5 secteurs. Puis dites en une ou deux phrases ce que vous connaissez des trois premiers de la liste, dans l'ordre de la liste (au moins le premier). Tous les secteurs cochés apparaissent sur votre page.",
+    titre: "Les secteurs que vous connaissez le mieux",
+    aide: "Cochez de 2 à 5 secteurs que vous connaissez bien. Ils sont montrés comme des exemples : votre page dit aussi qu'Axion-IA.com accompagne tous les secteurs. Le premier de la liste apparaît en haut de votre page. Puis dites en une ou deux phrases ce que vous connaissez des trois premiers, dans l'ordre de la liste (au moins le premier).",
   },
   ia: { titre: "L'IA et Axion-IA.com" },
   region: { titre: "Votre région" },
@@ -539,15 +548,20 @@ export const QUESTIONS_COMMUNES_APPORTEUR_V2: readonly Question[] = [
   qv2(
     "presentation",
     "presentation",
-    "Présentez-vous en quelques lignes (300 à 800 caractères)",
+    "Présentez-vous en quelques lignes",
     {
       aide: "Écrivez comme vous parleriez à un dirigeant que vous rencontrez : qui vous êtes, ce que vous avez fait, ce qui vous plaît.",
       exemple:
-        "J'ai passé quinze ans dans le négoce de matériaux, d'abord au comptoir puis comme cheffe d'agence. J'y ai vu des artisans et des dirigeants de PME perdre des soirées entières sur leurs devis et leurs relances. Depuis 2026, je leur fais connaître Axion-IA.com, une start-up française qui aide les entreprises à se servir de l'IA au quotidien. J'aime les échanges simples, autour d'un café, où l'on part de ce qui coince vraiment dans la journée.",
+        "J'ai passé quinze ans dans le négoce de matériaux, d'abord au comptoir puis comme cheffe d'agence. J'y ai vu des artisans et des dirigeants de PME perdre des soirées entières sur leurs devis et leurs relances. Depuis 2026, je leur fais connaître Axion-IA.com, une entreprise française qui aide les dirigeants à se servir de l'IA au quotidien. J'aime les échanges simples, autour d'un café, où l'on part de ce qui coince vraiment dans la journée.",
       aEviter:
         "Experte en intelligence artificielle, je vous garantis 30 % de temps gagné dès le premier mois.",
     },
-    { max: 800, min: 300, obligatoire: true, section: "presentation" },
+    {
+      max: 800,
+      min: MINIMUMS_MA_PAGE_V2.presentation,
+      obligatoire: true,
+      section: "presentation",
+    },
   ),
   qv2(
     "langues",
@@ -575,7 +589,10 @@ export const QUESTIONS_APPORTEUR_V2: readonly Question[] = [
     "secteur_autre",
     "secteurs",
     "Si vous avez coché « Autre », précisez le secteur",
-    { exemple: "Location de matériel événementiel" },
+    {
+      aide: "Un nom de secteur court, sans deux-points.",
+      exemple: "Location de matériel événementiel",
+    },
     { max: 40, section: "secteurs" },
   ),
   ...secteurV2(1),
@@ -588,12 +605,18 @@ export const QUESTIONS_APPORTEUR_V2: readonly Question[] = [
     "ia",
     "Ce qui vous a amené(e) à vous intéresser à l'IA",
     {
-      aide: "Un moment, une rencontre, un problème que vous avez vu : quelques phrases suffisent (120 caractères au moins).",
+      aide: "Un moment, une rencontre, un problème que vous avez vu : quelques phrases suffisent.",
       exemple:
         "En 2025, j'ai vu un client artisan préparer en dix minutes un devis qui lui prenait une soirée, avec un outil d'IA qu'il avait appris à utiliser. Je me suis dit que beaucoup d'entreprises autour de moi passaient à côté, simplement parce que personne ne leur avait montré par où commencer.",
       aEviter: "L'IA, c'est l'avenir, tout le monde va s'y mettre.",
     },
-    { max: 600, min: 120, obligatoire: true, indexabilite: "exemple", section: "chemin_ia" },
+    {
+      max: 600,
+      min: MINIMUMS_MA_PAGE_V2.chemin_ia,
+      obligatoire: true,
+      indexabilite: "exemple",
+      section: "chemin_ia",
+    },
   ),
   qv2(
     "pourquoi_axion",
@@ -606,7 +629,12 @@ export const QUESTIONS_APPORTEUR_V2: readonly Question[] = [
       aEviter:
         "Parce que c'est la meilleure entreprise d'IA de France et que ses prix sont imbattables.",
     },
-    { max: 600, min: 80, obligatoire: true, section: "pourquoi_axion" },
+    {
+      max: 600,
+      min: MINIMUMS_MA_PAGE_V2.pourquoi_axion,
+      obligatoire: true,
+      section: "pourquoi_axion",
+    },
   ),
   qv2(
     "region_aime",
@@ -824,7 +852,7 @@ export const schemaCommunApporteurV2 = z
     presenteeComme: z.enum(["collaboratrice", "collaborateur"]),
     lieu: texte(1, 120).regex(SANS_CHIFFRE, "Ville ou département, jamais d'adresse"),
     intitule: texte(1, 120).refine(intituleApporteurAdmis, MESSAGE_INTITULE_INTERDIT),
-    presentation: texte(300, 800),
+    presentation: texte(MINIMUMS_MA_PAGE_V2.presentation, 800),
     langues: z.array(texte(1, 40)).max(8).default([]),
   })
   .strict();

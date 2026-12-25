@@ -9,6 +9,7 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { pageNouvelle } from "@/lib/refonte/choix";
 import { Container } from "@/components/layout/Container";
 import { estOuvert } from "@/lib/barometre-questionnaire/constantes";
 import {
@@ -59,6 +60,11 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (déjà noindex, nofollow).
+  if (await pageNouvelle("questionnaire-barometre", locale)) {
+    const { metaQuestionnaire2027 } = await import("./_v2027/meta-2027");
+    return metaQuestionnaire2027();
+  }
   return {
     title: { absolute: TITRE_PAGE },
     description: DESCRIPTION_PAGE,
@@ -98,6 +104,19 @@ export default async function QuestionnaireBarometrePage({ params }: Props) {
     texteConsentement: TEXTE_CONSENTEMENT,
     textes: { ...FORMULAIRE, formulaire: H1 },
   };
+
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. Le formulaire et le retrait
+  // sont les MÊMES composants, avec les MÊMES props. L'ancien code suit, inchangé.
+  if (await pageNouvelle("questionnaire-barometre", locale)) {
+    const { CorpsQuestionnaire2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsQuestionnaire2027
+        formulaire={ouvert ? <FormulaireBarometre q={questions} /> : null}
+        ferme={ouvert ? null : { titre: FERME.titre, texte: texteFerme(new Date()) }}
+        retrait={<RetraitQuestionnaire t={RETRAIT} />}
+      />
+    );
+  }
 
   return (
     <div>

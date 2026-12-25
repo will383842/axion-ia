@@ -1,0 +1,162 @@
+/* Blog 2027 : gabarit Questions-réponses (grille g-qs, détails g-qn, encart g-enc). Jetons. */
+.g-qs {
+  background: var(--color-mocha, #2a2520);
+  color: var(--color-mocha-fg, #f7f3ea);
+  border-radius: 26px;
+  padding: 22px;
+  margin: var(--s-5, 24px) 0;
+}
+.g-qs h2 {
+  font: 800 1.375rem/1.2 var(--font-sans);
+  color: var(--color-pep-safran, #ffb000);
+  margin: 0;
+}
+.g-qs ol {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  counter-reset: qq;
+}
+.g-qs a {
+  counter-increment: qq;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+  align-items: center;
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+  font: 700 1.0625rem/1.3 var(--font-sans);
+}
+.g-qs a::before {
+  content: counter(qq);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-pep-safran, #ffb000);
+  color: var(--color-ink, #14100e);
+  font: 800 1rem/1 var(--font-sans);
+}
+.g-qs a:hover {
+  background: var(--color-mocha-soft, #3d362f);
+}
+.g-qs a:focus-visible {
+  outline: 3px solid var(--color-pep-safran, #ffb000);
+  outline-offset: 2px;
+}
+.g-qn {
+  display: grid;
+  gap: 12px;
+  margin: var(--s-5, 24px) 0;
+}
+.g-qn details {
+  background: var(--color-paper, #fff);
+  border: 1px solid var(--color-sand-deep, #e6dcc4);
+  border-radius: 20px;
+}
+.g-qn details[open] {
+  background: var(--color-terracotta-soft, #f5e3d8);
+  border-color: transparent;
+}
+.g-qn summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 44px 1fr 16px;
+  gap: 14px;
+  align-items: center;
+  min-height: 68px;
+  padding: 12px 18px;
+  font: 800 1.125rem/1.3 var(--font-sans);
+}
+.g-qn summary::-webkit-details-marker {
+  display: none;
+}
+.g-qn summary::before {
+  content: attr(data-n);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-terracotta, #c24a1b);
+  color: var(--color-paper, #fff);
+  font: 800 1.125rem/1 var(--font-sans);
+}
+.g-qn summary::after {
+  content: "+";
+  font: 800 1.25rem/1 var(--font-sans);
+  color: var(--color-terracotta, #c24a1b);
+}
+.g-qn details[open] summary::after {
+  content: "−";
+}
+.g-qn summary:focus-visible {
+  outline: 3px solid var(--color-terracotta, #c24a1b);
+  outline-offset: 2px;
+}
+.g-qn .r {
+  padding: 0 18px 18px 76px;
+  font: 400 1.125rem/1.6 var(--font-sans);
+  max-width: 64ch;
+}
+.g-enc {
+  display: grid;
+  gap: 10px;
+  padding: 20px 22px;
+  margin: var(--s-5, 24px) 0;
+  border-radius: 24px;
+  background: var(--color-pep-safran, #ffb000);
+  color: var(--color-ink, #14100e);
+}
+.g-enc b {
+  font: 800 1.25rem/1.2 var(--font-sans);
+}
+.g-enc p {
+  font: 600 1.0625rem/1.5 var(--font-sans);
+  margin: 0;
+}
+.g-enc a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--color-ink, #14100e);
+  color: var(--color-paper, #fff);
+  font: 800 1rem/1 var(--font-sans);
+  text-decoration: none;
+}
+.g-enc a:focus-visible {
+  outline: 3px solid var(--color-mocha, #2a2520);
+  outline-offset: 3px;
+}
+@media (min-width: 900px) {
+  .g-qs ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+}
+@media (max-width: 599px) {
+  .g-qn .r {
+    padding: 0 16px 16px;
+  }
+  .g-qn summary {
+    grid-template-columns: 40px 1fr 16px;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+  .g-qn summary::before {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+}

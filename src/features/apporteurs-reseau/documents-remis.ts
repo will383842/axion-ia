@@ -66,7 +66,7 @@ export const DOCUMENTS_REMIS: readonly DocumentRemis[] = [
   {
     cle: "contrat",
     titre: "Mon contrat signé",
-    description: "Votre contrat d'apporteur d'affaires, signé par vous et par Axion-IA.",
+    description: "Votre contrat d'apporteur d'affaires, signé par vous et par Axion-IA.com.",
     action: "Télécharger mon contrat (PDF)",
     chemin: (espace) => `${espace}/contrat?dl=1`,
     visible: (c) => c.sousContrat && c.contratSigneDisponible,
@@ -136,7 +136,7 @@ export interface DocumentAffiche {
 
 /** La phrase du contrat signé d'origine, version citée quand un avenant l'a remplacée. */
 export function descriptionContratSigne(versionSignee?: string | null): string {
-  const base = "Votre contrat d'apporteur d'affaires, signé par vous et par Axion-IA.";
+  const base = "Votre contrat d'apporteur d'affaires, signé par vous et par Axion-IA.com.";
   const version = versionSignee?.trim();
   return version ? `${base} Contrat signé, version ${version}.` : base;
 }
@@ -283,5 +283,23 @@ export function avenant28Affiche(
     nouvelOnglet: true,
     preuve: preuveAvenant(avenant.preuve, avenant.accepteAt),
     contratEnVigueur: effet ? { date: effet, version: avenant.versionCible } : null,
+  };
+}
+
+/**
+ * Contrat 2.11 allumé : ce que « Mes documents » montre d'UNE ligne d'avenant, quel que soit son numéro. L'avenant
+ * n° 1 (2.8) garde exactement `avenant28Affiche` ; l'avenant n° 2 (2.11) a ses propres titres (jamais « 2.8 »).
+ */
+export function avenantAffiche(
+  avenant: VueAvenant28,
+  e: { readonly espace: string; readonly lienPdf: string | null },
+): Avenant28Affiche | null {
+  const vue = avenant28Affiche(avenant, e);
+  const numero = avenant.versionCible === "2.11" ? 2 : avenant.versionCible === "2.12" ? 3 : null;
+  if (vue === null || numero === null || vue.statut === "propose") return vue;
+  return {
+    ...vue,
+    titre: `Avenant n° ${numero}, version ${avenant.versionCible} (accepté le ${dateFrancaise(avenant.accepteAt as Date)})`,
+    description: `La version ${avenant.versionCible} de votre contrat, avec la preuve de votre acceptation.`,
   };
 }

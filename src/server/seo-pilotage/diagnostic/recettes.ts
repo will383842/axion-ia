@@ -29,6 +29,12 @@ export const CAUSES_INTERNES = [
   "contenu_mince",
   "titre_en_double",
   "description_en_double",
+  // R10 (titres, descriptions ; ext. Google P2-google-7)
+  "titre_absent",
+  "description_absente",
+  "titre_gabarit",
+  "annee_perimee",
+  "bourrage_mots_cles",
 ] as const;
 export type CauseInterne = (typeof CAUSES_INTERNES)[number];
 
@@ -59,6 +65,11 @@ export const LIBELLES_CAUSE: Readonly<Record<CauseDiagnostic, string>> = {
   contenu_mince: "Contenu trop mince",
   titre_en_double: "Titre en double",
   description_en_double: "Description en double",
+  titre_absent: "Titre absent",
+  description_absente: "Description absente",
+  titre_gabarit: "Titre identique d'une page à l'autre, au nom de ville près",
+  annee_perimee: "Année passée dans le titre",
+  bourrage_mots_cles: "Même mot répété dans le titre ou le H1",
 };
 
 export const RECETTES: Readonly<Record<CauseDiagnostic, Recette>> = {
@@ -222,6 +233,51 @@ export const RECETTES: Readonly<Record<CauseDiagnostic, Recette>> = {
     etapes: [
       "Réécrire la description de chaque page du groupe selon son contenu.",
       "Essayer sur une page témoin, puis étendre.",
+    ],
+  },
+  titre_absent: {
+    classe: "B",
+    titre: "Donner un titre à la page",
+    etapes: [
+      "Trouver le gabarit qui n'émet pas de titre (souvent une page générée sans métadonnées).",
+      "Écrire un titre propre au sujet de la page, sans répéter le nom du site.",
+      "Corriger sur une page témoin, vérifier le titre servi, puis étendre au gabarit.",
+    ],
+  },
+  description_absente: {
+    classe: "B",
+    titre: "Donner une description à la page",
+    etapes: [
+      "Trouver le gabarit qui n'émet pas de description.",
+      "Résumer en une ou deux phrases ce que la page apporte, sans liste de mots-clés.",
+      "Corriger sur une page témoin, puis étendre au gabarit.",
+    ],
+  },
+  titre_gabarit: {
+    classe: "B",
+    titre: "Faire varier le titre selon ce que la page a de propre",
+    etapes: [
+      "Relever ce qui distingue vraiment chaque page du gabarit (offre locale, contenu, exemple propre).",
+      "Mettre cette différence dans le titre, pas seulement le nom de la ville.",
+      "Essayer sur un lot témoin, mesurer le taux de clic à 28 jours, puis étendre.",
+    ],
+  },
+  annee_perimee: {
+    classe: "B",
+    titre: "Retirer ou mettre à jour l'année du titre",
+    etapes: [
+      "Vérifier si le contenu a été mis à jour : sinon, retirer l'année plutôt que la changer.",
+      "Si l'année est utile, la tirer de la date de mise à jour réelle, jamais la fixer en dur.",
+      "Corriger sur une page témoin, puis étendre.",
+    ],
+  },
+  bourrage_mots_cles: {
+    classe: "B",
+    titre: "Écrire le titre pour un lecteur",
+    etapes: [
+      "Garder une seule occurrence du mot répété dans le titre et le H1.",
+      "Décrire le sujet précis de la page en langage naturel.",
+      "Corriger sur une page témoin, puis étendre au gabarit.",
     ],
   },
 };

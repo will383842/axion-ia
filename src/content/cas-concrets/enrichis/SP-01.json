@@ -1,0 +1,111 @@
+{
+  "id": "SP-01",
+  "requete_principale": "répartir le matériel entre chantiers",
+  "titre_question": "Comment répartir le matériel entre chantiers avec l'IA ?",
+  "meta_description": "Répartir le matériel entre chantiers avec l'IA : équipes, engins et conflits signalés avant le jour prévu. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à répartir le matériel entre chantiers en rapprochant les besoins saisis et en signalant les matériels réservés deux fois le même jour. Axion-IA.com met en place ce planning avec les TPE et les PME ; le directeur des travaux valide chaque arbitrage.",
+  "definition": "Répartir le matériel entre chantiers consiste à décider quel échafaudage, engin ou camion va sur quel site et quel jour, avec l'équipe qui doit s'en servir.",
+  "intertitres": {
+    "gain": "Voir le conflit avant le jour prévu",
+    "demonstration": "Un échafaudage demandé sur deux chantiers",
+    "situation": "Deux équipes devant un seul échafaudage",
+    "moyen": "Des besoins saisis au planning commun",
+    "conditions": "Quand le planning se trompe",
+    "validation": "Qui tranche entre deux chantiers ?",
+    "questions": "Vos questions sur le planning commun"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA réunit les besoins saisis par les conducteurs, les compare au matériel disponible et signale les jours où deux demandes se croisent.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre. Parc : un échafaudage, un camion-grue.",
+      "École Jaurès : équipe Nadia, échafaudage mercredi 16 et jeudi 17.",
+      "Immeuble Pasteur : équipe Hugo, échafaudage jeudi 17.",
+      "Atelier Renaud : équipe Samir, camion-grue vendredi 18."
+    ],
+    "traitement": [
+      "Les demandes sont classées par jour.",
+      "Deux chantiers pour un même matériel le même jour : conflit signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : matériel demandé du 16 au 18 septembre",
+      "colonnes": ["Jour", "Chantier", "Équipe", "Matériel", "État"],
+      "lignes": [
+        ["Mercredi 16", "Jaurès", "Nadia", "Échafaudage", "Prévu"],
+        ["Jeudi 17", "Jaurès", "Nadia", "Échafaudage", "Conflit"],
+        ["Jeudi 17", "Pasteur", "Hugo", "Échafaudage", "Conflit"],
+        ["Vendredi 18", "Renaud", "Samir", "Camion-grue", "Prévu"]
+      ]
+    },
+    "lecture": "Le seul échafaudage du parc est demandé deux fois jeudi. Dès lundi, le directeur des travaux peut choisir : décaler Pasteur, réorganiser Jaurès ou envisager une location."
+  },
+  "prerequis": [
+    "La liste des équipes, des engins et des chantiers en cours.",
+    "Des conducteurs de travaux qui saisissent leurs besoins à l'avance.",
+    "Une personne désignée pour arbitrer entre deux demandes concurrentes."
+  ],
+  "limites": [
+    "Un matériel prêté par téléphone et non saisi apparaît disponible alors qu'il est déjà parti.",
+    "Le planning ne voit ni une panne ni un retard de chantier tant que personne ne les signale.",
+    "La durée des trajets et du montage doit être indiquée, sinon deux besoins rapprochés semblent compatibles."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand la pluie bouleverse la semaine ?",
+      "reponse": "Quand la pluie bouleverse la semaine, les conducteurs déplacent les interventions concernées dans le planning. Les nouveaux croisements de matériel et d'équipes apparaissent alors. Le directeur des travaux choisit l'arrangement, puis les personnes concernées sont prévenues par le moyen habituel de l'entreprise."
+    },
+    {
+      "question": "Les chefs d'équipe voient-ils leur affectation ?",
+      "reponse": "Les chefs d'équipe peuvent lire leur affectation sur leur téléphone, si vous leur ouvrez cet accès. Ils voient le chantier, le jour et le matériel attendu. Distinguez clairement les affectations validées de celles encore en conflit, pour éviter qu'un camion parte sur une hypothèse."
+    },
+    {
+      "question": "Le matériel loué entre-t-il dans le planning ?",
+      "reponse": "Oui, le matériel loué peut figurer dans le planning avec sa date d'arrivée et sa date de retour prévue. Vous voyez alors quel chantier l'utilise et à quelle échéance le rendre. La réservation et le retour auprès du loueur restent à faire par la personne que vous désignez."
+    },
+    {
+      "question": "Comment savoir qu'un engin est en panne ?",
+      "reponse": "Un engin en panne est retiré du parc disponible dès que quelqu'un le signale dans le planning. Les chantiers qui l'attendaient ressortent comme à réorganiser. Convenez d'une règle simple : la personne qui constate la panne la note le jour même, avec la date de retour espérée."
+    },
+    {
+      "question": "Faut-il un nouveau logiciel pour le planning commun ?",
+      "reponse": "Un nouveau logiciel n'est pas forcément nécessaire pour le planning commun : un fichier partagé, que vos conducteurs savent ouvrir, peut suffire. L'important est que chaque besoin soit saisi au même endroit, sous le même nom de matériel. Le choix de l'outil se fait après avoir regardé vos fichiers et vos habitudes."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre lignes du planning fictif ; celle de Jaurès, en conflit jeudi, est en couleur.",
+    "legende": "Données fictives : l'échafaudage est demandé deux fois jeudi.",
+    "lignes": [
+      ["Mercredi 16", "Prévu"],
+      ["Jeudi Jaurès", "Conflit"],
+      ["Jeudi Pasteur", "Conflit"],
+      ["Vendredi 18", "Prévu"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Équipes et matériel de vos chantiers sur un planning commun",
+    "resume_court": "Un planning commun réunit équipes et matériel par chantier et signale les demandes qui se croisent.",
+    "ce_que_ca_change": "Les conducteurs de travaux regardent le même planning. Un matériel demandé deux fois peut être arbitré avant que les équipes partent.",
+    "ligne_des_comptes": "Charges de personnel, location de matériel",
+    "situation_depart": "Un jeudi à 7 h, deux équipes attendent le même échafaudage sur deux chantiers. Les conducteurs de travaux se téléphonent, le camion fait un détour et un chef d'équipe cherche une autre tâche pour occuper ses ouvriers pendant la matinée.",
+    "moyen": "Les conducteurs saisissent équipes et matériel attendus, chantier par chantier. Le planning commun rapproche ces demandes et met en évidence les croisements. Le directeur des travaux choisit l'arrangement le moins dérangeant, et les équipes peuvent lire les affectations validées.",
+    "etapes": [
+      "Vous listez équipes, engins et chantiers",
+      "Le planning et ses alertes sont réglés",
+      "Les conducteurs tiennent leurs besoins à jour",
+      "Le directeur des travaux arbitre"
+    ],
+    "validation_humaine": "Le directeur des travaux valide chaque arbitrage entre chantiers avant que l'affectation soit annoncée.",
+    "formation_associee": "Votre équipe apprend à tenir le planning commun des chantiers."
+  },
+  "a_verifier_droit": null
+}

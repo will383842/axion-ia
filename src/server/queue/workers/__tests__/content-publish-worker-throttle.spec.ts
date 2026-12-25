@@ -81,6 +81,11 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+// Le coupe-circuit est lu en fail-SAFE (lot F2) : ces tests exercent le reste de la publication.
+vi.mock("@/server/content-gen/config-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/config-store")>()),
+  readKillSwitchFailSafe: async () => ({ active: false }),
+}));
 vi.mock("@/server/actions/content-gen/_settings", () => ({
   readContentGenConfig: readConfigMock,
 }));
@@ -121,6 +126,15 @@ vi.mock("@/lib/redis", () => ({
     expire: redisExpireMock,
   },
 }));
+
+// Plan 365 éteint dans ce fichier : la lecture de l'état du plan ne doit jamais toucher une base.
+vi.mock("@/server/content-gen/plan-365/plan-365-io", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/plan-365/plan-365-io")>()),
+  planAllumePourPublicationIo: vi.fn().mockResolvedValue(false),
+}));
+
+// Le premier import dynamique du worker (graphe BullMQ/Prisma/plan 365) dépasse 5 s sur le runner CI.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -195,6 +209,37 @@ describe("content-publish-worker — P1.5 QW-2 throttle", () => {
     // Aucun article créé (prisma.article.count non appelé = guard avant)
     expect(articleCountMock).not.toHaveBeenCalled();
     void delayDate;
+  });
+
+  it("hors fenêtre, fiche approuvée par une personne : pas de report, plafond du jour appliqué", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-05-21T01:00:00.000Z"));
+    reviewFindMock
+      .mockResolvedValueOnce({ status: "approved", reviewedBy: "admin-1" })
+      .mockResolvedValue(null);
+
+    const processor = await getProcessor();
+    const job = fakeJob(JOB_DATA);
+    await expect(processor(job)).rejects.toThrow("ReviewQueue rq-abc not found");
+
+    expect(job.moveToDelayed).not.toHaveBeenCalled();
+    expect(redisIncrMock).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["approbation automatique", { status: "approved", reviewedBy: null }],
+    ["fiche repassée en attente", { status: "pending", reviewedBy: "admin-1" }],
+  ])("hors fenêtre, %s : report à 8 h", async (_cas, fiche) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-05-21T01:00:00.000Z"));
+    reviewFindMock.mockResolvedValue(fiche);
+
+    const processor = await getProcessor();
+    const job = fakeJob(JOB_DATA);
+    await expect(processor(job)).rejects.toThrow("bullmq:movedToDelayed");
+
+    expect(job.moveToDelayed).toHaveBeenCalledOnce();
+    expect(redisIncrMock).not.toHaveBeenCalled();
   });
 
   it("max_daily : cap atteint (10h CET) → moveToDelayed + DelayedError", async () => {

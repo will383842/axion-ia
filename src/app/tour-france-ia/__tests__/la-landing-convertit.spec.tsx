@@ -40,6 +40,11 @@ import { avecUtmContent, lireSuiviArrivee } from "@/server/calendly/choix-rendez
 
 // Le compteur de villes lit la base : ici, aucune ville n'atteint le seuil, il ne rend rien
 // (son propre test : `compteur-villes.spec.tsx`).
+// Refonte 2027 : la clé de cette page reste à « ancienne » ; ces tests ne passent pas par l'aperçu admin.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_id: string, meta: unknown) => meta,
+}));
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/server")>()),
   connection: async () => undefined,

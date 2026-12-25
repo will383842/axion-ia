@@ -34,6 +34,8 @@ import { CATALOGUE_FICHES } from "@/features/apporteurs-reseau/supports/catalogu
 import { textesDeLaFiche } from "@/features/apporteurs-reseau/supports/fiches";
 import { ficheServices } from "@/features/apporteurs-reseau/supports/fiches/services";
 
+import { ANCIENNE_REGLE } from "./ancienne-regle-remboursement";
+
 const RACINE = resolve(__dirname, "../../..");
 const SRC = join(RACINE, "src");
 
@@ -59,6 +61,8 @@ function fichiers(d: string, s: string[] = []): string[] {
 const EXCEPTIONS: Readonly<Record<string, string>> = {
   "src/features/apporteurs-reseau/contrat-v2.ts":
     "contrat signé par les apporteurs (empreinte et version) : changer la règle demande une nouvelle version du contrat, décision du dirigeant",
+  "src/features/apporteurs-reseau/avenant/texte-avenant-2-12.ts":
+    "cite l'ancienne règle pour expliquer le changement",
   "src/server/actions/qualiopi/garanties-journee-ia.ts":
     "plafond de l'avoir que la console peut offrir (4 470 € HT, décision du 25/11/2026), distinct du seuil de remboursement",
   "src/server/qualiopi/devis/assistant/textes-rubriques.ts":
@@ -77,9 +81,6 @@ const EXCEPTIONS: Readonly<Record<string, string>> = {
   "src/server/content-gen/knowledge/journee-ia-fiche.ts":
     "barrière : l'ancien seuil est un interdit de la fiche du générateur",
 };
-
-const ANCIENNE_REGLE =
-  /(?:3|trois) fois (?:le|son) prix|(?:n[’']atteign\w+|inférieur\w*)\s+(?:pas\s+)?(?:\d+|trois|cinq)\s+fois|4[   .]?470\s?(?:€|euros?|EUR)/;
 
 describe("une seule règle de remboursement : aucun texte ne la contredit", () => {
   const lus = fichiers(SRC);
@@ -198,11 +199,11 @@ describe("cohérence des chiffres de l'affiche avec les constantes", () => {
     );
   });
 
-  it("délai du rapport, délai de déduction et seuil de déduction : ceux des constantes", () => {
+  it("aucun délai de rapport ; délai de déduction et seuil de déduction : ceux des constantes", () => {
     expect(DELAI_RAPPORT_JOURS_OUVRES).toBe(10);
     expect(DELAI_DEDUCTION_JOURS).toBe(60);
     expect(SEUIL_DEVIS_DEDUCTION_EUR).toBe(5000);
-    expect(tout).toContain(`${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+    expect(tout).not.toContain(`${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
     expect(tout).toContain(`${DELAI_DEDUCTION_JOURS} jours`);
     expect(tout).toContain(
       `${norme(formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true }))} HT`,

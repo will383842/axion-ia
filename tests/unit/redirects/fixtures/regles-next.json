@@ -1,0 +1,3012 @@
+[
+  {
+    "source": "/og/blog/3-quick-wins-ia-operationnels-2026.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/accompagnement-ia-aubervilliers.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/accompagnement-ia-entreprise-grenoble-faq.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/accompagnement-ia-saint-nazaire-pme.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/ai-act-impact-eti-france-2026.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/ai-act-vs-rgpd-differences-obligations-entreprises.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/alternatives-audit-ia-les-pavillons-sous-bois.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/alternatives-audit-ia-les-ulis.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/alternatives-dpia-ia-pme-venissieux.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/alternatives-formation-ia-chilly-mazarin.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/alternatives-formation-ia-nanterre.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/atelier-ia-grenoble-entreprise.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/ateliers-ia-nimes-pme.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/audit-ia-bourgoin-jallieu.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/audit-ia-bretigny-sur-orge.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/audit-ia-clichy-sous-bois-pme.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/audit-ia-grigny.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/audit-ia-ivry-sur-seine-definition.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/audit-ia-les-ulis-guide.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/audit-ia-malakoff-comprendre-optimiser.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/audit-ia-neuilly-sur-seine-roi.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/audit-ia-roi-grigny.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/audit-ia-rueil-malmaison.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/audit-ia-venissieux-comprendre-optimiser.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/audit-ia-villeparisis-cas-concret-pme.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/audit-intelligence-artificielle-taverny-entreprise.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/cabinet-audit-ia-grenoble-faq.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/calculateur-roi-coaching-ia-dirigeant-velizy-villacoublay.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/chatbot-ia-grenoble-entreprise-guide.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/coach-ia-grenoble-guide-pratique.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/coaching-ia-dirigeant-aurillac.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/coaching-ia-dirigeant-bretigny-sur-orge.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/coaching-ia-dirigeant-champs-sur-marne.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/coaching-ia-dirigeant-dammarie-les-lys.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/coaching-ia-dirigeant-eaubonne-cas-concret.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/coaching-ia-dirigeant-gonesse-cas-concret.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/coaching-ia-dirigeant-grigny.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/coaching-ia-dirigeant-mantes-la-ville-roi.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/coaching-ia-dirigeant-roissy-en-brie.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/comparaison-formation-ia-tremblay-en-france.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/comparatif-integrateurs-ia-grenoble-entreprise.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/creation-site-web-ia-grenoble-faq.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/definition-prompt-engineering-audit-entreprise-sarcelles.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/developpement-ia-grenoble-faq.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/diagnostic-ia-entreprise-grenoble.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/etude-cas-audit-ia-champigny-sur-marne.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/etude-cas-formation-ia-plessis-trevise.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/etude-de-cas-formation-ia-grenoble.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-acheres.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-aix-en-provence.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-aix-les-bains-faq.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-ajaccio-guide-pas-a-pas.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-angers.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-annecy-accompagnement-pme.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-bagneux-defis-metier.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-bagnolet.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-bois-colombes-etude-cas.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-boulogne-billancourt.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-boulogne-billancourt-2.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-caen.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-champigny-sur-marne.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-champigny-sur-marne-2.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-charenton-le-pont.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-clermont-ferrand-guide-complet.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-clichy-sous-bois-optimisez-competences.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-colombes.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-conflans-sainte-honorine.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-creteil.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-dammarie-les-lys.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-decines-charpieu.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-draveil-calculateur-roi.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-echirolles-guide-complet.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-fontenay-aux-roses.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-gif-sur-yvette.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-gonesse.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-herblay-sur-seine.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-houilles-pme.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-la-rochelle.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-le-mans.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-le-plessis-trevise.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-lille-cas-concret-pme-commerce.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-longjumeau.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-lyon-guide.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-lyon-pme.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-mantes-la-jolie-opportunites-enjeux.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-maurepas-definition.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-maurepas-guide.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-merignac-cas-concret-pme.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-meyzieu-definition.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-meyzieu-guide-pme.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-mitry-mory-pme.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-montfermeil-solutions.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-montmorency-definition.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-montrouge-cas-client.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-morsang-sur-orge.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-morsang-sur-orge-faq-solutions.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-neuilly-plaisance.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-nogent-sur-marne.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-orleans-cas-client-pme-loiret.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-pme-fresnes.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-poitiers-axion-ia-vs-openclassrooms-comparatif.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-puteaux-solutions.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-rennes-faq.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-rillieux-la-pape.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-ris-orangis.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-romans-sur-isere-options.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-rosny-sous-bois-pme.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-rueil-malmaison.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-saint-chamond-pme.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-saint-denis-comparatif-axion-ia-vs-generalistes.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-saint-etienne-guide-pratique.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-saint-genis-laval.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-saint-gratien-faq.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-saint-gratien-roi.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-saint-martin-d-heres.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-sucy-en-brie-calculateur-roi.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-sucy-en-brie-meilleures-options.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-tassin-la-demi-lune-cas-concret.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-tourcoing-top-10.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-trappes.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-versailles.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-villeneuve-saint-georges.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-villeurbanne-solutions-metier.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-ia-vitry-sur-seine.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formation-intelligence-artificielle-entreprise-grenoble.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/formations-ia-pme-maisons-laffitte.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/ia-conformite-mdr-2027-fabricants-dm-clichy.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/ia-fournisseur-airbus-safran-thales-pme-levallois.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/implementation-ia-grenoble-entreprise-faq.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/intervention-essentielle-ia-pme.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/mentor-ia-dirigeant-auvergne-rhone-alpes-grenoble.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/pourquoi-auditer-avant-implementer-ia.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/realiser-audit-ia-draveil-guide.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/blog/referencement-ia-grenoble-entreprise-faq.webp",
+    "destination": "/api/og/article/generale",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/pages/appel-45-min-gratuit.png",
+    "destination": "/api/og/images/diagnostic-ia?v=1",
+    "statusCode": 301
+  },
+  {
+    "source": "/og/pages/guide-ia-2026-gratuit.png",
+    "destination": "/api/og/images/guide-ia?v=1",
+    "statusCode": 301
+  },
+  {
+    "source": "/tour-france-ia/opengraph-image.jpg",
+    "destination": "/api/og/images/tour-france-ia?v=1",
+    "statusCode": 301
+  },
+  {
+    "source": "/tour-france-ia/twitter-image.jpg",
+    "destination": "/api/og/images/tour-france-ia?v=1",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/:region/:ville/opengraph-image",
+    "destination": "/api/og/ville/:ville",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/:region/:ville/opengraph-image",
+    "destination": "/api/og/ville/:ville",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/:region/:ville/opengraph-image",
+    "destination": "/api/og/ville/:ville",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/auvergne-rhone-alpes/roanne",
+    "destination": "/fr/implantations/auvergne-rhone-alpes/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/auvergne-rhone-alpes/roanne",
+    "destination": "/fr/implantations/auvergne-rhone-alpes/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/auvergne-rhone-alpes/roanne",
+    "destination": "/fr/implantations/auvergne-rhone-alpes/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/auvergne-rhone-alpes/roanne",
+    "destination": "/fr/implantations/auvergne-rhone-alpes/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/auvergne-rhone-alpes/roanne",
+    "destination": "/fr/implantations/auvergne-rhone-alpes/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/auvergne-rhone-alpes/roanne",
+    "destination": "/fr/implantations/auvergne-rhone-alpes/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/auvergne-rhone-alpes/roanne/audits",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/auvergne-rhone-alpes/roanne/audits",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/auvergne-rhone-alpes/roanne/audits",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/auvergne-rhone-alpes/roanne/audits",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/auvergne-rhone-alpes/roanne/audits",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/auvergne-rhone-alpes/roanne/audits",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/auvergne-rhone-alpes/roanne/interventions",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/auvergne-rhone-alpes/roanne/interventions",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/auvergne-rhone-alpes/roanne/interventions",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/auvergne-rhone-alpes/roanne/interventions",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/auvergne-rhone-alpes/roanne/interventions",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/auvergne-rhone-alpes/roanne/interventions",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/auvergne-rhone-alpes/roanne/implementations",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/auvergne-rhone-alpes/roanne/implementations",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/auvergne-rhone-alpes/roanne/implementations",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/auvergne-rhone-alpes/roanne/implementations",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/auvergne-rhone-alpes/roanne/implementations",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/auvergne-rhone-alpes/roanne/implementations",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/auvergne-rhone-alpes/roanne/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/auvergne-rhone-alpes/roanne/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/auvergne-rhone-alpes/roanne/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/auvergne-rhone-alpes/roanne/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/auvergne-rhone-alpes/roanne/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/auvergne-rhone-alpes/roanne/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/auvergne-rhone-alpes/roanne/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/auvergne-rhone-alpes/roanne/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/auvergne-rhone-alpes/roanne/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/auvergne-rhone-alpes/roanne/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/auvergne-rhone-alpes/roanne/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/auvergne-rhone-alpes/roanne/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/audit/par-ville/roanne",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/audit/par-ville/roanne",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/audit/par-ville/roanne",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/audit/by-city/roanne",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implementation/par-ville/roanne",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implementation/par-ville/roanne",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/implementation/par-ville/roanne",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implementation/by-city/roanne",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/un-a-un/par-ville/roanne",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/un-a-un/par-ville/roanne",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/un-a-un/par-ville/roanne",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/one-to-one/by-city/roanne",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/sites-web-augmentes/par-ville/roanne",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/sites-web-augmentes/par-ville/roanne",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/sites-web-augmentes/par-ville/roanne",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/sites-web-augmentes/by-city/roanne",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/formations/par-ville/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/formations/par-ville/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/formations/par-ville/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/formations/by-city/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/interventions/par-ville/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/interventions/par-ville/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/interventions/par-ville/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/interventions/by-city/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/ile-de-france/montrouge",
+    "destination": "/fr/implantations/ile-de-france/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/ile-de-france/montrouge",
+    "destination": "/fr/implantations/ile-de-france/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/ile-de-france/montrouge",
+    "destination": "/fr/implantations/ile-de-france/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/ile-de-france/montrouge",
+    "destination": "/fr/implantations/ile-de-france/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/ile-de-france/montrouge",
+    "destination": "/fr/implantations/ile-de-france/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/ile-de-france/montrouge",
+    "destination": "/fr/implantations/ile-de-france/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/ile-de-france/montrouge/audits",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/ile-de-france/montrouge/audits",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/ile-de-france/montrouge/audits",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/ile-de-france/montrouge/audits",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/ile-de-france/montrouge/audits",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/ile-de-france/montrouge/audits",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/ile-de-france/montrouge/interventions",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/ile-de-france/montrouge/interventions",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/ile-de-france/montrouge/interventions",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/ile-de-france/montrouge/interventions",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/ile-de-france/montrouge/interventions",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/ile-de-france/montrouge/interventions",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/ile-de-france/montrouge/implementations",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/ile-de-france/montrouge/implementations",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/ile-de-france/montrouge/implementations",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/ile-de-france/montrouge/implementations",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/ile-de-france/montrouge/implementations",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/ile-de-france/montrouge/implementations",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/ile-de-france/montrouge/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/ile-de-france/montrouge/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/ile-de-france/montrouge/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/ile-de-france/montrouge/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/ile-de-france/montrouge/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/ile-de-france/montrouge/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/ile-de-france/montrouge/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/ile-de-france/montrouge/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/ile-de-france/montrouge/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/ile-de-france/montrouge/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/ile-de-france/montrouge/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/ile-de-france/montrouge/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/audit/par-ville/montrouge",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/audit/par-ville/montrouge",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/audit/par-ville/montrouge",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/audit/by-city/montrouge",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implementation/par-ville/montrouge",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implementation/par-ville/montrouge",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/implementation/par-ville/montrouge",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implementation/by-city/montrouge",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/un-a-un/par-ville/montrouge",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/un-a-un/par-ville/montrouge",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/un-a-un/par-ville/montrouge",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/one-to-one/by-city/montrouge",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/sites-web-augmentes/par-ville/montrouge",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/sites-web-augmentes/par-ville/montrouge",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/sites-web-augmentes/par-ville/montrouge",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/sites-web-augmentes/by-city/montrouge",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/formations/par-ville/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/formations/par-ville/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/formations/par-ville/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/formations/by-city/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/interventions/par-ville/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/interventions/par-ville/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/interventions/par-ville/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/interventions/by-city/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/documents/apporteurs/comment-ca-marche.pdf",
+    "destination": "/fr/apporteur-affaires",
+    "statusCode": 302
+  },
+  {
+    "source": "/fr/observatoire-ia/participer",
+    "destination": "/fr/diagnostic#observatoire",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/observatoire-ia/participer",
+    "destination": "/fr/diagnostic#observatoire",
+    "statusCode": 301
+  },
+  {
+    "source": "/observatoire-ia/participer",
+    "destination": "/fr/diagnostic#observatoire",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/blog/auteur/manon",
+    "destination": "/fr/equipe/williams",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/blog/auteur/manon",
+    "destination": "/fr/equipe/williams",
+    "statusCode": 301
+  },
+  {
+    "source": "/blog/auteur/manon",
+    "destination": "/fr/equipe/williams",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/blog/author/manon",
+    "destination": "/fr/equipe/williams",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/blog/author/manon",
+    "destination": "/fr/equipe/williams",
+    "statusCode": 301
+  },
+  {
+    "source": "/blog/author/manon",
+    "destination": "/fr/equipe/williams",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/cas-concrets/industrie-comptabilite",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/cas-concrets/industrie-comptabilite",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/cas-concrets/cabinet-juridique-comptes-rendus",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/cas-concrets/cabinet-juridique-comptes-rendus",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/cas-concrets/retail-tickets-sav",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/cas-concrets/retail-tickets-sav",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/cas-concrets/banque-onboarding",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/cas-concrets/banque-onboarding",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/cas-concrets/tpe-artisan-prospection",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/cas-concrets/tpe-artisan-prospection",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/cas-concrets/secteur/:path*",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/cas-concrets/secteur/:path*",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/cas-concrets/feed.xml",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/cas-concrets/feed.xml",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/case-studies/:path*",
+    "destination": "/fr/methodologie",
+    "statusCode": 301
+  },
+  {
+    "source": "/catalogue/index.html",
+    "destination": "/fr/formations",
+    "permanent": false
+  },
+  {
+    "source": "/catalogue/:path+",
+    "destination": "/fr/formations",
+    "permanent": false
+  },
+  {
+    "source": "/imprimes/devenir-apporteur-d-affaires-axion-ia.pdf",
+    "destination": "/fr/apporteur-affaires",
+    "permanent": false
+  },
+  {
+    "source": "/fr/carrieres/responsable-qualite-qualiopi",
+    "destination": "/fr/carrieres/responsable-qualite",
+    "permanent": true
+  },
+  {
+    "source": "/en/carrieres/responsable-qualite-qualiopi",
+    "destination": "/fr/carrieres/responsable-qualite",
+    "permanent": true
+  },
+  {
+    "source": "/carrieres/responsable-qualite-qualiopi",
+    "destination": "/fr/carrieres/responsable-qualite",
+    "permanent": true
+  },
+  {
+    "source": "/fr/carrieres/:slug(assistant-financements-qualiopi|assistant-financements|assistant-dossiers-financement-clients|charge-subventions)",
+    "destination": "/fr/carrieres",
+    "permanent": true
+  },
+  {
+    "source": "/en/carrieres/:slug(assistant-financements-qualiopi|assistant-financements|assistant-dossiers-financement-clients|charge-subventions)",
+    "destination": "/fr/carrieres",
+    "permanent": true
+  },
+  {
+    "source": "/carrieres/:slug(assistant-financements-qualiopi|assistant-financements|assistant-dossiers-financement-clients|charge-subventions)",
+    "destination": "/fr/carrieres",
+    "permanent": true
+  },
+  {
+    "source": "/fr/carrieres/:slug(assistant-financements|assistant-dossiers-financement-clients|charge-subventions)/postuler",
+    "destination": "/fr/carrieres",
+    "permanent": true
+  },
+  {
+    "source": "/en/carrieres/:slug(assistant-financements|assistant-dossiers-financement-clients|charge-subventions)/postuler",
+    "destination": "/fr/carrieres",
+    "permanent": true
+  },
+  {
+    "source": "/carrieres/:slug(assistant-financements|assistant-dossiers-financement-clients|charge-subventions)/postuler",
+    "destination": "/fr/carrieres",
+    "permanent": true
+  },
+  {
+    "source": "/:locale(fr|en)/carrieres/business-developer-ia",
+    "destination": "/fr/apporteur-affaires",
+    "statusCode": 301
+  },
+  {
+    "source": "/carrieres/business-developer-ia",
+    "destination": "/fr/apporteur-affaires",
+    "statusCode": 301
+  },
+  {
+    "source": "/:locale(fr|en)/carrieres/business-developer-ia/postuler",
+    "destination": "/fr/apporteur-affaires",
+    "statusCode": 301
+  },
+  {
+    "source": "/carrieres/business-developer-ia/postuler",
+    "destination": "/fr/apporteur-affaires",
+    "statusCode": 301
+  },
+  {
+    "source": "/:locale(fr|en)/apporteur-affaires/merci",
+    "destination": "/fr/appel/apporteur?depuis=ancien-merci",
+    "permanent": true
+  },
+  {
+    "source": "/apporteur-affaires/merci",
+    "destination": "/fr/appel/apporteur?depuis=ancien-merci",
+    "permanent": true
+  },
+  {
+    "source": "/fr/financement-opco-france-travail",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/financement-opco-france-travail",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/financement-opco-france-travail",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/:locale(fr|en)/apporteur/candidature",
+    "destination": "/:locale/devenir-commercial-ia/candidature",
+    "permanent": true
+  },
+  {
+    "source": "/:locale(fr|en)/apporteur",
+    "destination": "/:locale/apporteur-affaires-independant-formation-ia-entreprise",
+    "permanent": true
+  },
+  {
+    "source": "/fr/blog/:taxo(tag|secteur|service|taille|auteur)/:rest*",
+    "destination": "/fr/blog",
+    "permanent": true
+  },
+  {
+    "source": "/en/blog/:taxo(tag|secteur|service|taille|auteur)/:rest*",
+    "destination": "/fr/blog",
+    "permanent": true
+  },
+  {
+    "source": "/blog/:taxo(tag|secteur|service|taille|auteur)/:rest*",
+    "destination": "/fr/blog",
+    "permanent": true
+  },
+  {
+    "source": "/fr/cadrage",
+    "destination": "/fr/appel",
+    "permanent": true
+  },
+  {
+    "source": "/cadrage",
+    "destination": "/fr/appel",
+    "permanent": true
+  },
+  {
+    "source": "/fr/devis",
+    "destination": "/fr/demande-devis",
+    "permanent": true
+  },
+  {
+    "source": "/devis",
+    "destination": "/fr/demande-devis",
+    "permanent": true
+  },
+  {
+    "source": "/press/axion-ia-boilerplate-fr-en.txt",
+    "destination": "/api/presse/boilerplate",
+    "permanent": true
+  },
+  {
+    "source": "/fr/reserver",
+    "destination": "/fr/appel",
+    "permanent": true
+  },
+  {
+    "source": "/reserver",
+    "destination": "/fr/appel",
+    "permanent": true
+  },
+  {
+    "source": "/:locale(fr|en)/tour-france-ia/:path*",
+    "destination": "/fr/journee-ia",
+    "permanent": true
+  },
+  {
+    "source": "/:locale(fr|en)/tour-france-ia",
+    "destination": "/fr/journee-ia",
+    "permanent": true
+  },
+  {
+    "source": "/tourdefrance-ia",
+    "destination": "/tour-france-ia",
+    "permanent": true
+  },
+  {
+    "source": "/tourdefrance-ia/:path*",
+    "destination": "/tour-france-ia/:path*",
+    "permanent": true
+  },
+  {
+    "source": "/fr/appel/tour-de-france-ia",
+    "destination": "/fr/appel/tour-france-ia",
+    "permanent": true
+  },
+  {
+    "source": "/appel/tour-de-france-ia",
+    "destination": "/fr/appel/tour-france-ia",
+    "permanent": true
+  },
+  {
+    "source": "/sitemap-tourdefrance-ia.xml",
+    "destination": "/sitemap-tour-france-ia.xml",
+    "permanent": true
+  },
+  {
+    "source": "/:locale(fr|en)/facebook/merci",
+    "destination": "/fr/appel/apporteur?depuis=ancien-merci",
+    "permanent": true
+  },
+  {
+    "source": "/:locale(fr|en)/facebook/:rest*",
+    "destination": "/:locale/apporteur-affaires/:rest*",
+    "permanent": true
+  },
+  {
+    "source": "/:locale(fr|en)/facebook",
+    "destination": "/:locale/apporteur-affaires",
+    "permanent": true
+  },
+  {
+    "source": "/en/book",
+    "destination": "/fr/appel",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-express",
+    "destination": "/fr/formations/ia-pour-bien-commencer",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-express",
+    "destination": "/fr/formations/ia-pour-bien-commencer",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/art-du-prompt",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/formations/art-du-prompt",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-securite",
+    "destination": "/fr/formations/ia-pour-bien-commencer",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-securite",
+    "destination": "/fr/formations/ia-pour-bien-commencer",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-conformite",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-conformite",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-fondamentaux",
+    "destination": "/fr/formations/ia-pour-bien-commencer-journee",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-fondamentaux",
+    "destination": "/fr/formations/ia-pour-bien-commencer-journee",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-commercial",
+    "destination": "/fr/formations/ia-pour-les-commerciaux",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-commercial",
+    "destination": "/fr/formations/ia-pour-les-commerciaux",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-au-bureau",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-au-bureau",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-integration-metier",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-integration-metier",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-commercial-avance",
+    "destination": "/fr/formations/ia-pour-les-commerciaux",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-commercial-avance",
+    "destination": "/fr/formations/ia-pour-les-commerciaux",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/claude-decouverte",
+    "destination": "/fr/formations/ia-pour-bien-commencer",
+    "permanent": true
+  },
+  {
+    "source": "/formations/claude-decouverte",
+    "destination": "/fr/formations/ia-pour-bien-commencer",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/claude-createur",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/formations/claude-createur",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/claude-architecte",
+    "destination": "/fr/formations/ia-pour-l-automatisation",
+    "permanent": true
+  },
+  {
+    "source": "/formations/claude-architecte",
+    "destination": "/fr/formations/ia-pour-l-automatisation",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-sur-le-terrain",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-sur-le-terrain",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/automatisations-decouverte",
+    "destination": "/fr/formations/ia-pour-l-automatisation",
+    "permanent": true
+  },
+  {
+    "source": "/formations/automatisations-decouverte",
+    "destination": "/fr/formations/ia-pour-l-automatisation",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-transformation-equipe",
+    "destination": "/fr/formations/seminaire-ia-toute-l-entreprise-1j",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-transformation-equipe",
+    "destination": "/fr/formations/seminaire-ia-toute-l-entreprise-1j",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/agents-automatisations",
+    "destination": "/fr/formations/ia-pour-l-automatisation",
+    "permanent": true
+  },
+  {
+    "source": "/formations/agents-automatisations",
+    "destination": "/fr/formations/ia-pour-l-automatisation",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/agents-automatisations-avance",
+    "destination": "/fr/formations/ia-pour-l-automatisation",
+    "permanent": true
+  },
+  {
+    "source": "/formations/agents-automatisations-avance",
+    "destination": "/fr/formations/ia-pour-l-automatisation",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/bien-demarrer-avec-l-ia-4h",
+    "destination": "/fr/formations/ia-pour-bien-commencer",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/bien-demarrer-avec-l-ia-4h",
+    "destination": "/fr/formations/ia-pour-bien-commencer",
+    "permanent": true
+  },
+  {
+    "source": "/formations/bien-demarrer-avec-l-ia-4h",
+    "destination": "/fr/formations/ia-pour-bien-commencer",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/bien-demarrer-avec-l-ia-journee-7h",
+    "destination": "/fr/formations/ia-pour-bien-commencer-journee",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/bien-demarrer-avec-l-ia-journee-7h",
+    "destination": "/fr/formations/ia-pour-bien-commencer-journee",
+    "permanent": true
+  },
+  {
+    "source": "/formations/bien-demarrer-avec-l-ia-journee-7h",
+    "destination": "/fr/formations/ia-pour-bien-commencer-journee",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/prompts-avances-et-assistants-ia-4h",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/prompts-avances-et-assistants-ia-4h",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/formations/prompts-avances-et-assistants-ia-4h",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/gagner-du-temps-au-quotidien-avec-l-ia-7h",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/gagner-du-temps-au-quotidien-avec-l-ia-7h",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/formations/gagner-du-temps-au-quotidien-avec-l-ia-7h",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/claude-prise-en-main-complete-7h",
+    "destination": "/fr/formations/ia-pour-bien-commencer-journee",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/claude-prise-en-main-complete-7h",
+    "destination": "/fr/formations/ia-pour-bien-commencer-journee",
+    "permanent": true
+  },
+  {
+    "source": "/formations/claude-prise-en-main-complete-7h",
+    "destination": "/fr/formations/ia-pour-bien-commencer-journee",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/claude-maitrise-avancee-et-autonomie-2j",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/claude-maitrise-avancee-et-autonomie-2j",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/formations/claude-maitrise-avancee-et-autonomie-2j",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/claude-code-creer-un-projet-3j",
+    "destination": "/fr/formations/ia-pour-l-it",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/claude-code-creer-un-projet-3j",
+    "destination": "/fr/formations/ia-pour-l-it",
+    "permanent": true
+  },
+  {
+    "source": "/formations/claude-code-creer-un-projet-3j",
+    "destination": "/fr/formations/ia-pour-l-it",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-act-conformite-et-securite-7h",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/ia-act-conformite-et-securite-7h",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-act-conformite-et-securite-7h",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/referent-ia-piloter-gouvernance-ia-7h",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/referent-ia-piloter-gouvernance-ia-7h",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/formations/referent-ia-piloter-gouvernance-ia-7h",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-rh-recrutement-talents-7h",
+    "destination": "/fr/formations/ia-pour-les-rh",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/ia-rh-recrutement-talents-7h",
+    "destination": "/fr/formations/ia-pour-les-rh",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-rh-recrutement-talents-7h",
+    "destination": "/fr/formations/ia-pour-les-rh",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-assistanat-mails-comptes-rendus-documents-7h",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/ia-assistanat-mails-comptes-rendus-documents-7h",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-assistanat-mails-comptes-rendus-documents-7h",
+    "destination": "/fr/formations/ia-pour-les-equipes",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-marketing-contenus-seo-image-de-marque-7h",
+    "destination": "/fr/formations/ia-pour-le-marketing",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/ia-marketing-contenus-seo-image-de-marque-7h",
+    "destination": "/fr/formations/ia-pour-le-marketing",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-marketing-contenus-seo-image-de-marque-7h",
+    "destination": "/fr/formations/ia-pour-le-marketing",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-vente-prospection-developpement-commercial-7h",
+    "destination": "/fr/formations/ia-pour-les-commerciaux",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/ia-vente-prospection-developpement-commercial-7h",
+    "destination": "/fr/formations/ia-pour-les-commerciaux",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-vente-prospection-developpement-commercial-7h",
+    "destination": "/fr/formations/ia-pour-les-commerciaux",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-finance-reporting-analyses-pilotage-7h",
+    "destination": "/fr/formations/ia-pour-la-finance",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/ia-finance-reporting-analyses-pilotage-7h",
+    "destination": "/fr/formations/ia-pour-la-finance",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-finance-reporting-analyses-pilotage-7h",
+    "destination": "/fr/formations/ia-pour-la-finance",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/ia-supply-chain-achats-stocks-7h",
+    "destination": "/fr/formations/ia-pour-les-achats",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/ia-supply-chain-achats-stocks-7h",
+    "destination": "/fr/formations/ia-pour-les-achats",
+    "permanent": true
+  },
+  {
+    "source": "/formations/ia-supply-chain-achats-stocks-7h",
+    "destination": "/fr/formations/ia-pour-les-achats",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/conduite-du-changement-ia-7h",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/conduite-du-changement-ia-7h",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/formations/conduite-du-changement-ia-7h",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/deployer-l-ia-en-entreprise-2j",
+    "destination": "/fr/formations/ia-pour-l-automatisation",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/deployer-l-ia-en-entreprise-2j",
+    "destination": "/fr/formations/ia-pour-l-automatisation",
+    "permanent": true
+  },
+  {
+    "source": "/formations/deployer-l-ia-en-entreprise-2j",
+    "destination": "/fr/formations/ia-pour-l-automatisation",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/duree/:path*",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/duree/:path*",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/formations/duree/:path*",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/faq/definition",
+    "destination": "/fr/faq/definition-axion-ia",
+    "permanent": true
+  },
+  {
+    "source": "/en/faq/definition",
+    "destination": "/fr/faq/definition-axion-ia",
+    "permanent": true
+  },
+  {
+    "source": "/faq/definition",
+    "destination": "/fr/faq/definition-axion-ia",
+    "permanent": true
+  },
+  {
+    "source": "/fr/faq/modules",
+    "destination": "/fr/faq/les-3-modules-axion-ia",
+    "permanent": true
+  },
+  {
+    "source": "/en/faq/modules",
+    "destination": "/fr/faq/les-3-modules-axion-ia",
+    "permanent": true
+  },
+  {
+    "source": "/faq/modules",
+    "destination": "/fr/faq/les-3-modules-axion-ia",
+    "permanent": true
+  },
+  {
+    "source": "/fr/faq/tools",
+    "destination": "/fr/faq/outils-ia",
+    "permanent": true
+  },
+  {
+    "source": "/en/faq/tools",
+    "destination": "/fr/faq/outils-ia",
+    "permanent": true
+  },
+  {
+    "source": "/faq/tools",
+    "destination": "/fr/faq/outils-ia",
+    "permanent": true
+  },
+  {
+    "source": "/fr/faq/billing",
+    "destination": "/fr/faq/facturation",
+    "permanent": true
+  },
+  {
+    "source": "/en/faq/billing",
+    "destination": "/fr/faq/facturation",
+    "permanent": true
+  },
+  {
+    "source": "/faq/billing",
+    "destination": "/fr/faq/facturation",
+    "permanent": true
+  },
+  {
+    "source": "/fr/secteurs/:secteur(comptabilite_finance|btp_immobilier|restauration_hotellerie|sante_medecine|juridique|commerce_retail|industrie_logistique|artisanat_services|rh_recrutement|collectivites_public)/:prestation(audit|implementation|un-a-un|sites-web-augmentes|interventions-formations)",
+    "destination": "/fr/secteurs/:secteur",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/secteurs/:secteur(comptabilite_finance|btp_immobilier|restauration_hotellerie|sante_medecine|juridique|commerce_retail|industrie_logistique|artisanat_services|rh_recrutement|collectivites_public)/:prestation(audit|implementation|un-a-un|sites-web-augmentes|interventions-formations)",
+    "destination": "/fr/secteurs/:secteur",
+    "statusCode": 301
+  },
+  {
+    "source": "/secteurs/:secteur(comptabilite_finance|btp_immobilier|restauration_hotellerie|sante_medecine|juridique|commerce_retail|industrie_logistique|artisanat_services|rh_recrutement|collectivites_public)/:prestation(audit|implementation|un-a-un|sites-web-augmentes|interventions-formations)",
+    "destination": "/fr/secteurs/:secteur",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/faq/secteurs",
+    "destination": "/fr/faq/secteurs-ia",
+    "permanent": true
+  },
+  {
+    "source": "/en/faq/secteurs",
+    "destination": "/fr/faq/secteurs-ia",
+    "permanent": true
+  },
+  {
+    "source": "/faq/secteurs",
+    "destination": "/fr/faq/secteurs-ia",
+    "permanent": true
+  },
+  {
+    "source": "/fr/faq/data-security",
+    "destination": "/fr/faq/securite-donnees-ia",
+    "permanent": true
+  },
+  {
+    "source": "/en/faq/data-security",
+    "destination": "/fr/faq/securite-donnees-ia",
+    "permanent": true
+  },
+  {
+    "source": "/faq/data-security",
+    "destination": "/fr/faq/securite-donnees-ia",
+    "permanent": true
+  },
+  {
+    "source": "/fr/audit/flash",
+    "destination": "/fr/audit/tpe-1-jour",
+    "permanent": true
+  },
+  {
+    "source": "/en/audit/flash",
+    "destination": "/fr/audit/tpe-1-jour",
+    "permanent": true
+  },
+  {
+    "source": "/audit/flash",
+    "destination": "/fr/audit/tpe-1-jour",
+    "permanent": true
+  },
+  {
+    "source": "/fr/audit/process",
+    "destination": "/fr/audit/cible",
+    "permanent": true
+  },
+  {
+    "source": "/en/audit/process",
+    "destination": "/fr/audit/cible",
+    "permanent": true
+  },
+  {
+    "source": "/audit/process",
+    "destination": "/fr/audit/cible",
+    "permanent": true
+  },
+  {
+    "source": "/fr/formations/entreprise",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/formations/entreprise",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/formations/entreprise",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/:locale(fr|en)/formations/tarifs",
+    "destination": "/fr/tarifs",
+    "permanent": true
+  },
+  {
+    "source": "/en/training/pricing",
+    "destination": "/fr/tarifs",
+    "permanent": true
+  },
+  {
+    "source": "/sitemap.xml",
+    "destination": "/sitemap-index.xml",
+    "permanent": true
+  },
+  {
+    "source": "/fr/audit/cibl%C3%A9",
+    "destination": "/fr/audit/cible",
+    "permanent": true
+  },
+  {
+    "source": "/en/audit/cibl%C3%A9",
+    "destination": "/fr/audit/cible",
+    "permanent": true
+  },
+  {
+    "source": "/audit/cibl%C3%A9",
+    "destination": "/fr/audit/cible",
+    "permanent": true
+  },
+  {
+    "source": "/fr/audit/ciblé",
+    "destination": "/fr/audit/cible",
+    "permanent": true
+  },
+  {
+    "source": "/en/audit/ciblé",
+    "destination": "/fr/audit/cible",
+    "permanent": true
+  },
+  {
+    "source": "/audit/ciblé",
+    "destination": "/fr/audit/cible",
+    "permanent": true
+  },
+  {
+    "source": "/fr/blog/cours-ia-grenoble-entreprise",
+    "destination": "/fr/blog/cours-ia-grenoble-entreprise-faq",
+    "permanent": true
+  },
+  {
+    "source": "/en/blog/cours-ia-grenoble-entreprise",
+    "destination": "/fr/blog/cours-ia-grenoble-entreprise-faq",
+    "permanent": true
+  },
+  {
+    "source": "/blog/cours-ia-grenoble-entreprise",
+    "destination": "/fr/blog/cours-ia-grenoble-entreprise-faq",
+    "permanent": true
+  },
+  {
+    "source": "/fr/blog/chatbot-ia-grenoble-entreprise",
+    "destination": "/fr/blog/chatbot-ia-grenoble-entreprise-guide",
+    "permanent": true
+  },
+  {
+    "source": "/en/blog/chatbot-ia-grenoble-entreprise",
+    "destination": "/fr/blog/chatbot-ia-grenoble-entreprise-guide",
+    "permanent": true
+  },
+  {
+    "source": "/blog/chatbot-ia-grenoble-entreprise",
+    "destination": "/fr/blog/chatbot-ia-grenoble-entreprise-guide",
+    "permanent": true
+  },
+  {
+    "source": "/fr/blog/coaching-ia-dirigeants-grenoble",
+    "destination": "/fr/blog/coaching-ia-dirigeant-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/en/blog/coaching-ia-dirigeants-grenoble",
+    "destination": "/fr/blog/coaching-ia-dirigeant-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/blog/coaching-ia-dirigeants-grenoble",
+    "destination": "/fr/blog/coaching-ia-dirigeant-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/fr/blog/formation-intelligence-artificielle-grenoble-pme",
+    "destination": "/fr/blog/formation-intelligence-artificielle-entreprise-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/en/blog/formation-intelligence-artificielle-grenoble-pme",
+    "destination": "/fr/blog/formation-intelligence-artificielle-entreprise-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/blog/formation-intelligence-artificielle-grenoble-pme",
+    "destination": "/fr/blog/formation-intelligence-artificielle-entreprise-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/fr/blog/formation-prompt-engineering-grenoble",
+    "destination": "/fr/blog/formation-intelligence-artificielle-entreprise-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/en/blog/formation-prompt-engineering-grenoble",
+    "destination": "/fr/blog/formation-intelligence-artificielle-entreprise-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/blog/formation-prompt-engineering-grenoble",
+    "destination": "/fr/blog/formation-intelligence-artificielle-entreprise-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/fr/blog/audit-ia-grenoble-guide",
+    "destination": "/fr/blog/cabinet-audit-ia-grenoble-faq",
+    "permanent": true
+  },
+  {
+    "source": "/en/blog/audit-ia-grenoble-guide",
+    "destination": "/fr/blog/cabinet-audit-ia-grenoble-faq",
+    "permanent": true
+  },
+  {
+    "source": "/blog/audit-ia-grenoble-guide",
+    "destination": "/fr/blog/cabinet-audit-ia-grenoble-faq",
+    "permanent": true
+  },
+  {
+    "source": "/fr/blog/audit-intelligence-artificielle-grenoble-entreprise",
+    "destination": "/fr/blog/cabinet-audit-ia-grenoble-faq",
+    "permanent": true
+  },
+  {
+    "source": "/en/blog/audit-intelligence-artificielle-grenoble-entreprise",
+    "destination": "/fr/blog/cabinet-audit-ia-grenoble-faq",
+    "permanent": true
+  },
+  {
+    "source": "/blog/audit-intelligence-artificielle-grenoble-entreprise",
+    "destination": "/fr/blog/cabinet-audit-ia-grenoble-faq",
+    "permanent": true
+  },
+  {
+    "source": "/fr/blog/audit-intelligence-artificielle-grenoble-entreprise-faq",
+    "destination": "/fr/blog/cabinet-audit-ia-grenoble-faq",
+    "permanent": true
+  },
+  {
+    "source": "/en/blog/audit-intelligence-artificielle-grenoble-entreprise-faq",
+    "destination": "/fr/blog/cabinet-audit-ia-grenoble-faq",
+    "permanent": true
+  },
+  {
+    "source": "/blog/audit-intelligence-artificielle-grenoble-entreprise-faq",
+    "destination": "/fr/blog/cabinet-audit-ia-grenoble-faq",
+    "permanent": true
+  },
+  {
+    "source": "/fr/blog/mentor-ia-dirigeant-grenoble",
+    "destination": "/fr/blog/mentor-ia-dirigeant-auvergne-rhone-alpes-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/en/blog/mentor-ia-dirigeant-grenoble",
+    "destination": "/fr/blog/mentor-ia-dirigeant-auvergne-rhone-alpes-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/blog/mentor-ia-dirigeant-grenoble",
+    "destination": "/fr/blog/mentor-ia-dirigeant-auvergne-rhone-alpes-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/fr/blog/mentor-ia-dirigeant-auvergne-rhone-alpes",
+    "destination": "/fr/blog/mentor-ia-dirigeant-auvergne-rhone-alpes-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/en/blog/mentor-ia-dirigeant-auvergne-rhone-alpes",
+    "destination": "/fr/blog/mentor-ia-dirigeant-auvergne-rhone-alpes-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/blog/mentor-ia-dirigeant-auvergne-rhone-alpes",
+    "destination": "/fr/blog/mentor-ia-dirigeant-auvergne-rhone-alpes-grenoble",
+    "permanent": true
+  },
+  {
+    "source": "/fr/blog/glossaire/formation-ia-colombes",
+    "destination": "/fr/blog/formation-ia-colombes",
+    "permanent": true
+  },
+  {
+    "source": "/en/blog/glossaire/formation-ia-colombes",
+    "destination": "/fr/blog/formation-ia-colombes",
+    "permanent": true
+  },
+  {
+    "source": "/blog/glossaire/formation-ia-colombes",
+    "destination": "/fr/blog/formation-ia-colombes",
+    "permanent": true
+  },
+  {
+    "source": "/fr/implantations/:region/:ville/audits",
+    "destination": "/fr/audit",
+    "permanent": true
+  },
+  {
+    "source": "/en/implantations/:region/:ville/audits",
+    "destination": "/fr/audit",
+    "permanent": true
+  },
+  {
+    "source": "/implantations/:region/:ville/audits",
+    "destination": "/fr/audit",
+    "permanent": true
+  },
+  {
+    "source": "/fr/implantations/:region/:ville/interventions",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/implantations/:region/:ville/interventions",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/implantations/:region/:ville/interventions",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/implantations/:region/:ville/implementations",
+    "destination": "/fr/implementation",
+    "permanent": true
+  },
+  {
+    "source": "/en/implantations/:region/:ville/implementations",
+    "destination": "/fr/implementation",
+    "permanent": true
+  },
+  {
+    "source": "/implantations/:region/:ville/implementations",
+    "destination": "/fr/implementation",
+    "permanent": true
+  },
+  {
+    "source": "/fr/implantations/:region/:ville/un-a-un",
+    "destination": "/fr/un-a-un",
+    "permanent": true
+  },
+  {
+    "source": "/en/implantations/:region/:ville/un-a-un",
+    "destination": "/fr/un-a-un",
+    "permanent": true
+  },
+  {
+    "source": "/implantations/:region/:ville/un-a-un",
+    "destination": "/fr/un-a-un",
+    "permanent": true
+  },
+  {
+    "source": "/fr/implantations/:region/:ville/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes",
+    "permanent": true
+  },
+  {
+    "source": "/en/implantations/:region/:ville/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes",
+    "permanent": true
+  },
+  {
+    "source": "/implantations/:region/:ville/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes",
+    "permanent": true
+  },
+  {
+    "source": "/fr/implementations",
+    "destination": "/fr/implementation",
+    "permanent": true
+  },
+  {
+    "source": "/en/implementations",
+    "destination": "/fr/implementation",
+    "permanent": true
+  },
+  {
+    "source": "/implementations",
+    "destination": "/fr/implementation",
+    "permanent": true
+  },
+  {
+    "source": "/fr/locations/:region/:ville/audits",
+    "destination": "/fr/audit",
+    "permanent": true
+  },
+  {
+    "source": "/en/locations/:region/:ville/audits",
+    "destination": "/fr/audit",
+    "permanent": true
+  },
+  {
+    "source": "/locations/:region/:ville/audits",
+    "destination": "/fr/audit",
+    "permanent": true
+  },
+  {
+    "source": "/fr/locations/:region/:ville/interventions",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/locations/:region/:ville/interventions",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/locations/:region/:ville/interventions",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/locations/:region/:ville/implementations",
+    "destination": "/fr/implementation",
+    "permanent": true
+  },
+  {
+    "source": "/en/locations/:region/:ville/implementations",
+    "destination": "/fr/implementation",
+    "permanent": true
+  },
+  {
+    "source": "/locations/:region/:ville/implementations",
+    "destination": "/fr/implementation",
+    "permanent": true
+  },
+  {
+    "source": "/fr/locations/:region/:ville/un-a-un",
+    "destination": "/fr/un-a-un",
+    "permanent": true
+  },
+  {
+    "source": "/en/locations/:region/:ville/un-a-un",
+    "destination": "/fr/un-a-un",
+    "permanent": true
+  },
+  {
+    "source": "/locations/:region/:ville/un-a-un",
+    "destination": "/fr/un-a-un",
+    "permanent": true
+  },
+  {
+    "source": "/fr/locations/:region/:ville/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes",
+    "permanent": true
+  },
+  {
+    "source": "/en/locations/:region/:ville/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes",
+    "permanent": true
+  },
+  {
+    "source": "/locations/:region/:ville/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes",
+    "permanent": true
+  },
+  {
+    "source": "/fr/codage-developpement/web-digital",
+    "destination": "/fr/sites-web-augmentes",
+    "permanent": true
+  },
+  {
+    "source": "/en/codage-developpement/web-digital",
+    "destination": "/fr/sites-web-augmentes",
+    "permanent": true
+  },
+  {
+    "source": "/codage-developpement/web-digital",
+    "destination": "/fr/sites-web-augmentes",
+    "permanent": true
+  },
+  {
+    "source": "/fr/codage-developpement",
+    "destination": "/fr/sites-web-augmentes",
+    "permanent": true
+  },
+  {
+    "source": "/en/codage-developpement",
+    "destination": "/fr/sites-web-augmentes",
+    "permanent": true
+  },
+  {
+    "source": "/codage-developpement",
+    "destination": "/fr/sites-web-augmentes",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/claude-dirigeant",
+    "destination": "/fr/interventions/dirigeant-vision-strategique",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/claude-dirigeant",
+    "destination": "/fr/interventions/dirigeant-vision-strategique",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/claude-dirigeant",
+    "destination": "/fr/interventions/dirigeant-vision-strategique",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/claude-implementation-individuel",
+    "destination": "/fr/interventions/coaching-decouverte",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/claude-implementation-individuel",
+    "destination": "/fr/interventions/coaching-decouverte",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/claude-implementation-individuel",
+    "destination": "/fr/interventions/coaching-decouverte",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/collectives",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/collectives",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/collectives",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/collectives/4h",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/collectives/4h",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/collectives/4h",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/collectives/1-jour",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/collectives/1-jour",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/collectives/1-jour",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/collectives/2-jours",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/collectives/2-jours",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/collectives/2-jours",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/collectives/3-jours-plus",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/collectives/3-jours-plus",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/collectives/3-jours-plus",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/essentielle",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/essentielle",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/essentielle",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/approfondie",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/approfondie",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/approfondie",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/gagner-du-temps",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/gagner-du-temps",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/gagner-du-temps",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/intervention-claude",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/intervention-claude",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/intervention-claude",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/demarrage-ia-express",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/demarrage-ia-express",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/demarrage-ia-express",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/dirigeant-productivite",
+    "destination": "/fr/interventions/dirigeants",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/dirigeant-productivite",
+    "destination": "/fr/interventions/dirigeants",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/dirigeant-productivite",
+    "destination": "/fr/interventions/dirigeants",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/coaching-avance",
+    "destination": "/fr/interventions/individuel",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/coaching-avance",
+    "destination": "/fr/interventions/individuel",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/coaching-avance",
+    "destination": "/fr/interventions/individuel",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/par-ville/:ville",
+    "destination": "/fr/formations/par-ville/:ville",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/par-ville/:ville",
+    "destination": "/fr/formations/par-ville/:ville",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/par-ville/:ville",
+    "destination": "/fr/formations/par-ville/:ville",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/by-city/:ville",
+    "destination": "/fr/formations/par-ville/:ville",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/conference",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/conference",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/conference",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/conference-pleniere",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/conference-pleniere",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/conference-pleniere",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/conference-keynote",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/conference-keynote",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/conference-keynote",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/fr/interventions/atelier-ia-cible",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/atelier-ia-cible",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/interventions/atelier-ia-cible",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/targeted-ai-workshop",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/team-trainings/1-day",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/team-trainings/2-days",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/team-trainings/3-days-plus",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/team-trainings",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/ai-express-kickoff",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/advanced-coaching",
+    "destination": "/fr/interventions/individuel",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/essential",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/deep-dive",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/executive-productivity",
+    "destination": "/fr/interventions/dirigeants",
+    "permanent": true
+  },
+  {
+    "source": "/en/interventions/save-time",
+    "destination": "/fr/formations",
+    "permanent": true
+  },
+  {
+    "source": "/en/blog/:taxo(author|sector|size)/:rest*",
+    "destination": "/fr/blog",
+    "permanent": true
+  }
+]

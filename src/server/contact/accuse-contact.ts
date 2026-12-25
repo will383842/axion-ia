@@ -29,6 +29,8 @@ import { accordDe } from "@/lib/equipe/depuis-membre";
 import { depuisEmailEquipe } from "@/server/equipe/demandes/depuis";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { instantRappelAxion, jourRappelEmail } from "@/lib/equipe/jour-rappel";
+import { instantRappelRegimeAppel } from "./jour-rappel-regime-appel";
+import { REGIME_APPEL_V4 } from "@/features/apporteurs-reseau/option-appel";
 
 /** Clé de `Submission.details` qui porte le gabarit d'un accusé différé. */
 export const CLE_ACCUSE_DIFFERE = "accuseDiffere";
@@ -116,7 +118,14 @@ async function equipeDepuisLaDemande(
   try {
     const d = await prisma.teamMemberDemande.findUnique({
       where: { submissionId },
-      select: { memberId: true, rappelSouhaite: true, transmiseAt: true, informe: true },
+      select: {
+        memberId: true,
+        rappelSouhaite: true,
+        transmiseAt: true,
+        informe: true,
+        regime: true,
+        promesseClientAt: true,
+      },
     });
     if (!d) return undefined;
     const m = await prisma.teamMember.findUnique({
@@ -128,10 +137,18 @@ async function equipeDepuisLaDemande(
     const informe = d.transmiseAt !== null;
     // [DEM-1h] Le jour promis part de la réception de la demande, pas de l'envoi différé. La fenêtre
     // de 4 h compte pour une demande AVEC coordonnées, transmise ou pas encore (jamais pour #17).
-    const rappelLe =
-      d.rappelSouhaite && (await fenetreRappelAllumee())
-        ? jourRappelEmail(instantRappelAxion(recueAt, d.informe === "avec_coordonnees"))
-        : undefined;
+    // [D10] Sous le régime « garde + appel », le jour vient de l'heure annoncée au client, écrite sur la ligne ;
+    // sans elle, aucun jour. Régime ancien : calcul inchangé.
+    let rappelLe: string | undefined;
+    if (d.rappelSouhaite && (await fenetreRappelAllumee())) {
+      if (d.regime === REGIME_APPEL_V4) {
+        rappelLe = d.promesseClientAt
+          ? jourRappelEmail(instantRappelRegimeAppel(d.promesseClientAt))
+          : undefined;
+      } else {
+        rappelLe = jourRappelEmail(instantRappelAxion(recueAt, d.informe === "avec_coordonnees"));
+      }
+    }
     return {
       prenom: m.firstName,
       ...(a === "f" || a === "m" ? { accord: a } : {}),

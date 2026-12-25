@@ -1,0 +1,319 @@
+/**
+ * Implantations v2027 (hub, région, ville) : garde des valeurs interdites, prix lu des sources, aucun prix d'outre-mer,
+ * Grenoble seulement en local, un seul H1, FAQPage = texte visible (hub, région) et ABSENT sur la ville (D7), liens sur
+ * disque, interrupteur éteint, aucun JavaScript client, aucun import statique de `_v2027` dans les pages.
+ */
+import { readFileSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { horsCarte } from "../../../../../../tests/unit/refonte/outils/carte";
+import { appelsAttendus, liensAppel } from "../../../../../../tests/unit/refonte/outils/appels";
+import { lienResolu } from "../../../../../../tests/unit/refonte/outils/liens";
+import {
+  sansCommentaires,
+  textesDe,
+  trouverInterdits,
+} from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { REGIONS } from "@/content/regions";
+import { VILLES, getVillesByRegion } from "@/content/villes";
+import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
+import { estOutreMer, FORMULE_TARIF_OUTRE_MER } from "@/content/villes/journee-ia-locale";
+import { remplacerJetons } from "@/content/journee-ia-commun";
+import { REFONTE } from "@/lib/refonte/pages";
+
+vi.mock("@/lib/equipe/carte-source", () => ({
+  lireCarteCollaborateurs: async () => ({ fiches: [] }),
+}));
+
+// La fiche locale (composant existant, réutilisé) lit le `Link` de next-intl : remplacé ici par un lien simple.
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <a href={`/fr${href}`}>{children}</a>
+  ),
+}));
+
+// Composant asynchrone existant (communes voisines, déjà testé ailleurs) : remplacé ici par un marqueur.
+vi.mock("@/components/ville/VilleCommunesProches", () => ({
+  VilleCommunesProches: () => <div data-communes-proches />,
+}));
+
+import * as contenu from "../contenu-2027";
+import { CorpsHub2027 } from "../CorpsHub";
+import { CorpsRegion2027 } from "../CorpsRegion";
+import { CorpsVille2027 } from "../CorpsVille";
+import { jsonLdVille } from "../jsonld-2027";
+
+const DOSSIER = resolve(__dirname, "..");
+const IMPL = resolve(DOSSIER, "..");
+const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
+const texteDe = (html: string) =>
+  html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
+    .replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;|&#39;/g, "’")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/[\u202f\u00a0]/g, " ")
+    .replace(/\s+/g, " ");
+/** Même texte, séparé par phrases (la garde « trio » compte par phrase). */
+const texteGarde = (html: string) =>
+  texteDe(html.replace(/<\/(?:p|li|h[1-6]|summary|div|dt|dd|small|span|b|strong)>/g, ". "));
+const jsonLd = (html: string): Array<Record<string, unknown>> =>
+  [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(
+    (m) => {
+      const o = JSON.parse(m[1]!.replace(/&quot;/g, '"')) as unknown;
+      const g = (o as { "@graph"?: unknown[] })["@graph"];
+      return (g ?? [o]) as Array<Record<string, unknown>>;
+    },
+  );
+const liens = (html: string) =>
+  [...html.matchAll(/href="(\/fr[^"#?]*)(?:[#?][^"]*)?"/g)].map((m) => m[1]!);
+
+const hub = renderToStaticMarkup(await CorpsHub2027());
+const regions = REGIONS.map((r) => ({
+  r,
+  html: renderToStaticMarkup(<CorpsRegion2027 slug={r.slug} />),
+}));
+// Échantillon de villes : les 40 plus peuplées, toutes les villes d'outre-mer, une ville sans texte rédigé.
+const echantillon = [
+  ...[...VILLES].sort((a, b) => b.population - a.population).slice(0, 40),
+  ...REGIONS.filter((r) => estOutreMer(r.slug)).flatMap((r) => getVillesByRegion(r.slug)),
+  ...VILLES.filter((v) => !v.copy).slice(0, 2),
+].filter((v, i, t) => t.findIndex((x) => x.slug === v.slug) === i);
+const villes = echantillon.map((v) => ({
+  v,
+  html: renderToStaticMarkup(<CorpsVille2027 ville={v} />),
+}));
+const toutes = [
+  { nom: "hub", html: hub, depuis: ["implantations-haut", "implantations-bas"] },
+  ...regions.map((x) => ({
+    nom: x.r.slug,
+    html: x.html,
+    depuis: [`region-${x.r.slug}-haut`, `region-${x.r.slug}-bas`],
+  })),
+  ...villes.map((x) => ({
+    nom: `${x.v.region}/${x.v.slug}`,
+    html: x.html,
+    depuis: [`ville-${x.v.slug}-haut`, `ville-${x.v.slug}-bas`],
+  })),
+];
+
+describe("source du texte", () => {
+  it("aucune valeur interdite dans le contenu 2027 (chaîne par chaîne)", () => {
+    const chaines = textesDe([
+      contenu.HUB,
+      contenu.MOMENTS,
+      contenu.ENSUITE,
+      contenu.FAQ_HUB,
+      contenu.MOMENTS_VILLE,
+      contenu.TACHES_EXEMPLES,
+    ]);
+    expect(chaines.length).toBeGreaterThan(20);
+    // Seule exception : la mention légale du hub (adresse du siège, maquette 37 et FICHE-SEO), qui est la SEULE chaîne
+    // de ces contenus à nommer Grenoble.
+    for (const c of chaines.filter((x) => x !== contenu.HUB.mentionsLegales))
+      expect(trouverInterdits(c), c).toEqual([]);
+    expect(trouverInterdits(contenu.HUB.mentionsLegales)).toEqual(["Grenoble"]);
+  });
+
+  it("aucun prix ni durée écrit en dur dans les sources de _v2027", () => {
+    const fichiers = readdirSync(DOSSIER).filter((f) => /\.(tsx?|ts)$/.test(f));
+    expect(fichiers.length).toBeGreaterThanOrEqual(7);
+    for (const f of fichiers) {
+      expect(
+        trouverInterdits(sansCommentaires(lire(f))).filter(
+          (n) => !/trio/.test(n) && !(f === "contenu-2027.ts" && n === "Grenoble"),
+        ),
+        f,
+      ).toEqual([]);
+    }
+  });
+});
+
+describe("pages rendues", () => {
+  it("un seul H1 par page, propre à la page", () => {
+    expect(toutes.length).toBeGreaterThan(55);
+    for (const { nom, html } of toutes) expect(html.match(/<h1[ >]/g), nom).toHaveLength(1);
+    const h1 = villes.map((x) => x.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]);
+    expect(new Set(h1).size).toBe(villes.length);
+  });
+
+  it("aucune valeur interdite dans le texte rendu (Grenoble : seulement sur sa région et sa page)", () => {
+    for (const { nom, html } of toutes) {
+      const local = /auvergne-rhone-alpes|grenoble/.test(nom);
+      const bruit = trouverInterdits(texteGarde(html).replace(contenu.HUB.mentionsLegales, ""))
+        .filter((n) => !(local && n === "Grenoble"))
+        .filter((n) => !/trio|1 490/.test(n));
+      expect(bruit, nom).toEqual([]);
+    }
+  });
+
+  it("le prix vient de la source ; aucune page d'outre-mer ne porte de prix", () => {
+    const prix = remplacerJetons("{{PRIX}}").replace(/[\u202f\u00a0]/g, " ");
+    expect(texteDe(hub)).toContain(prix);
+    for (const { r, html } of regions) {
+      const t = texteDe(html);
+      if (estOutreMer(r.slug)) {
+        expect(t, r.slug).toContain(FORMULE_TARIF_OUTRE_MER);
+        expect(t, r.slug).not.toContain(prix);
+        expect(t, r.slug).not.toMatch(/1[\s  ]?690/);
+      } else expect(t, r.slug).toContain(prix);
+    }
+    for (const { v, html } of villes.filter((x) => estOutreMer(x.v.region))) {
+      const t = texteDe(html);
+      expect(t, v.slug).toContain(FORMULE_TARIF_OUTRE_MER);
+      expect(t, v.slug).not.toContain(prix);
+      const s = jsonLdVille(
+        v,
+        REGIONS.find((r) => r.slug === v.region)!,
+      ).find((n) => n["@type"] === "Service");
+      expect(s, v.slug).toBeDefined();
+      expect(JSON.stringify(s), v.slug).not.toMatch(/offers|1[\s  ]?490|1[\s  ]?690/);
+    }
+  });
+
+  it("le hub porte la carte de France de référence (13 points-liens) ; Grenoble jamais citée", () => {
+    const l = liens(hub);
+    // Un point-lien par région métropolitaine, sur la même carte que l'accueil.
+    const metropole = REGIONS.filter((x) => !estOutreMer(x.slug));
+    expect(metropole).toHaveLength(13);
+    expect((hub.match(/data-carte-france-unique/g) ?? []).length).toBe(1);
+    expect((hub.match(/data-role="region"/g) ?? []).length).toBe(13);
+    for (const r of metropole) {
+      expect(
+        l.filter((x) => x === `/fr/implantations/${r.slug}`).length,
+        r.slug,
+      ).toBeGreaterThanOrEqual(2);
+      expect(hub).toContain(`aria-label="${r.nameFr.replaceAll("'", "&#x27;")}"`);
+    }
+    // Les régions d'outre-mer ne sont citées que par les encarts de la carte commune, une fois chacune.
+    const horsDeLaCarte = liens(horsCarte(hub));
+    for (const r of REGIONS.filter((x) => estOutreMer(x.slug))) {
+      expect(horsDeLaCarte).not.toContain(`/fr/implantations/${r.slug}`);
+      expect(l.filter((x) => x === `/fr/implantations/${r.slug}`)).toHaveLength(1);
+    }
+    expect(hub).not.toContain("Place libre");
+    expect(l.some((x) => /grenoble/.test(x))).toBe(false);
+    for (const { nom, html } of toutes.filter((x) => x.nom !== "hub"))
+      expect(html.replace(/<style[\s\S]*?<\/style>/g, ""), nom).not.toContain(
+        "data-carte-france-unique",
+      );
+  });
+
+  it("le hub n'écrit « Ensuite » qu'une fois devant le rapport", () => {
+    expect(texteDe(hub)).toMatch(/Ensuite\s?: un rapport chiffré/);
+    expect(texteDe(hub)).not.toMatch(/Ensuite\s?:\s*Ensuite/);
+  });
+
+  it("le hub n'écrit aucun délai de remise du rapport (texte, meta, JSON-LD)", () => {
+    expect(hub).not.toMatch(/sous \d+ jours/);
+    expect(JSON.stringify(jsonLd(hub))).not.toMatch(/sous \d+ jours/);
+  });
+
+  it("liens : toutes les adresses internes existent sur disque ; chaque lien d'appel est nu et porte son emplacement exact", () => {
+    const vus = new Set<string>();
+    for (const { nom, html, depuis } of toutes) {
+      for (const l of liens(html)) {
+        const sans = l.replace(/^\/fr/, "") || "/";
+        if (vus.has(sans)) continue;
+        vus.add(sans);
+        expect(lienResolu(sans), `${nom} → ${l}`).toBe(true);
+      }
+      // H10 : lien nu ; l'emplacement exact part dans l'événement Plausible « Appel clic » du même lien.
+      expect(liensAppel(html), nom).toEqual(appelsAttendus(...depuis));
+    }
+    expect(vus.size).toBeGreaterThan(20);
+  });
+
+  it("FAQPage = texte visible (hub, région) ; AUCUN FAQPage sur la ville (D7), questions visibles", () => {
+    const faqHub = jsonLd(hub).find((n) => n["@type"] === "FAQPage") as {
+      mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>;
+    };
+    expect(faqHub.mainEntity.map((q) => q.name)).toEqual(contenu.FAQ_HUB.map((q) => q.q));
+    const t = texteDe(hub);
+    for (const q of contenu.FAQ_HUB) {
+      expect(t).toContain(q.q);
+      expect(t).toContain(q.r);
+    }
+    for (const { r, html } of regions) {
+      expect(
+        jsonLd(html).filter((n) => n["@type"] === "FAQPage"),
+        r.slug,
+      ).toHaveLength(1);
+    }
+    for (const { v, html } of villes) {
+      expect(
+        jsonLd(html).filter((n) => n["@type"] === "FAQPage"),
+        v.slug,
+      ).toHaveLength(0);
+      expect(texteDe(html), v.slug).toMatch(/Questions sur la Journée IA/);
+    }
+  });
+
+  it("JSON-LD : un fil d'Ariane, un Service, une WebPage par page (aucun doublon)", () => {
+    for (const { nom, html } of toutes) {
+      const types = jsonLd(html).map((n) => n["@type"]);
+      expect(
+        types.filter((x) => x === "BreadcrumbList"),
+        nom,
+      ).toHaveLength(1);
+      expect(
+        types.filter((x) => x === "Service"),
+        nom,
+      ).toHaveLength(1);
+      expect(
+        types.filter((x) => x === "WebPage"),
+        nom,
+      ).toHaveLength(1);
+    }
+  });
+
+  it("une ville indexée garde sa page ; ses liens restent des pages indexables du maillage", () => {
+    expect(VILLES_INDEXEES.size).toBeGreaterThan(40);
+    // Grenoble : seulement dans la mention légale du pied du hub (adresse du siège), nulle part ailleurs.
+    const t = texteDe(hub).replace(contenu.HUB.mentionsLegales, "");
+    expect(t).not.toMatch(/grenoble/i);
+    expect(texteDe(hub)).toContain(contenu.HUB.mentionsLegales);
+  });
+});
+
+describe("interrupteur, poids, feuille", () => {
+  it("le hub est allumé (lot 8) ; région et ville restent à « ancienne »", () => {
+    expect(REFONTE.pages.implantations).toBe("nouvelle");
+    expect(REFONTE.pages.region).toBe("ancienne");
+    expect(REFONTE.pages.ville).toBe("ancienne");
+  });
+
+  it("aucun « use client », aucun import statique de _v2027 dans les pages, nouveau corps chargé à la demande", () => {
+    for (const f of readdirSync(DOSSIER).filter((n) => /\.tsx?$/.test(n)))
+      expect(lire(f), f).not.toMatch(/^["']use client["']/m);
+    const pages = ["page.tsx", "[region]/page.tsx", "[region]/[ville]/page.tsx"].map((p) =>
+      readFileSync(resolve(IMPL, p), "utf8"),
+    );
+    for (const src of pages) {
+      expect(src).not.toMatch(/^import[^\n]*_v2027/m);
+      expect(src).toMatch(/await import\("\.{1,2}(?:\/\.\.)?\/_v2027\//);
+    }
+  });
+
+  it("la feuille : sous .p27, aucun hex, aucun rgba, aucun menthe", () => {
+    const css = readFileSync(
+      resolve(IMPL, "../../../../public/refonte/pages/implantations.css"),
+      "utf8",
+    );
+    const regles = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(regles).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(regles).not.toMatch(/rgba?\(/);
+    expect(regles).not.toMatch(/menthe|mint/i);
+    for (const bloc of regles.split("}"))
+      for (const sel of bloc
+        .split("{")[0]!
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => s && !s.startsWith("@")))
+        expect(sel.startsWith(".p27"), sel).toBe(true);
+  });
+});

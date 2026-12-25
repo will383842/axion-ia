@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   role: "super_admin" as string | null,
+  /** Clés dont la ligne `SiteSetting` dit « allumé » (lecture réelle de `refusPrerequisAllumage`). */
+  allumees: [] as string[],
   ecrire: vi.fn(),
   autoriser: vi.fn(async () => ["cible-1"]),
   revaliderDistant: vi.fn(async (_c: readonly string[]) => true),
@@ -38,11 +40,20 @@ vi.mock("../../interrupteurs", async (orig) => {
     ecrireInterrupteurEquipe: h.ecrire,
     autoriserForcage: h.autoriser,
     lireInterrupteursEquipe: async (cles: readonly string[]) =>
-      Object.fromEntries(cles.map((c) => [c, m.ETEINT])),
+      Object.fromEntries(
+        cles.map((c) => [
+          c,
+          h.allumees.includes(c) ? { ...m.ETEINT, actif: true, depuis: new Date() } : m.ETEINT,
+        ]),
+      ),
   };
 });
 
-import { ALLUMAGE_PAGES_COLLABORATEURS } from "../../interrupteurs";
+import {
+  ALLUMAGE_PAGES_COLLABORATEURS,
+  LIBELLES_INTERRUPTEURS,
+  PHRASE_DEPENDANCE_RECEPTION_APPEL,
+} from "../../interrupteurs";
 import { lancer } from "../interrupteur";
 
 const sortie: string[] = [];
@@ -51,10 +62,35 @@ const run = (...a: string[]) => lancer(a, (l) => sortie.push(l));
 beforeEach(() => {
   h.role = "super_admin";
   h.ecrire.mockReset();
+  h.allumees = [];
   h.autoriser.mockClear();
   h.revaliderDistant.mockClear();
   h.provisoires = [];
+  h.allumees = [];
   sortie.length = 0;
+});
+
+describe("fiche locale par département : interrupteurs", () => {
+  const PAR = ["--par", "a@exemple.test", "--appliquer"];
+  it("le coupe-circuit des pages génériques s'actionne sans prérequis", async () => {
+    expect(await run("equipe.pages_generiques_retirees", "allumer", ...PAR)).toBe(0);
+    expect(h.ecrire).toHaveBeenCalledTimes(1);
+  });
+  it("éteindre n'est jamais refusé, même sans prérequis", async () => {
+    expect(await run("equipe.pages_generiques_retirees", "eteindre", ...PAR)).toBe(0);
+    expect(h.ecrire).toHaveBeenCalledTimes(1);
+  });
+  it("l'affichage et l'indexation rafraîchissent les pages, la recherche non", async () => {
+    for (const cle of ["equipe.fiches_departement_affichage", "equipe.pages_generiques_retirees"]) {
+      h.revaliderDistant.mockClear();
+      h.allumees = ["equipe.fiches_departement_affichage", "equipe.page_provisoire"];
+      expect(await run(cle, "eteindre", ...PAR)).toBe(0);
+      expect(h.revaliderDistant).toHaveBeenCalledTimes(1);
+    }
+    h.revaliderDistant.mockClear();
+    expect(await run("equipe.fiches_departement", "allumer", ...PAR)).toBe(0);
+    expect(h.revaliderDistant).not.toHaveBeenCalled();
+  });
 });
 
 describe("commande interrupteur", () => {
@@ -153,6 +189,7 @@ describe("commande interrupteur", () => {
     expect(h.ecrire).toHaveBeenCalledWith("equipe.examen_pages", true, "admin-1");
   });
   it("--reglage : le sous-réglage vision est accepté, une clé de la liste ne l'est pas", async () => {
+    h.allumees = ["equipe.examen_pages"];
     expect(
       await run(
         "equipe.examen_pages.vision",
@@ -170,6 +207,42 @@ describe("commande interrupteur", () => {
     expect(
       await run("equipe.examen_pages.vision", "allumer", "--par", "a@exemple.test", "--appliquer"),
     ).toBe(1);
+  });
+  it("prérequis : un enfant dont le parent est éteint est refusé, rien n'est écrit", async () => {
+    expect(
+      await run(
+        "equipe.examen_pages.vision",
+        "allumer",
+        "--reglage",
+        "--par",
+        "a@exemple.test",
+        "--appliquer",
+      ),
+    ).toBe(1);
+    expect(
+      await run("equipe.provisoire_sur_carte", "allumer", "--par", "a@exemple.test", "--appliquer"),
+    ).toBe(1);
+    expect(sortie.join("\n")).toMatch(/equipe\.page_provisoire est éteint/);
+    expect(h.ecrire).not.toHaveBeenCalled();
+  });
+  it("prérequis : parent allumé ⇒ l'enfant s'allume ; éteindre un enfant n'est jamais refusé", async () => {
+    h.allumees = ["equipe.page_provisoire"];
+    expect(
+      await run("equipe.provisoire_sur_carte", "allumer", "--par", "a@exemple.test", "--appliquer"),
+    ).toBe(0);
+    expect(h.ecrire).toHaveBeenCalledWith("equipe.provisoire_sur_carte", true, "admin-1");
+    h.allumees = [];
+    h.ecrire.mockClear();
+    expect(
+      await run(
+        "equipe.provisoire_sur_carte",
+        "eteindre",
+        "--par",
+        "a@exemple.test",
+        "--appliquer",
+      ),
+    ).toBe(0);
+    expect(h.ecrire).toHaveBeenCalledWith("equipe.provisoire_sur_carte", false, "admin-1");
   });
   it("--autoriser-forcage sans --appliquer : rien n'est écrit", async () => {
     expect(await run("--autoriser-forcage", "cible@exemple.test", "--par", "a@exemple.test")).toBe(
@@ -201,5 +274,30 @@ describe("commande interrupteur", () => {
       ),
     ).toBe(0);
     expect(h.autoriser).toHaveBeenCalledWith("cible-1", "admin-1");
+  });
+});
+
+describe("réception « appel » : la dépendance entre les deux interrupteurs est annoncée", () => {
+  it.each(["equipe.appel_reception", "equipe.garde_demandes"])(
+    "%s : la commande dit la dépendance en une phrase, même à blanc",
+    async (cle) => {
+      await run(cle, "allumer", "--par", "admin@exemple.test");
+      expect(sortie).toContain(PHRASE_DEPENDANCE_RECEPTION_APPEL);
+      // L'opérateur tape des clés : la phrase les donne, à côté des noms affichés.
+      expect(PHRASE_DEPENDANCE_RECEPTION_APPEL).toContain("(equipe.garde_demandes)");
+      expect(PHRASE_DEPENDANCE_RECEPTION_APPEL).toContain("(equipe.appel_reception)");
+      expect(h.ecrire).not.toHaveBeenCalled();
+    },
+  );
+
+  it("un interrupteur sans rapport ne l'affiche pas", async () => {
+    await run("equipe.nouvel_arrivant", "allumer", "--par", "admin@exemple.test");
+    expect(sortie).not.toContain(PHRASE_DEPENDANCE_RECEPTION_APPEL);
+  });
+
+  it("l'écran (libellé de l'interrupteur) l'annonce aussi", () => {
+    expect(LIBELLES_INTERRUPTEURS["equipe.appel_reception"].allume).toContain(
+      "equipe.garde_demandes",
+    );
   });
 });

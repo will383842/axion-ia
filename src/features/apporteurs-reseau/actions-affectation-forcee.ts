@@ -6,8 +6,8 @@
 // Tout le métier est dans `affecterDeForce` (E10a) : motif, interrupteur `equipe.affectation_forcee`,
 // verrou par SIREN, refus d'une entreprise déjà suivie (« la commande lui revient »), journal.
 // Ici : droit, lecture du formulaire, message. Pas de confirmation d'« autre occupant » : le refus
-// s'affiche tel quel (décision n° 60), et le double clic est rattrapé par le cœur
-// (« Ce collaborateur suit déjà cette entreprise. »).
+// s'affiche tel quel (décision n° 60). Seule la confirmation « même entreprise que l'apporteur » existe.
+// Un double envoi pour la même demande rend « C'est déjà fait. » en succès.
 
 import { revalidatePath } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
@@ -16,7 +16,7 @@ import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
 import { peutEngager } from "@/server/auth/habilitations";
 
-import { affecterDeForce } from "./affectation-forcee";
+import { affecterDeForce, type CodeRefusAffectation } from "./affectation-forcee";
 import type { EtatAction } from "./actions-presentations";
 import { erreurNeutre } from "./nom-erreur-neutre";
 
@@ -27,12 +27,22 @@ function champ(fd: FormData, nom: string, max: number): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
 }
 
-export async function affecterDeForceAction(_prev: EtatAction, fd: FormData): Promise<EtatAction> {
+/** Même forme que `EtatAction`, avec le code du refus quand le formulaire doit réagir. */
+export type EtatAffectation =
+  EtatAction | { etat: "erreur"; message: string; code: CodeRefusAffectation };
+
+export async function affecterDeForceAction(
+  _prev: EtatAffectation,
+  fd: FormData,
+): Promise<EtatAffectation> {
   const session = await auth();
   if (!session?.user?.id) return { etat: "erreur", message: "Session expirée : reconnectez-vous." };
   const role = (session.user as { role?: string }).role;
   if (!peutEngager(role, "affecter_de_force"))
-    return { etat: "erreur", message: "Réservé au super administrateur." };
+    return {
+      etat: "erreur",
+      message: "Seul le super administrateur peut attribuer une entreprise.",
+    };
 
   const apporteurId = champ(fd, "apporteurId", 40).toLowerCase();
   if (!UUID.test(apporteurId))
@@ -56,12 +66,20 @@ export async function affecterDeForceAction(_prev: EtatAction, fd: FormData): Pr
       personneEmail: champ(fd, "personneEmail", 254),
       personneTelephone: champ(fd, "personneTelephone", 30),
     });
-    if (!r.ok) return { etat: "erreur", message: r.message };
+    if (!r.ok)
+      return r.code
+        ? { etat: "erreur", message: r.message, code: r.code }
+        : { etat: "erreur", message: r.message };
+    // La liste ET la fiche.
+    revalidatePath(adminPath("fr", "apporteurs"));
     revalidatePath(adminPath("fr", `apporteurs/${apporteurId}`));
     revalidatePath(adminPath("fr", "collaborateurs/demandes"));
+    if (demandeId) revalidatePath(adminPath("fr", `collaborateurs/demandes/${demandeId}`));
+    if (r.dejaFait) return { etat: "ok", message: "C'est déjà fait." };
+    const prenom = r.prenom?.trim() || "ce collaborateur";
     return {
       etat: "ok",
-      message: "Entreprise attribuée à ce collaborateur.",
+      message: `Entreprise attribuée à ${prenom}.${r.avertissement ? ` ${r.avertissement}` : ""}`,
     };
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {

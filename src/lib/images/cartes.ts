@@ -36,14 +36,14 @@ export const CARTES = {
   }),
   "diagnostic-ia": carte({
     role: "offre",
-    nom: "Diagnostic IA en visio ou par téléphone avec Axion-IA.com",
+    nom: "Un premier échange gratuit en visio ou au téléphone avec Axion-IA.com",
     donnees: {
       titre: "Parlons de votre projet IA",
       accent: "projet",
-      sousTitre: "Un diagnostic en visio ou par téléphone.",
+      sousTitre: "Un premier échange en visio ou au téléphone.",
       rubrique: "audit",
-      objet: "Diagnostic IA",
-      cachet: "Diagnostic offert",
+      objet: "Premier échange",
+      cachet: "Échange gratuit",
     },
   }),
   "tour-france-ia": carte({

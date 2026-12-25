@@ -222,7 +222,7 @@ describe("accord de publication", () => {
     expect(items[0]!.querySelector("svg")).not.toBeNull();
   });
 
-  it("« Préparer ma page » avec un champ trop court : l'action serveur est appelée, le retour ouvre l'étape et dit « Encore N caractères »", () => {
+  it("« Préparer ma page » avec un champ trop court : l'action serveur est appelée, le retour ouvre l'étape et dit le champ, la longueur attendue et ce qu'il manque", () => {
     vi.mocked(preparerMaPageAction).mockClear();
     const { container, unmount } = rendre({ presentation: "court" });
     const form = container.querySelector("form")!;
@@ -234,7 +234,9 @@ describe("accord de publication", () => {
     // Retour du serveur (`?e=presentation`) : l'étape du champ s'ouvre, le message est sous le champ.
     const retour = rendre({ presentation: "court" }, ["presentation"]);
     expect(etapeVisible(retour.container)).toEqual(["presentation"]);
-    expect(screen.getByRole("alert").textContent).toMatch(/Encore \d+ caractères/);
+    expect(screen.getByRole("alert").textContent).toMatch(
+      /au moins \d+ caractères, il en manque \d+/,
+    );
   });
 
   it("Entrée dans un champ ne déclenche pas « Enregistrer et continuer plus tard »", () => {

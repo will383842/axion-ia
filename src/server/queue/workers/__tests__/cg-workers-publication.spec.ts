@@ -153,7 +153,7 @@ describe("constat 3 — effets d'après publication rejoués sur relance", () =>
     expect(bloc).toMatch(/existingArticle\.indexationTier, slugReel\)/);
   });
   it("la porte de complétude ne retient pas un article déjà en ligne", () => {
-    expect(src).toMatch(/enforced && existingArticle\?\.status !== "published"/);
+    expect(src).toMatch(/enforced && !forcee && existingArticle\?\.status !== "published"/);
   });
   it("le contrôle de slug pris ne bloque pas la relance du même article", () => {
     expect(src).toMatch(/if \(!refreshArticleId && !existingArticle\)/);

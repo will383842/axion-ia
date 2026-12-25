@@ -10,6 +10,7 @@
 
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
@@ -19,6 +20,9 @@ import { adminPath } from "@/lib/admin-path";
 import { pingIndexNow } from "@/lib/indexnow";
 import { enqueueIndexingForUrls } from "@/server/content-gen/indexing/enqueue";
 import { controlerMiseAJourPorte } from "@/server/content-gen/porte-qualite-mise-a-jour-io";
+import { depuisSaisieParis } from "./date-paris";
+import { decidePhotoCouverture } from "./photo-couverture";
+import { classerTraductionEn, MESSAGE_EN_PARTIEL } from "./traduction-en";
 import type { Locale, PublishStatus } from "../../../prisma/generated/client";
 
 async function requireAdminWrite() {
@@ -175,11 +179,13 @@ const upsertSchema = z.object({
   categoryId: z.string().uuid().nullable().optional(),
   featuredImage: z.string().url().optional().or(z.literal("")),
   status: z.enum(["draft", "published", "archived"]).default("draft"),
-  publishedAt: z.string().optional(), // ISO date — peut etre future (programmer)
+  // Date saisie en heure de Paris (champ datetime-local). Une date future est
+  // permise pour un BROUILLON seulement : la publication programmee n'existe pas
+  // (rien ne publie un article a l'heure dite), donc « publie » + futur est refuse.
+  publishedAt: z.string().optional(),
   readingTime: z.coerce.number().int().min(0).optional(),
   commentsEnabled: z.coerce.boolean().default(false),
   fr: translationSchema,
-  en: translationSchema,
   tagIds: z.array(z.string().uuid()).default([]),
 });
 import {
@@ -191,7 +197,9 @@ import {
 } from "@/server/concurrence/version-attendue";
 
 export type UpsertArticleState =
-  | { ok: true; id: string; created: boolean }
+  // `updatedAt` : la version ECRITE. L'ecran la renvoie a l'enregistrement suivant, sinon la page
+  // ouverte garderait l'ancienne version et se mettrait en conflit avec sa propre sauvegarde.
+  | { ok: true; id: string; created: boolean; updatedAt?: string }
   | { ok: false; error: string }
   // Verrou optimiste (2026-09-10) — la base a bouge sous l'editeur. L'ecran
   // ouvre `AdminConflictDialog` ; ce n'est PAS une erreur de saisie, et le
@@ -234,7 +242,30 @@ export async function upsertArticleAction(
       metaDescription: formData.get("fr_metaDescription") || undefined,
       ogImage: formData.get("fr_ogImage") || "",
     },
-    en: {
+  });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides." };
+  }
+
+  // Anglais facultatif : vide = on n'ecrit rien en anglais (et on ne touche pas a
+  // une traduction deja en base) ; partiel = refus ; complet = comportement habituel.
+  const texteEn = (cle: string) => {
+    const v = formData.get(cle);
+    return typeof v === "string" ? v : "";
+  };
+  const etatEn = classerTraductionEn({
+    title: texteEn("en_title"),
+    slug: texteEn("en_slug"),
+    body: texteEn("en_body_html"),
+    excerpt: texteEn("en_excerpt"),
+    metaTitle: texteEn("en_metaTitle"),
+    metaDescription: texteEn("en_metaDescription"),
+    ogImage: texteEn("en_ogImage"),
+  });
+  if (etatEn === "partielle") return { ok: false, error: MESSAGE_EN_PARTIEL };
+  let enEcrite: z.infer<typeof translationSchema> | null = null;
+  if (etatEn === "complete") {
+    const en = translationSchema.safeParse({
       locale: "en",
       title: formData.get("en_title"),
       slug: formData.get("en_slug"),
@@ -245,18 +276,61 @@ export async function upsertArticleAction(
       metaTitle: formData.get("en_metaTitle") || undefined,
       metaDescription: formData.get("en_metaDescription") || undefined,
       ogImage: formData.get("en_ogImage") || "",
-    },
-  });
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides." };
+    });
+    if (!en.success) {
+      return { ok: false, error: en.error.issues[0]?.message ?? "Champs invalides." };
+    }
+    enEcrite = en.data;
   }
+
+  // Date : lue en heure de Paris (comme elle est affichee). Invalide = refusee.
+  let datePublication: Date | null = null;
+  if (parsed.data.publishedAt) {
+    datePublication = depuisSaisieParis(parsed.data.publishedAt);
+    if (!datePublication) {
+      return {
+        ok: false,
+        error: "La date de publication n'est pas valide. Rien n'a été enregistré.",
+      };
+    }
+  }
+  if (
+    parsed.data.status === "published" &&
+    datePublication &&
+    datePublication.getTime() > Date.now() + 5 * 60_000
+  ) {
+    return {
+      ok: false,
+      error:
+        "La publication programmée n'existe pas encore. Choisissez une date passée, ou enregistrez en brouillon. Rien n'a été enregistré.",
+    };
+  }
+
+  // F131 — photo, crédit et alt voyagent ensemble ; URL inchangée = rien ne bouge.
+  const texteForm = (cle: string) => {
+    const v = formData.get(cle);
+    return typeof v === "string" ? v : "";
+  };
+  const photoEnBase = parsed.data.id
+    ? await prisma.article.findUnique({
+        where: { id: parsed.data.id },
+        select: { featuredImage: true },
+      })
+    : null;
+  const photo = decidePhotoCouverture(photoEnBase ? { url: photoEnBase.featuredImage } : null, {
+    url: parsed.data.featuredImage ?? "",
+    photographe: texteForm("featuredImagePhotographerName"),
+    lienPhotographe: texteForm("featuredImagePhotographerUrl"),
+    alt: texteForm("featuredImageAltFr"),
+  });
+  if (!photo.ok) return { ok: false, error: photo.error };
 
   const articleData = {
     authorId: parsed.data.authorId ?? null,
     categoryId: parsed.data.categoryId ?? null,
-    featuredImage: parsed.data.featuredImage || null,
+    ...(photo.ecrire ?? {}),
     status: parsed.data.status as PublishStatus,
-    publishedAt: parsed.data.publishedAt ? new Date(parsed.data.publishedAt) : null,
+    publishedAt: datePublication,
     readingTime: parsed.data.readingTime ?? null,
     commentsEnabled: parsed.data.commentsEnabled,
   };
@@ -291,6 +365,7 @@ export async function upsertArticleAction(
     const oldSlugs: { fr?: string; en?: string } = {};
     let ancienCorpsFr: string | null = null;
     let articleIsNews = false;
+    let idCree: string | undefined;
     if (parsed.data.id) {
       const existing = await prisma.article.findUnique({
         where: { id: parsed.data.id },
@@ -321,10 +396,32 @@ export async function upsertArticleAction(
           titre: parsed.data.fr.title,
           metaDescription: parsed.data.fr.metaDescription ?? null,
           corpsHtml: parsed.data.fr.body,
-          datePublished: parsed.data.publishedAt ?? null,
+          datePublished: datePublication ? datePublication.toISOString() : null,
           dateModified: null,
           corpsDejaPublie: ancienCorpsFr,
           miseAJourDeLaPageProprietaire: true,
+        },
+        "manuel",
+      );
+      if (porte.action === "retenir") {
+        return { ok: false, error: porte.raison };
+      }
+    } else if (parsed.data.status === "published") {
+      // Creation directement publiee : meme porte qu'une edition (mode manuel,
+      // seuls B01 et B03 bloquent). L'id est genere ICI pour que le verdict
+      // porte sur l'article qui sera reellement cree ; refus = avant toute ecriture.
+      idCree = randomUUID();
+      const porte = await controlerMiseAJourPorte(
+        {
+          articleId: idCree,
+          contentType: "blog_article",
+          titre: parsed.data.fr.title,
+          metaDescription: parsed.data.fr.metaDescription ?? null,
+          corpsHtml: parsed.data.fr.body,
+          datePublished: datePublication ? datePublication.toISOString() : null,
+          dateModified: null,
+          corpsDejaPublie: null,
+          miseAJourDeLaPageProprietaire: false,
         },
         "manuel",
       );
@@ -335,7 +432,7 @@ export async function upsertArticleAction(
     const article = await prisma.$transaction(async (tx) => {
       const a = parsed.data.id
         ? await tx.article.update({ where: { id: parsed.data.id }, data: articleData })
-        : await tx.article.create({ data: articleData });
+        : await tx.article.create({ data: idCree ? { id: idCree, ...articleData } : articleData });
 
       // Audit indexation 2026-05-15 P0-5 — créer slug history avant l'upsert
       // de la translation, par locale, si rename détecté.
@@ -343,7 +440,7 @@ export async function upsertArticleAction(
       if (oldSlugs.fr && oldSlugs.fr !== parsed.data.fr.slug) {
         renames.push({ locale: "fr" as Locale, oldSlug: oldSlugs.fr });
       }
-      if (oldSlugs.en && oldSlugs.en !== parsed.data.en.slug) {
+      if (enEcrite && oldSlugs.en && oldSlugs.en !== enEcrite.slug) {
         renames.push({ locale: "en" as Locale, oldSlug: oldSlugs.en });
       }
       for (const r of renames) {
@@ -358,7 +455,7 @@ export async function upsertArticleAction(
       }
 
       // Upsert translations (1 par locale)
-      for (const tr of [parsed.data.fr, parsed.data.en]) {
+      for (const tr of enEcrite ? [parsed.data.fr, enEcrite] : [parsed.data.fr]) {
         await tx.articleTranslation.upsert({
           where: { articleId_locale: { articleId: a.id, locale: tr.locale } },
           create: {
@@ -413,7 +510,7 @@ export async function upsertArticleAction(
     revalidatePath("/fr/blog");
     revalidatePath("/en/blog");
     revalidatePath(`/fr/blog/${parsed.data.fr.slug}`);
-    revalidatePath(`/en/blog/${parsed.data.en.slug}`);
+    if (enEcrite) revalidatePath(`/en/blog/${enEcrite.slug}`);
 
     // IndexNow notify (Bing+Yandex+...) à la publication. 2026-05-13 :
     // migré vers helper centralisé `pingIndexNow` qui appelle directement
@@ -422,7 +519,10 @@ export async function upsertArticleAction(
     if (parsed.data.status === "published") {
       const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
       pingIndexNow(
-        [`${baseUrl}/fr/blog/${parsed.data.fr.slug}`, `${baseUrl}/en/blog/${parsed.data.en.slug}`],
+        [
+          `${baseUrl}/fr/blog/${parsed.data.fr.slug}`,
+          ...(enEcrite ? [`${baseUrl}/en/blog/${enEcrite.slug}`] : []),
+        ],
         `admin-blog:${article.id}`,
       );
 
@@ -434,7 +534,7 @@ export async function upsertArticleAction(
       if (oldSlugs.fr && oldSlugs.fr !== parsed.data.fr.slug) {
         oldUrls.push(`${baseUrl}/fr/blog/${oldSlugs.fr}`);
       }
-      if (oldSlugs.en && oldSlugs.en !== parsed.data.en.slug) {
+      if (enEcrite && oldSlugs.en && oldSlugs.en !== enEcrite.slug) {
         oldUrls.push(`${baseUrl}/en/blog/${oldSlugs.en}`);
       }
       if (oldUrls.length > 0) {
@@ -451,7 +551,12 @@ export async function upsertArticleAction(
       }
     }
 
-    return { ok: true, id: article.id, created };
+    return {
+      ok: true,
+      id: article.id,
+      created,
+      ...(article.updatedAt instanceof Date ? { updatedAt: article.updatedAt.toISOString() } : {}),
+    };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "internal";
     if (msg.includes("Unique") || msg.includes("unique")) {

@@ -1,0 +1,461 @@
+/*
+ * « Confirmation de la lettre » v2027 (`/fr/confirmation/newsletter`) : feuille PROPRE à la page, servie en fichier
+ * statique, liée seulement quand la version 2027 est rendue. Règles sous `.p27`. Idée visuelle : l'enveloppe de la
+ * lettre, posée de travers (ouverte, cachetée d'une coche, cachetée d'une croix), et sa bordure de courrier.
+ * Composée d'abord à 390 px (l'enveloppe en bandeau, un titre, un bouton), puis en deux zones dès 900 px.
+ * Aucun hex, aucun rgba : jetons de globals.css. Texte courant ≥ 16 px. Mouvement coupé si prefers-reduced-motion.
+ */
+.p27 .cnl-hero {
+  position: relative;
+  overflow: clip;
+  padding: var(--s-1) 0 calc(var(--s-4) + 12px);
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      color-mix(in srgb, var(--color-pep-peche) 62%, transparent),
+      transparent 46%
+    ),
+    var(--color-bg);
+}
+/* Bordure de courrier, en pied du héros : hachures brique et safran, comme le liseré d'une enveloppe. */
+.p27 .cnl-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 12px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-terracotta) 0 18px,
+    var(--color-bg) 18px 30px,
+    var(--color-pep-safran) 30px 48px,
+    var(--color-bg) 48px 60px
+  );
+}
+.p27 .cnl-g {
+  display: grid;
+  gap: 18px;
+  max-width: 560px;
+  margin-inline: auto;
+}
+.p27 .cnl-fig {
+  margin: 0 2px;
+  height: 172px;
+  border-radius: 26px 70px 26px 26px;
+  overflow: hidden;
+  transform: rotate(1.3deg);
+  box-shadow: 0 14px 30px -22px var(--color-mocha);
+}
+.p27 .cnl-ill {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.p27 .cnl-t {
+  min-width: 0;
+}
+.p27 .cnl-kick {
+  display: inline-block;
+  margin: 0;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  transform: rotate(-2deg);
+}
+.p27 .cnl-hero .p27-h--1 {
+  margin: var(--s-1) 0 0;
+  font-size: clamp(2.2rem, 1.2rem + 4.6vw, 4.25rem);
+  line-height: 1.03;
+  text-wrap: balance;
+}
+.p27 .cnl-hero--erreur .p27-h--1 {
+  font-size: clamp(1.9rem, 1.1rem + 3.4vw, 3.4rem);
+}
+.p27 .cnl-appui {
+  margin: var(--s-2) 0 0;
+  max-width: 34ch;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-fg-soft);
+}
+.p27 .cnl-alerte {
+  display: inline-block;
+  max-width: none;
+  padding: 0.6rem 1rem;
+  border-radius: 14px;
+  background: var(--color-pep-framboise-soft);
+  color: var(--color-pep-framboise);
+  font-weight: 800;
+}
+.p27 .cnl-l {
+  margin: var(--s-2) 0 0;
+  max-width: 40ch;
+  font-size: var(--fs-body);
+  color: var(--color-fg-soft);
+}
+.p27 .cnl-btn {
+  width: 100%;
+  margin-top: var(--s-3);
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.p27 .cnl-reperes {
+  display: grid;
+  gap: 8px;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cnl-reperes li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 16px;
+  background: var(--color-paper);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-mocha);
+}
+.p27 .cnl-reperes li:first-child {
+  transform: rotate(-0.8deg);
+}
+.p27 .cnl-reperes li:last-child {
+  transform: rotate(0.6deg);
+}
+.p27 .cnl-reperes svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--color-terracotta);
+}
+.p27 .cnl-hero .p27-micro {
+  margin-top: var(--s-2);
+  max-width: 46ch;
+}
+
+/* Le guide : une carte posée de travers sous le titre. */
+.p27 .cnl-guide {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px var(--s-2);
+  margin-top: var(--s-3);
+  padding: var(--s-2);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: 0 18px 34px -28px var(--color-mocha);
+  transform: rotate(-0.7deg);
+}
+.p27 .cnl-guide h2 {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--color-mocha);
+}
+/* Le nombre de pages, en gros, sur une couverture de guide penchée. */
+.p27 .cnl-guide-f {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 92px;
+  min-height: 112px;
+  margin: 0;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  transform: rotate(-4deg);
+}
+.p27 .cnl-guide-f b {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--color-pep-jaune-clair);
+}
+.p27 .cnl-guide h2 {
+  align-self: center;
+}
+.p27 .cnl-guide .cnl-sujets {
+  grid-column: 1 / -1;
+}
+.p27 .cnl-guide .p27-micro {
+  grid-column: 1 / -1;
+  margin-top: var(--s-1);
+  font-weight: 700;
+  color: var(--color-mocha);
+}
+.p27 .cnl-sujets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cnl-sujets li {
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-sand);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--color-mocha);
+}
+.p27 .cnl-sujets li:nth-child(3n + 1) {
+  background: var(--color-pep-mandarine-soft);
+}
+
+/* Bande sombre : l'échange. */
+.p27 .cnl-parler {
+  padding-block: var(--sec-v);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .cnl-parler-in {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .cnl-parler .p27-h {
+  margin: 0;
+  max-width: none;
+  color: var(--color-mocha-fg);
+}
+.p27 .cnl-parler .p27-acc {
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .cnl-parler-l {
+  margin: var(--s-1) 0 0;
+  max-width: 36ch;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .cnl-btn-clair {
+  justify-self: start;
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+}
+.p27 .cnl-btn-clair:hover {
+  background: var(--color-sand);
+}
+
+/* Trois pages à parcourir : tuiles de tailles inégales, légèrement de travers. */
+.p27 .cnl-att {
+  padding-block: var(--sec-v) var(--s-4);
+}
+.p27 .cnl-att .p27-h {
+  margin: 0;
+}
+.p27 .cnl-tuiles {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cnl-tuile {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 88px;
+  padding: var(--s-2);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-mocha);
+  text-decoration: none;
+  transition:
+    transform var(--duration-fast, 0.18s) ease-out,
+    box-shadow var(--duration-fast, 0.18s) ease-out;
+}
+.p27 .cnl-tuiles li:first-child .cnl-tuile {
+  background: var(--color-pep-peche);
+  border-color: var(--color-pep-peche);
+}
+.p27 .cnl-tuile:hover {
+  box-shadow: 0 18px 30px -24px var(--color-mocha);
+}
+.p27 .cnl-pic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  transform: rotate(-5deg);
+}
+.p27 .cnl-pic svg {
+  width: 26px;
+  height: 26px;
+}
+.p27 .cnl-tuile-t {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.p27 .cnl-tuile-t b {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.p27 .cnl-tuile-t span {
+  font-size: var(--fs-small);
+  color: var(--color-fg-soft);
+}
+.p27 .cnl-retour {
+  margin: 0;
+  padding: var(--s-2) var(--gutter) var(--s-6);
+  text-align: center;
+}
+.p27 .cnl-retour a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-fg);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+/* Couleurs du dessin : une classe = un jeton. */
+.p27 .cnl-s-fond {
+  fill: var(--color-pep-mandarine-soft);
+}
+.p27 .cnl-s-peche {
+  fill: var(--color-pep-peche);
+}
+.p27 .cnl-s-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .cnl-s-mandarine {
+  fill: var(--color-pep-mandarine);
+}
+.p27 .cnl-s-brique {
+  fill: var(--color-terracotta);
+}
+.p27 .cnl-s-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .cnl-s-blanc {
+  fill: var(--color-paper);
+}
+.p27 .cnl-s-dos {
+  fill: var(--color-sand-deep);
+}
+.p27 .cnl-s-poche {
+  fill: var(--color-paper);
+}
+.p27 .cnl-s-rabat {
+  fill: var(--color-sand);
+}
+.p27 .cnl-s-ligne {
+  fill: var(--color-sand-deep);
+}
+.p27 .cnl-s-ligne-claire {
+  fill: var(--color-mocha-fg-muted);
+}
+.p27 .cnl-s-vert {
+  fill: var(--color-pep-vert);
+}
+.p27 .cnl-s-framboise {
+  fill: var(--color-pep-framboise);
+}
+.p27 .cnl-s-ombre {
+  fill: var(--color-terracotta-deep);
+  opacity: 0.2;
+}
+.p27 .cnl-s-cachet,
+.p27 .cnl-s-pli,
+.p27 .cnl-s-trait {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .cnl-s-cachet {
+  stroke: var(--color-terracotta);
+  stroke-width: 3;
+  opacity: 0.55;
+}
+.p27 .cnl-s-pli {
+  stroke: var(--color-sand-deep);
+  stroke-width: 3;
+}
+.p27 .cnl-s-trait {
+  stroke: var(--color-paper);
+  stroke-width: 7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .cnl-fig {
+    animation: cnl-pose 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .p27 .cnl-tuile:hover {
+    transform: translateY(-3px) rotate(-0.6deg);
+  }
+}
+@keyframes cnl-pose {
+  from {
+    opacity: 0;
+    transform: translateY(10px) rotate(-1deg);
+  }
+}
+
+@media (min-width: 640px) {
+  .p27 .cnl-btn {
+    width: auto;
+    min-width: 300px;
+  }
+  .p27 .cnl-reperes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .cnl-guide {
+    padding: var(--s-3);
+  }
+}
+@media (min-width: 900px) {
+  .p27 .cnl-hero {
+    padding-bottom: calc(var(--s-6) + 12px);
+  }
+  .p27 .cnl-g {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: clamp(40px, 5vw, 88px);
+    max-width: none;
+    margin-top: var(--s-2);
+  }
+  .p27 .cnl-fig {
+    order: 2;
+    height: auto;
+    aspect-ratio: 6 / 5;
+    margin: 0;
+    border-radius: 36px 130px 36px 36px;
+    transform: rotate(2.2deg);
+    box-shadow: 0 30px 50px -36px var(--color-mocha);
+  }
+  .p27 .cnl-parler-in {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .p27 .cnl-tuiles {
+    grid-template-columns: 1.3fr 1fr 1fr;
+  }
+  .p27 .cnl-tuiles li:nth-child(2) {
+    transform: translateY(14px);
+  }
+}

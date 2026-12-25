@@ -17,6 +17,7 @@ import {
   debutMoisParisPlan365,
   FILE_RELECTURE_FENETRE_JOURS,
   PREFIXE_CLE_PLAN_365,
+  plan365Allume,
   SUJETS_PLAN_PAR_JOUR,
   type PortsPlan365,
   type RefusPreControle,
@@ -27,8 +28,27 @@ import {
   type BudgetCout,
   type JobPlanVue,
 } from "./reprise";
+import { readContentGenConfigDirect } from "../config-store";
+import {
+  CLE_PLAN_2027_REGLAGES,
+  lireReglagesPlan2027,
+  type ReglagesPlan2027,
+} from "./reglages-console";
+import {
+  capaciteVoieApiPlan365,
+  fileRelectureMaxReglee,
+  compterReportesVoieApiPlan365,
+  noterJobReprisPlan365,
+  placesPrisesHorsPlanAujourdhui,
+} from "./capacite-voie-api-io";
+import { enregistrerDerniereIssuePlan365 } from "./derniere-issue-io";
 import { lireArticlesPublies, lireAutresPages, lireContenusEnFile } from "./controle-doublon-io";
+import { enrichirPagesCitees } from "./pages-citees-io";
+import { suffixePage } from "../quality/garde-doublon-sujet";
+import { lireJoursDeplacesBase } from "./jours-deplaces-io";
 import type { SujetPlan365 } from "./types";
+import { ErreurSujetIsole } from "./erreur-sujet";
+import { leverBudget, signalerBudget } from "../alertes-budget";
 
 export async function prendreVerrouJourPlan365(
   jour: string,
@@ -148,6 +168,29 @@ function estContrainteUnique(e: unknown): boolean {
   return typeof e === "object" && e !== null && (e as { code?: unknown }).code === "P2002";
 }
 
+/** Réglages de la console : lecture directe, l'erreur remonte (le tick reste alors éteint). */
+export async function lireReglagesPlan2027Io(): Promise<ReglagesPlan2027> {
+  return lireReglagesPlan2027(
+    await readContentGenConfigDirect<unknown>(CLE_PLAN_2027_REGLAGES, null),
+  );
+}
+
+/**
+ * Le plan est-il allumé pour publier seul ? Variable d'environnement ET interrupteur de la
+ * console. Lecture en échec = NON (échec fermé).
+ */
+export async function planAllumePourPublicationIo(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+  lire: () => Promise<ReglagesPlan2027> = lireReglagesPlan2027Io,
+): Promise<boolean> {
+  if (!plan365Allume(env)) return false;
+  try {
+    return (await lire()).allume === true;
+  } catch {
+    return false;
+  }
+}
+
 export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
   return {
     env: process.env,
@@ -178,6 +221,20 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
       });
       return new Set(lignes.map((l) => l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length)));
     },
+    volumesMotsCles: async () => {
+      try {
+        const { lireCarte } = await import("@/server/seo-pilotage/volumes-mots-cles/stockage");
+        const carte = await lireCarte(prisma, true);
+        const m = new Map<string, number>();
+        for (const [cle, e] of Object.entries(carte)) {
+          if (typeof e?.v === "number") m.set(cle, e.v);
+        }
+        return m;
+      } catch {
+        console.error("[plan365] volumes des mots-clés indisponibles");
+        return new Map<string, number>();
+      }
+    },
     prendreVerrouJour: prendreVerrouJourPlan365,
     rendreVerrouJour: rendreVerrouJourPlan365,
     jobsPlanTermines: async () => {
@@ -194,13 +251,15 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
           retryCount: true,
         },
       });
-      return lignes.map((l): JobPlanVue => ({
-        id: l.id,
-        idSujet: l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length),
-        status: l.status,
-        errorMessage: l.errorMessage,
-        retryCount: l.retryCount,
-      }));
+      return enrichirPagesCitees(
+        lignes.map((l): JobPlanVue => ({
+          id: l.id,
+          idSujet: l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length),
+          status: l.status,
+          errorMessage: l.errorMessage,
+          retryCount: l.retryCount,
+        })),
+      );
     },
     reprendreJob: async (job: JobPlanVue) => {
       if (!queue) throw new Error("plan365 : file content-gen indisponible (Redis)");
@@ -212,13 +271,34 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
           targetSearchIntent: true,
           inputPayload: true,
           retryCount: true,
+          status: true,
         },
       });
       if (!ligne) return false;
-      return requeueContentGenJob(queue, {
-        ...ligne,
-        targetSearchIntent: String(ligne.targetSearchIntent),
-      });
+      let repris: boolean;
+      try {
+        repris = await requeueContentGenJob(queue, {
+          ...ligne,
+          targetSearchIntent: String(ligne.targetSearchIntent),
+        });
+      } catch (e) {
+        // Échec du seul job : la ligne n'a pas bougé ET la file répond. Sinon (ligne déjà passée à
+        // `queued`, file en panne), l'erreur arrête le tick : continuer remettrait d'autres lignes.
+        const [relue, fileRepond] = await Promise.all([
+          prisma.contentGenJob
+            .findUnique({ where: { id: ligne.id }, select: { status: true } })
+            .catch(() => null),
+          queue.getJob(`gen-${ligne.id}`).then(
+            () => true,
+            () => false,
+          ),
+        ]);
+        if (fileRepond && relue?.status === ligne.status)
+          throw new ErreurSujetIsole(job.idSujet, e);
+        throw e;
+      }
+      if (repris) await noterJobReprisPlan365(ligne.id);
+      return repris;
     },
     remisEnJeu: async () => {
       const l = await prisma.contentGenConfig.findUnique({
@@ -228,6 +308,18 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
       return lireIdsConfig(l?.value);
     },
     budget: () => lireBudgetPlan365(),
+    // C33 — l'alerte ne décide jamais : le tick l'appelle sous .catch.
+    signalerBudget: (b) => signalerBudget(b).then(() => undefined),
+    leverBudget: async () => {
+      await leverBudget("jour_generateur");
+      await leverBudget("blog_mois");
+      await leverBudget("registre_depenses");
+    },
+    capaciteVoieApi: () => capaciteVoieApiPlan365(),
+    fileRelectureMax: () => fileRelectureMaxReglee(),
+    compterReportesVoieApi: compterReportesVoieApiPlan365,
+    placesPrisesHorsPlanAujourdhui: (debutJour) => placesPrisesHorsPlanAujourdhui(debutJour),
+    enregistrerIssue: enregistrerDerniereIssuePlan365,
     derniereSignatureAlerte: async () => {
       const l = await prisma.contentGenConfig.findUnique({
         where: { key: CLE_ALERTE_PLAN_365 },
@@ -244,11 +336,14 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
         update: { value: { signature }, updatedBy: "plan-365" },
       });
     },
+    reglagesConsole: lireReglagesPlan2027Io,
+    joursDeplaces: lireJoursDeplacesBase,
     articlesPublies: lireArticlesPublies,
     autresPages: lireAutresPages,
     contenusEnFile: () => lireContenusEnFile({}),
     ecarter: async (s: SujetPlan365, refus: RefusPreControle) => {
       const c = chargeUtilePlan365(s);
+      const repere = "page" in refus && refus.page ? suffixePage(refus.page) : "";
       try {
         await prisma.contentGenJob.create({
           data: {
@@ -262,7 +357,8 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
             targetAudienceSize: c.targetAudienceSize,
             primaryProvider: "openai",
             fallbackProvider: "anthropic",
-            errorMessage: `plan365_${refus.code}: ${refus.detail}`.slice(0, 500),
+            errorMessage:
+              `plan365_${refus.code}: ${refus.detail}`.slice(0, 500 - repere.length) + repere,
             createdBy: "plan-365",
           },
         });
@@ -294,7 +390,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
         id = cree.id;
       } catch (e) {
         if (estContrainteUnique(e)) return "deja_present";
-        throw e;
+        throw new ErreurSujetIsole(s.id, e); // rien n'est écrit : le tick peut passer au suivant
       }
       await queue.add(
         "generate",

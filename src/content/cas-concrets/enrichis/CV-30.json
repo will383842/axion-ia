@@ -1,0 +1,111 @@
+{
+  "id": "CV-30",
+  "requete_principale": "avis après chaque prestation",
+  "titre_question": "Comment demander un avis après chaque prestation avec l'IA ?",
+  "meta_description": "Demander un avis après chaque prestation avec l'IA : la même demande à tous les clients, sans cadeau, et les réponses suivies. Exemple fictif.",
+  "reponse_directe": "L'IA peut demander un avis après chaque prestation en envoyant à tous vos clients le même message, sans cadeau, puis en signalant les réponses. Axion-IA.com met en place cette demande avec les TPE et les PME ; vous relisez le texte et répondez.",
+  "definition": "Demander un avis après chaque prestation consiste à inviter chaque client, une fois le travail terminé, à décrire publiquement son expérience avec ses propres mots.",
+  "intertitres": {
+    "gain": "Faire parler aussi les clients discrets",
+    "demonstration": "Une semaine de travaux, quatre envois",
+    "situation": "Un seul avis visible depuis des mois",
+    "moyen": "De la prestation terminée au message",
+    "conditions": "Pourquoi certains ne répondront pas",
+    "validation": "La réponse publique reste la vôtre",
+    "questions": "Vos questions sur la demande d'avis"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA prépare la liste des prestations terminées, envoie à chaque client le même message à la date prévue et signale les nouveaux avis.",
+  "demonstration": {
+    "entree": [
+      "Semaine du 7 septembre 2026, peintre fictif : quatre chantiers terminés.",
+      "Garnier, lundi 7 ; Haddad, mardi 8 ; Colin, mercredi 9 ; Besson, vendredi 11.",
+      "Envoi : le lendemain de chaque fin de chantier.",
+      "Au 14 septembre : avis reçus de Garnier et Colin, rien des deux autres."
+    ],
+    "traitement": [
+      "Chaque chantier terminé reçoit le même message.",
+      "La liste ne note aucun degré de satisfaction."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : demandes d'avis de la semaine",
+      "colonnes": ["Client", "Fin du chantier", "Envoi", "Avis"],
+      "lignes": [
+        ["Garnier", "7 septembre", "8 septembre", "Reçu"],
+        ["Haddad", "8 septembre", "9 septembre", "Pas reçu"],
+        ["Colin", "9 septembre", "10 septembre", "Reçu"],
+        ["Besson", "11 septembre", "12 septembre", "Pas reçu"]
+      ]
+    },
+    "lecture": "Les quatre clients ont reçu le même message au lendemain des travaux. Deux avis sont arrivés au 14 septembre : lisez-les, puis préparez votre réponse à chacun."
+  },
+  "prerequis": [
+    "La liste des prestations terminées, tenue à jour avec leurs dates.",
+    "Une adresse ou un numéro de contact pour chaque client.",
+    "Un lien direct vers la page où déposer un avis."
+  ],
+  "limites": [
+    "Une prestation non notée comme terminée ne déclenche aucune demande, même si le client attend.",
+    "Beaucoup de clients ne répondront pas : la demande ouvre une porte, sans décider pour eux.",
+    "Un avis publié avec retard peut ne pas apparaître tout de suite dans le suivi."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quel texte envoyer pour demander un avis ?",
+      "reponse": "Le texte d'une demande d'avis peut tenir en quelques lignes : un remerciement, le rappel du travail réalisé, le lien et une invitation à dire ce que le client en pense. Il ne contient aucune offre. Vous le relisez et le mettez à votre ton avant le premier envoi."
+    },
+    {
+      "question": "Tous les clients reçoivent-ils exactement la même demande d'avis ?",
+      "reponse": "Tous les clients reçoivent la même demande d'avis, sans cadeau : c'est le choix retenu. La liste part des prestations terminées et non d'une impression sur l'humeur du client. Vous n'avez donc pas à décider, chantier après chantier, à qui écrire."
+    },
+    {
+      "question": "À quel moment envoyer le message après la prestation ?",
+      "reponse": "Le bon moment pour envoyer le message se situe peu après la fin de la prestation, quand le client a le résultat sous les yeux. Pour certains métiers, quelques jours d'usage sont préférables. Vous fixez ce délai une fois, puis vous l'ajustez selon les retours reçus."
+    },
+    {
+      "question": "Comment répondre à un avis défavorable ?",
+      "reponse": "Un avis défavorable appelle une réponse calme et courte : remerciez, reprenez le fait signalé et proposez d'en parler de vive voix. Ne rédigez pas à chaud. Un brouillon peut être préparé, mais vous le relisez, vous le corrigez et vous le publiez vous-même."
+    },
+    {
+      "question": "Que faire quand aucun avis n'arrive ?",
+      "reponse": "L'absence d'avis mérite d'abord une vérification pratique : le message est-il bien arrivé, et le lien ouvre-t-il la bonne page sur un téléphone ? Essayez-le sur le vôtre. Vous pouvez aussi mentionner la demande de vive voix, à la fin du chantier, sans insister."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre demandes d'avis fictives ; la première, avec son avis reçu, est mise en couleur.",
+    "legende": "Données fictives : Garnier, premier client servi ; la même demande part à chacun.",
+    "lignes": [
+      ["Garnier", "Reçu"],
+      ["Haddad", "Pas reçu"],
+      ["Colin", "Reçu"],
+      ["Besson", "Pas reçu"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La même demande d'avis envoyée à chacun de vos clients",
+    "resume_court": "Après chaque prestation, tous les clients reçoivent le même message, sans cadeau, et les nouveaux avis vous sont signalés.",
+    "ce_que_ca_change": "Les clients qui n'auraient rien écrit d'eux-mêmes sont invités à le faire. Ceux qui hésitent à vous choisir peuvent disposer d'avis plus variés, et vous savez quand en lire un nouveau.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Vos clients satisfaits remercient à la porte puis n'écrivent rien. Un seul avis très mécontent reste en tête de votre page depuis des mois. Les personnes qui cherchent un peintre le lisent, sans rien savoir de vos autres chantiers réussis.",
+    "moyen": "Chaque prestation terminée entre dans une liste. À la date prévue, le client reçoit un message simple avec un lien, identique pour tous. Les nouveaux avis sont signalés, pour que vous les lisiez et y répondiez.",
+    "etapes": [
+      "Vous relisez le message et le délai",
+      "L'envoi est réglé avec vous",
+      "Les nouveaux avis vous sont signalés",
+      "Vous les lisez et y répondez"
+    ],
+    "validation_humaine": "Vous relisez le message avant usage et rédigez chaque réponse publiée.",
+    "formation_associee": "Votre équipe apprend à demander un avis et à répondre avec calme."
+  },
+  "a_verifier_droit": null
+}

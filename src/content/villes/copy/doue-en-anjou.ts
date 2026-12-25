@@ -30,8 +30,8 @@ export const DOUE_EN_ANJOU_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Doué-en-Anjou : diagnostic adapté aux horticulteurs, acteurs touristiques et TPE/PME du Douessin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Doué-en-Anjou : diagnostic adapté aux horticulteurs, acteurs touristiques et TPE/PME du Douessin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Doué-en-Anjou : diagnostic adapté aux horticulteurs, acteurs touristiques et TPE/PME du Douessin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Doué-en-Anjou : diagnostic adapté aux horticulteurs, acteurs touristiques et TPE/PME du Douessin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Doué-en-Anjou : formations pour équipes tourisme, horticulture et commerces. Ateliers métier adaptés au tissu économique douésien.",

@@ -14,7 +14,7 @@
  */
 
 import { routing } from "@/i18n/routing";
-import { getVillesCitablesMaillageHydratees } from "@/content/villes";
+import { getVillesCitablesMaillage } from "@/content/villes/core";
 import { equipeEditorialeActive, estRouteInterneConnue } from "../equipe/maillage";
 import { linkPhraseOutsideAnchors } from "./anchor-safe-link";
 import { titlePhrases } from "./inject-deep-links";
@@ -32,13 +32,7 @@ const STATIC_CATALOG: readonly InternalLinkEntry[] = [
   {
     topic: "audit IA",
     url: "/audit",
-    keywords: [
-      "audit",
-      "audits",
-      "diagnostic IA",
-      "évaluation IA",
-      "audit intelligence artificielle",
-    ],
+    keywords: ["audit", "audits", "évaluation IA", "audit intelligence artificielle"],
   },
   {
     topic: "formations IA",
@@ -75,6 +69,16 @@ const STATIC_CATALOG: readonly InternalLinkEntry[] = [
     topic: "contact Axion-IA",
     url: "/contact",
     keywords: ["contact", "devis", "rendez-vous", "prise de contact"],
+  },
+  {
+    topic: "diagnostic de maturité IA",
+    url: "/diagnostic",
+    keywords: ["diagnostic gratuit", "diagnostic de maturité IA", "diagnostic de votre entreprise"],
+  },
+  {
+    topic: "tarifs Axion-IA",
+    url: "/tarifs",
+    keywords: ["nos tarifs", "grille tarifaire", "tarifs des interventions"],
   },
   {
     topic: "demande de devis IA",
@@ -150,7 +154,7 @@ export function getCatalogue(
   if (!equipeEditorialeActive()) return STATIC_CATALOG;
   return construireCatalogueDynamique({
     routes: Object.keys(routing.pathnames),
-    villes: getVillesCitablesMaillageHydratees(),
+    villes: getVillesCitablesMaillage(),
     articles,
   });
 }

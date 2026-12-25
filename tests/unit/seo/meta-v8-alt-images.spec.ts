@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
+import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
 import { ALT_SECTEUR_FR } from "@/content/secteurs/alt-secteurs";
 import { FORMATIONS_V2 } from "@/content/formations/catalog-v2";
 import { FORMATION_CARD_PHOTOS } from "@/content/formations/catalog-v2-photos";
@@ -73,107 +74,60 @@ describe("V8 · alt des aperçus /appel et /guide-ia", () => {
   });
 });
 
-// Images du manifeste dont l'alt est réécrit en V8 (alt = ce qu'on voit, ≤ 125 car.).
-const IMAGES_V8 = [
-  "/illustrations/a-propos/valeurs",
-  "/illustrations/a-propos/closing",
-  "/illustrations/home-founder-william",
-  "/illustrations/secteurs/btp_immobilier",
-  "/illustrations/secteurs/commerce_retail",
-  "/illustrations/secteurs/sante_medecine",
-  "/illustrations/secteurs/industrie_logistique",
-  "/illustrations/secteurs/comptabilite_finance",
-  "/illustrations/formations/fiches/ia-pour-la-sante/card",
-  "/illustrations/formations/fiches/ia-pour-le-btp/card",
-  "/illustrations/formations/fiches/ia-pour-l-immobilier/card",
-  "/illustrations/formations/fiches/ia-pour-le-commerce/card",
-  "/illustrations/formations/fiches/ia-pour-l-hotellerie-restauration/card",
-  "/illustrations/formations/fiches/ia-pour-l-industrie/card",
-  "/illustrations/formations/fiches/ia-pour-le-transport-logistique/card",
-  "/illustrations/formations/fiches/ia-pour-la-banque-assurance/card",
-  "/illustrations/cas-concrets-mid-1",
-  "/illustrations/home-bandeau-team",
-  "/illustrations/formations/formateur-ia-claude-atelier-pme",
-  "/illustrations/formations/equipe-pme-formation-ia-atelier-pratique",
-  "/illustrations/formations/salle-formation-ia-entreprise-sur-site",
-  "/illustrations/formations/bilan-formation-ia-equipe-autonome",
-  "/illustrations/formation-claude-team-quadriptyque",
-  "/illustrations/william-fondateur-formateur-ia-axion-ia",
-  "/illustrations/home-hero-equipe",
-  "/illustrations/methodologie-audit-ia-8-etapes-v5",
-  "/illustrations/audit-segments-entreprise-v2",
-  "/illustrations/implementation-piliers-axion-ia",
-  "/illustrations/william-fondateur-axion-ia",
-  "/illustrations/secteurs/artisanat_services",
-  "/illustrations/secteurs/juridique",
-  "/illustrations/secteurs/restauration_hotellerie",
-  "/illustrations/roi/hero",
-  "/illustrations/roi/banner",
-  "/illustrations/secteurs/rh_recrutement",
-  "/illustrations/secteurs/collectivites_public",
-  "/illustrations/faq/hub",
-  "/illustrations/faq/topics",
-  "/illustrations/faq/general",
-  "/illustrations/faq/interventions",
-  "/illustrations/faq/implementation",
-  "/illustrations/faq/audit",
-  "/illustrations/faq/pricing",
-  "/illustrations/faq/process",
-  "/illustrations/faq/sites-web",
-  "/illustrations/faq/un-a-un",
-  "/illustrations/methodologie-demarche",
-  "/illustrations/methodologie-terrain",
-  "/illustrations/centre-aide-hero",
-  "/illustrations/comparaisons-mid-1",
-  "/illustrations/stack-ia-closing",
-  "/illustrations/guide-ia/guide-ia-entreprise-2026-couverture",
-  "/illustrations/guide-ia/guide-ia-entreprise-2026-page-05-essentiel",
-  "/illustrations/guide-ia/guide-ia-entreprise-2026-page-15-usages-par-fonction",
-  "/illustrations/guide-ia/guide-ia-entreprise-2026-page-27-gouvernance",
-  "/illustrations/memo-isere/candidature-commercial-ia-sans-cv-mobile-axion-ia",
-];
-const SANS_EXTENSION = (src: string) => src.replace(/\.(avif|png|webp)$/, "");
-// Pages où l'alt est gardé exprès : portrait testé « unique » (D1), libellés Qualiopi (D2).
-const VERROUILLEES = [
-  "/equipe/williams",
-  "/cas-concrets",
-  "/certification-qualiopi",
-  // gabarit des pages secteur : un test exige « collaborateurs d'Axion-IA » dans le portrait
-  /^\/secteurs\/[a-z_]+$/,
-  /^\/implementation\/(agents|ia-custom|processus|structuration|integrations|documents|crm-erp|chatbot)$/,
-];
-const verrouillee = (path: string) =>
-  VERROUILLEES.some((v) => (typeof v === "string" ? v === path : v.test(path)));
-
 describe("V8 · alt des images du manifeste", () => {
   const rendues = PAGE_IMAGES_MANIFEST.flatMap((p) =>
-    p.images
-      .filter((i) => IMAGES_V8.includes(SANS_EXTENSION(i.src)))
-      .map((i) => ({ path: p.path, stem: SANS_EXTENSION(i.src), alt: i.altFr })),
-  ).filter(
-    (r) => !verrouillee(r.path) || !/home-founder-william|formations\/(?!fiches)/.test(r.stem),
+    p.images.map((i) => ({ path: p.path, src: i.src, alt: i.altFr })),
   );
 
-  it("couvre les 56 images retenues", () => {
-    const vues = new Set(rendues.map((r) => r.stem));
-    for (const stem of IMAGES_V8) expect(vues.has(stem), stem).toBe(true);
+  it("couvre les 26 images déclarées", () => {
+    expect(rendues).toHaveLength(26);
   });
 
   it("chaque alt est descriptif, ≤ 125 caractères, sans mot interdit", () => {
     for (const r of rendues) {
-      expect(r.alt.length, `${r.path} ${r.stem}`).toBeGreaterThan(20);
-      expect(r.alt.length, `${r.path} ${r.stem}`).toBeLessThanOrEqual(125);
-      for (const m of MOTS_INTERDITS) expect(r.alt, `${r.path} ${r.stem}`).not.toMatch(m);
+      expect(r.alt.length, `${r.path} ${r.src}`).toBeGreaterThan(20);
+      expect(r.alt.length, `${r.path} ${r.src}`).toBeLessThanOrEqual(125);
+      for (const m of MOTS_INTERDITS) expect(r.alt, `${r.path} ${r.src}`).not.toMatch(m);
     }
   });
 
-  it("une image = un alt sur toutes les pages non verrouillées", () => {
+  // Une image = un alt sur toutes les pages. Seule exception : le portrait du fondateur
+  // (`WILLIAMS_PHOTO`), qui a droit à un alt PAR PAGE. Il est au plan de plusieurs pages sous une
+  // seule adresse, et `formations-listing-titres-et-alts-fondateur.spec.ts` exige que ses textes
+  // soient tous différents. Deux alts sur la MÊME page restent refusés, même pour lui.
+  const imagesAPlusieursAlts = (
+    images: ReadonlyArray<{ path: string; src: string; alt: string }>,
+  ) => {
     const parImage = new Map<string, Set<string>>();
-    for (const r of rendues) {
-      if (verrouillee(r.path)) continue;
-      parImage.set(r.stem, (parImage.get(r.stem) ?? new Set()).add(r.alt));
+    for (const r of images) {
+      const stem = r.src.replace(/\.(avif|png|webp)$/, "");
+      const cle = r.src === WILLIAMS_PHOTO ? `${stem} sur ${r.path}` : stem;
+      parImage.set(cle, (parImage.get(cle) ?? new Set()).add(r.alt));
     }
-    for (const [stem, alts] of parImage) expect(alts.size, stem).toBe(1);
+    return [...parImage].filter(([, alts]) => alts.size > 1).map(([cle]) => cle);
+  };
+
+  it("une image = un alt sur toutes les pages (portrait du fondateur : un alt par page)", () => {
+    expect(imagesAPlusieursAlts(rendues)).toEqual([]);
+  });
+
+  it("toute autre image à deux alts reste refusée", () => {
+    const deuxPages = (src: string) => [
+      { path: "/a", src, alt: "Premier texte" },
+      { path: "/b", src, alt: "Second texte" },
+    ];
+    const autres = [...new Set(rendues.map((r) => r.src))].filter((s) => s !== WILLIAMS_PHOTO);
+    expect(autres.length).toBeGreaterThan(10);
+    for (const src of autres) expect(imagesAPlusieursAlts(deuxPages(src)), src).toHaveLength(1);
+    // L'exception vaut pour l'adresse exacte du portrait, pas pour l'ancienne ni pour une voisine.
+    for (const src of [
+      "/illustrations/home-founder-william.avif",
+      WILLIAMS_PHOTO.replace(/\.avif$/, ".webp"),
+    ])
+      expect(imagesAPlusieursAlts(deuxPages(src)), src).toHaveLength(1);
+    expect(imagesAPlusieursAlts(deuxPages(WILLIAMS_PHOTO))).toEqual([]);
+    const memePage = deuxPages(WILLIAMS_PHOTO).map((r) => ({ ...r, path: "/a" }));
+    expect(imagesAPlusieursAlts(memePage)).toHaveLength(1);
   });
 
   it("les 10 photos de secteurs : alt unique, sans mot interdit", () => {
@@ -211,62 +165,11 @@ describe("V8 · le script de curation garde les alt français", () => {
   });
 });
 
-// V8 : l'alt SERVI par la page égale l'alt du manifeste (JSON-LD, sitemap images).
-// Le test ne lit plus seulement le manifeste : il lit le texte écrit dans chaque page.
-describe("V8 · l'alt rendu par les pages = l'alt du manifeste", () => {
-  const lire = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
-  const altManifeste = (path: string, stem: string): string => {
-    const page = PAGE_IMAGES_MANIFEST.find((p) => p.path === path);
-    const img = page?.images.find((i) => SANS_EXTENSION(i.src) === stem);
-    if (!img) throw new Error(`absent du manifeste : ${path} ${stem}`);
-    return img.altFr;
-  };
-  // [fichier de la page, chemin du manifeste, image]
-  const CAS: ReadonlyArray<readonly [string, string, string]> = [
-    ["src/app/[locale]/a-propos/page.tsx", "/a-propos", "/illustrations/a-propos/valeurs"],
-    ["src/app/[locale]/a-propos/page.tsx", "/a-propos", "/illustrations/a-propos/closing"],
-    [
-      "src/app/[locale]/cas-concrets/page.tsx",
-      "/cas-concrets",
-      "/illustrations/cas-concrets-mid-1",
-    ],
-    ["src/app/[locale]/centre-aide/page.tsx", "/centre-aide", "/illustrations/centre-aide-hero"],
-    [
-      "src/app/[locale]/comparaisons/page.tsx",
-      "/comparaisons",
-      "/illustrations/comparaisons-mid-1",
-    ],
-    [
-      "src/app/[locale]/methodologie/page.tsx",
-      "/methodologie",
-      "/illustrations/methodologie-demarche",
-    ],
-    [
-      "src/app/[locale]/methodologie/page.tsx",
-      "/methodologie",
-      "/illustrations/methodologie-terrain",
-    ],
-    ["src/app/[locale]/stack-ia/page.tsx", "/stack-ia", "/illustrations/stack-ia-closing"],
-    ["src/app/[locale]/_accueil/contenu.ts", "/", "/illustrations/home-founder-william"],
-    ["src/app/[locale]/presse/page.tsx", "/presse", "/illustrations/home-founder-william"],
-    [
-      "src/components/services/sites-web/SitesWebLandingPage.tsx",
-      "/sites-web-augmentes",
-      "/illustrations/home-founder-william",
-    ],
-    [
-      "src/components/services/sites-web/SitesWebLandingPage.tsx",
-      "/sites-web-augmentes",
-      "/illustrations/home-bandeau-team",
-    ],
-  ];
-  it.each(CAS)("%s (%s %s) écrit l'alt du manifeste", (fichier, path, stem) => {
-    const alt = altManifeste(path, stem);
-    expect(lire(fichier)).toContain(JSON.stringify(alt).slice(1, -1).replace(/\\"/g, '"'));
-  });
-
-  it("a-propos : plus de « cabinet » dans le texte servi des deux images", () => {
-    const src = lire("src/app/[locale]/a-propos/page.tsx");
+// L'égalité « alt rendu par la page = alt du manifeste » est contrôlée sur le rendu réel par
+// `images-declarees-dans-la-page.spec.tsx`.
+describe("V8 · a-propos", () => {
+  it("plus de « cabinet » dans le texte servi des deux images", () => {
+    const src = readFileSync(join(process.cwd(), "src/app/[locale]/a-propos/page.tsx"), "utf8");
     expect(src).not.toContain("un cabinet IA opérationnel en activité");
   });
 });

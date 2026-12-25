@@ -1,0 +1,109 @@
+{
+  "id": "NV-67",
+  "requete_principale": "cotisation de chaque fédération",
+  "titre_question": "Comment calculer la cotisation de chaque fédération avec l'IA ?",
+  "meta_description": "Calculer la cotisation de chaque fédération avec l'IA : effectif total, même définition et règle votée. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider une confédération à calculer la cotisation de chaque fédération, à partir d'un effectif total défini de la même façon. Axion-IA.com met en place ce calcul avec votre équipe ; chaque fédération relit son détail et valide son chiffre avant l'appel de cotisation.",
+  "definition": "La cotisation de chaque fédération est le montant demandé à un membre de la confédération, calculé à partir de son effectif selon la règle votée.",
+  "intertitres": {
+    "gain": "Une même définition pour tous",
+    "demonstration": "Trois effectifs, une règle votée",
+    "situation": "Des effectifs comptés chacun à sa façon",
+    "moyen": "De l'effectif déclaré au montant",
+    "conditions": "Ce que le calcul ne vérifie pas",
+    "validation": "Chaque fédération valide son chiffre",
+    "questions": "Vos questions sur le calcul des cotisations"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA remet les effectifs au même format, applique la règle votée et présente le détail du montant à valider.",
+  "demonstration": {
+    "entree": [
+      "Définition commune : entreprise inscrite au 1er janvier 2027.",
+      "Règle votée par le bureau : 12 € par entreprise adhérente.",
+      "Effectifs totaux déclarés : Bois 250, Métal 180, Textile 90.",
+      "Aucun nom d'adhérent n'est demandé aux fédérations."
+    ],
+    "traitement": [
+      "Montant = effectif total × tarif voté.",
+      "Un effectif reçu sans la définition commune est signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : cotisations calculées pour trois fédérations",
+      "colonnes": ["Fédération", "Effectif", "Tarif", "Montant", "État"],
+      "lignes": [
+        ["Bois", "250", "12 €", "3 000 €", "À valider"],
+        ["Métal", "180", "12 €", "2 160 €", "À valider"],
+        ["Textile", "90", "12 €", "1 080 €", "À valider"]
+      ]
+    },
+    "lecture": "Les trois montants totalisent 6 240 €, au même tarif ; le plus élevé est celui de Bois, avec 250 entreprises. Rien n'est appelé avant que chaque fédération ait validé son chiffre."
+  },
+  "prerequis": [
+    "Une définition commune de l'adhérent arrêtée par le bureau.",
+    "La règle de calcul votée, écrite avec son tarif.",
+    "Un effectif total transmis par chaque fédération, avec sa date."
+  ],
+  "limites": [
+    "Un effectif déclaré selon une autre définition donne un montant inexact : redemandez-le.",
+    "Le calcul applique la règle votée sans juger si elle convient à tous les métiers.",
+    "La confédération reçoit un seul total par fédération ; elle ne voit pas le détail des adhérents."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les fédérations doivent-elles changer de logiciel ?",
+      "reponse": "Les fédérations gardent leur logiciel : chacune transmet seulement un effectif total, avec la définition appliquée et la date du relevé. La mise au même format est faite ensuite. Si un chiffre manque ou semble incomplet, il est signalé pour que la fédération le confirme."
+    },
+    {
+      "question": "Comment définir un adhérent de la même façon ?",
+      "reponse": "Un adhérent se définit par une règle écrite que le bureau arrête, par exemple une entreprise inscrite à une date donnée. Chaque fédération la lit avant de compter. Les cas particuliers sont notés à part, puis tranchés par le bureau avant le calcul suivant."
+    },
+    {
+      "question": "Que faire si un effectif change fortement ?",
+      "reponse": "Un effectif qui change fortement d'une année à l'autre est signalé à côté du montant, sans être corrigé. La fédération explique la variation ou revoit son chiffre. Le bureau garde l'écart sous les yeux quand il prépare le budget et l'ordre du jour."
+    },
+    {
+      "question": "Le détail du calcul est-il visible par la fédération ?",
+      "reponse": "Le détail du calcul est montré à chaque fédération : effectif transmis, tarif voté et montant obtenu. Elle vérifie ces trois éléments avant de valider son chiffre. En cas de désaccord, elle répond avec la correction, et le montant est recalculé à partir de la même règle."
+    },
+    {
+      "question": "Peut-on comparer les effectifs d'une année à l'autre ?",
+      "reponse": "Les effectifs peuvent être comparés d'une année à l'autre quand la définition reste la même. Le bureau voit alors quelles fédérations progressent ou reculent. Si la définition change, la comparaison est indiquée comme incertaine, pour éviter de tirer une conclusion sur des chiffres différents."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Cotisations fictives de trois fédérations ; le montant le plus élevé, Bois, est mis en couleur.",
+    "legende": "Données fictives : même tarif, montants différents.",
+    "lignes": [
+      ["Bois", "3 000 €"],
+      ["Métal", "2 160 €"],
+      ["Textile", "1 080 €"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des cotisations calculées avec la même règle pour tous",
+    "resume_court": "Effectifs au même format, règle votée appliquée et montant détaillé pour chaque fédération.",
+    "ce_que_ca_change": "Chaque fédération voit le détail de son montant, et le bureau prépare le budget avec des effectifs comptés de la même façon.",
+    "ligne_des_comptes": "Cotisations des membres",
+    "situation_depart": "Votre confédération réunit des fédérations de métiers. Chacune envoie son effectif dans son propre tableau, à sa date, selon sa définition. Le trésorier additionne des chiffres qui ne se comparent pas. Le budget se prépare pourtant sur ces seuls totaux.",
+    "moyen": "Le bureau arrête une définition commune. Chaque fédération transmet un effectif total, remis au même format, puis le montant est calculé selon la règle votée. La fédération reçoit le détail et valide ensuite son chiffre.",
+    "etapes": [
+      "Le bureau arrête la définition commune",
+      "Chaque fédération transmet son effectif total",
+      "Le calcul du montant est réglé avec vous",
+      "Chaque fédération valide son chiffre avant l'appel"
+    ],
+    "validation_humaine": "Le bureau fixe la règle ; chaque fédération valide son chiffre avant l'appel.",
+    "formation_associee": "Votre équipe apprend à transmettre un effectif avec sa définition et sa date."
+  },
+  "a_verifier_droit": null
+}

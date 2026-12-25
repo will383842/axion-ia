@@ -1,0 +1,118 @@
+{
+  "id": "OC-18",
+  "requete_principale": "qui me doit de l'argent",
+  "titre_question": "L'IA peut-elle dire qui me doit de l'argent ?",
+  "meta_description": "Savoir qui me doit de l'argent avec l'IA : posez la question, lisez les montants, leur source et leur date. Exemple sur données fictives et limites.",
+  "reponse_directe": "À la question « qui me doit de l'argent », l'IA peut répondre avec les montants, leur source et leur date, à partir de vos factures et règlements saisis. Axion-IA.com relie ventes, clients et fournisseurs avec les TPE et les PME ; le dirigeant vérifie.",
+  "definition": "Savoir qui vous doit de l'argent, c'est connaître à une date donnée les factures non réglées, le reste dû par chaque client et les échéances déjà passées.",
+  "intertitres": {
+    "gain": "Une réponse chiffrée avant de décider",
+    "demonstration": "Une question, trois sommes encore dues",
+    "situation": "Trois logiciels pour une seule réponse",
+    "moyen": "De votre question aux chiffres sourcés",
+    "conditions": "Des comptes à jour, sinon prudence",
+    "validation": "Comment vérifier la réponse ?",
+    "questions": "Vos questions sur les sommes à recevoir"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA comprend votre question, retrouve les factures et les règlements, calcule le reste dû et indique la source.",
+  "demonstration": {
+    "entree": [
+      "Question posée le 9 septembre : « Qui me doit de l'argent ? »",
+      "Facture 14, Garage Nord : 1 800 €, échéance 20 août, rien reçu.",
+      "Facture 17, Fleurs Lys : 950 €, échéance 5 septembre, 400 € reçus.",
+      "Facture 19, Hôtel du Parc : 2 300 €, échéance 30 septembre, rien reçu.",
+      "Règlements saisis jusqu'au 6 septembre."
+    ],
+    "traitement": [
+      "Reste dû = montant facturé − règlements saisis.",
+      "En retard si l'échéance est passée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : sommes dues au 9 septembre, avec leur source",
+      "colonnes": ["Client", "Reste dû", "Échéance", "Situation", "Source"],
+      "lignes": [
+        ["Garage Nord", "1 800 €", "20 août", "En retard", "Facture 14"],
+        ["Fleurs Lys", "550 €", "5 septembre", "En retard", "Facture 17"],
+        ["Hôtel du Parc", "2 300 €", "30 septembre", "Pas encore échue", "Facture 19"]
+      ]
+    },
+    "lecture": "Il reste 4 650 € à recevoir, dont 2 350 € en retard. Les règlements s'arrêtent au 6 septembre : consultez le relevé de banque récent avant de relancer qui que ce soit."
+  },
+  "prerequis": [
+    "Des factures clients et leurs règlements saisis régulièrement.",
+    "Un accès aux outils de vente et aux fichiers utiles.",
+    "La liste des questions que vous vous posez le plus souvent.",
+    "Des droits d'accès décidés pour chaque personne autorisée."
+  ],
+  "limites": [
+    "Un règlement non saisi fait apparaître comme due une somme que vous avez déjà reçue.",
+    "Une question vague peut recevoir une réponse sur la mauvaise période : précisez dates et périmètre.",
+    "La réponse éclaire une décision, mais n'enregistre aucune écriture et ne remplace pas la comptabilité."
+  ],
+  "questions_longues": [
+    {
+      "question": "Puis-je me fier à la réponse pour décider ?",
+      "reponse": "Oui, vous pouvez vous fier à la réponse sur les sommes dues après avoir regardé la source et la date affichées avec chaque chiffre. Ouvrez la facture quand le montant vous surprend. Pour un sujet comptable ou fiscal, votre expert-comptable reste la référence avant toute décision importante."
+    },
+    {
+      "question": "La réponse de l'IA reste-t-elle utile avec des comptes en retard ?",
+      "reponse": "Oui, la réponse reste utile avec des comptes en retard, à condition de lire la date de la dernière saisie, affichée à côté. Vous voyez ce qui est incertain et ce qu'il faut mettre à jour. Avant une relance, contrôlez le relevé bancaire des jours qui ne sont pas encore saisis."
+    },
+    {
+      "question": "Qui d'autre peut interroger mes chiffres de ventes et d'impayés ?",
+      "reponse": "Seules les personnes que vous autorisez peuvent interroger vos chiffres de ventes et d'impayés. Les accès peuvent être limités par sujet : un commercial voit par exemple ses clients, sans voir les fournisseurs. Décidez ces droits avant la mise en route et revoyez-les à chaque départ."
+    },
+    {
+      "question": "Peut-on poser des questions sur autre chose que les impayés ?",
+      "reponse": "Oui, vous pouvez aussi interroger les ventes, les clients, les fournisseurs et vos engagements, si ces informations sont enregistrées quelque part. Demandez par exemple le montant facturé en novembre ou ce que vous avez promis à un fournisseur. La réponse indique toujours d'où elle vient."
+    },
+    {
+      "question": "Faut-il parler à l'IA d'une façon particulière ?",
+      "reponse": "Non, vous posez la question à l'IA avec vos mots, par écrit ou à la voix. Précisez seulement la période, le client ou le type de somme quand c'est utile. Si la réponse ne correspond pas à votre attente, reformulez en une phrase plus précise."
+    }
+  ],
+  "chiffre_public": {
+    "phrase": "En 2025, les retards de paiement laissaient aux PME, microentreprises comprises, un « déficit » de trésorerie estimé à 13 milliards d’euros, selon la Banque de France.",
+    "valeur": "13 milliards d’euros",
+    "periode": "2025",
+    "source": "Banque de France, Bulletin n° 266/5",
+    "titre": "En 2025, les délais fournisseurs ont diminué pour toutes les catégories d’entreprises, mais des marges de progrès persistent",
+    "url": "https://www.banque-france.fr/system/files/2026-10/BDF266_5_Delais_de_paiement.pdf",
+    "publie_le": "2026-10-16",
+    "consulte_le": "2026-12-22",
+    "extrait": "Les PME, microentreprises inclues, restent les entreprises les plus pénalisées par la persistance des retards, avec de nouveau un « déficit » de trésorerie estimé de 13 milliards d’euros"
+  },
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois sommes fictives encore dues ; le plus gros retard, celui du Garage Nord, est souligné.",
+    "legende": "Données fictives : deux sommes sur trois sont en retard.",
+    "lignes": [
+      ["Garage Nord", "1 800 €"],
+      ["Fleurs Lys", "550 €"],
+      ["Hôtel du Parc", "2 300 €"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "« Qui me doit de l'argent ? » : une réponse chiffrée et sourcée",
+    "resume_court": "Posez une question en mots courants et recevez la réponse avec les chiffres, leur origine et leur date.",
+    "ce_que_ca_change": "Vous pouvez choisir quel client relancer ou quelle dépense repousser avec les chiffres sous les yeux. Chaque réponse montre leur origine et leur date.",
+    "situation_depart": "Vous voulez savoir combien vous avez facturé, qui est en retard, ce que vous avez promis à un fournisseur. Il faut chercher dans trois logiciels et deux fichiers, puis recouper dates, montants et totaux. La réponse arrive après la décision.",
+    "moyen": "Vous posez votre question en langage courant, par écrit ou à la voix, sur les ventes, les clients, les fournisseurs ou vos engagements. La réponse arrive avec des chiffres vérifiables.",
+    "etapes": [
+      "Vous listez les questions que vous vous posez",
+      "Ventes, clients et fournisseurs sont reliés",
+      "L'équipe tient ses saisies à jour",
+      "Vous posez la question et vérifiez la source"
+    ],
+    "validation_humaine": "Les réponses indiquent leur source ; le dirigeant peut vérifier avant d'agir.",
+    "formation_associee": "La formation vous apprend à interroger vos chiffres et à vérifier la réponse."
+  }
+}

@@ -1,5 +1,6 @@
 // État des interrupteurs du chantier « pages des collaborateurs » — LECTURE SEULE.
-// Composant serveur, aucun formulaire : l'allumage passe par la commande du pilote (INT-1).
+// Composant serveur, aucun formulaire : l'allumage passe par l'écran « Interrupteurs » de la console apporteurs
+// (super administrateur) ou par la commande du pilote (INT-1) ; cet état-ci ne l'écrit jamais.
 
 import { prisma } from "@/lib/prisma";
 import {

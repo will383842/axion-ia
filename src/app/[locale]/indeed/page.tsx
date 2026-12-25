@@ -14,6 +14,7 @@ import {
   PartenaireLandingPage,
   buildPartenaireMetadata,
 } from "@/components/recrutement/PartenaireLandingPage";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 export const revalidate = 3600;
 
@@ -23,9 +24,20 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
+  // Refonte 2027 : métadonnées de la nouvelle landing si la clé vaut « nouvelle » ou en aperçu admin (noindex).
+  if (await pageNouvelle("landing-annonce", locale)) {
+    const { metaAnnonce2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("landing-annonce", metaAnnonce2027("indeed"));
+  }
   return buildPartenaireMetadata(locale, "indeed");
 }
 
 export default async function Page({ params }: Props) {
+  // Refonte 2027 : nouveau corps derrière la clé « landing-annonce » (éteinte = page actuelle, inchangée).
+  const { locale } = await params;
+  if (await pageNouvelle("landing-annonce", locale)) {
+    const { PageAnnonce2027 } = await import("./_v2027/PageAnnonce");
+    return PageAnnonce2027({ locale, source: "indeed" });
+  }
   return PartenaireLandingPage({ params, source: "indeed" });
 }

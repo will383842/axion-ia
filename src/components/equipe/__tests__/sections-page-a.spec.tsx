@@ -94,7 +94,7 @@ describe("GAB-4a : sections de la personne (1)", () => {
       expect.arrayContaining([
         "Qui est Camille ?",
         "Le parcours de Camille",
-        "Les secteurs que Camille connaît",
+        "Des exemples de secteurs que Camille connaît",
       ]),
     );
     expect(r.h2).not.toContain("Comment Camille est venue à l'IA");

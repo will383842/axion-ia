@@ -236,7 +236,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
     },
     {
       q: "Combien de temps faut-il pour réaliser un audit IA à Concarneau ?",
-      a: "L'Audit sur place sur site dure 4 heures et est programmé sous 5 à 10 jours ouvrés après validation. Le rapport écrit (cartographie des tâches automatisables + chiffrage) est livré sous 5 jours après la visite.",
+      a: "L'Audit sur place sur site dure 4 heures et est programmé sous 5 à 10 jours ouvrés après validation. Le rapport écrit (cartographie des tâches automatisables + chiffrage) est livré après la visite.",
     },
     {
       q: "Comment Axion-IA.com garantit-il le RGPD pour une conserverie ou un mareyeur de Concarneau ?",

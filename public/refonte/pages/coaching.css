@@ -93,19 +93,6 @@
   height: auto;
   aspect-ratio: 560 / 400;
 }
-.p27 .cch-pastille {
-  position: absolute;
-  right: 2%;
-  bottom: 6%;
-  margin: 0;
-  transform: rotate(-2.5deg);
-  background: var(--color-pep-safran);
-  color: var(--color-ink);
-  font-weight: 800;
-  line-height: 1;
-  padding: 10px 16px;
-  border-radius: var(--radius-pill);
-}
 @media (min-width: 900px) {
   .p27 .cch-hero-in {
     grid-template-columns: 1.08fr 0.92fr;
@@ -340,8 +327,7 @@
 @media (prefers-reduced-motion: reduce) {
   .p27 .cch-d1,
   .p27 .cch-d2,
-  .p27 .cch-taches,
-  .p27 .cch-pastille {
+  .p27 .cch-taches {
     transform: none;
   }
 }
@@ -537,19 +523,6 @@
 .p27 .cch-reg .cch-appui {
   color: var(--color-mocha-fg);
 }
-.p27 .cch-btn-c {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 0 28px;
-  border-radius: var(--radius-pill);
-  background: var(--color-mocha-fg);
-  color: var(--color-terracotta-deep);
-  font-size: 1.0625rem;
-  font-weight: 800;
-  text-decoration: none;
-}
 .p27 .cch-calw {
   justify-self: center;
   width: 100%;
@@ -620,15 +593,11 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* La carte de référence prend toute la largeur, sous le texte : même format qu'à l'accueil. */
+.p27 .cch-par,
 .p27 .cch-carte {
-  width: min(100%, 640px);
-  justify-self: center;
-}
-@media (min-width: 900px) {
-  .p27 .cch-par {
-    grid-template-columns: 0.8fr 1.2fr;
-    gap: var(--s-6);
-  }
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* 8. Questions fréquentes */
@@ -689,6 +658,18 @@
   .p27 .cch-faq-g {
     grid-template-columns: 0.8fr 1.2fr;
     gap: var(--s-6);
+  }
+  /* Maquette ordinateur : les 8 questions, toutes fermées ; le groupe « Plus de questions » est ouvert et sans titre. */
+  .p27 .cch-autres > summary {
+    display: none;
+  }
+  .p27 .cch-autres::details-content {
+    content-visibility: visible;
+    display: grid;
+    gap: var(--s-1);
+  }
+  .p27 .cch-autres > details {
+    margin-top: 0;
   }
 }
 
@@ -767,4 +748,581 @@
   .p27 .cch-fin {
     grid-template-columns: 1.1fr 0.9fr;
   }
+}
+
+/* ===== Alignement sur la maquette du 19/12 : héros avec illustration, scène de nuit, cartes qui défilent ===== */
+.p27 .btn-p {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 28px;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--color-terracotta) 55%, transparent);
+  transition: background 0.18s ease;
+}
+.p27 .btn-p svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.18s ease;
+}
+.p27 .btn-p:hover {
+  background: var(--color-terracotta-deep);
+}
+.p27 .btn-p:hover svg {
+  transform: translateX(4px);
+}
+.p27 .btn-p.clair {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--color-ink) 50%, transparent);
+}
+.p27 .btn-p.clair:hover {
+  background: var(--color-paper);
+}
+.p27 .cch-act {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.p27 .cch-act .p27-micro {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-fg);
+}
+.p27 .cch-hero .p27-h--1 {
+  font-size: clamp(2.5rem, 1rem + 4.4vw, 4.75rem);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.p27 .cch-hero .p27-acc {
+  text-decoration: none;
+}
+.p27 .cch-soul {
+  position: relative;
+  display: inline-block;
+}
+.p27 .cch-soul svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.12em;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 200 / 14;
+  overflow: visible;
+  color: var(--color-pep-braise);
+}
+.p27 .cch-vis {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  max-width: 580px;
+  justify-self: end;
+  align-self: center;
+}
+.p27 .cch-vis img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 28px;
+  background: var(--color-sand);
+  box-shadow: var(--shadow-card);
+}
+@media (max-width: 1023px) {
+  .p27 .cch-vis {
+    justify-self: center;
+  }
+}
+/* « En bref » : toujours ouvert et sans titre dès 768 px, absent du téléphone (comme la maquette). */
+@media (min-width: 768px) {
+  .p27 .cch-bref > summary {
+    display: none;
+  }
+  .p27 .cch-bref::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+  .p27 .cch-bref {
+    padding-top: 12px;
+  }
+}
+@media (max-width: 767px) {
+  .p27 .cch-bref,
+  .p27 p.cch-pf-l,
+  .p27 p.cch-lg {
+    display: none;
+  }
+  .p27 .cch-vis {
+    max-width: 440px;
+    margin-inline: auto;
+  }
+  .p27 .cch-vis img {
+    border-radius: 22px;
+  }
+  .p27 .cch-act {
+    width: 100%;
+  }
+  .p27 .cch-act .btn-p {
+    width: 100%;
+    justify-content: center;
+  }
+  .p27 .cch-act .p27-micro {
+    text-align: center;
+  }
+}
+.p27 .cch-pf-d {
+  background: linear-gradient(
+    135deg,
+    var(--color-terracotta-deep),
+    var(--color-terracotta) 60%,
+    color-mix(in srgb, var(--color-terracotta) 85%, var(--color-pep-braise))
+  );
+}
+.p27 .cch-ici-c {
+  background: linear-gradient(
+    135deg,
+    var(--color-terracotta-deep),
+    var(--color-terracotta) 60%,
+    color-mix(in srgb, var(--color-terracotta) 85%, var(--color-pep-braise))
+  );
+}
+.p27 .p27-sec--peche {
+  background: var(--color-terracotta-soft);
+}
+.p27 .cch-bars li {
+  background: linear-gradient(
+    90deg,
+    var(--color-terracotta-deep),
+    var(--color-terracotta) 70%,
+    var(--color-pep-braise)
+  );
+}
+.p27 .p27-in > .p27-h--2 {
+  font-size: clamp(1.85rem, 1rem + 4vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  margin-bottom: var(--s-6);
+  overflow-wrap: anywhere;
+}
+.p27 .cch-reg .p27-h--2,
+.p27 .cch-par-t .p27-h--2 {
+  max-width: 14ch;
+}
+/* Téléphone : quatre temps et trois offres défilent (scroll-snap, CSS seul), comme les cartes de la maquette. */
+@media (max-width: 599px) {
+  .p27 .cch-tel {
+    display: flex;
+    gap: 12px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 6px var(--gutter) 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .p27 .cch-tel::-webkit-scrollbar {
+    display: none;
+  }
+  .p27 .cch-tel > * {
+    flex: 0 0 80%;
+    min-width: 0;
+    scroll-snap-align: center;
+  }
+}
+/* Scène de nuit finale : liste de tâches à cocher à droite (ordinateur), tout à gauche */
+.p27 .cch-nuit .p27-nuit-in {
+  justify-items: start;
+  text-align: left;
+}
+.p27 .cch-nuit .p27-h {
+  font-size: clamp(1.85rem, 1rem + 4vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  max-width: 14ch;
+}
+.p27 .cch-nuit .p27-nuit-act {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.p27 .cch-nuit .p27-nuit-vis {
+  width: min(100%, 460px);
+}
+@media (max-width: 767px) {
+  .p27 .cch-nuit .btn-p {
+    width: 100%;
+    justify-content: center;
+  }
+}
+.p27 .cch-nuit .cch-taches {
+  background: var(--color-mocha-fg);
+}
+.p27 .cch-nuit picture {
+  margin-top: var(--s-6);
+}
+.p27 .p27-sec--brique {
+  background: var(--color-terracotta);
+  color: var(--color-mocha-fg);
+}
+.p27 .cch-nuit .p27-nuit-vis {
+  display: block;
+  justify-self: center;
+}
+@media (min-width: 900px) {
+  .p27 .cch-nuit .p27-nuit-in--vis {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: var(--s-6);
+  }
+}
+.p27 .p27-sec--mocha .p27-acc {
+  color: var(--color-pep-safran);
+}
+.p27 .p27-sec--safran .p27-acc {
+  color: var(--color-terracotta-deep);
+}
+
+/* FAQ : signe « + » (« − » ouverte) à tous les écrans, comme la maquette ; « Plus de questions » n'en porte pas. */
+.p27 .cch-qs details:not(.cch-autres) > summary {
+  list-style: none;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.p27 .cch-qs details:not(.cch-autres) > summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .cch-qs details:not(.cch-autres) > summary::after {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--color-terracotta-deep);
+  border-radius: 50%;
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  line-height: 1;
+}
+.p27 .cch-qs details[open]:not(.cch-autres) > summary::after {
+  content: "\2212";
+}
+
+/* Barre d'appel fixe au téléphone (BarreAppelPouce) : visible après 60 % d'écran défilé, retirée devant le pied. */
+.p27 .p27-pouce {
+  display: none;
+}
+@media (max-width: 767px) {
+  .p27 .p27-pouce {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: block;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--color-bg) 96%, transparent);
+    border-top: 1px solid var(--color-border);
+  }
+  .p27 .p27-pouce-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    border-radius: 999px;
+    background: var(--color-terracotta);
+    color: var(--color-paper);
+    font: 800 1.0625rem/1 var(--font-sans);
+    text-decoration: none;
+    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--color-terracotta) 55%, transparent);
+  }
+  .p27 .p27-pouce-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 767px) {
+    .p27 .p27-pouce {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      visibility: hidden;
+      transform: translateY(110%);
+      animation:
+        p27-pouce-entree linear both,
+        p27-pouce-sortie linear forwards;
+      animation-timeline: scroll(root block), scroll(root block);
+      animation-range:
+        60vh 62vh,
+        calc(100% - 560px) calc(100% - 480px);
+    }
+  }
+}
+@keyframes p27-pouce-entree {
+  to {
+    visibility: visible;
+    transform: none;
+  }
+}
+@keyframes p27-pouce-sortie {
+  to {
+    visibility: hidden;
+    transform: translateY(110%);
+  }
+}
+
+/* ===== Finition du 22/12/2026 : alignements, rythme, survols, défilement au téléphone ===== */
+/* Titres équilibrés, pas de mot ni de signe seul en fin de paragraphe. */
+.p27 .cch-pf h3,
+.p27 .cch-cm h3,
+.p27 .cch-etape h3,
+.p27 .cch-doc figcaption b {
+  text-wrap: balance;
+}
+.p27 .cch-etape p,
+.p27 .cch-bref p,
+.p27 .cch-appui,
+.p27 .cch-qs summary,
+.p27 .cch-rep p,
+.p27 .cch-act .p27-micro {
+  text-wrap: pretty;
+}
+
+/* Quatre temps (ordinateur) : les quatre titres sur la même ligne, quel que soit le nombre de lignes du texte. */
+@media (min-width: 900px) {
+  .p27 .cch-etape {
+    align-content: start;
+    row-gap: 12px;
+  }
+  .p27 .cch-etape h3 {
+    margin-top: 4px;
+  }
+  .p27 .cch-etape p {
+    margin: 0;
+    max-width: 30ch;
+  }
+}
+/* Quatre temps (téléphone) : la frise reste horizontale dans le défilement, le trait relie un jalon au suivant. */
+@media (max-width: 599px) {
+  .p27 .cch-etapes.cch-tel {
+    gap: 0;
+  }
+  .p27 .cch-etapes.cch-tel > .cch-etape {
+    flex: 0 0 72%;
+    grid-template-columns: 1fr;
+    align-content: start;
+    row-gap: 12px;
+    padding: 0 var(--s-2) 0 0;
+    scroll-snap-align: start;
+  }
+  .p27 .cch-etapes.cch-tel > .cch-etape::before {
+    left: 56px;
+    right: 0;
+    top: 27px;
+    bottom: auto;
+    border-left: 0;
+    border-top: 3px dashed var(--color-terracotta);
+  }
+  .p27 .cch-etapes.cch-tel .cch-jal {
+    grid-row: auto;
+  }
+  .p27 .cch-etapes.cch-tel h3 {
+    align-self: start;
+  }
+  .p27 .cch-etapes.cch-tel p {
+    margin: 0;
+  }
+  .p27 .cch-etapes.cch-tel > .cch-dern {
+    flex-basis: 60%;
+  }
+}
+
+/* Trois offres : silhouettes en rangées pleines (8 + 7, jamais une seule en bout de ligne), titres alignés. */
+.p27 .cch-cm {
+  position: relative;
+}
+.p27 .cch-pts {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 22px));
+  gap: 6px 4px;
+  min-height: 68px;
+  align-content: end;
+  margin-bottom: 4px;
+}
+.p27 .cch-pts svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 20 / 28;
+}
+.p27 .cch-pts.cch-coaching {
+  grid-template-columns: 44px;
+}
+.p27 .cch-pts.cch-coaching svg {
+  width: 44px;
+  height: 62px;
+}
+.p27 .cch-ici {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+}
+.p27 .cch-pr {
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+/* Défilement des offres : départ et fin alignés sur la marge, la carte suivante s'annonce sans être coupée au hasard. */
+@media (max-width: 899px) {
+  .p27 .cch-cmp > .cch-cm {
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .p27 .cch-cm {
+    flex-basis: 44%;
+  }
+}
+@media (max-width: 599px) {
+  .p27 .cch-tel {
+    scroll-padding-inline: var(--gutter);
+  }
+  .p27 .cch-cmp.cch-tel > .cch-cm {
+    flex-basis: 78%;
+  }
+}
+
+/* Liens fléchés et cartes : survol sobre (souris seulement), rien ne bouge si l'animation est réduite. */
+.p27 .cch-lien {
+  text-decoration-thickness: 1.5px;
+}
+.p27 .cch-lien .cch-fl {
+  transition: transform 0.18s ease;
+}
+.p27 .cch-lien:hover,
+.p27 .cch-lien-f:hover {
+  text-decoration-thickness: 3px;
+}
+.p27 .cch-lien:hover .cch-fl {
+  transform: translateX(4px);
+}
+.p27 .cch-cm:not(.cch-ici-c) {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .p27 .cch-cm:not(.cch-ici-c):hover {
+    transform: translateY(-4px);
+    border-color: var(--color-terracotta);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+/* Régions : pastilles régulières au lieu d'une suite de liens soulignés en escalier. */
+.p27 .cch-regions {
+  gap: 8px;
+  margin-top: var(--s-3);
+}
+.p27 .cch-regions a {
+  padding-inline: 16px;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+.p27 .cch-regions a:hover {
+  border-color: var(--color-terracotta-deep);
+  background: var(--color-terracotta-soft);
+}
+/* Au-dessus de la carte : le titre à gauche, les régions à droite. */
+@media (min-width: 900px) {
+  .p27 .cch-par-t {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    column-gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .cch-par-t > * {
+    grid-column: 1;
+  }
+  .p27 .cch-par-t > nav {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+  }
+  .p27 .cch-par-t .cch-regions {
+    margin-top: 0;
+  }
+}
+
+/* Questions : la ligne réagit au survol, le signe se remplit quand la réponse est ouverte. */
+.p27 .cch-qs details:not(.cch-autres) {
+  transition: border-color 0.18s ease;
+}
+.p27 .cch-qs details:not(.cch-autres):hover,
+.p27 .cch-qs details[open]:not(.cch-autres) {
+  border-color: var(--color-terracotta-deep);
+}
+.p27 .cch-qs summary {
+  line-height: 1.3;
+  padding-block: 8px;
+}
+.p27 .cch-qs details:not(.cch-autres) > summary::after {
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+.p27 .cch-qs details[open]:not(.cch-autres) > summary::after {
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+.p27 .cch-autres > summary {
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+.p27 .cch-autres > summary:hover {
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p27 .cch-lien .cch-fl,
+  .p27 .cch-cm:not(.cch-ici-c),
+  .p27 .btn-p,
+  .p27 .btn-p svg {
+    transition: none;
+  }
+  .p27 .cch-lien:hover .cch-fl,
+  .p27 .btn-p:hover svg,
+  .p27 .cch-cm:not(.cch-ici-c):hover {
+    transform: none;
+  }
+}
+/* Très petits écrans : le titre tient sur trois lignes avec ou sans la police chargée (plus de saut de mise en page). */
+@media (max-width: 359px) {
+  .p27 .cch-hero .p27-h--1 {
+    font-size: 2.2rem;
+  }
+}
+/* Une barre de levier ne coupe jamais son mot. */
+.p27 .cch-bars li {
+  min-width: max-content;
+  white-space: nowrap;
 }

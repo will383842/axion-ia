@@ -4,6 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // avoir ; une commission facturée sans TVA en mars reste sans TVA au virement même si l'apporteur
 // passe à la TVA en avril, et réciproquement. Le virement suit le PDF.
 
+// Ces tests simulent la base : les tables de l'examen d'appel n'y existent pas. « Aucun examen » = comportement d'avant.
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  examenDisponible: async () => false,
+}));
 vi.mock("@/lib/prisma", async () => ({ prisma: (await import("./simulateur-tva")).prisma }));
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(async (siren: string) => ({
@@ -69,8 +74,13 @@ vi.mock("@/server/qualiopi/documents/templates/autofacture-honoraires", () => ({
 import * as h from "./simulateur-tva";
 import { exportDas2, lignesDas2Apporteurs, cumulVigilanceCents } from "../commissions";
 import { facturerApporteur, lireVirementsAFaire, marquerVerse } from "../facturation";
-import { oublierPiecesFigeesDisponible, figerPiecesManquantes } from "../tva-pieces";
+import {
+  dateEmissionDeLaPiece,
+  oublierPiecesFigeesDisponible,
+  figerPiecesManquantes,
+} from "../tva-pieces";
 import { oublierLitigeDisponible } from "../litige";
+import { SEUIL_VIGILANCE_CENTS } from "@/lib/vigilance";
 
 // Petit détour : le mock Sentry est hoisté avant l'import du simulateur.
 function await_etat() {
@@ -297,5 +307,315 @@ describe("13. figerPiecesManquantes : rattrapage idempotent", () => {
     expect(etat.pieces[0]!.numero).toBe("AXI-APP-2026-0007");
     // Émise AVANT l'effet du 1er novembre : le régime d'alors est celui d'avant le changement.
     expect(etat.pieces[0]).toMatchObject({ regimeTva: "assujetti", numeroTva: "FR00123456782" });
+  });
+});
+
+describe("14. régime lu sur la pièce, jamais sur la fiche d'aujourd'hui", () => {
+  const PASSAGE_TVA = {
+    id: "chg-1",
+    apporteurId: "APP1",
+    regimeAvant: "franchise_293b",
+    numeroTvaAvant: null,
+    regimeTva: "assujetti" as const,
+    numeroTva: "FR00123456782",
+    effetAu: new Date(Date.UTC(2026, 10, 1, 12)),
+    saisiAt: new Date("2026-10-20T09:00:00Z"),
+    saisiPar: null,
+    annuleAt: null,
+  };
+  const SANS_LIGNE_FIGEE = (numero = "AXI-APP-2026-0007") =>
+    ligne("c1", "due", 50_000, {
+      autofactureNumero: numero,
+      autofactureEmiseAt: new Date("2026-10-01T09:00:00Z"),
+    });
+  const APRES_PASSAGE = new Date("2026-11-10T09:00:00Z");
+
+  it("client payé le 28 en franchise, passage à la TVA le 1er, émission le 2 : une seule pièce, à 20 %", async () => {
+    etat.apporteurs["APP1"] = FRANCHISE; // la fiche n'a pas encore basculé
+    etat.changements.push({ ...PASSAGE_TVA, saisiAt: new Date("2026-10-20T09:00:00Z") });
+    etat.lignes = [ligne("c1", "due", 50_000, { majAt: new Date("2026-10-28T10:00:00Z") })];
+    const f = await facturerApporteur("APP1", new Date("2026-11-02T10:00:00Z"));
+    expect(f).toMatchObject({ ok: true, totalCents: 60_000 });
+    expect(etat.pieces).toHaveLength(1);
+    expect(etat.pieces[0]).toMatchObject({
+      regimeTva: "assujetti",
+      totalHtCents: 50_000,
+      totalTvaCents: 10_000,
+      totalTtcCents: 60_000,
+    });
+  });
+
+  it("seuil de vigilance à l'émission : le cumul suit le régime au jour de `maintenant`, pas celui de l'horloge", async () => {
+    // Émission AVANT le passage à la TVA, cumul juste sous le seuil, aucune pièce de vigilance.
+    // L'horloge de la machine est après le passage : lue ici, elle compterait la TVA et bloquerait.
+    const pieces = vi.spyOn(h.prisma.pieceApporteur, "findMany").mockResolvedValue([]);
+    try {
+      const horsTva = SEUIL_VIGILANCE_CENTS - 1;
+      etat.apporteurs["APP1"] = FRANCHISE;
+      etat.changements.push(PASSAGE_TVA);
+      etat.lignes = [ligne("c1", "due", horsTva)];
+      expect(await facturerApporteur("APP1", MARDI)).toMatchObject({
+        ok: true,
+        totalCents: horsTva,
+      });
+      expect(etat.pieces[0]).toMatchObject({ regimeTva: "franchise_293b" });
+
+      // Même cumul, émission APRÈS le passage : la TVA compte, le seuil est franchi, rien ne part.
+      etat.pieces = [];
+      etat.lignes = [ligne("c2", "due", horsTva)];
+      expect(await facturerApporteur("APP1", APRES_PASSAGE)).toMatchObject({ ok: false });
+      expect(etat.lignes[0]).toMatchObject({
+        statut: "en_attente_vigilance",
+        autofactureNumero: null,
+      });
+      expect(etat.pieces).toHaveLength(0);
+    } finally {
+      pieces.mockRestore();
+    }
+  });
+
+  it("pièce de 500 € émise en franchise sans ligne figée, puis passage à la TVA : virement de 500 €, pas 600 €", async () => {
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.changements.push(PASSAGE_TVA);
+    etat.lignes = [SANS_LIGNE_FIGEE()];
+    const v = await marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007");
+    expect(v).toMatchObject({ ok: true, totalCents: 50_000 });
+    expect(etat.pieces).toHaveLength(1);
+    expect(etat.pieces[0]).toMatchObject({ regimeTva: "franchise_293b", origine: "rattrapage" });
+  });
+
+  it("liste à virer : sans ligne figée, le régime est celui du jour d'émission, et rien n'est écrit", async () => {
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.changements.push(PASSAGE_TVA);
+    etat.lignes = [SANS_LIGNE_FIGEE()];
+    expect((await lireVirementsAFaire()).map((v) => v.totalCents)).toEqual([50_000]);
+    expect(etat.pieces).toHaveLength(0);
+  });
+
+  it("même cas, régime illisible : virement refusé, statut inchangé", async () => {
+    etat.apporteurs["APP1"] = { regimeTva: null, numeroTva: null };
+    etat.lignes = [SANS_LIGNE_FIGEE()];
+    const v = await marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007");
+    expect(v.ok).toBe(false);
+    expect(v).toMatchObject({ message: expect.stringContaining("illisible") });
+    expect(etat.lignes[0]).toMatchObject({ statut: "due", verseeAt: null });
+    expect(etat.pieces).toHaveLength(0);
+    // La voie décrite par le message débloque bien : régime complété, on recommence.
+    expect(v).toMatchObject({
+      message: expect.stringContaining(
+        "Complétez le régime de TVA de l'apporteur, puis recommencez.",
+      ),
+    });
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    const apres = await marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007");
+    expect(apres).toMatchObject({ ok: true, totalCents: 60_000 });
+  });
+
+  it("mise en attente d'une fiche incomplète : le régime lu est celui du jour, jamais `fiche.regimeTva`", async () => {
+    // Changement de régime daté d'aujourd'hui, fiche pas encore basculée (régime vide) : l'émission
+    // sait établir la pièce (`regimeApplicableAu`), les commissions ne passent donc pas « en attente ».
+    etat.apporteurs["APP1"] = { regimeTva: null, numeroTva: null };
+    etat.changements.push({
+      ...PASSAGE_TVA,
+      regimeAvant: null,
+      effetAu: new Date(Date.UTC(2026, 10, 10, 12)),
+    });
+    etat.lignes = [ligne("c1", "due", 50_000)];
+    const f = await facturerApporteur("APP1", APRES_PASSAGE);
+    expect(f).toMatchObject({ ok: true, totalCents: 60_000 });
+    expect(etat.lignes[0]!.autofactureAttenteMotif).toBeNull();
+    // Sans changement daté, la fiche vide met bien en attente (le contrôle garde son sens).
+    h.remettreAZero();
+    etat.apporteurs["APP1"] = { regimeTva: null, numeroTva: null };
+    etat.lignes = [ligne("c1", "due", 50_000)];
+    const g = await facturerApporteur("APP1", APRES_PASSAGE);
+    expect(g.ok).toBe(false);
+    expect(etat.lignes[0]!.autofactureAttenteMotif).toContain("régime");
+  });
+
+  describe("un seul jour d'émission par pièce", () => {
+    const L = (emise: string | null, maj: string) => ({
+      autofactureEmiseAt: emise ? new Date(emise) : null,
+      majAt: new Date(maj),
+    });
+    it("minimum des dates connues ; repli sur majAt seulement si aucune n'est connue", () => {
+      const a = L("2026-10-03T09:00:00Z", "2026-11-05T09:00:00Z");
+      const b = L("2026-10-01T09:00:00Z", "2026-11-06T09:00:00Z");
+      const sans = L(null, "2026-09-01T09:00:00Z"); // majAt plus ancien : ne doit PAS gagner
+      expect(dateEmissionDeLaPiece([a, b, sans]).toISOString()).toBe("2026-10-01T09:00:00.000Z");
+      expect(dateEmissionDeLaPiece([sans, b, a]).toISOString()).toBe("2026-10-01T09:00:00.000Z");
+      expect(
+        dateEmissionDeLaPiece([L(null, "2026-11-05T09:00:00Z"), L(null, "2026-11-04T09:00:00Z")]),
+      ).toEqual(new Date("2026-11-04T09:00:00Z"));
+    });
+    // Une ligne sans date d'émission (majAt APRÈS le passage à la TVA) et une ligne émise en octobre.
+    const deuxLignes = (ordre: "sansDateD'abord" | "dateeD'abord") => {
+      const sansDate = ligne("c1", "due", 25_000, {
+        autofactureNumero: "AXI-APP-2026-0007",
+        autofactureEmiseAt: null,
+        majAt: new Date("2026-11-05T09:00:00Z"),
+      });
+      const datee = ligne("c2", "due", 25_000, {
+        autofactureNumero: "AXI-APP-2026-0007",
+        autofactureEmiseAt: new Date("2026-10-01T09:00:00Z"),
+      });
+      return ordre === "sansDateD'abord" ? [sansDate, datee] : [datee, sansDate];
+    };
+    for (const ordre of ["sansDateD'abord", "dateeD'abord"] as const) {
+      it(`liste à virer et virement disent la même chose, quel que soit l'ordre des lignes (${ordre})`, async () => {
+        etat.apporteurs["APP1"] = ASSUJETTI;
+        etat.changements.push(PASSAGE_TVA);
+        etat.lignes = deuxLignes(ordre);
+        // Liste : régime du jour d'émission le plus ancien connu (1er octobre) = franchise, 500 €.
+        expect((await lireVirementsAFaire()).map((v) => v.totalCents)).toEqual([50_000]);
+        // Virement : même jour, même régime, même pièce figée.
+        const v = await marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007");
+        expect(v).toMatchObject({ ok: true, totalCents: 50_000 });
+        expect(etat.pieces).toHaveLength(1);
+        expect(etat.pieces[0]).toMatchObject({
+          regimeTva: "franchise_293b",
+          origine: "rattrapage",
+        });
+      });
+    }
+    it("une pièce déjà figée n'est jamais réécrite par le rattrapage", async () => {
+      etat.apporteurs["APP1"] = ASSUJETTI;
+      etat.changements.push(PASSAGE_TVA);
+      etat.lignes = deuxLignes("sansDateD'abord");
+      await figerPiecesManquantes("APP1");
+      const avant = JSON.stringify(etat.pieces);
+      expect(await figerPiecesManquantes("APP1")).toBe(0);
+      expect(JSON.stringify(etat.pieces)).toBe(avant);
+    });
+  });
+
+  it("panne de la table pendant le rattrapage : refus clair, erreur signalée, aucun versement confirmé", async () => {
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.changements.push(PASSAGE_TVA);
+    etat.lignes = [SANS_LIGNE_FIGEE()];
+    const original = h.prisma.commissionApporteur.findMany;
+    // Seule la lecture du rattrapage (numéros de facture OU d'avoir, sans filtre de montant) tombe en panne.
+    const espion = vi
+      .spyOn(h.prisma.commissionApporteur, "findMany")
+      .mockImplementation(((a: { where: { OR?: unknown[]; montantCents?: unknown } }) =>
+        a.where.OR && !("montantCents" in a.where) && a.where.OR.length === 2
+          ? Promise.reject(new Error("table indisponible"))
+          : original(a as never)) as never);
+    try {
+      const v = await marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007");
+      expect(v).toEqual({
+        ok: false,
+        message: "Aucun versement n'a été confirmé. Réessayez dans un instant.",
+      });
+    } finally {
+      espion.mockRestore();
+    }
+    expect(etat.sentry).toHaveLength(1);
+    expect(etat.lignes[0]).toMatchObject({ statut: "due", verseeAt: null });
+    expect(etat.confirmations).toHaveLength(0);
+    // La panne passée, on recommence : le virement se confirme normalement.
+    expect(await marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007")).toMatchObject({
+      ok: true,
+      totalCents: 50_000,
+    });
+  });
+
+  it("liste à virer : le jour d'émission vient de TOUTES les lignes de la pièce, dont une suspendue plus ancienne", async () => {
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.changements.push(PASSAGE_TVA);
+    const numero = "AXI-APP-2026-0008";
+    etat.lignes = [
+      // Suspendue, émise AVANT le passage à la TVA (franchise).
+      ligne("c1", "due", 10_000, {
+        autofactureNumero: numero,
+        autofactureEmiseAt: new Date("2026-10-01T09:00:00Z"),
+        litigeDepuis: new Date("2026-10-05T09:00:00Z"),
+      }),
+      // À virer, datée APRÈS le passage (assujetti si l'on ne lisait que cette ligne).
+      ligne("c2", "due", 50_000, {
+        autofactureNumero: numero,
+        autofactureEmiseAt: new Date("2026-11-02T09:00:00Z"),
+      }),
+    ];
+    const liste = await lireVirementsAFaire();
+    expect(liste).toHaveLength(1);
+    // Même jour que le rattrapage : le plus ancien (1er octobre), donc la franchise : 500 €, pas 600.
+    expect(liste[0]!.emissionAt.toISOString()).toBe("2026-10-01T09:00:00.000Z");
+    expect(liste[0]!.totalCents).toBe(50_000);
+    await figerPiecesManquantes("APP1");
+    expect(etat.pieces[0]).toMatchObject({ numero, regimeTva: "franchise_293b" });
+  });
+
+  it("liste à virer : le jour d'émission lit aussi les lignes portant le numéro comme numéro d'AVOIR, dont une suspendue plus ancienne", async () => {
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.changements.push(PASSAGE_TVA);
+    const numero = "AXI-APP-2026-0009";
+    etat.lignes = [
+      // Suspendue, émise AVANT le passage à la TVA ; elle ne porte le numéro que comme numéro d'avoir.
+      ligne("c1", "due", 10_000, {
+        autofactureNumero: "AXI-APP-2026-0001",
+        avoirNumero: numero,
+        autofactureEmiseAt: new Date("2026-10-01T09:00:00Z"),
+        litigeDepuis: new Date("2026-10-05T09:00:00Z"),
+      }),
+      // À virer, datée APRÈS le passage.
+      ligne("c2", "due", 50_000, {
+        autofactureNumero: numero,
+        autofactureEmiseAt: new Date("2026-11-02T09:00:00Z"),
+      }),
+    ];
+    const liste = await lireVirementsAFaire();
+    expect(liste).toHaveLength(1);
+    // Même définition que le rattrapage : la plus ancienne des lignes portant le numéro, de facture ou d'avoir.
+    expect(liste[0]!.emissionAt.toISOString()).toBe("2026-10-01T09:00:00.000Z");
+    expect(liste[0]!.totalCents).toBe(50_000);
+    await figerPiecesManquantes("APP1");
+    expect(etat.pieces.find((x) => x.numero === numero)).toMatchObject({
+      regimeTva: "franchise_293b",
+    });
+  });
+
+  it("panne dès la lecture de présence de la table : comportement d'avant (la fiche), sans refus ni écriture", async () => {
+    // Décrit l'état voulu aujourd'hui : la panne de la lecture de présence est indiscernable d'une table
+    // absente (`piecesFigeesDisponible` avale l'erreur) ; seul le rattrapage en cours de route refuse.
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.changements.push(PASSAGE_TVA);
+    etat.lignes = [SANS_LIGNE_FIGEE()];
+    const espion = vi
+      .spyOn(h.prisma.pieceAutofactureApporteur, "findFirst")
+      .mockRejectedValue(new Error("base indisponible"));
+    try {
+      const v = await marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007");
+      expect(v).toMatchObject({ ok: true, totalCents: 60_000 });
+    } finally {
+      espion.mockRestore();
+    }
+    expect(etat.pieces).toHaveLength(0);
+    expect(etat.sentry).toHaveLength(0);
+  });
+
+  it("deux confirmations simultanées : une seule ligne figée, un seul virement confirmé", async () => {
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.changements.push(PASSAGE_TVA);
+    etat.lignes = [SANS_LIGNE_FIGEE()];
+    const r = await Promise.allSettled([
+      marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007"),
+      marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007"),
+    ]);
+    const confirmes = r.filter((x) => x.status === "fulfilled" && x.value.ok);
+    expect(confirmes).toHaveLength(1);
+    expect(etat.pieces).toHaveLength(1);
+    expect(etat.confirmations).toHaveLength(1);
+    expect(etat.lignes[0]).toMatchObject({ statut: "versee" });
+  });
+
+  it("table des pièces figées absente : comportement d'avant (la fiche), rien d'écrit", async () => {
+    etat.tables = false;
+    etat.apporteurs["APP1"] = ASSUJETTI;
+    etat.lignes = [SANS_LIGNE_FIGEE()];
+    expect((await lireVirementsAFaire()).map((v) => v.totalCents)).toEqual([60_000]);
+    const v = await marquerVerse("APP1", APRES_PASSAGE, "AXI-APP-2026-0007");
+    expect(v).toMatchObject({ ok: true, totalCents: 60_000 });
+    expect(etat.pieces).toHaveLength(0);
   });
 });

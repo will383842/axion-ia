@@ -13,6 +13,16 @@ function b11(surcharge: Partial<ContenuPorte>) {
   return v.criteres.find((c) => c.id === "B11")!;
 }
 
+/** C46 : une cause LÉGÈRE ne bloque plus ; elle est notée dans les preuves de B11. */
+function leger(r: { statut: string; preuves: readonly string[] }, motif: RegExp, libelle = "") {
+  expect(r.statut, libelle).not.toBe("echec");
+  const notes = r.preuves.filter((p) => p.startsWith("À améliorer (non bloquant) : "));
+  expect(
+    notes.some((p) => motif.test(p)),
+    `${libelle} ${notes.join(" | ")}`,
+  ).toBe(true);
+}
+
 const META_OK =
   "Les premières étapes concrètes pour un dirigeant de PME qui veut démarrer avec l'IA : choisir une tâche, mesurer le gain, puis étendre.";
 
@@ -25,40 +35,80 @@ describe("liste de contrôle avant publication (B11)", () => {
     expect(r.raison).toBeNull();
   });
 
-  it("H1 hors bornes larges ou metaTitle hors 40-49 ou à marque : refus", () => {
-    expect(b11({ titre: "IA" }).raison).toMatch(/titre/i);
-    expect(b11({ titre: "x".repeat(151) }).raison).toMatch(/titre/i);
+  it("H1 hors bornes larges ou metaTitle hors 38-45 ou à marque : noté, non bloquant (C46)", () => {
+    leger(b11({ titre: "IA" }), /titre/i);
+    leger(b11({ titre: "x".repeat(151) }), /titre/i);
     const mt = (metaTitle: string) => b11({ champsSupplementaires: { metaTitle } });
-    expect(mt("Trop court").raison).toMatch(/metaTitle/);
-    expect(mt("x".repeat(50)).raison).toMatch(/metaTitle/);
-    expect(mt("Démarrer avec Axion-IA.com en PME vite").raison).toMatch(/marque/i);
+    leger(mt("Trop court"), /metaTitle/);
+    leger(mt("x".repeat(50)), /metaTitle/);
+    leger(mt("Démarrer avec Axion-IA.com en PME vite"), /marque/i);
   });
 
-  it("H1 de 20 et 150 caractères, metaTitle de 40 et 49 : accepté", () => {
-    expect(b11({ titre: "a".repeat(20) }).statut).toBe("ok");
-    expect(b11({ titre: "a".repeat(150) }).statut).toBe("ok");
-    expect(b11({ champsSupplementaires: { metaTitle: "a".repeat(40) } }).statut).toBe("ok");
-    expect(b11({ champsSupplementaires: { metaTitle: "a".repeat(49) } }).statut).toBe("ok");
+  it("H1 de 45 et 70 caractères, metaTitle de 38 et 45 : accepté", () => {
+    expect(b11({ titre: "a".repeat(45) }).statut).toBe("ok");
+    expect(b11({ titre: "a".repeat(70) }).statut).toBe("ok");
+    expect(b11({ titre: "a".repeat(60) }).statut).toBe("ok");
+    expect(b11({ champsSupplementaires: { metaTitle: "a".repeat(38) } }).statut).toBe("ok");
+    expect(b11({ champsSupplementaires: { metaTitle: "a".repeat(45) } }).statut).toBe("ok");
   });
 
-  it("méta-description absente, vide, trop courte ou trop longue : refus", () => {
-    for (const metaDescription of [
-      null,
-      "",
-      "   ",
-      "Trop courte pour un snippet.",
-      "m".repeat(161),
-    ]) {
-      const r = b11({ metaDescription });
-      expect(r.statut, String(metaDescription)).toBe("echec");
-      expect(r.raison).toMatch(/méta-description/i);
+  it("H1 de 44 ou de 71 caractères : noté, non bloquant (C46)", () => {
+    for (const n of [44, 71]) {
+      leger(b11({ titre: "a".repeat(n) }), /\(H1\)/, String(n));
     }
   });
 
-  it("méta-description coupée en cours de phrase : refus", () => {
+  it("H1 absent : bloquant", () => {
+    const r = b11({ titre: "   " });
+    expect(r.statut).toBe("echec");
+    expect(r.raison).toMatch(/\(H1\) est absent/);
+  });
+
+  it("metaTitle de 37 ou de 46 caractères : noté ; vide ou absent : bloquant (C46)", () => {
+    for (const n of [37, 46]) {
+      leger(b11({ champsSupplementaires: { metaTitle: "a".repeat(n) } }), /metaTitle\) fait/);
+    }
+    for (const champsSupplementaires of [{}, { metaTitle: "   " }]) {
+      const r = b11({ champsSupplementaires });
+      expect(r.statut).toBe("echec");
+      expect(r.raison).toMatch(/metaTitle à rédiger/);
+    }
+  });
+
+  it("metaTitle terminé par un mot-outil ou des points de suspension : motif en français, noté", () => {
+    leger(
+      b11({ champsSupplementaires: { metaTitle: "Automatiser vos devis clients grâce pour" } }),
+      /se termine sur « pour » : à reformuler/,
+    );
+    leger(
+      b11({ champsSupplementaires: { metaTitle: "Automatiser vos devis clients et gagner…" } }),
+      /points de suspension/,
+    );
+  });
+
+  it("un type de la phase 8 (pain_point_solution) avec un metaTitle de 47 caractères est noté", () => {
+    const r = b11({
+      contentType: "pain_point_solution",
+      champsSupplementaires: { metaTitle: "a".repeat(47) },
+    });
+    leger(r, /metaTitle\) fait 47/);
+  });
+
+  it("méta-description absente ou vide : refus ; trop courte ou trop longue : notée (C46)", () => {
+    for (const metaDescription of [null, "", "   "]) {
+      const r = b11({ metaDescription });
+      expect(r.statut, String(metaDescription)).toBe("echec");
+      expect(r.raison).toMatch(/méta-description est absente/i);
+    }
+    for (const metaDescription of ["Trop courte pour un snippet.", "m".repeat(161)]) {
+      leger(b11({ metaDescription }), /méta-description fait/i, metaDescription);
+    }
+  });
+
+  it("méta-description coupée en cours de phrase : notée, non bloquante (C46)", () => {
     const coupee = `${META_OK.slice(0, 120)} et puis on s'arrête au milieu d`;
-    expect(b11({ metaDescription: coupee }).raison).toMatch(/coup/i);
-    expect(b11({ metaDescription: `${META_OK.slice(0, 130)}…` }).raison).toMatch(/coup/i);
+    leger(b11({ metaDescription: coupee }), /coup/i);
+    leger(b11({ metaDescription: `${META_OK.slice(0, 130)} et puis` }), /coup/i);
   });
 
   it("méta-description de 120 et de 160 caractères finie par un point : acceptée", () => {
@@ -94,8 +144,19 @@ describe("liste de contrôle avant publication (B11)", () => {
     ).toBe("ok");
   });
 
-  it("un type qui n'est pas un article n'est pas soumis aux contrôles de titre et de méta", () => {
-    const r = b11({ contentType: "faq_standalone", titre: "FAQ", metaDescription: null });
+  it("un type non article est jugé sur ses titres, mais pas sur sa méta-description", () => {
+    const r = b11({
+      contentType: "faq_standalone",
+      titre: "a".repeat(60),
+      metaDescription: null,
+    });
+    expect(r.statut).toBe("ok");
+    expect(r.raison ?? "").not.toMatch(/méta-description/i);
+    leger(b11({ contentType: "faq_standalone", titre: "FAQ" }), /\(H1\)/);
+  });
+
+  it("un type hors des 21 (page ville) n'est soumis à aucun contrôle de titre ni de méta", () => {
+    const r = b11({ contentType: "landing_ville", titre: "FAQ", metaDescription: null });
     expect(r.raison ?? "").not.toMatch(/titre|méta-description/i);
   });
 

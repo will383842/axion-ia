@@ -13,8 +13,19 @@
 import { UnrecoverableError } from "bullmq";
 import { Prisma } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
-import { BLOG_TYPES, tousLesTypes, typesClaudeAutorises } from "./types-claude";
-import { CLES_PILOTAGE, lireSousPlafondsPilotage } from "./blog-claude-plafonds";
+import {
+  BLOG_TYPES,
+  PLAFOND_CONTENU_USD,
+  TYPES_VERIFICATION_WEB,
+  tousLesTypes,
+  typesClaudeAutorises,
+} from "./types-claude";
+import {
+  BORNE_JOUR_USD,
+  BORNE_MOIS_USD,
+  CLES_PILOTAGE,
+  lireSousPlafondsPilotage,
+} from "./blog-claude-plafonds";
 
 /**
  * Les 4 types blog (défaut de `CONTENT_GEN_CLAUDE_TYPES`). Ré-exporté pour compatibilité ;
@@ -23,8 +34,8 @@ import { CLES_PILOTAGE, lireSousPlafondsPilotage } from "./blog-claude-plafonds"
 export { BLOG_TYPES };
 
 /** Bornes de GARDE du dépôt (pas les plafonds réels, posés en base). */
-export const BORNE_DURE_JOUR_USD = 20;
-export const BORNE_DURE_MOIS_USD = 300;
+export const BORNE_DURE_JOUR_USD = BORNE_JOUR_USD;
+export const BORNE_DURE_MOIS_USD = BORNE_MOIS_USD;
 /** Marge d'estimation historique d'un appel (anthropic.ts), ajoutée à la réserve Qualiopi. */
 export const MARGE_ESTIMATION_USD = 0.15;
 
@@ -40,8 +51,32 @@ export type CodeRefusBlogClaude =
   | "base_indisponible"
   | "credit_refuse"
   | "plafond_job"
+  | "plafond_appel"
   | "plafond_pilotage_jour"
-  | "plafond_pilotage_mois";
+  | "plafond_pilotage_mois"
+  /** Sans préfixe `plafond_` : la vérification n'est pas refusée faute d'argent. */
+  | "verification_deja_payee";
+
+/** Rôle écrit dans `CostLedger.role` par la vérification web élargie. */
+export const ROLE_VERIFICATION_WEB = "verification-web";
+
+/** Rôles jugés sur l'engagé AVANT réservation. Même texte que `ROLE_LEDGER_VERIFICATION` (import circulaire sinon). */
+export const ROLES_PLAFOND_AVANT_RESERVATION: ReadonlySet<string> = new Set([
+  "verification_finale",
+]);
+
+/** Éteint par défaut : seule la valeur exacte « true » l'allume. Relu à chaque réservation. */
+export function plafondVerificationActif(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env["CONTENU_PLAFOND_VERIFICATION_V1"] === "true";
+}
+
+export interface OptionVerificationWeb {
+  readonly plafondJobUsd: number;
+  /** Rang du lot (0, 1…) : un lot déjà réservé pour ce job n'est jamais repayé. */
+  readonly lot: number;
+}
 
 /** Origine (`inputPayload.origine` du job porteur) soumise aux sous-plafonds du pilotage SEO. */
 export const ORIGINE_PILOTAGE = "pilotage";
@@ -53,6 +88,8 @@ export class BlogClaudeRefusError extends UnrecoverableError {
   constructor(
     message: string,
     public readonly code: CodeRefusBlogClaude,
+    /** Cumul et plafond lus au refus (plafond jour / mois), pour l'alerte Telegram. */
+    public readonly chiffres?: { readonly cumulUsd: number; readonly plafondUsd: number },
   ) {
     super(message);
     this.name = "BlogClaudeRefusError";
@@ -134,6 +171,8 @@ export interface ParamsReservation {
   readonly maintenant?: Date;
   /** Rôle de la chaîne éditoriale, écrit dans `CostLedger.role` (colonne nullable existante). */
   readonly role?: string;
+  /** AUD-L5b-2 — vérification web élargie : types en plus et plafond par contenu. */
+  readonly verificationWeb?: OptionVerificationWeb;
 }
 
 export interface Reservation {
@@ -222,6 +261,9 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
         // Le job doit exister ET être d'un type AUTORISÉ (`CONTENT_GEN_CLAUDE_TYPES`) :
         // sinon la ligne échapperait au cumul ou l'appel dépasserait la liste voulue.
         const autorises = [...typesClaudeAutorises()];
+        if (p.verificationWeb) {
+          autorises.push(...[...TYPES_VERIFICATION_WEB].filter((t) => !autorises.includes(t)));
+        }
         if (autorises.length === 0) {
           throw new BlogClaudeRefusError("Aucun type de contenu autorisé", "config_invalide");
         }
@@ -244,6 +286,31 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
           );
         }
 
+        // AUD-L5b-6 — paiement unique : le registre dit ce qui est déjà payé. Lu sous le verrou,
+        // donc deux exécutions simultanées ne paient pas le même lot. Une réservation soldée à
+        // zéro (rien de facturé) ne bloque pas.
+        if (p.verificationWeb) {
+          const { lot } = p.verificationWeb;
+          if (!Number.isInteger(lot) || lot < 0) {
+            throw new BlogClaudeRefusError("Rang du lot illisible", "config_invalide");
+          }
+          const deja = await tx.costLedger.aggregate({
+            where: { jobId: p.jobId, role: ROLE_VERIFICATION_WEB, costUsd: { gt: 0 } },
+            _count: { _all: true },
+            _sum: { costUsd: true },
+          });
+          if (deja._count._all > lot) {
+            throw new BlogClaudeRefusError(
+              "Vérification web déjà payée pour ce contenu",
+              "verification_deja_payee",
+              {
+                cumulUsd: enNombre(deja._sum.costUsd ?? 0),
+                plafondUsd: p.verificationWeb.plafondJobUsd,
+              },
+            );
+          }
+        }
+
         const ligne = await tx.costLedger.create({
           data: {
             jobId: p.jobId,
@@ -258,16 +325,30 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
         });
 
         // Plafond PAR JOB (optionnel, posé par le script d'essai : `inputPayload.plafondJobUsd`).
+        // Vérification web élargie : en plus, au plus `PLAFOND_CONTENU_USD` par contenu.
         const brut = (job[0] as { plafondJobUsd?: unknown } | undefined)?.plafondJobUsd;
-        if (brut !== undefined && brut !== null) {
-          const plafondJob = Number(brut);
-          if (!(Number.isFinite(plafondJob) && plafondJob > 0)) {
+        const bornes: number[] = [];
+        if (brut !== undefined && brut !== null) bornes.push(Number(brut));
+        if (p.verificationWeb) {
+          bornes.push(p.verificationWeb.plafondJobUsd, PLAFOND_CONTENU_USD);
+        }
+        if (bornes.length > 0) {
+          if (!bornes.every((b) => Number.isFinite(b) && b > 0)) {
             throw new BlogClaudeRefusError("Plafond du job illisible", "config_invalide");
           }
           const lignes = await tx.$queryRaw<Array<{ total: number | string | null }>>(
             Prisma.sql`SELECT COALESCE(SUM("costUsd"), 0)::float8 AS total FROM cost_ledger WHERE "jobId" = ${p.jobId}`,
           );
-          if (Number(lignes[0]?.total ?? 0) > plafondJob) {
+          const total = Number(lignes[0]?.total ?? 0);
+          const plafond = Math.min(...bornes);
+          const surEngageAvant =
+            p.verificationWeb === undefined &&
+            p.role !== undefined &&
+            ROLES_PLAFOND_AVANT_RESERVATION.has(p.role) &&
+            plafondVerificationActif();
+          // `total` inclut la ligne posée plus haut : on la retire (4 décimales, comme la colonne).
+          const engageAvant = Math.round((total - coutMaxUsd) * 1e4) / 1e4;
+          if (surEngageAvant ? !(engageAvant < plafond) : total > plafond) {
             throw new BlogClaudeRefusError("Plafond du job atteint", "plafond_job");
           }
         }
@@ -279,12 +360,14 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
           throw new BlogClaudeRefusError(
             "Plafond du jour du contenu via Claude atteint",
             "plafond_jour",
+            { cumulUsd: cumulJourUsd, plafondUsd: p.plafondJourUsd },
           );
         }
         if (cumulMoisBlogUsd > p.plafondMoisBlogUsd) {
           throw new BlogClaudeRefusError(
             "Plafond du mois du contenu via Claude atteint",
             "plafond_mois",
+            { cumulUsd: cumulMoisBlogUsd, plafondUsd: p.plafondMoisBlogUsd },
           );
         }
 
@@ -414,6 +497,23 @@ export async function solderReservation(
 export async function coutCumuleJobUsd(jobId: string): Promise<number> {
   const agg = await prisma.costLedger.aggregate({
     where: { jobId },
+    _sum: { costUsd: true },
+  });
+  const total = enNombre(agg._sum.costUsd ?? 0);
+  if (!Number.isFinite(total) || total < 0) {
+    throw new BlogClaudeRefusError("Coût cumulé du job illisible", "base_indisponible");
+  }
+  return total;
+}
+
+/**
+ * AUD-L5b-4 : coût d'un job HORS réservations de la vérification web élargie, pour le budget de
+ * rédaction. Le `OR` est nécessaire : un simple `not` écarterait aussi les rôles NULL. Ces
+ * réservations restent comptées par les plafonds par contenu, du jour et du mois.
+ */
+export async function coutHorsVerificationWebJobUsd(jobId: string): Promise<number> {
+  const agg = await prisma.costLedger.aggregate({
+    where: { jobId, OR: [{ role: null }, { role: { not: ROLE_VERIFICATION_WEB } }] },
     _sum: { costUsd: true },
   });
   const total = enNombre(agg._sum.costUsd ?? 0);

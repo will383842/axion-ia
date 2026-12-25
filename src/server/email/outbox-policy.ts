@@ -65,6 +65,9 @@ export const EMAILS_A_VALIDER_PAR_DEFAUT: readonly string[] = [
   // Lot B10 — brouillon au dirigeant, toujours relu par Will. L'approbation passe par
   // `bypassValidation` (email-outbox.ts) : elle ne re-gare pas.
   "questionnaire-relance-equipe",
+  // L5d — « la session a changé » : préparé par un clic, et toujours relu avant de partir.
+  "session-changement-stagiaire",
+  "session-changement-entreprise",
 ] as const;
 
 /**
@@ -151,6 +154,8 @@ export const EMAILS_AUTOMATIQUES_PAR_DEFAUT: readonly string[] = [
   // a répondu »), sans contenu de réponse. Garée, elle serait une alerte perdue
   // — même raisonnement que `qualiopi-alerte-interne`.
   "questionnaire-reponses-recues",
+  // Accusé au client de ses réponses de cadrage (L5c) : il suit son propre envoi, rien à relire.
+  "questionnaire-cadrage-recu",
   // Devis signé par le client (2026-11-04) : notification INTERNE à l'organisme (numéro du devis
   // et lien console, aucune donnée personnelle), jamais au client. Garée, ce serait une alerte
   // perdue : le devis resterait à contresigner sans que personne le sache.
@@ -255,14 +260,26 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-page-refusee": "Apporteur : sa page n'a pas été retenue en l'état",
   "apporteur-page-en-ligne": "Apporteur : sa page est en ligne",
   "apporteur-demande-via-page": "Apporteur : une entreprise a écrit depuis sa page",
-  "garde-collaborateur-arrivee": "Apporteur : demande gardée pour lui jusqu'à l'heure limite",
+  "garde-collaborateur-arrivee": "Apporteur : offre de priorité ouverte jusqu'à l'heure limite",
   "garde-collaborateur-rappel": "Apporteur : rappel une heure avant l'heure limite",
-  "garde-collaborateur-reprise": "Apporteur : heure passée sans clic, Axion-IA.com prend le relais",
+  "garde-collaborateur-reprise": "Apporteur : heure limite passée, Axion-IA.com prend le relais",
   "garde-collaborateur-creneau": "Apporteur : le client a choisi un moment de rappel",
   "garde-collaborateur-derogation": "Apporteur : entreprise de nouveau réservée (dérogation)",
   "garde-collaborateur-annulee": "Apporteur : réservation annulée (déclaration inexacte)",
   "garde-client-temoin": "Client : témoin après l'appel noté par le collaborateur",
   "garde-client-message": "Client : message laissé, choix d'un moment de rappel",
+  "demande-appel-offre": "Apporteur : une entreprise a écrit, offre jusqu'à l'heure limite",
+  "demande-appel-rappel-offre": "Apporteur : l'offre pour une entreprise se termine",
+  "demande-appel-coordonnees": "Apporteur : demande prise, coordonnées dans son espace",
+  "demande-appel-rappeler":
+    "Apporteur : essai sans réponse, il peut rappeler jusqu'à l'heure limite",
+  "demande-appel-delai-fini": "Apporteur : délai terminé, Axion-IA.com s'occupe de la demande",
+  "demande-appel-reservee": "Apporteur : appel noté, entreprise réservée",
+  "demande-appel-reponse": "Apporteur : l'entreprise a répondu",
+  "demande-appel-attribuee": "Apporteur : entreprise attribuée par Axion-IA.com",
+  "demande-appel-question-declaration": "Apporteur : une question sur sa déclaration d'appel",
+  "demande-appel-decision-declaration": "Apporteur : décision sur sa déclaration d'appel",
+  "demande-appel-client-essai": "Client : nous avons essayé de vous joindre",
   "entreprise-demande-page-relance": "Entreprise : relance après une demande faite depuis une page",
   "equipe-questionnaire-invitation": "Équipe : invitation au questionnaire de la page",
   "equipe-page-en-ligne": "Équipe : page en ligne (lien de retrait)",
@@ -273,6 +290,8 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-presentation-recue": "Apporteur : entreprise bien reçue",
   "apporteur-presentation-refusee": "Apporteur : entreprise non réservée",
   "apporteur-presentation-non-retenue": "Apporteur : entreprise non retenue",
+  "apporteur-examen-appel-non-retenu":
+    "Apporteur : examen d'appel clos « non retenu » (faits et droit de contester)",
   "entreprise-prise-de-contact-apporteur": "Prise de contact avec une entreprise présentée",
   "apporteur-presentation-recue-rendez-vous": "Apporteur : entreprise bien reçue (rendez-vous)",
   "apporteur-vigilance": "Apporteur : attestation URSSAF demandée",
@@ -286,10 +305,13 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
     "Apporteur : une entreprise qu'il avait déclarée est de nouveau disponible (file d'attente, art. 3.5)",
   "apporteur-virement-fait": "Apporteur : virement de commission confirmé",
   "apporteur-avenant-propose":
-    "Apporteur : une mise à jour de son contrat lui est proposée (avenant 2.8)",
+    "Apporteur : une mise à jour de son contrat lui est proposée (avenant au contrat)",
   "apporteur-avenant-relance":
-    "Apporteur : rappel unique de la mise à jour de son contrat (avenant 2.8)",
-  "apporteur-avenant-enregistre": "Apporteur : son acceptation de l'avenant 2.8 est enregistrée",
+    "Apporteur : rappel unique de la mise à jour de son contrat (avenant au contrat)",
+  "apporteur-avenant-enregistre":
+    "Apporteur : son acceptation d'un avenant au contrat est enregistrée",
+  "apporteur-avenant-appel-enregistre":
+    "Apporteur : son acceptation de l'avenant « option d'appel » est enregistrée, avec la copie de l'avenant",
   "apporteur-challenge-annonce": "Annonce d'une prime exceptionnelle",
   "apporteur-declaration-accuse":
     "Apporteur : accusé de déclaration (entreprise réservée jusqu'au…)",
@@ -321,6 +343,8 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "qualiopi-emargement-lien": "Lien de signature de présence",
   "qualiopi-presence-confirmation": "Demande de confirmation de présence (stagiaire)",
   "qualiopi-presence-entreprise": "Information de l'entreprise : présence non confirmée",
+  "session-changement-stagiaire": "Changement de session : information du stagiaire",
+  "session-changement-entreprise": "Changement de session : information de l'entreprise",
   "formateur-contresignature": "Demande de contresignature de l'émargement au formateur",
   "qualiopi-alerte-interne": "Alerte interne",
   "qualiopi-relance-impayee": "Relance d'impayé",
@@ -333,6 +357,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "alerte-demande-client": "Alerte : demande d'un client (interne)",
   "recap-demandes-clients": "Récap quotidien des demandes de clients (interne)",
   "questionnaire-reponses-recues": "Questionnaire en ligne : réponses reçues (interne)",
+  "questionnaire-cadrage-recu": "Questionnaire en ligne : accusé au client",
   "questionnaire-avant-audit": "Questionnaire de pré-audit envoyé par Will",
   "questionnaire-avant-audit-relance": "Relance du questionnaire de pré-audit (J+2, J+5, J+10)",
   "questionnaire-avant-audit-confirmation": "Questionnaire de pré-audit : réponses bien arrivées",

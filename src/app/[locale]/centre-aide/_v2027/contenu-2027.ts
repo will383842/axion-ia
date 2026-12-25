@@ -5,6 +5,7 @@
  * remplacent ceux de `transversal.ts` (tant que non validés, ils ne sont visibles qu'en aperçu admin).
  * Les titres, les slugs et les catégories ne changent pas : toutes les URL restent.
  */
+import { DATE_MAJ_ARTICLES_AIDE } from "@/content/dates-editoriales-pages";
 export interface CorrectionAide {
   readonly excerpt?: string;
   readonly body: string;
@@ -35,15 +36,26 @@ export const CORRECTIONS_AIDE: Readonly<Record<string, CorrectionAide>> = {
   },
 };
 
+/**
+ * Date de dernière mise à jour affichée sur les articles (maquette du 19/12/2026). `iso` vient de la source unique
+ * (`dates-editoriales-pages.ts`) ; `lisible` en est l'écriture (verrouillé par le test S5).
+ */
+export const MAJ_AIDE = { iso: DATE_MAJ_ARTICLES_AIDE, lisible: "19 déc. 2026" } as const;
+
+export const FINALE_AIDE = {
+  titre: { avant: "Une autre ", accent: "question", apres: " ?" },
+  appui: "Un spécialiste de l’équipe Axion-IA.com vous répond.",
+} as const;
+
 export const HUB_AIDE = {
   titreMeta: "Centre d’aide : audit, formation, projet · Axion-IA.com",
   descriptionMeta:
     "Réponses pratiques : préparer une intervention, comprendre un audit IA. Facturation et TVA, sécurité des données, livraison : une page par question.",
   h1: { avant: "Centre d’aide : trouver une réponse ", accent: "rapide" },
   intro:
-    "Le centre d’aide d’Axion-IA.com répond aux questions pratiques sur un projet IA : préparer une intervention, comprendre un audit, la mise en place, la facturation et la TVA, la sécurité des données et la livraison. Chaque question a sa propre page, rangée dans une famille de thèmes.",
+    "Des réponses courtes pour avancer vite vers plus de temps, de productivité et de rentabilité. Les thèmes : préparer la journée, comprendre l’audit, la mise en place, la facturation, la sécurité des données et la suite après la mise en service.",
   pourAllerPlusLoin: [
-    { href: "/faq", libelle: "Questions fréquentes" },
+    { href: "/faq", libelle: "Toutes les questions fréquentes" },
     { href: "/journee-ia", libelle: "La Journée IA" },
     { href: "/mentions-legales", libelle: "Mentions légales" },
     { href: "/conditions-generales", libelle: "Conditions générales" },

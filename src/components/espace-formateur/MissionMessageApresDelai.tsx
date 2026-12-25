@@ -34,7 +34,7 @@ export function MissionMessageApresDelai({
 
   if (envoye) {
     return (
-      <div role="status" className="border-border mt-4 rounded-lg border p-4">
+      <div role="status" className="border-border efa-carte mt-4 rounded-lg border p-4">
         <p className="text-mocha text-sm font-semibold">Message transmis.</p>
         <p className="text-fg-soft mt-1 text-sm">
           Il est arrivé à côté de la session concernée. Si personne n&apos;a encore été affecté,
@@ -58,7 +58,7 @@ export function MissionMessageApresDelai({
   }
 
   return (
-    <form onSubmit={envoyer} className="border-border mt-4 rounded-lg border p-4">
+    <form onSubmit={envoyer} className="border-border efa-carte mt-4 rounded-lg border p-4">
       <label htmlFor="mission-message" className="text-mocha block text-sm font-semibold">
         Vous êtes malgré tout disponible ? Dites-le-nous.
       </label>
@@ -74,7 +74,7 @@ export function MissionMessageApresDelai({
         maxLength={2000}
         required
         placeholder="Ex. : j'étais en intervention sans réseau, je suis disponible sur ces dates."
-        className="border-border mt-3 w-full rounded-md border p-2 text-sm"
+        className="border-border efb-zone efb-champ mt-3 w-full rounded-md border p-2 text-sm"
       />
       {erreur !== null && (
         <p role="alert" className="mt-2 text-sm text-red-700">

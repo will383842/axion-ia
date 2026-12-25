@@ -23,12 +23,17 @@
  * short-circuitée par le proxy (renvoie null) → early-exit propre.
  */
 
+import { fmtDate, libellePiece, lieuSiConnu } from "./champs-convocation";
+import {
+  identiteContact,
+  SELECT_CONTACT_CLIENT,
+} from "@/server/qualiopi/notifications/identite-contact";
 import { prisma } from "@/lib/prisma";
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { enqueueEmail } from "@/server/queue/queues";
 import { consignesConvocationPourInscription } from "@/server/qualiopi/adaptation/automatique/remises";
 import { creerTokenInscription } from "@/server/qualiopi/emargement/token-service";
-import { formatLieu, lienVisioRemis } from "@/server/qualiopi/lieu/format-lieu";
+import { lienVisioRemis } from "@/server/qualiopi/lieu/format-lieu";
 // « — présentiel — » dans la phrase, jamais l'énumération brute « presentiel ».
 import { libelleModaliteMinuscule } from "@/server/qualiopi/documents/libelles-enumerations";
 import { creerAcces } from "@/server/qualiopi/portail/portail-service";
@@ -62,16 +67,6 @@ import { aucuneHeureSuivie } from "@/server/qualiopi/evaluations/heures-suivies"
 
 function isStub(): boolean {
   return Boolean(process.env["DATABASE_URL"]?.includes("stub.invalid"));
-}
-
-/** Formate une Date en "DD/MM/YYYY" (affichage email). */
-function fmtDate(d: Date | null | undefined): string {
-  if (!d) return "—";
-  return d.toLocaleDateString("fr-FR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
 }
 
 /** Clé de date quotidienne pour l'idempotence (format YYYYMMDD). */
@@ -180,16 +175,6 @@ async function marquerLienRemis(tokenId: string, contexte: string): Promise<void
   }
 }
 
-/**
- * Le lieu, en clé FACULTATIVE : omise quand il est inconnu. L'ancienne valeur de
- * repli « Voir convocation » est retirée : dans une convocation, elle renvoyait
- * à elle-même.
- */
-function lieuSiConnu(session: Parameters<typeof formatLieu>[0]): { lieu?: string } {
-  const lieu = formatLieu(session);
-  return lieu ? { lieu } : {};
-}
-
 async function getOrCreatePortailLien(traineeId: string, baseUrl: string): Promise<string> {
   return (await getOrCreatePortailAcces(traineeId, baseUrl)).lien;
 }
@@ -264,16 +249,13 @@ export async function envoyerConvocation(enrollmentId: string): Promise<boolean>
       id: true,
       // Chantier QNC, L04 — les consignes d'aménagement de la convocation.
       adaptationsRealisees: true,
-      // Chantier QNC, L05 — la cible d'essai et l'employeur (copie à l'entreprise).
+      // Chantier QNC, L05 — la cible d'essai.
       estTestInterne: true,
-      clientId: true,
       trainee: { select: { id: true, email: true, nom: true, prenom: true } },
       session: {
         select: {
           id: true,
           estTestInterne: true,
-          interEntreprises: true,
-          clientId: true,
           numero: true,
           titreSession: true,
           dateDebut: true,
@@ -378,6 +360,7 @@ export async function envoyerConvocation(enrollmentId: string): Promise<boolean>
     {
       ...(amenagements !== null ? { amenagements } : {}),
       stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
+      prenom: trainee.prenom,
       titreFormation: session.titreSession,
       dateDebut: fmtDate(session.dateDebut),
       dateFin: fmtDate(session.dateFin),
@@ -457,15 +440,6 @@ export async function envoyerConvocation(enrollmentId: string): Promise<boolean>
       instant: instantEnvoi,
       essai: enrollment.estTestInterne === true || session.estTestInterne === true,
     });
-    await envoyerCopieEntreprise({
-      enrollmentId,
-      // 🔴 Relecture 2 (#1582) — en inter, un participant sans employeur n'est PAS
-      // copié au client de la session (même règle que `conventionSigneePourInscription`).
-      clientId: enrollment.clientId ?? (session.interEntreprises ? null : session.clientId) ?? null,
-      stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
-      session,
-      pieces: piecesV2,
-    });
   }
   return true;
 }
@@ -489,19 +463,6 @@ function payloadConvocationV2(
       : {}),
     ...(accesId !== null ? { numeroAcces: numeroAcces(accesId) } : {}),
   };
-}
-
-function libellePiece(type: PieceAJoindre["type"]): string {
-  switch (type) {
-    case "convocation":
-      return "convocation";
-    case "programme":
-      return "programme de formation";
-    case "reglement_interieur":
-      return "règlement intérieur";
-    case "livret_accueil":
-      return "livret d'accueil";
-  }
 }
 
 /**
@@ -541,81 +502,8 @@ async function tracerEnvoiV2(input: {
     });
   } catch (err) {
     console.error(
-      `[convocation] ENVOYÉE mais non tracée (inscription ${input.enrollmentId}) :`,
-      err instanceof Error ? err.message : String(err),
-    );
-  }
-}
-
-/**
- * L05 — la copie à l'entreprise, AUTOMATIQUE dès que la v2 s'applique (décision de
- * Will, 17/10 : plus de réglage propre ; l'appelant ne l'appelle que sous `if (v2)`).
- * Ni lien personnel, ni aménagements (donnée de santé), ni détail d'adaptation :
- * la convocation et le programme seulement. Elle
- * passe TOUJOURS par la corbeille de validation (ordre permanent de Will : rien ne
- * part à un client sans sa validation). Son échec ne retient ni ne défait rien.
- */
-async function envoyerCopieEntreprise(input: {
-  enrollmentId: string;
-  clientId: string | null;
-  stagiairePrenomNom: string;
-  session: {
-    titreSession: string;
-    dateDebut: Date;
-    dateFin: Date;
-    modalite: string;
-    numero: string;
-    lieuType?: unknown;
-  } & Parameters<typeof formatLieu>[0];
-  pieces: readonly PieceAJoindre[];
-}): Promise<void> {
-  try {
-    if (input.clientId === null) return;
-    const client = await prisma.client.findUnique({
-      where: { id: input.clientId },
-      select: { contactEmail: true },
-    });
-    const destinataire = client?.contactEmail?.trim();
-    if (!destinataire) return;
-    const jointes = input.pieces.filter((p) => p.type === "convocation" || p.type === "programme");
-    const copie = await enqueueEmail(
-      "qualiopi-convocation",
-      destinataire,
-      "fr",
-      {
-        copieEntreprise: true,
-        stagiairePrenomNom: input.stagiairePrenomNom,
-        titreFormation: input.session.titreSession,
-        dateDebut: fmtDate(input.session.dateDebut),
-        dateFin: fmtDate(input.session.dateFin),
-        ...lieuSiConnu(input.session),
-        modalite: libelleModaliteMinuscule(input.session.modalite as never),
-        numeroSession: input.session.numero,
-        piecesJointes: jointes.map((p) => libellePiece(p.type)),
-      },
-      {
-        jobId: `qualiopi-convocation-copie-${input.enrollmentId}-${dateKey(input.session.dateDebut)}`,
-        entityType: "Enrollment",
-        entityId: input.enrollmentId,
-        clientId: input.clientId,
-        exigerValidation: true,
-        attachments: jointes.map((p) => ({
-          filename: p.nomFichier,
-          r2Key: p.r2Key,
-          contentType: "application/pdf",
-        })),
-      },
-    );
-    // Le retour est LU (garde « le retour d'enqueueEmail ne se jette pas ») : une copie
-    // garée en validation n'est pas une copie partie, et ne retient rien.
-    if (!copie.enqueued && copie.garePourValidation !== true) {
-      console.error(
-        `[convocation] copie entreprise NON mise en file (inscription ${input.enrollmentId})`,
-      );
-    }
-  } catch (err) {
-    console.error(
-      `[convocation] copie entreprise non préparée (inscription ${input.enrollmentId}) :`,
+      `[convocation] ENVOYÉE mais non tracée (inscription ${input.enrollmentId}) ; ` +
+        "la copie à l'entreprise ne sera pas préparée :",
       err instanceof Error ? err.message : String(err),
     );
   }
@@ -727,6 +615,7 @@ export async function envoyerRappelJ7(sessionId: string): Promise<boolean> {
         "fr",
         {
           stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
+          prenom: trainee.prenom,
           titreFormation: session.titreSession,
           dateDebut: fmtDate(session.dateDebut),
           dateFin: fmtDate(session.dateFin),
@@ -941,6 +830,7 @@ export async function envoyerRappelJ1(sessionId: string): Promise<boolean> {
         "fr",
         {
           stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
+          prenom: trainee.prenom,
           titreFormation: session.titreSession,
           dateDebut: fmtDate(session.dateDebut),
           dateFin: fmtDate(session.dateFin),
@@ -1046,6 +936,7 @@ export async function envoyerSatisfactionJ1(enrollmentId: string): Promise<boole
     "fr",
     {
       stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
+      prenom: trainee.prenom,
       titreFormation: session.titreSession,
       dateFinFormation: fmtDate(session.dateFin),
       lienQuestionnaire,
@@ -1113,6 +1004,7 @@ export async function envoyerSuiviJ30(enrollmentId: string): Promise<boolean> {
     "fr",
     {
       stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
+      prenom: trainee.prenom,
       titreFormation: session.titreSession,
       dateFinFormation: fmtDate(session.dateFin),
       lienPortail,
@@ -1224,6 +1116,7 @@ export async function envoyerAttestationDisponible(enrollmentId: string): Promis
     "fr",
     {
       stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
+      prenom: trainee.prenom,
       titreFormation: session.titreSession,
       typeDocument,
       lienPortail,
@@ -1329,6 +1222,7 @@ export async function envoyerPositionnement(
     "fr",
     {
       stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`.trim(),
+      prenom: trainee.prenom,
       titreFormation: session.titreSession,
       dateDebutFormation: fmtDate(session.dateDebut),
       lienQuestionnaire,
@@ -1378,7 +1272,7 @@ export async function envoyerRelanceQuestionnaire(questionnaireId: string): Prom
               numero: true,
               titreSession: true,
               dateFin: true,
-              client: { select: { contactNom: true, contactEmail: true, raisonSociale: true } },
+              client: { select: SELECT_CONTACT_CLIENT },
             },
           },
         },
@@ -1409,6 +1303,7 @@ export async function envoyerRelanceQuestionnaire(questionnaireId: string): Prom
       "fr",
       {
         contactNom: client.contactNom ?? client.raisonSociale,
+        ...identiteContact(client),
         raisonSociale: client.raisonSociale,
         titreFormation: session.titreSession,
         dateFinFormation: fmtDate(session.dateFin),
@@ -1481,6 +1376,7 @@ export async function envoyerRelanceQuestionnaire(questionnaireId: string): Prom
       "fr",
       {
         stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
+        prenom: trainee.prenom,
         titreFormation: session.titreSession,
         libelleQuestionnaire: libelle,
         lienQuestionnaire,
@@ -1545,7 +1441,7 @@ export async function envoyerEnqueteEntreprise(sessionId: string): Promise<boole
       numero: true,
       titreSession: true,
       dateFin: true,
-      client: { select: { contactNom: true, contactEmail: true, raisonSociale: true } },
+      client: { select: SELECT_CONTACT_CLIENT },
       enrollments: {
         where: { statut: { in: ["planifiee", "presente"] } },
         orderBy: { createdAt: "asc" },
@@ -1590,6 +1486,7 @@ export async function envoyerEnqueteEntreprise(sessionId: string): Promise<boole
     "fr",
     {
       contactNom: client.contactNom ?? client.raisonSociale,
+      ...identiteContact(client),
       raisonSociale: client.raisonSociale,
       titreFormation: session.titreSession,
       dateFinFormation: fmtDate(session.dateFin),

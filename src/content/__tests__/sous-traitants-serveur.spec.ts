@@ -105,6 +105,10 @@ const CLASSEMENT: Readonly<Record<string, Rattachement>> = {
   ZOHO_MAIL_CLIENT_SECRET: { tiers: "Zoho" },
   ZOHO_MAIL_REFRESH_TOKEN: { tiers: "Zoho" },
   ZOHO_MAIL_ACCOUNT_ID: { tiers: "Zoho" },
+  // O12 : boîte dédiée aux messages de la Search Console. Même groupe Zoho, flux entrant, lecture seule.
+  GSC_BOITE_ZOHO_CLIENT_SECRET: { tiers: "Zoho" },
+  GSC_BOITE_ZOHO_REFRESH_TOKEN: { tiers: "Zoho" },
+  GSC_BOITE_ZOHO_ACCOUNT_ID: { tiers: "Zoho" },
   SMTP_FROM_ADDRESS: { exempt: "Adresse d'expédition d'Axion-IA, pas un tiers." },
   SMTP_FROM_NAME: { exempt: "Nom d'expéditeur affiché, pas un tiers." },
   SMTP_FROM_MARKETING: { exempt: "Seconde adresse d'expédition d'Axion-IA." },
@@ -133,6 +137,11 @@ const CLASSEMENT: Readonly<Record<string, Rattachement>> = {
   // ── Plateformes internes Axion-IA ─────────────────────────────────────────
   CRM_SYNC_URL: { exempt: "Axion CRM Pro — plateforme d'Axion-IA, pas un tiers." },
   SITE_SYNC_HMAC_SECRET: { exempt: "Secret partagé site ↔ CRM interne. Aucun tiers." },
+  CRM_RESEAU_URL: { exempt: "Axion CRM Pro — plateforme d'Axion-IA, pas un tiers." },
+  CRM_RESEAU_SECRET: { exempt: "Secret partagé site ↔ CRM interne. Aucun tiers." },
+  CRM_RESEAU_LIEN_BASE_URL: {
+    exempt: "Axion CRM Pro — plateforme d'Axion-IA, pas un tiers.",
+  },
   KB_INGEST_SECRET: { exempt: "Secret d'une route interne d'ingestion. Aucun tiers." },
   BACKUP_INGEST_SECRET: { exempt: "Secret d'une route interne de sauvegarde. Aucun tiers." },
 
@@ -176,6 +185,8 @@ const CLASSEMENT: Readonly<Record<string, Rattachement>> = {
   // comme depuis le worker. Lu en `process.env` brut, et resté invisible ici
   // jusqu'au 2026-09-20 faute d'être déclaré dans `src/env.ts`.
   CLOUDFLARE_API_TOKEN: { tiers: "Cloudflare" },
+  // Lecture seule des statistiques de trafic (relevé horaire, P-obs-6). Même tiers, déjà déclaré.
+  CLOUDFLARE_ANALYTICS_TOKEN: { tiers: "Cloudflare" },
   CLOUDFLARE_ZONE_ID: {
     exempt:
       "Identifiant de la zone visée, côté Axion-IA. Le tiers est déclaré par le jeton ci-dessus.",
@@ -208,6 +219,10 @@ const CLASSEMENT: Readonly<Record<string, Rattachement>> = {
   METHODE_STUDIO_SECRET: {
     exempt:
       "Secret de la porte interne Studio de la couche Méthode, comparé à l'en-tête x-methode-secret par POST /api/internal/methode/studio. Aucun tiers ne le reçoit.",
+  },
+  BACKLINKS_SYNC_SECRET: {
+    exempt:
+      "Secret de la route interne POST /api/internal/backlinks, comparé à l'en-tête x-backlinks-secret. Aucun tiers ne le reçoit.",
   },
   SENTRY_DSN: { tiers: "Sentry" },
   SENTRY_AUTH_TOKEN: { tiers: "Sentry" },

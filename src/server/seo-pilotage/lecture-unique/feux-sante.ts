@@ -13,6 +13,7 @@ import type { LigneTache, VueAujourdhui } from "../ecran/aujourdhui";
 import type { VueInventaire } from "./inventaire";
 import { formaterDollars, type JournalEquipe } from "./depenses";
 import { lirePlafondsEquipe } from "./plafonds-equipe";
+import type { LigneControle } from "../ci-releve/lecture";
 import {
   CATALOGUE_TACHES,
   NON_VERIFIE_DEPENSES,
@@ -26,6 +27,7 @@ export type EtatFeu = "ok" | "attention" | "alerte" | "perime" | "indisponible";
 
 export type CleDomaine =
   | "indexation"
+  | "motifs"
   | "exploration"
   | "ia-bing"
   | "prospects"
@@ -34,7 +36,8 @@ export type CleDomaine =
   | "inventaire"
   | "ecarts"
   | "depenses-equipe"
-  | "valeurs";
+  | "valeurs"
+  | "accessibilite";
 
 export interface FeuSante {
   readonly cle: CleDomaine;
@@ -44,6 +47,8 @@ export interface FeuSante {
   readonly constat: string;
   /** Dernier passage réussi d'une tâche du domaine (ISO), `null` si aucun relevé. */
   readonly derniereReussite: string | null;
+  /** Pied de carte propre au domaine, quand il n'a pas de tâche à dater. */
+  readonly pied?: string;
   /** Onglet où voir le détail. */
   readonly onglet: string;
 }
@@ -62,6 +67,8 @@ export const DOMAINES: ReadonlyArray<DomaineDef> = [
     onglet: "google",
     taches: ["ingestion-gsc", "inspection", "tendances-indexation"],
   },
+  // K5 : relevé quotidien des raisons de non-présence dans Google ; alerte si l'une est nouvelle ou si une page est sortie.
+  { cle: "motifs", titre: "Motifs", onglet: "google", taches: ["motifs-jour"] },
   {
     cle: "exploration",
     titre: "Exploration",
@@ -130,7 +137,7 @@ function lireTache(t: LigneTache, maintenant: number): Lecture {
     case "echec":
       return {
         etat: "alerte",
-        constat: `« ${t.libelle} » a échoué${t.quand ? ` le ${jourFr(t.quand)}` : ""}.`,
+        constat: `« ${t.libelle} » a échoué${t.quand ? ` le ${jourFr(t.quand)}` : ""}${t.cause ? ` : ${t.cause}` : ""}.`,
       };
     case "saute":
       return { etat: "attention", constat: `« ${t.libelle} » est passée sans rien faire.` };
@@ -171,6 +178,8 @@ function problemesDuDomaine(
     } else if (cle === "indexation" && p.id === "donnees-en-retard") {
       sorties.push({ etat: "perime", constat: p.titre });
     } else if (cle === "indexation" && p.id === "donnees-absentes") {
+      sorties.push({ etat: "alerte", constat: p.titre });
+    } else if (cle === "motifs" && p.id === "motifs-changement") {
       sorties.push({ etat: "alerte", constat: p.titre });
     } else if (cle === "valeurs" && p.id.startsWith(PREFIXE_PROBLEME_VALEUR)) {
       sorties.push({ etat: "alerte", constat: p.titre });
@@ -213,6 +222,9 @@ export const PART_MOIS_ATTENTION = 0.7;
 
 const dollars = formaterDollars;
 
+/** Pied d'un feu d'argent dont la lecture a réussi, quel que soit son état (il n'a pas de tâche à dater). */
+const PIED_MOIS_LU = "Relevé du mois en cours lu.";
+
 /**
  * Feu « Dépenses de l'équipe » (L8). `null` = table absente ou illisible : « indisponible »,
  * jamais vert. Rouge : dépassement ou plafond atteint. Orange : ≥ 70 % du mois ou une ligne non
@@ -235,11 +247,12 @@ export function construireFeuEquipe(
       derniereReussite: null,
     };
   }
+  const lu = { ...base, pied: PIED_MOIS_LU };
   // Plafond non renseigné : aucune conclusion de dépassement ni de pourcentage.
   const plafondMois = plafondMensuelUsd === null ? null : plafondMensuelUsd * 10000;
   if (journal.depassements.length > 0) {
     return {
-      ...base,
+      ...lu,
       etat: "alerte",
       constat: "Une dépense a dépassé sa réservation : vérifier le détail dans l'onglet Dépenses.",
       derniereReussite: null,
@@ -250,7 +263,7 @@ export function construireFeuEquipe(
   // semaine atteint, une fois le passage soldé : orange (réserve Opus de la relecture du 09/12).
   if (journal.restantMoisUnites === 0) {
     return {
-      ...base,
+      ...lu,
       etat: "alerte",
       constat: "Le plafond du mois de l'équipe est atteint : plus aucune dépense n'est accordée.",
       derniereReussite: null,
@@ -261,7 +274,7 @@ export function construireFeuEquipe(
     (journal.restantJourUnites === 0 || journal.restantSemaineUnites === 0)
   ) {
     return {
-      ...base,
+      ...lu,
       etat: "attention",
       constat:
         "Le plafond du jour ou de la semaine de l'équipe est atteint : plus de dépense jusqu'à la prochaine période.",
@@ -273,7 +286,7 @@ export function construireFeuEquipe(
   );
   if (vieilles.length > 0) {
     return {
-      ...base,
+      ...lu,
       etat: "attention",
       constat: `${vieilles.length} dépense${vieilles.length > 1 ? "s" : ""} non soldée${vieilles.length > 1 ? "s" : ""} depuis plus de ${HEURES_NON_SOLDEE_SIGNAL} h, comptée${vieilles.length > 1 ? "s" : ""} au maximum.`,
       derniereReussite: null,
@@ -281,14 +294,14 @@ export function construireFeuEquipe(
   }
   if (plafondMois !== null && journal.moisUnites >= plafondMois * PART_MOIS_ATTENTION) {
     return {
-      ...base,
+      ...lu,
       etat: "attention",
       constat: `${dollars(journal.moisUnites)} dépensés ce mois-ci sur ${dollars(plafondMois)} : 70 % du plafond atteint.`,
       derniereReussite: null,
     };
   }
   return {
-    ...base,
+    ...lu,
     etat: "ok",
     constat: journal.aucunPassagePaye
       ? "Aucun passage payé ce mois-ci."
@@ -397,6 +410,14 @@ function construireFeuxDomaines(
       };
     }
 
+    const jourInventaire =
+      d.cle === "ecarts" && inventaire?.ecartsIndexables != null ? inventaire.majLe : null;
+    const pied = jourInventaire
+      ? { pied: `Inventaire du ${jourFr(jourInventaire)}/${jourInventaire.slice(0, 4)}` }
+      : d.cle === "depenses" && !vue.nonVerifie.includes(NON_VERIFIE_DEPENSES)
+        ? { pied: PIED_MOIS_LU }
+        : {};
+
     const pire = lectures.reduce((a, b) => (GRAVITE[b.etat] > GRAVITE[a.etat] ? b : a));
     if (pire.etat === "ok") {
       return {
@@ -405,6 +426,7 @@ function construireFeuxDomaines(
         etat: "ok",
         constat: `${lectures.length} ${pluriel(lectures.length, "contrôle", "contrôles")} à jour.`,
         derniereReussite: derniere,
+        ...pied,
         onglet: d.onglet,
       };
     }
@@ -416,7 +438,51 @@ function construireFeuxDomaines(
       constat:
         autres > 0 ? `${pire.constat} (et ${autres} autre${autres > 1 ? "s" : ""}).` : pire.constat,
       derniereReussite: derniere,
+      ...pied,
       onglet: d.onglet,
     };
   });
+}
+
+/** R12 : l'axe-core nocturne est jugé périmé au-delà de 3 jours sans passage lu. */
+export const PERIME_ACCESSIBILITE_JOURS = 3;
+
+/**
+ * R12 : feu « Accessibilité », lu sur la ligne axe-core des contrôles de la CI. `undefined` = non
+ * chargé (feu absent), `null` = illisible. Jamais un vert sans passage réussi daté.
+ */
+export function construireFeuAccessibilite(
+  lignes: ReadonlyArray<LigneControle> | null | undefined,
+  maintenant: string,
+): FeuSante | null {
+  // Non chargé, ou drapeau éteint (aucune ligne) : pas de feu.
+  if (lignes === undefined || lignes?.length === 0) return null;
+  const base = { cle: "accessibilite" as const, titre: "Accessibilité", onglet: "exploration" };
+  const axe = lignes?.find((l) => l.cle === "axe") ?? null;
+  if (axe === null || axe.etat === "indisponible" || axe.date === null) {
+    return {
+      ...base,
+      etat: "indisponible",
+      constat: axe?.constat ?? "Les contrôles d'accessibilité n'ont pas pu être lus.",
+      derniereReussite: null,
+    };
+  }
+  const age = Date.parse(maintenant) - Date.parse(axe.date);
+  const perime = Number.isFinite(age) && age > PERIME_ACCESSIBILITE_JOURS * 86_400_000;
+  if (axe.etat === "echec") {
+    return {
+      ...base,
+      etat: "alerte",
+      constat: `axe-core : ${axe.constat}`,
+      derniereReussite: null,
+    };
+  }
+  return {
+    ...base,
+    etat: perime ? "perime" : "ok",
+    constat: perime
+      ? `Dernier passage réussi d'axe-core il y a plus de ${String(PERIME_ACCESSIBILITE_JOURS)} jours.`
+      : `axe-core : ${axe.constat}`,
+    derniereReussite: axe.date,
+  };
 }

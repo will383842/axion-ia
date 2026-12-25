@@ -32,10 +32,26 @@ const estNonBrancheTolere = (id: string): boolean => NON_BRANCHES_TOLERES.includ
 export const SEUIL_PUBLICATION_DEPART = 85;
 /** Sous cette note, le verdict est `bloque`. */
 export const SEUIL_BLOQUE = 70;
-/** Réécritures ciblées au plus par contenu (3 passages au total). */
-export const MAX_REECRITURES = 2;
-/** Plafond de coût par contenu lancé, en dollars. Même compteur que la chaîne. */
-export const PLAFOND_COUT_USD = 3;
+/** C44 : une seule réécriture de FOND par contenu (2 passages au total). Module pur : valeur dupliquée de roles/commun.ts, verrouillée par plafonds-figes.test.ts. */
+export const MAX_REECRITURES = 1;
+/** C44 : plafond de coût par article, en dollars (= PLAFOND_COUT_ARTICLE_USD de roles/commun.ts). Atteint, on saute la réécriture. */
+export const PLAFOND_COUT_USD = 1.5;
+
+/**
+ * C50 : une seule liste de FORME, celle de la décision unique (`porte-qualite/criteres-forme.ts`, copiée ici), plus
+ * B09, B11 et B12/B16 : B09, B12 et B16 ne sont pas branchés ; B11 est jugé cause par cause à
+ * l'approbation (`decider`), la chaîne le dépose avec avertissements. Tout autre critère est du FOND.
+ */
+export const CRITERES_FORME: ReadonlyArray<CritereBloquant> = CRITERES_BLOQUANTS.filter((id) =>
+  // Copie VOLONTAIRE de `porte-qualite/criteres-forme.ts` (ce module n'importe que ses voisins) :
+  // `decision-unique-inventaire.spec.ts` garde les deux listes identiques.
+  ["B05", "B07", "B08", "B10", "B13", "B09", "B11", "B12", "B16"].includes(id),
+);
+/** Critères dont l'échec est du FOND : tout bloquant hors liste de forme, B17 (report) exclu. */
+export const CRITERES_FOND: ReadonlyArray<CritereBloquant> = CRITERES_BLOQUANTS.filter(
+  (id) => id !== "B17" && !CRITERES_FORME.includes(id),
+);
+export const estCritereFond = (id: CritereBloquant): boolean => CRITERES_FOND.includes(id);
 
 export const VERDICTS_PORTE = ["publiable", "a_corriger", "bloque"] as const;
 export type VerdictPorte = (typeof VERDICTS_PORTE)[number];
@@ -105,7 +121,19 @@ export interface BriefPorte {
 export interface EntreePorte {
   readonly contenuId: string;
   readonly titre: string;
+  /**
+   * Candidats au titre de la page (SERP, sans la marque) : celui du plan (CSV), puis celui du
+   * stratège. L'adaptateur de la porte choisit (`choisirMetaTitre`) ; aucun candidat valide =
+   * `""` et B11 retient. L'orchestrateur reste pur : il ne fait que transmettre.
+   */
+  readonly metaTitreImpose?: string;
+  readonly metaTitreBrief?: string;
   readonly metaDescription: string;
+  /**
+   * Point clé de la page (B11 : 5 mots au moins). La chaîne n'en rédige pas à part : il est tiré de
+   * la réponse directe (`pointCleDepuis`), jamais inventé.
+   */
+  readonly pointCle?: string;
   readonly corps: string;
   readonly dossierPreuves: readonly FaitPreuve[];
   readonly brief: BriefPorte;
@@ -114,6 +142,21 @@ export interface EntreePorte {
    * porte, § 5.1). La tentative en cours vaut `reecrituresFaites + 1`.
    */
   readonly reecrituresFaites: number;
+}
+
+/**
+ * Point clé tiré de la réponse directe : sa première phrase si elle compte 5 mots ou plus, sinon la
+ * réponse entière. Aucun mot ajouté ; `undefined` si la réponse directe est vide.
+ */
+export function pointCleDepuis(directAnswer: string): string | undefined {
+  const texte = directAnswer
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (texte === "") return undefined;
+  const premiere = /^.+?[.!?](?=\s|$)/.exec(texte)?.[0]?.trim();
+  const mots = (t: string) => t.split(/\s+/).filter(Boolean).length;
+  return premiere !== undefined && mots(premiere) >= 5 ? premiere : texte;
 }
 
 // ─── Réponse de la porte (porte → chaîne) ────────────────────────────────────
@@ -401,6 +444,11 @@ export type ActionApresVerdict =
   /** Bloquant dérogeable seul (B05, B06, B07) : un humain tranche (dérogation motivée, fusion ou abandon). */
   | { readonly action: "derogation_ou_fusion"; readonly criteres: readonly CritereBloquant[] }
   | { readonly action: "reecrire"; readonly corrections: readonly CorrectionLocalisee[] }
+  /** C44 : seuls des critères de FORME en échec, note ≥ 70 : on dépose avec avertissements, sans réécriture payante. */
+  | {
+      readonly action: "publier_apres_avertissements";
+      readonly criteres: readonly CritereBloquant[];
+    }
   | { readonly action: "abandonner"; readonly code: CodeRefus };
 
 /**
@@ -448,6 +496,19 @@ export function actionApresVerdict(sortie: SortiePorte, etat: EtatCycle): Action
     // Cette relecture est un autre chemin que `publicationAutorisee` (qui exige B04 « ok »).
     // Seulement si la note le permet : un contenu faible n'est jamais envoyé « faute de mieux ».
     if (sortie.note >= SEUIL_PUBLICATION_DEPART) return { action: "relecture_humaine" };
+  }
+  // C44 : seuls des échecs de FORME (corrigeables ou dérogeables), aucun critère non évalué, note ≥ 70 :
+  // avertissements, ni réécriture payante ni attente humaine.
+  if (
+    echecs.length > 0 &&
+    nonEvalues.length === 0 &&
+    sortie.note >= SEUIL_BLOQUE &&
+    echecs.every((d) => !estCritereFond(d.id))
+  ) {
+    return {
+      action: "publier_apres_avertissements",
+      criteres: [...new Set(echecs.map((d) => d.id))],
+    };
   }
   const aCorriger = echecs.filter((d) => CLASSE_CRITERE[d.id] !== "derogeable");
   // Une dérogation ne consomme aucune réécriture : elle passe avant le plafond.
@@ -512,4 +573,20 @@ export function actionApresVerdict(sortie: SortiePorte, etat: EtatCycle): Action
       })),
     ),
   };
+}
+
+/**
+ * Lot porte : les échecs bloquants du verdict, SEULEMENT s'ils sont tous « corrigeables » (réponse
+ * directe, complétude, maillage, appels à l'action…) et qu'aucun critère n'est non évalué. Un dur ou
+ * un dérogeable (sources, faits, doctrine, marque…) rend `null` : le refus reste strict.
+ */
+export function defautsCorrigeablesSeuls(sortie: SortiePorte): ResultatCritere[] | null {
+  const defauts = defautsPourDecider(sortie);
+  if (defauts.some((d) => d.etat === "non_evalue")) return null;
+  const echecs = defauts.filter((d) => d.etat === "echec");
+  if (echecs.length === 0) return null;
+  if (echecs.some((d) => d.resultat === undefined || CLASSE_CRITERE[d.id] !== "corrigeable")) {
+    return null;
+  }
+  return echecs.map((d) => d.resultat as ResultatCritere);
 }

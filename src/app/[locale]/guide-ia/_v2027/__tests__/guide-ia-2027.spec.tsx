@@ -35,6 +35,7 @@ const rendu = (): string =>
   );
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -73,7 +74,7 @@ describe("faits du guide : lus dans la source, jamais retapés", () => {
     expect(T.hero.titre).toBe(`Guide IA entreprise · ${GUIDE_IA_PAGES} pages`);
   });
 
-  it("13 outils (4 + 9), 7 parties au sommaire (4 + 3), 4 aperçus, 4 parcours, 6 questions", () => {
+  it("13 outils (4 + 9), 7 parties au sommaire (4 + 3), 4 aperçus, 2 parcours (TPE, PME), 6 questions", () => {
     expect(contenu.OUTILS).toHaveLength(13);
     expect(contenu.OUTILS_VISIBLES).toHaveLength(4);
     expect(contenu.OUTILS_AUTRES).toHaveLength(9);
@@ -81,19 +82,19 @@ describe("faits du guide : lus dans la source, jamais retapés", () => {
     expect(contenu.CHAPITRES_VISIBLES).toHaveLength(4);
     expect(contenu.CHAPITRES_AUTRES).toHaveLength(3);
     expect(contenu.APERCUS).toHaveLength(4);
-    expect(contenu.PROFILS).toHaveLength(4);
+    expect(contenu.PROFILS.map((p) => p.nom)).toEqual(["TPE", "PME"]);
     expect(contenu.FAQ_VISIBLES).toHaveLength(6);
   });
 });
 
 describe("rendu du corps", () => {
-  it("un seul H1 « Guide IA entreprise · 40 pages », marqueur data-refonte, aucun « main » imbriqué", () => {
+  it("un seul H1 « Guide IA entreprise : où l’IA vous fait gagner », marqueur data-refonte, aucun « main » imbriqué", () => {
     const html = rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])
       .replace(/\s+/g, " ")
       .trim();
-    expect(h1).toBe(`Guide IA entreprise · ${GUIDE_IA_PAGES} pages`);
+    expect(h1).toBe("Guide IA entreprise : où l’IA vous fait gagner");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="guide-ia"');
     expect(html).not.toContain("<main");
@@ -107,9 +108,11 @@ describe("rendu du corps", () => {
     expect(t).toContain("Le Score IA");
   });
 
-  it("le premier échange est celui de offre.ts (aucune durée), le bouton d'appel vient du registre", () => {
+  it("le premier échange est celui de la maquette (aucune durée) : « gratuit et sans engagement »", () => {
     const t = texteDe(rendu()).replace(/\s+/g, " ").toLowerCase();
-    expect(t).toContain(PREMIER_CONTACT.toLowerCase());
+    expect(t).toContain("un échange, en visio ou par téléphone, gratuit et sans engagement");
+    expect(t).not.toMatch(/\d+\s?(?:min|minutes|h)\b/);
+    expect(PREMIER_CONTACT.length).toBeGreaterThan(10);
   });
 
   it("les deux formulaires et la barre du bas sont les îlots existants (mêmes attributs)", () => {
@@ -130,7 +133,7 @@ describe("rendu du corps", () => {
       expect(i, i).toMatch(/height="1019"/);
       expect(i, i).toMatch(/alt="/);
     }
-    expect(imgs.filter((i) => /alt=""/.test(i))).toHaveLength(1);
+    expect(imgs.filter((i) => /alt=""/.test(i))).toHaveLength(0);
   });
 
   it("chaque lien interne est une page sur disque ou une redirection de next.config.ts", () => {
@@ -142,15 +145,14 @@ describe("rendu du corps", () => {
       expect(lienResolu(sansLocale), h).toBe(true);
     }
     const externes = hrefs.filter((h) => /^https?:/.test(h));
-    expect(externes).toEqual([
-      "https://www.insee.fr/fr/statistiques/9025878",
-      "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
-    ]);
+    expect(externes).toEqual(["https://www.insee.fr/fr/statistiques/9025878"]);
   });
 
-  it("un seul bouton d'appel, vers /fr/appel avec depuis", () => {
-    const appels = [...rendu().matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels).toEqual(["/fr/appel?depuis=guide-ia"]);
+  it("un seul bouton d'appel, vers /fr/appel nu ; l'emplacement part dans l'événement (H10)", () => {
+    const html = rendu();
+    const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
+    expect(appels).toEqual(["/fr/appel"]);
+    expect(html).toContain('plausible-event-name=Appel+clic plausible-event-depuis=guide-ia"');
   });
 
   it("la FAQ visible est exactement le FAQPage (6 questions, même texte)", () => {
@@ -164,9 +166,9 @@ describe("rendu du corps", () => {
     };
     const sansEspaces = (x: string) => x.replace(/\s+/g, "");
     expect(faq.mainEntity.map((q) => sansEspaces(q.name))).toEqual(visibles.map(sansEspaces));
-    const reponses = [
-      ...html.matchAll(/<p class="p27-rep" data-faq-a="[^"]*">([\s\S]*?)<\/p>/g),
-    ].map((m) => texteDe(m[1]!));
+    const reponses = [...html.matchAll(/<p data-faq-a="[^"]*">([\s\S]*?)<\/p>/g)].map((m) =>
+      texteDe(m[1]!),
+    );
     expect(reponses.map(sansEspaces)).toEqual(
       faq.mainEntity.map((q) => sansEspaces(q.acceptedAnswer.text)),
     );

@@ -1,0 +1,108 @@
+{
+  "id": "CV-36",
+  "requete_principale": "suivre ses meilleurs clients",
+  "titre_question": "Comment suivre ses meilleurs clients avec l'IA ?",
+  "meta_description": "Suivre ses meilleurs clients avec l'IA : marge, dernier échange et prochaine date de contact par client. Exemple sur données fictives et limites.",
+  "reponse_directe": "Suivre ses meilleurs clients avec l'IA, c'est les classer par marge, garder la date du dernier échange et voir quel contact est en retard. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous corrigez la liste et appelez vos clients.",
+  "definition": "Suivre ses meilleurs clients consiste à repérer ceux qui comptent le plus dans la marge, puis à garder avec chacun un contact régulier, même lorsqu'ils ne demandent rien.",
+  "intertitres": {
+    "gain": "Penser aussi au client qui se tait",
+    "demonstration": "Un client fidèle attend depuis novembre",
+    "situation": "Neuf ans de commandes, aucun appel",
+    "moyen": "Des ventes à la date de visite",
+    "conditions": "Ce qui fausse le classement",
+    "validation": "Qui décroche le téléphone ?",
+    "questions": "Vos questions sur les clients fidèles"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe les clients à partir de vos chiffres, calcule la prochaine date de contact et propose un sujet à aborder.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027. Marges 2026 HT : Ollier 18 000 €, Roux 12 000 €, Vidal 9 000 €.",
+      "Derniers échanges : Ollier 10 novembre 2026, Roux 15 janvier 2027, Vidal 18 décembre 2026.",
+      "Ollier n'a plus commandé d'emballages depuis septembre."
+    ],
+    "traitement": [
+      "Clients classés par marge ; prochain contact = dernier échange plus 90 jours, rythme choisi par vous.",
+      "Date dépassée : « En retard » ; sinon : « À venir ».",
+      "Un produit qui n'est plus commandé devient le sujet à aborder."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois clients clés suivis au 8 mars 2027",
+      "colonnes": ["Client", "Marge 2026 HT", "Dernier échange", "Prochain contact", "État"],
+      "lignes": [
+        ["Ollier", "18 000 €", "10 novembre 2026", "8 février 2027", "En retard"],
+        ["Roux", "12 000 €", "15 janvier 2027", "15 avril 2027", "À venir"],
+        ["Vidal", "9 000 €", "18 décembre 2026", "18 mars 2027", "À venir"]
+      ]
+    },
+    "lecture": "Ollier aurait dû être recontacté il y a 28 jours. Appelez ce client et abordez l'arrêt de ses commandes d'emballages, sans supposer qu'un concurrent les fournit désormais."
+  },
+  "prerequis": [
+    "Vos ventes et vos marges par client sur une année.",
+    "Une date et une courte note après chaque échange réel.",
+    "Une personne qui choisit le rythme des contacts par client."
+  ],
+  "limites": [
+    "Des marges mal calculées placent en tête des clients qui rapportent moins que vous le pensez.",
+    "Un échange non noté fait signaler comme oublié un client que vous avez vu la semaine précédente."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il un outil si l'on connaît déjà ses clients ?",
+      "reponse": "Un outil reste utile, car la mémoire ne dit pas toujours quels clients pèsent le plus dans la marge, ni depuis quand personne ne les a vus. Le classement sert à comparer vos impressions avec vos chiffres. Vous pouvez ensuite ajouter à la liste un client récent ou prometteur que les ventes passées sous-estiment."
+    },
+    {
+      "question": "Que dire à un client qui ne demande rien ?",
+      "reponse": "Un client qui ne demande rien peut être appelé pour faire le point sur l'année : ce qui fonctionne, ce qui le gêne, ce qui change chez lui. La fiche propose un sujet tiré de ses achats. Écoutez d'abord, puis notez ce qu'il vous apprend avant de proposer quoi que ce soit."
+    },
+    {
+      "question": "Comment choisir le rythme des visites par client ?",
+      "reponse": "Le rythme des visites se choisit client par client, selon son poids dans la marge, son activité et ses habitudes. Certains attendent un point chaque trimestre, d'autres une visite par an et un appel. Demandez-leur ce qui leur convient, puis ajustez le délai dans le suivi."
+    },
+    {
+      "question": "Combien de clients clés suivre de près ?",
+      "reponse": "Le nombre de clients clés à suivre de près dépend du temps que vous pouvez réellement leur consacrer. Une courte liste appelée vaut mieux qu'une longue liste ignorée. Commencez par les cinq ou dix premiers du classement, puis élargissez si les rappels sont traités. Retirez un client quand son activité change nettement."
+    },
+    {
+      "question": "Une baisse d'achats annonce-t-elle un départ ?",
+      "reponse": "Une baisse d'achats n'annonce pas forcément un départ : stock encore plein, saison, changement de produit ou budget reporté peuvent l'expliquer. Le signalement indique un sujet à aborder, rien de plus. Posez la question simplement lors de l'échange et notez la réponse sur la fiche du client."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois clients fictifs et leur prochain contact ; Ollier, en retard, est mis en couleur.",
+    "legende": "Données fictives : un client important attend un appel.",
+    "lignes": [
+      ["Ollier", "En retard"],
+      ["Roux", "15 avril"],
+      ["Vidal", "18 mars"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos clients les plus importants suivis avec une date de contact",
+    "resume_court": "Vos clients clés sont classés selon leur marge, avec le dernier échange, la prochaine date de contact et un sujet à aborder.",
+    "ce_que_ca_change": "Un client discret reste sous vos yeux au même titre qu'un client pressant. Vous préparez l'appel ou la visite avec ses achats récents et un sujet précis à aborder ensemble.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un client commande chez vous depuis neuf ans sans jamais rien réclamer, alors personne ne l'appelle. Vos journées vont à celui qui se plaint. Un matin, cet acheteur discret annonce qu'il travaille désormais avec une autre entreprise venue le voir.",
+    "moyen": "Vos ventes et vos marges servent à établir une première liste, que vous corrigez. Pour chaque client, une fiche garde le dernier échange et les achats. Le délai que vous choisissez fixe la prochaine date de contact.",
+    "etapes": [
+      "La liste part des ventes et marges",
+      "Vous corrigez la liste et choisissez le rythme",
+      "L'équipe note chaque échange réel",
+      "Vous appelez ou rendez visite"
+    ],
+    "validation_humaine": "Vous corrigez la liste, puis vous appelez ou rendez visite vous-même.",
+    "formation_associee": "Votre équipe apprend à mener un point annuel avec un client."
+  },
+  "a_verifier_droit": null
+}

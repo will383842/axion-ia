@@ -1,0 +1,29 @@
+name: Google · contrôle à blanc du compte de service (lecture seule)
+# P-gsc-10. Bouton manuel : dit si le compte de service Google voit la propriété Search Console, AVANT
+# d'allumer `SEO_GOOGLE_COMPTE_SERVICE_ENABLED`. Lit le secret GitHub GSC_SA_JSON et la variable
+# GSC_PROPERTY_URL ; n'écrit rien (ni chez Google, ni en production). Dépôt PUBLIC : le journal dit OUI
+# ou NON et la cause, jamais la clé ni l'adresse du compte. Aucun paquet installé : Node seul.
+# Suite : docs/runbooks/R37-pilotage-seo-interrupteurs.md, « Compte de service Google ».
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Le compte voit-il la propriété ?
+        env:
+          GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
+          GSC_PROPERTY_URL: ${{ vars.GSC_PROPERTY_URL }}
+        run: node scripts/seo/controle-compte-service.mjs

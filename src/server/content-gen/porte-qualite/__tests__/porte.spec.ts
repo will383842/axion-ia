@@ -108,9 +108,9 @@ describe("API publique", () => {
   it("evaluerPorte n'accepte aucune option : toujours B01 à B16 exigés ; les six jamais écrits sont consignés sans bloquer", () => {
     expect(evaluerBrut.length).toBe(2);
     expect(evaluerBrut(contenuValide(), contexteValide()).verdict).toBe("publiable");
-    expect(evaluerBrut(contenuValide({ titre: "IA à Grenoble" }), contexteValide()).verdict).toBe(
-      "bloque",
-    );
+    expect(
+      evaluerBrut(contenuValide({ titre: "IA certifiée Qualiopi" }), contexteValide()).verdict,
+    ).toBe("bloque");
   });
   it("même avec un registre vide, les attendus par défaut ne sont pas vides", () => {
     const v = evaluerPorteAvec(contenuValide(), contexteValide(), { registre: [] });
@@ -137,8 +137,10 @@ describe("décision", () => {
     expect(v.verdict).toBe("publiable");
     expect(v.nonBranchesToleres?.find((m) => m.id === "B02")?.raison).toMatch(/pas encore branché/);
   });
-  it("un bloquant dur (Grenoble) donne bloque", () => {
-    const v = evaluerPorte(contenuValide({ titre: "IA à Grenoble" }), contexteValide());
+  it("un bloquant dur (Qualiopi) donne bloque ; Grenoble ne bloque plus", () => {
+    const ok = evaluerPorte(contenuValide({ titre: "IA à Grenoble" }), contexteValide());
+    expect(ok.motifs.find((m) => m.id === "B01")).toBeUndefined();
+    const v = evaluerPorte(contenuValide({ titre: "IA certifiée Qualiopi" }), contexteValide());
     expect(v.verdict).toBe("bloque");
     expect(v.motifs.find((m) => m.id === "B01")?.classe).toBe("dur");
   });
@@ -269,7 +271,6 @@ describe("non-régression de la doctrine", () => {
     expect(v.criteres.every((c) => c.statut === "ok")).toBe(true);
   });
   it.each([
-    ["Grenoble", "<p>Nous sommes à Grenoble.</p>"],
     ["Qualiopi", "<p>Organisme certifié Qualiopi.</p>"],
     ["CPF", "<p>Finançable par le CPF.</p>"],
   ])("%s reste interdit", (_n, p) => {

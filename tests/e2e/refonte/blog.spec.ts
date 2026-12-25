@@ -1,18 +1,28 @@
 import { test, expect } from "@playwright/test";
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  liensDuMain,
+  pageAllumee,
+  pageStable,
+  robotsAttendu,
+  exigerForme,
+} from "./outils";
 
 /**
  * Famille Blog (v2027), en aperçu admin (projet chromium).
- * Aperçu éteint : aucune trace de la refonte. Aperçu allumé : H1, noindex, 0 erreur console, axe sans erreur grave,
+ * Aperçu éteint : aucune trace de la refonte. Aperçu allumé : H1, robots, 0 erreur console, axe sans erreur grave,
  * liens de <main> en 200, texte ≥ 16 px, cibles ≥ 44 px, rien qui déborde ni image déformée, aux largeurs 390, 768 et 1440.
  * Les facettes (secteur, taille, besoin) répondent 404 tant que les articles de fichier sont vides : non testées en navigateur.
  * L'article testé est le premier de la page 1 du hub (la base d'essai en fournit au moins un, sinon le test s'ignore).
  */
 const PAGES = [
-  { chemin: "/fr/blog", h1: "Le blog de l’IA en entreprise" },
+  { chemin: "/fr/blog", cle: "blog", h1: "Le blog de l’IA en entreprise" },
   {
     chemin: "/fr/blog/categorie/blog-implementations-ia",
-    h1: "Mettre l’IA en pratique : les articles",
+    cle: "blog-rubrique",
+    h1: "Gagner du temps et de la marge avec l’IA",
   },
 ] as const;
 const LARGEURS = [390, 768, 1440] as const;
@@ -24,41 +34,20 @@ async function verifier(page: import("@playwright/test").Page, largeur: number) 
   return erreurs;
 }
 
-async function controlesCommuns(page: import("@playwright/test").Page, largeur: number) {
+async function controlesCommuns(
+  page: import("@playwright/test").Page,
+  largeur: number,
+  cle: string,
+) {
   await expect(page.locator("[data-refonte='2027']")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator("meta[name='robots']")).toHaveAttribute("content", /noindex/);
-
-  const debord = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  await expect(page.locator("meta[name='robots']")).toHaveAttribute(
+    "content",
+    robotsAttendu(cle, { dependDesDonnees: cle !== "blog" }),
   );
-  expect(debord).toBeLessThanOrEqual(0);
 
-  // Texte ≥ 16 px (hors icônes).
-  const petits = await page.evaluate(() =>
-    [...document.querySelectorAll(".p27 *")]
-      .filter((el) =>
-        [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? "").trim()),
-      )
-      .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 15.99)
-      .map((el) => el.tagName + "." + el.className)
-      .slice(0, 5),
-  );
-  expect(petits).toEqual([]);
-
-  // Images : affichées à leur proportion (jamais déformées).
-  const deformees = await page.evaluate(() =>
-    [...document.querySelectorAll(".p27 img")]
-      .filter((i) => {
-        const im = i as HTMLImageElement;
-        const b = im.getBoundingClientRect();
-        if (!im.complete || !im.naturalWidth || b.width === 0) return false;
-        return Math.abs(b.width / b.height - im.naturalWidth / im.naturalHeight) > 0.12;
-      })
-      .map((i) => (i as HTMLImageElement).src)
-      .slice(0, 5),
-  );
-  expect(deformees).toEqual([]);
+  // Encarts partenaires (C51) : tailles de la dérogation de Will du 20/12 (en-tête de partenaires.css), hors contrôle de taille seulement.
+  await exigerForme(page, { exclureTaille: ".pa-encart, .pa-fin, .sy-enc, .pa-barre" });
 
   if (largeur === 390) {
     const basses = await page.evaluate(() =>
@@ -77,12 +66,27 @@ async function controlesCommuns(page: import("@playwright/test").Page, largeur: 
 
 test.describe("aperçu éteint", () => {
   for (const p of PAGES) {
-    test(`${p.chemin} : ancienne version, aucun marqueur 2027`, async ({ page }) => {
-      await page.goto(p.chemin);
-      const html = await page.content();
-      expect(html).not.toContain('data-refonte="2027"');
-      expect(html).not.toContain("/refonte/pages/blog.css");
-    });
+    test(
+      pageAllumee(p.cle)
+        ? `${p.chemin} : le public reçoit la nouvelle page : marqueur, feuille, index,follow`
+        : `${p.chemin} : ancienne version, aucun marqueur 2027`,
+      async ({ page }) => {
+        await page.goto(p.chemin);
+        const html = await page.content();
+        if (pageAllumee(p.cle)) {
+          expect(html).toContain('data-refonte="2027"');
+          expect(html).toContain(`data-page="${p.cle}"`);
+          expect(html).toContain("/refonte/pages/blog.css");
+          await expect(page.locator("meta[name='robots']")).toHaveAttribute(
+            "content",
+            robotsAttendu(p.cle, { dependDesDonnees: p.cle !== "blog" }),
+          );
+        } else {
+          expect(html).not.toContain('data-refonte="2027"');
+          expect(html).not.toContain("/refonte/pages/blog.css");
+        }
+      },
+    );
   }
 });
 
@@ -101,7 +105,8 @@ test.describe("aperçu allumé", () => {
         const r = await page.goto(p.chemin);
         expect(r?.ok()).toBe(true);
         await expect(page.locator("h1")).toHaveText(p.h1);
-        await controlesCommuns(page, largeur);
+        await pageStable(page, "blog.css");
+        await controlesCommuns(page, largeur, p.cle);
         expect(erreurs).toEqual([]);
       });
     }
@@ -128,7 +133,8 @@ test.describe("aperçu allumé", () => {
       const r = await page.goto(href);
       expect(r?.ok()).toBe(true);
       await expect(page.locator("[data-page='blog-article']")).toHaveCount(1);
-      await controlesCommuns(page, largeur);
+      await pageStable(page, "blog.css");
+      await controlesCommuns(page, largeur, "blog-article");
       expect(erreurs).toEqual([]);
     });
   }

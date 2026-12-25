@@ -7,9 +7,9 @@ import { join } from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-const m = vi.hoisted(() => ({ findFirst: vi.fn() }));
+const m = vi.hoisted(() => ({ findFirst: vi.fn(), findMany: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { teamMember: { findFirst: m.findFirst }, siteSetting: { findMany: async () => [] } },
+  prisma: { teamMember: { findFirst: m.findFirst }, siteSetting: { findMany: m.findMany } },
 }));
 
 const racine = mkdtempSync(join(tmpdir(), "equipe-photo-route-"));
@@ -20,8 +20,27 @@ writeFileSync(join(racine, `${J}-p1024.avif`), "octets-avif");
 writeFileSync(join(racine, `${J}-p1024-l.webp`), "octets-avec-logo");
 
 import { GET } from "./route";
+import { viderCacheInterrupteursEquipe } from "@/server/equipe/interrupteurs";
 
+// Interrupteur `equipe.logo_photo` ÉTEINT par défaut : l'adresse servie est celle d'avant (sans `l2`).
 const NOM = "camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024";
+const NOM_L2 = "camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-1024";
+const NOM_ANCIEN = NOM;
+const allumer = (actif: boolean) => {
+  viderCacheInterrupteursEquipe();
+  m.findMany.mockResolvedValue(
+    actif
+      ? [
+          {
+            key: "equipe.logo_photo",
+            value: { actif: true, depuis: "2026-12-07T10:00:00.000Z" },
+            updatedAt: null,
+            updatedByAdminId: null,
+          },
+        ]
+      : [],
+  );
+};
 const appel = (fichier: string) =>
   GET(new Request("http://x"), { params: Promise.resolve({ fichier }) });
 
@@ -46,6 +65,7 @@ const ancienSlugUniquement = () =>
 
 beforeEach(() => {
   m.findFirst.mockReset();
+  allumer(false);
   delete process.env["DATABASE_URL"];
 });
 afterAll(() => rmSync(racine, { recursive: true, force: true }));
@@ -161,7 +181,7 @@ describe("GET /equipe/photo/[fichier]", () => {
 describe("ancienne adresse après un changement de ville", () => {
   const ancien = "camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024.webp";
 
-  it("même version, même mot : 301 vers la nouvelle adresse", async () => {
+  it("même version, même mot : 301 vers la nouvelle adresse (éteint : sans `l2`)", async () => {
     ancienSlugUniquement();
     const r = await appel(ancien);
     expect(r.status).toBe(301);
@@ -197,5 +217,134 @@ describe("ancienne adresse après un changement de ville", () => {
       q.where.previousSlugs ? { ...ok, slug: "camille-nantes", photoValideeAt: null } : null,
     );
     expect((await appel(ancien)).status).toBe(404);
+  });
+});
+
+describe("ancien nom de ville, interrupteur allumé : la cible porte `l2`", () => {
+  it("301 vers l'adresse `l2` de la nouvelle ville", async () => {
+    allumer(true);
+    ancienSlugUniquement();
+    const r = await appel("camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024.webp");
+    expect(r.status).toBe(301);
+    expect(r.headers.get("location")).toBe(
+      "/equipe/photo/camille-nantes-collaboratrice-axion-ia-1a2b3c4d-l2-1024.webp",
+    );
+  });
+});
+
+describe("interrupteur ALLUMÉ : l'ancienne adresse (sans `l2`) redirige en 301 vers `l2`", () => {
+  beforeEach(() => allumer(true));
+
+  it("fiche publiée : 301 vers la nouvelle adresse, mêmes largeur et format", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    for (const [l, f] of [
+      [1024, "webp"],
+      [640, "avif"],
+    ] as const) {
+      const r = await appel(`${NOM_ANCIEN.replace("1024", String(l))}.${f}`);
+      expect(r.status).toBe(301);
+      expect(r.headers.get("location")).toBe(
+        `/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-${l}.${f}`,
+      );
+    }
+  });
+
+  it("vignette carrée 256 : jamais de logo, l'adresse `l2` redirige en 301 vers l'adresse sans logo", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    const r = await appel(`${NOM_L2.replace("1024", "256")}.webp`);
+    expect(r.status).toBe(301);
+    expect(r.headers.get("location")).toBe(
+      "/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-256.webp",
+    );
+    // La cible ne redirige pas : elle répond (304 sur son ETag « sans logo »), jamais par une redirection.
+    const suite = await GET(
+      new Request("http://x", { headers: { "if-none-match": '"1a2b3c4d-256-webp-n"' } }),
+      { params: Promise.resolve({ fichier: `${NOM_ANCIEN.replace("1024", "256")}.webp` }) },
+    );
+    expect(suite.status).toBe(304);
+  });
+
+  it("la cible est servie (200) et ne redirige pas : aucune boucle", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    const r = await appel(`${NOM_ANCIEN}.webp`);
+    const cible = (r.headers.get("location") ?? "").replace("/equipe/photo/", "");
+    expect(cible).toContain("-l2-");
+    const suite = await appel(cible);
+    expect(suite.status).toBe(200);
+    expect(suite.headers.get("location")).toBeNull();
+  });
+
+  it("l'adresse `l2` est servie en 200", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    expect((await appel(`${NOM_L2}.webp`)).status).toBe(200);
+  });
+
+  it("fiche non publiée ou inconnue : 404, ancienne comme nouvelle adresse", async () => {
+    for (const nom of [NOM_ANCIEN, NOM_L2]) {
+      m.findFirst.mockResolvedValue(null);
+      expect((await appel(`${nom}.webp`)).status).toBe(404);
+      m.findFirst.mockResolvedValue({ ...ok, photoValideeAt: null });
+      expect((await appel(`${nom}.webp`)).status).toBe(404);
+    }
+  });
+
+  it("version fausse : 404, pas de redirection", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    expect((await appel(`${NOM_ANCIEN.replace("1a2b3c4d", "ffffffff")}.webp`)).status).toBe(404);
+  });
+});
+
+describe("interrupteur ÉTEINT : comportement d'avant, l'adresse `l2` redirige en 302", () => {
+  beforeEach(() => allumer(false));
+
+  it("l'ancienne adresse est servie comme avant (200, octets sans logo, ETag `n`)", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    const r = await appel(`${NOM_ANCIEN}.webp`);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("location")).toBeNull();
+    expect(r.headers.get("etag")).toBe('"1a2b3c4d-1024-webp-n"');
+    expect(Buffer.from(await r.arrayBuffer()).toString()).toBe("octets-webp");
+  });
+
+  it("une adresse `l2` : 302 vers l'ancienne (sauf la vignette 256 : 301, sans logo), mêmes largeur et format", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    for (const [l, f] of [
+      [1024, "webp"],
+      [640, "avif"],
+      [256, "webp"],
+    ] as const) {
+      const r = await appel(`${NOM_L2.replace("1024", String(l))}.${f}`);
+      expect(r.status).toBe(l === 256 ? 301 : 302);
+      expect(r.headers.get("location")).toBe(
+        `/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-${l}.${f}`,
+      );
+    }
+  });
+
+  it("la cible de la redirection est servie (200) et ne redirige pas : aucune boucle", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    const r = await appel(`${NOM_L2}.webp`);
+    const cible = (r.headers.get("location") ?? "").replace("/equipe/photo/", "");
+    expect(cible).not.toContain("-l2-");
+    const suite = await appel(cible);
+    expect(suite.status).toBe(200);
+    expect(suite.headers.get("location")).toBeNull();
+  });
+
+  it("fiche non publiée ou inconnue : 404 (pas de 302 vers une photo retirée)", async () => {
+    m.findFirst.mockResolvedValue(null);
+    expect((await appel(`${NOM_L2}.webp`)).status).toBe(404);
+    m.findFirst.mockResolvedValue({ ...ok, photoValideeAt: null });
+    expect((await appel(`${NOM_L2}.webp`)).status).toBe(404);
+    m.findFirst.mockResolvedValue({ ...ok, status: "retire" });
+    expect((await appel(`${NOM_L2}.webp`)).status).toBe(404);
+  });
+
+  it("réglages en panne : traité comme éteint (302 puis 200)", async () => {
+    viderCacheInterrupteursEquipe();
+    m.findMany.mockRejectedValue(new Error("P1001"));
+    m.findFirst.mockResolvedValue(ok);
+    expect((await appel(`${NOM_L2}.webp`)).status).toBe(302);
+    expect((await appel(`${NOM_ANCIEN}.webp`)).status).toBe(200);
   });
 });

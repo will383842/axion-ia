@@ -16,7 +16,9 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { FullConfig } from "@playwright/test";
+import { chromium, type FullConfig } from "@playwright/test";
+
+import { baseSemeeAttendue, loginAsAdmin } from "./fixtures/admin-auth";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const BUDGET_TOTAL_MS = 240_000;
@@ -69,6 +71,29 @@ function routesQuiCommencentPar(prefixes: string[]): string[] {
   }
 }
 
+/**
+ * UNE connexion par compte d'administration, ici, avant les workers : la 2FA est active sur les
+ * comptes de test et un code TOTP ne se rejoue pas. `loginAsAdmin` publie la session partagée,
+ * que les workers rejouent ensuite. Conditionnel : base semée par le pipeline (CI) seulement.
+ * Un échec est journalisé, jamais fatal : les tests retombent sur la connexion par le formulaire.
+ */
+async function connecterLesAdministrateurs(base: string, fin: number): Promise<void> {
+  if (!baseSemeeAttendue() || Date.now() >= fin) return;
+  const navigateur = await chromium.launch();
+  try {
+    const contexte = await navigateur.newContext({ baseURL: base });
+    const page = await contexte.newPage();
+    await loginAsAdmin(page);
+    console.log("[chauffe-serveur] session administrateur partagée posée.");
+  } catch (erreur) {
+    console.log(
+      `[chauffe-serveur] connexion administrateur ignorée : ${erreur instanceof Error ? erreur.message.split("\n")[0] : String(erreur)}`,
+    );
+  } finally {
+    await navigateur.close().catch(() => undefined);
+  }
+}
+
 export default async function chauffeServeur(config: FullConfig): Promise<void> {
   const debut = Date.now();
   const fin = debut + BUDGET_TOTAL_MS;
@@ -78,6 +103,7 @@ export default async function chauffeServeur(config: FullConfig): Promise<void> 
       console.log("[chauffe-serveur] le serveur ne répond pas : préchauffage abandonné.");
       return;
     }
+    await connecterLesAdministrateurs(base, fin);
     const urls = new Set<string>(PAGES_DE_BASE);
     for (const r of routesQuiCommencentPar(["/fr/formations", "/fr/catalogue", "/fr/audit"]))
       urls.add(r);

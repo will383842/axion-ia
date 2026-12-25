@@ -11,8 +11,10 @@
  * X-Frame-Options: SAMEORIGIN pour autoriser l'iframe depuis admin.
  */
 
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
 import { verifyPreviewToken } from "@/server/content-gen/shared/preview-token";
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
 
@@ -48,12 +50,16 @@ export async function GET(
     return new Response("job_output_not_found", { status: 404 });
   }
   const output = job.outputJsonRaw as Record<string, unknown>;
-  const title = typeof output.title === "string" ? output.title : "Sans titre";
-  const metaDescription = typeof output.metaDescription === "string" ? output.metaDescription : "";
-  const bodyHtmlRaw = typeof output.bodyHtml === "string" ? output.bodyHtml : "";
+  // Même chaîne que la page publique : sans elle l'aperçu montre le jeton brut {{price:…}}.
+  const avecPrix = (x: string): string => collapsePriceProseDuplicates(resolvePriceTokens(x, "fr"));
+  const title = avecPrix(typeof output.title === "string" ? output.title : "Sans titre");
+  const metaDescription = avecPrix(
+    typeof output.metaDescription === "string" ? output.metaDescription : "",
+  );
+  const bodyHtmlRaw = avecPrix(typeof output.bodyHtml === "string" ? output.bodyHtml : "");
   // Sanitize côté serveur AVANT rendu (même pipeline que publish — anti XSS
   // si un futur change introduit un HTML non-purgé).
-  const bodyHtml = sanitizeContentGenHtml(bodyHtmlRaw);
+  const bodyHtml = sansDocumentsInternes(sanitizeContentGenHtml(bodyHtmlRaw));
 
   const html = `<!doctype html>
 <html lang="fr">

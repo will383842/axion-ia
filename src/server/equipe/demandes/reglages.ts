@@ -1,7 +1,7 @@
 /**
  * Réglage « information sur les demandes » d'une page de collaborateur (fiche E11).
  *
- * Pause = la page reste en ligne, les demandes arrivent à Axion-IA.com seule, aucune coordonnée
+ * Pause = la page renvoie vers Axion-IA.com (307), les demandes arrivent à Axion-IA.com seule, aucune coordonnée
  * n'est transmise au collaborateur. Aucune ligne = « active ». Le motif est une liste fermée.
  * Aucune notification au collaborateur : la pause n'est ni un avertissement ni une sanction.
  */

@@ -10,9 +10,9 @@ import type { VilleCopy } from "./types";
 
 export const EYSINES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME d'Eysines (24 825 habitants, Gironde) dans l'adoption concrète de l'IA. Surnommée historiquement « le potager de Bordeaux » et toujours marquée par le maraîchage (pomme de terre, citrouille, une vingtaine d'exploitations), la commune combine aujourd'hui agriculture spécialisée, commerces, artisanat et services à 8 km au nord-ouest de Bordeaux. Nous intervenons sur site, en code custom, pour automatiser devis, suivi commandes, planification et reporting. L'approche couvre aussi les ETI implantées dans Bordeaux Métropole.",
+    "Axion-IA.com accompagne les TPE et PME d'Eysines (24 825 habitants, Gironde) dans l'adoption concrète de l'IA. Surnommée historiquement « le potager de Bordeaux » et toujours marquée par le maraîchage (pomme de terre, citrouille, une vingtaine d'exploitations), la commune combine aujourd'hui agriculture spécialisée, commerces, artisanat et services à 8 km au nord-ouest de Bordeaux. Nous intervenons sur site, en code custom, pour automatiser devis, suivi commandes, planification et reporting.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME d'Eysines (24 825 habitants, Gironde) dans l'adoption concrète de l'IA. Surnommée historiquement « le potager de Bordeaux » et toujours marquée par le maraîchage (pomme de terre, citrouille, une vingtaine d'exploitations), la commune combine aujourd'hui agriculture spécialisée, commerces, artisanat et services à 8 km au nord-ouest de Bordeaux. Nous intervenons sur site, en code custom, pour automatiser devis, suivi commandes, planification et reporting. L'approche couvre aussi les ETI implantées dans Bordeaux Métropole.",
+    "Axion-IA.com accompagne les TPE et PME d'Eysines (24 825 habitants, Gironde) dans l'adoption concrète de l'IA. Surnommée historiquement « le potager de Bordeaux » et toujours marquée par le maraîchage (pomme de terre, citrouille, une vingtaine d'exploitations), la commune combine aujourd'hui agriculture spécialisée, commerces, artisanat et services à 8 km au nord-ouest de Bordeaux. Nous intervenons sur site, en code custom, pour automatiser devis, suivi commandes, planification et reporting.",
   directAnswerFr:
     "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Eysines (Gironde, Bordeaux Métropole) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (suivi récoltes maraîchères, devis artisans, planning équipes terrain) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
   directAnswerEn:
@@ -36,8 +36,8 @@ export const EYSINES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4 h à Eysines dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté maraîchage, artisanat ou commerce, livré sous 5 jours ouvrés.",
-      en: "Audit sur place 4 h à Eysines dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté maraîchage, artisanat ou commerce, livré sous 5 jours ouvrés.",
+      fr: "Audit sur place 4 h à Eysines dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté maraîchage, artisanat ou commerce.",
+      en: "Audit sur place 4 h à Eysines dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté maraîchage, artisanat ou commerce.",
     },
     interventions: {
       fr: "Formation 4 h dès {{price:intervention-4h|flat}} à Eysines pour automatiser devis, suivi clients et planning équipes — code custom, pas de no-code.",
@@ -236,7 +236,7 @@ export const EYSINES_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient à Eysines ?",
-      a: `Pour les TPE, PME et ETI d'Eysines, l'Audit sur place est planifié sous 5 jours ouvrés. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
+      a: `Pour les TPE et PME d'Eysines, l'Audit sur place est planifié sous 5 jours ouvrés. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
     },
     {
       q: "Intervenez-vous à Bordeaux, Le Bouscat et Mérignac ?",

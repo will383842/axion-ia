@@ -14,11 +14,7 @@
 
 import type { ReactElement } from "react";
 
-import {
-  DELAI_RAPPORT_JOURS_OUVRES,
-  REGLE_REMBOURSEMENT,
-  SEUIL_REMBOURSEMENT_EUR,
-} from "@/content/journee-ia-commun";
+import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
 import { formatAmount } from "@/content/pricing";
 
 const SEUIL_REMBOURSEMENT = formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr");
@@ -112,10 +108,10 @@ export function TrameEchangeApporteur({
             remboursons la journée au client (demande écrite sous{" "}
             {REGLE_REMBOURSEMENT.delaiDemandeJours} jours). Seule condition : la présence du
             décideur et des personnes prévues pendant l&apos;audit. Le total écrit des gains lui est
-            remis à la fin de la journée, le rapport complet sous {DELAI_RAPPORT_JOURS_OUVRES} jours
-            ouvrés. Ce texte est pour vous : en appel, ne présentez pas et ne commentez pas le
-            remboursement (votre contrat le prévoit). Dites seulement : « le remboursement est écrit
-            sur la page de la Journée IA, et Williams le détaille au rendez-vous ».
+            remis à la fin de la journée, votre rapport chiffré lui est remis ensuite. Ce texte est
+            pour vous : en appel, ne présentez pas et ne commentez pas le remboursement (votre
+            contrat le prévoit). Dites seulement : « le remboursement est écrit sur la page de la
+            Journée IA, et Williams le détaille au rendez-vous ».
           </li>
         </ul>
       </div>
@@ -194,8 +190,8 @@ export function TrameEchangeApporteur({
           <p className="dire">
             « La porte d&apos;entrée, c&apos;est la Journée IA : une journée dans l&apos;entreprise.
             Le matin, on regarde où l&apos;entreprise perd du temps et de l&apos;argent.
-            L&apos;après-midi, on forme l&apos;équipe. Sous 10 jours ouvrés, le dirigeant reçoit un
-            rapport qui dit quoi lancer, quoi tester, quoi écarter, avec les gains chiffrés. »
+            L&apos;après-midi, on forme l&apos;équipe. Ensuite, le dirigeant reçoit un rapport qui
+            dit quoi lancer, quoi tester, quoi écarter, avec les gains chiffrés. »
           </p>
           <table>
             <tbody>
@@ -214,8 +210,8 @@ export function TrameEchangeApporteur({
                   <b>Pour qui</b>
                 </td>
                 <td>
-                  Toute entreprise de 2 à 250 salariés, tout secteur, partout en France (outre-mer
-                  compris). La formation de l&apos;après-midi : 15 personnes au plus.
+                  Les TPE et les PME, les associations, les collectivités, tout secteur, partout en
+                  France. La formation de l&apos;après-midi : 15 personnes au plus.
                 </td>
               </tr>
               <tr>
@@ -231,7 +227,7 @@ export function TrameEchangeApporteur({
                   <b>L&apos;après-midi</b>
                 </td>
                 <td>
-                  Formation de l&apos;équipe sur ses vrais cas. Attestations remises aux
+                  Formation de l&apos;équipe sur ses propres cas. Attestations remises aux
                   participants.
                 </td>
               </tr>
@@ -240,8 +236,8 @@ export function TrameEchangeApporteur({
                   <b>Après</b>
                 </td>
                 <td>
-                  Total écrit des gains remis à la fin de la journée ; rapport complet sous 10 jours
-                  ouvrés : priorités et gains chiffrés sur un an.
+                  Total écrit des gains remis à la fin de la journée ; votre rapport chiffré ensuite
+                  : priorités et gains chiffrés sur un an.
                 </td>
               </tr>
               <tr>

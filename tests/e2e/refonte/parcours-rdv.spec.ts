@@ -1,6 +1,15 @@
 import { test, expect, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+  pageAllumee,
+  robotsAttendu,
+  exigerForme,
+} from "./outils";
 
 /**
  * Parcours de rendez-vous v2027 (écran 1 et porte 2) : aperçu admin (cookie d'aperçu, projet `chromium` seulement :
@@ -18,41 +27,25 @@ const LARGEURS = [
   { l: 1440, h: 900 },
 ] as const;
 
+// Écran 1 : indexable une fois la clé « appel » allumée. Porte 2 : `noindex,follow` dans ses métadonnées v2027 elles-mêmes
+// (`meta-2027.ts`), donc `noindex` aussi page allumée.
 const PAGES = [
-  { chemin: "/fr/appel", h1: "Réserver un appel" },
-  { chemin: "/fr/appel/demande-diagnostic", h1: "Décrivez d’abord votre besoin" },
+  { chemin: "/fr/appel", h1: "Réserver un appel", robots: robotsAttendu("appel") },
+  {
+    chemin: "/fr/appel/demande-diagnostic",
+    h1: "Décrivez d’abord votre besoin",
+    robots: /noindex/,
+  },
 ] as const;
 
-async function controles(page: Page) {
-  const deborde = await page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-  );
-  expect(deborde).toBe(false);
+const APPEL_ALLUME = pageAllumee("appel");
 
-  const petits = await page.evaluate(() => {
-    const trop: string[] = [];
-    for (const el of document.querySelectorAll<HTMLElement>(
-      ".p27 :is(p,li,a,span,b,strong,summary,small,label,legend,button)",
-    )) {
-      if (!el.offsetParent) continue;
-      const aTexte = [...el.childNodes].some(
-        (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
-      );
-      if (!aTexte) continue;
-      const px = parseFloat(getComputedStyle(el).fontSize);
-      if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
-    }
-    return trop.slice(0, 5);
-  });
-  expect(petits).toEqual([]);
+async function controles(page: Page) {
+  await exigerForme(page);
 
   // Cibles tactiles : chaque lien et bouton visible du corps fait au moins 44 px de haut.
   const basses = await page.evaluate(() =>
-    [
-      ...document.querySelectorAll<HTMLElement>(
-        ".p27 :is(a.rd-porte,a.rd-creneau,a.rd-bouton,button,summary)",
-      ),
-    ]
+    [...document.querySelectorAll<HTMLElement>(".p27 :is(a.porte,a.hre,a.bouton,button,summary)")]
       .filter((e) => e.offsetParent)
       .filter((e) => e.getBoundingClientRect().height < 44)
       .map((e) => `${e.tagName}.${e.className}`)
@@ -62,27 +55,68 @@ async function controles(page: Page) {
 }
 
 test.describe("Parcours de rendez-vous v2027, aperçu éteint", () => {
-  test("/fr/appel : le public reçoit l'ancienne page", async ({ page }) => {
-    const r = await page.goto("/fr/appel");
-    expect(r?.ok()).toBe(true);
-    const html = await page.content();
-    expect(html).not.toContain('data-refonte="2027"');
-    expect(html).not.toContain("/refonte/pages/appel.css");
-    expect(html).not.toContain("/refonte/socle-2027.css");
-  });
+  test(
+    APPEL_ALLUME
+      ? "/fr/appel : le public reçoit la nouvelle page : marqueur, feuille, index,follow"
+      : "/fr/appel : le public reçoit l'ancienne page",
+    async ({ page }) => {
+      const r = await page.goto("/fr/appel");
+      expect(r?.ok()).toBe(true);
+      const html = await page.content();
+      if (APPEL_ALLUME) {
+        expect(html).toContain('data-refonte="2027"');
+        expect(html).toContain('data-page="appel"');
+        expect(html).toContain("/refonte/pages/appel.css");
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          robotsAttendu("appel"),
+        );
+      } else {
+        expect(html).not.toContain('data-refonte="2027"');
+        expect(html).not.toContain("/refonte/pages/appel.css");
+        // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+        expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+        expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
+      }
+    },
+  );
 
-  test("/fr/appel/demande-diagnostic : 404 tant que la nouvelle version n'est pas rendue", async ({
-    page,
-  }) => {
-    const r = await page.goto("/fr/appel/demande-diagnostic");
-    expect(r?.status()).toBe(404);
-  });
+  test(
+    APPEL_ALLUME
+      ? "/fr/appel/demande-diagnostic : le public reçoit la porte 2 (200, marqueur, feuille, noindex,follow)"
+      : "/fr/appel/demande-diagnostic : 404 tant que la nouvelle version n'est pas rendue",
+    async ({ page }) => {
+      const r = await page.goto("/fr/appel/demande-diagnostic");
+      if (APPEL_ALLUME) {
+        expect(r?.status()).toBe(200);
+        const html = await page.content();
+        expect(html).toContain('data-refonte="2027"');
+        expect(html).toContain('data-page="appel"');
+        expect(html).toContain("/refonte/pages/appel.css");
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      } else {
+        expect(r?.status()).toBe(404);
+      }
+    },
+  );
 
-  test("/fr/appel?rdv=demande-diagnostic reste l'ancienne page", async ({ page }) => {
-    const r = await page.goto("/fr/appel?rdv=demande-diagnostic");
-    expect(r?.ok()).toBe(true);
-    expect(await page.content()).not.toContain('data-refonte="2027"');
-  });
+  test(
+    APPEL_ALLUME
+      ? "/fr/appel?rdv=demande-diagnostic : le public reçoit la porte 2 de la nouvelle page"
+      : "/fr/appel?rdv=demande-diagnostic reste l'ancienne page",
+    async ({ page }) => {
+      const r = await page.goto("/fr/appel?rdv=demande-diagnostic");
+      expect(r?.ok()).toBe(true);
+      const html = await page.content();
+      if (APPEL_ALLUME) {
+        expect(html).toContain('data-refonte="2027"');
+        expect(html).toContain('data-page="appel"');
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      } else {
+        expect(html).not.toContain('data-refonte="2027"');
+      }
+    },
+  );
 });
 
 test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
@@ -90,7 +124,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
 
   for (const p of PAGES) {
     for (const { l, h } of LARGEURS) {
-      test(`${p.chemin} à ${l} px : H1, noindex, 0 erreur console, pas de débordement, texte ≥ 16 px, cibles ≥ 44 px`, async ({
+      test(`${p.chemin} à ${l} px : H1, robots, 0 erreur console, pas de débordement, texte ≥ 16 px, cibles ≥ 44 px`, async ({
         page,
       }) => {
         const erreurs: string[] = [];
@@ -108,26 +142,20 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
         await expect(page.locator('[data-refonte="2027"][data-page="appel"]')).toHaveCount(1);
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toContainText(p.h1);
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", p.robots);
         // Aiguillage et deux portes visibles.
         for (const lien of ["Nous rejoindre", "Contact presse", "Votre espace", "Nous écrire"])
           await expect(page.getByRole("link", { name: lien }).first()).toBeVisible();
-        await expect(page.locator("a.rd-porte")).toHaveCount(2);
+        await expect(page.locator("a.porte")).toHaveCount(2);
         await controles(page);
 
-        const feuille = await page.evaluate(() =>
-          [...document.styleSheets].some(
-            (s) => (s.href ?? "").includes("/appel.css") && s.cssRules.length > 0,
-          ),
-        );
+        const feuille = await feuilleAppliquee(page, "/appel.css");
         expect(feuille).toBe(true);
 
         if (l === 390 || l === 1440) {
           await axeSansErreur(page);
-          for (const href of await liensDuMain(page)) {
-            const rep = await page.request.get(href, { maxRedirects: 5 });
-            expect(rep.status(), href).toBeLessThan(400);
-          }
+          // Les liens ne dépendent pas de la largeur : contrôle une seule fois (390).
+          if (l === 390) await verifierLiensDuMain(page);
         }
         expect(erreurs).toEqual([]);
       });
@@ -143,7 +171,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
     });
     await activerApercu(page);
     await page.goto("/fr/appel");
-    if ((await page.locator("a.rd-creneau").count()) === 0) {
+    if ((await page.locator("a.hre").count()) === 0) {
       await expect(page.getByText("Les créneaux ne s’affichent pas pour le moment.")).toBeVisible();
       await expect(
         page.locator("main").getByRole("link", { name: "Nous écrire" }).first(),
@@ -156,7 +184,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
   test("la porte 2 s'ouvre depuis la porte 1 (lien), sans rien réserver", async ({ page }) => {
     await activerApercu(page);
     await page.goto("/fr/appel");
-    await page.locator('a.rd-porte[data-porte="demande-diagnostic"]').click();
+    await page.locator('a.porte[data-porte="demande-diagnostic"]').click();
     await expect(page).toHaveURL(/\/fr\/appel\/demande-diagnostic/);
     await expect(page.locator("h1")).toContainText("Décrivez d’abord votre besoin");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/appel$/);
@@ -169,7 +197,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
     const futur = new Date(Date.now() + 3 * 86_400_000).toISOString();
     await page.goto(`/fr/appel/reserver?debut=${encodeURIComponent(futur)}&rdv=diagnostic`);
     // `RESERVATION_DIRECTE_ACTIVE` est éteint en CI : l'écran 2 renvoie au calendrier.
-    if (await page.locator("form.rd-form").count()) {
+    if (await page.locator("form.form").count()) {
       await expect(page.locator("h1")).toContainText("Vos coordonnées");
       await expect(page.locator('input[name="entreprise"]')).toHaveAttribute("required", "");
       await expect(page.locator('input[name="telephone"]')).toHaveAttribute("required", "");

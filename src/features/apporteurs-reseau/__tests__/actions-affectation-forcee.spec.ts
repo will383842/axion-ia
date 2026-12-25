@@ -136,10 +136,74 @@ describe("appel du cœur E10a", () => {
     });
     expect(h.revalidatePath).toHaveBeenCalled();
   });
+  it("succès : le prénom du collaborateur est nommé ; liste ET fiche rafraîchies", async () => {
+    h.affecterDeForce.mockResolvedValue({ ok: true, presentationId: "p1", prenom: "Marie" });
+    const r = await affecterDeForceAction(initial, formulaire());
+    expect(r).toEqual({ etat: "ok", message: "Entreprise attribuée à Marie." });
+    const chemins = h.revalidatePath.mock.calls.map((c) => String(c[0]));
+    expect(chemins.some((c) => c.endsWith("/apporteurs"))).toBe(true);
+    expect(chemins.some((c) => c.endsWith(`/apporteurs/${APP}`))).toBe(true);
+  });
+  it("double envoi : « C'est déjà fait. » en succès", async () => {
+    h.affecterDeForce.mockResolvedValue({ ok: true, presentationId: "p1", dejaFait: true });
+    expect(await affecterDeForceAction(initial, formulaire({ demandeId: DEM }))).toEqual({
+      etat: "ok",
+      message: "C'est déjà fait.",
+    });
+  });
+  it("aucune confirmation « même entreprise » n'est transmise", async () => {
+    await affecterDeForceAction(initial, formulaire({ confirmeMemeEntreprise: "oui" }));
+    expect(h.affecterDeForce.mock.calls[0]![0]).not.toHaveProperty("confirmeMemeEntreprise");
+  });
+  it("l'option d'un autre ne se confirme pas : un champ « confirmeAutreOption » n'est jamais transmis", async () => {
+    await affecterDeForceAction(initial, formulaire({ confirmeAutreOption: "oui" }));
+    expect(h.affecterDeForce.mock.calls[0]![0]).not.toHaveProperty("confirmeAutreOption");
+  });
+  it("le refus pendant l'option d'un autre remonte tel quel, avec son code", async () => {
+    h.affecterDeForce.mockResolvedValue({
+      ok: false,
+      message: "Un autre apporteur suit cette demande jusqu'au samedi 19 décembre à 18 h.",
+      code: "option_autre_en_cours",
+    });
+    expect(await affecterDeForceAction(initial, formulaire())).toEqual({
+      etat: "erreur",
+      message: "Un autre apporteur suit cette demande jusqu'au samedi 19 décembre à 18 h.",
+      code: "option_autre_en_cours",
+    });
+  });
+  it("le code du refus remonte au formulaire", async () => {
+    h.affecterDeForce.mockResolvedValue({
+      ok: false,
+      message: "m",
+      code: "confirmation_meme_entreprise",
+    });
+    expect(await affecterDeForceAction(initial, formulaire())).toEqual({
+      etat: "erreur",
+      message: "m",
+      code: "confirmation_meme_entreprise",
+    });
+  });
+  it("administrateur simple : message dédié, rien n'est appelé", async () => {
+    connecteComme("admin");
+    expect(await affecterDeForceAction(initial, formulaire())).toEqual({
+      etat: "erreur",
+      message: "Seul le super administrateur peut attribuer une entreprise.",
+    });
+    expect(h.affecterDeForce).not.toHaveBeenCalled();
+  });
   it("panne inattendue : message neutre, remonté à Sentry", async () => {
     h.affecterDeForce.mockRejectedValue(new Error("boom"));
     const r = await affecterDeForceAction(initial, formulaire());
     expect(r.etat).toBe("erreur");
     expect(h.capture).toHaveBeenCalled();
+  });
+  it("journal d'activité en échec : message neutre, aucun détail de l'erreur, aucune page rafraîchie", async () => {
+    h.affecterDeForce.mockRejectedValue(new Error('insert into "activity_logs" a échoué'));
+    const r = await affecterDeForceAction(initial, formulaire());
+    expect(r).toEqual({
+      etat: "erreur",
+      message: "L'attribution a échoué. Réessayez dans un instant.",
+    });
+    expect(JSON.stringify(r)).not.toContain("activity_logs");
   });
 });

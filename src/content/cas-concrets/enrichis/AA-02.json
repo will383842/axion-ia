@@ -1,0 +1,109 @@
+{
+  "id": "AA-02",
+  "requete_principale": "interroger sa comptabilité",
+  "titre_question": "Comment interroger sa comptabilité à la voix avec l'IA ?",
+  "meta_description": "Interroger sa comptabilité à la voix avec l'IA : une réponse chiffrée, sa source et sa date. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut aider un dirigeant à interroger sa comptabilité à la voix ou à l'écrit, avec une réponse chiffrée, sourcée et datée. Axion-IA.com met en place cet assistant en lecture seule avec les TPE et les PME ; vous vérifiez avant de décider.",
+  "definition": "Interroger sa comptabilité, c'est poser une question en langage courant sur ses dépenses ou ses règlements et recevoir un chiffre tiré des pièces enregistrées.",
+  "intertitres": {
+    "gain": "Avoir le chiffre au moment de décider",
+    "demonstration": "Trois questions posées par une gérante",
+    "situation": "Trois fichiers pour une seule réponse",
+    "moyen": "De la question à la source",
+    "conditions": "Quand la réponse induit en erreur",
+    "validation": "Qui peut corriger une écriture ?",
+    "questions": "Vos questions sur l'assistant"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA comprend la question posée, cherche les écritures concernées, additionne les montants et affiche la réponse avec sa source et sa date.",
+  "demonstration": {
+    "entree": [
+      "Question dictée : « Combien de carburant depuis le 1er janvier ? »",
+      "Carburant enregistré : 420 € HT en janvier, 380 € HT en février, 455 € HT en mars.",
+      "Facture 58 du client Delmas, 1 200 € HT : aucun règlement enregistré.",
+      "Fournisseur Lebon : une facture de mars, 640 € HT. Saisie arrêtée au 31 mars."
+    ],
+    "traitement": [
+      "Lire les écritures sans jamais les modifier.",
+      "Joindre à chaque réponse sa source et sa date d'arrêt."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : réponses arrêtées au 31 mars",
+      "colonnes": ["Question", "Réponse", "Source"],
+      "lignes": [
+        ["Carburant depuis janvier", "1 255 € HT", "3 montants mensuels"],
+        ["Delmas a-t-il payé ?", "Aucun règlement enregistré", "Facture 58"],
+        ["Achats Lebon en mars", "640 € HT", "Facture de mars"]
+      ]
+    },
+    "lecture": "La gérante obtient le total du carburant. Pour Delmas, elle vérifie la banque avant de relancer : un virement récent peut ne pas être encore saisi."
+  },
+  "prerequis": [
+    "Une comptabilité accessible en lecture, directement ou par export régulier.",
+    "Des pièces enregistrées souvent, pour que les chiffres restent récents.",
+    "La liste des personnes autorisées et des sujets réservés."
+  ],
+  "limites": [
+    "Une facture rangée dans le mauvais compte manque au total, sans que la réponse le montre.",
+    "Une question vague, comme « mes frais », peut mêler des dépenses que vous ne vouliez pas compter.",
+    "La réponse décrit les pièces enregistrées à une date donnée, pas la situation exacte du jour."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'assistant peut-il modifier mes comptes ?",
+      "reponse": "Non, l'assistant est relié en lecture seule : il consulte et explique, sans rien écrire dans vos comptes. Quand vous repérez une anomalie, vous la signalez à la personne habilitée à corriger, dans l'entreprise ou au cabinet comptable. La réponse suivante reprendra les écritures mises à jour."
+    },
+    {
+      "question": "Comment vérifier le chiffre donné par l'assistant ?",
+      "reponse": "Le chiffre se vérifie en ouvrant la source affichée sous la réponse : facture, écriture ou liste de montants. Contrôlez la période, le compte retenu et la date d'arrêt. Pour une décision qui engage une somme importante, demandez aussi l'avis de votre expert-comptable avant d'agir."
+    },
+    {
+      "question": "Qui peut poser des questions à l'assistant ?",
+      "reponse": "Seules les personnes que vous désignez peuvent poser des questions à l'assistant. Vous pouvez réserver certains sujets, comme les salaires, à la direction. Précisez ces droits avant la mise en route, puis revoyez la liste lorsqu'une personne change de poste ou quitte l'entreprise."
+    },
+    {
+      "question": "Faut-il connaître le vocabulaire comptable ?",
+      "reponse": "Non, le vocabulaire comptable n'est pas nécessaire : vous pouvez poser la question avec vos mots, comme vous la diriez à une personne de confiance. Précisez la période, le client ou le type de dépense. Si la demande reste ambiguë, l'assistant doit vous demander ce que vous voulez compter plutôt que de choisir."
+    },
+    {
+      "question": "Que répond l'assistant si la pièce manque ?",
+      "reponse": "Si la pièce manque, l'assistant répond qu'il ne trouve aucun enregistrement, sans supposer qu'il ne s'est rien passé. Une facture ou un règlement peut attendre dans une boîte de réception. Cherchez la pièce, faites-la saisir, puis reposez la question pour obtenir un total plus complet."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois réponses fictives de comptabilité ; l'absence de règlement pour la facture 58 est en couleur.",
+    "legende": "Données fictives : un règlement reste à vérifier.",
+    "lignes": [
+      ["Carburant", "1 255 € HT"],
+      ["Facture 58", "Aucun règlement"],
+      ["Achats Lebon", "640 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos questions sur les chiffres, posées à la voix ou à l'écrit",
+    "resume_court": "Posez une question à l'écrit ou à la voix et recevez une réponse chiffrée, avec la source à vérifier.",
+    "ce_que_ca_change": "Vous obtenez un chiffre et son origine au moment où la question se pose, et le comptable garde son temps pour le conseil.",
+    "ligne_des_comptes": "Lecture des dépenses et des règlements",
+    "situation_depart": "Avant de commander, une gérante veut savoir ses dépenses de carburant depuis janvier et si un client a payé. Elle appelle le cabinet comptable, attend qu'on la rappelle, puis fouille dans trois fichiers différents sur son ordinateur.",
+    "moyen": "La question est posée à l'écrit ou à la voix. L'assistant cherche dans les écritures, en lecture seule, puis répond en une phrase avec montant, source et date des derniers chiffres. La gérante contrôle cette source avant usage.",
+    "etapes": [
+      "Vous choisissez les questions fréquentes",
+      "La comptabilité est reliée en lecture seule",
+      "La gérante pose sa question",
+      "Elle vérifie la source avant d'agir"
+    ],
+    "validation_humaine": "La gérante vérifie la source avant de décider ; toute correction passe par la personne habilitée.",
+    "formation_associee": "Votre équipe apprend à poser une question précise et à vérifier l'origine."
+  },
+  "a_verifier_droit": null
+}

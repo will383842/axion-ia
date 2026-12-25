@@ -8,6 +8,7 @@
  * Contrat « stub.invalid » (ADR 0026) : sous l'URL factice du build, rien ne part.
  */
 
+import { estAnnulationJob } from "../est-annulation-job";
 import { existsSync } from "node:fs";
 import { lookup } from "node:dns/promises";
 import { join } from "node:path";
@@ -38,6 +39,7 @@ import type {
 } from "../orchestrateur";
 import type { EntreePorte, ResultatAppelPorte, SortiePorte } from "../contrat-porte";
 import type { ArticleRedige } from "../roles/redacteur";
+import { leverBlocageJour, signalerBlocageJour } from "../../alertes-budget";
 import {
   depenseDuJourParisUsd,
   plafondJourUsdEffectif,
@@ -54,8 +56,13 @@ import { pagesProchesDuTitre } from "../roles/pages-reelles";
 import { hotesSiteChaine, pagesReellesActif } from "./pages-reelles-env";
 // Copie TS du `pageExiste` du lot 5 (le worker n'embarque pas `scripts/`), gardée en parité par test.
 import { pageExiste } from "./page-existe";
+import { reparerFormeAvantPorte } from "./reparation-forme";
 import { creerAppelModeleChaine } from "./appel-modele-io";
+import { lireExemplesRecentsSecteur } from "./exemples-io";
 import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
+
+/** C44 : note de la fiche de relecture quand un défaut de FOND n'a pas pu être réécrit. */
+export const NOTE_RELECTURE_OBLIGATOIRE = "[C44] fond non corrigé, relecture humaine";
 
 const SITE_DEFAUT = "https://axion-ia.com";
 const DELAI_LIEN_MS = 5000;
@@ -185,6 +192,7 @@ export async function appelerPorteReelle(
     const verdict = evaluerPorte(contenu, contexte);
     return { etat: "ok", sortie: sortiePorteDepuisVerdict(verdict), coutUsd: 0 };
   } catch (e) {
+    if (estAnnulationJob(e)) throw e;
     return { etat: "erreur", message: e instanceof Error ? e.message.slice(0, 200) : "erreur" };
   }
 }
@@ -348,12 +356,17 @@ async function relireReprise(jobId: string): Promise<RepriseApresEcriture | null
 
 /** R4 — plafonds testés avant la première écriture : motif d'un report, sinon `null`. */
 async function verifierAvantEcriture(): Promise<string | null> {
-  const jour = await verifierPlafondJour(
-    () => depenseDuJourParisUsd(),
-    await plafondJourUsdEffectif(process.env),
-    false,
-  );
-  if (jour.retenu) return jour.message;
+  const plafondJour = await plafondJourUsdEffectif(process.env);
+  const jour = await verifierPlafondJour(() => depenseDuJourParisUsd(), plafondJour, false);
+  if (jour.retenu) {
+    // C33 — dit qu'un budget bloque (une alerte par jour et par budget) ; ne change pas le report.
+    await signalerBlocageJour(jour.motif, plafondJour, () => depenseDuJourParisUsd()).catch(
+      () => undefined,
+    );
+    return jour.message;
+  }
+  // C33 — le plafond du jour laisse passer : efface la bannière « bloqué » (sans écriture si absente).
+  await leverBlocageJour().catch(() => undefined);
   try {
     const vue = await lireVueCoupeCircuitIo();
     if (vue.interrupteurActif && vue.etat.etat === "ok" && vue.etat.valeur.actif) {
@@ -471,7 +484,7 @@ const REFUS_QUI_REPORTENT: ReadonlySet<string> = new Set([
 /**
  * Plafond du jour ou du mois, suspension, coupure : le contenu est REPORTÉ (l'orchestrateur traite
  * `ChaineEteinteError` ainsi), jamais abandonné : le sujet du plan ne doit pas être brûlé par un
- * plafond. `modele_interdit`, `config_invalide` et `plafond_job` restent des erreurs franches.
+ * plafond. `modele_interdit`, `config_invalide`, `plafond_job` et `plafond_appel` restent des erreurs franches.
  */
 export function appelQuiReporte(appel: AppelModele): AppelModele {
   return async (requete) => {
@@ -482,7 +495,10 @@ export function appelQuiReporte(appel: AppelModele): AppelModele {
         throw new ChaineEteinteError(`Blog Claude : ${e.code}`);
       }
       // Plafond du job entier : un abandon motivé (plafond atteint), pas une erreur inattendue.
-      if (e instanceof BlogClaudeRefusError && e.code === "plafond_job") {
+      if (
+        e instanceof BlogClaudeRefusError &&
+        (e.code === "plafond_job" || e.code === "plafond_appel")
+      ) {
         throw new PlafondAtteintError(e.message, requete.role);
       }
       throw e;
@@ -590,6 +606,7 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     appel: appelQuiReporte(creerAppelModeleChaine(jobId, contentType)),
     // Interrupteur relu à chaque contenu (valeur exactement « true »).
     consignes: { conviction: guideConvictionActif(), registre: "direct" },
+    exemplesRecents: (secteur) => lireExemplesRecentsSecteur(secteur, jobId),
     maintenant: () => new Date(),
     urlSite,
     urlCouvrante: (requete) => carteOuLever().proprietaire(requete),
@@ -598,16 +615,26 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     pagesReelles: (titre) =>
       pagesProchesDuTitre(carteOuLever().carte, titre, undefined, existe, hotesSite),
     testerLien: (url) => testerLienExterne(url),
+    reparerAvantPorte: (entree) => reparerFormeAvantPorte(entree, contentType),
     appelerPorte: (entree) => appelerPorteReelle(jobId, contentType, entree),
     enregistrerRefus: (l) => enregistrerRefus(jobId, l),
     journaliser: (e) => journaliser(jobId, e),
     // Sur la voie API, le worker continue avec la sortie et pose lui-même `needs_review` et la
     // fiche de relecture : ce port ne confirme que le brief (idempotent), ne dépose rien.
-    deposerEnRelecture: async () => {
+    deposerEnRelecture: async (contenu) => {
       await prisma.contenuBrief.updateMany({
         where: { jobId, statut: "brouillon" },
         data: { statut: "valide" },
       });
+      // C44 : un défaut de FOND non corrigé impose la relecture humaine : la fiche est posée tout de
+      // suite, en attente, avec sa note. Le worker la retrouve ensuite (conflit d'unicité toléré).
+      if (contenu.relectureObligatoire) {
+        await prisma.reviewQueue.upsert({
+          where: { jobId },
+          create: { jobId, status: "pending", reviewNotes: NOTE_RELECTURE_OBLIGATOIRE },
+          update: { reviewNotes: NOTE_RELECTURE_OBLIGATOIRE },
+        });
+      }
     },
     relireBrief: () => relireBrief(jobId),
     relireFaits: () => relireFaits(jobId),

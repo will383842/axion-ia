@@ -1,0 +1,112 @@
+{
+  "id": "SP-52",
+  "requete_principale": "suivre les versions d'un visuel",
+  "titre_question": "Comment suivre les versions d'un visuel avec l'IA ?",
+  "meta_description": "Suivre les versions d'un visuel avec l'IA : envois, remarques et accord du client sur chaque contenu. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA aide à suivre les versions d'un visuel en reliant chaque fichier aux remarques reçues et à la réponse du client. Axion-IA.com met en place ce suivi avec les agences, TPE et PME ; le chef de projet décide des envois et de la production.",
+  "definition": "Suivre les versions d'un visuel consiste à numéroter chaque état du fichier et à noter, pour chacun, l'envoi au client, ses remarques et sa réponse.",
+  "intertitres": {
+    "gain": "Produire le bon fichier, pas l'avant-dernier",
+    "demonstration": "Quatre contenus, un seul prêt pour la production",
+    "situation": "Des fichiers nommés final et aucun repère",
+    "moyen": "Le trajet d'un brouillon jusqu'au client",
+    "conditions": "Ce qui échappe au suivi des fichiers",
+    "validation": "Qui envoie au client ?",
+    "questions": "Vos questions sur les retours et les fichiers"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA range chaque fichier déposé sous son contenu, résume les remarques reçues et indique la dernière version avec son état.",
+  "demonstration": {
+    "entree": [
+      "Jeudi 17 septembre 2026.",
+      "Affiche salon, V3 : accord écrit reçu le 15 septembre.",
+      "Dépliant, V2 : envoyé le 10 septembre, sans réponse.",
+      "Bannière web, V4 : remarques du 16 septembre, logo à agrandir et date à corriger.",
+      "Carte de vœux, V1 : déposée le 17, à relire."
+    ],
+    "traitement": [
+      "Seule la version avec accord écrit passe en « À produire ».",
+      "Une nouvelle version repart de la relecture interne.",
+      "Remarques : « À corriger » ; envoi sans réponse : « Réponse attendue »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : état des contenus d'une agence au 17 septembre",
+      "colonnes": ["Contenu", "Version", "Dernier fait", "État"],
+      "lignes": [
+        ["Affiche salon", "V3", "Accord le 15 septembre", "À produire"],
+        ["Dépliant", "V2", "Envoi le 10 septembre", "Réponse attendue"],
+        ["Bannière web", "V4", "Remarques le 16 septembre", "À corriger : logo, date"],
+        ["Carte de vœux", "V1", "Dépôt le 17 septembre", "À relire"]
+      ]
+    },
+    "lecture": "Seule l'affiche peut partir en production. Le dépliant attend une réponse depuis sept jours : une relance est à envisager avant de réserver un créneau chez l'imprimeur."
+  },
+  "prerequis": [
+    "Un nom de contenu et un numéro pour chaque version déposée.",
+    "Les réponses des clients rassemblées, y compris celles reçues par e-mail.",
+    "Une personne désignée pour chaque envoi et chaque relance."
+  ],
+  "limites": [
+    "Un accord donné au téléphone et jamais noté laisse le contenu en attente dans le suivi.",
+    "Un fichier envoyé depuis une messagerie personnelle, hors du parcours, crée une version invisible pour tous.",
+    "Le suivi indique quelle version a reçu un accord, pas si elle contient une coquille."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment nommer les fichiers pour ne plus les confondre ?",
+      "reponse": "Les fichiers se distinguent avec un nom composé du client, du contenu et d'un numéro de version. Évitez les mots comme « final » ou « bis », qui ne disent rien de l'ordre. Le numéro monte à chaque modification envoyée, même pour une virgule corrigée après un retour."
+    },
+    {
+      "question": "Comment traiter deux avis opposés sur la même version ?",
+      "reponse": "Deux avis opposés du client sont placés côte à côte sur la même version, pour les lui montrer. Demandez-lui de désigner une personne qui tranche, puis notez sa réponse. L'équipe de création reprend alors le fichier une fois, au lieu de suivre chaque avis."
+    },
+    {
+      "question": "Les remarques vagues peuvent-elles être résumées par l'IA ?",
+      "reponse": "Oui, l'IA peut regrouper les remarques d'un long échange en une liste de modifications à relire. Elle ne devine pas ce que veut dire « plus moderne ». Gardez le message d'origine à côté du résumé, et posez la question au client quand la demande reste floue."
+    },
+    {
+      "question": "Comment relancer un client qui ne répond pas ?",
+      "reponse": "La relance d'un client silencieux part d'un message préparé qui rappelle le contenu, la version envoyée et la date prévue pour la suite. Le chef de projet le relit et choisit son moment. Un appel peut valoir mieux quand l'imprimeur attend le fichier."
+    },
+    {
+      "question": "Le suivi des validations convient-il à des contenus publiés chaque jour ?",
+      "reponse": "Oui, le suivi des validations peut convenir à des publications quotidiennes si le parcours reste très court. Regroupez une semaine de publications dans un seul envoi et un seul retour. Un parcours en cinq étapes pour une légende de trois lignes découragerait vite l'équipe."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois contenus fictifs sur quatre ; l'affiche, à produire, est mise en couleur.",
+    "legende": "Données fictives : une seule version est à produire.",
+    "lignes": [
+      ["Affiche", "À produire"],
+      ["Dépliant", "Réponse attendue"],
+      ["Bannière", "À corriger"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque version d'un contenu suivie jusqu'à la réponse du client",
+    "resume_court": "Chaque version est numérotée avec ses remarques et la réponse du client, pour voir laquelle envoyer en production.",
+    "ce_que_ca_change": "L'équipe sait quel fichier reprendre et lequel envoyer à l'imprimeur. En cas de question, les remarques et la réponse du client se relisent au même endroit.",
+    "ligne_des_comptes": "Charges de personnel et marge",
+    "situation_depart": "Un visuel part chez le client, revient annoté, repart corrigé. Le dossier contient « affiche_final », « affiche_final2 » et un fichier reçu par messagerie. L'imprimeur appelle, et le graphiste cherche dans ses e-mails lequel le client a retenu.",
+    "moyen": "Chaque contenu avance du brouillon à la relecture interne, puis au client. Les fichiers, les dates, les remarques et la réponse reçue sont rattachés à la version concernée, avec la suite attendue.",
+    "etapes": [
+      "Le chef de projet décrit votre parcours",
+      "Le suivi des versions est réglé avec vous",
+      "L'équipe dépose les fichiers et les remarques",
+      "Le chef de projet lance les envois"
+    ],
+    "validation_humaine": "Le chef de projet décide de chaque envoi au client et du départ en production.",
+    "formation_associee": "Votre équipe apprend à suivre une seule version de référence par contenu."
+  },
+  "a_verifier_droit": null
+}

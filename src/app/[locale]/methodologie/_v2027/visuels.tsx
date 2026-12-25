@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 /**
  * Visuel de tête de la Méthodologie : une route à quatre étapes (SVG sur mesure, décoratif, couleurs = classes de la
  * feuille de la page, jamais de hex). `aria-hidden` : le texte voisin dit la même chose.
@@ -30,5 +32,22 @@ export function RouteMethode() {
         4
       </text>
     </svg>
+  );
+}
+
+/** Pied de production de la page (maquette) : transparence sur l'usage de l'IA, sans rien promettre de plus. */
+export function PiedProduction({ iso, lisible }: { iso: string; lisible: string }) {
+  return (
+    <section className="mt-prod" aria-label="Production de la page">
+      <div className="p27-in">
+        <p>
+          Rédigé par l’équipe Axion-IA.com avec l’aide d’une IA, sous la responsabilité de Williams
+          Jullin, fondateur. Mis à jour le <time dateTime={iso}>{lisible}</time>.{" "}
+          <Link className="mt-lien" href="/fr/equipe/williams" prefetch={false}>
+            Qui est derrière
+          </Link>
+        </p>
+      </div>
+    </section>
   );
 }

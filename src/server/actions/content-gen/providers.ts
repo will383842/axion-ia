@@ -25,6 +25,7 @@ import {
 } from "@/server/content-gen/providers/blog-claude-plafonds";
 import type { ProviderKey, ProviderRole } from "../../../../prisma/generated/client";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { refusDeSaisie } from "./_refus-saisie";
 import { refusEditeur, type ResultatAction } from "./_roles";
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
 
@@ -202,6 +203,9 @@ export async function updateProvider(input: UpdateProviderInput): Promise<Result
     }
     if (e instanceof Error && e.message === "model_required") {
       return { ok: false, message: "Le modèle est obligatoire (2 caractères au minimum)." };
+    }
+    if (e instanceof Error && e.message === "monthly_cap_zero_refused") {
+      return { ok: false, message: refusDeSaisie(e) };
     }
     throw e;
   }

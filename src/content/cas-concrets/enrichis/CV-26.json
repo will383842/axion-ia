@@ -1,0 +1,112 @@
+{
+  "id": "CV-26",
+  "requete_principale": "faire confirmer les rendez-vous",
+  "titre_question": "Comment faire confirmer les rendez-vous avec l'IA ?",
+  "meta_description": "Faire confirmer les rendez-vous en cabinet avec l'IA : rappels, réponses réunies et créneaux libérés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à faire confirmer les rendez-vous en envoyant vos rappels et en réunissant les réponses dans une liste. Axion-IA.com met en place ces rappels avec les TPE et les PME ; vous fixez les textes et les suites à donner.",
+  "definition": "Faire confirmer les rendez-vous consiste à demander à chaque client, avant la date prévue, s'il vient, s'il souhaite changer d'heure ou s'il annule.",
+  "intertitres": {
+    "gain": "Apprendre l'annulation avant l'heure prévue",
+    "demonstration": "Quatre rappels, deux places qui se libèrent",
+    "situation": "La chaise vide de 11 heures",
+    "moyen": "Du rappel à la liste des réponses",
+    "conditions": "Quand le silence reste un doute",
+    "validation": "Qui rappelle les clients sans réponse ?",
+    "questions": "Vos questions sur la confirmation des rendez-vous"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA envoie les rappels aux textes choisis, classe les réponses, met à jour les créneaux et liste les clients à appeler.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 9 mars. Quatre clients sont attendus le 11 mars.",
+      "Aubert à 9 h répond oui. Benali à 10 h choisit le 16 mars à 10 h.",
+      "Colin à 11 h annule. Durand à 14 h ne répond pas.",
+      "La plage du 16 mars à 10 h est libre dans l'agenda."
+    ],
+    "traitement": [
+      "Oui : rendez-vous confirmé.",
+      "Changement ou annulation : créneau libéré.",
+      "Silence : client à appeler."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : réponses aux rappels pour le 11 mars",
+      "colonnes": ["Heure prévue", "Client", "Réponse", "Suite"],
+      "lignes": [
+        ["9 h", "Aubert", "Confirmé", "Rien à faire"],
+        ["10 h", "Benali", "Déplacé", "Noté au 16 mars, 10 h"],
+        ["11 h", "Colin", "Annulé", "Place à proposer"],
+        ["14 h", "Durand", "Sans réponse", "À appeler"]
+      ]
+    },
+    "lecture": "Deux créneaux du 11 mars se libèrent, à 10 h et à 11 h. Vous pouvez les proposer à d'autres clients, et il reste un appel à passer à Durand."
+  },
+  "prerequis": [
+    "Un agenda tenu à jour, avec l'heure de chaque rendez-vous.",
+    "Un numéro ou une adresse e-mail pour chaque client.",
+    "Un texte de rappel court que vous avez relu."
+  ],
+  "limites": [
+    "Un rendez-vous noté sur un carnet et absent de l'agenda ne recevra aucun rappel.",
+    "Une réponse oui ne dit pas que la personne viendra : un imprévu reste toujours possible.",
+    "Un créneau libéré tard peut rester vide, faute de client disponible dans un délai aussi court."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quand envoyer le rappel avant un rendez-vous ?",
+      "reponse": "Le rappel avant un rendez-vous s'envoie assez tôt pour que la place libérée puisse encore servir. Vous pouvez commencer par deux jours avant, puis ajuster selon votre métier. Regardez à quel moment arrivent les annulations, puis avancez ou reculez l'envoi."
+    },
+    {
+      "question": "Que mettre dans un message de rappel ?",
+      "reponse": "Un message de rappel contient le nom de votre cabinet, la date, l'heure et le lieu, puis trois choix : confirmer, déplacer ou annuler. Écrivez court et sans abréviation. Ajoutez un numéro à appeler pour les personnes qui préfèrent parler à quelqu'un."
+    },
+    {
+      "question": "Les rappels conviennent-ils aux clients peu à l'aise avec un téléphone ?",
+      "reponse": "Les rappels par message conviennent mal à certaines personnes, et l'appel doit rester possible. Notez sur la fiche du client sa façon préférée d'être prévenu. Pour lui, la liste affiche simplement un appel à passer, et la réponse est saisie par la personne qui a téléphoné."
+    },
+    {
+      "question": "Que devient le créneau d'un client qui annule ?",
+      "reponse": "Le créneau annulé redevient libre dans l'agenda et apparaît dans la liste des places à proposer. Vous choisissez à qui l'offrir, par exemple à un client qui attendait une date plus proche. Vérifiez que la durée convient avant de promettre l'heure."
+    },
+    {
+      "question": "Que faire avec un client souvent absent ?",
+      "reponse": "Un client souvent absent mérite d'abord un appel pour comprendre ce qui bloque : horaire, oubli ou trajet. La liste vous montre ses absences précédentes si elles sont notées. Vous décidez ensuite de la suite, en restant courtois et en annonçant clairement votre fonctionnement."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Liste fictive des réponses aux rappels de quatre clients ; l'annulation de Colin est mise en couleur.",
+    "legende": "Données fictives : une annulation connue avant le jour prévu.",
+    "lignes": [
+      ["Aubert", "Confirmé"],
+      ["Benali", "Déplacé"],
+      ["Colin", "Annulé"],
+      ["Durand", "Sans réponse"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos rendez-vous rappelés et les réponses réunies au même endroit",
+    "resume_court": "Un message rappelle chaque rendez-vous et permet de confirmer, déplacer ou annuler, puis les réponses sont réunies.",
+    "ce_que_ca_change": "Vous apprenez plus tôt qu'un client ne viendra pas et pouvez chercher quelqu'un d'autre pour la place libérée.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Il est 11 heures, le bureau est prêt et personne n'arrive. Vous appelez, sans réponse. Cette personne avait peut-être oublié, ou voulait changer sans savoir comment le dire. La place est perdue et le prochain client n'arrive qu'à 14 heures.",
+    "moyen": "Les rendez-vous et leurs heures sont lus dans votre agenda. Chaque client reçoit avant la date un message avec un lien pour répondre. L'IA range les réponses, libère les places concernées et signale les silences.",
+    "etapes": [
+      "Vous choisissez le texte et le moment",
+      "Les rappels sont reliés à votre agenda",
+      "Le client confirme, déplace ou annule",
+      "Vous appelez les clients restés sans réponse"
+    ],
+    "validation_humaine": "Vous fixez les textes et le moment des rappels, puis choisissez à qui proposer une place libérée.",
+    "formation_associee": "Votre équipe apprend à régler les rappels et à suivre les absences répétées."
+  },
+  "a_verifier_droit": null
+}

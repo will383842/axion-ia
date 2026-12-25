@@ -1,0 +1,110 @@
+{
+  "id": "IS-12",
+  "requete_principale": "échéances du nom de domaine",
+  "titre_question": "Comment suivre les échéances du nom de domaine avec l'IA ?",
+  "meta_description": "Suivre les échéances du nom de domaine avec l'IA : protection https, hébergement et contrats. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut suivre les échéances du nom de domaine, de la protection https et des contrats informatiques dans un calendrier, puis envoyer des rappels aux personnes choisies. Axion-IA.com met ce suivi en place avec les TPE et les PME ; vous décidez de chaque renouvellement.",
+  "definition": "Les échéances du nom de domaine sont les dates auxquelles l'adresse du site doit être renouvelée pour continuer à mener vers vos pages et à faire fonctionner votre messagerie.",
+  "intertitres": {
+    "gain": "Agir avant que le site se ferme",
+    "demonstration": "Quatre échéances, trois rappels envoyés",
+    "situation": "Le rappel parti chez un ancien stagiaire",
+    "moyen": "Des factures au calendrier unique",
+    "conditions": "Quand une date reste invisible",
+    "validation": "Le renouvellement reste votre décision",
+    "questions": "Vos questions sur le site et ses contrats"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA relève les dates dans les factures et contrats déposés, tient le calendrier et envoie les rappels aux personnes que vous désignez.",
+  "demonstration": {
+    "entree": [
+      "1er mars 2027. Rappels à la gérante et à son adjoint.",
+      "Protection https : 12 mars, paiement automatique sur une carte expirée.",
+      "Nom de domaine : 20 avril, titulaire à vérifier.",
+      "Hébergement : reconduction le 30 avril, autre offre à comparer. Maintenance : le 15 septembre."
+    ],
+    "traitement": [
+      "Un rappel part dès qu'il reste 60 jours ou moins avant la date.",
+      "Une carte expirée ajoute l'action « Changer la carte »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : échéances du site d'un hôtel au 1er mars",
+      "colonnes": ["Élément", "Échéance", "Rappel", "À faire"],
+      "lignes": [
+        ["Protection https", "12 mars", "Envoyé", "Changer la carte"],
+        ["Nom de domaine", "20 avril", "Envoyé", "Vérifier le titulaire"],
+        ["Hébergement", "30 avril", "Envoyé", "Comparer une offre"],
+        ["Maintenance", "15 septembre", "À venir", "Rien ce jour"]
+      ]
+    },
+    "lecture": "La protection https expire dans onze jours et la carte prévue ne passera pas. La gérante change la carte, puis vérifie le titulaire du nom avant le 20 avril."
+  },
+  "prerequis": [
+    "Les factures ou contrats du site, du nom et de l'hébergement.",
+    "Les accès aux comptes chez vos fournisseurs, rangés en lieu sûr.",
+    "Deux personnes en poste pour recevoir et lire les rappels."
+  ],
+  "limites": [
+    "Un contrat absent des documents déposés n'entre pas dans le calendrier et passe inaperçu.",
+    "Le calendrier rappelle une date, mais ne renouvelle rien et ne teste pas votre site.",
+    "Une date mal lue sur un document fausse le rappel : contrôlez chaque date au départ."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment savoir à quel nom le site est enregistré ?",
+      "reponse": "Le titulaire du nom de domaine se consulte dans le compte du fournisseur chez qui il a été réservé, ou sur sa facture. Demandez ces accès à votre prestataire s'il les détient. Notez la réponse dans le calendrier, avec la date de la vérification."
+    },
+    {
+      "question": "Le paiement automatique suffit-il à éviter la coupure ?",
+      "reponse": "Le paiement automatique ne suffit pas quand la carte a expiré ou que la banque refuse le débit. Le rappel invite alors à vérifier le moyen de paiement avant la date. Après le renouvellement, contrôlez la nouvelle échéance affichée par le fournisseur et ouvrez votre site."
+    },
+    {
+      "question": "Que faire si le prestataire gère déjà tout ?",
+      "reponse": "Un prestataire qui gère déjà tout peut vous transmettre la liste des échéances, des titulaires et des moyens de paiement. Le calendrier vous donne alors une vue indépendante. Chaque rappel peut aussi lui être envoyé, pour savoir qui agit et à quel moment."
+    },
+    {
+      "question": "Comment comparer un contrat avant de le reconduire ?",
+      "reponse": "Pour comparer un contrat, réunissez ce qu'il couvre, son prix et la date de reconduction, puis demandez une offre équivalente à un autre fournisseur. Le rappel envoyé tôt laisse ce temps. Notez aussi la date limite pour prévenir le fournisseur, si votre contrat en indique une. Vérifiez enfin ce que coûterait le changement, comme la reprise des pages."
+    },
+    {
+      "question": "Les adresses de messagerie dépendent-elles aussi du domaine ?",
+      "reponse": "Les adresses de messagerie au nom de votre entreprise dépendent en général du domaine. S'il n'est plus renouvelé, les messages des clients peuvent ne plus arriver. C'est pourquoi le rappel part vers deux personnes, et de préférence sur une adresse qui n'en dépend pas."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif ; la protection https, au 12 mars, est mise en couleur.",
+    "legende": "Données fictives : une carte expirée menace la protection du site.",
+    "lignes": [
+      ["Protection https", "12 mars"],
+      ["Nom de domaine", "20 avril"],
+      ["Hébergement", "30 avril"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les échéances du site et de ses contrats dans un seul calendrier",
+    "resume_court": "Les dates du nom de domaine, de la protection https et des contrats sont suivies, et un rappel part vers les bonnes personnes.",
+    "ce_que_ca_change": "Vous savez quelles dates approchent et ce qu'il reste à faire. Les contrats d'hébergement et de maintenance peuvent être comparés avant leur reconduction, pendant qu'il reste du temps pour changer.",
+    "ligne_des_comptes": "Hébergement et maintenance",
+    "situation_depart": "Samedi matin, en pleine saison, le site d'un hôtel affiche « site non sécurisé ». Les visiteurs referment la page et réservent ailleurs. La protection avait expiré la veille, et le rappel était parti à l'adresse d'un ancien stagiaire.",
+    "moyen": "Les factures et contrats sont déposés, puis leurs dates sont relevées dans un calendrier unique, avec le fournisseur et le moyen de paiement. Des rappels partent bien avant la date, vers deux personnes en poste que vous choisissez.",
+    "etapes": [
+      "Vous rassemblez les contrats et les accès fournisseurs",
+      "Axion-IA.com règle le calendrier et les rappels",
+      "Vous vérifiez les dates relevées et le titulaire du nom",
+      "Vous décidez de chaque renouvellement"
+    ],
+    "validation_humaine": "Vous décidez de chaque renouvellement ou changement de prestataire.",
+    "formation_associee": "Votre équipe apprend à tenir le calendrier des contrats."
+  },
+  "a_verifier_droit": null
+}

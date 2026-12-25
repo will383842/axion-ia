@@ -11,6 +11,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { contrat2_11Actif } from "../interrupteur-contrat-2-11";
 import { tableAbsente } from "../reservation-presentation";
 
 export const STATUTS_AVENANT = ["propose", "accepte", "enregistre", "decline", "retire"] as const;
@@ -18,6 +19,12 @@ export type StatutAvenant = (typeof STATUTS_AVENANT)[number];
 
 /** Statuts qui comptent comme « la ligne active » de l'apporteur. */
 export const STATUTS_ACTIFS: readonly StatutAvenant[] = ["propose", "accepte", "enregistre"];
+
+/**
+ * Statuts « en cours » (avenant n° 2, migration 20261219230000) : une seule ligne en cours par apporteur, mais un
+ * apporteur peut porter un avenant n° 1 ENREGISTRÉ et un avenant n° 2 en cours (une ligne enregistrée par version).
+ */
+export const STATUTS_EN_COURS: readonly StatutAvenant[] = ["propose", "accepte"];
 
 const TRANSITIONS: Readonly<Record<StatutAvenant, readonly StatutAvenant[]>> = {
   propose: ["accepte", "decline", "retire"],
@@ -52,10 +59,37 @@ export type EntreeProposition = {
   proposeAt?: Date;
 };
 
-/** La ligne active de l'apporteur, ou `null`. */
+/**
+ * La ligne active de l'apporteur, ou `null`. Un apporteur peut porter deux lignes (n° 1 enregistré, n° 2 en cours),
+ * même interrupteur éteint (allumé puis éteint) : on rend d'abord la ligne EN COURS, sinon la dernière ENREGISTRÉE
+ * (plus grand `numero`) : jamais « la première trouvée ». Avec une seule ligne, le résultat est celui d'avant.
+ */
 export async function avenantActif(apporteurId: string) {
+  return (
+    (await avenantEnCours(apporteurId)) ??
+    prisma.apporteurAvenant.findFirst({
+      where: { apporteurId, statut: "enregistre" },
+      orderBy: { numero: "desc" },
+    })
+  );
+}
+
+/**
+ * Les avenants ACCEPTÉS ou ENREGISTRÉS de l'apporteur, du plus ancien au plus récent (« Mes documents » : chaque
+ * pièce remise, jamais seulement la première ligne trouvée).
+ */
+export async function avenantsAcceptes(apporteurId: string) {
+  return prisma.apporteurAvenant.findMany({
+    where: { apporteurId, statut: { in: ["accepte", "enregistre"] } },
+    orderBy: { numero: "asc" },
+  });
+}
+
+/** La ligne EN COURS (`propose` ou `accepte`) de l'apporteur, ou `null` (une seule possible : index unique). */
+export async function avenantEnCours(apporteurId: string) {
   return prisma.apporteurAvenant.findFirst({
-    where: { apporteurId, statut: { in: [...STATUTS_ACTIFS] } },
+    where: { apporteurId, statut: { in: [...STATUTS_EN_COURS] } },
+    orderBy: { numero: "desc" },
   });
 }
 
@@ -104,10 +138,27 @@ export async function lireAvenantEnregistre(
   return (await lireAvenantsEnregistres([apporteurId], db)).get(apporteurId) ?? null;
 }
 
-/** Crée une proposition (statut `propose`). Refuse s'il existe déjà une ligne active. */
+/**
+ * Crée une proposition (statut `propose`). Contrat 2.11 éteint : refuse s'il existe déjà une ligne active (comme
+ * avant). Allumé : refuse s'il existe une ligne EN COURS, ou un avenant déjà ENREGISTRÉ pour la même version cible.
+ */
 export async function creerProposition(e: EntreeProposition) {
-  if (await avenantActif(e.apporteurId)) {
-    throw new AvenantErreur("deja_actif", "Cet apporteur a déjà un avenant actif.");
+  if (!contrat2_11Actif()) {
+    if (await avenantActif(e.apporteurId)) {
+      throw new AvenantErreur("deja_actif", "Cet apporteur a déjà un avenant actif.");
+    }
+  } else {
+    const bloquant = await prisma.apporteurAvenant.findFirst({
+      where: {
+        apporteurId: e.apporteurId,
+        OR: [
+          { statut: { in: [...STATUTS_EN_COURS] } },
+          { statut: "enregistre", versionCible: e.versionCible },
+        ],
+      },
+      select: { id: true },
+    });
+    if (bloquant) throw new AvenantErreur("deja_actif", "Cet apporteur a déjà un avenant actif.");
   }
   const dernier = await prisma.apporteurAvenant.findFirst({
     where: { apporteurId: e.apporteurId },

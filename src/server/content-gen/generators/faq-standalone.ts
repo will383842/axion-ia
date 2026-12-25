@@ -6,6 +6,7 @@
  * Sortie DB : bodyHtml pour la page dédiée /faq/[slug] + faq[] pour FAQPage JSON-LD.
  */
 
+import { REGLE_TITRES_PROMPT, decrireDefautsTitres } from "../shared/titre-unique";
 import { taillePourPrompt } from "@/server/content-gen/brand/positionnement";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { maxTokensChemin } from "../providers/blog-claude-budgets";
@@ -21,16 +22,21 @@ import { computeSeoScore, buildAuxBodyText } from "../quality/seo-score";
 import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
+import { guidesH1V1Allume, traiterH1DuModele } from "../shared/guides-h1-v1";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
+import { consigneDePasse, regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
+import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
+import { CONSIGNE_AVIS, CONSIGNE_FAQ_VALIDE, CONSIGNE_POINT_CLE } from "../brand/consigne-briques";
 import { getGlossaryContext } from "../brand/glossary-context";
+import { blocFichesGuide } from "./branchement-guide";
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
 import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
@@ -41,7 +47,7 @@ const MAX_QUALITY_ITERATIONS = 2;
 const BUDGET_CAP_USD = 0.1;
 
 const SYSTEM_PROMPT = injectBrandVoice(
-  `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe), partenaire IA de bout en bout des petites et moyennes entreprises françaises.
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), qui transforme les petites et moyennes entreprises françaises ; l'IA est le moyen.
 Produis une page FAQ complète en français optimisée AEO/SEO 2026. Règles absolues :
 - 10 à 15 questions réelles posées par des dirigeants PME sur l'IA en entreprise.
 - Chaque réponse : 3-6 phrases, directes, sans jargon inutile, ancrées sur Axion-IA.
@@ -53,12 +59,13 @@ Produis une page FAQ complète en français optimisée AEO/SEO 2026. Règles abs
 - ${REGLE_CHIFFRES_SOURCES}
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
 - Quand c'est pertinent (1 à 2 max), utilise un encadré : <aside class="callout callout-warning"><p class="callout-label">Attention</p><p>…</p></aside>. Variantes de classe : callout-info, callout-note, callout-warning, callout-danger.
-- "metaTitle": "OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), keyword principal au tout début. NE JAMAIS sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 49."
+${REGLE_TITRES_PROMPT}
 - "metaDescription": "OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS sous 140 caractères : développe jusqu'à la fourchette. NE PAS dépasser 160."
 - "directAnswer": "OBLIGATOIREMENT 40 à 60 mots (ni moins, ni plus), réponse directe autonome citable seule par une IA. NE JAMAIS sous 40 mots."
 - INTERDIT (marketing-hype, doctrine §21 — un seul de ces mots fait REJETER le contenu) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
-- "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
-- "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé dans le prompt utilisateur.
+- ${CONSIGNE_POINT_CLE}
+- ${CONSIGNE_AVIS}
+- ${CONSIGNE_FAQ_VALIDE}
 - Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×10-15], tags, keyTakeaway, expertTake }`,
   "faq_standalone",
 );
@@ -149,8 +156,9 @@ export const faqStandaloneGenerator: Generator = {
     );
 
     while (iteration < MAX_QUALITY_ITERATIONS) {
-      const feedbackSection = prevFeedback
-        ? `\n\n## Retour qualité passe précédente\n${prevFeedback}\nCorrige impérativement ces points.`
+      const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+      const feedbackSection = retourDePasse
+        ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.${regleTitreActuel(input)}`
         : "";
 
       const userPrompt = `Génère une page FAQ Axion-IA sur le thème : "${safeTopic}".
@@ -161,9 +169,11 @@ ${kbContext}
 ${externalLinksCtx.markdownSection}${feedbackSection}
 ${glossaryContext ? `\n${glossaryContext}` : ""}
 ${consigneAngle(input.jobId)}
-${sectionChiffresVerifies()}
+${sectionChiffresVerifies()}${blocFichesGuide(input)}
 ## Avis d'expert
-"expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
+${CONSIGNE_AVIS}
+${consigneContenuUtile("questions")}
+
 ## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×10-15], tags, keyTakeaway, expertTake }`;
 
@@ -178,7 +188,10 @@ ${sectionChiffresVerifies()}
           contentType: "faq_standalone",
           role: "text",
           blogClaudeRole: "court",
-          systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
+          systemPrompt: avecConsigneContenuUtile(
+            SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
+            "questions",
+          ),
           userPrompt,
           maxTokens: maxTokensChemin("faq_standalone", 5000, 12_500),
           temperature: 0.6,
@@ -220,10 +233,14 @@ ${sectionChiffresVerifies()}
 
       // Gate metaTitle LENIENT — snippet SERP faible si metaTitle vide ou sans
       // mot-clé. Appliqué uniquement si primaryKeyword est défini.
-      if (input.primaryKeyword) {
+      {
         const mt = (parsed.metaTitle ?? "").trim();
-        if (mt.length < 15 || !mt.toLowerCase().includes(input.primaryKeyword.toLowerCase())) {
-          prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit contenir le mot-clé "${input.primaryKeyword}" (40-49 caractères, sans « Axion-IA », mot-clé au début).`;
+        const mtSansMotCle = input.primaryKeyword
+          ? mt.length < 15 || !mt.toLowerCase().includes(input.primaryKeyword.toLowerCase())
+          : false;
+        const defautsTitres = decrireDefautsTitres(parsed, { motCle: input.primaryKeyword });
+        if (mtSansMotCle || defautsTitres.length > 0) {
+          prevFeedback = `Titres à corriger, sans rien couper (phrases entières) : metaTitle "${mt || "(vide)"}"${input.primaryKeyword ? ` doit contenir le mot-clé "${input.primaryKeyword}"` : ""} ; ${defautsTitres.join(" ; ") || "aucun autre défaut"}.`;
           if (accumulatedCostUsd >= BUDGET_CAP_USD || iteration >= MAX_QUALITY_ITERATIONS) break;
           continue;
         }
@@ -262,7 +279,13 @@ ${sectionChiffresVerifies()}
       throw new Error("faq-standalone: aucun output valide après quality loop");
     }
 
-    parsed = { ...parsed, bodyHtml: sanitizeContentGenHtml(parsed.bodyHtml ?? "") };
+    const brut = parsed.bodyHtml ?? "";
+    parsed = {
+      ...parsed,
+      bodyHtml: sanitizeContentGenHtml(
+        guidesH1V1Allume() ? traiterH1DuModele(brut, [parsed.title]) : brut,
+      ),
+    };
     // Citations déterministes (2026-06-25) : sans liens d'autorité dans le body,
     // l'intent informational échoue (« 0/3 citations ») → needs_review. On pose
     // la section Sources comme pour blog-from-keywords. Idempotent.

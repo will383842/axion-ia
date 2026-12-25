@@ -11,13 +11,13 @@ import { mentionApporteur } from "../../mention";
 import type { DescriptifPersonne, PersonneKit } from "../types";
 
 /** Une société, un réseau national : jamais « nos services » (c'est Axion-IA.com qui réalise). */
-export const PHRASE_SERVICES = "Une start-up française, des collaborateurs dans toute la France.";
+export const PHRASE_SERVICES = "Une entreprise française, des collaborateurs dans toute la France.";
 export const PHRASE_OFFRE = "Formation et intégration de l'IA.";
 export const FIN_TITRE = "Formation et intégration de l'IA en entreprise";
 export const PHRASE_ROLE =
   "Axion-IA.com forme les équipes à l'IA et la branche sur les outils qu'elles utilisent déjà : devis, relances, factures, comptes rendus, plannings. L'outil prépare, la personne valide.";
 export const PHRASE_REALISE =
-  "Axion-IA.com établit le devis et réalise la mission, avec un seul interlocuteur du début à la fin.";
+  "Axion-IA.com établit le devis et réalise la mission ; son équipe suit le dossier jusqu'à la fin.";
 export const PHRASE_STATUT_JE = "J'exerce sous mon propre statut professionnel.";
 export const PHRASE_DIAGNOSTIC = `${APPEL_DIAGNOSTIC.titre}${APPEL_DIAGNOSTIC.accent}, ${APPEL_DIAGNOSTIC.texte}`;
 

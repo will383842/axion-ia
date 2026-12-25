@@ -20,12 +20,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { pageNouvelle } from "@/lib/refonte/choix";
 import { getRecipientSession } from "@/server/ressources/guard";
 import { RessourcesLogoutButton } from "@/components/espace-ressources/RessourcesLogoutButton";
 import { RESSOURCES_BASE_PATH } from "@/server/ressources/routes";
 
 export const metadata: Metadata = {
-  title: "Espace ressources — Axion-IA.com",
+  // Sans la marque : le gabarit de `[locale]/layout.tsx` ajoute déjà « · Axion-IA.com ».
+  title: "Espace ressources",
   robots: { index: false, follow: false },
 };
 
@@ -34,6 +36,10 @@ export default async function EspaceRessourcesLayout({
 }: {
   children: React.ReactNode;
 }): Promise<React.ReactElement> {
+  // Refonte 2027 : le châssis (en-tête, colonne, pied) est posé par chaque page v2027 (elle seule sait quelle
+  // entrée de menu est courante) ; ici, ni ancien en-tête ni session lue pour rien.
+  if (await pageNouvelle("espace-ressources", "fr")) return <>{children}</>;
+
   const session = await getRecipientSession();
 
   return (

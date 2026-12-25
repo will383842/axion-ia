@@ -1,0 +1,586 @@
+/*
+ * Landing apporteurs v2027 : feuille de la page, servie comme FICHIER STATIQUE, liée par <link precedence> seulement
+ * quand le nouveau corps est rendu. Toutes les règles sont sous `.p27` : aucune fuite vers l'ancien site.
+ * Aucun hex, aucun rgba : jetons de globals.css. Source : maquette 41-landing-apporteurs (17/12/2026).
+ * Texte courant ≥ 16 px ; cibles tactiles ≥ 44 px ; images à dimensions réservées (CLS 0).
+ */
+.p27 .lap-m {
+  display: inline;
+}
+.p27 .lap-d {
+  display: none;
+}
+@media (min-width: 768px) {
+  .p27 .lap-m {
+    display: none;
+  }
+  .p27 .lap-d {
+    display: inline;
+  }
+}
+.p27 .lap-hero {
+  padding-block: var(--s-3) var(--s-6);
+  overflow: clip; /* pas `hidden` : il ferait de la bande un conteneur de défilement et figerait la barre collante */
+  background:
+    radial-gradient(
+      circle at 85% 10%,
+      color-mix(in srgb, var(--color-pep-peche) 70%, transparent),
+      transparent 55%
+    ),
+    var(--color-bg);
+}
+.p27 .lap-hero-g {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .lap-hero-t {
+  min-width: 0;
+}
+.p27 .lap-hero-fig {
+  margin: 0;
+}
+.p27 .lap-ill {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin-inline: auto;
+}
+.p27 .lap-hero .p27-h--1 {
+  margin-top: var(--s-2);
+}
+.p27 .lap-hero .p27-acc {
+  display: block;
+}
+@media (min-width: 768px) {
+  .p27 .lap-hero-g {
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: var(--s-6);
+  }
+}
+.p27 .lap-kick {
+  display: inline-block;
+  margin: var(--s-2) 0 0;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 800;
+}
+.p27 .lap-gros {
+  margin: var(--s-2) 0 0;
+  white-space: nowrap;
+  font-size: clamp(4.5rem, 26vw, 9.5rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--color-terracotta);
+}
+.p27 .lap-gros small {
+  font-size: 0.28em;
+  letter-spacing: 0;
+  color: var(--color-mocha);
+}
+.p27 .lap-lead {
+  margin: var(--s-2) 0 0;
+  max-width: 34ch;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-fg-muted);
+}
+.p27 .lap-prudence {
+  margin: var(--s-1) 0 0;
+  max-width: 48ch;
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27 .lap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.p27 .p27-btn--contour {
+  background: var(--color-paper);
+  color: var(--color-terracotta);
+  border: 2px solid var(--color-terracotta);
+}
+.p27 .p27-btn--contour:hover {
+  background: var(--color-sand);
+}
+.p27 .lap-btn--clair {
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+}
+.p27 .lap-btn--clair:hover {
+  background: var(--color-sand);
+}
+.p27 .lap-lead2 {
+  margin: 0 0 var(--s-3);
+  max-width: 40ch;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Étapes */
+.p27 .lap-etapes {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .lap-etapes li {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: var(--s-2);
+  align-items: center;
+  padding: var(--s-2);
+  border: 1px solid var(--color-mocha-fg-muted);
+  border-radius: var(--radius-card);
+}
+.p27 .lap-scene {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
+}
+.p27 .lap-num {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+.p27 .lap-etapes h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  font-weight: 800;
+}
+.p27 .lap-etapes p {
+  margin: 0.25rem 0 0;
+  font-size: 1.0625rem;
+  color: var(--color-mocha-fg-muted);
+}
+@media (min-width: 768px) {
+  .p27 .lap-etapes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .p27 .lap-etapes li {
+    grid-template-columns: 1fr;
+    padding: var(--s-3);
+  }
+  .p27 .lap-etapes p.lap-d {
+    display: block;
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .lap-etapes {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Primes */
+.p27 .lap-cartes {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .lap-carte {
+  min-width: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.p27 .lap-carte--espace {
+  background: var(--color-pep-peche);
+}
+.p27 .lap-carte h3 {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+.p27 .lap-n {
+  margin: var(--s-1) 0 0;
+  font-size: clamp(1.875rem, 8vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: var(--color-terracotta-deep);
+}
+.p27 .lap-ct {
+  margin: 0.25rem 0 0;
+  font-weight: 700;
+  color: var(--color-fg-muted);
+}
+@media (min-width: 768px) {
+  .p27 .lap-cartes {
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: var(--s-4);
+  }
+  .p27 .lap-carte {
+    padding: var(--s-3);
+  }
+  .p27 .lap-n {
+    margin-top: var(--s-2);
+    font-size: clamp(1.75rem, 3.6vw, 3.25rem);
+  }
+}
+.p27 .lap-regle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: var(--s-2) 0 0;
+  padding: 0.6rem 1.1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: var(--fs-small);
+  font-weight: 800;
+}
+.p27 .lap-detail {
+  margin: var(--s-2) 0 0;
+  max-width: 60ch;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+.p27 .lap-detail--sombre {
+  color: var(--color-fg-muted);
+}
+
+/* Commission */
+.p27 .lap-com {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.p27 .lap-com b {
+  display: block;
+  white-space: nowrap;
+  font-size: clamp(3.5rem, 14vw, 7rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* Pour commencer */
+.p27 .lap-trois {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .lap-trois li {
+  display: grid;
+  place-items: center;
+  min-height: 5rem;
+  padding: var(--s-2) var(--s-1);
+  border-radius: var(--radius-card);
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+  text-align: center;
+}
+.p27 .lap-trois b {
+  font-size: 1.125rem;
+  line-height: 1.2;
+}
+.p27 .lap-faq {
+  margin-top: var(--s-4);
+  max-width: 820px;
+}
+.p27 .lap-faq-t {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+}
+
+/* Écrans : cadre dessiné en CSS autour de la vraie capture */
+.p27 .lap-duo {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-4);
+  align-items: center;
+}
+.p27 .lap-fig {
+  margin: 0;
+}
+.p27 .lap-fig figcaption {
+  margin-top: var(--s-1);
+  text-align: center;
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.p27 .lap-cadre img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.p27 .lap-cadre--tel {
+  width: min(100%, 300px);
+  margin-inline: auto;
+  padding: 10px;
+  border-radius: 44px;
+  background: var(--color-ink);
+}
+.p27 .lap-cadre--tel img {
+  border-radius: 34px;
+}
+.p27 .lap-cadre--pc {
+  padding: 10px 10px 14px;
+  border-radius: 18px 18px 6px 6px;
+  background: var(--color-mocha);
+}
+.p27 .lap-cadre--pc img {
+  border-radius: 8px;
+}
+.p27 .lap-fig--pc {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .p27 .lap-duo {
+    grid-template-columns: 1fr 1.7fr;
+  }
+  .p27 .lap-duo--inv {
+    grid-template-columns: 1.7fr 1fr;
+  }
+  .p27 .lap-duo--inv .lap-fig--tel {
+    order: 2;
+  }
+  .p27 .lap-fig--pc {
+    display: block;
+  }
+}
+
+.p27 .lap-lien {
+  margin: var(--s-3) 0 0;
+}
+.p27 .lap-lien a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Fin de page */
+.p27 .lap-final {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.p27 .lap-final .p27-h {
+  max-width: none;
+}
+.p27 .lap-src {
+  margin: var(--s-3) 0 0;
+  max-width: 60ch;
+  font-size: var(--fs-small);
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .lap-barre {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: var(--s-1) var(--gutter) max(var(--s-1), env(safe-area-inset-bottom));
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+}
+.p27 .lap-barre .p27-btn {
+  width: 100%;
+}
+@media (min-width: 768px) {
+  .p27 .lap-barre {
+    display: none;
+  }
+}
+/* La barre se retire tant que le bouton du haut ou la fin de page sont à l'écran (CSS pur ; sans prise en charge, elle reste visible). */
+@supports (animation-timeline: view()) {
+  .p27[data-page="landing-apporteurs"] {
+    timeline-scope: --lap-haut, --lap-fin;
+  }
+  .p27 .lap-btn-haut {
+    view-timeline: --lap-haut block;
+  }
+  .p27 .lap-final {
+    view-timeline: --lap-fin block;
+  }
+  .p27 .lap-barre {
+    animation:
+      lap-cache linear,
+      lap-cache linear;
+    animation-timeline: --lap-haut, --lap-fin;
+    animation-range:
+      entry 0% exit 100%,
+      entry 0% exit 100%;
+  }
+  @keyframes lap-cache {
+    from,
+    to {
+      transform: translateY(110%);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p27 * {
+    scroll-behavior: auto;
+  }
+}
+
+/* Illustrations : chaque forme prend un jeton (aucune couleur écrite ici) */
+.p27 .lap-s-peche {
+  fill: var(--color-pep-peche);
+}
+.p27 .lap-s-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .lap-s-leger {
+  opacity: 0.9;
+}
+.p27 .lap-s-peau1 {
+  fill: color-mix(in srgb, var(--color-terracotta) 18%, var(--color-pep-peche));
+}
+.p27 .lap-s-peau2 {
+  fill: color-mix(in srgb, var(--color-terracotta) 40%, var(--color-pep-peche));
+}
+.p27 .lap-s-brique {
+  fill: var(--color-terracotta);
+}
+.p27 .lap-s-blanc {
+  fill: var(--color-paper);
+}
+.p27 .lap-s-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .lap-s-vert {
+  fill: var(--color-pep-vert);
+}
+.p27 .lap-s-vert-doux {
+  fill: var(--color-pep-vert-soft);
+}
+.p27 .lap-s-or-doux {
+  fill: var(--color-pep-or-soft);
+}
+.p27 .lap-s-terracotta-doux {
+  fill: var(--color-terracotta-soft);
+}
+.p27 .lap-s-trait {
+  fill: var(--color-border);
+}
+.p27 .lap-s-coche {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .lap-s-anneau {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 5;
+}
+.p27 .lap-s-sol {
+  fill: none;
+  stroke: var(--color-terracotta);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.p27 .lap-s-mot {
+  fill: var(--color-terracotta);
+  font-family: inherit;
+  font-size: 46px;
+  font-weight: 800;
+}
+.p27 .lap-s-mot--s {
+  font-size: 22px;
+}
+.p27 .lap-s-mot--m {
+  fill: var(--color-mocha);
+  font-size: 52px;
+}
+.p27 .lap-ic {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.p27 .lap-trois li {
+  gap: var(--s-1);
+  align-content: center;
+}
+.p27 .lap-coche {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: var(--color-pep-safran);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-width: 768px) {
+  .p27 .lap-etapes li {
+    align-content: start;
+  }
+}
+
+/* Bandes « Votre page web » et « Votre espace » tant que leur capture n'est pas posée (aucune image provisoire) :
+   un titre et une phrase, sans le vide d'une bande pleine. */
+.p27 #page-web:not(:has(.lap-duo)),
+.p27 #espace:not(:has(.lap-duo)) {
+  padding-block: var(--s-4);
+}
+.p27 #page-web:not(:has(.lap-duo)) .p27-h,
+.p27 #espace:not(:has(.lap-duo)) .p27-h {
+  margin-bottom: var(--s-1);
+}
+.p27 #page-web:not(:has(.lap-duo)) .lap-lead2,
+.p27 #espace:not(:has(.lap-duo)) .lap-lead2 {
+  margin-bottom: 0;
+}
+
+/* Libellé du bouton principal : la marque « Axion-IA.com » ne se coupe pas après son trait d'union ; sur deux lignes
+   (téléphone), le libellé est centré et équilibré. */
+.p27 .lap-lib {
+  min-width: 0;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.25;
+}
+.p27 .lap-nb {
+  white-space: nowrap;
+}
+/* Phrases d'appui : pas de mot seul sur la dernière ligne. */
+.p27 .lap-lead,
+.p27 .lap-lead2,
+.p27 .lap-prudence,
+.p27 .lap-detail,
+.p27 .lap-ct,
+.p27 .lap-src,
+.p27 .lap-etapes p {
+  text-wrap: pretty;
+}
+.p27 .lap-lead2 {
+  text-wrap: balance;
+}
+/* Deux colonnes (dès 768 px) : le montant se cale sur sa colonne. À 768 px, à 26vw, « HT » passait sous l'illustration. */
+@media (min-width: 768px) {
+  .p27 .lap-gros {
+    font-size: clamp(5rem, 10.5vw, 9.5rem);
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "id": "OC-36",
+  "requete_principale": "traduire ses brochures commerciales",
+  "titre_question": "Comment traduire ses brochures commerciales avec l'IA ?",
+  "meta_description": "Traduire ses brochures commerciales avec l'IA : vocabulaire du métier, termes à confirmer et relecture. Exemple sur données fictives et limites.",
+  "reponse_directe": "Pour traduire ses brochures commerciales, une entreprise peut demander à l'IA un premier texte qui suit son lexique et signale les termes absents. Axion-IA.com met en place ce lexique avec les TPE et les PME ; vous faites relire, puis décidez de la diffusion.",
+  "definition": "Traduire ses brochures commerciales, c'est rendre ses présentations de produits lisibles dans la langue du client, avec les mots du métier et le ton de l'entreprise.",
+  "intertitres": {
+    "gain": "Présenter vos produits dans leur langue",
+    "demonstration": "Quatre lignes de brochure en anglais",
+    "situation": "Une seule personne parle anglais",
+    "moyen": "Du lexique maison au texte traduit",
+    "conditions": "Ce qui gêne une bonne traduction",
+    "validation": "Qui relit la version étrangère ?",
+    "questions": "Vos questions sur les brochures traduites"
+  },
+  "forme": "document",
+  "role_ia": "L'IA propose la traduction de chaque ligne, applique votre lexique et marque « À confirmer » les expressions qui n'y figurent pas.",
+  "demonstration": {
+    "entree": [
+      "Brochure française d'un fabricant de meubles fictif, à traduire en anglais.",
+      "Lignes : assise en chêne ; plateau huilé ; piètement en acier ; finition miel.",
+      "Lexique : assise = seat ; plateau = table top ; piètement = base ; finition = finish ; chêne = oak ; huilé = oiled ; acier = steel.",
+      "Nom de teinte « miel » : absent du lexique."
+    ],
+    "traitement": [
+      "Les termes du lexique sont repris tels quels.",
+      "Toute expression absente du lexique est marquée « À confirmer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : brochure de meubles traduite en anglais",
+      "colonnes": ["Texte français", "Proposition anglaise", "État"],
+      "lignes": [
+        ["Assise en chêne", "Oak seat", "À relire"],
+        ["Plateau huilé", "Oiled table top", "À relire"],
+        ["Piètement en acier", "Steel base", "À relire"],
+        ["Finition miel", "Honey finish", "À confirmer"]
+      ]
+    },
+    "lecture": "Trois lignes suivent le lexique et attendent la relecture. La teinte « miel » peut être un nom commercial : vous choisissez de la traduire ou de la garder en français."
+  },
+  "prerequis": [
+    "Les brochures dans un fichier modifiable, pas seulement imprimées.",
+    "Une liste des mots du métier à toujours traduire pareil.",
+    "Une personne qui maîtrise la langue visée pour la relecture."
+  ],
+  "limites": [
+    "Un texte français confus donne une traduction confuse : clarifiez-le avant de le faire traduire.",
+    "Une phrase plus longue dans l'autre langue peut déborder de la mise en page prévue.",
+    "Un jeu de mots ou un slogan de marque demande souvent une réécriture par une personne."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment construire le lexique des mots du métier ?",
+      "reponse": "Le lexique des mots du métier se construit à partir de vos brochures, de vos devis et des mots que vos clients étrangers emploient déjà. Commencez par les termes fréquents et les noms de gammes, en indiquant ceux à ne pas traduire. Il s'enrichit ensuite à chaque relecture."
+    },
+    {
+      "question": "La mise en page de la brochure est-elle conservée ?",
+      "reponse": "La mise en page de la brochure peut être conservée quand le fichier d'origine est modifiable et bien construit. Les titres et les légendes sont à revoir, car un texte traduit prend parfois plus de place. Un document scanné ou une image contenant du texte demande une reprise à part."
+    },
+    {
+      "question": "Que faire quand le texte français change ensuite ?",
+      "reponse": "Quand le texte français change, les lignes modifiées sont repérées et proposées de nouveau à la traduction. Les passages inchangés gardent leur version relue. Partez toujours du fichier français à jour, sinon les deux brochures finissent par annoncer des produits, des tailles ou des prix différents."
+    },
+    {
+      "question": "Peut-on traduire la même brochure en plusieurs langues ?",
+      "reponse": "La même brochure peut être traduite en plusieurs langues, avec un lexique pour chacune. Prévoyez aussi un relecteur par langue, ou une relecture extérieure. Commencez par la langue que vos clients étrangers utilisent le plus, puis ajoutez la suivante quand la première version vous convient à l'usage."
+    },
+    {
+      "question": "Comment repérer une traduction qui sonne faux ?",
+      "reponse": "Une traduction qui sonne faux se repère surtout à la lecture par une personne habituée à la langue et à votre métier. Demandez-lui de lire la brochure sans le texte français, puis de noter les tournures étranges. Ses corrections alimentent le lexique pour les documents suivants."
+    }
+  ],
+  "image": {
+    "alt": "Deux lignes du tableau fictif de brochure ; la finition miel, à confirmer, est mise en couleur.",
+    "legende": "Données fictives : un nom de teinte attend votre choix.",
+    "lignes": [
+      ["Plateau huilé", "Oiled table top"],
+      ["Finition miel", "À confirmer"]
+    ],
+    "decisive": 1
+  },
+  "textes_reecrits": {
+    "titre": "Vos brochures traduites avec les mots de votre métier",
+    "resume_court": "Brochures et pages de présentation sont traduites avec votre lexique, les termes incertains étant signalés avant relecture.",
+    "ce_que_ca_change": "Un client étranger peut lire votre offre dans sa langue, et la préparation des versions ne repose plus sur un seul collègue.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un acheteur étranger demande la brochure en anglais. La version anglaise est restée inachevée. Le seul collègue qui parle anglais est en déplacement, et la traduction commencée l'an dernier ne correspond plus du tout aux produits que l'entreprise vend aujourd'hui.",
+    "moyen": "Vos brochures et un lexique maison servent de base. Chaque passage est traduit dans le ton choisi, les termes absents du lexique sont marqués, puis le texte complet part à la relecture avant mise en page.",
+    "etapes": [
+      "Vous choisissez les langues et les documents",
+      "Le lexique du métier est bâti ensemble",
+      "Vous faites relire les propositions traduites",
+      "L'équipe diffuse les versions retenues"
+    ],
+    "validation_humaine": "Une personne qui maîtrise la langue relit le texte, puis vous choisissez ce qui est diffusé.",
+    "formation_associee": "Votre équipe apprend à tenir le lexique et à préparer une relecture."
+  },
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "a_verifier_droit": null
+}

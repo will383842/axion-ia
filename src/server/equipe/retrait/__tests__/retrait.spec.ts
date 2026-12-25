@@ -18,6 +18,7 @@ const m = vi.hoisted(() => ({
   sub: { findMany: vi.fn(), deleteMany: vi.fn() },
   red: { findUnique: vi.fn(), createMany: vi.fn() },
   accord: { updateMany: vi.fn() },
+  refus: { upsert: vi.fn(), findFirst: vi.fn() },
   signaler: vi.fn(),
   dejaSignalee: vi.fn(),
   vider: vi.fn(),
@@ -39,6 +40,7 @@ vi.mock("@/lib/prisma", () => {
     teamQuestionnaireSubmission: m.sub,
     teamMemberRedirection: m.red,
     apporteurPageProvisoireAccord: m.accord,
+    teamPageRefus: m.refus,
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
@@ -63,6 +65,7 @@ vi.mock("../../photo-collaborateur", () => ({
   purgerFichiers: m.purger,
 }));
 
+import { empreinteSlug } from "@/lib/equipe/redirections";
 import { genererJetonQuestionnaire, hacherJetonQuestionnaire } from "../../questionnaire/jeton";
 import {
   clePersonneInvitation,
@@ -86,6 +89,7 @@ const fiche = (over: Record<string, unknown> = {}) => ({
   firstName: "Manon",
   status: "publie",
   publishedAt: new Date("2026-11-01T10:00:00Z"),
+  previousSlugs: [] as string[],
   erasureRequestedAt: null,
   photoKind: "reelle",
   photoConsentAt: new Date(),
@@ -100,9 +104,15 @@ const fiche = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-// D2 : image de partage + six adresses de la photo (jeton « a »×32, accord neutre).
+// D2 : image de partage + douze adresses de la photo (jeton « a »×32, accord neutre).
 const MEDIAS = [
   "/api/og/equipe/manon-lyon",
+  ...[1024, 640, 256].flatMap((l) =>
+    ["avif", "webp"].map(
+      (f) => `/equipe/photo/manon-lyon-collaborateur-axion-ia-aaaaaaaa-l2-${l}.${f}`,
+    ),
+  ),
+  // puis les six adresses anciennes (sans marqueur de logo)
   ...[1024, 640, 256].flatMap((l) =>
     ["avif", "webp"].map(
       (f) => `/equipe/photo/manon-lyon-collaborateur-axion-ia-aaaaaaaa-${l}.${f}`,
@@ -500,6 +510,23 @@ describe("D9 : l'adresse retirée n'est jamais redonnée (empreinte, jamais le s
     });
   });
 
+  it("l'effacement vaut refus de page : sans accord enregistré, le filet quotidien ne recrée pas la page", async () => {
+    const APPORTEUR = "33333333-3333-4333-8333-333333333333";
+    m.tm.findUnique.mockResolvedValue(fiche({ apporteurReseauId: APPORTEUR }));
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(m.refus.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { apporteurId: APPORTEUR } }),
+    );
+  });
+
+  it("10 : un refus déjà actif garde sa date et sa source : l'effacement ne l'écrase pas", async () => {
+    const APPORTEUR = "33333333-3333-4333-8333-333333333333";
+    m.tm.findUnique.mockResolvedValue(fiche({ apporteurReseauId: APPORTEUR }));
+    m.refus.findFirst.mockResolvedValue({ apporteurId: APPORTEUR });
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(m.refus.upsert).not.toHaveBeenCalled();
+  });
+
   it("B2 : fiche sans apporteur lié : aucun brouillon à vider", async () => {
     await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
     expect(m.vider).not.toHaveBeenCalled();
@@ -510,6 +537,39 @@ describe("D9 : l'adresse retirée n'est jamais redonnée (empreinte, jamais le s
     await retirerParLien(entree({ portee: "linkedin" }));
     expect(m.red.createMany).not.toHaveBeenCalled();
     expect(m.signaler).not.toHaveBeenCalled();
+  });
+
+  it("page provisoire mise en ligne : empreinte notée, par le lien comme par la console", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      fiche({ publishedAt: null, provisoireEnLigneAt: new Date("2026-12-10T10:00:00Z") }),
+    );
+    await retirerParLien(entree());
+    expect(empreintes()).toHaveLength(1);
+    m.red.createMany.mockClear();
+    await retirerUnConsentement({ memberId: ID, consentement: "total", acteur: "adm" });
+    expect(empreintes()).toHaveLength(1);
+  });
+
+  it("effacement d'une page provisoire déjà retirée (date remise à zéro) : empreinte notée", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      fiche({ publishedAt: null, provisoireEnLigneAt: null, provisoireGabarit: "provisoire-v1" }),
+    );
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(empreintes()).toHaveLength(1);
+  });
+
+  it("fiche déplacée puis effacée : une empreinte par adresse, l'actuelle et les anciennes, avant la suppression", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche({ previousSlugs: ["manon-paris"] }));
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    const notees = empreintes().flatMap((e) => e.data);
+    expect(notees.map((d) => d.empreinte)).toEqual([
+      empreinteSlug("manon-lyon"),
+      empreinteSlug("manon-paris"),
+    ]);
+    expect(notees.every((d) => d.motif === "effacement")).toBe(true);
+    expect(m.red.createMany.mock.invocationCallOrder[1]!).toBeLessThan(
+      m.tm.delete.mock.invocationCallOrder[0]!,
+    );
   });
 
   it("fiche jamais publiée : aucune empreinte", async () => {

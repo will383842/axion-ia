@@ -15,7 +15,6 @@
 import {
   DELAI_DEDUCTION_JOURS,
   CONDITIONS_DEDUCTION_COURT,
-  DELAI_RAPPORT_JOURS_OUVRES,
   EXEMPLE_TYPE,
   REGLE_REMBOURSEMENT,
   SEUIL_REMBOURSEMENT_EUR,
@@ -56,7 +55,7 @@ export const BANDEAU_JOUR: readonly { titre: string; texte: string; suite?: stri
   {
     titre: "Le soir",
     texte: "vous savez déjà où vous gagnez.",
-    suite: `Puis votre rapport chiffré, sous ${DELAI_RAPPORT_JOURS_OUVRES}${NB}jours ouvrés.`,
+    suite: `Puis votre rapport chiffré, en heures et en euros.`,
   },
 ];
 
@@ -99,7 +98,7 @@ export const BRAS_DROIT = {
   titre: "Le Bras droit IA",
   badge: `Dès que vous êtes client`,
   sous: "votre assistant intelligent, mis à votre disposition",
-  p1: "Il vous fait gagner des heures chaque semaine, sur chaque poste : ",
+  p1: "Pour vous faire gagner des heures chaque semaine, sur chaque poste. Objectif : ",
   pGras: `plus de productivité, plus de rentabilité`,
   p2: ".",
   postes: ["Un e-mail client rédigé", "Un compte rendu dicté", "Un devis relu avant envoi"],
@@ -130,7 +129,7 @@ export const GAINS_RECTO: readonly {
   },
   {
     titre: "Votre rapport de gains",
-    texte: `Vos gains en heures et en euros, sous ${DELAI_RAPPORT_JOURS_OUVRES}${NB}jours ouvrés.`,
+    texte: `Vos gains en heures et en euros, dans votre rapport.`,
     val: { haut: "le plan sur", grand: `90${NB}jours` },
   },
   {
@@ -216,7 +215,7 @@ export const ETAPES_VERSO: readonly { titre: string; texte: string }[] = [
   },
   {
     titre: "Le rapport.",
-    texte: `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, avec le plan sur 90${NB}jours.`,
+    texte: `Votre rapport, avec le plan sur 90${NB}jours.`,
   },
 ];
 
@@ -322,6 +321,13 @@ export const APPEL = {
   sans: "Échange gratuit, sans engagement.",
 } as const;
 
+/** La bande d'appel en VERSION CLIENT (sans apporteur) : ni prénom, ni téléphone, ni QR, ni verbe « appelez ». */
+export const APPEL_CLIENT = {
+  titre: "Parlons-en : ",
+  suite: "réservez votre premier échange gratuit.",
+  adresse: "Axion-IA.com · axion-ia.com",
+} as const;
+
 /** Les couleurs de l'affiche : celles de la page web v4 de la personne (palette = `presenteeComme`, jamais le prénom). */
 export interface CouleursAffiche {
   /** Or (elle), anis (lui) ou safran (sans palette) : chiffres, badges, cachet, bouton sur fond sombre. */
@@ -378,6 +384,8 @@ export interface ModeleAffiche {
   urlQr: string;
   legendeQr: string;
   couleurs: CouleursAffiche;
+  /** Version client : la bande d'appel ne porte aucune personne (ni nom, ni photo, ni téléphone, ni QR). */
+  sansApporteur: boolean;
 }
 
 function propre(v: string | null | undefined, max: number): string {
@@ -406,5 +414,21 @@ export function modeleAffiche(d: DonneesAffiche): ModeleAffiche {
         ? `Scannez : la page de ${prenom}`
         : "Scannez pour en savoir plus",
     couleurs: couleursAffiche(d.palette),
+    sansApporteur: false,
+  };
+}
+
+/** Le modèle de l'affiche en VERSION CLIENT : aucune personne, palette neutre, aucun QR (`urlQr` vide). */
+export function modeleAfficheClient(): ModeleAffiche {
+  return {
+    nomComplet: "",
+    prenom: "",
+    initiales: "",
+    telephone: null,
+    photo: null,
+    urlQr: "",
+    legendeQr: "",
+    couleurs: couleursAffiche(null),
+    sansApporteur: true,
   };
 }

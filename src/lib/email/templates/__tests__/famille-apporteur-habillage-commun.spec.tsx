@@ -251,7 +251,7 @@ describe("réponse écrite à la main : candidat apporteur ou client", () => {
       bodyMarkdown: corps,
     });
     expect(r.text).toContain("Réserver un appel");
-    expect(r.text).toContain("Axion-IA.com, start-up française");
+    expect(r.text).toContain("Axion-IA.com, entreprise française");
     expect(r.text).not.toContain("cabinet IA opérationnel");
     expect(r.text).not.toContain("Fondateur");
   });

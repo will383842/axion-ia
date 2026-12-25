@@ -1,0 +1,111 @@
+{
+  "id": "NV-47",
+  "requete_principale": "fin de cession photo",
+  "titre_question": "Comment suivre une fin de cession photo avec l'IA ?",
+  "meta_description": "Suivre une fin de cession photo avec l'IA : dates recopiées des devis et proposition préparée à l'avance. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un photographe à voir venir chaque fin de cession photo, en recopiant dates et supports depuis ses devis. Axion-IA.com met en place ce suivi avec les TPE ; vous relisez chaque proposition de renouvellement, puis décidez de l'envoyer.",
+  "definition": "Une fin de cession photo est la date de fin inscrite au devis pour les images et les supports prévus ; le photographe la suit pour préparer une proposition de renouvellement.",
+  "intertitres": {
+    "gain": "Une date qui revient à temps",
+    "demonstration": "Trois devis, trois échéances à regarder",
+    "situation": "Des images livrées, des dates oubliées",
+    "moyen": "Du devis à la proposition",
+    "conditions": "Quand la date manque au devis",
+    "validation": "Vous relisez avant chaque envoi",
+    "questions": "Vos questions sur le suivi des cessions"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit vos devis, recopie dates et supports, signale les échéances proches et prépare le brouillon d'une proposition de renouvellement.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 4 mars 2027.",
+      "Devis Hôtel Aubin : site et plaquette, fin le 30 avril 2027, 600 € HT.",
+      "Devis Cave Roux : affiches, fin le 15 mai 2027, 450 € HT.",
+      "Devis Maison Lys : catalogue, aucune date lisible."
+    ],
+    "traitement": [
+      "Recopier la date et les supports tels qu'ils figurent au devis.",
+      "Préparer la proposition trois mois avant la date recopiée, au prix du devis, que vous pouvez modifier.",
+      "Ranger les devis sans date lisible dans une liste à relire."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des cessions au 4 mars 2027",
+      "colonnes": ["Client", "Supports", "Fin au devis", "Prix HT proposé", "État"],
+      "lignes": [
+        ["Hôtel Aubin", "Site, plaquette", "30 avril 2027", "600 €", "Proposition à relire"],
+        ["Cave Roux", "Affiches", "15 mai 2027", "450 €", "Proposition à relire"],
+        ["Maison Lys", "Catalogue", "Non lisible", "À fixer", "Devis à relire"]
+      ]
+    },
+    "lecture": "Deux propositions attendent votre relecture, pour 1 050 € HT au total. Le devis Maison Lys reste à part : vous l'ouvrez et notez vous-même la date si vous la retrouvez."
+  },
+  "prerequis": [
+    "Les devis signés, rassemblés en fichiers ou en photos lisibles.",
+    "Un prix de renouvellement que vous choisissez pour chaque client.",
+    "Un moment chaque mois pour relire les propositions préparées."
+  ],
+  "limites": [
+    "Un devis qui ne porte aucune date lisible ne peut pas être suivi automatiquement.",
+    "Une date mal photographiée peut être mal recopiée : comparez-la toujours avec le devis d'origine.",
+    "La proposition ouvre une discussion commerciale ; le client reste libre de ne pas renouveler."
+  ],
+  "questions_longues": [
+    {
+      "question": "Mon client va-t-il mal prendre une proposition de renouvellement ?",
+      "reponse": "Une proposition de renouvellement courtoise reprend simplement la date et les supports écrits au devis, puis indique un prix. Vous choisissez le ton, ajoutez un mot personnel et retirez ce qui vous gêne. Si le client a d'autres projets, sa réponse peut aussi mener à une nouvelle prise de vue."
+    },
+    {
+      "question": "Comment retrouver les dates dans des devis anciens ?",
+      "reponse": "Les dates des devis anciens sont lues sur les fichiers ou les photos que vous rassemblez, puis recopiées telles quelles dans le tableau. Quand la date est illisible ou absente, le devis part dans une liste à relire. Vous la complétez seulement après avoir retrouvé le document d'origine."
+    },
+    {
+      "question": "Faut-il un logiciel de photographe pour suivre les fins de cession ?",
+      "reponse": "Un logiciel spécialisé n'est pas nécessaire au suivi des cessions photo : un tableau partagé et vos devis en fichiers suffisent pour commencer. Le suivi s'adapte à ce que vous utilisez déjà. L'important est que chaque nouveau devis y soit ajouté au moment où vous l'envoyez, avec sa date de fin."
+    },
+    {
+      "question": "Quand préparer la proposition avant l'échéance ?",
+      "reponse": "La proposition de renouvellement peut être préparée trois mois avant la date de fin de cession recopiée, un rythme que vous pouvez changer. Ce délai laisse le temps de relire le prix, de choisir les images à montrer et d'envoyer le message. Un client absent peut ensuite être recontacté avant l'échéance."
+    },
+    {
+      "question": "Qui choisit le prix du renouvellement ?",
+      "reponse": "Le prix du renouvellement reste entièrement votre choix, et l'IA ne le décide pas. Elle peut reprendre le montant du devis initial comme point de départ, si vous le souhaitez. Vous le modifiez selon le nombre d'images, les supports repris et la relation avec le client."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de trois clients ; la proposition de l'Hôtel Aubin est mise en couleur.",
+    "legende": "Données fictives : la première échéance approche.",
+    "lignes": [
+      ["Aubin", "30 avril"],
+      ["Roux", "15 mai"],
+      ["Lys", "À relire"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Préparez le renouvellement avant la fin de vos cessions photo",
+    "resume_court": "Les dates et les supports sont recopiés des devis, et une proposition de renouvellement est préparée avant l'échéance.",
+    "ce_que_ca_change": "Les échéances reviennent devant vous à temps, avec une proposition déjà rédigée. Vous décidez à qui la proposer et à quel prix.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Vous cédez des images pour deux ans à des entreprises. Les devis dorment dans un dossier. Un matin, vous pensez à un client, sans savoir si sa date de fin approche ni quels supports étaient prévus. La date passe inaperçue.",
+    "moyen": "Vos devis sont lus un à un : la date et les supports sont recopiés dans un tableau. Avant l'échéance, un brouillon de proposition est préparé, avec les images concernées et votre prix.",
+    "etapes": [
+      "Vous rassemblez vos devis en un seul dossier",
+      "Le tableau des échéances est réglé avec vous",
+      "Vous relisez les devis sans date lisible",
+      "Vous envoyez la proposition que vous avez relue"
+    ],
+    "validation_humaine": "Vous relisez chaque proposition et choisissez de l'envoyer ou non.",
+    "formation_associee": "Vous apprenez à noter la date de fin sur chaque nouveau devis.",
+    "secteurs": ["photographe"]
+  },
+  "a_verifier_droit": null
+}

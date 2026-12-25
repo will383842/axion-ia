@@ -1,6 +1,5 @@
 import { buildWebPageJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site-url";
-import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { GLOSSARY_UPDATED_ISO, type GlossaryTermExtended } from "@/content/glossary-extension";
 
 /** WebPage + DefinedTerm (même `@id` `#term` que le `DefinedTermSet` du hub). L'organisation reste par `@id`. */
@@ -11,10 +10,10 @@ export function jsonLdFiche2027(term: GlossaryTermExtended, titre: string) {
     buildWebPageJsonLd({
       locale: "fr",
       path: `/glossaire/${term.slug}`,
-      id: urlTerme,
       name: titre,
       description: term.definition,
       dateModified: GLOSSARY_UPDATED_ISO,
+      speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
     }),
     {
       "@context": "https://schema.org",
@@ -32,14 +31,8 @@ export function jsonLdFiche2027(term: GlossaryTermExtended, titre: string) {
       },
       url: urlTerme,
       inLanguage: "fr",
-      subjectOf: {
-        "@type": "WebPage",
-        "@id": urlTerme,
-        url: urlTerme,
-        isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
-        dateModified: GLOSSARY_UPDATED_ISO,
-        speakable: buildSpeakableSpecification({ selectors: ['[data-aeo="glossary-definition"]'] }),
-      },
+      // La page est décrite une seule fois, au-dessus : ici, son `@id`.
+      subjectOf: { "@id": `${urlTerme}#webpage` },
     },
   ];
 }

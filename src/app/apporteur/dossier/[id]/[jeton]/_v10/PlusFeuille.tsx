@@ -84,7 +84,7 @@ export function PlusFeuille({ libelle, titre, fermer, classeCase, actif, childre
         className={`${classeCase} cursor-pointer`}
       >
         <span
-          className={`flex h-7 w-14 items-center justify-center rounded-full ${actif ? "bg-terracotta text-white" : ""}`}
+          className={`flex h-7 w-14 items-center justify-center rounded-full max-[239px]:w-10 ${actif ? "bg-terracotta text-white" : ""}`}
         >
           <Icone nom="plus" taille={24} />
         </span>

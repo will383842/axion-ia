@@ -1,0 +1,620 @@
+/*
+ * Fiche d'un livre v2027 (`/fr/livres/[slug]`), page conçue sans maquette (accord de Will, 22/12/2026).
+ * Idée visuelle : LE LIVRE OUVERT (volume posé sous une arche, extrait en double page avec marque-page).
+ * Feuille servie comme FICHIER STATIQUE, toutes les règles sous `.p27`. Aucun hex, aucun rgb : jetons de globals.css.
+ * Texte courant ≥ 16 px ; cibles tactiles ≥ 44 px ; images à dimensions réservées (CLS 0).
+ * Détails de charte : D5 (arche), D12 (pilule inclinée), D17 (ombre colorée), D20 (trame de points).
+ * Inclinés : le volume et la page de gauche (2 par écran au plus), jamais de texte courant incliné.
+ */
+
+/* 1. Premier écran */
+.p27 .lvf-hero {
+  padding-block: var(--s-2) var(--s-6);
+  overflow: clip;
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      color-mix(in srgb, var(--color-pep-peche) 60%, transparent),
+      transparent 46%
+    ),
+    var(--color-bg);
+}
+.p27 .lvf-hero-g {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  grid-template-areas:
+    "h1 h1"
+    "vol aut"
+    "btn btn"
+    "etat etat"
+    "rep rep";
+  gap: var(--s-2) var(--s-3);
+  align-items: center;
+  margin-top: var(--s-1);
+}
+.p27 .lvf-hero-t {
+  display: contents;
+}
+.p27 .lvf-hero .p27-h--1 {
+  grid-area: h1;
+  margin: 0;
+  font-size: clamp(3rem, 1rem + 11vw, 7rem);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+.p27 .lvf-hero .p27-h--1 .p27-acc {
+  display: block;
+  margin-top: 0.18em;
+  font-size: 0.46em;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+/* Les deux-points restent dans le texte du h1 (lecteurs d'écran, moteurs), sans occuper l'écran. */
+.p27 .lvf-deux {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.p27 .lvf-volume {
+  grid-area: vol;
+  position: relative;
+  margin: 0;
+  padding: 14% 12% 10% 14%;
+  isolation: isolate;
+}
+.p27 .lvf-disque {
+  position: absolute;
+  z-index: -1;
+  inset: 0 6% 0 0;
+  border-radius: 50% 50% 28px 28px / 34% 34% 28px 28px;
+  background: linear-gradient(
+    180deg,
+    var(--color-pep-peche) 0%,
+    var(--color-terracotta) 78%,
+    var(--color-terracotta-deep) 100%
+  );
+}
+.p27 .lvf-livre {
+  position: relative;
+  display: block;
+  transform: rotate(-5deg);
+  border-radius: 3px 8px 8px 3px;
+  /* Tranche des pages (droite et bas), puis ombre colorée (D17) */
+  box-shadow:
+    3px 3px 0 var(--color-paper),
+    4px 4px 0 var(--color-sand-deep),
+    7px 7px 0 var(--color-paper),
+    8px 8px 0 var(--color-sand-deep),
+    22px 30px 44px color-mix(in srgb, var(--color-terracotta-deep) 55%, transparent);
+}
+.p27 .lvf-livre::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 7%;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-mocha) 28%, transparent),
+    transparent
+  );
+}
+.p27 .lvf-livre img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px 8px 8px 3px;
+}
+.p27 .lvf-pilule {
+  position: absolute;
+  right: 0;
+  bottom: 6%;
+  padding: 0.35rem 0.85rem;
+  border: 3px solid var(--color-bg);
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+.p27 .lvf-auteur {
+  grid-area: aut;
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+.p27 .lvf-auteur strong {
+  display: block;
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+.p27 .lvf-sep {
+  display: none;
+}
+.p27 .lvf-auteur a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+.p27 .lvf-actions {
+  grid-area: btn;
+}
+.p27 .lvf-actions .p27-btn {
+  width: 100%;
+}
+.p27 .lvf-etat {
+  grid-area: etat;
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-fg-soft);
+}
+.p27 .lvf-reponse {
+  grid-area: rep;
+  margin: 0;
+  max-width: 52ch;
+  font-size: 1.0625rem;
+  color: var(--color-fg-soft);
+}
+@media (min-width: 600px) {
+  .p27 .lvf-actions .p27-btn {
+    width: auto;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .lvf-hero {
+    padding-block: var(--s-2) var(--s-8);
+  }
+  .p27 .lvf-hero-g {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+    grid-template-areas: "vol txt";
+    gap: var(--s-8);
+    min-height: min(620px, calc(100vh - 240px));
+  }
+  .p27 .lvf-hero-t {
+    grid-area: txt;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+    min-width: 0;
+  }
+  .p27 .lvf-hero .p27-h--1 {
+    font-size: clamp(4.5rem, 8.4vw, 8.5rem);
+  }
+  .p27 .lvf-hero .p27-h--1 .p27-acc {
+    font-size: 0.36em;
+  }
+  .p27 .lvf-volume {
+    justify-self: end;
+    width: min(100%, 500px);
+    padding: 12% 16% 8% 18%;
+  }
+  .p27 .lvf-pilule {
+    right: 4%;
+    bottom: 10%;
+    padding: 0.5rem 1.1rem;
+    font-size: 1.0625rem;
+  }
+  .p27 .lvf-auteur strong {
+    display: inline;
+    font-size: inherit;
+  }
+  .p27 .lvf-sep {
+    display: inline;
+  }
+  .p27 .lvf-actions {
+    margin-top: var(--s-1);
+  }
+  .p27 .lvf-reponse {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+}
+
+/* 2. L'accroche */
+.p27 .lvf-accroche {
+  position: relative;
+  margin: 0;
+  padding-left: clamp(3rem, 9vw, 8rem);
+}
+.p27 .lvf-guillemet {
+  position: absolute;
+  left: 0;
+  top: -0.12em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(4rem, 12vw, 10rem);
+  line-height: 1;
+  color: var(--color-pep-safran);
+}
+.p27 .lvf-accroche p {
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(2rem, 1rem + 4.4vw, 4.75rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+/* 3. Le résumé */
+.p27 .lvf-resume {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .lvf-chapo {
+  margin: 0;
+  max-width: 38ch;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.625rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.p27 .lvf-colophon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  margin: var(--s-3) 0 0;
+}
+.p27 .lvf-colophon div {
+  display: grid;
+  align-content: center;
+  min-width: 6.5rem;
+  padding: 0.75rem 1.1rem;
+  border-radius: 20px;
+  background: var(--color-paper);
+}
+.p27 .lvf-colophon .lvf-colophon-p {
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+  transform: rotate(-3deg);
+}
+.p27 .lvf-colophon dt {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-fg-soft);
+}
+.p27 .lvf-colophon .lvf-colophon-p dt {
+  color: var(--color-paper);
+}
+.p27 .lvf-colophon dd {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.p27 .lvf-colophon .lvf-colophon-p dd {
+  font-size: 2.25rem;
+  letter-spacing: -0.04em;
+}
+.p27 .lvf-suite > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding-inline: var(--s-3);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-pill);
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.p27 .lvf-suite > summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .lvf-suite > summary::after {
+  content: "+";
+  font-size: 1.375rem;
+  line-height: 1;
+}
+.p27 .lvf-suite[open] > summary::after {
+  content: "–";
+}
+.p27 .lvf-feuillets {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .lvf-feuillets li {
+  position: relative;
+  padding: var(--s-3) var(--s-3) var(--s-3) 4.25rem;
+  border-radius: 6px 24px 24px 6px;
+  background: var(--color-paper);
+  box-shadow: inset 6px 0 0 var(--color-sand-deep);
+}
+.p27 .lvf-folio {
+  position: absolute;
+  left: 1.25rem;
+  top: var(--s-3);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--color-terracotta);
+}
+.p27 .lvf-feuillets p {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+.p27 .lvf-chute {
+  margin: var(--s-3) 0 0;
+  max-width: 20ch;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.75rem, 1rem + 3vw, 3rem);
+  line-height: 1.1;
+  color: var(--color-terracotta-deep);
+}
+@media (min-width: 900px) {
+  .p27 .lvf-resume {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--s-8);
+    align-items: start;
+  }
+  .p27 .lvf-resume-t {
+    position: sticky;
+    top: 6rem;
+  }
+  /* À l'ordinateur le résumé est ouvert et son bouton caché (même technique que la FAQ du socle). */
+  .p27 .lvf-suite > summary {
+    display: none;
+  }
+  .p27 .lvf-suite::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+  .p27 .lvf-feuillets {
+    margin-top: 0;
+  }
+  .p27 .lvf-feuillets li:nth-child(even) {
+    margin-left: var(--s-6);
+  }
+  .p27 .lvf-feuillets li:nth-child(odd) {
+    margin-right: var(--s-6);
+  }
+}
+
+/* 4. La double page */
+.p27 .lvf-extraits {
+  padding-block: var(--sec-v);
+  background:
+    radial-gradient(
+        circle,
+        color-mix(in srgb, var(--color-mocha-fg) 22%, transparent) 1.5px,
+        transparent 2px
+      )
+      0 0 / 22px 22px,
+    radial-gradient(
+      circle at 0% 0%,
+      color-mix(in srgb, var(--color-pep-braise) 30%, transparent),
+      transparent 42%
+    ),
+    var(--color-ink);
+  color: var(--color-fg);
+  scroll-margin-top: var(--s-4);
+}
+.p27 .lvf-extraits :focus-visible {
+  outline-color: var(--color-mocha-fg);
+}
+.p27 .lvf-double {
+  display: grid;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+.p27 .lvf-double + .lvf-double {
+  margin-top: var(--s-6);
+}
+.p27 .lvf-page {
+  position: relative;
+  padding: var(--s-4) var(--s-3);
+  background: var(--color-bg);
+}
+.p27 .lvf-page--g {
+  padding-top: 4.5rem;
+  border-radius: 24px 24px 0 0;
+  background: var(--color-sand);
+}
+.p27 .lvf-page--d {
+  border-radius: 0 0 24px 24px;
+}
+.p27 .lvf-page .p27-h {
+  margin: 0;
+  font-size: clamp(1.75rem, 1rem + 2.6vw, 3rem);
+  max-width: 16ch;
+}
+.p27 .lvf-page .p27-acc {
+  display: block;
+}
+.p27 .lvf-marque {
+  position: absolute;
+  top: -10px;
+  left: var(--s-3);
+  display: grid;
+  place-items: start center;
+  width: 4.75rem;
+  height: 4.5rem;
+  padding-top: 0.9rem;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 800;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+.p27 .lvf-source {
+  margin: var(--s-2) 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-fg-soft);
+}
+.p27 .lvf-page--d p {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 1.125rem;
+}
+.p27 .lvf-page--d p + p {
+  margin-top: var(--s-2);
+}
+.p27 .lvf-page--d p:first-child::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 3.6em;
+  line-height: 0.8;
+  color: var(--color-terracotta);
+}
+@media (min-width: 900px) {
+  .p27 .lvf-double {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: stretch;
+  }
+  .p27 .lvf-page {
+    padding: var(--s-8) var(--s-6);
+  }
+  .p27 .lvf-page--g {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    border-radius: 28px 4px 4px 28px;
+    transform: rotate(-1.5deg);
+    transform-origin: 100% 50%;
+    /* Pli central */
+    box-shadow: inset -28px 0 32px -24px color-mix(in srgb, var(--color-mocha) 45%, transparent);
+  }
+  .p27 .lvf-page--d {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 4px 28px 28px 4px;
+    box-shadow: inset 28px 0 32px -24px color-mix(in srgb, var(--color-mocha) 30%, transparent);
+  }
+  .p27 .lvf-marque {
+    left: var(--s-6);
+    width: 5.5rem;
+    height: 6.5rem;
+  }
+}
+
+/* 5. L'auteur et les catégories */
+.p27 .lvf-bas {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .lvf-bio-n {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-terracotta);
+}
+.p27 .lvf-bio-p {
+  margin: var(--s-1) 0 0;
+  max-width: 62ch;
+}
+.p27 .lvf-lien {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-top: var(--s-1);
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  text-underline-offset: 4px;
+}
+.p27 .lvf-lien::after {
+  content: "→";
+}
+.p27 .lvf-rayons {
+  align-self: start;
+  padding: var(--s-3);
+  border-radius: 28px;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  box-shadow: 0 24px 44px -26px var(--color-ochre);
+}
+.p27 .lvf-rayons-h {
+  margin: 0 0 var(--s-2);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.p27 .lvf-rayons ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .lvf-rayons li {
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+  font-size: 1rem;
+  font-weight: 700;
+}
+@media (min-width: 900px) {
+  .p27 .lvf-bas {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr);
+    gap: var(--s-8);
+    align-items: center;
+  }
+  .p27 .lvf-rayons {
+    padding: var(--s-4);
+    transform: rotate(2deg);
+  }
+}
+
+/* 6. Appel final */
+.p27 .lvf-fin {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+}
+.p27 .lvf-fin .p27-h {
+  margin: 0;
+}
+.p27 .lvf-fin-p {
+  margin: 0 0 var(--s-1);
+  max-width: 44ch;
+  font-weight: 600;
+}
+.p27 .lvf-fin-a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-4);
+  width: 100%;
+}
+.p27 .lvf-lien--sombre {
+  margin-top: 0;
+  color: var(--color-fg);
+}
+.p27 .p27-sec--peche .p27-acc {
+  color: var(--color-terracotta-deep);
+}
+.p27 .p27-sec--mocha :focus-visible {
+  outline-color: var(--color-mocha-fg);
+}
+@media (max-width: 599px) {
+  .p27 .lvf-fin .p27-btn {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .lvf-livre {
+    transition: transform 0.3s ease;
+  }
+  .p27 .lvf-volume:hover .lvf-livre {
+    transform: rotate(-2deg) translateY(-6px);
+  }
+}

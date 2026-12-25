@@ -13,7 +13,11 @@ import { contenuDepuisSortie } from "./porte-qualite/observation";
 import { vecteursDeLaFile } from "./vecteurs-file";
 import { cosinus, voisinsLesPlusProches } from "./porte-qualite/semantique";
 import { chargerCarteRequetes } from "./strategie/carte-requetes-source";
-import { completerContexteReel, type PortsContexteReel } from "./porte-qualite/contexte-reel";
+import {
+  completerContexteReel,
+  prefixeReservation,
+  type PortsContexteReel,
+} from "./porte-qualite/contexte-reel";
 import {
   declarerIntention,
   type IssueDeclaration,
@@ -104,7 +108,18 @@ async function voisinsReels(
   // ne neutralise pas B06 pour les articles et la file. On le journalise et on le dit en preuve.
   let faq: ReadonlyArray<VoisinSemantique>;
   try {
-    faq = faqDesactivee() ? [] : await voisinsFaq(vecteur);
+    if (faqDesactivee()) {
+      // Interrupteur actif : faq=[] est voulu, mais jamais silencieux (le journal dit pourquoi la FAQ manque).
+      console.warn(
+        JSON.stringify({
+          event: "porte_qualite.b06_faq_desactivee",
+          variable: VARIABLE_FAQ_DESACTIVEE,
+        }),
+      );
+      faq = [];
+    } else {
+      faq = await voisinsFaq(vecteur);
+    }
   } catch (e) {
     console.warn(
       JSON.stringify({
@@ -334,6 +349,110 @@ export async function declarerIntentionReelle(
     return { issue: "non_declarable", raison: "base factice (build)" };
   }
   return declarerIntention(portsDeclarationReels(), { jobId, motCle });
+}
+
+/**
+ * B05 : rend une intention réservée par CE job quand il n'est pas publié. Sans cela, un contenu
+ * retenu puis rejeté bloquerait le mot-clé sans fin. Une nouvelle tentative la déclare de nouveau.
+ * Ne lève jamais ; ne touche ni la réservation d'un autre job, ni une intention couverte.
+ */
+export async function libererIntentionReelle(jobId: string, cle: string): Promise<void> {
+  try {
+    await prisma.contentIntention.updateMany({
+      where: { requeteNormalisee: cle, etat: "reservee", source: prefixeReservation(jobId) },
+      data: { etat: "libre" },
+    });
+  } catch (e) {
+    console.warn(
+      JSON.stringify({
+        event: "porte_qualite.liberation_echouee",
+        jobId,
+        erreur: e instanceof Error ? e.message.slice(0, 160) : "inconnue",
+      }),
+    );
+  }
+}
+
+async function rendreIntentions(jobIds: ReadonlyArray<string>): Promise<void> {
+  if (jobIds.length === 0) return;
+  await prisma.contentIntention.updateMany({
+    where: { etat: "reservee", source: { in: jobIds.map(prefixeReservation) } },
+    data: { etat: "libre" },
+  });
+}
+
+/**
+ * B05 : jobs annulés ou fiches écartées à la MAIN (hors rejet de relecture, voir plus bas) : leurs
+ * sujets réservés redeviennent libres. Ne lève jamais ; ne touche pas une intention couverte.
+ * Un job qui a un article rattaché garde son sujet, quel que soit son statut : la vérification des
+ * faits peut passer en quarantaine le job d'un article déjà en ligne.
+ * « Rattaché » se lit dans les deux sens : `Article.generatedByJobId`, et aussi
+ * `ContentGenJob.outputBlogPostId` vers un article existant, car un rafraîchissement remplace
+ * `generatedByJobId` par son propre job alors que le premier job reste celui d'un article en ligne.
+ * Une lecture en panne ne rend rien.
+ */
+export async function libererIntentionsDeJobsEcartes(jobIds: ReadonlyArray<string>): Promise<void> {
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return;
+  try {
+    if (jobIds.length === 0) return;
+    const articles = await prisma.article.findMany({
+      where: { generatedByJobId: { in: [...jobIds] } },
+      select: { generatedByJobId: true },
+    });
+    const avecArticle = new Set(articles.map((a) => a.generatedByJobId));
+    const jobs = await prisma.contentGenJob.findMany({
+      where: { id: { in: [...jobIds] } },
+      select: { id: true, outputBlogPostId: true },
+    });
+    const sorties = jobs.flatMap((j) => (j.outputBlogPostId ? [j.outputBlogPostId] : []));
+    if (sorties.length > 0) {
+      const existants = await prisma.article.findMany({
+        where: { id: { in: sorties } },
+        select: { id: true },
+      });
+      const ids = new Set(existants.map((a) => a.id));
+      for (const j of jobs) {
+        if (j.outputBlogPostId && ids.has(j.outputBlogPostId)) avecArticle.add(j.id);
+      }
+    }
+    await rendreIntentions(jobIds.filter((id) => !avecArticle.has(id)));
+  } catch (e) {
+    console.warn(
+      JSON.stringify({
+        event: "porte_qualite.liberation_apres_ecartement_echouee",
+        jobs: jobIds.length,
+        erreur: e instanceof Error ? e.message.slice(0, 160) : "inconnue",
+      }),
+    );
+  }
+}
+
+/**
+ * B05 : après le REJET de fiches de relecture, rend les intentions réservées par leurs jobs (jobs
+ * annulés avec `review_rejected`). Ne lève jamais ; ne touche ni la réservation d'un autre job, ni
+ * une intention couverte.
+ */
+export async function libererIntentionsApresRejet(reviewIds: ReadonlyArray<string>): Promise<void> {
+  if (reviewIds.length === 0 || process.env.DATABASE_URL?.includes("stub.invalid")) return;
+  try {
+    const jobs = await prisma.contentGenJob.findMany({
+      where: {
+        reviewQueue: { id: { in: [...reviewIds] } },
+        status: "cancelled",
+        errorMessage: "review_rejected",
+      },
+      select: { id: true },
+    });
+    await rendreIntentions(jobs.map((j) => j.id));
+  } catch (e) {
+    console.warn(
+      JSON.stringify({
+        event: "porte_qualite.liberation_apres_rejet_echouee",
+        fiches: reviewIds.length,
+        erreur: e instanceof Error ? e.message.slice(0, 160) : "inconnue",
+      }),
+    );
+  }
 }
 
 /** Phrase lisible pour le rapport d'un dépôt ou d'une réparation. */

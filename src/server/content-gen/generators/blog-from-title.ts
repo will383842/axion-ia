@@ -17,6 +17,11 @@
  * - slug dérivé du titre fourni si le LLM diverge
  */
 
+import {
+  REGLE_TITRES_PROMPT,
+  consigneCorrectionTitres,
+  decrireDefautsTitres,
+} from "../shared/titre-unique";
 import { taillePourPrompt } from "@/server/content-gen/brand/positionnement";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { coutErreurTronquee, estSortieJsonTronquee } from "../providers/IProvider";
@@ -35,7 +40,6 @@ import {
   articlePageSeoDefaults,
   qualityFromScores,
   appendSourcesSection,
-  clampTitle,
 } from "../quality/article-quality";
 import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
@@ -51,13 +55,30 @@ import { consigneRedactionEquipe } from "../equipe/redaction";
 import { expandOutlineChunked } from "../shared/expand-outline-chunked";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
+import { consigneDePasse, sectionConsignePlan } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
+import { avecConsignesLecteur } from "./consignes-lecteur";
 import { consigneAngle } from "../brand/positionnement";
+import {
+  avecConsigneContenuUtile,
+  consigneContenuUtile,
+  EXCEPTION_EXEMPLE_HEURES,
+} from "../brand/consigne-contenu-utile";
 import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
 import { blocGuideConviction } from "../prompt-augmentation";
-import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
+import {
+  REGLE_CHIFFRES_SOURCES,
+  REGLE_DELAIS_GEO,
+  REGLE_FAQ_GEO,
+  REGLE_PARAGRAPHES_GEO,
+  REGLE_PLAN_GEO,
+  borneFaq,
+  defautsFaq,
+  sectionChiffresVerifies,
+} from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
+import { CONSIGNE_AVIS, CONSIGNE_FAQ_VALIDE, CONSIGNE_POINT_CLE } from "../brand/consigne-briques";
 import { getGlossaryContext } from "../brand/glossary-context";
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
@@ -65,6 +86,11 @@ import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
 import { applySystemPromptOverride } from "@/server/content-gen/template-resolver";
 import { extractMentionedCitiesFromText } from "@/lib/geo/extract-mentioned-cities";
 import { keywordPresentInText } from "@/server/content-gen/shared/keyword-match";
+import {
+  consigneFormeCorps,
+  consigneFormePlan,
+  estModeleTitre,
+} from "@/server/content-gen/plan-365/type-du-titre";
 
 // ARCHITECTURE 2-APPELS (2026-06-25) — voir audit content-gen profond.
 // Le mono-appel JSON faisait écrire le modèle court (~400 mots, finish_reason
@@ -100,37 +126,38 @@ const CONSIGNE_PLAN_EQUIPE = `## Contrat de plan (obligatoire — prime sur « 8
 // l'utilisateur : on demande au modèle de le reproduire exactement, puis on le
 // force côté code (le LLM ne peut pas dévier).
 const SYSTEM_PROMPT_PLAN = injectBrandVoice(
-  `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe), partenaire IA de bout en bout des petites et moyennes entreprises françaises.
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), qui transforme les petites et moyennes entreprises françaises ; l'IA est le moyen.
 Tu prépares le PLAN d'un article de blog FR optimisé SEO/AEO 2026 (le corps sera rédigé séparément). Règles :
 - Le TITRE est fourni par l'utilisateur : reproduis-le EXACTEMENT dans le champ "title" (aucune modification).
-- 100 % centré Axion-IA, ancré sur les « Sources internes Axion-IA » fournies (faits KB). Rien d'inventé : ni cas client fictif, ni chiffre non sourcé.
-- INTERDIT : angle purement définitionnel. L'angle est TOUJOURS ce qu'Axion-IA fait concrètement.
-- 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (uniquement contact@axion-ia.com).
-- "title" (le H1 affiché) : reproduis EXACTEMENT le titre fourni, sans le modifier ni le tronquer.
-- "metaTitle" : OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), keyword principal au tout début. NE JAMAIS descendre sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur, métier visé…). NE PAS dépasser 49.
+- Ancré sur les « Sources internes Axion-IA » fournies (faits KB). Rien d'inventé : ni cas client fictif, ni chiffre non sourcé. ${EXCEPTION_EXEMPLE_HEURES}
+- INTERDIT : angle purement définitionnel. L'angle est TOUJOURS ce que le lecteur peut faire concrètement.
+- 0 prix en dur, ${REGLE_DELAIS_GEO}, 0 numéro de téléphone (uniquement contact@axion-ia.com). ${EXCEPTION_EXEMPLE_HEURES}
+${REGLE_TITRES_PROMPT}
+- Exception : le "title" est IMPOSÉ par l'utilisateur. Reproduis-le EXACTEMENT, sans le modifier ni le tronquer : il prime sur la longueur du H1 ci-dessus ; seul le metaTitle est rédigé.
 - "metaDescription" : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS descendre sous 140 caractères : développe jusqu'à atteindre la fourchette. NE PAS dépasser 160.
 - "directAnswer" : OBLIGATOIREMENT **40 à 60 mots** (ni moins, ni plus), réponse autonome et complète au mot-clé, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
-- "faq" : 8 questions People-Also-Ask réelles — chaque réponse answer-first : 1ʳᵉ phrase = réponse directe ≤ 25 mots, puis 1-2 phrases ; 40-55 mots au total.
-- "keyTakeaway" : 1-2 phrases = LE point clé à retenir (synthèse autonome citable).
-- "expertTake" : 1-2 phrases = prise de position d'expert, sans statistique inventée.
-- "outline" : **8 sections <h2>** couvrant une progression logique : enjeu/contexte sectoriel → méthodologie Axion-IA étape par étape → livrables concrets → ROI & preuves → cas d'usage réels → erreurs à éviter → mise en œuvre. Chaque entrée = { h2 (titre de section, 5-9 mots), brief (1 phrase : ce que la section doit développer, ancré sur un fait KB précis) }. PAS de section définitionnelle creuse.
+- ${REGLE_FAQ_GEO}
+- ${CONSIGNE_POINT_CLE}
+- ${CONSIGNE_AVIS}
+- ${CONSIGNE_FAQ_VALIDE}
+- "outline" : **8 sections <h2>** ${REGLE_PLAN_GEO} Chaque entrée = { h2 (question complète telle qu'un dirigeant la tape, terminée par ? ; au moins 60 % des h2 en question ; sections fixes permises : « Questions fréquentes », « Ce que ça change… »), brief (1 phrase : ce que la section doit développer, ancré sur un fait KB précis) }. PAS de section définitionnelle creuse.
 - INTERDIT (marketing-hype, doctrine § 21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
-- Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`,
+- Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`,
   "blog_from_title",
 );
 
 // APPEL 2 — EXPANSION : développe l'outline en bodyHtml complet et long.
 // C'est ici que se joue la LONGUEUR : chaque section doit faire 130-190 mots.
 const SYSTEM_PROMPT_EXPAND = injectBrandVoice(
-  `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe). Tu RÉDIGES le corps HTML d'un article de blog FR à partir d'un plan déjà validé. Règles absolues :
-- GROUNDING OBLIGATOIRE : développe CHAQUE section à partir des « Sources internes Axion-IA » fournies (méthodologie, étapes, livrables, ROI RÉELS). Si un fait précis manque, reste général et factuel SANS rien inventer (ni cas client fictif, ni chiffre non sourcé).
-- INTERDIT : section purement définitionnelle. L'angle est TOUJOURS ce qu'Axion-IA fait concrètement. 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (contact@axion-ia.com uniquement).
-- LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (2-3 paragraphes pleins). Corps total visé : **900 à 1300 mots**. JAMAIS une section de 2 phrases. Développe pleinement, ne résume pas.
-- Le keyword principal DOIT apparaître textuellement AU MOINS 3 fois dans le corps, réparti naturellement.
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Tu RÉDIGES le corps HTML d'un article de blog FR à partir d'un plan déjà validé. Règles absolues :
+- GROUNDING OBLIGATOIRE : développe CHAQUE section à partir des « Sources internes Axion-IA » fournies (méthodologie, étapes, livrables, ROI RÉELS). Si un fait précis manque, reste général et factuel SANS rien inventer (ni cas client fictif, ni chiffre non sourcé). ${EXCEPTION_EXEMPLE_HEURES}
+- INTERDIT : section purement définitionnelle. L'angle est TOUJOURS ce que le lecteur peut faire concrètement. 0 prix en dur, ${REGLE_DELAIS_GEO}, 0 numéro de téléphone (contact@axion-ia.com uniquement). ${EXCEPTION_EXEMPLE_HEURES}
+- LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (${REGLE_PARAGRAPHES_GEO}). Corps total visé : **900 à 1300 mots**. JAMAIS une section de 2 phrases. Développe pleinement, ne résume pas.
+- Le keyword principal apparaît naturellement, sans répétition forcée (voir aussi la règle du H2 unique).
 - NE PAS inclure de <h1> dans le corps (le titre est rendu séparément par la page).
 - Sous CHAQUE <h2>, commence par une réponse autonome de 40-60 mots citable hors contexte, enveloppée dans <p data-aeo="answer">…</p>. Le développement suit.
-- ANTI-MONOTONIE : alterne les formats. 2-3 encadrés <aside class="callout callout-info|callout-note|callout-warning"><p class="callout-label">…</p><p>…</p></aside>, 1-2 <blockquote>. Un chiffre-clé <aside class="ax-stat" data-aeo="stat"><span class="ax-stat-num">[chiffre sourcé]</span><span class="ax-stat-label">…</span></aside> UNIQUEMENT si un chiffre RÉEL figure dans les faits fournis — sinon N'EN METS AUCUN (un encadré qualitatif vaut mieux qu'un chiffre inventé). Jamais plus de 3 paragraphes consécutifs sans élément visuel.
-- Inclure ≥ 2 liens externes <a href="https://…" rel="noopener noreferrer"> vers des sources d'autorité FR fournies. ${REGLE_CHIFFRES_SOURCES}
+- ANTI-MONOTONIE : alterne les formats. 2-3 encadrés <aside class="callout callout-info|callout-note|callout-warning"><p class="callout-label">…</p><p>…</p></aside>, 1-2 <blockquote>. Un chiffre-clé <aside class="ax-stat" data-aeo="stat"><span class="ax-stat-num">[chiffre sourcé]</span><span class="ax-stat-label">…</span></aside> UNIQUEMENT si un chiffre RÉEL figure dans les faits fournis — sinon N'EN METS AUCUN (un encadré qualitatif vaut mieux qu'un chiffre inventé). Jamais plus de 3 paragraphes consécutifs sans élément visuel. ${EXCEPTION_EXEMPLE_HEURES}
+- Inclure ≥ 2 liens externes <a href="https://…" rel="noopener noreferrer"> vers des sources d'autorité FR fournies. ${REGLE_CHIFFRES_SOURCES} ${EXCEPTION_EXEMPLE_HEURES}
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
 - INTERDIT (marketing-hype, doctrine § 21 — un seul de ces mots fait REJETER l'article) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Écris factuel et sobre, sans superlatif.
 - Output JSON strict : { bodyHtml }  (UNIQUEMENT le corps HTML des 8 sections, rien d'autre).`,
@@ -148,6 +175,11 @@ export const blogFromTitleGenerator: Generator = {
 
     const mandatoryTitle = input.primaryKeyword;
     const safeTitle = escapeLlmInput(mandatoryTitle, { maxLen: 140 });
+    // F132 — En réécriture demandée par un relecteur (ancien titre ET consigne), le titre n'est
+    // plus imposé : le plan rend le titre (l'ancien, sauf si la consigne le change). Première
+    // génération : inchangée.
+    const ancienTitreRedige = input.ancienTitre?.trim() ?? "";
+    const reecritureAvecConsigne = ancienTitreRedige !== "" && !!input.improvementFeedback?.trim();
     const safeIntent = escapeLlmInput(input.targetSearchIntent, { maxLen: 30 });
     const safeAudienceSize = escapeLlmInput(taillePourPrompt(input.targetAudienceSize), {
       maxLen: 30,
@@ -211,10 +243,20 @@ export const blogFromTitleGenerator: Generator = {
 
     // ── APPEL 1 — PLAN (une seule fois) ──────────────────────────────────────
     const planSystem =
-      applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "blog_from_title") +
-      getIntentPromptAddendum(input.targetSearchIntent);
+      avecConsignesLecteur(
+        avecConsigneContenuUtile(
+          applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "blog_from_title"),
+          "plan",
+        ),
+      ) + getIntentPromptAddendum(input.targetSearchIntent);
+    const modeleTitre = estModeleTitre(input.modeleTitre) ? input.modeleTitre : null;
+    const formePlan = modeleTitre ? consigneFormePlan(modeleTitre) : "";
     const planUserPrompt = `Prépare le PLAN d'un article de blog Axion-IA.
-TITRE IMPOSÉ (à reproduire EXACTEMENT dans "title") : "${safeTitle}"
+${
+  reecritureAvecConsigne
+    ? `Sujet de l'article : "${safeTitle}"`
+    : `TITRE IMPOSÉ (à reproduire EXACTEMENT dans "title") : "${safeTitle}"`
+}
 Intent : ${safeIntent}.
 Audience cible : ${safeAudienceSize}.
 
@@ -222,16 +264,19 @@ Audience cible : ${safeAudienceSize}.
 ${kbContext}
 ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Avis d'expert
-"expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile, sans chiffre inventé.
+${CONSIGNE_AVIS}
 ${consigneAngle(input.jobId)}
+${consigneContenuUtile("plan")}
 ${consigneJourneeIA(mandatoryTitle)}${blocGuideConviction(input)
       .map((b) => `\n\n${b}`)
       .join("")}
-${sectionChiffresVerifies()}${equipeEditorialeActive() ? CONSIGNE_PLAN_EQUIPE : ""}## Output attendu (JSON)
-{ title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
+${sectionConsignePlan(input)}${sectionChiffresVerifies()}${equipeEditorialeActive() ? CONSIGNE_PLAN_EQUIPE : ""}${formePlan}## Output attendu (JSON)
+{ title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
     let plan: PlanParsed | null = null;
     let dernierPlanTronque = false;
+    let defautsTitres: string[] = [];
+    let defautsFaqPlan: string[] = [];
     for (let planAttempt = 0; planAttempt < 2 && !plan; planAttempt++) {
       let planResult: Awaited<ReturnType<typeof routerGenerate>>;
       try {
@@ -247,7 +292,7 @@ ${sectionChiffresVerifies()}${equipeEditorialeActive() ? CONSIGNE_PLAN_EQUIPE : 
             userPrompt:
               planAttempt === 0
                 ? planUserPrompt
-                : `${planUserPrompt}\n\n## Correction\nLe "metaTitle" DOIT couvrir le mot-clé du titre "${safeTitle}" (40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
+                : `${planUserPrompt}\n\n## Correction\nLe "metaTitle" DOIT couvrir le mot-clé du titre "${safeTitle}" (38 à 45 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).${consigneCorrectionTitres(defautsTitres)}${defautsFaqPlan.length ? `\nFAQ : ${defautsFaqPlan.join(" ; ")}.` : ""}`,
             maxTokens: jetonsDuSecondEssai(
               interrupteurBlogClaude() ? MAX_TOKENS_PLAN_CLAUDE : 2600,
               planAttempt > 0 && dernierPlanTronque,
@@ -279,14 +324,23 @@ ${sectionChiffresVerifies()}${equipeEditorialeActive() ? CONSIGNE_PLAN_EQUIPE : 
       } catch {
         continue;
       }
-      // Le titre est IMPOSÉ : on le force tel quel (le LLM ne peut pas dévier).
-      candidate = { ...candidate, title: mandatoryTitle };
+      // Le titre est IMPOSÉ : on le force tel quel (le LLM ne peut pas dévier). En réécriture avec
+      // consigne (F132), on garde celui du plan, et l'ancien s'il est vide.
+      candidate = {
+        ...candidate,
+        title: reecritureAvecConsigne
+          ? (candidate.title ?? "").trim() || ancienTitreRedige
+          : mandatoryTitle,
+      };
       // Gate metaTitle keyword (une réparation max — sinon on accepte tel quel,
       // le seoScore pénalisera). Matching robuste IA⇄intelligence artificielle
       // via keywordPresentInText (remplace les sous-chaînes fragiles `.includes`).
       const mt = (candidate.metaTitle ?? "").trim();
       const mtOk = mt.length >= 15 && keywordPresentInText(mandatoryTitle, mt);
-      if (mtOk || planAttempt === 1) plan = candidate;
+      defautsTitres = decrireDefautsTitres(candidate, { motCle: mandatoryTitle, h1Impose: true });
+      defautsFaqPlan = defautsFaq(candidate.faq);
+      if ((mtOk && defautsTitres.length === 0 && defautsFaqPlan.length === 0) || planAttempt === 1)
+        plan = { ...candidate, faq: borneFaq(candidate.faq ?? []) };
     }
     if (!plan) {
       // Chemin Claude : deux plans tronqués payés — un rejeu BullMQ en repayerait deux de plus.
@@ -301,8 +355,10 @@ ${sectionChiffresVerifies()}${equipeEditorialeActive() ? CONSIGNE_PLAN_EQUIPE : 
       }
       throw new Error("blog-from-title: plan invalide après 2 tentatives");
     }
-    // Consigne ignorée au 2e essai : on borne quand même le méta-titre.
-    if (plan.metaTitle) plan.metaTitle = clampTitle(plan.metaTitle, 49);
+    // Titre de l'article : le titre imposé, ou celui rendu par le plan en réécriture avec consigne.
+    const titreRetenu = reecritureAvecConsigne
+      ? (plan.title ?? "").trim() || ancienTitreRedige
+      : mandatoryTitle;
     await logStep(
       input.jobId,
       "plan_generated",
@@ -317,24 +373,30 @@ ${sectionChiffresVerifies()}${equipeEditorialeActive() ? CONSIGNE_PLAN_EQUIPE : 
     // ── APPEL 2 — EXPANSION (boucle qualité, max MAX_QUALITY_ITERATIONS) ──────
     let iteration = 0;
     let parsed: BlogFromTitleParsed | null = null;
-    let prevFeedback = input.improvementFeedback ?? "";
+    let prevFeedback = "";
     const expandSystem =
-      applySystemPromptOverride(
-        SYSTEM_PROMPT_EXPAND,
-        input.templateOverride,
-        "blog_from_title",
-        "section",
+      avecConsignesLecteur(
+        avecConsigneContenuUtile(
+          applySystemPromptOverride(
+            SYSTEM_PROMPT_EXPAND,
+            input.templateOverride,
+            "blog_from_title",
+            "section",
+          ),
+          "corps",
+        ),
       ) + getIntentPromptAddendum(input.targetSearchIntent);
 
     while (iteration < MAX_QUALITY_ITERATIONS) {
-      const feedbackSection = prevFeedback
-        ? `\n\n## Retour qualité passe précédente\n${prevFeedback}\nCorrige impérativement ces points.`
+      const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+      const feedbackSection = retourDePasse
+        ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.`
         : "";
 
       // ARCHI 3-APPELS : l'expansion développe l'outline en 2 tranches de 4
       // sections (chunkSize 4) → chaque appel a moins à écrire → sections plus
       // denses → corps 1200-1500 mots. Le helper concatène le HTML des tranches.
-      lastPromptHash = hashPrompt(planSystem + expandSystem + outlineText + prevFeedback);
+      lastPromptHash = hashPrompt(planSystem + expandSystem + outlineText + retourDePasse);
       const expandResult = await expandOutlineChunked({
         jobId: input.jobId,
         contentType: "blog_from_title",
@@ -349,8 +411,11 @@ ${sectionChiffresVerifies()}${equipeEditorialeActive() ? CONSIGNE_PLAN_EQUIPE : 
           input.templateOverride?.maxTokens,
         ),
         temperature: input.templateOverride?.temperature ?? (iteration === 0 ? 0.7 : 0.5),
-        buildUserPrompt: ({ chunkText, isFirst, isLast }) =>
-          `Rédige le CORPS HTML (sections de l'article) pour le titre : "${safeTitle}" (intent ${safeIntent}, audience ${safeAudienceSize}).
+        buildUserPrompt: ({ chunkText, isFirst, isLast }) => {
+          const formeCorps = modeleTitre
+            ? consigneFormeCorps(modeleTitre, { isFirst, isLast })
+            : "";
+          return `Rédige le CORPS HTML (sections de l'article) pour le titre : "${safeTitle}" (intent ${safeIntent}, audience ${safeAudienceSize}).
 ${isFirst ? "Ce sont les PREMIÈRES sections de l'article." : "Suite de l'article (ne répète pas l'introduction)."}${isLast ? " Ce sont les DERNIÈRES sections." : ""}
 
 ## Sections à développer MAINTENANT (une <h2> par entrée, dans l'ordre, 130-190 mots chacune)
@@ -360,8 +425,10 @@ ${chunkText}
 ${kbContext}
 ${externalLinksCtx.markdownSection}${feedbackSection}
 ${glossaryContext ? `\n${glossaryContext}` : ""}${consigneRedactionEquipe({ plan: { sections: plan.outline ?? [] }, dossier: input.dossierPreuves })}
-## Output attendu (JSON)
-{ bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre)`,
+${consigneContenuUtile("corps")}
+${formeCorps}## Output attendu (JSON)
+{ bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre)`;
+        },
       });
 
       accumulatedCostUsd += expandResult.costUsd;
@@ -370,8 +437,8 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}${consigneRedactionEquipe({ plan
       iteration++;
 
       const { outline: _outline, ...planRest } = plan;
-      // Le titre reste forcé au titre imposé.
-      parsed = { ...planRest, title: mandatoryTitle, bodyHtml: expandResult.bodyHtml };
+      // Le titre reste forcé au titre imposé (ou à celui du plan en réécriture avec consigne).
+      parsed = { ...planRest, title: titreRetenu, bodyHtml: expandResult.bodyHtml };
 
       if (!parsed.bodyHtml.trim()) {
         prevFeedback =
@@ -401,7 +468,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}${consigneRedactionEquipe({ plan
       const citationCount = (_bh.match(/<a\b[^>]*href="https?:\/\//gi) ?? []).length;
       const readability = computeReadabilityFr(bodyText);
       const seo = computeSeoScore({
-        title: mandatoryTitle,
+        title: titreRetenu,
         metaDescription: parsed.metaDescription ?? "",
         bodyHtml: parsed.bodyHtml ?? "",
         bodyText,
@@ -415,6 +482,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}${consigneRedactionEquipe({ plan
         internalLinkCount,
         citationCount,
         primaryKeyword: mandatoryTitle,
+        motCleNaturel: true,
         searchIntent: input.targetSearchIntent,
         ...articlePageSeoDefaults(parsed.slug ?? "", "blog_from_title"),
       });
@@ -475,7 +543,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}${consigneRedactionEquipe({ plan
     // 3. Sanitize HTML final + injection liens internes contextuels (P1-12)
     parsed = {
       ...parsed,
-      title: mandatoryTitle,
+      title: titreRetenu,
       bodyHtml: sanitizeContentGenHtmlSansH1(parsed.bodyHtml ?? ""),
     };
     parsed = { ...parsed, bodyHtml: injectInternalLinks(parsed.bodyHtml, mandatoryTitle) };
@@ -507,7 +575,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}${consigneRedactionEquipe({ plan
     const readability = computeReadabilityFr(bodyText);
     const doctrine = await checkDoctrine(bodyText);
     const seo = computeSeoScore({
-      title: mandatoryTitle,
+      title: titreRetenu,
       metaDescription: parsed.metaDescription ?? "",
       bodyHtml: parsed.bodyHtml,
       bodyText,
@@ -521,6 +589,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}${consigneRedactionEquipe({ plan
       internalLinkCount: finalInternalLinkCount,
       citationCount: finalCitationCount,
       primaryKeyword: mandatoryTitle,
+      motCleNaturel: true,
       searchIntent: input.targetSearchIntent,
       ...articlePageSeoDefaults(parsed.slug ?? "", "blog_from_title"),
     });
@@ -547,7 +616,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}${consigneRedactionEquipe({ plan
     const expertQuote = buildExpertQuote(expert, parsed.expertTake);
 
     return {
-      title: mandatoryTitle,
+      title: titreRetenu,
       metaTitle: parsed.metaTitle ?? "",
       metaDescription: parsed.metaDescription ?? "",
       slug: parsed.slug ?? "",

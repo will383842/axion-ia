@@ -9,16 +9,17 @@
 // Sans `--appliquer` : essai à blanc, rien n'est écrit. À lancer dans le conteneur worker.
 // Jamais importée par l'app ni par le worker.
 
-import { STATUTS_PARCOURS_PROVISOIRE } from "@/features/apporteurs-reseau/page-provisoire-regles";
+import { cheminsPagesProvisoires } from "@/lib/equipe/pages-provisoires-chemins";
 import { revaliderCheminsDepuisLeWorker } from "@/lib/equipe/revalider-distant";
-import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { prisma } from "@/lib/prisma";
 import {
   ALLUMAGE_PAGES_COLLABORATEURS,
   autoriserForcage,
   CLES_EQUIPE,
   ecrireInterrupteurEquipe,
+  PHRASE_DEPENDANCE_RECEPTION_APPEL,
   lireInterrupteursEquipe,
+  refusPrerequisAllumage,
   REGLAGES_EQUIPE,
   type CleEquipe,
   type CleReglageEquipe,
@@ -43,6 +44,8 @@ const MESSAGE_BASCULE_HUBS =
 const CLES_PROVISOIRES: readonly string[] = [
   CLES_EQUIPE.pageProvisoire,
   CLES_EQUIPE.provisoireSurCarte,
+  CLES_EQUIPE.fichesDepartementAffichage,
+  CLES_EQUIPE.pagesGeneriquesRetirees,
 ];
 
 /**
@@ -51,35 +54,14 @@ const CLES_PROVISOIRES: readonly string[] = [
  * carte (étiquette), le hub, l'accueil, chaque page provisoire mise en ligne et les pages de sa zone.
  */
 async function revaliderPagesProvisoires(sortie: (l: string) => void): Promise<void> {
-  let membres: Array<{
-    slug: string;
-    departmentCode: string | null;
-    citySlug: string | null;
-    afficherVille: boolean;
-  }> = [];
-  try {
-    membres = await prisma.teamMember.findMany({
-      where: {
-        category: "apporteur",
-        provisoireEnLigneAt: { not: null },
-        status: { in: [...STATUTS_PARCOURS_PROVISOIRE] },
-      },
-      select: { slug: true, departmentCode: true, citySlug: true, afficherVille: true },
-      take: 2000,
-    });
-  } catch {
+  const { chemins, nombre, listeLisible } = await cheminsPagesProvisoires();
+  if (!listeLisible) {
     sortie("Pages provisoires : liste illisible, seules la carte et /fr/equipe sont revalidées.");
   }
-  const chemins = [
-    "/fr/equipe",
-    "/fr",
-    ...membres.map((m) => `/fr/equipe/${m.slug}`),
-    ...membres.flatMap((m) => cheminsZoneCollaborateur(m)),
-  ];
   const ok = await revaliderCheminsDepuisLeWorker(chemins);
   sortie(
     ok
-      ? `Carte et ${membres.length} page(s) provisoire(s) revalidées.`
+      ? `Carte et ${nombre} page(s) provisoire(s) revalidées.`
       : "Revalidation distante en échec : la carte et les pages provisoires se mettent à jour sous 1 h.",
   );
 }
@@ -172,8 +154,19 @@ export async function lancer(
     return 0;
   }
   const cleEquipe = cle as CleEquipe | CleReglageEquipe;
+  if (actif) {
+    const refus = await refusPrerequisAllumage(cleEquipe, (c) => lireInterrupteursEquipe(c));
+    if (refus) {
+      sortie(refus);
+      return 1;
+    }
+  }
   const avant = (await lireInterrupteursEquipe([cleEquipe]))[cleEquipe];
   sortie(`${cle} : actuellement ${avant.actif ? "allumé" : "éteint"}.`);
+  // Une phrase claire : la réception « appel » demande les deux interrupteurs (voir `reception-en-service.ts`).
+  if (cleEquipe === CLES_EQUIPE.appelReception || cleEquipe === CLES_EQUIPE.gardeDemandes) {
+    sortie(PHRASE_DEPENDANCE_RECEPTION_APPEL);
+  }
   if (!appliquer) {
     sortie(
       `Essai à blanc : ${actif ? "allumerait" : "éteindrait"} ${cle}. Ajouter --appliquer pour écrire.`,

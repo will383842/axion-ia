@@ -5,6 +5,7 @@
 
 import { useState, useTransition } from "react";
 import { AdminFormError } from "@/components/admin/ui/AdminFormError";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import type { ContentType, ExpansionMode } from "../../../../prisma/generated/client";
 import { CONTENT_TYPE_LABEL_FR, EXPANSION_MODE_LABEL_FR } from "./template-labels";
 
@@ -53,7 +54,8 @@ interface InitialValues {
 }
 
 interface Props {
-  action: (formData: FormData) => Promise<void>;
+  /** Renvoie `{ ok:false, message }` pour un refus (jamais d'erreur levée attendue). */
+  action: (formData: FormData) => Promise<ResultatAction | void>;
   initial?: InitialValues;
 }
 
@@ -78,7 +80,8 @@ export function TemplateNewFormWrapper({ action, initial }: Props): React.ReactE
     setError(null);
     startTransition(async () => {
       try {
-        await action(fd);
+        const r = await action(fd);
+        if (r && !r.ok) setError(r.message);
       } catch (err: unknown) {
         if (
           err != null &&
@@ -90,8 +93,8 @@ export function TemplateNewFormWrapper({ action, initial }: Props): React.ReactE
           throw err;
         }
         if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;
-        const msg = err instanceof Error ? err.message : "Erreur lors de la création du template.";
-        setError(msg);
+        // Le texte d'une erreur levée est masqué en production : message fixe, saisie conservée.
+        setError("L'opération a échoué. Réessayez ; votre saisie est conservée.");
       }
     });
   }

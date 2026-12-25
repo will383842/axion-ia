@@ -17,7 +17,12 @@ import type {
   VueInventaire,
 } from "@/server/seo-pilotage/lecture-unique/inventaire";
 
-const FAMILLES: Readonly<Record<string, string>> = {
+/** Libellé de chaque famille de `inventaire/familles.ts` (un essai refuse une famille sans libellé). */
+export const FAMILLES: Readonly<Record<string, string>> = {
+  au_plan: "Pages du plan du site, à indexer",
+  fichier_technique: "Fichiers techniques (images, scripts, icônes…)",
+  api: "Adresses de service (api), fermées aux robots",
+  departement_sans_contenu: "Départements sans collaborateur ni contenu",
   en: "Pages en anglais (redirigées)",
   http_www: "Anciennes adresses http:// et www.",
   sans_fr: "Adresses sans /fr/ (redirigées)",
@@ -34,7 +39,7 @@ const FAMILLES: Readonly<Record<string, string>> = {
   mal_codee: "Adresses mal codées",
   a_classer: "À classer",
 };
-const nom = (famille: string): string => FAMILLES[famille] ?? famille;
+const nom = (famille: string): string => FAMILLES[famille] ?? `Famille sans libellé (${famille})`;
 const nombre = (n: number | null): string =>
   n === null ? "indisponible" : new Intl.NumberFormat("fr-FR").format(n);
 
@@ -49,6 +54,7 @@ const CAUSES: Readonly<Record<string, string>> = {
   retrait_base: "Page retirée en base",
   interrupteur: "Interrupteur (anglais désactivé)",
   noindex: "Page passée en noindex",
+  departement_sans_contenu: "Département sans collaborateur ni contenu (voulu)",
   inconnue: "Cause inconnue",
 };
 
@@ -121,6 +127,64 @@ function SortiesDuPlan({ sorties }: { readonly sorties: VueSortiesPlan | null | 
   );
 }
 type LigneSortieAffichee = VueSortiesPlan["lignes"][number];
+
+type EcartAffiche = NonNullable<VueInventaire["ecartPlan"]>;
+
+/** Pages d'entrée en noindex à remettre au plan ; les pages non lues sont dites, jamais un zéro seul. */
+export function HubsARemettre({
+  liste,
+  nonLus,
+}: {
+  readonly liste: EcartAffiche["aRemettre"];
+  readonly nonLus: EcartAffiche["hubsNonLus"];
+}) {
+  if (!liste) return <p className="text-sm">À remettre au plan : pas encore mesuré.</p>;
+  return (
+    <div>
+      <p className="text-sm font-semibold">
+        À remettre au plan : {nombre(liste.total)}
+        {nonLus ? ` (${nombre(nonLus)} page(s) non lue(s))` : ""}
+      </p>
+      {liste.chemins.length > 0 ? (
+        <ul className="list-disc pl-5 text-sm">
+          {liste.chemins.slice(0, 20).map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+function EcartPlanBaseBloc({ ecart }: { readonly ecart: NonNullable<VueInventaire["ecartPlan"]> }) {
+  const listes = [
+    { titre: "Hors plan", l: ecart.horsPlan },
+    { titre: "Retirées encore au plan", l: ecart.retireesAuPlan },
+  ];
+  return (
+    <section aria-labelledby="expl-ecart" className="space-y-2">
+      <h2 id="expl-ecart" className="text-base font-semibold">
+        Plan du site et base
+      </h2>
+      <p className="admin-meta-block">Relevé du {dateFr(ecart.jour)}</p>
+      {listes.map(({ titre, l }) => (
+        <div key={titre}>
+          <p className="text-sm font-semibold">
+            {titre} : {nombre(l.total)}
+          </p>
+          {l.chemins.length > 0 ? (
+            <ul className="list-disc pl-5 text-sm">
+              {l.chemins.slice(0, 20).map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ))}
+      <HubsARemettre liste={ecart.aRemettre} nonLus={ecart.hubsNonLus} />
+    </section>
+  );
+}
 
 export function Exploration({
   inventaire,
@@ -195,6 +259,7 @@ export function Exploration({
           Google tient pour « noindex »).
         </p>
       </section>
+      {inventaire.ecartPlan ? <EcartPlanBaseBloc ecart={inventaire.ecartPlan} /> : null}
       <SortiesDuPlan sorties={sorties} />
       <AdminCard variant="compact" as="section">
         <div className="space-y-1">

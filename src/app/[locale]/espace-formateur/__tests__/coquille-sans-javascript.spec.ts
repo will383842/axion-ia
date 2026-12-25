@@ -42,3 +42,11 @@ describe("coquille de l'espace formateur — zéro JavaScript copié dans chaque
     expect(bouton).toMatch(/action=\{logoutFormateurAction\}/);
   });
 });
+
+describe("coquille 2027 de l'espace formateur — un seul <main> par page", () => {
+  it("ne rend aucun <main> : le layout du site en porte déjà un", () => {
+    const coquille = code("src/app/[locale]/espace-formateur/_coquille-2027.tsx");
+    expect(coquille).not.toMatch(/<main[\s>]/);
+    expect(coquille).toMatch(/<div id="contenu-formateur" className="ef-mn">/);
+  });
+});

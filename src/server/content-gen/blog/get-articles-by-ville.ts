@@ -20,6 +20,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 
 export interface BlogArticleByVilleResult {
   readonly id: string;
@@ -78,7 +79,7 @@ export async function getBlogArticlesByVille(
           publishedAt: row.publishedAt,
           updatedAt: t.updatedAt,
           title: t.title,
-          excerpt: t.excerpt,
+          excerpt: t.excerpt == null ? null : sansDocumentsInternes(t.excerpt),
         };
       })
       .filter((x): x is BlogArticleByVilleResult => x !== null);

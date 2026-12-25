@@ -9,6 +9,8 @@
 //     pages fabriquées à la demande, jamais au build (cf. `buildStaticParams`).
 
 import { villeIndexableParPorte } from "@/lib/villes-porte-qualite";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { estCitableDansLeMaillage } from "@/content/villes/villes-indexees";
 import type { Metadata } from "next";
 import { ArrowUpRight, MapPin, Users } from "lucide-react";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -204,7 +206,30 @@ export function buildStaticParams(): Array<{ ville: string }> {
   return [];
 }
 
-export async function buildPageMetadata(
+/**
+ * Refonte 2027 (interrupteur `prestation-ville`, ÉTEINT) : version nouvelle seulement si la clé vaut « nouvelle », ou en
+ * aperçu admin. Jamais pour une ville hors maillage (sa page reste telle quelle). L'aperçu ne doit jamais casser la page
+ * publique : s'il ne peut pas être lu, on sert l'ancienne page.
+ */
+async function nouvelle2027(locale: string, villeSlug: string): Promise<boolean> {
+  if (!estCitableDansLeMaillage(villeSlug)) return false;
+  try {
+    return await pageNouvelle("prestation-ville", locale);
+  } catch {
+    return false;
+  }
+}
+
+export async function buildPageMetadata(service: ServiceKey, props: PageProps): Promise<Metadata> {
+  const ancien = await buildPageMetadataAncien(service, props);
+  const { locale, ville: villeSlug } = await props.params;
+  const ville = getVille(villeSlug);
+  if (!ville || !(await nouvelle2027(locale, villeSlug))) return ancien;
+  const { metaPrestationVille } = await import("@/components/prestation-ville-2027/meta");
+  return avecApercu("prestation-ville", await metaPrestationVille(ville, service, ancien));
+}
+
+async function buildPageMetadataAncien(
   service: ServiceKey,
   { params }: PageProps,
 ): Promise<Metadata> {
@@ -322,6 +347,17 @@ export async function renderVilleServicePage({
       label: isFr ? `${meta.nameFr} à ${ville.nameFr}` : `${meta.nameEn} in ${ville.nameFr}`,
     },
   ];
+
+  // ---- Refonte 2027 : nouveau corps (serveur seulement). L'ancien code suit, inchangé. ----
+  // Une commune satellite de sites-web garde sa redirection vers la ville-hub (décision inchangée).
+  if (
+    (await nouvelle2027(locale, ville.slug)) &&
+    !(service === "sites-web-augmentes" && !hasCopy && nearestHubSlugWithCopy(ville, service))
+  ) {
+    const { CorpsPrestationVille2027 } =
+      await import("@/components/prestation-ville-2027/CorpsPrestationVille");
+    return <CorpsPrestationVille2027 ville={ville} famille={service} />;
+  }
 
   // ---- VILLE-SATELLITE (sans copy) → redirection vers le hub ----
   // Modèle hub-and-spoke (Will 2026-06-04) : pas de page maigre « faible valeur ».
@@ -534,8 +570,8 @@ export async function renderVilleServicePage({
             }
             description={
               isFr
-                ? "Réponses précises calibrées à votre ville et à votre type d'entreprise (TPE, PME, ETI, grande entreprise)."
-                : "Precise answers calibrated to your city and company size (micro, SME, mid-cap, large enterprise)."
+                ? "Réponses précises calibrées à votre ville et à votre type d'organisation (TPE, PME, association, collectivité)."
+                : "Precise answers calibrated to your city and company size (micro, SME, association, local authority)."
             }
             items={localeCopy.faq.map((f, idx) => ({
               id: `${ville.slug}-${service}-${idx}`,

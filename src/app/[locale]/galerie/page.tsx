@@ -13,10 +13,13 @@ import type { Prisma } from "../../../../prisma/generated/client";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { OG_IMAGE_HAUTEUR, OG_IMAGE_LARGEUR } from "@/lib/og-format";
+import { urlCarteParDefaut } from "@/lib/seo";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
+import { visuelsAvecTextesFondateur } from "@/content/galerie/textes-photos-fondateur";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
-import { exclureGrenobleDuHub } from "@/lib/galerie/sans-grenoble";
 import { SANS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
 import {
   MENTION_LOGO_DROITS_RESERVES,
@@ -57,8 +60,16 @@ import {
   LIEN_VILLES,
   OFFRES_HUB,
   TITRES_SECTIONS,
+  MENTION_SANS_LICENCE_IA,
 } from "./hub-contenu";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
+import { idsFichesNoindex } from "@/server/image-bank/fiches-noindex";
+import { SLUGS_IMAGES_IA } from "@/content/galerie/images-ia";
+import { SLUGS_PHOTOS_FONDATEUR } from "@/content/galerie/photos-fondateur";
+import {
+  LICENCE_DROITS_RESERVES_PRESSE,
+  LICENCE_TOUS_DROITS_RESERVES,
+} from "@/server/image-bank/droits-reserves";
 
 const PAGE_SIZE = 24;
 
@@ -108,7 +119,7 @@ export async function generateMetadata({
     languages["en-US"] = `${siteUrl}/en/gallery${buildQueryString(filters)}`;
   }
 
-  return {
+  const meta: Metadata = {
     title: { absolute: title },
     description,
     alternates: {
@@ -118,7 +129,9 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      images: [{ url: `${siteUrl}/og/image-bank-hub.webp`, width: 1200, height: 630 }],
+      images: [
+        { url: urlCarteParDefaut("/galerie"), width: OG_IMAGE_LARGEUR, height: OG_IMAGE_HAUTEUR },
+      ],
       locale: locale === "fr" ? "fr_FR" : "en_US",
       type: "website",
     },
@@ -131,6 +144,13 @@ export async function generateMetadata({
       "max-snippet": -1,
     },
   };
+  // Refonte 2027 : seuls le title et la description du hub nu changent (fiche SEO) ; canonique, hreflang et
+  // robots restent ceux de l'ancienne page. Clé encore « ancienne » = aperçu admin : noindex, nofollow.
+  if (await pageNouvelle("galerie", locale)) {
+    const { metaHubNu2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("galerie", isBareHub(filters, pageNum) ? metaHubNu2027(meta) : meta);
+  }
+  return meta;
 }
 
 // ──────────────────────────────────────────────────────────
@@ -181,7 +201,7 @@ export default async function GalleryIndexPage({
     prisma.imageAsset.count({ where }),
   ]);
   // Montants retirés à l'affichage (cartes et alt).
-  const images = visuelsSansPrix(imagesLues);
+  const images = visuelsAvecTextesFondateur(visuelsSansPrix(imagesLues));
 
   // G1 — `> dernière page` est un 404, calculé sur le compte réel. Le plancher
   // à 1 garde la page 1 valide quand la banque est vide.
@@ -250,6 +270,38 @@ export default async function GalleryIndexPage({
       }
     : graph;
 
+  if (await pageNouvelle("galerie", locale)) {
+    const { CorpsGalerie2027 } = await import("./_v2027/Corps");
+    const nom = niveau3 ?? null;
+    return (
+      <CorpsGalerie2027
+        h1={h1}
+        bref={
+          contenu?.intro ??
+          `${total} image${total > 1 ? "s" : ""} de la banque d’images d’Axion-IA.com. Licence CC BY 4.0, hors logos et images réservées. ${MENTION_SANS_LICENCE_IA}`
+        }
+        nbImages={total}
+        {...(filters.module === "logo" ? { mention: MENTION_LOGO_DROITS_RESERVES } : {})}
+        fil={[
+          { nom: "Accueil", href: "/" },
+          { nom: "Banque d’images", href: "/galerie" },
+          ...(nom ? [{ nom, href: `/galerie${buildQueryString(filters, pageNum)}` }] : []),
+        ]}
+        rubriques={rubriquesCourantes(filters)}
+        images={images}
+        pagination={{
+          page: pageNum,
+          derniere: lastPage,
+          href: (n) => pageHref(locale, filters, n),
+        }}
+        faq={contenu ? contenu.faq.map((q) => ({ q: q.question, r: q.answer })) : null}
+        offres={offresTriees(filters.module)}
+        graphe={noeudsSansFilNiFaq(pageGraph)}
+        maj={plusRecente(images)}
+      />
+    );
+  }
+
   return (
     // GEO-123 (audit GEO/AEO 2026-08-14) — conteneur de mise en page, pas un
     // `<main>` : le layout `[locale]` en porte deja un, et deux `<main>`
@@ -287,8 +339,8 @@ export default async function GalleryIndexPage({
           {filters.module === "logo"
             ? MENTION_LOGO_DROITS_RESERVES
             : locale === "fr"
-              ? `${total} image${total > 1 ? "s" : ""} libres de droits · CC BY 4.0 (hors logos et images à droits réservés)`
-              : `${total} royalty-free image${total > 1 ? "s" : ""} · CC BY 4.0 (excluding logos and reserved-rights images)`}
+              ? `${total} image${total > 1 ? "s" : ""} · licence CC BY 4.0, hors logos et images réservées. ${MENTION_SANS_LICENCE_IA}`
+              : `${total} image${total > 1 ? "s" : ""} · CC BY 4.0 license, excluding logos, reserved-rights and AI-made images`}
         </p>
       </header>
 
@@ -379,6 +431,7 @@ function slugsDuTheme(theme: string): string[] {
 function buildWhere(
   filters: Filters,
   locale: "fr" | "en",
+  idsNoindex: string[],
   idsRegion?: string[],
 ): Prisma.ImageAssetWhereInput {
   return {
@@ -399,8 +452,8 @@ function buildWhere(
       // Décision du fondateur : les images masquées (noindex) quittent les sections, les vues
       // « voir tout » et le JSON-LD du hub. Leur fiche reste en ligne ; rien n'est supprimé.
       SANS_IMAGES_MASQUEES,
-      // Grenoble n'apparaît nulle part hors de sa propre fiche.
-      ...exclureGrenobleDuHub(),
+      // Aucune fiche `noindex` n'est liée depuis une liste (même règle que la page).
+      { id: { notIn: idsNoindex } },
       ...(filters.theme
         ? [
             {
@@ -420,9 +473,10 @@ async function whereDeVue(
   filters: Filters,
   locale: "fr" | "en",
 ): Promise<Prisma.ImageAssetWhereInput> {
-  if (!filters.region) return buildWhere(filters, locale);
+  const idsNoindex = await idsFichesNoindex(locale);
+  if (!filters.region) return buildWhere(filters, locale, idsNoindex);
   const villes = await prisma.imageAsset.findMany({
-    where: buildWhere({ module: "ville" }, locale),
+    where: buildWhere({ module: "ville" }, locale, idsNoindex),
     select: {
       id: true,
       module: true,
@@ -442,7 +496,7 @@ async function whereDeVue(
         }) === filters.region,
     )
     .map((v) => v.id);
-  return buildWhere(filters, locale, ids);
+  return buildWhere(filters, locale, idsNoindex, ids);
 }
 
 /** Dernier niveau du fil d'Ariane (vue filtrée) : thème, région ou rubrique. */
@@ -463,6 +517,9 @@ function versHubImage(i: ImageLue) {
     slugCanonique: i.slug,
     // filePath = source de vérité du contentUrl JSON-LD (cf. buildGalleryHubGraph).
     filePath: i.filePath,
+    // `name` et `thumbnailUrl` de l'ImageObject de la liste (vignette absente = propriété omise).
+    title: i.translations[0]?.title ?? null,
+    thumbnailPath: i.thumbnailPath,
     width: i.width,
     height: i.height,
     // D3 — empreinte de contenu portée par l'URL (`?v=…`), déjà en base.
@@ -509,7 +566,7 @@ function avec(
 
 async function pageHubEnSections(locale: "fr" | "en") {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
-  const base = buildWhere({}, locale);
+  const base = await whereDeVue({}, locale);
   const slugsVitrines = THEMES.flatMap((t) => [...(VITRINES[t.cle] ?? [])]);
   const avecTraduction = {
     translations: { where: { languageCode: locale }, take: 1 },
@@ -517,7 +574,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
 
   // Trois requêtes en parallèle : les vitrines, les décomptes par rubrique, la mise en place
   // (slugs seuls, pour compter par tâche) ; plus les images de villes (L5).
-  const [vitrinesLues, parModule, miseEnPlace, villesLues] = await Promise.all([
+  const [vitrinesLues, parModule, miseEnPlace, villesLues, nbNonLibres] = await Promise.all([
     prisma.imageAsset.findMany({
       where: avec(base, {
         translations: { some: { languageCode: locale, slug: { in: slugsVitrines } } },
@@ -535,14 +592,26 @@ async function pageHubEnSections(locale: "fr" | "en") {
       where: { ...base, module: "ville" },
       include: avecTraduction,
     }),
+    // Images hors logos sans licence libre, quoi que dise la base : réservées (dont les photos du
+    // fondateur) ou faites par IA (aucune licence annoncée).
+    prisma.imageAsset.count({
+      where: avec(base, {
+        module: { not: "logo" },
+        OR: [
+          { licenseType: { in: [LICENCE_TOUS_DROITS_RESERVES, LICENCE_DROITS_RESERVES_PRESSE] } },
+          { slug: { in: [...SLUGS_PHOTOS_FONDATEUR, ...SLUGS_IMAGES_IA] } },
+          { translations: { some: { slug: { in: [...SLUGS_IMAGES_IA] } } } },
+        ],
+      }),
+    }),
   ]);
 
   const nbParModule = new Map<string, number>(
     (parModule ?? []).map((g) => [g.module ?? "", g._count._all] as const),
   );
   const total = [...nbParModule.values()].reduce((a, b) => a + b, 0);
-  // Les logos d'Axion IA sont tous droits réservés : ils ne comptent pas parmi les images libres.
-  const totalLibres = total - (nbParModule.get("logo") ?? 0);
+  // Ni les logos d'Axion IA, ni les images réservées, ni celles faites par IA ne sont comptées libres.
+  const totalLibres = total - (nbParModule.get("logo") ?? 0) - (nbNonLibres ?? 0);
   const nbParTheme = new Map<string, number>();
   for (const img of miseEnPlace ?? []) {
     const cle = THEME_DES_IMAGES[img.translations[0]?.slug ?? ""];
@@ -550,7 +619,9 @@ async function pageHubEnSections(locale: "fr" | "en") {
   }
 
   const parSlug = new Map(
-    visuelsSansPrix(vitrinesLues ?? []).map((i) => [i.translations[0]?.slug ?? "", i] as const),
+    visuelsAvecTextesFondateur(visuelsSansPrix(vitrinesLues ?? [])).map(
+      (i) => [i.translations[0]?.slug ?? "", i] as const,
+    ),
   );
   const vitrinesDe = (cle: string) =>
     (VITRINES[cle] ?? []).flatMap((slug) => parSlug.get(slug) ?? []);
@@ -678,7 +749,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
 
   rubriquesApres.forEach(rubrique);
 
-  // Villes rangées par région (L5) : Grenoble n'y figure jamais (règle de `villes-par-region`).
+  // Villes rangées par région (L5), Grenoble comprise.
   elements.push({
     id: "villes",
     titre: TITRES_SECTIONS.villes,
@@ -774,6 +845,53 @@ async function pageHubEnSections(locale: "fr" | "en") {
     ],
   };
 
+  if (await pageNouvelle("galerie", locale)) {
+    const { CorpsGalerie2027 } = await import("./_v2027/Corps");
+    const { BREF_GALERIE_2027, FAQ_GALERIE_2027, H1_GALERIE_2027 } =
+      await import("./_v2027/contenu-2027");
+    const imagesHub = [
+      ...new Map(
+        THEMES.filter((t) => t.module !== "ville")
+          .flatMap((t) => vitrinesDe(t.cle))
+          .map((i) => [i.id, i] as const),
+      ).values(),
+    ];
+    return (
+      <CorpsGalerie2027
+        h1={H1_GALERIE_2027}
+        bref={BREF_GALERIE_2027}
+        nbImages={totalLibres}
+        fil={[
+          { nom: "Accueil", href: "/" },
+          { nom: "Banque d’images", href: "/galerie" },
+        ]}
+        rubriques={rubriquesCourantes({})}
+        images={imagesHub}
+        themes={taches.map((t) => ({
+          nom: t.titre,
+          href: urlVue({ module: t.module, theme: t.theme as string }),
+        }))}
+        regions={regions.map((r) => {
+          const vignette = r.vignette ? villesParSlug.get(r.vignette) : undefined;
+          return {
+            nom: r.nom,
+            href: urlVue({ module: "ville", region: r.region }),
+            villes: r.villes.map((v) => ({
+              nom: libelleVille(v),
+              href: `/${locale}/galerie/${v.ficheSlug}`,
+            })),
+            ...(vignette ? { vignette } : {}),
+          };
+        })}
+        introVilles={INTROS_SECTIONS_FR.villes}
+        faq={[...FAQ_GALERIE_2027]}
+        offres={offresTriees(undefined)}
+        graphe={noeudsSansFilNiFaq(pageGraph)}
+        maj={plusRecente(imagesHub)}
+      />
+    );
+  }
+
   return (
     <div className="container mx-auto px-4 py-12">
       <script
@@ -785,7 +903,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
       <header className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
         <p className="text-base text-gray-600">
-          {`${totalLibres} image${totalLibres > 1 ? "s" : ""} libres de droits (hors logos et images à droits réservés) · CC BY 4.0`}
+          {`${totalLibres} image${totalLibres > 1 ? "s" : ""} · licence CC BY 4.0, hors logos et images réservées. ${MENTION_SANS_LICENCE_IA}`}
         </p>
       </header>
 
@@ -819,6 +937,36 @@ const OFFRE_DE_LA_RUBRIQUE: Partial<Record<Module, CleOffre>> = {
   implementations: "implementation",
   "un-a-un": "coaching",
 };
+
+/** Offres liées, celle de la rubrique en tête (même règle que `HubOffres`). */
+function offresTriees(rubrique: string | undefined) {
+  const enTete = rubrique ? OFFRE_DE_LA_RUBRIQUE[rubrique as Module] : undefined;
+  return [...OFFRES_HUB].sort((a, b) => Number(b.cle === enTete) - Number(a.cle === enTete));
+}
+
+/** Pastilles de rubriques de la version 2027 : mêmes liens que l'ancien filtre. */
+function rubriquesCourantes(filters: Filters) {
+  return FILTER_MODULES.map((mod) => ({
+    nom: isValidModule(mod) ? libellePublic(mod as Module, "fr") : mod,
+    href: `/fr/galerie?module=${mod}`,
+    courant: filters.module === mod,
+  }));
+}
+
+/** Nœuds du graphe de l'ancienne page, sans le fil d'Ariane ni la FAQ (émis par les composants visibles). */
+function noeudsSansFilNiFaq(graph: {
+  "@graph": ReadonlyArray<unknown>;
+}): Record<string, unknown>[] {
+  return (graph["@graph"] as Record<string, unknown>[]).filter(
+    (n) => n["@type"] !== "BreadcrumbList" && n["@type"] !== "FAQPage",
+  );
+}
+
+function plusRecente(images: ReadonlyArray<{ updatedAt: Date }>): Date | null {
+  let max: Date | null = null;
+  for (const i of images) if (!max || i.updatedAt > max) max = i.updatedAt;
+  return max;
+}
 
 function HubOffres({ rubrique }: { rubrique: string | undefined }) {
   const enTete = rubrique ? OFFRE_DE_LA_RUBRIQUE[rubrique as Module] : undefined;

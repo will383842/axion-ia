@@ -33,10 +33,15 @@ export interface ContenuExistant {
   readonly slug: string;
   readonly source: "publie" | "en_file";
   /**
-   * Nature de la page quand ce n'est pas un article du blog (FAQ, terme du glossaire, guide) :
-   * ne change que la phrase du détail ; le code reste `doublon_publie`.
+   * Nature de la page quand ce n'est pas un article du blog (FAQ, terme du glossaire, guide,
+   * page de cas concrets) : ne change que la phrase du détail ; le code reste `doublon_publie`.
    */
-  readonly genre?: "faq" | "glossaire" | "guide";
+  readonly genre?: "faq" | "glossaire" | "guide" | "cas_concret";
+  /**
+   * Slug réel d'une page dont `slug` est volontairement vide (FAQ, cas concret) : AFFICHAGE
+   * seulement, jamais lu par les règles 2 et 3 (le slug d'une FAQ contient les mots d'une question quelconque).
+   */
+  readonly slugReel?: string;
 }
 
 export interface SujetATester {
@@ -117,6 +122,17 @@ function jaccard(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
   return commun / (a.size + b.size - commun);
 }
 
+/**
+ * Faux si l'écart de longueur interdit à lui seul d'atteindre `SEUIL_TITRE_PROCHE` (la distance vaut
+ * au moins cet écart) : même résultat, sans le calcul, sur un corpus de plusieurs centaines de pages.
+ */
+function peutEtreProche(a: string, b: string): boolean {
+  const la = a.toLowerCase().trim().length;
+  const lb = b.toLowerCase().trim().length;
+  const max = Math.max(la, lb);
+  return max === 0 || 1 - Math.abs(la - lb) / max >= SEUIL_TITRE_PROCHE;
+}
+
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 
 /** Premier doublon trouvé dans `corpus`, ou `null`. Ne lève jamais. */
@@ -131,7 +147,8 @@ export function detecterDoublonSujet(
 
   for (const e of corpus) {
     const code = e.source === "publie" ? "doublon_publie" : "doublon_en_file";
-    const nom = e.slug ? `« ${e.titre} » (${e.slug})` : `« ${e.titre} »`;
+    const slugAffiche = e.slug || e.slugReel || "";
+    const nom = slugAffiche ? `« ${e.titre} » (${slugAffiche})` : `« ${e.titre} »`;
     const lieu =
       e.source !== "publie"
         ? "contenu déjà en file"
@@ -141,10 +158,16 @@ export function detecterDoublonSujet(
             ? "terme du glossaire publié"
             : e.genre === "guide"
               ? "guide publié"
-              : "article publié";
+              : e.genre === "cas_concret"
+                ? "page de cas concrets, en ligne ou prévue"
+                : "article publié";
 
-    const sim = levenshteinSimilarity(sujet.titre, e.titre);
-    if (sim >= SEUIL_TITRE_PROCHE || normaliserSujet(e.titre) === titreNorm) {
+    const identique = normaliserSujet(e.titre) === titreNorm;
+    const sim =
+      identique || peutEtreProche(sujet.titre, e.titre)
+        ? levenshteinSimilarity(sujet.titre, e.titre)
+        : 0;
+    if (sim >= SEUIL_TITRE_PROCHE || identique) {
       return {
         code,
         regle: "titre_proche",
@@ -184,7 +207,37 @@ export function detecterDoublonSujet(
   return null;
 }
 
-/** Motif écrit sur le job écarté (`errorMessage`) : le préfixe `plan365_` le rend non repris. */
+/** Page citée par un doublon publié, relue plus tard pour savoir si elle l'est encore. */
+export type PageCitee = { readonly genre: "article" | "faq"; readonly slug: string };
+
+/** Page citée par le doublon : seulement un article ou une FAQ publiés, avec un slug. */
+export function pageCiteeDe(d: DoublonDetecte): PageCitee | null {
+  if (d.avec.source !== "publie") return null;
+  if (d.avec.genre !== undefined && d.avec.genre !== "faq") return null;
+  if (d.avec.genre === "faq") {
+    return d.avec.slugReel ? { genre: "faq", slug: d.avec.slugReel } : null;
+  }
+  return d.avec.slug ? { genre: "article", slug: d.avec.slug } : null;
+}
+
+/** Repère terminal du motif : `""` sans page, sinon ` [page=genre:slug]`. */
+export function suffixePage(p: PageCitee | null): string {
+  return p ? ` [page=${p.genre}:${p.slug}]` : "";
+}
+
+const MOTIF_PAGE_CITEE = /\ \[page=(article|faq):([a-z0-9][a-z0-9-]{0,254})\]$/;
+
+/** Relit le repère écrit par `suffixePage`, ou `null`. */
+export function lirePageCitee(motif: string): PageCitee | null {
+  const m = MOTIF_PAGE_CITEE.exec(motif);
+  return m ? { genre: m[1] as PageCitee["genre"], slug: m[2]! } : null;
+}
+
+/**
+ * Motif écrit sur le job écarté (`errorMessage`) : le préfixe `plan365_` le rend non repris. Le
+ * repère de page citée est en fin de motif, jamais tronqué.
+ */
 export function motifEcarteDoublon(d: DoublonDetecte, etape: string): string {
-  return `plan365_${d.code}: ${etape} : ${d.detail}`.slice(0, 500);
+  const s = suffixePage(pageCiteeDe(d));
+  return `plan365_${d.code}: ${etape} : ${d.detail}`.slice(0, 500 - s.length) + s;
 }

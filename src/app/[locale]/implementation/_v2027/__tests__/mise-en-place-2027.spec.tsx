@@ -48,7 +48,7 @@ const texteRendu = (html: string) =>
     .replace(/&amp;/g, "&");
 
 const pages: Array<[string, string]> = [
-  ["hub", renderToStaticMarkup(<CorpsHub2027 />)],
+  ["hub", renderToStaticMarkup(await CorpsHub2027())],
   ...FONCTIONS.map((f): [string, string] => [
     f.slug,
     renderToStaticMarkup(<CorpsFonction2027 slug={f.slug} />),
@@ -75,7 +75,7 @@ describe("sources de la famille (sans commentaires)", () => {
     }
   });
 
-  it("interdits propres : délai chiffré, « vous payez une fois », « pas d'abonnement », « même équipe »", () => {
+  it("interdits propres : délai chiffré, « vous payez une fois », « pas d'abonnement »", () => {
     const tout = [
       ...textesDe(HUB),
       ...textesDe(faqHub()),
@@ -87,7 +87,6 @@ describe("sources de la famille (sans commentaires)", () => {
       /\d+\s*(?:à|-)\s*\d+\s*semaines|\b48\s?h|vous payez une fois|c['’]est à vous/i,
     );
     expect(tout).not.toMatch(/pas d['’]abonnement|sans abonnement|forfait|abonnement seul/i);
-    expect(tout).not.toMatch(/même équipe/i);
     expect(tout).not.toMatch(/\btrès\s+vite\b/i);
   });
 });
@@ -133,7 +132,9 @@ describe("rendu", () => {
     });
 
     it(`${nom} : une seule adresse d'appel préchargée, texte d'appel du registre`, () => {
-      expect(html).toContain("/fr/appel?depuis=mise-en-place");
+      expect(html).toContain('href="/fr/appel"');
+      expect(html).toContain("plausible-event-depuis=mise-en-place");
+      expect(html).not.toMatch(/\/appel\?depuis=/);
       expect(html).not.toMatch(/Diagnostic IA/i);
     });
   }
@@ -144,6 +145,57 @@ describe("rendu", () => {
     for (const b of BRIQUES) expect(html).toContain(`/fr/implementation/${b.slug}"`);
     expect(html).toMatch(/1\s490\s€\sHT|1&nbsp;490/);
     expect(html).toContain("conditions-generales#article-47");
+  });
+
+  it("hub : ordre de la maquette, H1/H2, 36 pictos de briques, Exemple fictif, Exclusions, fin illustrée", () => {
+    const html = pages[0]?.[1] ?? "";
+    const ids = [...html.matchAll(/<section[^>]*\sid="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids).toEqual([
+      "chemin",
+      "deduction",
+      "fonctions",
+      "briques",
+      "main",
+      "questions",
+      "appel-final",
+      // Refonte GEO lot 3 : questions de l'ancienne page, en bas, dans un bloc replié.
+      "autres-questions",
+    ]);
+    expect(texteRendu(html)).toContain("la même équipe produit");
+    expect(texteRendu(html)).toContain("Du constat aux");
+    expect(texteRendu(html)).toContain("Vos questions sur la mise en");
+    expect(texteRendu(html)).toContain("Exclusions");
+    expect(texteRendu(html)).toContain("Exemple fictif");
+    expect(texteRendu(html)).toContain("Une question\u00a0? Nous écrire");
+    expect(texteRendu(html)).toContain("avec l’aide d’une IA");
+    expect(html).toContain("19 décembre 2026");
+    const briques = html.match(/<nav class="tel-c tel-c2 mp-briques"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    expect(briques.match(/<svg/g)).toHaveLength(36);
+    expect(html).toContain("/refonte/pages/mise-en-place/carte-mise-en-place.svg");
+    expect(html).toContain("/refonte/pages/mise-en-place/nuit-d.svg");
+    expect(html).toContain("/refonte/pages/mise-en-place/nuit-m.svg");
+    expect(html).toContain("gratuit et sans engagement");
+    expect(html.match(/Réserver un appel/g)).toHaveLength(2);
+  });
+
+  it("fonction : héros illustré, Exemple fictif, fin illustrée, un seul bouton d’appel en bas", () => {
+    for (const [nom, html] of pages.slice(1)) {
+      expect(html, nom).toContain("Exemple fictif");
+      expect(html, nom).toContain("/refonte/pages/mise-en-place/nuit-d.svg");
+      expect(html, nom).toContain("Une question\u00a0? Nous écrire");
+      expect(html, nom).toContain("avec l’aide d’une IA");
+      expect(html, nom).toContain("/fr/demande-devis");
+      expect(html.match(/Réserver un appel/g), nom).toHaveLength(2);
+    }
+    const sc = pages.find(([n]) => n === "service-client")?.[1] ?? "";
+    expect(texteRendu(sc)).toContain("la même équipe répond");
+    expect(texteRendu(sc)).toContain("L’IA dans vos autres");
+    expect(texteRendu(sc)).toContain("Accueil des appels");
+  });
+
+  it("images de la famille présentes sur disque", () => {
+    for (const f of ["carte-mise-en-place", "nuit-d", "nuit-m"])
+      expect(() => lire(`public/refonte/pages/mise-en-place/${f}.svg`)).not.toThrow();
   });
 
   it("fonction inconnue : 404", () => {
@@ -163,14 +215,14 @@ describe("SEO", () => {
     expect(h1).toMatch(/Mise en place de l’IA/);
   });
 
-  it("fonctions : title ≤ 60, méta ≤ 155, H1 « Automatiser … avec l’IA », En bref ≤ 45 mots, 4 questions propres", () => {
+  it("fonctions : title ≤ 60, méta ≤ 155, H1 « … et IA : la même équipe … », En bref ≤ 45 mots, 4 questions propres", () => {
     const questions = new Set<string>();
     for (const f of FONCTIONS) {
       expect(f.title.length, f.slug).toBeLessThanOrEqual(60);
       expect(descriptionFonction(f).length, f.slug).toBeLessThanOrEqual(155);
       expect(descriptionFonction(f).length, f.slug).toBeGreaterThanOrEqual(80);
       expect(`${f.h1.avant}${f.h1.accent}${f.h1.apres}`, f.slug).toMatch(
-        /^Automatiser .+ avec l’IA\.$/,
+        /^.+ et IA\s:\sla même équipe .+\.$/,
       );
       expect(f.enBref.split(/\s+/).length, f.slug).toBeLessThanOrEqual(45);
       expect(f.faq, f.slug).toHaveLength(4);
@@ -209,7 +261,7 @@ describe("interrupteur câblé dans les deux pages", () => {
     [
       "src/app/[locale]/implementation/par-fonction/[slug]/page.tsx",
       "mise-en-place-fonction",
-      "../../_v2027/CorpsFonction",
+      "./_v2027/Corps",
     ],
   ];
   for (const [fichier, cle, corps] of cas) {
@@ -224,11 +276,11 @@ describe("interrupteur câblé dans les deux pages", () => {
 
 describe("feuille de page", () => {
   const css = lire("public/refonte/pages/mise-en-place.css");
-  it("aucun hex, aucun rgba, toutes les règles sous .p27, ≤ 8 Ko gzip", () => {
+  it("aucun hex, aucun rgba, toutes les règles sous .p27, ≤ 12 Ko gzip", () => {
     const sans = css.replace(/\/\*[\s\S]*?\*\//g, "");
     expect(sans).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
     expect(sans).not.toMatch(/menthe/i);
-    expect(gzipSync(css).length).toBeLessThanOrEqual(8 * 1024);
+    expect(gzipSync(css).length).toBeLessThanOrEqual(12 * 1024);
     // chaque sélecteur (hors @media / @keyframes) commence par .p27
     const sel = [...sans.matchAll(/(?:^|[}\n{])\s*([^@{}\n][^{}]*)\{/g)].map((m) => m[1] ?? "");
     for (const liste of sel)

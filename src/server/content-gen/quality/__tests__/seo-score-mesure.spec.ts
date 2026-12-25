@@ -7,10 +7,10 @@ const corps8H2 = Array.from(
   { length: 8 },
   (_, i) => `<h2>Section ${i + 1}</h2><p>${mots(120)}</p>`,
 ).join("");
-const corpsAvecSources = appendSourcesSection(corps8H2, [
-  { url: "https://www.insee.fr/a", title: "Insee" },
-  { url: "https://www.economie.gouv.fr/b", title: "DGE" },
-]);
+const corpsAvecSources = appendSourcesSection(corps8H2, [], {
+  url: "https://www.insee.fr/a",
+  title: "Insee",
+});
 
 describe("H2 « Sources » hors limite", () => {
   it("article type à 8 H2 + Sources : 8 H2 comptés, score H2 plein", () => {

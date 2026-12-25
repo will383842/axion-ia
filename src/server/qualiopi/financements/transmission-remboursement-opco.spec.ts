@@ -163,6 +163,14 @@ describe("preparerTransmissionRemboursementOpco", () => {
     ]);
   });
 
+  it("TTC absent → montant annoncé en HT + TVA", async () => {
+    m.facture = facture({ montantTtcCents: null, montantTvaCents: 30000 });
+    await preparerTransmissionRemboursementOpco("f-210");
+    expect(m.enqueue.mock.calls[0]![3]).toMatchObject({
+      montantLabel: expect.stringMatching(/^1\s800,00\s€ TTC$/),
+    });
+  });
+
   it("subrogation → rien (l'OPCO paie l'organisme, l'entreprise n'a rien à se faire rembourser)", async () => {
     m.facture = facture({}, { opcoSubrogation: true });
     expect((await preparerTransmissionRemboursementOpco("f-210")).statut).toBe("sans_objet");
@@ -185,6 +193,25 @@ describe("preparerTransmissionRemboursementOpco", () => {
     m.outboxCount = 1;
     expect((await preparerTransmissionRemboursementOpco("f-210")).statut).toBe("sans_objet");
     expect(m.enqueue).not.toHaveBeenCalled();
+  });
+
+  it("salue d'après l'identité de la fiche, jamais d'après le nom complet", async () => {
+    m.facture = facture({
+      client: {
+        raisonSociale: "Acme",
+        contactNom: "Claire Martin",
+        contactCivilite: "Mme",
+        contactPrenom: "Claire",
+        contactNomFamille: "MARTIN",
+        contactEmail: "compta@acme.test",
+        opco: null,
+        opcoIdentifie: "atlas",
+      },
+    });
+    await preparerTransmissionRemboursementOpco("f-210");
+    expect(m.enqueue.mock.calls[0]![3]).toMatchObject({
+      salutation: { civilite: "madame", nomFamille: "Martin" },
+    });
   });
 
   it("sans e-mail de contact → impossible, et dit pourquoi", async () => {

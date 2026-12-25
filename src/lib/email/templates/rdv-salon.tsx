@@ -92,11 +92,11 @@ const salonDe = (p: Payload) => (p.salon && p.salon in SALONS ? SALONS[p.salon] 
 const COPY = {
   confirmation: {
     title: "Notre rendez-vous au salon est confirmé",
-    preview: "Votre rendez-vous avec Axion IA est confirmé. Voici où nous retrouver.",
+    preview: "Votre rendez-vous avec Axion-IA.com est confirmé. Voici où nous retrouver.",
     corps: (quand: string | null, duree: string, nom: string) =>
       "Votre rendez-vous de " +
       duree +
-      " avec Axion IA est confirmé" +
+      " avec Axion-IA.com est confirmé" +
       (quand ? ", " + quand : "") +
       ", au " +
       nom +

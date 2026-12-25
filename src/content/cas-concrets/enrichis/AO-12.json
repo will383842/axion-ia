@@ -1,0 +1,108 @@
+{
+  "id": "AO-12",
+  "requete_principale": "résultats publiés des marchés perdus",
+  "titre_question": "Comment lire les résultats publiés des marchés perdus avec l'IA ?",
+  "meta_description": "Lire les résultats publiés des marchés perdus avec l'IA : notes de prix et techniques comparées. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut rapprocher les résultats publiés des marchés perdus, vos courriers de rejet et vos offres, puis montrer une tendance qui reste à vérifier. Axion-IA.com met en place cette lecture avec les TPE et les PME ; la direction décide des changements.",
+  "definition": "Les résultats publiés des marchés perdus sont les informations qu'un acheteur public rend visibles après son choix, par exemple le nom retenu et parfois un montant.",
+  "intertitres": {
+    "gain": "Comparer vos offres au lieu de deviner",
+    "demonstration": "Trois réponses perdues côte à côte",
+    "situation": "Un courrier de trois lignes et des doutes",
+    "moyen": "Des courriers de rejet à la comparaison",
+    "conditions": "Une tendance n'explique pas tout",
+    "validation": "Qui décide de changer l'offre ?",
+    "questions": "Vos questions sur les offres non retenues"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA relève dans les courriers et les avis publiés les notes, noms et montants disponibles, puis les place en face de vos offres.",
+  "demonstration": {
+    "entree": [
+      "Marché Mairie : prix 38 sur 40, technique 35 sur 60 ; retenu : Bâti Rive.",
+      "Marché Collège : prix 37 sur 40, technique 33 sur 60 ; nom retenu non publié.",
+      "Marché Gymnase : prix 39 sur 40, technique 36 sur 60 ; retenu : Ateliers Val. Les notes viennent des courriers, les noms des avis."
+    ],
+    "traitement": [
+      "Les notes sont recopiées sans être recalculées.",
+      "Une note technique sous 40 dans les trois cas devient une piste à vérifier."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : notes reçues sur trois réponses perdues",
+      "colonnes": ["Marché", "Note de prix", "Note technique", "Nom retenu", "Piste"],
+      "lignes": [
+        ["Mairie", "38 sur 40", "35 sur 60", "Bâti Rive", "Dossier à relire"],
+        ["Collège", "37 sur 40", "33 sur 60", "Non publié", "Dossier à relire"],
+        ["Gymnase", "39 sur 40", "36 sur 60", "Ateliers Val", "Dossier à relire"]
+      ]
+    },
+    "lecture": "Les notes de prix sont proches du maximum, les notes techniques restent en retrait. C'est une tendance à vérifier, pas la cause certaine des rejets."
+  },
+  "prerequis": [
+    "Vos courriers de rejet, même courts, rangés au même endroit.",
+    "Les offres que vous avez déposées, avec leur montant.",
+    "Une personne qui connaît les dossiers pour relire les pistes."
+  ],
+  "limites": [
+    "Avec peu de réponses perdues, une tendance peut venir du hasard et tromper la lecture.",
+    "Quand le montant retenu n'est pas publié, la comparaison des prix reste incomplète.",
+    "Une note ne dit pas ce que l'acheteur attendait : il reste à relire votre dossier."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que montre une note technique basse ?",
+      "reponse": "Une note technique basse montre que cette partie de l'offre a obtenu moins de points qu'elle ne pouvait en recevoir. Elle ne dit pas pourquoi. Relisez la demande de l'acheteur, puis votre dossier, et cherchez les réponses trop courtes ou trop générales."
+    },
+    {
+      "question": "Peut-on demander des précisions à l'acheteur ?",
+      "reponse": "Oui, vous pouvez envoyer à l'acheteur une question courtoise sur les points qui ont compté. La direction la relit avant tout envoi. Pour savoir quelle réponse attendre, interrogez un professionnel compétent en marchés publics, et poursuivez votre analyse avec les éléments déjà en main."
+    },
+    {
+      "question": "Que faire quand le montant retenu n'est pas publié ?",
+      "reponse": "Quand le montant retenu n'est pas publié, l'analyse s'appuie sur vos notes et sur les motifs reçus. Le tableau affiche clairement ce qui manque au lieu de deviner. Vous évitez ainsi de baisser vos prix sur une simple supposition de votre part."
+    },
+    {
+      "question": "Comment choisir les prochains marchés à tenter ?",
+      "reponse": "Pour choisir les prochains marchés, regardez chez quels acheteurs vos notes sont les plus proches du maximum et lesquels demandent ce que vous savez montrer. Le tableau donne des repères, mais votre charge de travail et vos références pèsent aussi."
+    },
+    {
+      "question": "Faut-il beaucoup de dossiers pour commencer ?",
+      "reponse": "Quelques offres perdues suffisent pour commencer à les analyser, à condition de rester prudent sur les conclusions. Ajoutez chaque nouveau courrier dès sa réception, avec sa date. Une remarque qui revient dans plusieurs réponses perdues mérite toute votre attention avant de préparer la prochaine offre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois notes techniques fictives sur soixante ; le marché du collège est mis en couleur.",
+    "legende": "Données fictives : la note technique la plus basse est celle du collège.",
+    "lignes": [
+      ["Mairie", "35 sur 60"],
+      ["Collège", "33 sur 60"],
+      ["Gymnase", "36 sur 60"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Comparer les résultats des marchés perdus à vos propres offres",
+    "resume_court": "Courriers de rejet, avis publiés et offres déposées placés côte à côte pour repérer une tendance à vérifier.",
+    "ce_que_ca_change": "Vous avez des repères pour relire vos dossiers ou vos prix, au lieu de changer au hasard après chaque courrier reçu.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Vous recevez un courrier de trois lignes : votre offre n'est pas retenue. Vous ignorez qui a été choisi et ce qui a compté. Au marché suivant, vous baissez le prix sans savoir si le problème venait bien de là.",
+    "moyen": "Les courriers reçus et les avis publiés sont lus, et les informations disponibles sont placées en face de vos offres. Ce qui manque est indiqué. Les points qui reviennent sont signalés comme des pistes, que vous vérifiez.",
+    "etapes": [
+      "Vous réunissez courriers et offres",
+      "La lecture est réglée avec vous",
+      "Vous relisez les pistes proposées",
+      "La direction décide des changements"
+    ],
+    "validation_humaine": "La direction relit les pistes, décide d'envoyer ou non une question à l'acheteur et choisit ce qui change.",
+    "formation_associee": "Votre équipe apprend à lire les notes et à relire une offre."
+  },
+  "a_verifier_droit": null
+}

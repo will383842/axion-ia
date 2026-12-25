@@ -214,3 +214,18 @@ describe("resolveLabelTokens", () => {
     warn.mockRestore();
   });
 });
+
+describe("resolvePriceTokens — « HT » répété après le jeton", () => {
+  const prix = resolvePriceTokens("{{price:journee-ia|flat}}");
+
+  it.each([
+    ["({{price:journee-ia|flat}}, HT, TVA en sus)", `(${prix}, TVA en sus)`],
+    ["{{price:journee-ia|flat}} (HT, TVA en sus)", `${prix} (TVA en sus)`],
+    ["{{price:journee-ia|flat}} (HT).", `${prix}.`],
+    ["{{price:journee-ia|flat}} HT.", `${prix}.`],
+    ["{{price:journee-ia|flat}}, TVA en sus", `${prix}, TVA en sus`],
+  ])("%s", (source, attendu) => {
+    expect(prix).toMatch(/€ HT$/);
+    expect(resolvePriceTokens(source)).toBe(attendu);
+  });
+});

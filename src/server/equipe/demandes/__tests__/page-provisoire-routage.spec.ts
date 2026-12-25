@@ -31,6 +31,10 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { informerCollaborateur: "equipe.informer_collaborateur" },
   interrupteurEquipeActif: h.interrupteur,
 }));
+// Dossier actif par défaut : les contrôles de réception sont couverts par `reception-controles.spec.ts`.
+vi.mock("@/server/reviews/collaborateur-actif", () => ({
+  collaborateurSollicitable: async () => true,
+}));
 vi.mock("../reglages", () => ({ lireInformation: h.information }));
 vi.mock("@/server/email/opposition", () => ({ estOpposee: h.opposee }));
 vi.mock("../entreprise-libre", () => ({ entrepriseLibre: h.libre }));

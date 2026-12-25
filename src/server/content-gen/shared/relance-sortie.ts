@@ -52,6 +52,11 @@ const DIRECT_ANSWER_RELANCE_MOTS = { min: 30, max: 120 } as const;
 export interface OptionsRelance {
   /** Contrôler `metaDescription` / `directAnswer` de la sortie JSON. */
   readonly controleMeta?: boolean;
+  /**
+   * C44 : `false` coupe les relances de FORME (métadonnées hors norme) ; seule la relance d'une sortie
+   * tronquée reste. Défaut `true` : les autres générateurs ne changent pas. Passé par la chaîne seulement.
+   */
+  readonly relancesForme?: boolean;
   /** Relances maximum (défaut RELANCES_MAX, jamais au-delà). */
   readonly relancesMax?: number;
   /** Plafond de coût cumulé en USD (défaut PLAFOND_COUT_RELANCE_USD). */
@@ -200,7 +205,9 @@ export async function generateAvecRelance(
 
     const tronque = reponse.tronque === true;
     const problemes =
-      options.controleMeta && !tronque ? diagnostiquerMetaSortie(reponse.output) : [];
+      options.controleMeta && options.relancesForme !== false && !tronque
+        ? diagnostiquerMetaSortie(reponse.output)
+        : [];
     // Non-régression : une relance qui rend pire (coupée, ou plus de défauts) ne
     // remplace pas la meilleure sortie déjà vue.
     // Une sortie JSON illisible (sans relance : le générateur la gère) vaut moins

@@ -30,8 +30,8 @@ export const AVRILLE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Avrillé : diagnostic adapté aux PME tertiaires, professions libérales et commerces du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Avrillé : diagnostic adapté aux PME tertiaires, professions libérales et commerces du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Avrillé : diagnostic adapté aux PME tertiaires, professions libérales et commerces du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Avrillé : diagnostic adapté aux PME tertiaires, professions libérales et commerces du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Avrillé : formations pratiques pour cabinets, commerces et PME services. Ateliers adaptés aux équipes tertiaires du bassin nord-angevin.",

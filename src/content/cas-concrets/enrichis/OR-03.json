@@ -1,0 +1,111 @@
+{
+  "id": "OR-03",
+  "requete_principale": "réponses aux adhérents",
+  "titre_question": "Comment préparer les réponses aux adhérents avec l'IA ?",
+  "meta_description": "Préparer les réponses aux adhérents avec l'IA : questions classées, brouillons tirés de réponses validées. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer les réponses aux adhérents en classant chaque question et en proposant un brouillon quand une réponse validée existe. Axion-IA.com met en place cette boîte avec les fédérations et les associations de petite taille ; un juriste relit tout avant envoi.",
+  "definition": "Les réponses aux adhérents sont les explications qu'une fédération ou une association donne à ses membres sur leurs questions pratiques, sociales ou juridiques, au fil des demandes.",
+  "intertitres": {
+    "gain": "Répondre sans réécrire la même chose",
+    "demonstration": "Quatre questions, une sans brouillon",
+    "situation": "La même question, encore au téléphone",
+    "moyen": "De la question au brouillon relu",
+    "conditions": "Les questions sans réponse prête",
+    "validation": "Que vérifie le juriste avant l'envoi ?",
+    "questions": "Vos questions sur les réponses aux membres"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA classe chaque question, cherche une réponse déjà validée, prépare un brouillon à relire et regroupe les sujets qui reviennent.",
+  "demonstration": {
+    "entree": [
+      "Base validée : date de la réunion régionale ; dossier d'aide pour les vitrines.",
+      "Adhérente Morel : « Quand a lieu la réunion régionale ? »",
+      "Adhérent Diallo : « Où déposer mon dossier vitrine ? »",
+      "Adhérente Faure : « Quelles pièces joindre pour l'aide vitrine ? »",
+      "Adhérent Noël : « Mon bailleur refuse mes travaux, que faire ? »"
+    ],
+    "traitement": [
+      "Réponse validée trouvée : préparer un brouillon.",
+      "Aucune réponse : transmettre au juriste.",
+      "Compter les questions par sujet."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : traitement de quatre questions d'adhérents",
+      "colonnes": ["Adhérent", "Sujet", "État"],
+      "lignes": [
+        ["Morel", "Réunion régionale", "Brouillon à relire"],
+        ["Diallo", "Aide vitrine", "Brouillon à relire"],
+        ["Faure", "Aide vitrine", "Brouillon à relire"],
+        ["Noël", "Bailleur et travaux", "Au juriste, sans brouillon"]
+      ]
+    },
+    "lecture": "Trois brouillons attendent la relecture et la question sur le bailleur va au juriste. L'aide vitrine revient deux fois : une note commune peut être envisagée."
+  },
+  "prerequis": [
+    "Des réponses déjà validées, réunies et datées dans un dossier.",
+    "Un juriste désigné pour relire les brouillons chaque jour ouvré.",
+    "Un point d'entrée unique pour recevoir les questions des membres."
+  ],
+  "limites": [
+    "Une réponse validée l'an dernier peut être dépassée et donner un brouillon trompeur.",
+    "Une question posée au téléphone et non saisie reste absente du classement et du suivi.",
+    "Deux situations qui se ressemblent peuvent demander des réponses différentes que seul le juriste distingue."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un adhérent peut-il recevoir un brouillon non relu ?",
+      "reponse": "Non, un brouillon non relu ne part pas vers l'adhérent. Il reste dans la file du juriste, qui le corrige, le complète ou l'écarte. L'envoi vient après cette lecture, avec le nom et le ton que votre organisation a choisis."
+    },
+    {
+      "question": "Que se passe-t-il pour une question jamais posée ?",
+      "reponse": "Une question jamais posée auparavant est classée puis transmise au juriste sans proposition de texte. Sa réponse, une fois validée, peut rejoindre la base pour les cas semblables. Décidez qui autorise cet ajout, afin qu'un avis très particulier ne serve pas à tous."
+    },
+    {
+      "question": "Comment garder à jour les réponses déjà validées ?",
+      "reponse": "Les réponses validées se gardent à jour en leur donnant une date et une personne responsable. Fixez un rythme de relecture, et retirez sans attendre celles qu'un changement rend douteuses. Le brouillon affiche la date de sa source, pour que le juriste la juge."
+    },
+    {
+      "question": "Que faire des sujets qui reviennent souvent ?",
+      "reponse": "Les sujets qui reviennent souvent peuvent nourrir une note aux membres, une réunion ou une formation. La direction consulte leur liste à un rythme choisi. Un nombre élevé ne dit pas tout : une question rare mais grave mérite aussi son attention."
+    },
+    {
+      "question": "Que noter quand un adhérent pose sa question par téléphone ?",
+      "reponse": "Notez le nom de l'adhérent, sa question avec ses propres mots et la date de l'appel. Ajoutez les faits utiles pour répondre, sans raconter toute la conversation. La question rejoint alors la boîte commune, où elle est classée comme celles qui arrivent par écrit."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois sujets fictifs de questions d'adhérents ; la ligne du bailleur, au juriste, est mise en couleur.",
+    "legende": "Données fictives : la question sur le bailleur va au juriste.",
+    "lignes": [
+      ["Réunion", "Brouillon"],
+      ["Aide vitrine", "Brouillon"],
+      ["Bailleur", "Au juriste"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des questions d'adhérents classées et des réponses à relire",
+    "resume_court": "Chaque question d'adhérent est classée et, quand une réponse validée existe, un brouillon attend la relecture du juriste.",
+    "ce_que_ca_change": "Pour une question déjà traitée, le juriste part d'un brouillon au lieu d'une page blanche. La direction voit les sujets qui reviennent.",
+    "situation_depart": "Dans une fédération, le téléphone sonne pour une aide, une réunion ou un litige avec un bailleur. Les juristes répètent la même explication, sans en garder trace, et les sujets fréquents ne remontent jamais à la direction.",
+    "moyen": "Les questions arrivent dans une boîte commune et sont classées par sujet. La recherche porte sur vos seules réponses validées. Un brouillon est préparé quand l'une correspond, sinon la question part telle quelle au juriste.",
+    "etapes": [
+      "Votre équipe réunit les réponses validées",
+      "Axion-IA.com met en place la boîte",
+      "Le juriste relit avant l'envoi",
+      "La direction suit les sujets fréquents"
+    ],
+    "validation_humaine": "Un juriste relit chaque réponse avant envoi, avec un soin particulier sur les cas individuels.",
+    "formation_associee": "L'équipe apprend à classer une question et à préparer la relecture du juriste."
+  },
+  "a_verifier_droit": null
+}

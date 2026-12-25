@@ -13,12 +13,26 @@ describe("registre des interrupteurs", () => {
     }
   });
 
+  it("aucun libellé n'expose un code interne (#1..#18, W26, G1, G6, PUB-1b, A5, §3, 503)", () => {
+    const CODES = /#\d+|\bW\d+\b|\bG\d+\b|\bPUB-\w+|\bA5\b|§|\b503\b/;
+    for (const [cle, l] of Object.entries(LIBELLES_INTERRUPTEURS)) {
+      for (const texte of [l.nom, l.allume, l.eteint]) {
+        expect(texte, `${cle} : « ${texte} »`).not.toMatch(CODES);
+      }
+    }
+  });
+
   it("les clés sensibles existent dans la liste fermée", () => {
     const toutes = new Set<string>(Object.values(CLES_EQUIPE));
     for (const cle of Object.keys(RISQUES_EQUIPE)) expect(toutes.has(cle)).toBe(true);
     expect(RISQUES_EQUIPE["equipe.affectation_forcee"]).toBe("argent");
     expect(RISQUES_EQUIPE["equipe.accord_v3"]).toBe("argent");
     expect(RISQUES_EQUIPE["equipe.invitation_groupee"]).toBe("envois");
+  });
+
+  it("l'écran « À appeler maintenant » a son interrupteur, rangé avec les demandes", () => {
+    expect(CLES_EQUIPE.consoleAppels).toBe("equipe.console_appels");
+    expect(LIBELLES_INTERRUPTEURS["equipe.console_appels"].eteint).toContain("sans aucune requête");
   });
 
   it("variable absente ou autre que « true » exact = éteinte", () => {

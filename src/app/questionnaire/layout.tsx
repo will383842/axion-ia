@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   // (la page ne doit être ni partagée ni indexée). Valeur fixe pour taire
   // l'avertissement de Next sur l'image OG racine héritée.
   metadataBase: new URL("https://axion-ia.com"),
-  title: "Questionnaire — Axion-IA",
+  title: "Questionnaire · Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
   openGraph: null,

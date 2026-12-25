@@ -1,0 +1,671 @@
+[
+  {
+    "ancien": "CV-05",
+    "accueil": "CV-02",
+    "raison": "L'écran unique classe déjà les demandes par sujet. L'orientation vers la bonne personne en est l'étape suivante.",
+    "lot": "lot-1-clients-ventes"
+  },
+  {
+    "ancien": "CV-41",
+    "accueil": "CV-02",
+    "raison": "L'alerte avant la fin du délai est un réglage du même écran, pas un cas à part. Même menace de départ que CV-39.",
+    "lot": "lot-1-clients-ventes"
+  },
+  {
+    "ancien": "CV-42",
+    "accueil": "CV-03",
+    "raison": "Mêmes questions, mêmes réponses. Seul l'endroit d'affichage change.",
+    "lot": "lot-1-clients-ventes"
+  },
+  {
+    "ancien": "CV-44",
+    "accueil": "CV-29",
+    "raison": "Même message après prestation. Deux envois au même client seraient de trop.",
+    "lot": "lot-1-clients-ventes"
+  },
+  {
+    "ancien": "CV-45",
+    "accueil": "CV-21",
+    "raison": "C'est la même fiche client, vue au moment de l'appel. Sa scène, meilleure, est reprise.",
+    "lot": "lot-1-clients-ventes"
+  },
+  {
+    "ancien": "CV-53",
+    "accueil": "CV-12",
+    "raison": "Même suivi de signature. L'alerte avant expiration est l'apport à garder.",
+    "lot": "lot-1-clients-ventes"
+  },
+  {
+    "ancien": "AA-05",
+    "accueil": "AA-18",
+    "raison": "Même facture fournisseur, lue une seule fois à l'arrivée.",
+    "lot": "lot-2-argent-administratif"
+  },
+  {
+    "ancien": "AA-17",
+    "accueil": "AA-12",
+    "raison": "Remplir une fiche par le numéro d'entreprise existe déjà dans beaucoup de logiciels. L'intérêt est d'éviter les factures rejetées.",
+    "lot": "lot-2-argent-administratif"
+  },
+  {
+    "ancien": "AA-28",
+    "accueil": "AA-23",
+    "raison": "Même chasse aux abonnements inutiles. À garder dans AA-23 : les comptes de personnes parties et les essais devenus payants.",
+    "lot": "lot-2-argent-administratif"
+  },
+  {
+    "ancien": "AA-29",
+    "accueil": "AA-53",
+    "raison": "L'alerte de dépassement est le suivi normal d'un budget.",
+    "lot": "lot-2-argent-administratif"
+  },
+  {
+    "ancien": "AA-33",
+    "accueil": "AA-31",
+    "raison": "Voir le solde de plusieurs banques est banal seul. C'est le point de départ de la prévision.",
+    "lot": "lot-2-argent-administratif"
+  },
+  {
+    "ancien": "AA-43",
+    "accueil": "AA-40",
+    "raison": "Même contrôle avant la paie. Dans une petite entreprise, la déclaration est presque toujours faite par le cabinet.",
+    "lot": "lot-2-argent-administratif"
+  },
+  {
+    "ancien": "AA-45",
+    "accueil": "AA-03",
+    "raison": "Même rangement automatique. À garder : l'alerte sur les courriers urgents.",
+    "lot": "lot-2-argent-administratif"
+  },
+  {
+    "ancien": "AA-32",
+    "accueil": "PI-35",
+    "raison": "Déjà fusionné dans le catalogue d'origine.",
+    "lot": "lot-2-argent-administratif"
+  },
+  {
+    "ancien": "AA-41",
+    "accueil": "AO-40",
+    "raison": "Déjà fusionné dans le catalogue d'origine.",
+    "lot": "lot-2-argent-administratif"
+  },
+  {
+    "ancien": "AA-44",
+    "accueil": "AO-35",
+    "raison": "Déjà fusionné dans le catalogue d'origine.",
+    "lot": "lot-2-argent-administratif"
+  },
+  {
+    "ancien": "PI-01",
+    "accueil": "PI-02",
+    "raison": "Même sujet. PI-02 a la scène la plus vraie et une première étape réaliste ; PI-01 promet un gros chantier sans dire comment.",
+    "lot": "lot-3-pilotage-informations"
+  },
+  {
+    "ancien": "PI-06",
+    "accueil": "PI-29",
+    "raison": "Un agenda partagé seul est banal.",
+    "lot": "lot-3-pilotage-informations"
+  },
+  {
+    "ancien": "PI-09",
+    "accueil": "CV-21",
+    "raison": "Même fiche consultée quand le client appelle ; l'avancement du dossier en est une partie. (cas d’accueil dans un autre lot)",
+    "lot": "lot-3-pilotage-informations"
+  },
+  {
+    "ancien": "PI-16",
+    "accueil": "PI-11",
+    "raison": "Mêmes chiffres ; seul l'écran change.",
+    "lot": "lot-3-pilotage-informations"
+  },
+  {
+    "ancien": "PI-20",
+    "accueil": "PI-10",
+    "raison": "Un réglage du tableau, pas un cas. Aucun gain d'argent dit.",
+    "lot": "lot-3-pilotage-informations"
+  },
+  {
+    "ancien": "PI-40",
+    "accueil": "AA-37",
+    "raison": "Même calendrier, mêmes rappels. Les contrats sont déjà dans AA-25. (cas d’accueil dans un autre lot)",
+    "lot": "lot-3-pilotage-informations"
+  },
+  {
+    "ancien": "PI-41",
+    "accueil": "PI-10",
+    "raison": "Même réunion préparée d'avance. « Comité de direction » et « secrétaire » sentent la grande entreprise.",
+    "lot": "lot-3-pilotage-informations"
+  },
+  {
+    "ancien": "PI-51",
+    "accueil": "PI-33",
+    "raison": "Réserver une salle est banal. Le partage du matériel et des véhicules se garde.",
+    "lot": "lot-3-pilotage-informations"
+  },
+  {
+    "ancien": "PI-53",
+    "accueil": "PI-21",
+    "raison": "Le comptage tournant est déjà dans PI-21.",
+    "lot": "lot-3-pilotage-informations"
+  },
+  {
+    "ancien": "PI-07",
+    "accueil": "CV-22",
+    "raison": "Déjà fusionné dans le catalogue d'origine.",
+    "lot": "lot-3-pilotage-informations"
+  },
+  {
+    "ancien": "PI-13",
+    "accueil": "AA-31",
+    "raison": "Déjà fusionné dans le catalogue d'origine.",
+    "lot": "lot-3-pilotage-informations"
+  },
+  {
+    "ancien": "PI-15",
+    "accueil": "CV-23",
+    "raison": "Déjà fusionné dans le catalogue d'origine.",
+    "lot": "lot-3-pilotage-informations"
+  },
+  {
+    "ancien": "PI-36",
+    "accueil": "CV-33",
+    "raison": "Déjà fusionné dans le catalogue d'origine.",
+    "lot": "lot-3-pilotage-informations"
+  },
+  {
+    "ancien": "PI-39",
+    "accueil": "CV-43",
+    "raison": "Déjà fusionné dans le catalogue d'origine.",
+    "lot": "lot-3-pilotage-informations"
+  },
+  {
+    "ancien": "AO-18",
+    "accueil": "AA-25",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par AA-25.",
+    "lot": "lot-4-appels-offres-rh"
+  },
+  {
+    "ancien": "AO-19",
+    "accueil": "CV-35",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par CV-35.",
+    "lot": "lot-4-appels-offres-rh"
+  },
+  {
+    "ancien": "AO-21",
+    "accueil": "AA-37",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par AA-37 ; la partie confiée à PI-40 renvoie aussi vers AA-37, PI-40 étant lui-même exclu.",
+    "lot": "lot-4-appels-offres-rh"
+  },
+  {
+    "ancien": "AO-27",
+    "accueil": "AO-26",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par AO-26.",
+    "lot": "lot-4-appels-offres-rh"
+  },
+  {
+    "ancien": "AO-29",
+    "accueil": "IS-18",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par IS-18.",
+    "lot": "lot-4-appels-offres-rh"
+  },
+  {
+    "ancien": "AO-41",
+    "accueil": "AA-40",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par AA-40.",
+    "lot": "lot-4-appels-offres-rh"
+  },
+  {
+    "ancien": "AO-47",
+    "accueil": "PI-31",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par PI-31.",
+    "lot": "lot-4-appels-offres-rh"
+  },
+  {
+    "ancien": "AO-54",
+    "accueil": "AO-53",
+    "raison": "La mise à jour du registre du personnel est reprise dans le suivi des échéances des salariés.",
+    "lot": "lot-4-appels-offres-rh"
+  },
+  {
+    "ancien": "AO-58",
+    "accueil": "AO-26",
+    "raison": "La préparation des contrôles internes est reprise dans le suivi des défauts jusqu'à correction.",
+    "lot": "lot-4-appels-offres-rh"
+  },
+  {
+    "ancien": "OC-04",
+    "accueil": "AA-03",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par AA-45 ; AA-45 étant lui-même exclu, suivre sa redirection vers AA-03.",
+    "lot": "lot-5-organisation-contenus",
+    "accueil_origine": "AA-45"
+  },
+  {
+    "ancien": "OC-06",
+    "accueil": "OC-19",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par OC-19.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "OC-08",
+    "accueil": "OC-07",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par OC-07.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "OC-09",
+    "accueil": "CV-20",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par CV-20.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "OC-13",
+    "accueil": "AO-38",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par AO-38.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "OC-14",
+    "accueil": "OC-46",
+    "raison": "La question « à qui je demande » est reprise dans l'adresse unique des demandes internes.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "OC-16",
+    "accueil": "CV-19",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par CV-19.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "OC-21",
+    "accueil": "PI-03",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par PI-03.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "OC-22",
+    "accueil": "CV-21",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par CV-21.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "OC-23",
+    "accueil": "AA-37",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par AA-37.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "OC-25",
+    "accueil": "PI-11",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par PI-16 ; PI-16 étant lui-même exclu, suivre sa redirection vers PI-11.",
+    "lot": "lot-5-organisation-contenus",
+    "accueil_origine": "PI-16"
+  },
+  {
+    "ancien": "OC-30",
+    "accueil": "CV-37",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par CV-37.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "OC-31",
+    "accueil": "OC-29",
+    "raison": "La réutilisation d'une même matière est reprise dans les textes tirés des photos de chantier.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "OC-32",
+    "accueil": "CV-31",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par CV-31.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "OC-42",
+    "accueil": "OC-07",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par OC-07.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "OC-44",
+    "accueil": "AO-48",
+    "raison": "Le regroupement des remarques écrites est repris dans le baromètre de l'équipe.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "OC-49",
+    "accueil": "OC-27",
+    "raison": "Le plan et les exemples d'article sont repris dans les pages nées des questions des clients.",
+    "lot": "lot-5-organisation-contenus"
+  },
+  {
+    "ancien": "ME-39",
+    "accueil": "CV-55",
+    "raison": "Cas fusionné avant la revue : le besoin est traité par CV-55.",
+    "lot": "lot-6-par-metier"
+  },
+  {
+    "ancien": "TR-03",
+    "accueil": "AA-22",
+    "raison": "Doublon : depuis le 1er septembre 2026 une partie des factures arrive par une plateforme agréée ; contrôle avant paiement dans AA-22, accusés de commande dans TR-04, attestations dans AA-39. Scène de la revue à verser dans AA-22 (autre lot, non modifié).",
+    "statut": "attente_verification_droit",
+    "lot": "lot-7-transverses"
+  },
+  {
+    "ancien": "TR-08",
+    "accueil": "ME-04",
+    "raison": "Doublon : admission du sous-traitant dans ME-04, attestations tous secteurs dans AA-39. Idée de la revue à verser dans ME-04 (autre lot, non modifié).",
+    "lot": "lot-7-transverses"
+  },
+  {
+    "ancien": "IS-03",
+    "accueil": "IS-14",
+    "raison": "Fusion : l'appareil perdu est dans IS-14, la copie dans IS-01.",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "IS-09",
+    "accueil": "IS-04",
+    "raison": "Fusion : même contrôle des accès.",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "IS-10",
+    "accueil": "IS-04",
+    "raison": "Fusion : même contrôle des accès.",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "IS-13",
+    "accueil": "IS-34",
+    "raison": "Fusion : entretien courant, devenu une ligne de la page mensuelle.",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "IS-19",
+    "accueil": "AA-21",
+    "raison": "Fusion faite avant la revue.",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "IS-22",
+    "accueil": "AO-22",
+    "raison": "Fusion faite avant la revue.",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "IS-23",
+    "accueil": "AO-23",
+    "raison": "Fusion faite avant la revue.",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "IS-25",
+    "accueil": "IS-24",
+    "raison": "Fusion : les réponses aux pannes courantes sont dans IS-24, le guide interne dans OC-10.",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "IS-26",
+    "accueil": "IS-24",
+    "raison": "Fusion : devient le cœur de IS-24 réécrite.",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "IS-29",
+    "accueil": "AA-55",
+    "raison": "Fusion : l'écart de caisse est dans AA-55. Scène et ajout de validation de la revue à verser dans AA-55 (autre lot, non modifié).",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "IS-30",
+    "accueil": "IS-28",
+    "raison": "Fusion : l'envoi protégé est dans IS-28, la version unique dans OC-45.",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "IS-31",
+    "accueil": "IS-27",
+    "raison": "Fusion : repris dans IS-27.",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "IS-32",
+    "accueil": "IS-11",
+    "raison": "Fusion : les outils en double sont repris dans IS-11.",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "IS-35",
+    "accueil": "AA-52",
+    "raison": "Doublon de AA-52 (factures) ; les lignes sans utilisateur sont dans IS-11.",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "IS-36",
+    "accueil": "IS-17",
+    "raison": "Fusion : repris dans IS-17 et dans l'accueil du nouveau, AO-37.",
+    "lot": "lot-8-informatique-securite"
+  },
+  {
+    "ancien": "G-01",
+    "accueil": "AA-54",
+    "raison": "Déjà couvert par AA-54.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-02",
+    "accueil": "AA-54",
+    "raison": "Déjà couvert par AA-54.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-03",
+    "accueil": "AA-07",
+    "raison": "Clôture du mois : déjà dans AA-07.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-08",
+    "accueil": "MV-08",
+    "raison": "Reprise d'une entreprise : déjà dans MV-08.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-10",
+    "accueil": "PI-44",
+    "raison": "Point du matin du responsable : déjà dans PI-44.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-11",
+    "accueil": "PI-10",
+    "raison": "Réunion de direction préparée : déjà dans PI-10, qui accueille aussi PI-41.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-12",
+    "accueil": "OC-20",
+    "raison": "Dossier du conseil : déjà dans OC-20 et MV-12.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-14",
+    "accueil": "AA-47",
+    "raison": "Circuits de validation : déjà dans AA-47 et AA-19.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-15",
+    "accueil": "AA-37",
+    "raison": "Obligations et échéances suivies : déjà dans AA-37, qui accueille PI-40, et dans AO-28.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-16",
+    "accueil": "PI-50",
+    "raison": "Rapport hors cible ; les questions des clients et de la banque sont dans PI-50 et AO-10.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-17",
+    "accueil": "AO-10",
+    "raison": "Même cas que AO-10. Scène de la revue à verser dans AO-10 (autre lot, non modifié).",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-19",
+    "accueil": "PI-45",
+    "raison": "Suivi des fournisseurs : déjà dans PI-45 et AA-39.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-20",
+    "accueil": "AO-45",
+    "raison": "Entretiens annuels : déjà dans AO-45.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-21",
+    "accueil": "AO-43",
+    "raison": "Formations et habilitations : déjà dans AO-43 et AO-53.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-22",
+    "accueil": "AO-55",
+    "raison": "Comité social et économique : déjà dans AO-55.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-24",
+    "accueil": "CV-23",
+    "raison": "Suivi des affaires en cours : déjà dans CV-23.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-25",
+    "accueil": "CV-21",
+    "raison": "Clients importants : la fiche client est dans CV-21, qui accueille CV-45 ; voir aussi PI-37 et MV-17.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-26",
+    "accueil": "CV-02",
+    "raison": "Tri des demandes clients : déjà dans CV-02 et CV-16.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-28",
+    "accueil": "OC-10",
+    "raison": "Savoir interne : déjà dans OC-10.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "G-29",
+    "accueil": "AO-07",
+    "raison": "Appels d'offres : déjà dans AO-07 et AO-08.",
+    "lot": "lot-9-deux-adresses-deux-societes"
+  },
+  {
+    "ancien": "OR-18",
+    "accueil": "OR-07",
+    "raison": "doublon : le conseil d'administration est repris dans le cas de l'assemblée (proche aussi d'OC-20, OC-07 et ME-43)",
+    "lot": "lot-10-organisations-collectives"
+  },
+  {
+    "ancien": "OR-26",
+    "accueil": "ME-31",
+    "raison": "doublon, accueil dans le lot 6 : y ajouter l'accusé de réception et le suivi visible par l'habitant",
+    "lot": "lot-10-organisations-collectives"
+  },
+  {
+    "ancien": "MC-09",
+    "accueil": "MC-07",
+    "raison": "fusion : le contrôle qualité avec photos est repris dans MC-07",
+    "lot": "lot-11-metiers-complements"
+  },
+  {
+    "ancien": "MC-31",
+    "accueil": null,
+    "raison": "à retirer : hors cible, pensé pour une très grande organisation ; proche de G-05 et G-07 ; métier couvert par MC-29 et MC-30",
+    "lot": "lot-11-metiers-complements"
+  },
+  {
+    "ancien": "SA-04",
+    "accueil": "SA-18",
+    "raison": "doublon",
+    "lot": "lot-13-sante"
+  },
+  {
+    "ancien": "SA-19",
+    "accueil": "SA-16",
+    "raison": "preuve tenue au fil de l'eau reprise dans le cas d'accueil",
+    "lot": "lot-13-sante"
+  },
+  {
+    "ancien": "SA-20",
+    "accueil": "SP-07",
+    "raison": "fusion vers un autre lot (lot-15) : réclamation suivie jusqu'à la réponse",
+    "lot": "lot-13-sante"
+  },
+  {
+    "ancien": "SA-21",
+    "accueil": "SP-45",
+    "raison": "fusion vers un autre lot (lot-15) : ajouter clinique indépendante, EHPAD, centre de santé au Pour qui de SP-45",
+    "lot": "lot-13-sante"
+  },
+  {
+    "ancien": "SA-23",
+    "accueil": "SA-15",
+    "raison": "hors cible ; mécanisme présent dans SA-15 et SA-27",
+    "lot": "lot-13-sante"
+  },
+  {
+    "ancien": "SA-24",
+    "accueil": null,
+    "raison": "hors cible : un acheteur hospitalier publie les marchés, il ne les surveille pas",
+    "lot": "lot-13-sante"
+  },
+  {
+    "ancien": "SA-25",
+    "accueil": "SA-18",
+    "raison": "hors cible ; pièces vérifiées fusionnées dans le cas d'accueil",
+    "lot": "lot-13-sante"
+  },
+  {
+    "ancien": "SA-36",
+    "accueil": "SA-35",
+    "raison": "fusion",
+    "lot": "lot-13-sante"
+  },
+  {
+    "ancien": "SA-37",
+    "accueil": null,
+    "raison": "retiré : données de santé sensibles et organisme hors cible",
+    "lot": "lot-13-sante"
+  },
+  {
+    "ancien": "JC-16",
+    "accueil": "JC-15",
+    "raison": "doublon : le compte rendu sort de la même fiche que JC-15, réécrit",
+    "lot": "lot-14-juridique-chiffre"
+  },
+  {
+    "ancien": "SP-57",
+    "accueil": "JC-35",
+    "raison": "doublon vers un autre lot (lot-14) : dossier de financement, contrôle complet avant dépôt",
+    "lot": "lot-15-secteurs-approfondis"
+  },
+  {
+    "ancien": "SP-59",
+    "accueil": "JC-26",
+    "raison": "doublon vers un autre lot (lot-14) : pièces et revues de vigilance, élargi aux courtiers et cabinets de patrimoine",
+    "lot": "lot-15-secteurs-approfondis"
+  },
+  {
+    "ancien": "AO-17",
+    "accueil": null,
+    "raison": "Retiré le 22/12 par prudence : la lecture d'un contrat pour le client s'approche de la consultation juridique, réservée aux professionnels du droit. Renvoi vers la page d'ensemble.",
+    "lot": "lot-4-appels-offres-rh"
+  }
+]

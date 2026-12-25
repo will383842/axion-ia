@@ -1,0 +1,86 @@
+/*
+ * « Postuler à une offre » v2027 : ce qui est propre à la page (fond, enveloppe). Feuille STATIQUE, sous `.p27`, jetons
+ * de globals.css, aucun hex, aucun rgba. Chargée après `candidature-formulaire.css`.
+ */
+.p27 .cpo.cfo-zone {
+  background:
+    radial-gradient(
+      circle at 0% 0%,
+      color-mix(in srgb, var(--color-pep-peche) 80%, transparent),
+      transparent 46%
+    ),
+    var(--color-bg);
+}
+/* Téléphone : le fil s'arrête au nom du poste (le H1 dit déjà « Postulez »). */
+@media (max-width: 767px) {
+  .p27 .cpo .p27-fil li:nth-child(n + 3) {
+    display: none;
+  }
+}
+.p27 .cpo .cfo-fig {
+  transform: rotate(-5deg);
+}
+.p27 .cpo .cpo-pli {
+  stroke-width: 3;
+  opacity: 0.55;
+}
+/* La lettre sort de l'enveloppe à l'arrivée (D22) : état final = état par défaut. */
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .cpo-lettre {
+    animation: cpo-sort 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes cpo-sort {
+    from {
+      transform: translateY(90px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+}
+/* Repères : tous visibles au téléphone, sans défilement de côté (inaccessible au clavier). */
+@media (max-width: 1023px) {
+  .p27 .cpo .cfo-reperes {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+/* Petit écran : deux par ligne, pour garder le formulaire proche du haut. */
+@media (max-width: 599px) {
+  .p27 .cpo .cfo-reperes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .cpo .cfo-reperes li {
+    padding-inline: 0.7rem;
+    font-size: 0.9375rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+}
+/* Cases à cocher : toute la ligne se touche (44 px au moins), case de 22 px au lieu de 13. */
+.p27 .cpo .cfo-feuille label:has(> input[type="checkbox"]) {
+  min-height: 44px;
+  gap: 0.75rem;
+}
+.p27 .cpo .cfo-feuille input[type="checkbox"] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  accent-color: var(--color-terracotta);
+}
+/* Mentions du formulaire : 14 px au moins (charte § 14). */
+.p27 .cpo .cfo-feuille .text-xs {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+@media (max-width: 599px) {
+  .p27 .cpo .cfo-feuille button[type="submit"] {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+}

@@ -7,67 +7,216 @@
 #
 # Règle : quand une PR devient prête, est ouverte prête, ou reçoit un push en étant prête
 # (chaque push relance la CI lourde), on compte les
-# tâches non terminées des AUTRES runs du dépôt. Au seuil ou au-delà, la PR repart en
+# jobs EN FILE D'ATTENTE (`queued`) des AUTRES runs du dépôt. Au seuil ou au-delà, la PR repart en
 # brouillon, sa CI lourde est annulée et un commentaire explique quoi faire.
-# Seuil : 34 sur 40 places (le garde local dit 36, mais ici on ne voit pas les autres dépôts).
+# 2026-12-20 (CI-LOT1) : on ne compte plus les jobs en cours (`in_progress`) : ils occupent une
+# machine, ils ne font pas la queue. Le goulot est l'attente, donc seuls les jobs `queued` comptent.
+# Seuil : 8 jobs en file d'attente (au lieu de 34 jobs non terminés).
 # Mesure impossible (API en erreur) : on laisse passer, comme le garde local.
+#
+# 2026-12-22 (CI-GARDE-2) : le garde n'avait jamais rien freiné. Trois défauts mesurés :
+# (1) `gh pr ready --undo` échoue (« Resource not accessible by integration »,
+#     convertPullRequestToDraft) : le GITHUB_TOKEN n'a pas ce droit, le script sortait en
+#     erreur AVANT d'annuler la CI. Désormais le frein = annuler les runs de ce commit
+#     (actions: write), poser le label `attente-file` (REST, issues: write), commenter une
+#     seule fois ; le retour en brouillon n'est plus qu'un bonus (`|| true`). Sortie 0.
+# (2) Seuls les jobs `queued` étaient comptés : 6 PR prêtes à la même minute voyaient toutes 0.
+#     Nouvelle mesure : nombre de RUNS de CI lourde (« CI · Gates A + B », ci.yml) queued ou
+#     in_progress, événement pull_request, d'un autre commit. Plafond MAX_CI_LOURDES = 8
+#     (mesure du 22/12 à 23:43 UTC : 6 CI lourdes = 28 jobs sur 40, aucun job en file GitHub,
+#     15 PR prêtes en attente ; 8 CI ≈ 38 jobs).
+# (3) Pas de priorité : une PR portant le label `prioritaire` (lu par REST) n'est jamais freinée.
+# Reprise : quand une CI lourde se termine (workflow_run), le job `reprise` relance la CI
+# annulée de la plus ancienne PR prête portant `attente-file`, si le plafond le permet.
+# Autant de PR relancées par passage que de places libres sous le plafond.
+# Retouches de relecture : le garde n'annule que les runs de ci.yml (la reprise ne relance que
+# ci.yml : un autre workflow annulé resterait annulé pour toujours) ; et les deux jobs ne comptent
+# que les runs créés depuis moins de 6 h (des runs de ci.yml restent `queued` depuis des semaines,
+# sans jamais partir : ils fausseraient le compte pour toujours). La reprise ne relance qu'un run
+# `cancelled`.
+#
+# 2026-12-22 (CI-GARDE-3) : la reprise relançait la PR prête la plus ANCIENNE, donc une PR
+# Dependabot du 03/12 repartait avant un correctif urgent. Elle trie maintenant en trois rangs
+# (1 `prioritaire`, 2 autres, 3 Dependabot/robots/`dependencies`), puis par date croissante.
 name: Garde de file (PR prête)
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_run:
+    # Le + est un caractère de motif : il doit être échappé, sinon la reprise ne se déclenche jamais.
+    workflows: ['CI · Gates A \+ B']
+    types: [completed]
 
 permissions:
   contents: read
   pull-requests: write
+  issues: write
   actions: write
 
 concurrency:
-  group: garde-file-${{ github.event.pull_request.number }}
+  group: garde-file-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'reprise' }}
   cancel-in-progress: false
 
 jobs:
   garde:
     # Brouillons : rien à faire. Forks : pas de jeton en écriture, on n'essaie pas.
-    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Mesurer la file, renvoyer en brouillon si elle est chargée
+      - name: Mesurer la file, freiner si elle est chargée
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          SEUIL: '34'
+          SEUIL: '8'
+          MAX_CI_LOURDES: '8'
         run: |
           set -uo pipefail
+          # Runs fantômes : on ne compte que les runs créés depuis moins de 6 h.
+          LIMITE=$(date -u -d '6 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          export LIMITE
+
+          # Priorité : label lu par REST (le contexte d'événement peut être périmé).
+          if ! labels=$(gh api "repos/$REPO/pulls/$PR" -q '[.labels[].name] | join(",")'); then
+            echo "Mesure impossible : on laisse passer."
+            exit 0
+          fi
+          prioritaire=0
+          case ",$labels," in *,prioritaire,*) prioritaire=1 ;; esac
+
+          # Mesure 1 : jobs en file d'attente des autres runs.
           taches=0
           for etat in queued in_progress; do
             # Les runs de CETTE PR (même commit) ne comptent pas : ils démarrent avec elle.
             if ! ids=$(gh api "repos/$REPO/actions/runs?status=$etat&per_page=100" \
-                 -q '.workflow_runs[] | select(.head_sha != $ENV.HEAD_SHA) | .id'); then
+                 -q '.workflow_runs[] | select(.head_sha != $ENV.HEAD_SHA and .created_at > $ENV.LIMITE) | .id'); then
               echo "Mesure impossible : on laisse passer."
               exit 0
             fi
             for id in $ids; do
               n=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" \
-                  -q '[.jobs[] | select(.status != "completed")] | length' 2>/dev/null) || n=1
+                  -q '[.jobs[] | select(.status == "queued")] | length' 2>/dev/null) || n=1
               [[ "$n" =~ ^[0-9]+$ ]] || n=1
               taches=$((taches + n))
             done
           done
-          echo "Tâches non terminées des autres runs : $taches (seuil $SEUIL)."
-          if [ "$taches" -lt "$SEUIL" ]; then
+
+          # Mesure 2 : runs de CI lourde en file ou en cours, d'un autre commit.
+          lourdes=0
+          for etat in queued in_progress; do
+            if ! n=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?status=$etat&event=pull_request&per_page=100" \
+                 -q '[.workflow_runs[] | select(.head_sha != $ENV.HEAD_SHA and .created_at > $ENV.LIMITE)] | length'); then
+              echo "Mesure impossible : on laisse passer."
+              exit 0
+            fi
+            [[ "$n" =~ ^[0-9]+$ ]] || { echo "Mesure illisible : on laisse passer."; exit 0; }
+            lourdes=$((lourdes + n))
+          done
+          echo "$taches jobs en file d'attente GitHub (seuil $SEUIL) ; $lourdes CI lourdes en cours ou en file (plafond $MAX_CI_LOURDES)."
+
+          if [ "$prioritaire" -eq 1 ]; then
+            echo "PR prioritaire : jamais freinée."
+            exit 0
+          fi
+          if [ "$taches" -lt "$SEUIL" ] && [ "$lourdes" -lt "$MAX_CI_LOURDES" ]; then
             echo "File libre : la PR reste prête."
             exit 0
           fi
 
-          echo "::warning::File chargée ($taches tâches) : la PR #$PR repart en brouillon."
-          gh pr ready "$PR" --undo -R "$REPO" || { echo "::error::Retour en brouillon impossible."; exit 1; }
-          # Annule la CI lourde déjà lancée pour ce commit (événement pull_request).
-          for run in $(gh api "repos/$REPO/actions/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=50" \
-                 -q '.workflow_runs[] | select(.status != "completed" and .name != "Garde de file (PR prête)") | .id'); do
+          echo "::warning::File chargée ($taches jobs en attente, $lourdes CI lourdes) : la PR #$PR attend."
+          # (i) Annule la CI lourde (ci.yml seul : la reprise ne relance que lui) de ce commit.
+          for run in $(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=20" \
+                 -q '.workflow_runs[] | select(.status != "completed") | .id'); do
             gh run cancel "$run" -R "$REPO" || true
           done
-          gh pr comment "$PR" -R "$REPO" --body "File GitHub chargée : $taches tâches en cours ou en attente (seuil $SEUIL sur 40 places). Cette PR est repassée en brouillon et sa CI lourde est annulée, pour ne pas embouteiller les autres. Repasse-la prête quand la file aura baissé (\`gh run list -s queued\`). Garde : .github/workflows/garde-file-pret.yml" || true
+          # (ii) Label d'attente, par REST.
+          gh api "repos/$REPO/issues/$PR/labels" -f 'labels[]=attente-file' >/dev/null || true
+          # (iii) Un seul commentaire par PR.
+          marqueur='<!-- garde-file -->'
+          deja=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+                 -q '[.[] | select(.body | contains("<!-- garde-file -->"))] | length' 2>/dev/null) || deja=0
+          if [ "$deja" = "0" ]; then
+            gh pr comment "$PR" -R "$REPO" --body "$marqueur
+          File GitHub chargée : $taches jobs en file d'attente GitHub (seuil $SEUIL), $lourdes CI lourdes en cours (plafond $MAX_CI_LOURDES). La CI lourde de cette PR est annulée et la PR porte le label \`attente-file\`, pour ne pas embouteiller les autres. Rien à faire : dès qu'une CI lourde se termine, la plus ancienne PR en attente est relancée toute seule. Pour passer devant, ajouter le label \`prioritaire\`. Garde : .github/workflows/garde-file-pret.yml" || true
+          fi
+          # (iv) Bonus si un jour le droit existe.
+          gh pr ready "$PR" --undo -R "$REPO" || true
+          # (v)
+          exit 0
+
+  reprise:
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Relancer les PR en attente, une par place libre
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          MAX_CI_LOURDES: '8'
+        run: |
+          set -uo pipefail
+          # Runs fantômes : on ne compte que les runs créés depuis moins de 6 h.
+          LIMITE=$(date -u -d '6 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          export LIMITE
+          lourdes=0
+          for etat in queued in_progress; do
+            if ! n=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?status=$etat&event=pull_request&per_page=100" \
+                 -q '[.workflow_runs[] | select(.created_at > $ENV.LIMITE)] | length'); then
+              echo "Mesure impossible : on ne relance rien."
+              exit 0
+            fi
+            [[ "$n" =~ ^[0-9]+$ ]] || { echo "Mesure illisible."; exit 0; }
+            lourdes=$((lourdes + n))
+          done
+          echo "$lourdes CI lourdes en cours ou en file (plafond $MAX_CI_LOURDES)."
+          if [ "$lourdes" -ge "$MAX_CI_LOURDES" ]; then
+            echo "Plafond atteint : pas de reprise."
+            exit 0
+          fi
+          # Une relance par place libre ; une PR sans relance ne prend pas de place.
+          places=$((MAX_CI_LOURDES - lourdes))
+          relances=0
+          # Rangs (CI-GARDE-3) : 1 = label `prioritaire` ; 3 = robot (Dependabot, user.type Bot)
+          # ou label `dependencies` ; 2 = les autres. Dans chaque rang, la plus ancienne d'abord.
+          if ! numeros=$(gh api "repos/$REPO/issues?labels=attente-file&state=open&sort=created&direction=asc&per_page=50" \
+                 -q '[.[] | select(.pull_request != null)
+                      | ([.labels[].name]) as $l
+                      | {n: .number, c: .created_at,
+                         r: (if ($l | index("prioritaire")) then 1
+                             elif (.user.login == "dependabot[bot]" or .user.type == "Bot" or ($l | index("dependencies"))) then 3
+                             else 2 end)}]
+                     | sort_by([.r, .c]) | .[].n'); then
+            echo "Liste impossible : on ne relance rien."
+            exit 0
+          fi
+          for pr in $numeros; do
+            [ "$relances" -lt "$places" ] || break
+            info=$(gh api "repos/$REPO/pulls/$pr" -q '[.draft, .head.sha] | @tsv') || continue
+            draft=${info%%$'\t'*}
+            sha=${info##*$'\t'}
+            if [ "$draft" != "false" ]; then
+              continue
+            fi
+            res=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&event=pull_request&per_page=1" \
+                  -q '.workflow_runs[0] // empty | [.id, .conclusion] | @tsv') || res=""
+            run=${res%%$'\t'*}
+            conclusion=${res##*$'\t'}
+            gh api -X DELETE "repos/$REPO/issues/$pr/labels/attente-file" >/dev/null || true
+            if [ -n "$run" ] && [ "$conclusion" != "cancelled" ]; then
+              echo "PR #$pr : le run $run n'est pas annulé (conclusion « $conclusion ») : label retiré, pas de relance."
+            elif [ -n "$run" ]; then
+              echo "Reprise de la PR #$pr : relance du run $run."
+              if gh run rerun "$run" -R "$REPO"; then
+                relances=$((relances + 1))
+              else
+                echo "::warning::Relance impossible pour le run $run."
+              fi
+            else
+              echo "PR #$pr : aucun run de CI lourde à relancer (label retiré)."
+            fi
+          done
+          echo "$relances PR relancée(s) pour $places place(s) libre(s)."

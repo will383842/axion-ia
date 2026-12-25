@@ -66,6 +66,7 @@ vi.mock("@/lib/prisma", () => ({
     apporteurAvenant: { findFirst: async () => null, findMany: async () => [] },
     $transaction: async (f: (t: unknown) => unknown) =>
       f({
+        teamMemberDemande: { findMany: async () => [] },
         $executeRaw: async (chaines: TemplateStringsArray, ...valeurs: unknown[]) => {
           h.ordre.push(`verrou:${chaines.join("?")}:${valeurs.join(",")}`);
           return 0;

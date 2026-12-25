@@ -1,5 +1,4 @@
 import { buildWebPageJsonLd, SITE_URL } from "@/lib/seo";
-import { dateRoute } from "@/lib/seo/fraicheur";
 import {
   STUDY_LICENSE_URL,
   STUDY_MEASUREMENT_TECHNIQUE,
@@ -7,7 +6,10 @@ import {
   STUDY_TEMPORAL_COVERAGE,
   STUDY_VARIABLES_MEASURED,
 } from "@/content/observatoire/study";
-import { DESCRIPTION_OBSERVATOIRE_2027 } from "./contenu-2027";
+import { DESCRIPTION_OBSERVATOIRE_2027, MAJ_OBSERVATOIRE_2027 } from "./contenu-2027";
+
+/** La date que la page montre dans son `<time>` (audit S5 : date visible = `dateModified`). */
+const DATE_MODIFIEE = new Date(MAJ_OBSERVATOIRE_2027).toISOString();
 
 const CSV_URL = `${SITE_URL}/api/observatoire/export-csv`;
 const JSON_URL = `${SITE_URL}/api/observatoire/export-json`;
@@ -25,13 +27,13 @@ export function jsonLdObservatoire2027(total: number) {
       id: url,
       name: STUDY_NAME_FR,
       description: DESCRIPTION_OBSERVATOIRE_2027,
-      dateModified: dateRoute("/observatoire-ia"),
+      dateModified: DATE_MODIFIEE,
       isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
       speakable: { selectors: ["h1", "[data-en-bref]"] },
       about: {
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
-        name: "Axion-IA",
+        name: "Axion-IA.com",
         url: SITE_URL,
       },
     }),
@@ -51,17 +53,17 @@ export function jsonLdObservatoire2027(total: number) {
       spatialCoverage: "France",
       variableMeasured: [...STUDY_VARIABLES_MEASURED],
       measurementTechnique: STUDY_MEASUREMENT_TECHNIQUE,
-      dateModified: dateRoute("/observatoire-ia"),
+      dateModified: DATE_MODIFIEE,
       creator: {
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
-        name: "Axion-IA",
+        name: "Axion-IA.com",
         url: SITE_URL,
       },
       publisher: {
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
-        name: "Axion-IA",
+        name: "Axion-IA.com",
         url: SITE_URL,
       },
       ...(total > 0 ? { numberOfItems: total } : {}),

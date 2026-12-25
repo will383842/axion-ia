@@ -1,0 +1,109 @@
+{
+  "id": "MV-12",
+  "requete_principale": "point régulier aux associés",
+  "titre_question": "Comment préparer le point régulier aux associés avec l'IA ?",
+  "meta_description": "Préparer le point régulier aux associés avec l'IA : ventes, marge, caisse et décisions sur une page. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer le point régulier aux associés : une page avec vos ventes, votre marge, votre caisse, les écarts et les décisions. Axion-IA.com met en place cette page avec les TPE et les PME ; vous relisez, complétez et envoyez la page.",
+  "definition": "Le point régulier aux associés est le court message qui leur montre, à rythme fixe, les chiffres de l'entreprise, ce qui a changé et ce que la direction décide.",
+  "intertitres": {
+    "gain": "Annoncer un recul tant qu'on peut agir",
+    "demonstration": "Deux trimestres côte à côte",
+    "situation": "Des nouvelles qui s'espacent",
+    "moyen": "Toujours la même page, dans le même ordre",
+    "conditions": "Ce que la page ne dit pas",
+    "validation": "Qui complète la page ?",
+    "questions": "Vos questions sur le point aux associés"
+  },
+  "forme": "document",
+  "role_ia": "L'IA reprend les chiffres à jour dans un plan fixe, calcule les écarts depuis le dernier point et propose les questions probables.",
+  "demonstration": {
+    "entree": [
+      "Trimestre précédent : ventes 120 000 € HT, marge 36 000 € HT, caisse 45 000 €.",
+      "Ce trimestre : ventes 102 000 € HT, marge 27 000 € HT, caisse 22 000 €.",
+      "Décision notée par le dirigeant : reporter l'achat d'une machine."
+    ],
+    "traitement": [
+      "Écart = chiffre de ce trimestre moins chiffre précédent.",
+      "Les rubriques gardent le même ordre d'un point à l'autre."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : point aux associés sur deux trimestres",
+      "colonnes": ["Rubrique", "Précédent", "Ce trimestre", "Écart"],
+      "lignes": [
+        ["Ventes HT", "120 000 €", "102 000 €", "−18 000 €"],
+        ["Marge HT", "36 000 €", "27 000 €", "−9 000 €"],
+        ["Caisse", "45 000 €", "22 000 €", "−23 000 €"],
+        ["Décision", "Sans objet", "Achat de la machine reporté", "Nouvelle"]
+      ]
+    },
+    "lecture": "La caisse a reculé de 23 000 € : attendez-vous à la question. Avant d'envoyer, ajoutez avec vos mots la cause de ce recul et la suite que vous prévoyez."
+  },
+  "prerequis": [
+    "Des ventes, une marge et un solde de caisse à jour.",
+    "Un rythme et des rubriques choisis une fois pour toutes.",
+    "La liste des associés destinataires, tenue par le dirigeant."
+  ],
+  "limites": [
+    "Des chiffres provisoires peuvent bouger après l'envoi aux associés : indiquez ceux qui restent à confirmer.",
+    "L'outil calcule un recul, mais ne connaît pas sa cause si personne ne l'a notée.",
+    "Une page envoyée sans un mot de votre main peut inquiéter davantage qu'un appel."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment annoncer un mauvais trimestre à mes associés ?",
+      "reponse": "Un mauvais trimestre s'annonce tôt, avec les chiffres, leur cause et ce que vous décidez. Placez le recul en clair, sans le noyer sous les bonnes nouvelles. Proposez ensuite un échange de vive voix : la page prépare la discussion, elle ne la remplace pas."
+    },
+    {
+      "question": "Que mettre dans la page envoyée aux associés ?",
+      "reponse": "La page envoyée aux associés réunit les ventes, la marge, l'argent en caisse, ce qui va, ce qui ne va pas et les décisions. Gardez le même ordre à chaque fois, pour que la comparaison soit facile. Une rubrique sans changement se résume en une phrase."
+    },
+    {
+      "question": "Faut-il envoyer un point quand rien ne change ?",
+      "reponse": "Un point court reste utile quand rien ne change, car il maintient le rythme attendu. Écrivez simplement que la situation est stable et rappelez la prochaine date. Vos associés ne découvrent pas alors un silence qu'ils pourraient interpréter comme une mauvaise nouvelle."
+    },
+    {
+      "question": "Les questions probables proposées sont-elles fiables ?",
+      "reponse": "Les questions probables sont des suggestions tirées des écarts, et non une prévision de ce que diront vos associés. Vous les lisez pour préparer vos réponses, gardez les utiles et écartez les autres. Vous connaissez leurs préoccupations mieux qu'un outil ne peut le faire."
+    },
+    {
+      "question": "Peut-on joindre une annexe plus détaillée à la page envoyée aux associés ?",
+      "reponse": "Oui, une annexe plus détaillée peut accompagner la page envoyée aux associés, par exemple avec les ventes par activité. Reprenez les mêmes chiffres dans les deux documents, pour éviter deux versions différentes. Fixez le plan de l'annexe une fois, puis gardez-le à chaque point : la comparaison reste facile."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois écarts fictifs d'un trimestre : ventes, marge et caisse, la baisse de caisse mise en couleur.",
+    "legende": "Données fictives : la caisse recule plus que les ventes.",
+    "lignes": [
+      ["Ventes HT", "−18 000 €"],
+      ["Marge HT", "−9 000 €"],
+      ["Caisse", "−23 000 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des associés informés avec une page tirée de vos chiffres",
+    "resume_court": "Ventes, marge, caisse et décisions sont réunies sur une page que vous relisez puis envoyez à vos associés.",
+    "ce_que_ca_change": "Une mauvaise nouvelle peut être dite tôt, avec un plan. Vos associés connaissent la situation quand vous leur demandez un appui.",
+    "ligne_des_comptes": "Apports des associés, trésorerie",
+    "situation_depart": "Deux amis et un oncle ont financé l'entreprise. Au début, vous les informiez autour d'un café. Après un trimestre difficile, vous repoussez le point. Puis l'oncle apprend la baisse par un tiers, avant que vous demandiez leur soutien.",
+    "moyen": "Vous choisissez les rubriques et le rythme. À chaque échéance, les chiffres à jour remplissent le même plan, avec les écarts depuis le point précédent. Vous ajoutez les causes et vos décisions.",
+    "etapes": [
+      "Vous choisissez les rubriques et le rythme",
+      "La page est réglée sur vos chiffres avec vous",
+      "Vous relisez et complétez chaque point",
+      "Vous envoyez la page à vos associés"
+    ],
+    "validation_humaine": "Vous relisez, complétez et envoyez la page ; vous indiquez aussi les chiffres qui restent à confirmer.",
+    "formation_associee": "La formation apprend à expliquer ses chiffres à ses associés."
+  },
+  "a_verifier_droit": null
+}

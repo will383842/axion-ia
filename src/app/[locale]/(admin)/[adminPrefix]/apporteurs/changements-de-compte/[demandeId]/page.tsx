@@ -148,9 +148,6 @@ export default async function DetailChangementPage({
         <>
           <AdminCard as="section">
             <h2 className="font-semibold">Valider</h2>
-            {!d.decidable ? (
-              <p>Le délai d&apos;opposition de 72 heures n&apos;est pas écoulé.</p>
-            ) : null}
             <form action={valider} className="flex flex-col gap-[var(--space-admin-3)]">
               <input type="hidden" name="demandeId" value={d.id} />
               <label>
@@ -175,9 +172,19 @@ export default async function DetailChangementPage({
                 />
               </label>
               <div>
-                <AdminButton type="submit" variant="primary" disabled={!d.decidable}>
+                <AdminButton
+                  type="submit"
+                  variant="primary"
+                  disabled={!d.decidable}
+                  {...(!d.decidable ? { "aria-describedby": "valider-raison" } : {})}
+                >
                   Valider le changement
                 </AdminButton>
+                {!d.decidable ? (
+                  <p id="valider-raison" className="mt-2">
+                    Le délai d&apos;opposition de 72 heures n&apos;est pas écoulé.
+                  </p>
+                ) : null}
               </div>
             </form>
           </AdminCard>

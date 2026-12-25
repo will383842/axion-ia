@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
-import { Exploration } from "../_v2/Exploration";
+import { FAMILLE_DEFAUT, REGLES } from "@/server/seo-pilotage/inventaire/familles";
+import { Exploration, FAMILLES } from "../_v2/Exploration";
 
 const VUE: VueInventaire = {
   total: 12100,
@@ -35,6 +36,14 @@ describe("Exploration (rendu)", () => {
     expect(h).toContain("mystere");
     expect(h).toContain(">12<");
   });
+
+  it.each([...new Set([...REGLES.map((r) => r.famille), FAMILLE_DEFAUT.famille])])(
+    "la famille « %s » a un libellé clair, sans nom interne",
+    (famille) => {
+      expect(FAMILLES[famille], `libellé manquant pour ${famille}`).toBeTruthy();
+      expect(FAMILLES[famille]).not.toMatch(/_/);
+    },
+  );
 
   it("donnée absente : « indisponible », jamais 0 (hors liste jamais contrôlée, famille jamais inspectée)", () => {
     const h = rendre(VUE);
@@ -115,5 +124,30 @@ describe("Exploration (rendu)", () => {
     expect(nul).toContain("Ce n&#x27;est pas un zéro");
     const rien = renderToStaticMarkup(<Exploration inventaire={VUE} adminPrefix="admin" />);
     expect(rien).not.toContain("Sorties du plan");
+  });
+});
+
+describe("Écart plan ↔ base (P-sitemap-6)", () => {
+  const rendre = (ecartPlan?: unknown) =>
+    renderToStaticMarkup(
+      <Exploration
+        inventaire={{ ...VUE, ...(ecartPlan ? { ecartPlan } : {}) } as never}
+        adminPrefix="admin"
+      />,
+    );
+
+  it("montre les deux compteurs et les adresses", () => {
+    const h = rendre({
+      jour: "2026-12-23",
+      horsPlan: { total: 2, chemins: ["/fr/oubliee"] },
+      retireesAuPlan: { total: 0, chemins: [] },
+    });
+    expect(h).toContain("Hors plan : 2");
+    expect(h).toContain("Retirées encore au plan : 0");
+    expect(h).toContain("/fr/oubliee");
+  });
+
+  it("jamais relevé (ou éteint) : aucun compteur, pas de zéro", () => {
+    expect(rendre()).not.toContain("Hors plan");
   });
 });

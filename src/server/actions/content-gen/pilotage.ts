@@ -4,7 +4,20 @@
  */
 "use server";
 
+import {
+  lireApparencesJour,
+  type VueApparences,
+} from "@/server/seo-pilotage/lecture-unique/apparences";
+import {
+  lirePagesTemoins,
+  type VuePagesTemoins,
+} from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 import { prisma } from "@/lib/prisma";
+import {
+  serieEnrichisParType,
+  type SerieEnrichis,
+} from "@/server/seo-pilotage/lecture-unique/enrichis";
+import { archiveApparencesActive } from "@/server/seo-pilotage/ingestion/apparences-archive";
 import { requireAdmin } from "./_auth";
 import { exigerAdministrateur } from "@/server/equipe-garde";
 import {
@@ -21,13 +34,37 @@ import {
   type SitemapsEcran,
 } from "@/server/seo-pilotage/ecran/indexation";
 import {
+  lireAmeliorations,
+  type AmeliorationsEcran,
+} from "@/server/seo-pilotage/ameliorations/rapports";
+import {
   lireBingSemaines,
   lireIndexNowJours,
+  lirePanelIa,
+  type PanelIaEcran,
+  lireReleveBing,
+  type ReleveBingEcran,
   lireRobotsIa,
   type BingSemaines,
   type IndexNowJours,
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
+import { panelGeoV2Actif } from "@/server/content-gen/seo/panel-geo/tirages";
+import { lireSuiviBing, type ResumeSuiviBing } from "@/server/seo-pilotage/bing/temoin";
+import {
+  lireSourcesEcran,
+  type SourcesEcran,
+} from "@/server/seo-pilotage/sources-trafic/historique";
+import {
+  clarityActif,
+  lireClarityEcran,
+  type ClarityEcran,
+} from "@/server/seo-pilotage/clarity/tache";
+import { CLE_INSTANTANE_SOURCES_TRAFIC } from "@/server/seo-pilotage/sources-trafic/tache";
+import {
+  lireIaApi,
+  type LectureIaApi,
+} from "@/server/seo-pilotage/lecture-unique/ia-generative-api";
 import {
   lireProspectsObjectifs,
   type ProspectsObjectifs,
@@ -36,6 +73,11 @@ import {
   lireIaGenerative,
   type IaGenerative,
 } from "@/server/seo-pilotage/lecture-unique/ia-generative";
+import {
+  lireGeoConcurrents,
+  lireSaisieConcurrents,
+  type GeoConcurrents,
+} from "@/server/seo-pilotage/lecture-unique/geo-concurrents";
 import {
   lireCalendrierGoogle,
   type CalendrierGoogle,
@@ -50,6 +92,15 @@ import {
 } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import { lireAlertesValeur } from "@/server/seo-pilotage/lecture-unique/alertes-valeur";
 import { lireEtalonnage } from "@/server/seo-pilotage/lecture-unique/etalonnage-indexation";
+import {
+  lireMotifs,
+  lireJournalMotifs,
+  type VueMotifs,
+} from "@/server/seo-pilotage/lecture-unique/motifs";
+import {
+  lireCorrections,
+  type VueCorrections,
+} from "@/server/seo-pilotage/propositions-motifs/lecture";
 import { lireObjectifs, type VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import {
@@ -62,6 +113,7 @@ import {
   lireDepenses,
   lireTaches,
 } from "@/server/seo-pilotage/ecran/aujourdhui-lecture";
+import { lireHoraire } from "@/server/seo-pilotage/ecran/horaire";
 
 export async function chargerPilotageSeo(
   options: { type?: string | undefined } = {},
@@ -105,6 +157,24 @@ export async function chargerIndexationSeo(): Promise<IndexationEcran | null> {
   return lireIndexation({ prisma, redis });
 }
 
+/** Onglet « Google » : rapports « Améliorations » (O9-r), éteint par défaut. */
+export async function chargerAmeliorationsSeo(): Promise<AmeliorationsEcran> {
+  await requireAdmin();
+  return lireAmeliorations({ prisma });
+}
+
+/** Onglet « Google » : motifs d'exclusion par jour (K5). `null` = indisponible ou pas encore de relevé. */
+export async function chargerMotifsSeo(): Promise<VueMotifs | null> {
+  await requireAdmin();
+  return lireMotifs({ prisma });
+}
+
+/** Onglet « Équipe » : corrections d'indexation proposées (K10). `null` = indisponible. */
+export async function chargerCorrectionsIndexation(): Promise<VueCorrections | null> {
+  await requireAdmin();
+  return lireCorrections(prisma);
+}
+
 /** Sitemaps lus chez Google (lot 10), éteint par défaut. */
 export async function chargerSitemapsSeo(): Promise<SitemapsEcran> {
   await requireAdmin();
@@ -121,33 +191,49 @@ export async function chargerAujourdhui(
 ): Promise<VueAujourdhui> {
   await requireAdmin();
   const maintenant = new Date();
-  const [decisions, indexation, maj, changements, depenses, taches, etalonnage, valeurs] =
-    await Promise.all([
-      lireDecisions(prisma),
-      chargerIndexationSeo().catch(() => null),
-      chargerMajArticlesAValider().catch(() => null),
-      lireChangementsRecents(prisma, maintenant),
-      lireDepenses(prisma),
-      lireTaches(async () => {
-        const { Queue } = await import("bullmq");
-        const { getBullConnection } = await import("@/server/queue/connection");
-        const connexion = getBullConnection();
-        if (!connexion) throw new Error("file indisponible");
-        const file = new Queue("seo-pilotage", { connection: connexion });
-        try {
-          const [reussis, echoues] = await Promise.all([
-            file.getJobs(["completed"], 0, 199, false),
-            file.getJobs(["failed"], 0, 199, false),
-          ]);
-          return { reussis, echoues };
-        } finally {
-          await file.close().catch(() => undefined);
-        }
-      }),
-      lireEtalonnage(prisma, maintenant),
-      lireAlertesValeur(prisma),
-    ]);
-  return construireAujourdhui({
+  const [
+    decisions,
+    indexation,
+    maj,
+    changements,
+    depenses,
+    taches,
+    etalonnage,
+    journalMotifs,
+    valeurs,
+    horaire,
+  ] = await Promise.all([
+    lireDecisions(prisma),
+    chargerIndexationSeo().catch(() => null),
+    chargerMajArticlesAValider().catch(() => null),
+    lireChangementsRecents(prisma, maintenant),
+    lireDepenses(prisma),
+    lireTaches(async () => {
+      const { Queue } = await import("bullmq");
+      const { getBullConnection } = await import("@/server/queue/connection");
+      const connexion = getBullConnection();
+      if (!connexion) throw new Error("file indisponible");
+      const file = new Queue("seo-pilotage", { connection: connexion });
+      try {
+        const [reussis, echoues] = await Promise.all([
+          file.getJobs(["completed"], 0, 199, false),
+          file.getJobs(["failed"], 0, 199, false),
+        ]);
+        return { reussis, echoues };
+      } finally {
+        await file.close().catch(() => undefined);
+      }
+    }),
+    lireEtalonnage(prisma, maintenant),
+    lireJournalMotifs(prisma),
+    lireAlertesValeur(prisma),
+    lireHoraire(prisma, maintenant),
+  ]);
+  const vue = construireAujourdhui({
+    motifs:
+      journalMotifs === null
+        ? null
+        : { nouveaux: journalMotifs.nouveaux.length, entrees: journalMotifs.entrees.nombre },
     maintenant: maintenant.toISOString(),
     source,
     changements,
@@ -158,22 +244,63 @@ export async function chargerAujourdhui(
     depenses,
     etalonnage,
     ...(valeurs === undefined ? {} : { valeurs }),
+    ...(archiveApparencesActive() ? { apparencesQuotidiennes: true } : {}),
   });
+  return horaire === null ? vue : { ...vue, horaire };
 }
 
 /** Onglet « IA et Bing » : chaque source est lue séparément (`null` = illisible). Lecture seule. */
 export interface DonneesIaBing {
   /** G7 : imports « IA générative » (Google) et « AI Performance » (Bing). */
   readonly iaGenerative?: IaGenerative;
+  /** P-gsc-2 : relevé « IA générative » par l'API Search Console (`null` = illisible). */
+  readonly iaGoogleApi?: LectureIaApi | null;
+  /** G8 : concurrents dans les réponses d'IA (`null` = illisible). */
+  readonly geoConcurrents?: GeoConcurrents | null;
+  /** G8 : liste saisie, pour le formulaire (`null` = illisible). */
+  readonly saisieConcurrents?: { actif: boolean; texte: string } | null;
   readonly robots: RobotsIa | null;
   readonly bing: BingSemaines | null;
   readonly indexNow: IndexNowJours | null;
+  /** P-bing-5 : absent tant que `BING_RELEVE_ENABLED` est éteint ; `null` = illisible. */
+  readonly releveBing?: ReleveBingEcran | null;
+  /** R18 : absent tant que `SOURCES_TRAFIC_ENABLED` est éteint ; `null` = illisible. */
+  readonly sources?: SourcesEcran | null;
+  /** P-bing-6 : demandes à Bing face au témoin (`null` = illisible). L'interrupteur est au worker. */
+  readonly temoinBing?: ResumeSuiviBing | null;
+  /** P-ia-5 : absent tant que `PANEL_GEO_V2_ENABLED` est éteint ; `null` = illisible. */
+  readonly panelIa?: PanelIaEcran | null;
 }
 
 /** Onglet « Google » : calendrier des mises à jour et baisses expliquées. */
 export async function chargerCalendrierGoogle(): Promise<CalendrierGoogle> {
   await requireAdmin();
   return lireCalendrierGoogle(prisma, new Date());
+}
+
+/** Onglet « Google » : archive des résultats enrichis (P-mesure-2). `null` = illisible. */
+export async function chargerResultatsEnrichis(): Promise<VueApparences | null> {
+  await requireAdmin();
+  return lireApparencesJour(prisma, new Date());
+}
+
+/** Onglet « Prospects » : gêne par page (R19). `undefined` = éteint, `null` = illisible. */
+export async function chargerClarity(): Promise<ClarityEcran | null | undefined> {
+  await requireAdmin();
+  if (!clarityActif()) return undefined;
+  return lireClarityEcran(prisma, new Date());
+}
+
+/** Onglet « Santé » : pages témoins (G6). `undefined` = jamais passée. */
+export async function chargerPagesTemoins(): Promise<VuePagesTemoins | undefined> {
+  await requireAdmin();
+  return lirePagesTemoins(prisma);
+}
+
+/** Onglet « Google » : résultats enrichis lus à l'inspection (P-mesure-3). `null` = illisible. */
+export async function chargerEnrichisInspection(): Promise<SerieEnrichis | null> {
+  await requireAdmin();
+  return serieEnrichisParType(prisma, new Date());
 }
 
 /** Onglet « Google » : estimation requête → prospect (toujours « estimé », aucune donnée personnelle). */
@@ -200,13 +327,39 @@ export async function chargerObjectifs(): Promise<VueObjectifs> {
 export async function chargerIaBing(): Promise<DonneesIaBing> {
   await requireAdmin();
   const maintenant = new Date();
-  const [robots, bing, indexNow, iaGenerative] = await Promise.all([
-    lireRobotsIa(prisma, maintenant),
-    lireBingSemaines(prisma, maintenant),
-    lireIndexNowJours(prisma, maintenant),
-    lireIaGenerative(prisma, maintenant),
-  ]);
-  return { robots, bing, indexNow, iaGenerative };
+  const [robots, bing, indexNow, iaGenerative, geoConcurrents, saisieConcurrents, iaGoogleApi] =
+    await Promise.all([
+      lireRobotsIa(prisma, maintenant),
+      lireBingSemaines(prisma, maintenant),
+      lireIndexNowJours(prisma, maintenant),
+      lireIaGenerative(prisma, maintenant),
+      lireGeoConcurrents(prisma, maintenant),
+      lireSaisieConcurrents(prisma),
+      lireIaApi(prisma, maintenant),
+    ]);
+  return {
+    robots,
+    bing,
+    indexNow,
+    iaGenerative,
+    geoConcurrents,
+    saisieConcurrents,
+    ...(process.env["BING_RELEVE_ENABLED"] === "true"
+      ? { releveBing: await lireReleveBing(prisma as never, maintenant) }
+      : {}),
+    ...(process.env["SOURCES_TRAFIC_ENABLED"] === "true"
+      ? {
+          sources: await lireSourcesEcran(
+            prisma as never,
+            CLE_INSTANTANE_SOURCES_TRAFIC,
+            maintenant,
+          ),
+        }
+      : {}),
+    iaGoogleApi,
+    temoinBing: await lireSuiviBing(prisma),
+    ...(panelGeoV2Actif() ? { panelIa: await lirePanelIa(prisma, maintenant) } : {}),
+  };
 }
 
 /** Onglet « Prospects » (G1) : conversions par page d'arrivée × objectif. `null` = illisible. Lecture seule. */

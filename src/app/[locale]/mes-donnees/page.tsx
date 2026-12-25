@@ -8,6 +8,7 @@ import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildProductMetadata } from "@/lib/seo";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -60,6 +61,12 @@ export default async function MyDataPage({ params }: Props) {
         ["Right to object", "Object to processing at any time."],
         ["Right to restriction", "Freeze processing during verification."],
       ];
+
+  // Refonte 2027 : nouvelle présentation derrière la clé « mes-donnees » (éteinte = page actuelle, inchangée).
+  if (await pageNouvelle("mes-donnees", locale)) {
+    const { MesDonnees2027 } = await import("./_v2027/MesDonnees2027");
+    return <MesDonnees2027 />;
+  }
 
   return (
     <>

@@ -30,6 +30,12 @@ vi.mock("@/lib/seo", () => ({
   })),
 }));
 
+// Refonte 2027 : la clé « equipe-williams » reste éteinte ; la route ne charge pas l'aperçu admin (auth) ici.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 import { generateMetadata } from "../page";
 
 const D = new Date("2026-11-01T10:00:00Z");

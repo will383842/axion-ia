@@ -14,7 +14,7 @@ describe("formules refusées : faute dure dans titre, metaTitle, méta, intertit
       title: "Titre sain",
       metaTitle: "Mesurer, tester, trancher l'IA",
       metaDescription: "Rien n’engage la suite.",
-      bodyHtml: "<h2>Du <em>temps perdu</em> ?</h2><p>texte</p>",
+      bodyHtml: "<h2>Du <em>temps perdu en tâches administratives</em> ?</h2><p>texte</p>",
     });
     expect(f.map((x) => x.champ)).toEqual(["metaTitre", "metaDescription", "intertitre[0]"]);
   });

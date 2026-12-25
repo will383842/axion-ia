@@ -8,10 +8,16 @@
  *  · D1  l'avatar est permis pour la provisoire SEULEMENT ; `PHOTO_OBLIGATOIRE_POUR_PUBLIER` (page-equipe-regles.ts)
  *        reste vrai pour la page définitive ;
  *  · D3  département par défaut, ville seulement si la personne la choisit ;
- *  · D5  la provisoire est `noindex, follow` ; hors plan du site, llms et signalement aux moteurs ;
+ *  · D5  remplacée : la page générique est indexée, au plan du site, citée par `llms` et annoncée à IndexNow et Bing
+ *        (coupe-circuit `equipe.pages_generiques_retirees`) ;
  *  · D6  aucun mot « provisoire » sur le site ;
- *  · D8  90 jours au plus sans « Ma page » validée ;
- *  · D19 les personnes déjà signées, sans la case, n'ont pas de page provisoire automatique.
+ *
+ * Décisions de Will du 21/12/2026 (elles remplacent D3 pour le lieu, D8 et D19) :
+ *  · la page générique est mise en ligne dès la contresignature, SANS accord préalable (intérêt légitime) ;
+ *  · le lieu est le département seul, déduit côté serveur de l'adresse professionnelle du dossier quand aucun accord
+ *    n'existe ; jamais la ville, l'adresse ni le code postal ;
+ *  · plus de disparition après 90 jours : la page reste jusqu'à la page finale ou la fin du contrat ;
+ *  · un refus ou un retrait EXPLICITE l'emporte toujours (page retirée, refus de page, accord retiré).
  */
 import {
   duDepartement,
@@ -41,18 +47,36 @@ export const STATUTS_PARCOURS_PROVISOIRE: ReadonlySet<string> = new Set([
   "en_apercu",
   "en_preparation",
   "a_valider",
+  // Renvoi en brouillon par la console : la page générique reste en ligne (`provisoireEnLigneAt` reste exigé).
+  "brouillon",
 ]);
-
-/** D8 : au-delà, la provisoire est retirée tant que « Ma page » n'est pas validée. */
-export const DUREE_MAX_PROVISOIRE_JOURS = 90;
 
 /** Version du texte de l'accord (figé : on ajoute une version, on ne modifie jamais). */
 export const VERSION_ACCORD_PROVISOIRE = "team-publication-provisoire-v1";
 
+/** `TeamMember.consentSource` d'une page créée à la contresignature, sans accord : la vraie source, jamais un accord. */
+export const SOURCE_CONTRE_SIGNATURE = "contrat_contresigne";
+
+/** `TeamMember.consentSource` d'une page créée avec l'accord facultatif donné dans l'espace (historique). */
+export const SOURCE_ACCORD_SIGNATURE = "provisoire_signature";
+
+/**
+ * Première lettre du prénom en majuscule quand la saisie est toute en minuscules ou toute en majuscules
+ * (« pierre » → « Pierre », « JEAN-MARC » → « Jean-Marc ») ; une saisie déjà mixte n'est pas touchée.
+ */
+export function prenomAvecMajuscule(prenom: string): string {
+  const p = prenom.trim();
+  if (p !== p.toLowerCase() && p !== p.toUpperCase()) return p;
+  return p
+    .toLowerCase()
+    .replace(/(^|[\s'’-])(\p{L})/gu, (_m, sep: string, c: string) => `${sep}${c.toUpperCase()}`);
+}
+
+/** Intitulé public de la page générique (jamais le mot « apporteur »). */
+export const ROLE_PROVISOIRE = "Collaborateur d'Axion-IA.com";
+
 /** Version du gabarit de texte de la page (`TeamMember.provisoireGabarit`). */
 export const GABARIT_PROVISOIRE = "provisoire-v1";
-
-const JOUR_MS = 86_400_000;
 
 /* ───────────────────────── Création ───────────────────────── */
 
@@ -66,6 +90,12 @@ export interface AccordProvisoire {
 export interface DossierPourProvisoire {
   /** `ApporteurReseauStatut` : seul `signe` ouvre droit à la page. */
   statut: string;
+  /** Le contrat porte la contresignature de la Société (`signeParSocieteAt` posé). */
+  contresigne: boolean;
+  /** Dossier neutralisé (données personnelles vidées). */
+  dossierEfface: boolean;
+  /** Département déduit côté serveur de l'adresse professionnelle (code), sinon `null`. */
+  departementDeduit: string | null;
   /** Préavis ou résiliation ouverts. */
   preavisOuvert: boolean;
   /** Une fiche équipe existe déjà pour cette personne (provisoire ou non). */
@@ -78,9 +108,9 @@ export interface DossierPourProvisoire {
 export type MotifNonCreation =
   | "interrupteur_eteint"
   | "contrat_non_signe"
+  | "dossier_efface"
   | "preavis_ouvert"
   | "fiche_existante"
-  | "sans_accord"
   | "accord_retire"
   | "sans_departement";
 
@@ -89,14 +119,14 @@ export function peutCreerProvisoire(
   d: DossierPourProvisoire,
 ): { ok: true } | { ok: false; motif: MotifNonCreation } {
   if (!d.interrupteurAllume) return { ok: false, motif: "interrupteur_eteint" };
-  if (d.statut !== "signe") return { ok: false, motif: "contrat_non_signe" };
+  if (d.statut !== "signe" || !d.contresigne) return { ok: false, motif: "contrat_non_signe" };
+  if (d.dossierEfface) return { ok: false, motif: "dossier_efface" };
   if (d.preavisOuvert) return { ok: false, motif: "preavis_ouvert" };
   if (d.ficheExistante) return { ok: false, motif: "fiche_existante" };
-  // D19 : pas d'accord donné à la signature, pas de page provisoire.
-  if (!d.accord || !d.accord.accordAt) return { ok: false, motif: "sans_accord" };
-  if (d.accord.retireAt) return { ok: false, motif: "accord_retire" };
-  if (!d.accord.departementCode || !/^(?:\d{2,3}|2[AB])$/.test(d.accord.departementCode))
-    return { ok: false, motif: "sans_departement" };
+  // Pas d'accord n'est PAS un retrait : seul un retrait EXPLICITE (accord retiré) bloque.
+  if (d.accord?.retireAt) return { ok: false, motif: "accord_retire" };
+  const dep = d.accord?.departementCode || d.departementDeduit;
+  if (!dep || !/^(?:\d{2,3}|2[AB])$/.test(dep)) return { ok: false, motif: "sans_departement" };
   return { ok: true };
 }
 
@@ -113,10 +143,21 @@ export type EtatPublic = "publie" | "provisoire" | "invisible";
 /**
  * Ce que le public voit. La visibilité et l'avancement du parcours sont deux informations distinctes (§ 2.2) :
  *  · `publie` : `status = "publie"` (inchangé) ;
- *  · `provisoire` : mise en ligne posée, statut de parcours, aucun effacement demandé, dossier signé, accord non retiré,
- *    pas de préavis ouvert, moins de 90 jours ;
+ *  · `provisoire` : mise en ligne posée, statut de parcours, aucun effacement demandé, dossier signé, accord non retiré
+ *    (l'absence d'accord n'est pas un retrait), pas de préavis ouvert ; aucune limite de durée ;
  *  · sinon `invisible` (404, comme aujourd'hui).
  */
+/**
+ * Démission NOTIFIÉE (initiative `apporteur`, pas encore exécutée) : la page provisoire est masquée tout de suite,
+ * même si le retrait immédiat a échoué (D9). Une résiliation par la SOCIÉTÉ avec préavis, elle, garde la page
+ * jusqu'à la prise d'effet (décision D9) : seule `resilieAt` la masque alors.
+ */
+export function demissionNotifiee(
+  r: { initiative: string; executeeAt: Date | null } | null | undefined,
+): boolean {
+  return r != null && r.initiative === "apporteur" && r.executeeAt === null;
+}
+
 export function etatPublic(
   fiche: FichePourEtatPublic,
   contexte: {
@@ -126,6 +167,10 @@ export function etatPublic(
     accordRetireAt?: Date | null;
     /** Préavis ouvert (démission) : retrait immédiat de la provisoire (D9). */
     preavisOuvert?: boolean;
+    /** Refus actif de la personne (« Je ne souhaite pas de page ») : 404, hors carte (CARTE-2B, 2). */
+    refusActif?: boolean;
+    /** Dossier d'essai : jamais de page ni de point (CARTE-2B, C). */
+    dossierEssai?: boolean;
   },
 ): EtatPublic {
   if (fiche.status === "publie") return "publie";
@@ -134,17 +179,8 @@ export function etatPublic(
   if (fiche.erasureRequestedAt) return "invisible";
   if (!contexte.dossierSigne) return "invisible";
   if (contexte.accordRetireAt || contexte.preavisOuvert) return "invisible";
-  if (
-    contexte.maintenant.getTime() - fiche.provisoireEnLigneAt.getTime() >
-    DUREE_MAX_PROVISOIRE_JOURS * JOUR_MS
-  )
-    return "invisible";
+  if (contexte.refusActif || contexte.dossierEssai) return "invisible";
   return "provisoire";
-}
-
-/** Date limite de la provisoire sans « Ma page » validée (D8). */
-export function finMaxProvisoire(enLigneAt: Date): Date {
-  return new Date(enLigneAt.getTime() + DUREE_MAX_PROVISOIRE_JOURS * JOUR_MS);
 }
 
 /* ───────────────────────── Gabarit de texte ───────────────────────── */
@@ -177,6 +213,9 @@ export interface GabaritProvisoire {
   lieuAffiche: string;
   titre: string;
   h1: string;
+  /** Ligne sous le titre : la même pour tout le monde, jamais un intitulé de poste propre à la personne. */
+  role: typeof ROLE_PROVISOIRE;
+
   description: string;
   robots: "noindex, follow";
   blocs: BlocProvisoire[];
@@ -227,7 +266,9 @@ export function gabaritProvisoire(
   const ou = lieuAvecPreposition(lieu);
   const arrivee = moisEtAnnee(contexte.signeAt);
   const titre = ou ? `${prenom}, ${ou} · Axion-IA.com` : `${prenom} · Axion-IA.com`;
-  const blocs: BlocProvisoire[] = [{ id: "arrivee", texte: `Arrivé(e) en ${arrivee}.` }];
+  const blocs: BlocProvisoire[] = [
+    { id: "arrivee", texte: `Dans l'équipe Axion-IA.com depuis ${arrivee}.` },
+  ];
   if (contexte.urlDepartement) {
     const dep = duDepartement(lieu.codeDepartement);
     blocs.push({
@@ -247,9 +288,10 @@ export function gabaritProvisoire(
     lieuAffiche: endroit ?? "",
     titre,
     h1: ou ? `${prenom}, ${ou}` : prenom,
+    role: ROLE_PROVISOIRE,
     description: ou
-      ? `${prenom}, ${ou}, a rejoint Axion-IA.com en ${arrivee}. Écrivez : l'équipe Axion-IA.com vous répond.`
-      : `${prenom} a rejoint Axion-IA.com en ${arrivee}. Écrivez : l'équipe Axion-IA.com vous répond.`,
+      ? `${prenom}, ${ou}, a rejoint Axion-IA.com en ${arrivee}. Écrivez à ${prenom} depuis cette page : l'équipe Axion-IA.com vous répond.`
+      : `${prenom} a rejoint Axion-IA.com en ${arrivee}. Écrivez à ${prenom} depuis cette page : l'équipe Axion-IA.com vous répond.`,
     robots: "noindex, follow",
     blocs,
   };

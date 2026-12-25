@@ -24,10 +24,11 @@
  *   - Pas d'AiContentDisclaimer (les communiqués sont éditoriaux humains, pas IA)
  */
 
+import { NOM_ENTITE_JSONLD } from "@/lib/brand";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft, Calendar, Download, Mail } from "lucide-react";
 
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
@@ -39,7 +40,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { PressImageBank } from "@/components/sections/PressImageBank";
-import { buildProductMetadata, buildWebPageJsonLd, SITE_URL } from "@/lib/seo";
+import { buildProductMetadata, buildWebPageJsonLd, SITE_URL, urlCarteParDefaut } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { type PressReleaseTag } from "@/content/press";
 // Salle de presse 2026-06-22 — communiqué lu depuis la DB (fallback fixtures).
@@ -51,6 +52,12 @@ import {
 import { formatPressReleaseBody } from "@/server/press/format-body";
 import { communiqueIndexable, countWords, MIN_BODY_WORDS } from "@/server/press/indexabilite";
 import { fmtDate } from "@/lib/intl";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import {
+  SLUGS_RETIRES,
+  cheminSallePresse,
+  communiqueRetire,
+} from "@/lib/presse/communiques-retires";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -91,7 +98,7 @@ export async function generateStaticParams() {
   const params: Array<{ locale: string; slug: string }> = [];
   for (const locale of STATIC_LOCALES) {
     const slugs = await getAllPublishedPressReleaseSlugs(locale);
-    for (const slug of slugs) params.push({ locale, slug });
+    for (const slug of slugs) if (!SLUGS_RETIRES.has(slug)) params.push({ locale, slug });
   }
   return params;
 }
@@ -100,8 +107,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const loc = locale as Locale;
+  if (SLUGS_RETIRES.has(slug)) return {}; // la page redirige (jamais de 404)
   const release = await getPressReleaseBySlug(loc, slug);
-  if (!release) return {};
+  // Adresse inconnue (404) : sans cela, la page hérite du « index, follow » du site, contraire au « noindex » de la 404.
+  if (!release) return { robots: { index: false, follow: false } };
+  if (communiqueRetire(release)) return {}; // idem : redirection vers la salle de presse
+  // Refonte 2027 : mêmes URL et hreflang ; titre, description et robots de la fiche SEO.
+  if (await pageNouvelle("presse-communique", locale)) {
+    const { metaCommunique2027 } = await import("../_v2027/meta-communique-2027");
+    return avecApercu("presse-communique", await metaCommunique2027(release));
+  }
   const isFr = loc === "fr";
   // Communiqué déjà résolu dans la locale (plat) — plus de release.fr/.en.
   const copy = release;
@@ -152,9 +167,19 @@ export default async function PressReleaseDetailPage({ params }: Props) {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const loc = locale as Locale;
+  // Communiqué retiré (slug connu ou formes interdites) : redirection permanente vers la salle de presse de la
+  // même langue, jamais de 404 — que l'interrupteur `presse-communique` soit sur ancienne ou sur nouvelle.
+  // Une adresse qui n'a jamais existé reste en 404 (`release` nul ci-dessous).
+  if (SLUGS_RETIRES.has(slug)) permanentRedirect(cheminSallePresse(loc));
   const release = await getPressReleaseBySlug(loc, slug);
   if (!release) notFound();
+  if (communiqueRetire(release)) permanentRedirect(cheminSallePresse(loc));
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps, MÊMES données.
+  if (await pageNouvelle("presse-communique", locale)) {
+    const { CorpsCommunique2027 } = await import("../_v2027/CorpsCommunique");
+    return <CorpsCommunique2027 release={release} />;
+  }
   const isFr = loc === "fr";
   // Communiqué déjà résolu dans la locale (plat) — plus de release.fr/.en.
   const copy = release;
@@ -170,7 +195,7 @@ export default async function PressReleaseDetailPage({ params }: Props) {
   ];
 
   const pageUrl = `${SITE_URL}/${loc}${isFr ? "/presse" : "/press"}/${slug}`;
-  const ogImage = `${SITE_URL}/api/og?title=${encodeURIComponent(copy.title)}`;
+  const ogImage = urlCarteParDefaut(`/presse/${slug}`);
 
   // Texte nettoyé du communiqué (letterhead letter-spacé retiré, paragraphes
   // reconstruits). Communiqué PDF → sert uniquement à l'`articleBody` JSON-LD
@@ -202,13 +227,13 @@ export default async function PressReleaseDetailPage({ params }: Props) {
     author: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: NOM_ENTITE_JSONLD,
       url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: NOM_ENTITE_JSONLD,
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
@@ -357,16 +382,16 @@ export default async function PressReleaseDetailPage({ params }: Props) {
         titleTail="."
         description={
           isFr
-            ? "Visuels libres de droits pour illustrer cet article (attribution Axion-IA.com appréciée)."
-            : "Royalty-free visuals to illustrate this article (Axion-IA.com attribution appreciated)."
+            ? "Visuels pour illustrer cet article, réutilisables sous licence CC BY 4.0, hors logos et images réservées. Les images faites par IA n'annoncent aucune licence."
+            : "Visuals to illustrate this article, reusable under the CC BY 4.0 license, excluding logos and reserved-rights images. AI-made images carry no announced license."
         }
       >
         <PressImageBank
           labels={{
             primaryCta: isFr ? "Voir la banque d'images" : "View the image bank",
             licenseNote: isFr
-              ? "Licence CC BY 4.0 — usage libre avec attribution. Mention recommandée : « © Axion-IA.com — axion-ia.com »."
-              : "CC BY 4.0 licence — free use with attribution. Recommended credit: « © Axion-IA.com — axion-ia.com ».",
+              ? "Licence CC BY 4.0, hors logos et images réservées. Les images faites par IA n'annoncent aucune licence. Mention recommandée : « © Axion-IA.com — axion-ia.com »."
+              : "CC BY 4.0 license, excluding logos and reserved-rights images. AI-made images carry no announced license. Recommended credit: « © Axion-IA.com — axion-ia.com ».",
             categories: [
               {
                 id: "ia-operationnelle",

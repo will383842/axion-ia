@@ -3,7 +3,10 @@
 import { etatRappel, type EtatRappel } from "@/lib/equipe/etat-rappel";
 import { fromParisLocalInput } from "@/lib/calendar-grid";
 
+import { enteteAppel } from "./appel/appel-vue";
+import type { ResultatLu } from "./appel/lecture-resultat";
 import { BoutonRappel } from "./BoutonRappel";
+import { CarteAppelEspace } from "./CarteAppelEspace";
 import { CompteARebours } from "./CompteARebours";
 import { dureeCourte, hhmm, jjmm, jourLong, jourRelatif, numeroJourParis } from "./format";
 import { TEXTES_DEMANDES as T } from "./textes-demandes";
@@ -63,6 +66,7 @@ function BlocRappel({
       </p>
     );
   }
+  if (d.ligne.repriseAt) return <p className="mt-3 text-[17px]">{T.axionOccupe}</p>;
   return <p className="mt-3 text-[17px]">{T.axionRappelle}</p>;
 }
 
@@ -72,13 +76,31 @@ function Carte({
   id,
   jeton,
   base,
+  resultat,
+  messageDisponible,
 }: {
   d: DemandeEspace;
   maintenant: Date;
   id: string;
   jeton: string;
   base: string;
+  resultat: ResultatLu | null;
+  messageDisponible: boolean;
 }) {
+  if (d.appel) {
+    // Régime « appel » : la carte d'appel remplace l'ancien bloc. Sans demande de ce régime, rien ne change.
+    return (
+      <li>
+        <CarteAppelEspace
+          d={d}
+          maintenant={maintenant}
+          dossier={{ id, jeton }}
+          resultat={resultat}
+          messageDisponible={messageDisponible}
+        />
+      </li>
+    );
+  }
   if (!d.avecCoordonnees) {
     return (
       <li className="bg-paper border-border rounded-2xl border p-4">
@@ -88,8 +110,16 @@ function Carte({
   }
   const etat = etatRappel(d.ligne, { emailNonRemis: d.emailNonRemis, prenom: "" }, maintenant);
   const entreprise = d.entreprise ?? T.entrepriseSansNom;
+  // Reprise par Axion-IA.com ou demande terminée : ni coordonnées ni bouton, seulement le nom de l'entreprise.
+  const reprise = d.ligne.repriseAt !== null || etat.phase === "termine";
+  // Régime garde : ni « J'ai parlé » ni « J'ai essayé » ici ; la carte « Je prends cette demande » de la vue V10 fait foi.
   const aucunAppelNote =
-    d.ligne.rappelPersonneAt === null && d.ligne.rappelAxionAt === null && etat.phase !== "termine";
+    d.ligne.rappelPersonneAt === null &&
+    d.ligne.rappelAxionAt === null &&
+    !reprise &&
+    !d.regimeOffre &&
+    // Régime appel ou inconnu : ni « J'ai parlé » ni « J'ai essayé » (l'action les refuse aussi).
+    !d.ligne.regime;
   return (
     <li id={`demande-${d.id}`} className="bg-paper border-border rounded-2xl border p-4">
       <h2 className="font-serif text-[22px] font-medium">{entreprise}</h2>
@@ -102,31 +132,35 @@ function Carte({
           demandeId={d.id}
           entreprise={entreprise}
           retour={`${base}/demandes`}
+          essaiAt={d.essaiAt ?? null}
+          avecEssai={d.ligne.repriseAt === null}
         />
       ) : null}
-      <div className="mt-4 space-y-1 text-[17px]">
-        {d.contactNom ? <p>{T.contact(d.contactNom)}</p> : null}
-        {d.telephone ? (
-          <p>
-            {T.telephone}
-            <a
-              href={`tel:${d.telephone}`}
-              className="text-terracotta-deep inline-flex min-h-[44px] items-center font-bold underline underline-offset-4"
-            >
-              {d.telephone}
-            </a>
-          </p>
-        ) : null}
-        {d.email ? (
-          <p>
-            {T.email}
-            {d.email}
-          </p>
-        ) : null}
-        {d.ville ? <p>{T.ville(d.ville)}</p> : null}
-        {d.rappelSouhaite ? <p>{T.souhait}</p> : null}
-        {d.message ? <p>{T.message(d.message)}</p> : null}
-      </div>
+      {reprise ? null : (
+        <div className="mt-4 space-y-1 text-[17px]">
+          {d.contactNom ? <p>{T.contact(d.contactNom)}</p> : null}
+          {d.telephone ? (
+            <p>
+              {T.telephone}
+              <a
+                href={`tel:${d.telephone}`}
+                className="text-terracotta-deep inline-flex min-h-[44px] items-center font-bold underline underline-offset-4"
+              >
+                {d.telephone}
+              </a>
+            </p>
+          ) : null}
+          {d.email ? (
+            <p>
+              {T.email}
+              {d.email}
+            </p>
+          ) : null}
+          {d.ville ? <p>{T.ville(d.ville)}</p> : null}
+          {d.rappelSouhaite ? <p>{T.souhait}</p> : null}
+          {d.message ? <p>{T.message(d.message)}</p> : null}
+        </div>
+      )}
     </li>
   );
 }
@@ -137,24 +171,50 @@ export function VueDemandes({
   id,
   jeton,
   base,
+  resultat = null,
+  messageDisponible = true,
 }: {
   demandes: DemandeEspace[];
   maintenant: Date;
   id: string;
   jeton: string;
   base: string;
+  resultat?: ResultatLu | null;
+  /** Réception « appel » allumée (sinon « demander le message » n'est pas proposé). */
+  messageDisponible?: boolean;
 }) {
   return (
     <div>
       <p className="text-[17px]">{T.enteteRecue}</p>
-      <p className="mt-2 text-[17px]">{T.enteteFenetre}</p>
-      <p className="mt-2 text-[17px]">{T.entetePasObligation}</p>
+      {enteteAppel(demandes, maintenant) === "aucun" ? null : (
+        <p className="mt-2 text-[17px]">
+          {enteteAppel(demandes, maintenant) === "actif"
+            ? T.enteteAppel
+            : demandes.some((d) => d.garde)
+              ? T.enteteOffre
+              : T.enteteFenetre}
+        </p>
+      )}
+      <p className="mt-2 text-[17px]">
+        {enteteAppel(demandes, maintenant) === "actif"
+          ? T.entetePasObligationAppel
+          : T.entetePasObligation}
+      </p>
       {demandes.length === 0 ? (
         <p className="bg-paper border-border mt-6 rounded-2xl border p-4 text-[17px]">{T.vide}</p>
       ) : (
         <ul className="mt-6 space-y-4">
           {demandes.map((d) => (
-            <Carte key={d.id} d={d} maintenant={maintenant} id={id} jeton={jeton} base={base} />
+            <Carte
+              key={d.id}
+              d={d}
+              maintenant={maintenant}
+              id={id}
+              jeton={jeton}
+              base={base}
+              resultat={resultat}
+              messageDisponible={messageDisponible}
+            />
           ))}
         </ul>
       )}

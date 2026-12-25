@@ -1,35 +1,44 @@
 import Link from "next/link";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
-import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
-import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
-import { Section } from "@/components/pages-2027/socle/Section";
-import { Titre } from "@/components/pages-2027/socle/Titre";
 import {
   BRIQUES,
   CHEMIN_FONCTION,
   CHEMIN_HUB,
-  DATE_MAJ_ISO,
-  DATE_MAJ_LISIBLE,
   FONCTIONS,
   HUB,
   deductionHub,
   faqHub,
 } from "./contenu-2027";
+import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService";
+import { fichesGaleriePourService } from "@/server/image-bank/liens-croises";
+import { FAQ_RETROUVEE_HUB, SUJET_FAQ_RETROUVEE_HUB } from "./faq-retrouvee-2027";
 import { grapheHub } from "./jsonld-2027";
 import { Picto } from "./pictos";
+import {
+  AppelFinal,
+  Bande,
+  BoutonAppelMp,
+  BulleQuestion,
+  FaqMp,
+  Maj,
+  TitreMp,
+  VisuelHero,
+} from "./ui-2027";
 
-/** Hub « Mise en place de l'IA » (v2027). Serveur seulement, sans JavaScript client. */
-export function CorpsHub2027() {
+/** Hub « Mise en place de l'IA » (v2027), ordre de la maquette du 19/12. Serveur seulement, sans JavaScript client. */
+export async function CorpsHub2027() {
+  const fichesGalerie = await fichesGaleriePourService(["implementations"]);
   const ded = deductionHub();
   return (
     <CadrePage2027 cle="mise-en-place">
       <FeuillePage2027 cle="mise-en-place" />
       <JsonLd graphe={grapheHub()} />
       <section className="mp-hero" aria-labelledby="hero-heading">
-        <div className="p27-in">
+        <div className="in">
           <div>
             <FilAriane
               items={[
@@ -37,51 +46,24 @@ export function CorpsHub2027() {
                 { nom: HUB.nomFil, href: CHEMIN_HUB },
               ]}
             />
-            <Titre niveau={1} id="hero-heading" texte={HUB.h1} />
-            <p className="mp-appui">{HUB.appui}</p>
+            <TitreMp niveau={1} id="hero-heading" texte={HUB.h1} soul />
+            <p className="appui">{HUB.appui}</p>
             <div className="mp-act">
-              <BoutonAppel depuis="mise-en-place-hero" micro />
+              <BoutonAppelMp depuis="mise-en-place-hero" micro />
             </div>
             <p className="mp-bref" data-en-bref>
               {HUB.enBref}
             </p>
           </div>
-          <div className="mp-flux" role="img" aria-label={HUB.fluxLabel}>
-            <div className="mp-outils">
-              {HUB.flux.outils.map(([icone, nom]) => (
-                <span key={nom} className="mp-outil">
-                  <Picto nom={icone} />
-                  {nom}
-                </span>
-              ))}
-            </div>
-            <span className="mp-fl">
-              <Picto nom="i-arrow" />
-            </span>
-            <div className="mp-ia">
-              <Picto nom="t-spark" />
-              <span>
-                L’IA
-                <br />
-                prépare
-              </span>
-            </div>
-            <span className="mp-fl">
-              <Picto nom="i-arrow" />
-            </span>
-            <div className="mp-ok">
-              <Picto nom="t-shield" />
-              Vous
-              <br />
-              relisez
-            </div>
-          </div>
+          <VisuelHero />
         </div>
       </section>
 
-      <Section fond="peche" id="chemin" etiquette="t-chemin">
-        <Titre niveau={2} large id="t-chemin" texte={HUB.h2Chemin} />
-        <ol className="mp-chemin">
+      <Bande id="chemin" etiquette="t-chemin" fond="peche">
+        <div className="tete">
+          <TitreMp niveau={2} large id="t-chemin" texte={HUB.h2Chemin} />
+        </div>
+        <ol className="tel-c mp-chemin">
           {HUB.chemin.map((e, i) => {
             const corps = (
               <>
@@ -105,10 +87,39 @@ export function CorpsHub2027() {
             );
           })}
         </ol>
-      </Section>
+      </Bande>
 
-      <Section id="fonctions" etiquette="t-fn">
-        <Titre niveau={2} large id="t-fn" texte={HUB.h2Fonctions} />
+      <Bande id="deduction" etiquette="t-ded" classeIn="mp-ded">
+        <div className="mp-disque" aria-hidden="true">
+          <span>
+            <b>{ded.jours}</b>
+          </span>
+        </div>
+        <div>
+          <h2 className="mp-eyebrow" id="t-ded">
+            {ded.titre}
+          </h2>
+          <p className="l">{ded.phrase}</p>
+          <div className="mp-cond">
+            <p>
+              {ded.condition}{" "}
+              <Link href={ded.lienCgv.href} prefetch={false}>
+                {ded.lienCgv.libelle}
+              </Link>
+              .
+            </p>
+          </div>
+          <details className="mp-cond">
+            <summary>Exclusions</summary>
+            <p>{ded.exclusions}</p>
+          </details>
+        </div>
+      </Bande>
+
+      <Bande id="fonctions" etiquette="t-fn">
+        <div className="tete">
+          <TitreMp niveau={2} large id="t-fn" texte={HUB.h2Fonctions} />
+        </div>
         <div className="mp-fns">
           {FONCTIONS.map((f) => (
             <Link
@@ -116,6 +127,7 @@ export function CorpsHub2027() {
               className={`mp-fn ${f.teinte}`}
               href={`/fr${CHEMIN_FONCTION}/${f.slug}`}
               prefetch={false}
+              aria-label={`${f.nom}, ${f.tuiles.length} tâches`}
             >
               <span className="pic">
                 <Picto nom={f.icone} />
@@ -123,126 +135,96 @@ export function CorpsHub2027() {
               <span className="c">{f.tuiles.length} tâches</span>
               <span className="n">{f.nom}</span>
               <span className="b">{f.carte}</span>
+              <span className="pts">
+                {f.coches.map((c) => (
+                  <i key={c}>{c}</i>
+                ))}
+              </span>
             </Link>
           ))}
         </div>
-      </Section>
+      </Bande>
 
-      <Section fond="mocha" id="briques" etiquette="t-br">
-        <Titre niveau={2} large id="t-br" texte={HUB.h2Briques} />
-        <nav className="mp-briques" aria-label="Les neuf briques de mise en place">
+      <Bande id="briques" etiquette="t-br" fond="mocha">
+        <div className="tete">
+          <TitreMp niveau={2} large id="t-br" texte={HUB.h2Briques} />
+        </div>
+        <nav className="tel-c tel-c2 mp-briques" aria-label="Les neuf briques de mise en place">
           {BRIQUES.map((b) => (
             <Link
               key={b.slug}
               className="mp-br"
               href={`/fr${CHEMIN_HUB}/${b.slug}`}
               prefetch={false}
+              aria-label={b.nom}
             >
               <span className="pic">
                 <Picto nom={b.icone} />
               </span>
-              <span>{b.nom}</span>
-              <span className="ap">{b.apercu}</span>
+              <span className="nm">{b.nom}</span>
+              <span className="mv" aria-hidden="true">
+                <span className="a">
+                  <Picto nom={b.de[0]} />
+                  {b.de[1]}
+                </span>
+                <span className="fl">
+                  <Picto nom="i-arrow" />
+                </span>
+                <span className="b">
+                  <Picto nom={b.vers[0]} />
+                  {b.vers[1]}
+                </span>
+              </span>
+              <span className="sr">{b.apercu}</span>
             </Link>
           ))}
         </nav>
-      </Section>
+      </Bande>
 
-      <Section fond="safran" id="main" etiquette="t-main">
-        <div className="mp-main-g">
-          <div>
-            <h2 className="mp-sr" id="t-main">
-              {HUB.main.titre}
-            </h2>
-            <div className="mp-main">
-              {HUB.main.lignes.map((l) => (
-                <p key={l.avant}>
-                  {l.avant}
-                  {l.accent ? <em>{l.accent}</em> : null}
-                  {"apres" in l ? l.apres : null}
-                </p>
-              ))}
-            </div>
-            <Link className="mp-lien" href={HUB.main.lien.href} prefetch={false}>
-              {HUB.main.lien.libelle}
-            </Link>
-          </div>
-          <div className="mp-journal" aria-hidden="true">
-            {HUB.main.journal.map(([h, t]) => (
-              <p key={t}>
-                <b>{h}</b>
-                {t}
+      <Bande id="main" etiquette="t-main" fond="safran" classeIn="mp-main-g">
+        <div>
+          <h2 className="sr" id="t-main">
+            {HUB.main.titre}
+          </h2>
+          <div className="mp-main">
+            {HUB.main.lignes.map((l) => (
+              <p key={l.avant}>
+                {l.avant}
+                {l.accent ? <em>{l.accent}</em> : null}
+                {"apres" in l ? l.apres : null}
               </p>
             ))}
           </div>
+          <Link className="mp-lien" href={HUB.main.lien.href} prefetch={false}>
+            {HUB.main.lien.libelle}
+          </Link>
         </div>
-      </Section>
-
-      <Section id="deduction" etiquette="t-ded">
-        <div className="mp-ded">
-          <div className="mp-disque" aria-hidden="true">
-            <span>
-              <b>{ded.jours}</b>
-              <small>{ded.sousJours}</small>
-            </span>
-          </div>
-          <div>
-            <h2 className="mp-sr" id="t-ded">
-              {ded.titre}
-            </h2>
-            <p className="l">{ded.phrase}</p>
-            <details className="mp-cond">
-              <summary>Conditions</summary>
-              <p>
-                {ded.conditions}{" "}
-                <Link href={ded.lienCgv.href} prefetch={false}>
-                  {ded.lienCgv.libelle}
-                </Link>
-                .
-              </p>
-            </details>
-            <p className="mp-mt5">
-              <Link className="mp-lien" href={ded.lienJournee.href} prefetch={false}>
-                {ded.lienJournee.libelle}
-              </Link>
+        <div className="mp-journal" aria-hidden="true">
+          {HUB.main.journal.map(([h, t]) => (
+            <p key={t}>
+              <b>{h}</b>
+              {t}
             </p>
-          </div>
+          ))}
+          <p className="fict">{HUB.main.fictif}</p>
         </div>
-      </Section>
+      </Bande>
 
-      <Section fond="sable" id="questions" etiquette="t-faq">
-        <div className="mp-faq-g">
-          <div className="t">
-            <Titre niveau={2} large id="t-faq" texte={HUB.h2Questions} />
-          </div>
-          <Faq id="faq-mise-en-place" questions={faqHub()} />
+      <Bande id="questions" etiquette="t-faq" fond="sable" classeIn="mp-faq-g">
+        <div className="t">
+          <TitreMp niveau={2} large id="t-faq" texte={HUB.h2Questions} />
+          <BulleQuestion />
         </div>
-      </Section>
+        <FaqMp id="faq-mise-en-place" questions={faqHub()} enPlus={FAQ_RETROUVEE_HUB} />
+      </Bande>
 
-      <p className="mp-maj">
-        Page mise à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time> ·{" "}
-        <Link href="/fr/equipe/williams" prefetch={false}>
-          Williams Jullin, fondateur
-        </Link>
-      </p>
-      <section className="mp-fin" aria-labelledby="t-fin">
-        <div className="p27-in">
-          <div className="mp-coches" aria-hidden="true">
-            {HUB.coches.map((c) => (
-              <span key={c}>{c}</span>
-            ))}
-          </div>
-          <Titre niveau={2} id="t-fin" texte={HUB.h2Fin} />
-          <BoutonAppel depuis="mise-en-place-fin" micro />
-          <nav className="liens" aria-label="Pour aller plus loin">
-            {HUB.liensFin.map((l) => (
-              <Link key={l.href} href={l.href} prefetch={false}>
-                {l.libelle}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </section>
+      <ImagesGalerieService
+        fiches={fichesGalerie}
+        titre={{ avant: "La mise en place ", accent: "en images" }}
+      />
+      <AppelFinal titre={HUB.h2Fin} depuis="mise-en-place-fin" liens={HUB.liensFin} />
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_HUB} questions={FAQ_RETROUVEE_HUB} />
+      <Maj />
     </CadrePage2027>
   );
 }

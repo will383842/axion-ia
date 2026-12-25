@@ -259,7 +259,7 @@ export const FICHE_RUEIL_MALMAISON: FicheLocale = {
       "À Rueil-Malmaison, l’Urssaf recensait fin 2025 2 300 établissements employeurs privés et 41 616 salariés. Les services scientifiques, techniques et administratifs sont premiers (594 établissements, 11 550 salariés), suivis du commerce (400 et 9 890). Un détail surprend : 13 établissements d’équipements électriques, électroniques et informatiques emploient 2 625 salariés. La construction pèse 2 971 salariés, la finance et l’assurance 2 577 dans 118 établissements, et l’information-communication 1 579 dans 207. L’hébergement-restauration aligne 219 établissements pour 1 815 salariés. Un tissu de bureaux, de commerce et de quelques sites industriels, où les petites adresses côtoient de grandes équipes.",
     ecosysteme:
       "Pour le quartier d’affaires Rueil-sur-Seine, un article de la fédération des entreprises publiques locales rapporte que la SPL Rueil Aménagement, mandatée par la Ville, mène une étude urbaine sur son avenir. L’écoquartier de l’Arsenal est une zone d’aménagement menée dans le cadre d’une concession avec la Ville. La CCI Paris Île-de-France accompagne la création et le développement des entreprises du territoire. Aucun partenariat n’existe avec ces organismes ni avec la SPL.",
-    zone: "Nanterre, Suresnes, Saint-Cloud, Garches et Vaucresson sont, comme Rueil-Malmaison, parmi les 130 communes de la Métropole du Grand Paris (7 142 540 habitants) : sièges et agences se répartissent sur plusieurs communes. À Rueil comme à Garches, la journée se tient chez le client, après un entretien gratuit de 45 minutes qui précède toute réservation.",
+    zone: "Nanterre, Suresnes, Saint-Cloud, Garches et Vaucresson sont, comme Rueil-Malmaison, parmi les 130 communes de la Métropole du Grand Paris (7 142 540 habitants) : sièges et agences se répartissent sur plusieurs communes. À Rueil comme à Garches, la journée se tient chez le client, après un entretien gratuit qui précède toute réservation.",
   },
   faqLocale: [
     {
@@ -268,7 +268,7 @@ export const FICHE_RUEIL_MALMAISON: FicheLocale = {
     },
     {
       q: "Une entreprise de Suresnes ou de Saint-Cloud peut-elle réserver ?",
-      a: "Oui : Suresnes et Saint-Cloud font partie, avec Rueil-Malmaison, de la Métropole du Grand Paris et de ses 130 communes, et la réservation leur est ouverte. Le groupe compte 15 personnes au plus. Les 45 minutes du Diagnostic IA gratuit servent à fixer le jour et l’adresse.",
+      a: "Oui : Suresnes et Saint-Cloud font partie, avec Rueil-Malmaison, de la Métropole du Grand Paris et de ses 130 communes, et la réservation leur est ouverte. Le groupe compte 15 personnes au plus. Le premier échange gratuit sert à fixer le jour et l’adresse.",
     },
     {
       q: "Rueil-sur-Seine ou l’Arsenal changent-ils votre façon d’intervenir ?",

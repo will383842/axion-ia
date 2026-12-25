@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NOM_ENTITE_JSONLD } from "@/lib/brand";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -11,7 +12,12 @@ import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { ContactFormDepuis } from "@/components/forms/ContactFormDepuis";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
-import { buildFaqJsonLd, buildProductMetadata, SITE_URL } from "@/lib/seo";
+import {
+  buildFaqJsonLd,
+  buildProductMetadata,
+  DEFAULT_HEADQUARTERS_OPENING_HOURS,
+  SITE_URL,
+} from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
@@ -192,7 +198,7 @@ export default async function Contact({ params }: Props) {
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: NOM_ENTITE_JSONLD,
       url: SITE_URL,
       address: {
         "@type": "PostalAddress",
@@ -212,12 +218,10 @@ export default async function Contact({ params }: Props) {
       url: `${SITE_URL}/${loc}/contact`,
       availableLanguage: ["French", "English"],
       areaServed: ["FR", "EU"],
-      hoursAvailable: {
+      hoursAvailable: DEFAULT_HEADQUARTERS_OPENING_HOURS.map((plage) => ({
         "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        opens: "09:00",
-        closes: "18:00",
-      },
+        ...plage,
+      })),
     },
     // Speakable AEO — ContactPage est un sous-type WebPage : propriété valide.
     speakable: buildSpeakableSpecification(),
@@ -273,7 +277,10 @@ export default async function Contact({ params }: Props) {
           <p className="text-fg-soft mt-3 text-[15px] leading-relaxed sm:text-base">{t.subtitle}</p>
 
           {/* ---- Le formulaire, immédiatement ---- */}
-          <div className="border-border bg-paper shadow-card relative mt-5 overflow-hidden rounded-3xl border p-4 sm:mt-8 sm:p-7">
+          <div
+            id="formulaire"
+            className="border-border bg-paper shadow-card relative mt-5 scroll-mt-24 overflow-hidden rounded-3xl border p-4 sm:mt-8 sm:p-7"
+          >
             {/* Liseré des 5 accents Axion-IA.com — signe la carte et fait écho aux
                 5 couleurs d'intention des pastilles juste en dessous. */}
             <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-1.5">

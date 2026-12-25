@@ -1,0 +1,111 @@
+{
+  "id": "AO-30",
+  "requete_principale": "retirer une annonce d'emploi",
+  "titre_question": "Comment publier puis retirer une annonce d'emploi avec l'IA ?",
+  "meta_description": "Publier puis retirer une annonce d'emploi avec l'IA : une rédaction, plusieurs sites et un suivi des retraits. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut rédiger à partir de votre fiche de poste, puis aider à publier et retirer une annonce d'emploi sur les sites compatibles. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez avant publication et signalez l'embauche.",
+  "definition": "Retirer une annonce d'emploi consiste à la faire disparaître de chaque site où elle figure, une fois le poste pourvu, pour ne plus recevoir de candidatures inutiles.",
+  "intertitres": {
+    "gain": "Une seule rédaction, une liste des sites",
+    "demonstration": "Un poste pourvu, quatre diffusions à fermer",
+    "situation": "L'annonce restée en ligne après l'embauche",
+    "moyen": "De la fiche de poste au retrait",
+    "conditions": "Les sites à traiter vous-même",
+    "validation": "Qui donne le signal du retrait ?",
+    "questions": "Vos questions sur la diffusion des offres"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rédige l'annonce à partir de la fiche de poste et tient la liste des sites ; les envois passent par les connexions disponibles.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027 : le poste de cuisinier est signalé pourvu.",
+      "Publiée le 15 février : site A, site B et page du restaurant.",
+      "Publiée le 17 février : site C.",
+      "Texte tiré de la fiche de poste et relu avant publication.",
+      "Le site C n'accepte que le retrait à la main."
+    ],
+    "traitement": [
+      "Quand le poste est pourvu, demander le retrait aux sites reliés.",
+      "Inscrire les autres sites dans la liste des retraits à faire."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : retrait de l'annonce de cuisinier au 8 mars",
+      "colonnes": ["Diffusion", "Publiée le", "Retrait", "État"],
+      "lignes": [
+        ["Site A", "15 février", "Par l'outil", "Demandé"],
+        ["Site B", "15 février", "Par l'outil", "Demandé"],
+        ["Page du restaurant", "15 février", "Par l'outil", "Demandé"],
+        ["Site C", "17 février", "À la main", "À faire"]
+      ]
+    },
+    "lecture": "Trois retraits sont demandés par l'outil, à vérifier en ligne. Sur le site C, vous retirez vous-même l'annonce : la ligne reste « à faire » tant que ce n'est pas noté."
+  },
+  "prerequis": [
+    "Une fiche de poste avec les tâches, les horaires et le lieu.",
+    "La liste des sites utilisés, avec les accès de chacun.",
+    "Une personne qui signale sans attendre que le poste est pourvu."
+  ],
+  "limites": [
+    "Certains sites d'emploi ne permettent aucune connexion : la publication et le retrait s'y font à la main.",
+    "Si personne ne signale l'embauche, l'annonce reste en ligne et les candidatures continuent d'arriver.",
+    "Une fiche de poste vague produit une annonce vague, qui attire des candidats éloignés de votre besoin."
+  ],
+  "questions_longues": [
+    {
+      "question": "Tous les sites d'emploi acceptent-ils une diffusion automatique ?",
+      "reponse": "Tous les sites d'emploi n'acceptent pas une diffusion automatique, et certains imposent une saisie dans leur propre page. La liste des sites se vérifie avec vous avant de commencer. Pour ceux sans connexion, le texte est préparé et la publication comme le retrait restent à votre charge."
+    },
+    {
+      "question": "Comment éviter une annonce banale ?",
+      "reponse": "Une annonce moins banale part de détails concrets : la cuisine, l'équipe, les horaires réels, ce que la personne fera chaque jour. Notez-les dans la fiche de poste, même en vrac. L'IA les met en forme, et vous retirez les formules creuses qui pourraient servir n'importe où."
+    },
+    {
+      "question": "Que se passe-t-il quand les horaires du poste changent ?",
+      "reponse": "Un changement d'horaires se saisit une fois dans la fiche de poste, puis l'annonce corrigée est préparée. Après votre relecture, la mise à jour est envoyée aux sites reliés. Les autres sites apparaissent dans la liste à corriger à la main, avec le passage modifié à recopier."
+    },
+    {
+      "question": "Comment vérifier que l'annonce a bien disparu ?",
+      "reponse": "La disparition d'une annonce se vérifie en ouvrant chaque page où elle était visible, ou votre espace sur le site concerné. Un retrait demandé n'est pas encore un retrait constaté. Notez la date du contrôle sur la ligne, et reprenez à la main tout affichage encore actif."
+    },
+    {
+      "question": "Peut-on réutiliser l'annonce pour un prochain recrutement ?",
+      "reponse": "Une annonce déjà utilisée peut servir de base pour un prochain recrutement sur un poste proche. Reprenez la fiche de poste, puis mettez à jour les horaires, la rémunération proposée et la date de prise de poste. Relisez tout le texte : une ligne ancienne passe facilement inaperçue."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif des retraits ; le site C, à faire, est mis en couleur.",
+    "legende": "Données fictives : un retrait reste à faire à la main.",
+    "lignes": [
+      ["Site A", "Demandé"],
+      ["Site B", "Demandé"],
+      ["Site C", "À faire"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une annonce d'emploi rédigée une fois, puis suivie sur chaque site",
+    "resume_court": "L'annonce part de la fiche de poste et une liste montre où la publier, la corriger puis la retirer.",
+    "ce_que_ca_change": "Vous voyez sur une seule liste où l'annonce est en ligne. Quand le poste change ou qu'il est pourvu, les sites à traiter à la main restent visibles.",
+    "ligne_des_comptes": "Charges de personnel et chiffre d'affaires",
+    "situation_depart": "Le gérant d'un petit restaurant cherche un cuisinier. Il écrit l'annonce après le service, la recopie sur trois sites, puis la corrige partout si les horaires changent. Après l'embauche, une annonce oubliée lui amène encore des appels pendant plusieurs jours.",
+    "moyen": "La fiche de poste sert à rédiger une annonce, que vous corrigez. Elle est envoyée aux sites reliés et préparée pour les autres. Votre signal de poste pourvu déclenche les demandes de retrait et la liste à traiter.",
+    "etapes": [
+      "Vous décrivez le poste et les sites utilisés",
+      "La rédaction et la diffusion sont réglées avec vous",
+      "Vous relisez l'annonce avant sa mise en ligne",
+      "Vous signalez que le poste est pourvu"
+    ],
+    "validation_humaine": "Vous relisez l'annonce, lancez la publication, puis signalez vous-même que le poste est pourvu.",
+    "formation_associee": "Votre équipe apprend à écrire une annonce précise et à suivre ses retraits."
+  },
+  "a_verifier_droit": null
+}

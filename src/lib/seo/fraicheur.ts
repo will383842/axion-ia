@@ -55,6 +55,8 @@ export const DATES_EDITORIALES: Readonly<Record<string, string>> = {
   "/equipe": HUB_DATE_MAJ,
   "/cartographie": DATE_MISE_A_JOUR_CARTOGRAPHIE,
   "/prix-audit-ia": DATE_MISE_A_JOUR_PRIX_AUDIT_IA,
+  // Simulateur de gains : contenu refait sur la maquette du 16 décembre 2026 (date montrée par `<time>` sur /fr/roi).
+  "/roi": "2026-12-16T00:00:00.000Z",
 };
 
 /** Date réelle d'une famille de contenu (`CONTENT_FRESHNESS`), sinon la baseline. */

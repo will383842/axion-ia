@@ -7,12 +7,21 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { Section, type FondSection } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
+import { estUrlPhotoUnsplash, urlUnsplashLargeur } from "@/lib/images/photo-unsplash";
 
 /** Clé de la feuille de la famille : `public/refonte/pages/actualites-connaissances.css`. */
 export const FEUILLE_FAMILLE = "actualites-connaissances";
 
 export function Feuille2027() {
   return <FeuillePage2027 cle={FEUILLE_FAMILLE} />;
+}
+
+/**
+ * Titre ou extrait venu de la base, prêt à l'affichage : espace insécable devant « : ; ? ! » et à l'intérieur des guillemets,
+ * pour qu'un signe ne parte jamais seul en début de ligne. Affichage seulement : le JSON-LD garde le texte d'origine.
+ */
+export function typoFr(t: string): string {
+  return t.replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
 }
 
 /** « 15 décembre 2026 » (UTC : la même date au build et à la requête). */
@@ -50,14 +59,17 @@ export function Visuel({
   prioritaire?: boolean;
   tailles: string;
 }) {
+  // F122 : une photo Unsplash est servie DEPUIS Unsplash (URL fournie par l'API, largeur adaptée),
+  // jamais resservie par /_next/image depuis notre domaine.
+  const unsplash = estUrlPhotoUnsplash(src);
   return (
     <span className="ac-cadre">
       <Image
-        src={src}
+        src={unsplash ? urlUnsplashLargeur(src, 800) : src}
         alt={alt}
         fill
         sizes={tailles}
-        unoptimized={src.startsWith("/api/og/article/")}
+        unoptimized={unsplash || src.startsWith("/api/og/article/")}
         {...(prioritaire ? { loading: "eager" as const, fetchPriority: "high" as const } : {})}
       />
     </span>
@@ -65,7 +77,8 @@ export function Visuel({
 }
 
 /**
- * Héros commun des deux listes : fil d'Ariane visible (+ BreadcrumbList), lien de retour de 44 px au téléphone, H1 unique,
+ * Héros commun des deux listes : fil d'Ariane visible (+ BreadcrumbList), lien de retour de 44 px au téléphone (facultatif : à omettre
+ * s'il répète le premier maillon du fil), H1 unique,
  * « En bref » toujours visible (citation pour les IA), puis le bloc de droite (brève à la une, chiffre-clé…).
  */
 export function Heros2027({
@@ -80,7 +93,7 @@ export function Heros2027({
 }: {
   fond: FondSection;
   fil: ReadonlyArray<{ nom: string; href: string }>;
-  retour: { nom: string; href: string };
+  retour?: { nom: string; href: string };
   titre: TexteAccent;
   bref: string;
   bas?: ReactNode;
@@ -92,9 +105,11 @@ export function Heros2027({
       <div className="p27-in">
         <div>
           <FilAriane items={fil} />
-          <Link className="ac-retour" href={`/fr${retour.href}`} prefetch={false}>
-            ‹ {retour.nom}
-          </Link>
+          {retour ? (
+            <Link className="ac-retour" href={`/fr${retour.href}`} prefetch={false}>
+              ‹ {retour.nom}
+            </Link>
+          ) : null}
           <Titre niveau={1} texte={titre} id="hero-heading" large />
           <div className="ac-bref">
             <b>En bref</b>
@@ -114,17 +129,20 @@ export function AppelFinal2027({
   titre,
   depuis,
   ligne,
+  micro = true,
 }: {
   titre: TexteAccent;
   depuis: string;
   ligne?: string;
+  /** Micro-ligne sous le bouton ; fausse quand la phrase est déjà dans `ligne` (maquette des actualités). */
+  micro?: boolean;
 }) {
   return (
     <Section fond="mocha" id="appel-final" etiquette="t-final">
       <Titre niveau={2} texte={titre} id="t-final" large />
       {ligne ? <p>{ligne}</p> : null}
       <div className="ac-act">
-        <BoutonAppel depuis={depuis} micro />
+        <BoutonAppel depuis={depuis} micro={micro} />
         <Link className="ac-lien" href="/fr/journee-ia" prefetch={false}>
           Voir la Journée IA
         </Link>

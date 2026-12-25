@@ -13,6 +13,7 @@ import {
   textesDe,
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { horsCarte, sansLibelleSiege } from "../../../../../../tests/unit/refonte/outils/carte";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 vi.mock("@/lib/equipe/carte-source", () => ({
@@ -29,6 +30,7 @@ const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
 const mots = (t: string) => t.trim().split(/\s+/).length;
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<svg[\s\S]*?<\/svg>/g, " ")
     .replace(/<[^>]+>/g, " ")
@@ -40,7 +42,8 @@ const sansPrix = (l: string[]) => l.filter((n) => !n.includes("1 490"));
 
 async function rendreHub() {
   const { CorpsHub2027 } = await import("../Corps");
-  return renderToStaticMarkup(await CorpsHub2027());
+  const { carteHubSites } = await import("../CarteHubSites");
+  return renderToStaticMarkup(<CorpsHub2027 carte={await carteHubSites()} />);
 }
 async function rendrePage(slug: (typeof SLUGS_GABARIT)[number]) {
   const { CorpsGabarit2027 } = await import("../Corps");
@@ -94,7 +97,9 @@ describe("hub rendu", () => {
     const html = await rendreHub();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]);
-    expect(h1.trim()).toBe("Un chatbot IA sur votre site web, qui répond avec vos contenus");
+    expect(h1.trim()).toBe(
+      "Sites web IA : votre site répond à vos clients, même le soir et le week-end",
+    );
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="sites-web"');
     expect(html).not.toContain("<main");
@@ -103,11 +108,18 @@ describe("hub rendu", () => {
   });
 
   it("le texte rendu ne porte aucune valeur interdite ; le prix de la Journée IA est celui de pricing.ts", async () => {
-    const t = texteDe(await rendreHub());
-    expect(sansPrix(trouverInterdits(t))).toEqual([]);
+    const html = await rendreHub();
+    expect(sansPrix(trouverInterdits(texteDe(sansLibelleSiege(html))))).toEqual([]);
+    const t = texteDe(horsCarte(html));
+    expect(t).not.toMatch(/Grenoble/);
     expect(t).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr").replace(/\s+/g, " "));
     expect(t).not.toMatch(/outre-mer|étranger|garanti|satisfait ou remboursé|offert|cadeau/i);
     expect(t).not.toMatch(/\b\d+\s?%/);
+  });
+
+  it("le fichier partagé avec les pages filles n'importe pas la carte (poids JavaScript de 14 pages)", () => {
+    const src = readFileSync(resolve(__dirname, "../Corps.tsx"), "utf8");
+    expect(src).not.toMatch(/from "@\/components\/carte-france/);
   });
 
   it("13 liens vers les pages filles, 10 villes, et les liens du corps de l'ancienne page gardés", async () => {
@@ -161,7 +173,8 @@ describe.each(SLUGS_GABARIT)("gabarit : %s", (slug) => {
     expect(t).not.toMatch(/\bRAG\b|\bSaaS\b|garanti|\b\d+\s?%/i);
     const p = PAGES[slug];
     for (const q of p.faq) expect(t).toContain(q.q);
-    expect((html.match(/<details/g) ?? []).length).toBe(5);
+    // 5 questions + le repli « Toutes les questions » (maquette)
+    expect((html.match(/<details/g) ?? []).length).toBe(6);
     const ld = jsonLdPage2027(p);
     const faq = ld.find((n) => (n as { "@type"?: string })["@type"] === "FAQPage") as {
       mainEntity: { name: string; acceptedAnswer: { text: string } }[];

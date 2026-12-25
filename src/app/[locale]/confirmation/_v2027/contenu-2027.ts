@@ -13,52 +13,67 @@ export function typeSur(valeur: string | undefined): TypeConfirmation {
 }
 
 export interface VarianteConfirmation {
+  /** Titre affiché (maquette 30-contact-recherche) : `a` + mot d'accent `b` + « . » */
   a: string;
   b: string;
+  /** Titre de l'onglet (fiche SEO) : indépendant du titre affiché. */
+  titreMeta: string;
   appui: string;
   /** Troisième étape de la frise ; absente = pas de frise (inscription à la lettre). */
   reponse?: string;
 }
 
+const APPUI_EQUIPE = "Un spécialiste de l’équipe Axion-IA.com vous répond par e-mail.";
+
 export const VARIANTES: Record<TypeConfirmation, VarianteConfirmation> = {
   contact: {
-    a: "Message",
-    b: "reçu",
-    appui: "Une personne de l’équipe vous répond par e-mail.",
+    a: "Merci, votre demande est",
+    b: "bien arrivée",
+    titreMeta: "Message reçu",
+    appui: APPUI_EQUIPE,
     reponse: "Réponse par e-mail",
   },
   audit: {
-    a: "Demande",
+    a: "Demande d’audit",
     b: "reçue",
-    appui: "Nous revenons vers vous avec une réponse personnalisée.",
-    reponse: "Réponse personnalisée",
+    titreMeta: "Demande reçue",
+    appui: APPUI_EQUIPE,
+    reponse: "Réponse par e-mail",
   },
   implementation: {
-    a: "Demande",
+    a: "Demande de mise en place",
     b: "reçue",
-    appui: "Nous revenons vers vous avec une réponse personnalisée.",
-    reponse: "Réponse personnalisée",
+    titreMeta: "Demande reçue",
+    appui: APPUI_EQUIPE,
+    reponse: "Réponse par e-mail",
   },
   intervention: {
     a: "Réservation",
     b: "enregistrée",
-    appui: "Nous revenons vers vous avec une réponse personnalisée.",
-    reponse: "Réponse personnalisée",
+    titreMeta: "Réservation enregistrée",
+    appui: APPUI_EQUIPE,
+    reponse: "Réponse par e-mail",
   },
   newsletter: {
     a: "Inscription",
-    b: "reçue",
+    b: "enregistrée",
+    titreMeta: "Inscription reçue",
     appui: "Votre inscription à la lettre est enregistrée.",
   },
 };
 
 export const TITRE_META = "Message reçu · Axion-IA.com";
-export const DESCRIPTION_META = "Votre demande a bien été reçue par Axion-IA.com.";
+export const DESCRIPTION_META =
+  "Votre demande a bien été reçue par Axion-IA.com. Vous pouvez aussi réserver un échange gratuit, en visio ou par téléphone, sans engagement.";
 
 export const ETAPES = ["Reçu", "Lu par l’équipe"] as const;
 export const ICONES_ETAPES = ["etincelle", "personnes", "courrier"] as const;
 
-export const PRESSE = { bouton: "Réserver un appel", href: "/fr/appel" } as const;
+export const PRESSE = {
+  bouton: "Réserver un appel",
+  href: "/fr/appel",
+  micro: "Envie d’en parler ? Un échange, en visio ou par téléphone, gratuit et sans engagement.",
+} as const;
 export const TITRE_ATTENDANT = { avant: "En attendant, ", accent: "parcourez" } as const;
 export const ENTREES: ReadonlyArray<{
   href: string;

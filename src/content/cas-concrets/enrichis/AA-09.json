@@ -1,0 +1,110 @@
+{
+  "id": "AA-09",
+  "requete_principale": "facturer un travail terminé",
+  "titre_question": "Comment facturer un travail terminé avec l'IA ?",
+  "meta_description": "Facturer un travail terminé avec l'IA : la facture est préparée depuis le devis signé, puis relue. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut vous aider à facturer un travail terminé sans le laisser attendre : elle prépare la facture à partir du devis signé et des suppléments notés. Axion-IA.com met en place cette méthode avec les TPE et les PME ; vous relisez avant l'envoi, sauf cas simples.",
+  "definition": "Facturer un travail terminé consiste à établir la facture dès que la prestation est finie, en reprenant ce qui a été convenu et ce qui a réellement été fait.",
+  "intertitres": {
+    "gain": "La facture vous attend dès la fin",
+    "demonstration": "Un devis, un supplément, une facture préparée",
+    "situation": "Comment une facture finit par être oubliée",
+    "moyen": "Du travail terminé à la facture à relire",
+    "conditions": "Ce que le terrain doit noter",
+    "validation": "Qui envoie la facture ?",
+    "questions": "Vos questions sur la facture après travaux"
+  },
+  "forme": "document",
+  "role_ia": "L'IA reprend les lignes du devis signé, ajoute les suppléments notés avec le travail et signale ce qui reste à vérifier.",
+  "demonstration": {
+    "entree": [
+      "Travail marqué « terminé » le 14 mai, salle d'accueil d'un commerce.",
+      "Devis signé : dépose de l'ancien sol, forfait 400 € ; carrelage, 20 m² à 60 € le m².",
+      "Devis signé aussi : plinthes, 18 mètres à 12 € le mètre.",
+      "Noté sur place et accepté : un seuil de porte, 90 €. Prix hors taxes."
+    ],
+    "traitement": [
+      "Chaque ligne du devis signé est reprise avec sa quantité et son prix.",
+      "Le supplément accepté est ajouté et signalé à part."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : facture préparée à partir d'un devis signé",
+      "colonnes": ["Ligne", "Quantité", "Prix HT", "Total HT", "Origine"],
+      "lignes": [
+        ["Dépose de l'ancien sol", "1 forfait", "400 €", "400 €", "Devis signé"],
+        ["Carrelage", "20 m²", "60 €", "1 200 €", "Devis signé"],
+        ["Plinthes", "18 m", "12 €", "216 €", "Devis signé"],
+        ["Seuil de porte", "1", "90 €", "90 €", "Ajout à vérifier"]
+      ]
+    },
+    "lecture": "La facture préparée totalise 1 906 € hors taxes, dont 90 € de supplément ajouté au devis. Vous vérifiez que le seuil a bien été posé et accepté, puis vous envoyez."
+  },
+  "prerequis": [
+    "Des devis signés faciles à retrouver, avec leurs lignes et leurs prix.",
+    "Une personne désignée pour marquer chaque travail comme terminé.",
+    "Un endroit unique pour noter les suppléments décidés sur place.",
+    "Un outil de facturation capable de recevoir une facture préparée."
+  ],
+  "limites": [
+    "Si personne ne marque le travail comme terminé, aucune facture n'est préparée et l'oubli continue.",
+    "Un supplément accepté à l'oral et jamais noté n'apparaîtra pas sur la facture préparée.",
+    "Une quantité réellement posée différente du devis doit être signalée, sinon la facture reprend celle prévue."
+  ],
+  "questions_longues": [
+    {
+      "question": "Et les suppléments décidés sur place, sont-ils repris ?",
+      "reponse": "Oui, les suppléments sont repris quand ils ont été notés avec le travail. La facture préparée les affiche à part, pour que vous les repériez d'un coup d'œil. Vous confirmez qu'ils ont été faits et acceptés, ou vous retirez la ligne avant d'envoyer le document."
+    },
+    {
+      "question": "La facture peut-elle partir sans que je la relise ?",
+      "reponse": "Oui, la facture peut partir sans relecture, mais seulement pour les cas simples et selon une règle que vous fixez vous-même. Par exemple, un travail identique au devis, sans supplément ni remarque. Tout le reste attend une relecture. Vous pouvez aussi garder l'envoi à la main pour chaque facture."
+    },
+    {
+      "question": "Dois-je changer mon logiciel de facturation ?",
+      "reponse": "Non, vous ne changez pas forcément de logiciel de facturation : on part de l'outil que vous utilisez déjà. La liaison entre le devis, le suivi du travail et la facturation est vérifiée avant de commencer. Si elle n'est pas possible, les solutions simples vous sont présentées et vous choisissez."
+    },
+    {
+      "question": "Comment facturer un chantier terminé seulement en partie ?",
+      "reponse": "Pour un chantier terminé en partie, décidez d'abord ce que vous voulez facturer, d'après ce qui a été convenu au devis. La personne qui suit le chantier note les lignes faites, et la facture préparée ne reprend que celles-ci. Les lignes restantes attendent la fin."
+    },
+    {
+      "question": "Qui doit signaler que le travail est fini ?",
+      "reponse": "La personne qui constate la fin du travail, souvent celle qui est sur place, doit le signaler. Un geste court suffit : marquer le travail terminé et noter les écarts avec le devis. Désignez aussi quelqu'un qui la remplace, pour les jours d'absence."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié n'explique ce problème.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre lignes fictives d'une facture de sol ; le seuil de porte ajouté est mis en évidence.",
+    "legende": "Données fictives : le supplément reste à vérifier.",
+    "lignes": [
+      ["Dépose", "400 €"],
+      ["Carrelage", "1 200 €"],
+      ["Plinthes", "216 €"],
+      ["Seuil de porte", "90 €"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La facture est préparée dès que le travail est terminé",
+    "resume_court": "Dès qu'un travail est marqué terminé, la facture est préparée depuis le devis signé, puis vous la relisez et l'envoyez.",
+    "ce_que_ca_change": "Chaque travail terminé donne une facture à relire tout de suite. Vous n'avez plus à vous en souvenir la semaine suivante, entre deux urgences.",
+    "situation_depart": "Un chantier se termine un vendredi et la facture est promise pour la semaine suivante. Les urgences passent devant, elle est oubliée, et le règlement ne peut pas arriver tant qu'elle n'est pas partie.",
+    "moyen": "Dès que la prestation est marquée comme terminée, la facture est préparée à partir du devis signé et des suppléments notés, puis présentée à la personne qui l'envoie.",
+    "etapes": [
+      "Vous dites qui marque un travail terminé",
+      "Le devis, le suivi et la facturation sont reliés",
+      "L'équipe signale la fin et les suppléments",
+      "Le responsable relit et envoie"
+    ],
+    "validation_humaine": "Le responsable relit et envoie, ou fixe une règle d'envoi direct pour les cas simples.",
+    "formation_associee": "Votre équipe apprend à signaler un travail fini et à contrôler la facture."
+  }
+}

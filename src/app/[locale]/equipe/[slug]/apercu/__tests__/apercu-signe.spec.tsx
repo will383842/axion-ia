@@ -11,6 +11,9 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
+  redirect: (cible: string) => {
+    throw new Error(`NEXT_REDIRECT ${cible}`);
+  },
 }));
 vi.mock("@/server/equipe/textes/lecture", () => ({ lireTextesEnVigueur: vi.fn(async () => ({})) }));
 vi.mock("@/lib/seo", () => ({ buildProductMetadata: vi.fn(async () => ({ description: "d" })) }));
@@ -41,6 +44,9 @@ beforeEach(() => {
   trouver.mockResolvedValue({ id: "m1", slug: "julie", categoryAnswers: {} });
 });
 
+// Change le dernier chiffre hexadécimal de la signature : toujours différent de l original (jamais valide par hasard).
+const falsifier = (t: string) => `${t.slice(0, -1)}${t.endsWith("0") ? "1" : "0"}`;
+
 describe("aperçu signé /fr/equipe/<slug>?apercu=", () => {
   it("jeton valide : page rendue pour une fiche non publiée (a_valider), noindex", async () => {
     const t = creerJetonApercu("m1")!;
@@ -53,17 +59,21 @@ describe("aperçu signé /fr/equipe/<slug>?apercu=", () => {
   });
   it.each([
     ["absent", () => undefined],
-    ["falsifié", () => `${creerJetonApercu("m1")!.slice(0, -2)}00`],
+    ["falsifié", () => falsifier(creerJetonApercu("m1")!)],
     ["d'une autre fiche", () => creerJetonApercu("autre")!],
     ["expiré", () => creerJetonApercu("m1", Date.now() - DUREE_JETON_APERCU_MS - 5000)!],
-  ])("jeton %s : 404 et métadonnées noindex", async (_n, fabriquer) => {
+  ])("jeton %s : renvoi 307 vers la fiche et métadonnées noindex", async (_n, fabriquer) => {
     const t = fabriquer();
-    await expect(Page({ params, searchParams: q(t) })).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(Page({ params, searchParams: q(t) })).rejects.toThrow(
+      "NEXT_REDIRECT /fr/equipe/julie",
+    );
     expect((await generateMetadata({ params, searchParams: q(t) })).robots).toEqual(NOINDEX);
   });
-  it("sans secret : 404 même avec un jeton", async () => {
+  it("sans secret : renvoi vers la fiche même avec un jeton", async () => {
     const t = creerJetonApercu("m1")!;
     vi.stubEnv("AUTH_SECRET", "");
-    await expect(Page({ params, searchParams: q(t) })).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(Page({ params, searchParams: q(t) })).rejects.toThrow(
+      "NEXT_REDIRECT /fr/equipe/julie",
+    );
   });
 });

@@ -3,6 +3,7 @@
  */
 
 import { redirect } from "next/navigation";
+import { pageNouvelle } from "@/lib/refonte/choix";
 import { RessourcesLoginForm } from "@/components/espace-ressources/RessourcesLoginForm";
 import { getRecipientSession } from "@/server/ressources/guard";
 import { RESSOURCES_BASE_PATH } from "@/server/ressources/routes";
@@ -16,6 +17,12 @@ export default async function ConnexionPage({
   if (session) redirect(RESSOURCES_BASE_PATH);
 
   const { erreur } = await searchParams;
+
+  // Refonte 2027 : habillage de la maquette « connexion » (éteint = page actuelle, inchangée).
+  if (await pageNouvelle("espace-ressources", "fr")) {
+    const { Connexion2027 } = await import("./_v2027/Connexion");
+    return <Connexion2027 lienInvalide={erreur === "lien_invalide"} />;
+  }
 
   return (
     <div className="mx-auto max-w-md py-6">

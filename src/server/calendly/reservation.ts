@@ -215,9 +215,9 @@ export interface DemandeReservation {
   /** Invités supplémentaires — Calendly en accepte dix au plus. */
   readonly invites?: readonly string[];
   /**
-   * Champs facultatifs du contrat du formulaire (16/12/2026). VALIDÉS et portés par la demande, mais
-   * PAS ENCORE écrits : aucune colonne ne les accueille (migration à décider, voir la PR). Ils ne
-   * partent pas chez Calendly : l'event-type n'a pas de question correspondante.
+   * Champs du contrat du formulaire (16/12/2026). VALIDÉS, portés par la demande et ÉCRITS après la
+   * réservation (`demande-ecriture.ts`, table `rendez_vous_demandes`, chiffrés). Ils ne partent pas
+   * chez Calendly : l'event-type n'a pas de question correspondante.
    */
   readonly entreprise?: string;
   readonly unMot?: string;

@@ -84,7 +84,7 @@ describe("Console › Collaborateurs : état des fonctions", () => {
       "État des fonctions des pages des collaborateurs",
     );
     expect(encadre!.textContent).toContain(
-      "Ces fonctions s'allument et s'éteignent sur votre demande à Claude. Rien ne se change depuis cet écran.",
+      "Cet état est en lecture seule : rien ne se change depuis ici.",
     );
   });
 

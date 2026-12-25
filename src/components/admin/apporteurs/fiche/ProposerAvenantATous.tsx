@@ -7,12 +7,23 @@
 
 import { useState, useTransition } from "react";
 
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 import {
   apercuTousEligiblesAction,
   proposerAvenantATousAction,
 } from "@/features/apporteurs-reseau/avenant/console-actions";
 
-export function ProposerAvenantATous() {
+/**
+ * `numero` (contrat 2.11 allumé, passé par la page serveur) : UN avenant, n° 1 (2.8), n° 2 (2.11) ou n° 3 (2.12) ; la page en
+ * rend un bloc par avenant, jamais un envoi mêlant les deux. Absent : le bloc d'avant, inchangé.
+ */
+export function ProposerAvenantATous({ numero }: { numero?: 1 | 2 | 3 } = {}) {
+  const nom =
+    numero === 3
+      ? "l'avenant n° 3 (version 2.12)"
+      : numero === 2
+        ? "l'avenant n° 2 (version 2.11)"
+        : "l'avenant n° 1 (version 2.8)";
   const [eligibles, setEligibles] = useState<Array<{
     id: string;
     nom: string;
@@ -25,7 +36,10 @@ export function ProposerAvenantATous() {
 
   const apercu = () =>
     demarrer(async () => {
-      const r = await apercuTousEligiblesAction();
+      setRetour(null);
+      const r = await appelSur(() =>
+        numero ? apercuTousEligiblesAction(numero) : apercuTousEligiblesAction(),
+      );
       if (r.ok) setEligibles(r.eligibles);
       else setRetour({ ok: false, message: r.message });
     });
@@ -53,7 +67,7 @@ export function ProposerAvenantATous() {
             disabled={enCours}
             onClick={apercu}
           >
-            Aperçu des éligibles à l&apos;avenant 2.8
+            {numero ? `Aperçu des éligibles à ${nom}` : "Aperçu des éligibles à l'avenant 2.8"}
           </button>
         </div>
       ) : eligibles.length === 0 ? (
@@ -77,7 +91,9 @@ export function ProposerAvenantATous() {
             onSubmit={(ev) => {
               ev.preventDefault();
               demarrer(async () => {
-                const r = await proposerAvenantATousAction();
+                const r = await appelSur(() =>
+                  numero ? proposerAvenantATousAction(numero) : proposerAvenantATousAction(),
+                );
                 setRetour(
                   r.ok ? { ok: true, message: r.message } : { ok: false, message: r.message },
                 );
@@ -106,7 +122,7 @@ export function ProposerAvenantATous() {
                 className="admin-button-danger"
                 disabled={enCours || !confirmeListe || !confirmeEnvoi}
               >
-                Proposer l&apos;avenant à tous
+                {numero ? `Proposer ${nom} à tous` : "Proposer l'avenant à tous"}
               </button>
             </div>
           </form>

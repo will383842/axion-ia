@@ -1,6 +1,6 @@
 # Notice d'information « demandes et garde » : BROUILLON (C8)
 
-> **Brouillon, non branché.** Ce texte n'est lu par aucune page, aucun e-mail et aucun fichier de `src/content/legal.ts`. Il attend la validation de Will, de l'avocat et de la DPO. À publier avant d'allumer `equipe.garde_temoin_client`. Ne pas le brancher sans cette validation.
+> **Brouillon, non branché.** Ce texte n'est lu par aucune page, aucun e-mail et aucun fichier de `src/content/legal.ts`. Il attend la validation de Will, de l'avocat et de la DPO. À publier avant d'allumer `equipe.garde_temoin_client`. ⚠️ Remplacé le 2026-12-17 par la notice finale du verdict C (`axion-plans-prive`, `contrat-apporteurs/notice-rgpd-personnes-presentees-et-demandes-2026-12-17.md`) : le paragraphe « Après l'appel du collaborateur » (e-mail « Rien reçu ? ») n'a plus d'objet, l'e-mail étant retiré. Ne pas le brancher sans cette validation.
 
 ## Rubrique client : à ajouter après « …vous rappelle. »
 

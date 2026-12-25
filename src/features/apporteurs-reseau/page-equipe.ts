@@ -31,7 +31,9 @@ import {
   controlerGroupesV2,
   schemaReponse,
 } from "@/lib/equipe/donnees";
+import { aEteEnLigne, noterRedirection } from "@/lib/equipe/redirections";
 import { racineSlugPage, textesLibresContiennentFamille } from "@/lib/equipe/regles";
+import { prenomAvecMajuscule } from "./page-provisoire-regles";
 import {
   Abandon,
   PHOTO_QUESTIONNAIRE_MAX_OCTETS,
@@ -122,7 +124,14 @@ const SELECTION_EXISTANT = {
   publishedAt: true,
   /** Page provisoire en ligne : l'adresse est figée (D4), « Ma page » ne la recalcule plus. */
   provisoireEnLigneAt: true,
+  /** Trace d'une page provisoire déjà mise en ligne, gardée après son retrait. */
+  provisoireGabarit: true,
   afficherVille: true,
+  citySlug: true,
+  departmentCode: true,
+  locationLabel: true,
+  latitude: true,
+  longitude: true,
   erasureRequestedAt: true,
   withdrawnAt: true,
   photoConsentAt: true,
@@ -319,10 +328,25 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
         if (lien.count !== 1) throw new Abandon("indisponible");
       }
       if (!existant || !publiee) {
-        const { communeNom, departementAPreciser, ...lieu } = await resoudreLieu(t, v.commun.lieu);
+        const { communeNom, departementAPreciser, ...lieuSaisi } = await resoudreLieu(
+          t,
+          v.commun.lieu,
+        );
+        // E : commune ambiguë dans « Ma page » : tant que la fiche est une page générique en ligne, elle garde son
+        // ancien département (et son point) ; la saisie ambiguë n'efface rien (« département à préciser » reste signalé).
+        const gardeLeLieu = !!existant?.provisoireEnLigneAt && departementAPreciser === true;
+        const lieu = gardeLeLieu
+          ? {
+              citySlug: existant!.citySlug,
+              departmentCode: existant!.departmentCode,
+              locationLabel: existant!.locationLabel,
+              latitude: existant!.latitude,
+              longitude: existant!.longitude,
+            }
+          : lieuSaisi;
         const donnees = {
           status: statutApresEnvoi,
-          firstName: prenom.prenom,
+          firstName: prenomAvecMajuscule(prenom.prenom),
           jobTitle: v.commun.intitule,
           bioMd: v.commun.presentation,
           languages: v.commun.langues,
@@ -380,7 +404,12 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
               existant.slug === racine ||
               (existant.slug.startsWith(`${racine}-`) &&
                 /^\d+$/.test(existant.slug.slice(racine.length + 1)));
-            if (!dejaBonne) Object.assign(donnees, { slug: await premierSlugLibre(t, racine) });
+            if (!dejaBonne) {
+              Object.assign(donnees, { slug: await premierSlugLibre(t, racine) });
+              // Page provisoire retirée puis redemandée sous une autre adresse : l'ancienne a été en ligne, elle garde
+              // son renvoi 307 (un retrait antérieur à l'empreinte n'en avait pas noté).
+              if (aEteEnLigne(existant)) await noterRedirection(t, existant.slug, "retrait");
+            }
           }
           // D4 : la page provisoire est déjà partagée, mais la ville a été retirée depuis : l'adresse est recalculée
           // sans la ville et l'ancienne redirige (308, `previousSlugs`). Une adresse sans ville n'est jamais touchée.

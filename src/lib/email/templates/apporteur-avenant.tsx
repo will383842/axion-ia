@@ -9,7 +9,14 @@
 // la règle du rendez-vous ni de la bascule des présentations (verrouillé par
 // `apporteur-avenant.spec.tsx`). Un champ inattendu de la charge n'est jamais rendu.
 //
-// `gabaritRepli` : tout émetteur de l'un de ces trois noms DOIT poser dans sa charge
+// Gabarit PROPRE `apporteur-avenant-appel-enregistre` : la notification de l'article 15.1 de l'avenant d'appel,
+// qui CONTIENT la copie de l'avenant accepté (`texteAvenant`). Sans copie lisible, le rendu ÉCHOUE (le job échoue,
+// aucun « envoyé » n'est journalisé, donc l'avenant ne prend pas effet) : un e-mail qui prétendrait joindre une
+// copie absente ne part pas. C'est le NOM du gabarit, écrit au journal par le worker au moment de l'envoi, qui
+// marque l'e-mail : un worker qui ne le connaît pas échoue au lieu d'envoyer un autre texte. Ce gabarit est donc
+// émis SANS `gabaritRepli` (aucun gabarit ancien ne contient la copie de l'avenant).
+//
+// `gabaritRepli` : tout émetteur de l'un des trois noms ci-dessous DOIT poser dans sa charge
 // `gabaritRepli: GABARIT_REPLI_AVENANT`, avec `lien` = le lien personnel de l'espace et
 // `origine: "console"` (le texte du repli ne dit alors rien de faux : « Voici le lien de votre
 // espace d'apporteur Axion-IA »). Un worker antérieur à ce lot reporte le job, puis rend ce repli.
@@ -32,6 +39,36 @@ interface Payload {
   lienAvenant?: string;
   /** Acceptation enregistrée : date d'effet, déjà en toutes lettres. */
   dateEffet?: string;
+  /**
+   * Version que l'avenant met en place (avenant n° 2 : « 2.11 »). Absente (charges d'avant) : « 2.8 », texte
+   * inchangé. Seule une version lisible est rendue.
+   */
+  versionCible?: string;
+  /** Gabarit `apporteur-avenant-appel-enregistre` seulement : le texte REMPLI de l'avenant accepté (copie). */
+  texteAvenant?: string;
+}
+
+/** La version proposée : celle de la charge si elle est lisible, sinon « 2.8 » (comme avant). */
+function cibleDe(p: Partial<Payload>): string {
+  return versionSure(p.versionCible) || "2.8";
+}
+
+/** Taille maximale de la copie rendue (caractères) ; au-delà, le rendu échoue. */
+export const TAILLE_MAX_COPIE_AVENANT_APPEL = 80_000;
+
+/** La copie de l'avenant, en paragraphes ; LÈVE si elle est absente, vide, trop longue ou d'un autre texte. */
+export function copieAvenantAppel(v: unknown): string[] {
+  if (typeof v !== "string" || v.length > TAILLE_MAX_COPIE_AVENANT_APPEL) {
+    throw new Error("copie de l'avenant d'appel illisible");
+  }
+  const t = v.replace(/\r\n?/g, "\n");
+  if (!t.includes("Version du texte : `option-appel-v1`") || t.includes("{{")) {
+    throw new Error("copie de l'avenant d'appel illisible");
+  }
+  return t
+    .split(/\n\s*\n/)
+    .map((x) => x.trim())
+    .filter((x) => x !== "");
 }
 
 /** Chemin exact de la page de l'avenant : `/apporteur/dossier/<id>/<jeton>/avenant`. */
@@ -50,26 +87,40 @@ export const COPY_AVENANT = {
     pourMemoire: "Ceci est un simple rappel de notre message précédent.",
   },
   commun: {
-    miseAJour: (version: string) =>
+    miseAJour: (version: string, cible = "2.8") =>
       version
-        ? `Une mise à jour de votre contrat d'apporteur vous est proposée : vous avez signé la version ${version}, et nous vous proposons la version 2.8.`
-        : "Une mise à jour de votre contrat d'apporteur vous est proposée : nous vous proposons la version 2.8.",
+        ? `Une mise à jour de votre contrat d'apporteur vous est proposée : vous avez signé la version ${version}, et nous vous proposons la version ${cible}.`
+        : `Une mise à jour de votre contrat d'apporteur vous est proposée : nous vous proposons la version ${cible}.`,
     lien: "Vous la trouverez sur votre lien personnel, avec le texte complet.",
     rien: "Il n'y a rien d'autre à faire.",
     garder:
       "Vous pouvez aussi garder votre version actuelle : cela n'a aucune conséquence pour vous.",
     cta: "Voir la mise à jour",
   },
+  enregistreAppel: {
+    subject: "Acceptation de l'avenant enregistrée",
+    title: "Votre acceptation est enregistrée",
+    preview: "L'avenant « option d'appel » prend effet aujourd'hui. Sa copie est dans ce message.",
+    merci:
+      "Nous avons bien enregistré votre acceptation de l'avenant « Demandes reçues par votre page : option d'appel ».",
+    effet:
+      "Il prend effet aujourd'hui, avec ce message. Il s'applique aux demandes reçues après ce message.",
+    copie: "Voici la copie de l'avenant que vous avez accepté :",
+  },
   enregistre: {
     subject: "Votre acceptation est enregistrée",
     title: "Votre acceptation est enregistrée",
     preview: "La version 2.8 de votre contrat s'applique à partir de la date indiquée.",
+    previewVersion: (cible: string) =>
+      `La version ${cible} de votre contrat s'applique à partir de la date indiquée.`,
     merci: "Nous avons bien enregistré votre acceptation de la mise à jour de votre contrat.",
-    effet: (date: string) =>
+    effet: (date: string, cible = "2.8") =>
       date
-        ? `La version 2.8 s'applique à partir du ${date}.`
-        : "La version 2.8 s'applique à partir de la date d'effet indiquée dans l'avenant.",
+        ? `La version ${cible} s'applique à partir du ${date}.`
+        : `La version ${cible} s'applique à partir de la date d'effet indiquée dans l'avenant.`,
     documents: "Vous trouvez ci-joint l'avenant, le contrat 2.8 et la preuve de votre acceptation.",
+    documentsVersion: (cible: string) =>
+      `Vous trouvez ci-joint l'avenant, le contrat ${cible} et la preuve de votre acceptation.`,
     retrouver: "Vous les retrouvez aussi à tout moment dans « Mes documents », sur votre espace.",
   },
 } as const;
@@ -77,6 +128,8 @@ export const COPY_AVENANT = {
 export const apporteurAvenantProposeSubject = (): string => COPY_AVENANT.propose.subject;
 export const apporteurAvenantRelanceSubject = (): string => COPY_AVENANT.relance.subject;
 export const apporteurAvenantEnregistreSubject = (): string => COPY_AVENANT.enregistre.subject;
+export const apporteurAvenantAppelEnregistreSubject = (): string =>
+  COPY_AVENANT.enregistreAppel.subject;
 
 const texte = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 
@@ -130,7 +183,7 @@ function Proposition({
     >
       <Text style={emailStyles.paragraphStyle}>
         {salutation({ prenom }, locale)}{" "}
-        {COPY_AVENANT.commun.miseAJour(versionSure(p.versionSignee))}
+        {COPY_AVENANT.commun.miseAJour(versionSure(p.versionSignee), cibleDe(p))}
       </Text>
       {relance ? (
         <Text style={emailStyles.paragraphStyle}>{COPY_AVENANT.relance.pourMemoire}</Text>
@@ -150,10 +203,12 @@ export const ApporteurAvenantProposeEmail = (props: Props) => (
 );
 export const ApporteurAvenantRelanceEmail = (props: Props) => <Proposition {...props} relance />;
 
-export function ApporteurAvenantEnregistreEmail({ locale, payload }: Props) {
+export function ApporteurAvenantAppelEnregistreEmail({ locale, payload }: Props) {
   const p = payload as Partial<Payload>;
   const prenom = texte(p.prenom);
-  const c = COPY_AVENANT.enregistre;
+  const c = COPY_AVENANT.enregistreAppel;
+  // Lève sans copie lisible : l'e-mail ne part pas, l'avenant ne prend pas effet.
+  const paragraphes = copieAvenantAppel(p.texteAvenant);
   return (
     <EmailLayout
       famille="B"
@@ -166,9 +221,37 @@ export function ApporteurAvenantEnregistreEmail({ locale, payload }: Props) {
       <Text style={emailStyles.paragraphStyle}>
         {salutation({ prenom }, locale)} {c.merci}
       </Text>
-      <Text style={emailStyles.paragraphStyle}>{c.effet(texte(p.dateEffet))}</Text>
+      <Text style={emailStyles.paragraphStyle}>{c.effet}</Text>
+      <Text style={emailStyles.paragraphStyle}>{c.copie}</Text>
+      {paragraphes.map((x, i) => (
+        <Text key={i} style={{ ...emailStyles.paragraphStyle, whiteSpace: "pre-line" }}>
+          {x}
+        </Text>
+      ))}
+    </EmailLayout>
+  );
+}
+
+export function ApporteurAvenantEnregistreEmail({ locale, payload }: Props) {
+  const p = payload as Partial<Payload>;
+  const prenom = texte(p.prenom);
+  const c = COPY_AVENANT.enregistre;
+  const cible = cibleDe(p);
+  return (
+    <EmailLayout
+      famille="B"
+      preview={cible === "2.8" ? c.preview : c.previewVersion(cible)}
+      title={c.title}
+      locale={locale === "fr" ? "fr" : "en"}
+      sansReseauxSociaux
+      signature="fondateur-court"
+    >
       <Text style={emailStyles.paragraphStyle}>
-        {c.documents} {c.retrouver}
+        {salutation({ prenom }, locale)} {c.merci}
+      </Text>
+      <Text style={emailStyles.paragraphStyle}>{c.effet(texte(p.dateEffet), cible)}</Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {cible === "2.8" ? c.documents : c.documentsVersion(cible)} {c.retrouver}
       </Text>
     </EmailLayout>
   );

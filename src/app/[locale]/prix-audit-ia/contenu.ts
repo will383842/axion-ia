@@ -10,7 +10,7 @@
 
 import { MICRO_TEXTE_RDV, PREMIER_CONTACT } from "@/content/offre";
 import { DATE_MISE_A_JOUR_PRIX_AUDIT_IA } from "@/content/prix-audit-ia-date";
-import { DELAI_RAPPORT_JOURS_OUVRES, RAPPORT_COMPLET } from "@/content/journee-ia-commun";
+import { RAPPORT_COMPLET } from "@/content/journee-ia-commun";
 import { PHRASE_AUDIT_APPROFONDI, reponseReference } from "@/content/questions-reference";
 
 export const PATH = "/prix-audit-ia";
@@ -20,7 +20,7 @@ export { DATE_MISE_A_JOUR_PRIX_AUDIT_IA };
 export const TITRE = "Combien coûte un audit IA pour une entreprise ? · Axion-IA.com";
 
 /** Réponse directe en trois phrases : première ligne de la page, de la meta description et de l'extrait. */
-export const REPONSE_DIRECTE = `L’audit IA d’Axion-IA.com est compris dans la Journée IA, au prix unique de {{PRIX}}. L’audit du matin convient aux entreprises, associations et collectivités ; seule la formation de l’après-midi est limitée à 15 personnes. La journée comprend l’audit le matin, la formation l’après-midi, puis le rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`;
+export const REPONSE_DIRECTE = `L’audit IA d’Axion-IA.com est compris dans la Journée IA, au prix unique de {{PRIX}}. L’audit du matin convient aux entreprises, associations et collectivités ; seule la formation de l’après-midi est limitée à 15 personnes. La journée comprend l’audit le matin, la formation l’après-midi, puis le rapport complet.`;
 
 export const DESCRIPTION_META =
   "Un audit IA pour une entreprise : {{PRIX}}, prix unique, compris dans la Journée IA (audit le matin, formation de l’après-midi jusqu’à 15 personnes). Formation et automatisation : sur devis écrit.";

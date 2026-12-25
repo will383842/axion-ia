@@ -2,7 +2,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test, expect, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, liensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+  pageAllumee,
+  robotsAttendu,
+  exigerForme,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -59,23 +68,37 @@ const TAILLES = [
 
 for (const p of PAGES) {
   test.describe(`${p.cle} v2027, aperçu éteint`, () => {
-    test("le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte", async ({
-      page,
-    }) => {
-      const r = await page.goto(p.chemin);
-      expect(r?.ok()).toBe(true);
-      const html = await page.content();
-      expect(html).not.toContain('data-refonte="2027"');
-      expect(html).not.toContain(FEUILLE);
-      expect(html).not.toContain("/refonte/socle-2027.css");
-    });
+    test(
+      pageAllumee(p.cle)
+        ? "le public reçoit la nouvelle page : marqueur, feuille, index,follow"
+        : "le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte",
+      async ({ page }) => {
+        const r = await page.goto(p.chemin);
+        expect(r?.ok()).toBe(true);
+        const html = await page.content();
+        if (pageAllumee(p.cle)) {
+          expect(html).toContain(`data-page="${p.cle}"`);
+          expect(html).toContain(FEUILLE);
+          await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+            "content",
+            robotsAttendu(p.cle),
+          );
+        } else {
+          expect(html).not.toContain('data-refonte="2027"');
+          expect(html).not.toContain(FEUILLE);
+          // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+          expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+          expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
+        }
+      },
+    );
   });
 
   test.describe(`${p.cle} v2027, aperçu allumé`, () => {
     test.skip(({ browserName }) => browserName !== "chromium", "cookie d'aperçu Secure : chromium");
 
     for (const t of TAILLES) {
-      test(`${t.nom} : H1, noindex, 0 erreur console, axe, pas de débordement, texte ≥ 16 px, liens en 200`, async ({
+      test(`${t.nom} : H1, robots, 0 erreur console, axe, pas de débordement, texte ≥ 16 px, liens en 200`, async ({
         page,
       }) => {
         const erreurs: string[] = [];
@@ -94,52 +117,24 @@ for (const p of PAGES) {
         await expect(page.locator(`[data-refonte="2027"][data-page="${p.cle}"]`)).toHaveCount(1);
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toHaveText(p.h1);
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          robotsAttendu(p.cle),
+        );
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
           "href",
           new RegExp(`${p.chemin}$`),
         );
 
-        const deborde = await page.evaluate(
-          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-        );
-        expect(deborde).toBe(false);
+        await exigerForme(page);
 
-        const petits = await page.evaluate(() => {
-          const trop: string[] = [];
-          for (const el of document.querySelectorAll<HTMLElement>(
-            ".p27 :is(p,li,a,span,b,summary,small,label,button,dt,dd,figcaption,blockquote)",
-          )) {
-            if (!el.childNodes.length || !el.offsetParent) continue;
-            const aTexte = [...el.childNodes].some(
-              (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
-            );
-            if (!aTexte) continue;
-            const px = parseFloat(getComputedStyle(el).fontSize);
-            if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
-          }
-          return trop.slice(0, 5);
-        });
-        expect(petits).toEqual([]);
-
-        const feuille = await page.evaluate(
-          (f) =>
-            [...document.styleSheets].some(
-              (s) => (s.href ?? "").includes(f) && s.cssRules.length > 0,
-            ),
-          FEUILLE,
-        );
+        const feuille = await feuilleAppliquee(page, FEUILLE);
         expect(feuille).toBe(true);
 
         await axeSansErreur(page);
 
         if (t.nom === "390") {
-          const reponses = await Promise.all(
-            (await liensDuMain(page)).map(
-              async (h) => [h, (await page.request.get(h, { maxRedirects: 5 })).status()] as const,
-            ),
-          );
-          for (const [h, statut] of reponses) expect(statut, h).toBeLessThan(400);
+          await verifierLiensDuMain(page);
         }
         expect(erreurs).toEqual([]);
       });

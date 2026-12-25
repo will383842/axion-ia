@@ -36,9 +36,12 @@ import { preparerCarte } from "@/components/equipe/carte-donnees";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import type { Categorie } from "@/lib/equipe/types";
 import { construireHubEquipe } from "@/lib/equipe/hub";
+import { dateMajHub } from "@/lib/equipe/date-maj-hub";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { generiquesIndexables, listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
 import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import {
   HUB_APPORTEURS_LIEN,
   HUB_STATUT_LIGNE,
@@ -62,6 +65,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale) || locale !== "fr") return {};
+  // Refonte 2027 : métadonnées de la nouvelle version si la clé vaut « nouvelle » ou en aperçu admin (noindex).
+  if (await pageNouvelle("equipe-hub", locale)) {
+    const { metaEquipe2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("equipe-hub", await metaEquipe2027());
+  }
   return buildProductMetadata({
     locale,
     path: "/equipe",
@@ -78,7 +86,7 @@ export default async function HubEquipePage({ params }: Props) {
   setRequestLocale(locale as Locale);
 
   // Lectures stub-aware : sur la base stub, `[]` sans appeler Prisma (Williams reste présent).
-  const [membres, laCarte, miniFiches, hubsType] = await Promise.all([
+  const [membres, laCarte, miniFiches, hubsType, provisoires] = await Promise.all([
     listPublishedMembers(),
     // G7 : la carte vient de la source unique (cache `carte-collaborateurs`, expiré à chaque publication).
     lireCarteCollaborateurs(),
@@ -86,20 +94,30 @@ export default async function HubEquipePage({ params }: Props) {
     interrupteurEquipeActif(CLES_EQUIPE.miniFicheCarte),
     // F2 : hubs par type INDEXABLES (N ≥ 2) ; interrupteur `equipe.hubs_par_type` éteint → `[]`, page inchangée.
     lireHubsIndexables(),
+    // Pages génériques (sous `equipe.page_provisoire`) : dans la liste « Les collaborateurs », sans toucher à la carte.
+    listFichesProvisoires().catch(() => []),
   ]);
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   // Section → hub de son type, seulement quand le type de la base correspond exactement à la catégorie.
   const hubDeSection = (id: string): string | null =>
     hubsType.find((h) => h.type.slug.replaceAll("_", "-") === id)?.hubSlug ?? null;
-  const hub = construireHubEquipe(membres, []);
+  // L'interrupteur « Pages génériques dans Google » ne touche que l'ItemList JSON-LD, jamais la liste visible.
+  const genIndexables = await generiquesIndexables();
+  const hub = construireHubEquipe(membres, [], logoPhoto, undefined, provisoires, genIndexables);
   const { sections, indexables } = hub;
+  // Une seule date, visible ET JSON-LD : la plus récente des fiches listées (repli fixe si aucune).
+  // Jamais avant HUB_DATE_MAJ (dernière retouche des textes du hub) : les dates AAAA-MM-JJ se trient en texte.
+  const dateMaj = [
+    dateMajHub(
+      membres.filter((m) => sections.some((s) => s.fiches.some((f) => f.slug === m.slug))),
+      HUB_DATE_MAJ,
+    ),
+    HUB_DATE_MAJ,
+  ].sort()[1]!;
   const fichesCarte = laCarte.fiches;
   // Le titre de la carte n'est rendu que si au moins un point est réellement placé.
   const carte = preparerCarte(fichesCarte, [], { avecDirigeant: false });
   const pointsCarte = carte.total;
-  const nbVilles = carte.regions.reduce((n, r) => n + r.villes.length, 0);
-  // Williams est présenté dans « Qui dirige » : il ne compte pas parmi les collaborateurs de la grille.
-  const fichesCompteur = sections.flatMap((s) => s.fiches).filter((f) => !f.estDirigeantPrincipal);
-  const nbCollaborateurs = fichesCompteur.length;
   const groupes: GroupePersonnes[] = sections.map(({ categorie, fiches: groupe }) => {
     const hubSection = hubDeSection(categorie.id);
     return {
@@ -109,9 +127,43 @@ export default async function HubEquipePage({ params }: Props) {
     };
   });
 
+  // Refonte 2027 : nouveau corps (serveur seulement) derrière la clé « equipe-hub », mêmes lectures que l'ancien.
+  // L'ancien code suit, inchangé. Clé « ancienne » et hors aperçu admin = page actuelle.
+  if (await pageNouvelle("equipe-hub", locale)) {
+    const { CorpsEquipe2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsEquipe2027
+        donnees={{
+          // Le dirigeant a son bloc « Qui dirige » : il n'est pas répété dans la grille.
+          groupes: groupes
+            .map((g) => ({
+              id: g.categorie.id,
+              libellePluriel: g.categorie.libellePluriel,
+              fiches: g.fiches.filter((f) => !f.estDirigeantPrincipal),
+            }))
+            .filter((g) => g.fiches.length > 0),
+          carte:
+            pointsCarte > 0 ? (
+              <CarteHub
+                fiches={fichesCarte}
+                miniFiches={miniFiches}
+                hrefFiche={(slug) => `/${locale}/equipe/${slug}`}
+                taille="grande"
+                avecListe
+                // Le hub émet déjà son ItemList (indexables seulement) : jamais deux sur la même page.
+                jsonLd={false}
+              />
+            ) : null,
+          indexables,
+          dateMaj,
+        }}
+      />
+    );
+  }
+
   return (
     <HubShell>
-      <JsonLdGraph schemas={buildEquipeHubJsonLd(indexables)} />
+      <JsonLdGraph schemas={buildEquipeHubJsonLd(indexables, dateMaj)} />
       <HeroHub
         ariane={
           // Le BreadcrumbList est déjà dans le `@graph` unique ci-dessus.
@@ -120,10 +172,7 @@ export default async function HubEquipePage({ params }: Props) {
         titre={HUB_TITRE}
         motAccent="équipe"
         reponse={HUB_REPONSE}
-        majIso={HUB_DATE_MAJ}
-        nbCollaborateurs={nbCollaborateurs}
-        accordsCollaborateurs={fichesCompteur.map((f) => f.accord)}
-        nbVilles={nbVilles}
+        majIso={dateMaj}
         carteDispo={pointsCarte > 0}
         appelHref="/appel"
         appelPlausible="plausible-event-name=Appel+clic plausible-event-depuis=equipe-hub"
@@ -155,7 +204,7 @@ export default async function HubEquipePage({ params }: Props) {
         lienJoindre={{ href: "/devenir-commercial-ia", libelle: HUB_APPORTEURS_LIEN }}
       />
 
-      <SectionDirection />
+      <SectionDirection avecSiege />
 
       <SectionPrestations />
 

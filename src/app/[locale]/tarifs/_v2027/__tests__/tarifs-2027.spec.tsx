@@ -31,6 +31,7 @@ const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
 const rendu = () => renderToStaticMarkup(<CorpsTarifs2027 />);
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -38,6 +39,24 @@ const texteDe = (html: string) =>
     .replace(/[\u00a0\u202f]/g, " ");
 /** Le prix écrit EST lu dans pricing.ts : l'interdit « 1 490 en dur » ne vise que les sources. */
 const sansPrixEnDur = (liste: string[]) => liste.filter((n) => !n.includes("1 490"));
+
+describe("Bras droit IA sur Tarifs", () => {
+  it("bloc dans la première moitié, après les six cartes, texte de la source unique, sans fonction ni délai", () => {
+    const html = rendu();
+    const bloc = html.indexOf('id="bras-droit"');
+    expect(bloc).toBeGreaterThan(html.indexOf('id="hero-heading"'));
+    expect(bloc).toBeGreaterThan(html.indexOf('id="prestations"'));
+    expect(bloc).toBeLessThan(html.indexOf('id="devis-etapes"'));
+    const t = texteDe(html.slice(bloc, html.indexOf('id="devis-etapes"'))).replace(/\s+/g, " ");
+    expect(t).toContain("Le Bras droit IA, votre assistant intelligent");
+    expect(t).toContain("pour vous faire gagner des heures chaque semaine");
+    expect(t).toContain("Objectif : plus de productivité, plus de rentabilité");
+    expect(t).toContain("de nouveaux outils au fil du temps");
+    expect(t).not.toMatch(
+      /gratuit|payant|offert|garanti|qualiopi|certifi|devis|relance|compte rendu|\d+\s?(?:jours?|heures? de|semaines? de)/i,
+    );
+  });
+});
 
 describe("source du texte (sans commentaires)", () => {
   it("aucune valeur interdite dans les chaînes de contenu-2027.ts (une à une)", () => {
@@ -72,7 +91,7 @@ describe("rendu du corps", () => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]).replace(/\s+/g, " ");
     expect(h1).toContain("Tarifs IA entreprise");
-    expect(h1).toContain("toutes nos prestations");
+    expect(h1).toContain("des gains concrets");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="tarifs"');
     expect(html).not.toContain("<main");
@@ -101,9 +120,9 @@ describe("rendu du corps", () => {
 
   it("six cartes à égalité : même balisage, un seul prix affiché, cinq « Sur devis » (libellé du code)", () => {
     const html = rendu();
-    const cartes = html.match(/<li id="c-[^"]+" class="tar-carte">/g) ?? [];
+    const cartes = html.match(/<li id="c-[^"]+" class="p-c">/g) ?? [];
     expect(cartes).toHaveLength(6);
-    const prix = [...html.matchAll(/<span class="tar-px">([^<]*)<\/span>/g)].map((m) =>
+    const prix = [...html.matchAll(/<span class="px[^"]*">([^<]*)<\/span>/g)].map((m) =>
       (m[1] ?? "").replace(/[\u00a0\u202f]/g, " "),
     );
     expect(prix).toHaveLength(6);
@@ -112,7 +131,7 @@ describe("rendu du corps", () => {
       formatTierPrice(JOURNEE_IA_TIER, "fr").replace(/[\u00a0\u202f]/g, " "),
     ]);
     // Aucune carte n'est mise en avant : une seule classe de carte, aucune variante « vedette ».
-    expect(html).not.toMatch(/tar-carte--|tar-vedette|tar-phare/);
+    expect(html).not.toMatch(/p-c--|p-vedette|p-phare/);
   });
 
   it("la règle de remboursement et sa condition sont lues des sources, avec le renvoi aux CGV", () => {
@@ -138,7 +157,7 @@ describe("rendu du corps", () => {
   it("FAQ : huit questions visibles = huit dans le JSON-LD, mêmes textes", () => {
     const html = rendu();
     expect(contenu.FAQ).toHaveLength(8);
-    const visibles = [...html.matchAll(/<summary data-faq-q[^>]*>/g)];
+    const visibles = [...html.matchAll(/<span data-faq-q[^>]*>/g)];
     expect(visibles).toHaveLength(8);
     const blocs = [
       ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
@@ -193,12 +212,18 @@ describe("liens finaux", () => {
       "/fr/implementation",
       "/fr/sites-web-augmentes",
       "/fr/contact",
-      "/fr/conditions-generales",
+      "/fr/conditions-generales#article-47",
     ]) {
       expect(html, h).toContain(`href="${h}"`);
     }
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels).toEqual(["/fr/appel?depuis=tarifs-hero", "/fr/appel?depuis=tarifs-fin"]);
+    // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic ».
+    expect(appels).toEqual(["/fr/appel", "/fr/appel"]);
+    for (const depuis of ["tarifs-hero", "tarifs-fin"]) {
+      expect(html, depuis).toContain(
+        `plausible-event-name=Appel+clic plausible-event-depuis=${depuis}"`,
+      );
+    }
   });
 });
 
@@ -216,5 +241,35 @@ describe("interrupteur et poids", () => {
     for (const f of ["contenu-2027.ts", "Corps.tsx", "jsonld-2027.ts", "meta-2027.ts"]) {
       expect(lire(f), f).not.toMatch(/["']use client["']/);
     }
+  });
+});
+
+describe("fidélité à la maquette (décision de Will, 19/12/2026)", () => {
+  it("balisage de la maquette : héros, six tuiles, cartes, feuille d'étapes, FAQ à signature, appel final de nuit", () => {
+    const html = rendu();
+    for (const c of ["hero c-hero t-hero", "t-six", "p-l", "papier", "b12-g", "nuit fin-c t-fin"])
+      expect(html).toContain(c);
+    const t = texteDe(html).replace(/\s+/g, " ");
+    expect(t).toContain("Six prestations, dont la Journée IA à");
+    expect(t).toContain("Du premier échange à la mise en route");
+    expect(t).toContain("Vos questions sur les tarifs");
+    expect(t).toContain("Williams Jullin");
+    expect(t).toContain("fondateur d’Axion-IA.com. Mise à jour le");
+    expect(t).toContain("gratuit et sans engagement");
+  });
+
+  it("pas de second bandeau d'appel dans le corps, aucun JavaScript, aucune classe de l'ancien port", () => {
+    const html = rendu();
+    expect(html).not.toMatch(/tar-[a-z]/);
+    expect(html.match(/id="appel-final"/g)).toHaveLength(1);
+    expect(lire("Corps.tsx")).not.toMatch(/^["']use client/m);
+  });
+
+  it("la feuille masque le bandeau d'appel du pied sur cette page seulement", () => {
+    const css = readFileSync(
+      resolve(DOSSIER, "../../../../../public/refonte/pages/tarifs.css"),
+      "utf8",
+    );
+    expect(css).toContain('body:has(.p27[data-page="tarifs"]) .pd-appel');
   });
 });

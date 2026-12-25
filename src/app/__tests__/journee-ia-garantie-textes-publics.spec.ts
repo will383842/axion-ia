@@ -81,6 +81,9 @@ const FICHIERS_SOURCE = [
   "src/components/recrutement/landings/SectionsPrincipale.tsx",
 ];
 
+/** Retire les lignes `ville: "Q1234"` : des identifiants Wikidata, jamais affichés comme du texte. */
+const sansIdentifiants = (code: string) => code.replace(/^\s*"?[a-z-]+"?: "Q\d+",?\s*$/gm, "");
+
 const TEXTES: Record<string, string> = {
   GARANTIE,
   GARANTIE_PHRASE,
@@ -98,7 +101,9 @@ const TEXTES: Record<string, string> = {
   OFFRE: JSON.stringify(OFFRE_JOURNEE_IA),
   LLMS_TXT: corpsLlms,
   LLMS_FULL_TXT: corpsLlmsFull,
-  ...Object.fromEntries(FICHIERS_SOURCE.map((f) => [f, sansCommentaires(lire(f))])),
+  ...Object.fromEntries(
+    FICHIERS_SOURCE.map((f) => [f, sansIdentifiants(sansCommentaires(lire(f)))]),
+  ),
   "positionnement.ts (Journée IA)": lignesAvec(
     "src/server/content-gen/brand/positionnement.ts",
     /Journée IA|jours ouvrés/,
@@ -133,6 +138,11 @@ const INTERDITS: ReadonlyArray<RegExp> = [
 ];
 
 describe("Journée IA : aucun mot interdit dans les textes publics", () => {
+  it("seule la ligne d'identifiant est écartée, jamais une phrase", () => {
+    expect(sansIdentifiants('  grenoble: "Q1289",')).not.toMatch(/Grenoble/i);
+    expect(sansIdentifiants('  titre: "Depuis Grenoble",')).toMatch(/Grenoble/i);
+  });
+
   it("le périmètre n'est pas vide", () => {
     for (const [nom, t] of Object.entries(TEXTES)) expect(t.length, nom).toBeGreaterThan(20);
   });
@@ -166,21 +176,17 @@ describe("Journée IA : aucun mot interdit dans les textes publics", () => {
   }
 });
 
-describe("Journée IA : un seul délai de rapport", () => {
+describe("Journée IA : aucun délai de rapport en public (CGV seules)", () => {
   const DELAI = /(\d+)\s?(?:jours ouvrés|business days)/gi;
 
-  it("chaque délai écrit vaut DELAI_RAPPORT_JOURS_OUVRES", () => {
-    let vus = 0;
+  it("aucun texte public n'écrit de délai de rapport (décision du dirigeant, 20/12/2026)", () => {
+    expect(Object.keys(TEXTES).length).toBeGreaterThan(10);
     for (const [nom, t] of Object.entries(TEXTES)) {
-      for (const m of t.matchAll(DELAI)) {
-        vus += 1;
-        expect(Number(m[1]), nom).toBe(DELAI_RAPPORT_JOURS_OUVRES);
-      }
+      expect(t.match(DELAI) ?? [], nom).toEqual([]);
     }
-    expect(vus).toBeGreaterThan(10);
   });
 
-  it("le même nombre que l'art. 47 des CGV (lecture seule)", () => {
+  it("la constante interne est la valeur par défaut de l'art. 47.1 (c) des CGV (lecture seule)", () => {
     const corps = getLegal("conditions-generales")
       .fr.sections.map((s) => s.body)
       .join("\n");
@@ -189,7 +195,7 @@ describe("Journée IA : un seul délai de rapport", () => {
     expect(Number(m![1])).toBe(DELAI_RAPPORT_JOURS_OUVRES);
   });
 
-  it("OFFRE_JOURNEE_IA.deroule.rapportJoursOuvres est le même nombre", () => {
-    expect(OFFRE_JOURNEE_IA.deroule.rapportJoursOuvres).toBe(DELAI_RAPPORT_JOURS_OUVRES);
+  it("OFFRE_JOURNEE_IA.deroule n'expose pas de délai de rapport", () => {
+    expect(OFFRE_JOURNEE_IA.deroule).not.toHaveProperty("rapportJoursOuvres");
   });
 });

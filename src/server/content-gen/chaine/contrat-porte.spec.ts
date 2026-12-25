@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CRITERES_BLOQUANTS, estCodeRefus } from "./codes-refus";
+import { CLASSES_PAR_ID } from "../porte-qualite/registre";
 import {
   AVERTISSEMENTS,
   CLASSE_CRITERE,
+  CRITERES_FOND,
+  CRITERES_FORME,
   MAX_REECRITURES,
   PLAFOND_COUT_USD,
   SEUIL_BLOQUE,
@@ -60,8 +63,8 @@ describe("constantes du contrat", () => {
   it("reprend les valeurs de la conception", () => {
     expect(SEUIL_PUBLICATION_DEPART).toBe(85);
     expect(SEUIL_BLOQUE).toBe(70);
-    expect(MAX_REECRITURES).toBe(2);
-    expect(PLAFOND_COUT_USD).toBe(3);
+    expect(MAX_REECRITURES).toBe(1);
+    expect(PLAFOND_COUT_USD).toBe(1.5);
     expect(AVERTISSEMENTS).toHaveLength(10);
     expect(AVERTISSEMENTS[0]).toBe("W01");
     expect(AVERTISSEMENTS[9]).toBe("W10");
@@ -209,7 +212,7 @@ describe("actionApresVerdict", () => {
   });
 
   it("B17 avec un autre échec (note ≥ 70) → règle ordinaire : seul B17 est un report (§ 5 de la porte)", () => {
-    const s = sortie("a_corriger", [echec("B17"), echec("B08", { section: "intro" })]);
+    const s = sortie("a_corriger", [echec("B17"), echec("B08", { section: "intro" })], 65);
     expect(actionApresVerdict(s, debut).action).toBe("reecrire");
     expect(
       refusDepuisVerdict(s, { contenuId: "c1", reecrituresFaites: 0, coutUsd: 0 }).map(
@@ -230,7 +233,7 @@ describe("actionApresVerdict", () => {
   });
 
   it("porte pré-Q10 : B17 absent de la sortie n'est pas un report (sinon tout contenu attendrait)", () => {
-    const s = sortie("a_corriger", [echec("B08", { section: "intro" })], 80);
+    const s = sortie("a_corriger", [echec("B08", { section: "intro" })], 65);
     const sansB17 = { ...s, criteres: s.criteres.filter((c) => c.id !== "B17") };
     expect(actionApresVerdict(sansB17, debut).action).toBe("reecrire");
     expect(
@@ -257,7 +260,7 @@ describe("actionApresVerdict", () => {
       ["B11b", "structure_titres"],
       ["B11c", "reponse_directe_absente"],
     ] as const) {
-      const s = sortie("a_corriger", [sousCritere(id)], 80);
+      const s = sortie("a_corriger", [sousCritere(id)], 65);
       const action = actionApresVerdict(s, debut);
       expect(action).toEqual({
         action: "reecrire",
@@ -272,7 +275,7 @@ describe("actionApresVerdict", () => {
   it("B11 et un sous-critère en échec ensemble : chaque section et chaque cause est gardée", () => {
     const e = (id: string, section: string) =>
       ({ id, etat: "echec", preuve: "p", raison: "r", section }) as unknown as ResultatCritere;
-    const s = sortie("a_corriger", [e("B11", "corps"), e("B11c", "intro"), e("B11a", "plan")], 80);
+    const s = sortie("a_corriger", [e("B11", "corps"), e("B11c", "intro"), e("B11a", "plan")], 65);
     const action = actionApresVerdict(s, debut);
     expect(action).toEqual({
       action: "reecrire",
@@ -293,7 +296,7 @@ describe("actionApresVerdict", () => {
   it("doublons : B11a et B11b sur la même section, W03 répété → une seule correction, une seule ligne", () => {
     const e = (id: string, section: string) =>
       ({ id, etat: "echec", preuve: "p", raison: "r", section }) as unknown as ResultatCritere;
-    const s = sortie("a_corriger", [e("B11a", "plan"), e("B11b", "plan")], 80);
+    const s = sortie("a_corriger", [e("B11a", "plan"), e("B11b", "plan")], 65);
     expect(actionApresVerdict(s, debut)).toEqual({
       action: "reecrire",
       corrections: [{ critere: "B11", section: "plan", code: "structure_titres" }],
@@ -350,7 +353,7 @@ describe("actionApresVerdict", () => {
 
   it("a_corriger avec cause localisée → réécriture ciblée, corrections listées", () => {
     const r = actionApresVerdict(
-      sortie("a_corriger", [echec("B10", { section: "conclusion" })], 80),
+      sortie("a_corriger", [echec("B10", { section: "conclusion" })], 65),
       debut,
     );
     expect(r).toEqual({
@@ -368,7 +371,7 @@ describe("actionApresVerdict", () => {
   });
 
   it("2 réécritures déjà faites → abandon plafond_atteint", () => {
-    const r = actionApresVerdict(sortie("a_corriger", [echec("B08", { section: "x" })]), {
+    const r = actionApresVerdict(sortie("a_corriger", [echec("B01", { section: "x" })]), {
       reecrituresFaites: MAX_REECRITURES,
       coutUsd: 1,
     });
@@ -376,7 +379,7 @@ describe("actionApresVerdict", () => {
   });
 
   it("plafond de coût atteint → abandon plafond_atteint, mais pas en dessous", () => {
-    const s = sortie("a_corriger", [echec("B08", { section: "x" })]);
+    const s = sortie("a_corriger", [echec("B01", { section: "x" })]);
     expect(actionApresVerdict(s, { reecrituresFaites: 0, coutUsd: PLAFOND_COUT_USD })).toEqual({
       action: "abandonner",
       code: "plafond_atteint",
@@ -448,15 +451,16 @@ describe("actionApresVerdict", () => {
   });
 
   it("échec non évalué + échec réel : on traite l'échec réel", () => {
-    const s = sortie("bloque", [
-      { id: "B04", etat: "non_evalue", preuve: "", raison: "" },
-      echec("B10", { section: "fin" }),
-    ]);
+    const s = sortie(
+      "bloque",
+      [{ id: "B04", etat: "non_evalue", preuve: "", raison: "" }, echec("B10", { section: "fin" })],
+      65,
+    );
     expect(actionApresVerdict(s, debut).action).toBe("reecrire");
   });
 
   it("bloquant corrigeable sans section → abandon (cause non localisable)", () => {
-    expect(actionApresVerdict(sortie("a_corriger", [echec("B16")], 80), debut)).toEqual({
+    expect(actionApresVerdict(sortie("a_corriger", [echec("B16")], 65), debut)).toEqual({
       action: "abandonner",
       code: "generique",
     });
@@ -468,10 +472,34 @@ describe("actionApresVerdict", () => {
   });
 
   it("dérogeable seul → décision humaine (dérogation ou fusion), pas de réécriture", () => {
-    expect(actionApresVerdict(sortie("a_corriger", [echec("B05")], 88), debut)).toEqual({
+    expect(actionApresVerdict(sortie("a_corriger", [echec("B06")], 88), debut)).toEqual({
       action: "derogation_ou_fusion",
-      criteres: ["B05"],
+      criteres: ["B06"],
     });
+  });
+
+  it("C44 : seuls des critères de FORME en échec, note ≥ 70 → publier_apres_avertissements, jamais une réécriture", () => {
+    const s = sortie("a_corriger", [echec("B10", { section: "fin" }), echec("B05")], 78);
+    const a = actionApresVerdict(s, debut);
+    expect(a.action).toBe("publier_apres_avertissements");
+    expect(a.action === "publier_apres_avertissements" ? [...a.criteres].sort() : []).toEqual([
+      "B05",
+      "B10",
+    ]);
+    // sous 70 : ancien chemin ; un critère de FOND en échec : jamais le raccourci
+    expect(
+      actionApresVerdict(sortie("bloque", [echec("B10", { section: "fin" })], 60), debut).action,
+    ).toBe("reecrire");
+    expect(
+      actionApresVerdict(
+        sortie(
+          "a_corriger",
+          [echec("B10", { section: "fin" }), echec("B01", { section: "h2-1" })],
+          80,
+        ),
+        debut,
+      ).action,
+    ).toBe("reecrire");
   });
 
   it("dérogeable + corrigeable localisé → réécriture du seul corrigeable", () => {
@@ -490,7 +518,7 @@ describe("actionApresVerdict", () => {
 
 describe("cas limites des compteurs, notes et sections", () => {
   const ctx = { contenuId: "c1", reecrituresFaites: 0, coutUsd: 0 };
-  const loc = sortie("a_corriger", [echec("B10", { section: "fin" })], 80);
+  const loc = sortie("a_corriger", [echec("B01", { section: "fin" })], 80);
 
   it("compteur corrompu (NaN, négatif, fractionnaire) → plafond atteint, jamais illimité", () => {
     for (const etat of [
@@ -509,17 +537,17 @@ describe("cas limites des compteurs, notes et sections", () => {
 
   it("dérogeable seul à 2 réécritures → décision humaine, pas plafond_atteint", () => {
     expect(
-      actionApresVerdict(sortie("a_corriger", [echec("B05")], 88), {
+      actionApresVerdict(sortie("a_corriger", [echec("B06")], 88), {
         reecrituresFaites: 2,
         coutUsd: 1,
       }),
-    ).toEqual({ action: "derogation_ou_fusion", criteres: ["B05"] });
+    ).toEqual({ action: "derogation_ou_fusion", criteres: ["B06"] });
   });
 
   it("section vide ou d'espaces → non localisée → abandon", () => {
     for (const section of ["", "   "]) {
       expect(
-        actionApresVerdict(sortie("a_corriger", [echec("B10", { section })], 80), {
+        actionApresVerdict(sortie("a_corriger", [echec("B10", { section })], 65), {
           reecrituresFaites: 0,
           coutUsd: 0,
         }),
@@ -592,7 +620,7 @@ describe("tour 3 : cohérence note / verdict / B04 / B17", () => {
       reecrituresFaites: Number.NaN,
       coutUsd: Number.NaN,
     });
-    expect(r?.tentative).toBe(3);
+    expect(r?.tentative).toBe(2);
     expect(r?.coutUsd).toBe(0);
   });
 
@@ -605,7 +633,7 @@ describe("tour 3 : cohérence note / verdict / B04 / B17", () => {
 describe("compteur unique et utilitaires", () => {
   it("la tentative en cours vaut réécritures faites + 1", () => {
     expect(tentativeEnCours(0)).toBe(1);
-    expect(tentativeEnCours(MAX_REECRITURES)).toBe(3);
+    expect(tentativeEnCours(MAX_REECRITURES)).toBe(2);
   });
 
   it("noteValide", () => {
@@ -676,5 +704,27 @@ describe("publicationAutorisee (échec fermé)", () => {
     expect(publicationAutorisee({ etat: "ok", sortie: sortie("publiable", [], Number.NaN) })).toBe(
       false,
     );
+  });
+});
+
+describe("C44 : classement FOND / FORME des critères", () => {
+  it("tout critère « dur » du registre est classé : FOND ou liste fermée FORME", () => {
+    const classes = Object.entries(CLASSES_PAR_ID);
+    const durs = classes.filter(([, c]) => c === "dur").map(([id]) => id);
+    const classes_ = new Set<string>([...CRITERES_FOND, ...CRITERES_FORME]);
+    const manquants = durs.filter((id) => !classes_.has(id));
+    expect(manquants).toEqual([]);
+  });
+
+  it("aucun critère n'est à la fois FOND et FORME", () => {
+    const fond = new Set<string>(CRITERES_FOND);
+    expect(CRITERES_FORME.filter((id) => fond.has(id))).toEqual([]);
+  });
+
+  it("B14 (auteur et dates) et B06 (doublon) sont du FOND ; B05 et B07 (apport original) sont de la FORME (C50)", () => {
+    expect(CRITERES_FOND).toContain("B14");
+    expect(CRITERES_FOND).toContain("B06");
+    expect(CRITERES_FORME).toContain("B05");
+    expect(CRITERES_FORME).toContain("B07");
   });
 });

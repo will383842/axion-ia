@@ -63,11 +63,13 @@ import { SEUIL_VIGILANCE_LIBELLE } from "@/server/qualiopi/formateurs-independan
 import { listRelevesDuFormateur } from "@/server/qualiopi/remuneration/queries";
 import { lireRemunerationDuFormateur } from "@/server/qualiopi/remuneration/pilotage-formateurs";
 import { CoquilleFormateur } from "../_coquille";
+import { HabillageFormateurB } from "../_habillage-b";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   // Neutre : l'onglet ne connaît pas le statut (« honoraires » ou « rémunération »).
-  title: "Ce qui vous est dû | Espace formateur Axion-IA",
+  title: { absolute: "Ce qui vous est dû · Espace formateur · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 
@@ -168,10 +170,32 @@ export default async function RemunerationFormateurPage({
   */
   const surPaie = moi !== null && moi.statut !== "sous_traitant";
 
+  // Refonte 2027 : vue « reçu » derrière la clé « espace-formateur » (mêmes données, aucun montant recalculé).
+  if (await pageNouvelle("espace-formateur", "fr")) {
+    const { Honoraires2027 } = await import("./_v2027/Honoraires");
+    return (
+      <CoquilleFormateur section="remuneration">
+        <Honoraires2027
+          surPaie={surPaie}
+          moi={moi}
+          releves={releves}
+          aLaMission={aLaMission}
+          enAttenteAttestation={enAttenteAttestation}
+          messageAttenteAttestation={MESSAGE_ATTENTE_ATTESTATION}
+          messagesIban={motifsIban.map((m) => LIBELLE_CHANGEMENT_IBAN_FORMATEUR[m])}
+          longueurMaxDesaccord={LONGUEUR_MAX_DESACCORD}
+          retour={retour}
+          desaccordOuvert={sp.desaccord}
+        />
+      </CoquilleFormateur>
+    );
+  }
+
   return (
     <CoquilleFormateur section="remuneration">
+      <HabillageFormateurB />
       <h1 className="text-2xl font-semibold">{surPaie ? "Ma rémunération" : "Mes honoraires"}</h1>
-      <p className="mt-2 text-sm opacity-80">
+      <p className="efb-t efb-att mt-2 text-sm opacity-80">
         {surPaie
           ? "Ce que vos formations ajoutent à votre paie, mois par mois."
           : "Vos relevés mensuels et les factures d'honoraires établies en votre nom."}
@@ -185,22 +209,22 @@ export default async function RemunerationFormateurPage({
         liste vide reproduirait le défaut qu'on corrige.
       */}
       {surPaie && (
-        <section className="mt-8 rounded-lg border p-4">
+        <section className="efb-carte mt-8 rounded-lg border p-4">
           <h2 className="font-semibold">Complément à porter sur votre paie</h2>
 
           {moi.situation === null ? (
-            <p className="mt-2 text-sm opacity-80">
+            <p className="efb-t efb-att mt-2 text-sm opacity-80">
               Aucune formation n&apos;a encore été commissionnée. Dès qu&apos;une session vous sera
               rattachée, le calcul apparaîtra ici.
             </p>
           ) : (
             <>
-              <p className="mt-2 text-sm">
+              <p className="efb-t mt-2 text-sm">
                 <strong>{moi.situation.moisLabel}</strong> —{" "}
                 {moi.situation.complementDuMoisCents > 0 ? (
                   <>
                     complément dû :{" "}
-                    <strong className="tabular-nums">
+                    <strong className="efb-tab tabular-nums">
                       {euros(moi.situation.complementDuMoisCents)}
                     </strong>
                   </>
@@ -216,10 +240,12 @@ export default async function RemunerationFormateurPage({
                 contester — et il aurait raison de demander.
               */}
               {moi.situation.detteCents > 0 && (
-                <p className="mt-2 text-sm">
+                <p className="efb-t mt-2 text-sm">
                   Vos commissions rattrapent actuellement un report de{" "}
-                  <strong className="tabular-nums">{euros(moi.situation.detteCents)}</strong>. Votre
-                  fixe reste versé en totalité : il est un{" "}
+                  <strong className="efb-tab tabular-nums">
+                    {euros(moi.situation.detteCents)}
+                  </strong>
+                  . Votre fixe reste versé en totalité : il est un{" "}
                   <strong>minimum garanti, jamais repris</strong>, et aucune somme ne vous sera
                   réclamée à ce titre.
                 </p>
@@ -228,7 +254,7 @@ export default async function RemunerationFormateurPage({
           )}
 
           {moi.fixeMensuelBrutCents !== null && (
-            <p className="mt-2 text-sm opacity-80">
+            <p className="efb-t efb-att mt-2 text-sm opacity-80">
               Fixe mensuel brut de référence : {euros(moi.fixeMensuelBrutCents)}.
             </p>
           )}
@@ -239,7 +265,7 @@ export default async function RemunerationFormateurPage({
             fait foi. Sans cette phrase, un écart entre les deux se lirait comme
             une erreur de l'employeur plutôt que comme une question à poser.
           */}
-          <p className="mt-3 text-xs opacity-70">
+          <p className="efb-tp efb-att mt-3 text-xs opacity-70">
             Ce montant n&apos;est pas votre salaire : c&apos;est ce qui s&apos;ajoute à votre fixe.
             Seul votre bulletin de paie fait foi — en cas d&apos;écart, signalez-le.
           </p>
@@ -247,7 +273,10 @@ export default async function RemunerationFormateurPage({
       )}
 
       {retour !== undefined && (
-        <p className="mt-6 rounded-lg border p-3 text-sm" role={retour.ok ? "status" : "alert"}>
+        <p
+          className="efb-t mt-6 rounded-lg border p-3 text-sm"
+          role={retour.ok ? "status" : "alert"}
+        >
           {retour.texte}
         </p>
       )}
@@ -263,20 +292,20 @@ export default async function RemunerationFormateurPage({
           devant un écran qui ne changerait jamais.
         */
         surPaie ? (
-          <p className="mt-8 text-sm opacity-70">
+          <p className="efb-t efb-att mt-8 text-sm opacity-70">
             Vous êtes rémunéré par la paie : vous n&apos;avez pas de relevé d&apos;honoraires ni de
             facture. Ce que vos formations ajoutent à votre salaire est indiqué ci-dessus.
           </p>
         ) : aLaMission ? (
           // Lot D2 : payé à la mission, il n'attend pas la fin du mois.
-          <p className="mt-8 text-sm opacity-70">
+          <p className="efb-t efb-att mt-8 text-sm opacity-70">
             Aucune facture pour l&apos;instant. Après chaque mission, nous établissons la facture à
             votre nom dès que tout est complet : vos feuilles de présence contresignées et, pour le
             dernier mois de la mission, le bilan de fin de formation s&apos;il vous revient. Le
             virement part au plus tard 30 jours après la date de cette facture.
           </p>
         ) : (
-          <p className="mt-8 text-sm opacity-70">
+          <p className="efb-t efb-att mt-8 text-sm opacity-70">
             Aucun relevé pour l&apos;instant. Ils apparaissent ici une fois le mois arrêté.
           </p>
         )
@@ -292,76 +321,76 @@ export default async function RemunerationFormateurPage({
             const paye = r.payeAt !== null;
 
             return (
-              <li key={r.id} id={`releve-${r.id}`} className="rounded-lg border p-4">
+              <li key={r.id} id={`releve-${r.id}`} className="efb-carte rounded-lg border p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <strong>
                     {MOIS[r.periodeMonth - 1]} {r.periodeYear}
                   </strong>
-                  <span className="text-lg tabular-nums">
+                  <span className="efb-tg efb-tab text-lg tabular-nums">
                     <Euro size={14} aria-hidden className="inline" /> {euros(r.totalTtcCents)} TTC
                   </span>
                 </div>
 
-                <p className="mt-1 text-sm opacity-80">
+                <p className="efb-t efb-att mt-1 text-sm opacity-80">
                   {euros(r.totalHtCents)} HT
                   {r.tvaCents > 0 && <> · TVA {euros(r.tvaCents)}</>}
                   {r.numeroFacture !== null && <> · facture {r.numeroFacture}</>}
                 </p>
 
                 {r.estAvoir ? (
-                  <p className="mt-2 text-sm">
+                  <p className="efb-t mt-2 text-sm">
                     Avoir : il annule la facture {r.avoirDeNumero ?? ""} en totalité. Une facture
                     corrigée la remplace.
                   </p>
                 ) : paye ? (
-                  <p className="mt-2 text-sm">Payé le {jour(r.payeAt as Date)}.</p>
+                  <p className="efb-t mt-2 text-sm">Payé le {jour(r.payeAt as Date)}.</p>
                 ) : r.deMission && r.numeroFacture === null ? (
                   // Décision du 14/10/2026 : l'échéance part de la facture. Avant elle, la
                   // date portée par le relevé n'est qu'une estimation : jamais affichée ici.
-                  <p className="mt-2 text-sm opacity-80">
+                  <p className="efb-t efb-att mt-2 text-sm opacity-80">
                     Votre facture est en préparation. Le virement part au plus tard 30 jours après
                     sa date.
                   </p>
                 ) : r.echeance !== null ? (
-                  <p className="mt-2 text-sm">
+                  <p className="efb-t mt-2 text-sm">
                     Règlement prévu au plus tard le {jour(r.echeance)}.
                   </p>
                 ) : (
                   // Pas de facture, donc pas d'échéance. On le DIT : une case
                   // vide se lirait « on ne sait pas », ce qui inquiète à tort.
-                  <p className="mt-2 text-sm opacity-80">
+                  <p className="efb-t efb-att mt-2 text-sm opacity-80">
                     La facture n&apos;est pas encore établie ; l&apos;échéance partira de son
                     émission.
                   </p>
                 )}
 
                 {!paye && !r.estAvoir && enAttenteAttestation.has(r.id) && (
-                  <p className="mt-2 text-sm font-medium">{MESSAGE_ATTENTE_ATTESTATION}</p>
+                  <p className="efb-t mt-2 text-sm font-medium">{MESSAGE_ATTENTE_ATTESTATION}</p>
                 )}
 
                 {!paye &&
                   !r.estAvoir &&
                   motifsIban.map((m) => (
-                    <p key={m} className="mt-2 text-sm font-medium">
+                    <p key={m} className="efb-t mt-2 text-sm font-medium">
                       {LIBELLE_CHANGEMENT_IBAN_FORMATEUR[m]}
                     </p>
                   ))}
 
                 {r.contesteeAt !== null &&
                   (r.desaccordNonRetenu ? (
-                    <p className="mt-2 text-sm font-medium">
+                    <p className="efb-t mt-2 text-sm font-medium">
                       Nous avons examiné votre désaccord du {jour(r.contesteeAt)} et nous vous avons
                       répondu par e-mail. Le règlement de cette facture reprend.
                     </p>
                   ) : (
-                    <p className="mt-2 text-sm font-medium">
+                    <p className="efb-t mt-2 text-sm font-medium">
                       Vous avez signalé un désaccord le {jour(r.contesteeAt)}. Le règlement est
                       suspendu le temps qu&apos;il soit réglé.
                     </p>
                   ))}
 
                 {r.contestable && r.deMission && r.contestationAvantAt !== null && (
-                  <div className="mt-2 text-sm">
+                  <div className="efb-t mt-2 text-sm">
                     <p>
                       Si le détail ne correspond pas à ce que vous avez réalisé, signalez-le avant
                       le <strong>{jour(r.contestationAvantAt)}</strong> inclus : ici, ou en
@@ -382,18 +411,24 @@ export default async function RemunerationFormateurPage({
                           required
                           maxLength={LONGUEUR_MAX_DESACCORD}
                           rows={4}
-                          className="rounded border p-2"
+                          className="efb-zone rounded border p-2"
                         />
-                        <p className="opacity-80">
+                        <p className="efb-att opacity-80">
                           Le règlement de cette facture attendra notre réponse écrite.
                         </p>
-                        <button type="submit" className="self-start rounded border px-3 py-2">
+                        <button
+                          type="submit"
+                          className="efb-envoi self-start rounded border px-3 py-2"
+                        >
                           Envoyer mon désaccord
                         </button>
                       </form>
                     ) : (
                       <p className="mt-2">
-                        <a className="underline" href={`?desaccord=${r.id}#releve-${r.id}`}>
+                        <a
+                          className="efb-lien efb-lhaut underline"
+                          href={`?desaccord=${r.id}#releve-${r.id}`}
+                        >
                           Signaler un désaccord
                         </a>
                       </p>
@@ -407,7 +442,7 @@ export default async function RemunerationFormateurPage({
                     lui qui subit le délai : le lui faire calculer, c'est le lui
                     faire rater.
                   */
-                  <p className="mt-2 text-sm">
+                  <p className="efb-t mt-2 text-sm">
                     Si le détail ne correspond pas à ce que vous avez réalisé, répondez à
                     l&apos;e-mail qui porte cette facture avant le{" "}
                     <strong>{jour(r.contestationAvantAt)}</strong> inclus.
@@ -417,7 +452,7 @@ export default async function RemunerationFormateurPage({
                 {r.documentId !== null && (
                   <p className="mt-3">
                     <a
-                      className="inline-flex items-center gap-2 underline"
+                      className="efb-lien efb-lhaut inline-flex items-center gap-2 underline"
                       href={`/api/espace-formateur/documents/${r.documentId}`}
                     >
                       <FileText size={16} aria-hidden />

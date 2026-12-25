@@ -294,6 +294,8 @@ export interface DossierVue {
   regleAttribution?: RegleAttribution;
   /** Contrat signé en 2.8 ou après : la commission ne dépend plus de la réalisation (art. 4.2), interrupteur ou non. */
   contratDepuis2_8?: boolean;
+  /** Contrat signé en 2.11 ou après (la validation à la réservation du rendez-vous) : version signée, pas l'avenant. */
+  contratSigne2_11?: boolean;
   pieces: PieceVue[];
 }
 
@@ -364,6 +366,7 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
       maintenant,
     ),
     contratDepuis2_8: versionAuMoins(a.signatureApporteur, "2.8"),
+    contratSigne2_11: versionAuMoins(a.signatureApporteur, "2.11"),
     pieces: a.pieces
       .filter((p) => p.type !== "photo")
       .map((p) => ({ ...p, type: p.type as TypePiece })),

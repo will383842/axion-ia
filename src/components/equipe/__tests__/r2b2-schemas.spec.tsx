@@ -7,11 +7,7 @@ import { NOMBRE_VILLES_PHARES, nomsRegions, villesPhares } from "@/lib/equipe/vi
 import { AvantApres, PorteEntree, Rassurance } from "../BlocsTransformation";
 import { MetiersCollaborateur } from "../MetiersCollaborateur";
 import { CitationsTerrain } from "../CitationsTerrain";
-import {
-  CONDITION_GARANTIE,
-  DELAI_RAPPORT_JOURS_OUVRES,
-  GARANTIE_PHRASE,
-} from "@/content/journee-ia-commun";
+import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { WILLIAMS_JOURNEE_IA, WILLIAMS_SERVICES } from "@/content/equipe/williams";
 import { getVille } from "@/content/villes";
 import { hasVilleCopy, isVilleIndexable } from "@/content/villes/core";
@@ -180,13 +176,17 @@ describe("PartoutEnFrance", () => {
     );
   });
 
-  it("carte décorative, sans texte ; h3 pour la liste", () => {
+  it("carte de référence nommée, visible à toutes les largeurs ; h3 pour la liste", () => {
     const { container } = rendre(
       "Camille est basé dans le département du Rhône et intervient partout en France.",
     );
     const svg = container.querySelector("svg")!;
-    expect(svg.getAttribute("aria-hidden")).toBe("true");
+    expect(svg.getAttribute("role")).toBe("img");
+    expect(svg.getAttribute("aria-label")).toContain("Carte de France");
     expect(svg.querySelector("text")).toBeNull();
+    // Le bloc entier était masqué sous 1024 px : la carte n'est plus jamais dans un parent `hidden`.
+    expect(container.querySelector("[data-carte-france-unique]")!.closest(".hidden")).toBeNull();
+    expect(container.querySelector("[data-zone-zoom]")).not.toBeNull();
     expect(container.querySelectorAll("h3")).toHaveLength(1);
     expect(container.textContent).toContain("intervient partout en France");
     expect(container.innerHTML).not.toMatch(INTERDITS_BLEUS);
@@ -344,11 +344,10 @@ describe("Journée IA de Williams — contenu réel", () => {
     expect(container.textContent).toContain(CONDITION_GARANTIE);
   });
 
-  it("le délai du rapport vient de la constante, jamais tapé en dur", () => {
+  it("le rapport est annoncé sans délai (décision du dirigeant, 20/12/2026)", () => {
     const { container } = rendreJournee();
-    expect(container.textContent).toContain(
-      `Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`,
-    );
+    expect(container.textContent).toContain("Rapport complet, remis après la journée.");
+    expect(container.textContent).not.toMatch(/jours ouvrés/);
   });
 
   it("l'étiquette de moment est une pastille de la carte (maquette v4), sans classe mocha", () => {

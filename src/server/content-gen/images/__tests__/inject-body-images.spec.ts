@@ -76,7 +76,7 @@ describe("inject-body-images", () => {
     expect(out).not.toBe(BODY_3H2);
     expect(out).toContain("<figure>");
     expect(out).toContain('loading="lazy"');
-    expect(out).toContain("Photo de <a");
+    expect(out).toContain("Photo : <a");
     expect(out).toContain('sur <a href="https://unsplash.com/?utm_source=axion-ia');
     // 2 images demandées, 2 photos distinctes mockées.
     expect((out.match(/<figure>/g) ?? []).length).toBe(2);
@@ -117,5 +117,72 @@ describe("inject-body-images", () => {
     });
     expect(fig).toContain("A&lt;b&gt;&quot;&amp;");
     expect(fig).not.toContain('A<b>"&</a>');
+  });
+
+  describe("F122 : retour des photos dans le corps", () => {
+    const BODY_7H2 = Array.from(
+      { length: 7 },
+      (_, i) => `<h2>Section numéro ${i} sujet</h2><p>Texte ${i}.</p>`,
+    ).join("");
+
+    it("2 photos au plus, même si l'appelant en demande davantage", async () => {
+      let n = 0;
+      generateMock.mockImplementation(async () => ({
+        output: JSON.stringify(fakePhoto(`photo-${++n}`)),
+      }));
+      const out = await injectBodyImages(BODY_7H2, {
+        jobId: "j",
+        contentType: "blog_article",
+        maxImages: 3,
+      });
+      expect((out.match(/<figure>/g) ?? []).length).toBe(2);
+    });
+
+    it("jamais la photo de l'en-tête", async () => {
+      const hero = fakePhoto("photo-hero");
+      const autre = fakePhoto("photo-autre");
+      generateMock
+        .mockResolvedValueOnce({ output: JSON.stringify(hero) })
+        .mockResolvedValueOnce({ output: JSON.stringify(autre) })
+        .mockResolvedValue({ output: JSON.stringify(autre) });
+      const out = await injectBodyImages(BODY_7H2, {
+        jobId: "j",
+        contentType: "blog_article",
+        heroImageUrl: hero.hotlinkUrl,
+      });
+      expect(out).not.toContain("photo-hero");
+    });
+
+    it("un rejeu sur un corps déjà illustré n'ajoute aucune photo", async () => {
+      generateMock.mockImplementation(async () => ({ output: JSON.stringify(fakePhoto("p-1")) }));
+      const premier = await injectBodyImages(BODY_7H2, { jobId: "j", contentType: "blog_article" });
+      expect(premier).toContain("<figure>");
+      generateMock.mockClear();
+      const rejeu = await injectBodyImages(premier, { jobId: "j", contentType: "blog_article" });
+      expect(rejeu).toBe(premier);
+      expect(generateMock).not.toHaveBeenCalled();
+      expect(__testInternals.corpsPorteDejaDesPhotos(premier)).toBe(true);
+      expect(__testInternals.corpsPorteDejaDesPhotos(BODY_7H2)).toBe(false);
+    });
+
+    it("crédit « Photo : Nom sur Unsplash » avec les deux liens dans chaque légende", async () => {
+      generateMock.mockImplementation(async () => ({ output: JSON.stringify(fakePhoto("p-2")) }));
+      const out = await injectBodyImages(BODY_3H2, { jobId: "j", contentType: "blog_article" });
+      expect(out).toMatch(
+        /<figcaption>Photo : <a href="https:\/\/unsplash\.com\/@jane[^"]*"[^>]*>Jane Doe<\/a> sur <a href="https:\/\/unsplash\.com\/\?utm_source=axion-ia[^"]*"[^>]*>Unsplash<\/a><\/figcaption>/,
+      );
+    });
+
+    it("alt anglais du fournisseur : repli français, jamais l'anglais", async () => {
+      const anglais = { ...fakePhoto("p-3"), alt: "a man sitting at a desk with a laptop" };
+      generateMock.mockImplementation(async () => ({ output: JSON.stringify(anglais) }));
+      const out = await injectBodyImages(BODY_3H2, {
+        jobId: "j",
+        contentType: "blog_article",
+        topicHint: "automatiser ses process",
+      });
+      expect(out).not.toContain("a man sitting");
+      expect(out).toContain('alt="Illustration : automatiser ses process"');
+    });
   });
 });

@@ -447,11 +447,14 @@
 .nv-panel.nv-small {
   width: 680px;
 }
-/* 1024–1279 px : le panneau « Ressources » est calé sur le bord DROIT de son entrée (sinon il sort de l'écran). */
+/* 1024–1279 px : le panneau « Ressources » est CENTRÉ sous son entrée. Calé sur son bord droit, il sortait de
+   l'écran par la gauche (mesuré à 1024 px : 151 px coupés). Centre de l'entrée : 444 px à 1024, 513 px à 1279 ;
+   demi-largeur 340 px : le panneau reste entier, la flèche (déjà à 50 %) pointe toujours l'entrée.
+   `transform` et non `translate` : l'animation d'ouverture `nv-pa` anime `translate`. */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .nv-panel.nv-small {
-    left: auto;
-    right: -24px;
+    left: 50%;
+    transform: translateX(-50%);
   }
 }
 .nv-dd.nv-on::before {
@@ -515,6 +518,11 @@
 }
 .nv-feature:hover {
   transform: translateY(-6px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nv-feature:hover {
+    transform: none;
+  }
 }
 .nv-feature:focus-visible {
   outline: var(--focus-ring);
@@ -603,6 +611,10 @@
   text-decoration: none;
   color: var(--color-fg);
 }
+/* Panneau « Prestations » : quatre entrées à côté de la carte, chaque lien remplit sa ligne (aucun vide en dessous). */
+.nv-panel-grid .nv-plist a {
+  height: 100%;
+}
 .nv-plist a:hover {
   background: var(--color-bg);
 }
@@ -621,6 +633,7 @@
   font-weight: 700;
   font-size: 16px;
   line-height: 1.25;
+  text-wrap: balance;
 }
 .nv-plist span span {
   display: block;
@@ -650,6 +663,11 @@
 }
 .nv-rgrid a {
   padding-left: 16px;
+}
+/* Nombre impair d'entrées : « Toutes les ressources » prend la ligne entière, aucune case vide. */
+.nv-rgrid > li:last-child:nth-child(odd),
+.nv-d-grid > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 .nv-panel-foot {
   display: flex;
@@ -1034,8 +1052,16 @@
 .nv-d-nav details[open] summary {
   border-bottom-color: transparent;
 }
-.nv-d-nav .nv-d-row:hover,
-.nv-d-nav summary:hover {
+/* Survol : seulement avec un pointeur qui survole. Au doigt, `:hover` reste collé après le toucher (l'entrée
+   ouverte gardait un aplat sable) ; le retour tactile passe par `:active`. */
+@media (hover: hover) {
+  .nv-d-nav .nv-d-row:hover,
+  .nv-d-nav summary:hover {
+    background: var(--color-sand);
+  }
+}
+.nv-d-nav .nv-d-row:active,
+.nv-d-nav summary:active {
   background: var(--color-sand);
 }
 
@@ -1055,7 +1081,12 @@
   text-decoration: none;
   color: var(--color-fg);
 }
-.nv-d-sub a:hover {
+@media (hover: hover) {
+  .nv-d-sub a:hover {
+    background: var(--color-sand);
+  }
+}
+.nv-d-sub a:active {
   background: var(--color-sand);
 }
 .nv-tile {
@@ -1518,6 +1549,10 @@
   font-weight: 700;
   margin-top: 8px !important;
   color: var(--txt);
+  /* Slogan unique (trois phrases) : largeur de lecture bornée, retours à la ligne équilibrés, aucun débordement. */
+  max-width: 36ch;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 .pd-ident .pd-regions {
   max-width: 36ch;
@@ -1898,6 +1933,69 @@
   }
 }
 
+/* En-tête collant : une ombre légère apparaît dès que la page a défilé, pour le détacher du contenu (sans elle, la
+   barre se confond avec un bandeau orange qui passe dessous). CSS seul, piloté par le défilement : aucun JavaScript,
+   aucun décalage de mise en page (une ombre ne déplace rien). Navigateur sans `animation-timeline` : barre à plat,
+   comme avant. Ce n'est pas un mouvement : rien à couper en mouvement réduit. */
+@supports (animation-timeline: scroll()) {
+  .nv-hd {
+    animation: nv-hd-ombre linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 64px;
+  }
+}
+@keyframes nv-hd-ombre {
+  from {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  to {
+    box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--color-mocha) 55%, transparent);
+  }
+}
+
+/* Impression : encre et papier d'abord. L'en-tête ne colle plus et ne garde que le logo ; le pied ne garde que
+   l'identité et les mentions obligatoires, en sombre sur blanc (ni aplat orange, ni aplat mocha, ni menus). */
+@media print {
+  .nv-hd {
+    position: static;
+    height: auto;
+    padding: 0 0 8px;
+    background: none;
+    border-bottom: 1px solid var(--color-border);
+    animation: none;
+    box-shadow: none;
+  }
+  .nv-hd .nv-hd-row {
+    padding: 0;
+  }
+  .nv-hd .nv-nav,
+  .nv-hd .nv-right,
+  .nv-hd .nv-mright,
+  .nv-drawer,
+  .nv-scrim,
+  [data-cookies-2027] {
+    display: none !important;
+  }
+  footer.pd-pied.pd-theme-mocha {
+    --fond: transparent;
+    --txt: var(--color-fg);
+    --doux: var(--color-fg);
+    --lien: var(--color-fg);
+    --survol: var(--color-fg);
+    --filet: var(--color-border);
+    content-visibility: visible;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+  }
+  .pd-pied .pd-appel,
+  .pd-pied .pd-groupes,
+  .pd-pied .pd-reseaux,
+  .pd-pied .pd-haut,
+  .pd-pied .pd-legal {
+    display: none !important;
+  }
+}
+
 /* Portail (stagiaire, formateur, émargement) : le pied de page public n'y est pas affiché. Posé ICI (`:has()`),
    sans toucher `globals.css` ni le layout du portail. `.portail-layout` = crochet racine de ce layout. */
 body:has(.portail-layout) footer.pd-pied {
@@ -1929,5 +2027,61 @@ body:has(.portail-layout) footer.pd-pied {
   .pd-copy,
   .pd-appel-k {
     font-size: 16px;
+  }
+}
+
+/* Bandeau cookies (refonte 2027) : compact et non bloquant au téléphone. Posé par `CookieConsent refonte` (data-cookies-2027) ;
+   cette feuille n'est chargée qu'avec l'en-tête v2027, le public actuel ne change pas. Cible : ≤ 20 % de l'écran à 390 px.
+   Uniquement de la mise en page : texte, boutons, ordre de lecture et logique de consentement restent ceux du composant.
+   Une seule rangée de trois cibles de 44 px : « Personnaliser » (discret), « Refuser » et « Accepter » (même gabarit). */
+@media (max-width: 639px) {
+  [data-cookies-2027] {
+    /* Jamais plus de la moitié de l'écran, même avec « Personnaliser » ouvert : le reste défile. */
+    max-height: 50vh;
+    max-height: 50svh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  [data-cookies-2027] .cc-in {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    align-items: stretch;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+  /* Le bloc texte et le bloc boutons s'effacent : leurs enfants deviennent les cases de la grille. */
+  [data-cookies-2027] .cc-in > div:first-child,
+  [data-cookies-2027] .cc-btns {
+    display: contents;
+  }
+  /* Pas de réduction de taille : le texte légal reste à sa taille actuelle (charte § 14 : 14 px pour une mention). */
+  [data-cookies-2027] #cookie-consent-body {
+    grid-column: 1 / -1;
+    order: 1;
+    line-height: 1.3;
+  }
+  [data-cookies-2027] #cookie-consent-perso {
+    grid-column: 1 / -1;
+    order: 2;
+  }
+  [data-cookies-2027] [aria-controls="cookie-consent-perso"] {
+    order: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+  }
+  [data-cookies-2027] .cc-btns button[data-consent="declined"] {
+    order: 4;
+  }
+  [data-cookies-2027] .cc-btns button[data-consent="accepted"] {
+    order: 5;
+  }
+  [data-cookies-2027] .cc-btns button {
+    height: 44px;
+    min-width: 0;
+    padding-inline: 0.5rem;
   }
 }

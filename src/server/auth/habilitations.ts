@@ -627,3 +627,15 @@ export function peutGererLesOffres(
 export function estSuperAdmin(role: string | null | undefined): role is "super_admin" {
   return role === "super_admin";
 }
+
+/**
+ * Ouvrir la PLANCHE des e-mails 2027 (`/emails/planche-2027`, lot E0) : tous les gabarits
+ * rendus d'un coup dans la nouvelle mise en page, pour la décision famille par famille (D8).
+ *
+ * Administrateurs seulement (`super_admin`, `admin`), comme le prévoyait le lot E0. La page
+ * passe d'abord par `gardePage("consultation")` (session, rôle reconnu), puis par ce prédicat :
+ * la liste vit ici, pas dans la page. Refus par défaut sur un rôle inconnu ou absent.
+ */
+export function peutVoirPlancheEmails2027(role: string | null | undefined): boolean {
+  return role === "super_admin" || role === "admin";
+}

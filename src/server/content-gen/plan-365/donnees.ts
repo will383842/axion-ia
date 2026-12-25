@@ -2396,7 +2396,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     id: "C391",
     question:
       "Prospecter des propriétaires avec des courriers personnalisés par l'IA : qu'est-ce qui est permis ?",
-    motCle: "prospection de mandats et RGPD",
+    motCle: "prospection des propriétaires et RGPD",
     intention: "information",
     modele: "faq",
     cta: "diagnostic",
@@ -4303,7 +4303,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     angle:
       "Classer les dix secteurs mesurés par France Num 2026 (numérique 72 %, agriculture 18 %) et signaler l'écart page/rapport sur les activités financières.",
     longueurCible: 1200,
-    liensInternes: ["/observatoire-ia", "/formations/secteurs", "/cas-concrets"],
+    liensInternes: ["/observatoire-ia", "/formations/secteurs"],
     sourcesOfficielles: [
       "Baromètre France Num 2026 (Crédoc et CRC pour la DGE, 9 655 entreprises, publié le 28/09/2026)",
     ],
@@ -6877,7 +6877,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     id: "C419",
     question:
       "Peut-on extraire automatiquement les données des lettres de voiture et des bons de livraison ?",
-    motCle: "lecture automatique des documents de transport",
+    motCle: "lecture automatique des lettres de voiture",
     intention: "information",
     modele: "guide",
     cta: "diagnostic",
@@ -6980,7 +6980,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     n: 325,
     jourCible: "2027-10-21",
     id: "C302",
-    question: "40 % des PME utilisent l'IA mais 11 % automatisent : pourquoi un tel écart ?",
+    question: "40 % des TPE et PME utilisent l'IA mais 11 % automatisent : pourquoi un tel écart ?",
     motCle: "IA automatisation PME écart",
     intention: "information",
     modele: "analyse",
@@ -7324,7 +7324,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     activiteSlug: "implementation",
     titreDate: false,
     angle:
-      "Segmenter le portefeuille, préparer des messages et une FAQ par profil de client, et suivre qui est prêt ; l'IA prépare, le cabinet valide chaque conseil.",
+      "Segmenter le portefeuille, préparer des messages et une FAQ par profil de client, et suivre qui est prêt ; chaque conseil est validé par le cabinet.",
     longueurCible: 1300,
     liensInternes: ["/implementation/processus", "/journee-ia"],
     sourcesOfficielles: ["impots.gouv.fr, calendrier de la facturation électronique"],

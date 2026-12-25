@@ -4,6 +4,8 @@ import { z } from "zod";
 export const env = createEnv({
   server: {
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    // Interrupteur des encarts de parrainage du blog (Finom, BoursoBank, Systeme.io). "off" les éteint ; absent = allumés.
+    PARRAINAGE_BLOC: z.enum(["on", "off"]).optional(),
     DATABASE_URL: z.string().url().optional(),
     DIRECT_URL: z.string().url().optional(),
     REDIS_URL: z.string().url().optional(),
@@ -222,6 +224,33 @@ export const env = createEnv({
     CRM_SYNC_DOSSIER_ENABLED: z.enum(["true", "false"]).optional(),
     // Retour du CRM vers le dossier client (25/10/2026) : FERMÉ par défaut.
     CRM_INBOUND_DOSSIER_ENABLED: z.enum(["true", "false"]).optional(),
+    // Retour du CRM pour le réseau d'apporteurs (opposition « réseau ») : FERMÉ par défaut.
+    CRM_INBOUND_RESEAU_ENABLED: z.enum(["true", "false"]).optional(),
+    // Réseau apporteurs vers le CRM (lot V2-24) : ÉTEINT par défaut. Envoi d'une photo minimale
+    // des apporteurs contresignés, par le worker seulement. URL, kid et secret sont contrôlés à
+    // l'usage (`crm-sync/config.ts`, `configReseau`) : une valeur fausse ne bloque pas le démarrage.
+    CRM_SYNC_RESEAU_ENABLED: z.enum(["true", "false"]).optional(),
+    CRM_RESEAU_URL: z.string().optional(),
+    CRM_RESEAU_KID: z.string().optional(),
+    CRM_RESEAU_SECRET: z.string().optional(),
+    // Lien « Voir dans le CRM Pro » de la fiche apporteur : origine https seule, contrôlée à
+    // l'usage (`crm-sync/lien-crm.ts`). Vide : aucun lien.
+    CRM_RESEAU_LIEN_BASE_URL: z.string().optional(),
+    // Déclarations d'entreprise vers le CRM : ÉTEINT par défaut (exige aussi les deux drapeaux
+    // ci-dessus). La date est contrôlée à l'usage (`dateDeclarationsDepuis`).
+    CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: z.enum(["true", "false"]).optional(),
+    CRM_RESEAU_DECLARATIONS_DEPUIS: z.string().optional(),
+    CRM_SYNC_RESEAU_INDICATEURS_ENABLED: z.enum(["true", "false"]).optional(),
+    // Démentis de présentation vers le CRM : ÉTEINT par défaut (exige aussi les drapeaux maître,
+    // réseau et déclarations).
+    CRM_SYNC_RESEAU_DEMENTIS_ENABLED: z.enum(["true", "false"]).optional(),
+    // Liste « ne pas démarcher » vers le CRM : ÉTEINT par défaut (exige aussi les drapeaux maître
+    // et réseau).
+    CRM_SYNC_RESEAU_ABSTENTION_ENABLED: z.enum(["true", "false"]).optional(),
+    // Historique d'attribution vers le CRM : ÉTEINT par défaut (exige la chaîne des déclarations).
+    // La date est contrôlée à l'usage (`dateHistoriqueDepuis`).
+    CRM_SYNC_RESEAU_HISTORIQUE_ENABLED: z.enum(["true", "false"]).optional(),
+    CRM_RESEAU_HISTORIQUE_DEPUIS: z.string().optional(),
     // Base unique du chatbot (V3-3) : ÉTEINT par défaut, seule la valeur exacte "true" l'allume.
     CHATBOT_KB_UNIFIED: z.enum(["true", "false"]).optional(),
     // Couche « Méthode » (ADR 0076) : ÉTEINTE par défaut, seule la valeur exacte "true"
@@ -232,6 +261,8 @@ export const env = createEnv({
     METHODE_STUDIO_OUVERT: z.enum(["true", "false"]).optional(),
     // Secret partagé de cette porte (en-tête dédié, jamais le secret MCP). Absent = porte close.
     METHODE_STUDIO_SECRET: z.string().min(32).optional(),
+    // Secret de la réception de la copie backlinks (`/api/internal/backlinks`). Absent = route close.
+    BACKLINKS_SYNC_SECRET: z.string().min(32).optional(),
     // Exclusions PERSISTANTES du flux lettre et guide (lot L4-S, décision D4) :
     // empreintes SHA-256 de l'adresse normalisée (trim + minuscules), séparées
     // par des virgules. Jamais une adresse en clair. Voir `crm-sync/exclusions.ts`.
@@ -361,6 +392,12 @@ export const env = createEnv({
     // (c'est lui qui relève) ; l'app ne lit que ZOHO_MAIL_DC, pour le lien
     // « Ouvrir dans Zoho » de la fiche. Lues par `process.env` dans le worker,
     // qui ne charge pas ce module.
+    // O12 : boîte Zoho DÉDIÉE aux messages de la Search Console (autre compte, autre jeton que contact@),
+    // lue par le WORKER seulement. Portées de lecture seules. Facultatives : absentes = rien n'est lu.
+    GSC_BOITE_ZOHO_CLIENT_ID: z.string().optional(),
+    GSC_BOITE_ZOHO_CLIENT_SECRET: z.string().optional(),
+    GSC_BOITE_ZOHO_REFRESH_TOKEN: z.string().optional(),
+    GSC_BOITE_ZOHO_ACCOUNT_ID: z.string().optional(),
     ZOHO_MAIL_CLIENT_ID: z.string().optional(),
     ZOHO_MAIL_CLIENT_SECRET: z.string().optional(),
     ZOHO_MAIL_REFRESH_TOKEN: z.string().optional(),
@@ -526,6 +563,8 @@ export const env = createEnv({
     // compartiment de sauvegarde.
     CLOUDFLARE_API_TOKEN: z.string().optional(),
     CLOUDFLARE_ZONE_ID: z.string().optional(),
+    // Jeton de LECTURE « Analytics:Read », distinct du jeton de purge (P-obs-6).
+    CLOUDFLARE_ANALYTICS_TOKEN: z.string().optional(),
 
     // Plafonds de dépense de l'équipe SEO (affichage console). Dépôt public : aucune valeur par
     // défaut. Absente ou invalide = « plafond non renseigné » — `plafonds-equipe.ts`.
@@ -533,6 +572,8 @@ export const env = createEnv({
     SEO_EQUIPE_PLAFOND_JOUR_USD: z.string().optional(),
     SEO_EQUIPE_PLAFOND_SEMAINE_USD: z.string().optional(),
     SEO_EQUIPE_PLAFOND_MENSUEL_USD: z.string().optional(),
+    // Réarmement du disjoncteur de l'équipe SEO : date ISO (UTC), posée par le dirigeant seulement.
+    SEO_EQUIPE_DISJONCTEUR_REARME_LE: z.string().optional(),
 
     R2_ACCOUNT_ID: z.string().optional(),
     R2_ACCESS_KEY_ID: z.string().optional(),
@@ -877,7 +918,9 @@ export const env = createEnv({
     SEO_EQUIPE_PLAFOND_JOUR_USD: process.env.SEO_EQUIPE_PLAFOND_JOUR_USD,
     SEO_EQUIPE_PLAFOND_SEMAINE_USD: process.env.SEO_EQUIPE_PLAFOND_SEMAINE_USD,
     SEO_EQUIPE_PLAFOND_MENSUEL_USD: process.env.SEO_EQUIPE_PLAFOND_MENSUEL_USD,
+    SEO_EQUIPE_DISJONCTEUR_REARME_LE: process.env.SEO_EQUIPE_DISJONCTEUR_REARME_LE,
     NODE_ENV: process.env.NODE_ENV,
+    PARRAINAGE_BLOC: process.env.PARRAINAGE_BLOC,
     IMAGE_BANK_STORAGE_PATH: process.env.IMAGE_BANK_STORAGE_PATH,
     EDITORIAL_STORAGE_PATH: process.env.EDITORIAL_STORAGE_PATH,
     IMAGE_BANK_CDN_URL: process.env.IMAGE_BANK_CDN_URL,
@@ -912,6 +955,7 @@ export const env = createEnv({
     METHODE_ACTIVE: process.env.METHODE_ACTIVE,
     METHODE_STUDIO_OUVERT: process.env.METHODE_STUDIO_OUVERT,
     METHODE_STUDIO_SECRET: process.env.METHODE_STUDIO_SECRET,
+    BACKLINKS_SYNC_SECRET: process.env.BACKLINKS_SYNC_SECRET,
     VILLES_GENERATEURS_ANNEXES_ACTIFS: process.env.VILLES_GENERATEURS_ANNEXES_ACTIFS,
     DOSSIER_FICHE_AUTO: process.env.DOSSIER_FICHE_AUTO,
     DOSSIER_FICHE_AUTO_DEPUIS: process.env.DOSSIER_FICHE_AUTO_DEPUIS,
@@ -951,6 +995,19 @@ export const env = createEnv({
     CRM_SYNC_GUIDE_ENABLED: process.env.CRM_SYNC_GUIDE_ENABLED,
     CRM_SYNC_DOSSIER_ENABLED: process.env.CRM_SYNC_DOSSIER_ENABLED,
     CRM_INBOUND_DOSSIER_ENABLED: process.env.CRM_INBOUND_DOSSIER_ENABLED,
+    CRM_INBOUND_RESEAU_ENABLED: process.env.CRM_INBOUND_RESEAU_ENABLED,
+    CRM_SYNC_RESEAU_ENABLED: process.env.CRM_SYNC_RESEAU_ENABLED,
+    CRM_RESEAU_URL: process.env.CRM_RESEAU_URL,
+    CRM_RESEAU_KID: process.env.CRM_RESEAU_KID,
+    CRM_RESEAU_SECRET: process.env.CRM_RESEAU_SECRET,
+    CRM_RESEAU_LIEN_BASE_URL: process.env.CRM_RESEAU_LIEN_BASE_URL,
+    CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: process.env.CRM_SYNC_RESEAU_DECLARATIONS_ENABLED,
+    CRM_RESEAU_DECLARATIONS_DEPUIS: process.env.CRM_RESEAU_DECLARATIONS_DEPUIS,
+    CRM_SYNC_RESEAU_INDICATEURS_ENABLED: process.env.CRM_SYNC_RESEAU_INDICATEURS_ENABLED,
+    CRM_SYNC_RESEAU_DEMENTIS_ENABLED: process.env.CRM_SYNC_RESEAU_DEMENTIS_ENABLED,
+    CRM_SYNC_RESEAU_ABSTENTION_ENABLED: process.env.CRM_SYNC_RESEAU_ABSTENTION_ENABLED,
+    CRM_SYNC_RESEAU_HISTORIQUE_ENABLED: process.env.CRM_SYNC_RESEAU_HISTORIQUE_ENABLED,
+    CRM_RESEAU_HISTORIQUE_DEPUIS: process.env.CRM_RESEAU_HISTORIQUE_DEPUIS,
     CRM_SYNC_EXCLUSIONS_SHA256: process.env.CRM_SYNC_EXCLUSIONS_SHA256,
     CRM_SYNC_URL: process.env.CRM_SYNC_URL,
     SITE_SYNC_HMAC_SECRET: process.env.SITE_SYNC_HMAC_SECRET,
@@ -967,6 +1024,10 @@ export const env = createEnv({
     CALENDLY_WEBHOOK_SIGNING_KEY: process.env.CALENDLY_WEBHOOK_SIGNING_KEY,
     CALENDLY_APPORTEUR_URL: process.env.CALENDLY_APPORTEUR_URL,
     CALENDLY_FORMATEUR_URL: process.env.CALENDLY_FORMATEUR_URL,
+    GSC_BOITE_ZOHO_CLIENT_ID: process.env.GSC_BOITE_ZOHO_CLIENT_ID,
+    GSC_BOITE_ZOHO_CLIENT_SECRET: process.env.GSC_BOITE_ZOHO_CLIENT_SECRET,
+    GSC_BOITE_ZOHO_REFRESH_TOKEN: process.env.GSC_BOITE_ZOHO_REFRESH_TOKEN,
+    GSC_BOITE_ZOHO_ACCOUNT_ID: process.env.GSC_BOITE_ZOHO_ACCOUNT_ID,
     ZOHO_MAIL_CLIENT_ID: process.env.ZOHO_MAIL_CLIENT_ID,
     ZOHO_MAIL_CLIENT_SECRET: process.env.ZOHO_MAIL_CLIENT_SECRET,
     ZOHO_MAIL_REFRESH_TOKEN: process.env.ZOHO_MAIL_REFRESH_TOKEN,
@@ -994,6 +1055,7 @@ export const env = createEnv({
     DOCUSEAL_CONTRACT_TEMPLATE_ID: process.env.DOCUSEAL_CONTRACT_TEMPLATE_ID,
     CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN,
     CLOUDFLARE_ZONE_ID: process.env.CLOUDFLARE_ZONE_ID,
+    CLOUDFLARE_ANALYTICS_TOKEN: process.env.CLOUDFLARE_ANALYTICS_TOKEN,
     R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID,
     R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID,
     R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,

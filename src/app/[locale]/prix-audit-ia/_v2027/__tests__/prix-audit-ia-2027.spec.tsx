@@ -24,6 +24,7 @@ const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
 const rendu = () => renderToStaticMarkup(<CorpsPrixAuditIa2027 />);
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -74,8 +75,8 @@ describe("rendu", () => {
     const t = texteDe(rendu());
     expect(t).not.toMatch(/\d+\s?h\b|\d\s?min\b|minutes|Diagnostic IA/i);
     for (const m of t.matchAll(/jusqu.{1,3}à\s?15\b/gi)) {
-      const avant = t.slice(Math.max(0, (m.index ?? 0) - 90), m.index ?? 0);
-      expect(avant).toMatch(/formation/i);
+      const autour = t.slice(Math.max(0, (m.index ?? 0) - 160), (m.index ?? 0) + 60);
+      expect(autour).toMatch(/formation|Journée IA/i);
     }
   });
 
@@ -103,14 +104,14 @@ describe("rendu", () => {
     expect(jsonLdPrixAuditIa2027()).toHaveLength(2);
   });
 
-  it("chaque lien interne est une page sur disque ou une redirection ; appels vers /fr/appel?depuis=", () => {
+  it("chaque lien interne est une page sur disque ou une redirection ; appels vers /fr/appel nu (H10)", () => {
     const html = rendu();
     const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]!);
     for (const h of hrefs.filter((x) => x.startsWith("/"))) {
       expect(lienResolu(h.replace(/^\/fr(?=\/|$|#|\?)/, "") || "/"), h).toBe(true);
     }
-    for (const h of hrefs.filter((x) => x.startsWith("/fr/appel")))
-      expect(h).toMatch(/^\/fr\/appel\?depuis=prix-audit-ia-/);
+    for (const h of hrefs.filter((x) => x.startsWith("/fr/appel"))) expect(h).toBe("/fr/appel");
+    expect(html).toContain("plausible-event-name=Appel+clic plausible-event-depuis=prix-audit-ia-");
     for (const cible of [
       "/fr/audit",
       "/fr/formations",
@@ -136,5 +137,20 @@ describe("métadonnées et interrupteur", () => {
     expect(src).toContain('await import("./_v2027/Corps")');
     expect(src).toContain('await import("./_v2027/meta-2027")');
     expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
+  });
+
+  it("héros illustré, bloc de prix lu de pricing.ts, appel final illustré et « Nous écrire »", () => {
+    const html = rendu();
+    expect(html).toContain("/refonte/pages/audit/carte-journee-ia.svg");
+    expect(html).toContain("/refonte/pages/audit/nuit-d.svg");
+    expect(html).toContain("/refonte/pages/audit/nuit-m.svg");
+    const t = texteDe(html);
+    expect(t).toContain("HT · jusqu’à 15 personnes");
+    expect(t).toContain("Les autres prestations, chiffrées pour vous");
+    expect(t).toContain("Savoir ce que l’IA vous rapporte");
+    expect(t).toContain("Nous écrire");
+    expect(t).toContain("gratuit et sans engagement");
+    expect(t).toContain("19 décembre 2026");
+    expect(html.match(/Réserver un appel/g)).toHaveLength(2);
   });
 });

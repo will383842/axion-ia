@@ -102,7 +102,7 @@ describe("parité avec un article généré", () => {
     const d = (creer.mock.calls[0] as unknown[])[0] as { sortie: Record<string, unknown> };
     expect(d.sortie.expertQuote).toEqual({
       name: "Axion-IA",
-      title: "Point de vue d'Axion-IA",
+      title: "Point de vue d'Axion-IA.com",
       text: texte,
     });
   });

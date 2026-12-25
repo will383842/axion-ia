@@ -80,14 +80,29 @@ const TABS = [
   { key: "cartographie", label: "Cartographie" },
   { key: "optimisations", label: "Optimisations" },
   { key: "plan", label: "Plan" },
-  { key: "cr", label: "Comptes-rendus" },
+  { key: "cr", label: "Comptes rendus" },
   { key: "journal", label: "Journal" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
+// ── Formats français ─────────────────────────────────────────────────────────
+const NOMBRE_FR = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+const DATE_FR = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** « 21 décembre 2026 » depuis le jour civil `AAAA-MM-JJ` transmis par la page. */
+function dateLisible(iso: string): string {
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : DATE_FR.format(d);
+}
+
 // ── Primitives UI ────────────────────────────────────────────────────────────
-const inputCls = "border-border block w-full rounded border px-2 py-1.5 text-sm";
-const labelCls = "text-mocha block text-xs font-medium";
+const inputCls = "border-border block w-full rounded border px-2 py-1.5 text-sm efb-t efb-champ";
+const labelCls = "text-mocha block text-xs font-medium efb-tp";
 
 function Field({
   label,
@@ -105,7 +120,7 @@ function Field({
 }
 
 function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>): React.ReactElement {
-  return <textarea rows={3} {...props} className={inputCls} />;
+  return <textarea rows={3} {...props} className={`efb-zone ${inputCls}`} />;
 }
 
 /** Éditeur générique de lignes répétables (JSON). */
@@ -121,7 +136,7 @@ function RepeatableRows({
   return (
     <div className="space-y-2">
       {rows.map((row, i) => (
-        <div key={i} className="border-sand flex flex-wrap items-end gap-2 rounded border p-2">
+        <div key={i} className="border-sand grid gap-2 rounded border p-2 sm:grid-cols-2">
           {columns.map((c) => (
             <label key={c.key} className="text-fg-muted text-[11px]">
               {c.label}
@@ -136,14 +151,14 @@ function RepeatableRows({
                   };
                   onChange(next);
                 }}
-                className="border-border mt-0.5 block w-32 rounded border px-2 py-1 text-sm"
+                className="border-border efb-champ efb-t mt-0.5 block w-full rounded border px-2 py-1 text-sm"
               />
             </label>
           ))}
           <button
             type="button"
             onClick={() => onChange(rows.filter((_, j) => j !== i))}
-            className="text-error text-xs hover:underline"
+            className="text-error efb-tp justify-self-start text-xs hover:underline sm:col-span-2"
           >
             Retirer
           </button>
@@ -152,7 +167,7 @@ function RepeatableRows({
       <button
         type="button"
         onClick={() => onChange([...rows, {}])}
-        className="text-terracotta text-xs font-medium hover:underline"
+        className="text-terracotta efb-tp text-xs font-medium hover:underline"
       >
         + Ajouter une ligne
       </button>
@@ -177,12 +192,12 @@ function SaveBar({
         type="button"
         disabled={pending}
         onClick={onSave}
-        className="bg-terracotta rounded-md px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+        className="bg-terracotta efb-t rounded-md px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
       >
         {pending ? "Enregistrement…" : "Enregistrer"}
       </button>
-      {saved ? <span className="text-success text-xs">Enregistré ✓</span> : null}
-      {error ? <span className="text-error text-xs">{error}</span> : null}
+      {saved ? <span className="text-success efb-tp text-xs">Enregistré ✓</span> : null}
+      {error ? <span className="text-error efb-tp text-xs">{error}</span> : null}
     </div>
   );
 }
@@ -203,7 +218,7 @@ export function SeanceEditor({ session }: { session: SeanceData }): React.ReactE
             key={t.key}
             type="button"
             onClick={() => setTab(t.key)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm ${
+            className={`efb-t -mb-px border-b-2 px-3 py-2 text-sm ${
               tab === t.key
                 ? "border-terracotta text-terracotta font-medium"
                 : "text-fg-muted border-transparent"
@@ -246,8 +261,9 @@ function StatutSelector({
   const [pending, startTransition] = useTransition();
   return (
     <div className="mb-4 flex items-center gap-2">
-      <span className="text-fg-muted text-xs">Statut :</span>
+      <span className="text-fg-muted efb-tp text-xs">Statut :</span>
       <select
+        aria-label="Statut de la séance"
         defaultValue={statut}
         disabled={pending}
         onChange={(e) => {
@@ -257,7 +273,7 @@ function StatutSelector({
             router.refresh();
           });
         }}
-        className="border-border rounded border px-2 py-1 text-sm"
+        className="border-border efb-champ efb-t rounded border px-2 py-1 text-sm"
       >
         {SESSION_STATUTS.map((s) => (
           <option key={s.value} value={s.value}>
@@ -310,7 +326,7 @@ function CartographieTab({
 
   return (
     <div className="space-y-4">
-      <p className="text-fg-muted text-sm">
+      <p className="text-fg-muted efb-t text-sm">
         Analyse de l&apos;activité réelle : cartographiez les tâches récurrentes pour repérer ce qui
         peut être optimisé.
       </p>
@@ -420,28 +436,30 @@ function OptimisationsTab({
 
   return (
     <div className="space-y-4">
-      <p className="text-fg-muted text-sm">
+      <p className="text-fg-muted efb-t text-sm">
         Pistes d&apos;optimisation / automatisation identifiées. Cochez « retenue » pour les inclure
         au plan.
       </p>
 
       {session.optimisations.length > 0 ? (
-        <ul className="space-y-2">
+        <ul className="efb-liste space-y-2">
           {session.optimisations.map((o) => (
             <li
               key={o.id}
               className="border-border bg-sand flex flex-wrap items-center justify-between gap-2 rounded border p-3"
             >
               <div>
-                <span className="text-mocha text-sm font-medium">{o.titre}</span>
-                <span className="text-fg-muted ml-2 text-xs">{optimisationTypeLabel(o.type)}</span>
+                <span className="text-mocha efb-t text-sm font-medium">{o.titre}</span>
+                <span className="text-fg-muted efb-tp ml-2 text-xs">
+                  {optimisationTypeLabel(o.type)}
+                </span>
                 {o.gainTempsMinParOcc && o.occurrencesSemaine ? (
-                  <span className="text-success ml-2 text-xs">
-                    ≈ {((o.gainTempsMinParOcc * o.occurrencesSemaine) / 60).toFixed(1)} h/sem
+                  <span className="text-success efb-tp ml-2 text-xs">
+                    ≈ {NOMBRE_FR.format((o.gainTempsMinParOcc * o.occurrencesSemaine) / 60)} h/sem
                   </span>
                 ) : null}
               </div>
-              <div className="flex items-center gap-3 text-xs">
+              <div className="efb-tp flex items-center gap-3 text-xs">
                 <button
                   type="button"
                   disabled={pending}
@@ -463,11 +481,11 @@ function OptimisationsTab({
           ))}
         </ul>
       ) : (
-        <p className="text-fg-muted text-sm">Aucune optimisation pour l&apos;instant.</p>
+        <p className="text-fg-muted efb-t text-sm">Aucune optimisation pour l&apos;instant.</p>
       )}
 
-      <div className="border-border space-y-2 rounded-lg border p-3">
-        <h3 className="text-mocha text-sm font-semibold">Ajouter une optimisation</h3>
+      <div className="border-border efb-carte space-y-2 rounded-lg border p-3">
+        <h3 className="text-mocha efb-t text-sm font-semibold">Ajouter une optimisation</h3>
         <div className="grid gap-2 sm:grid-cols-2">
           <Field label="Type">
             <select value={type} onChange={(e) => setType(e.target.value)} className={inputCls}>
@@ -530,12 +548,12 @@ function OptimisationsTab({
         <Field label="Piste proposée">
           <Textarea value={piste} onChange={(e) => setPiste(e.target.value)} />
         </Field>
-        {error ? <p className="text-error text-xs">{error}</p> : null}
+        {error ? <p className="text-error efb-tp text-xs">{error}</p> : null}
         <button
           type="button"
           disabled={pending}
           onClick={add}
-          className="bg-terracotta rounded-md px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="bg-terracotta efb-t rounded-md px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
           {pending ? "Ajout…" : "Ajouter"}
         </button>
@@ -587,7 +605,7 @@ function PlanTab({
 
   return (
     <div className="space-y-4">
-      <p className="text-fg-muted text-sm">
+      <p className="text-fg-muted efb-t text-sm">
         Plan d&apos;optimisation personnalisé remis au bénéficiaire.
       </p>
       <Field label="Objectifs">
@@ -696,22 +714,22 @@ function ComptesRendusTab({
   return (
     <div className="space-y-4">
       {session.comptesRendus.length > 0 ? (
-        <ul className="space-y-2">
+        <ul className="efb-liste space-y-2">
           {session.comptesRendus.map((c) => (
-            <li key={c.id} className="border-border bg-sand rounded border p-3 text-sm">
+            <li key={c.id} className="border-border bg-sand efb-t rounded border p-3 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-mocha font-medium">{c.dateSeance}</span>
+                <span className="text-mocha font-medium">{dateLisible(c.dateSeance)}</span>
                 <button
                   type="button"
                   disabled={pending}
                   onClick={() => remove(c.id)}
-                  className="text-error text-xs hover:underline"
+                  className="text-error efb-tp text-xs hover:underline"
                 >
                   Supprimer
                 </button>
               </div>
               {c.objectifs ? <p className="text-fg-muted mt-1">{c.objectifs}</p> : null}
-              <p className="text-fg-muted text-xs">
+              <p className="text-fg-muted efb-tp text-xs">
                 {c.dureeMinutes ? `${c.dureeMinutes} min · ` : ""}
                 {c.planRemis ? "Plan remis" : "Plan non remis"}
               </p>
@@ -719,11 +737,11 @@ function ComptesRendusTab({
           ))}
         </ul>
       ) : (
-        <p className="text-fg-muted text-sm">Aucun compte-rendu.</p>
+        <p className="text-fg-muted efb-t text-sm">Aucun compte rendu.</p>
       )}
 
-      <div className="border-border space-y-2 rounded-lg border p-3">
-        <h3 className="text-mocha text-sm font-semibold">Nouveau compte-rendu</h3>
+      <div className="border-border efb-carte space-y-2 rounded-lg border p-3">
+        <h3 className="text-mocha efb-t text-sm font-semibold">Nouveau compte rendu</h3>
         <div className="grid gap-2 sm:grid-cols-2">
           <Field label="Date de la séance">
             <input
@@ -759,7 +777,7 @@ function ComptesRendusTab({
         </Field>
         {/* 2026-08-10 (décision Will) : champ « Phases réflexives (AFEST) »
             retiré — notion AFEST, le 1-to-1 est du conseil hors Qualiopi. */}
-        <label className="text-mocha flex items-center gap-2 text-sm">
+        <label className="text-mocha efb-t flex items-center gap-2 text-sm">
           <input
             type="checkbox"
             checked={planRemis}
@@ -773,14 +791,14 @@ function ComptesRendusTab({
         <Field label="Notes confidentielles (coach uniquement)">
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
         </Field>
-        {error ? <p className="text-error text-xs">{error}</p> : null}
+        {error ? <p className="text-error efb-tp text-xs">{error}</p> : null}
         <button
           type="button"
           disabled={pending}
           onClick={add}
-          className="bg-terracotta rounded-md px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="bg-terracotta efb-t rounded-md px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
-          {pending ? "Ajout…" : "Ajouter le compte-rendu"}
+          {pending ? "Ajout…" : "Ajouter le compte rendu"}
         </button>
       </div>
     </div>
@@ -839,38 +857,40 @@ function JournalTab({
 
   return (
     <div className="space-y-4">
-      <p className="text-fg-muted text-sm">
+      <p className="text-fg-muted efb-t text-sm">
         Suivi de la progression entre les séances (gains cumulés, blocages, focus).
       </p>
 
       {session.journaux.length > 0 ? (
-        <ul className="space-y-2">
+        <ul className="efb-liste space-y-2">
           {session.journaux.map((j) => (
-            <li key={j.id} className="border-border bg-sand rounded border p-3 text-sm">
+            <li key={j.id} className="border-border bg-sand efb-t rounded border p-3 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-mocha font-medium">{j.periode ?? "Entrée"}</span>
                 <button
                   type="button"
                   disabled={pending}
                   onClick={() => remove(j.id)}
-                  className="text-error text-xs hover:underline"
+                  className="text-error efb-tp text-xs hover:underline"
                 >
                   Supprimer
                 </button>
               </div>
               {j.acquisitions ? <p className="text-fg-muted mt-1">{j.acquisitions}</p> : null}
               {j.gainTempsCumuleHSem != null ? (
-                <p className="text-success text-xs">{j.gainTempsCumuleHSem} h/sem cumulées</p>
+                <p className="text-success efb-tp text-xs">
+                  {NOMBRE_FR.format(j.gainTempsCumuleHSem)} h/sem cumulées
+                </p>
               ) : null}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-fg-muted text-sm">Aucune entrée de journal.</p>
+        <p className="text-fg-muted efb-t text-sm">Aucune entrée de journal.</p>
       )}
 
-      <div className="border-border space-y-2 rounded-lg border p-3">
-        <h3 className="text-mocha text-sm font-semibold">Nouvelle entrée</h3>
+      <div className="border-border efb-carte space-y-2 rounded-lg border p-3">
+        <h3 className="text-mocha efb-t text-sm font-semibold">Nouvelle entrée</h3>
         <div className="grid gap-2 sm:grid-cols-2">
           <Field label="Période">
             <input
@@ -908,12 +928,12 @@ function JournalTab({
             className={inputCls}
           />
         </Field>
-        {error ? <p className="text-error text-xs">{error}</p> : null}
+        {error ? <p className="text-error efb-tp text-xs">{error}</p> : null}
         <button
           type="button"
           disabled={pending}
           onClick={add}
-          className="bg-terracotta rounded-md px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="bg-terracotta efb-t rounded-md px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
           {pending ? "Ajout…" : "Ajouter l'entrée"}
         </button>

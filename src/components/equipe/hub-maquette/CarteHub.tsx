@@ -7,151 +7,32 @@
  * La petite fiche (interrupteur `equipe.mini_fiche_carte`) n'est rendue qu'allumée ; éteinte, les points restent
  * des liens avec leur nom de ville.
  */
-import { CATEGORIES, HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe";
 import type { FichePublique, VilleConnue } from "@/lib/equipe";
-import { FOND_FRANCE_PATH } from "../fond-france";
-import { RAYON_COURONNE, preparerCarte, type Amas, type DonneesCarte } from "../carte-donnees";
+import { SceneCarte } from "@/components/carte-france/CarteFranceUnique";
+import { pointsZoomDe } from "@/components/carte-france/points-zoom";
+import { preparerCarte, type Amas, type DonneesCarte } from "../carte-donnees";
 import {
   COLLECTIVITES_OUTRE_MER,
   TERRITOIRES_DROM,
   cheminCollectivite,
   cheminRegionDrom,
 } from "../outre-mer-donnees";
-import { libelleRole } from "../libelle-role";
-import { Fleche, Marque, ROLE_DE, ROLES_ORDRE, Visage, type RoleCle } from "./roles";
+import { Fleche, Marque, ROLE_DE, ROLES_ORDRE, type RoleCle } from "./roles";
+import { SIEGE, siegeDansZone } from "@/lib/equipe/siege";
+import type { Categorie } from "@/lib/equipe";
+import {
+  LIBELLE_ROLE_PLURIEL,
+  Point,
+  PointsMetropole,
+  ROLE_DE_FORME,
+  rolesOuvertsDe,
+  type RoleOuvertLegende,
+} from "./NoyauCarte";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { filtrerFichesCarte, type FiltreCarte } from "@/lib/equipe/carte-filtre";
 import { buildCarteItemListJsonLd } from "@/lib/seo/equipe-hub-jsonld";
 import { MENTION_NOUVEL_ARRIVANT } from "@/lib/equipe/nouvel-arrivant";
 import { HUB_TYPE_APPEL_BOUTON, HUB_TYPE_PERSONNE_PRES } from "@/content/equipe/hub-type";
-
-const LIBELLE_ROLE_PLURIEL: Readonly<Record<RoleCle, string>> = {
-  spec: CATEGORIES["specialiste-ia"].libellePluriel,
-  dev: CATEGORIES["developpeur"].libellePluriel,
-  rel: CATEGORIES["apporteur"].libellePluriel,
-  part: CATEGORIES["partenaire"].libellePluriel,
-  dir: CATEGORIES["direction"].libellePluriel,
-};
-
-const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
-
-function Fiche({
-  f,
-  lieu,
-  rang,
-  href,
-}: {
-  f: FichePublique;
-  lieu: string;
-  rang: number;
-  href: string;
-}) {
-  const role = ROLE_DE[f.categorie];
-  const feminin = f.accord === "f";
-  const reseau = f.categorie === "apporteur";
-  return (
-    <div className={`fiche ${feminin ? "f" : "m"}`} id={`mf-${f.slug}`}>
-      <div className="fi-h">
-        <span className="ph">
-          <Visage fiche={f} rang={rang} carre alignement="xMidYMid" />
-        </span>
-        <div>
-          <span className="fi-n">{f.nom}</span>
-          {reseau || !lieu ? null : <span className="fi-v">{lieu}</span>}
-        </div>
-      </div>
-      <span className={`rl c-${role}`}>
-        <Marque role={role} />
-        <span>{libelleRole(f)}</span>
-      </span>
-      {f.nouvelArrivant ? (
-        <p className="nv-txt">
-          <span className="nv-m" aria-hidden="true" />
-          {MENTION_NOUVEL_ARRIVANT}
-        </p>
-      ) : null}
-      {f.ligneCarte ? <p className="ligne">{f.ligneCarte}</p> : null}
-      <a className="voir" href={href}>
-        Voir la page de {f.nom} <span aria-hidden="true">→</span>
-      </a>
-    </div>
-  );
-}
-
-function Point({
-  f,
-  amas,
-  x,
-  y,
-  rang,
-  multi,
-  href,
-  miniFiches,
-  dansEncart,
-  coteEncart = "d",
-}: {
-  coteEncart?: "g" | "d";
-  f: FichePublique;
-  amas: Amas;
-  x: number;
-  y: number;
-  rang: number;
-  multi: boolean;
-  href: (slug: string) => string;
-  miniFiches: boolean;
-  dansEncart: boolean;
-}) {
-  const role = ROLE_DE[f.categorie];
-  const lieu = amas.lieux[f.slug] ?? amas.libelle;
-  const nom = `${f.nom}, ${CATEGORIES[f.categorie].libelleSingulier}, ${lieu}${
-    f.nouvelArrivant ? `. ${MENTION_NOUVEL_ARRIVANT}` : ""
-  }`;
-  const px = (x / LARGEUR_CARTE) * 100;
-  const py = (y / HAUTEUR_CARTE) * 100;
-  const cote = px > 50 ? "g" : "d";
-  const sens = py > 55 ? "up" : "dn";
-  const etiquette = px > 75 ? "vl-l" : py > 75 ? "vl-t" : "";
-  const classe = ["pt", dansEncart ? `omr up ${coteEncart}` : `${sens} ${cote}`, multi ? "ly" : ""]
-    .filter(Boolean)
-    .join(" ");
-  return (
-    <div
-      className={classe}
-      data-role={role}
-      style={
-        dansEncart
-          ? undefined
-          : { left: pct(x, LARGEUR_CARTE), top: pct(y, HAUTEUR_CARTE), ["--i" as string]: rang }
-      }
-    >
-      <a
-        className={`dot souris c-${role}`}
-        href={href(f.slug)}
-        aria-label={nom}
-        aria-describedby={miniFiches ? `mf-${f.slug}` : undefined}
-      >
-        <Marque role={role} />
-        {f.nouvelArrivant ? <span className="nv-pt" aria-hidden="true" /> : null}
-      </a>
-      {miniFiches ? (
-        <>
-          <input type="radio" name="hm-point" id={`mf-r-${f.slug}`} className="tact-r" />
-          <label htmlFor={`mf-r-${f.slug}`} className={`dot tact c-${role}`}>
-            <span className="sr-only">{nom}</span>
-            <Marque role={role} />
-            {f.nouvelArrivant ? <span className="nv-pt" aria-hidden="true" /> : null}
-          </label>
-        </>
-      ) : null}
-      {multi || dansEncart ? null : (
-        <span className={`vl ${etiquette}`.trim()} aria-hidden="true">
-          {lieu}
-        </span>
-      )}
-      {miniFiches ? <Fiche f={f} lieu={lieu} rang={rang} href={href(f.slug)} /> : null}
-    </div>
-  );
-}
 
 export type TailleCarte = "grande" | "moyenne" | "vignette";
 
@@ -214,7 +95,10 @@ export function CarteHub({
       {jsonLd ? (
         <JsonLdGraph
           schemas={[
-            buildCarteItemListJsonLd(placees, { idListe, ...(urlPage ? { url: urlPage } : {}) }),
+            buildCarteItemListJsonLd(
+              placees.filter((f) => !f.provisoire),
+              { idListe, ...(urlPage ? { url: urlPage } : {}) },
+            ),
           ]}
         />
       ) : null}
@@ -227,6 +111,9 @@ export function CarteHub({
         appelHref={reste.appelHref ?? "/fr/appel"}
         taille={taille}
         afficherOutreMer={afficherOutreMer}
+        avecSiege={siegeDansZone(filtre)}
+        rolesOuverts={rolesOuvertsDe(placees)}
+        fichesSiege={toutes}
       />
       <ListeParRegion fiches={fiches} donnees={d} hrefFiche={hrefFiche} visible={avecListe} />
     </div>
@@ -249,7 +136,13 @@ function CarteTracee({
   appelHref,
   taille,
   afficherOutreMer,
+  avecSiege,
+  rolesOuverts,
+  fichesSiege,
 }: {
+  fichesSiege: ReadonlyArray<FichePublique>;
+  avecSiege: boolean;
+  rolesOuverts: ReadonlyArray<RoleOuvertLegende>;
   donnees: DonneesCarte;
   afficherOutreMer: boolean;
   idListe: string;
@@ -261,12 +154,15 @@ function CarteTracee({
 }) {
   const nomRadio = `${idListe}-role`;
   const idLegende = `${idListe}-leg`;
-  const rolesPresents = ROLES_ORDRE.filter((r) =>
-    d.parCategorie.some((c) => ROLE_DE[c.categorie] === r),
-  );
+  const nbOuverts = new Map<Categorie, number>();
+  for (const f of d.amas.flatMap((a) => a.personnes))
+    if (f.roleOuvert) nbOuverts.set(f.categorie, (nbOuverts.get(f.categorie) ?? 0) + 1);
+  // Un rôle ouvert est compté dans SA légende, jamais dans celle de la catégorie du code qui le porte en repli.
   const compteRole = (r: RoleCle) =>
-    d.parCategorie.filter((c) => ROLE_DE[c.categorie] === r).reduce((s, c) => s + c.nombre, 0);
-  const metropole = d.amas.filter((a) => a.outreMer === null);
+    d.parCategorie
+      .filter((c) => ROLE_DE[c.categorie] === r)
+      .reduce((s, c) => s + c.nombre - (nbOuverts.get(c.categorie) ?? 0), 0);
+  const rolesPresents = ROLES_ORDRE.filter((r) => compteRole(r) > 0);
   const outreMer = d.amas.filter((a) => a.outreMer !== null);
   const initial =
     filtreInitial !== "tous" && rolesPresents.includes(filtreInitial) ? filtreInitial : "tous";
@@ -306,97 +202,33 @@ function CarteTracee({
         </fieldset>
       ) : null}
 
-      <div className="cg">
+      {/* La colonne de la légende (18rem) n'a de place qu'à la grande taille : ailleurs elle réduirait la carte à zéro. */}
+      <div
+        className="cg"
+        style={taille === "grande" ? undefined : { gridTemplateColumns: "minmax(0,1fr)" }}
+      >
         <div className="cw">
           <div className="cmap">
-            <div className="carte">
-              <svg
-                className="fr"
-                viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}
-                aria-hidden="true"
-                focusable="false"
-              >
-                <defs>
-                  <linearGradient id="hm-fd" x1="0" y1="0" x2="0.6" y2="1">
-                    <stop offset="0" style={{ stopColor: "var(--color-hm-france-haut)" }} />
-                    <stop offset=".55" style={{ stopColor: "var(--color-hm-france-milieu)" }} />
-                    <stop offset="1" style={{ stopColor: "var(--color-hm-france-bas)" }} />
-                  </linearGradient>
-                </defs>
-                <path className="fr-p" d={FOND_FRANCE_PATH} />
-              </svg>
-              {metropole.map((a) => {
-                const multi = a.personnes.length > 1;
-                const cx = pct(a.centre.x, LARGEUR_CARTE);
-                const cy = pct(a.centre.y, HAUTEUR_CARTE);
-                if (a.decalages === null) {
-                  // Au-delà de la couronne : un seul point « +N » vers la liste.
-                  return (
-                    <div
-                      key={a.ancre}
-                      className="pt g"
-                      data-role="all"
-                      style={{ left: cx, top: cy }}
-                    >
-                      <a
-                        className="dot souris"
-                        href={`#${a.ancre}`}
-                        aria-label={`${a.personnes.length} collaborateurs à ${a.libelle} : voir la liste`}
-                      >
-                        <span className="plus" aria-hidden="true">{`+${a.personnes.length}`}</span>
-                      </a>
-                    </div>
-                  );
+            {/* La scène de la carte de référence (même dessin, même zoom, mêmes gestes que partout) dans le
+                cadre du hub : le cadre garde son fond, la scène fixe le format (1/1 en mobile, 4/3 au-delà). */}
+            <div className="carte" style={{ aspectRatio: "auto" }}>
+              <SceneCarte
+                decoratif
+                zone
+                classe="cfu-hub"
+                zoom={pointsZoomDe(d)}
+                couche={
+                  <PointsMetropole
+                    donnees={d}
+                    idCarte={idListe}
+                    hrefFiche={hrefFiche}
+                    miniFiches={miniFiches}
+                    rangDe={rangDe}
+                    siege={avecSiege}
+                    fichesSiege={fichesSiege}
+                  />
                 }
-                return (
-                  <span key={a.ancre} style={{ display: "contents" }}>
-                    {multi ? (
-                      <>
-                        <span
-                          className="couronne"
-                          aria-hidden="true"
-                          style={{
-                            left: cx,
-                            top: cy,
-                            width: pct(2 * (RAYON_COURONNE + 18), LARGEUR_CARTE),
-                          }}
-                        >
-                          <b>{a.personnes.length}</b>
-                        </span>
-                        <span className="lyl" aria-hidden="true" style={{ left: cx, top: cy }}>
-                          <span className="vl">{a.libelle}</span>
-                        </span>
-                        <a
-                          className="bulle2"
-                          href={`#${a.ancre}`}
-                          aria-label={`${a.libelle}, ${a.personnes.length} collaborateurs : voir la liste de ${a.libelle}`}
-                          style={{ left: cx, top: cy }}
-                        >
-                          {a.personnes.length}
-                        </a>
-                      </>
-                    ) : null}
-                    {a.personnes.map((f, i) => {
-                      const dec = a.decalages?.[i] ?? { x: 0, y: 0 };
-                      const p = (
-                        <Point
-                          key={f.slug}
-                          f={f}
-                          amas={a}
-                          x={a.centre.x + dec.x}
-                          y={a.centre.y + dec.y}
-                          rang={rangDe.get(f.slug) ?? 0}
-                          multi={multi}
-                          href={hrefFiche}
-                          miniFiches={miniFiches}
-                          dansEncart={false}
-                        />
-                      );
-                      return p;
-                    })}
-                  </span>
-                );
-              })}
+              />
             </div>
             {afficherOutreMer ? (
               <EncartsOutreMer
@@ -419,14 +251,28 @@ function CarteTracee({
                 <li key={r} className={`r-${r}`}>
                   <Marque role={r} />
                   <span className="lb">{LIBELLE_ROLE_PLURIEL[r]}</span>
-                  <span className="nb2">{compteRole(r)}</span>
                 </li>
               ))}
+              {rolesOuverts.map((r) => (
+                <li key={r.slug} className="r-ouvert" style={{ ["--rc" as string]: r.couleur }}>
+                  <Marque role={ROLE_DE_FORME[r.forme]} />
+                  <span className="lb">{r.libellePluriel}</span>
+                </li>
+              ))}
+              {avecSiege ? (
+                <li className="r-siege">
+                  <span className="siege-m" aria-hidden="true">
+                    <Marque role="dir" enLigne />
+                  </span>
+                  <span className="lb">
+                    {SIEGE.libelle} · {SIEGE.ville}
+                  </span>
+                </li>
+              ) : null}
               {nbNouveaux > 0 ? (
                 <li className="nv-leg">
                   <span className="nv-m" aria-hidden="true" />
                   <span className="lb">{MENTION_NOUVEL_ARRIVANT}</span>
-                  <span className="nb2">{nbNouveaux}</span>
                 </li>
               ) : null}
             </ul>
@@ -495,9 +341,6 @@ function EncartsOutreMer({
                     : " : voir la page de la région"}
                 </span>
               </a>
-              <span className="om-n" aria-hidden="true">
-                {personnes.length > 0 ? personnes.length : "·"}
-              </span>
               {amas ? (
                 <div className="om-pts">
                   {personnes.map((f) => (
@@ -511,6 +354,7 @@ function EncartsOutreMer({
                       multi={false}
                       href={hrefFiche}
                       miniFiches={miniFiches}
+                      idCarte={idListe}
                       dansEncart
                       coteEncart={droite ? "g" : "d"}
                     />
@@ -555,6 +399,7 @@ function EncartsOutreMer({
                         multi={false}
                         href={hrefFiche}
                         miniFiches={miniFiches}
+                        idCarte={idListe}
                         dansEncart
                         coteEncart="d"
                       />
@@ -602,14 +447,11 @@ export function ListeParRegion({
             return (
               <div key={r.cle} id={r.ancre} className="rc" data-roles={roles.join(" ")}>
                 <h4>{r.libelle}</h4>
-                <p className="rs">
-                  <span className="sh" aria-hidden="true">
+                <p className="rs" aria-hidden="true">
+                  <span className="sh">
                     {roles.map((ro) => (
                       <Marque key={ro} role={ro} className={`c-${ro}`} />
                     ))}
-                  </span>
-                  <span>
-                    {personnes.length} personne{personnes.length > 1 ? "s" : ""}
                   </span>
                 </p>
                 <ul>

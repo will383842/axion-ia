@@ -55,7 +55,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
         hero: "Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense) est la seule commune française à réunir le siège social de Dassault Aviation, sur le quai Marcel-Dassault le long de la Seine, et des bureaux de Dassault Systèmes (3DS) dans l'ensemble tertiaire « Les Bureaux de la Colline ». Autour de ces deux pôles gravitent un tissu dense de sièges et de services — Quotatis et la Compagnie Française des Loueurs de Skis aux Bureaux de la Colline, Universal Medica (pharma/biotech/medtech), cabinets de conseil et professions libérales — auxquels s'ajoutent l'économie patrimoniale et événementielle du Domaine national (jardins Le Nôtre) et de l'Hippodrome de Saint-Cloud. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA, sur site à Saint-Cloud puis en mode hybride : code custom, hébergement UE/RGPD, UX/UI, mobile et e-commerce multi-CMS, sans verrou éditeur.",
         whyHere: [
           "Saint-Cloud concentre des donneurs d'ordre industriels et logiciels exigeants — siège de Dassault Aviation (quai Marcel-Dassault), bureaux Dassault Systèmes aux Bureaux de la Colline — dont les sous-traitants et prestataires ont besoin de portails fournisseurs, d'espaces clients et de SaaS métier robustes et souverains.",
-          "Le parc « Les Bureaux de la Colline » (tours des années 1960) héberge des sièges de PME et ETI de services — Quotatis, CFLS, conseil, Universal Medica côté pharma/biotech/medtech — pour lesquels nous bâtissons sites institutionnels, configurateurs de devis et plateformes SaaS avec recherche sémantique et chatbot RAG.",
+          "Le parc « Les Bureaux de la Colline » (tours des années 1960) héberge des sièges d'entreprises de services — Quotatis, CFLS, conseil, Universal Medica côté pharma/biotech/medtech — pour lesquels nous bâtissons sites institutionnels, configurateurs de devis et plateformes SaaS avec recherche sémantique et chatbot RAG.",
           "La ZAC Bords de Seine, qui renforce l'offre tertiaire au pied du terminus du tramway T2 vers La Défense, attire agences, commerces et professions libérales : nous y déployons sites mobile-first, e-commerce multi-CMS (Shopify, WooCommerce, headless) et prises de rendez-vous augmentées par l'IA.",
           "L'économie patrimoniale et événementielle locale — Domaine national de Saint-Cloud (jardins Le Nôtre, géré par le Département) et Hippodrome de Saint-Cloud (France Galop, 75 ha, site classé) — génère des besoins de billetterie, de réservation d'espaces et de sites événementiels que nous concevons avec moteurs de recherche et recommandation IA.",
         ],
@@ -245,7 +245,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs d'activité accompagnez-vous à Saint-Cloud ?",
-      a: "TPE et PME tertiaires prioritairement : cabinets de conseil, professions libérales (juridiques, comptables, santé), agences de communication, PME de services, commerces de centre-ville et restauration. Les ETI restent un complément, notre cœur de cible étant la TPE et la PME.",
+      a: "TPE et PME tertiaires prioritairement : cabinets de conseil, professions libérales (juridiques, comptables, santé), agences de communication, PME de services, commerces de centre-ville et restauration.",
     },
     {
       q: "Intervenez-vous à Saint-Cloud, y compris au siège d'un client ?",

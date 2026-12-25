@@ -53,7 +53,7 @@ export const GRAY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Gray  ?",
-      a: "L'Audit sur place commence à {{price:audit-flash|flat}}, adapté aux TPE et PME du Pays de Gray. Diagnostic complet des opportunités IA avec ROI chiffré, livrable sous 5 jours. Tarifs publics consultables sur notre site.",
+      a: "L'Audit sur place commence à {{price:audit-flash|flat}}, adapté aux TPE et PME du Pays de Gray. Diagnostic complet des opportunités IA avec ROI chiffré. Tarifs publics consultables sur notre site.",
     },
     {
       q: "Travaillez-vous avec les agriculteurs du val de Saône autour de Gray ?",

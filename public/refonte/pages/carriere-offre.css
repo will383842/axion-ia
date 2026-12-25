@@ -1,0 +1,766 @@
+/*
+ * Fiche d'une offre d'emploi v2027 : feuille de la page, servie comme FICHIER STATIQUE, liée seulement quand le nouveau
+ * corps est rendu. Règles sous `.p27`, jetons de globals.css, aucun hex, aucun rgba. Chargée après `carrieres.css`
+ * (cartes d'offre, vignettes, pastilles de villes). Texte ≥ 16 px ; cibles ≥ 44 px ; dimensions réservées (CLS 0).
+ */
+.p27 .cof-hero {
+  padding-block: var(--s-2) var(--s-6);
+  overflow: clip;
+  background:
+    radial-gradient(
+      circle at 8% 100%,
+      color-mix(in srgb, var(--color-pep-safran) 30%, transparent),
+      transparent 42%
+    ),
+    var(--color-sand);
+}
+.p27 .cof-clos {
+  margin: var(--s-1) 0 0;
+  padding: 0.75rem 1.1rem;
+  border-radius: 16px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.p27 .cof-hero-g {
+  display: grid;
+  gap: var(--s-3);
+}
+/* Téléphone : l'intitulé est déjà le H1, le fil s'arrête à « Carrières » ; la pastille tient sur une ligne. */
+@media (max-width: 899px) {
+  .p27 .cof-hero .p27-fil li:last-child {
+    display: none;
+  }
+  .p27 .cof-kick {
+    font-size: 0.9375rem;
+    padding-inline: 0.8rem;
+  }
+}
+.p27 .cof-hero-t {
+  display: contents;
+}
+.p27 .cof-kick {
+  order: 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0 0.45rem;
+  margin: var(--s-1) 0 0;
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 800;
+}
+/* Séparateur « · » porté par chaque morceau et rogné en début de ligne : jamais seul en fin ni en tête de ligne. */
+.p27 .cof-kick-l {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+  margin-left: -1.1rem;
+  clip-path: inset(0 0 0 1.1rem);
+}
+.p27 .cof-kick-l > span {
+  position: relative;
+  padding-left: 1.1rem;
+}
+.p27 .cof-kick-l > span::before {
+  content: "·" / "";
+  position: absolute;
+  left: 0.4rem;
+}
+.p27 .cof-point {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .cof-point {
+    animation: cof-onde 2.4s ease-out infinite;
+  }
+  @keyframes cof-onde {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-terracotta) 55%, transparent);
+    }
+    to {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+}
+.p27 .cof-hero .p27-h--1 {
+  order: 2;
+  margin: 0;
+  font-size: clamp(2rem, 1.2rem + 3.6vw, 4.25rem);
+  max-width: 18ch;
+}
+.p27 .cof-billet {
+  order: 3;
+}
+.p27 .cof-actions {
+  order: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+}
+.p27 .cof-actions .p27-btn {
+  width: 100%;
+}
+.p27 .cof-lead {
+  order: 5;
+  margin: 0;
+  max-width: 52ch;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .cof-pays {
+  order: 6;
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-fg-soft);
+}
+.p27 .cof-date {
+  order: 7;
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-fg-muted);
+}
+.p27 .cof-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .cof-lien:hover {
+  color: var(--color-terracotta);
+}
+
+/* Le billet : carte papier, encoches, talon détachable */
+.p27 .cof-billet {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  justify-self: center;
+  border-radius: 28px;
+  background: var(--color-paper);
+  box-shadow: 8px 10px 0 var(--color-terracotta);
+  transform: rotate(-1.2deg);
+}
+.p27 .cof-billet-h {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2);
+  border-radius: 28px 28px 0 0;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .cof-billet-h .car-vig {
+  width: 56px;
+  border-radius: 16px;
+}
+.p27 .cof-billet-h p {
+  display: grid;
+  margin: 0;
+  line-height: 1.2;
+}
+.p27 .cof-billet-h p span {
+  font-size: 1rem;
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .cof-billet-h b {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.p27 .cof-vedette {
+  display: grid;
+  margin: 0;
+  padding: var(--s-2) var(--s-3) 0;
+}
+.p27 .cof-vedette span,
+.p27 .cof-faits dt {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-fg-muted);
+}
+.p27 .cof-vedette b {
+  font-size: clamp(1.75rem, 1.1rem + 3vw, 2.75rem);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--color-terracotta);
+  text-wrap: balance;
+}
+.p27 .cof-faits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-1) var(--s-2);
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+}
+.p27 .cof-faits > div:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.p27 .cof-faits dd {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.25;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.p27 .cof-talon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: 0.85rem var(--s-3);
+  border-top: 3px dashed var(--color-border-strong);
+}
+.p27 .cof-talon::before,
+.p27 .cof-talon::after {
+  content: "";
+  position: absolute;
+  top: -15px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-sand);
+}
+.p27 .cof-talon::before {
+  left: -14px;
+}
+.p27 .cof-talon::after {
+  right: -14px;
+}
+.p27 .cof-barres {
+  width: 96px;
+  height: 30px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-mocha) 0 3px,
+    transparent 3px 6px,
+    var(--color-mocha) 6px 7px,
+    transparent 7px 12px
+  );
+}
+.p27 .cof-talon-m {
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-terracotta-deep);
+}
+@media (min-width: 900px) {
+  .p27 .cof-hero {
+    padding-block: var(--s-2) var(--s-8);
+  }
+  .p27 .cof-hero-g {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--s-6);
+    align-items: center;
+  }
+  .p27 .cof-hero-t {
+    display: grid;
+    gap: var(--s-3);
+    min-width: 0;
+  }
+  .p27 .cof-kick {
+    margin-top: var(--s-2);
+  }
+  .p27 .cof-actions .p27-btn {
+    width: auto;
+  }
+  .p27 .cof-lead {
+    order: 3;
+    font-size: 1.25rem;
+  }
+  .p27 .cof-pays {
+    order: 3;
+  }
+  .p27 .cof-billet {
+    order: 0;
+    transform: rotate(3deg);
+    box-shadow: 14px 16px 0 var(--color-terracotta);
+  }
+  .p27 .cof-billet-h {
+    padding: var(--s-3);
+  }
+  .p27 .cof-billet-h .car-vig {
+    width: 84px;
+    border-radius: 22px;
+  }
+  .p27 .cof-vedette {
+    padding-top: var(--s-3);
+  }
+  .p27 .cof-faits dd {
+    font-size: 1.25rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .cof-billet {
+    transition: transform 0.3s ease;
+  }
+  .p27 .cof-billet:hover {
+    transform: rotate(0deg) translateY(-4px);
+  }
+}
+
+/* 2. Le poste */
+.p27 .cof-poste {
+  display: grid;
+  gap: var(--s-6);
+}
+.p27 .cof-corps {
+  min-width: 0;
+  max-width: 68ch;
+}
+.p27 .cof-corps h2 {
+  position: relative;
+  margin: var(--s-6) 0 var(--s-2);
+  padding-top: var(--s-2);
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.p27 .cof-corps h2::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  transform: rotate(-3deg);
+}
+.p27 .cof-corps > :first-child {
+  margin-top: 0;
+}
+.p27 .cof-corps h3 {
+  margin: var(--s-4) 0 var(--s-1);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.p27 .cof-corps p {
+  margin: 0 0 var(--s-2);
+  color: var(--color-fg-soft);
+}
+.p27 .cof-corps strong {
+  color: var(--color-fg);
+  font-weight: 800;
+}
+.p27 .cof-corps ul,
+.p27 .cof-corps ol {
+  display: grid;
+  gap: 0.6rem;
+  margin: var(--s-2) 0 var(--s-3);
+  padding: 0;
+  list-style: none;
+}
+.p27 .cof-corps li {
+  position: relative;
+  padding: 0.75rem 1rem 0.75rem 2.75rem;
+  border-radius: 16px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+}
+.p27 .cof-corps li::before {
+  content: "";
+  position: absolute;
+  left: 1rem;
+  top: 1.2rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--color-terracotta);
+  transform: rotate(45deg);
+}
+.p27 .cof-corps a {
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+.p27 .cof-cote {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+}
+.p27 .cof-bloc,
+.p27 .cof-appel {
+  padding: var(--s-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .cof-bloc h2 {
+  margin: 0 0 var(--s-1);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.p27 .cof-bloc p {
+  margin: 0 0 var(--s-1);
+  font-size: 1rem;
+  color: var(--color-fg-soft);
+}
+.p27 .cof-bloc--peche {
+  border-color: transparent;
+  background: var(--color-terracotta-soft);
+}
+.p27 .cof-appel {
+  display: none;
+  border-color: transparent;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  transform: rotate(-2deg);
+}
+.p27 .cof-appel p {
+  margin: 0 0 var(--s-2);
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.p27 .cof-appel .p27-btn {
+  width: 100%;
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+}
+.p27 .cof-appel .p27-btn:hover {
+  background: var(--color-mocha);
+}
+.p27 .cof-appel :focus-visible {
+  outline-color: var(--color-ink);
+}
+.p27 .cof-coches,
+.p27 .cof-liens {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+}
+.p27 .cof-coches li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-weight: 600;
+}
+.p27 .cof-coches .car-pic {
+  margin-top: 2px;
+  color: var(--color-terracotta);
+}
+.p27 .cof-liens a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--color-fg);
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-border);
+}
+.p27 .cof-liens li:last-child a {
+  border-bottom: 0;
+}
+.p27 .cof-liens a:hover {
+  color: var(--color-terracotta-deep);
+}
+.p27 .cof-liens .car-pic {
+  color: var(--color-terracotta);
+}
+.p27 .cof-qui summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.p27 .cof-qui summary h2 {
+  margin: 0;
+}
+@media (min-width: 1024px) {
+  .p27 .cof-poste {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+  }
+  .p27 .cof-cote {
+    position: sticky;
+    top: 96px;
+  }
+  .p27 .cof-appel {
+    display: block;
+  }
+}
+
+/* 3. Zone */
+.p27 .cof-zone {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .cof-zone-n {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  margin: 0;
+  font-weight: 800;
+}
+.p27 .cof-zone-n b {
+  font-size: clamp(5rem, 18vw, 9rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cof-zone-n span {
+  font-size: 1.375rem;
+  line-height: 1.15;
+  max-width: 12ch;
+}
+.p27 .cof-zone-l {
+  margin: var(--s-2) 0 0;
+  max-width: 44ch;
+  font-weight: 600;
+}
+@media (min-width: 1024px) {
+  .p27 .cof-zone {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--s-6);
+    align-items: center;
+  }
+}
+
+/* 4. Parcours et accompagnement */
+.p27 .cof-etapes-l {
+  margin: 0 0 var(--s-3);
+  max-width: 52ch;
+  font-weight: 600;
+  color: var(--color-hm-ivoire-doux);
+}
+.p27 .cof-etapes {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.p27 .cof-etapes li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2);
+  border: 1px solid var(--color-border-on-mocha);
+  border-radius: var(--radius-card);
+  background: var(--color-hm-mocha-tuile);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.p27 .cof-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.p27 .cof-etapes li:nth-child(odd) .cof-num {
+  background: var(--color-terracotta-on-mocha);
+  transform: rotate(-6deg);
+  border-radius: 18px;
+}
+@media (min-width: 768px) {
+  .p27 .cof-etapes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .p27 .cof-etapes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .p27 .cof-etapes li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+.p27 .cof-acc {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cof-acc li {
+  position: relative;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-hm-mocha-tuile);
+  border: 1px solid var(--color-border-on-mocha);
+  overflow: hidden;
+}
+.p27 .cof-acc li:nth-child(2) {
+  background: var(--color-terracotta-deep);
+  border-color: transparent;
+}
+.p27 .cof-acc-n {
+  position: absolute;
+  top: -0.14em;
+  right: 0.1em;
+  font-size: 6.5rem;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  color: color-mix(in srgb, var(--color-mocha-fg) 12%, transparent);
+}
+.p27 .cof-acc-p {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+  transform: rotate(-6deg);
+}
+.p27 .cof-acc-p .car-pic {
+  width: 30px;
+  height: 30px;
+}
+.p27 .cof-acc h3 {
+  margin: var(--s-2) 0 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.p27 .cof-acc p {
+  margin: 0.4rem 0 0;
+  font-size: 1rem;
+  color: var(--color-hm-ivoire-doux);
+}
+.p27 .cof-acc li:nth-child(2) p {
+  color: var(--color-mocha-fg);
+}
+@media (min-width: 900px) {
+  .p27 .cof-acc {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+  .p27 .cof-acc li:nth-child(2) {
+    transform: translateY(var(--s-3)) rotate(1.5deg);
+  }
+  .p27 .cof-acc {
+    padding-bottom: var(--s-3);
+  }
+}
+
+/* 5. Questions, 6. autres offres */
+.p27 .cof-faq {
+  display: grid;
+  gap: var(--s-2);
+}
+@media (min-width: 1024px) {
+  .p27 .cof-faq {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+}
+.p27 .cof-autres {
+  margin-top: var(--s-3);
+}
+@media (min-width: 1280px) {
+  .p27 .cof-autres.car-cartes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* 7. Appel final */
+.p27 .cof-final {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+}
+.p27 .cof-final .p27-h {
+  margin: 0;
+}
+.p27 .cof-final p {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.p27 .cof-btn-clair {
+  margin-top: var(--s-1);
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+}
+.p27 .cof-btn-clair:hover {
+  background: var(--color-paper);
+}
+.p27 .p27-sec--brique :focus-visible {
+  outline-color: var(--color-mocha-fg);
+}
+
+/* Barre collante, téléphone seulement */
+.p27 .cof-barre {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: var(--s-1) var(--gutter) max(var(--s-1), env(safe-area-inset-bottom));
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+}
+.p27 .cof-barre .p27-btn {
+  width: 100%;
+}
+@media (min-width: 900px) {
+  .p27 .cof-barre {
+    display: none;
+  }
+}
+/* La barre se retire tant que le bouton du haut ou l'appel final sont à l'écran (CSS pur ; sinon elle reste visible). */
+@supports (animation-timeline: view()) {
+  .p27[data-page="carriere-offre"] {
+    timeline-scope: --cof-haut, --cof-fin;
+  }
+  .p27 .cof-actions {
+    view-timeline: --cof-haut block;
+  }
+  .p27 .cof-final {
+    view-timeline: --cof-fin block;
+  }
+  .p27 .cof-barre {
+    animation:
+      cof-cache linear,
+      cof-cache linear;
+    animation-timeline: --cof-haut, --cof-fin;
+    animation-range:
+      entry 0% exit 100%,
+      entry 0% exit 100%;
+  }
+  @keyframes cof-cache {
+    from,
+    to {
+      transform: translateY(110%);
+    }
+  }
+}

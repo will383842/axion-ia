@@ -1,0 +1,88 @@
+/*
+ * Questionnaire nu du simulateur (/simulateur, noindex) : une colonne, fond mocha, sous .p27.
+ * Autonome : les règles de simulateur.css sont sous `.roi27`, elles ne s'appliquent pas ici.
+ * Charte § 4 : texte ivoire 13,70:1 et gris 6,64:1 sur mocha ; carte de l'outil en encre (surfaces mocha du simulateur).
+ */
+.p27 .sm-tun {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  accent-color: var(--color-terracotta);
+  min-height: 100vh;
+  padding-block: 24px 48px;
+}
+.p27 .sm-tun-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: none;
+  grid-template-rows: none;
+  max-width: 42rem;
+  margin-inline: auto;
+  gap: var(--s-2);
+}
+.p27 .sm-tun-in > * {
+  grid-area: auto;
+}
+.p27 .sm-marque {
+  margin: 0;
+  text-align: center;
+  font: 800 1rem/1.2 var(--font-sans);
+  letter-spacing: 0.12em;
+  color: var(--color-mocha-fg);
+}
+.p27 .sm-tun-in > h1 {
+  margin-top: var(--s-2);
+  max-width: none;
+  font-size: 1.75rem;
+  color: var(--color-mocha-fg);
+}
+.p27 .sm-tun .sm-bref {
+  margin: 0;
+  color: var(--color-mocha-fg);
+}
+.p27 .sm-tun .sm-outil {
+  min-width: 0;
+  padding: var(--s-2);
+  border: 1px solid var(--color-border-on-mocha);
+  border-radius: var(--radius-card);
+  background: var(--color-ink);
+}
+.p27 .sm-tun :focus-visible {
+  outline-color: var(--color-terracotta-on-mocha);
+}
+.p27 .sm-tun .sm-tun-modele {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: var(--s-2) 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .sm-tun .sm-tun-modele svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .sm-tun .sm-tun-mention {
+  margin: 0;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-mocha-fg-muted);
+}
+@media (min-width: 768px) {
+  .p27 .sm-tun {
+    padding-block: 48px 72px;
+  }
+  .p27 .sm-tun .sm-outil {
+    padding: var(--s-4);
+  }
+  .p27 .sm-tun-in > h1 {
+    font-size: clamp(2.25rem, 2.2vw + 1rem, 3rem);
+  }
+}
+.p27 .sm-tun-in > h1 .p27-acc {
+  color: var(--color-terracotta-on-mocha);
+}

@@ -115,7 +115,7 @@ export const CORPS = [
  * a pu être préparée — on n'annonce jamais une invitation qui ne partira pas.
  */
 export const PARAGRAPHE_RESEAU =
-  "Par ailleurs, nous développons un réseau d'apporteurs d'affaires indépendants. Si cela vous intéresse, vous allez recevoir dans quelques minutes une invitation à en parler 15 minutes en visio, sans engagement.";
+  "Par ailleurs, nous développons un réseau d'apporteurs d'affaires indépendants. Si cela vous intéresse, vous allez recevoir dans quelques minutes une invitation à en parler en visio, sans engagement.";
 
 /** Le corps, avec la proposition du réseau placée avant la phrase sur la suppression du dossier. */
 export function corpsAvecReseau(): string {

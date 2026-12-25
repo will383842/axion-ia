@@ -651,6 +651,10 @@ describe("porte de doctrine alignée sur le site (pack du 25/11/2026)", () => {
   });
   it("refuse Grenoble et « Aucun gain garanti »", () => {
     expect(accepte("Notre agence de Grenoble.")).toBe(false);
+    expect(accepte("Siège à Grenoble, nous intervenons partout en France.")).toBe(true);
+    expect(accepte("Siège à Grenoble.")).toBe(false);
+    expect(accepte("Notre agence à Grenoble, partout en France.")).toBe(false);
+    expect(accepte("Siège à Lyon, nous intervenons partout en France.")).toBe(false);
     expect(accepte("Aucun gain garanti.")).toBe(false);
   });
   it("accepte « dans vos locaux, partout en France »", () => {
@@ -693,11 +697,11 @@ describe("pack final du 25/11/2026 — tout passe la porte", () => {
     for (const f of pistes)
       expect(f.translation.bodyText).toContain("Exemple de piste, pas un résultat constaté.");
   });
-  it("délai du rapport : 10 jours ouvrés, déduction : 5 000 € HT sous 60 jours", () => {
+  it("rapport sans délai annoncé, déduction : 5 000 € HT sous 60 jours", () => {
     const corps = (id: string) =>
       rapport.aImporter.find((f) => f.entry.slug === `pack-journee-ia-${id.toLowerCase()}`)
         ?.translation.bodyText ?? "";
-    expect(corps("GEO-005")).toContain("sous 10 jours ouvrés");
+    expect(corps("GEO-005")).not.toMatch(/jours ouvrés/);
     expect(corps("GEO-006")).toContain("5 000 € HT");
     expect(corps("GEO-006")).toContain("60 jours");
     // GEO-016 (lieu) reprend à 91 % la FAQ du site : signalée dans la PR, non importée.
@@ -764,15 +768,17 @@ describe("porte de doctrine — présence locale en « situés » et majuscules"
 
 describe("porte de doctrine — délai et remboursement", () => {
   const ok = (t: string) => controlerFiche(faq({ answer_draft: t })).ok;
-  it("rejette tout délai de rapport autre que 10 jours ouvrés", () => {
+  it("rejette tout délai de rapport, « 10 jours ouvrés » compris", () => {
     for (const t of [
       "Le rapport arrive en 5 jours ouvrés.",
       "Livré dans les 3 jours ouvrés.",
       "Sous 10 jours ouvrables.",
       "Sous 10 jours calendaires.",
+      "Le rapport suit sous dix jours ouvrés.",
     ])
       expect(ok(t), t).toBe(false);
-    expect(ok("Le rapport est remis sous 10 jours ouvrés."), "10 ouvrés").toBe(true);
+    expect(ok("Le rapport est remis sous 10 jours ouvrés."), "10 ouvrés").toBe(false);
+    expect(ok("Le rapport vous est remis après la journée."), "sans délai").toBe(true);
   });
   it("rejette une promesse de remboursement sans le mot « garanti »", () => {
     for (const t of [

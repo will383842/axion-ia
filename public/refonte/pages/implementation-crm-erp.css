@@ -1,0 +1,323 @@
+/*
+ * `/implementation/crm-erp` v2027 : la fiche qui se met à jour seule. Héros sombre (mocha), fiche client claire dont
+ * les champs se cochent, étiquette « Fiche enrichie ». Sous `.p27`, jetons seulement (aucun hex, aucun rgba).
+ */
+.p27 .cr-nuit .imp-hero {
+  background:
+    radial-gradient(circle at 82% 30%, var(--color-hm-mocha-clair), transparent 55%),
+    var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .cr-nuit :focus-visible {
+  outline-color: var(--color-pep-safran);
+}
+.p27 .cr-nuit .p27-fil a {
+  color: var(--color-mocha-fg);
+}
+.p27 .cr-nuit .p27-acc {
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .cr-nuit .imp-soul-t {
+  stroke: var(--color-pep-safran);
+}
+.p27 .cr-nuit .imp-appui,
+.p27 .cr-nuit .p27-micro {
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .cr-nuit .p27-btn {
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+}
+.p27 .cr-nuit .p27-btn:hover {
+  background: var(--color-sand);
+}
+
+.p27 .cr-vis {
+  position: relative;
+  margin: 0 auto;
+  width: min(100%, 480px);
+  color: var(--color-fg);
+}
+.p27 .cr-fiche {
+  display: grid;
+  gap: 12px;
+  padding: var(--s-2);
+  border-radius: 26px;
+  background: var(--color-paper);
+  box-shadow: 0 30px 60px -30px var(--color-ink);
+  transform: rotate(-1.5deg);
+}
+.p27 .cr-tete {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 12px;
+}
+.p27 .cr-tete .imp-ex {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: start;
+}
+.p27 .cr-avatar {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .cr-avatar svg {
+  width: 28px;
+  height: 28px;
+}
+.p27 .cr-avatar .ac,
+.p27 .cr-etq .ac,
+.p27 .cr-etat .ac,
+.p27 .cr-trajet .ac {
+  fill: var(--color-pep-safran);
+}
+.p27 .cr-nom {
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.p27 .cr-nom b {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.p27 .cr-champs {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cr-champs li {
+  display: grid;
+  grid-template-columns: 9.5ch minmax(0, 1fr) 26px;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border-radius: 12px;
+  background: var(--color-sand);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.p27 .cr-champs li:nth-child(3) {
+  grid-template-columns: auto minmax(0, 1fr) 26px;
+}
+.p27 .cr-champs i {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-terracotta);
+  transform-origin: left;
+  animation: cr-remplit 0.6s ease both;
+}
+.p27 .cr-champs li:nth-child(2) i {
+  width: 60%;
+  animation-delay: 0.35s;
+}
+.p27 .cr-champs li:nth-child(3) i {
+  width: 80%;
+  animation-delay: 0.7s;
+}
+.p27 .cr-champs svg {
+  width: 26px;
+  height: 26px;
+  animation: cr-coche 0.3s 0.6s ease both;
+}
+.p27 .cr-champs li:nth-child(2) svg {
+  animation-delay: 0.95s;
+}
+.p27 .cr-champs li:nth-child(3) svg {
+  animation-delay: 1.3s;
+}
+@keyframes cr-remplit {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes cr-coche {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+.p27 .cr-etat {
+  display: none;
+}
+.p27 .cr-etq {
+  position: absolute;
+  right: -4px;
+  top: -14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 14px;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  transform: rotate(5deg);
+  box-shadow: 0 14px 24px -16px var(--color-ink);
+}
+.p27 .cr-etq svg {
+  width: 22px;
+  height: 22px;
+}
+.p27 .cr-etq .ac {
+  fill: var(--color-terracotta);
+}
+@media (min-width: 900px) {
+  .p27 .cr-fiche {
+    gap: var(--s-2);
+    padding: var(--s-3);
+  }
+  .p27 .cr-tete {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .p27 .cr-avatar {
+    width: 64px;
+    height: 64px;
+  }
+  .p27 .cr-avatar svg {
+    width: 34px;
+    height: 34px;
+  }
+  .p27 .cr-nom b {
+    font-size: 1.25rem;
+  }
+  .p27 .cr-champs li {
+    min-height: 52px;
+    font-size: 1.125rem;
+  }
+  .p27 .cr-etat {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--color-pep-vert);
+  }
+  .p27 .cr-etat svg {
+    width: 22px;
+    height: 22px;
+  }
+  .p27 .cr-etq {
+    right: -28px;
+    top: -22px;
+    padding: 0.7rem 1.2rem;
+    font-size: 1.25rem;
+  }
+  .p27 .cr-etq svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* Tête de bande : titre et trajet d'un contact (pastilles empilées en biais) */
+.p27 .cr-tete2 {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .cr-trajet {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.p27 .cr-trajet li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.3rem 1rem 0.3rem 0.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-sand);
+}
+.p27 .cr-trajet li:nth-child(2) {
+  background: var(--color-pep-peche);
+}
+.p27 .cr-trajet li:nth-child(3) {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .cr-trajet span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+}
+.p27 .cr-trajet svg {
+  width: 22px;
+  height: 22px;
+}
+@media (min-width: 900px) {
+  .p27 .cr-tete2 {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: end;
+    gap: var(--s-6);
+  }
+  .p27 .cr-trajet {
+    justify-items: start;
+  }
+  .p27 .cr-trajet li:nth-child(2) {
+    margin-left: var(--s-4);
+  }
+  .p27 .cr-trajet li:nth-child(3) {
+    margin-left: var(--s-8);
+  }
+}
+
+/* Rangs : liseré brique à gauche, comme les lignes d'une liste d'affaires */
+.p27 .cr-rangs .imp-carte {
+  border-left: 6px solid var(--color-terracotta);
+}
+
+/* Frise sur pêche */
+.p27 #etapes {
+  --imp-fond: var(--color-pep-peche);
+}
+
+/* L'exemple fictif en toutes lettres (le héros n'en montre que les trois champs) : note épinglée sous les bénéfices. */
+.p27 .cr-ex {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  max-width: 46rem;
+  margin: var(--s-4) 0 0;
+  padding: var(--s-3);
+  border: 2px dashed var(--color-terracotta);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  transform: rotate(-0.8deg);
+}
+.p27 .cr-ex b {
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cr-ex i {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--color-pep-vert);
+}
+@media (min-width: 900px) {
+  .p27 .cr-ex {
+    margin-left: auto;
+    margin-right: 6%;
+  }
+}

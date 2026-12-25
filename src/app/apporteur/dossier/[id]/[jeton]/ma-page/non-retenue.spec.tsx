@@ -62,3 +62,31 @@ describe("état non_retenue dans « Ma page web »", () => {
     expect(html).toContain("<form");
   });
 });
+
+describe("refus d'une fiche qui attend aussi un nouvel accord", () => {
+  const html = rendre({
+    etat: "accord_a_renouveler",
+    nonRetenue: { note: "Dites-nous en plus." },
+  }).replace(/&#x27;/g, "'");
+
+  it("montre le mot ET la demande de nouvel accord", () => {
+    expect(html).toContain("Le mot d'Axion-IA.com : « Dites-nous en plus ».");
+    expect(html).toContain("Votre page attend un nouvel accord");
+  });
+
+  it("sans mot, aucune phrase de refus", () => {
+    const h = rendre({ etat: "accord_a_renouveler" });
+    expect(h).not.toContain("Le mot d");
+  });
+});
+
+describe("page retirée", () => {
+  it("l'espace le dit en une phrase, sans adresse de retrait ni motif", () => {
+    const h = rendre({ etat: "retiree", nonRetenue: null });
+    expect(h).toContain("Votre page web est retirée.");
+    expect(h).toContain("<form");
+  });
+  it("une page jamais créée ne dit rien de tel", () => {
+    expect(rendre({ etat: "aucune" })).not.toContain("est retirée");
+  });
+});

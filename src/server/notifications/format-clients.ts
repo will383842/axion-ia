@@ -306,6 +306,7 @@ export function lignesDetailClient(event: EvenementClient | EvenementCalendlyNon
         ligne("Entreprise", p.companyName),
         ligne("E-mail", p.contactEmail),
         ligne("Téléphone", p.contactPhone),
+        ligne("Rappel", p.rappelSouhaite ? "souhaité, à rappeler au numéro ci-dessus" : null),
         ligne("Ville", p.ville),
         ligne("Taille", enClair(TAILLES, p.companySize)),
         ligne("Secteur", p.companySector),

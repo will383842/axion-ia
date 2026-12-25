@@ -16,6 +16,7 @@ import { describe, it, expect } from "vitest";
 
 import { VILLES } from "@/content/villes";
 import { VILLE_SLUGS_WITH_COPY } from "@/generated/villes-slugs-with-copy";
+import { VILLES_SERVICES_AVEC_COPY } from "@/generated/villes-services-avec-copy";
 import { hasVilleCopy, VILLES_CORE } from "../core";
 
 describe("découplage villes — la liste générée suit le vrai contenu éditorial", () => {
@@ -44,5 +45,20 @@ describe("découplage villes — la liste générée suit le vrai contenu édito
   it("core et barrel décrivent le même ensemble de communes", () => {
     expect(VILLES_CORE.length).toBe(VILLES.length);
     expect(VILLES_CORE.map((v) => v.slug).sort()).toEqual(VILLES.map((v) => v.slug).sort());
+  });
+
+  it("VILLES_SERVICES_AVEC_COPY == les services qui ont réellement un texte, ville par ville", () => {
+    const SERVICES = ["audit", "interventions", "implementation", "unAUn", "sitesWeb"] as const;
+    const reels: Record<string, string[]> = {};
+    for (const v of VILLES) {
+      const presents = SERVICES.filter((k) => !!v.copy?.services?.[k]);
+      if (presents.length > 0) reels[v.slug] = presents;
+    }
+    const generes: Record<string, string[]> = {};
+    for (const [slug, svcs] of Object.entries(VILLES_SERVICES_AVEC_COPY)) generes[slug] = [...svcs];
+    const desaccords = Object.keys({ ...reels, ...generes }).filter(
+      (s) => JSON.stringify(reels[s] ?? []) !== JSON.stringify(generes[s] ?? []),
+    );
+    expect(desaccords, "villes dont les services diffèrent du fichier généré").toEqual([]);
   });
 });

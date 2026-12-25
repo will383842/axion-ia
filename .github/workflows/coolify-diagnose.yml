@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'list-deployments | dump-state | cancel-stuck | restart-app | cancel-uuid | deployment-logs'
+        description: "list-deployments | dump-state | cancel-stuck | restart-app | cancel-uuid | deployment-logs"
         required: true
-        default: 'dump-state'
+        default: "dump-state"
         type: choice
         options:
           - dump-state
@@ -26,9 +26,9 @@ on:
           - cancel-uuid
           - deployment-logs
       target_uuid:
-        description: 'UUID cible (pour cancel-uuid). Optionnel pour les autres actions.'
+        description: "UUID cible (pour cancel-uuid). Optionnel pour les autres actions."
         required: false
-        default: ''
+        default: ""
 
 permissions:
   contents: read

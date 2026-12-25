@@ -130,6 +130,10 @@ export async function correctRefutedClaimsInPlace(args: {
   }
 }
 
+function perplexityCleDisponible(): boolean {
+  return (process.env["PERPLEXITY_API_KEY"] ?? "").trim() !== "";
+}
+
 export interface FactCheckJobPayload {
   readonly articleId: string;
   readonly contentGenJobId: string;
@@ -242,6 +246,19 @@ async function processJob(job: Job<FactCheckJobPayload>): Promise<void> {
       .update({ where: { id: contentGenJobId }, data: { factCheckScore: 100 } })
       .catch(() => undefined);
     console.log(`[fact-check] article=${articleId} no_claims → score=100`);
+    return;
+  }
+
+  // Clé Perplexity absente : aucun appel réseau, aucune erreur levée (donc aucune relance).
+  // Le contenu n'est JAMAIS marqué vérifié (`factCheckScore` reste null, aucune ligne
+  // `FactCheckClaim`). Ce worker tourne APRÈS publication : le job est déjà `published` et
+  // l'article reste en ligne ; on ne touche donc ni à son statut ni à aucun autre champ, sinon
+  // badge d'échecs, rapport hebdo, anti-redite par secteur et mesures le verraient « bloqué ».
+  // Seul le journal garde la trace.
+  if (!perplexityCleDisponible()) {
+    console.warn(
+      `[fact-check] article=${articleId} : ${claims.length} claim(s) NON vérifié(s), clé Perplexity absente → aucun appel, aucune relance, statut du job inchangé`,
+    );
     return;
   }
 

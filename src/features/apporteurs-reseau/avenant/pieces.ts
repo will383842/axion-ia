@@ -21,16 +21,32 @@ import { enteteObjetR2, isR2Configured, uploadToR2 } from "@/lib/r2-storage";
 
 import { empreinte } from "../contrat-pdf";
 import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
+import { CONTRAT_V2_11_MARKDOWN, CONTRAT_VERSION_2_11 } from "../contrat-v2-11";
+import { CONTRAT_V2_12_MARKDOWN, CONTRAT_VERSION_2_12 } from "../contrat-v2-12";
 import { TAILLE_MAX_PIECES_OCTETS, type PieceJointe } from "../documents-joints";
 import { signalerErreurReseau } from "../signaler";
 import { rendreContratAvenantPdf, rendrePreuveAvenantPdf } from "./acceptation-pdf";
 import { sha256Texte } from "./console-texte";
-import { NOM_AVENANT_JOINT, NOM_CONTRAT_2_8_JOINT, NOM_PREUVE_JOINTE } from "./noms-pieces";
+import {
+  NOM_AVENANT_JOINT,
+  NOM_CONTRAT_2_8_JOINT,
+  NOM_PREUVE_JOINTE,
+  cleContratAvenant,
+  cleContratDeLaLigne,
+  cleContratRempliAvenant,
+  nomsDesPieces,
+} from "./noms-pieces";
 import type { PreuveAvenant } from "./acceptation-regles";
 
 const PDF = "application/pdf";
 
-export { NOM_AVENANT_JOINT, NOM_CONTRAT_2_8_JOINT, NOM_PREUVE_JOINTE };
+export {
+  NOM_AVENANT_JOINT,
+  NOM_CONTRAT_2_8_JOINT,
+  NOM_PREUVE_JOINTE,
+  cleContratAvenant,
+  cleContratDeLaLigne,
+};
 
 export interface LigneAvenantPourPieces {
   id: string;
@@ -64,7 +80,11 @@ function estPreuve(v: unknown): v is PreuveAvenant {
     typeof p.texteAvenantSha256 === "string" &&
     typeof p.texteRempli === "string" &&
     typeof p.texteRempliSha256 === "string" &&
-    typeof p.texteContratSha256 === "string"
+    typeof p.texteContratSha256 === "string" &&
+    // Les deux champs du contrat rempli vont ensemble (ou aucun : preuve d'avant).
+    (p.contratRempli === undefined) === (p.contratRempliSha256 === undefined) &&
+    (p.contratRempli === undefined ||
+      (typeof p.contratRempli === "string" && typeof p.contratRempliSha256 === "string"))
   );
 }
 
@@ -93,15 +113,25 @@ async function assurer(
   return await taille(cle);
 }
 
+/**
+ * Le texte (non rempli) du contrat qu'une ligne met en place : 2.12 pour le n° 3, 2.11 pour le n° 2, 2.8 sinon.
+ * Son empreinte est celle que la ligne porte (`texteContratSha256`) tant que le texte déployé n'a pas changé.
+ */
+export function texteContratCible(versionCible: string): string {
+  if (versionCible === CONTRAT_VERSION_2_12) return CONTRAT_V2_12_MARKDOWN;
+  return versionCible === CONTRAT_VERSION_2_11 ? CONTRAT_V2_11_MARKDOWN : CONTRAT_V2_MARKDOWN;
+}
+
+/** « 2.12 » (n° 3), « 2.11 » (n° 2), « 2.8 » sinon (messages identiques à avant pour le n° 1). */
+function versionAffichee(ligne: { versionCible: string }): string {
+  if (ligne.versionCible === CONTRAT_VERSION_2_12) return CONTRAT_VERSION_2_12;
+  return ligne.versionCible === CONTRAT_VERSION_2_11 ? CONTRAT_VERSION_2_11 : "2.8";
+}
+
 class ContratAccepteIntrouvable extends Error {
   constructor() {
     super("contrat 2.8 accepté absent et texte déployé différent");
   }
-}
-
-/** Clé déterministe du PDF du contrat 2.8 accepté (l'empreinte est dans le nom). */
-export function cleContratAvenant(apporteurId: string, texteContratSha256: string): string {
-  return `apporteurs/${apporteurId}/contrat-2.8-${texteContratSha256.slice(0, 16)}.pdf`;
 }
 
 /** Clé déterministe du certificat de preuve de l'acceptation. */
@@ -122,12 +152,29 @@ export async function poserContratAccepte(
   apporteurId: string,
   texteContratSha256: string,
   versionCible: string,
+  /** Avenants n° 2 et n° 3 : le contrat rempli au nom de l'apporteur (texte figé dans la preuve). Absent : comme avant. */
+  contratRempli?: { texte: string; sha256: string },
 ): Promise<void> {
   try {
-    if (!isR2Configured() || texteContratSha256 !== empreinte(CONTRAT_V2_MARKDOWN)) return;
+    const texte = texteContratCible(versionCible);
+    if (!isR2Configured() || texteContratSha256 !== empreinte(texte)) return;
+    if (contratRempli) {
+      await assurer(
+        cleContratRempliAvenant(apporteurId, contratRempli.sha256, versionCible),
+        () =>
+          rendreContratAvenantPdf({
+            texte: contratRempli.texte,
+            version: versionCible,
+            empreinteModele: texteContratSha256,
+          }),
+        contratRempli.sha256,
+        apporteurId,
+      );
+      return;
+    }
     await assurer(
-      cleContratAvenant(apporteurId, texteContratSha256),
-      () => rendreContratAvenantPdf({ texte: CONTRAT_V2_MARKDOWN, version: versionCible }),
+      cleContratAvenant(apporteurId, texteContratSha256, versionCible),
+      () => rendreContratAvenantPdf({ texte, version: versionCible }),
       texteContratSha256,
       apporteurId,
     );
@@ -153,7 +200,7 @@ export async function piecesDeLAvenantEnregistre(
   if (preuve.texteRempliSha256 !== sha256Texte(preuve.texteRempli))
     return refus("texte de l'avenant altéré");
   if (preuve.texteContratSha256 !== ligne.texteContratSha256)
-    return refus("empreinte du contrat 2.8 différente de celle de la preuve");
+    return refus(`empreinte du contrat ${versionAffichee(ligne)} différente de celle de la preuve`);
 
   try {
     const tailleAvenant = await taille(ligne.pdfCle);
@@ -162,18 +209,36 @@ export async function piecesDeLAvenantEnregistre(
     // Le PDF du contrat accepté est posé AU CLIC d'acceptation (`poserContratAccepte`) : un
     // contrat corrigé et déployé ensuite ne bloque plus l'enregistrement. Le texte déployé ne sert
     // à le rendre qu'à défaut, et seulement s'il porte encore l'empreinte acceptée.
-    const cleContrat = cleContratAvenant(apporteurId, ligne.texteContratSha256);
+    // Preuve qui porte le contrat REMPLI (avenant n° 2) : le PDF joint est lu dans la preuve elle-même, jamais dans le
+    // texte déployé ; son empreinte est contrôlée. Sinon (preuves d'avant, avenant n° 1) : comportement d'avant.
+    const rempli =
+      preuve.contratRempli !== undefined && preuve.contratRempliSha256 !== undefined
+        ? { texte: preuve.contratRempli, sha256: preuve.contratRempliSha256 }
+        : null;
+    if (rempli && rempli.sha256 !== sha256Texte(rempli.texte))
+      return refus(`contrat ${versionAffichee(ligne)} rempli altéré`);
+    const cleContrat = rempli
+      ? cleContratRempliAvenant(apporteurId, rempli.sha256, ligne.versionCible)
+      : cleContratAvenant(apporteurId, ligne.texteContratSha256, ligne.versionCible);
+    const texteContrat = texteContratCible(ligne.versionCible);
     const tailleContrat = await assurer(
       cleContrat,
       async () => {
-        if (ligne.texteContratSha256 !== empreinte(CONTRAT_V2_MARKDOWN))
+        if (rempli)
+          return rendreContratAvenantPdf({
+            texte: rempli.texte,
+            version: ligne.versionCible,
+            empreinteModele: ligne.texteContratSha256,
+          });
+        if (ligne.texteContratSha256 !== empreinte(texteContrat))
           throw new ContratAccepteIntrouvable();
-        return rendreContratAvenantPdf({ texte: CONTRAT_V2_MARKDOWN, version: ligne.versionCible });
+        return rendreContratAvenantPdf({ texte: texteContrat, version: ligne.versionCible });
       },
-      ligne.texteContratSha256,
+      rempli ? rempli.sha256 : ligne.texteContratSha256,
       apporteurId,
     );
-    if (tailleContrat === null) return refus("contrat 2.8 introuvable ou vide");
+    if (tailleContrat === null)
+      return refus(`contrat ${versionAffichee(ligne)} introuvable ou vide`);
 
     const clePreuve = clePreuveAvenant(apporteurId, ligne.id, preuve.texteRempliSha256);
     const taillePreuve = await assurer(
@@ -192,12 +257,13 @@ export async function piecesDeLAvenantEnregistre(
     if (tailleAvenant + tailleContrat + taillePreuve > TAILLE_MAX_PIECES_OCTETS)
       return refus("pièces trop lourdes pour un e-mail");
 
+    const noms = nomsDesPieces(ligne.versionCible);
     return {
       ok: true,
       pieces: [
-        { filename: NOM_AVENANT_JOINT, r2Key: ligne.pdfCle, contentType: PDF },
-        { filename: NOM_CONTRAT_2_8_JOINT, r2Key: cleContrat, contentType: PDF },
-        { filename: NOM_PREUVE_JOINTE, r2Key: clePreuve, contentType: PDF },
+        { filename: noms.avenant, r2Key: ligne.pdfCle, contentType: PDF },
+        { filename: noms.contrat, r2Key: cleContrat, contentType: PDF },
+        { filename: noms.preuve, r2Key: clePreuve, contentType: PDF },
       ],
     };
   } catch (err) {
@@ -205,8 +271,7 @@ export async function piecesDeLAvenantEnregistre(
       signalerErreurReseau("avenant : pièces de l'e-mail d'enregistrement", err);
       return {
         ok: false,
-        message:
-          "Acceptation NON enregistrée : le contrat 2.8 a été corrigé depuis l'acceptation et le PDF du texte accepté n'avait pas été conservé. Rien n'est parti ; l'équipe technique est alertée et doit rétablir ce texte exact avant l'enregistrement (ne retentez pas avant).",
+        message: `Acceptation NON enregistrée : le contrat ${versionAffichee(ligne)} a été corrigé depuis l'acceptation et le PDF du texte accepté n'avait pas été conservé. Rien n'est parti ; l'équipe technique est alertée et doit rétablir ce texte exact avant l'enregistrement (ne retentez pas avant).`,
       };
     }
     signalerErreurReseau("avenant : pièces de l'e-mail d'enregistrement", err);

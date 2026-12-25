@@ -54,6 +54,11 @@ vi.mock("node:fs/promises", () => ({
 import ImageDetailPublicPage, { generateMetadata } from "../page";
 import { GET } from "../telecharger/route";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 const [ANCIEN, NOUVEAU] = Object.entries(RENOMMAGES_SLUG)[0] as [string, string];
 const PARAMS = Promise.resolve({ locale: "fr" as const, slug: NOUVEAU });
 

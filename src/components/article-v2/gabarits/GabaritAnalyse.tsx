@@ -48,11 +48,7 @@ import {
   type SecondaireCta,
 } from "../CtaMilieu";
 import { CtaFin } from "../CtaFin";
-import { envelopperTableaux } from "@/server/content-gen/blog/transformations";
 import type { ArticleGabaritProps } from "../types";
-
-const avecTableauxDefilants = (html: string | null | undefined): string | null =>
-  html ? envelopperTableaux(html, "Tableau de données") : null;
 
 interface MiseEnPageAnalyseProps {
   readonly p: ArticleGabaritProps;
@@ -90,9 +86,9 @@ export function MiseEnPageAnalyse({
   // Repères posés sur le corps HTML (numéros, relance, retours) et coupe avant la 4e section :
   // l'encart du milieu s'insère après la 3e. Un article en fichier garde ses blocs tels quels.
   // Un gabarit qui enveloppe le corps ou pose des blocs après lui (Sélection) le garde entier.
-  // Tableaux enveloppés UNE seule fois sur le corps entier (avant la coupe) : les identifiants de
-  // légende (`cap-N`) restent uniques d'une moitié à l'autre.
-  const htmlCorps = avecTableauxDefilants(p.html);
+  // Les tableaux sont enveloppés par CorpsArticle (seule source) ; les deux moitiés portent un
+  // préfixe d'identifiant distinct pour que les `id` de légende restent uniques dans la page.
+  const htmlCorps = p.html || null;
   const corps =
     htmlCorps && !enveloppeCorps && !apresCorps
       ? preparerCorpsAnalyse(htmlCorps, {
@@ -142,6 +138,8 @@ export function MiseEnPageAnalyse({
           titre={view.title}
           photographerName={view.photographerName}
           photographerUrl={view.photographerUrl}
+          largeur={view.featuredImageWidth}
+          hauteur={view.featuredImageHeight}
         />
         {p.tldr ? (
           <AnswerCard locale={loc} variante="v2" libelle={c("enBref")}>
@@ -174,11 +172,15 @@ export function MiseEnPageAnalyse({
         {/* Les <table> du corps défilent dans un cadre focusable (`.table-scroll`) : sans lui, un tableau
             large fait défiler toute la page sur téléphone (WCAG 1.4.10). */}
         {(enveloppeCorps ?? ((c: ReactNode) => c))(
-          <CorpsArticle html={corps ? corps.avant : htmlCorps} blocs={p.blocs} />,
+          <CorpsArticle
+            html={corps ? corps.avant : htmlCorps}
+            blocs={p.blocs}
+            prefixeId="avant-"
+          />,
         )}
         {apresCorps}
         <CtaMilieu gabarit={p.gabarit} principal={cta} secondaire={ctaSecondaire} />
-        {corps?.apres ? <CorpsArticle html={corps.apres} blocs={null} /> : null}
+        {corps?.apres ? <CorpsArticle html={corps.apres} blocs={null} prefixeId="apres-" /> : null}
         <ArticleExpertQuote quote={view.expertQuote} locale={loc} />
         <ArticleFaq
           ancrage={ancrageFaq(p.jsonLd, p.pageUrl)}

@@ -10,6 +10,8 @@
 
 "use server";
 
+import { QUALITY_LOOP_DEFAUTS } from "@/server/content-gen/quality/reglages-boucle-defauts";
+import { ACTUALITES_MAX_PAR_SEMAINE_DEFAUT } from "@/server/content-gen/rss/utilite-dirigeant";
 import * as Sentry from "@sentry/nextjs";
 
 import { revalidatePath } from "next/cache";
@@ -83,6 +85,8 @@ const ContentPoliciesSchema = z
     // 2026-06-14 — Cap journalier de news RSS (0-200). Le worker content-rss-fetch
     // n'enqueue plus au-delà de ce nombre de blog_from_rss par jour (UTC).
     rssMaxPerDay: z.number().int().min(0).max(200),
+    // R1 (2026-12-19) — actualités par semaine (7 jours glissants), 0 à 7, défaut 2. 0 = pause.
+    rssMaxPerWeek: z.number().int().min(0).max(7),
     // Fenêtre de fraîcheur (jours) : une news datée plus vieille est abandonnée
     // (jamais générée en news périmée). Sélection = la plus récente d'abord.
     rssMaxAgeDays: z.number().int().min(1).max(30),
@@ -94,6 +98,8 @@ const ContentPoliciesSchema = z
     // C2 (2026-11) — autorisation de publier SANS relecture (retour arrière). Optionnelle :
     // absent = non autorisé. Les deux interrupteurs ci-dessus n'agissent que si elle vaut true.
     publicationSansRelectureAutorisee: z.boolean().optional(),
+    // C44 lot 2 (R7) : publication automatique des articles du blog. Absent = éteinte.
+    publicationAutoBlog: z.boolean().optional(),
   })
   .strict();
 const LlmsTxtSchema = z.string().max(50_000);
@@ -375,6 +381,8 @@ export interface ContentPolicies {
   readonly factoryAutoPromoteTier1MinScore: number;
   /** Cap journalier de news RSS générées (jobs blog_from_rss / jour, UTC). */
   readonly rssMaxPerDay: number;
+  /** Actualités RSS max sur 7 jours glissants (0 à 7, défaut 2 ; 0 = pause). Au plus 1 par jour. */
+  readonly rssMaxPerWeek: number;
   /** Fenêtre de fraîcheur news RSS (jours) : au-delà, la news est abandonnée. */
   readonly rssMaxAgeDays: number;
   /**
@@ -391,6 +399,8 @@ export interface ContentPolicies {
    * d'auto-publication sont cochés (config enregistrée avant C2). Défaut : false.
    */
   readonly publicationSansRelectureAutorisee?: boolean;
+  /** C44 lot 2 (R7) : publication automatique du blog sans relecture ; absent = éteinte, seul `true` l'allume. */
+  readonly publicationAutoBlog?: boolean;
 }
 
 const POLICIES_DEFAULTS: ContentPolicies = {
@@ -409,6 +419,7 @@ const POLICIES_DEFAULTS: ContentPolicies = {
   // persistée ; la valeur effective en prod est celle stockée (réglable dans la page
   // admin « Actualités / News RSS » /content-gen/news, champ « max/jour »).
   rssMaxPerDay: 5,
+  rssMaxPerWeek: ACTUALITES_MAX_PAR_SEMAINE_DEFAUT,
   rssMaxAgeDays: 3,
   // 2026-07-01 — Auto-publication des news activée par défaut (aligné sur la
   // stratégie « veille IA → Google News »). Réversible depuis la page Actualités.
@@ -458,15 +469,15 @@ export async function updatePolicies(input: ContentPolicies): Promise<ResultatAc
 // /settings/llms-txt
 // ────────────────────────────────────────────────────────────────────
 
-const LLMS_TXT_DEFAULT = `# Axion-IA — Cabinet IA opérationnel français
+const LLMS_TXT_DEFAULT = `# Axion-IA.com, entreprise française de l'IA
 
-> Cabinet IA opérationnel français pour TPE, PME, ETI et grands comptes.
+> Entreprise française de l'IA, pour les TPE et les PME.
 > Auteur principal : Manon (IA disclosed, doctrine éditoriale v2.1).
 > Périmètre : audit IA, intervention, implémentation, conseil stratégique.
 
 ## Pages canoniques
 - /fr — accueil
-- /fr/interventions — taxonomie 4 familles
+- /fr/formations — formations IA
 - /fr/audit — audit IA opérationnel
 - /fr/implementation — implémentation IA
 - /fr/methodologie — méthodologie 5 étapes
@@ -522,13 +533,8 @@ export interface QualityLoopSettings {
   readonly monthlyBudgetCapUsd: number;
 }
 
-const QUALITY_LOOP_DEFAULTS: QualityLoopSettings = {
-  enabled: true,
-  minScoreThreshold: 60, // D-P5-2 Sprint P5 follow-up : 60/100 conforme décision Will
-  targetScore: 80,
-  maxAttemptsAuto: 2,
-  monthlyBudgetCapUsd: 100,
-};
+// Défauts PARTAGÉS avec le worker de boucle et les actions de relecture (75/85).
+const QUALITY_LOOP_DEFAULTS: QualityLoopSettings = QUALITY_LOOP_DEFAUTS;
 
 export async function getQualityLoop(): Promise<QualityLoopSettings> {
   // Fix 2026-08-15 (audit e2e, E5) — endpoint POST public sans garde sinon.

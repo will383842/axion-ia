@@ -28,7 +28,7 @@ export interface Region {
   inseeCode: string;
   /** Codes département inclus dans la région (numériques ou alphanum Corse 2A/2B). */
   departements: ReadonlyArray<string>;
-  /** Population légale (recensement INSEE 2024). */
+  /** Population municipale INSEE de référence 2023 ; Mayotte : au 1er janvier 2026. */
   population: number;
   /** Coordonnées du chef-lieu (lat/lon WGS84). */
   geo: { lat: number; lon: number };
@@ -96,7 +96,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Paris",
     inseeCode: "11",
     departements: ["75", "77", "78", "91", "92", "93", "94", "95"],
-    population: 12317279,
+    population: 12463067,
     geo: { lat: 48.8566, lon: 2.3522 },
     type: "metropole",
     pibBillionsEur: 838,
@@ -111,7 +111,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Île-de-France, pour entreprises, associations et collectivités. Paris, La Défense.",
     metaDescEn:
-      "AI audit in Île-de-France. 5 services for SMBs in the Paris region: AI audit, training, implementation, 1-to-1 executive coaching, AI web platforms/SaaS. Mid-caps and large accounts also covered. Paris, La Défense.",
+      "AI audit in Île-de-France. 5 services for SMBs in the Paris region: AI audit, training, implementation, 1-to-1 executive coaching, AI web platforms/SaaS. Multi-site organisations also covered. Paris, La Défense.",
     audienceLocalFr:
       "L'Île-de-France concentre un tissu dense d’entreprises — artisans dans tous les arrondissements parisiens, commerçants de la petite couronne, PME tech à Boulogne-Billancourt et Saint-Denis, professions libérales du 16ᵉ et du 8ᵉ. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
     audienceLocalEn:
@@ -124,7 +124,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Lyon",
     inseeCode: "84",
     departements: ["01", "03", "07", "15", "26", "38", "42", "43", "63", "69", "73", "74"],
-    population: 8197000,
+    population: 8205557,
     geo: { lat: 45.764, lon: 4.8357 },
     type: "metropole",
     pibBillionsEur: 274,
@@ -139,7 +139,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Auvergne-Rhône-Alpes, pour entreprises, associations et collectivités. Lyon, Annecy.",
     metaDescEn:
-      "AI audit in Auvergne-Rhône-Alpes. 5 services for SMBs: AI audit, corporate training, implementation, 1-to-1 coaching, AI web platforms/SaaS. Deep-tech mid-caps also covered. Lyon, Annecy, Clermont.",
+      "AI audit in Auvergne-Rhône-Alpes. 5 services for SMBs: AI audit, corporate training, implementation, 1-to-1 coaching, AI web platforms/SaaS. Deep-tech companies also covered. Lyon, Annecy, Clermont.",
     audienceLocalFr:
       "L'Auvergne-Rhône-Alpes compte un tissu dense d’entreprises, du Pays roannais aux vallées alpines. Restaurateurs et hôteliers à Annecy et Chamonix, artisans bouchers à Lyon Confluence, PME mécaniques de la Loire et de la plasturgie d'Oyonnax, cabinets de conseil sur Part-Dieu, e-commerces de Lyon et d’Annecy. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
     audienceLocalEn:
@@ -152,7 +152,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Marseille",
     inseeCode: "93",
     departements: ["04", "05", "06", "13", "83", "84"],
-    population: 5089000,
+    population: 5218960,
     geo: { lat: 43.2965, lon: 5.3698 },
     type: "metropole",
     pibBillionsEur: 173,
@@ -167,7 +167,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Provence-Alpes-Côte d'Azur, pour entreprises, associations et collectivités. Marseille, Aix.",
     metaDescEn:
-      "AI audit in Provence-Alpes-Côte d'Azur. 5 services for SMBs: AI audit, training, implementation, 1-to-1 coaching, AI web platforms/SaaS. Mid-caps and tech also covered. Marseille, Aix, Nice, Toulon, Cannes.",
+      "AI audit in Provence-Alpes-Côte d'Azur. 5 services for SMBs: AI audit, training, implementation, 1-to-1 coaching, AI web platforms/SaaS. Tech companies also covered. Marseille, Aix, Nice, Toulon, Cannes.",
     audienceLocalFr:
       "Provence-Alpes-Côte d'Azur abrite un tissu dense d’entreprises ancrées dans le territoire — hôteliers et restaurateurs azuréens, viticulteurs varois, négociants marseillais, cabinets d'avocats à Aix, agences immobilières cannoises, artisans du Var et des Alpes. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
     audienceLocalEn:
@@ -180,7 +180,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Toulouse",
     inseeCode: "76",
     departements: ["09", "11", "12", "30", "31", "32", "34", "46", "48", "65", "66", "81", "82"],
-    population: 6049000,
+    population: 6124653,
     geo: { lat: 43.6047, lon: 1.4442 },
     type: "metropole",
     pibBillionsEur: 178,
@@ -203,7 +203,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Bordeaux",
     inseeCode: "75",
     departements: ["16", "17", "19", "23", "24", "33", "40", "47", "64", "79", "86", "87"],
-    population: 6042000,
+    population: 6150451,
     geo: { lat: 44.8378, lon: -0.5792 },
     type: "metropole",
     pibBillionsEur: 178,
@@ -226,7 +226,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Lille",
     inseeCode: "32",
     departements: ["02", "59", "60", "62", "80"],
-    population: 5963000,
+    population: 5992194,
     geo: { lat: 50.6292, lon: 3.0573 },
     type: "metropole",
     pibBillionsEur: 167,
@@ -249,7 +249,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Strasbourg",
     inseeCode: "44",
     departements: ["08", "10", "51", "52", "54", "55", "57", "67", "68", "88"],
-    population: 5546000,
+    population: 5563378,
     geo: { lat: 48.5734, lon: 7.7521 },
     type: "metropole",
     pibBillionsEur: 165,
@@ -272,16 +272,16 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Nantes",
     inseeCode: "52",
     departements: ["44", "49", "53", "72", "85"],
-    population: 3870000,
+    population: 3907156,
     geo: { lat: 47.2184, lon: -1.5536 },
     type: "metropole",
     pibBillionsEur: 122,
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 122 Md€, ETI industrielles familiales (Le Mans, Cholet, Vendée), naval (STX Saint-Nazaire), agro-alimentaire. La Journée IA s’y tient dans les locaux de votre entreprise.",
+      "PIB 122 Md€, industries familiales (Le Mans, Cholet, Vendée), naval (STX Saint-Nazaire), agro-alimentaire. La Journée IA s’y tient dans les locaux de votre entreprise.",
     pitchEn:
-      "GDP €122 B, family industrial mid-caps (Le Mans, Cholet, Vendée), naval (STX Saint-Nazaire), agri-food. The AI Day takes place at your company’s premises.",
+      "GDP €122 B, family-run industry (Le Mans, Cholet, Vendée), naval (STX Saint-Nazaire), agri-food. The AI Day takes place at your company’s premises.",
     metaTitleFr: "Pays de la Loire · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Pays de la Loire, pour entreprises, associations et collectivités. Nantes.",
@@ -295,7 +295,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Rennes",
     inseeCode: "53",
     departements: ["22", "29", "35", "56"],
-    population: 3393000,
+    population: 3449370,
     geo: { lat: 48.1173, lon: -1.6778 },
     type: "metropole",
     pibBillionsEur: 102,
@@ -318,7 +318,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Rouen",
     inseeCode: "28",
     departements: ["14", "27", "50", "61", "76"],
-    population: 3303000,
+    population: 3345842,
     geo: { lat: 49.4432, lon: 1.0993 },
     type: "metropole",
     pibBillionsEur: 95,
@@ -341,7 +341,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Dijon",
     inseeCode: "27",
     departements: ["21", "25", "39", "58", "70", "71", "89", "90"],
-    population: 2796000,
+    population: 2802670,
     geo: { lat: 47.322, lon: 5.0415 },
     type: "metropole",
     pibBillionsEur: 81,
@@ -364,7 +364,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Orléans",
     inseeCode: "24",
     departements: ["18", "28", "36", "37", "41", "45"],
-    population: 2566000,
+    population: 2587031,
     geo: { lat: 47.9027, lon: 1.9094 },
     type: "metropole",
     pibBillionsEur: 76,
@@ -387,7 +387,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Ajaccio",
     inseeCode: "94",
     departements: ["2A", "2B"],
-    population: 348000,
+    population: 355486,
     geo: { lat: 41.9192, lon: 8.7386 },
     type: "metropole",
     pibBillionsEur: 10,
@@ -418,7 +418,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Basse-Terre",
     inseeCode: "01",
     departements: ["971"],
-    population: 378561,
+    population: 384160,
     geo: { lat: 16.265, lon: -61.551 },
     type: "drom",
     pibBillionsEur: 9,
@@ -443,7 +443,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Fort-de-France",
     inseeCode: "02",
     departements: ["972"],
-    population: 360749,
+    population: 360630,
     geo: { lat: 14.6415, lon: -61.0242 },
     type: "drom",
     pibBillionsEur: 9,
@@ -468,7 +468,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Cayenne",
     inseeCode: "03",
     departements: ["973"],
-    population: 290691,
+    population: 293996,
     geo: { lat: 4.9333, lon: -52.3333 },
     type: "drom",
     pibBillionsEur: 4,
@@ -493,7 +493,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Saint-Denis",
     inseeCode: "04",
     departements: ["974"],
-    population: 862814,
+    population: 889679,
     geo: { lat: -21.1151, lon: 55.5364 },
     type: "drom",
     pibBillionsEur: 21,
@@ -518,7 +518,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     prefecture: "Mamoudzou",
     inseeCode: "06",
     departements: ["976"],
-    population: 320901,
+    population: 323153,
     geo: { lat: -12.7864, lon: 45.275 },
     type: "drom",
     pibBillionsEur: 2.7,

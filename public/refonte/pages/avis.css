@@ -1,0 +1,652 @@
+/*
+ * Avis (hub, fiche, facettes, charte, déposer, pages à jeton) v2027. Servie en fichier statique, liée seulement quand
+ * une page v2027 des avis est rendue. Tout sous `.p27` ; aucun hex ; texte ≥ 1rem ; dimensions réservées (CLS 0).
+ * Téléphone d'abord (390 px) : peu de texte, textes secondaires repliés ou masqués ; ordinateur dès 768 px.
+ */
+.p27 .av-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.p27 .av-tel-seul {
+  display: block;
+}
+.p27 .av-tel-non {
+  display: none;
+}
+@media (min-width: 768px) {
+  .p27 .av-tel-seul {
+    display: none;
+  }
+  .p27 .av-tel-non {
+    display: revert;
+  }
+  .p27 li.av-tel-non,
+  .p27 ul.av-tel-non {
+    display: flex;
+  }
+  .p27 nav.av-tel-non,
+  .p27 p.av-tel-non {
+    display: block;
+  }
+}
+.p27 .p27-fil a,
+.p27 .p27-fil li {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+/* Téléphone : après la phrase d'appui, avant les boutons (ordre du premier écran : `avis-famille.css`). */
+.p27 .av-chiffres {
+  order: 4;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2) var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .av-chiffres li {
+  display: flex;
+  flex-direction: column;
+}
+.p27 .av-chiffres b {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--color-terracotta-deep);
+}
+.p27 .av-chiffres span {
+  font-size: var(--fs-small);
+  color: var(--color-fg-soft);
+}
+.p27 .av-voir a,
+.p27 .av-pages a,
+.p27 .av-dates a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Grille et cartes d'avis */
+.p27 .av-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .p27 .av-grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .p27 .av-grille {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.p27 .av-carte,
+.p27 .av-fiche {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  height: 100%;
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .av-fiche {
+  max-width: 48rem;
+  margin: 0 auto;
+  height: auto;
+}
+.p27 .av-tete {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.p27 .av-qui {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--fs-small);
+  color: var(--color-fg-soft);
+}
+.p27 .av-qui b {
+  color: var(--color-fg);
+}
+.p27 .av-titre-avis {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  line-height: 1.25;
+}
+.p27 .av-texte {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.p27 .av-corps {
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-body);
+  white-space: pre-wrap;
+}
+.p27 .av-dates {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27 .av-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  /* Mêmes couleurs que les fiches et les facettes (`.avm-badge`) : un seul badge « Expérience vérifiée ». */
+  background: var(--color-pep-vert-soft);
+  color: var(--color-pep-vert);
+  font-size: var(--fs-small);
+  font-weight: 800;
+}
+.p27 .av-rep {
+  /* Au-dessus du lien qui couvre la carte : sinon la réponse ne s'ouvre pas au clic. */
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  font-size: var(--fs-small);
+}
+.p27 .av-rep > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-terracotta-deep);
+}
+.p27 .av-rep p {
+  margin: 0;
+}
+.p27 .av-reponse {
+  width: 100%;
+  margin-top: var(--s-2);
+  padding: var(--s-2);
+  border-left: 4px solid var(--color-terracotta);
+  border-radius: 12px;
+  background: var(--color-sand);
+}
+.p27 .av-reponse p {
+  margin: 0.25rem 0;
+  white-space: pre-wrap;
+}
+.p27 .av-lire {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Toute la carte est cliquable, un seul lien accessible. */
+.p27 .av-lire::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+.p27 .av-carte:has(.av-lire:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+.p27 .av-lire:focus-visible {
+  outline: none;
+}
+.p27 .av-aucun {
+  margin-top: var(--s-3);
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-sand);
+}
+.p27 .av-aucun p {
+  margin: 0;
+  font-weight: 700;
+}
+.p27 .av-compte {
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+
+/* Puces (prestations, villes, départements, secteurs) */
+.p27 .av-puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  margin: var(--s-2) 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .av-puces a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+.p27 .av-puces a span {
+  color: var(--color-fg-muted);
+}
+.p27 .av-h3 {
+  margin: var(--s-3) 0 0;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+}
+
+/* Filtres et blocs repliables */
+.p27 .av-filtres,
+.p27 .av-plie {
+  margin: var(--s-2) 0;
+}
+.p27 .av-filtres > summary,
+.p27 .av-plie > summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.p27 .av-plie > summary {
+  display: none;
+}
+@media (max-width: 767px) {
+  .p27 .av-plie > summary {
+    display: flex;
+  }
+}
+/* Signe d'ouverture des blocs repliables (`display: flex` retire le triangle du navigateur, sauf sur Safari) */
+.p27 :is(.av-filtres, .av-plie, .av-rep, .av-rub) > summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .av-filtres > summary::after,
+.p27 .av-plie > summary::after,
+.p27 .av-rep > summary::after,
+.p27 .av-rub > summary::after {
+  content: "+";
+  flex: none;
+  margin-left: 0.6rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-terracotta);
+}
+.p27 .av-filtres[open] > summary::after,
+.p27 .av-plie[open] > summary::after,
+.p27 .av-rep[open] > summary::after,
+.p27 .av-rub[open] > summary::after {
+  content: "−";
+}
+.p27 .av-rub > summary::after {
+  margin-left: auto;
+  padding-left: var(--s-2);
+}
+.p27 .av-filtres .text-xs,
+.p27 .av-filtres .text-sm {
+  font-size: 1rem;
+}
+.p27 .av-filtres select {
+  max-width: 100%;
+}
+/* `flex-1` dans une colonne écrasait le champ de recherche à 23 px. */
+.p27 .av-filtres input {
+  flex: none;
+  width: 100%;
+  height: 44px;
+}
+/* Téléphone : un champ par ligne (les listes ont des libellés longs et débordaient à 320 px). */
+@media (max-width: 767px) {
+  .p27 .av-filtres form > div {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}
+.p27 .av-filtres button {
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+.p27 .av-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+
+/* Parcourir par lieu ou métier : une carte par façon de chercher, côte à côte à l'ordinateur */
+.p27 .av-lieux {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.p27 .av-lieu {
+  min-width: 0;
+  padding: var(--s-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .av-lieu-p {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  background: var(--color-pep-peche);
+  color: var(--color-terracotta-deep);
+}
+.p27 .av-lieu .av-h3 {
+  margin-top: var(--s-2);
+}
+.p27 .av-lieu .av-puces {
+  margin-bottom: 0;
+}
+@media (min-width: 900px) {
+  .p27 .av-lieux {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+}
+
+/* Étapes, voir aussi */
+.p27 .av-etapes {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-2) 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .p27 section .av-etapes {
+    gap: var(--s-3);
+  }
+}
+@media (min-width: 1000px) {
+  .p27 section .av-etapes--ligne {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-6);
+  }
+}
+/* Accent sur aplat pêche : brique foncé, comme les fiches et les facettes. */
+.p27 .p27-sec--peche .p27-acc {
+  color: var(--color-terracotta-deep);
+}
+.p27 .av-etapes li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.p27 .av-etapes i {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+  font-style: normal;
+  font-weight: 800;
+}
+.p27 .av-etapes div {
+  display: flex;
+  flex-direction: column;
+}
+.p27 .av-voir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Charte : sommaire et rubriques. Repliées au téléphone, toutes ouvertes dès 768 px. */
+.p27 .av-sommaire ol {
+  columns: 2;
+  margin: 0 0 var(--s-3);
+  padding-left: 1.25rem;
+}
+.p27 .av-sommaire a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 1000px) {
+  .p27 .av-charte {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .av-sommaire {
+    position: sticky;
+    top: calc(var(--hdh, 72px) + 24px);
+  }
+  .p27 .av-sommaire ol {
+    columns: 1;
+  }
+}
+.p27 .av-rubriques {
+  display: grid;
+  gap: var(--s-1);
+  max-width: 52rem;
+}
+.p27 .av-rub {
+  padding: 0 var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .av-rub > summary {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  cursor: pointer;
+  list-style: none;
+}
+.p27 .av-rub > summary h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+}
+.p27 .av-rub > p {
+  margin: 0 0 var(--s-2);
+}
+/* Seulement si le navigateur sait tout ouvrir en CSS : sinon la rubrique resterait fermée ET non cliquable. */
+@supports selector(::details-content) {
+  @media (min-width: 768px) {
+    .p27 .av-rub > summary {
+      cursor: default;
+      pointer-events: none;
+    }
+    .p27 .av-rub > summary::after {
+      content: none;
+    }
+    .p27 .av-rub::details-content {
+      content-visibility: visible;
+      display: block;
+    }
+  }
+}
+
+/* Déposer, pages à jeton */
+.p27 .av-deux {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+@media (min-width: 1000px) {
+  .p27 .av-deux {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: var(--s-6);
+  }
+}
+.p27 .av-aide > p {
+  margin: var(--s-3) 0;
+}
+.p27 .av-aide > p a {
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.p27 .av-formulaire,
+.p27 .av-jeton {
+  min-width: 0;
+}
+
+/* Aides du formulaire (composants partagés, 12 px d'origine) : 14 px au minimum sur les pages 2027 seulement. */
+.p27 .av-formulaire .text-xs,
+.p27 .av-aide .text-xs,
+.p27 .av-jeton .text-xs {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* Champs partagés, sur les pages 2027 seulement : libellés à 16 px, cases de 24 px, lien brique (jamais le bleu du site
+   d'avant), étoiles non choisies en contour (contraste de 3:1 au moins, et la forme change en plus de la couleur). */
+.p27 .av-formulaire .text-sm {
+  font-size: 1rem;
+}
+.p27 .av-formulaire .text-primary {
+  color: var(--color-terracotta-deep);
+}
+.p27 .av-formulaire label:has(> input[type="checkbox"]) {
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+}
+.p27 .av-formulaire input[type="checkbox"] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--color-terracotta);
+}
+.p27 .av-formulaire input[name="rating"] ~ label > span:first-child {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-fg-muted);
+}
+.p27 .av-formulaire input[name="rating"]:checked ~ label > span:first-child,
+.p27 .av-formulaire input[name="rating"] ~ label:hover > span:first-child,
+.p27 .av-formulaire input[name="rating"] ~ label:hover ~ label > span:first-child {
+  color: var(--color-terracotta);
+  -webkit-text-stroke-color: var(--color-terracotta);
+}
+
+/* Visuels de tête : chaque forme prend un jeton ; étoiles toujours vides (jamais une note dessinée). */
+.p27 .avt-scene {
+  margin: 0;
+  padding: var(--s-2);
+  border-radius: 32px;
+  background: var(--color-pep-peche);
+}
+.p27 .avt-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 170px;
+}
+@media (min-width: 900px) {
+  .p27 .avt-scene {
+    padding: var(--s-4);
+  }
+  .p27 .avt-scene svg {
+    max-height: none;
+  }
+}
+.p27 .avt-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .avt-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .avt-brique {
+  fill: var(--color-terracotta);
+}
+.p27 .avt-blanc {
+  fill: var(--color-paper);
+}
+.p27 .avt-vert {
+  fill: var(--color-pep-vert);
+}
+.p27 .avt-trait {
+  fill: var(--color-sand-deep);
+}
+.p27 .avt-ligne-sombre {
+  fill: var(--color-mocha-fg-muted);
+}
+.p27 .avt-champ {
+  fill: var(--color-bg);
+}
+.p27 .avt-etoile {
+  fill: var(--color-paper);
+  stroke: var(--color-terracotta);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.p27 .avt-champ {
+  stroke: var(--color-sand-deep);
+  stroke-width: 3;
+}
+.p27 .avt-coche,
+.p27 .avt-pli,
+.p27 .avt-manche {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .avt-pli {
+  stroke: var(--color-terracotta-deep);
+}
+.p27 .avt-manche {
+  stroke: var(--color-terracotta);
+  stroke-width: 18;
+}
+.p27 .avt-loupe {
+  fill: color-mix(in srgb, var(--color-pep-jaune-clair) 45%, transparent);
+  stroke: var(--color-terracotta);
+  stroke-width: 12;
+}

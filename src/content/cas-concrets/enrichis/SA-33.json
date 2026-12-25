@@ -1,0 +1,113 @@
+{
+  "id": "SA-33",
+  "requete_principale": "retrouver les clients d'un lot",
+  "titre_question": "Comment retrouver les clients d'un lot avec l'IA ?",
+  "meta_description": "Retrouver les clients d'un lot de matériel médical avec l'IA : appareils, lieux et actions à décider. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un loueur ou un distributeur de matériel médical à retrouver les clients d'un lot signalé, à partir d'un registre tenu par appareil. Axion-IA.com met en place ce registre avec les TPE et les PME ; vous décidez des actions.",
+  "definition": "Retrouver les clients d'un lot consiste à relier un numéro de lot signalé par un fabricant aux appareils concernés, puis au lieu où chacun se trouve.",
+  "intertitres": {
+    "gain": "Savoir qui appeler quand un lot est signalé",
+    "demonstration": "Un lot signalé, quatre lits à suivre",
+    "situation": "Le numéro de lot dispersé entre fichiers",
+    "moyen": "De l'alerte reçue à la liste d'appels",
+    "conditions": "Les fiches qui laissent un trou",
+    "validation": "Qui décide des appels à passer ?",
+    "questions": "Vos questions sur les lots signalés"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA cherche le numéro de lot dans le registre, liste les appareils concernés avec leur dernier lieu noté et signale les fiches incomplètes.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027 : un fabricant signale le lot L-204 de lits médicalisés.",
+      "Registre, lot L-204 : LM-07 à la clinique Aubert, noté le 22 février.",
+      "LM-11 à la résidence des Tilleuls, noté le 1er mars ; LM-15 au dépôt, le 5 mars.",
+      "LM-19, lot L-204 : aucun lieu actuel noté. LM-12, lot L-198 : clinique Aubert."
+    ],
+    "traitement": [
+      "Retenir toutes les fiches portant le lot L-204.",
+      "Lit chez un client : « Appeler » ; lit au dépôt : « Isoler ».",
+      "Fiche sans lieu actuel : « Rechercher »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : lits du lot L-204 au 8 mars",
+      "colonnes": ["Lit", "Lieu noté", "Noté le", "Action"],
+      "lignes": [
+        ["LM-07", "Clinique Aubert", "22 février", "Appeler"],
+        ["LM-11", "Résidence des Tilleuls", "1er mars", "Appeler"],
+        ["LM-15", "Dépôt", "5 mars", "Isoler"],
+        ["LM-19", "Inconnu", "Sans date", "Rechercher"]
+      ]
+    },
+    "lecture": "Deux clients sont à appeler et le lit du dépôt est à mettre de côté. LM-12, d'un autre lot, est écarté. Pour LM-19, sans lieu connu, commencez par les bons de livraison."
+  },
+  "prerequis": [
+    "Un numéro de lot relevé sur chaque appareil suivi.",
+    "Les livraisons et les retours notés le jour même.",
+    "Les fichiers existants rassemblés, même remplis de façon inégale.",
+    "Une personne désignée pour recevoir les messages des fabricants."
+  ],
+  "limites": [
+    "Un appareil déplacé sans note apparaît encore à son ancienne adresse, ce qui fausse la liste d'appels.",
+    "Un numéro de lot mal recopié à la réception peut faire manquer un appareil lors de la recherche.",
+    "La liste dit où sont les appareils, pas quoi en faire : suivez les consignes du fabricant."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment l'IA retrouve-t-elle un appareil dont la fiche est incomplète ?",
+      "reponse": "L'IA retrouve un appareil à fiche incomplète seulement si son numéro de lot ou de série y figure. Elle peut alors rapprocher la fiche des bons de livraison ou des notes d'intervention, et proposer un lieu probable. Cette proposition reste à confirmer par un appel ou une visite avant d'agir."
+    },
+    {
+      "question": "Que faire d'un lot signalé qui est mal noté ?",
+      "reponse": "Un lot mal noté se traite en élargissant la recherche au modèle et à la période de livraison. La liste obtenue est plus longue, avec des appareils à vérifier un par un sur leur étiquette. Corrigez ensuite la fiche, pour que la prochaine recherche parte d'un numéro exact."
+    },
+    {
+      "question": "Peut-on reprendre les anciens tableurs du parc ?",
+      "reponse": "Les anciens tableurs du parc peuvent être repris, après un tri des fiches répétées et des lignes vides. Les appareils sans lot ni série sont placés sur une liste à compléter. Vous pouvez la traiter au fil des retours au dépôt, sans bloquer le démarrage du registre."
+    },
+    {
+      "question": "Les livreurs peuvent-ils mettre le registre à jour sur place ?",
+      "reponse": "Les livreurs peuvent mettre le registre à jour sur place, avec un téléphone, en notant le numéro de l'appareil, le lieu et la date. La saisie doit rester courte pour être faite à chaque passage. Prévoyez aussi une solution papier pour les endroits sans réseau."
+    },
+    {
+      "question": "Que montre la recherche quand un appareil a changé de client ?",
+      "reponse": "La recherche montre le dernier lieu noté pour chaque appareil, et l'historique rappelle les précédents. Cela aide quand une alerte porte sur une période passée. Si le retour d'un appareil n'a pas été saisi, la fiche affiche encore l'ancien client : vérifiez avant d'appeler."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre lits fictifs du lot L-204 ; le lit sans lieu connu est mis en couleur.",
+    "legende": "Données fictives : un lit reste à retrouver.",
+    "lignes": [
+      ["LM-07", "Appeler"],
+      ["LM-11", "Appeler"],
+      ["LM-15", "Isoler"],
+      ["LM-19", "Rechercher"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque appareil suivi avec son lot, son lieu et ses dates",
+    "resume_court": "Une fiche par appareil réunit lot, lieu, interventions et dates prévues, pour chercher les clients d'un lot signalé.",
+    "ce_que_ca_change": "Quand un fabricant signale un lot, vous partez d'une liste d'appareils avec leur dernier lieu noté. Les fiches incomplètes apparaissent à part, au lieu de rester cachées dans un fichier.",
+    "ligne_des_comptes": "Charges externes",
+    "situation_depart": "Un courrier signale un défaut sur un lot de lits médicalisés. Le numéro figure dans un fichier, l'adresse du client dans un autre, et la dernière visite sur un bon en papier rangé. Vous cherchez pendant que le téléphone sonne.",
+    "moyen": "Le registre réunit une fiche par appareil : lot, lieu, interventions et date prévue. Quand un lot est signalé, la recherche dresse la liste des appareils concernés et met à part les fiches où manque une information.",
+    "etapes": [
+      "Vous choisissez les informations utiles par appareil",
+      "Le registre est constitué à partir de vos fichiers",
+      "Votre équipe note livraisons, retours et passages",
+      "Vous décidez des appels et des retraits"
+    ],
+    "validation_humaine": "Le responsable qualité, ou le dirigeant dans une petite équipe, relit la liste, décide des appels et des retraits, puis note les suites.",
+    "formation_associee": "Votre équipe apprend à tenir les fiches."
+  },
+  "a_verifier_droit": null
+}

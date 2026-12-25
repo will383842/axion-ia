@@ -144,7 +144,8 @@ describe("sources réelles du contexte de la porte (L3)", () => {
 
   it("test croisé point final : sans enrichissement jamais publiable ; avec sources saines, B05/B06/B13 ne bloquent plus", async () => {
     const sortieComplete = {
-      title: "Comment démarrer avec l'IA dans une PME",
+      title: "Démarrer avec l'IA dans une PME : les 4 premières étapes",
+      metaTitle: "Démarrer avec l'IA dans une PME en 4 étapes",
       metaDescription: "Les premières étapes concrètes pour un dirigeant de PME.",
       bodyHtml: corpsValide(),
       directAnswer: REPONSE_DIRECTE,

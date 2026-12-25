@@ -15,13 +15,10 @@ import {
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
-import {
-  DELAI_RAPPORT_JOURS_OUVRES,
-  REGLE_REMBOURSEMENT,
-  SEUIL_REMBOURSEMENT_EUR,
-} from "@/content/journee-ia-commun";
+import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
 
 import * as contenu from "../contenu-2027";
+import { FAQ_RETROUVEE_METHODE } from "../faq-retrouvee-2027";
 import { jsonLdMethodologie2027 } from "../jsonld-2027";
 import { CorpsMethodologie2027 } from "../Corps";
 
@@ -38,6 +35,7 @@ function rendu(): string {
 }
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -89,8 +87,8 @@ describe("source du texte (sans commentaires)", () => {
 });
 
 describe("faits lus du code, jamais retapés", () => {
-  it("délai du rapport : celui de journee-ia-commun ; seuil : celui de la règle de remboursement", () => {
-    expect(contenu.TEMPS[1].detail).toContain(`${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+  it("rapport : aucun délai annoncé ; seuil : celui de la règle de remboursement", () => {
+    expect(contenu.TEMPS[1].detail).not.toMatch(/jours ouvrés/);
     expect(SEUIL_REMBOURSEMENT_EUR).toBe(10000);
     expect(contenu.REGLE.phrase).toMatch(
       /^Au moins 10[\s\u00a0\u202f]000 €\u00a0HT de gains identifiés par an\.$/,
@@ -107,7 +105,10 @@ describe("faits lus du code, jamais retapés", () => {
   it("l'intervenant est « un spécialiste de l'équipe », jamais le fondateur", () => {
     const t = texteDe(rendu());
     expect(t).toContain("Un spécialiste de l’équipe Axion-IA.com");
-    expect(t).not.toMatch(/Williams|Jullin/);
+    // Le pied de production de la maquette nomme le responsable de la page (pas l'intervenant) : on l'écarte.
+    const sansPied = t.replace(/Rédigé par l’équipe[\s\S]*?Qui est derrière/, "");
+    expect(sansPied).not.toMatch(/Williams|Jullin/);
+    expect(t).toContain("sous la responsabilité de Williams Jullin");
   });
 });
 
@@ -132,9 +133,9 @@ describe("rendu du corps", () => {
     expect(h2.slice(0, 5)).toEqual([
       "Les 4 temps de la méthode",
       "Chaque gain se calcule",
-      "Le Bras droit IA, dès que vous êtes client",
+      "Le Bras droit IA, votre assistant intelligent",
       "Notre façon de travailler",
-      "Questions fréquentes",
+      "Questions sur la méthode",
     ]);
   });
 
@@ -179,10 +180,12 @@ describe("rendu du corps", () => {
     ).toContain("mt-route-n mt-route-n-fin");
   });
 
-  it("deux boutons d'appel au plus, tous vers /fr/appel avec depuis", () => {
-    const appels = [...rendu().matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
+  it("deux boutons d'appel au plus, tous vers /fr/appel nu ; l'emplacement part dans l'événement (H10)", () => {
+    const html = rendu();
+    const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
     expect(appels.length).toBeLessThanOrEqual(2);
-    for (const a of appels) expect(a).toBe("/fr/appel?depuis=methodologie");
+    for (const a of appels) expect(a).toBe("/fr/appel");
+    expect(html).toContain('plausible-event-name=Appel+clic plausible-event-depuis=methodologie"');
   });
 
   it("chaque lien interne est une page sur disque ou une redirection de next.config.ts", () => {
@@ -207,12 +210,15 @@ describe("rendu du corps", () => {
     }
   });
 
-  it("la FAQ visible est exactement le FAQPage (7 questions, même texte)", () => {
+  it("la FAQ visible est exactement le FAQPage (7 questions en haut, 1 remise en bas, même texte)", () => {
     const html = rendu();
     const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
       (m) => texteDe(m[1]!).replace(/\s+/g, " ").trim(),
     );
-    expect(visibles).toHaveLength(7);
+    expect(visibles).toHaveLength(8);
+    // La 8e est dans le bloc replié du bas de page (refonte GEO lot 3), après le dernier écran.
+    expect(html.indexOf("data-faq-retrouvee")).toBeGreaterThan(html.indexOf('id="appel-final"'));
+    expect(visibles.at(-1)).toContain("Quelles sont les étapes de la méthodologie");
     const bloc = [
       ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
     ]
@@ -221,12 +227,13 @@ describe("rendu du corps", () => {
       .find((n: { "@type": string }) => n["@type"] === "FAQPage") as {
       mainEntity: { name: string; acceptedAnswer: { text: string } }[];
     };
-    expect(bloc.mainEntity.map((q) => q.name)).toEqual(contenu.FAQ.map((x) => x.q));
-    expect(bloc.mainEntity.map((q) => q.acceptedAnswer.text)).toEqual(contenu.FAQ.map((x) => x.r));
+    const toutes = [...contenu.FAQ, ...FAQ_RETROUVEE_METHODE];
+    expect(bloc.mainEntity.map((q) => q.name)).toEqual(toutes.map((x) => x.q));
+    expect(bloc.mainEntity.map((q) => q.acceptedAnswer.text)).toEqual(toutes.map((x) => x.r));
     const reponses = [
-      ...html.matchAll(/<p class="p27-rep" data-faq-a="[^"]*">([\s\S]*?)<\/p>/g),
+      ...html.matchAll(/<p(?: class="p27-rep")? data-faq-a="[^"]*">([\s\S]*?)<\/p>/g),
     ].map((m) => texteDe(m[1]!).replace(/\s+/g, " ").trim());
-    expect(reponses).toEqual(contenu.FAQ.map((x) => x.r));
+    expect(reponses).toEqual(toutes.map((x) => x.r));
   });
 
   it("JSON-LD : WebPage, Article, HowTo (4 étapes visibles, sans durée ni coût), FAQPage, BreadcrumbList", () => {

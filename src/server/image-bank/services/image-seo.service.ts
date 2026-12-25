@@ -16,6 +16,7 @@ import {
   DEFAULT_ACCESSIBILITY_FEATURES,
   DEFAULT_ACCESSIBILITY_HAZARD,
   DEFAULT_COPYRIGHT_HOLDER,
+  DEFAULT_CREDIT_TEXT,
   DEFAULT_LICENSE_TYPE,
   DEFAULT_LICENSE_URL,
   resolveCopyrightHolder,
@@ -28,13 +29,15 @@ import {
 } from "../constants";
 import { pageUrlFor, versionedImageUrl } from "../utils/paths";
 import type { SeoScoreBreakdown } from "../types";
-import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
-import { cleanImageTitle } from "../utils/title";
+import { titreAffiche } from "../utils/titre-affiche";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
+import { imageEstFaiteParIa, SOURCE_NUMERIQUE_IA } from "@/content/galerie/images-ia";
 import {
   estPhotoFondateur,
+  estSansLicenceAnnoncee,
   estSousDroitsReserves,
+  licenceAffichee,
   mentionDroitsReserves,
 } from "../droits-reserves";
 
@@ -43,12 +46,25 @@ import {
  * d'attribution visible). Titulaire par défaut → société légale « Axion IA SAS » ;
  * titulaire réel (photographe, tiers) → conservé tel quel.
  */
-/** Crédit des images génériques (décision de Will, 02/12/2026). */
+/** Titulaire des droits et créateur des images de la banque (décision de Will, 02/12/2026). */
 export const CREDIT_ORGANISATION = "Axion IA SAS";
 
 export function resolveCreditHolder(raw?: string | null): string {
   const holder = resolveCopyrightHolder(raw);
-  return holder === DEFAULT_COPYRIGHT_HOLDER ? CREDIT_ORGANISATION : holder;
+  // « AXION IA SAS » (ancienne saisie) est la même société : une seule graphie affichée.
+  return holder === DEFAULT_COPYRIGHT_HOLDER ||
+    holder.toUpperCase() === CREDIT_ORGANISATION.toUpperCase()
+    ? CREDIT_ORGANISATION
+    : holder;
+}
+
+/**
+ * Ligne de crédit affichée (page, `creditText`, `photoshop:Credit` des fichiers) : la marque
+ * « Axion-IA.com » quand la société est titulaire (décision de Will, 22/12/2026), sinon le tiers.
+ */
+export function resolveCreditLine(raw?: string | null): string {
+  const holder = resolveCreditHolder(raw);
+  return holder === CREDIT_ORGANISATION ? DEFAULT_CREDIT_TEXT : holder;
 }
 
 /**
@@ -103,12 +119,28 @@ export function proprietesLicence(args: {
 }): Record<string, unknown> {
   const { image } = args;
   const creditHolder = resolveCreditHolder(image.copyrightHolder);
+  const creditText = resolveCreditLine(image.copyrightHolder);
   const referenceDate = image.publishedAt ?? image.updatedAt ?? image.createdAt;
-  // Logo d'Axion IA : tous droits réservés. Ni licence, ni page d'acquisition, ni crédit à reprendre.
+  // Logo d'Axion IA : tous droits réservés. Ni licence, ni page d'acquisition.
   const logo = imageEstUnLogo(image);
-  // Photo sous « tous droits réservés » (ex. photos du fondateur) : mêmes règles que le logo pour
+  // Photo sous « tous droits réservés » (dont toute photo du fondateur) : mêmes règles que le logo pour
   // la licence (aucune `license`, aucune `acquireLicensePage`), mais le crédit reste donné.
-  const reservee = estSousDroitsReserves(image);
+  const licence = licenceAffichee(image);
+  const reservee = estSousDroitsReserves({ licenseType: licence });
+  // Image faite par IA : aucune licence annoncée, donc ni titulaire ni mention « © ».
+  const sansLicence = estSansLicenceAnnoncee({ licenseType: licence });
+  const droits = {
+    copyrightHolder: {
+      "@type": "Organization",
+      name: creditHolder,
+    },
+    copyrightYear: referenceDate.getFullYear(),
+    copyrightNotice: logo
+      ? `© ${referenceDate.getFullYear()} ${creditHolder} — ${MENTION_LOGO_DROITS_RESERVES}`
+      : reservee
+        ? mentionDroitsReserves(creditHolder, referenceDate.getFullYear(), args.locale, licence)
+        : buildCopyrightNotice(image, referenceDate, args.locale),
+  };
   return {
     // Créateur : la Person « Williams Jullin » seulement si l'image porte son
     // portrait ; sinon l'Organization (même @id que le graphe).
@@ -124,25 +156,14 @@ export function proprietesLicence(args: {
           "@id": args.organizationId,
           name: CREDIT_ORGANISATION,
         },
-    copyrightHolder: {
-      "@type": "Organization",
-      name: creditHolder,
-    },
-    copyrightYear: referenceDate.getFullYear(),
-    copyrightNotice: logo
-      ? `© ${referenceDate.getFullYear()} ${creditHolder} — ${MENTION_LOGO_DROITS_RESERVES}`
-      : reservee
-        ? mentionDroitsReserves(creditHolder, referenceDate.getFullYear(), args.locale)
-        : buildCopyrightNotice(image, referenceDate, args.locale),
-    ...(logo
+    ...(sansLicence ? {} : droits),
+    creditText,
+    ...(logo || reservee || sansLicence
       ? {}
-      : reservee
-        ? { creditText: creditHolder }
-        : {
-            license: image.licenseUrl || DEFAULT_LICENSE_URL,
-            acquireLicensePage: args.pageUrl,
-            creditText: creditHolder,
-          }),
+      : {
+          license: image.licenseUrl || DEFAULT_LICENSE_URL,
+          acquireLicensePage: args.pageUrl,
+        }),
   };
 }
 
@@ -163,8 +184,11 @@ export class ImageSeoService {
     image: ImageAsset,
     translation: ImageAssetTranslation,
     lang: ImageBankLocale,
+    /** Adresse canonique d'une image jumelle ; absente = la fiche elle-même. */
+    canonicalUrl?: string,
   ): Record<string, unknown> {
     const pageUrl = pageUrlFor(this.config.siteUrl, lang, translation.slug);
+    const urlDeclaree = canonicalUrl ?? pageUrl;
     // D3 — l'URL déclarée porte l'empreinte de contenu (`?v=…`), exactement
     // comme le `<img>` de la page détail et le sitemap images : une seule URL.
     const contentUrl = versionedImageUrl(this.config.siteUrl, image.filePath, image);
@@ -185,8 +209,8 @@ export class ImageSeoService {
       "@type": "ImageObject",
       "@id": `${pageUrl}#image`,
       contentUrl,
-      url: pageUrl,
-      name: cleanImageTitle(translation.title),
+      url: urlDeclaree,
+      name: titreAffiche(translation.title, image),
       alternateName: translation.alt,
       caption: translation.caption ?? translation.title,
       description: translation.description ?? translation.caption ?? translation.title,
@@ -207,16 +231,11 @@ export class ImageSeoService {
       ...proprietesLicence({
         image: { ...image, slug: translation.slug, slugCanonique: image.slug },
         locale: lang,
-        pageUrl,
+        pageUrl: urlDeclaree,
         organizationId: this.config.organizationId,
       }),
-      // Selectors alignés sur le DOM réel de `/galerie/[slug]/page.tsx` :
-      // h1 (titre) + figcaption (légende) + .image-description (paragraphe
-      // principal) + .image-about (résumé IA). Doivent matcher des éléments
-      // existants, sinon le Speakable ne résout rien.
-      speakable: buildSpeakableSpecification({
-        selectors: ["h1", "figcaption", ".image-description", ".image-about"],
-      }),
+      // Pas de `speakable` ici : la propriété n'existe pas sur ImageObject
+      // (schema.org). Elle est portée par le nœud WebPage du graphe.
     };
 
     // Abstract (= ai_summary) — version courte 1 phrase citable par LLMs (AEO).
@@ -313,8 +332,11 @@ export class ImageSeoService {
       schema.additionalProperty = additionalProperty;
     }
 
-    // Règle de fer : aucune mention du procédé de création (ni isBasedOn, ni
-    // digitalSourceType). Le créateur est l'Organization, sauf portrait du fondateur.
+    // Procédé de création : dit SEULEMENT quand la preuve existe (liste fermée `images-ia`), jamais
+    // d'après la base. Jamais d'`isBasedOn`. Le créateur reste inchangé.
+    if (imageEstFaiteParIa(translation.slug) || imageEstFaiteParIa(image.slug)) {
+      schema.digitalSourceType = SOURCE_NUMERIQUE_IA;
+    }
 
     return schema;
   }
@@ -449,6 +471,7 @@ export function buildImageObjectJsonLd(args: {
   locale: ImageBankLocale;
   cdnUrl: string;
   pageUrl: string;
+  canonicalUrl?: string;
 }): ImageObjectJsonLd {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
   const service = new ImageSeoService({
@@ -456,5 +479,10 @@ export function buildImageObjectJsonLd(args: {
     siteName: "Axion-IA.com",
     organizationId: `${siteUrl}/#organization`,
   });
-  return service.generateImageObjectJsonLd(args.image, args.translation, args.locale);
+  return service.generateImageObjectJsonLd(
+    args.image,
+    args.translation,
+    args.locale,
+    args.canonicalUrl,
+  );
 }

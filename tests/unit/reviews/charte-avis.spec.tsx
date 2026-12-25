@@ -24,6 +24,11 @@ vi.mock("@/i18n/navigation", () => ({
   Link: ({ children }: { children?: ReactNode }) => <a href="#x">{children}</a>,
 }));
 
+// Version actuelle de la page (clé éteinte) : `choix` n'est pas chargé (il tire `@/auth`).
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
 vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
 vi.mock("@/components/marketing/JsonLd", () => ({ JsonLd: () => null }));
 vi.mock("@/components/layout/Section", () => ({

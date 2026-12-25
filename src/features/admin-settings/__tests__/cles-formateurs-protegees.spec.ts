@@ -61,6 +61,16 @@ describe("upsertSettingAction", () => {
     expect(transaction).not.toHaveBeenCalled();
   });
 
+  it("les réglages d'ouverture des cas concrets sont refusés, écriture et suppression", async () => {
+    auth.mockResolvedValue({ user: { id: "u-1", role: "super_admin" } });
+    const refus = { ok: false, error: expect.stringContaining("page Cas concrets") };
+    for (const key of ["cas_concrets.vague.vague-9", "Cas_Concrets.controle"]) {
+      expect(await upsertSettingAction({ ok: true }, fd({ key, valueJson: "{}" }))).toEqual(refus);
+      expect(await deleteSettingAction({ ok: true }, fd({ key }))).toEqual(refus);
+    }
+    expect(transaction).not.toHaveBeenCalled();
+  });
+
   it("les autres clés sont strictement inchangées", async () => {
     auth.mockResolvedValue({ user: { id: "u-1", role: "admin" } });
     const r = await upsertSettingAction(

@@ -165,8 +165,8 @@ function pagesSeulement(fichiers: string[], opts: Parameters<typeof portee>[1] =
 const TOUT: Resultat = { lourd: "true", e2e: "true" };
 
 describe("portee — contrôle allégé « pages seulement » : LISTE BLANCHE, fail-closed", () => {
-  const PAGES = { pages: "true", tranches: "2 7" };
-  const COMPLET = { pages: "false", tranches: "1 2 3" };
+  const PAGES = { pages: "true", tranches: "2 7 8" };
+  const COMPLET = { pages: "false", tranches: "1 2 3 4 5" };
 
   it.each([
     "src/app/[locale]/a-propos/page.tsx",
@@ -176,6 +176,9 @@ describe("portee — contrôle allégé « pages seulement » : LISTE BLANCHE, f
     "messages/fr.json",
     "tests/e2e/refonte/socle.spec.ts",
     "public/images/hero.webp",
+    "public/refonte/pages/accueil.css",
+    "public/refonte/images/hero.webp",
+    "public/refonte/fonts/x.woff2",
   ])("%s seul → mode pages", (f) => {
     expect(pagesSeulement([f])).toEqual(PAGES);
   });
@@ -209,6 +212,11 @@ describe("portee — contrôle allégé « pages seulement » : LISTE BLANCHE, f
     "tests/e2e/flows/x.spec.ts",
     "docs/x.md",
     "src/app/[locale]/../../server/x/page.tsx",
+    "public/refonte/x.js",
+    "public/refonte/x.mjs",
+    "public/refonte/x.json",
+    "public/refonte/x.html",
+    "public/refonte/../x.css",
   ])("%s → CI complète", (f) => {
     expect(pagesSeulement([f]).pages).toBe("false");
     if (f !== "scripts/ci/gate-b-matrice.json") expect(pagesSeulement([f])).toEqual(COMPLET);
@@ -218,6 +226,10 @@ describe("portee — contrôle allégé « pages seulement » : LISTE BLANCHE, f
     expect(pagesSeulement(["src/app/[locale]/a-propos/page.tsx", "src/server/x.ts"])).toEqual(
       COMPLET,
     );
+  });
+
+  it("une feuille de style public/refonte + un fichier serveur → CI complète", () => {
+    expect(pagesSeulement(["public/refonte/pages/a.css", "src/server/x.ts"])).toEqual(COMPLET);
   });
 
   it("un fichier de page supprimé hors liste blanche (ancien chemin) → CI complète", () => {
@@ -468,7 +480,7 @@ describe("ci.yml — les quatre contextes exigés restent rendus sur toute PR", 
         "needs.portee",
       );
       expect(cond).not.toContain(BROUILLON);
-      expect(cond).toMatch(/^always\(\) && /);
+      expect(cond).toMatch(/^\$\{\{ !cancelled\(\) && /);
     }
   });
 

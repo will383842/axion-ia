@@ -9,9 +9,9 @@ export const SAINT_CHRISTOL_LEZ_ALES_COPY: VilleCopy = {
   pitchEn:
     "Saint-Christol-lez-Alès (30), commune de l'agglomération d'Alès en Cévennes gardoises. Tissu TPE/PME services aux entreprises, commerces zone commerciale, artisanat BTP, professions libérales et sous-traitance industrielle Alès Agglomération. Axion-IA.com y intervient pour tous types d'activités du bassin alésien.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Christol-lez-Alès (30). Nous accompagnons les TPE, PME et ETI locales : entreprises industrielles, commerçants, artisans BTP, professions libérales et services aux entreprises du bassin alésien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Christol-lez-Alès (30). Nous accompagnons les TPE et PME locales : entreprises industrielles, commerçants, artisans BTP, professions libérales et services aux entreprises du bassin alésien. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Christol-lez-Alès (30). Nous accompagnons les TPE, PME et ETI locales : entreprises industrielles, commerçants, artisans BTP, professions libérales et services aux entreprises du bassin alésien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Christol-lez-Alès (30). Nous accompagnons les TPE et PME locales : entreprises industrielles, commerçants, artisans BTP, professions libérales et services aux entreprises du bassin alésien. Audit sur place sur mesure.",
   seoHook: "commerce zone & artisanat",
   ecosystemFr:
     "Saint-Christol-lez-Alès (~7 300 hab) fait partie d'Alès Agglomération, aux portes des Cévennes. Zone commerciale dynamique, services aux entreprises, sous-traitance industrielle (héritage minier reconverti), artisanat BTP, professions libérales et commerces de proximité.",

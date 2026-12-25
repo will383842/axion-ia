@@ -35,6 +35,11 @@ const p = vi.hoisted(() => ({
   } as Record<string, unknown>,
 }));
 
+// Ces tests simulent la base : les tables de l'examen d'appel n'y existent pas. « Aucun examen » = comportement d'avant.
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  examenDisponible: async () => false,
+}));
 vi.mock("@/lib/prisma", async () => {
   const h = await import("./simulateur-tva");
   const prisma = {

@@ -1,0 +1,278 @@
+/*
+ * Landings (annonce, Tour France IA, QR) et portes des espaces formateur et apporteur, v2027.
+ * Fichier STATIQUE lié seulement quand un nouveau corps est rendu. Toutes les règles sont sous `.p27`.
+ * Aucun hex : jetons de globals.css. Texte courant ≥ 16 px, cibles tactiles ≥ 44 px.
+ * Téléphone et ordinateur sont deux mises en page : `.lp-m` (court) et `.lp-d` (complet).
+ */
+.p27 .lp-m {
+  display: inline;
+}
+.p27 .lp-d {
+  display: none;
+}
+@media (min-width: 768px) {
+  .p27 .lp-m {
+    display: none;
+  }
+  .p27 .lp-d {
+    display: inline;
+  }
+}
+.p27 .lp-hero {
+  padding-block: var(--s-4) var(--s-6);
+  background: var(--color-bg);
+}
+.p27 .lp-kick {
+  display: inline-block;
+  margin: 0 0 var(--s-2);
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 800;
+}
+.p27 .lp-lead {
+  margin: var(--s-2) 0 var(--s-3);
+  max-width: 36ch;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-fg-muted);
+}
+.p27 .lp-cta {
+  width: 100%;
+  min-height: 3.5rem;
+}
+@media (min-width: 768px) {
+  .p27 .lp-hero {
+    padding-block: var(--s-8);
+  }
+  .p27 .lp-lead {
+    max-width: 52ch;
+    font-size: 1.375rem;
+  }
+  .p27 .lp-cta {
+    width: auto;
+  }
+}
+.p27 .lp-etapes,
+.p27 .lp-pastilles {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .lp-etapes li,
+.p27 .lp-pastilles li {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .lp-etapes h3 {
+  margin: 0;
+  font-size: var(--fs-h3);
+}
+.p27 .lp-etapes p {
+  margin: 0.25rem 0 0;
+  color: var(--color-fg-muted);
+}
+.p27 .lp-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-weight: 800;
+}
+@media (min-width: 768px) {
+  .p27 .lp-etapes,
+  .p27 .lp-pastilles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .p27 .lp-etapes li {
+    flex-direction: column;
+  }
+}
+.p27 .lp-maj {
+  margin: var(--s-3) 0 0;
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27 .lp-final {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+}
+.p27 .lp-final .p27-h {
+  margin: 0;
+}
+.p27 .lp-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .lp-liens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+}
+.p27 .lp-sec-mocha .lp-liens a,
+.p27 .p27-sec--mocha .lp-liens a {
+  color: var(--color-mocha-fg);
+}
+/* Tour : conditions et carte */
+.p27 .lp-conditions {
+  margin: var(--s-2) 0 0;
+  max-width: 56ch;
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27 .lp-seuil {
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+}
+/* QR et portes : une carte centrée */
+.p27 .lp-porte {
+  min-height: 70vh;
+  display: grid;
+  align-items: start;
+  padding-block: var(--s-4) var(--s-8);
+  background: var(--color-bg);
+}
+.p27 .lp-carte {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: var(--s-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .lp-carte .p27-h {
+  margin-top: 0;
+}
+.p27 .lp-carte .lp-phrase {
+  margin: 0 0 var(--s-3);
+  color: var(--color-fg-muted);
+}
+.p27 .lp-alerte {
+  margin: 0 0 var(--s-3);
+  padding: var(--s-2);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-pep-peche);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+.p27 .lp-aide {
+  margin: var(--s-3) 0 0;
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27 .lp-aide a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* Message d'erreur du formulaire commun (15 px dans le composant partagé) : 16 px au moins ici. */
+.p27 .lp-carte form [role="alert"] {
+  font-size: 1rem;
+}
+.p27 .lp-logo-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+@media (min-width: 768px) {
+  .p27 .lp-carte {
+    padding: var(--s-6);
+  }
+  .p27 .lp-porte {
+    padding-block: var(--s-8);
+  }
+}
+/* Tunnel du Tour : en-tête réduit au logo, pied minimal */
+.p27 .lp-entete {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-paper);
+}
+.p27 .lp-entete-in {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+}
+.p27 .lp-logo {
+  margin: 0;
+  font-family: var(--font-fraunces, serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--color-fg);
+}
+.p27 .lp-logo em {
+  color: var(--color-terracotta);
+}
+.p27 .lp-pied {
+  padding-block: var(--s-4);
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27 .lp-pied p {
+  margin: 0;
+}
+.p27 .lp-pied .lp-liens,
+.p27 .p27-sec--sable .lp-liens {
+  margin-top: 0;
+}
+
+/* Textes repliés de la maquette : restent dans le HTML, hors de l'écran (lecteurs d'écran, moteurs). */
+.p27 .lp-replie {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* « Autres questions » : replié au téléphone, déplié et sans bouton dès 768 px. */
+.p27 .lp-pli > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--s-2);
+  font-weight: 700;
+  color: var(--color-terracotta);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+@media (min-width: 768px) {
+  .p27 .lp-pli > summary {
+    display: none;
+  }
+  .p27 .lp-pli::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+}

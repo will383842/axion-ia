@@ -43,6 +43,7 @@ import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
 import { optionsFenetre, versReservationProvisoire } from "./regle-attribution";
 import { lireFenetrePage, lireFenetrePageDuRendezVous, type DbFenetre } from "./fenetre-page";
+import { lireReceptionAppel, type DbReceptionAppel } from "./reception-appel";
 import {
   type MotifRendezVousRefuse,
   finDeProtectionRendezVous,
@@ -123,7 +124,7 @@ export const MESSAGE_AUTRE_APPORTEUR =
   "Une autre déclaration, d'un autre apporteur, occupe encore cette entreprise (plus ancienne ou déjà validée) : une entreprise n'a jamais deux apporteurs. Rien n'est validé.";
 
 export const MESSAGE_RDV_NON_TENU =
-  "Ce rendez-vous a été annulé, reporté, ou le client ne s'est pas présenté : il n'a pas eu lieu et ne valide pas l'entreprise. S'il a été annulé par Axion IA, il est réputé tenu : saisissez-le à la main, type « Annulé par Axion IA ».";
+  "Ce rendez-vous a été annulé, reporté, ou le client ne s'est pas présenté : il n'a pas eu lieu et ne valide pas l'entreprise. S'il a été annulé par Axion-IA.com, il est réputé tenu : saisissez-le à la main, type « Annulé par Axion-IA.com ».";
 
 export const MESSAGE_PREMIER_RDV_RESERVATION =
   "Une réservation plus ancienne est proposée pour cette présentation : c'est la PREMIÈRE réservation qui valide (elle fixe le départ des 6 mois). Validez celle-là. Si elle n'est pas recevable, écartez-la d'abord, puis validez celle-ci.";
@@ -145,7 +146,7 @@ export function messageAncienRdvAnnule(saisies: Date[]): string {
     .sort((x, y) => x.getTime() - y.getTime())
     .map((d) => `saisie le ${heureConsole(d)}`)
     .join(" ; ");
-  return `Rien n'est validé. Une déclaration plus ancienne de cette entreprise, faite par un autre apporteur (${dates}), a un rendez-vous pris pendant sa réservation puis annulé, reporté ou manqué : elle passe en premier et attend votre décision. Décidez d'abord pour CETTE déclaration-là (ligne marquée annulée, plus haut) : si Axion IA a annulé ce rendez-vous, saisissez-le pour elle (« Annulé par Axion IA »). La proposition sur laquelle vous venez de cliquer n'est pas en cause.`;
+  return `Rien n'est validé. Une déclaration plus ancienne de cette entreprise, faite par un autre apporteur (${dates}), a un rendez-vous pris pendant sa réservation puis annulé, reporté ou manqué : elle passe en premier et attend votre décision. Décidez d'abord pour CETTE déclaration-là (ligne marquée annulée, plus haut) : si Axion-IA.com a annulé ce rendez-vous, saisissez-le pour elle (« Annulé par Axion-IA.com »). La proposition sur laquelle vous venez de cliquer n'est pas en cause.`;
 }
 
 /**
@@ -377,6 +378,8 @@ export async function validerParRendezVous(
             e.rendezVousCle,
             tx as unknown as DbFenetre,
           ),
+          // Présentation née d'un contact `appel_v4` déclaré à temps : la prise compte dès la réception de la demande.
+          receptionDemandeAppel: await lireReceptionAppel(p.id, tx as unknown as DbReceptionAppel),
           maintenant,
         });
         if (!recevable.ok) throw new Refus(MESSAGES_MOTIF[recevable.motif]);

@@ -6,10 +6,13 @@
  */
 
 import { keywordPresentInText } from "../shared/keyword-match";
+import { META_LENGTH } from "../shared/meta-length";
+import { LONGUEUR_TITRE, TYPES_TITRE_UNIQUE } from "../shared/titre-unique";
 
-export const META_TITRE_MIN = 30;
-export const META_TITRE_MAX = 60;
-export const META_DESCRIPTION_MIN = 120;
+/** metaTitle sans la marque : 38 à 45 caractères (règle de titre unique, 21 types). */
+export const META_TITRE_MIN = META_LENGTH.metaTitle.min;
+export const META_TITRE_MAX = META_LENGTH.metaTitle.max;
+export const META_DESCRIPTION_MIN = 110;
 export const META_DESCRIPTION_MAX = 160;
 export const H2_MIN = 3;
 export const H2_MAX = 8;
@@ -18,9 +21,10 @@ export const H2_MAX_GUIDE_PILIER = 15;
 
 /**
  * Types dont le titre, la méta et le plan sont ceux d'un article : même liste que la porte (B11,
- * `criteres/habillage.ts`), seule à garantir en amont les longueurs (40-49 et 120-160). Les autres
- * types (landing, FAQ, glossaire…) n'ont aucune consigne de longueur ni de plan : les y bloquer
- * retiendrait à tort des pages que rien en amont ne rend conformes.
+ * `criteres/habillage.ts`), seule à garantir en amont la méta-description (120-160) et le plan. Les
+ * autres types n'ont aucune consigne de plan ni de méta-description : les y bloquer retiendrait à tort
+ * des pages que rien en amont ne rend conformes. Le TITRE (longueur et mot-clé du metaTitle) est jugé
+ * sur les 21 types (`TYPES_TITRE_UNIQUE`).
  */
 const TYPES_ARTICLE: ReadonlySet<string> = new Set([
   "blog_article",
@@ -54,6 +58,8 @@ export interface EntreeSeoAvantPublication {
   readonly metaDescription: string;
   readonly bodyHtml: string;
   readonly motCle: string | null;
+  /** Rafraîchissement d'un article en ligne : il garde son titre (exempté du 38-45, comme `miseAJour` de la porte). */
+  readonly miseAJour?: boolean | undefined;
 }
 
 const norme = (s: string): string =>
@@ -89,7 +95,7 @@ const cle = (s: string): string =>
  */
 export function motCleJugeable(motCle: string | null | undefined, title?: string | null): boolean {
   const k = cle(motCle ?? "");
-  if (k === "" || k.length > META_TITRE_MAX) return false;
+  if (k === "" || k.length > LONGUEUR_TITRE.titleAffiche.max) return false;
   return !title || k !== cle(title);
 }
 
@@ -98,8 +104,15 @@ export function controlerSeoAvantPublication(
 ): ReadonlyArray<EcartSeoAvantPublication> {
   const ecarts: EcartSeoAvantPublication[] = [];
   const article = TYPES_ARTICLE.has(e.contentType);
+  const titreUnique = TYPES_TITRE_UNIQUE.includes(
+    e.contentType as (typeof TYPES_TITRE_UNIQUE)[number],
+  );
   const mt = e.metaTitle.trim();
-  if (article && (mt.length < META_TITRE_MIN || mt.length > META_TITRE_MAX))
+  if (
+    titreUnique &&
+    e.miseAJour !== true &&
+    (mt.length < META_TITRE_MIN || mt.length > META_TITRE_MAX)
+  )
     ecarts.push({
       code: "meta-titre-longueur",
       detail: `metaTitle de ${mt.length} caractères (${META_TITRE_MIN}-${META_TITRE_MAX})`,
@@ -110,7 +123,7 @@ export function controlerSeoAvantPublication(
       detail: "la marque est ajoutée par le gabarit, pas par le metaTitle",
     });
   if (
-    article &&
+    titreUnique &&
     e.motCle &&
     mt !== "" &&
     motCleJugeable(e.motCle, e.title) &&

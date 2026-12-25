@@ -5,6 +5,7 @@ import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
 import { PiecesJointesRecues } from "./_pieces-jointes-recues";
 import { salutation } from "../salutation";
+import { libelleDemande } from "../../contact/libelle-demande";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -13,37 +14,37 @@ interface Payload {
   civilite?: string;
   prenom?: string;
   nomFamille?: string;
-  implType?: string;
-  budget?: string;
-  submissionId: string;
+  /** Jamais recopié : voir `libelleDemande`. */
+  subType?: unknown;
 }
 
 const COPY = {
   fr: {
-    title: "Demande d'implémentation reçue",
-    preview: "Nous revenons vers vous avec une proposition cadrée.",
-    body: (i: string | undefined, b: string | undefined) =>
-      `Nous avons bien reçu votre demande d'implémentation${i ? ` (${i})` : ""}${b ? `, fourchette ${b}` : ""}. Notre équipe revient vers vous avec une proposition cadrée.`,
-    next: "Délais types : 1 à 3 semaines automatisation simple, 6 à 10 semaines projet complet, 4 à 12 semaines IA custom. Tous nos déploiements sont hébergés sur infrastructure UE Hetzner conforme RGPD.",
+    objet: "Demande de mise en place bien reçue",
+    preview: "Un premier échange pour comprendre votre besoin, avant toute proposition.",
+    surtitre: "Demande de mise en place",
+    recu: (l: string | null) =>
+      `nous avons bien reçu votre demande de mise en place de l'IA dans votre entreprise${l ? ` («\u00a0${l}\u00a0»)` : ""}.`,
+    suite:
+      "Nous allons vous contacter pour un premier échange : vos outils, vos données et ce que vous voulez automatiser. Nous vous proposons ensuite une solution et un devis, et nous nous occupons de la mise en place.",
     cta: "Cas concrets",
-    refRow: (id: string) => `Référence : ${id}`,
   },
   en: {
-    title: "Implementation request received",
-    preview: "We will get back to you with a scoped proposal.",
-    body: (i: string | undefined, b: string | undefined) =>
-      `We received your implementation request${i ? ` (${i})` : ""}${b ? `, ${b} budget range` : ""}. Our team gets back to you with a scoped proposal.`,
-    next: "Typical timelines: 1-3 weeks simple automation, 6-10 weeks complete project, 4-12 weeks custom AI. All our deployments are hosted on EU Hetzner infrastructure, GDPR-compliant.",
+    objet: "Your integration request has been received",
+    preview: "A first conversation to understand your needs, before any proposal.",
+    surtitre: "Integration request",
+    recu: (l: string | null) =>
+      `we have received your request to integrate AI into your business${l ? ` (“${l}”)` : ""}.`,
+    suite:
+      "We will contact you for a first conversation: your tools, your data and what you want to automate. We then propose a solution and a quote, and we take care of the set-up.",
     cta: "Case studies",
-    refRow: (id: string) => `Reference: ${id}`,
   },
 } as const;
 
 export const implementationConfirmedSubject = (
   locale: Locale,
   _p: Record<string, unknown>,
-): string =>
-  locale === "fr" ? "Demande d'implémentation reçue" : "Implementation request received";
+): string => COPY[locale].objet;
 
 export function ImplementationConfirmedEmail({
   locale,
@@ -60,7 +61,9 @@ export function ImplementationConfirmedEmail({
       famille="B"
       signature
       preview={t.preview}
-      title={t.title}
+      title={t.objet}
+      eyebrow={t.surtitre}
+      ouverture={`${salutation(p, locale)} ${t.recu(libelleDemande("implementation", p.subType, locale))}`}
       cta={
         CAS_CONCRETS_AFFICHES
           ? { label: t.cta, href: `${baseUrl}/${locale}/cas-concrets` }
@@ -71,16 +74,8 @@ export function ImplementationConfirmedEmail({
       }
       locale={locale}
     >
-      <Text style={emailStyles.paragraphStyle}>{t.body(p.implType, p.budget)}</Text>
-      <Text style={emailStyles.paragraphStyle}>
-        {salutation(p, locale)}
-        <br />
-        {t.next}
-      </Text>
+      <Text style={emailStyles.paragraphStyle}>{t.suite}</Text>
       <PiecesJointesRecues locale={locale} payload={payload} />
-      <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
-        {t.refRow(p.submissionId)}
-      </Text>
     </EmailLayout>
   );
 }

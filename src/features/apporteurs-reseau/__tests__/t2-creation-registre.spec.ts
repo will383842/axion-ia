@@ -51,6 +51,7 @@ vi.mock("@/lib/prisma", () => ({
           create: (...a: unknown[]) => h.create(...a),
           findMany: async () => [],
         },
+        teamMemberDemande: { findMany: async () => [] },
         $executeRaw: async () => 0,
       }),
   },

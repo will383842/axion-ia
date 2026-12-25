@@ -53,7 +53,7 @@ export const SAINT_JEAN_DE_LA_RUELLE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Saint-Jean-de-la-Ruelle  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, devis détaillé gratuit, ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, devis détaillé gratuit, ROI chiffré.",
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Saint-Jean-de-la-Ruelle ?",

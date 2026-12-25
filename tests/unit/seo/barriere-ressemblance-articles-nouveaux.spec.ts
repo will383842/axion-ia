@@ -124,7 +124,7 @@ describe("V5-4 : jamais de noindex sur un article déjà publié", () => {
     expect(maj).toMatch(/refreshNoteStockee\s*>=\s*BLOG_SITEMAP_MIN_QUALITY_SCORE/);
     expect(maj).toMatch(/cgJob\.qualityScore\s*<\s*BLOG_SITEMAP_MIN_QUALITY_SCORE/);
     expect(src).toMatch(
-      /article\.findUnique\(\{\s*where: \{ id: refreshArticleId \},\s*select: \{ qualityScore: true \}/,
+      /article\.findUnique\(\{\s*where: \{ id: refreshArticleId \},\s*select: \{ qualityScore: true\b/,
     );
   });
   it("les effets post-publication reçoivent le tier STOCKÉ de l'article, pas le tier calculé à la naissance", () => {

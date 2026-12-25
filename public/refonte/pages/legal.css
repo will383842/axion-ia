@@ -205,6 +205,18 @@
   gap: 12px;
   padding: 0 20px 22px;
 }
+/* Écran large : rubriques dépliées sans attribut `open` (le téléphone les garde repliées, texte dans le HTML). */
+@media (min-width: 768px) {
+  .p27 .l-sec details::details-content,
+  .p27 .l-toc > details::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+  .p27 .l-sec details > summary .pl,
+  .p27 .l-toc > details > summary .pl {
+    background: linear-gradient(var(--color-terracotta), var(--color-terracotta)) center / 100% 3px no-repeat;
+  }
+}
 @media (min-width: 768px) {
   .p27 .l-sec summary {
     padding-inline: 28px;
@@ -272,11 +284,35 @@
   color: var(--color-terracotta-deep);
 }
 
+/* « Tout replier » sans JavaScript : case cachée à l'œil, pilotée par son libellé ; masque le texte de toutes les rubriques */
+.p27 .l-act { margin-top: var(--s-3); }
+.p27 .l-replier-c { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.p27 .l-bt {
+  display: inline-flex; align-items: center; justify-content: center; min-height: var(--btn-min-h, 48px); padding: 0 24px;
+  border-radius: var(--radius-pill); border: 2px solid var(--color-terracotta); background: var(--color-paper);
+  color: var(--color-terracotta-deep); font-weight: 700; cursor: pointer;
+}
+.p27 .l-bt:hover { background: var(--color-terracotta-soft); }
+.p27 .l-replier-c:focus-visible + .l-bt { outline: 3px solid var(--color-terracotta-deep); outline-offset: 3px; }
+.p27 .l-bt-b { display: none; }
+.p27:has(.l-replier-c:checked) .l-bt-a { display: none; }
+.p27:has(.l-replier-c:checked) .l-bt-b { display: inline; }
+.p27:has(.l-replier-c:checked) .l-sec .l-txt { display: none; }
+.p27:has(.l-replier-c:checked) .l-sec details > summary .pl {
+  background:
+    linear-gradient(var(--color-terracotta), var(--color-terracotta)) center / 100% 3px no-repeat,
+    linear-gradient(var(--color-terracotta), var(--color-terracotta)) center / 3px 100% no-repeat;
+}
+.p27 .l-final { text-align: center; }
+.p27 .l-final p { margin: var(--s-2) 0 var(--s-3); }
+
 /* Impression : tout ouvert, sans décor */
 @media print {
   .p27 .l-vis,
   .p27 .l-toc,
   .p27 .l-voir,
+  .p27 [aria-labelledby="t-final"],
+  .p27 .l-act,
   .p27 .p27-fil {
     display: none !important;
   }
@@ -294,7 +330,143 @@
   .p27 .l-txt {
     padding: 0 0 12px;
   }
+  .p27:has(.l-replier-c:checked) .l-sec .l-txt {
+    display: grid !important;
+  }
   .p27 .l-sec details > :not(summary) {
     display: grid !important;
+  }
+}
+
+/* ───── Finition (22/12/2026) : lecture, alignement, ancres, mouvements sobres ───── */
+/* Pastille d'ouverture : elle collait au fil d'Ariane. Titre : pas de mot seul en dernière ligne. */
+.p27 .l-chip {
+  margin-top: var(--s-2);
+}
+.p27 .l-hero .p27-h--1 {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+/* Longueur de ligne : 66ch en Manrope donnait 85 caractères par ligne à l'ordinateur. 36 rem = 70 à 75. */
+.p27 .l-txt p,
+.p27 .l-txt ul,
+.p27 .l-txt ol {
+  max-width: 38rem;
+}
+.p27 .l-intro {
+  text-wrap: pretty;
+}
+/* Corps sans sommaire : la colonne partait du milieu de la page, le bandeau du bord gauche. Même bord pour les deux. */
+.p27 .l-1c,
+.p27 .l-1c:has(.l-secs) {
+  max-width: var(--container);
+}
+.p27 .l-1c > * {
+  max-width: 50rem;
+}
+/* Rubrique visée par une ancre (sommaire, lien profond) : ouverte même au téléphone, et repérée. */
+.p27 .l-sec:target details::details-content {
+  content-visibility: visible;
+  display: block;
+}
+.p27 .l-sec:target > details {
+  border-color: var(--color-terracotta);
+  box-shadow: 0 0 0 3px var(--color-terracotta-soft);
+}
+.p27 .l-sec:target > details > summary .pl {
+  background: linear-gradient(var(--color-terracotta), var(--color-terracotta)) center / 100% 3px no-repeat;
+}
+.p27 .l-toc summary:hover,
+.p27 .l-sec summary:hover {
+  background: var(--color-bg);
+}
+.p27 .l-toc summary:focus-visible,
+.p27 .l-sec summary:focus-visible,
+.p27 .l-toc li a:focus-visible,
+.p27 .l-lies a:focus-visible {
+  outline: 3px solid var(--color-terracotta-deep);
+  outline-offset: -3px;
+  border-radius: 18px;
+}
+/* Dès 768 px les rubriques sont toujours dépliées : le signe « − » promettait un repli qui n'a pas lieu.
+   Seulement là où la feuille sait les déplier (sinon la rubrique reste repliable et garde son signe). */
+@supports selector(::details-content) {
+  @media (min-width: 768px) {
+    .p27 .l-sec details > summary .pl,
+    .p27 .l-toc > details > summary .pl,
+    .p27:has(.l-replier-c:checked) .l-sec details > summary .pl {
+      display: none;
+    }
+    .p27 .l-sec summary,
+    .p27 .l-toc summary {
+      cursor: default;
+    }
+    .p27 .l-sec summary:hover,
+    .p27 .l-toc summary:hover {
+      background: none;
+    }
+  }
+}
+/* Sommaire : filet d'appui au survol, colonne qui tient dans l'écran quand elle reste en vue. */
+.p27 .l-toc li a {
+  border-left: 3px solid transparent;
+}
+.p27 .l-toc li a:hover {
+  border-left-color: var(--color-terracotta);
+}
+@media (min-width: 1000px) {
+  .p27 .l-toc nav {
+    max-height: calc(100vh - 12rem);
+  }
+}
+/* Colonne de texte à côté du sommaire (pages de texte hors gabarit légal). */
+.p27 .l-col {
+  min-width: 0;
+}
+/* « Voir aussi » : deux colonnes de liens à l'ordinateur (une colonne vide occupait la moitié droite). */
+@media (min-width: 900px) {
+  .p27 .l-voir-g {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .p27 .l-lies {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.p27 .l-lies a {
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.p27 .l-lies a::after {
+  content: "→";
+  flex: none;
+  color: var(--color-terracotta);
+  font-weight: 800;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .l-toc li a,
+  .p27 .l-lies a,
+  .p27 .l-bt,
+  .p27 .l-sec > details {
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .p27 .l-lies a::after {
+    transition: transform 0.15s ease;
+  }
+  .p27 .l-lies a:hover::after {
+    transform: translateX(4px);
+  }
+}
+.p27 .l-lies a::after {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+/* Au téléphone les rubriques sont déjà repliées et s'ouvrent une à une : « Tout replier » n'y faisait rien. */
+@media (max-width: 767px) {
+  .p27 .l-act {
+    display: none;
   }
 }

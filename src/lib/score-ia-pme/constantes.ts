@@ -7,16 +7,17 @@ export const SCORE_VERSION = "score-ia-pme-v1";
 
 /**
  * Version du texte de consentement affiché (preuve : quel texte, quel jour).
- * Toute retouche du texte, même d'une virgule, crée `obs-score-v2`.
+ * Toute retouche du texte, même d'une virgule, crée une nouvelle version (`obs-score-v3`).
+ * v2 (22/12/2026) : nom de marque écrit « Axion-IA.com » ; le reste de la phrase est inchangé depuis la v1.
  */
-export const CONSENT_VERSION = "obs-score-v1";
+export const CONSENT_VERSION = "obs-score-v2";
 
 /**
- * Texte EXACT de la case de consentement (décision de Williams, 20/11/2026), version `obs-score-v1`.
- * Toute retouche, même d'une virgule, impose `obs-score-v2`.
+ * Texte EXACT de la case de consentement (décision de Williams, 20/11/2026), version `obs-score-v2`.
+ * Toute retouche, même d'une virgule, impose `obs-score-v3`.
  */
 export const TEXTE_CONSENTEMENT =
-  "J'accepte que mes réponses, sans nom ni e-mail, rejoignent l'Observatoire de l'IA dans les PME d'Axion-IA. Je peux les retirer avec mon code.";
+  "J'accepte que mes réponses, sans nom ni e-mail, rejoignent l'Observatoire de l'IA dans les PME d'Axion-IA.com. Je peux les retirer avec mon code.";
 
 /**
  * Version des LIBELLÉS du questionnaire (I6), écrite dans `raw_answers._questionnaire` :

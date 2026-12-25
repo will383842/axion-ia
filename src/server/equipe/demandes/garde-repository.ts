@@ -17,6 +17,7 @@
  * du témoin client, de la vérification et de la dérogation, ainsi que les tables de blocage et d'absence, ne sont plus
  * lues ni écrites.
  */
+import { HORS_REGIME_APPEL, REGIME_APPEL_V4 } from "@/features/apporteurs-reseau/option-appel";
 import { prisma } from "@/lib/prisma";
 
 export const REGIME_GARDE = "garde_v3";
@@ -42,6 +43,12 @@ export const ISSUE_ACCEPTEE = "acceptee";
 export const MOTIF_OFFRE_CADUQUE = "garde_echue";
 /** Motif de fermeture d'un DOUBLON à l'échéance de l'offre d'origine : aucune prise en charge, aucune alerte. */
 export const MOTIF_DOUBLON_CLOS = "garde_doublon_clos";
+/**
+ * Motif de reprise d'une demande du régime « appel_v4 » rendue à l'équipe À LA RÉCEPTION : l'entreprise était déjà
+ * occupée (offre, option ou prise en charge d'un autre) ou c'est celle de l'apporteur. Aucune offre n'a existé :
+ * ce n'est pas une offre caduque. Texte libre en base, aucune migration ; 20 caractères au plus (colonne `reprise_motif`).
+ */
+export const MOTIF_OCCUPEE_A_LA_RECEPTION = "occupee_a_reception";
 export const MOTIFS_REPRISE_GARDE = [MOTIF_OFFRE_CADUQUE, MOTIF_DOUBLON_CLOS] as const;
 
 const dans = <T extends string>(liste: readonly T[], v: unknown): v is T =>
@@ -170,12 +177,15 @@ export async function changerEtatGarde(
       select: SELECTION_GARDE,
     });
     if (!l) return { ok: false, motif: "introuvable" };
+    // Une ligne appel_v4 ne change jamais d'état par ici (le filtre d'écriture la refuserait, et `concurrence`
+    // laisserait croire qu'un nouvel essai peut réussir).
+    if (l.regime === REGIME_APPEL_V4) return { ok: false, motif: "transition_interdite" };
     const de = etatGardeDepuisLigne(l);
     if (!transitionGardeAutorisee(de, vers)) return { ok: false, motif: "transition_interdite" };
     const data = donneesPour(vers, ecriture);
     if (!data) return { ok: false, motif: "champs_invalides" };
     const r = await db.teamMemberDemande.updateMany({
-      where: { id: demandeId, majAt: l.majAt },
+      where: { id: demandeId, majAt: l.majAt, ...HORS_REGIME_APPEL },
       data,
     });
     return r.count === 1 ? { ok: true, etat: vers } : { ok: false, motif: "concurrence" };

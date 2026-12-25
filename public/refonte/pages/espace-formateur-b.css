@@ -1,0 +1,172 @@
+/*
+ * Espace formateur v2027, lot B : rémunération, séances (accompagnements) et sessions (formations), listes et fiches.
+ * Fichier STATIQUE lié seulement quand la clé « espace-formateur » est allumée. Habillage seulement : les règles visent
+ * le balisage existant (éléments et utilitaires déjà posés par les pages), sous `.p27 .ef-mn`. Aucun hex : jetons de
+ * globals.css. Texte courant 16 px au téléphone, 14-15 px sur ordinateur ; cibles tactiles >= 44 px.
+ */
+.p27 .ef-mn h1 {
+  font: 800 clamp(1.75rem, 5.4vw, 2.5rem) / 1.1 var(--font-sans);
+  letter-spacing: -0.02em;
+  color: var(--color-mocha);
+  text-wrap: balance;
+}
+.p27 .ef-mn h2 {
+  font: 800 1.1875rem / 1.25 var(--font-sans);
+  color: var(--color-mocha);
+}
+.p27 .ef-mn h3 {
+  font: 800 1.0625rem / 1.3 var(--font-sans);
+  color: var(--color-mocha);
+}
+/* Texte courant : 16 px au téléphone, 14-15 px sur ordinateur (les utilitaires `text-sm` / `text-xs` des pages). */
+.p27 .ef-mn .efb-t {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.p27 .ef-mn .efb-tp {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.p27 .ef-mn .efb-tg {
+  font-size: 1.125rem;
+}
+.p27 .ef-mn .efb-att {
+  opacity: 1;
+  color: var(--color-fg-soft);
+}
+/* Cartes : blocs bordés des pages (relevés, fiches, listes). */
+.p27 .ef-mn section.efb-carte,
+.p27 .ef-mn li.efb-carte,
+.p27 .ef-mn div.efb-carte,
+.p27 .ef-mn dl.efb-carte {
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+.p27 .ef-mn a.efb-lcarte {
+  display: block;
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  min-height: 44px;
+  text-decoration: none;
+  box-shadow: none;
+  transform: none;
+}
+.p27 .ef-mn a.efb-lcarte:hover {
+  border-color: var(--color-terracotta);
+  transform: none;
+}
+.p27 .ef-mn .efb-nosh {
+  box-shadow: none;
+}
+/* Listes de cartes : espacement régulier. */
+.p27 .ef-mn ul.efb-liste > li + li {
+  margin-top: 12px;
+}
+/* Pastilles d'état : forme arrondie, texte lisible. */
+.p27 .ef-mn span.efb-pastille {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  font-weight: 800;
+  font-size: 0.875rem;
+}
+/* Liens de la page : visibles, cible de 44 px au téléphone. */
+.p27 .ef-mn a.efb-lien {
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Seuls les liens isolés (classe `efb-lhaut`) prennent la cible de 44 px ; un lien dans une phrase reste en ligne. */
+.p27 .ef-mn a.efb-lhaut {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+/* Bouton principal (kit imprimé, envoi d'un formulaire) : 48 px, plein terracotta de la charte, texte contrasté (AA). */
+.p27 .ef-mn a.efb-bouton,
+.p27 .ef-mn button.efb-envoi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 2px solid var(--color-terracotta-deep);
+  border-radius: var(--radius-lg);
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+  font-weight: 800;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+/* Bouton de refus ou secondaire : reste en contour. */
+.p27 .ef-mn button.efb-envoi.efb-contour {
+  background: var(--color-paper);
+  color: var(--color-mocha);
+  border-color: var(--color-mocha);
+}
+.p27 .ef-mn button.efb-envoi.efb-contour:hover {
+  background: var(--color-sand);
+}
+/* Champs de saisie. */
+.p27 .ef-mn textarea.efb-zone {
+  width: 100%;
+  min-height: 104px;
+  border: 2px solid var(--color-border-field);
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font: 500 1rem var(--font-sans);
+  padding: 12px 14px;
+}
+/* Champs de saisie à 16 px (pas de zoom à la saisie sur téléphone). */
+.p27 .ef-mn .efb-champ {
+  font-size: 1rem;
+}
+/* Fiche d'une formation : couples intitulé / valeur. */
+.p27 .ef-mn dl dt {
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-fg-muted);
+}
+.p27 .ef-mn dl dd {
+  color: var(--color-mocha);
+  font-weight: 700;
+}
+/* Tableau des participants. */
+.p27 .ef-mn table th {
+  font-size: 0.8125rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-fg-muted);
+  border-bottom: 2px solid var(--color-sand-deep);
+}
+.p27 .ef-mn table td {
+  border-bottom: 1px solid var(--color-sand-deep);
+}
+.p27 .ef-mn .efb-defil {
+  overflow-x: auto;
+}
+.p27 .ef-mn .efb-tab {
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 900px) {
+  .p27 .ef-mn .efb-t {
+    font-size: 0.9375rem;
+  }
+  .p27 .ef-mn .efb-tp {
+    font-size: 0.875rem;
+  }
+  .p27 .ef-mn a.efb-lhaut {
+    min-height: 24px;
+  }
+}

@@ -1,0 +1,539 @@
+/*
+ * /fr/interventions/individuel v2027, vague 2. Idée de la page : UNE TABLE, DEUX CHAISES, vue de dessus, puis
+ * un aiguillage entre deux formats. Feuille STATIQUE, sous `.p27`. Aucun hex, aucun rgba : jetons de globals.css.
+ * Texte ≥ 1rem, cibles ≥ 44 px, dessin à dimensions fixes (CLS 0), 0 JavaScript.
+ */
+
+/* ---------- Premier écran ---------- */
+.p27 .in-hero {
+  position: relative;
+  overflow: clip;
+  padding-block: var(--s-1) calc(var(--s-6) + 12px);
+  background: var(--color-bg);
+}
+/* Un grand aplat pêche en biais derrière la table */
+.p27 .in-hero::before {
+  content: "";
+  position: absolute;
+  inset: 34% -20% 0 -20%;
+  background: var(--color-pep-peche);
+  transform: rotate(-4deg);
+  transform-origin: 100% 0;
+}
+.p27 .in-hero-in {
+  position: relative;
+  display: grid;
+  gap: var(--s-1);
+}
+.p27 .in-hero-in > * {
+  min-width: 0;
+}
+.p27 .in-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0 0 var(--s-1);
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .in-hero .p27-h--1 {
+  margin: 0;
+  font-size: clamp(2rem, 0.9rem + 4.8vw, 4.25rem);
+  max-width: 14ch;
+}
+.p27 .in-appui {
+  margin: var(--s-1) 0 0;
+  max-width: 30ch;
+  font-size: clamp(1.0625rem, 0.95rem + 0.7vw, 1.4rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-fg-soft);
+}
+.p27 .in-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+}
+.p27 .in-act .p27-btn {
+  flex: 1 1 100%;
+}
+.p27 .in-act .ivx-btn-s {
+  flex: 1 1 100%;
+}
+.p27 .in-act .p27-micro {
+  display: none;
+  flex-basis: 100%;
+  margin: 0;
+}
+.p27 .in-vis {
+  position: relative;
+  width: min(100%, 300px);
+  margin: 0 auto;
+}
+.p27 .in-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.p27 .in-etiq {
+  position: absolute;
+  margin: 0;
+  padding: 4px 14px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .in-etiq--expert {
+  top: 9%;
+  left: -4%;
+  transform: rotate(-5deg);
+}
+.p27 .in-etiq--vous {
+  bottom: 8%;
+  right: 0;
+  background: var(--color-terracotta);
+  border-color: var(--color-terracotta);
+  color: var(--color-paper);
+  transform: rotate(4deg);
+}
+.p27 .in-pastille {
+  position: absolute;
+  top: -2%;
+  right: -8%;
+  display: grid;
+  place-content: center;
+  width: 92px;
+  height: 92px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  transform: rotate(10deg);
+}
+.p27 .in-pastille b {
+  display: block;
+  font-weight: 800;
+}
+.p27 .in-lieu {
+  position: absolute;
+  left: -6%;
+  bottom: 2%;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  transform: rotate(-4deg);
+}
+@media (min-width: 900px) {
+  .p27 .in-hero {
+    padding-block: var(--s-2) calc(var(--s-8) + 8px);
+  }
+  .p27 .in-hero::before {
+    inset: 0 -10% 0 56%;
+    transform: rotate(5deg);
+    transform-origin: 0 100%;
+  }
+  .p27 .in-hero-in {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "tete vis"
+      "act vis";
+    column-gap: var(--s-6);
+    row-gap: var(--s-4);
+  }
+  .p27 .in-tete {
+    grid-area: tete;
+    align-self: end;
+  }
+  .p27 .in-chip {
+    margin-bottom: var(--s-2);
+  }
+  .p27 .in-appui {
+    margin-top: var(--s-2);
+  }
+  .p27 .in-act {
+    grid-area: act;
+    align-self: start;
+  }
+  .p27 .in-act .p27-btn,
+  .p27 .in-act .ivx-btn-s {
+    flex: none;
+  }
+  .p27 .in-act .p27-micro {
+    display: block;
+  }
+  .p27 .in-vis {
+    grid-area: vis;
+    align-self: center;
+    width: min(100%, 560px);
+    max-height: 600px;
+  }
+  .p27 .in-etiq {
+    padding: 8px 20px;
+    font-size: 1.25rem;
+  }
+  .p27 .in-pastille {
+    right: -2%;
+    width: 136px;
+    height: 136px;
+    font-size: 1.125rem;
+  }
+  .p27 .in-pastille b {
+    font-size: 1.375rem;
+  }
+  .p27 .in-lieu {
+    padding: 8px 18px;
+    font-size: 1.0625rem;
+  }
+}
+@media (min-width: 900px) and (max-height: 820px) {
+  .p27 .in-vis {
+    width: min(100%, 460px);
+  }
+}
+
+/* Dessin : chaque forme prend un jeton */
+.p27 .in-s-sol {
+  fill: var(--color-paper);
+  stroke: var(--color-ink);
+  stroke-width: 4;
+}
+.p27 .in-s-dalle {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 2;
+}
+.p27 .in-s-siege {
+  fill: var(--color-mocha);
+}
+.p27 .in-s-expert {
+  fill: var(--color-ink);
+}
+.p27 .in-s-vous {
+  fill: var(--color-terracotta);
+}
+.p27 .in-s-peau1 {
+  fill: color-mix(in srgb, var(--color-terracotta) 18%, var(--color-pep-peche));
+}
+.p27 .in-s-peau2 {
+  fill: color-mix(in srgb, var(--color-terracotta) 45%, var(--color-pep-peche));
+}
+.p27 .in-s-cheveux {
+  fill: var(--color-mocha);
+}
+.p27 .in-s-ombre {
+  fill: var(--color-sand-deep);
+}
+.p27 .in-s-table {
+  fill: var(--color-pep-jaune-clair);
+  stroke: var(--color-ink);
+  stroke-width: 4;
+}
+.p27 .in-s-ecran {
+  fill: var(--color-ink);
+}
+.p27 .in-s-page,
+.p27 .in-s-feuille {
+  fill: var(--color-paper);
+}
+.p27 .in-s-feuille,
+.p27 .in-s-dossier,
+.p27 .in-s-dossier2 {
+  stroke: var(--color-ink);
+  stroke-width: 3;
+}
+.p27 .in-s-barre1 {
+  fill: var(--color-sand-deep);
+}
+.p27 .in-s-barre2 {
+  fill: var(--color-terracotta);
+}
+.p27 .in-s-trait,
+.p27 .in-s-ligne {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.p27 .in-s-coche {
+  fill: var(--color-terracotta);
+}
+.p27 .in-s-dossier {
+  fill: var(--color-pep-peche);
+}
+.p27 .in-s-dossier2 {
+  fill: var(--color-terracotta-soft);
+}
+.p27 .in-s-tasse {
+  fill: var(--color-paper);
+  stroke: var(--color-ink);
+  stroke-width: 3;
+}
+.p27 .in-s-cafe {
+  fill: var(--color-mocha);
+}
+
+/* ---------- L'aiguillage : deux voies qui s'écartent ---------- */
+.p27 .in-voies {
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .in-voie {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px var(--s-2);
+  align-items: center;
+  height: 100%;
+  padding: var(--s-3);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  text-decoration: none;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.p27 .in-voies li:nth-child(2) .in-voie {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .in-q {
+  grid-column: 1 / -1;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem);
+  line-height: 1.05;
+  color: var(--color-terracotta);
+}
+.p27 .in-voies li:nth-child(2) .in-q {
+  color: var(--color-pep-safran);
+}
+.p27 .in-pic {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .in-pic svg {
+  width: 28px;
+  height: 28px;
+}
+.p27 .in-voie b {
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.p27 .in-vt {
+  grid-column: 2;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+.p27 .in-go {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .in-go svg {
+  width: 20px;
+  height: 20px;
+}
+.p27 .in-ou {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.5rem;
+  line-height: 1;
+  transform: translate(-50%, -50%) rotate(-8deg);
+}
+@media (min-width: 800px) {
+  .p27 .in-voies {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6);
+    margin-top: var(--s-4);
+    padding-inline: var(--s-2);
+  }
+  .p27 .in-voie {
+    padding: var(--s-4);
+  }
+  .p27 .in-voies li:nth-child(1) .in-voie {
+    transform: rotate(-2deg);
+  }
+  .p27 .in-voies li:nth-child(2) .in-voie {
+    transform: translateY(18px) rotate(2deg);
+  }
+  .p27 .in-voies li .in-voie:hover {
+    transform: translateY(-4px) rotate(0deg);
+    box-shadow: 10px 10px 0 var(--color-terracotta);
+  }
+  .p27 .in-ou {
+    width: 84px;
+    height: 84px;
+    font-size: 2.25rem;
+  }
+  .p27 .in-voie b {
+    font-size: 1.75rem;
+  }
+}
+
+/* ---------- Ce que vous emportez : quatre badges à cordon ---------- */
+.p27 .in-badges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .in-badges li {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 30px 14px 16px;
+  border-radius: 18px;
+  background: var(--color-mocha-soft);
+  border: 1px solid var(--color-border-on-mocha);
+}
+.p27 .in-trou {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 34px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha);
+  transform: translateX(-50%);
+}
+.p27 .in-bpic {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .in-bpic svg {
+  width: 24px;
+  height: 24px;
+}
+.p27 .in-badges b {
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .in-badges li > span:last-child {
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--color-hm-ivoire-doux);
+}
+.p27 .in-objectif {
+  margin: var(--s-4) 0 0;
+  max-width: 44ch;
+  font-size: clamp(1.0625rem, 1rem + 0.5vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-hm-ivoire-doux);
+}
+.p27 .in-objectif b {
+  display: block;
+  font-size: clamp(1.375rem, 1.1rem + 1.4vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-pep-safran);
+}
+@media (min-width: 900px) {
+  .p27 #emporte .p27-in {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: var(--s-3) var(--s-6);
+    align-items: start;
+  }
+  .p27 .in-badges {
+    grid-row: span 2;
+    gap: 20px;
+    margin: 0;
+  }
+  .p27 .in-badges li {
+    padding: 40px 22px 24px;
+  }
+  .p27 .in-badges li:nth-child(1) {
+    transform: rotate(-2deg);
+  }
+  .p27 .in-badges li:nth-child(2) {
+    transform: translateY(20px) rotate(1.5deg);
+  }
+  .p27 .in-badges li:nth-child(3) {
+    transform: rotate(1deg);
+  }
+  .p27 .in-badges li:nth-child(4) {
+    transform: translateY(20px) rotate(-1.5deg);
+  }
+  .p27 .in-badges b {
+    font-size: 1.375rem;
+  }
+  .p27 .in-objectif {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .in-pastille {
+    animation: in-pose 0.5s 0.25s ease-out backwards;
+  }
+  @keyframes in-pose {
+    from {
+      opacity: 0;
+      transform: rotate(-10deg) scale(0.7);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p27 .in-voie {
+    transition: none;
+  }
+}

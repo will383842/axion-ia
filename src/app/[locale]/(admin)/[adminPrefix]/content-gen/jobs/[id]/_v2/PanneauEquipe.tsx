@@ -5,8 +5,10 @@
 
 import { AdminCard } from "@/components/admin/ui";
 import { LIBELLES_ROLES, lireJournalEquipe } from "./journal-equipe";
+import { lireNoteVerificationWeb } from "./note-verification-web";
+import { montantUsd } from "@/lib/montant-usd";
 
-const usd = (n: number): string => `${n.toFixed(2)} $`;
+const usd = (n: number): string => montantUsd(n);
 
 export function PanneauEquipe({
   outputJsonRaw,
@@ -15,6 +17,8 @@ export function PanneauEquipe({
 }): React.ReactElement | null {
   const j = lireJournalEquipe(outputJsonRaw);
   if (!j) return null;
+  // Une note présente = la vérification web a agi sur ce job ; son coût n'est pas dans ce total.
+  const horsVerification = lireNoteVerificationWeb(outputJsonRaw) ? " (hors vérification web)" : "";
   return (
     <AdminCard className="mb-[var(--space-admin-5)]">
       <h2 className="admin-h2">Équipe éditoriale</h2>
@@ -22,6 +26,7 @@ export function PanneauEquipe({
         Issue : <strong>{j.issue || "inconnue"}</strong>
         {j.raison ? ` — ${j.raison}` : ""} · {j.renvois} renvoi(s) · coût {usd(j.coutTotalUsd)} sur
         un plafond de {usd(j.plafondUsd)}
+        {horsVerification}
       </p>
       <div
         className="admin-table-wrapper"

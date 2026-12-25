@@ -65,7 +65,7 @@ export const COPY_RESERVATION = {
     preview: "Ce n'est jamais un manquement.",
     title: "Réservation terminée",
     corps: (e: string, d: string | null) =>
-      `${e} : la réservation est terminée. Ce n'est jamais un manquement. Vous pourrez la déclarer à nouveau après un nouveau contact${d ? ` daté après le ${d}` : " avec elle, daté après le terme"}.`,
+      `${e} : la réservation est terminée. Ce n'est jamais un manquement. Pendant les 30 jours qui suivent, personne d'autre ne peut la déclarer. Vous pourrez la déclarer à nouveau après un nouveau contact${d ? ` daté après le ${d}` : " avec elle, daté après le terme"}.`,
   },
 } as const;
 

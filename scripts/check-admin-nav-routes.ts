@@ -14,7 +14,12 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { ADMIN_LIENS_EPINGLES, ADMIN_ROUTES_EPINGLEES, buildAdminNav } from "../src/lib/admin-nav";
+import {
+  ADMIN_ENTREE_GENERATEUR,
+  ADMIN_LIENS_EPINGLES,
+  ADMIN_ROUTES_EPINGLEES,
+  buildAdminNav,
+} from "../src/lib/admin-nav";
 
 const ADMIN_ROOT = resolve(process.cwd(), "src/app/[locale]/(admin)/[adminPrefix]");
 const PREFIX = "test-prefix";
@@ -123,8 +128,33 @@ const externesInvalides: string[] = [];
 const internes = items.filter((it) => it.external !== true);
 const externes = items.filter((it) => it.external === true);
 
+/**
+ * 🔑 F155 (2026-12-20) — LA CONSOLE CONTENUS VIT HORS DE L'ARBRE `(admin)`.
+ *
+ * Le menu ne porte plus qu'UN lien vers le générateur : « Console contenus »,
+ * dont la page est dans le groupe de routes `(console-contenus)`, pas sous
+ * `(admin)`. Il est donc cherché dans cet arbre-là. Tant que le lot L0 de la
+ * console contenus n'est pas fusionné, la page n'existe pas : la garde le DIT
+ * (avertissement) au lieu de rougir, car F155 peut partir avant L0. Dès que la
+ * page existe, la garde la vérifie pour de bon. À retirer le jour où L0 est
+ * fusionné : l'absence redevient une faute.
+ */
+const CONSOLE_CONTENUS_ROOT = resolve(process.cwd(), "src/app/[locale]/(console-contenus)");
+const ROUTES_CONSOLE_CONTENUS: ReadonlyArray<string> = ["/contenus"];
+const avertissements: string[] = [];
+
 for (const item of internes) {
-  if (!routeExists(ADMIN_ROOT, navSegments(item.href))) {
+  const segs = navSegments(item.href);
+  if (ROUTES_CONSOLE_CONTENUS.includes("/" + segs.join("/"))) {
+    if (!existsSync(CONSOLE_CONTENUS_ROOT) || !routeExists(CONSOLE_CONTENUS_ROOT, segs)) {
+      avertissements.push(
+        `${item.label} → ${item.href} : la page de la console contenus n'est pas encore ` +
+          `sur le disque (lot L0 non fusionné). Le lien mène à un 404 jusque-là.`,
+      );
+    }
+    continue;
+  }
+  if (!routeExists(ADMIN_ROOT, segs)) {
     missing.push(`${item.label} → ${item.href}`);
   }
 }
@@ -162,9 +192,23 @@ for (const item of externes) {
 // par la porte que la troisième venait d'ouvrir. Une destination n'est pas moins une
 // destination parce qu'elle est écrite dans un composant plutôt que dans le menu.
 for (const chemin of ADMIN_ROUTES_EPINGLEES) {
-  if (!routeExists(ADMIN_ROOT, segmentsEpingles(chemin))) {
+  // « Générateur de contenus » (/contenus) vit dans le groupe `(console-contenus)`, pas sous `(admin)`.
+  const racine = ROUTES_CONSOLE_CONTENUS.includes(chemin)
+    ? resolve(CONSOLE_CONTENUS_ROOT, "[adminPrefix]")
+    : ADMIN_ROOT;
+  if (!routeExists(racine, segmentsEpingles(chemin))) {
     missing.push(`(épinglé en pied de barre latérale) → ${chemin}`);
   }
+}
+
+// « Générateur de contenus » : entrée épinglée hors `(admin)`, sa page doit exister dans `(console-contenus)`.
+if (
+  !routeExists(
+    resolve(CONSOLE_CONTENUS_ROOT, "[adminPrefix]"),
+    segmentsEpingles(ADMIN_ENTREE_GENERATEUR.href),
+  )
+) {
+  missing.push(`(entrée épinglée en tête de menu) → ${ADMIN_ENTREE_GENERATEUR.href}`);
 }
 
 /**
@@ -425,6 +469,8 @@ const EXCEPTIONS_RECIPROQUES: Readonly<Record<string, string>> = {
     "s'affiche. Toutes les autres routes y renvoient par redirection.",
 };
 
+for (const a of avertissements) console.warn(`⚠️ [admin-nav:routes] ${a}`);
+
 const routesAdmin = routesDuDisque(ADMIN_ROOT).filter((r) => r.route !== "/");
 
 // Les destinations DÉCLARÉES : le menu construit, PLUS les liens épinglés en
@@ -439,6 +485,7 @@ const famDeclaree: string[] = [];
 const famDynamique: string[] = [];
 const famSousEcran: string[] = [];
 const famRedirection: string[] = [];
+const famGenerateur: string[] = [];
 const famException: string[] = [];
 const sansJustification: string[] = [];
 
@@ -464,6 +511,16 @@ for (const { route, dossier } of routesAdmin) {
   // A — une entrée de menu (ou un lien épinglé) pointe exactement dessus.
   if (destinations.has(route)) {
     famDeclaree.push(route);
+    continue;
+  }
+
+  // F — écran du générateur de contenu (F155, 2026-12-20). Le menu n'a plus
+  //     d'entrée pour eux : la console contenus les réutilise et ils restent
+  //     joignables par adresse directe. Testée APRÈS A : les écrans qui ont
+  //     encore leur entrée (Visibilité) restent comptés au menu. Plafonnée
+  //     plus bas, comme les autres familles.
+  if (route === "/content-gen" || route.startsWith("/content-gen/")) {
+    famGenerateur.push(route);
     continue;
   }
 
@@ -526,6 +583,14 @@ if (famDeclaree.length === 0 || famDynamique.length === 0 || famRedirection.leng
     `une famille est VIDE (déclarées ${famDeclaree.length}, dynamiques ` +
       `${famDynamique.length}, redirections ${famRedirection.length}) : chacune ` +
       `avait des membres au 2026-09-05, un zéro dit qu'elle a cessé de mesurer.`,
+  );
+}
+// F155 : la famille « générateur » est bornée à la moitié des routes. Elle ne porte que
+// `/content-gen/**` ; au-delà, elle absorberait autre chose que le générateur.
+if (famGenerateur.length > routesAdmin.length / 2) {
+  alertesDeFamille.push(
+    `${famGenerateur.length} routes classées « écran du générateur » sur ${routesAdmin.length} : ` +
+      `la famille est devenue trop large.`,
   );
 }
 if (famRedirection.length > routesAdmin.length / 3) {
@@ -607,6 +672,7 @@ console.log(
     `justifiées : ${famDeclaree.length} au menu (dont ` +
     `${epingleesAppariees.length} épinglée(s) appariée(s) sur ` +
     `${ADMIN_ROUTES_EPINGLEES.length} déclarée(s)), ${famDynamique.length} écrans ` +
-    `de détail, ${famSousEcran.length} sous-écrans, ${famRedirection.length} ` +
+    `de détail, ${famSousEcran.length} sous-écrans, ${famGenerateur.length} écrans du ` +
+    `générateur (F155), ${famRedirection.length} ` +
     `redirections héritées, ${famException.length} exception(s) motivée(s).`,
 );

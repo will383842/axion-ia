@@ -5,7 +5,6 @@
  * console, action serveur inchangée). La charte couleur en TXT n'est pas liée : le fichier actuel contient encore le bleu.
  */
 import {
-  ArrowRight,
   Download,
   Mail,
   Newspaper,
@@ -26,6 +25,8 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
+import { FichesGalerie2027, PhotosFondateur2027 } from "./PhotosFondateur";
+import { DocumentsKit } from "./SectionsPlus";
 import {
   ACTIONS_HERO_KIT,
   APPEL_FINAL_KIT,
@@ -36,6 +37,8 @@ import {
   CONTACT_CONFIDENTIALITE,
   CONTACT_FORMULAIRE_TITRE,
   CONTACT_PUCES,
+  DATE_MAJ_ISO,
+  DATE_MAJ_LISIBLE,
   EMAIL_PRESSE,
   EN_BREF_KIT,
   FIL_KIT,
@@ -65,11 +68,7 @@ import { jsonLdKit2027 } from "./jsonld-2027";
 const BASE = "/refonte/pages/presse";
 const ICONES_REGLES = [Ruler, Maximize, Frame];
 
-function Fleche() {
-  return <ArrowRight className="pr-chev" aria-hidden="true" focusable="false" />;
-}
-
-export function CorpsKitMedia2027() {
+export async function CorpsKitMedia2027() {
   return (
     <CadrePage2027 cle={CLE_PAGE}>
       <FeuillePage2027 cle={CLE_PAGE} />
@@ -85,9 +84,12 @@ export function CorpsKitMedia2027() {
             <p className="pr-lead" data-en-bref>
               {EN_BREF_KIT}
             </p>
+            <p className="pr-meta">
+              Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
+            </p>
             <div className="pr-act">
               <a className="p27-btn" href="#logos">
-                {ACTIONS_HERO_KIT.voir} <Fleche />
+                {ACTIONS_HERO_KIT.voir}
               </a>
               <a className="pr-btn2" href="#contact">
                 <Mail aria-hidden="true" focusable="false" />
@@ -205,13 +207,17 @@ export function CorpsKitMedia2027() {
             <p className="pr-role">{PORTE_PAROLE.role}</p>
             <div className="pr-act">
               <a className="p27-btn" href={PORTRAIT.fichier} download>
-                {PORTRAIT.bouton} <Fleche />
+                {PORTRAIT.bouton}
               </a>
             </div>
             <p className="pr-cond">{PORTRAIT.note}</p>
           </div>
         </div>
       </Section>
+
+      {/* 4 bis. Autres photos du fondateur */}
+      <PhotosFondateur2027 />
+      <FichesGalerie2027 />
 
       {/* 5. Textes à copier */}
       <Section id="textes" etiquette="t-txt">
@@ -255,6 +261,8 @@ export function CorpsKitMedia2027() {
           })}
         </div>
       </Section>
+
+      {await DocumentsKit()}
 
       {/* 6. Banque d'images et retour à la salle de presse */}
       <Section fond="sable" id="banque-images" etiquette="t-img">
@@ -315,7 +323,7 @@ export function CorpsKitMedia2027() {
           <p>{APPEL_FINAL_KIT.appui}</p>
           <div className="pr-act">
             <Link className="p27-btn" href={`/fr${CHEMIN}`} prefetch={false}>
-              Retour à la salle de presse <Fleche />
+              Retour à la salle de presse
             </Link>
           </div>
         </div>

@@ -12,6 +12,9 @@
  * schema DefinedTerm, etc.).
  */
 
+import { FORMULE_SUR_DEVIS } from "../brand/consigne-prix";
+import { REGLE_TITRES_PROMPT } from "../shared/titre-unique";
+import { avecConsignesLecteur } from "./consignes-lecteur";
 import type { ContentType } from "../../../../prisma/generated/client";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { runV7Phase8Pipeline, type V7Phase8GeneratorConfig } from "./v7-phase8-shared";
@@ -27,15 +30,31 @@ const FORMATION_JOUR_CTA_PRICE = formatPricePublic(
 
 // Doctrine commune partagée par les 12 (rappel doctrine Manon brand-voice
 // + AI Act art. 50 disclosure + interdiction superlatifs marketing creux).
-const DOCTRINE_COMMUNE = `Tu es Manon, la plume IA d'Axion-IA (société française ; assistance IA générative supervisée par l'équipe).
-Cabinet IA opérationnel français. Doctrine v2.5 stricte :
-- Axion-IA-centric ≥ 90 % (méthodologie + cas concrets + tarifs SSOT)
+const DOCTRINE_COMMUNE = `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte).
+Axion-IA.com transforme l'entreprise ; l'IA est le moyen. Doctrine v2.5 stricte :
+- Exemples chiffrés présentés comme des simulations ; tarifs SSOT uniquement
 - Anti-doorway HCU 2024 : angle unique par contenu
 - Mots bannis : "révolutionner", "disruptif", "game-changer", "innovation", "transformation digitale"
 - FR uniquement (FR-FR + x-default)
-- metaTitle OBLIGATOIREMENT 40 à 49 chars, sans « Axion-IA » (la page l'ajoute) (jamais sous 40 : si trop court ajoute une précision utile), keyword principal au début
+${REGLE_TITRES_PROMPT}
 - metaDescription OBLIGATOIREMENT 140 à 160 chars (jamais sous 140 : développe jusqu'à la fourchette), phrase complète bénéfice clair
 - directAnswer (quand demandé) OBLIGATOIREMENT 40 à 60 mots, jamais sous 40`;
+
+/**
+ * F147 — portée de la consigne « contenu utile » des 7 types qui n'en portaient pas, appliquée
+ * seulement guide allumé. Comparatifs, classements, pas-à-pas et cas : « corps » (tableau + calcul
+ * en heures). Définition de glossaire et calculateur : « questions » (format court, sans tableau
+ * ni calcul obligatoires).
+ */
+export const PORTEE_CONTENU_UTILE_GUIDE: Readonly<Record<string, "corps" | "questions">> = {
+  vs_comparator: "corps",
+  alternative_to: "corps",
+  top_x_in_y: "corps",
+  best_for_x_in_y: "corps",
+  calculator_roi: "questions",
+  glossary_term: "questions",
+  case_study_local: "corps",
+};
 
 function buildConfig(
   slug: string,
@@ -44,14 +63,19 @@ function buildConfig(
   ctaHref: string,
   ctaLabel: string,
   systemAdditional: string = "",
+  consigneContenuUtile?: V7Phase8GeneratorConfig["consigneContenuUtile"],
 ): V7Phase8GeneratorConfig {
   return {
     contentTypeSlug: slug,
     humanLabel: label,
-    systemPromptOverride: `${DOCTRINE_COMMUNE}\n\n${systemAdditional}`,
+    systemPromptOverride: avecConsignesLecteur(`${DOCTRINE_COMMUNE}\n\n${systemAdditional}`),
     userPromptFocusSection: focus,
     recommendedCtaHref: ctaHref,
     recommendedCtaLabel: ctaLabel,
+    ...(consigneContenuUtile ? { consigneContenuUtile } : {}),
+    ...(!consigneContenuUtile && PORTEE_CONTENU_UTILE_GUIDE[slug]
+      ? { consigneContenuUtileGuide: PORTEE_CONTENU_UTILE_GUIDE[slug] }
+      : {}),
   };
 }
 
@@ -63,26 +87,30 @@ const LONG_TAIL_KEYWORD_CONFIG = buildConfig(
   `## Focus LONG-TAIL KEYWORD
 Cible une requête longue (4-7 mots) avec intent informationnel ou commercial.
 Body : 1200-1800 mots, structure H2/H3 logique. FAQ × 6 répond aux variations
-de la requête. CTA final : offre Axion-IA « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement » (aucun montant).`,
+de la requête. CTA final : offre Axion-IA « ${FORMULE_SUR_DEVIS} » (aucun montant).`,
   "/audit",
   "Demander un audit IA",
+  "",
+  "corps",
 );
 
 const PAIN_POINT_SOLUTION_CONFIG = buildConfig(
   "pain_point_solution",
-  "Pain point métier → solution IA",
+  "Problème métier et solution IA",
   `## Focus PAIN POINT → SOLUTION
 Story arc : présente un pain point métier concret (avec data sectorielle),
-puis la solution IA pas-à-pas. Cas concret anonymisé recommandé. FAQ × 8.`,
+puis la solution IA pas-à-pas. Exemple chiffré présenté comme une simulation, hypothèses visibles (taille, heures, coût horaire), jamais présenté comme un client réel. FAQ × 8.`,
   "/formations",
   `Réserver une formation · ${FORMATION_JOUR_CTA_PRICE}`,
+  "",
+  "corps",
 );
 
 const VS_COMPARATOR_CONFIG = buildConfig(
   "vs_comparator",
   "Comparatif d'approches (sans marque)",
   `## Focus VS COMPARATOR — comparaison d'APPROCHES, JAMAIS de marque nommée
-Compare l'approche « cabinet de conseil IA opérationnel (Axion-IA) » à des
+Compare l'approche « accompagnement par Axion-IA.com » à des
 CATÉGORIES d'alternatives GÉNÉRIQUES — jamais une entreprise/marque/produit réel :
 équipe interne, solution SaaS générique, agence web classique, freelance IA,
 grand cabinet de conseil généraliste. Sur 6-8 critères (méthodologie, transparence
@@ -102,8 +130,9 @@ const ALTERNATIVE_TO_CONFIG = buildConfig(
 Présente 4-5 CATÉGORIES d'alternatives GÉNÉRIQUES pour adresser le besoin IA —
 jamais un outil/produit/société réel : faire soi-même en interne, adopter un SaaS
 généraliste, passer par une agence web, recruter un profil IA, mandater un grand
-cabinet généraliste. L'approche Axion-IA (cabinet IA opérationnel) en position 1
-(plus opérationnelle), chaque catégorie avec forces/limites neutres. INTERDIT
+cabinet généraliste. L'approche d'Axion-IA.com est présentée parmi les autres,
+à sa place logique, sans la classer première, avec ses forces ET ses limites dites
+honnêtement ; chaque catégorie avec forces/limites neutres. INTERDIT
 ABSOLU de nommer une marque, un produit, un outil ou une société tierce réelle
 (zéro invention, zéro risque juridique). <table> récapitulatif comparatif
 OBLIGATOIRE (catégories × critères — intent commercial, Featured Snippet 2026).
@@ -114,10 +143,11 @@ FAQ × 6. CTA audit personnalisé.`,
 
 const TOP_X_IN_Y_CONFIG = buildConfig(
   "top_x_in_y",
-  "Top X dans Y (ville/secteur)",
+  "Top X dans Y (secteur)",
   `## Focus TOP X IN Y
 Liste numérotée 10 éléments (outils IA, agences IA, cas d'usage, etc.) dans
-le contexte Y (ville française ou secteur métier). Critères clairs en intro.
+le contexte Y (secteur métier ; une ville seulement si la page est locale). Un nombre
+reste permis dans le H1 (« 7 tâches que… »), sans « Top 10 ». Critères clairs en intro.
 <table> récapitulatif OBLIGATOIRE (les 10 éléments × critères — intent
 commercial, Featured Snippet 2026). Axion-IA en position raisonnable (pas
 systématique #1). FAQ × 6.`,
@@ -129,7 +159,7 @@ const HOW_TO_X_IN_Y_CONFIG = buildConfig(
   "how_to_x_in_y",
   "How-to localisé",
   `## Focus HOW TO X IN Y
-Tutoriel pas-à-pas (5-8 étapes) pour réaliser X dans le contexte Y (ville).
+Tutoriel pas-à-pas (5-8 étapes) pour réaliser X dans le contexte Y (secteur ou métier ; une ville seulement si la page est locale).
 Chaque étape = h3 + paragraphe court + tip pratique. FAQ × 8. Mention
 intervention Axion-IA en alternative pro.`,
   // GEO-081 — était `/interventions/essentielle`, qui enchaînait DEUX
@@ -137,13 +167,16 @@ intervention Axion-IA en alternative pro.`,
   // On recommande directement la destination finale.
   "/formations",
   `Faire faire par Axion-IA · ${FORMATION_JOUR_CTA_PRICE}`,
+  "",
+  "corps",
 );
 
 const BEST_FOR_X_IN_Y_CONFIG = buildConfig(
   "best_for_x_in_y",
-  "Best for X dans Y",
-  `## Focus BEST FOR X IN Y
-Recommandation ciblée audience : "Best [solution] for [audience] in [context]".
+  "Recommandation ciblée audience",
+  `## Focus RECOMMANDATION CIBLÉE
+Recommandation ciblée audience, formulée en français : « [solution] pour [audience] »,
+sans calque anglais.
 3-5 options avec critères match, pricing, fit-score Axion-IA. FAQ × 6.`,
   "/audit",
   "Audit IA personnalisé",
@@ -168,7 +201,7 @@ const GLOSSARY_TERM_CONFIG = buildConfig(
   `## Focus GLOSSARY TERM
 Définition complète d'un terme IA professionnel (300-500 mots) : définition
 courte (50 mots), définition étendue, exemple concret, related terms (3-5
-liens internes), FAQ × 4.`,
+liens internes), FAQ × 5 à 8.`,
   "/audit",
   "Audit IA pour votre entreprise",
 );
@@ -182,17 +215,21 @@ Réponse à "Qu'est-ce que X ?" (intent informationnel pur). Direct answer
 de la question. CTA discret en fin.`,
   "/audit",
   "En savoir plus avec Axion-IA",
+  "",
+  "corps",
 );
 
 const FAQ_GEO_CONFIG = buildConfig(
   "faq_geo",
   "FAQ géolocalisée",
   `## Focus FAQ GEO
-8-10 questions/réponses ciblées sur un topic IA × une ville française.
+8-10 questions/réponses ciblées sur un topic IA × un contexte métier (la ville n'est nommée que pour les pages locales).
 Speakable JSON-LD émis par template render. Réponses 80-150 mots chacune.
 Pas de body long, juste FAQ.`,
   "/appel",
   "Réserver un appel",
+  "",
+  "questions",
 );
 
 const CASE_STUDY_LOCAL_CONFIG = buildConfig(
@@ -216,7 +253,7 @@ Règles strictes :
 - au moins 4 sources réelles distinctes, citées dans le texte, chacune avec un lien <a href> ;
 - pas de bandeau « exemple fictif » : le texte est un guide, pas une histoire ;
 - remplis la fiche contexte : secteur, taille d'entreprise, durée type, outils, étapes.
-FAQ × 4 sur la reproductibilité dans d'autres secteurs ou d'autres tailles.`,
+FAQ × 5 à 8 sur la reproductibilité dans d'autres secteurs ou d'autres tailles.`,
   "/audit",
   "Auditer votre situation",
 );
@@ -248,6 +285,22 @@ export const glossaryTermGenerator = makeGenerator("glossary_term", GLOSSARY_TER
 export const whatIsXGenerator = makeGenerator("what_is_x", WHAT_IS_X_CONFIG);
 export const faqGeoGenerator = makeGenerator("faq_geo", FAQ_GEO_CONFIG);
 export const caseStudyLocalGenerator = makeGenerator("case_study_local", CASE_STUDY_LOCAL_CONFIG);
+
+/** Exposé pour les tests de garde (registre « contenu utile » par type). */
+export const CONFIGS_PHASE8_POUR_TEST: Readonly<Record<string, V7Phase8GeneratorConfig>> = {
+  long_tail_keyword: LONG_TAIL_KEYWORD_CONFIG,
+  pain_point_solution: PAIN_POINT_SOLUTION_CONFIG,
+  vs_comparator: VS_COMPARATOR_CONFIG,
+  alternative_to: ALTERNATIVE_TO_CONFIG,
+  top_x_in_y: TOP_X_IN_Y_CONFIG,
+  how_to_x_in_y: HOW_TO_X_IN_Y_CONFIG,
+  best_for_x_in_y: BEST_FOR_X_IN_Y_CONFIG,
+  calculator_roi: CALCULATOR_ROI_CONFIG,
+  glossary_term: GLOSSARY_TERM_CONFIG,
+  what_is_x: WHAT_IS_X_CONFIG,
+  faq_geo: FAQ_GEO_CONFIG,
+  case_study_local: CASE_STUDY_LOCAL_CONFIG,
+};
 
 /** Exposé pour les tests de garde (consigne calculator_roi). */
 export const calculatorRoiConfigForTest = CALCULATOR_ROI_CONFIG;

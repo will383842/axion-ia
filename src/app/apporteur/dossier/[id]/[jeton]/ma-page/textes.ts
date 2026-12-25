@@ -3,6 +3,7 @@ export const TEXTES_PAGE = {
   titre: "Ma page web",
   intro:
     "Présentez-vous en quelques lignes : votre page apparaît dans l'équipe de notre site, rubrique « Apporteurs d'affaires ». Seul votre prénom y figure, jamais votre nom de famille. Vous la relisez avec nous avant sa mise en ligne.",
+  seulContact: "Sur votre page, l'entreprise ne peut écrire qu'à vous.",
   accueilLigne: "Votre page dans l'équipe du site : photo, prénom et quelques lignes sur vous.",
   accueilBouton: "Ma page web →",
   accueilRetrait: "Retirer ma page du site",
@@ -26,7 +27,7 @@ export const TEXTES_PAGE = {
   lieuAide: "Sans adresse ni numéro de rue.",
   villeCase: "Afficher ma ville sur la page (sinon, seul mon département apparaît)",
   intitule: "Une ligne pour vous présenter",
-  intituleAide: "Par exemple : « Je présente Axion IA aux dirigeants de PME ».",
+  intituleAide: "Par exemple : « Je présente Axion-IA.com aux dirigeants de PME ».",
   presentation: "Parlez-nous de vous",
   presentationAide: "Quelques lignes simples : votre parcours, ce qui vous plaît dans ce rôle.",
   apport: "Ce que vous apportez aux dirigeants",

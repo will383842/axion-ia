@@ -11,6 +11,10 @@ const etat = vi.hoisted(() => ({
   gagneLaCourse: true,
   fenetreAutre: false,
   premierRang: false,
+  sirenApporteur: null as string | null,
+  siennes: [] as Array<Record<string, unknown>>,
+  etabs: new Map<string, unknown>(),
+  reservations: new Map<string, unknown>(),
   fiche: {
     companyName: "Atelier Démo",
     contactName: "Camille Démo",
@@ -34,7 +38,7 @@ vi.mock("@/features/apporteurs-reseau/occupation", () => ({
   lireAutresOccupants: async () => ({ autres: etat.occupants, reservations: new Map() }),
 }));
 vi.mock("@/features/apporteurs-reseau/reservation-presentation", () => ({
-  lireReservations: async () => new Map(),
+  lireReservations: async () => etat.reservations,
 }));
 vi.mock("@/features/apporteurs-reseau/avenant/depot", () => ({
   lireAvenantEnregistre: async () => null,
@@ -42,20 +46,39 @@ vi.mock("@/features/apporteurs-reseau/avenant/depot", () => ({
 vi.mock("@/features/apporteurs-reseau/interrupteur-rendez-vous", () => ({
   validationParRendezVousActive: () => true,
 }));
-vi.mock("@/features/apporteurs-reseau/etablissement-presentation", () => ({
+vi.mock("@/features/apporteurs-reseau/etablissement-presentation", async (orig) => ({
+  ...(await orig<object>()),
   enregistrerEtablissement: async () => undefined,
+  lireEtablissements: async () => etat.etabs,
 }));
+// Le recoupement réel (SIREN normalisé) ; le reste du module des présentations n'est pas chargé.
+vi.mock("@/features/apporteurs-reseau/presentations", async () => {
+  const { recouperApporteur } = await import("../recoupement-apporteur");
+  return {
+    estEntrepriseDeLApporteur: (a: { siren: string | null }, siret: string) =>
+      recouperApporteur({
+        apporteur: { emailHash: null, telephone: null, siren: a.siren },
+        presentee: { emailHash: null, telephone: null, siren: siret },
+      }).certain.includes("meme-siren"),
+  };
+});
 vi.mock("@/features/apporteurs-reseau/file-attente", () => ({
   fenetreOuverteParUnAutre: async () => etat.fenetreAutre,
 }));
 vi.mock("@/features/apporteurs-reseau/reponse-presentation", () => ({
   premierRangEnAttenteQuiSeraitInforme: async () => etat.premierRang,
 }));
-vi.mock("@/features/apporteurs-reseau/regle-attribution", () => ({
+vi.mock("@/features/apporteurs-reseau/regle-attribution", async (orig) => ({
+  ...(await orig<object>()),
   finReservation: (d: Date) => new Date(d.getTime() + 60 * 86_400_000),
-  presentationOccupe: () => true,
-  versReservationProvisoire: () => null,
-  regleDe: () => "rendez_vous",
+  // Double de `regleDe` : transmet-il bien `reservationSuffit` ? Interrupteur 5b allumé : « reservation » (2.11).
+  regleDe: (
+    _signature: unknown,
+    _actif: boolean,
+    _avenant: unknown,
+    _recueAt: Date,
+    options?: { reservationSuffit?: boolean },
+  ) => (options?.reservationSuffit === true ? "reservation" : "rendez_vous"),
 }));
 
 vi.mock("@/lib/prisma", () => {
@@ -66,6 +89,7 @@ vi.mock("@/lib/prisma", () => {
   const tx = {
     $executeRaw: async () => 0,
     teamMemberDemande: {
+      findMany: async () => [],
       findFirst: async () => etat.ligne,
       updateMany: async (a: { data: Record<string, unknown>; where: Record<string, unknown> }) => {
         const clic = "rappelPersonneAt" in a.data;
@@ -75,12 +99,14 @@ vi.mock("@/lib/prisma", () => {
       },
     },
     teamMemberSuivi: { create: ecrire("suivi") },
-    presentationEntreprise: { findMany: async () => [], create: ecrire("presentation") },
+    presentationEntreprise: { findMany: async () => etat.siennes, create: ecrire("presentation") },
     presentationReservation: { create: ecrire("reservation") },
     submission: {
       findUnique: async () => etat.fiche,
     },
-    apporteurReseau: { findUnique: async () => ({ signatureApporteur: null }) },
+    apporteurReseau: {
+      findUnique: async () => ({ signatureApporteur: null, siren: etat.sirenApporteur }),
+    },
   };
   return {
     prisma: {
@@ -137,6 +163,10 @@ beforeEach(() => {
   etat.gagneLaCourse = true;
   etat.fenetreAutre = false;
   etat.premierRang = false;
+  etat.sirenApporteur = null;
+  etat.siennes = [];
+  etat.etabs = new Map();
+  etat.reservations = new Map();
   etat.fiche = {
     companyName: "Atelier Démo",
     contactName: "Camille Démo",
@@ -166,6 +196,21 @@ describe("« Je prends cette demande » (acceptation de l'offre)", () => {
     expect((etat.ecritures[2]!.data.reserveeJusquAt as Date).getTime()).not.toBe(
       RECUE.getTime() + 60 * 86_400_000,
     );
+  });
+
+  it("5b ÉTEINT : la ligne écrite dit « rendez_vous » (comportement actuel)", async () => {
+    vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "false");
+    await enregistrerClicGarde(entree(new Date("2026-12-16T10:00:00.000Z")));
+    const res = etat.ecritures.find((e) => e.table === "reservation")!;
+    expect(res.data.regle).toBe("rendez_vous");
+  });
+
+  it("5b ALLUMÉ, contrat 2.11 : la ligne écrite dit « reservation » (le rendez-vous annulé garde ses droits)", async () => {
+    vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "true");
+    await enregistrerClicGarde(entree(new Date("2026-12-16T10:00:00.000Z")));
+    const res = etat.ecritures.find((e) => e.table === "reservation")!;
+    expect(res.data.regle).toBe("reservation");
+    vi.unstubAllEnvs();
   });
 
   it("un clic tardif dans la journée ne raccourcit pas la réservation : elle part de l'acceptation, jamais de la réception", async () => {
@@ -302,5 +347,88 @@ describe("« Je prends cette demande » (acceptation de l'offre)", () => {
       issue: "x" as never,
     });
     expect(r).toMatchObject({ ok: false, raison: "refus" });
+  });
+
+  describe("contrôles sous le verrou (même SIREN, présentation déjà existante)", () => {
+    const CLIC = new Date("2026-12-16T10:00:00.000Z");
+    const JOUR = 86_400_000;
+    const sienne = (p: Record<string, unknown> = {}) => ({
+      id: "pe1",
+      statut: "reservee",
+      protegeeJusquAt: null,
+      recueAt: RECUE,
+      ...p,
+    });
+    const reservation = (jusqu: Date) =>
+      new Map([["pe1", { regle: "rendez_vous", reserveeJusquAt: jusqu }]]);
+    const tousEcrits = () => etat.ecritures.map((e) => e.table);
+
+    it("même SIREN que l'apporteur : non_reservable, message neutre, rien n'est écrit", async () => {
+      etat.sirenApporteur = "123456789";
+      const r = await enregistrerClicGarde(entree(CLIC));
+      expect(r).toMatchObject({
+        ok: false,
+        raison: "non_reservable",
+        message: MESSAGE_NON_RESERVABLE,
+      });
+      expect(etat.ecritures).toHaveLength(0);
+    });
+
+    it("même SIREN reconnu aussi quand l'apporteur le porte en SIRET ou avec des espaces", async () => {
+      etat.sirenApporteur = "123 456 789 00012";
+      const r = await enregistrerClicGarde(entree(CLIC));
+      expect(r).toMatchObject({ ok: false, raison: "non_reservable" });
+      expect(etat.ecritures).toHaveLength(0);
+    });
+
+    it("SIREN vides des deux côtés : jamais égaux, l'acceptation n'est pas refusée", async () => {
+      for (const vide of [null, "", "  ", "abc"]) {
+        etat.ecritures = [];
+        etat.sirenApporteur = vide;
+        etat.ligne = base({ siren: vide ?? "" });
+        const r = await enregistrerClicGarde(entree(CLIC));
+        expect(r).toEqual({ ok: true, deja: false });
+      }
+    });
+
+    it("SIREN différent : non refusé", async () => {
+      etat.sirenApporteur = "987654321";
+      expect(await enregistrerClicGarde(entree(CLIC))).toEqual({ ok: true, deja: false });
+    });
+
+    it("réservation vivante, même périmètre : la demande est LIÉE, aucune présentation ni réservation créée, dates intactes", async () => {
+      etat.siennes = [sienne()];
+      etat.reservations = reservation(new Date(CLIC.getTime() + 10 * JOUR));
+      const r = await enregistrerClicGarde(entree(CLIC));
+      expect(r).toEqual({ ok: true, deja: false });
+      expect(tousEcrits()).toEqual(["demande", "demande"]);
+      expect(etat.ecritures[1]!.data).toEqual({ presentationId: "pe1" });
+    });
+
+    it("réservation échue : non réutilisée, une nouvelle présentation naît", async () => {
+      etat.siennes = [sienne()];
+      etat.reservations = reservation(new Date(CLIC.getTime() - JOUR));
+      const r = await enregistrerClicGarde(entree(CLIC));
+      expect(r).toEqual({ ok: true, deja: false });
+      expect(tousEcrits()).toEqual(["demande", "presentation", "reservation", "demande"]);
+    });
+
+    it("autre établissement : non réutilisé, une nouvelle présentation naît", async () => {
+      etat.ligne = base({ siret: "12345678900012" });
+      etat.siennes = [sienne()];
+      etat.reservations = reservation(new Date(CLIC.getTime() + 10 * JOUR));
+      etat.etabs = new Map([["pe1", { siret: "12345678900099", entreprise: false, exclus: [] }]]);
+      const r = await enregistrerClicGarde(entree(CLIC));
+      expect(r).toEqual({ ok: true, deja: false });
+      expect(tousEcrits()).toEqual(["demande", "presentation", "reservation", "demande"]);
+    });
+
+    it("second clic : « déjà noté », rien n'est écrit", async () => {
+      etat.siennes = [sienne()];
+      etat.ligne = base({ rappelPersonneAt: CLIC, presentationId: "pe1" });
+      const r = await enregistrerClicGarde(entree(new Date(CLIC.getTime() + 60_000)));
+      expect(r).toEqual({ ok: true, deja: true });
+      expect(etat.ecritures).toHaveLength(0);
+    });
   });
 });

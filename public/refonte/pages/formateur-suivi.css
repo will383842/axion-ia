@@ -1,0 +1,189 @@
+/*
+ * Espace formateur v2027, fiche d'un accompagnement. Idée visuelle : LE FIL DES CINQ LIVRABLES (portrait en disque,
+ * cinq disques numérotés reliés : frise D18, permise dans un parcours). Fichier STATIQUE ; règles sous `.p27 .fd`.
+ * Aucun hex, aucun rgb : jetons de globals.css.
+ */
+.p27 .fd-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px 16px;
+  align-items: center;
+  margin-top: 4px;
+}
+.p27 .fd-portrait {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--color-mocha);
+  color: var(--color-terracotta-on-mocha);
+  font: 800 1.75rem / 1 var(--font-sans);
+  letter-spacing: -0.03em;
+  box-shadow:
+    0 0 0 5px var(--color-bg),
+    0 0 0 7px var(--color-terracotta-soft);
+}
+.p27 .fd-hero-t {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.p27 .fd .fd-h1 {
+  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem);
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+.p27 .fd-qui {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-fg-soft);
+}
+.p27 .fd-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .fd-date .fv-pic {
+  width: 20px;
+  height: 20px;
+  color: var(--color-terracotta);
+}
+/* Le fil. Téléphone : cinq lignes courtes sur deux colonnes. Ordinateur : cinq disques reliés par un trait. */
+.p27 .fd .fd-fil {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+  padding: 14px 12px;
+  border-radius: var(--radius-card);
+  background: var(--color-sand);
+}
+.p27 .fd-etape {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 8px;
+}
+.p27 .fd-disque {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--color-paper);
+  box-shadow: inset 0 0 0 2px var(--color-border-strong);
+  color: var(--color-fg-soft);
+  font: 800 1.125rem / 1 var(--font-sans);
+}
+.p27 .fd-etape--fait .fd-disque {
+  background: var(--color-terracotta);
+  box-shadow: none;
+  color: var(--color-paper);
+}
+.p27 .fd-etape-n {
+  align-self: end;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.p27 .fd-etape-d {
+  align-self: start;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-fg-soft);
+}
+.p27 .fd-editeur {
+  margin-top: 24px;
+  padding: 18px 16px;
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-sand-deep);
+}
+/* L'éditeur est le composant de l'espace, inchangé : ici, seulement des cibles de 44 px pour le pouce. */
+.p27 .fd-editeur button,
+.p27 .fd-editeur select,
+.p27 .fd-editeur input:not([type="checkbox"], [type="radio"]) {
+  min-height: 44px;
+}
+.p27 .fd-editeur button {
+  min-width: 44px;
+}
+.p27 .fd .fd-t {
+  margin-bottom: 14px;
+}
+/* Contour de champ à 3:1 au moins, intitulés de colonne lisibles (11 px dans le composant), vert à 4,5:1 sur sable. */
+.p27 .fd-editeur select,
+.p27 .fd-editeur input:not([type="checkbox"], [type="radio"]) {
+  border: 2px solid var(--color-border-field);
+}
+.p27 .fd-editeur label {
+  font-size: 1rem;
+}
+.p27 .fd-editeur input[type="checkbox"] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--color-terracotta);
+}
+.p27 .fd-editeur label:has(> input[type="checkbox"]) {
+  min-height: 44px;
+}
+.p27 .fd-editeur .text-success {
+  color: var(--color-pep-vert);
+}
+@media (min-width: 900px) {
+  .p27 .fd-editeur {
+    padding: 26px 28px;
+  }
+  .p27 .fd-hero {
+    gap: 24px 28px;
+  }
+  .p27 .fd-portrait {
+    width: 120px;
+    height: 120px;
+    font-size: 2.75rem;
+  }
+  .p27 .fd .fd-fil {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 0;
+    padding: 24px 14px 20px;
+  }
+  .p27 .fd-etape {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 4px;
+    text-align: center;
+  }
+  .p27 .fd-disque {
+    grid-row: auto;
+    width: 56px;
+    height: 56px;
+    font-size: 1.375rem;
+  }
+  .p27 .fd-etape + .fd-etape::before {
+    content: "";
+    position: absolute;
+    top: 27px;
+    right: calc(50% + 36px);
+    width: calc(100% - 68px);
+    height: 3px;
+    border-radius: 3px;
+    background: var(--color-border-strong);
+  }
+  .p27 .fd-etape--fait + .fd-etape--fait::before {
+    background: var(--color-terracotta);
+  }
+  .p27 .fd-etape-n {
+    font-size: 1.0625rem;
+  }
+  .p27 .fd-etape-d {
+    font-size: 0.9375rem;
+  }
+}

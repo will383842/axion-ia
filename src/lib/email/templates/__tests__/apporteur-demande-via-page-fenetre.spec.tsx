@@ -25,8 +25,13 @@ const BASE = {
 const plat = (s: string) => s.replace(/\s+/g, " ");
 
 const PHRASE_ANCIENNE = "Axion-IA.com lui répond et la rappelle.";
+// Jamais d'heure : seul le jour est dit.
+const sansHeure = (q: string) => {
+  const j = q.replace(/ à \d{1,2} h( \d{2})?$/, "");
+  return /^(aujourd'hui|demain)$/.test(j) ? `d'ici ${j}` : `d'ici le ${j}`;
+};
 const phraseFenetre = (quand: string) =>
-  `Si vous le souhaitez, vous pouvez rappeler ce client vous-même jusqu'à ${quand}, puis l'indiquer d'un clic dans votre espace (« J'ai rappelé le client »). Ensuite, Axion-IA.com le rappelle.`;
+  `Si vous le souhaitez, vous pouvez rappeler ce client vous-même ${sansHeure(quand)}, puis l'indiquer d'un clic dans votre espace (« J'ai rappelé le client »). Ensuite, Axion-IA.com le rappelle.`;
 
 describe("DEM-1d · #7 avec fenêtre de rappel", () => {
   it.each(["aujourd'hui à 14 h 05", "demain à 11 h 30", "lundi 14 décembre à 12 h 30"])(
@@ -38,6 +43,7 @@ describe("DEM-1d · #7 avec fenêtre de rappel", () => {
         `Entreprise Exemple a écrit à Axion-IA.com depuis votre page, le 5 décembre 2026 à 14 h 10. ${phraseFenetre(quand)} Cette information ne vous demande rien.`,
       );
       expect(t).not.toContain(PHRASE_ANCIENNE);
+      expect(phraseFenetre(quand)).not.toMatch(/\d h/);
       expect(r.html).toContain("J&#x27;ai rappelé le client");
     },
   );

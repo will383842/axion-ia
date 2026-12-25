@@ -80,7 +80,10 @@ type DbPriseEnCharge = {
 };
 
 /** Le client d'une transaction : les délégués utiles, et `$executeRaw` pour le verrou. */
-type TxPriseEnCharge = Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente"> &
+export type TxPriseEnCharge = Pick<
+  typeof prisma,
+  "presentationEntreprise" | "declarationEnAttente" | "teamMemberDemande"
+> &
   DbPriseEnCharge & {
     $executeRaw: (chaines: TemplateStringsArray, ...valeurs: unknown[]) => Promise<number>;
   };
@@ -112,7 +115,6 @@ export async function prendreEnCharge(
   maintenant: Date,
   db: DbComplet = prisma as unknown as DbComplet,
 ): Promise<ResultatPriseEnCharge> {
-  const perimetre = { siren, siret, entreprise: siret === null };
   // Verrou advisory par SIREN : il SÉRIALISE les écrivains (deux prises en charge du même SIREN, ou une
   // prise en charge et une saisie d'apporteur, passent l'une après l'autre). Il ne suffit pas : une
   // transaction Serializable fige son instantané à sa première requête, donc avant l'attente du
@@ -121,22 +123,53 @@ export async function prendreEnCharge(
   return avecRelanceSerialisation(() =>
     db.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
-      if (await perimetreOccupe(tx, perimetre, maintenant)) return { ok: false, motif: "occupee" };
-      if (await premierRangInformeSurLePerimetre(tx, siren, siret, maintenant))
-        return { ok: false, motif: "fenetre_premier_rang" };
-      const l = await tx.priseEnChargeSociete.create({
-        data: {
-          siren,
-          siret,
-          enregistreeAt: maintenant,
-          reserveeJusquAt: finReservation(maintenant),
-          parId,
-          motif,
-        },
-      });
-      return { ok: true, id: l.id };
+      return prendreEnChargeDansTx(tx, siren, siret, parId, motif, maintenant);
     }, OPTIONS_SERIALIZABLE),
   );
+}
+
+/**
+ * Le corps de `prendreEnCharge`, dans la transaction de l'APPELANT : même refus, même écriture, mais ni
+ * transaction, ni verrou, ni relance (l'appelant les tient, et peut ainsi lier cette écriture aux siennes :
+ * une panne au milieu n'écrit rien). Le verrou du SIREN doit être pris AVANT, en première requête.
+ *
+ * `options.saufDemandeId` : la demande en train d'être close ne compte pas comme occupant (son option
+ * d'appel ne bloque pas sa propre prise en charge).
+ *
+ * Deux heures, jamais confondues : `maintenant` sert à TOUS les contrôles (occupation, délai du premier rang) ;
+ * `options.enregistreeAt` (par défaut `maintenant`) est l'heure DÉCLARÉE, écrite telle quelle et seule à fixer la
+ * fin de réservation (`finReservation`).
+ */
+export async function prendreEnChargeDansTx(
+  tx: TxPriseEnCharge,
+  siren: string,
+  siret: string | null,
+  parId: string,
+  motif: string | null,
+  maintenant: Date,
+  options: { saufDemandeId?: string; enregistreeAt?: Date } = {},
+): Promise<ResultatPriseEnCharge> {
+  const enregistreeAt = options.enregistreeAt ?? maintenant;
+  const perimetre = { siren, siret, entreprise: siret === null };
+  if (
+    await perimetreOccupe(tx, perimetre, maintenant, {
+      ...(options.saufDemandeId ? { saufDemandeId: options.saufDemandeId } : {}),
+    })
+  )
+    return { ok: false, motif: "occupee" };
+  if (await premierRangInformeSurLePerimetre(tx, siren, siret, maintenant))
+    return { ok: false, motif: "fenetre_premier_rang" };
+  const l = await tx.priseEnChargeSociete.create({
+    data: {
+      siren,
+      siret,
+      enregistreeAt,
+      reserveeJusquAt: finReservation(enregistreeAt),
+      parId,
+      motif,
+    },
+  });
+  return { ok: true, id: l.id };
 }
 
 /**

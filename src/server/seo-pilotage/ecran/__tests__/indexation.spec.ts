@@ -17,6 +17,35 @@ function lecteur(lignes: unknown[]) {
 }
 
 describe("lireIndexation", () => {
+  it("donne le taux par famille de l'échantillon stocké", async () => {
+    const releve = (etat: string) => ({
+      chemin: "/fr/blog/a",
+      etat,
+      inspecteLe: "2026-12-22T07:00:00.000Z",
+      dernierPassage: null,
+    });
+    const r = await lireIndexation({
+      prisma: {
+        gscInspection: { findMany: async () => [] },
+        contentGenConfig: {
+          findUnique: async () => ({
+            value: {
+              semaine: "2026-12-21",
+              familles: {
+                blog: { tires: [], releves: [releve("exploree_non_indexee"), releve("indexee")] },
+              },
+              historique: [],
+            },
+          }),
+        },
+      } as never,
+      redis: { hgetall: async () => ({}) },
+    });
+    expect(r?.familles?.lignes).toEqual([
+      expect.objectContaining({ famille: "blog", precedente: null }),
+    ]);
+    expect(r?.familles?.lignes[0]?.courante).toMatchObject({ n: 2, taux: 0.5 });
+  });
   it("regroupe par couverture et par type de page", async () => {
     const r = await lireIndexation({
       prisma: lecteur([
@@ -32,6 +61,20 @@ describe("lireIndexation", () => {
     expect(r?.parCouverture.find((g) => g.cle === "detecte_non_indexe")?.nombre).toBe(1);
     expect(r?.parCouverture.find((g) => g.cle === "indexe")?.nombre).toBe(1);
     expect(r?.parType.find((g) => g.type === "article")?.nonIndexees).toBe(2);
+  });
+  it("6 000 adresses ⇒ 6 000 comptées (plus aucune lecture tronquée à 5 000)", async () => {
+    const lignes = Array.from({ length: 6000 }, (_, i) =>
+      l(`/fr/blog/a${i}`, "NEUTRAL", "Crawled - currently not indexed"),
+    );
+    const findMany = vi.fn(async (_a: { take?: number }) => lignes);
+    const r = await lireIndexation({
+      prisma: { gscInspection: { findMany } } as never,
+      redis: { hgetall: async () => ({}) },
+    });
+    expect(r?.total).toBe(6000);
+    expect(r?.parCouverture.find((g) => g.cle === "explore_non_indexe")?.nombre).toBe(6000);
+    const take = findMany.mock.calls[0]![0].take;
+    expect(take === undefined || take > 50_000).toBe(true);
   });
   it("liste les canoniques divergentes et joint les résultats enrichis", async () => {
     const r = await lireIndexation({

@@ -16,6 +16,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { lireDepensesParRoleDuJob } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { redis } from "@/lib/redis";
 import { readContentGenConfigDirect } from "../../config-store";
 import { PLAN_COMPLET } from "../../plan-365/plan-complet";
@@ -68,6 +69,12 @@ export type IssueChaineJob =
       readonly code: CodeRefus;
       readonly raison: string;
       readonly coutUsd: number;
+      /** Dernier texte payé, gardé dans le résultat du job (aucune migration). */
+      readonly texteConserve?: {
+        directAnswer: string;
+        bodyHtml: string;
+        faq: ReadonlyArray<{ question: string; answer: string }>;
+      };
     }
   | {
       readonly issue: "reporte" | "en_attente" | "a_trancher";
@@ -216,16 +223,10 @@ export const dependancesReelles: DependancesFacade = {
     });
   },
   coutParRole: async (jobId) => {
-    const lignes = await prisma.costLedger.groupBy({
-      by: ["role"],
-      where: { jobId, role: { not: null } },
-      _sum: { costUsd: true },
-    });
+    const lignes = await lireDepensesParRoleDuJob(prisma, jobId);
     const sortie: Partial<Record<RoleChaine, number>> = {};
     for (const l of lignes) {
-      if (l.role && ROLES_API.includes(l.role)) {
-        sortie[l.role as RoleChaine] = Number(l._sum.costUsd ?? 0);
-      }
+      if (ROLES_API.includes(l.role)) sortie[l.role as RoleChaine] = l.usd;
     }
     return sortie;
   },
@@ -251,7 +252,13 @@ export const dependancesReelles: DependancesFacade = {
  * BullMQ retente, et les points de reprise évitent de repayer le brief et les faits.
  */
 export async function produireParChaine(
-  e: { readonly jobId: string; readonly contentType: string; readonly sujet: SujetPlan365 },
+  e: {
+    readonly jobId: string;
+    readonly contentType: string;
+    readonly sujet: SujetPlan365;
+    /** Article test de la console (C24) : ne prend AUCUNE place du jour de la voie API. */
+    readonly essai?: boolean;
+  },
   deps: DependancesFacade = dependancesReelles,
 ): Promise<IssueChaineJob> {
   if (deps.estStub()) {
@@ -262,7 +269,9 @@ export async function produireParChaine(
 
   // 2 par jour, place prise AVANT le premier appel payant et de façon atomique (plusieurs jobs en
   // parallèle ne passent jamais ensemble). Un job qui a déjà sa place du jour la garde (reprise).
-  if (!(await deps.prendrePlaceDuJour(e.jobId))) {
+  // L'article test (marque `essaiPlan2027`) ne prend pas de place : il ne doit ni retarder un
+  // contenu du plan ni être reporté par le plafond du jour (sa dépense reste comptée en dollars).
+  if (e.essai !== true && !(await deps.prendrePlaceDuJour(e.jobId))) {
     return {
       issue: "reporte",
       detail: "limite de contenus par jour par la voie API atteinte",
@@ -312,6 +321,7 @@ export async function produireParChaine(
         code: issue.code,
         raison: issue.raison,
         coutUsd: issue.coutUsd,
+        ...(issue.texteConserve !== undefined ? { texteConserve: issue.texteConserve } : {}),
       };
     case "reporte":
       return {
@@ -333,6 +343,14 @@ export function prochainMatinParis(maintenant: Date, etalementMinutes = 0): Date
   return new Date(demain.getTime() + 7 * 3_600_000 + Math.max(0, etalementMinutes) * 60_000);
 }
 
+function ouProprietaire(jobId: string, jeton?: Date | null) {
+  return {
+    id: jobId,
+    status: { not: "cancelled" as const },
+    ...(jeton !== undefined ? { startedAt: jeton } : {}),
+  };
+}
+
 /**
  * Écrit la fin d'un job dont la chaîne n'a pas rendu d'article à relire (§ 3.4). Le worker libère
  * ensuite le verrou du mot-clé et s'arrête. `a_relire` et `deja_traite` ne passent pas ici.
@@ -345,20 +363,25 @@ export async function terminerJobChaine(
   jobId: string,
   r: Exclude<IssueChaineJob, { issue: "a_relire" | "deja_traite" }>,
   debutMs: number,
-): Promise<void> {
+  jeton?: Date | null,
+): Promise<boolean> {
+  // Écritures conditionnelles : un job annulé (ou relancé : `startedAt` ≠ jeton) n'est jamais
+  // réécrit, et rien n'est alors journalisé.
+  const ou = ouProprietaire(jobId, jeton);
   const chaine = {
     version: 1,
     issue: r.issue,
     coutUsd: r.coutUsd,
     ...(r.issue === "abandonne" ? { code: r.code } : { detail: r.detail }),
   };
+  let ecrit: { count: number };
   const commun = { completedAt: new Date(), durationMs: Date.now() - debutMs, costUsd: r.coutUsd };
   if (r.issue === "reporte") {
     // Le job REPASSE `queued` : le worker le reporte au lendemain matin par BullMQ (DelayedError,
     // aucun essai consommé). Aucune issue écrite dans `outputJsonRaw` : la reprise repart des
     // points de reprise (brief et faits), sans rien repayer.
-    await prisma.contentGenJob.update({
-      where: { id: jobId },
+    ecrit = await prisma.contentGenJob.updateMany({
+      where: ou,
       data: {
         status: "queued",
         completedAt: null,
@@ -368,18 +391,30 @@ export async function terminerJobChaine(
       },
     });
   } else if (r.issue === "abandonne") {
-    await prisma.contentGenJob.update({
-      where: { id: jobId },
+    ecrit = await prisma.contentGenJob.updateMany({
+      where: ou,
       data: {
         ...commun,
         status: "cancelled",
         errorMessage: `chaine_abandon_${r.code}`,
-        outputJsonRaw: { chaine } as never,
+        // Le texte déjà payé n'est pas jeté : il reste lisible dans le résultat du job.
+        outputJsonRaw: {
+          chaine,
+          ...(r.texteConserve !== undefined
+            ? {
+                texteConserve: {
+                  directAnswer: r.texteConserve.directAnswer.slice(0, 5_000),
+                  bodyHtml: r.texteConserve.bodyHtml.slice(0, 80_000),
+                  faq: r.texteConserve.faq.slice(0, 20),
+                },
+              }
+            : {}),
+        } as never,
       },
     });
   } else {
-    await prisma.contentGenJob.update({
-      where: { id: jobId },
+    ecrit = await prisma.contentGenJob.updateMany({
+      where: ou,
       data: {
         ...commun,
         status: "needs_review",
@@ -388,11 +423,14 @@ export async function terminerJobChaine(
       },
     });
   }
+  // Faux : annulé ou relancé, rien n'a été écrit. L'appelant ne reporte ni ne libère rien à tort.
+  if (ecrit.count === 0) return false;
   // Nombres et codes seulement, jamais de texte de contenu.
   await logStep(jobId, "validation", `chaîne : fin « ${r.issue} »`, {
     cout_usd: r.coutUsd,
     ...(r.issue === "abandonne" ? { code: r.code } : {}),
   }).catch(() => undefined);
+  return true;
 }
 
 /** Vrai quand la chaîne doit traiter CE job : interrupteurs d'environnement, origine, ET réglage console. */
@@ -416,31 +454,36 @@ export async function reprendreEnAvalChaine(
   jobId: string,
   etat: string,
   statutAvant: string,
-): Promise<void> {
+  jeton?: Date | null,
+): Promise<boolean> {
+  const ou = ouProprietaire(jobId, jeton);
   const reprenable = ["failed", "running", "queued", "pending"].includes(statutAvant);
   if (!reprenable) {
-    await prisma.contentGenJob.update({
-      where: { id: jobId },
+    const rendu = await prisma.contentGenJob.updateMany({
+      where: ou,
       data: { status: statutAvant as never },
     });
-    return;
+    return rendu.count > 0;
   }
   if (etat === "a_relire") {
-    await prisma.$transaction([
-      prisma.contentGenJob.update({
-        where: { id: jobId },
+    return prisma.$transaction(async (tx) => {
+      const r = await tx.contentGenJob.updateMany({
+        where: ou,
         data: { status: "needs_review", completedAt: new Date(), errorMessage: null },
-      }),
-      prisma.reviewQueue.upsert({
+      });
+      // Annulé ou relancé : aucune fiche.
+      if (r.count === 0) return false;
+      await tx.reviewQueue.upsert({
         where: { jobId },
         create: { jobId, status: "pending" },
         update: {},
-      }),
-    ]);
-    return;
+      });
+      return true;
+    });
   }
-  await prisma.contentGenJob.update({
-    where: { id: jobId },
+  const fin = await prisma.contentGenJob.updateMany({
+    where: ou,
     data: { status: "cancelled", completedAt: new Date() },
   });
+  return fin.count > 0;
 }

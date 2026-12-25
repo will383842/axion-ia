@@ -33,3 +33,10 @@ describe("erreur-racine.css", () => {
     expect(css).not.toMatch(/@apply|@theme|@layer/);
   });
 });
+
+describe("not-found.tsx (racine)", () => {
+  it("pose un titre complet, français et anglais (aucun layout dont hériter)", () => {
+    const source = readFileSync(join(APP, "not-found.tsx"), "utf8");
+    expect(source).toContain('title: "Page introuvable · Page not found · Axion-IA.com"');
+  });
+});

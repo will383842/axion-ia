@@ -87,7 +87,12 @@ function Tableaux({ grille }: { grille: readonly TableauGrille[] }) {
             {t.titre}
           </h3>
           <p className="text-fg-soft mt-1 text-[18px]">{t.regle}</p>
-          <div className="border-border bg-paper mt-3 overflow-x-auto rounded-2xl border">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-labelledby={`${ancre(t)}-t`}
+            className="border-border bg-paper focus-visible:outline-terracotta mt-3 overflow-x-auto rounded-2xl border focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid"
+          >
             <table className="w-full text-left text-[18px]">
               <thead className="bg-sand text-fg">
                 <tr>

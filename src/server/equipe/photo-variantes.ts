@@ -6,6 +6,7 @@ import { readFile, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 
+import { FICHIERS_LOGO, LOGO_SHA256, sha256 } from "@/lib/images/logo";
 import { SITE_URL } from "@/lib/site-url";
 import { urlLicenceDesImages } from "@/lib/licence-images";
 import { alt, echapper } from "@/server/epingles/xmp";
@@ -22,7 +23,11 @@ export type FormatPhoto = "avif" | "webp";
 export const LARGEURS_PHOTO: readonly LargeurPhoto[] = [1024, 640, 256];
 export const FORMATS_PHOTO: readonly FormatPhoto[] = ["avif", "webp"];
 
-/** `<jeton>-p1024[-l].avif|webp`, `-p640`, `-c256` (carré). */
+/** Version du logo incrusté : change avec le logo ou sa pose (nom de variante et ETag). */
+export const VERSION_LOGO_PHOTO = "l2";
+
+/** `<jeton>-p1024[-l2].avif|webp`, `-p640`, `-c256` (carré). `-l` (ancien logo rond) n'est plus jamais servi. */
+
 export function nomDisque(
   jeton: string,
   largeur: LargeurPhoto,
@@ -30,7 +35,12 @@ export function nomDisque(
   avecLogo: boolean,
 ): string {
   const gabarit = largeur === 256 ? `c256` : `p${largeur}`;
-  return `${jeton}-${gabarit}${avecLogo ? "-l" : ""}.${format}`;
+  return `${jeton}-${gabarit}${avecLogo ? `-${VERSION_LOGO_PHOTO}` : ""}.${format}`;
+}
+
+/** Ancien nom des variantes avec l'ancien logo : plus servi, mais encore purgé avec la photo. */
+export function nomDisqueAncienLogo(jeton: string, largeur: LargeurPhoto, format: FormatPhoto) {
+  return nomDisque(jeton, largeur, format, false).replace(/(\.[a-z0-9]+)$/, "-l$1");
 }
 
 /** Les deux fichiers lus par les routes existantes : gardés. */
@@ -39,13 +49,16 @@ export const FICHIERS_HERITES = (jeton: string): string[] => [
   `${jeton}-1024.webp`,
 ];
 
-/** Liste UNIQUE des fichiers d'une photo : 12 variantes + 2 hérités = 14 noms. */
+/** Liste UNIQUE des fichiers d'une photo : 12 variantes + 6 anciennes `-l` + 2 hérités = 20 noms. */
 export function tousLesNomsDisque(jeton: string): string[] {
   const noms: string[] = [];
   for (const l of LARGEURS_PHOTO) {
     for (const f of FORMATS_PHOTO) {
       for (const logo of [false, true]) noms.push(nomDisque(jeton, l, f, logo));
     }
+  }
+  for (const l of LARGEURS_PHOTO) {
+    for (const f of FORMATS_PHOTO) noms.push(nomDisqueAncienLogo(jeton, l, f));
   }
   return [...noms, ...FICHIERS_HERITES(jeton)];
 }
@@ -79,34 +92,77 @@ export async function purgerVariantesDuJeton(racine: string, jeton: string): Pro
 
 let logoEnMemoire: Promise<Buffer> | null = null;
 
+/** Logo rectangulaire officiel (fond clair), vérifié par son empreinte. Jamais le logo rond. */
 function lireLogo(): Promise<Buffer> {
-  logoEnMemoire ??= readFile(join(process.cwd(), "public", "logo-axion-ia.png")).catch((e) => {
-    logoEnMemoire = null;
-    throw e;
-  });
+  logoEnMemoire ??= readFile(join(process.cwd(), "public", FICHIERS_LOGO.clair))
+    .then((octets) => {
+      if (sha256(octets) !== LOGO_SHA256.clair) throw new Error("logo officiel modifié");
+      return octets;
+    })
+    .catch((e) => {
+      logoEnMemoire = null;
+      throw e;
+    });
   return logoEnMemoire;
 }
 
-/** Pose le logo (10 % de la largeur, coins arrondis 18 %, marge 4 %) en bas à droite. */
+/** Part de la largeur de la photo occupée par le logo. */
+export const PART_LARGEUR_LOGO = 0.28;
+/** Marge entre le cartouche et les bords bas et droit, en part de la largeur de la photo. */
+export const PART_MARGE_LOGO = 0.04;
+/** Cadre blanc autour du logo, en part de la largeur du logo. */
+export const PART_CADRE_LOGO = 0.06;
+
+/** Pose du cartouche (cadre blanc compris) dans une photo de `largeur` × `hauteur`, pour un logo de `hauteurLogo`. */
+export function poseCartouche(largeur: number, hauteur: number, hauteurLogo: number) {
+  const largeurLogo = Math.round(largeur * PART_LARGEUR_LOGO);
+  const pad = Math.max(2, Math.round(largeurLogo * PART_CADRE_LOGO));
+  const l = largeurLogo + 2 * pad;
+  const h = hauteurLogo + 2 * pad;
+  const marge = Math.round(largeur * PART_MARGE_LOGO);
+  return { largeurLogo, pad, l, h, gauche: largeur - l - marge, haut: hauteur - h - marge };
+}
+
+/**
+ * Incruste le logo rectangulaire d'Axion-IA.com en bas à droite, sur un cartouche blanc arrondi discret :
+ * logo = 28 % de la largeur de la photo, marge 4 %. Rend un PNG (la compression se fait après).
+ */
 export async function composerLogo(
   image: Buffer,
   largeur: number,
   hauteur: number,
 ): Promise<Buffer> {
-  const cote = Math.round(largeur * 0.1);
-  const marge = Math.round(largeur * 0.04);
-  const masque = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${cote}" height="${cote}"><rect width="${cote}" height="${cote}" rx="${Math.round(cote * 0.18)}" ry="${Math.round(cote * 0.18)}" fill="#fff"/></svg>`,
+  const source = await lireLogo();
+  const largeurLogo = Math.round(largeur * PART_LARGEUR_LOGO);
+  const logo = await sharp(source).resize({ width: largeurLogo }).png().toBuffer();
+  const meta = await sharp(logo).metadata();
+  const hauteurLogo = meta.height ?? Math.round(largeurLogo * 0.424);
+  const { pad, l, h, gauche, haut } = poseCartouche(largeur, hauteur, hauteurLogo);
+  const rayon = Math.round(h * 0.3);
+  const cartouche = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${l}" height="${h}"><rect width="${l}" height="${h}" rx="${rayon}" ry="${rayon}" fill="#fff" fill-opacity="0.94"/></svg>`,
   );
-  const logo = await sharp(await lireLogo())
-    .resize(cote, cote, { fit: "cover" })
-    .ensureAlpha()
-    .composite([{ input: masque, blend: "dest-in" }])
+  return sharp(image)
+    .composite([
+      { input: cartouche, left: gauche, top: haut },
+      { input: logo, left: gauche + pad, top: haut + pad },
+    ])
     .png()
     .toBuffer();
-  return sharp(image)
-    .composite([{ input: logo, left: largeur - cote - marge, top: hauteur - cote - marge }])
-    .toBuffer();
+}
+
+/** Compose la variante avec logo depuis la variante sans logo (photos déposées avant le nouveau logo). */
+export async function composerVarianteAvecLogo(
+  sansLogo: Buffer,
+  largeur: LargeurPhoto,
+  format: FormatPhoto,
+): Promise<Buffer> {
+  const { largeur: L, hauteur: H } = DIMENSIONS_PHOTO[largeur];
+  const png = await composerLogo(sansLogo, L, H);
+  const img = sharp(png).withXmp(xmpPhotoEquipe());
+  return format === "webp"
+    ? img.webp({ quality: 80 }).toBuffer()
+    : img.avif({ quality: 55, effort: 2 }).toBuffer();
 }
 
 /**

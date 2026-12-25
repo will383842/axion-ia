@@ -69,7 +69,7 @@ describe("annulé par Axion IA = réputé tenu à la date où il était fixé", 
       source: "saisie",
       canal: "annule_par_axion",
       acteurId: "systeme:annulation-axion",
-      motif: "Rendez-vous annulé par Axion IA, réputé tenu (art. 3.2)",
+      motif: "Rendez-vous annulé par Axion-IA.com, réputé tenu (art. 3.2)",
     });
     expect(bd.annulations[0]!.validationFaiteAt).toEqual(APRES);
   });

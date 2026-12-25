@@ -85,9 +85,9 @@ export const COPY_RELANCE_INVITATION = {
         ? "Notre dernier message à ce sujet : l'échange de 15 minutes en visio reste ouvert."
         : "Il ne reste qu'à choisir le moment de notre échange de 15 minutes, si vous le souhaitez.",
     j3Indirecte: (n: string) =>
-      `${salutation({ prenom: n }, "fr")} nous aimerions échanger avec vous sur le réseau d'apporteurs Axion IA. Si cela vous intéresse, choisissez le moment de notre échange de 15 minutes en visio, en un clic avec le bouton ci-dessous.`,
+      `${salutation({ prenom: n }, "fr")} nous aimerions échanger avec vous sur le réseau d'apporteurs Axion-IA.com. Si cela vous intéresse, choisissez le moment de notre échange de 15 minutes en visio, en un clic avec le bouton ci-dessous.`,
     j7Indirecte: (n: string) =>
-      `${salutation({ prenom: n }, "fr")} c'est notre dernier message à ce sujet : nous aimerions échanger avec vous sur le réseau d'apporteurs Axion IA, et l'échange de 15 minutes en visio reste ouvert. Si ce n'est pas le bon moment, aucun souci : sans réservation de votre part, nous ne vous relancerons plus.`,
+      `${salutation({ prenom: n }, "fr")} c'est notre dernier message à ce sujet : nous aimerions échanger avec vous sur le réseau d'apporteurs Axion-IA.com, et l'échange de 15 minutes en visio reste ouvert. Si ce n'est pas le bon moment, aucun souci : sans réservation de votre part, nous ne vous relancerons plus.`,
     j3Offre: (n: string, o: string) =>
       `${n ? `Bonjour ${n}, suite` : "Bonjour, suite"} à votre candidature ${o ? `à notre offre « ${o} »` : "à l'une de nos offres d'emploi"}, nous vous avons proposé de découvrir aussi notre réseau d'apporteurs d'affaires indépendants. Si la proposition vous intéresse, il ne vous reste plus qu'à choisir le moment de notre échange de 15 minutes en visio, en un clic avec le bouton ci-dessous.`,
     j7Offre: (n: string, o: string) =>
@@ -124,9 +124,9 @@ export const COPY_RELANCE_INVITATION = {
         ? "Our last message on the subject: the 15-minute video call remains open."
         : "All that is left is to pick the time of our 15-minute call, if you wish.",
     j3Indirecte: (n: string) =>
-      `${salutation({ prenom: n }, "en")} we would like to talk with you about the Axion IA business introducer network. If you are interested, choose the time of our 15-minute video call, in one click with the button below.`,
+      `${salutation({ prenom: n }, "en")} we would like to talk with you about the Axion-IA.com business introducer network. If you are interested, choose the time of our 15-minute video call, in one click with the button below.`,
     j7Indirecte: (n: string) =>
-      `${salutation({ prenom: n }, "en")} this is our last message on the subject: we would still like to talk with you about the Axion IA business introducer network, and the 15-minute video call remains open. If now is not the right time, no problem: without a booking from you, we will not remind you again.`,
+      `${salutation({ prenom: n }, "en")} this is our last message on the subject: we would still like to talk with you about the Axion-IA.com business introducer network, and the 15-minute video call remains open. If now is not the right time, no problem: without a booking from you, we will not remind you again.`,
     j3Offre: (n: string, o: string) =>
       `${n ? `Hello ${n}, following` : "Hello, following"} your application ${o ? `to our “${o}” opening` : "to one of our job openings"}, we offered you to also discover our network of independent business introducers. If the proposal interests you, all that is left is to choose the time of our 15-minute video call, in one click with the button below.`,
     j7Offre: (n: string, o: string) =>

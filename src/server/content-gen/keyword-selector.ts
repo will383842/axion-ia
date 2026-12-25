@@ -28,6 +28,16 @@ import type { KeywordModule } from "@/content/keywords/types";
 import { generateGeoKeywords } from "./keyword-templates";
 import type { CityRef } from "./keyword-templates";
 import { evaluerSujetCible } from "./sujet-cible";
+import {
+  chargerMotsClesDejaVises,
+  motCleDejaVise,
+  noterMotCleAttribue,
+} from "./lib/mot-cle-deja-vise";
+import type { MotsClesDejaVises } from "./lib/mot-cle-deja-vise";
+import { MOTIF_QUESTION_DIRIGEANT_SQL } from "./questions-dirigeants";
+import { chargerCorpusCampagne, doublonDeCampagne } from "./lib/garde-doublon-campagne";
+import { ciblesActives } from "./keywords-cibles";
+import type { ContenuExistant } from "./quality/garde-doublon-sujet";
 
 // ── Mapping vertical (ServiceSector) → KeywordModule ─────────────────────────
 
@@ -45,7 +55,11 @@ const VERTICAL_TO_MODULE: Record<string, KeywordModule> = {
 
 const inMemoryCounters = new Map<string, number>();
 
-function selectFromMemory(vertical: string): string | null {
+function selectFromMemory(
+  vertical: string,
+  vises: MotsClesDejaVises,
+  estDoublon: (terme: string) => boolean = () => false,
+): string | null {
   const mod = VERTICAL_TO_MODULE[vertical] ?? "transversal";
   const pool = ALL_KEYWORD_SEEDS.filter((s) => s.module === mod);
   const source = pool.length > 0 ? pool : ALL_KEYWORD_SEEDS;
@@ -57,7 +71,8 @@ function selectFromMemory(vertical: string): string | null {
     const idx = (inMemoryCounters.get(cle) ?? 0) % source.length;
     inMemoryCounters.set(cle, idx + 1);
     const kw = source[idx]?.keyword;
-    if (kw && evaluerSujetCible(kw).accepte) return kw;
+    if (kw && evaluerSujetCible(kw).accepte && !motCleDejaVise(kw, vises) && !estDoublon(kw))
+      return kw;
   }
   return null;
 }
@@ -109,6 +124,24 @@ export interface SelectKeywordOptions {
    * log structuré `keyword_select_exhausted` (observabilité).
    */
   readonly campaignId?: string;
+  /**
+   * R2 — id du job qui cherche son mot-clé. Il est exclu de la lecture des mots-clés déjà
+   * visés (il ne se compte pas lui-même : une relance doit retrouver son mot-clé), et le
+   * mot-clé rendu lui est attribué dans le cache du processus.
+   */
+  readonly jobId?: string;
+  /**
+   * F117b — appelé avec l'erreur quand la lecture en base échoue (le repli géo/mémoire
+   * s'applique quand même). Permet à l'appelant de distinguer « vivier vide » de « base
+   * en panne » quand rien n'est rendu. Jamais appelé si la base répond (même vide).
+   */
+  readonly surErreurBase?: (e: unknown) => void;
+  /**
+   * C31 — diagnostic : appelé en fin de tirage avec le nombre de sujets sautés parce qu'ils
+   * doublonnent un article publié, un job en file ou un titre 2027 (0 si aucun). Un signal
+   * défaillant ne casse jamais la sélection.
+   */
+  readonly surSujetsSautes?: (nombre: number) => void;
 }
 
 interface AtomicSelectResult {
@@ -128,6 +161,66 @@ export interface SelectedKeyword {
   readonly searchIntent: string | null;
   /** Cluster sémantique (colonne `cluster_id`) — anti-cannibalisation. */
   readonly clusterId: string | null;
+}
+
+// ── SUJ-S2 : mot-clé selon le type d'article ───────────────────────────────────
+
+const COMPARATIFS = ["comparatif", "commercial_investigation"] as const;
+const REPONSES = ["informationnel", "informational", "aeo", "ai_overview", "featured_snippet"];
+
+const INTENTIONS_PAR_TYPE: Readonly<Record<string, readonly string[]>> = {
+  comparison: COMPARATIFS,
+  vs_comparator: COMPARATIFS,
+  alternative_to: COMPARATIFS,
+  top_x_in_y: COMPARATIFS,
+  faq_standalone: REPONSES,
+  qa_derived: REPONSES,
+  glossary_term: REPONSES,
+  what_is_x: REPONSES,
+  landing_ville: ["transactionnel", "transactional", "local"],
+};
+
+const TYPES_DEFINITION: ReadonlySet<string> = new Set(["what_is_x", "glossary_term"]);
+
+/**
+ * Premier critère de tri du vivier quand `SUJETS_MOTCLE_PAR_TYPE_ENABLED` est allumé (ÉTEINT par
+ * défaut). Une préférence, pas un filtre : faute de mot-clé adapté, l'ordre habituel s'applique.
+ * Seuls les mots-clés adaptés non pris depuis 90 jours passent devant : sinon les quelques mêmes
+ * seraient retirés sans fin (dont les sujets déjà visés, consommés puis écartés).
+ */
+function ordreParType(contentType: string | undefined): Prisma.Sql {
+  if (process.env.SUJETS_MOTCLE_PAR_TYPE_ENABLED !== "true" || !contentType) return Prisma.empty;
+  const intentions = INTENTIONS_PAR_TYPE[contentType];
+  if (!intentions) return Prisma.empty;
+  const libre = Prisma.sql`(k.last_used_at IS NULL OR k.last_used_at < NOW() - INTERVAL '90 days')`;
+  const definition = TYPES_DEFINITION.has(contentType)
+    ? Prisma.sql`CASE WHEN k.term ILIKE 'qu''est-ce%' AND ${libre} THEN 0 ELSE 1 END,`
+    : Prisma.empty;
+  return Prisma.sql`${definition}
+                 CASE WHEN k.search_intent IN (${Prisma.join([...intentions])}) AND ${libre} THEN 0 ELSE 1 END,`;
+}
+
+// ── SUJ-S3 : volume de recherche avant ancienneté ──────────────────────────────
+
+/**
+ * Critère placé juste avant « le plus ancien » quand `SUJETS_VOLUME_PRIORITAIRE_ENABLED` est allumé
+ * (ÉTEINT par défaut). Seul un volume connu et positif compte : inconnu (ou zéro) laisse l'ordre
+ * actuel. Même garde de 90 jours que SUJ-S2, sinon les plus gros volumes reviendraient sans fin.
+ */
+function ordreParVolume(): Prisma.Sql {
+  if (process.env.SUJETS_VOLUME_PRIORITAIRE_ENABLED !== "true") return Prisma.empty;
+  return Prisma.sql`CASE WHEN k.search_volume > 0 AND (k.last_used_at IS NULL OR k.last_used_at < NOW() - INTERVAL '90 days') THEN k.search_volume END DESC NULLS LAST,`;
+}
+
+// ── SUJ-S1 : priorité 1 d'abord ────────────────────────────────────────────────
+
+/**
+ * Avec `SUJETS_CIBLES_ENABLED` allumé (ÉTEINT par défaut), les mots-clés de priorité 1 non pris
+ * depuis 90 jours passent devant. Éteint, la requête ne nomme pas les nouvelles colonnes.
+ */
+function ordreParPriorite(): Prisma.Sql {
+  if (!ciblesActives()) return Prisma.empty;
+  return Prisma.sql`CASE WHEN k.priorite = 1 AND (k.last_used_at IS NULL OR k.last_used_at < NOW() - INTERVAL '90 days') THEN 0 ELSE 1 END,`;
 }
 
 /**
@@ -151,7 +244,11 @@ export interface SelectedKeyword {
 export async function selectKeywordRich(
   options: SelectKeywordOptions,
 ): Promise<SelectedKeyword | null> {
-  const { vertical, campaignId, city, rotationSeed } = options;
+  const { vertical, campaignId, city, rotationSeed, jobId, surErreurBase, surSujetsSautes } =
+    options;
+  const preferenceType = ordreParType(options.contentType);
+  const preferenceVolume = ordreParVolume();
+  const preferencePriorite = ordreParPriorite();
 
   // ⚠️ Fix 2026-08-15 — le mode géo était placé ICI, AVANT la base, et il
   // court-circuitait donc le vivier pour TOUT job portant une ville.
@@ -192,11 +289,56 @@ export async function selectKeywordRich(
   //    utilisation (toutes verticals). `FOR UPDATE OF k` ne verrouille QUE la
   //    ligne keyword `k` (pas le côté nullable de l'outer join, interdit en PG).
   let vivierVide = false;
+
+  // R2 — requêtes déjà visées par un contenu (intentions + jobs en cours/relecture/publiés),
+  // lues UNE fois par tirage, comparées par `normaliserRequete`. Lecture en échec ou base
+  // muette : filtre vide, comportement historique (une ligne de journal est écrite).
+  const vises = await chargerMotsClesDejaVises(jobId);
+
+  // C31 — anti-doublon de campagne : mêmes règles que la chaîne plan 365 / liste 2027 (articles
+  // publiés, jobs en file, titres 2027). Un sujet trop proche est sauté comme un sujet hors cible
+  // (le candidat est déjà réservé, il passe en fin de rotation) ; la boucle reste bornée par
+  // MAX_SUJETS_ECARTES et le repli existant (vivier épuisé, F120) est inchangé.
+  let corpusDoublon: ReadonlyArray<ContenuExistant> = [];
+  try {
+    corpusDoublon = await chargerCorpusCampagne(jobId);
+  } catch {
+    corpusDoublon = [];
+  }
+  let sautesDoublon = 0;
+  const estDoublon = (terme: string): boolean => {
+    const d = doublonDeCampagne(terme, corpusDoublon);
+    if (!d) return false;
+    sautesDoublon += 1;
+    console.warn(
+      JSON.stringify({
+        event: "keyword_doublon_campagne_saute",
+        term: terme,
+        regle: d.regle,
+        detail: d.detail,
+        vertical,
+        campaignId: campaignId ?? null,
+        timestamp: new Date().toISOString(),
+      }),
+    );
+    return true;
+  };
+  const rendre = <T>(r: T): T => {
+    try {
+      surSujetsSautes?.(sautesDoublon);
+    } catch {
+      // un signal défaillant ne doit jamais casser la sélection
+    }
+    return r;
+  };
+
   try {
     // Filtre de sujets hors cible (audit blog 24/10/2026) : un candidat écarté
     // est déjà réservé par l'UPDATE atomique (usage_count + 1, last_used_at =
     // NOW) : il passe donc en fin de rotation et ne revient pas au tirage
-    // suivant. Rien n'est supprimé ni modifié d'autre dans la table.
+    // suivant. R2 : écarter AVANT l'UPDATE n'est pas simple — le candidat est choisi
+    // dans la sous-requête SQL, la comparaison « déjà visé » est en JS (normaliserRequete),
+    // et sans cette consommation la boucle retomberait sur la même ligne à chaque essai. Rien n'est supprimé ni modifié d'autre dans la table.
     for (let essai = 0; essai < MAX_SUJETS_ECARTES; essai++) {
       const rows = await prisma.$queryRaw<readonly AtomicSelectResult[]>(Prisma.sql`
       UPDATE keywords
@@ -212,8 +354,13 @@ export async function selectKeywordRich(
         ) c ON c.cluster_id = k.cluster_id
         WHERE k.vertical = ${vertical}
         ${campaignFilter}
-        ORDER BY c.cluster_last ASC NULLS FIRST,
+        ORDER BY ${preferenceType}
+                 ${preferencePriorite}
+                 c.cluster_last ASC NULLS FIRST,
+                 CASE WHEN k.term ~* ${MOTIF_QUESTION_DIRIGEANT_SQL} THEN 0 ELSE 1 END,
+                 ${preferenceVolume}
                  k.last_used_at ASC NULLS FIRST,
+                 k.search_volume DESC NULLS LAST,
                  k.usage_count ASC,
                  k.term ASC
         FOR UPDATE OF k SKIP LOCKED
@@ -226,13 +373,27 @@ export async function selectKeywordRich(
         vivierVide = true;
         break;
       }
+      if (motCleDejaVise(row.term, vises)) {
+        console.warn(
+          JSON.stringify({
+            event: "keyword_deja_vise_ecarte",
+            term: row.term,
+            vertical,
+            campaignId: campaignId ?? null,
+            timestamp: new Date().toISOString(),
+          }),
+        );
+        continue;
+      }
       const verdict = evaluerSujetCible(row.term);
       if (verdict.accepte) {
-        return {
+        if (estDoublon(row.term)) continue;
+        noterMotCleAttribue(row.term, jobId);
+        return rendre({
           term: row.term,
           searchIntent: row.search_intent ?? null,
           clusterId: row.cluster_id ?? null,
-        };
+        });
       }
       console.warn(
         JSON.stringify({
@@ -262,8 +423,14 @@ export async function selectKeywordRich(
       );
     }
     // DB vide pour cette vertical → fallback géo puis in-memory.
-  } catch {
+  } catch (e) {
     // DB unavailable (build SSG, tests, bootstrap) → fallback géo puis in-memory.
+    // F117b : l'erreur est signalée à l'appelant, qui décide (le repli ne change pas).
+    try {
+      surErreurBase?.(e);
+    } catch {
+      // un signal défaillant ne doit jamais casser la sélection
+    }
   }
 
   // 2. REPLI géo — le vivier est épuisé (ou injoignable) pour cette verticale.
@@ -290,15 +457,16 @@ export async function selectKeywordRich(
       // comme Grenoble, jamais en communication, donc sauté).
       for (let k = 0; k < geoKws.length; k++) {
         const kw = geoKws[(index + k) % geoKws.length];
-        if (kw && evaluerSujetCible(kw).accepte) {
-          return { term: kw, searchIntent: null, clusterId: null };
+        if (kw && evaluerSujetCible(kw).accepte && !motCleDejaVise(kw, vises) && !estDoublon(kw)) {
+          noterMotCleAttribue(kw, jobId);
+          return rendre({ term: kw, searchIntent: null, clusterId: null });
         }
       }
     }
   }
 
   // 3. Fallback in-memory depuis les seeds (pas de métadonnées intent/cluster).
-  const memTerm = selectFromMemory(vertical);
+  const memTerm = selectFromMemory(vertical, vises, estDoublon);
 
   // P2-4 — Log structure si tous les keywords sont epuises (DB vide + seeds vides).
   if (memTerm === null) {
@@ -311,10 +479,11 @@ export async function selectKeywordRich(
         message: "Tous les keywords de cette campagne sont epuises ou verrouilles",
       }),
     );
-    return null;
+    return rendre(null);
   }
 
-  return { term: memTerm, searchIntent: null, clusterId: null };
+  noterMotCleAttribue(memTerm, jobId);
+  return rendre({ term: memTerm, searchIntent: null, clusterId: null });
 }
 
 /**

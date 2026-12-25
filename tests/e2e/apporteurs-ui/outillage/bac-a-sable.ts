@@ -47,6 +47,9 @@ export const SECRETS_REELS = [
   "ZOHO_MAIL_CLIENT_ID",
   "ZOHO_MAIL_CLIENT_SECRET",
   "ZOHO_MAIL_REFRESH_TOKEN",
+  "GSC_BOITE_ZOHO_CLIENT_ID",
+  "GSC_BOITE_ZOHO_CLIENT_SECRET",
+  "GSC_BOITE_ZOHO_REFRESH_TOKEN",
   // Messagerie d'équipe, CRM, calendrier, signature, mesure publicitaire
   "TELEGRAM_BOT_TOKEN",
   "TELEGRAM_CALENDLY_BOT_TOKEN",
@@ -54,6 +57,7 @@ export const SECRETS_REELS = [
   "DOCUSEAL_API_KEY",
   "DOCUSEAL_WEBHOOK_SECRET",
   "SITE_SYNC_HMAC_SECRET",
+  "CRM_RESEAU_SECRET",
   "META_CAPI_ACCESS_TOKEN",
   "GOOGLE_CALENDAR_PRIVATE_KEY",
   // Réseau, stockage distant, supervision, indexation
@@ -94,7 +98,12 @@ const VALEURS_DE_TEST_TOLEREES: Readonly<Record<string, RegExp>> = {
 };
 
 /** Variables d'URL qui, si elles sont posées, doivent viser un hôte local. */
-const URLS_LOCALES_EXIGEES = ["CRM_SYNC_URL", "R2_ENDPOINT", "HETZNER_STORAGE_ENDPOINT"] as const;
+const URLS_LOCALES_EXIGEES = [
+  "CRM_SYNC_URL",
+  "CRM_RESEAU_URL",
+  "R2_ENDPOINT",
+  "HETZNER_STORAGE_ENDPOINT",
+] as const;
 
 /** Ports SMTP de Mailpit : 2525 (hôte) ou 1025 (conteneur). 25, 465 et 587 sont ceux de vrais relais. */
 const PORTS_MAILPIT = ["2525", "1025"];

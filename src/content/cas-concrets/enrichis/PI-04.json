@@ -1,0 +1,110 @@
+{
+  "id": "PI-04",
+  "requete_principale": "passation des dossiers clients",
+  "titre_question": "Comment préparer la passation des dossiers clients avec l'IA ?",
+  "meta_description": "Préparer la passation des dossiers clients avec l'IA : promesses faites, prochaines étapes et remplaçants sur une liste. Exemple fictif.",
+  "reponse_directe": "L'IA peut vous aider à préparer la passation des dossiers clients, à partir de la liste que le salarié partant rédige et relit lui-même. Axion-IA.com met en place cette liste ; vous désignez les remplaçants et décidez du retrait des accès.",
+  "definition": "La passation des dossiers clients est la transmission, avant un départ, de ce que le remplaçant doit savoir : situation, promesse faite, prochaine étape et contact.",
+  "intertitres": {
+    "gain": "Les promesses faites suivent le dossier",
+    "demonstration": "Trois clients, une promesse sans remplaçant",
+    "situation": "Ce qui reste dans la tête",
+    "moyen": "Des notes du partant à la liste",
+    "conditions": "Ce qu'une liste ne transmet pas",
+    "validation": "Qui choisit les remplaçants et les accès ?",
+    "questions": "Vos questions sur la reprise des clients"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA met en forme la liste dictée ou saisie par la personne qui part, puis signale les dossiers sans remplaçant ou sans étape.",
+  "demonstration": {
+    "entree": [
+      "Date du jour : 8 mars 2027. Départ de Camille le 31 mars.",
+      "Liste relue par Camille. Client Aubert : maquette à envoyer le 15 mars ; remplaçant Hugo.",
+      "Client Besson : appel promis le 12 mars ; remplaçante Lina.",
+      "Client Colin : devis à envoyer le 22 mars ; remplaçant non désigné.",
+      "Retrait des accès : le 31 mars, décidé par le responsable."
+    ],
+    "traitement": [
+      "Dossier sans remplaçant : « Remplaçant à désigner ».",
+      "Prochaine étape = action promise et sa date."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : passation des clients de Camille au 8 mars",
+      "colonnes": ["Client", "Promesse faite", "Prochaine étape", "Remplaçant", "État"],
+      "lignes": [
+        ["Aubert", "Maquette", "Envoi le 15 mars", "Hugo", "Prêt"],
+        ["Besson", "Appel", "Appel le 12 mars", "Lina", "Prêt"],
+        ["Colin", "Devis", "Envoi le 22 mars", "Aucun", "Remplaçant à désigner"]
+      ]
+    },
+    "lecture": "Aubert et Besson sont prêts. Pour Colin, désignez une personne avant le 22 mars, tant que Camille peut répondre à ses questions. Le retrait des accès reste prévu le 31 mars."
+  },
+  "prerequis": [
+    "Un départ connu assez tôt pour laisser le temps de relire.",
+    "La personne qui part disponible pour rédiger sa liste.",
+    "Un responsable qui désigne les remplaçants et présente les clients."
+  ],
+  "limites": [
+    "Une liste rédigée la veille du départ laisse peu de place aux questions du remplaçant.",
+    "Les habitudes d'un client se racontent mal : prévoyez un échange de vive voix.",
+    "Un dossier absent de la liste n'est pas détecté : comparez avec vos devis ouverts."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que mettre dans la liste de passation d'un client ?",
+      "reponse": "La liste de passation d'un client dit où en est le dossier, ce qui a été promis, pour quand, qui contacter et quoi faire ensuite. Ajoutez un détail utile sur la manière de travailler avec ce client. Restez bref : une ligne claire sert mieux qu'un long récit."
+    },
+    {
+      "question": "Comment transmettre les dossiers clients après un départ soudain ?",
+      "reponse": "Un départ soudain oblige à reconstituer la liste de passation des clients à partir des devis, des commandes et de l'agenda de l'entreprise. Le responsable répartit les clients et les appelle en premier quand une date approche. Ensuite, demandez à chacun de tenir ses dossiers à jour au fil de l'eau."
+    },
+    {
+      "question": "Comment présenter le remplaçant aux clients ?",
+      "reponse": "Le remplaçant se présente au client par un message ou un appel préparé avec la personne qui part, quand c'est possible. Indiquez le nouveau contact, la promesse reprise et la prochaine date. L'IA peut proposer le texte, que vous relisez puis envoyez vous-même."
+    },
+    {
+      "question": "Le retrait des accès figure-t-il dans la liste ?",
+      "reponse": "Oui, le retrait des accès figure comme une simple ligne de la liste de départ, avec une date. Le responsable décide quels accès retirer et à quel moment. Vérifiez auparavant que les fichiers utiles aux dossiers sont bien rangés dans l'espace partagé de l'entreprise."
+    },
+    {
+      "question": "La personne qui part peut-elle dicter ses dossiers ?",
+      "reponse": "Oui, la personne qui part peut dicter ses dossiers l'un après l'autre, avec ses propres mots. L'IA les range en lignes et signale les informations qui manquent. Elle relit ensuite la liste, corrige les noms et les dates, puis la remet au responsable."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Passation fictive de trois clients ; le dossier Colin, sans remplaçant, est mis en couleur.",
+    "legende": "Données fictives : un dossier attend encore son remplaçant avant le départ.",
+    "lignes": [
+      ["Aubert", "Prêt"],
+      ["Besson", "Prêt"],
+      ["Colin", "À désigner"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les dossiers clients transmis avant un départ",
+    "resume_court": "La personne qui part rédige et relit la liste de ses dossiers : promesses faites, prochaines étapes et remplaçants désignés.",
+    "ce_que_ca_change": "Le remplaçant sait ce qui a été promis et pour quand. Vous voyez les clients qui n'ont pas encore d'interlocuteur tant qu'il est possible de poser des questions.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Camille quitte l'équipe à la fin du mois. Ses clients connaissent sa voix, ses promesses sont notées sur des carnets, et personne ne sait qu'un devis est attendu le 22 mars.",
+    "moyen": "La personne qui part saisit ou dicte ses dossiers. L'IA les range en lignes comparables et repère les trous. Elle relit sa liste avant de la remettre.",
+    "etapes": [
+      "Le responsable annonce le départ à l'équipe",
+      "Le modèle de passation est préparé avec vous",
+      "La personne qui part relit sa liste",
+      "Le responsable décide du retrait des accès"
+    ],
+    "validation_humaine": "La personne qui part relit sa liste ; le responsable désigne les remplaçants et décide du retrait des accès.",
+    "formation_associee": "Votre équipe apprend à écrire et reprendre une passation."
+  },
+  "a_verifier_droit": null
+}

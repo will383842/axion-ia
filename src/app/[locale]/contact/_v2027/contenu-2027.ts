@@ -1,6 +1,6 @@
 /**
  * Contenu de « Nous écrire » v2027 (maquette 30-contact-recherche, FICHE-SEO § 1).
- * Texte public : passe la garde des valeurs interdites. Le premier échange est lu dans `offre.ts` (aucune durée).
+ * Texte public : passe la garde des valeurs interdites.
  * ⛔ Retiré par rapport à l'ancienne page et à la maquette : « hébergées dans l'Union européenne » (non prouvé : la page
  * /fr/sous-processeurs liste des prestataires avec transferts encadrés) ; horaires, anglais et « EU » du JSON-LD.
  */
@@ -15,12 +15,12 @@ export const DESCRIPTION_META =
   "Écrivez à l’équipe Axion-IA.com : une personne vous répond par e-mail. Vous préférez parler ? Un échange en visio ou par téléphone, sans engagement.";
 
 export const SURTITRE = "Nous écrire";
-export const H1 = { avant: "Contactez l’", accent: "équipe", apres: " Axion-IA.com" } as const;
+export const H1 = { avant: "Écrivez à l’", accent: "équipe", apres: " Axion-IA.com" } as const;
 export const APPUI = "Une personne vous répond.";
 
 /** « En bref » citable : 40 mots au plus (norme N10). */
 export const EN_BREF =
-  "Pour nous contacter, écrivez via ce formulaire : une personne de l’équipe Axion-IA.com lit votre message et vous répond par e-mail. Vous préférez parler ? Réservez un échange, gratuit et sans engagement, en visio ou par téléphone.";
+  "Pour nous écrire, remplissez ce formulaire : nom, e-mail, message. Une personne de l’équipe Axion-IA.com vous répond par e-mail. Vous préférez parler ? Réservez un appel : un échange, en visio ou par téléphone, gratuit et sans engagement.";
 
 export const FRISE: ReadonlyArray<{ titre: string; icone: string }> = [
   { titre: "Vous écrivez", icone: "stylo" },
@@ -51,8 +51,8 @@ export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
     r: "Une personne de l’équipe Axion-IA.com lit chaque message, jamais un robot ni un standard externalisé. Elle vous répond par e-mail, avec le contexte de votre demande, pour que vous n’ayez pas à tout répéter ensuite.",
   },
   {
-    q: "Le premier échange engage-t-il à quelque chose ?",
-    r: "Non. Un premier échange, en visio ou par téléphone, est gratuit et sans engagement. Il sert à cadrer votre besoin et à vérifier que nous pouvons vous aider ; vous restez libre de ne pas donner suite.",
+    q: "Le premier échange est-il gratuit ?",
+    r: "Oui : un échange, en visio ou par téléphone, gratuit et sans engagement. Il sert à cadrer votre besoin. La suite, c’est vous qui la décidez.",
   },
   {
     q: "Que deviennent les informations envoyées par ce formulaire ?",
@@ -64,7 +64,7 @@ export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Intervenez-vous partout en France ?",
-    r: "Oui, partout en France. La Journée IA se déroule dans vos locaux, sur une seule journée ; les formations et le coaching peuvent aussi se faire à distance. Écrivez-nous votre ville et votre besoin, nous vous répondons.",
+    r: "Oui, partout en France. La Journée IA se déroule dans vos locaux, sur une seule journée ; les formations et le coaching peuvent aussi se faire à distance. Indiquez-nous votre ville et votre besoin, nous vous répondons.",
   },
 ];
 
@@ -78,5 +78,5 @@ export const LIENS_FAQ: ReadonlyArray<{ href: string; nom: string }> = [
 
 export const FIL = [
   { nom: "Accueil", href: "/" },
-  { nom: "Nous contacter", href: CHEMIN },
+  { nom: "Nous écrire", href: CHEMIN },
 ] as const;

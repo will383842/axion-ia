@@ -1,0 +1,110 @@
+{
+  "id": "MC-13",
+  "requete_principale": "suivre les échéances entre agences",
+  "titre_question": "L'IA peut-elle suivre les échéances entre agences de courtage ?",
+  "meta_description": "Courtage : suivre les échéances entre agences avec l'IA, sur une liste commune des clients à appeler. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un cabinet de courtage à suivre les échéances entre agences en réunissant les contrats arrivant à leur terme et les devis sans réponse. Axion-IA.com met en place cette liste commune ; chaque collaborateur choisit qui appeler et mène l'échange.",
+  "definition": "Suivre les échéances entre agences, c'est réunir sur une même liste les dates des clients de chaque bureau, avec la personne chargée d'appeler et l'état.",
+  "intertitres": {
+    "gain": "Une même liste pour trois bureaux",
+    "demonstration": "Quatre clients, trois encore à appeler",
+    "situation": "Chaque agence garde sa méthode",
+    "moyen": "Des listes d'agence à la liste commune",
+    "conditions": "Ce qui manque à la liste",
+    "validation": "Qui décide de l'appel à passer ?",
+    "questions": "Vos questions sur la liste partagée"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rassemble les listes des agences, repère les clients saisis deux fois, classe les dates proches et prépare la liste d'appels de chacun.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre : listes des agences Nord, Centre et Sud.",
+      "Atelier Verne (Nord, Lina) : échéance le 30 septembre, à appeler.",
+      "Transports Alba (Centre, Hugo) : devis du 1er septembre sans réponse.",
+      "Menuiserie Roux (Sud, Inès) : échéance le 5 octobre ; Garage Pons (Nord, Lina) : devis envoyé, client appelé."
+    ],
+    "traitement": [
+      "Les dates les plus proches et les devis anciens montent en tête.",
+      "Chaque client a un seul collaborateur chargé de l'appel."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : clients à appeler au 14 septembre",
+      "colonnes": ["Client", "Agence", "Sujet", "Chargé", "État"],
+      "lignes": [
+        ["Transports Alba", "Centre", "Devis du 1er septembre", "Hugo", "À appeler"],
+        ["Atelier Verne", "Nord", "Échéance du 30 septembre", "Lina", "À appeler"],
+        ["Menuiserie Roux", "Sud", "Échéance du 5 octobre", "Inès", "À appeler"],
+        ["Garage Pons", "Nord", "Devis envoyé", "Lina", "Appelé"]
+      ]
+    },
+    "lecture": "Trois clients restent à appeler, répartis sur trois agences. Le devis de Transports Alba attend une réponse depuis treize jours : Hugo décide s'il appelle cette entreprise aujourd'hui."
+  },
+  "prerequis": [
+    "La liste des clients et de leurs échéances pour chaque agence.",
+    "Les devis envoyés notés avec leur date et leur suite.",
+    "Une personne responsable désignée pour chaque client suivi."
+  ],
+  "limites": [
+    "Une échéance saisie avec une mauvaise date fait remonter le client trop tôt ou trop tard.",
+    "Un appel passé mais non noté reste affiché à faire et fausse la lecture des agences.",
+    "La liste des échéances dit qui appeler, elle ne prépare ni ne remplace l'échange avec le client."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les agences doivent-elles changer de logiciel ?",
+      "reponse": "Les agences peuvent garder leurs logiciels si chacun permet d'extraire une liste exploitable. Cela se vérifie un par un au départ. Les colonnes sont ensuite alignées : nom du client, date, sujet et personne chargée. Une agence sans export possible saisit ses lignes à la main dans la liste commune."
+    },
+    {
+      "question": "Comment traiter un client présent dans deux agences ?",
+      "reponse": "Un client présent dans deux agences est signalé pour être vérifié, sans fusion automatique. Ouvrez les deux fiches, vérifiez qu'il s'agit bien de la même entreprise, puis désignez une seule personne chargée de l'appel. Cela évite deux appels le même jour avec des informations différentes."
+    },
+    {
+      "question": "Le collaborateur garde-t-il la main sur ses appels ?",
+      "reponse": "Oui, le collaborateur choisit qui appeler et dans quel ordre, et il mène lui-même l'échange. Aucun appel automatique n'est lancé. La liste propose les dates proches et les devis anciens en tête ; il peut reporter une ligne en notant la raison et la nouvelle date."
+    },
+    {
+      "question": "Le responsable du cabinet voit-il les retards ?",
+      "reponse": "Le responsable du cabinet voit les lignes encore à appeler, agence par agence. Il peut ainsi proposer de l'aide là où elles s'accumulent. Dites à l'équipe à quoi sert cette vue : répartir la charge et ne pas laisser un client sans nouvelle, et non classer les personnes."
+    },
+    {
+      "question": "Que devient un devis resté sans réponse ?",
+      "reponse": "Un devis sans réponse reste sur la liste avec sa date d'envoi, jusqu'à ce que le collaborateur note une suite. Il peut appeler, écrire, reporter ou clore la ligne s'il sait que le projet est abandonné. La clôture garde un motif court, utile à la prochaine discussion."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes d'une liste fictive de courtage ; le devis de Transports Alba est en couleur.",
+    "legende": "Données fictives : un devis attend depuis treize jours.",
+    "lignes": [
+      ["Alba", "À appeler"],
+      ["Verne", "À appeler"],
+      ["Pons", "Appelé"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les échéances de vos agences sur une seule liste",
+    "resume_court": "Échéances et devis sans réponse de chaque agence sont réunis, avec la personne chargée d'appeler et l'état.",
+    "ligne_des_comptes": "Chiffre d'affaires du cabinet",
+    "ce_que_ca_change": "Chaque agence voit ses clients à appeler avec la même présentation. Les dates proches et les devis en attente apparaissent en haut de la liste.",
+    "situation_depart": "Un courtier a repris deux petites agences. Dans la sienne, une collaboratrice appelle chaque client avant l'échéance. Dans les deux autres, on attend. Les devis envoyés restent sans suite et personne au cabinet ne sait qui devait rappeler ces clients.",
+    "moyen": "Les listes des agences sont réunies avec les mêmes colonnes. Chaque lundi, chacun reçoit ses clients à appeler et les dates utiles. Après l'échange qu'il a mené, il note lui-même le nouvel état dans la liste.",
+    "etapes": [
+      "Le cabinet fixe les colonnes communes",
+      "La liste partagée est mise en place",
+      "Chaque collaborateur choisit les clients à appeler",
+      "Il mène l'échange puis note l'état"
+    ],
+    "validation_humaine": "Chaque collaborateur choisit qui appeler et mène lui-même l'échange.",
+    "formation_associee": "L'équipe apprend à noter un appel et à lire la liste du lundi."
+  },
+  "a_verifier_droit": null
+}

@@ -17,14 +17,19 @@ import { redis } from "@/lib/redis";
 import { ProviderError, type GenerationRequest, type GenerationResponse } from "./IProvider";
 import { anthropicProvider, computeCost } from "./anthropic";
 import { alerterBlogClaude } from "./anthropic-credit-alert";
-import { BLOG_TYPES, typeClaudeAutorise } from "./types-claude";
+import { alerterSeuilPlafond, evaluerAlertesPlafond } from "./blog-claude-alertes-plafond";
+import { BLOG_TYPES, TYPES_VERIFICATION_WEB, typeClaudeAutorise } from "./types-claude";
+import { PLAFOND_APPEL_USD } from "./blog-claude-plafonds";
 import {
   BORNE_DURE_JOUR_USD,
   BORNE_DURE_MOIS_USD,
   BlogClaudeRefusError,
+  auCentimeSuperieur,
   jourParis,
   reserverCout,
   type Reservation,
+  ROLE_VERIFICATION_WEB,
+  type OptionVerificationWeb,
 } from "./blog-claude-ledger";
 
 export { BLOG_TYPES, BlogClaudeRefusError };
@@ -181,6 +186,8 @@ async function compterRelecture(max: number, maintenant: Date): Promise<string> 
 export interface AccordBlogClaude {
   readonly model: string;
   readonly reservation: Reservation;
+  /** Coût maximal réservé (au centime supérieur) : journalisé à côté du coût réel. */
+  readonly coutReserveUsd?: number;
 }
 
 /**
@@ -196,7 +203,14 @@ export async function assertPlafondsClaude(
   fraisFixesUsd = 0,
   /** Rôle inscrit dans `CostLedger.role` (chaîne éditoriale : « strateg », « redacteur »…). */
   roleLedger?: string,
+  /** Plafond de CET appel. Seule la vérification des faits en deux phases le relève. */
+  plafondAppelUsd: number = PLAFOND_APPEL_USD,
+  /** AUD-L5b-2 — vérification web élargie : admet ses types et borne la dépense par contenu. */
+  verificationWeb?: OptionVerificationWeb,
 ): Promise<AccordBlogClaude> {
+  if (!nombrePositif(plafondAppelUsd)) {
+    throw refuser("Borne par appel invalide", "config_invalide");
+  }
   if (!(
     typeof fraisFixesUsd === "number" &&
     Number.isFinite(fraisFixesUsd) &&
@@ -220,7 +234,10 @@ export async function assertPlafondsClaude(
   if (req.role !== "text") {
     throw refuser("Seul le rôle texte est admis sur ce chemin", "config_invalide");
   }
-  if (!typeClaudeAutorise(req.contentType)) {
+  if (
+    !typeClaudeAutorise(req.contentType) &&
+    !(verificationWeb && TYPES_VERIFICATION_WEB.has(req.contentType))
+  ) {
     throw refuser(
       `Type de contenu « ${req.contentType} » non autorisé via Claude (CONTENT_GEN_CLAUDE_TYPES)`,
       "config_invalide",
@@ -245,6 +262,14 @@ export async function assertPlafondsClaude(
     fraisFixesUsd;
 
   try {
+    if (!(coutMaxUsd <= plafondAppelUsd)) {
+      // Le préfixe `plafond_appel` classe l'échec en définitif (reprise du plan, relance des jobs) :
+      // le même appel serait refusé à l'identique.
+      throw refuser(
+        `plafond_appel : ${coutMaxUsd.toFixed(2)} $ au maximum pour un seul appel (limite ${plafondAppelUsd} $), appel refusé avant dépense`,
+        "plafond_appel",
+      );
+    }
     const reservation = await reserverCout({
       jobId: req.jobId,
       model,
@@ -256,23 +281,28 @@ export async function assertPlafondsClaude(
       reserveQualiopiUsd: plafonds.reserveQualiopiUsd,
       maintenant,
       ...(roleLedger !== undefined ? { role: roleLedger } : {}),
+      ...(verificationWeb ? { verificationWeb, role: ROLE_VERIFICATION_WEB } : {}),
     });
-    if (
-      reservation.cumulJourUsd >= 0.8 * plafonds.jourUsd ||
-      reservation.cumulMoisBlogUsd >= 0.8 * plafonds.moisBlogUsd
-    ) {
-      void alerterBlogClaude(
-        "seuil_80",
-        `Jour : ${reservation.cumulJourUsd.toFixed(2)} $ / ${plafonds.jourUsd} $ · ` +
-          `mois : ${reservation.cumulMoisBlogUsd.toFixed(2)} $ / ${plafonds.moisBlogUsd} $.`,
-      );
-    }
-    return { model, reservation };
+    void evaluerAlertesPlafond({
+      cumulJourUsd: reservation.cumulJourUsd,
+      plafondJourUsd: plafonds.jourUsd,
+      cumulMoisUsd: reservation.cumulMoisBlogUsd,
+      plafondMoisUsd: plafonds.moisBlogUsd,
+      maintenant,
+    });
+    return { model, reservation, coutReserveUsd: auCentimeSuperieur(coutMaxUsd) };
   } catch (err) {
     if (cleJuge) await redis.decr(cleJuge).catch(() => undefined);
     if (err instanceof BlogClaudeRefusError) {
-      if (err.code === "plafond_jour") await alerterBlogClaude("plafond_jour");
-      if (err.code === "plafond_mois") await alerterBlogClaude("plafond_mois");
+      if ((err.code === "plafond_jour" || err.code === "plafond_mois") && err.chiffres) {
+        await alerterSeuilPlafond({
+          periode: err.code === "plafond_jour" ? "jour" : "mois",
+          seuil: 100,
+          depenseUsd: err.chiffres.cumulUsd,
+          plafondUsd: err.chiffres.plafondUsd,
+          maintenant,
+        });
+      }
     }
     throw err;
   }

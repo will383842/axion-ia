@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
   pitchFr:
-    "Oullins-Pierre-Bénite (69, Rhône), commune nouvelle au sud immédiat de Lyon, conjugue tissu urbain dense, façade sur la vallée de la chimie (Rhône amont) et desserte par le terminus de la ligne B du métro. Son économie mêle TPE de services et de santé, commerces, artisans, et PME sous-traitantes de la chimie, de la logistique et de la santé. Axion-IA.com accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Oullins-Pierre-Bénite (69, Rhône), commune nouvelle au sud immédiat de Lyon, conjugue tissu urbain dense, façade sur la vallée de la chimie (Rhône amont) et desserte par le terminus de la ligne B du métro. Son économie mêle TPE de services et de santé, commerces, artisans, et PME sous-traitantes de la chimie, de la logistique et de la santé. Axion-IA.com accompagne en priorité ces TPE puis les PME.",
   pitchEn:
-    "Oullins-Pierre-Bénite (69, Rhône), commune nouvelle au sud immédiat de Lyon, conjugue tissu urbain dense, façade sur la vallée de la chimie (Rhône amont) et desserte par le terminus de la ligne B du métro. Son économie mêle TPE de services et de santé, commerces, artisans, et PME sous-traitantes de la chimie, de la logistique et de la santé. Axion-IA.com accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Oullins-Pierre-Bénite (69, Rhône), commune nouvelle au sud immédiat de Lyon, conjugue tissu urbain dense, façade sur la vallée de la chimie (Rhône amont) et desserte par le terminus de la ligne B du métro. Son économie mêle TPE de services et de santé, commerces, artisans, et PME sous-traitantes de la chimie, de la logistique et de la santé. Axion-IA.com accompagne en priorité ces TPE puis les PME.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oullins-Pierre-Bénite (69) et dans le sud de la métropole de Lyon. Nous accompagnons en priorité les TPE — services, santé, commerces, artisans — puis les PME sous-traitantes de la vallée de la chimie, de la santé et de la logistique, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, support, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oullins-Pierre-Bénite (69) et dans le sud de la métropole de Lyon. Nous accompagnons en priorité les TPE — services, santé, commerces, artisans — puis les PME sous-traitantes de la vallée de la chimie, de la santé et de la logistique. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, support, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oullins-Pierre-Bénite (69) et dans le sud de la métropole de Lyon. Nous accompagnons en priorité les TPE — services, santé, commerces, artisans — puis les PME sous-traitantes de la vallée de la chimie, de la santé et de la logistique, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, support, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oullins-Pierre-Bénite (69) et dans le sud de la métropole de Lyon. Nous accompagnons en priorité les TPE — services, santé, commerces, artisans — puis les PME sous-traitantes de la vallée de la chimie, de la santé et de la logistique. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, support, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
   seoHook: "sud Lyon, chimie & santé",
   ecosystemFr:
     "Oullins-Pierre-Bénite forme la porte sud de la métropole de Lyon, sur la rive droite du Rhône à l'entrée de la vallée de la chimie. Économie urbaine et industrielle : PME sous-traitantes de la chimie et de la pharma, logistique fluviale et routière, santé (proximité du pôle hospitalier sud), TPE de services et de proximité, commerces et artisans. Le terminus de la ligne B du métro arrime la commune à Lyon Part-Dieu.",
@@ -234,7 +234,7 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous en priorité ici ?",
-      a: "Nous accompagnons d'abord les TPE de services, de santé, de commerce et d'artisanat, puis les PME sous-traitantes de la vallée de la chimie, de la santé et de la logistique. Les grandes entreprises et ETI restent un complément.",
+      a: "Nous accompagnons d'abord les TPE de services, de santé, de commerce et d'artisanat, puis les PME sous-traitantes de la vallée de la chimie, de la santé et de la logistique.",
     },
     {
       q: "L'IA peut-elle aider une PME de la vallée de la chimie ?",

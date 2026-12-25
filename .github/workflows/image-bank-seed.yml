@@ -1,28 +1,41 @@
 name: Image Bank · Seed + Enrich (SEO/AEO/GEO)
 
-# Pipeline image-bank post-deploy :
-#   1. Disk prune Hetzner (containers/images stoppés — safe)
-#   2. Seed DB 133 ImageAssets via tsx (TypeScript)
-#   3. Enrichissement via enrich-images.cjs (Node.js pur, fetch natif, 0 npm install)
+# Par défaut : ESSAI À BLANC de la portée « nouvelles-seulement ». Rien n'est écrit.
 #
-# Déclenchements :
-#   - Automatique : après chaque **job `deploy`** réussi de deploy-coolify.yml
-#     (et NON après le workflow entier — cf. le job `porte` : un gate
-#     Lighthouse rouge ou une compilation annulée éteignaient tout le seed)
-#   - Manuel : GitHub Actions → Run workflow
+# Portées (`portee`) — « Dry run » vaut pour TOUTES : tout est lu, rien n'est écrit en base.
+#   nouvelles-seulement  défaut, la plus sûre : crée les fiches des lots absentes de la base
+#   toutes               + crée les anciennes images absentes, nettoie le disque et lance
+#                        l'enrichissement (appels API PAYANTS, sauf skip_enrich)
+#   maj-textes-lots      met à jour les SEULS textes des fiches déjà en base : les 5 lots
+#                        (76 fiches) et les 189 anciennes fiches, dont 14 du fondateur
+#   corriger-dimensions  aligne dimensions, taille, empreinte (fileHash) et vignette des images
+#                        de public/images sur leurs fichiers ; ne touche aucun texte
 #
-# Idempotent : seed upsert par slug, enrich skip images avec metaTitle existant.
-# Aucune option ne permet de réécrire en masse les fiches déjà enrichies.
+# Le semis est en création seule : une image déjà en base n'est jamais réécrite, donc un
+# 2e passage n'écrit rien. Les deux portées qui modifient des lignes publient d'abord les
+# valeurs d'avant en artefact.
+#
+# Retour arrière de « maj-textes-lots » : portée maj-textes-lots + `retablir_run` = numéro du run
+# qui a écrit (il porte l'artefact « sauvegarde-maj-textes-lots », gardé 90 jours). À blanc par
+# défaut, comme le reste ; dry_run=false pour écrire. Un texte retouché depuis n'est pas touché.
+#   gh workflow run image-bank-seed.yml -f portee=maj-textes-lots -f retablir_run=<numéro>
+#   … puis, une fois l'essai lu : la même commande avec -f dry_run=false
+# Il remet les textes, pas les anciennes dates (`updatedAt`).
+#
+# Déclenchement : à la main seulement (GitHub Actions → Run workflow).
+# L'import automatique des nouvelles images vit dans image-bank-import-auto.yml, lancé par
+# deploy-coolify.yml. Ne pas remettre de `workflow_run` ici : l'ancien n'est jamais parti (le
+# `+` du nom surveillé est un caractère spécial du filtre) et ce semis n'a ni plafond ni alerte.
 
 on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Dry run (affiche plan, pas d'écriture DB)"
+        description: "Dry run : essai à blanc, pour toutes les portées. Affiche ce qui changerait, n'écrit rien. Mettre false pour écrire."
         required: false
-        default: "false"
+        default: "true"
         type: choice
-        options: ["false", "true"]
+        options: ["true", "false"]
       skip_enrich:
         description: "Skip enrichissement (seed seul)"
         required: false
@@ -30,16 +43,16 @@ on:
         type: choice
         options: ["false", "true"]
       portee:
-        description: "Portée : toutes (133 + lot) | nouvelles-seulement (les 8 nouvelles, création seule, sans enrichissement ni nettoyage disque)"
+        description: "Portée : nouvelles-seulement (crée les fiches des lots absentes) | toutes (+ anciennes images absentes, nettoyage disque, enrichissement payant) | maj-textes-lots (textes seuls des 76 fiches des 5 lots et des 189 anciennes fiches, dont 14 du fondateur) | corriger-dimensions (dimensions, empreinte et vignette d'après les fichiers)"
         required: false
-        default: "toutes"
+        default: "nouvelles-seulement"
         type: choice
-        options: ["toutes", "nouvelles-seulement"]
-
-  workflow_run:
-    workflows: ["Build & Deploy · GHCR + Coolify (axion-ia.com)"]
-    types: [completed]
-    branches: [main]
+        options: ["nouvelles-seulement", "toutes", "maj-textes-lots", "corriger-dimensions"]
+      retablir_run:
+        description: "Retour arrière des textes : numéro du run maj-textes-lots qui a écrit (avec la portée maj-textes-lots ; à blanc sauf dry_run=false). Vide = pas de retour arrière."
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -47,6 +60,12 @@ permissions:
   # amont via l'API. Sans cette permission, `gh api …/jobs` renvoie 403 et la
   # porte resterait fermée — c'est-à-dire le défaut qu'elle répare.
   actions: read
+
+# Même groupe que image-bank-import-auto.yml : jamais deux semis à la fois, aucun perdu.
+concurrency:
+  group: image-bank-ecriture
+  cancel-in-progress: false
+  queue: max
 
 jobs:
   # ── Porte de déclenchement — GEO-089 (audit GEO/AEO 2026-08-14, lot 18) ──────
@@ -121,6 +140,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      # ── Retour arrière : tout contrôler avant de toucher au serveur ───────────
+      # Les saisies passent par `env`, jamais dans le texte du script. Le run source doit être
+      # un run manuel de CE workflow, sur main, lancé par le propriétaire du dépôt.
+
+      - name: Retour arrière · contrôler la demande et prendre la sauvegarde
+        if: inputs.retablir_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PORTEE: ${{ inputs.portee }}
+          RUN: ${{ inputs.retablir_run }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[1-9][0-9]{0,18}$ ]] || { echo "::error::retablir_run doit être un numéro de run."; exit 1; }
+          [ "$PORTEE" = "maj-textes-lots" ] || { echo "::error::Le retour arrière exige la portée maj-textes-lots."; exit 1; }
+          node scripts/image-bank/reecriture/origine.mjs --run "$RUN" --workflow image-bank-seed.yml
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n sauvegarde-maj-textes-lots -D retour-arriere
+          node -e 'process.exit(JSON.parse(fs.readFileSync(process.argv[1], "utf8")).fiches?.length > 0 ? 0 : 1)' \
+            retour-arriere/sauvegarde-maj-textes-lots.json \
+            || { echo "::error::Sauvegarde vide ou illisible : ce run n'a rien écrit. Donner le numéro du run qui a écrit les textes."; exit 1; }
+
       # ── SSH ──────────────────────────────────────────────────────────────────
 
       - name: Setup SSH
@@ -147,7 +186,7 @@ jobs:
       # ── Disk cleanup ─────────────────────────────────────────────────────────
 
       - name: Libérer espace disque Hetzner
-        if: inputs.portee != 'nouvelles-seulement'
+        if: inputs.portee == 'toutes' && inputs.dry_run != 'true'
         run: |
           ssh -o BatchMode=yes root@178.105.55.15 bash <<'ENDSSH'
             echo "=== Disk avant ===" && df -h / | tail -1
@@ -192,23 +231,11 @@ jobs:
             .catch(()=>process.exit(0));}
             catch(e){console.log('pre-check skip:',e.message.slice(0,60));process.exit(0);}\"" 2>&1 || true
 
-      # ── [DRY RUN] ─────────────────────────────────────────────────────────────
-
-      - name: "[DRY RUN] Afficher le plan"
-        if: inputs.dry_run == 'true'
-        env:
-          CONTAINER: ${{ steps.container.outputs.name }}
-        run: |
-          echo "::notice::DRY_RUN — 133 images à seeder + enrichissement FR"
-          ssh -o BatchMode=yes root@178.105.55.15 \
-            "docker exec '$CONTAINER' ls /app/prisma/seeds/image-bank/ 2>/dev/null" 2>&1 || true
-
       # ── Wait for DB ready ─────────────────────────────────────────────────────
       # Après un deploy, Postgres peut être en recovery pendant ~30-90s.
       # On poll jusqu'à ce que la DB réponde avant de seeder.
 
       - name: Attendre que la DB soit prête
-        if: inputs.dry_run != 'true'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
@@ -234,7 +261,6 @@ jobs:
       # Zéro npm install, zéro tsx. Fiable sur disque plein.
 
       - name: Copier seed-images.cjs → container
-        if: inputs.dry_run != 'true'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
@@ -251,20 +277,167 @@ jobs:
             root@178.105.55.15:/tmp/fiches-williams-8.json
           ssh -o BatchMode=yes root@178.105.55.15 \
             "docker cp /tmp/fiches-williams-8.json '$CONTAINER':/tmp/fiches-williams-8.json"
-          echo "✓ seed-images.cjs + fiches-williams-8.json copiés"
+          # Lots supplémentaires : même principe que williams (scp puis docker cp),
+          # sous les noms que lit seed-images.cjs (LOTS_SUPPLEMENTAIRES), à côté du script.
+          # Un lot absent du dépôt est ignoré par le script.
+          NB_LOTS=0
+          for LOT in banque-2026-12:fiches-banque-2026-12 banque-transfo-2026-12:fiches-transfo-2026-12 banque-archi-2026-12:fiches-archi-2026-12 banque-services-2026-12:fiches-services-2026-12 banque-cas-logos-2026-12:fiches-cas-logos-2026-12; do
+            DOSSIER="${LOT%%:*}"
+            NOM="${LOT##*:}"
+            if [ -f "docs/image-bank/$DOSSIER/fiches.json" ]; then
+              scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+                "docs/image-bank/$DOSSIER/fiches.json" \
+                "root@178.105.55.15:/tmp/$NOM.json"
+              ssh -o BatchMode=yes root@178.105.55.15 \
+                "docker cp /tmp/$NOM.json '$CONTAINER':/tmp/$NOM.json"
+              echo "✓ $NOM.json copié"
+              NB_LOTS=$((NB_LOTS + 1))
+            fi
+          done
+          echo "✓ seed-images.cjs + fiches-williams-8.json + $NB_LOTS lot(s) de fiches copiés"
+          # Portée « maj-textes-lots » : la liste des images CACHÉES (src/ n'est pas dans l'image),
+          # lue par le script à côté de lui. Absente = le script refuse tout.
+          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+            src/content/galerie/images-masquees.ts \
+            root@178.105.55.15:/tmp/images-masquees.ts
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker cp /tmp/images-masquees.ts '$CONTAINER':/tmp/images-masquees.ts"
+          echo "✓ images-masquees.ts copié"
+          # Même portée : les empreintes des anciens textes du dépôt. Un texte en base qui n'y
+          # est pas a été retouché à la main : sa fiche est sautée. Absente = refus.
+          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+            docs/image-bank/anciens-textes.json \
+            root@178.105.55.15:/tmp/anciens-textes.json
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker cp /tmp/anciens-textes.json '$CONTAINER':/tmp/anciens-textes.json"
+          echo "✓ anciens-textes.json copié"
 
-      - name: Exécuter seed (133 ImageAssets, ou les 8 nouvelles seules)
-        if: inputs.dry_run != 'true'
+      # « maj-textes-lots » en écriture réelle : les valeurs d'AVANT sont écrites dans un
+      # fichier JSON, sorti du conteneur et publié en artefact AVANT toute écriture en base.
+      # Si cette étape échoue, l'étape d'écriture ne part pas.
+      # Rien à changer = rien à publier : un run relancé après une coupure alors que l'écriture
+      # était passée publierait sinon une sauvegarde VIDE du même nom, et `gh run download`
+      # n'en prend qu'une : la bonne serait masquée.
+      - name: Sauvegarde des valeurs d'avant (maj-textes-lots)
+        id: sauvegarde_textes
+        if: inputs.portee == 'maj-textes-lots' && inputs.dry_run != 'true' && inputs.retablir_run == ''
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
-          PORTEE: ${{ inputs.portee || 'toutes' }}
         run: |
           set -euo pipefail
-          echo "── Seed 133 ImageAssets (upsert idempotent, node pur) ──"
           ssh -o BatchMode=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' sh -c \
-            'node /tmp/seed-images.cjs --portee=$PORTEE 2>&1'" 2>&1
-          echo "── Seed terminé ──"
+            'node /tmp/seed-images.cjs --portee=maj-textes-lots --sauvegarde-seule 2>&1'" 2>&1
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker cp '$CONTAINER':/tmp/sauvegarde-maj-textes-lots.json /tmp/sauvegarde-maj-textes-lots.json"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+            root@178.105.55.15:/tmp/sauvegarde-maj-textes-lots.json \
+            sauvegarde-maj-textes-lots.json
+          FICHES=$(node -p 'JSON.parse(fs.readFileSync("sauvegarde-maj-textes-lots.json", "utf8")).fiches.length')
+          echo "fiches=$FICHES" >> "$GITHUB_OUTPUT"
+          echo "✓ valeurs d'avant de $FICHES fiche(s) sauvegardées"
+
+      - name: Publier la sauvegarde (artefact)
+        if: inputs.portee == 'maj-textes-lots' && inputs.dry_run != 'true' && inputs.retablir_run == '' && steps.sauvegarde_textes.outputs.fiches != '0'
+        uses: actions/upload-artifact@v7
+        with:
+          name: sauvegarde-maj-textes-lots
+          path: sauvegarde-maj-textes-lots.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Exécuter le semis (ou son essai à blanc)
+        if: inputs.portee != 'corriger-dimensions' && inputs.retablir_run == ''
+        env:
+          CONTAINER: ${{ steps.container.outputs.name }}
+          # Déclenchement automatique (aucune saisie) : la portée la plus sûre.
+          PORTEE: ${{ inputs.portee || 'nouvelles-seulement' }}
+          # « Dry run » : le script lit, compte et n'écrit rien (--a-blanc), quelle que soit la portée.
+          A_BLANC: ${{ inputs.dry_run == 'true' && '--a-blanc' || '' }}
+        run: |
+          set -euo pipefail
+          echo "── Semis, portée $PORTEE $A_BLANC ──"
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker exec '$CONTAINER' sh -c \
+            'node /tmp/seed-images.cjs --portee=$PORTEE $A_BLANC 2>&1'" 2>&1 \
+            | tee "$RUNNER_TEMP/journal-semis.txt"
+          echo "── Semis terminé ──"
+
+      - name: Retour arrière · rétablir les textes (ou son essai à blanc)
+        if: inputs.retablir_run != ''
+        env:
+          CONTAINER: ${{ steps.container.outputs.name }}
+          # Seul « false » écrit : toute autre valeur reste un essai à blanc.
+          A_BLANC: ${{ inputs.dry_run != 'false' && '--a-blanc' || '' }}
+          FICHIER: retablir-textes-${{ github.run_id }}-${{ github.run_attempt }}.json
+        run: |
+          set -euo pipefail
+          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+            retour-arriere/sauvegarde-maj-textes-lots.json \
+            "root@178.105.55.15:/tmp/$FICHIER"
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker cp /tmp/$FICHIER '$CONTAINER':/tmp/$FICHIER && rm -f /tmp/$FICHIER"
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker exec '$CONTAINER' node /tmp/seed-images.cjs --portee=maj-textes-lots --retablir=/tmp/$FICHIER $A_BLANC" 2>&1 \
+            | tee "$RUNNER_TEMP/journal-semis.txt"
+
+      # Une fiche sautée (retouchée, cachée, absente) se voit sans lire le journal, et ne fait
+      # pas échouer le run.
+      - name: Fiches sautées · avertissements et résumé
+        if: always() && inputs.portee == 'maj-textes-lots'
+        continue-on-error: true
+        run: node scripts/image-bank/resumer-sautees.mjs "$RUNNER_TEMP/journal-semis.txt"
+
+      # ── Portée « corriger-dimensions » ────────────────────────────────────────
+      # Essai (toujours), puis valeurs d'avant publiées en artefact, puis écriture. Si la
+      # sauvegarde échoue, l'écriture ne part pas. Retour arrière : --retablir <artefact>.
+
+      - name: Corriger les dimensions · essai à blanc
+        if: inputs.portee == 'corriger-dimensions'
+        env:
+          CONTAINER: ${{ steps.container.outputs.name }}
+        run: |
+          set -euo pipefail
+          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+            scripts/image-bank/corriger-dimensions.cjs \
+            root@178.105.55.15:/tmp/corriger-dimensions.cjs
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker cp /tmp/corriger-dimensions.cjs '$CONTAINER':/tmp/corriger-dimensions.cjs"
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker exec '$CONTAINER' node /tmp/corriger-dimensions.cjs" 2>&1
+
+      - name: Corriger les dimensions · sauvegarde des valeurs d'avant
+        if: inputs.portee == 'corriger-dimensions' && inputs.dry_run != 'true'
+        env:
+          CONTAINER: ${{ steps.container.outputs.name }}
+          AVANT: avant-dimensions-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker exec '$CONTAINER' node /tmp/corriger-dimensions.cjs --sauvegarder-seulement /tmp/$AVANT.json" 2>&1
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker cp '$CONTAINER':/tmp/$AVANT.json /tmp/$AVANT.json"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+            "root@178.105.55.15:/tmp/$AVANT.json" sauvegarde-corriger-dimensions.json
+
+      - name: Corriger les dimensions · publier la sauvegarde (artefact)
+        if: inputs.portee == 'corriger-dimensions' && inputs.dry_run != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: sauvegarde-corriger-dimensions
+          path: sauvegarde-corriger-dimensions.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Corriger les dimensions · écriture
+        if: inputs.portee == 'corriger-dimensions' && inputs.dry_run != 'true'
+        env:
+          CONTAINER: ${{ steps.container.outputs.name }}
+          AVANT: avant-dimensions-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker exec '$CONTAINER' node /tmp/corriger-dimensions.cjs --appliquer --sauvegarde /tmp/$AVANT-ecriture.json" 2>&1
 
       # ── Step 2 : Enrich (node CJS pur — pas de tsx) ───────────────────────────
       # enrich-images.cjs = CommonJS pur :
@@ -273,7 +446,7 @@ jobs:
       # Zéro npm install → disque pas touché → fiable à chaque run.
 
       - name: Copier enrich-images.cjs → container
-        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee != 'nouvelles-seulement'
+        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee == 'toutes'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
@@ -291,7 +464,7 @@ jobs:
           echo "✓ enrich-images.cjs et ses règles copiés dans /tmp du container"
 
       - name: Enrichissement SEO/AEO/GEO via Claude Vision (FR)
-        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee != 'nouvelles-seulement'
+        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee == 'toutes'
         timeout-minutes: 45
         env:
           CONTAINER: ${{ steps.container.outputs.name }}

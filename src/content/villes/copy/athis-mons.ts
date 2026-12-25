@@ -10,9 +10,9 @@ import type { VilleCopy } from "./types";
 
 export const ATHIS_MONS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME d'Athis-Mons (36 613 habitants, Essonne) dans l'adoption concrète de l'IA. Située à 12 km au sud de Paris, la commune accueille 13,6 % de l'emprise de l'aéroport Paris-Orly sur son territoire et regroupe commerces de proximité, logistique aéroportuaire et services. Nous intervenons sur site, en code custom, pour automatiser devis, relances, suivi client et reporting. Notre approche s'adapte aussi aux ETI implantées dans le territoire Grand-Orly Seine Bièvre.",
+    "Axion-IA.com accompagne les TPE et PME d'Athis-Mons (36 613 habitants, Essonne) dans l'adoption concrète de l'IA. Située à 12 km au sud de Paris, la commune accueille 13,6 % de l'emprise de l'aéroport Paris-Orly sur son territoire et regroupe commerces de proximité, logistique aéroportuaire et services. Nous intervenons sur site, en code custom, pour automatiser devis, relances, suivi client et reporting.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME d'Athis-Mons (36 613 habitants, Essonne) dans l'adoption concrète de l'IA. Située à 12 km au sud de Paris, la commune accueille 13,6 % de l'emprise de l'aéroport Paris-Orly sur son territoire et regroupe commerces de proximité, logistique aéroportuaire et services. Nous intervenons sur site, en code custom, pour automatiser devis, relances, suivi client et reporting. Notre approche s'adapte aussi aux ETI implantées dans le territoire Grand-Orly Seine Bièvre.",
+    "Axion-IA.com accompagne les TPE et PME d'Athis-Mons (36 613 habitants, Essonne) dans l'adoption concrète de l'IA. Située à 12 km au sud de Paris, la commune accueille 13,6 % de l'emprise de l'aéroport Paris-Orly sur son territoire et regroupe commerces de proximité, logistique aéroportuaire et services. Nous intervenons sur site, en code custom, pour automatiser devis, relances, suivi client et reporting.",
   directAnswerFr:
     "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Athis-Mons (Essonne, métropole du Grand Paris) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (saisie commandes, suivi logistique aéroportuaire Orly, planning équipes terrain) avant toute Formation 4 h à partir de {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
   directAnswerEn:
@@ -36,8 +36,8 @@ export const ATHIS_MONS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4 h à Athis-Mons dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, logistique Orly ou services, livré sous 5 jours ouvrés.",
-      en: "Audit sur place 4 h à Athis-Mons dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, logistique Orly ou services, livré sous 5 jours ouvrés.",
+      fr: "Audit sur place 4 h à Athis-Mons dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, logistique Orly ou services.",
+      en: "Audit sur place 4 h à Athis-Mons dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, logistique Orly ou services.",
     },
     interventions: {
       fr: "Formation 4 h dès {{price:intervention-4h|flat}} à Athis-Mons pour automatiser devis, relances clients et suivi terrain — code custom, pas de no-code.",
@@ -236,7 +236,7 @@ export const ATHIS_MONS_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient à Athis-Mons ?",
-      a: `Pour les TPE, PME et ETI d'Athis-Mons, nous planifions l'Audit sur place sous 5 jours ouvrés après validation. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
+      a: `Pour les TPE et PME d'Athis-Mons, nous planifions l'Audit sur place sous 5 jours ouvrés après validation. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
     },
     {
       q: "Intervenez-vous aussi à Juvisy-sur-Orge, Paray-Vieille-Poste et Ablon-sur-Seine ?",

@@ -66,6 +66,14 @@ export const LIMITE_CONNEXION_COMPTE: RateLimitConfig = {
 };
 
 /** `auth:login:ip:<ip>` — le prefixe est lu par la garde des prefixes sensibles. */
+/** Confirmation d'activation de la 2FA : 10 essais / 15 min et par compte. */
+export const LIMITE_CONFIRMATION_2FA: RateLimitConfig = {
+  limit: 10,
+  windowSec: 900,
+  surPanne: "refuser",
+};
+export const cleConfirmation2FA = (adminUserId: string): string => `auth:2fa-setup:${adminUserId}`;
+
 export const cleConnexionIp = (ip: string): string => `auth:login:ip:${ip}`;
 
 /** `auth:login:email:<email>` */

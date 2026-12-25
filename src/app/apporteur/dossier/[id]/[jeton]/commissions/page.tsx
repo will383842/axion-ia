@@ -103,7 +103,12 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
               {t.titre}
             </h2>
             <p className="text-fg-soft mt-1 text-[14px]">{t.regle}</p>
-            <div className="border-border bg-paper mt-3 overflow-x-auto rounded-2xl border">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-labelledby={`grille-${t.cle.replace(/\s/g, "-")}`}
+              className="border-border bg-paper focus-visible:outline-terracotta mt-3 overflow-x-auto rounded-2xl border focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            >
               <table className="w-full text-left text-[14px]">
                 <thead className="bg-sand text-fg">
                   <tr>

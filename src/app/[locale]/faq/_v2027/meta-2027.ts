@@ -7,8 +7,9 @@ import type { Metadata } from "next";
 
 import { buildProductMetadata, truncateMetaDescription } from "@/lib/seo";
 
-import { AI_ACT, CHEMIN_FAQ, HUB, SLUG_AI_ACT } from "./contenu-2027";
+import { AI_ACT, CHEMIN_FAQ, HUB, SLUG_AI_ACT, THEMATIQUES } from "./contenu-2027";
 import { enBref, themeParSlug, type QuestionFaq2027 } from "./donnees-2027";
+import { METAS_FICHES_FAQ_2027 } from "./metas-fiches-2027";
 
 const FLUX = "https://axion-ia.com/fr/faq/feed.xml";
 
@@ -33,16 +34,21 @@ export async function metaThematique(slug: string): Promise<Metadata> {
   });
 }
 
-/** Description d'une fiche : `metaDescription` du corpus, sinon le début de la réponse. */
+/** Description d'une fiche : texte propre (`metas-fiches-2027`), sinon celui du corpus, sinon le début de la réponse. */
 export function descriptionFiche(q: QuestionFaq2027): string {
-  return truncateMetaDescription(q.metaDescription ?? enBref(q.reponse));
+  return truncateMetaDescription(
+    METAS_FICHES_FAQ_2027[q.id]?.description ?? q.metaDescription ?? enBref(q.reponse),
+  );
 }
 
 export async function metaFiche(q: QuestionFaq2027): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale: "fr",
     path: `${CHEMIN_FAQ}/${q.id}`,
-    title: (q.metaTitre ?? q.q).replace(/\s·\sAxion-IA\.com$/, ""),
+    title: (METAS_FICHES_FAQ_2027[q.id]?.titre ?? q.metaTitre ?? q.q).replace(
+      /\s·\sAxion-IA\.com$/,
+      "",
+    ),
     description: descriptionFiche(q),
     rssFeed: "/fr/faq/feed.xml",
   });
@@ -57,5 +63,14 @@ export async function metaAiAct(): Promise<Metadata> {
     description: AI_ACT.descriptionMeta,
     ogImageAlt: AI_ACT.ogAlt,
     rssFeed: "/fr/faq/feed.xml",
+  });
+}
+
+export async function metaThematiques(): Promise<Metadata> {
+  return buildProductMetadata({
+    locale: "fr",
+    path: `${CHEMIN_FAQ}/par-thematique`,
+    title: THEMATIQUES.titreMeta,
+    description: THEMATIQUES.descriptionMeta,
   });
 }

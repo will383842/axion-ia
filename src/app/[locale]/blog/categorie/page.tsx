@@ -20,6 +20,7 @@ import { CATEGORY_DESCRIPTIONS } from "@/server/content-gen/lib/category-descrip
 import { getBlogHubFaq } from "@/server/content-gen/lib/category-hub-content";
 import { buildCategoryHubJsonLd } from "@/server/content-gen/blog/category-jsonld";
 import { buildProductMetadata } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 // Hub des catégories de blog (2026-06-24). Liste STABLE des 5 catégories
 // content-gen (depuis BLOG_CATEGORY_SLUGS, pas dérivée de la DB) → toujours
@@ -33,6 +34,14 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("blog-rubrique", locale)) {
+    const { metaCategories2027 } = await import("./_v2027/meta-2027");
+    const auBuildStub = process.env.DATABASE_URL?.includes("stub.invalid") ?? false;
+    const total = auBuildStub
+      ? 1
+      : Object.values(await getBlogCategoryCounts()).reduce((acc, n) => acc + n, 0);
+    return avecApercu("blog-rubrique", await metaCategories2027(total === 0));
+  }
   const isFr = locale === "fr";
   const base = await buildProductMetadata({
     locale,
@@ -61,6 +70,10 @@ export default async function BlogCategoriesHub({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("blog-rubrique", locale)) {
+    const { CorpsCategories2027 } = await import("./_v2027/Corps");
+    return <CorpsCategories2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

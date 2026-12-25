@@ -5,6 +5,10 @@
 import { useState, useTransition } from "react";
 import type { updatePlafondsBlogClaude } from "@/server/actions/content-gen/providers";
 import type { ResultatAction } from "@/server/actions/content-gen/_roles";
+import {
+  BORNE_JOUR_USD,
+  BORNE_MOIS_USD,
+} from "@/server/content-gen/providers/blog-claude-plafonds";
 import { AdminFormError } from "@/components/admin/ui/AdminFormError";
 
 interface ProviderRow {
@@ -262,7 +266,7 @@ export function ProviderFormClient({
                 name="jour"
                 type="number"
                 min="0.01"
-                max="20"
+                max={BORNE_JOUR_USD}
                 step="0.01"
                 defaultValue={row.blogClaude?.jour ?? ""}
                 className="admin-input"
@@ -278,7 +282,7 @@ export function ProviderFormClient({
                 name="mois"
                 type="number"
                 min="0.01"
-                max="300"
+                max={BORNE_MOIS_USD}
                 step="0.01"
                 defaultValue={row.blogClaude?.mois ?? ""}
                 className="admin-input"

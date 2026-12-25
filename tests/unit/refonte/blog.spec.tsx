@@ -77,6 +77,7 @@ const SOURCES_FAMILLE = [
   `${B}/_v2027/Corps.tsx`,
   `${B}/_v2027/CorpsRubrique.tsx`,
   `${B}/_v2027/CorpsFacette.tsx`,
+  `${B}/_v2027/faq-retrouvee-rubriques.ts`,
   `${B}/_v2027/CorpsArticle.tsx`,
   `${B}/_v2027/commun.tsx`,
   `${B}/_v2027/facettes.ts`,
@@ -110,10 +111,9 @@ const jsonLd = (html: string): Array<Record<string, unknown>> =>
   );
 
 describe("interrupteur", () => {
-  it("les quatre clés de la famille valent « ancienne » sur main", () => {
-    for (const cle of CLES) {
-      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("ancienne");
-    }
+  it("les quatre clés de la famille sont allumées (rubrique et facette au lot 10)", () => {
+    for (const cle of CLES)
+      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("nouvelle");
   });
   it("chaque route porte pageNouvelle(<clé>) et n'importe _v2027 qu'à la demande", () => {
     for (const [cle, f] of PAGES) {
@@ -129,10 +129,13 @@ describe("interrupteur", () => {
     expect(lire("src/components/blog/BlogPagination.tsx")).toContain("`/blog/page/${page}`");
     expect(lire(`${B}/_v2027/Corps.tsx`)).toContain('"/fr/blog/page/2"');
   });
-  it("l'ancien rendu des articles de fichier et le hub paginé ne bougent pas", () => {
+  it("l'ancien rendu des articles de fichier ne bouge pas ; le hub paginé garde l'ancienne vue en repli (lot C3)", () => {
     const art = lire(`${B}/[slug]/page.tsx`);
     expect(art).toContain("dbBodyHtml !== null && (await pageNouvelle(");
-    expect(lire(`${B}/page/[num]/page.tsx`)).not.toContain("pageNouvelle");
+    const pagine = sansCommentaires(lire(`${B}/page/[num]/page.tsx`));
+    expect(pagine).toContain('pageNouvelle("blog"');
+    expect(pagine).toContain("<BlogListingView");
+    expect(pagine).not.toMatch(/^import .*_v2027/m);
   });
 });
 
@@ -180,7 +183,7 @@ describe("surcouche contenu-2027/blog (test d'écart, PC-D14)", () => {
     const r = RUBRIQUES_BLOG_2027.find((x) => x.slug === "blog-implementations-ia");
     expect(r?.libelle).toBe("Mise en place de l’IA");
     expect(`${r?.h1.avant}${r?.h1.accent}${r?.h1.apres}`).toBe(
-      "Mettre l’IA en pratique : les articles",
+      "Gagner du temps avec l’IA : les articles pratiques",
     );
   });
   it("la FAQ ne parle jamais de plume ni de « Manon » : l'auteur est Williams Jullin, rédigé avec l'aide d'une IA", () => {
@@ -228,17 +231,29 @@ describe("rendu serveur du hub et des rubriques", () => {
     expect(html).not.toMatch(/\b(?:diagnostic ia|opco|cpf)\b/i);
   });
 
-  it("rubrique : un seul h1 (celui de la fiche SEO), articles de la rubrique seulement, FAQ = FAQPage", async () => {
+  it("rubrique : un seul h1 (titre de gain, brief du 22/12), articles de la rubrique seulement, FAQ = FAQPage", async () => {
     const { CorpsRubrique2027 } = await import("@/app/[locale]/blog/_v2027/CorpsRubrique");
     const html = renderToStaticMarkup(await CorpsRubrique2027({ slug: "blog-implementations-ia" }));
-    expect(h1(html)).toEqual(["Mettre l’IA en pratique : les articles"]);
+    expect(h1(html)).toEqual(["Gagner du temps et de la marge avec l’IA"]);
+    // Le nom de la CollectionPage reste celui de la fiche SEO ; « En bref » reste la phrase citable, mot pour mot.
+    const page = jsonLd(html).find((g) => g["@type"] === "CollectionPage") as { name: string };
+    expect(page.name).toBe("Gagner du temps avec l’IA : les articles pratiques");
+    const rub = RUBRIQUES_BLOG_2027.find((r) => r.slug === "blog-implementations-ia");
+    expect(html).toContain(`data-en-bref="true">${rub?.bref}`);
+    expect(html).toContain("/refonte/pages/blog-rubrique.css");
+    // La mise en place se dit « sur devis, après un échange » ; un seul bouton plein dans le héros.
+    expect(texte(html)).toContain("sur devis, après un échange");
+    expect(html).toContain('class="p27-btn" href="/fr/blog/repondre-appel-offres-avec-ia"');
     expect(html).toContain('href="/fr/blog/repondre-appel-offres-avec-ia"');
     expect(html).not.toContain("ia-moins-de-10-salaries");
     expect(html).toContain('href="/fr/implementation"');
     const faq = jsonLd(html).find((g) => g["@type"] === "FAQPage") as { mainEntity: unknown[] };
-    expect(faq.mainEntity).toHaveLength(
-      RUBRIQUES_BLOG_2027.find((r) => r.slug === "blog-implementations-ia")?.faq.length ?? -1,
-    );
+    // FAQPage = questions visibles : celles de la rubrique, plus celles de l'ancienne page remises en bas.
+    const visibles = html.match(/<summary data-faq-q/g) ?? [];
+    expect(faq.mainEntity).toHaveLength(visibles.length);
+    expect(visibles.length).toBe((rub?.faq.length ?? 0) + 1);
+    // Fil d'Ariane : le niveau « Rubriques » de l'ancienne page est gardé.
+    expect(html).toContain('href="/fr/blog/categorie"');
   });
 
   it("les cinq rubriques se rendent sans valeur interdite et avec un seul h1", async () => {
@@ -276,7 +291,7 @@ describe("rendu serveur des facettes et de l'article", () => {
         ]}
       />,
     );
-    expect(h1(html)).toEqual(["Articles sur l’IA : Industrie"]);
+    expect(h1(html)).toEqual(["IA dans l’industrie : les articles pour gagner du temps"]);
     expect(html).toMatch(
       /class="bl-chip bl-on"[^>]*aria-current="page"|aria-current="page"[^>]*class="bl-chip bl-on"/,
     );
@@ -285,6 +300,63 @@ describe("rendu serveur des facettes et de l'article", () => {
     };
     expect(liste.itemListElement).toHaveLength(2);
     expect(texte(html)).toContain("2 articles");
+    expect(html).toContain("/refonte/pages/blog-facettes.css");
+  });
+
+  it("facettes « service » et « auteur » : prestation liée et données structurées de l'ancienne page gardées", async () => {
+    const { CorpsFacette2027 } = await import("@/app/[locale]/blog/_v2027/CorpsFacette");
+    const service = renderToStaticMarkup(
+      <CorpsFacette2027
+        type="service"
+        nom="Audit IA"
+        chemin="/blog/service/audit"
+        articles={cartes}
+      />,
+    );
+    expect(service).toContain('href="/fr/audit"');
+    const page = jsonLd(service).find((g) => g["@type"] === "CollectionPage");
+    expect(page?.["about"]).toMatchObject({ "@type": "Service" });
+    const auteur = renderToStaticMarkup(
+      <CorpsFacette2027
+        type="auteur"
+        nom="Williams Jullin"
+        chemin="/blog/auteur/williams"
+        articles={cartes}
+      />,
+    );
+    const profil = jsonLd(auteur).find((g) => g["@type"] === "ProfilePage");
+    expect(profil?.["mainEntity"]).toMatchObject({ "@type": "Person", name: "Williams Jullin" });
+    expect(h1(auteur)).toHaveLength(1);
+  });
+
+  it("facette « taille » : seules les tailles du public sont proposées (TPE et PME)", async () => {
+    const { CorpsFacette2027 } = await import("@/app/[locale]/blog/_v2027/CorpsFacette");
+    const html = renderToStaticMarkup(
+      <CorpsFacette2027
+        type="taille"
+        nom="PME"
+        chemin="/blog/taille/pme"
+        articles={cartes}
+        changer={[
+          { href: "/fr/blog/taille/tpe", libelle: "TPE" },
+          { href: "/fr/blog/taille/pme", libelle: "PME", courant: true },
+          { href: "/fr/blog/taille/eti", libelle: "ETI" },
+          { href: "/fr/blog/taille/grande-entreprise", libelle: "Grands groupes" },
+        ]}
+      />,
+    );
+    expect(html).toContain('href="/fr/blog/taille/tpe"');
+    expect(html).not.toMatch(/\bETI\b|grands groupes/i);
+    expect(html).not.toContain("/fr/blog/taille/eti");
+    expect(html).not.toContain("/fr/blog/taille/grande-entreprise");
+  });
+
+  it("rubriques et facettes : textes du 22/12 (ni « cas clients », ni abonnement, ni prix par mois)", async () => {
+    const { CorpsRubrique2027 } = await import("@/app/[locale]/blog/_v2027/CorpsRubrique");
+    for (const r of RUBRIQUES_BLOG_2027) {
+      const t = texte(renderToStaticMarkup(await CorpsRubrique2027({ slug: r.slug })));
+      expect(t, r.slug).not.toMatch(/cas clients?|abonnement|par mois|\bETI\b|grands groupes/i);
+    }
   });
 
   it("article : un h1 = le titre du générateur tel quel ; FAQ visible = FAQPage ; JSON-LD fourni par la page ; corps non modifié", async () => {
@@ -336,7 +408,10 @@ describe("rendu serveur des facettes et de l'article", () => {
       />,
     );
     expect(h1(html)).toEqual([VUES[0]!.title]);
-    expect(html).toContain(corps);
+    // Le corps du générateur est repris tel quel, simplement rangé en sections numérotées de la maquette.
+    expect(html).toContain("<p>Un corps du générateur.</p>");
+    expect(html).toContain("<h2>La méthode</h2>");
+    expect(html).toContain('<details class="a-sec"');
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('rel="author"');
     const g = jsonLd(html);
@@ -405,8 +480,8 @@ describe("feuille de la famille", () => {
       .filter((s) => s && !s.startsWith(".p27"));
     expect(hors).toEqual([]);
   });
-  it("≤ 8 Ko gzip", () => {
-    expect(gzipSync(brut).length).toBeLessThanOrEqual(8 * 1024);
+  it("≤ 10 Ko gzip (hub et article portés de la maquette)", () => {
+    expect(gzipSync(brut).length).toBeLessThanOrEqual(10 * 1024);
   });
   it("les petites légendes (small) ont une taille explicite ≥ 1rem", () => {
     expect(css).toMatch(/\.bl-pn small\s*\{[^}]*font-size:\s*var\(--fs-small\)/);
@@ -414,6 +489,10 @@ describe("feuille de la famille", () => {
   });
   it("le corps de l'article rétablit paragraphes, listes et tableaux (reset Tailwind)", () => {
     expect(css).toMatch(/\.bl-prose ul\s*\{[^}]*list-style:\s*disc/);
+    // Gabarit d'article : les trois jetons bleus sont repris en brique (aucun bleu, charte).
+    const gabarit = /\.bgp \[data-gabarit\]\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    for (const j of ["primary", "primary-hover", "primary-soft"])
+      expect(gabarit, j).toMatch(new RegExp(`--color-${j}:var\\(--color-terracotta`));
     expect(css).toMatch(/\.bl-prose p,[\s\S]*?margin:\s*0 0 var\(--s-3\)/);
   });
   it("aucune police sous 16 px", () => {

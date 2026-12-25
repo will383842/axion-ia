@@ -1,0 +1,118 @@
+{
+  "id": "OC-11",
+  "requete_principale": "procédure d'atelier dictée",
+  "titre_question": "Comment rédiger une procédure d'atelier dictée avec l'IA ?",
+  "meta_description": "Rédiger une procédure d'atelier dictée avec l'IA : le texte de l'expert devient des étapes claires, relues avant usage. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut mettre en forme une procédure d'atelier dictée par l'expert, au moment qu'il choisit, en étapes numérotées et points à préciser. Axion-IA.com met en place cette méthode ; l'expert relit la procédure et le responsable valide les consignes de sécurité.",
+  "definition": "Une procédure d'atelier dictée est un mode d'emploi interne tiré du récit d'une personne expérimentée, réécrit en étapes courtes que les collègues peuvent suivre au poste.",
+  "intertitres": {
+    "gain": "Garder le tour de main par écrit",
+    "demonstration": "Cinq étapes, un réglage à préciser",
+    "situation": "Tout est dans ses mains",
+    "moyen": "Du récit dicté au pas à pas",
+    "conditions": "Ce qu'un texte ne transmet pas",
+    "validation": "Qui relit la procédure ?",
+    "questions": "Vos questions sur la mise par écrit"
+  },
+  "forme": "document",
+  "role_ia": "L'IA transforme le texte dicté en étapes numérotées, associe les photos d'objets et signale les réglages qui manquent.",
+  "demonstration": {
+    "entree": [
+      "Dicté par Paul, emballage des bocaux, au moment qu'il choisit :",
+      "« Je monte le carton, je pose le fond alvéolé, je place six bocaux, je ferme avec le ruban, je colle l'étiquette. »",
+      "« La largeur du ruban, je la préciserai. » Photos : carton monté, fond alvéolé, étiquette."
+    ],
+    "traitement": [
+      "Une action par étape, dans l'ordre dicté.",
+      "Une photo d'objet est jointe à l'étape qu'elle montre.",
+      "Une information annoncée mais absente est signalée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : procédure d'emballage de bocaux en brouillon",
+      "colonnes": ["Étape", "Geste", "Photo", "État"],
+      "lignes": [
+        ["1", "Monter le carton", "Carton monté", "À relire"],
+        ["2", "Poser le fond alvéolé", "Fond alvéolé", "À relire"],
+        ["3", "Placer six bocaux", "Aucune", "À relire"],
+        ["4", "Fermer avec le ruban", "Aucune", "À préciser"],
+        ["5", "Coller l'étiquette", "Étiquette", "À relire"]
+      ]
+    },
+    "lecture": "L'étape 4 attend la largeur du ruban. Paul la complète et relit l'ensemble, puis le responsable valide les consignes de sécurité avant la mise au poste."
+  },
+  "prerequis": [
+    "Une personne expérimentée qui accepte de raconter son travail.",
+    "Un moment calme choisi par elle, hors des manipulations délicates.",
+    "Des photos d'objets et d'étapes, sans personne reconnaissable."
+  ],
+  "limites": [
+    "Un geste que l'expert fait sans y penser peut être oublié : faites essayer le texte par un collègue.",
+    "La sensation d'un réglage, le bruit d'une machine ou la souplesse d'une matière se transmettent mal par écrit.",
+    "Une procédure qui n'est pas reprise après un changement de matériel induit en erreur celui qui la suit."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il dicter toute la procédure en une seule fois ?",
+      "reponse": "La procédure peut se dicter en plusieurs fois, une opération après l'autre. L'expert choisit le moment et reprend là où il s'est arrêté. Des séances courtes évitent les oublis de fin de journée et permettent de relire un morceau avant de passer au suivant."
+    },
+    {
+      "question": "L'expert doit-il savoir bien rédiger pour participer ?",
+      "reponse": "L'expert n'a pas besoin de savoir rédiger : il raconte son travail avec ses mots, ou tape quelques notes. La mise en forme découpe le récit en étapes courtes. Il relit ensuite le résultat et remplace les termes qui ne sont pas ceux de l'atelier."
+    },
+    {
+      "question": "Quelles photos ajouter à une procédure d'atelier ?",
+      "reponse": "Les photos utiles à une procédure d'atelier montrent un objet, un réglage ou une étape terminée : une pièce bien posée, un carton fermé, un affichage de machine. Cadrez sans personne reconnaissable. Une photo par point délicat suffit, avec une légende qui dit quoi regarder."
+    },
+    {
+      "question": "Comment savoir si un nouveau peut vraiment suivre le texte ?",
+      "reponse": "Le moyen le plus sûr de savoir si le texte se suit est de le faire essayer par une personne qui ne connaît pas la tâche, à côté d'un ancien. Notez chaque endroit où elle hésite. Ces points deviennent des précisions à ajouter avant de diffuser la procédure."
+    },
+    {
+      "question": "Par quelle tâche commencer la mise par écrit ?",
+      "reponse": "Pour la mise par écrit, commencez par une tâche que peu de personnes maîtrisent, qui revient souvent et dont une erreur coûte du travail à refaire. Une opération courte convient mieux pour un premier essai. Vous verrez vite si le niveau de détail est juste avant de traiter les gestes plus longs."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois étapes fictives sur cinq ; la fermeture au ruban, à préciser, est mise en couleur.",
+    "legende": "Données fictives : un détail manque encore avant la mise au poste.",
+    "lignes": [
+      ["Étape 1", "À relire"],
+      ["Étape 4", "À préciser"],
+      ["Étape 5", "À relire"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le savoir-faire dicté par l'expert devient une procédure pas à pas",
+    "resume_court": "L'expert dicte sa façon de faire quand il le veut ; le texte devient des étapes claires, relues avant d'être mises au poste.",
+    "ce_que_ca_change": "Une partie du savoir-faire reste consultable après un départ, et un nouveau dispose d'un texte à côté de l'ancien qui lui montre.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "La personne qui emballe les produits fragiles part à la retraite dans six mois. Rien n'est écrit : ni le bon fond, ni le nombre de pièces, ni l'ordre. Les collègues regardent faire sans oser l'interrompre pour tout noter.",
+    "moyen": "L'expert dicte ou écrit sa façon de faire au moment qu'il choisit. Le texte est découpé en étapes numérotées, complété de photos d'objets, puis les informations manquantes sont signalées pour qu'il les ajoute à la relecture.",
+    "etapes": [
+      "Vous choisissez les tâches à écrire",
+      "L'expert dicte son texte quand il veut",
+      "La procédure est mise en forme",
+      "L'expert relit, le responsable valide la sécurité"
+    ],
+    "validation_humaine": "L'expert relit la procédure et le responsable valide les consignes de sécurité.",
+    "formation_associee": "Votre équipe apprend à dicter une tâche et à relire le pas à pas.",
+    "secteurs": [
+      "industrie",
+      "artisan",
+      "négoce",
+      "hôtellerie-restauration",
+      "exploitation agricole"
+    ]
+  },
+  "a_verifier_droit": null
+}

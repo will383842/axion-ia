@@ -13,6 +13,7 @@ const partielle = {
   statut: "partiellement_payee",
   avoirDeId: null,
   montantHtCents: 120000,
+  montantTvaCents: 0,
   montantTtcCents: 144000,
   emiseAt: new Date("2026-10-01T10:00:00Z"),
   createdAt: new Date("2026-10-01T10:00:00Z"),
@@ -142,6 +143,7 @@ describe("cartes devis et factures", () => {
               statut: "emise",
               avoirDeId: "f1",
               montantHtCents: -50000,
+              montantTvaCents: 0,
               montantTtcCents: -60000,
               payments: [],
             },
@@ -233,7 +235,7 @@ describe("cartes devis et factures", () => {
     expect(soldee).not.toContain("en retard depuis");
     expect(soldee).not.toContain("à payer avant");
   });
-  it("facture partielle sans TTC : montants sans étiquette trompeuse, tuile « dont N facture sans TTC »", () => {
+  it("facture partielle sans TTC : montants sans étiquette trompeuse, tuile « TTC calculé sur N facture(s) »", () => {
     const f = { ...partielle, montantTtcCents: null };
     const cartes = plat(
       renderToStaticMarkup(<CartesFactures qBase="/q" statuts={statuts} factures={[f]} />),
@@ -251,10 +253,25 @@ describe("cartes devis et factures", () => {
         />,
       ),
     );
-    expect(tuiles).toContain("TVA incluse sauf sur 1 facture sans TTC");
+    expect(tuiles).toContain("TVA incluse (TTC calculé sur 1 facture : HT + TVA)");
     expect(tuiles).toContain("480 € (TTC non renseigné)");
     expect(tuiles).not.toContain("480 € TTC");
     expect(tuiles).not.toContain("TVA incluse, ");
+  });
+  it("deux factures sans TTC : la tuile le dit au pluriel", () => {
+    const f = { ...partielle, montantTtcCents: null };
+    const tuiles = plat(
+      renderToStaticMarkup(
+        <TuilesArgent
+          encoursDuCents={96000}
+          factures={[f, { ...f, id: "f2" }]}
+          devis={[]}
+          devisPlafonnes={false}
+          factureHorsConsoleLe={null}
+        />,
+      ),
+    );
+    expect(tuiles).toContain("TVA incluse (TTC calculé sur 2 factures : HT + TVA)");
   });
   it("carte en retard : « en retard depuis le », y compris à 23 h 30 à Paris", () => {
     vi.useFakeTimers();
@@ -335,6 +352,7 @@ describe("cartes devis et factures", () => {
       ...partielle,
       statut: "emise",
       montantHtCents: 100000,
+      montantTvaCents: 0,
       montantTtcCents: null,
       payments: [{ amountCents: 120000, status: "succeeded" }],
     };
@@ -372,7 +390,9 @@ describe("cartes devis et factures", () => {
       ...partielle,
       statut: "emise",
       payments: [],
-      avoirs: [{ montantHtCents: -10000, montantTtcCents: null, statut: "emise" }],
+      avoirs: [
+        { montantHtCents: -10000, montantTvaCents: 0, montantTtcCents: null, statut: "emise" },
+      ],
     };
     const carte = plat(
       renderToStaticMarkup(<CartesFactures qBase="/q" statuts={statuts} factures={[f]} />),
@@ -391,5 +411,64 @@ describe("cartes devis et factures", () => {
     );
     expect(tuiles).toContain("1 340 € (TTC non renseigné)");
     expect(tuiles).not.toContain("1 340 € TTC");
+  });
+  describe("encaissement et avoir partiel", () => {
+    const enRetard = { en_retard: { label: "En retard", tone: "destructive" as const } };
+    const carte = (encaisseCents: number, avoirTtcCents: number | null, avoirHtCents = -50000) =>
+      plat(
+        renderToStaticMarkup(
+          <CartesFactures
+            qBase="/q"
+            statuts={enRetard}
+            factures={[
+              {
+                ...partielle,
+                statut: "en_retard",
+                montantHtCents: 100000,
+                montantTvaCents: 0,
+                montantTtcCents: 120000,
+                payments:
+                  encaisseCents === 0 ? [] : [{ amountCents: encaisseCents, status: "succeeded" }],
+                avoirs:
+                  avoirTtcCents === null
+                    ? []
+                    : [
+                        {
+                          montantHtCents: avoirHtCents,
+                          montantTvaCents: 0,
+                          montantTtcCents: avoirTtcCents,
+                          statut: "emise",
+                        },
+                      ],
+              },
+            ]}
+          />,
+        ),
+      );
+    it("qui se complètent : « Rien à réclamer », sans rappel", () => {
+      const h = carte(60000, -60000);
+      expect(h).toContain("Rien à réclamer");
+      expect(h).not.toContain("Soldée");
+      expect(h).not.toContain("En retard");
+      expect(h).not.toContain("Envoyer un rappel");
+      expect(h).not.toContain("restent à encaisser");
+    });
+    it("avec 1 centime restant : en retard et rappel", () => {
+      const h = carte(59999, -60000);
+      expect(h).toContain("En retard");
+      expect(h).toContain("Envoyer un rappel");
+      expect(h).not.toContain("Rien à réclamer");
+    });
+    it("sans avoir : inchangé", () => {
+      const h = carte(60000, null);
+      expect(h).toContain("En retard");
+      expect(h).toContain("Envoyer un rappel");
+    });
+    it("éteinte par avoir avec 1 centime de TTC : « Annulée par avoir », sans rappel", () => {
+      const h = carte(0, -119999, -100000);
+      expect(h).toContain("Annulée par avoir");
+      expect(h).not.toContain("Envoyer un rappel");
+      expect(h).not.toContain("restent à encaisser");
+    });
   });
 });

@@ -1,0 +1,108 @@
+{
+  "id": "ME-48",
+  "requete_principale": "retours sur une maquette",
+  "titre_question": "Comment trier les retours sur une maquette avec l'IA ?",
+  "meta_description": "Trier les retours sur une maquette avec l'IA : une liste par sujet, les demandes contraires visibles. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut rassembler les retours sur une maquette en une liste classée par sujet, où les demandes contraires ressortent. Axion-IA.com met en place cette liste avec les TPE et les PME ; le client confirme les points retenus et le chef de projet arbitre les désaccords.",
+  "definition": "Les retours sur une maquette sont les remarques et demandes de changement qu'un client transmet après avoir vu une première version, avant les retouches.",
+  "intertitres": {
+    "gain": "Une seule base avant de retoucher",
+    "demonstration": "Deux interlocuteurs, quatre sujets à reprendre",
+    "situation": "Quand les avis arrivent par tous les canaux",
+    "moyen": "Des messages épars à la liste",
+    "conditions": "Les remarques qui passent à côté",
+    "validation": "Qui tranche les désaccords ?",
+    "questions": "Vos questions sur les demandes de retouche"
+  },
+  "forme": "document",
+  "role_ia": "L'IA regroupe les remarques reçues par sujet, indique leur auteur, rapproche les demandes contraires et prépare la liste que vous enverrez au client.",
+  "demonstration": {
+    "entree": [
+      "E-mail de Léa : agrandir le logo ; passer le bouton en vert.",
+      "Message de Marc : réduire le logo ; ajouter l'adresse en bas de page.",
+      "Appel de Léa, noté par le designer : remplacer la photo d'accueil."
+    ],
+    "traitement": [
+      "Les remarques sur un même élément sont regroupées.",
+      "Deux demandes opposées sont marquées « À trancher », les autres « À confirmer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : liste des retours sur une maquette de page",
+      "colonnes": ["Sujet", "Demande", "De qui", "État"],
+      "lignes": [
+        ["Logo", "Agrandir ou réduire", "Léa et Marc", "À trancher"],
+        ["Bouton", "Passer en vert", "Léa", "À confirmer"],
+        ["Bas de page", "Ajouter l'adresse", "Marc", "À confirmer"],
+        ["Photo d'accueil", "La remplacer", "Léa", "À confirmer"]
+      ]
+    },
+    "lecture": "Le logo reçoit deux demandes opposées : aucune retouche ne commence dessus avant une réponse du client. Les trois autres points attendent seulement qu'il les confirme."
+  },
+  "prerequis": [
+    "Les canaux par lesquels le client envoie ses remarques.",
+    "Une note écrite ou dictée après chaque appel du client.",
+    "Une personne côté client désignée pour répondre à la liste."
+  ],
+  "limites": [
+    "Une remarque lancée à l'oral et jamais notée n'apparaît nulle part dans la liste.",
+    "Une demande vague, comme « plus moderne », reste à préciser avec le client avant toute retouche."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment traiter une remarque donnée au téléphone ?",
+      "reponse": "Une remarque donnée au téléphone rejoint la liste dès que vous la notez ou la dictez après l'appel. Indiquez qui parlait et sur quel élément. Sans cette note, rien ne permet de la retrouver : la liste ne connaît que ce qui lui a été transmis."
+    },
+    {
+      "question": "Que faire quand deux personnes du client se contredisent ?",
+      "reponse": "Une contradiction entre deux personnes du client est affichée sur une même ligne, avec les deux demandes et leurs auteurs. Le chef de projet en parle avec le client, qui désigne la personne qui décide. La retouche du point concerné attend cette réponse."
+    },
+    {
+      "question": "La liste aide-t-elle à compter les tours de retouches ?",
+      "reponse": "Oui, la liste aide à compter les tours de retouches si chaque envoi de maquette ouvre une nouvelle série de remarques, datée. Vous comparez ensuite avec ce que prévoit votre devis. La décision de facturer un tour de plus reste la vôtre, avec le client."
+    },
+    {
+      "question": "Faut-il obliger le client à utiliser un nouvel outil ?",
+      "reponse": "Non, le client peut continuer à écrire comme il en a l'habitude, par e-mail ou par message. La mise en liste se fait de votre côté. Il reçoit seulement un récapitulatif à confirmer, qu'il peut lire et annoter sans ouvrir de compte supplémentaire."
+    },
+    {
+      "question": "Et si le client change d'avis après avoir confirmé ?",
+      "reponse": "Un changement d'avis après confirmation est ajouté comme une nouvelle remarque, datée, sans effacer l'ancienne. Vous voyez ainsi ce qui avait été retenu et ce qui est demandé maintenant. Vous décidez alors avec le client si ce changement entre dans le travail prévu."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : logo à trancher en couleur, bouton et photo à confirmer.",
+    "legende": "Données fictives : le logo attend une décision avant toute retouche.",
+    "lignes": [
+      ["Logo", "À trancher"],
+      ["Bouton", "À confirmer"],
+      ["Photo", "À confirmer"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les retours sur une maquette, rassemblés en une seule liste",
+    "resume_court": "Toutes les remarques sont réunies par sujet, les demandes contraires ressortent et le client confirme les points à retenir.",
+    "ce_que_ca_change": "Le designer retouche à partir d'une liste confirmée. Les demandes contraires se discutent avant le travail, et chaque point garde le nom de son auteur.",
+    "ligne_des_comptes": "Marge",
+    "situation_depart": "La maquette part le lundi. Les remarques reviennent par e-mail, par message et au téléphone, parfois opposées entre deux personnes de la même entreprise. Le lendemain, le designer passe sa matinée à les recouper avant de toucher au fichier.",
+    "moyen": "Les e-mails, messages et notes d'appel sont réunis. Chaque remarque est rattachée à un élément de la maquette, avec son auteur. Les demandes opposées sont rapprochées, puis vous envoyez la liste au client.",
+    "etapes": [
+      "Le chef de projet indique les canaux",
+      "La liste unique est réglée avec vous",
+      "Le client confirme les points retenus",
+      "Le chef de projet discute les désaccords"
+    ],
+    "validation_humaine": "Le chef de projet arbitre avec le client quand deux demandes s'opposent.",
+    "formation_associee": "Votre équipe apprend à suivre les tours de retouches prévus au devis."
+  },
+  "a_verifier_droit": null
+}

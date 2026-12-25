@@ -39,6 +39,7 @@ export const GROUPE_G2 = {
     "questionnaire-relance-equipe",
     `questionnaire-avant-audit-confirmation`,
     "recueil-besoin",
+    "questionnaire-cadrage-recu",
     // Parcours E1 : texte écrit à la main (la salutation est celle de la personne qui écrit).
     "email-manuel",
   ] as const,
@@ -70,6 +71,7 @@ export const GROUPE_G2 = {
       "questionnaire-relance-equipe",
       `questionnaire-avant-audit-confirmation`,
       "recueil-besoin",
+      "questionnaire-cadrage-recu",
       // Parcours E1 : `nonMigre` seulement (le châssis n'émet pas `data-destinataire`), comme les autres.
       "email-manuel",
     ],
@@ -97,19 +99,13 @@ export const GROUPE_G2 = {
       // Texte libre : la charge d'essai commence par « Bonjour, » seul, comme `submission-reply`.
       "email-manuel",
     ],
-    salutationNomComplet: [
-      "roi-report",
-      "podcast-demande-recue",
-      "avis-recu",
-      "ressources-magic-link",
-      "recueil-besoin",
-    ],
+    salutationNomComplet: [],
     signatureDansLeCorps: [
       "questionnaire-relance-equipe",
       `questionnaire-avant-audit-confirmation`,
     ],
     repondezDansLeCorps: ["rdv-salon-confirme", "rdv-salon-rappel-j2", "rdv-salon-rappel-j1"],
-    delaiEnDur: ["roi-report", "rappel-confirme", "chatbot-demande-transmise"],
+    delaiEnDur: ["roi-report"],
     valeurTechnique: [],
     vocabulaire: ["newsletter-confirm-optin"],
   },

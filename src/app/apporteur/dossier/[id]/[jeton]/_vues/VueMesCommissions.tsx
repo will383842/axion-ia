@@ -8,6 +8,7 @@ import type {
   EspaceCommissionsVue,
   VirementAVenirVue,
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
+import { texteVerification } from "@/features/apporteurs-reseau/textes-verification";
 import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
 
 import { Coquille } from "../Coquille";
@@ -63,6 +64,7 @@ function Ligne({ c }: { c: CommissionVue }) {
         <p className="font-bold">{T.commission(euros(c.montantCents))}</p>
       ) : null}
       <p>{texte}</p>
+      {c.verification ? <p>{texteVerification(c.verification, date)}</p> : null}
     </li>
   );
 }

@@ -16,6 +16,7 @@ import {
 } from "../fact-check/verificateur-deux-phases";
 import { REGLE_CHIFFRES_SOURCES } from "../kb/chiffres-verifies";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
+import { CONSIGNE_DONNEES, encadrerDonnees } from "../textes-lus/encadrement";
 import { genererTexteBlogClaude } from "../providers/blog-claude";
 import { creerJobPorteur, type JobPorteur } from "../providers/job-porteur";
 import { checkDoctrine } from "./doctrine-check";
@@ -138,7 +139,7 @@ export const INTERDITS_FORME_MAJ =
 
 export function systemeMajArticle(intention: IntentionRecherche): string {
   return (
-    "Tu es rédacteur pour Axion-IA, une start-up avec des collaborateurs. Tu METS À JOUR pour 2027 un article déjà publié : " +
+    "Tu es rédacteur pour Axion-IA.com, une entreprise française avec des collaborateurs. Tu METS À JOUR pour 2027 un article déjà publié : " +
     "le fond est refait, pas un simple remplacement de 2026 par 2027. Vouvoie le lecteur, phrases de 20 mots au plus. " +
     `INTENTION DE RECHERCHE (déjà déterminée, tu la sers dès les premières lignes) : ${intention}. ${GUIDE_INTENTION[intention] ?? GUIDE_INTENTION["informational"]} ` +
     "STRUCTURE POUR LES MOTEURS ET LES IA : 1) sous le titre, une réponse directe de 45 à 55 mots dans le premier paragraphe ; " +
@@ -153,10 +154,10 @@ export function systemeMajArticle(intention: IntentionRecherche): string {
     "SOURCES : au moins 3 sources réelles et distinctes, chacune avec un lien <a href> ; aucune statistique, étude ou source inventée ; " +
     "une donnée dont tu ne peux pas citer la source est retirée. " +
     `${REGLE_CHIFFRES_SOURCES} ` +
-    "INTERDITS : certification, Qualiopi, CPF, OPCO, tout financement public ou aide ; la ville de Grenoble ; « Aucun gain garanti » ; " +
+    "INTERDITS : certification, Qualiopi, CPF, OPCO, tout financement public ou aide ; « Aucun gain garanti » ; " +
     "toute présentation d'Axion-IA comme une personne seule ; tout témoignage ou client inventé ; les mots « unique », « meilleur », « leader », « garanti », « sans risque ». " +
-    "N'écris jamais qu'un texte est « généré par IA » ou « rédigé par une IA ». Ne parle jamais de frais de déplacement ; n'écris jamais « Grenoble » ni « garanti ». " +
-    "Ne cite jamais le siège d'Axion-IA : écris « partout en France ». Garde l'adresse (slug). " +
+    "N'écris jamais qu'un texte est « généré par IA » ou « rédigé par une IA ». Ne parle jamais de frais de déplacement ; n'écris jamais « garanti ». " +
+    "Axion-IA intervient partout en France ; Grenoble, le siège, peut être citée mais jamais comme seule zone d'action : écris alors aussi « partout en France ». Garde l'adresse (slug). " +
     `${FAITS_JURIDIQUES_MAJ}${INTERDITS_FORME_MAJ}` +
     "FORMAT DE SORTIE, exactement et sans balise de code : " +
     `première ligne « TITRE_SEO: » suivie du titre (${META_TITRE_MIN} à ${META_TITRE_MAX_SANS_MARQUE} caractères, sans « Axion-IA ») ; ` +
@@ -183,11 +184,11 @@ export function consignePreuvesMaj(dossier: DossierPreuves): string {
       "(aucune preuve disponible : hors faits juridiques fournis ci-dessus, écris tout le texte sans aucun chiffre)",
     );
   } else {
-    for (const p of dossier.preuves) {
-      lignes.push(
+    const preuves = dossier.preuves.map(
+      (p) =>
         `- ${esc(p.affirmation)}${p.chiffre ? ` — ${esc(`chiffre : ${p.chiffre}`)}` : ""} (${esc(p.url)})`,
-      );
-    }
+    );
+    lignes.push(CONSIGNE_DONNEES, encadrerDonnees("dossier de preuves web", preuves.join("\n")));
   }
   return `${lignes.join("\n")}\n`;
 }

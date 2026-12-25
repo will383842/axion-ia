@@ -18,6 +18,17 @@ const { createMock, trackCostMock, assertCapMock, reserveMock, releaseMock, retr
     retryOptsSeen: [] as Array<{ maxAttempts?: number } | undefined>,
   }));
 
+// Le plafond de coût par job lit la base : hors sujet ici (testés dans plafond-cout-job.spec.ts).
+vi.mock("../plafond-job", async (orig) => ({
+  ...(await orig<typeof import("../plafond-job")>()),
+  exigerReservationSiPlafonne: vi.fn(async () => undefined),
+  avecReservationJob: async (
+    _j: unknown,
+    _p: unknown,
+    _e: unknown,
+    appel: () => Promise<unknown>,
+  ) => appel(),
+}));
 vi.mock("openai", () => {
   class APIError extends Error {
     status: number | undefined;

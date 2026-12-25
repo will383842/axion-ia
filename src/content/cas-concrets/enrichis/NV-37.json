@@ -1,0 +1,107 @@
+{
+  "id": "NV-37",
+  "requete_principale": "grille de remises en négoce",
+  "titre_question": "Comment tenir une grille de remises en négoce avec l'IA ?",
+  "meta_description": "Tenir une grille de remises en négoce avec l'IA : prix prévu au comptoir et marge par famille et par client. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à tenir une grille de remises en négoce et à suivre la marge par famille de produits et par client professionnel. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fixez la grille et les exceptions.",
+  "definition": "Une grille de remises en négoce est un tableau interne qui fixe la remise accordée à un client professionnel selon les quantités achetées et la famille de produits.",
+  "intertitres": {
+    "gain": "Un même sac, un prix expliqué",
+    "demonstration": "Trois clients professionnels, trois paliers",
+    "situation": "Trois prix différents pour le même ciment",
+    "moyen": "Des factures passées au prix du comptoir",
+    "conditions": "Ce que la grille ne décide pas",
+    "validation": "Qui fixe la grille et les exceptions ?",
+    "questions": "Vos questions sur les remises au comptoir"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit les factures passées, propose des paliers à discuter, affiche le prix prévu et calcule la marge par famille et client.",
+  "demonstration": {
+    "entree": [
+      "Famille ciment : sac à 8 € HT, coût d'achat 6 € HT.",
+      "Grille fixée : moins de 20 sacs sans remise ; 20 à 49, 0,50 € ; 50 et plus, 1 €.",
+      "Clients professionnels : Maçonnerie Roux 60 sacs, Blanc Bâtiment 30, Petit Rénovation 10."
+    ],
+    "traitement": [
+      "Prix prévu = 8 € HT moins la remise du palier.",
+      "Marge = (prix prévu − 6 €) × nombre de sacs."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : remises sur le ciment pour trois clients",
+      "colonnes": ["Client", "Sacs", "Prix HT", "Total HT", "Marge HT"],
+      "lignes": [
+        ["Roux", "60", "7 €", "420 €", "60 €"],
+        ["Blanc", "30", "7,50 €", "225 €", "45 €"],
+        ["Petit", "10", "8 €", "80 €", "20 €"]
+      ]
+    },
+    "lecture": "Ces trois ventes font 725 € HT et 125 € HT de marge. Le vendeur voit le prix prévu avant de l'annoncer ; une demande hors grille vous est transmise."
+  },
+  "prerequis": [
+    "Des prix d'achat et de vente à jour dans votre logiciel.",
+    "Une année de factures exportables, par client et par produit.",
+    "Votre temps pour discuter les paliers avant leur affichage."
+  ],
+  "limites": [
+    "Un prix d'achat périmé affiche une marge fausse, même quand la remise suit exactement la grille.",
+    "Des paliers trop nombreux deviennent difficiles à expliquer au comptoir quand la file s'allonge."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment construire les paliers d'une grille de remises ?",
+      "reponse": "Les paliers d'une grille de remises se construisent à partir de vos factures passées : quantités courantes, familles vendues et clients professionnels réguliers. Commencez par une famille, avec peu de niveaux. Vous comparez la marge obtenue sur d'anciennes ventes avant de retenir les montants."
+    },
+    {
+      "question": "Que répondre à un client qui conteste son palier ?",
+      "reponse": "Un client qui conteste son palier reçoit une explication simple : la quantité achetée et la remise qui lui correspond. Le vendeur garde la relation et peut transmettre une demande d'exception. Vous l'acceptez ou non, et le motif est noté pour revoir la grille plus tard."
+    },
+    {
+      "question": "La grille retire-t-elle leur liberté aux vendeurs ?",
+      "reponse": "La grille donne aux vendeurs un appui plutôt qu'un carcan. Ils gardent le conseil, le choix des produits et la relation avec leurs clients. La formation les entraîne à annoncer un prix et à le tenir sur leurs propres dossiers, puis à signaler les cas où la grille ne convient pas."
+    },
+    {
+      "question": "Faut-il que tous les prix soient à jour ?",
+      "reponse": "Les prix d'achat et de vente doivent être à jour pour que la marge affichée reste fiable. Un premier contrôle repère les articles sans coût ou au coût ancien. Corrigez d'abord les familles les plus vendues, puis avancez sur le reste au fil des livraisons."
+    },
+    {
+      "question": "Quelle marge suivre chaque mois avec la grille ?",
+      "reponse": "La marge à suivre chaque mois est celle de chaque famille de produits et de chaque client professionnel. Elle montre les paliers trop généreux et les familles qui reculent. Croisez-la avec les quantités vendues : une marge qui monte sur des ventes qui chutent mérite discussion."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois prix fictifs de ciment par client ; le palier le plus élevé, Roux, est mis en couleur.",
+    "legende": "Données fictives : le prix suit la quantité achetée.",
+    "lignes": [
+      ["Roux", "7 € HT"],
+      ["Blanc", "7,50 € HT"],
+      ["Petit", "8 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une grille de remises tenue au comptoir",
+    "resume_court": "La remise suit une grille fixée par vous, avec la marge visible par famille de produits et par client professionnel.",
+    "ce_que_ca_change": "Au comptoir, le prix annoncé suit une règle commune. Vous voyez quelles familles et quels clients pèsent sur la marge.",
+    "ligne_des_comptes": "Marge brute",
+    "situation_depart": "Dans un négoce de matériaux de trente-cinq personnes, la marge recule. Les remises se décident de mémoire, faute de règle écrite, et certains clients ont trois prix pour le même sac de ciment.",
+    "moyen": "Les factures d'une année sont lues par client et par famille. Une grille par quantité est construite avec vous. Au comptoir, le prix prévu et la marge de la vente s'affichent.",
+    "etapes": [
+      "Une année de factures est lue avec vous",
+      "Vous arrêtez la grille et les exceptions",
+      "Le prix prévu s'affiche au comptoir",
+      "Les vendeurs sont accompagnés pour l'annoncer"
+    ],
+    "validation_humaine": "Vous fixez la grille et autorisez les exceptions ; le vendeur garde la relation avec son client.",
+    "formation_associee": "La formation aide le vendeur à annoncer la grille et à tenir un prix."
+  },
+  "a_verifier_droit": null
+}

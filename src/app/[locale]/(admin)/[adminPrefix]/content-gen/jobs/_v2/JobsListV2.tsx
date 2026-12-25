@@ -7,6 +7,8 @@
 // badge statut → <AdminBadge>. Filtres / pagination / KPIs / server actions
 // inchangés.
 
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import Link from "next/link";
 import {
   AdminPageShell,
@@ -28,7 +30,8 @@ import {
 // échecs (module pur partagé avec la reprise automatique) : permet de voir d'un
 // coup d'œil ce que la reprise relancera seule et ce qui demande une intervention.
 import { classifyFailure } from "@/server/content-gen/recovery/failure-classifier";
-import { lireJour } from "@/server/content-gen/shared/jobs-period";
+import { lireFiltresJobs } from "@/server/content-gen/shared/lire-filtres-jobs";
+import { FENETRE_ECHECS_RECENTS_JOURS } from "@/server/content-gen/shared/fenetre-echecs-recents";
 import { formatDateFr } from "@/lib/format-date-fr";
 import { listTemplates } from "@/server/actions/content-gen/templates";
 import { libelleInstructionIA } from "@/components/admin/content-gen/template-labels";
@@ -45,9 +48,9 @@ import {
 import type {
   ContentGenJobStatus,
   ContentType,
-  ServiceSector,
 } from "../../../../../../../../prisma/generated/client";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import { montantUsd } from "@/lib/montant-usd";
 
 const STATUSES: ReadonlyArray<ContentGenJobStatus> = [
   "queued",
@@ -97,42 +100,49 @@ export async function JobsListV2({
   adminPrefix,
   searchParams: sp,
 }: Props): Promise<React.ReactElement> {
-  const page = sp["page"] ? parseInt(sp["page"], 10) : 1;
-  // Une date invalide est ignorée plutôt que de casser la page.
-  const dateDebut = lireJour(sp["dateDebut"]) ? sp["dateDebut"] : undefined;
-  const dateFin = lireJour(sp["dateFin"]) ? sp["dateFin"] : undefined;
+  // Lot E2 — toute valeur inconnue de l'adresse est ignorée : la liste s'affiche toujours.
+  const { filtres, filtreActif } = lireFiltresJobs(sp);
   // Fix 2026-08-15 (E3) — `deletableCount` alimente la confirmation chiffrée de
   // la suppression définitive (l'admin doit retaper ce nombre exact).
   const [result, templates, deletableCount] = await Promise.all([
-    listJobs({
-      ...(sp["status"] ? { status: sp["status"] as ContentGenJobStatus } : {}),
-      ...(sp["contentType"] ? { contentType: sp["contentType"] as ContentType } : {}),
-      ...(sp["templateId"] ? { templateId: sp["templateId"] } : {}),
-      ...(sp["serviceSector"] ? { serviceSector: sp["serviceSector"] as ServiceSector } : {}),
-      ...(sp["anchorVilleSlug"] ? { anchorVilleSlug: sp["anchorVilleSlug"] } : {}),
-      ...(sp["search"] ? { search: sp["search"] } : {}),
-      ...(dateDebut ? { dateDebut } : {}),
-      ...(dateFin ? { dateFin } : {}),
-      page,
-    }),
+    listJobs(filtres),
     listTemplates({ isActive: true }),
     countDeletableFailedJobs(),
   ]);
 
   const base = `/fr/${adminPrefix}/content-gen/jobs`;
+  const filtresSansPage = new URLSearchParams();
+  for (const cle of [
+    "status",
+    "contentType",
+    "templateId",
+    "serviceSector",
+    "anchorVilleSlug",
+    "search",
+    "dateDebut",
+    "dateFin",
+    "echecs",
+  ]) {
+    const v = sp[cle];
+    if (typeof v === "string" && v !== "") filtresSansPage.set(cle, v);
+  }
+  const lienPage1 = filtresSansPage.size > 0 ? `${base}?${filtresSansPage.toString()}` : base;
 
-  async function retryAll() {
+  async function retryAll(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await retryAllFailed();
+    return retryAllFailed();
   }
 
   // Fix 2026-08-15 (audit e2e, E3) — la suppression exige désormais le nombre
   // exact de jobs (validé côté serveur, rôle super_admin) : un POST accidentel
   // ou une page périmée ne détruit plus rien. NaN → -1, jamais égal au compte.
-  async function deleteFailed(formData: FormData) {
+  async function deleteFailed(
+    _etat: ResultatAction | null,
+    formData: FormData,
+  ): Promise<ResultatAction> {
     "use server";
     const raw = parseInt(String(formData.get("confirmationCount") ?? ""), 10);
-    await deleteFailedJobs(Number.isFinite(raw) ? raw : -1);
+    return deleteFailedJobs(Number.isFinite(raw) ? raw : -1);
   }
 
   type JobRow = (typeof result.rows)[number];
@@ -187,7 +197,7 @@ export async function JobsListV2({
     {
       key: "cost",
       header: "Coût",
-      cell: (r) => (r.costUsd ? `$${Number(r.costUsd).toFixed(4)}` : "—"),
+      cell: (r) => (r.costUsd ? montantUsd(Number(r.costUsd), 4) : "—"),
     },
     {
       key: "duration",
@@ -235,14 +245,14 @@ export async function JobsListV2({
         description={`${result.total} job${result.total > 1 ? "s" : ""} · page ${result.page}/${result.totalPages}`}
         actions={
           <div className="flex flex-wrap gap-[var(--space-admin-2)]">
-            <form action={retryAll}>
+            <FormulaireAvecRefus action={retryAll}>
               <ConfirmSubmitButton
                 className="admin-button-ghost"
-                confirmMessage="Relancer TOUS les jobs en échec ? Chaque relance consomme un appel IA (≈ 0,05 à 0,11 $) sous le plafond quotidien. Les échecs de cause permanente resteront en échec."
+                confirmMessage="Relancer TOUS les jobs en échec ? Chaque relance coûte environ 1,50 $ par contenu (estimation prudente), sous le plafond quotidien. Les échecs de cause permanente resteront en échec."
               >
                 Relancer tous les échecs
               </ConfirmSubmitButton>
-            </form>
+            </FormulaireAvecRefus>
             {/* Fix 2026-08-15 (audit e2e, E3) — double étape avant suppression :
                 un slot de campagne est consommé À VIE, supprimer un job en échec
                 perd donc son contenu DÉFINITIVEMENT (il ne sera jamais régénéré).
@@ -256,7 +266,7 @@ export async function JobsListV2({
                   Supprimer définitivement {deletableCount} job{deletableCount > 1 ? "s" : ""} en
                   échec/quarantaine…
                 </summary>
-                <form
+                <FormulaireAvecRefus
                   action={deleteFailed}
                   className="mt-[var(--space-admin-2)] flex flex-wrap items-end gap-[var(--space-admin-2)]"
                 >
@@ -278,12 +288,21 @@ export async function JobsListV2({
                   <button type="submit" className="admin-button-ghost admin-button-ghost-danger">
                     Je confirme la suppression définitive
                   </button>
-                </form>
+                </FormulaireAvecRefus>
               </details>
             ) : null}
           </div>
         }
       />
+
+      {filtres.echecsRecents ? (
+        <p className="admin-meta mb-[var(--space-admin-3)]">
+          Vue : échecs et quarantaines des {FENETRE_ECHECS_RECENTS_JOURS} derniers jours.{" "}
+          <Link href={base} className="admin-link">
+            Voir toutes les générations
+          </Link>
+        </p>
+      ) : null}
 
       <AdminCard className="mb-[var(--space-admin-5)]">
         <form className="admin-filters">
@@ -419,8 +438,24 @@ export async function JobsListV2({
       </AdminCard>
 
       <AdminCard variant="compact">
-        {result.rows.length === 0 ? (
-          <AdminEmptyState title="Aucune génération — lancez-en une depuis le tableau de bord." />
+        {result.rows.length === 0 && result.total > 0 ? (
+          <AdminEmptyState
+            title="Cette page n'existe pas."
+            description={`Il y a ${result.total} génération${result.total > 1 ? "s" : ""} sur ${result.totalPages} page${result.totalPages > 1 ? "s" : ""} seulement.`}
+            primaryAction={
+              <Link href={lienPage1} className="admin-button-secondary">
+                Revenir à la page 1
+              </Link>
+            }
+          />
+        ) : result.rows.length === 0 ? (
+          <AdminEmptyState
+            title={
+              filtreActif && result.total === 0
+                ? "Aucune génération ne correspond à ces filtres."
+                : "Aucune génération — lancez-en une depuis le tableau de bord."
+            }
+          />
         ) : (
           <AdminTable
             columns={columns}
@@ -444,6 +479,7 @@ export async function JobsListV2({
             search: sp["search"],
             dateDebut: sp["dateDebut"],
             dateFin: sp["dateFin"],
+            echecs: sp["echecs"],
           }}
         />
       </AdminCard>

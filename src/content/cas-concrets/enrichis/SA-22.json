@@ -1,0 +1,121 @@
+{
+  "id": "SA-22",
+  "requete_principale": "remplacer une aide-soignante absente",
+  "titre_question": "L'IA peut-elle aider à remplacer une aide-soignante absente ?",
+  "meta_description": "Qui appeler pour remplacer une aide-soignante absente ? L'IA repère qui est disponible et dans quel ordre. Exemple d'EHPAD sur données fictives.",
+  "reponse_directe": "L'IA peut vous aider à remplacer une aide-soignante absente en repérant les personnes disponibles au même poste et en préparant les messages. Axion-IA.com met en place cet outil avec les EHPAD et les établissements de santé ; le cadre de santé choisit, envoie et confirme.",
+  "definition": "Remplacer une aide-soignante absente consiste à trouver pour le même créneau une personne disponible et qualifiée pour le poste, dans l'ordre d'appel choisi par l'établissement.",
+  "intertitres": {
+    "gain": "Chercher dans l'équipe avant l'intérim",
+    "demonstration": "Une absence de dimanche, quatre noms examinés",
+    "situation": "Samedi soir, douze appels à passer",
+    "moyen": "Du planning aux messages préparés",
+    "conditions": "Quand le planning induit en erreur",
+    "validation": "Qui confirme le remplacement ?",
+    "questions": "Vos questions sur les absences imprévues"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA consulte le planning et les disponibilités, écarte les profils qui ne conviennent pas et rédige les messages dans l'ordre prévu.",
+  "demonstration": {
+    "entree": [
+      "Samedi 6 novembre 2027, 18 h : Julie, aide-soignante, sera absente dimanche de 7 h à 14 h.",
+      "Amina, aide-soignante de l'équipe, et Nora, aide-soignante remplaçante déjà connue, sont disponibles.",
+      "Chloé, aide-soignante, est déjà au planning.",
+      "David, agent de service, est disponible."
+    ],
+    "traitement": [
+      "Seules les aides-soignantes disponibles sur le créneau sont retenues.",
+      "Ordre choisi par l'établissement : équipe, puis remplaçants connus."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : qui contacter pour le dimanche matin",
+      "colonnes": ["Personne", "Profil", "Dimanche matin", "Proposition"],
+      "lignes": [
+        ["Amina", "Aide-soignante", "Disponible", "Message 1 prêt"],
+        ["Nora", "Aide-soignante remplaçante", "Disponible", "Message 2 prêt"],
+        ["Chloé", "Aide-soignante", "Déjà prévue", "Écartée"],
+        ["David", "Agent de service", "Disponible", "Autre poste"]
+      ]
+    },
+    "lecture": "Deux messages sont prêts : d'abord pour Amina, puis pour Nora si besoin. David est libre mais occupe un autre poste : le cadre de santé voit pourquoi ce nom n'est pas proposé."
+  },
+  "prerequis": [
+    "Un planning tenu à jour, avec le poste de chaque personne.",
+    "Une liste de remplaçants connus et de leurs disponibilités déclarées.",
+    "Un ordre d'appel écrit et discuté avec l'équipe."
+  ],
+  "limites": [
+    "Un changement de service convenu oralement et non saisi fausse la liste proposée.",
+    "Une disponibilité déclarée ne dit pas si la personne acceptera de venir ce jour-là.",
+    "L'outil ne vérifie ni les repos ni les heures déjà faites : le cadre les contrôle avant tout message."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand aucune aide-soignante n'est disponible ?",
+      "reponse": "Quand aucune aide-soignante n'est disponible, le planning le montre sans attendre une série d'appels infructueux. Le cadre de santé décide alors de la suite : solliciter l'intérim, réorganiser les tâches ou prévenir la direction. La liste des profils écartés, avec leur motif, aide à trancher."
+    },
+    {
+      "question": "Comment fixer l'ordre de contact des remplaçants ?",
+      "reponse": "L'ordre de contact des remplaçants se décide avant toute absence, avec la direction et l'équipe. Il peut commencer par les personnes du service, puis les remplaçants habituels, puis l'agence. Écrivez la règle simplement, car la proposition la suit telle qu'elle est formulée."
+    },
+    {
+      "question": "Le planning peut-il distinguer les postes et les unités ?",
+      "reponse": "Le planning peut distinguer les postes et les unités si ces informations figurent sur chaque fiche. Un agent de service n'est alors pas proposé sur un poste d'aide-soignante. Précisez aussi les unités que chacun connaît, pour que le cadre de santé voie cette différence."
+    },
+    {
+      "question": "L'IA remplace-t-elle l'agence d'intérim ?",
+      "reponse": "L'IA ne remplace pas l'agence d'intérim : elle aide à chercher d'abord parmi les personnes déjà connues de l'établissement. L'agence reste une solution quand personne ne convient. La demande peut alors reprendre le poste, le créneau et le service, sans les ressaisir."
+    },
+    {
+      "question": "Que reste-t-il à faire après une réponse positive ?",
+      "reponse": "Après une réponse positive, le cadre de santé confirme le remplacement, met à jour le planning et prévient l'équipe du matin. Il informe aussi les autres personnes sollicitées que le poste est pourvu. L'outil peut préparer ces messages, qui attendent sa relecture avant envoi."
+    }
+  ],
+  "chiffre_public": {
+    "phrase": "En 2023, le taux d’absentéisme atteignait 11,4 pour 100 dans les EHPAD, selon la CNSA.",
+    "valeur": "11,4 %",
+    "periode": "2023",
+    "source": "CNSA, Repères statistiques n° 24",
+    "titre": "Absentéisme, vacance et rotation dans les établissements et services médico-sociaux",
+    "url": "https://www.cnsa.fr/sites/default/files/2025-04/PUB-RS-24-tensions-ESMS_DFO_ML_MBC_VF.pdf",
+    "publie_le": "2025-04-17",
+    "consulte_le": "2026-12-22",
+    "extrait": "en 2023, les taux d’absentéisme sont significativement plus élevés dans les établissements (11,8 % dans les établissements pour personnes en situation de handicap, 11,4 % dans les EHPAD) que dans les services"
+  },
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre profils fictifs pour remplacer une aide-soignante ; Amina, à contacter en premier, est mise en couleur.",
+    "legende": "Données fictives : l'équipe est sollicitée avant les remplaçants.",
+    "lignes": [
+      ["Amina", "Message 1"],
+      ["Nora", "Message 2"],
+      ["Chloé", "Écartée"],
+      ["David", "Autre poste"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Trouver d'abord dans l'équipe qui peut prendre le poste",
+    "resume_court": "Dès l'absence signalée, les personnes disponibles au bon poste ressortent avec des messages prêts à relire.",
+    "ce_que_ca_change": "La recherche part des personnes disponibles au bon poste au lieu d'une liste d'appels complète, et le recours à l'intérim se décide en voyant qui reste disponible.",
+    "ligne_des_comptes": "Charges de personnel, intérim",
+    "situation_depart": "Un samedi à 18 h, une aide-soignante prévient qu'elle ne viendra pas dimanche. Le cadre de santé ouvre le planning papier, appelle douze personnes l'une après l'autre, puis se tourne vers l'agence d'intérim.",
+    "moyen": "Le planning réunit postes, horaires prévus et disponibilités déclarées. Quand une absence est saisie, les profils compatibles sont classés selon l'ordre de l'établissement, et un message est rédigé pour chacun, sans partir tout seul.",
+    "etapes": [
+      "L'établissement écrit les postes et l'ordre d'appel",
+      "Le planning et les messages sont réglés ensemble",
+      "Le cadre de santé saisit l'absence",
+      "Il envoie les messages, puis confirme le remplaçant retenu"
+    ],
+    "validation_humaine": "Le cadre de santé relit la proposition, envoie les messages et confirme le remplacement.",
+    "formation_associee": "Votre encadrement apprend à saisir une absence et à chercher dans l'équipe avant d'appeler l'agence."
+  },
+  "a_verifier_droit": null,
+  "motif": "Le document porte « Avril 2025 » sans jour ; 17/04/2025 est la date de mise en ligne du fichier sur le site de la CNSA."
+}

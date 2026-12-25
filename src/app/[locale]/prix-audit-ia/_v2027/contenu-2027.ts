@@ -14,20 +14,25 @@ export type QR = { q: string; r: string };
 
 export const CLE_PAGE = "prix-audit-ia" as const;
 export const CHEMIN = "/prix-audit-ia";
-export const DATE_MAJ_ISO = "2026-12-16";
-export const DATE_MAJ_LISIBLE = "16 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-19";
+export const DATE_MAJ_LISIBLE = "19 décembre 2026";
+
+/** Prix sans « HT » (le bloc du héros l'écrit en gros, le « HT » en dessous) : lu de `PRIX_HT`, donc de `pricing.ts`. */
+export const PRIX_SEUL = PRIX_HT.replace(/[\s\u00a0\u202f]*HT$/, "");
+/** Condition du prix forfaitaire de la maquette (« jusqu'à 15 »). */
+export const PERSONNES_MAX = 15;
 
 export const TITRE_META = "Prix d’un audit IA en entreprise";
-export const DESCRIPTION_META = `Combien coûte un audit IA ? La Journée IA, audit et formation compris : ${PRIX_HT}. Audit approfondi, formation, mise en place : sur devis.`;
+export const DESCRIPTION_META = `Combien coûte un audit IA ? La Journée IA, audit et formation compris : ${PRIX_HT}, prix forfaitaire jusqu’à ${PERSONNES_MAX} personnes. Le reste : sur devis écrit.`;
 export const OG_IMAGE_ALT = `Prix d’un audit IA : la Journée IA à ${PRIX_HT}, le reste sur devis écrit.`;
 
 export const H1 = {
   avant: "Combien coûte un ",
   accent: "audit",
-  apres: " IA en entreprise ?",
+  apres: " IA ?",
 } as const;
-export const APPUI = "Un prix affiché. Le reste, sur devis.";
-export const EN_BREF = `Chez Axion-IA.com, un audit IA commence avec la Journée IA : ${PRIX_HT} la journée, audit et formation compris, au même prix quel que soit le nombre de présents ; la formation de l’après-midi accueille jusqu’à 15 personnes. Un audit plus approfondi, une formation seule ou une mise en place se chiffrent sur devis écrit.`;
+export const APPUI = "Un prix affiché ; le reste, chiffré après un premier échange.";
+export const EN_BREF = `Chez Axion-IA.com, un audit IA commence avec la Journée IA : ${PRIX_HT} la journée, audit et formation compris, prix forfaitaire quel que soit le nombre de présents, jusqu’à ${PERSONNES_MAX}. Un audit plus approfondi, une formation seule ou une mise en place se chiffrent sur devis écrit.`;
 
 export const FIL = [
   { nom: "Accueil", href: "/" },
@@ -37,13 +42,13 @@ export const FIL = [
 
 export const DISQUE = {
   k: "La Journée IA",
-  ht: "HT · audit et formation",
+  ht: `HT · jusqu’à ${PERSONNES_MAX} personnes`,
   s: "Audit et formation compris",
-  legende: `La Journée IA : ${PRIX_HT}, audit et formation compris.`,
+  legende: `La Journée IA : ${PRIX_SEUL} euros hors taxes, prix forfaitaire jusqu’à ${PERSONNES_MAX} personnes`,
 } as const;
 
 export const DEVIS = {
-  titre: { avant: "Le reste, ", accent: "sur devis" },
+  titre: { avant: "Les autres prestations, ", accent: "chiffrées pour vous" },
   lead: "Le prix dépend du nombre de services ou de sites, de la complexité, du format.",
   liens: [
     { nom: "L’audit approfondi", href: "/fr/audit" },
@@ -65,31 +70,31 @@ export const FAQ_TITRE = { avant: "Questions sur ", accent: "le prix" } as const
 export const FAQ: QR[] = [
   {
     q: "Combien coûte un audit IA en entreprise ?",
-    r: `Chez Axion-IA.com, un audit IA commence avec la Journée IA, seul prix affiché : ${PRIX_HT} la journée, au même prix quel que soit le nombre de présents ; la formation de l’après-midi accueille jusqu’à 15 personnes. Un audit plus approfondi se chiffre sur devis écrit, après un premier échange. Rien ne se paie en ligne.`,
+    r: `Chez Axion-IA.com, un audit IA commence avec la Journée IA, seul prix affiché : ${PRIX_HT} la journée, prix forfaitaire quel que soit le nombre de présents, jusqu’à ${PERSONNES_MAX}. Un audit plus approfondi se chiffre sur devis écrit, après un premier échange gratuit. Vous réglez sur devis écrit.`,
   },
   {
     q: "L’audit est-il facturé en plus de la formation ?",
-    r: `Non. L’audit du matin et la formation de l’après-midi font partie de la même Journée IA, au même prix de ${PRIX_HT}. L’audit n’est pas facturé à part. Un audit plus approfondi, au-delà de cette journée, est un autre cadrage, chiffré sur devis.`,
+    r: `L’audit est inclus : l’audit du matin et la formation de l’après-midi font partie de la même Journée IA, au même prix forfaitaire de ${PRIX_HT}. Un audit plus approfondi, au-delà de cette journée, est un autre cadrage, chiffré sur devis.`,
   },
   {
     q: "Le prix est-il calculé par personne ?",
-    r: `Non. ${PRIX_HT} est un prix de groupe : la formation de l’après-midi accueille jusqu’à 15 personnes sans que le prix change. Pour une formation seule, le devis écrit est aussi établi par groupe, jamais par personne, et il vous est remis avant tout démarrage.`,
+    r: `C’est un prix de groupe : ${PRIX_HT}, quel que soit le nombre de personnes présentes, jusqu’à ${PERSONNES_MAX}. Pour une formation seule, le devis écrit est aussi établi par groupe, jamais par personne, et il vous est remis avant tout démarrage.`,
   },
   {
     q: "Le prix comprend-il la TVA ?",
-    r: `Non. Le prix de ${PRIX_HT} est hors taxes : la TVA au taux en vigueur s’ajoute sur la facture. Vous recevez un devis écrit avant tout démarrage, et rien ne se paie en ligne : les modalités de paiement figurent dans ce devis.`,
+    r: `Le prix de ${PRIX_HT} est hors taxes : la TVA au taux en vigueur s’ajoute sur la facture. Vous recevez un devis écrit avant tout démarrage : vous réglez sur ce devis, selon les modalités qu’il indique.`,
   },
   {
     q: "Qu’est-ce qui fait varier le prix d’un audit approfondi ?",
-    r: "Le nombre de services ou de sites concernés, la complexité des processus et le format, à distance ou sur site. Aucune grille ne vaut pour deux organisations : c’est pourquoi ces audits sont chiffrés sur devis écrit.",
+    r: "Le nombre de services ou de sites concernés, la complexité des processus et le format, à distance ou sur site. Chaque organisation a sa propre grille : c’est pourquoi ces audits sont chiffrés sur devis écrit.",
   },
 ];
 
 export const NOTE_TVA = "Prix hors taxes ; la TVA au taux en vigueur s’ajoute.";
-export const LIEN_DETAIL = { nom: "Le détail de la Journée IA", href: "/fr/journee-ia" } as const;
+export const LIEN_DETAIL = { nom: "Voir la Journée IA", href: "/fr/journee-ia" } as const;
 
 export const FIN = {
-  titre: { avant: "Un devis écrit, ", accent: "sans engagement" },
+  titre: { avant: "Savoir ce que l’IA vous ", accent: "rapporte", apres: "\u202f?" },
   liens: [
     { nom: "Tous les tarifs", href: "/fr/tarifs" },
     { nom: "La Journée IA", href: "/fr/journee-ia" },

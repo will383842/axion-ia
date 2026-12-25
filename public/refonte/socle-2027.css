@@ -4,20 +4,43 @@
  * Toutes les règles sont sous `.p27` : aucune fuite vers l'ancien site. Aucun hex, aucun rgba : jetons de globals.css.
  * Rayons : maquettes validées (même exemption que nav-2027.css).
  */
+/*
+ * Manrope en variable, graisses 200 à 800 : le site ne déclare que 400 et 600 (layout.tsx), donc les titres en 800 des
+ * maquettes s'affichaient en 600 sur toutes les pages v2027 qui n'avaient pas leur propre déclaration (comparaison
+ * 20/12 à 1 440 et 390 px). Même fichier que le site (24 Ko), nom de famille propre aux pages v2027.
+ */
+@font-face {
+  font-family: "Manrope 2027";
+  src: url("/refonte/polices/manrope-latin-var.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+/* Pages déjà en ligne (accueil, journee-ia, tarifs) exclues : leur rendu ne change pas. */
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) {
+  --font-sans: "Manrope 2027", "Manrope Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
 .p27 {
   --fs-body: 1.125rem;
   --fs-small: 1rem;
-  --fs-h1: clamp(2.25rem, 5vw + 1rem, 4.5rem);
-  --fs-h2: clamp(1.85rem, 3vw + 1rem, 3rem);
+  --fs-h1: clamp(2.25rem, 1rem + 5vw, 5rem);
+  --fs-h2: clamp(1.85rem, 1rem + 3vw, 3.5rem);
   --fs-h3: clamp(1.25rem, 1vw + 1rem, 1.5rem);
   --s-1: 0.5rem;
   --s-2: 1rem;
   --s-3: 1.5rem;
   --s-4: 2rem;
+  --s-5: 2.5rem;
   --s-6: 3rem;
+  --s-7: 4rem;
   --s-8: 5rem;
-  --sec-v: clamp(3rem, 6vw, 6rem);
+  --s-9: 6rem;
+  /* Rythme vertical (pages modèles, 19/12) : 40 px au téléphone, 72 px au plus à l'ordinateur ; entre deux bandes,
+     le vide ne dépasse donc jamais 80 px au téléphone ni 144 px à l'ordinateur (seuils 120 / 160 px). */
+  --sec-v: clamp(2.5rem, 1.5rem + 2.6vw, 4.5rem);
   --gutter: 16px;
+  /* Largeur utile (pages modèles, 19/12) : 1 320 px sous 1 280 px, 1 400 px de 1 280 à 1 599 px, puis 1 520 px.
+     Contenu utile : 1 304 px à 1 440 (au lieu de 1 256), 1 424 px à 1 920 (au lieu de 1 256). */
   --container: 1320px;
   --radius-card: 24px;
   --radius-pill: 999px;
@@ -32,6 +55,17 @@
 @media (min-width: 768px) {
   .p27 {
     --gutter: 32px;
+  }
+}
+@media (min-width: 1280px) {
+  .p27 {
+    --gutter: 48px;
+    --container: 1400px;
+  }
+}
+@media (min-width: 1600px) {
+  .p27 {
+    --container: 1520px;
   }
 }
 .p27 :focus-visible {
@@ -70,11 +104,12 @@
   padding-inline: var(--gutter);
 }
 
-/* Titres */
+/* Titres : Manrope 800, un seul mot d'accent en Fraunces italique de couleur (charte § 7, maquettes). */
 .p27 .p27-h {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  line-height: 1.1;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
   margin: 0 0 var(--s-3);
   text-wrap: balance;
 }
@@ -92,6 +127,10 @@
   font-size: var(--fs-h3);
 }
 .p27 .p27-acc {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-variation-settings: "opsz" 144, "SOFT" 100;
+  letter-spacing: -0.01em;
   font-style: italic;
   color: var(--color-terracotta);
 }
@@ -116,8 +155,36 @@
   font-weight: 600;
   text-decoration: none;
 }
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .p27-btn:not(.btn-p) {
+  font-weight: 800;
+  gap: 10px;
+}
+/* Flèche de la maquette après le libellé (masque : suit la couleur du texte). Pas sur `btn-p` : ces pages posent la leur. */
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .p27-btn:not(.btn-p)::after {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: currentcolor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.p27 .p27-btn {
+  transition:
+    background-color var(--duration-fast) ease-out,
+    transform var(--duration-fast) ease-out;
+}
 .p27 .p27-btn:hover {
   background: var(--color-terracotta-deep);
+}
+/* Appui : le bouton s'enfonce d'un pixel (retour immédiat au doigt comme à la souris). Coupé en mouvement réduit. */
+.p27 .p27-btn:active {
+  transform: translateY(1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .p27 .p27-btn:active {
+    transform: none;
+  }
 }
 .p27 .p27-micro {
   margin: var(--s-1) 0 0;
@@ -147,9 +214,156 @@
   min-height: 44px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+/*
+ * Repère ouvert / fermé par défaut : « + », puis « − » une fois la question ouverte. `display: flex` retire le
+ * triangle natif : sans ce repère, rien ne disait qu'une question se déplie (relevé 22/12 sur /a-propos).
+ * Volontairement réduit à quatre propriétés : les pages qui dessinent leur propre repère sur `summary::after`
+ * (pastille, cercle, croix) les fixent toutes, donc rien d'ici ne déborde chez elles ; `:where()` garde la règle
+ * au poids le plus faible, pour que la règle de n'importe quelle page l'emporte.
+ * `/ ""` : texte de remplacement vide, le signe n'est pas lu ; l'état est déjà annoncé par `details`.
+ */
+.p27 :where(.p27-faq details:not(.p27-faq-autres)) > summary::after {
+  content: "+";
+  content: "+" / "";
+  flex: none;
+  line-height: 1;
+  color: var(--color-terracotta-deep);
+}
+.p27 :where(.p27-faq details[open]:not(.p27-faq-autres)) > summary::after {
+  content: "\2212";
+  content: "\2212" / "";
 }
 .p27 .p27-faq .p27-rep {
   margin: var(--s-1) 0 0;
+}
+
+/* « Plus de questions » : groupe replié au téléphone, ouvert et sans titre dès 768 px (Faq, `autresApres`). */
+.p27 .p27-faq .p27-faq-autres {
+  display: grid;
+  gap: var(--s-1);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.p27 .p27-faq .p27-faq-autres > summary {
+  justify-content: center;
+  padding-inline: var(--s-3);
+  gap: var(--s-1);
+  min-height: 48px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  cursor: pointer;
+}
+.p27 .p27-faq-autres[open] > summary {
+  margin-bottom: var(--s-1);
+}
+.p27 .p27-faq-autres > details {
+  margin-top: var(--s-1);
+}
+@media (min-width: 768px) {
+  .p27 .p27-faq-autres > summary {
+    display: none;
+  }
+  .p27 .p27-faq-autres::details-content {
+    content-visibility: visible;
+    display: grid;
+    gap: var(--s-1);
+  }
+  .p27 .p27-faq-autres > details {
+    margin-top: 0;
+  }
+}
+
+/*
+ * « Autres questions » (FaqRetrouvee) : questions de l'ancienne page, en bas de page, dans un seul bloc replié.
+ * Bande ivoire sous le dernier écran ; rien n'est caché en CSS, le repli est celui de <details>.
+ */
+.p27 .p27-faq-plus {
+  padding-block: var(--s-4);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border-top: 1px solid var(--color-border);
+}
+.p27 .p27-faq-plus-in {
+  width: 100%;
+  max-width: 60rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  box-sizing: border-box;
+}
+.p27 .p27-faq-plus summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 48px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.p27 .p27-faq-plus summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .p27-faq-plus summary::after {
+  content: "+";
+  content: "+" / "";
+  flex: none;
+  line-height: 1;
+  color: var(--color-terracotta-deep);
+}
+.p27 .p27-faq-plus details[open] > summary::after {
+  content: "\2212";
+  content: "\2212" / "";
+}
+.p27 .p27-faq-plus-groupe > summary {
+  justify-content: flex-start;
+  padding: var(--s-1) var(--s-3);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .p27-faq-plus-groupe > summary::after {
+  margin-left: auto;
+}
+.p27 .p27-faq-plus-nb {
+  flex: none;
+  min-width: 1.75rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-sand);
+  color: var(--color-fg);
+  font-size: var(--fs-small);
+  line-height: 1.75rem;
+  text-align: center;
+}
+.p27 .p27-faq-plus-liste {
+  display: grid;
+  gap: var(--s-1);
+  margin-top: var(--s-2);
+}
+.p27 .p27-faq-plus-liste > details {
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--s-1) var(--s-3);
+}
+.p27 .p27-faq-plus-liste a {
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.p27 .p27-faq-plus-liste > details > p {
+  margin: 0 0 var(--s-2);
+  max-width: 72ch;
+  font-size: var(--fs-small);
+  line-height: 1.6;
 }
 
 /* Fil d'Ariane */
@@ -161,16 +375,26 @@
   margin: 0;
   padding: 0;
   font-size: var(--fs-small);
+  align-items: center;
+}
+.p27 .p27-fil li {
+  display: inline-flex;
+  align-items: center;
 }
 .p27 .p27-fil li + li::before {
-  content: "/";
+  content: "›";
   margin-right: 0.5rem;
-  color: var(--color-fg-muted);
+  color: currentcolor;
+  opacity: 0.7;
 }
 .p27 .p27-fil a {
   color: var(--color-fg);
   text-decoration: underline;
   text-underline-offset: 3px;
+  /* Cible tactile d'au moins 44 px (charte accessibilité). */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -179,4 +403,151 @@
     animation: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Bandeau d'appel final « nuit » (BandeauNuit) : encre, titre safran, scène de nuit en pleine largeur. */
+.p27 .p27-nuit {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+  padding-top: var(--sec-v);
+}
+.p27 .p27-nuit :focus-visible {
+  outline-color: var(--color-pep-safran);
+}
+.p27 .p27-nuit-in {
+  display: grid;
+  gap: var(--s-4);
+  align-items: center;
+}
+.p27 .p27-nuit-t {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+.p27 .p27-nuit .p27-h {
+  color: var(--color-pep-safran);
+  margin: 0;
+  max-width: 18ch;
+}
+.p27 .p27-nuit .p27-acc {
+  color: var(--color-pep-jaune-clair);
+}
+.p27 .p27-nuit-st {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--color-hm-ivoire-doux);
+}
+.p27 .p27-nuit-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  width: 100%;
+}
+.p27 .p27-nuit-act a:not(.p27-btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-mocha-fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .p27-nuit-vis {
+  display: none;
+}
+.p27 .p27-nuit picture {
+  display: block;
+  margin-top: var(--s-4);
+}
+.p27 .p27-nuit-fen {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 390 / 200;
+}
+@media (max-width: 767px) {
+  .p27 .p27-nuit-act .p27-btn {
+    width: 100%;
+  }
+}
+@media (min-width: 768px) {
+  .p27 .p27-nuit-fen {
+    aspect-ratio: 1440 / 300;
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .p27-nuit-in--vis {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: var(--s-6);
+  }
+  .p27 .p27-nuit-vis {
+    display: block;
+    justify-self: center;
+    width: min(100%, 420px);
+  }
+  .p27 .p27-nuit-vis img,
+  .p27 .p27-nuit-vis svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+/* Téléphone : la micro-ligne suit le bouton, le lien secondaire vient ensuite. */
+@media (max-width: 767px) {
+  .p27 .p27-nuit-act a:not(.p27-btn) {
+    order: 4;
+  }
+}
+
+/*
+ * Le bleu n'est jamais une couleur de marque (charte § 0). Les composants partagés avec l'ancien site (formulaire de
+ * contact, liens de glossaire) portent encore les jetons `primary` (bleu) : sur une page v2027 ils prennent la brique.
+ * Relevé 20/12 : bouton « Envoyer ma demande » (contact, audit/demande, kit média), pastille du formulaire, liens du glossaire.
+ */
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .bg-primary {
+  background-color: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .hover\:bg-primary-hover:hover {
+  background-color: var(--color-terracotta-deep);
+}
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .text-primary {
+  color: var(--color-terracotta-deep);
+}
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .focus-visible\:ring-primary:focus-visible {
+  --tw-ring-color: var(--color-terracotta);
+}
+
+/* Partage de fin d'article (guides, blog) : petit, en bas, liens simples. */
+.p27 .p27-partage {
+  max-width: 62ch;
+  margin: var(--s-6) 0 0;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--color-border);
+  font: 600 1rem/1.4 var(--font-sans);
+  color: var(--color-fg-soft);
+}
+.p27 .p27-partage-t {
+  margin: 0 0 var(--s-2);
+  font-weight: 800;
+}
+.p27 .p27-partage ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .p27-partage a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

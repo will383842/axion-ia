@@ -7,6 +7,7 @@
  * ailleurs sur le site pour lui. La donnée `Article.author` en base n'est pas modifiée.
  */
 import { BRAND, FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
+import { PORTRAIT_AUTEUR_BLOG, portraitAuteurBlog } from "@/lib/blog/portrait-auteur";
 import { WILLIAMS_PHOTO_URL } from "@/lib/seo/williams-person";
 
 export const AUTEUR_ARTICLE = {
@@ -52,4 +53,27 @@ export function auteurAffichePourPorte(locale: "fr" | "en" = "fr"): {
   const type = n["@type"] === "Person" ? "Person" : "Organization";
   // Réel : l'identité vient du SSOT du fondateur, avec une fiche publique consultable.
   return { nom: n.name, type, reel: n.name === FOUNDER.fullName && n.url.length > 0, url: n.url };
+}
+
+/**
+ * Auteur du BlogPosting du blog 2027 : le même `Person` que `auteurArticleJsonLd`, avec le
+ * portrait carré du blog (`ImageObject`) et `sameAs` limité à LinkedIn. Ajout seul : les autres
+ * usages (actualités, guides, fiche équipe) gardent `auteurArticleJsonLd`.
+ */
+export function auteurBlogJsonLd(locale: "fr" | "en" = "fr"): Record<string, unknown> {
+  const { url, largeur, hauteur } = PORTRAIT_AUTEUR_BLOG.jsonLd;
+  const existe = portraitAuteurBlog().src === PORTRAIT_AUTEUR_BLOG.src;
+  const adresse = existe ? url : WILLIAMS_PHOTO_URL;
+  return {
+    ...auteurArticleJsonLd(locale),
+    image: {
+      "@type": "ImageObject",
+      url: adresse,
+      contentUrl: adresse,
+      width: largeur,
+      height: hauteur,
+      caption: PORTRAIT_AUTEUR_BLOG.alt,
+    },
+    sameAs: [FOUNDER.linkedin],
+  };
 }

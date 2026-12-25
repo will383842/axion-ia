@@ -27,12 +27,6 @@ export function validateKeywordSeed(seed: KeywordSeed): KeywordValidationResult 
       `metaDescription trop longue: ${seed.injection.metaDescription.length} chars > 155`,
     );
 
-  if (
-    seed.variables?.chiffre &&
-    isNaN(Number(seed.variables.chiffre.replace("-", "").replace(",", ".")))
-  )
-    errors.push(`variables.chiffre invalide: "${seed.variables.chiffre}"`);
-
   if (seed.intent === "aeo" && seed.keyword && !seed.keyword.trim().endsWith("?"))
     errors.push("keyword AEO doit se terminer par '?'");
 

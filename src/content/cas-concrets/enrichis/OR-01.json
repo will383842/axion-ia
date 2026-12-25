@@ -1,0 +1,109 @@
+{
+  "id": "OR-01",
+  "requete_principale": "réunir les listes d'adhérents",
+  "titre_question": "Comment réunir les listes d'adhérents avec l'IA ?",
+  "meta_description": "Réunir les listes d'adhérents avec l'IA : siège, trésorier et antennes comparés, écarts signalés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à réunir les listes d'adhérents du siège, du trésorier et des antennes, en signalant les écarts fiche par fiche. Axion-IA.com met en place ce fichier avec les petites structures ; le responsable des adhésions valide chaque fusion de fiches.",
+  "definition": "Réunir les listes d'adhérents consiste à rapprocher les fichiers tenus par plusieurs personnes pour obtenir une seule fiche par membre, avec des coordonnées vérifiées.",
+  "intertitres": {
+    "gain": "Savoir quelle adresse est la bonne",
+    "demonstration": "Quatre adhérents, trois listes à rapprocher",
+    "situation": "Trois listes qui ne concordent pas",
+    "moyen": "Des listes au fichier unique",
+    "conditions": "Ce que le rapprochement ne voit pas",
+    "validation": "Qui valide une fusion ?",
+    "questions": "Vos questions sur le fichier des membres"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA compare les trois listes, rapproche les fiches qui semblent désigner le même membre et signale chaque différence à vérifier.",
+  "demonstration": {
+    "entree": [
+      "Siège : Garage Morel, 4 rue Verte ; Atelier Roux, gérante Léa Roux.",
+      "Trésorier : Garage Morel, 18 avenue du Port ; SARL Atelier Roux.",
+      "Antenne : Fleurs Diallo, absente des deux autres listes.",
+      "Les trois listes : Imprimerie Petit, mêmes coordonnées partout."
+    ],
+    "traitement": [
+      "Noms proches : fiches rapprochées, jamais fusionnées seules.",
+      "Information différente : écart signalé avec sa source. Membre présent dans une seule liste : fiche à compléter."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : rapprochement de trois listes pour quatre adhérents",
+      "colonnes": ["Adhérent", "Constat", "État"],
+      "lignes": [
+        ["Garage Morel", "Deux adresses différentes", "Adresse à vérifier"],
+        ["Atelier Roux", "Deux noms proches", "Fusion à valider"],
+        ["Fleurs Diallo", "Présente à l'antenne seulement", "Fiche à compléter"],
+        ["Imprimerie Petit", "Coordonnées identiques", "Concordant"]
+      ]
+    },
+    "lecture": "Une seule fiche concorde sur les trois listes. Les trois autres attendent une vérification : le responsable choisit l'adresse de Garage Morel et décide s'il faut réunir les fiches Roux."
+  },
+  "prerequis": [
+    "Les listes du siège, du trésorier et des antennes en fichier.",
+    "Un responsable des adhésions désigné pour trancher les écarts.",
+    "Une liste convenue des informations à garder sur chaque fiche."
+  ],
+  "limites": [
+    "Deux membres aux noms voisins peuvent être rapprochés à tort, d'où la vérification avant toute fusion.",
+    "Un changement annoncé au téléphone et jamais noté reste invisible, quelle que soit la qualité du fichier.",
+    "Le rapprochement signale deux adresses différentes, mais ne dit pas seul laquelle est la bonne."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelle liste d'adhérents sert de point de départ ?",
+      "reponse": "La liste d'adhérents la plus complète sert de point de départ, souvent celle du siège ou du trésorier. Les deux autres lui sont ensuite comparées. Aucune n'a raison par principe : quand elles divergent, la fiche garde les deux valeurs jusqu'à ce que le responsable tranche."
+    },
+    {
+      "question": "Comment vérifier une adresse qui diffère selon la liste ?",
+      "reponse": "Une adresse qui diffère selon la liste se vérifie auprès de l'adhérent, par un appel ou un court message. Regardez aussi la date de chaque saisie quand elle existe. Une fois la réponse reçue, notez qui l'a confirmée et quand, pour ne pas rouvrir le doute."
+    },
+    {
+      "question": "Les antennes peuvent-elles continuer d'envoyer des e-mails ?",
+      "reponse": "Les antennes peuvent continuer à envoyer leurs changements par e-mail ou par formulaire. L'information reçue est proposée sur la fiche concernée, avec sa provenance et sa date. Demandez seulement qu'elles indiquent le nom complet du membre, sinon la ligne reste à rattacher à la main."
+    },
+    {
+      "question": "Que devient une fiche fusionnée par erreur ?",
+      "reponse": "Une fiche fusionnée par erreur peut être séparée à nouveau si l'historique des modifications est conservé, ce qui se prévoit dès la mise en place. Gardez aussi une copie des listes d'origine. En cas d'hésitation, laissez deux fiches distinctes et notez la question à éclaircir."
+    },
+    {
+      "question": "Qui peut consulter et modifier le fichier des membres ?",
+      "reponse": "Vous choisissez qui consulte et qui modifie le fichier des membres, selon les rôles de chacun. Une antenne peut par exemple voir ses seuls adhérents. Pour les règles sur les données personnelles, demandez l'avis de votre conseil habituel avant d'ouvrir les accès."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du rapprochement fictif ; Morel, à vérifier, est la ligne mise en couleur.",
+    "legende": "Données fictives : une adresse reste à vérifier avant l'envoi.",
+    "lignes": [
+      ["Morel", "À vérifier"],
+      ["Roux", "À valider"],
+      ["Diallo", "À compléter"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un seul fichier d'adhérents, avec les écarts à vérifier",
+    "resume_court": "Les listes du siège, du trésorier et des antennes sont rapprochées, et les écarts et fiches incomplètes sont signalés.",
+    "ce_que_ca_change": "Avant un appel de cotisation, vous voyez quelles fiches concordent et lesquelles demandent une vérification d'adresse ou de nom.",
+    "situation_depart": "La secrétaire de la fédération a sa liste, le trésorier la sienne, les antennes d'autres encore. Une adresse change par courrier, un nom de dirigeant par téléphone. La veille de l'appel de cotisation, personne ne sait quelle version utiliser.",
+    "moyen": "Les trois listes sont importées dans un fichier unique. Les changements reçus par formulaire ou par e-mail y sont ensuite proposés. Chaque fiche incomplète ou répétée est signalée, et chaque modification garde sa trace.",
+    "etapes": [
+      "La secrétaire réunit les trois listes",
+      "Le fichier unique est réglé avec vous",
+      "Le responsable valide les fusions de fiches",
+      "L'équipe met à jour au fil des échanges"
+    ],
+    "validation_humaine": "Le responsable des adhésions valide chaque fusion de fiches et tranche les écarts signalés.",
+    "formation_associee": "Votre équipe apprend à tenir un fichier propre et à traiter les écarts."
+  },
+  "a_verifier_droit": null
+}

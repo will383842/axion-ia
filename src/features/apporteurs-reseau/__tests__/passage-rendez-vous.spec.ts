@@ -129,6 +129,11 @@ function ok(row: Ligne, where: Ligne): boolean {
 const macrotache = () => new Promise((r) => setTimeout(r, 0));
 
 vi.mock("../file-attente", () => ({ passerFileAttente: vi.fn(async () => undefined) }));
+// L'examen de l'appel d'origine a ses propres tests (Postgres réel) : ici les tables de l'examen sont « absentes ».
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../examen-commission")>()),
+  examenDisponible: vi.fn(async () => false),
+}));
 vi.mock("@/lib/prisma", () => {
   const fake: Ligne = {
     presentationEntreprise: {
@@ -228,6 +233,7 @@ vi.mock("@/lib/prisma", () => {
     activityLog: { create: vi.fn(async () => ({})) },
     // Étape « relances-apres-echange » : aucun premier envoi dans la fenêtre.
     emailLog: { findMany: vi.fn(async () => []) },
+    apporteurControleRegistre: { findUnique: vi.fn(async () => null) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
     apporteurChangementIban: {
       updateMany: vi.fn(async () => ({ count: 0 })),
@@ -260,6 +266,11 @@ vi.mock("@/lib/prisma", () => {
         db.prises.filter((x) => x.siren === a.where.siren).map((x) => ({ ...x })),
       ),
     },
+    // Verrou par SIREN de la commission (présentation non confirmée) : sans objet en mémoire,
+    // les écritures de ce fichier sont déjà sérialisées par l'état partagé.
+    $executeRaw: vi.fn(async () => 1),
+    // Ligne « à attribuer » relue sous ce verrou : aucune n'existe dans cette base en mémoire.
+    commandeAAttribuer: { findFirst: vi.fn(async () => null) },
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => {
       const avant = {
         pres: db.pres.map((x) => ({ ...x })),
@@ -282,6 +293,7 @@ import { planResiliation, executerResiliation } from "../resiliation";
 import { alerterDeclarationsSansReponse } from "../attribution-annonce";
 import { regleDe } from "../regle-attribution";
 import { envoyer } from "../envois";
+import { ouvrirAAttribuer } from "../etablissement-presentation";
 import { envoyerFinReservation, envoyerRappelDixJours } from "../emails-reservation";
 import { prisma } from "@/lib/prisma";
 
@@ -1025,7 +1037,9 @@ describe("L7 · un devis émis AVANT la saisie ne valide pas la réservation", (
     expect((await passerReseauApporteurs(j(RECUE, 32))).validationsParCommande).toBe(0);
   });
 
-  it("la COMMISSION n'est pas touchée : un devis émis avant la saisie reste commissionné", async () => {
+  // Règle changée (commissions : mêmes contrôles à la validation et au paiement) : le devis émis
+  // avant la saisie ne fait plus naître la commission tout seul ; la commande passe « à attribuer ».
+  it("la COMMISSION suit la même règle : un devis émis avant la saisie ne la crée pas, la commande passe à attribuer", async () => {
     db.pres.push(pres());
     db.res.push(reservation({ reserveeJusquAt: j(MAINT, 10) }));
     unPaiement(j(RECUE, 30));
@@ -1035,8 +1049,16 @@ describe("L7 · un devis émis AVANT la saisie ne valide pas la réservation", (
       sentAt: j(RECUE, -5),
       createdAt: j(RECUE, -6),
     };
+    vi.mocked(ouvrirAAttribuer).mockClear();
     await passerFacturationApporteurs(MAINT);
-    expect(db.commissions).toHaveLength(1);
+    expect(db.commissions).toEqual([]);
+    // La ligne « à attribuer » est ouverte une fois, avec la présentation comme seule candidate.
+    expect(vi.mocked(ouvrirAAttribuer).mock.calls.map((c) => c[0])).toEqual([
+      { factureId: "F1", siren: "123456782", siret: null, candidats: ["P1"] },
+    ]);
+    const alertes = db.alertes.filter((a) => a.payload.code === "apporteur_commande_a_attribuer");
+    expect(alertes).toHaveLength(1);
+    expect(alertes[0]!.payload.message).toMatch(/devis a été émis avant la déclaration/);
   });
 });
 
@@ -1308,7 +1330,7 @@ describe("points d'appel des e-mails de réservation (passage quotidien)", () =>
     db.res.push(reservation());
     await passerReseauApporteurs(j(RECUE, 50));
     expect(envoyerRappelDixJours).toHaveBeenCalledTimes(1);
-    expect(envoyerRappelDixJours).toHaveBeenCalledWith("P1");
+    expect(envoyerRappelDixJours).toHaveBeenCalledWith("P1", j(RECUE, 50));
   });
 
   it("rappel des 10 jours : rendez-vous déjà pris (pas encore tenu) → aucun rappel « sans rendez-vous »", async () => {
@@ -1323,14 +1345,14 @@ describe("points d'appel des e-mails de réservation (passage quotidien)", () =>
     db.res.push(reservation());
     await passerReseauApporteurs(MAINT);
     expect(db.pres[0]!.statut).toBe("terminee");
-    expect(envoyerFinReservation).toHaveBeenCalledWith("P1");
+    expect(envoyerFinReservation).toHaveBeenCalledWith("P1", MAINT);
   });
 
   it("fin de réservation : rattrapage d'une échue récente dont l'e-mail n'était pas parti", async () => {
     db.pres.push(pres({ statut: "terminee" }));
     db.res.push(reservation({ echueAt: j(MAINT, -2) }));
     await passerReseauApporteurs(MAINT);
-    expect(envoyerFinReservation).toHaveBeenCalledWith("P1");
+    expect(envoyerFinReservation).toHaveBeenCalledWith("P1", MAINT);
   });
 
   it("fin de réservation : rendez-vous pris et non tenu → réservation gardée, aucun e-mail de fin", async () => {

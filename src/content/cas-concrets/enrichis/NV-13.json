@@ -1,0 +1,111 @@
+{
+  "id": "NV-13",
+  "requete_principale": "paiements d'un devis de cuisine",
+  "titre_question": "Comment suivre les paiements d'un devis de cuisine avec l'IA ?",
+  "meta_description": "Suivre les paiements d'un devis de cuisine avec l'IA : trois versements et alerte avant de commander. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut suivre les paiements d'un devis de cuisine en trois versements et vous alerter avant la commande des matériaux. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fixez les montants et décidez des exceptions.",
+  "definition": "Suivre les paiements d'un devis de cuisine consiste à noter les versements prévus, à constater ceux reçus et à les rapprocher des matériaux à commander.",
+  "intertitres": {
+    "gain": "Commander en sachant ce qui est rentré",
+    "demonstration": "Trois cuisines, un versement attendu",
+    "situation": "Les panneaux payés avant la pose",
+    "moyen": "Du devis à l'alerte de commande",
+    "conditions": "Les paiements que l'outil ignore",
+    "validation": "Qui fixe les trois montants ?",
+    "questions": "Vos questions sur les versements de chantier"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA reprend les trois montants de chaque devis, note les versements reçus et alerte quand une commande approche sans premier versement.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 6 septembre 2027. Versements choisis par l'artisan, en trois fois.",
+      "Cuisine Morel, 9 000 € TTC : 3 000, 4 000, 2 000 ; premier reçu.",
+      "Cuisine Diaz, 6 000 € TTC : 2 000, 3 000, 1 000 ; premier non reçu.",
+      "Cuisine Petit, 7 500 € TTC : 2 500, 3 500, 1 500 ; premier reçu.",
+      "Matière Diaz à commander le 8 septembre."
+    ],
+    "traitement": [
+      "Commande prévue sous trois jours sans premier versement : « En alerte ». Premier versement reçu : « À commander ».",
+      "La somme des trois versements égale le total du devis."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : versements de trois cuisines au 6 septembre",
+      "colonnes": ["Cuisine", "Premier TTC", "Deuxième TTC", "Dernier TTC", "Matière"],
+      "lignes": [
+        ["Morel", "3 000 € reçu", "4 000 €", "2 000 €", "À commander"],
+        ["Diaz", "2 000 € non reçu", "3 000 €", "1 000 €", "En alerte"],
+        ["Petit", "2 500 € reçu", "3 500 €", "1 500 €", "À commander"]
+      ]
+    },
+    "lecture": "La commande Diaz approche sans premier versement : vous pouvez appeler le client avant le 8. Les deux autres cuisines ont leur premier versement et attendent la commande."
+  },
+  "prerequis": [
+    "Une trame de devis relue avant sa première utilisation.",
+    "Vos trois montants par devis et la date de commande prévue.",
+    "Un moyen de noter chaque versement dès son arrivée."
+  ],
+  "limites": [
+    "Un versement reçu en chèque et non noté déclenche une alerte inutile.",
+    "Une date de commande avancée sans mise à jour peut échapper à l'alerte.",
+    "Le suivi constate les paiements notés ; il n'oblige aucun client à payer."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment présenter les trois versements au client ?",
+      "reponse": "Présentez les trois versements par une phrase simple : un au départ, un à la pose, le dernier à la fin, avec les montants écrits. Montrez-les dès la remise du devis et répondez aux questions. Faites relire votre trame de devis avant de l'utiliser."
+    },
+    {
+      "question": "Qui choisit les montants de chaque versement ?",
+      "reponse": "Vous choisissez les montants de chaque versement, devis par devis, selon la matière à avancer et la durée du chantier. L'outil reprend vos chiffres sans les modifier. Il vérifie seulement que leur somme correspond au total indiqué, et signale un écart de saisie."
+    },
+    {
+      "question": "Que faire quand le premier versement manque ?",
+      "reponse": "Quand le premier versement manque à l'approche de la commande, vous recevez une alerte. Appelez le client, vérifiez qu'il n'y a pas d'erreur, puis choisissez : attendre, décaler la commande ou accorder une exception. Notez votre décision sur la ligne du chantier."
+    },
+    {
+      "question": "Faut-il un lien de paiement en ligne ?",
+      "reponse": "Non, un lien de paiement en ligne n'est pas nécessaire : le client peut régler par virement ou par chèque. Le lien facilite seulement le geste pour ceux qui le souhaitent. Dans tous les cas, le versement reçu doit être noté pour que l'alerte reste fiable."
+    },
+    {
+      "question": "Le suivi convient-il à un artisan seul ?",
+      "reponse": "Oui, un artisan seul peut se servir de ce suivi des versements, à condition de noter les versements au fil de l'eau. La liste tient en quelques lignes et remplace le contrôle de mémoire avant de commander des panneaux. Commencez avec les chantiers en cours, puis ajoutez chaque nouveau devis."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois cuisines fictives ; celle de Diaz, sans premier versement, est mise en couleur.",
+    "legende": "Données fictives : une commande déclenche une alerte.",
+    "lignes": [
+      ["Morel", "Reçu"],
+      ["Diaz", "Non reçu"],
+      ["Petit", "Reçu"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Trois versements par devis et une alerte avant de commander",
+    "resume_court": "Les montants choisis sont suivis chantier par chantier, avec une alerte quand la commande approche sans premier versement.",
+    "ce_que_ca_change": "Vous savez quels premiers versements sont rentrés avant d'engager l'achat des panneaux et de la quincaillerie.",
+    "ligne_des_comptes": "Trésorerie",
+    "situation_depart": "Un menuisier agenceur commande panneaux et plan de travail pour trois cuisines en même temps. Les clients paient à la pose, six semaines plus tard. Le carnet est plein et le compte descend sous zéro.",
+    "moyen": "Chaque devis reçoit vos trois montants et une date de commande de matière. Les versements reçus sont notés. Quand une commande approche sans premier versement, une alerte vous prévient.",
+    "etapes": [
+      "Vous fixez les montants et les exceptions",
+      "La trame et le suivi sont préparés avec vous",
+      "Vous présentez les versements au client",
+      "Vous consultez l'alerte avant de commander"
+    ],
+    "validation_humaine": "Vous fixez les montants, faites relire votre trame et décidez des exceptions.",
+    "formation_associee": "Votre équipe apprend à présenter les versements et à noter chaque paiement.",
+    "secteurs": ["menuisier", "cuisiniste", "entreprise de rénovation"]
+  },
+  "a_verifier_droit": null
+}

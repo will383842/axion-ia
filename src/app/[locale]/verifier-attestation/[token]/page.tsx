@@ -32,10 +32,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { Container } from "@/components/layout/Container";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  title: "Vérifier une attestation",
+  description:
+    "Vérifiez l’origine et la validité d’un document de formation émis par Axion-IA.com : valable, remplacé ou annulé.",
+  // Le jeton est dans l'adresse : pas de canonique héritée du site (elle désignerait l'accueil).
+  alternates: {},
   robots: { index: false, follow: false },
 };
 
@@ -170,6 +176,36 @@ export default async function VerifierAttestationPage({ params }: Props) {
     mentionsStatut.push(`Remplacé par ${doc.remplaceeParNumero}`);
   }
   if (doc.estCopie) mentionsStatut.push("Copie");
+
+  // Refonte 2027 : habillage de la maquette (éteint = page actuelle, inchangée). Même requête, même statut.
+  if (await pageNouvelle("verifier-attestation", "fr")) {
+    const { Verification2027 } = await import("./_v2027/Verification");
+    return (
+      <Verification2027
+        d={{
+          statut,
+          typeLabel,
+          numero: doc.numero,
+          emisLe: formatDate(doc.createdAt),
+          copie: doc.estCopie,
+          annuleLe: doc.annuleeAt ? formatDate(doc.annuleeAt) : null,
+          annuleMotif:
+            doc.annuleeMotif !== null && doc.annuleeMotif.trim() !== "" ? doc.annuleeMotif : null,
+          remplaceePar:
+            doc.remplaceeParNumero !== null && doc.remplaceeParNumero.trim() !== ""
+              ? doc.remplaceeParNumero
+              : null,
+          formation: doc.session
+            ? {
+                titre: doc.session.titreSession ?? "—",
+                date: doc.session.dateDebut ? formatDate(doc.session.dateDebut) : null,
+              }
+            : null,
+          stagiaire: doc.trainee ? `${doc.trainee.prenom} ${initialeNom(doc.trainee.nom)}` : null,
+        }}
+      />
+    );
+  }
 
   return (
     <Container>

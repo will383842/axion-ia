@@ -2,6 +2,8 @@
 //
 // Queue BullMQ V2 — AdminPageShell + AdminPageHeader + AdminCard.
 
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import Link from "next/link";
 import {
   AdminPageShell,
@@ -25,9 +27,9 @@ export async function QueueV2({ adminPrefix }: Props): Promise<React.ReactElemen
     listJobs({ status: "failed" }),
   ]);
 
-  async function retryAll() {
+  async function retryAll(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await retryAllFailed();
+    return retryAllFailed();
   }
 
   return (
@@ -36,11 +38,11 @@ export async function QueueV2({ adminPrefix }: Props): Promise<React.ReactElemen
         title="File d'attente BullMQ"
         description="Aperçu des files de traitement. Le détail complet côté Redis n'est pas exposé ici."
         actions={
-          <form action={retryAll}>
+          <FormulaireAvecRefus action={retryAll}>
             <button type="submit" className="admin-button">
               Relancer tous les échecs ({failed.total})
             </button>
-          </form>
+          </FormulaireAvecRefus>
         }
       />
 

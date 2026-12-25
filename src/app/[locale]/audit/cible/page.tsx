@@ -57,7 +57,7 @@ export default async function AuditCiblePage({ params }: Props) {
 
   // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
   if (await pageNouvelle("audit-niveau", locale)) {
-    const { CorpsAuditNiveau2027 } = await import("../_v2027/Corps");
+    const { CorpsAuditNiveau2027 } = await import("../_v2027/CorpsNiveau");
     return <CorpsAuditNiveau2027 cle="cible" />;
   }
   const loc = locale as Locale;

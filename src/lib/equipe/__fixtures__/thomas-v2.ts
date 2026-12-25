@@ -12,7 +12,7 @@ export const THOMAS_V2: FicheV2Fixture = {
   jobTitle:
     "Ancien responsable logistique, je présente Axion-IA.com aux dirigeants de Loire-Atlantique.",
   bioMd:
-    "J'ai travaillé vingt ans dans la logistique, des quais de chargement jusqu'à la direction d'un entrepôt régional. J'y ai vu des équipes recopier les mêmes informations d'un tableau à l'autre, soir après soir. Depuis 2026, je présente Axion-IA.com, une start-up française, aux dirigeants que je connais autour de Nantes. J'aime les rencontres simples, sur le terrain, et partir de ce qui coince vraiment dans la journée.",
+    "J'ai travaillé vingt ans dans la logistique, des quais de chargement jusqu'à la direction d'un entrepôt régional. J'y ai vu des équipes recopier les mêmes informations d'un tableau à l'autre, soir après soir. Depuis 2026, je présente Axion-IA.com, une entreprise française, aux dirigeants que je connais autour de Nantes. J'aime les rencontres simples, sur le terrain, et partir de ce qui coince vraiment dans la journée.",
   languages: ["anglais", "espagnol"],
   questionnaireVersion: "v2",
   categoryAnswers: {

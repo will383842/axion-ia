@@ -1,0 +1,111 @@
+{
+  "id": "IS-33",
+  "requete_principale": "questionnaire de sécurité client",
+  "titre_question": "Comment remplir un questionnaire de sécurité client avec l'IA ?",
+  "meta_description": "Remplir un questionnaire de sécurité client avec l'IA : une preuve et une date par réponse, les manques dits. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer les réponses à un questionnaire de sécurité client à partir de vos preuves datées, et signaler ce qui manque. Axion-IA.com met en place ce dossier avec les TPE et les PME ; le dirigeant relit chaque réponse avant l'envoi.",
+  "definition": "Un questionnaire de sécurité client est la liste de questions qu'un service achats envoie pour savoir comment son fournisseur protège ses fichiers et poursuit son activité.",
+  "intertitres": {
+    "gain": "Répondre avec la preuve sous la main",
+    "demonstration": "Quatre questions, une mesure prévue",
+    "situation": "Quarante questions avant la signature",
+    "moyen": "Des preuves rangées aux réponses",
+    "conditions": "Ce que le dossier ne prouve pas",
+    "validation": "Le dernier mot avant l'envoi",
+    "questions": "Vos questions sur le dossier demandé"
+  },
+  "forme": "document",
+  "role_ia": "L'IA rapproche chaque question de vos preuves enregistrées, rédige un projet de réponse daté et signale les questions sans preuve.",
+  "demonstration": {
+    "entree": [
+      "Reçu le 14 septembre, réponse demandée le 18 septembre.",
+      "Essai de copie noté le 3 septembre ; code en plus du mot de passe, relevé sur la liste des comptes le 7 septembre.",
+      "Fiche incident du 10 septembre ; formation prévue le 15 octobre."
+    ],
+    "traitement": [
+      "Chaque réponse s'appuie sur une preuve datée.",
+      "Sans preuve, la mesure est dite absente ou à vérifier."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre réponses à un service achats",
+      "colonnes": ["Question", "Réponse", "Preuve", "Date"],
+      "lignes": [
+        ["Copie de secours", "Oui, essayée", "Compte rendu d'essai", "3 septembre"],
+        ["Code en plus du mot de passe", "Oui, activé", "Liste des comptes", "7 septembre"],
+        ["Conduite en cas d'incident", "Oui, écrite", "Fiche incident", "10 septembre"],
+        ["Formation de l'équipe", "Pas encore en place", "Aucune à ce jour", "Prévue le 15 octobre"]
+      ]
+    },
+    "lecture": "Trois réponses reposent sur une preuve datée. La formation est annoncée comme pas encore en place, prévue le 15 octobre. Les quatre restent à relire."
+  },
+  "prerequis": [
+    "Les preuves disponibles, même éparses, avec leur date.",
+    "Une personne qui connaît vos outils et vos habitudes.",
+    "Le temps de relire chaque réponse avant la date demandée."
+  ],
+  "limites": [
+    "Une mesure sans preuve datée ne doit pas être présentée comme en place dans le dossier.",
+    "Une preuve ancienne peut ne plus refléter vos outils : vérifiez-la avant de la reprendre.",
+    "Le dossier remis au client répond à des questions, il ne rend pas vos systèmes plus sûrs par lui-même."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que répondre quand une mesure n'est pas en place ?",
+      "reponse": "Une mesure de sécurité absente se dit clairement au client, avec la date à laquelle vous comptez la mettre en place. N'annoncez une date que si quelqu'un est chargé du travail. Le client peut accepter, demander un complément ou poser une condition : vous le saurez avant d'avoir promis ce qui n'existe pas."
+    },
+    {
+      "question": "Quelles preuves peut-on joindre à une réponse ?",
+      "reponse": "Les preuves jointes à un questionnaire de sécurité peuvent être un compte rendu d'essai, une liste de comptes, une fiche écrite ou un relevé de formation. Retirez les éléments qui décrivent trop précisément vos systèmes, comme des mots de passe ou des adresses internes. Un extrait daté et lisible vaut mieux qu'un export complet."
+    },
+    {
+      "question": "Un dossier de réponses peut-il resservir pour un autre client ?",
+      "reponse": "Un dossier de réponses sur la sécurité sert de base pour un autre client, car les thèmes reviennent souvent d'un questionnaire à l'autre. Les formulations changent : vérifiez que la réponse reprise répond bien à la question posée. Mettez à jour les dates avant l'envoi, surtout pour les essais et les formations."
+    },
+    {
+      "question": "Que faire si la question est incomprise ?",
+      "reponse": "Une question incomprise se renvoie au service achats pour précision, au lieu de recevoir une réponse au hasard. Notez ce que vous demandez et la date. Votre informaticien peut aussi vous expliquer le terme employé, puis vous formulez la réponse avec des mots que vous pouvez défendre."
+    },
+    {
+      "question": "L'IA peut-elle inventer une réponse ?",
+      "reponse": "L'IA peut produire une réponse plausible mais fausse, surtout quand aucune preuve ne correspond à la question. Le réglage demande de signaler ce cas au lieu de compléter. Cela ne dispense pas de relire : comparez chaque affirmation avec la preuve citée avant de laisser partir le dossier."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre réponses fictives sur la sécurité ; la formation, pas encore en place, est en couleur.",
+    "legende": "Données fictives : une mesure est annoncée comme prévue.",
+    "lignes": [
+      ["Copie", "3 septembre"],
+      ["Code en plus", "7 septembre"],
+      ["Incident", "10 septembre"],
+      ["Formation", "Prévue"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos preuves de sécurité prêtes pour le service achats",
+    "resume_court": "Chaque réponse au questionnaire s'appuie sur une preuve datée, les manques sont dits et le dirigeant relit avant l'envoi.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "ce_que_ca_change": "Vous répondez au service achats à partir de preuves déjà rassemblées. Ce qui manque apparaît assez tôt pour être dit ou corrigé.",
+    "situation_depart": "Un client professionnel s'intéresse à votre offre. Son service achats envoie quarante questions sur vos copies de secours, vos accès et vos incidents. Il attend les réponses sous quelques jours. Le dirigeant ne sait pas où trouver les preuves.",
+    "moyen": "Les preuves disponibles sont rangées dans un dossier avec leur date. Pour chaque question, l'IA propose une réponse liée à une preuve, ou signale le manque. Le dirigeant relit tout, corrige ce qui doit l'être puis envoie lui-même le dossier.",
+    "etapes": [
+      "Vous rassemblez les preuves disponibles",
+      "Chaque preuve reçoit une date",
+      "Les réponses et les manques sont préparés",
+      "Le dirigeant relit puis envoie"
+    ],
+    "validation_humaine": "Le dirigeant relit chaque réponse avant l'envoi.",
+    "formation_associee": "L'équipe apprend à dater une preuve et à répondre à un client.",
+    "secteurs": ["industrie", "cabinet", "agence", "négoce"]
+  },
+  "a_verifier_droit": null
+}

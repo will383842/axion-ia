@@ -29,7 +29,18 @@ import {
 import { ensureAsciiSlug } from "../utils/slug";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
-import { LICENCE_TOUS_DROITS_RESERVES } from "../droits-reserves";
+import { SANS_IMAGES_MASQUEES, SLUGS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
+import { idsFichesNoindex } from "@/server/image-bank/fiches-noindex";
+import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
+import { groupeDeProximite } from "@/content/galerie/classement";
+import { sansJumelles } from "@/content/galerie/images-jumelles";
+import {
+  estSansLicenceAnnoncee,
+  estSousDroitsReserves,
+  genrePhotoFondateur,
+  licenceAffichee,
+} from "../droits-reserves";
+import { lirePrincipaleJumelle } from "../principale-jumelle";
 
 export interface CreateImageInput {
   /**
@@ -109,14 +120,19 @@ export class ImageBankService {
     image: CreateImageInput,
     initialTranslation: Omit<CreateTranslationInput, "imageId">,
   ): Promise<ImageAsset & { translations: ImageAssetTranslation[] }> {
+    // Un logo n'entre jamais en CC BY, quel que soit le choix fait à l'import.
+    const affichee = licenceAffichee(image);
+    // Image faite par IA : la colonne garde sa valeur, aucune adresse de licence n'est écrite.
+    const sansLicence = estSansLicenceAnnoncee({ licenseType: affichee });
+    const licenseType = (sansLicence ? image.licenseType : affichee) ?? DEFAULT_LICENSE_TYPE;
     const result = await prisma.$transaction(async (tx) => {
       const created = await tx.imageAsset.create({
         data: {
           ...image,
-          licenseType: image.licenseType ?? DEFAULT_LICENSE_TYPE,
+          licenseType,
           // Image sous « tous droits réservés » : aucune URL de licence (jamais celle de CC BY).
           licenseUrl:
-            image.licenseType === LICENCE_TOUS_DROITS_RESERVES
+            sansLicence || estSousDroitsReserves({ licenseType })
               ? null
               : (image.licenseUrl ?? DEFAULT_LICENSE_URL),
           copyrightHolder: image.copyrightHolder ?? DEFAULT_COPYRIGHT_HOLDER,
@@ -196,6 +212,10 @@ export class ImageBankService {
     revalidateTag(CACHE_TAGS.galleryByLang(lang), "default");
     revalidateTag(CACHE_TAGS.sitemap, "default");
 
+    // Image jumelle dont la principale est en ligne : sa canonique est une autre page, rien à
+    // annoncer ni à contrôler. Sans principale en ligne, elle est annoncée comme une autre.
+    if (lang === "fr" && (await lirePrincipaleJumelle(tr.slug))) return tr;
+
     // IndexNow — ping Bing/Yandex immédiatement après publication.
     // Fail silencieux : IndexNow down ne doit jamais bloquer une publication.
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
@@ -207,7 +227,15 @@ export class ImageBankService {
         { url: imageUrl, type: "image_banque", origine: "image-bank-publish" },
       ]);
     }
-    if (contentIndexNowQueue) {
+    // Image cachée ou page non indexable (`isGalleryPageIndexable`) : rien aux moteurs.
+    // Lecture en échec : on n'envoie pas non plus, et la publication reste faite.
+    const image = await prisma.imageAsset
+      .findUnique({
+        where: { id: imageId },
+        select: { module: true, targetCity: true, geoPlacename: true },
+      })
+      .catch(() => null);
+    if (contentIndexNowQueue && image && isGalleryPageIndexable(lang, tr, image)) {
       await contentIndexNowQueue
         .add(`indexnow-image-${tr.slug}`, { urls: [imageUrl], origin: "image-bank-publish" })
         .catch((err) => console.warn("[image-bank.publish] IndexNow enqueue failed:", err));
@@ -261,55 +289,94 @@ export class ImageBankService {
   }
 
   /**
-   * Images liées pour la page détail `/galerie/[slug]`.
+   * Images voisines pour la page détail `/galerie/[slug]`.
    *
-   * Objectif SEO : casser le clustering « Page en double » de Google en
-   * (1) différenciant chaque page détail par un set d'images voisines unique
-   * et (2) créant du maillage interne entre pages galerie (chemins de crawl).
-   * Priorité au même module métier ; complète avec les plus récentes/populaires
-   * si le module ne fournit pas assez d'images. Exclut toujours l'image courante.
+   * Maillage interne et différenciation anti-doublon : chaque fiche reçoit des voisines
+   * PROCHES de son sujet. Classement par ordre de priorité décroissante : (1) même famille ou
+   * même thème de la galerie (`groupeDeProximite`), (2) mots-clés communs, (3) même rubrique
+   * (`module`). Égalité départagée par le slug : même liste à chaque lecture, quel que soit
+   * l'ordre renvoyé par la base. Exclut l'image courante, les images retirées ET les images
+   * cachées (`images-masquees.ts`) et toute page que `isGalleryPageIndexable` refuse (ville non indexée,
+   * texte trop court) : une image `noindex` n'est jamais liée depuis une autre.
+   * Page du fondateur : seulement des images du même genre (`genrePhotoFondateur`), jamais une bannière commerciale.
+   * Une seule image par groupe de jumelles (`images-jumelles.ts`), aucune jumelle de l'image courante.
    */
   async findRelatedImages(opts: {
     imageId: string;
     lang: ImageBankLocale;
     module?: string | null;
+    /** Slug de la fiche courante (famille et thème). */
+    slug?: string | null;
+    keywordsPrimary?: string | null;
+    keywordsSecondary?: unknown;
     limit?: number;
   }): Promise<(ImageAsset & { translations: ImageAssetTranslation[] })[]> {
-    const { imageId, lang, module, limit = 10 } = opts;
+    const { imageId, lang, module, slug, limit = 10 } = opts;
 
-    const base: Prisma.ImageAssetWhereInput = {
-      isActive: true,
-      deletedAt: null,
-      publishedAt: { not: null },
-      translations: { some: { languageCode: lang, isPublished: true } },
-      AND: [SANS_IMAGES_RETIREES],
-    };
-    const orderBy: Prisma.ImageAssetOrderByWithRelationInput[] = [
-      { isFeatured: "desc" },
-      { embedCount: "desc" },
-      { publishedAt: "desc" },
-    ];
-
-    const sameModule = module
-      ? await prisma.imageAsset.findMany({
-          where: { ...base, module, id: { not: imageId } },
-          include: { translations: { where: { languageCode: lang }, take: 1 } },
-          orderBy,
-          take: limit,
-        })
-      : [];
-
-    if (sameModule.length >= limit) return visuelsSansPrix(sameModule);
-
-    const excludeIds = [imageId, ...sameModule.map((i) => i.id)];
-    const filler = await prisma.imageAsset.findMany({
-      where: { ...base, id: { notIn: excludeIds } },
+    const pool = await prisma.imageAsset.findMany({
+      where: {
+        isActive: true,
+        deletedAt: null,
+        publishedAt: { not: null },
+        translations: { some: { languageCode: lang, isPublished: true } },
+        id: { not: imageId },
+        AND: [SANS_IMAGES_RETIREES, SANS_IMAGES_MASQUEES],
+      },
       include: { translations: { where: { languageCode: lang }, take: 1 } },
-      orderBy,
-      take: limit - sameModule.length,
+      orderBy: { publishedAt: "desc" },
+      take: 500,
     });
 
-    return visuelsSansPrix([...sameModule, ...filler]);
+    const motsDe = (primaire: unknown, secondaires: unknown): Set<string> => {
+      const brut = [
+        typeof primaire === "string" ? primaire : "",
+        ...(Array.isArray(secondaires) ? secondaires.filter((k) => typeof k === "string") : []),
+      ].join(" ");
+      return new Set(
+        brut
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .split(/[^a-z0-9]+/)
+          .filter((m) => m.length >= 4),
+      );
+    };
+    const groupe = groupeDeProximite(slug);
+    const genre = genrePhotoFondateur(slug);
+    const mots = motsDe(opts.keywordsPrimary, opts.keywordsSecondary);
+
+    const classes = pool
+      .filter((c) => !SLUGS_IMAGES_MASQUEES.includes(c.translations[0]?.slug ?? ""))
+      // Même règle que la page elle-même. « fr » : hors français, toute page est `noindex` ; on juge
+      // ici le texte et la ville, pas la langue.
+      .filter((c) => isGalleryPageIndexable("fr", c.translations[0] ?? {}, c))
+      .filter((c) => !genre || genrePhotoFondateur(c.translations[0]?.slug ?? c.slug) === genre)
+      .map((c) => {
+        const slugC = c.translations[0]?.slug ?? c.slug;
+        const communs = [...motsDe(c.keywordsPrimary, c.keywordsSecondary)].filter((m) =>
+          mots.has(m),
+        ).length;
+        return {
+          c,
+          slugC,
+          memeGroupe: groupe !== null && groupeDeProximite(slugC) === groupe ? 1 : 0,
+          communs,
+          memeRubrique: module && c.module === module ? 1 : 0,
+        };
+      })
+      .sort(
+        (x, y) =>
+          y.memeGroupe - x.memeGroupe ||
+          y.communs - x.communs ||
+          y.memeRubrique - x.memeRubrique ||
+          (x.slugC < y.slugC ? -1 : x.slugC > y.slugC ? 1 : 0),
+      );
+
+    return visuelsSansPrix(
+      sansJumelles(classes, (e) => e.slugC, slug)
+        .slice(0, limit)
+        .map((e) => e.c),
+    );
   }
 
   async listGallery(opts: {
@@ -328,7 +395,7 @@ export class ImageBankService {
       deletedAt: null,
       publishedAt: { not: null },
       translations: { some: { languageCode: lang, isPublished: true } },
-      AND: [SANS_IMAGES_RETIREES],
+      AND: [SANS_IMAGES_RETIREES, { id: { notIn: await idsFichesNoindex(lang) } }],
       ...(categorySlug && {
         category: {
           translations: { some: { languageCode: lang, slug: categorySlug } },

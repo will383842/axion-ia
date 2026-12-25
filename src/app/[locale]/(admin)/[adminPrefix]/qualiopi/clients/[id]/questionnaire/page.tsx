@@ -12,6 +12,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { QuestionnairePreaudit } from "@/components/admin/dossier-client/QuestionnairePreaudit";
+import { piecesPourApercu } from "@/features/questionnaire-preaudit/fiches-jointes";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
@@ -101,6 +102,7 @@ export default async function EnvoyerQuestionnairePage({ params, searchParams }:
         </nav>
       ) : null}
       <QuestionnairePreaudit
+        fiches={await piecesPourApercu(sp)}
         clientId={client.id}
         {...(questionnaireId !== undefined ? { questionnaireId } : {})}
         peutDeposer={acces.role === "super_admin"}

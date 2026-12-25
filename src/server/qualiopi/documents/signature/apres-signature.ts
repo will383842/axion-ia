@@ -61,6 +61,7 @@ import type { PartieSignataire } from "./document-signature-hash";
 import { circuitPour } from "./parties-requises";
 import { estPieceEngageante } from "./pieces-engageantes";
 import { lettreDue, reevaluerMission } from "./crochets-mission";
+import { alerterAContresigner } from "./alerte-a-contresigner";
 import { ficheDevisDePiece, prevenirDevisSigne } from "./notification-interne-devis";
 import { transmettreCopiePartielle, transmettreExemplaireSigne } from "./transmission-exemplaire";
 
@@ -765,9 +766,14 @@ export async function apresSignature(ctx: ContexteApresSignature): Promise<Resul
         const fiche = ctx.type === "devis" ? await ficheDevisDePiece(ctx.documentGenereId) : null;
         const numeroDevis = fiche !== null ? ` (n° ${fiche.numero})` : "";
         await sortieSaufEssai(essai, alerteBloquee, () =>
-          sendTelegram({
-            tag: "AUTO",
-            body: `✍️ ${libelle} ${ctx.numero}${numeroDevis} : signature reçue (${ctx.partie}). Reste à signer : ${manquantes.join(", ")}.`,
+          alerterAContresigner({
+            documentGenereId: ctx.documentGenereId,
+            libelle,
+            numero: ctx.numero,
+            numeroDevis,
+            partie: ctx.partie,
+            manquantes,
+            essai,
           }),
         );
       } catch (err) {
@@ -790,7 +796,20 @@ export async function apresSignature(ctx: ContexteApresSignature): Promise<Resul
     }
     if (interrupteurs.copie_partielle && ctx.sansCopiePartielle !== true) {
       try {
-        await transmettreCopiePartielle(ctx.documentGenereId, ctx.partie);
+        const copie = await transmettreCopiePartielle(ctx.documentGenereId, ctx.partie);
+        // L5b-S1 : seules les pannes alertent ; les autres motifs sont des cas prévus.
+        if (
+          !copie.ok &&
+          (copie.motif === "rendu_impossible" ||
+            copie.motif === "archivage_impossible" ||
+            copie.motif === "file_indisponible")
+        ) {
+          Sentry.captureMessage("Copie de signature non transmise", {
+            level: "warning",
+            tags: { action: "apresSignature:copie_partielle", motif: copie.motif },
+            extra: { documentGenereId: ctx.documentGenereId, type: ctx.type },
+          });
+        }
       } catch (err) {
         capturer(err, "copie_partielle", ctx);
       }

@@ -373,7 +373,7 @@ export function MaPageV2({
         </form>
       ) : null}
       <BlocPrecisions vue={vue} />
-      {vue.etat === "non_retenue" ? (
+      {vue.etat === "non_retenue" || (vue.etat === "accord_a_renouveler" && vue.nonRetenue) ? (
         <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
           <p className="text-[18px] leading-relaxed font-bold">
             {T.nonRetenue}
@@ -387,7 +387,7 @@ export function MaPageV2({
       {vue.brouillon ? (
         <p className="bg-sand mt-4 rounded-xl p-3 text-[18px]">{T.reprise(vue.brouillon.majAt)}</p>
       ) : null}
-      {retiree ? (
+      {retiree || vue.etat === "retiree" ? (
         <p role="status" className="bg-sage-soft mt-4 rounded-xl p-3 text-[18px] font-semibold">
           {T.retiree}
         </p>

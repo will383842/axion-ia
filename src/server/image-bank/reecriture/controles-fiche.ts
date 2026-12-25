@@ -6,7 +6,11 @@
 // Critère 7 : les interdits communs de la galerie (`../utils/forbidden-claims`) sont
 // importés tels quels et appliqués à chaque champ ; les règles d'ici les durcissent.
 
-import { estFicheGrenoble, forbiddenClaimsFor } from "../utils/forbidden-claims";
+import {
+  estFicheGrenoble,
+  extraitRefuseImage,
+  forbiddenClaimsFor,
+} from "../utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 import type { Module } from "../taxonomy";
 
@@ -314,12 +318,12 @@ const REGLES: ReadonlyArray<Regle> = [
   { critere: 4, message: "mot « cabinet »", regex: motif("cabinets?") },
   {
     critere: 4,
-    message: "Axion-IA est une société française",
+    message: "Axion-IA.com est une société française",
     regex: motif("oü", "estoni\\p{L}*"),
   },
   {
     critere: 4,
-    message: "Axion-IA n'est ni un freelance ni un indépendant",
+    message: "Axion-IA.com n'est ni un freelance ni un indépendant",
     regex: motif(`${NOUS}${LIAISON}${SOLO}`),
   },
   {
@@ -454,8 +458,11 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
     if (CHAMPS_TITRE.has(champ) && /consultante?\s+(?:en\s+)?(?:IA|intelligence)/i.test(texte)) {
       refuser(5, champ, "« Consultant IA <ville> » en titre");
     }
-    const interdit = forbiddenClaimsFor(champ, image).exec(texte);
-    if (interdit) refuser(7, champ, "interdit de la galerie", interdit[0]);
+    const interdit = extraitRefuseImage(champ, image, texte);
+    if (interdit) {
+      const direct = forbiddenClaimsFor(champ, image).exec(texte);
+      refuser(7, champ, "interdit de la galerie", direct ? direct[0] : interdit);
+    }
     if (champ !== "description" && champ !== "faq") {
       for (const o of trouverJargon(texte)) refuser(28, champ, `jargon : ${o.terme}`, o.extrait);
     }

@@ -244,7 +244,7 @@ describe("photos de repli (retirées, charte v3.4)", () => {
 });
 
 describe("en-tête du site intact", () => {
-  it("aucun fichier de src/components/nav/ modifié, sauf Breadcrumbs.tsx", async () => {
+  it("aucun fichier de src/components/nav/ modifié, sauf Breadcrumbs.tsx et l’arbre v2027", async () => {
     const { execSync } = await import("node:child_process");
     let diff = "";
     try {
@@ -255,7 +255,10 @@ describe("en-tête du site intact", () => {
       return; // pas de référence git (clone superficiel) : contrôlé par la revue
     }
     const touches = diff.split("\n").filter(Boolean);
-    expect(touches.filter((f) => !f.endsWith("Breadcrumbs.tsx"))).toEqual([]);
+    // `nav/v2027/` est l’arbre de la refonte, éteint tant que la page reste « ancienne ».
+    const autorise = (f: string) =>
+      f.endsWith("Breadcrumbs.tsx") || f.startsWith("src/components/nav/v2027/");
+    expect(touches.filter((f) => !autorise(f))).toEqual([]);
   });
 });
 

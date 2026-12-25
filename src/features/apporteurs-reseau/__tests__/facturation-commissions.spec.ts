@@ -59,8 +59,13 @@ const etat = vi.hoisted(() => ({
   sentry: [] as string[],
   messagesSentry: [] as Array<{ message: string; level: string | undefined }>,
 }));
-
+const piecesFigeesMock = vi.hoisted(() => [] as Array<Record<string, unknown>>);
 const annonceTelegram = vi.hoisted(() => ({ annoncerAVirer: vi.fn(async () => undefined) }));
+// Ces tests simulent la base : les tables de l'examen d'appel n'y existent pas. « Aucun examen » = comportement d'avant.
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  examenDisponible: async () => false,
+}));
 vi.mock("../paiement-telegram/annonce", () => annonceTelegram);
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(async (siren: string) => etat.registre(siren)),
@@ -165,10 +170,21 @@ vi.mock("@/lib/prisma", () => {
     apporteurVirementCompte: { count: vi.fn(async () => 0), create: vi.fn(async () => ({})) },
     // SIRET de l'établissement (2026-10-08) : aucun dans ces scénarios.
     // Table des pièces figées présente (#2464, point 15 : son absence refuse l'émission).
+    // Elle GARDE ce qu'on y fige : le virement lit le régime sur la pièce (et la fige au besoin).
     pieceAutofactureApporteur: {
       findFirst: vi.fn(async () => null),
-      findMany: vi.fn(async () => []),
-      createMany: vi.fn(async () => ({ count: 0 })),
+      findMany: vi.fn(async (a?: { where?: { numero?: { in?: string[] } } }) =>
+        piecesFigeesMock.filter((p) => (a?.where?.numero?.in ?? []).includes(String(p["numero"]))),
+      ),
+      createMany: vi.fn(async (a: { data: Array<Record<string, unknown>> }) => {
+        let n = 0;
+        for (const p of a.data) {
+          if (piecesFigeesMock.some((x) => x["numero"] === p["numero"])) continue;
+          piecesFigeesMock.push(p);
+          n += 1;
+        }
+        return { count: n };
+      }),
     },
     apporteurReseauSiret: { findUnique: vi.fn(async () => null) },
     apporteurReseau: {
@@ -332,6 +348,7 @@ const ligne = (
 const date = (d: Date) => d.toISOString().slice(0, 10);
 
 beforeEach(() => {
+  piecesFigeesMock.length = 0;
   etat.lignes = [];
   etat.stockage = "ok";
   etat.pdfs = [];
@@ -840,7 +857,8 @@ describe("autofacture impossible faute de donnée : en attente, une seule alerte
     expect(l.autofactureNumero).toBe("AXI-APP-2026-0001");
     expect(l.autofactureEmiseAt).toEqual(MERCREDI);
     expect(l.autofactureAttenteMotif).toBeNull();
-    expect(l.autofactureAttenteDepuis).toBeNull();
+    // La date du premier blocage survit à l'émission (relevé du mois clos).
+    expect(l.autofactureAttenteDepuis).toEqual(MARDI);
     expect(etat.envoyes).toHaveLength(1);
   });
 
@@ -986,6 +1004,15 @@ describe("règle du 25/11 : la commission sort au paiement intégral, sans condi
     etat.lignes = [enAttente("c2")];
     etat.factures = { "F-c2": { session: { statut: "planifiee", dateFin: fin } } };
     expect(await marquerRealiseesDepuisSessions(MARDI)).toBe(0);
+  });
+
+  it("AU29 : trace du passage non écrite → la réalisation est posée et l'échec est signalé", async () => {
+    etat.lignes = [enAttente("c1")];
+    const fin = new Date("2026-10-03T16:00:00Z");
+    etat.factures = { "F-c1": { session: { statut: "realisee", dateFin: fin } } };
+    vi.mocked(prisma.activityLog.create).mockRejectedValueOnce(new Error("journal indisponible"));
+    expect(await marquerRealiseesDepuisSessions(MARDI)).toBe(1);
+    expect(etat.sentry.join("\n")).toContain("réalisation : trace non écrite");
   });
 
   it("date de réalisation du JOUR (posée à midi UTC) : admise même tôt le matin", async () => {

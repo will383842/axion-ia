@@ -32,6 +32,11 @@ export interface SuggestedItem {
   readonly publishedAt?: string | undefined;
   readonly readingTime?: string | undefined;
   readonly imageUrl?: string | undefined;
+  /** F148 (D3) : alt, crédit et rubrique PROPRES à l'article lié (photo ou illustration de sa rubrique). */
+  readonly imageAlt?: string | undefined;
+  readonly photographerName?: string | undefined;
+  readonly photographerUrl?: string | undefined;
+  readonly categorySlug?: string | undefined;
 }
 
 export type SuggestedVariant = "articles" | "cities" | "cases";
@@ -131,6 +136,10 @@ export function SuggestedContent({
                     readingTime={item.readingTime ?? ""}
                     compact
                     {...(item.imageUrl ? { imageUrl: item.imageUrl } : {})}
+                    {...(item.imageAlt ? { imageAlt: item.imageAlt } : {})}
+                    {...(item.photographerName ? { photographerName: item.photographerName } : {})}
+                    {...(item.photographerUrl ? { photographerUrl: item.photographerUrl } : {})}
+                    {...(item.categorySlug ? { categorySlug: item.categorySlug } : {})}
                   />
                 </li>
               ))}

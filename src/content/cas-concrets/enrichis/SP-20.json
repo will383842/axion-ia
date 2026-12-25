@@ -1,0 +1,110 @@
+{
+  "id": "SP-20",
+  "requete_principale": "écart de stock par rayon",
+  "titre_question": "Comment suivre l'écart de stock par rayon avec l'IA ?",
+  "meta_description": "Suivre l'écart de stock par rayon avec l'IA : entrées, ventes, retours et casses rapprochés chaque semaine. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut suivre l'écart de stock par rayon en rapprochant chaque semaine les entrées, les ventes, les retours, les casses et vos comptages. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; le directeur du magasin enquête et décide.",
+  "definition": "Un écart de stock par rayon est la différence entre les quantités que le magasin devrait avoir, d'après ses mouvements enregistrés, et celles réellement comptées.",
+  "intertitres": {
+    "gain": "Chercher la cause pendant la même semaine",
+    "demonstration": "Trois rayons comptés, six pots manquants",
+    "situation": "L'inventaire annuel arrive trop tard",
+    "moyen": "Des mouvements au stock attendu",
+    "conditions": "Quand l'écart affiché trompe",
+    "validation": "Qui enquête sur le produit signalé ?",
+    "questions": "Vos questions sur les écarts en rayon"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA réunit les mouvements de la semaine, calcule le stock attendu, le compare au comptage et signale les produits dont l'écart atteint votre repère.",
+  "demonstration": {
+    "entree": [
+      "Semaine du 7 septembre, un produit suivi par rayon.",
+      "Outillage, perceuses : départ 10, entrées 6, ventes 5, retour 1, casse 0, comptées 12.",
+      "Peinture, pots : départ 30, entrées 24 (le 9), ventes 20, retour 0, casses 2, comptés 26.",
+      "Éclairage, ampoules : départ 50, entrées 40, ventes 35, retours 2, casse 1, comptées 55."
+    ],
+    "traitement": [
+      "Attendu = départ + entrées + retours − ventes − casses.",
+      "Écart = compté − attendu.",
+      "Repère choisi : signal dès trois unités manquantes ou en trop."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : écarts de trois rayons, semaine du 7 septembre",
+      "colonnes": ["Rayon (produit)", "Stock attendu", "Compté", "Écart", "Signal"],
+      "lignes": [
+        ["Outillage (perceuses)", "12", "12", "0", "Aucun"],
+        ["Peinture (pots)", "32", "26", "−6", "À vérifier"],
+        ["Éclairage (ampoules)", "56", "55", "−1", "Aucun"]
+      ]
+    },
+    "lecture": "Au rayon peinture, il manque six pots alors que 24 ont été reçus le 9 septembre. Commencez par le bon de livraison et la réserve, puis recomptez avant de conclure."
+  },
+  "prerequis": [
+    "Des ventes et des réceptions enregistrées produit par produit.",
+    "Des casses et des retours déclarés le jour même par l'équipe.",
+    "Un comptage hebdomadaire des produits choisis, à heure comparable."
+  ],
+  "limites": [
+    "Une réception saisie sans avoir été comptée fausse le stock attendu et fait chercher la perte au mauvais endroit.",
+    "Un comptage fait pendant les ventes peut créer un écart qui disparaît au recomptage du lendemain matin.",
+    "L'écart montre où regarder, mais ne dit pas seul s'il s'agit d'une erreur, d'une casse ou d'un vol."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quels rayons suivre en premier dans un magasin ?",
+      "reponse": "Suivez d'abord les rayons où vos derniers inventaires ont montré les plus grands manques, ou ceux dont les articles ont le plus de valeur. Choisissez peu de produits, pour que le comptage reste tenable chaque semaine. Vous ajustez la liste quand un rayon se stabilise ou qu'un autre inquiète."
+    },
+    {
+      "question": "Comment vérifier un manque juste après une livraison ?",
+      "reponse": "Un manque apparu après une livraison se vérifie en comparant le bon du fournisseur, la quantité saisie et les cartons en réserve. Un carton non ouvert, mal rangé ou compté deux fois à la saisie suffit à créer un écart. Recomptez avant de contacter le fournisseur."
+    },
+    {
+      "question": "Le suivi des écarts vise-t-il les salariés ?",
+      "reponse": "Non, le suivi des écarts porte sur des produits et des rayons, pas sur des personnes. Un manque peut venir d'une réception, d'un retour mal saisi ou d'une casse oubliée. Aucun soupçon ne doit reposer sur quelqu'un sans preuve, et le tableau n'en apporte pas à lui seul."
+    },
+    {
+      "question": "Que faire quand le stock compté dépasse le stock attendu ?",
+      "reponse": "Un stock compté supérieur au stock attendu signale lui aussi une saisie à revoir : retour non enregistré, livraison oubliée ou vente passée sur un autre article. Regardez si un produit voisin manque dans la même quantité. Corrigez la saisie après vérification, pour ne pas reporter l'erreur la semaine suivante."
+    },
+    {
+      "question": "Peut-on suivre les écarts sans caisse reliée ?",
+      "reponse": "Oui, les écarts peuvent être suivis à partir d'exports de la caisse, si elle permet de sortir les ventes par article. Les réceptions et les casses peuvent venir d'un fichier simple. Si les ventes ne sont connues que par rayon entier, le rapprochement reste trop grossier pour localiser un manque."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Écarts fictifs de trois produits en magasin ; les pots de peinture sont mis en couleur.",
+    "legende": "Données fictives : six pots manquent après la semaine.",
+    "lignes": [
+      ["Perceuses", "0"],
+      ["Peinture", "−6"],
+      ["Ampoules", "−1"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les écarts de stock de chaque rayon suivi, semaine après semaine",
+    "resume_court": "Chaque semaine, les mouvements de stock sont rapprochés des comptages, et les produits dont l'écart atteint votre repère sont signalés avec les opérations proches.",
+    "ce_que_ca_change": "Vous cherchez la cause d'un manque quand les livraisons et les retours sont encore frais dans les mémoires, au lieu de découvrir un total inexpliqué à l'inventaire de fin d'année.",
+    "ligne_des_comptes": "Marge commerciale",
+    "situation_depart": "À l'inventaire annuel, il manque de la marchandise dans le rayon des peintures. Casse non notée, réception mal comptée, retour oublié ? Les bons de livraison datent de plusieurs mois, l'équipe ne se souvient plus, et personne ne peut reconstituer l'histoire.",
+    "moyen": "Les réceptions, les ventes, les retours et les casses alimentent un stock attendu pour chaque produit suivi. L'équipe saisit son comptage hebdomadaire. Les différences ressortent avec les opérations proches de la date où elles apparaissent.",
+    "etapes": [
+      "Vous désignez les rayons à suivre en premier",
+      "Le rapprochement hebdomadaire est réglé avec vous",
+      "Votre équipe déclare les casses et compte",
+      "Le directeur cherche la cause et décide"
+    ],
+    "validation_humaine": "Le directeur du magasin enquête, décide des mesures et n'accuse personne sans preuve.",
+    "formation_associee": "Votre équipe apprend à compter peu, souvent et au bon endroit."
+  },
+  "a_verifier_droit": null
+}

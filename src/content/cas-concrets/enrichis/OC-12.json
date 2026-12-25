@@ -1,0 +1,110 @@
+{
+  "id": "OC-12",
+  "requete_principale": "ancien tarif dans un devis",
+  "titre_question": "Comment éviter un ancien tarif dans un devis avec l'IA ?",
+  "meta_description": "Éviter un ancien tarif dans un devis avec l'IA : documents au mauvais prix repérés, corrections proposées, votre accord. Exemple fictif et limites.",
+  "reponse_directe": "L'IA aide à éviter un ancien tarif dans un devis en repérant, dès qu'un prix change, les documents qui portent encore l'ancien. Axion-IA.com met en place ce repérage avec les TPE et les PME ; le responsable valide chaque correction proposée.",
+  "definition": "Un ancien tarif dans un devis est un prix qui n'est plus en vigueur, repris d'une fiche, d'un modèle ou d'un fichier que personne n'a corrigé.",
+  "intertitres": {
+    "gain": "Corriger avant le prochain devis",
+    "demonstration": "Un prix change, quatre documents contrôlés",
+    "situation": "La fiche oubliée qui coûte cher",
+    "moyen": "Du prix de référence aux documents",
+    "conditions": "Ce que le repérage ne voit pas",
+    "validation": "Qui accepte chaque correction ?",
+    "questions": "Vos questions sur les tarifs à jour"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA cherche l'ancien prix dans les documents réunis, montre chaque passage concerné et propose la correction, sans l'appliquer elle-même.",
+  "demonstration": {
+    "entree": [
+      "Depuis le 1er octobre, la pose d'un volet coûte 195 € HT, et non 180 € HT.",
+      "Modèle de devis : pose à 180 € HT.",
+      "Fiche produit du volet : pose à 180 € HT.",
+      "Catalogue partagé : pose à 195 € HT.",
+      "Devis Lambert, envoyé le 20 octobre : pose à 180 € HT."
+    ],
+    "traitement": [
+      "Tout document modifiable portant 180 € HT reçoit une correction proposée.",
+      "Un devis déjà envoyé est signalé, sans être modifié."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : contrôle de quatre documents après un changement de prix",
+      "colonnes": ["Document", "Prix trouvé HT", "Proposition HT", "État"],
+      "lignes": [
+        ["Modèle de devis", "180 €", "195 €", "À valider"],
+        ["Fiche produit", "180 €", "195 €", "À valider"],
+        ["Catalogue partagé", "195 €", "—", "À jour"],
+        ["Devis Lambert", "180 €", "—", "Signalé"]
+      ]
+    },
+    "lecture": "Deux documents attendent votre accord avant le prochain devis. Le devis Lambert, déjà parti à 180 € HT, ne change pas : à vous de décider s'il faut en parler au client."
+  },
+  "prerequis": [
+    "Un prix de référence tenu par une personne clairement désignée.",
+    "Les modèles, fiches et catalogues réunis dans un espace commun.",
+    "Un responsable disponible pour accepter ou refuser les corrections."
+  ],
+  "limites": [
+    "Un fichier gardé sur l'ordinateur d'un commercial reste invisible et peut ressortir un jour.",
+    "Un prix écrit dans une image ou un papier scanné peut échapper au repérage.",
+    "Le repérage ne dit pas quel est le bon prix : il part de celui que vous déclarez."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les devis déjà envoyés sont-ils corrigés ?",
+      "reponse": "Non, les devis déjà envoyés ne sont pas modifiés par le repérage. Ceux qui portent l'ancien prix peuvent être listés, avec le nom du client et la date d'envoi. Vous décidez ensuite, au cas par cas, s'il faut appeler le client. Votre conseil habituel peut vous aider."
+    },
+    {
+      "question": "Qui déclare qu'un tarif a changé ?",
+      "reponse": "La personne que vous désignez met à jour le prix de référence, avec la date à partir de laquelle il s'applique. Le repérage part de cette saisie. Sans elle, les documents gardent l'ancien montant et rien n'est signalé. Prévoyez un remplaçant pour les absences."
+    },
+    {
+      "question": "Et si deux prix différents sont tous les deux valables ?",
+      "reponse": "Deux prix peuvent coexister, par exemple un tarif particulier convenu avec un client et le tarif courant. Indiquez ces exceptions à côté du prix de référence, avec le nom du client concerné. Le document est alors signalé à vérifier plutôt que corrigé, et la décision reste la vôtre."
+    },
+    {
+      "question": "Le repérage marche-t-il aussi pour une règle modifiée ?",
+      "reponse": "Oui, le repérage peut aussi viser une règle modifiée, comme une nouvelle durée de validité de vos offres. Il cherche les passages qui en parlent, même écrits autrement. Le résultat demande davantage de relecture qu'un prix, car une formulation voisine peut être retenue à tort ou manquée."
+    },
+    {
+      "question": "Que faire des fichiers que chacun garde chez soi ?",
+      "reponse": "Les fichiers gardés par chacun doivent d'abord rejoindre l'espace commun, sinon le repérage ne les voit pas. Commencez par les modèles de devis et les fiches de prix les plus utilisés. Convenez ensuite avec l'équipe de repartir de la version partagée, et non d'une copie ancienne."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : modèle et fiche à valider, catalogue à jour ; le modèle en couleur.",
+    "legende": "Données fictives : le modèle de devis attend votre accord.",
+    "lignes": [
+      ["Modèle", "À valider"],
+      ["Fiche", "À valider"],
+      ["Catalogue", "À jour"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les documents à l'ancien tarif signalés avant le prochain devis",
+    "resume_court": "Quand un tarif ou une règle change, les documents réunis qui portent l'ancienne version sont signalés, et les corrections attendent votre accord.",
+    "ce_que_ca_change": "Quand un prix change, les documents concernés ressortent et se corrigent après votre accord. Vous limitez le risque de vendre à l'ancien prix.",
+    "situation_depart": "Votre commercial envoie un devis au prix de l'an dernier : la fiche n'avait pas été changée. Le client signe. Vous devez rogner votre marge ou le fâcher. Et vous ignorez combien d'autres modèles ou fiches portent encore ce prix.",
+    "moyen": "La personne désignée saisit le nouveau prix de référence. Les modèles, fiches et catalogues réunis sont alors comparés à ce prix, et chaque passage différent est affiché avec la correction proposée.",
+    "etapes": [
+      "L'équipe réunit les documents portant prix et règles",
+      "Le repérage des passages concernés est mis en place",
+      "Le responsable valide chaque correction proposée",
+      "L'équipe repart de la version corrigée"
+    ],
+    "validation_humaine": "Le responsable valide chaque mise à jour proposée.",
+    "formation_associee": "Votre équipe apprend à tenir ses consignes et ses tarifs à jour."
+  },
+  "a_verifier_droit": null
+}

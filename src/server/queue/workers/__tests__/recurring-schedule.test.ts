@@ -39,6 +39,7 @@ vi.mock("@/lib/prisma", () => ({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       findUnique: (args: any) => campaignFindUniqueMock(args),
       update: (args: unknown) => campaignUpdateMock(args),
+      updateMany: async () => ({ count: 1 }),
       findMany: () => campaignFindManyMock(),
     },
     contentGenJob: {
@@ -178,9 +179,13 @@ beforeEach(() => {
 
 describe("Recurring schedule — launchCampaign", () => {
   it("R1: launchCampaign avec recurringSchedule → n'enfile plus de recurring-tick, retire l'ancien répétable", async () => {
-    campaignFindUniqueMock.mockResolvedValue({ recurringSchedule: "0 9 * * 1" });
+    campaignFindUniqueMock.mockResolvedValue({
+      recurringSchedule: "0 9 * * 1",
+      status: "draft",
+      startDate: null,
+    });
 
-    await launchCampaign("campaign-1");
+    await launchCampaign("campaign-1", "draft");
 
     expect(queueAddMock).not.toHaveBeenCalled();
     expect(queueRemoveRepeatableMock).toHaveBeenCalledWith(
@@ -191,9 +196,13 @@ describe("Recurring schedule — launchCampaign", () => {
   });
 
   it("R2: launchCampaign sans recurringSchedule → pas de repeatable job ajouté", async () => {
-    campaignFindUniqueMock.mockResolvedValue({ recurringSchedule: null });
+    campaignFindUniqueMock.mockResolvedValue({
+      recurringSchedule: null,
+      status: "draft",
+      startDate: null,
+    });
 
-    await launchCampaign("campaign-2");
+    await launchCampaign("campaign-2", "draft");
 
     // Aucun call avec le nom de recurring job
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

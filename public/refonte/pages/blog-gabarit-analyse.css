@@ -1,0 +1,37 @@
+/* Blog 2027 : gabarit Analyse (citation bl-cit, trio g-trio). Jetons seulement. */
+.bl-prose .bl-cit {
+  margin: var(--s-5, 24px) 0;
+  padding: 4px 0 4px 20px;
+  border-left: 4px solid var(--color-terracotta, #b23f16);
+  font: 500 1.125rem/1.6 var(--font-sans);
+  color: var(--color-mocha, #2a2520);
+}
+.bl-prose .g-trio {
+  list-style: none;
+  padding: 0;
+  margin: var(--s-5, 24px) 0 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bl-prose .g-trio li {
+  background: var(--color-mocha, #2a2520);
+  color: var(--color-mocha-fg, #faf8f3);
+  border-radius: 22px;
+  padding: 20px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.bl-prose .g-trio b {
+  font: 800 1.125rem/1.2 var(--font-sans);
+  color: var(--color-pep-safran, #ffb000);
+}
+.bl-prose .g-trio span {
+  font: 500 1.0625rem/1.5 var(--font-sans);
+}
+@media (min-width: 700px) {
+  .bl-prose .g-trio {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

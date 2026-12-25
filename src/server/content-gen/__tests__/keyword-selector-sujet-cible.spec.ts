@@ -16,6 +16,18 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+// R2 : le filtre « déjà visé » est testé dans keyword-selector.spec.ts ; ici il est neutre.
+vi.mock("../lib/mot-cle-deja-vise", async (orig) => ({
+  ...(await orig<typeof import("../lib/mot-cle-deja-vise")>()),
+  chargerMotsClesDejaVises: async () => ({ requetes: new Set(), titres: [], complet: true }),
+}));
+
+// C31 : l'anti-doublon de campagne est testé dans keyword-selector-doublon-campagne.spec.ts ; ici neutre.
+vi.mock("../lib/garde-doublon-campagne", () => ({
+  chargerCorpusCampagne: async () => [],
+  doublonDeCampagne: () => null,
+}));
+
 import { selectKeywordRich, __resetInMemoryCounters } from "../keyword-selector";
 import { evaluerSujetCible } from "../sujet-cible";
 
@@ -83,7 +95,7 @@ describe("selectKeywordRich — filtre de sujets hors cible", () => {
     expect(log.raison).toBe("luxe");
   });
 
-  it("repli géo : saute le gabarit qui porte une ville interdite", async () => {
+  it("repli géo : Grenoble (siège) est servie comme les autres villes", async () => {
     queryRawMock.mockResolvedValue([]);
 
     const r = await selectKeywordRich({
@@ -93,6 +105,6 @@ describe("selectKeywordRich — filtre de sujets hors cible", () => {
     });
 
     expect(r?.term).toBeTruthy();
-    expect(r?.term.toLowerCase()).not.toContain("grenoble");
+    expect(r?.term.toLowerCase()).toContain("grenoble");
   });
 });

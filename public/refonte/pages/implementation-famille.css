@@ -1,0 +1,656 @@
+/*
+ * Famille « Implémentation, sous-pages » v2027 : base commune des douze pages (héros, « En bref », raccords, cartes,
+ * étapes, FAQ, pages voisines, fin). Chaque page ajoute SA feuille `implementation-<page>.css` (visuel et bandes
+ * propres). Fichier statique, toutes les règles sous `.p27`. Aucun hex, aucun rgba : jetons de globals.css.
+ * Texte ≥ 16 px ; cibles tactiles ≥ 44 px ; visuels à rapport réservé (CLS 0) ; mouvement coupé par le socle si
+ * `prefers-reduced-motion`.
+ */
+
+/* ── Héros ── */
+.p27 .imp-hero {
+  position: relative;
+  overflow: clip;
+  padding-block: var(--s-1) var(--s-6);
+  background:
+    radial-gradient(
+      circle at 88% 8%,
+      color-mix(in srgb, var(--color-pep-peche) 70%, transparent),
+      transparent 55%
+    ),
+    var(--color-bg);
+}
+.p27 .imp-hero-g {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-1);
+}
+.p27 .imp-hero-t,
+.p27 .imp-hero-v {
+  min-width: 0;
+}
+.p27 .imp-h1 {
+  margin: 0;
+  font-size: clamp(2.125rem, 1rem + 4.4vw, 4.5rem);
+}
+.p27 .imp-nb {
+  white-space: nowrap;
+}
+.p27 .imp-soul {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.p27 .imp-soul-t {
+  position: absolute;
+  left: 0;
+  bottom: -0.12em;
+  width: 100%;
+  height: 0.2em;
+  overflow: visible;
+  stroke: var(--color-pep-braise);
+}
+.p27 .imp-appui {
+  margin: var(--s-2) 0 0;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-fg-soft);
+}
+.p27 .imp-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  margin-top: var(--s-3);
+}
+.p27 .imp-sec {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .imp-micro {
+  max-width: 34ch;
+}
+@media (max-width: 899px) {
+  .p27 .imp-act .p27-btn {
+    width: 100%;
+  }
+  .p27 .imp-micro {
+    display: none; /* la même phrase est dite à l'appel final : le premier écran du téléphone reste léger */
+  }
+  .p27 .imp-sec {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .imp-hero {
+    padding-block: var(--s-1) var(--s-8);
+  }
+  .p27 .imp-hero-g {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: var(--s-6);
+    min-height: min(620px, calc(100svh - 240px));
+  }
+  .p27 .imp-hero--visuel-gauche .imp-hero-t {
+    order: 2;
+  }
+}
+
+/* ── En bref : étiquette de biais qui mord sur le héros ── */
+.p27 .imp-bref {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(var(--s-2) * -1); /* l'étiquette « En bref » (18 px au-dessus) reste dans la marge basse du héros */
+}
+.p27 .imp-bref-c {
+  position: relative;
+  max-width: 880px;
+  margin: 0;
+  padding: var(--s-3) var(--s-3) var(--s-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: 0 18px 40px -28px var(--color-mocha);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  transform: rotate(-0.6deg);
+}
+.p27 .imp-bref-e {
+  position: absolute;
+  top: -18px;
+  left: var(--s-3);
+  padding: 0.25rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-weight: 800;
+  transform: rotate(-2deg);
+}
+@media (min-width: 900px) {
+  .p27 .imp-bref {
+    margin-top: calc(var(--s-6) * -1);
+  }
+  .p27 .imp-bref-c {
+    margin-left: 6%;
+    font-size: var(--fs-body);
+  }
+}
+
+/* ── Raccords entre bandes ── */
+.p27 .imp-raccord {
+  line-height: 0;
+}
+.p27 .imp-raccord svg {
+  display: block;
+  width: 100%;
+  height: clamp(24px, 4vw, 56px);
+}
+
+/* ── Cartes (bénéfices, tâches) ── */
+.p27 .imp-cartes {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .imp-carte {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 0 var(--s-2);
+  align-items: start;
+  padding: var(--s-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.p27 .imp-carte:hover {
+  transform: translateY(-4px) rotate(-0.4deg);
+  box-shadow: 0 22px 40px -30px var(--color-mocha);
+}
+.p27 .imp-carte-n {
+  display: none;
+}
+.p27 .imp-carte-p {
+  grid-row: 1 / 4;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  --ac: var(--color-pep-safran);
+}
+.p27 .imp-carte-p svg {
+  width: 28px;
+  height: 28px;
+}
+.p27 .imp-carte-p .ac,
+.p27 .imp-voisines .ac {
+  fill: var(--ac, var(--color-pep-safran));
+}
+.p27 .imp-carte h3 {
+  margin: 0;
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.p27 .imp-carte p {
+  margin: 0.35rem 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--color-fg-soft);
+}
+.p27 .imp-carte-q {
+  justify-self: start;
+  margin-top: 0.6rem;
+  padding: 0.15rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-sand);
+  color: var(--color-fg);
+  font-size: 1rem;
+  font-weight: 700;
+}
+@media (min-width: 900px) {
+  .p27 .imp-carte {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--s-4);
+  }
+  .p27 .imp-carte-p {
+    grid-row: auto;
+    width: 64px;
+    height: 64px;
+    margin-bottom: var(--s-3);
+    border-radius: 22px;
+  }
+  .p27 .imp-carte-p svg {
+    width: 34px;
+    height: 34px;
+  }
+  /* bento : une grande carte brique, deux petites */
+  .p27 .imp-cartes--bento {
+    grid-template-columns: 1.25fr 1fr;
+    grid-template-rows: auto auto;
+  }
+  .p27 .imp-cartes--bento .imp-carte:first-child {
+    grid-row: 1 / 3;
+    align-content: end;
+    min-height: 22rem;
+    border: 0;
+    background: var(--color-terracotta);
+    color: var(--color-paper);
+  }
+  .p27 .imp-cartes--bento .imp-carte:first-child p {
+    color: var(--color-paper);
+    font-size: var(--fs-body);
+  }
+  .p27 .imp-cartes--bento .imp-carte:first-child h3 {
+    font-size: clamp(1.75rem, 2.4vw, 2.5rem);
+  }
+  .p27 .imp-cartes--bento .imp-carte:first-child .imp-carte-p {
+    background: var(--color-paper);
+  }
+  /* éventail : trois cartes inclinées qui se chevauchent */
+  .p27 .imp-cartes--eventail {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    padding-block: var(--s-3);
+  }
+  .p27 .imp-cartes--eventail .imp-carte {
+    box-shadow: 0 24px 44px -32px var(--color-mocha);
+  }
+  .p27 .imp-cartes--eventail .imp-carte:nth-child(1) {
+    transform: rotate(-3deg) translateX(14px);
+  }
+  .p27 .imp-cartes--eventail .imp-carte:nth-child(2) {
+    z-index: 1;
+    transform: translateY(-18px);
+    background: var(--color-pep-jaune-clair);
+    border-color: transparent;
+  }
+  .p27 .imp-cartes--eventail .imp-carte:nth-child(3) {
+    transform: rotate(3deg) translateX(-14px);
+  }
+  .p27 .imp-cartes--eventail .imp-carte:hover {
+    z-index: 2;
+    transform: translateY(-26px) rotate(0deg);
+  }
+  /* numéros : grands chiffres en Fraunces */
+  .p27 .imp-cartes--numeros {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-3);
+  }
+  .p27 .imp-cartes--numeros .imp-carte {
+    padding-top: var(--s-6);
+    border: 0;
+    border-top: 4px solid var(--color-terracotta);
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+  }
+  .p27 .imp-cartes--numeros .imp-carte:nth-child(2) {
+    margin-top: var(--s-6);
+  }
+  .p27 .imp-cartes--numeros .imp-carte:nth-child(3) {
+    margin-top: var(--s-3);
+  }
+  .p27 .imp-cartes--numeros .imp-carte-n {
+    display: block;
+    position: absolute;
+    top: -0.62em;
+    right: var(--s-3);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 5.5rem;
+    line-height: 1;
+    color: var(--color-terracotta);
+  }
+  /* rangs : lignes larges, pictogramme en marge */
+  .p27 .imp-cartes--rangs .imp-carte {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 var(--s-3);
+    padding: var(--s-3) var(--s-4);
+  }
+  .p27 .imp-cartes--rangs .imp-carte-p {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+  .p27 .imp-cartes--rangs .imp-carte-q {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    margin: 0;
+    align-self: center;
+  }
+  .p27 .imp-cartes--rangs .imp-carte:nth-child(even) {
+    margin-left: 6%;
+  }
+  .p27 .imp-cartes--rangs .imp-carte:nth-child(odd) {
+    margin-right: 6%;
+  }
+}
+
+/* ── Étapes ── */
+.p27 .imp-etapes {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.p27 .imp-etapes li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 0 var(--s-2);
+  align-items: center;
+  padding: var(--s-2);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+}
+.p27 .imp-etapes b {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.p27 .imp-etapes h3 {
+  margin: 0;
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.p27 .imp-etapes p {
+  margin: 0.2rem 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--color-fg-soft);
+}
+@media (min-width: 900px) {
+  .p27 .imp-etapes {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s-3);
+  }
+  .p27 .imp-etapes li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: var(--s-3);
+  }
+  .p27 .imp-etapes b {
+    grid-row: auto;
+    margin-bottom: var(--s-2);
+  }
+  /* frise : une ligne pointillée relie les jalons */
+  .p27 .imp-etapes--frise {
+    position: relative;
+  }
+  .p27 .imp-etapes--frise::before {
+    content: "";
+    position: absolute;
+    top: 28px;
+    left: 4%;
+    right: 4%;
+    border-top: 3px dashed var(--color-terracotta);
+  }
+  .p27 .imp-etapes--frise li {
+    padding: 0 var(--s-2) 0 0;
+    background: none;
+    color: inherit;
+  }
+  .p27 .imp-etapes--frise p {
+    color: inherit;
+  }
+  .p27 .imp-etapes--frise b {
+    border-radius: 50%;
+    box-shadow: 0 0 0 8px var(--imp-fond, var(--color-bg));
+  }
+  /* escalier : chaque marche monte */
+  .p27 .imp-etapes--escalier {
+    align-items: end;
+  }
+  .p27 .imp-etapes--escalier li:nth-child(1) {
+    min-height: 11rem;
+  }
+  .p27 .imp-etapes--escalier li:nth-child(2) {
+    min-height: 14rem;
+  }
+  .p27 .imp-etapes--escalier li:nth-child(3) {
+    min-height: 17rem;
+  }
+  .p27 .imp-etapes--escalier li:nth-child(4) {
+    min-height: 20rem;
+    background: var(--color-terracotta);
+    color: var(--color-paper);
+  }
+  .p27 .imp-etapes--escalier li:nth-child(4) p {
+    color: var(--color-paper);
+  }
+  .p27 .imp-etapes--escalier li:nth-child(4) b {
+    background: var(--color-paper);
+    color: var(--color-terracotta-deep);
+  }
+  /* serpentin : zigzag haut / bas */
+  .p27 .imp-etapes--serpentin li:nth-child(even) {
+    margin-top: var(--s-6);
+  }
+  .p27 .imp-etapes--serpentin li:nth-child(odd) {
+    margin-bottom: var(--s-6);
+  }
+  .p27 .imp-etapes--serpentin li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: calc(var(--s-3) * -1 - 2px);
+    width: var(--s-3);
+    border-top: 3px dashed currentcolor;
+    opacity: 0.5;
+  }
+  /* piles : cartes de biais, alternées */
+  .p27 .imp-etapes--piles li:nth-child(odd) {
+    transform: rotate(-2deg);
+  }
+  .p27 .imp-etapes--piles li:nth-child(even) {
+    transform: rotate(1.6deg) translateY(14px);
+    background: var(--color-pep-jaune-clair);
+  }
+}
+
+/* ── FAQ ── */
+.p27 .imp-faq-g {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .imp-faq-b {
+  display: none;
+}
+.p27 .imp-faq .p27-faq summary {
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-weight: 800;
+  list-style: none;
+}
+.p27 .imp-faq .p27-faq summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .imp-faq .p27-faq summary::after {
+  content: "+";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-size: 1.375rem;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+.p27 .imp-faq .p27-faq details[open] > summary::after {
+  transform: rotate(45deg);
+}
+@media (min-width: 900px) {
+  .p27 .imp-faq-g {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .imp-faq-t {
+    position: sticky;
+    top: 96px;
+  }
+  .p27 .imp-faq-b {
+    display: block;
+    width: 148px;
+    height: 148px;
+    margin-top: var(--s-2);
+    transform: rotate(-6deg);
+  }
+}
+
+/* ── Pages voisines ── */
+.p27 .imp-voisines nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: var(--s-3);
+}
+.p27 .imp-voisines nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+.p27 .imp-voisines nav a:nth-child(odd):hover {
+  transform: rotate(-2deg);
+}
+.p27 .imp-voisines nav a:hover {
+  background: var(--color-pep-jaune-clair);
+  transform: rotate(2deg);
+}
+.p27 .imp-voisines nav svg {
+  width: 22px;
+  height: 22px;
+  color: var(--color-terracotta-deep);
+}
+.p27 .imp-voisines nav a.imp-tous {
+  border-color: var(--color-mocha);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .imp-voisines nav a.imp-tous:hover {
+  background: var(--color-ink);
+}
+.p27 .imp-voisines nav a.imp-tous svg {
+  color: currentcolor;
+}
+
+/* ── Fin ── */
+.p27 .imp-btn-clair {
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+}
+.p27 .imp-btn-clair:hover {
+  background: var(--color-sand);
+}
+.p27 .imp-fin-l {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+  width: 100%;
+}
+.p27 .imp-maj {
+  margin: 0;
+  padding: var(--s-2) var(--gutter);
+  background: var(--color-bg);
+  color: var(--color-fg-muted);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+/* Le point médian reste collé à « Qui est derrière » : jamais seul en fin de ligne. */
+.p27 .imp-maj-qui {
+  white-space: nowrap;
+}
+.p27 .imp-maj a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Pièces de dessin partagées par les visuels des pages ── */
+.p27 .imp-ex {
+  display: inline-block;
+  padding: 0.1rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-jaune-clair);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.p27 .imp-kick {
+  margin: 0 0 var(--s-1);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .p27-sec--mocha .imp-kick {
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .imp-lead {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+@keyframes imp-monte {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes imp-flotte {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+/* Téléphone : l'intitulé de la page est déjà le H1, le fil s'arrête à la page mère et tient sur une ligne. */
+@media (max-width: 599px) {
+  .p27 .imp-hero .p27-fil li:last-child {
+    display: none;
+  }
+}

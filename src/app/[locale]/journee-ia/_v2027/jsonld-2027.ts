@@ -7,7 +7,6 @@
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { OG_IMAGE_HAUTEUR, OG_IMAGE_LARGEUR } from "@/lib/og-format";
 import { JOURNEE_IA_TIER, prixAffichable } from "@/content/pricing";
-import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import {
   JOURNEE_IA_SERVICE_ID,
   SITE_EDITORIAL_DATE,
@@ -28,10 +27,11 @@ import {
   SEUIL_HT,
   TITRE_META,
 } from "./contenu-2027";
+import { FAQ_RETROUVEE_JOURNEE } from "./faq-retrouvee-2027";
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
-const DESCRIPTION_SERVICE = `Audit IA et formation des équipes en une journée, dans vos locaux, partout en France : l’audit de vos tâches le matin, la formation des équipes l’après-midi (une attestation par personne, article 4 de l’AI Act), le point du soir, puis un rapport chiffré en heures et en euros sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. ${PRIX_HT}, remboursée si moins de ${SEUIL_HT} de gains identifiés par an (conditions : CGV art. 47.10).`;
+const DESCRIPTION_SERVICE = `Audit IA et formation des équipes en une journée, dans vos locaux, partout en France : l’audit de vos tâches le matin, la formation des équipes l’après-midi (une attestation par personne), le point du soir, puis un rapport chiffré en heures et en euros. ${PRIX_HT}, remboursée si moins de ${SEUIL_HT} de gains identifiés par an (conditions : CGV art. 47.10).`;
 
 /** Les trois nœuds, dans l'ordre : Service, WebPage, FAQPage. */
 export function jsonLdJourneeIa2027() {
@@ -86,7 +86,8 @@ export function jsonLdJourneeIa2027() {
   });
 
   const faqBase = buildFaqJsonLd({
-    items: FAQ_VISIBLES.map((f) => ({ question: f.q, answer: f.r })),
+    // Questions du haut, puis celles du bloc « Autres questions » du bas de page : toutes visibles, une seule FAQPage.
+    items: [...FAQ_VISIBLES, ...FAQ_RETROUVEE_JOURNEE].map((f) => ({ question: f.q, answer: f.r })),
     authorId: FOUNDER_PERSON_ID,
     speakable: false,
     dateModified: DATE_MAJ_ISO,

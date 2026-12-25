@@ -15,6 +15,7 @@ import type { ExternalLink, ExternalLinkAuthority, SelectExternalLinksOptions } 
 import { isCompetitorDomain } from "./types";
 import { bonusSujet, departageStable, jetonsSujet, malusGeo } from "./pertinence-sujet";
 import { ALL_EXTERNAL_LINKS } from "./master";
+import { estLienFinancementFormation } from "./hors-sujet-formation";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -25,6 +26,7 @@ function passesHardFilters(
   link: ExternalLink,
   minAuthority: ExternalLinkAuthority,
   language: "fr" | "en",
+  autoriserFinancementFormation = false,
 ): boolean {
   return (
     (link.status === "active" || link.status === "redirect_acceptable") &&
@@ -33,7 +35,8 @@ function passesHardFilters(
     link.indexable &&
     link.isHttps &&
     link.language === language &&
-    link.authority >= minAuthority
+    link.authority >= minAuthority &&
+    (autoriserFinancementFormation || !estLienFinancementFormation(link))
   );
 }
 
@@ -62,11 +65,14 @@ export function selectExternalLinks(opts: SelectExternalLinksOptions): ExternalL
     language = "fr",
     rotationMode = "round_robin",
     maxRecentUsageHours = 24,
+    autoriserFinancementFormation = false,
   } = opts;
 
   // === ÉTAGE 1 — FILTRES DURS QUALITÉ ===
   let candidates = ALL_EXTERNAL_LINKS.filter(
-    (link) => passesHardFilters(link, minAuthority, language) && !excludeIds.includes(link.id),
+    (link) =>
+      passesHardFilters(link, minAuthority, language, autoriserFinancementFormation) &&
+      !excludeIds.includes(link.id),
   );
 
   // === ÉTAGE 2 — FILTRES CONTEXTE ===

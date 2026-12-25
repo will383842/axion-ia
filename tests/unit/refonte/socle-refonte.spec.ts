@@ -84,12 +84,155 @@ describe("route d'aperçu de la refonte", () => {
 });
 
 describe("interrupteur", () => {
-  it("REFONTE vaut 'ancienne' partout (header, footer et chaque clé de pages)", () => {
-    expect(REFONTE.header).toBe("ancienne");
-    expect(REFONTE.footer).toBe("ancienne");
-    expect(Object.keys(REFONTE.pages)).toHaveLength(58);
+  it("REFONTE : header, footer, accueil, tarifs, journee-ia, audit, prix-audit-ia, formations, formation-fiche, coaching, mise en place, sites web, contact et appel sont allumés (allumage page par page)", () => {
+    const allumes = [
+      "accueil",
+      "tarifs",
+      "journee-ia",
+      "audit",
+      "prix-audit-ia",
+      "formations",
+      "formation-fiche",
+      "coaching",
+      "mise-en-place",
+      "mise-en-place-fonction",
+      "mise-en-place-index",
+      "sites-web",
+      "sites-web-gabarit",
+      "contact",
+      "presse",
+      "appel",
+      "faq",
+      "faq-thematique",
+      "faq-fiche",
+      "ai-act",
+      "secteurs",
+      "secteur",
+      "blog",
+      "blog-article",
+      "glossaire",
+      "glossaire-fiche",
+      "ressources",
+      "galerie",
+      "galerie-fiche",
+      "guides",
+      "guide",
+      "stack-ia",
+      "stack-ia-outil",
+      "cartographie",
+      "pour-tpe",
+      "pour-pme",
+      "pour-associations",
+      "pour-administrations",
+      "pour-federations",
+      "preferences-cookies",
+      // Allumage lot 5 : annonces (Indeed, Le Bon Coin) et page « Retrouvez Axion-IA.com ».
+      "landing-annonce",
+      "retrouvez",
+      "espace-ressources",
+      "verifier-attestation",
+      "questionnaire-client",
+      "desabonnement",
+      "mes-donnees",
+      "vivier-opposition",
+      "appel-annuler",
+      "appel-reporter",
+      "legal",
+      "aide",
+      "aide-article",
+      "plan-du-site",
+      "recherche",
+      "confirmation",
+      "methodologie",
+      "transparence",
+      "corrections",
+      "accessibilite",
+      "sous-processeurs",
+      "charte-editoriale",
+      "a-propos",
+      "guide-ia",
+      "avis",
+      "avis-charte",
+      "audit-niveau",
+      "audit-demande",
+      "mise-en-place-brique",
+      "formations-metiers",
+      "interventions-demande",
+      "simulateur",
+      "landing-apporteurs",
+      "avis-fiche",
+      "avis-facette",
+      "avis-deposer",
+      "avis-donner",
+      "avis-collaborateur",
+      // Lot 3 :
+      "formations-secteurs",
+      "barometre",
+      "comparatifs",
+      "comparatif-fiche",
+      "observatoire",
+      "erreur",
+      "cas-usage-hub",
+      "cas-usage",
+      "cas-concrets",
+      "demande-devis",
+      "podcast",
+      "memo-isere",
+      "visibilite-entreprise",
+      "confirmation-newsletter",
+      // Lot 7 :
+      "diagnostic",
+      "questionnaire-barometre",
+      "simulateur-tunnel",
+      // Lot 8 :
+      "connaissances",
+      "implantations",
+      "actualite",
+      "presse-communique",
+      // Lot 9 :
+      "livres",
+      "livre-fiche",
+      // Lot 10 :
+      "blog-rubrique",
+      "blog-facette",
+      "porte-formateur",
+      "espace-formateur",
+      // Lot 11 :
+      "porte-apporteur",
+      // Lot 12 :
+      "landing-qr",
+      // Allumage lot 4 : carrières et candidatures, apporteurs, départements.
+      "carrieres",
+      "carriere-offre",
+      "carriere-postuler",
+      "candidature-spontanee",
+      "carrieres-widget",
+      "carrieres-widget-builder",
+      "completer-candidature",
+      "candidature-supprimer",
+      "apporteur-dossier",
+      "apporteur-commissions",
+      "apporteur-video",
+      "apporteur-video-merci",
+      "departement",
+      // Lot 6 :
+      "interventions",
+      "actualites",
+    ];
+    expect(REFONTE.header).toBe("nouvelle");
+    expect(REFONTE.footer).toBe("nouvelle");
+    expect(Object.keys(REFONTE.pages).length).toBeGreaterThanOrEqual(65);
+    // Les clés « ancienne » ne sont pas figées ici : elles se dérivent de pages.ts (toute clé hors liste).
+    const cles = Object.keys(REFONTE.pages);
+    expect(
+      cles.filter(
+        (c) =>
+          !allumes.includes(c) && REFONTE.pages[c as keyof typeof REFONTE.pages] !== "ancienne",
+      ),
+    ).toEqual([]);
+    expect(allumes.filter((c) => !cles.includes(c))).toEqual([]);
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
-      expect([cle, valeur]).toEqual([cle, "ancienne"]);
+      expect([cle, valeur]).toEqual([cle, allumes.includes(cle) ? "nouvelle" : "ancienne"]);
   });
 });
 

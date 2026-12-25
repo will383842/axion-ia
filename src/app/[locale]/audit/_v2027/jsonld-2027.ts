@@ -13,6 +13,8 @@ import {
   buildWebPageJsonLd,
 } from "@/lib/seo";
 
+import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
+
 import { CHEMIN_HUB, DATE_MAJ_ISO, HUB, NIVEAUX, type CleNiveau } from "./contenu-2027";
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
@@ -34,7 +36,7 @@ export function jsonLdAuditHub2027() {
     path: CHEMIN_HUB,
     name: "Audit IA en entreprise",
     description:
-      "Audit IA en entreprise, partout en France : repérage des tâches que l’IA peut prendre, classement par rentabilité, plan chiffré en heures et en euros. Trois niveaux (service, plusieurs services, ETI et grands groupes), sur devis écrit.",
+      "Audit IA en entreprise, partout en France : repérage des tâches que l’IA peut prendre, classement par rentabilité, plan chiffré en heures et en euros. Deux niveaux (audit ciblé, un service ; audit stratégique, plusieurs services), sur devis écrit.",
     serviceType: "Audit IA",
     dateModified: DATE_MAJ_ISO,
     areasServed: [...ZONE],
@@ -43,7 +45,7 @@ export function jsonLdAuditHub2027() {
   const liste = buildItemListJsonLd({
     locale: "fr",
     path: CHEMIN_HUB,
-    name: "Les trois niveaux d’audit IA",
+    name: "Les deux niveaux d’audit IA",
     items: HUB.niveaux.cartes.map((c, i) => ({
       position: i + 1,
       name: c.nom,
@@ -75,7 +77,18 @@ export function jsonLdAuditHub2027() {
     ],
   });
   const images = buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN_HUB });
-  return [webPage, service, liste, howTo, ...(images ? [images] : [])] as const;
+  // WebPageElement de l'ancien hub (émis par `AuditHero`), rebranché : il désigne le héros lu à voix haute. Les
+  // sélecteurs sont ceux de la page 2027 (titre et « En bref »), le nœud est rattaché à la page, donc à l'éditeur.
+  const heros = {
+    "@context": "https://schema.org",
+    "@type": "WebPageElement",
+    "@id": `${SITE_URL}/fr${CHEMIN_HUB}#heros`,
+    cssSelector: SPEAKABLE.selectors[0],
+    isPartOf: { "@id": `${SITE_URL}/fr${CHEMIN_HUB}#collectionpage` },
+    publisher: { "@id": ORGANIZATION_ID },
+    speakable: buildSpeakableSpecification({ selectors: [...SPEAKABLE.selectors] }),
+  } as const;
+  return [webPage, service, liste, howTo, heros, ...(images ? [images] : [])] as const;
 }
 
 export function jsonLdAuditNiveau2027(cle: CleNiveau) {
@@ -99,5 +112,13 @@ export function jsonLdAuditNiveau2027(cle: CleNiveau) {
     areasServed: [...ZONE],
     providerId: ORGANIZATION_ID,
   });
-  return [webPage, service] as const;
+  // HowTo de l'ancienne page, gardé : les étapes sont VISIBLES (section « Trois étapes vers… »), sans durée ni délai.
+  const howTo = buildHowToJsonLd({
+    locale: "fr",
+    path: n.chemin,
+    name: n.etapes.titre.avant + n.etapes.titre.accent,
+    description: n.descriptionMeta,
+    steps: n.etapes.liste.map((t) => ({ name: t, text: t })),
+  });
+  return [webPage, service, howTo] as const;
 }

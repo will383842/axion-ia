@@ -28,6 +28,8 @@ export interface DetailsDemandeClient {
   timingWeeks?: string;
   /** Page d'où la demande est partie. */
   pageUrl?: string;
+  /** La personne a coché « Je préfère être rappelé(e) » : l'équipe doit la rappeler. */
+  rappelSouhaite?: boolean;
   /** Demande venue de la page d'un collaborateur : « Page de {Prénom} ». */
   pageDe?: string;
   /** Vrai seulement si la copie interne complète a été mise en file : le doublon générique se tait. */
@@ -707,7 +709,7 @@ export type NotificationEvent =
     }
   // === Ops / infra ===
   | {
-      category: "DEPLOY_SUCCESS" | "DEPLOY_FAILED";
+      category: "DEPLOY_SUCCESS" | "DEPLOY_FAILED" | "CONTROLE_MISE_EN_LIGNE";
       /**
        * Contexte ajouté le 2026-07-29 avec le premier émetteur réel de ces
        * catégories (`api/internal/deploy-notify`, appelé par GitHub Actions).
@@ -812,6 +814,14 @@ export type NotificationEvent =
         recueLe?: string;
       };
     }
+  // === Pièce à contresigner : le client vient de signer (devis par lien, etc.) ===
+  //
+  // 🔴 AUCUNE DONNÉE PERSONNELLE (ADR 0010) : `texte` est composé par l'appelant de libellé,
+  // numéros de pièce/devis, code de partie et parties restantes — jamais de nom ni d'adresse.
+  | {
+      category: "PIECE_A_CONTRESIGNER";
+      payload: { texte: string };
+    }
   // === Réponse reçue d'une personne qui a écrit par le site (lot L5c, 2026-12) ===
   //
   // 🔴 AUCUNE DONNÉE PERSONNELLE DANS CE PAYLOAD : ni nom, ni initiale, ni adresse, ni objet, ni
@@ -827,6 +837,8 @@ export type NotificationEvent =
         recueLe?: string;
         /** Date de réception de la réponse (ISO 8601). */
         receivedAt: string;
+        /** Option d'appel en cours : heure (ISO 8601) avant laquelle on ne rappelle pas le client. */
+        pasRappelerAvant?: string;
         /** Prospect tant qu'aucun devis n'est accepté. */
         etat: "prospect" | "client";
       };
@@ -846,7 +858,7 @@ export type NatureReponseNonRemise =
 export type PalierAlerteIncident = "declare" | "48h" | "24h" | "6h" | "depasse";
 
 /**
- * Les quatre anomalies que la synchro sait signaler.
+ * Les anomalies que la synchro sait signaler.
  *
  *  · `gave_up`          — une ligne d'outbox est DÉFINITIVEMENT abandonnée
  *                         (refus 422 du CRM ou plafond de tentatives). C'est un
@@ -864,7 +876,11 @@ export type CrmSyncAlertKind =
   | "reconcile_failed"
   // Le balayage d'abonnés a atteint son plafond : la correspondance par
   // empreinte n'est plus exhaustive — un optout CRM peut être raté.
-  | "scan_capped";
+  | "scan_capped"
+  // Réseau apporteurs (V2-24), dédoublonnées PAR JOUR : panne du canal (arrêt du passage),
+  // ou envoi propre à un apporteur à vérifier (refus, anomalie, retrait).
+  | "reseau_canal"
+  | "reseau_refus";
 
 export type NotificationCategory = NotificationEvent["category"];
 

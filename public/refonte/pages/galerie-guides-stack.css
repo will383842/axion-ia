@@ -1,0 +1,758 @@
+/*
+ * Galerie, guides, outils IA (stack-ia) et cartographie (v2027) : feuille de la famille, FICHIER STATIQUE.
+ * Complète `actualites-connaissances.css` (héros, cartes, pictogrammes, article), chargée avec elle.
+ * Liée par <link precedence> seulement quand la nouvelle version est rendue. Règles sous `.p27`, jetons de globals.css,
+ * aucun hex, aucun rgba. Texte ≥ 16 px partout ; cibles ≥ 44 px ; rien ne déborde à 320 px. Préfixe `gg-`.
+ */
+
+/* Pastilles de navigation (rubriques de la galerie, pour aller plus loin) */
+.p27 .gg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+}
+.p27 .gg-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1.5px solid var(--color-mocha);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 700;
+  font-size: var(--fs-small);
+  line-height: 1.2;
+  text-decoration: none;
+}
+.p27 .gg-chip:hover {
+  background: var(--color-terracotta-soft);
+}
+.p27 .gg-chip[aria-current] {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+
+/* Galerie : grille d'images 16/9 avec badge de licence */
+.p27 .gg-gal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+  list-style: none;
+  margin: var(--s-4) 0 0;
+  padding: 0;
+}
+@media (min-width: 640px) {
+  .p27 .gg-gal {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .p27 .gg-gal {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.p27 .gg-gal > li {
+  min-width: 0;
+}
+.p27 .gg-gal figure {
+  margin: 0;
+}
+/* Même cadre que les fiches : carré au téléphone, 5:4 ensuite. L'image y est entière. */
+.p27 .gg-gal .gg-contain {
+  aspect-ratio: 1 / 1;
+  background: var(--color-paper);
+}
+@media (min-width: 640px) {
+  .p27 .gg-gal .gg-contain {
+    aspect-ratio: 5 / 4;
+  }
+}
+.p27 .gg-img {
+  display: block;
+}
+/* Sous l'image, jamais dessus : elle cachait le texte des visuels. */
+.p27 .gg-lic {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  line-height: 1;
+}
+.p27 .gg-gal figcaption p {
+  margin: 0.5rem 0 0;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.p27 .gg-gal figcaption a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+  /* Texte agrandi à 200 % : un mot long ne sort pas de sa colonne. */
+  overflow-wrap: anywhere;
+}
+/* La marque garde sa ligne tant qu'elle tient dans la colonne (charte § 0), et ne se coupe que si elle en sortait. */
+.p27 .gg-gal .nw {
+  display: inline-block;
+  max-width: 100%;
+}
+.p27 .gg-gal figcaption a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .gg-plus {
+  margin: var(--s-4) 0 0;
+}
+
+/* Trois cartes (licence, repères) */
+.p27 .gg-trois {
+  display: grid;
+  gap: var(--s-3);
+  margin: var(--s-4) 0 0;
+}
+@media (min-width: 760px) {
+  .p27 .gg-trois {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.p27 .gg-trois > div {
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .gg-trois h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.p27 .gg-trois p {
+  margin: var(--s-1) 0 0;
+}
+
+/* Outils IA : familles par verbe, tuiles avec initiale */
+.p27 .gg-fam {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-4) 0 0;
+}
+.p27 .gg-verbe {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  justify-self: start;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.p27 .gg-outils {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--s-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.p27 .gg-outils > li {
+  min-width: 0;
+}
+.p27 .gg-outil {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 100%;
+  padding: 1.1rem 1.25rem;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .gg-outil:hover {
+  border-color: var(--color-terracotta);
+}
+.p27 .gg-init {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.p27 .gg-init--2 {
+  background: var(--color-pep-vert);
+}
+.p27 .gg-init--3 {
+  background: var(--color-pep-mandarine-deep);
+}
+.p27 .gg-init--4 {
+  background: var(--color-pep-framboise);
+}
+.p27 .gg-init--5 {
+  background: var(--color-mocha);
+}
+.p27 .gg-init--6 {
+  background: var(--color-role-specialiste);
+}
+.p27 .gg-outil h3,
+.p27 .gg-outil h4 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .gg-outil h3 a,
+.p27 .gg-outil h4 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.p27 .gg-outil h3 a::after,
+.p27 .gg-outil h4 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+.p27 .gg-outil p {
+  margin: 0.15rem 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+
+/* Listes de points d'attention (écartés, limites, erreurs) */
+.p27 .gg-ecarte {
+  display: grid;
+  gap: 0.6rem;
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+}
+@media (min-width: 760px) {
+  .p27 .gg-ecarte {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.p27 .gg-ecarte li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.p27 .gg-ecarte svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  color: var(--color-terracotta);
+}
+
+/* Verdict d'un outil */
+.p27 .gg-verdict {
+  display: grid;
+  gap: var(--s-3);
+  margin: var(--s-3) 0 0;
+}
+@media (min-width: 760px) {
+  .p27 .gg-verdict {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.p27 .gg-verdict > div {
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .gg-verdict h3 {
+  margin: 0;
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.p27 .gg-verdict p {
+  margin: 0.5rem 0 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.p27 .gg-verdict .gg-fort {
+  background: var(--color-mocha);
+  border-color: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .gg-verdict .gg-fort h3 {
+  color: var(--color-pep-safran);
+}
+
+/* Étapes numérotées (guides) */
+.p27 .gg-etapes {
+  counter-reset: etape;
+  display: grid;
+  gap: var(--s-3);
+  list-style: none;
+  margin: var(--s-4) 0 0;
+  padding: 0;
+}
+@media (min-width: 760px) {
+  .p27 .gg-etapes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.p27 .gg-etapes li {
+  counter-increment: etape;
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  min-height: 7rem;
+  padding: 1.25rem 1.1rem 1.25rem 4.5rem;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .gg-etapes li::before {
+  content: counter(etape);
+  position: absolute;
+  left: 1rem;
+  top: 0.9rem;
+  color: var(--color-terracotta);
+  font-family: var(--font-serif);
+  font-size: 3rem;
+  font-style: italic;
+  line-height: 1;
+}
+.p27 .gg-etapes h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .gg-etapes p {
+  margin: 0;
+}
+
+/* Cartographie : services, déroulé, exemple chiffré */
+.p27 .gg-svc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+  list-style: none;
+  margin: var(--s-4) 0 0;
+  padding: 0;
+}
+@media (min-width: 900px) {
+  .p27 .gg-svc {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.p27 .gg-svc li {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+  padding: 1.25rem;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .gg-svc svg {
+  width: 56px;
+  height: 56px;
+  padding: 13px;
+  border-radius: 18px;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+.p27 .gg-svc li:nth-child(6n + 2) svg {
+  background: var(--color-pep-mandarine-soft);
+  color: var(--color-pep-mandarine-deep);
+}
+.p27 .gg-svc li:nth-child(6n + 3) svg {
+  background: var(--color-pep-vert-soft);
+  color: var(--color-pep-vert);
+}
+.p27 .gg-svc li:nth-child(6n + 4) svg {
+  background: var(--color-pep-framboise-soft);
+  color: var(--color-pep-framboise);
+}
+.p27 .gg-svc li:nth-child(6n + 5) svg {
+  background: var(--color-pep-or-soft);
+  color: var(--color-role-relation);
+}
+.p27 .gg-svc li:nth-child(6n) svg {
+  background: var(--color-sand);
+  color: var(--color-mocha);
+}
+.p27 .gg-svc b {
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.p27 .gg-svc span {
+  color: var(--color-fg-soft);
+  line-height: 1.35;
+}
+.p27 .gg-jalons {
+  display: grid;
+  gap: var(--s-3);
+  list-style: none;
+  margin: var(--s-4) 0 0;
+  padding: 0;
+}
+@media (min-width: 900px) {
+  .p27 .gg-jalons {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.p27 .gg-jalons li {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  align-content: start;
+  padding: 0 0 0 2.75rem;
+}
+.p27 .gg-jalons li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.2rem;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  box-shadow: 0 0 0 4px var(--color-terracotta-soft);
+}
+@media (min-width: 900px) {
+  .p27 .gg-jalons li {
+    padding: 2.75rem 0 0;
+  }
+  .p27 .gg-jalons li::before {
+    top: 0;
+  }
+}
+.p27 .gg-jalons b {
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.p27 .gg-barres {
+  display: grid;
+  gap: 0.9rem;
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+}
+.p27 .gg-barres li {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+.p27 .gg-barres i {
+  display: block;
+  height: 20px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-terracotta), var(--color-pep-mandarine));
+  width: var(--l);
+}
+.p27 .gg-note {
+  margin: var(--s-2) 0 0;
+  color: var(--color-fg-soft);
+  font-weight: 600;
+}
+
+/* Source citée d'un guide */
+.p27 .gg-source {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 45rem;
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 2px solid var(--color-mocha);
+  border-radius: var(--radius-card);
+}
+.p27 .gg-source b {
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.p27 .gg-source p {
+  margin: 0;
+  font-weight: 600;
+}
+.p27 .gg-source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+/* Pagination de la galerie */
+.p27 .gg-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: var(--s-4) 0 0;
+}
+.p27 .gg-pages a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1.5px solid var(--color-mocha);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.p27 .gg-pages a[aria-current] {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+
+/* Galerie : image entière dans le cadre 16/9 */
+.p27 .gg-contain img {
+  object-fit: contain;
+}
+.p27 .gg-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+  list-style: none;
+  margin: var(--s-1) 0 0;
+  padding: 0;
+}
+.p27 .gg-liste a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.p27 .gg-liste a:hover {
+  text-decoration-thickness: 2px;
+}
+.p27 .gg-sous {
+  margin: var(--s-4) 0 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+}
+.p27 .gg-trois h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.p27 .gg-ico {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--color-terracotta);
+}
+
+.p27 .gg-init svg {
+  width: 28px;
+  height: 28px;
+}
+.p27 .gg-verdict ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+}
+.p27 .gg-verdict li {
+  margin: 0.25rem 0;
+  font-weight: 600;
+}
+
+/* Outils IA : doctrine et réponses d'origine sous la partie visuelle (details rendus côté serveur). */
+.p27 .gg-det {
+  margin: var(--s-2) 0 0;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-fg);
+}
+.p27 .gg-det > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 10px var(--s-3);
+  font: 800 1.0625rem/1.3 var(--font-sans);
+}
+.p27 .gg-det > summary:focus-visible {
+  outline: 3px solid var(--color-terracotta);
+  outline-offset: 2px;
+}
+.p27 .gg-det > :not(summary) {
+  margin: 0;
+  padding: 0 var(--s-3) var(--s-3);
+  font: 500 1rem/1.6 var(--font-sans);
+  max-width: 68ch;
+}
+.p27 .gg-det > ol {
+  padding-left: calc(var(--s-3) + 1.25rem);
+}
+
+/*
+ * ===== Finition visuelle (22/12/2026) =====
+ * Règles des pages guides, outils IA et cartographie. La galerie charge aussi cette feuille : elle est exclue par
+ * `:not([data-page^="galerie"])`, son rendu ne change pas.
+ */
+
+/* Étapes d'un guide : le titre d'étape est un h2 dans le corps de l'article */
+.p27:not([data-page^="galerie"]) .gg-etapes {
+  margin-top: 0;
+}
+/* Guide en étapes : l'encadré et la mention suivent la largeur de la grille d'étapes */
+.p27:not([data-page^="galerie"]) .ac-corps > div:has(> .gg-etapes) > .ac-ess,
+.p27:not([data-page^="galerie"]) .ac-corps > div:has(> .gg-etapes) > .ac-ia {
+  max-width: none;
+}
+.p27:not([data-page^="galerie"]) .gg-etapes h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.p27:not([data-page^="galerie"]) .gg-etapes li:nth-child(3n + 2) {
+  background: var(--color-terracotta-soft);
+  border-color: var(--color-terracotta-soft);
+}
+
+/* Déroulé : trait qui relie les jalons (vertical au téléphone, horizontal à l'ordinateur) */
+.p27:not([data-page^="galerie"]) .gg-jalons {
+  gap: 0;
+}
+.p27:not([data-page^="galerie"]) .gg-jalons li {
+  padding-bottom: var(--s-3);
+}
+.p27:not([data-page^="galerie"]) .gg-jalons li::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: calc(0.2rem + 30px);
+  bottom: 0;
+  width: 3px;
+  background: var(--color-terracotta-soft);
+}
+.p27:not([data-page^="galerie"]) .gg-jalons li:last-child::after {
+  display: none;
+}
+@media (min-width: 900px) {
+  .p27:not([data-page^="galerie"]) .gg-jalons {
+    gap: var(--s-3);
+  }
+  .p27:not([data-page^="galerie"]) .gg-jalons li {
+    padding-bottom: 0;
+  }
+  .p27:not([data-page^="galerie"]) .gg-jalons li::after {
+    left: 34px;
+    right: calc(4px - var(--s-3));
+    top: 12px;
+    bottom: auto;
+    width: auto;
+    height: 3px;
+  }
+}
+.p27:not([data-page^="galerie"]) .gg-barres {
+  max-width: 45rem;
+}
+
+/* Verdict d'un outil : puces visibles, note détachée */
+.p27:not([data-page^="galerie"]) .gg-verdict ul {
+  list-style: disc;
+}
+.p27:not([data-page^="galerie"]) .gg-verdict li::marker {
+  color: var(--color-terracotta);
+}
+.p27:not([data-page^="galerie"]) .gg-verdict .gg-fort li::marker {
+  color: var(--color-pep-safran);
+}
+.p27:not([data-page^="galerie"]) .gg-verdict + .ac-src {
+  margin-top: var(--s-2);
+}
+
+/* Tuile d'outil : anneau de focus sur la tuile entière, survol sobre */
+.p27:not([data-page^="galerie"]) .gg-outil a:focus-visible {
+  outline: none;
+}
+.p27:not([data-page^="galerie"]) .gg-outil a:focus-visible::after {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .p27:not([data-page^="galerie"]) .gg-outil {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .p27:not([data-page^="galerie"]) .gg-outil:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px color-mix(in srgb, var(--color-mocha) 12%, transparent);
+  }
+}
+
+/* Volets « doctrine » : signe d'ouverture (le triangle natif disparaît avec display: flex) */
+.p27:not([data-page^="galerie"]) .gg-det > summary {
+  justify-content: space-between;
+  gap: var(--s-2);
+  list-style: none;
+}
+.p27:not([data-page^="galerie"]) .gg-det > summary::-webkit-details-marker {
+  display: none;
+}
+.p27:not([data-page^="galerie"]) .gg-det > summary::after {
+  content: "+";
+  flex: none;
+  color: var(--color-terracotta);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.p27:not([data-page^="galerie"]) .gg-det[open] > summary::after {
+  content: "−";
+}

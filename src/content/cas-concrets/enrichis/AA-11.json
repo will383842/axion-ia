@@ -1,0 +1,110 @@
+{
+  "id": "AA-11",
+  "requete_principale": "prestations jamais facturées",
+  "titre_question": "L'IA peut-elle retrouver les prestations jamais facturées ?",
+  "meta_description": "Retrouvez vos prestations jamais facturées avec l'IA : travaux et heures notés, comparés aux factures chaque semaine. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut repérer des prestations jamais facturées en comparant, chaque semaine, les travaux, livraisons et heures notés avec les factures émises. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; votre responsable de facturation décide, ligne par ligne.",
+  "definition": "Une prestation jamais facturée est un travail, une livraison ou des heures réellement fournis à un client, qui ne figurent sur aucune facture de l'entreprise.",
+  "intertitres": {
+    "gain": "Voir ce qui manque sur vos factures",
+    "demonstration": "Quatre clients, le noté face au facturé",
+    "situation": "Pourquoi les petits extras passent inaperçus",
+    "moyen": "Comment le terrain est comparé au bureau",
+    "conditions": "Sans saisie, rien à comparer",
+    "validation": "Qui décide de facturer ?",
+    "questions": "Vos questions sur les oublis de facturation"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA rapproche ce qui est noté sur le terrain avec les lignes des factures, puis liste les écarts par client.",
+  "demonstration": {
+    "entree": [
+      "Semaine du 3 au 7 juin, noté : Morel, 3 h ; Petit, 2 h et une pompe.",
+      "Noté aussi : Roux, 4 h ; Blanc, 1 h.",
+      "Factures émises : Morel, 3 h ; Petit, 2 h ; Roux, 2 h ; Blanc, aucune.",
+      "Tarifs hors taxes : 55 € l'heure ; pompe, 180 €."
+    ],
+    "traitement": [
+      "Comparer, client par client, ce qui est noté et ce qui est facturé.",
+      "Chiffrer chaque écart au tarif indiqué, sans créer de facture."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : travaux notés comparés aux factures de la semaine",
+      "colonnes": ["Client", "Noté", "Facturé", "Écart à examiner", "Montant"],
+      "lignes": [
+        ["Morel", "3 h", "3 h", "Aucun", "0 €"],
+        ["Petit", "2 h + 1 pompe", "2 h", "1 pompe", "180 €"],
+        ["Roux", "4 h", "2 h", "2 h", "110 €"],
+        ["Blanc", "1 h", "Rien", "1 h", "55 €"]
+      ]
+    },
+    "lecture": "Les trois écarts de la semaine représentent 345 € à examiner. Certains gestes peuvent être accordés sans frais par choix : vous décidez pour chaque ligne, avant toute facture envoyée au client."
+  },
+  "prerequis": [
+    "Les heures, travaux et livraisons notés quelque part, même simplement.",
+    "La liste des factures émises, avec le détail de chaque ligne.",
+    "Un nom de client écrit de la même façon partout.",
+    "Une personne qui examine la liste des écarts chaque semaine."
+  ],
+  "limites": [
+    "Un travail que personne n'a noté reste invisible : le rapprochement ne le retrouvera pas.",
+    "Un forfait qui couvre déjà quelques heures en plus peut apparaître comme un écart alors qu'il est normal.",
+    "Une facture prévue en fin de mois sera listée trop tôt si cette habitude n'est pas signalée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il facturer tout ce qui apparaît dans la liste ?",
+      "reponse": "Non, la liste des prestations non facturées signale des écarts, elle ne décide rien. Vous gardez les gestes accordés sans frais par choix, les travaux couverts par un forfait et les reprises à votre charge. Notez le motif à côté de la ligne, pour que la question ne revienne pas la semaine suivante."
+    },
+    {
+      "question": "Que faire si les heures ne sont pas saisies ?",
+      "reponse": "Commencez par la saisie des heures, car le rapprochement ne porte que sur ce qui est noté. Choisissez un geste court pour le terrain : un message, un bon ou une ligne dans un tableau. Une fois cette habitude prise, la comparaison avec les factures devient possible."
+    },
+    {
+      "question": "Mes salariés vont-ils se sentir surveillés ?",
+      "reponse": "Vos salariés peuvent se sentir surveillés si la comparaison entre travail noté et factures ne leur est pas expliquée. L'objet est le circuit entre le terrain et le bureau, pas le travail de chacun. Dites ce qui est comparé, qui lit la liste et à quoi elle sert, avant le premier rapprochement."
+    },
+    {
+      "question": "Peut-on comparer des bons d'intervention sur papier ?",
+      "reponse": "Oui, des bons papier peuvent servir à la comparaison avec les factures s'ils sont lisibles et photographiés ou scannés. L'écriture difficile ou les abréviations d'équipe demandent une relecture. Faites un essai sur quelques bons réels avant de décider, et gardez l'original pour trancher en cas de doute."
+    },
+    {
+      "question": "Que faire d'un oubli découvert plusieurs semaines après ?",
+      "reponse": "Pour une prestation oubliée à la facturation, vérifiez d'abord avec la personne qui a fait le travail et relisez ce qui avait été convenu. Décidez ensuite de facturer ou non. Si vous facturez, prévenez le client avec le détail et la date du travail, pour que la ligne soit comprise."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié n'explique ce problème.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Écarts fictifs de quatre clients entre travail noté et factures ; la ligne Petit, 180 €, est en couleur.",
+    "legende": "Données fictives : des écarts à examiner un par un.",
+    "lignes": [
+      ["Morel", "0 €"],
+      ["Petit", "180 €"],
+      ["Roux", "110 €"],
+      ["Blanc", "55 €"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Repérez chaque semaine le travail fait mais pas encore facturé",
+    "resume_court": "Chaque semaine, les heures et livraisons notées sont comparées aux factures, et les oublis possibles sont listés avec le client.",
+    "ce_que_ca_change": "Vous voyez chaque semaine les prestations, heures et livraisons absentes de vos factures, tant que chacun se souvient encore de ce qui a été fait.",
+    "situation_depart": "De petites prestations, des heures passées, une livraison partielle : rien de tout cela n'arrive sur une facture. Personne ne le voit, car personne ne compare le travail fait avec les factures.",
+    "moyen": "Chaque semaine, les travaux, livraisons et heures enregistrés sont rapprochés des factures émises. Ce qui n'apparaît pas est listé avec le client concerné.",
+    "etapes": [
+      "Vous indiquez où sont notés travaux et heures",
+      "Ces notes sont rapprochées des factures émises",
+      "La personne en facturation décide ligne par ligne",
+      "L'équipe note mieux les extras"
+    ],
+    "validation_humaine": "La personne en charge de la facturation décide, ligne par ligne, quoi facturer.",
+    "formation_associee": "Votre équipe apprend à noter chaque extra et à décider quoi facturer."
+  }
+}

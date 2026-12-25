@@ -34,7 +34,13 @@ import { enqueueDirectGen } from "@/server/actions/content-gen/enqueue";
 import { regenerateTier1Corpus } from "@/server/actions/content-gen/regenerate";
 import { getCityCoverageProgress, getOrchestratorStats } from "@/server/actions/content-gen/geo";
 import type { ContentType, SearchIntent } from "../../../../../../../prisma/generated/client";
+import { cheminSuiviJob } from "@/server/content-gen/queue/lancement-manuel-messages";
+import { BoutonLancer } from "@/components/admin/content-gen/BoutonLancer";
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import { resumerLotRegeneration } from "@/server/actions/content-gen/resume-lot-regeneration";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import { montantUsd } from "@/lib/montant-usd";
 
 interface Props {
   adminPrefix: string;
@@ -49,7 +55,10 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
     getOrchestratorStats(),
   ]);
 
-  async function quickGen(formData: FormData) {
+  async function quickGen(
+    _etat: ResultatAction | null,
+    formData: FormData,
+  ): Promise<ResultatAction | null> {
     "use server";
     const contentType = String(formData.get("contentType") ?? "") as ContentType;
     const targetSearchIntent =
@@ -65,7 +74,9 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
       ...(primaryKeyword ? { primaryKeyword } : {}),
       ...(title ? { title } : {}),
     });
-    redirect(`/fr/${adminPrefix}/content-gen/jobs/${result.jobId}`);
+    // On ne quitte la page qu'en cas de succès : un refus reste affiché sous le formulaire.
+    if (!result.ok) return result;
+    redirect(cheminSuiviJob(adminPrefix, result.jobId, result.dejaLance));
   }
 
   // Régénération EN PLACE (2026-06-22) — relance les N articles tier-1 les plus
@@ -74,12 +85,15 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
   // nouvelle URL). À lancer plusieurs fois pour couvrir tout le corpus.
   // ⚠️ Prérequis : KB seedée (assertKbReady) sinon les jobs bloquent ;
   // publication throttlée par le drip-window + daily-cap du worker.
-  async function regenCorpus(formData: FormData): Promise<void> {
+  async function regenCorpus(
+    _etat: ResultatAction | null,
+    formData: FormData,
+  ): Promise<ResultatAction | null> {
     "use server";
     const parsed = Number.parseInt(String(formData.get("limit") ?? "10"), 10);
     const limit = Number.isFinite(parsed) ? Math.max(1, Math.min(25, parsed)) : 10;
-    await regenerateTier1Corpus({ limit });
-    redirect(`/fr/${adminPrefix}/content-gen/jobs`);
+    // F131 — le lot rend ses refus : on les montre (lancés, refusés, motifs) au lieu de les jeter.
+    return resumerLotRegeneration(await regenerateTier1Corpus({ limit }));
   }
 
   // Onboarding zero-state : aucune campagne et aucun job → wizard premier pas
@@ -140,7 +154,7 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
           couvrir tout le corpus. Prérequis : KB seedée ; publication étalée par le drip-window +
           cap quotidien.
         </p>
-        <form
+        <FormulaireAvecRefus
           action={regenCorpus}
           className="mt-[var(--space-admin-4)] flex flex-wrap items-end gap-[var(--space-admin-3)]"
         >
@@ -162,7 +176,7 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
           >
             Régénérer le lot tier-1 <ArrowRight size={14} aria-hidden="true" />
           </ConfirmSubmitButton>
-        </form>
+        </FormulaireAvecRefus>
       </AdminCard>
 
       {zeroCampaigns && (
@@ -240,7 +254,7 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
               ? "réservé"
               : kpis.costSpent7dUsd === null
                 ? "indisponible"
-                : `$${kpis.costSpent7dUsd.toFixed(2)}`
+                : montantUsd(kpis.costSpent7dUsd)
           }
           icon={Wallet}
         />
@@ -538,14 +552,14 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
   );
 }
 
-function QuickGenForm({
+export function QuickGenForm({
   action,
   contentType,
   targetSearchIntent,
   label,
   inputs,
 }: {
-  readonly action: (fd: FormData) => Promise<void>;
+  readonly action: (etat: ResultatAction | null, fd: FormData) => Promise<ResultatAction | null>;
   readonly contentType: ContentType;
   readonly targetSearchIntent: SearchIntent;
   readonly label: string;
@@ -556,7 +570,7 @@ function QuickGenForm({
   }>;
 }) {
   return (
-    <form
+    <FormulaireAvecRefus
       action={action}
       className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-4)]"
     >
@@ -574,9 +588,7 @@ function QuickGenForm({
           className="admin-input"
         />
       ))}
-      <AdminButton type="submit" iconAfter={ArrowRight}>
-        Lancer
-      </AdminButton>
-    </form>
+      <BoutonLancer />
+    </FormulaireAvecRefus>
   );
 }

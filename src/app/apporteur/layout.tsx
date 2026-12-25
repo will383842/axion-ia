@@ -8,6 +8,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "../globals.css";
+import "./texte-agrandi.css";
+import "./espace-apporteur.css";
 
 import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 
@@ -34,7 +36,7 @@ export function generateMetadata(): Metadata {
     // Le titre ne change que interrupteur V10 allumé ; éteint = celui de main.
     title: espaceV10Actif()
       ? "Dossier d'apporteur — Axion-IA.com"
-      : "Dossier d'apporteur — Axion-IA",
+      : "Dossier d'apporteur — Axion-IA.com",
     robots: { index: false, follow: false, nocache: true },
     referrer: "same-origin",
     openGraph: null,

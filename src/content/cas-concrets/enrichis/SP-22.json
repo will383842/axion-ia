@@ -1,0 +1,108 @@
+{
+  "id": "SP-22",
+  "requete_principale": "fiches produit d'après les avis",
+  "titre_question": "Comment corriger ses fiches produit d'après les avis avec l'IA ?",
+  "meta_description": "Corriger ses fiches produit d'après les avis avec l'IA : les sujets qui reviennent dans les avis de votre boutique. Exemple sur données fictives.",
+  "reponse_directe": "L'IA aide à corriger les fiches produit d'après les avis reçus sur votre boutique, en regroupant les sujets qui reviennent, avec quelques extraits. Axion-IA.com met en place cette lecture avec les TPE et les PME ; le responsable produit décide des corrections.",
+  "definition": "Corriger les fiches produit d'après les avis consiste à repérer les remarques qui reviennent, puis à préciser la taille, la notice ou la description concernée.",
+  "intertitres": {
+    "gain": "Lire ce qui revient, produit par produit",
+    "demonstration": "Trois sujets tirés de vingt-quatre avis",
+    "situation": "Le même reproche, noyé dans la masse",
+    "moyen": "Des avis reçus aux sujets regroupés",
+    "conditions": "Quand les avis en disent trop peu",
+    "validation": "Qui choisit quelle fiche reprendre ?",
+    "questions": "Vos questions sur la lecture des avis"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit les avis de votre boutique, les regroupe par sujet, compte les mentions et choisit des extraits à relire.",
+  "demonstration": {
+    "entree": [
+      "24 avis, sans nom d'auteur, reçus sur votre boutique pour le sac Nomade ; certains ne contiennent aucun reproche.",
+      "Taille mal comprise : 9 mentions, « plus petit que prévu ».",
+      "Notice de la sangle : 4 mentions, « montage pas clair ».",
+      "Emballage abîmé : 2 mentions, « carton écrasé »."
+    ],
+    "traitement": [
+      "Un avis compte une fois par sujet qu'il aborde.",
+      "Les sujets sont classés du plus cité au moins cité."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : sujets repérés dans 24 avis d'un sac",
+      "colonnes": ["Sujet", "Mentions", "Extrait", "À regarder"],
+      "lignes": [
+        ["Taille", "9", "« plus petit que prévu »", "Dimensions de la fiche"],
+        ["Notice de sangle", "4", "« montage pas clair »", "Schéma de montage"],
+        ["Emballage", "2", "« carton écrasé »", "Carton d'envoi"]
+      ]
+    },
+    "lecture": "La taille revient dans neuf avis sur vingt-quatre. Le responsable produit ouvre les extraits, compare avec la fiche et décide d'ajouter les dimensions ou une photo avec un objet repère."
+  },
+  "prerequis": [
+    "Les avis reçus sur votre propre boutique, dans un export lisible.",
+    "La référence du produit attachée à chacun des avis reçus.",
+    "Un responsable produit désigné pour relire les extraits et trancher."
+  ],
+  "limites": [
+    "Quelques avis isolés ne montrent pas un défaut : regardez le nombre de mentions avant de modifier.",
+    "Une remarque ironique ou très courte peut être rangée dans le mauvais sujet, d'où la relecture des extraits."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment vérifier qu'un sujet est bien réel ?",
+      "reponse": "Un sujet repéré dans les avis se vérifie en ouvrant les extraits, puis en comparant avec le produit et sa fiche. Prenez l'article en main, mesurez-le, suivez la notice. Si les avis décrivent ce que vous constatez, la correction est claire. Sinon, attendez d'autres mentions."
+    },
+    {
+      "question": "L'IA modifie-t-elle la boutique après lecture des avis ?",
+      "reponse": "Non, l'IA lit les avis et ne modifie rien sur la boutique. Elle prépare un résumé par produit avec des extraits. Le responsable produit décide des corrections de fiche ou de notice, et la personne qui tient la boutique les met en ligne."
+    },
+    {
+      "question": "Que faire avec des avis rédigés en plusieurs langues ?",
+      "reponse": "Des avis rédigés en plusieurs langues peuvent être regroupés sous les mêmes sujets, avec l'extrait d'origine et sa traduction. Relisez les tournures qui semblent ambiguës. Une expression familière mal traduite peut transformer un compliment en reproche, ou l'inverse, et fausser le décompte d'un sujet."
+    },
+    {
+      "question": "À quel rythme relire les avis d'un produit ?",
+      "reponse": "Le rythme de relecture dépend du nombre d'avis reçus par produit. Un article très vendu peut être relu chaque mois, un article discret plus rarement. Après une correction de fiche, regardez les avis suivants pour voir si le même sujet revient."
+    },
+    {
+      "question": "Peut-on suivre plusieurs références d'un même modèle ?",
+      "reponse": "Oui, plusieurs références d'un même modèle peuvent être lues ensemble ou séparément, à condition que chaque avis porte la référence achetée. La vue par taille ou par couleur évite de corriger toute la gamme pour une remarque qui ne concerne qu'une déclinaison."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois sujets fictifs tirés d'avis ; la taille, citée neuf fois, est mise en couleur.",
+    "legende": "Données fictives : la taille revient le plus souvent.",
+    "lignes": [
+      ["Taille", "9 avis"],
+      ["Notice", "4 avis"],
+      ["Emballage", "2 avis"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les avis de votre boutique lus pour améliorer les fiches",
+    "resume_court": "Les avis de votre boutique sont regroupés par sujet, avec le nombre de mentions et des extraits à relire.",
+    "ce_que_ca_change": "Les remarques qui reviennent deviennent visibles pour chaque produit. Vous choisissez quelle fiche ou quelle notice reprendre en premier, extraits à l'appui.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Les avis s'accumulent sur votre boutique. Personne ne les lit tous, alors que plusieurs acheteurs écrivent que le sac Nomade est plus petit que prévu. La fiche n'indique toujours pas ses dimensions.",
+    "moyen": "Les avis reçus sur votre boutique sont lus, puis regroupés par sujet pour chaque produit. Chaque sujet affiche son nombre de mentions et quelques phrases à relire.",
+    "etapes": [
+      "Le responsable choisit les produits",
+      "La lecture est mise en place",
+      "L'équipe relit les extraits",
+      "Le responsable décide des corrections"
+    ],
+    "validation_humaine": "Le responsable produit décide des corrections de fiche ou de notice.",
+    "formation_associee": "Votre équipe apprend à transformer un avis en correction utile."
+  },
+  "a_verifier_droit": null
+}

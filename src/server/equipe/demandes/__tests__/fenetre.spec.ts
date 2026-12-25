@@ -87,7 +87,13 @@ describe("reprendreSansFenetre [DEM-1f]", () => {
   it("allumé → repriseAt = réception, motif sans_fenetre, par le système ; un événement", async () => {
     await reprendreSansFenetre(LIGNE, RECUE);
     expect(h.maj).toHaveBeenCalledWith({
-      where: { id: "demande-1", repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
+      where: {
+        id: "demande-1",
+        repriseAt: null,
+        rappelPersonneAt: null,
+        rappelAxionAt: null,
+        AND: [{ OR: [{ regime: null }, { regime: { not: "appel_v4" } }] }],
+      },
       data: { repriseAt: RECUE, repriseMotif: "sans_fenetre", reprisePar: "systeme" },
     });
     expect(h.evenement).toHaveBeenCalledTimes(1);

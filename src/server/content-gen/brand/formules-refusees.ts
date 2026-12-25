@@ -23,9 +23,6 @@ export const FORMULES_REFUSEES: readonly FormuleRefusee[] = [
   { formule: "rien n'engage la suite", raison: "fait peur au lecteur" },
   { formule: "former sur de vrais dossiers", raison: "formule refusée" },
   { formule: "patron", raison: "fait penser à la seule TPE ; dire « dirigeant »" },
-  { formule: "heures perdues", raison: "ne parle à personne" },
-  { formule: "temps perdu", raison: "ne parle à personne" },
-  { formule: "rendre du temps", raison: "ne parle à personne" },
   { formule: "devis, relances, comptes rendus", raison: "trio répété partout" },
   { formule: "devis, relances et comptes rendus", raison: "trio répété partout" },
   { formule: "devis, relances et reporting", raison: "trio répété partout" },
@@ -35,8 +32,30 @@ export const FORMULES_REFUSEES: readonly FormuleRefusee[] = [
     raison: "angle abandonné (décision Will 17/12)",
   },
   { formule: "de 0 à 236 collaborateurs", raison: "formule refusée" },
+  { formule: "interlocuteur unique", raison: "décision du 22/12 : ne pas parler de nous ainsi" },
+  { formule: "heures perdues", raison: "décision du 22/12 : angle abandonné" },
   { formule: "l'IA vous sauve", raison: "jamais pour une entreprise en difficulté" },
 ];
+
+/**
+ * Parmi les formules refusées, celles qui touchent au FOND et restent BLOQUANTES même pour la publication
+ * souple du blog : une promesse (« l'IA vous sauve ») et une formule chiffrée (« de 0 à 236
+ * collaborateurs »). Les autres (ton, vocabulaire) passent en avertissement. Toute nouvelle formule de
+ * promesse ou chiffrée doit être ajoutée ici.
+ */
+export const FORMULES_REFUSEES_BLOQUANTES: ReadonlySet<string> = new Set([
+  "l'IA vous sauve",
+  "de 0 à 236 collaborateurs",
+]);
+
+/** Vrai si le code de faute (`formule-refusee:<formule>`) désigne une formule de FOND (bloquante). */
+export function formuleRefuseeEstBloquante(codeFaute: string): boolean {
+  const prefixe = "formule-refusee:";
+  return (
+    codeFaute.startsWith(prefixe) &&
+    FORMULES_REFUSEES_BLOQUANTES.has(codeFaute.slice(prefixe.length))
+  );
+}
 
 /** Refusée seulement dans un titre (titre, metaTitle, intertitres) : en corps, « chez vous » reste libre. */
 export const FORMULES_REFUSEES_TITRE: readonly FormuleRefusee[] = [
@@ -64,5 +83,5 @@ export function formulesRefuseesTrouvees(
 }
 
 /** Consigne commune, courte : ce que le rédacteur n'écrit pas, et ce qui parle au lecteur. */
-export const CONSIGNE_FORMULES_REFUSEES = `Formules à ne pas écrire : « mesurer, tester, trancher » ; « rien n'engage la suite » ; « former sur de vrais dossiers » ; « patron » (écrire « dirigeant ») ; « heures perdues », « temps perdu » (y compris « temps perdu en tâches administratives »), « rendre du temps » ; l'énumération « devis, relances, comptes rendus » (et ses variantes « devis, relances et reporting », « relances et comptes rendus ») ; « de 0 à 236 collaborateurs » ; « chez vous » dans un titre. Un fait réel cité tel quel reste permis.
+export const CONSIGNE_FORMULES_REFUSEES = `Formules à ne pas écrire : « mesurer, tester, trancher » ; « rien n'engage la suite » ; « former sur de vrais dossiers » ; « patron » (écrire « dirigeant ») ; « temps perdu en tâches administratives » ; l'énumération « devis, relances, comptes rendus » (et ses variantes « devis, relances et reporting », « relances et comptes rendus ») ; « de 0 à 236 collaborateurs » ; « interlocuteur unique » ; « heures perdues » ; « chez vous » dans un titre. Un fait réel cité tel quel reste permis.
 Axion-IA.com est une entreprise avec des équipes, jamais un homme seul. Aucun concurrent nommé. Ce qui parle : l'argent de l'entreprise (marge, résultat, bilan, masse salariale, trésorerie, chiffre d'affaires) ; partir des comptes du dirigeant n'est qu'UN message parmi d'autres ; jamais « l'IA vous sauve ». Titres courts, à la troisième personne.`;

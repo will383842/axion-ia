@@ -1,0 +1,109 @@
+{
+  "id": "NV-50",
+  "requete_principale": "invendus de presse",
+  "titre_question": "Comment suivre les invendus de presse avec l'IA ?",
+  "meta_description": "Suivre les invendus de presse avec l'IA : dates lues sur les bordereaux et avoirs comparés aux retours. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un tabac-presse à suivre les invendus de presse, en lisant les dates sur les bordereaux et en comparant les avoirs aux retours. Axion-IA.com met en place ce suivi avec les TPE et les PME ; les gérants relisent et envoient chaque réclamation.",
+  "definition": "Suivre les invendus de presse consiste à noter quels exemplaires rendre, à quelle date portée sur le bordereau, puis à comparer les retours aux avoirs reçus.",
+  "intertitres": {
+    "gain": "Des retours notés, des avoirs comparés",
+    "demonstration": "Trois titres, un écart à regarder",
+    "situation": "Des relevés que personne ne pointe",
+    "moyen": "Du bordereau à l'avoir",
+    "conditions": "Une photo floue, un doute",
+    "validation": "Le couple décide de réclamer",
+    "questions": "Vos questions sur les retours de presse"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit les bordereaux, dresse le calendrier des retours, compare les exemplaires rendus aux avoirs et prépare le texte d'une réclamation.",
+  "demonstration": {
+    "entree": [
+      "Bordereau, retour du 9 mars : titre A, 20 livrés, 8 rendus.",
+      "Titre B : 15 livrés, 5 rendus ; titre C : 10 livrés, 4 rendus.",
+      "Relevé du distributeur : avoirs pour A 8, B 3, C 4 exemplaires.",
+      "Prix d'achat fictifs HT : A 2 €, B 3 €, C 4 €."
+    ],
+    "traitement": [
+      "Avoir attendu = exemplaires rendus × prix d'achat ; avoir reçu = exemplaires crédités × prix d'achat.",
+      "Tout avoir inférieur au retour est signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : retours de presse du 9 mars et avoirs reçus",
+      "colonnes": ["Titre", "Livrés", "Rendus", "Avoir reçu HT", "Écart à vérifier"],
+      "lignes": [
+        ["A", "20", "8", "16 €", "Aucun"],
+        ["B", "15", "5", "9 €", "2 ex., soit 6 €"],
+        ["C", "10", "4", "16 €", "Aucun"]
+      ]
+    },
+    "lecture": "Deux titres concordent. Pour le titre B, cinq exemplaires sont rendus mais trois seulement crédités : l'écart de 6 € hors taxes est à vérifier avant d'écrire."
+  },
+  "prerequis": [
+    "Les bordereaux de livraison et de retour, photographiés chaque matin.",
+    "Les relevés d'avoirs du distributeur, en fichier ou en photo.",
+    "Un moment par semaine pour relire les écarts signalés."
+  ],
+  "limites": [
+    "Une photo floue d'un bordereau peut fausser une quantité : gardez le papier d'origine.",
+    "Un avoir arrivé sur le relevé suivant apparaît à tort comme un manque.",
+    "Le suivi signale un écart sans dire seul qui a mal compté, vous ou le distributeur."
+  ],
+  "questions_longues": [
+    {
+      "question": "Lire les bordereaux prendra-t-il du temps à l'ouverture ?",
+      "reponse": "La lecture des bordereaux demande une photo par document, prise à la livraison. Vous n'avez rien à recopier : les titres, les quantités et les dates de retour sont repris. Si une ligne est illisible, elle est signalée et vous la corrigez avec le papier sous les yeux."
+    },
+    {
+      "question": "D'où viennent les dates de retour affichées ?",
+      "reponse": "Les dates de retour affichées sont celles qui figurent sur les bordereaux, sans calcul ni interprétation. Le calendrier de la semaine les regroupe par jour, titre par titre, pour l'afficher près de la caisse. Un bordereau non photographié n'y apparaît pas, d'où la routine du matin."
+    },
+    {
+      "question": "Que faire quand un avoir paraît trop faible ?",
+      "reponse": "Un avoir trop faible se vérifie d'abord avec le bordereau de retour et les relevés suivants, où il peut arriver plus tard. Si l'écart reste, le texte d'une réclamation est préparé avec le titre, les quantités et la date. Vous le relisez avant de l'envoyer."
+    },
+    {
+      "question": "Peut-on suivre aussi les titres peu vendus ?",
+      "reponse": "Les titres peu vendus peuvent ressortir en comparant les quantités livrées et rendues sur plusieurs semaines. La liste montre ceux qui repartent presque entièrement. Vous gardez ce repère pour en parler avec votre distributeur, sans qu'une quantité soit modifiée sans vous."
+    },
+    {
+      "question": "La librairie et la papeterie entrent-elles dans le suivi des invendus ?",
+      "reponse": "La librairie et la papeterie peuvent suivre la même logique que la presse si vos retours y sont aussi décrits sur des documents. Commencez par la presse, où les retours sont réguliers. Vous ajoutez ensuite d'autres rayons, une fois la lecture des bordereaux bien rodée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois titres fictifs ; le titre B, dont l'avoir manque de 6 €, est mis en couleur.",
+    "legende": "Données fictives : un avoir ne couvre pas tous les retours.",
+    "lignes": [
+      ["A", "Aucun écart"],
+      ["B", "Écart 6 € HT"],
+      ["C", "Aucun écart"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Suivez vos retours de presse et comparez les avoirs reçus",
+    "resume_court": "Le calendrier des retours est affiché et les avoirs sont comparés aux exemplaires rendus.",
+    "ce_que_ca_change": "Les retours de la semaine sont sous les yeux et les écarts d'avoirs sortent en liste, sans pointage le soir sur des relevés.",
+    "ligne_des_comptes": "Achats de marchandises",
+    "situation_depart": "Vous tenez à deux un tabac-presse ouvert de tôt le matin au soir. Les invendus repartent titre par titre, à des dates précises. Les avoirs arrivent des semaines plus tard, sur des relevés que personne ne pointe. La marge souffre.",
+    "moyen": "Les bordereaux photographiés donnent le calendrier des retours. Les quantités rendues sont ensuite comparées aux avoirs du relevé, et chaque écart sort avec un brouillon de réclamation. Le couple relit chaque texte avant envoi.",
+    "etapes": [
+      "Vous photographiez les bordereaux chaque matin",
+      "Le calendrier des retours est réglé avec vous",
+      "Vous notez chaque retour d'une photo",
+      "Vous relisez les écarts avant de réclamer"
+    ],
+    "validation_humaine": "Le couple relit et envoie lui-même chaque réclamation.",
+    "formation_associee": "Votre équipe apprend à suivre les retours et à pointer un avoir."
+  },
+  "a_verifier_droit": null
+}

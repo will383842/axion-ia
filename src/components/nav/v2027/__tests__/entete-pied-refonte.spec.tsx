@@ -19,7 +19,10 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { REFONTE } from "@/lib/refonte/pages";
+import { LIGNE_INFO_AXION, SLOGAN_AXION_LONG } from "@/lib/marque/slogan";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+import { sourcesDeRedirection } from "../../../../../tests/unit/refonte/outils/liens";
 
 type Href = string | { pathname: string; query?: Record<string, string> };
 
@@ -31,7 +34,7 @@ function versUrl(href: Href): string {
 }
 
 /** Interrupteurs : lus à chaque accès (liaison vivante), pour tester éteint ET allumé. */
-const etat = vi.hoisted(() => ({ cas: false, avis: false }));
+const etat = vi.hoisted(() => ({ cas: false, hub: false, avis: false }));
 
 vi.mock("next-intl/server", () => ({
   getLocale: vi.fn(async () => "fr"),
@@ -106,11 +109,19 @@ vi.mock("@/content/preuves-sociales", () => ({
     return etat.cas;
   },
 }));
+vi.mock("@/lib/cas-concrets/cle", () => ({ casConcretsAllumes: () => etat.hub }));
 vi.mock("@/server/reviews/presence", () => ({ avisPublies: vi.fn(async () => etat.avis) }));
 
 import { HeaderV2027 as Header } from "../HeaderV2027";
 import { FooterV2027 as Footer } from "../FooterV2027";
-import { GROUPES_PIED, LEGAL, tousLesLiens } from "../nav-registre";
+import {
+  GROUPES_PIED,
+  LEGAL,
+  PRESTATIONS,
+  RESSOURCES_MENU,
+  filtrer,
+  tousLesLiens,
+} from "../nav-registre";
 
 let enTete = "";
 let pied = "";
@@ -159,7 +170,7 @@ describe("en-tête — les 5 entrées de la maquette v2027", () => {
     }
   });
 
-  it("le panneau « Prestations » : la carte Journée IA puis les 5 services — et PAS l'AI Act", () => {
+  it("le panneau « Prestations » : la carte Journée IA puis les 4 services — et PAS l'AI Act, ni le coaching, ni les sites web", () => {
     const doc = analyser(enTete);
     const b = doc.querySelectorAll("header nav button[aria-expanded]")[0]!;
     const panneau = doc.getElementById(b.getAttribute("aria-controls")!)!;
@@ -167,21 +178,56 @@ describe("en-tête — les 5 entrées de la maquette v2027", () => {
       "/fr/journee-ia",
       "/fr/audit",
       "/fr/formations",
+      "/fr/implementation/par-fonction",
       "/fr/implementation",
-      "/fr/un-a-un",
-      "/fr/sites-web-augmentes",
     ]);
     const noms = [...panneau.querySelectorAll(".nv-plist b")].map((x) => x.textContent);
-    expect(noms).toEqual([
-      "Audit IA",
-      "Formations IA",
-      "Mise en place de l’IA",
-      "Coaching IA",
-      "Sites web IA",
-    ]);
+    expect(noms).toEqual(["Audit IA", "Formations IA", "Automatisations", "Mise en place de l’IA"]);
   });
 
-  it("le panneau « Ressources » : 7 entrées, l'AI Act ici et nulle part ailleurs, puis « Toutes les ressources »", () => {
+  it("« Automatisations » : entre Formations IA et Mise en place, dans le registre, le menu téléphone et le pied", () => {
+    expect(PRESTATIONS.map((l) => l.id)).toEqual(["audit", "formations", "auto", "impl"]);
+    const doc = analyser(enTete);
+    const telephone = doc.querySelector("[data-tiroir] details .nv-d-sub")!;
+    const attendus = [
+      "/fr/audit",
+      "/fr/formations",
+      "/fr/implementation/par-fonction",
+      "/fr/implementation",
+    ];
+    expect(hrefs(telephone)).toEqual(attendus);
+    const piedPrestations = analyser(pied).querySelector(".pd-grp")!;
+    expect(hrefs(piedPrestations)).toEqual(["/fr/journee-ia", ...attendus, "/fr/tarifs"]);
+    // Chaque pictogramme du panneau et du menu téléphone existe dans le sprite (sinon : case vide).
+    const appels = [...doc.querySelectorAll(".nv-plist use, .nv-d-sub use")];
+    expect(appels.map((u) => u.getAttribute("href"))).toContain("#nv-auto");
+    for (const u of appels)
+      expect(doc.getElementById(u.getAttribute("href")!.slice(1))).not.toBeNull();
+  });
+
+  it("🔴 coaching et sites web ne sont pas des offres : hors de « Prestations » (menu et pied), toujours atteignables", () => {
+    const horsOffre = ["coach", "sites"];
+    const piedPrestations = GROUPES_PIED.find((g) => g.id === "prestations")!.liens;
+    const piedRessources = GROUPES_PIED.find((g) => g.id === "ressources")!.liens;
+    for (const id of horsOffre) {
+      expect(PRESTATIONS.map((l) => l.id)).not.toContain(id);
+      expect(piedPrestations.map((l) => l.id)).not.toContain(id);
+      expect(RESSOURCES_MENU.map((l) => l.id)).toContain(id);
+      expect(piedRessources.map((l) => l.id)).toContain(id);
+    }
+    const adresses = tousLesLiens().map((l) => l.href);
+    expect(adresses).toEqual(expect.arrayContaining(["/un-a-un", "/sites-web-augmentes"]));
+    // Menu téléphone : premier accordéon = Prestations, second = Ressources.
+    const [prestations, ressources] = [
+      ...analyser(enTete).querySelectorAll("[data-tiroir] details"),
+    ];
+    for (const h of ["/fr/un-a-un", "/fr/sites-web-augmentes"]) {
+      expect(hrefs(prestations!)).not.toContain(h);
+      expect(hrefs(ressources!)).toContain(h);
+    }
+  });
+
+  it("le panneau « Ressources » : 9 entrées, l'AI Act ici et nulle part ailleurs, puis « Toutes les ressources »", () => {
     const doc = analyser(enTete);
     const b = doc.querySelectorAll("header nav button[aria-expanded]")[1]!;
     const panneau = doc.getElementById(b.getAttribute("aria-controls")!)!;
@@ -193,9 +239,44 @@ describe("en-tête — les 5 entrées de la maquette v2027", () => {
       "/fr/faq/ai-act-2026",
       "/fr/blog",
       "/fr/glossaire",
+      "/fr/un-a-un",
+      "/fr/sites-web-augmentes",
       "/fr/ressources",
     ]);
     expect(textes(enTete)).toContain("AI Act : former vos équipes (article 4)");
+  });
+
+  it.each([
+    ["hub 2027 allumé (`casConcretsAllumes`)", { hub: true, cas: false }],
+    ["anciens cas affichés (`CAS_CONCRETS_AFFICHES`)", { hub: false, cas: true }],
+  ])("« Cas concrets » dans « Ressources », barre, menu téléphone et pied : %s", async (_n, e) => {
+    for (const html of [enTete, pied]) expect(html).not.toContain("/fr/cas-concrets");
+    Object.assign(etat, e);
+    try {
+      const doc = analyser(renderToStaticMarkup(await Header()));
+      const b = doc.querySelectorAll("header nav button[aria-expanded]")[1]!;
+      const panneau = doc.getElementById(b.getAttribute("aria-controls")!)!;
+      expect(hrefs(panneau).slice(-4)).toEqual([
+        "/fr/cas-concrets",
+        "/fr/un-a-un",
+        "/fr/sites-web-augmentes",
+        "/fr/ressources",
+      ]);
+      expect(hrefs(doc.querySelector("[data-tiroir]")!)).toContain("/fr/cas-concrets");
+      const bas = analyser(renderToStaticMarkup(await Footer()));
+      expect(hrefs(bas.body).filter((h) => h === "/fr/cas-concrets")).toHaveLength(1);
+    } finally {
+      Object.assign(etat, { hub: false, cas: false });
+    }
+  });
+
+  it("« Cas concrets » : en français seulement (le hub 2027 n'existe pas en anglais)", () => {
+    for (const liste of [RESSOURCES_MENU, tousLesLiens()]) {
+      const ids = (isFr: boolean) =>
+        filtrer(liste, { isFr, avis: true, cas: true }).map((l) => l.id);
+      expect(ids(true)).toContain("cas");
+      expect(ids(false)).not.toContain("cas");
+    }
   });
 
   it("la barre est orange (sentinelles) et le logo est la pilule officielle", () => {
@@ -382,16 +463,8 @@ describe("chaque lien mène à une route qui existe", () => {
   });
 
   it("🔴 aucun lien du registre ne pointe vers une adresse qui redirige (sources de redirection interdites)", () => {
-    const tout = readFileSync("next.config.ts", "utf8");
-    const debut = tout.indexOf("async redirects()");
-    const config = tout.slice(
-      debut,
-      tout.indexOf("async headers()", debut) > 0
-        ? tout.indexOf("async headers()", debut)
-        : undefined,
-    );
-    expect(debut).toBeGreaterThan(0);
-    const sources = [...config.matchAll(/source:\s*"(\/[^"]*)"/g)].map((m) => m[1]!);
+    const sources = sourcesDeRedirection();
+    expect(sources.length).toBeGreaterThan(0);
     // Sources de redirection connues et sûres à relire : celles qui sont exactes (sans motif) et permanentes.
     const INTERDITES = [
       "/espace-formateur",
@@ -410,10 +483,13 @@ describe("chaque lien mène à une route qui existe", () => {
     expect(formateur?.nofollow).toBe(true);
   });
 
-  it("« Plan du site » : tant que la page HTML n'existe pas, le pied mène au plan XML, jamais à un 404", () => {
+  it("« Plan du site » : la page HTML est allumée, le pied y mène (jamais à un 404)", () => {
     const plan = LEGAL.find((l) => l.id === "plan")!;
-    expect(plan.repli).toBe("/sitemap-index.xml");
-    const existe = resoudre(`/fr${plan.href}`);
+    expect(plan.repli).toBeUndefined();
+    // La route existe depuis la refonte (page.tsx), mais elle renvoie 404 tant que la clé `plan-du-site` est éteinte :
+    // le pied garde le plan XML jusqu'à l'allumage (le même commit retire alors le `repli` du registre).
+    const existe =
+      resoudre(`/fr${plan.href}`) && (REFONTE.pages["plan-du-site"] as string) === "nouvelle";
     const lien = [...analyser(pied).querySelectorAll(".pd-legal a")].find((a) =>
       a.textContent?.includes("Plan du site"),
     );
@@ -460,9 +536,8 @@ describe("pied de page — maquette v2027", () => {
           "La Journée IA",
           "Audit IA",
           "Formations IA",
+          "Automatisations",
           "Mise en place de l’IA",
-          "Coaching IA",
-          "Sites web IA",
           "Tarifs",
         ],
       },
@@ -478,6 +553,8 @@ describe("pied de page — maquette v2027", () => {
           "Glossaire",
           "Comparatifs",
           "Observatoire IA",
+          "Coaching IA",
+          "Sites web IA",
           "Toutes les ressources",
         ],
       },
@@ -522,8 +599,9 @@ describe("pied de page — maquette v2027", () => {
       "Enregistré sous le numéro 84381100438. Cet enregistrement ne vaut pas agrément de l'État.",
     );
     expect(t).toContain("Prix hors taxes. Prestations réservées aux professionnels.");
-    expect(t).toContain("Partout en France, dans vos locaux : toutes nos régions");
-    expect(t).toContain("L’IA prépare, vous validez.");
+    expect(t).toContain(LIGNE_INFO_AXION);
+    expect(t).toContain(SLOGAN_AXION_LONG);
+    expect(t).not.toContain("prépare, vous validez");
     expect(t).toContain("contact@axion-ia.com");
     expect(t).toContain("Centre d’aide");
     expect(hrefs(analyser(pied).body)).toEqual(

@@ -1,7 +1,9 @@
 # Parcours apporteurs par l'interface — bac à sable local
 
 Données entièrement fictives ; jamais la production, aucun e-mail réel (les e-mails restent dans la file
-BullMQ du Redis local, sans worker). Les specs se sautent sans `APPORTEUR_BAC_A_SABLE=1` : la CI ne les joue pas.
+BullMQ du Redis local, sans worker).
+
+**En CI (Gate B, `ci.yml`) elles se jouent** : le bac à sable est armé tout seul par `sauterSansBacASable()` (`bac-a-sable.ts`) quand `DATABASE_URL` est locale et que le nom de la base contient `e2e`, `test` ou `bac` ; les interrupteurs utiles sont posés dans l'étape Playwright de `ci.yml` (commissions, challenges, `APPORTEURS_VALIDATION_RDV`, file d'e-mails allumée sans worker) et les secrets éphémères dans l'étape « Secrets éphémères des parcours apporteurs ». Gate B découpe l'E2E en cinq tranches par chemin : un seul fichier de `apporteurs-ui/` peut donc tourner ailleurs que son voisin. Les parcours 19, 20, 24 et 29 ont leur propre étape (`pnpm start`, port 3001, interrupteurs des supports et du contrat 2.11, faux R2 local), où un essai sauté rougit. Ce qui dépend d'un faux service absent (R2, ClamAV, SIRENE, Mailpit) se saute avec son motif écrit. **Hors CI**, les specs se sautent sans `APPORTEUR_BAC_A_SABLE=1`.
 
 Mise en place : voir `tests/e2e/apporteur-parcours-complet/outillage/LISEZ-MOI.md` (Postgres 16 + pgvector,
 Redis, `prisma migrate deploy`, `pnpm db:seed`, faux R2/SIRENE/ClamAV, `pnpm dev`), puis :
@@ -34,7 +36,7 @@ Le parcours 12 (`12-declaration-vers-console.spec.ts`) vide lui-même ses clés 
 
 ## Specs 14 à 16 (rôles, dossiers fermés, espace par onglet)
 
-`monde.ts` sait créer un compte d'administration FICTIF par rôle (`admin-role`, mot de passe connu, sans 2FA ;
+`monde.ts` sait créer un compte d'administration FICTIF par rôle (`admin-role`, mot de passe connu, 2FA active avec un secret fictif ;
 adresses `role-<rôle>-e2e@exemple.invalid`), des apporteurs `refuse` / `resilie` / `a_verifier`, un contrat signé
 fictif (dans le faux R2) et des pièces fictives. Le limiteur de connexion admin refuse « Trop de tentatives » au-delà
 de quelques connexions par quart d'heure : les specs ne se connectent qu'une fois par rôle ; si besoin, vider les clés

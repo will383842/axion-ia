@@ -38,6 +38,7 @@ import {
   Palette,
   Image as ImageIcon,
   Pin,
+  Rocket,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
@@ -56,6 +57,7 @@ import { FormateursSection } from "./pilotage/FormateursSection";
 import { FinancierSection } from "./pilotage/FinancierSection";
 import { PipelineSection } from "./pilotage/PipelineSection";
 import { libelleRole } from "./pilotage/format";
+import { ADMIN_ENTREE_GENERATEUR } from "@/lib/admin-nav";
 import { peutEcrire } from "@/server/auth/habilitations";
 
 /**
@@ -205,6 +207,19 @@ export function DashboardV2({
           </>
         }
       />
+
+      {/* Accès bien visible au générateur de contenus (demande de Will, 2026-12-20). */}
+      <Link
+        href={`${base}${ADMIN_ENTREE_GENERATEUR.href}`}
+        className="mb-6 flex items-center gap-4 rounded-xl bg-[color:var(--color-terracotta)] px-5 py-4 text-white transition-colors hover:bg-[color:var(--color-terracotta-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-terracotta-deep)]"
+      >
+        <Rocket className="h-6 w-6 shrink-0" aria-hidden />
+        <span className="flex-1">
+          <span className="block text-base font-semibold">{ADMIN_ENTREE_GENERATEUR.label}</span>
+          <span className="block text-sm">Créer, relire et publier les articles du site</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0" aria-hidden />
+      </Link>
 
       {/* 1 — Sélecteur de période + tuiles de pilotage. */}
       <EnTetePilotage

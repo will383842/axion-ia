@@ -18,7 +18,7 @@
  *  - la première erreur Redis (`redis_delai`, `redis_absent`) arrête le lot ; le reste est compté en échec.
  */
 import type { Prisma } from "../../../../prisma/generated/client";
-import { CLE_RETOUCHE_CHARGEE_LE } from "./chargement-retouches";
+import { CLE_RETOUCHE_CHARGEE_LE } from "./marqueur-retouche";
 import {
   enqueuePublish,
   estErreurRedisIndisponible,

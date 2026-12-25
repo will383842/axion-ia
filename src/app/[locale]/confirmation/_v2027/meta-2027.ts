@@ -13,7 +13,7 @@ export async function metaConfirmation2027(type?: string | undefined): Promise<M
   const meta = await buildProductMetadata({
     locale: "fr",
     path: CHEMIN,
-    title: `${v.a} ${v.b} · Axion-IA.com`,
+    title: `${v.titreMeta} · Axion-IA.com`,
     description: DESCRIPTION_META,
   });
   return { ...meta, robots: { index: false, follow: true } };

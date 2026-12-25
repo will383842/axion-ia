@@ -1,0 +1,109 @@
+{
+  "id": "ME-35",
+  "requete_principale": "relier un lot aux livraisons",
+  "titre_question": "Comment relier un lot aux livraisons clients avec l'IA ?",
+  "meta_description": "Relier un lot aux livraisons avec l'IA : matière, fabrication et clients retrouvés après une réclamation. Exemple fictif en plasturgie et limites.",
+  "reponse_directe": "L'IA peut vous aider à relier un lot aux livraisons, depuis la matière reçue jusqu'au client professionnel qui a été livré. Axion-IA.com met en place ce lien avec les TPE et les PME ; le responsable qualité vérifie les lots et décide des actions.",
+  "definition": "Relier un lot aux livraisons consiste à noter quelle matière a servi à chaque fabrication, puis quel client a reçu les pièces issues de cette fabrication.",
+  "intertitres": {
+    "gain": "Chercher dans un seul tableau",
+    "demonstration": "Une réclamation et trois lots de pièces",
+    "situation": "Quatre fichiers pour une seule question",
+    "moyen": "De la réception à la livraison",
+    "conditions": "Sans saisie, pas de lien",
+    "validation": "Qui décide des actions à mener ?",
+    "questions": "Vos questions sur les lots livrés"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA rapproche les réceptions, les fabrications et les livraisons, puis liste les lots partageant la même matière que la pièce signalée.",
+  "demonstration": {
+    "entree": [
+      "Granulés G-204 pour les lots F-31 (presse 2) et F-32 (presse 1).",
+      "Granulés G-198 pour le lot F-33 (presse 2).",
+      "Livraisons : F-31 à Alpha, F-32 à Bêta, F-33 à Gamma. Alpha signale un défaut."
+    ],
+    "traitement": [
+      "Un lot de même matière que le lot signalé est noté « À vérifier ».",
+      "Les autres lots sont notés « Autre matière »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : lots liés après une réclamation client",
+      "colonnes": ["Lot", "Matière", "Machine", "Client", "État"],
+      "lignes": [
+        ["F-31", "G-204", "Presse 2", "Alpha", "Signalé"],
+        ["F-32", "G-204", "Presse 1", "Bêta", "À vérifier"],
+        ["F-33", "G-198", "Presse 2", "Gamma", "Autre matière"]
+      ]
+    },
+    "lecture": "Le lot F-32, livré à Bêta, partage les granulés G-204 de la pièce signalée. Le responsable qualité le vérifie, et regarde aussi la presse 2, commune à F-31 et F-33."
+  },
+  "prerequis": [
+    "Des lots de matière notés dès leur réception.",
+    "Des numéros de fabrication repris sur les bons de livraison.",
+    "Un responsable qualité qui relit les liens proposés."
+  ],
+  "limites": [
+    "Un lot de matière non noté à la réception rompt le lien, et rien ne le reconstitue.",
+    "Une même matière n'explique pas toujours un défaut, qui peut venir d'un réglage ou d'un moule.",
+    "Les fabrications anciennes, saisies sur papier, restent à chercher à la main."
+  ],
+  "questions_longues": [
+    {
+      "question": "Peut-on retrouver les lots fabriqués avant la mise en place ?",
+      "reponse": "Les lots fabriqués avant la mise en place ne sont retrouvés que si quelque chose avait été noté. Des cahiers ou des tableurs peuvent être repris en partie. Le lien complet commence avec la saisie à la réception des matières, puis à la fabrication et à l'expédition."
+    },
+    {
+      "question": "Que se passe-t-il si une réception n'est pas saisie ?",
+      "reponse": "Une réception non saisie laisse les pièces fabriquées avec cette matière sans origine connue. Le tableau peut signaler une fabrication sans lot de matière, pour que l'équipe complète vite. Une règle simple aide : aucun sac n'entre en production tant que son numéro n'est pas noté."
+    },
+    {
+      "question": "Comment répondre au client qui signale un défaut ?",
+      "reponse": "Pour répondre au client qui signale un défaut, partez des lignes du tableau : lot concerné, matière, machine et client livré. Le responsable qualité les vérifie, puis rédige la réponse. N'affirmez pas la cause avant d'avoir examiné la pièce et les réglages de la machine."
+    },
+    {
+      "question": "Faut-il équiper l'atelier de lecteurs de codes ?",
+      "reponse": "Non, des lecteurs de codes ne sont pas nécessaires pour commencer : une saisie sur tablette ou une photo de l'étiquette peut suffire. Ils deviennent utiles quand les réceptions sont nombreuses. Essayez d'abord sur une ligne ou une famille de pièces, puis voyez où les oublis apparaissent."
+    },
+    {
+      "question": "Le tableau peut-il désigner la cause du défaut ?",
+      "reponse": "Non, le tableau ne désigne pas la cause du défaut : il montre ce que des lots ont en commun. La matière et la machine orientent la recherche. Le responsable qualité examine les pièces, interroge l'équipe et élargit la liste quand un doute reste sur un autre lot."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lots fictifs et leur matière ; le lot F-32, à vérifier, est en couleur.",
+    "legende": "Données fictives : deux lots partagent la même matière.",
+    "lignes": [
+      ["F-31", "G-204"],
+      ["F-32", "G-204"],
+      ["F-33", "G-198"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des lots de matière reliés aux livraisons",
+    "resume_court": "Chaque lot de matière est relié aux fabrications et aux livraisons, pour retrouver les clients concernés après un signalement.",
+    "ce_que_ca_change": "Après une réclamation, vous voyez quelles fabrications partagent la même matière et quels clients les ont reçues, sans ouvrir quatre fichiers.",
+    "ligne_des_comptes": "Marge",
+    "situation_depart": "Un client professionnel signale un défaut sur des pièces livrées il y a deux mois. Il faut retrouver le lot de granulés, la presse et les autres clients, répartis dans quatre fichiers.",
+    "moyen": "Le numéro du lot de matière est noté à la réception, puis repris à la fabrication et à la livraison. Une recherche remonte alors la chaîne dans les deux sens.",
+    "etapes": [
+      "Le responsable qualité définit les lots suivis",
+      "Le lien entre les saisies est réglé avec vous",
+      "L'équipe note les lots dès la réception",
+      "Le responsable vérifie et décide"
+    ],
+    "validation_humaine": "Le responsable qualité vérifie les lots et décide des actions.",
+    "formation_associee": "Votre équipe apprend à noter les lots et à retrouver leurs liens.",
+    "secteurs": ["plasturgie", "mécanique de précision", "industrie"]
+  },
+  "a_verifier_droit": null
+}

@@ -62,10 +62,10 @@ export async function GET(
   if (!lecture.idValide(id)) return new NextResponse("Not found", { status: 404 });
 
   const variante = new URL(req.url).searchParams.get("variante") ?? undefined;
-  const r = await lecture.charger(id, { variante });
+  const r = await lecture.charger(id, { variante, role });
   if (!r.ok) {
     return new NextResponse(r.phrase, {
-      status: 404,
+      status: r.statut ?? 404,
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
         "Cache-Control": "private, no-store",

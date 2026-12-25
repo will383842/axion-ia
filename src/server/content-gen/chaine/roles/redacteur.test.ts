@@ -292,6 +292,24 @@ describe("redigerArticle (R4)", () => {
     expect(ok.problemes.map((p) => p.probleme)).not.toContain("regle_de_marque");
   });
 
+  it("refuse plus d'un appel à l'action sur l'ensemble du corps, accepte un seul", async () => {
+    const cta = (h: string) => `<p><a href="${h}">Nous écrire</a> ${mots(10)}</p>`;
+    const un = await redigerArticle(
+      entree(),
+      appelant({ bodyHtml: corpsValide() + cta("/contact") }),
+      new CompteurCout(),
+    );
+    if (un.verdict !== "redige") throw new Error();
+    expect(un.problemes.map((p) => p.probleme)).not.toContain("regle_de_marque");
+    const deux = await redigerArticle(
+      entree(),
+      appelant({ bodyHtml: corpsValide() + cta("/contact") + cta("/journee-ia") }),
+      new CompteurCout(),
+    );
+    if (deux.verdict !== "redige") throw new Error();
+    expect(deux.problemes.map((p) => p.probleme)).toContain("regle_de_marque");
+  });
+
   it("n'accepte en FAQ que des questions du brief ; omise sous 4 questions, jamais comblée", async () => {
     const r = await redigerArticle(
       entree(),
@@ -424,6 +442,278 @@ describe("réécriture ciblée", () => {
     expect(d1[2]).toBe(nouvelle);
   });
 
+  it("C37b : longueur hors fourchette (globale) = réécrivable : toutes les sections du corps sont visées", async () => {
+    let user = "";
+    const nouvelle = section(planHn[0]!.intitule, mots(120, "etoffe"));
+    const appel: AppelModele = async (r) => {
+      user = r.user;
+      return {
+        texte: JSON.stringify({ sections: [{ index: 0, html: nouvelle }] }),
+        coutUsd: 0.1,
+      };
+    };
+    const r = await reecrireSections(
+      entree(),
+      { directAnswer: direct, bodyHtml: corpsValide(), faq: [], h1DansSortieBrute: false },
+      [
+        {
+          section: "global",
+          probleme: "longueur_hors_fourchette",
+          attendu: "Entre 400 et 1200 mots (actuel : 300)",
+        },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("redige");
+    for (const i of [0, 1, 2, 3])
+      expect(user).toContain(`Section ${i}\nProblème(s) : longueur_hors_fourchette`);
+    // C37d : objectif = MILIEU de la fourchette (800), écart 500 mots / 4 sections, jamais la fourchette entière.
+    expect(user).toContain("ajouter environ 125 mots à cette section");
+    expect(user).not.toContain("Entre 400 et 1200 mots");
+  });
+
+  it("C37c : longueur trop haute = « retirer environ N mots » par section ; toutes visées = plafond de la rédaction", async () => {
+    let user = "";
+    let plafond = 0;
+    const appel: AppelModele = async (r) => {
+      user = r.user;
+      plafond = r.maxTokens ?? 0;
+      return { texte: JSON.stringify({ sections: [] }), coutUsd: 0.1 };
+    };
+    await reecrireSections(
+      entree(),
+      { directAnswer: direct, bodyHtml: corpsValide(), faq: [], h1DansSortieBrute: false },
+      [
+        {
+          section: "global",
+          probleme: "longueur_hors_fourchette",
+          attendu: "Entre 400 et 1200 mots (actuel : 1280)",
+        },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(user).toContain("retirer environ 120 mots de cette section");
+    expect(plafond).toBe(9000);
+  });
+
+  it("C37c : appel à l'action en trop dans la réponse directe : on vise directAnswer, pas toutes les sections", async () => {
+    let user = "";
+    let plafond = 0;
+    const appel: AppelModele = async (r) => {
+      user = r.user;
+      plafond = r.maxTokens ?? 0;
+      return { texte: JSON.stringify({ sections: [], directAnswer: direct }), coutUsd: 0.1 };
+    };
+    await reecrireSections(
+      entree(),
+      {
+        directAnswer: `${direct} <a href="/fr/contact">Contact</a>`,
+        bodyHtml: corpsValide(),
+        faq: [],
+        h1DansSortieBrute: false,
+      },
+      [
+        {
+          section: "global",
+          probleme: "regle_de_marque",
+          attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+        },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(user).not.toContain("Section 0\nProblème(s)");
+    expect(user).toContain("directAnswer : regle_de_marque");
+    expect(plafond).toBe(6000);
+  });
+
+  it("C37c : appel à l'action en trop hors sections, réponse directe et FAQ (introduction) : aucun appel, relecture humaine", async () => {
+    let appels = 0;
+    const appel: AppelModele = async () => {
+      appels += 1;
+      return { texte: "{}", coutUsd: 0.1 };
+    };
+    const r = await reecrireSections(
+      entree(),
+      {
+        directAnswer: direct,
+        bodyHtml: `<p><a href="/fr/contact">Contact</a></p>${corpsValide()}`,
+        faq: [],
+        h1DansSortieBrute: false,
+      },
+      [
+        {
+          section: "global",
+          probleme: "regle_de_marque",
+          attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+        },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(appels).toBe(0);
+    expect(r.verdict).toBe("illisible");
+  });
+
+  it("C37d : appel à l'action dans la réponse directe ET dans la FAQ : les deux sont visés", async () => {
+    let user = "";
+    const appel: AppelModele = async (r) => {
+      user = r.user;
+      return {
+        texte: JSON.stringify({
+          sections: [],
+          directAnswer: direct,
+          faq: [{ question: planHn[0]!.intitule, answer: "Réponse sans lien." }],
+        }),
+        coutUsd: 0.1,
+      };
+    };
+    await reecrireSections(
+      entree(),
+      {
+        directAnswer: `${direct} <a href="/fr/contact">Contact</a>`,
+        bodyHtml: corpsValide(),
+        faq: [{ question: planHn[0]!.intitule, answer: 'Voir <a href="/fr/contact">contact</a>.' }],
+        h1DansSortieBrute: false,
+      },
+      [
+        {
+          section: "global",
+          probleme: "regle_de_marque",
+          attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+        },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(user).toContain("directAnswer : regle_de_marque");
+    expect(user).toContain("faq : regle_de_marque");
+  });
+
+  it("C37d : appel dans l'introduction mêlé à une autre correction : listé en nonReecrites, jamais perdu", async () => {
+    const appel: AppelModele = async () => ({
+      texte: JSON.stringify({ sections: [{ index: 2, html: section(planHn[2]!.intitule) }] }),
+      coutUsd: 0.1,
+    });
+    const r = await reecrireSections(
+      entree(),
+      {
+        directAnswer: direct,
+        bodyHtml: `<p><a href="/fr/contact">Contact</a></p>${corpsValide()}`,
+        faq: [],
+        h1DansSortieBrute: false,
+      },
+      [
+        {
+          section: "global",
+          probleme: "regle_de_marque",
+          attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+        },
+        { section: 2, probleme: "x", attendu: "y" },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("redige");
+    expect(r.verdict === "redige" && r.nonReecrites).toEqual([
+      expect.objectContaining({ probleme: "regle_de_marque" }),
+    ]);
+    expect(
+      r.verdict === "redige" && r.problemes.some((p) => p.probleme === "regle_de_marque"),
+    ).toBe(false);
+  });
+
+  it("C37e : appel à l'action ET marque grave dans l'introduction : la marque grave reste dans problemes", async () => {
+    const appel: AppelModele = async () => ({
+      texte: JSON.stringify({ sections: [{ index: 2, html: section(planHn[2]!.intitule) }] }),
+      coutUsd: 0.1,
+    });
+    const r = await reecrireSections(
+      entree(),
+      {
+        directAnswer: direct,
+        bodyHtml: `<p><a href="/fr/contact">Contact</a> Offre à prix barré, 99 € au lieu de 199 €.</p>${corpsValide()}`,
+        faq: [],
+        h1DansSortieBrute: false,
+      },
+      [
+        {
+          section: "global",
+          probleme: "regle_de_marque",
+          attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+        },
+        { section: 2, probleme: "x", attendu: "y" },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("redige");
+    if (r.verdict !== "redige") return;
+    expect(r.nonReecrites).toEqual([expect.objectContaining({ probleme: "regle_de_marque" })]);
+    const marques = r.problemes.filter((p) => p.probleme === "regle_de_marque");
+    expect(marques.length).toBeGreaterThan(0);
+    expect(marques.every((p) => !/^Retirer : cta_multiple(?![\w,])/.test(p.attendu))).toBe(true);
+  });
+
+  it("C37d : aucune section dans le corps : illisible tout de suite, sans appel au modèle", async () => {
+    let appels = 0;
+    const appel: AppelModele = async () => {
+      appels += 1;
+      return { texte: "{}", coutUsd: 0.1 };
+    };
+    const r = await reecrireSections(
+      entree(),
+      {
+        directAnswer: direct,
+        bodyHtml: "<p>Texte sans titre</p>",
+        faq: [],
+        h1DansSortieBrute: false,
+      },
+      [
+        {
+          section: "global",
+          probleme: "longueur_hors_fourchette",
+          attendu: "Entre 400 et 1200 mots (actuel : 300)",
+        },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(appels).toBe(0);
+    expect(r.verdict).toBe("illisible");
+  });
+
+  it("C37b : appel à l'action multiple (global) : seules les sections qui portent un lien d'action sont visées", async () => {
+    let user = "";
+    const lien = '<p><a href="/fr/contact">Parler à l\'équipe</a></p>';
+    const corps = [0, 1, 2, 3]
+      .map((i) => section(planHn[i]!.intitule, mots(60)) + (i === 1 || i === 3 ? lien : ""))
+      .join("");
+    const appel: AppelModele = async (r) => {
+      user = r.user;
+      return { texte: JSON.stringify({ sections: [] }), coutUsd: 0.1 };
+    };
+    await reecrireSections(
+      entree(),
+      { directAnswer: direct, bodyHtml: corps, faq: [], h1DansSortieBrute: false },
+      [
+        {
+          section: "global",
+          probleme: "regle_de_marque",
+          attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+        },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(user).toContain("Section 1\nProblème(s) : regle_de_marque");
+    expect(user).toContain("Section 3\nProblème(s) : regle_de_marque");
+    expect(user).not.toContain("Section 0\nProblème(s)");
+    expect(user).not.toContain("Section 2\nProblème(s)");
+  });
+
   it("refuse une section réécrite qui change le titre H2 (ancres stables)", async () => {
     const appel: AppelModele = async () => ({
       texte: JSON.stringify({ sections: [{ index: 2, html: section("Un autre titre ?") }] }),
@@ -516,5 +806,41 @@ describe("réécriture ciblée", () => {
     expect(p).toEqual(
       expect.arrayContaining(["lien_non_autorise", "h2_generique", "chiffre_hors_dossier"]),
     );
+  });
+});
+
+describe("chiffres d'un exemple de calcul étiqueté « hypothèses »", () => {
+  const hypotheses =
+    "<p><strong>Hypothèses de calcul :</strong></p><ul><li>20 salariés</li><li>37 € de l'heure</li></ul>";
+  const problemes = async (html: string) => {
+    const r = await redigerArticle(
+      entree(),
+      appelant({ bodyHtml: corpsValide() + html }),
+      new CompteurCout(),
+    );
+    if (r.verdict !== "redige") throw new Error();
+    return r.problemes.map((p) => p.probleme);
+  };
+
+  it("exempte les chiffres du bloc étiqueté, et eux seuls", async () => {
+    expect(await problemes(hypotheses)).not.toContain("chiffre_hors_dossier");
+    expect(
+      await problemes(`<p>Exemple de calcul : 20 salariés à 37 € de l'heure.</p>`),
+    ).not.toContain("chiffre_hors_dossier");
+  });
+
+  it("un chiffre factuel hors dossier reste refusé, même juste après le bloc", async () => {
+    expect(await problemes(hypotheses + `<p>Le marché pèse 37 % de croissance.</p>`)).toContain(
+      "chiffre_hors_dossier",
+    );
+    expect(await problemes(`<p>Le marché pèse 37 % de croissance.</p>`)).toContain(
+      "chiffre_hors_dossier",
+    );
+  });
+
+  it("sans étiquette, une liste de chiffres reste refusée", async () => {
+    expect(
+      await problemes("<p>Voici ce qu'on constate :</p><ul><li>20 salariés</li><li>37 €</li></ul>"),
+    ).toContain("chiffre_hors_dossier");
   });
 });

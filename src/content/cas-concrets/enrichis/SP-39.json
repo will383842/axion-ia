@@ -1,0 +1,109 @@
+{
+  "id": "SP-39",
+  "requete_principale": "coût de production par parcelle",
+  "titre_question": "Comment calculer le coût de production par parcelle avec l'IA ?",
+  "meta_description": "Calculer le coût de production par parcelle avec l'IA : intrants, carburant, heures et ventes rapprochés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA aide à calculer le coût de production par parcelle en rattachant intrants, carburant et heures à chaque terrain, puis en comparant le total aux ventes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous interprétez et décidez.",
+  "definition": "Le coût de production par parcelle est la somme des dépenses rattachées à une surface, comme les intrants, le carburant et les heures de travail.",
+  "intertitres": {
+    "gain": "Choisir ses cultures avec des repères",
+    "demonstration": "Trois parcelles, dont une dans le rouge",
+    "situation": "Des dépenses éparpillées dans les factures",
+    "moyen": "Du carnet de champ au tableau",
+    "conditions": "Ce qu'une seule saison cache",
+    "validation": "Qui choisit les cultures suivantes ?",
+    "questions": "Vos questions sur le coût des parcelles"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rattache les factures et les passages notés à chaque parcelle, additionne les coûts et les soustrait des ventes saisies.",
+  "demonstration": {
+    "entree": [
+      "Parcelle Nord, maïs : intrants 2 400 €, carburant 600 €, 40 heures, ventes 5 200 €.",
+      "Parcelle Sud, orge : intrants 1 800 €, carburant 500 €, 30 heures, ventes 2 500 €.",
+      "Parcelle Côte, courges : intrants 1 500 €, carburant 700 €, 90 heures, ventes 6 100 €.",
+      "Parcelles de même surface. Heure comptée 20 €. Montants hors taxes."
+    ],
+    "traitement": [
+      "Coût = intrants + carburant + heures × 20 €.",
+      "Reste = ventes − coût, parcelle par parcelle."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : coût et ventes de trois parcelles",
+      "colonnes": ["Parcelle", "Coût HT", "Ventes HT", "Reste HT", "Poste le plus lourd"],
+      "lignes": [
+        ["Nord", "3 800 €", "5 200 €", "1 400 €", "Intrants, 2 400 €"],
+        ["Sud", "2 900 €", "2 500 €", "−400 €", "Intrants, 1 800 €"],
+        ["Côte", "4 000 €", "6 100 €", "2 100 €", "Heures, 1 800 €"]
+      ]
+    },
+    "lecture": "La parcelle Sud coûte 400 € de plus qu'elle ne rapporte ; ses intrants pèsent le plus, 1 800 €. À la Côte, les heures dominent, mais le reste est le plus élevé."
+  },
+  "prerequis": [
+    "Un découpage clair de l'exploitation en parcelles ou en ateliers.",
+    "Les factures d'intrants et de carburant conservées en fichiers ou photos.",
+    "Des heures et des passages notés au fil de la saison."
+  ],
+  "limites": [
+    "Les heures reconstituées de mémoire en fin de saison rendent la comparaison entre parcelles très fragile.",
+    "L'usure du matériel et les frais généraux ne figurent pas dans le coût par parcelle : ajoutez-les selon votre règle.",
+    "Une récolte touchée par la météo ne suffit pas à juger une culture ou un terrain."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment partager le carburant entre plusieurs parcelles ?",
+      "reponse": "Le carburant peut être partagé d'après les heures de machine passées sur chaque parcelle. Notez les passages au fil de l'eau, puis appliquez la même règle toute la saison. Une répartition à la surface est plus simple, mais elle efface les différences entre cultures."
+    },
+    {
+      "question": "Une mauvaise année suffit-elle pour arrêter une culture ?",
+      "reponse": "Non, une mauvaise année ne suffit pas pour juger une culture. Le gel, la sécheresse ou un prix de vente bas peuvent peser lourd sur une seule saison. Comparez plusieurs campagnes quand vous les avez, et discutez la rotation avec votre conseil habituel."
+    },
+    {
+      "question": "Faut-il saisir les heures depuis le tracteur ?",
+      "reponse": "Non, les heures n'ont pas besoin d'être saisies depuis le tracteur. Une note vocale ou quelques lignes le soir, avec la parcelle et la durée, peuvent suffire. L'important est de noter régulièrement, pendant que le souvenir du travail reste précis."
+    },
+    {
+      "question": "Le suivi fonctionne-t-il aussi pour un atelier d'élevage ?",
+      "reponse": "Oui, un atelier d'élevage peut être suivi comme une parcelle, avec ses aliments, ses soins, ses heures et ses ventes. Les dépenses communes avec les cultures demandent une règle de partage. Décidez-la au départ et gardez-la pour comparer d'une période à l'autre."
+    },
+    {
+      "question": "Que devient une facture qui concerne toute l'exploitation ?",
+      "reponse": "Une facture commune à toute l'exploitation reste à part ou se répartit selon une clé que vous choisissez. La surface ou les heures peuvent servir de base. Le tableau indique la clé utilisée, pour que vous sachiez quelle part du coût vient d'un partage."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Reste fictif de trois parcelles ; la parcelle Sud, à −400 € HT, est mise en couleur.",
+    "legende": "Données fictives : une parcelle coûte plus qu'elle ne rapporte.",
+    "lignes": [
+      ["Nord", "1 400 € HT"],
+      ["Sud", "−400 € HT"],
+      ["Côte", "2 100 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Ce que coûte et rapporte chaque parcelle ou atelier",
+    "resume_court": "Vous voyez ce que coûte et rapporte chaque parcelle ou atelier, avec les postes qui pèsent le plus.",
+    "ce_que_ca_change": "Vous comparez vos cultures et vos ateliers avec des chiffres rattachés à chacun, avant de choisir une culture ou un achat de matériel.",
+    "ligne_des_comptes": "Chiffre d'affaires et achats",
+    "situation_depart": "Vous savez ce que vous vendez, mais pas ce que vous coûte chaque culture. Les factures d'engrais et de carburant s'empilent, les heures restent dans les têtes, et vous hésitez à poursuivre une parcelle sans savoir si elle rapporte vraiment.",
+    "moyen": "Chaque facture et chaque passage noté sont rattachés à une parcelle ou à un atelier. Les coûts sont additionnés, puis placés face aux ventes. Le tableau montre aussi les postes les plus lourds.",
+    "etapes": [
+      "Vous choisissez parcelles et ateliers",
+      "Le rattachement est réglé avec vous",
+      "Vous notez heures et passages",
+      "Vous lisez les résultats et décidez"
+    ],
+    "validation_humaine": "Vous interprétez les résultats et gardez la main sur les décisions de culture.",
+    "formation_associee": "Votre équipe apprend à lire le coût d'une parcelle."
+  },
+  "a_verifier_droit": null
+}

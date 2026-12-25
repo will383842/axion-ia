@@ -30,8 +30,8 @@ export const MELESSE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Melesse : diagnostic adapté aux TPE artisans, PME de services, commerçants et professions libérales du nord rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Melesse : diagnostic adapté aux TPE artisans, PME de services, commerçants et professions libérales du nord rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Melesse : diagnostic adapté aux TPE artisans, PME de services, commerçants et professions libérales du nord rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Melesse : diagnostic adapté aux TPE artisans, PME de services, commerçants et professions libérales du nord rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Melesse : formations adaptées TPE/PME, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",

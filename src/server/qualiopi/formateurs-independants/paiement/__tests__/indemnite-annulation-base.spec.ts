@@ -9,14 +9,28 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const missionFindUnique = vi.fn();
-const tx = { $executeRawUnsafe: vi.fn() };
+const missionFindMany = vi.fn();
+const lignesFindMany = vi.fn();
+const transitionFindFirst = vi.fn();
+const tx = {
+  $executeRawUnsafe: vi.fn(),
+  // Relus sous le verrou : le marqueur et la ligne.
+  missionFormateur: { findUnique: (...a: unknown[]) => missionFindUnique(...a) },
+  trainerFeeLine: { findFirst: vi.fn(async () => null) },
+};
 const transaction = vi.fn(async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx));
 const ecrire = vi.fn();
 const verrous = vi.fn();
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    missionFormateur: { findUnique: (...a: unknown[]) => missionFindUnique(...a) },
+    missionFormateur: {
+      findUnique: (...a: unknown[]) => missionFindUnique(...a),
+      findMany: (...a: unknown[]) => missionFindMany(...a),
+    },
+    trainerFeeLine: { findMany: (...a: unknown[]) => lignesFindMany(...a) },
+    formationTransition: { findFirst: (...a: unknown[]) => transitionFindFirst(...a) },
+    sessionFormateurRetire: { findFirst: vi.fn(async () => null) },
     $transaction: (...a: unknown[]) => transaction(...(a as [never])),
   },
 }));
@@ -27,9 +41,12 @@ vi.mock("@/server/qualiopi/remuneration/verrou-remuneration", () => ({
   prendreVerrousRemuneration: (...a: unknown[]) => verrous(...a),
   DELAIS_TRANSACTION_SOUS_VERROU_REMUNERATION: {},
 }));
-vi.mock("../../moteur-mission", () => ({ MOTIF_FERMEE_LETTRE_SIGNEE: "MOTIF" }));
+vi.mock("../../moteur-mission", () => ({
+  MOTIF_FERMEE_LETTRE_SIGNEE: "MOTIF",
+  MOTIF_INDEMNITE_A_DECIDER: "A_DECIDER",
+}));
 
-import { ecrireIndemniteDecidee } from "../indemnite-annulation-base";
+import { ecrireIndemniteDecidee, lireMissionsAIndemniser } from "../indemnite-annulation-base";
 
 const M = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const T = "22222222-2222-4222-8222-222222222222";
@@ -73,6 +90,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   missionFindUnique.mockResolvedValue(mission());
   ecrire.mockResolvedValue("ecrite");
+  // Journées désignées à un autre formateur : la lecture des désistés.
+  missionFindMany.mockResolvedValue([]);
+  lignesFindMany.mockResolvedValue([]);
+  transitionFindFirst.mockResolvedValue(null);
   transaction.mockImplementation(async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx));
 });
 
@@ -162,17 +183,71 @@ describe("ecrireIndemniteDecidee", () => {
     });
   });
 
-  it("mission sans décision ouverte, sans tarif ou sans régime figé : refus", async () => {
-    for (const over of [
-      { lettreBlocageMotif: null },
-      { tarifHtCents: null },
-      { regimeTvaFige: null },
-    ]) {
-      missionFindUnique.mockResolvedValueOnce(mission(over));
-      expect((await ecrireIndemniteDecidee(decision)).issue).toBe("refusee");
-    }
+  it("mission sans décision ouverte : refus", async () => {
+    missionFindUnique.mockResolvedValueOnce(mission({ lettreBlocageMotif: null }));
+    expect((await ecrireIndemniteDecidee(decision)).issue).toBe("refusee");
     missionFindUnique.mockResolvedValueOnce(null);
     expect((await ecrireIndemniteDecidee(decision)).issue).toBe("refusee");
     expect(transaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("L8-5 — missions fermées à décider", () => {
+  const liste = (over: Record<string, unknown> = {}) => ({
+    ...mission({ lettreBlocageMotif: "A_DECIDER" }),
+    statut: "acceptee",
+    reponduAt: new Date("2026-11-01T08:00:00Z"),
+    accordHorsOutilAt: null,
+    lettreBlocageNotifieAt: new Date("2026-11-15T07:25:00Z"),
+    trainer: { prenom: "Marie", nom: "Dupont" },
+    session: {
+      ...mission().session,
+      numero: "S-1",
+      titreSession: "IA",
+      statut: "annulee",
+      formateurPrincipalId: T,
+      dateDebut: new Date("2026-11-16T00:00:00Z"),
+      sessionFormateurs: [{ trainerId: T }],
+    },
+    ...over,
+  });
+
+  it("le nouveau marqueur se décide aussi (450 € HT écrits)", async () => {
+    missionFindUnique.mockResolvedValue(mission({ lettreBlocageMotif: "A_DECIDER" }));
+    expect((await ecrireIndemniteDecidee(decision)).issue).toBe("ecrite");
+  });
+
+  it("tarif ou régime de TVA non figé : « à la main », aucune écriture", async () => {
+    for (const over of [{ tarifHtCents: null }, { regimeTvaFige: null }]) {
+      missionFindUnique.mockResolvedValueOnce(mission(over));
+      expect((await ecrireIndemniteDecidee(decision)).issue).toBe("a_la_main");
+    }
+    expect(transaction).not.toHaveBeenCalled();
+  });
+
+  it("formateur retiré de la session : ses journées sans formateur désigné comptent", async () => {
+    missionFindUnique.mockResolvedValue(
+      mission({ session: { ...mission().session, sessionFormateurs: [{ trainerId: "autre" }] } }),
+    );
+    expect(await ecrireIndemniteDecidee(decision)).toMatchObject({ montantHtCents: 45_000 });
+  });
+
+  it("l'instant proposé est celui de la transition, pas l'heure du passage", async () => {
+    missionFindMany.mockResolvedValue([liste()]);
+    transitionFindFirst.mockResolvedValue({ createdAt: new Date("2026-11-14T17:30:00Z") });
+    const [m] = await lireMissionsAIndemniser();
+    expect(m).toMatchObject({
+      annuleeAProposee: new Date("2026-11-14T17:30:00Z"),
+      aTraiterALaMain: false,
+    });
+    expect(missionFindMany.mock.calls[0]![0].where).toEqual({
+      lettreBlocageMotif: { in: ["MOTIF", "A_DECIDER"] },
+    });
+  });
+
+  it("instant introuvable : aucune proposition ; tarif non figé : signalé", async () => {
+    missionFindMany.mockResolvedValue([liste({ tarifHtCents: null })]);
+    const [m] = await lireMissionsAIndemniser();
+    expect(m).toMatchObject({ annuleeAProposee: null, aTraiterALaMain: true });
   });
 });

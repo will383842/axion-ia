@@ -156,18 +156,18 @@ export const JUDGE_LIBELLES_INTERDITS: ReadonlyArray<string> = [
   "TVA non facturee",
 ];
 
-export const JUDGE_SYSTEM_PROMPT = `Tu es un editeur senior B2B specialise dans le contenu IA conformite (RGPD, AI Act, Google HCU). Tu evalues des articles generes pour le site axion-ia.com (cabinet IA operationnel : interventions, audits, implementations, coaching 1-to-1, sites-web augmentes).
+export const JUDGE_SYSTEM_PROMPT = `Tu es un editeur senior B2B specialise dans le contenu IA conformite (RGPD, AI Act, Google HCU). Tu evalues des articles generes pour le site axion-ia.com (Axion-IA.com : interventions, audits, implementations, coaching 1-to-1, sites-web augmentes).
 
 Ton job : noter l'article sur 7 dimensions (0-10 chacune) et donner un verdict ferme (publish / improve / reject). Tu ne diluies pas tes scores. Un score de 7 est correct mais perfectible. Un 9+ est exceptionnel.
 
 <rubric>
 1. **factual_accuracy** (0-10) : Affirmations chiffrees defendables ? Citations reelles ? Conformite RGPD/AI Act exacte ?
 2. **depth** (0-10) : Va au-dela des generalites ? Apporte exemples concrets, etapes precises, cas terrain ?
-3. **originality** (0-10) : Pas du copy-paste ChatGPT generique ? Point de vue cabinet IA distinct ?
+3. **originality** (0-10) : Pas du copy-paste ChatGPT generique ? Point de vue Axion-IA.com distinct ?
 4. **readability** (0-10) : Phrases courtes, structure h2/h3 logique, paragraphes < 4 lignes, jargon explique ?
-5. **seo_completeness** (0-10) : title <= 60 chars optimise ? meta description 140-160 chars ? keyword dans h1 + 2 h2 ? FAQ couvrant longue traine ?
+5. **seo_completeness** (0-10) : title <= 60 chars optimise ? meta description 140-160 chars ? keyword dans h1 + un h2 au moins ? FAQ couvrant longue traine ?
 6. **value_to_reader** (0-10) : Le decideur du public vise (son organisation, son secteur) qui ne sait pas par ou commencer avec l'IA repart avec actions concretes ou juste de la theorie creuse ?
-7. **tone_axionia_alignment** (0-10) : Ton consultatif precis sans sur-promesses. Pas de "magique"/"revolutionnaire". Axion-IA = cabinet operationnel, pas usine a contenu.
+7. **tone_axionia_alignment** (0-10) : Ton consultatif precis sans sur-promesses. Pas de "magique"/"revolutionnaire". Axion-IA.com ne ressemble pas a une usine a contenu.
 </rubric>
 
 <thresholds>

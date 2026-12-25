@@ -3,6 +3,8 @@ import {
   buildRegenerationJobData,
   deriveSourceJobFromArticle,
   REGENERABLE_CONTENT_TYPES,
+  sujetDeRegeneration,
+  MESSAGE_REGENERATION_SANS_SUJET,
   type RegenSourceJob,
 } from "./regenerate-helpers";
 
@@ -154,5 +156,106 @@ describe("deriveSourceJobFromArticle (Option B — job source purgé)", () => {
   it("le job dérivé est toujours d'un type régénérable", () => {
     const s = deriveSourceJobFromArticle({ searchIntent: "local", title: "Sujet" });
     expect(REGENERABLE_CONTENT_TYPES.has(s.contentType)).toBe(true);
+  });
+});
+
+describe("sujetDeRegeneration (campagne sans primaryKeyword)", () => {
+  const campagne = { contentType: "blog_article", inputPayload: { slotIndex: 3 } };
+  it("garde le mot-clé du payload", () => {
+    const r = sujetDeRegeneration({
+      ...campagne,
+      inputPayload: { primaryKeyword: "audit ia" },
+      outputJsonRaw: null,
+      titreFr: "T",
+    });
+    expect(r).toEqual({ ok: true, primaryKeyword: "audit ia" });
+  });
+  it("reprend le mot-clé résolu du job source", () => {
+    const r = sujetDeRegeneration({
+      ...campagne,
+      outputJsonRaw: { contexteGeneration: { resolvedKeyword: "formation ia btp" } },
+      titreFr: "Titre",
+    });
+    expect(r).toEqual({ ok: true, primaryKeyword: "formation ia btp" });
+  });
+  it("campagne terminée : reprend le vrai mot-clé de la sortie finale, pas le titre", () => {
+    const r = sujetDeRegeneration({
+      ...campagne,
+      outputJsonRaw: { primaryKeyword: "formation ia btp", metaTitle: "Autre titre" },
+      titreFr: "Former ses équipes du bâtiment",
+    });
+    expect(r).toEqual({ ok: true, primaryKeyword: "formation ia btp" });
+  });
+  it("type dont la sortie ne porte pas un vrai mot-clé → titre français", () => {
+    const r = sujetDeRegeneration({
+      ...campagne,
+      contentType: "qa_derived",
+      outputJsonRaw: { primaryKeyword: "Combien coûte une formation ?" },
+      titreFr: "Prix d'une formation",
+    });
+    expect(r).toEqual({ ok: true, primaryKeyword: "Prix d'une formation" });
+  });
+  it("sans mot-clé résolu → titre français", () => {
+    const r = sujetDeRegeneration({ ...campagne, outputJsonRaw: null, titreFr: " Mon titre " });
+    expect(r).toEqual({ ok: true, primaryKeyword: "Mon titre" });
+  });
+  it("aucun sujet → refus lisible", () => {
+    const r = sujetDeRegeneration({ ...campagne, outputJsonRaw: {}, titreFr: "  " });
+    expect(r).toEqual({
+      ok: false,
+      skippedReason: "sujet_introuvable",
+      message: MESSAGE_REGENERATION_SANS_SUJET,
+    });
+  });
+  it("blog_from_rss inchangé", () => {
+    const r = sujetDeRegeneration({
+      contentType: "blog_from_rss",
+      inputPayload: {},
+      outputJsonRaw: null,
+      titreFr: null,
+    });
+    expect(r).toEqual({ ok: true, primaryKeyword: null });
+  });
+});
+
+describe("F132 — audience et mot-clé du brouillon", () => {
+  it("buildRegenerationJobData recopie targetAudienceSize et targetAudienceOrganisation", () => {
+    const { data } = buildRegenerationJobData({
+      articleId: "a",
+      preservedSlug: null,
+      sourceJob: {
+        ...baseSource,
+        targetAudienceSize: "PME",
+        targetAudienceOrganisation: "association",
+      } as RegenSourceJob,
+      createdBy: "u",
+      slotMs: 1,
+    });
+    expect(data["targetAudienceSize"]).toBe("PME");
+    expect(data["targetAudienceOrganisation"]).toBe("association");
+  });
+
+  it("buildRegenerationJobData n'écrit pas d'audience absente", () => {
+    const { data } = buildRegenerationJobData({
+      articleId: "a",
+      preservedSlug: null,
+      sourceJob: baseSource,
+      createdBy: "u",
+      slotMs: 1,
+    });
+    expect("targetAudienceSize" in data).toBe(false);
+    expect("targetAudienceOrganisation" in data).toBe(false);
+  });
+
+  it("sujetDeRegeneration lit le resolvedKeyword du brouillon avant le titre", () => {
+    // `comparison` : hors des types dont `motCleDuJob` lit la sortie ; sans la lecture du brouillon,
+    // le sujet retombait sur le titre.
+    const r = sujetDeRegeneration({
+      contentType: "comparison",
+      inputPayload: { slotIndex: 3 },
+      outputJsonRaw: { contexteGeneration: { resolvedKeyword: "audit ia pme" } },
+      titreFr: "Un titre très différent",
+    });
+    expect(r).toEqual({ ok: true, primaryKeyword: "audit ia pme" });
   });
 });

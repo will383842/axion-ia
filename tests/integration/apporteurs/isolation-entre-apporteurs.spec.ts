@@ -122,6 +122,7 @@ vi.mock("@/lib/client-ip", () => ({
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash-fixe" }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
 vi.mock("next/navigation", () => ({
+  RedirectType: { push: "push", replace: "replace" },
   // Comme Next : l'erreur porte un `digest` (les actions la relancent telle quelle).
   redirect: (url: string) => {
     throw Object.assign(new Error(`NEXT_REDIRECT:${url}`), { digest: `NEXT_REDIRECT;${url}` });
@@ -231,6 +232,7 @@ const CLES_EQUIPE_ALLUMEES = [
   "equipe.fenetre_rappel",
   "equipe.acces_demandes_contact",
   "equipe.accord_provisoire_signature",
+  "equipe.avenant_appel",
 ] as const;
 
 /** Instant figé des cas d'expiration : 70 jours après le dernier envoi (1er octobre 2026). */
@@ -322,6 +324,8 @@ function siretValide(siren: string, nic: string): string {
 }
 const SIREN_ESSAI = "123456782";
 const SIRET_ESSAI = siretValide(SIREN_ESSAI, "0001");
+// SIREN fictif valide et DIFFÉRENT de celui des entreprises présentées : un apporteur ne présente pas sa propre entreprise.
+const SIREN_APPORTEUR = "987654324";
 
 /**
  * Les champs d'une déclaration d'entreprise VALIDE, contrôlés par la règle réelle du produit
@@ -391,7 +395,7 @@ async function semer(court: string, o: OptionsSemis = {}): Promise<Apporteur> {
       ...(complet
         ? {
             telephone: encryptPii("0102030405")!,
-            siren: SIREN_ESSAI,
+            siren: SIREN_APPORTEUR,
             denomination: `${PREFIXE_SOCIETE}${court}-${randomUUID()}`,
             adresse: "1 rue de l'Essai, 75001 Paris",
             statutJuridique: "micro_entrepreneur",
@@ -545,7 +549,7 @@ async function semer(court: string, o: OptionsSemis = {}): Promise<Apporteur> {
     const avenantPage = await prisma.teamPageAvenant.create({
       data: {
         apporteurId: a.id,
-        version: "1",
+        version: "demandes-page-v1",
         texte: texteAvenantPage,
         texteSha256: sha256(texteAvenantPage),
         statut: "propose",
@@ -1244,6 +1248,12 @@ const PAGES: PageDef[] = [
     neutre: "404",
   },
   {
+    nom: "avenant-appel",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/avenant-appel/page") as never,
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
     nom: "avenant-page",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/avenant-page/page") as never,
     temoin: "rend",
@@ -1548,6 +1558,36 @@ describe("isolation A/B : clic de garde, interrupteur « garde_demandes » ALLUM
       // Le cache de 30 s garderait « allumé » pour le test suivant.
       viderCacheInterrupteursEquipe();
     }
+  });
+});
+
+describe("isolation A/B : lien valide de A + demandeId de B (rappel et essai)", () => {
+  const demandesDe = (apporteurId: string) =>
+    prisma.teamMemberDemande.findFirstOrThrow({ where: { apporteurId } });
+
+  it("« J'ai parlé » et « J'ai essayé » : refus neutre, rien ne bouge chez B ; témoin sur la demande de A", async () => {
+    const dA = await demandesDe(A.id);
+    const dB = await demandesDe(B.id);
+    const { indiquerEssaiPersonneAction, indiquerRappelPersonneAction } = await import(
+      `${D}/demandes/actions`
+    );
+    const avantB = await instantane(B.id);
+    const avantLigneB = await demandesDe(B.id);
+
+    for (const action of [indiquerRappelPersonneAction, indiquerEssaiPersonneAction]) {
+      const r = await action(formulaire({ id: A.id, jeton: A.jeton, demandeId: dB.id }));
+      expect(r.ok).toBe(false);
+      expect(await instantane(B.id)).toEqual(avantB);
+      expect(await demandesDe(B.id)).toEqual(avantLigneB);
+    }
+
+    // Témoin : avec SA demande, l'essai écrit (sinon la preuve ci-dessus serait creuse).
+    const avantA = await instantane(A.id);
+    const t = await indiquerEssaiPersonneAction(
+      formulaire({ id: A.id, jeton: A.jeton, demandeId: dA.id }),
+    );
+    expect(t).toEqual({ ok: true });
+    expect(await instantane(A.id)).not.toEqual(avantA);
   });
 });
 
@@ -1884,6 +1924,36 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
     ecrit: true,
   },
+  // ── avenant-appel/actions.ts (table `team_page_avenants`, version option-appel-v1) ─────
+  {
+    nom: "accepterAvenantAppelAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { accepterAvenantAppelAction } = await import(`${D}/avenant-appel/actions`);
+      return accepterAvenantAppelAction(
+        formulaire({ id: c.id, jeton: c.jeton, empreinteLue: "0".repeat(64) }),
+      );
+    },
+    // Le lien passe ; aucune proposition de l'avenant d'appel n'existe : refus PRÉCIS, rien n'est écrit.
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/avenant-appel?refus=rien_a_accepter",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "refuserAvenantAppelAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { refuserAvenantAppelAction } = await import(`${D}/avenant-appel/actions`);
+      return refuserAvenantAppelAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/avenant-appel?refus=rien_a_accepter",
+      ),
+    ecrit: false,
+  },
   // ── avenant-page/actions.ts (table `team_page_avenants`) ───────────────────
   {
     nom: "accepterAvenantPageAction",
@@ -1946,6 +2016,31 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe("undefined"),
     ecrit: true,
   },
+  // « J'ai essayé, pas de réponse » : n'écrit qu'un événement de journal (table enfant de la fiche, couverte par l'instantané).
+  {
+    nom: "indiquerEssaiPersonneAction",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { indiquerEssaiPersonneAction } = await import(`${D}/demandes/actions`);
+      return indiquerEssaiPersonneAction(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
+      );
+    },
+    attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
+    ecrit: true,
+  },
+  {
+    nom: "formulaireEssaiPersonne",
+    famille: "signe-propre",
+    appel: async (c, donnees) => {
+      const { formulaireEssaiPersonne } = await import(`${D}/demandes/actions`);
+      return formulaireEssaiPersonne(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
+      );
+    },
+    attendu: (i) => expect(i).toBe("undefined"),
+    ecrit: true,
+  },
   // Régime garde (lot L3) : interrupteur éteint dans ce test, donc refus neutre et aucune écriture.
   {
     nom: "indiquerClicGardeAction",
@@ -1983,7 +2078,12 @@ const ACTIONS: Action[] = [
         formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, choix: "acceptee" }),
       );
     },
-    attendu: (i) => expect(i).toBe("undefined"),
+    // Le lien passe ; la demande du sujet neuf n'est pas une offre posée : le moteur refuse (code « refus »), la
+    // carte l'affiche, rien n'est écrit. Le refus NEUTRE (lien ou demande étrangers) reste silencieux : voir 1499.
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=refus&demande=${sujet.demandeId}#demande-${sujet.demandeId}`,
+      ),
     ecrit: false,
   },
   {
@@ -1996,6 +2096,85 @@ const ACTIONS: Action[] = [
       return formulaireRappelGarde(formulaire({ id: c.id, jeton: c.jeton, rappel: "1" }));
     },
     attendu: (i) => expect(i).toBe("undefined"),
+    ecrit: false,
+  },
+  {
+    // Vrai moteur : cette demande n'est pas du régime « appel_v4 », il la refuse (non_prenable), rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "prendreAppel",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { prendreAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return prendreAppel(formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }));
+    },
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
+      ),
+    ecrit: false,
+  },
+  {
+    // Vrai moteur : cette demande n'est pas du régime « appel_v4 », il la refuse (non_prenable), rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "noterEssaiAppel",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { noterEssaiAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return noterEssaiAppel(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          demandeId: donnees.demandeId!,
+          cleEnvoi: "22222222-2222-4222-8222-222222222222",
+          prolongationsVues: "0",
+          comment: "telephone",
+          quand: "maintenant",
+        }),
+      );
+    },
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
+      ),
+    ecrit: false,
+  },
+  {
+    // Vrai moteur : cette demande n'est pas du régime « appel_v4 », il la refuse (non_prenable), rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "noterContactAppel",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { noterContactAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return noterContactAppel(
+        formulaire({
+          id: c.id,
+          jeton: c.jeton,
+          demandeId: donnees.demandeId!,
+          cleEnvoi: "22222222-2222-4222-8222-222222222222",
+          comment: "telephone",
+          quand: "maintenant",
+          souhait: "rdv",
+          certifie: "oui",
+        }),
+      );
+    },
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
+      ),
+    ecrit: false,
+  },
+  {
+    // Le geste est réel : une demande sans essai est « non_prenable », rien n'est écrit ; le témoin franchit le contrôle du lien et de la demande.
+    nom: "demanderMessageAppel",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { demanderMessageAppel } = await import(`${D}/demandes/appel/appel-actions`);
+      return demanderMessageAppel(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
+      );
+    },
+    attendu: (i, sujet) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/demandes?refus=non_prenable&demande=${sujet.demandeId}`,
+      ),
     ecrit: false,
   },
   // ── ma-page/actions.ts ─────────────────────────────────────────────────────

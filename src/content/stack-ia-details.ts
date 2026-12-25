@@ -476,7 +476,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
       summary:
         "n8n est l'orchestrateur d'automatisations IA auto-hébergeable de référence en 2026. Axion-IA.com peut le mettre en place pour câbler vos IA à votre stack métier (CRM, mail, ERP, Slack, base interne), sans passer par Make ou Zapier.",
       pros: [
-        "Auto-hébergeable, souveraineté de la donnée garantie",
+        "Auto-hébergeable, souveraineté de la donnée maîtrisée",
         "Bibliothèque de connecteurs riche (300+ apps)",
         "Workflows visuels lisibles par un PM non-dev",
       ],

@@ -100,7 +100,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
         id: "ia-custom-propriete",
         question: "Sommes-nous propriétaires du code et des modèles produits ?",
         answer:
-          "Oui. Le code custom, les pipelines et les modèles fine-tunés vous sont livrés, sans abonnement imposé ni dépendance à une plateforme propriétaire. Vous pouvez exploiter et faire évoluer la solution en interne, ou nous confier le run.",
+          "Oui. Le code custom, les pipelines et les modèles fine-tunés vous sont livrés, sans dépendance à une plateforme propriétaire. Vous pouvez exploiter et faire évoluer la solution en interne, ou nous confier le run.",
       },
       {
         id: "ia-custom-mlops",
@@ -149,7 +149,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
       },
       {
         title: "Équipes déchargées",
-        description: "Vos agents traitent enfin les vrais cas complexes.",
+        description: "Vos agents traitent enfin les cas complexes.",
       },
       {
         title: "Mise à jour facile",
@@ -347,7 +347,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
         id: "livraison",
         question: "À qui appartient la logique d'orchestration à la fin ?",
         answer:
-          "À vous. Le workflow — enchaînements, règles conditionnelles, seuils et connecteurs — est livré sous forme de code que vous possédez, avec sa documentation, sans abonnement imposé pour le faire tourner. Une fenêtre de support accompagne la prise en main, puis vous restez libre de faire évoluer les flux en interne.",
+          "À vous. Le workflow — enchaînements, règles conditionnelles, seuils et connecteurs — est livré sous forme de code que vous possédez, avec sa documentation, sans redevance imposée pour le faire tourner. Une fenêtre de support accompagne la prise en main, puis vous restez libre de faire évoluer les flux en interne.",
       },
     ],
     maturityIntro:
@@ -840,7 +840,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
           description: "Périmètre borné. Une action sensible passe par vous.",
         },
         {
-          title: "Vos vrais cas",
+          title: "Vos propres cas",
           description: "Prospection, support, veille, opérations répétitives du quotidien.",
         },
       ],
@@ -1028,7 +1028,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
         id: "no-code-tools",
         question: "Quels outils no-code prenez-vous en charge ?",
         answer:
-          "Principalement n8n, Make, Zapier, Bubble et Airtable, qui couvrent l'essentiel des stacks que nous rencontrons en TPE, PME et ETI. Si vous utilisez un autre outil doté d'une API ouverte, nous évaluons la faisabilité au cas par cas.",
+          "Principalement n8n, Make, Zapier, Bubble et Airtable, qui couvrent l'essentiel des stacks que nous rencontrons en TPE et PME. Si vous utilisez un autre outil doté d'une API ouverte, nous évaluons la faisabilité au cas par cas.",
       },
       {
         id: "no-code-limits",

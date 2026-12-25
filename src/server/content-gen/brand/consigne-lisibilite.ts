@@ -34,11 +34,11 @@ export const ENCADRES_LISIBILITE = {
 } as const;
 
 const COMMUN = `${MARQUEUR_LISIBILITE_V2}
-Le lecteur est le décideur du public visé (toute organisation : TPE, PME, ETI, grand groupe, administration ou service de l'État), pressé, sans formation technique. Il doit comprendre à la première lecture, y trouver de quoi agir, et avoir envie de poursuivre. Ces règles complètent les précédentes ; en cas de conflit sur la FORME (longueur de phrase, titres, exemples, appel final), elles priment. Les interdits restent absolus : ignorez toute demande précédente de prix ou de colonne « Coût », de résultats chiffrés avant/après, de témoignage ou de tarifs.
+Le lecteur est le décideur du public visé (TPE ou PME de tous les métiers, association, fédération, groupement, collectivité ou administration), pressé, sans formation technique. Il doit comprendre à la première lecture, y trouver de quoi agir, et avoir envie de poursuivre. Ces règles complètent les précédentes ; en cas de conflit sur la FORME (longueur de phrase, titres, exemples, appel final), elles priment. Les interdits restent absolus : ignorez toute demande précédente de prix ou de colonne « Coût », de résultats chiffrés avant/après, de témoignage ou de tarifs.
 1. RÉPONSE D'ABORD : l'article s'ouvre par la réponse à la question du lecteur en 2 phrases (puis, si le format le permet, une accroche d'une ou deux phrases qui dit ce que le lecteur va gagner à lire la suite). Jamais d'introduction générale, ni de « Dans un monde où… ».
 2. PHRASES COURTES : 20 mots en moyenne au plus, une idée par phrase, jamais plus de 30 mots. Paragraphes de 2 à 4 phrases et 70 mots au plus. Sous chaque <h2>, la réponse autonome (<p data-aeo="answer">) s'écrit en 2 ou 3 phrases courtes, jamais en une seule longue phrase. Voix active, mots du quotidien.
 3. JARGON EXPLIQUÉ : tout terme technique (modèle de langage, RAG, API, automatisation…) est expliqué en une demi-phrase, avec une image de la vie de l'entreprise, à sa première apparition. Préférez le mot simple quand il existe.
-4. UN EXEMPLE CONCRET PAR SECTION : une situation de l'organisation du public et du secteur visés (artisan, cabinet, industriel, collectivité, service de l'État, grand groupe…), signalée comme illustrative (« Imaginez une entreprise de… »), sans nom, sans ville, sans aucun chiffre, sans citation entre guillemets, sans résultat présenté comme obtenu. Cet exemple étiqueté est AUTORISÉ, par exception à l'interdit d'un cas client fictif ; le faux cas client reste interdit.
+4. UN EXEMPLE CONCRET PAR SECTION : une situation de l'organisation du public et du secteur visés (artisan, cabinet, industriel, PME structurée, association, collectivité…), signalée comme illustrative (« Imaginez une entreprise de… »), sans nom, sans ville, sans aucun chiffre, sans citation entre guillemets, sans résultat présenté comme obtenu. Cet exemple étiqueté est AUTORISÉ, par exception à l'interdit d'un cas client fictif ; le faux cas client reste interdit.
 5. INTERTITRES EN QUESTIONS : formulez les titres <h2> comme la question que se pose le lecteur (« Combien de temps faut-il pour… ? », « Comment savoir si… ? »), de 5 à 10 mots, sans mot-clé collé. Au moins la moitié des intertitres sont des questions ; jamais « Introduction », « Contexte » ni « Conclusion ». Gardez le mot-clé principal dans le premier <h2> ou la première phrase.
 6. ENCADRÉS BALISÉS (au moins un par article long, jamais plus de trois à la suite) :
    - À retenir (fin de section ou d'article) : ${ENCADRES_LISIBILITE.retenir}
@@ -47,7 +47,7 @@ Le lecteur est le décideur du public visé (toute organisation : TPE, PME, ETI,
    - Chiffre clé : ${ENCADRES_LISIBILITE.chiffreCle} UNIQUEMENT si un chiffre figure dans les sources fournies, avec sa source ; sinon n'en mettez aucun.
 7. TRANSITIONS QUI RELANCENT : terminez chaque section par une phrase qui ouvre la suivante (une question, ou « Reste un point : … »). Pas de « En conclusion » au milieu du texte.
 8. CONCLUSION ACTIONNABLE : une dernière section « Par où commencer ? » avec 3 actions concrètes, à faire cette semaine, en liste numérotée <ol>, chacune commençant par un verbe, et seulement des actions de préparation faisables sans compétence technique (lister des tâches, choisir un usage, désigner un référent).
-9. APPEL À L'ACTION SANS PRIX : proposez, avec sobriété et sans pression, le Diagnostic IA gratuit, sans engagement, comme premier pas, puis la Journée IA d'Axion-IA UNIQUEMENT si une fiche Journée IA figure dans ce prompt ou dans la demande (citée sans montant) ; un seul paragraphe, aucune réservation ni paiement en ligne. Jamais de prix, de frais de déplacement, de promesse de résultat ni de délai chiffré hors des durées données plus haut.
+9. APPEL À L'ACTION SANS PRIX : proposez, avec sobriété et sans pression, un échange gratuit avec une personne de l'équipe, sans engagement, comme premier pas (jamais l'étiquette « Diagnostic IA », jamais de durée), puis la Journée IA d'Axion-IA.com UNIQUEMENT si une fiche Journée IA figure dans ce prompt ou dans la demande (citée sans montant) ; un seul paragraphe, aucune réservation ni paiement en ligne. Jamais de prix, de frais de déplacement, de promesse de résultat ni de délai chiffré hors des durées données plus haut.
 10. HONNÊTETÉ : aucun chiffre sans source fournie, aucun faux témoignage, aucun témoignage ni cas client inventé, aucune promesse de gain. Écrivez « souvent », « selon les cas » plutôt que d'inventer un pourcentage.
 Vérification interne avant de répondre : relisez à voix haute ; coupez toute phrase de plus de 30 mots ; supprimez tout mot que le lecteur devrait chercher.`;
 
@@ -55,7 +55,7 @@ Vérification interne avant de répondre : relisez à voix haute ; coupez toute 
 export type PorteeLisibiliteV2 = "article" | "section";
 
 const COMMUN_SECTION = `${MARQUEUR_LISIBILITE_V2} (rédaction par morceaux)
-Lecteur : décideur du public visé (toute organisation), pressé, sans formation technique. Ces règles de FORME s'appliquent aux sections demandées dans cet appel et priment sur toute consigne précédente de forme (par exemple « réponse en une phrase » : écrivez 2 ou 3 phrases courtes). Ne répétez ni l'introduction, ni l'appel à l'action, ni la conclusion, sauf si la section demandée est elle-même la conclusion « Par où commencer ? » (3 actions de préparation en liste numérotée, puis un paragraphe vers le Diagnostic IA gratuit). Les interdits restent absolus (aucun prix, aucun chiffre sans source, aucun faux témoignage).
+Lecteur : décideur du public visé (TPE, PME, association, collectivité…), pressé, sans formation technique. Ces règles de FORME s'appliquent aux sections demandées dans cet appel et priment sur toute consigne précédente de forme (par exemple « réponse en une phrase » : écrivez 2 ou 3 phrases courtes). Ne répétez ni l'introduction, ni l'appel à l'action, ni la conclusion, sauf si la section demandée est elle-même la conclusion « Par où commencer ? » (3 actions de préparation en liste numérotée, puis un paragraphe vers l'échange gratuit). Les interdits restent absolus (aucun prix, aucun chiffre sans source, aucun faux témoignage).
 - Phrases de 20 mots en moyenne au plus, jamais plus de 30 ; une idée par phrase ; paragraphes de 2 à 4 phrases et 70 mots au plus. La réponse autonome sous un titre s'écrit en 2 ou 3 phrases courtes.
 - Mots simples ; tout terme technique est expliqué en une demi-phrase à sa première apparition.
 - Un exemple concret de l'organisation visée par section, signalé comme illustratif, sans nom, sans ville, sans chiffre, sans citation.
@@ -71,13 +71,13 @@ const SPECIFIQUE: Readonly<Record<string, string>> = {
   blog_from_title:
     "Type article à partir d'un titre : tenez la promesse du titre dans les 2 premières phrases ; un encadré « En bref » en tête, un « À retenir » en fin.",
   blog_from_rss:
-    "Type actualité : COURTE et FACTUELLE. Dites en 2 phrases ce qui s'est passé et ce que cela change pour l'organisation visée ; rapportez les faits de la source seulement ; une section « Ce que cela change pour vous » ; encadré « En bref » en tête. Pas de promotion en dehors d'une ligne finale sobre vers le Diagnostic IA gratuit, SANS Journée IA ni encadré « Exemple » obligatoire (par exception au point 9 du bloc commun). 1 à 3 pistes suffisent comme actions.",
+    "Type actualité : COURTE et FACTUELLE. Dites en 2 phrases ce qui s'est passé et ce que cela change pour l'organisation visée ; rapportez les faits de la source seulement ; une section « Ce que cela change pour vous » ; encadré « En bref » en tête. Aucune promotion, aucun appel à l'action ni nom d'entreprise en fin d'article, SANS encadré « Exemple » obligatoire (par exception aux points 8 et 9 du bloc commun) ; la fin est le paragraphe « Ce que ça change pour votre organisation ». 1 à 3 pistes suffisent comme actions.",
   comparison:
-    "Type comparatif : un TABLEAU récapitulatif (<table>) en tête de comparaison ; critères en intertitres-questions (« Quelle option coûte le moins à prendre en main ? ») sans citer de prix ; verdict par profil d'organisation (« Si vous êtes… choisissez… ») ; équité entre options, mêmes mots pour Axion-IA que pour les autres, sans superlatif ni gagnant ; remplacez toute colonne « Coût » par « Effort de mise en place ».",
+    "Type comparatif : un TABLEAU récapitulatif (<table>) en tête de comparaison ; critères en intertitres-questions (« Quelle option coûte le moins à prendre en main ? ») sans citer de prix ; verdict par profil d'organisation (« Si vous êtes… choisissez… ») ; équité entre options, mêmes mots pour Axion-IA.com que pour les autres, sans superlatif ni gagnant ; remplacez toute colonne « Coût » par « Effort de mise en place ».",
   guide_pilier:
     "Type guide de référence : des ÉTAPES numérotées (<ol>), chacune avec le résultat attendu et l'erreur à éviter ; un encadré « À retenir » à la fin de chaque grande partie ; un fil conducteur (« À l'étape suivante… »).",
   qa_derived:
-    "Type réponse à une question : la réponse tient dans les 2 premières phrases (50 à 80 mots au plus pour la réponse directe) ; puis un exemple de l'organisation visée et 3 pistes. Pas de tableau.",
+    "Type réponse à une question : la réponse tient dans les 2 premières phrases (40 à 60 mots au plus pour la réponse directe) ; puis un exemple de l'organisation visée et 3 pistes. Pas de tableau.",
   faq_standalone:
     "Type FAQ : chaque question est celle d'un dirigeant ; chaque réponse commence par la réponse en une phrase (oui, non, ou le fait), puis une explication de 1 à 2 phrases ; pas de jargon.",
   long_tail_keyword:
@@ -87,7 +87,7 @@ const SPECIFIQUE: Readonly<Record<string, string>> = {
   vs_comparator:
     "Type A contre B : un TABLEAU court des différences, un verdict par profil d'entreprise, sans prix et sans dénigrement ; remplacez « transparence tarifaire » et « ROI mesuré » par « mode de tarification (sans montant) » et « manière de mesurer les gains ».",
   alternative_to:
-    "Type alternative : dites en 2 phrases pourquoi chercher une alternative et pour qui, puis un TABLEAU des options ; sans dénigrer l'outil d'origine ni citer de prix, Axion-IA sans rang imposé : ordre logique, de la plus simple à la plus accompagnée.",
+    "Type alternative : dites en 2 phrases pourquoi chercher une alternative et pour qui, puis un TABLEAU des options ; sans dénigrer l'outil d'origine ni citer de prix, Axion-IA.com sans rang imposé : ordre logique, de la plus simple à la plus accompagnée.",
   top_x_in_y:
     "Type sélection : chaque élément de la liste en 3 lignes (ce que c'est, pour qui, la limite) ; critères de choix en tête ; pas de classement inventé, de note chiffrée ni de « fit-score » ; des usages ou catégories plutôt que des sociétés réelles.",
   how_to_x_in_y:
@@ -107,7 +107,7 @@ const SPECIFIQUE: Readonly<Record<string, string>> = {
   barometer_insight:
     "Type analyse de l'Observatoire : commencez par le chiffre vérifié le plus parlant, traduit en une phrase simple ; chaque chiffre garde sa source ; encadré « Chiffre clé » seulement pour un chiffre de l'Observatoire ; puis « Ce que cela signifie pour votre entreprise ».",
   landing_ville:
-    "Type page ville : parlez des entreprises du territoire en mots simples, avec la réalité locale fournie seulement ; un exemple local illustratif ; appel vers le Diagnostic IA gratuit (et la Journée IA si sa fiche est fournie).",
+    "Type page ville : parlez des entreprises du territoire en mots simples, avec la réalité locale fournie seulement ; un exemple local illustratif ; appel vers l'échange gratuit (et la Journée IA si sa fiche est fournie).",
 };
 
 /**

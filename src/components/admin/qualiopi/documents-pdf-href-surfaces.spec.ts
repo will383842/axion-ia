@@ -80,6 +80,14 @@ const HREF_PDFURL_LEGITIMES: ReadonlyArray<{ file: string; why: string }> = [
     why: "PressRelease — même modèle que PressReleases.tsx",
   },
   {
+    file: "app/[locale]/presse/_v2027/Corps.tsx",
+    why: "PressRelease — salle de presse 2027, lien vers la route publique /api/presse/communique/<id> (jamais une URL pré-signée)",
+  },
+  {
+    file: "app/[locale]/presse/_v2027/CorpsCommunique.tsx",
+    why: "PressRelease — corps 2027 de la page presse/[slug], même PDF public",
+  },
+  {
     file: "app/[locale]/(admin)/[adminPrefix]/qualiopi/formations/[id]/supports/page.tsx",
     why: "FormationSupport — support pédagogique, modèle distinct",
   },

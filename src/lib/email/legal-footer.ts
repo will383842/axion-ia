@@ -118,7 +118,7 @@ export const EMAIL_LEGAL = {
  */
 export const EMAIL_SIGNATURE = {
   fullName: "Williams Jullin",
-  roleFr: "Fondateur & CEO · Axion-IA",
-  roleEn: "Founder & CEO · Axion-IA",
+  roleFr: "Fondateur & CEO · Axion-IA.com",
+  roleEn: "Founder & CEO · Axion-IA.com",
   linkedin: "https://www.linkedin.com/in/williamsjullin/",
 } as const;

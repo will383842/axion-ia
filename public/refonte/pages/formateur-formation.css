@@ -1,0 +1,442 @@
+/*
+ * Espace formateur v2027, fiche d'une formation de groupe. Idée visuelle : LA FEUILLE DE ROUTE (bandeau mocha à
+ * repères, raccourcis au pouce, tuiles pratiques, présence en barre). Fichier STATIQUE ; règles sous `.p27 .fn`.
+ * Aucun hex, aucun rgb : jetons de globals.css.
+ */
+.p27 .fn-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px 16px;
+  margin-top: 4px;
+  padding: 20px 18px 18px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 100% 0%, var(--color-mocha-soft), transparent 60%), var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .fn .fn-feuillet {
+  rotate: -4deg;
+  align-self: start;
+  box-shadow: 0 0 0 4px var(--color-mocha-soft);
+}
+.p27 .fn-hero-t {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.p27 .fn-etat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.p27 .fn-hero .fv-pastille--attente,
+.p27 .fn-hero .fv-pastille--arret {
+  background: var(--color-mocha-fg);
+  color: var(--color-mocha);
+  box-shadow: none;
+}
+.p27 .fn-hero .fv-pastille--cours,
+.p27 .fn-hero .fv-pastille--fait {
+  background: var(--color-terracotta-on-mocha);
+  color: var(--color-mocha);
+}
+.p27 .fn-num {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .fn .fn-h1 {
+  /* Les intitulés de formation sont longs : plafond bas, pour tenir en trois lignes à l'ordinateur. */
+  font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.625rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--color-mocha-fg);
+}
+.p27 .fn-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .fn-role strong {
+  color: var(--color-terracotta-on-mocha);
+  font-weight: 800;
+}
+.p27 .fn-role .fv-pic {
+  width: 20px;
+  height: 20px;
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .fn .fn-reperes {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 2px dotted var(--color-border-on-mocha);
+}
+.p27 .fn-reperes li {
+  display: flex;
+  gap: 10px;
+  font-weight: 700;
+}
+.p27 .fn-reperes .fv-pic {
+  width: 22px;
+  height: 22px;
+  color: var(--color-terracotta-on-mocha);
+}
+/* Raccourcis : défilent à l'horizontale au téléphone, collés sous l'en-tête de l'espace. */
+.p27 .fn-raccourcis {
+  display: flex;
+  gap: 8px;
+  margin: 14px -16px 0;
+  padding: 6px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.p27 .fn .fn-raccourcis a {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.p27 .fn .fn-raccourcis a:hover {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .fn .fn-raccourcis a[href="#reponse"] {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .fn-actions {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+}
+.p27 .fn-actions:empty {
+  display: none;
+}
+.p27 .fn-reponse {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--color-sand);
+}
+.p27 .fn .fn-t {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.p27 .fn-compte {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1.125rem;
+  letter-spacing: 0;
+  rotate: -4deg;
+}
+/* Tuiles pratiques */
+.p27 .fn .fn-tuiles {
+  /* Chaque rangée se remplit : aucune case vide, quel que soit le nombre de tuiles renseignées. */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.p27 .fn-tuile {
+  flex: 1 1 calc(50% - 10px);
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-sand-deep);
+}
+.p27 .fn-tuile--large {
+  flex-basis: 100%;
+}
+.p27 .fn .fn-tuile dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-fg-muted);
+}
+.p27 .fn-tuile dt .fv-pic {
+  width: 20px;
+  height: 20px;
+  color: var(--color-terracotta);
+}
+.p27 .fn .fn-tuile dd {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+.p27 .fn-pre {
+  white-space: pre-line;
+  font-weight: 600;
+}
+.p27 .fn .fn-cloture {
+  margin-top: 12px;
+  color: var(--color-fg-soft);
+}
+/* Kit imprimé : aplat pêche, le livre en grand. */
+.p27 .fn-kit {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--color-terracotta-soft);
+}
+.p27 .fn-kit-pic {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  rotate: -6deg;
+}
+.p27 .fn-kit-pic .fv-pic {
+  width: 38px;
+  height: 38px;
+}
+.p27 .fn-kit-c {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.p27 .fn-kit-meta {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-fg-soft);
+}
+.p27 .fn .fn-kit-btn {
+  width: 100%;
+}
+/* Participants */
+.p27 .fn .fn-participants {
+  display: grid;
+  align-items: start;
+  gap: 10px;
+}
+.p27 .fn-participant {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-sand-deep);
+}
+.p27 .fn-avatar {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-sand);
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+}
+.p27 .fn-nom {
+  font-weight: 800;
+  font-size: 1.0625rem;
+}
+.p27 .fn-poste,
+.p27 .fn-adaptation {
+  font-size: 0.9375rem;
+  color: var(--color-fg-soft);
+}
+.p27 .fn-adaptation {
+  font-weight: 700;
+}
+.p27 .fn-statut {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--color-fg-soft);
+  text-align: right;
+}
+.p27 .fn-presence {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9375rem;
+}
+.p27 .fn-presence-l {
+  font-weight: 700;
+  color: var(--color-fg-soft);
+}
+.p27 .fn-presence-v {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.p27 .fn-barre {
+  display: block;
+  height: 10px;
+  border-radius: 10px;
+  background: var(--color-sand);
+  overflow: hidden;
+}
+.p27 .fn-barre > span {
+  display: block;
+  height: 100%;
+  border-radius: 10px;
+  background: var(--color-terracotta);
+}
+/* Émargement et relevé : composants de l'espace posés sur une feuille sable. */
+.p27 .fn-emargement > .fv-note {
+  margin-bottom: 14px;
+}
+.p27 .fn-feuille {
+  padding: 14px;
+  border-radius: var(--radius-card);
+  background: var(--color-sand);
+}
+/* Composants inchangés, habillés ici : une seule couleur d'action, cibles de 44 px, aucun texte sous 14 px. */
+.p27 .fn .efb-carte > * + :is(p, ul) {
+  margin-top: 8px;
+}
+.p27 .fn-feuille button {
+  min-height: 44px;
+}
+.p27 .fn-feuille button:is(.bg-neutral-900, .bg-mocha) {
+  padding-inline: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-weight: 800;
+}
+.p27 .fn-feuille button:is(.bg-neutral-900, .bg-mocha):hover:not(:disabled) {
+  background: var(--color-terracotta-deep);
+}
+.p27 .fn-feuille button:is(.bg-neutral-900, .bg-mocha):disabled {
+  background: var(--color-sand-deep);
+  color: var(--color-mocha-soft);
+  opacity: 1;
+}
+.p27 .fn-feuille label:has(> :is(input[type="checkbox"], input[type="radio"])) {
+  align-items: center;
+  min-height: 44px;
+}
+.p27 .fn-feuille :is(input[type="checkbox"], input[type="radio"]) {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--color-terracotta);
+}
+.p27 .fn-feuille :is(.text-xs, .font-mono) {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.p27 .fn-feuille .efb-att {
+  color: var(--color-fg-soft);
+}
+@media (max-width: 767px) {
+  .p27 .fn-feuille :is(.text-xs, .text-sm, .font-mono) {
+    font-size: 1rem;
+  }
+}
+@media (min-width: 600px) {
+  .p27 .fn .fn-kit-btn {
+    width: auto;
+  }
+  .p27 .fn .fn-participants {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .p27 .fn-hero {
+    grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: center;
+    gap: 32px;
+    padding: 36px 40px;
+    border-radius: 40px;
+  }
+  .p27 .fn .fn-feuillet {
+    width: 128px;
+    align-self: center;
+  }
+  .p27 .fn .fn-feuillet .fv-feuillet-a {
+    font-size: 0.875rem;
+  }
+  .p27 .fn .fn-feuillet .fv-feuillet-j {
+    font-size: 4rem;
+  }
+  .p27 .fn .fn-feuillet .fv-feuillet-m {
+    font-size: 1rem;
+    padding: 6px 0;
+  }
+  .p27 .fn .fn-reperes {
+    grid-column: auto;
+    gap: 14px;
+    padding: 0 0 0 32px;
+    border-top: 0;
+    border-left: 2px dotted var(--color-border-on-mocha);
+  }
+  .p27 .fn-raccourcis {
+    margin: 18px 0 0;
+    padding: 6px 0;
+    flex-wrap: wrap;
+  }
+  .p27 .fn .fn-tuiles {
+    gap: 14px;
+  }
+  .p27 .fn-tuile {
+    flex-basis: calc(25% - 14px);
+    padding: 18px;
+  }
+  .p27 .fn-tuile--large {
+    flex-basis: calc(50% - 14px);
+  }
+  .p27 .fn-kit {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+    padding: 32px;
+  }
+  .p27 .fn-kit-pic {
+    width: 112px;
+    height: 112px;
+    border-radius: 32px;
+  }
+  .p27 .fn-kit-pic .fv-pic {
+    width: 58px;
+    height: 58px;
+  }
+  .p27 .fn-feuille {
+    padding: 24px;
+  }
+}
+@media (min-width: 1300px) {
+  .p27 .fn .fn-participants {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

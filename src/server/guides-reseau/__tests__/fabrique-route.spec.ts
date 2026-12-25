@@ -233,12 +233,12 @@ describe("dépôt nominal", () => {
   });
   it("texte refusé = 422 texte_refuse avec la règle et sans extrait", async () => {
     const c = contenu({
-      sections: [{ titre: "Partie", paragraphes: ["Rejoignez Grenoble"], puces: [] }],
+      sections: [{ titre: "Partie", paragraphes: ["Rejoignez Qualiopi"], puces: [] }],
     });
     const r = await envoyer(corps(c));
     expect(r.status).toBe(422);
     const j = await json(r);
-    expect(j).toMatchObject({ erreur: "texte_refuse", regle: "grenoble" });
+    expect(j).toMatchObject({ erreur: "texte_refuse", regle: "qualiopi" });
     expect(JSON.stringify(j)).not.toMatch(/Rejoignez/);
   });
   it("guide-ia et adr-… refusés (code_invalide)", async () => {

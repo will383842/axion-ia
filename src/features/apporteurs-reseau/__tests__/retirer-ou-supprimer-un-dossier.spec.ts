@@ -61,6 +61,7 @@ vi.mock("@/lib/prisma", () => {
       updateMany: p.apporteurUpdateMany,
     },
     // Changements d'adresse e-mail (plan 2026-12-12) : neutralisés dans la même transaction, jamais supprimés.
+    siteSetting: { updateMany: async () => ({ count: 0 }), findUnique: async () => null },
     apporteurChangementEmail: { updateMany: p.changementEmailUpdateMany },
     pieceApporteur: { deleteMany: p.pieceDeleteMany, updateMany: p.pieceUpdateMany },
     pieceApporteurContenu: { deleteMany: p.contenuDeleteMany, updateMany: p.contenuUpdateMany },

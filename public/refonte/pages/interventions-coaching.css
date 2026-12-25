@@ -1,0 +1,221 @@
+/*
+ * Coachings v2027, vague 2 : ce qui reste IDENTIQUE sur les quatre pages (bouton discret, « En bref », comparaison,
+ * questions). Feuille STATIQUE, sous `.p27`, liée seulement quand la nouvelle version est rendue.
+ * Aucun hex, aucun rgba : jetons de globals.css. Le premier écran et les sections de chaque page sont dans
+ * `interventions-<page>.css`. La feuille de la page mère (`interventions.css`) n'est pas modifiée.
+ */
+
+/* Bouton discret du premier écran */
+.p27 .ivx-btn-s {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--s-3);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--color-terracotta);
+  transition: background-color 0.2s ease;
+}
+.p27 .ivx-btn-s:hover {
+  background: var(--color-terracotta-soft);
+}
+
+/* « En bref » : une carte à cheval sur le bas du premier écran */
+.p27 .ivx-bref-b {
+  position: relative;
+  z-index: 2;
+  margin-top: -28px;
+  padding-bottom: var(--s-2);
+}
+.p27 .ivx-bref {
+  max-width: 1040px;
+  padding: 4px 20px 14px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: 6px 6px 0 var(--color-pep-safran);
+}
+.p27 .ivx-bref summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.p27 .ivx-bref summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .ivx-bref summary::after {
+  content: "+";
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-terracotta-deep);
+}
+.p27 .ivx-bref[open] summary::after {
+  content: "\2212";
+}
+.p27 .ivx-bref p {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+@media (min-width: 768px) {
+  @supports selector(::details-content) {
+    .p27 .ivx-bref {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--s-3);
+      align-items: center;
+      padding: 18px 28px;
+    }
+    .p27 .ivx-bref summary {
+      min-height: 0;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--color-ink);
+      color: var(--color-paper);
+      font-size: 1rem;
+      cursor: default;
+      pointer-events: none;
+    }
+    .p27 .ivx-bref summary::after {
+      content: none;
+    }
+    .p27 .ivx-bref::details-content {
+      content-visibility: visible;
+      display: block;
+    }
+  }
+}
+
+/* Une personne, ou toute l'équipe : trois cases, la taille en silhouettes */
+.p27 .ivx-vs {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.p27 .ivx-case {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--s-2);
+  align-items: center;
+  padding: var(--s-2) var(--s-3);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+}
+.p27 .ivx-case.ivx-ici {
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+}
+.p27 .ivx-tetes {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: block;
+  max-width: 120px;
+  height: auto;
+  fill: var(--color-terracotta);
+}
+.p27 .ivx-ici .ivx-tetes {
+  fill: var(--color-pep-safran);
+}
+.p27 .ivx-case b {
+  grid-column: 1;
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+.p27 .ivx-nb {
+  grid-column: 1;
+  font-size: clamp(1.625rem, 1.2rem + 2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.p27 .ivx-s {
+  grid-column: 1;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+/* Le lien a toujours sa propre ligne : pas de séparateur « · » qui resterait seul en fin de ligne. */
+.p27 .ivx-case a {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.p27 .ivx-vous {
+  position: absolute;
+  top: -14px;
+  right: 16px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  transform: rotate(3deg);
+}
+@media (min-width: 768px) {
+  .p27 .ivx-vs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-3);
+    align-items: end;
+    margin-top: var(--s-4);
+  }
+  .p27 .ivx-case {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+    padding: var(--s-3);
+  }
+  .p27 .ivx-tetes {
+    grid-column: 1;
+    grid-row: auto;
+    max-width: none;
+    margin-bottom: var(--s-1);
+  }
+  /* Rien de « trop droit » : la case de la page est plus haute et penche, les deux autres montent en escalier. */
+  .p27 .ivx-case.ivx-ici {
+    padding-block: var(--s-4);
+    transform: rotate(-1.5deg);
+  }
+  .p27 .ivx-case:nth-child(3) {
+    padding-bottom: var(--s-4);
+  }
+}
+
+/* Questions : le titre à gauche, les réponses à droite */
+.p27 .ivx-faq {
+  display: grid;
+  gap: var(--s-2);
+}
+@media (min-width: 1024px) {
+  .p27 .ivx-faq {
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .ivx-faq .p27-h {
+    position: sticky;
+    top: 96px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p27 .ivx-btn-s {
+    transition: none;
+  }
+}

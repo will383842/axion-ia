@@ -65,15 +65,18 @@ test("llms.txt et llms-full.txt : pages publiées citées, retirées absentes", 
   expect(court + complet).not.toMatch(/depuis 2023/i);
 });
 
-test("pages retirées : 404 (pas de 308), photo et image de partage introuvables", async ({
+test("pages retirées : renvoi 307 vers le formulaire (jamais de 404), photo et image de partage introuvables", async ({
   request,
 }) => {
   test.skip(RETIRES.length === 0, "ESSAI_SLUGS_RETIRES non fourni.");
   for (const s of RETIRES) {
     const r = await request.get(`/fr/equipe/${s}`, { maxRedirects: 0 });
-    expect(r.status(), `${s} : 308 = correctif B3 (#3411) pas en ligne`).toBe(404);
+    expect(r.status(), `${s} : renvoi 307 attendu`).toBe(307);
+    expect(r.headers()["location"] ?? "").toMatch(/\/fr\/contact\?depuis=relais-equipe/);
     expect((await request.get(`/api/og/equipe/${s}`)).status()).toBe(404);
-    expect((await request.get(`/fr/equipe/${s}/contact`)).status()).toBe(404);
+    const c = await request.get(`/fr/equipe/${s}/contact`, { maxRedirects: 0 });
+    expect(c.status()).toBe(307);
+    expect(c.headers()["location"] ?? "").toMatch(/\/fr\/contact\?depuis=relais-equipe/);
   }
 });
 

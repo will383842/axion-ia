@@ -409,7 +409,10 @@ describe("le modèle ne reçoit que quatre champs de la personne", () => {
     });
     expect(m.telephone).toBeNull();
     expect(m.mention).toBe("Collaboratrice Axion-IA.com");
-    expect(JSON.stringify(m)).not.toMatch(/siren|iban|adresse|apporteu|indépendan/i);
+    // `sansApporteur` est le nom du drapeau de la version client (2026-12-18) : on cherche dans les DONNÉES.
+    expect(JSON.stringify({ ...m, sansApporteur: undefined })).not.toMatch(
+      /siren|iban|adresse|apporteu|indépendan/i,
+    );
   });
   it("la phrase du QR dit où l'on arrive : page en ligne ou accueil", () => {
     const base = { palette: "neutre", accord: "m", urlQr: URL_QR } as const;

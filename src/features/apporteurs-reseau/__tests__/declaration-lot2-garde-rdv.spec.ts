@@ -37,6 +37,7 @@ vi.mock("@/lib/prisma", () => ({
       findUnique: async () => ({
         reserveeJusquAt: new Date("2027-01-24T22:59:59.999Z"),
         rendezVousPrisAt: h.prisAt,
+        echueAt: new Date("2027-01-24T23:00:00Z"),
       }),
     },
   },
@@ -57,6 +58,9 @@ vi.mock("../signaler", () => ({
   signalerErreurReseau: (c: string, e: unknown) => h.signalements.push([c, e]),
 }));
 
+const J10 = new Date("2027-01-14T23:30:00Z");
+const APRES_TERME = new Date("2027-01-25T06:00:00Z");
+
 describe("emails-reservation : rendez-vous pris avant l'échéance", () => {
   beforeEach(() => {
     process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED = "true";
@@ -74,10 +78,10 @@ describe("emails-reservation : rendez-vous pris avant l'échéance", () => {
   it("rappel des 10 jours : rendez-vous pris → rien ; sinon un envoi", async () => {
     const m = await import("../emails-reservation");
     h.prisAt = new Date("2026-12-30T10:00:00Z");
-    expect(await m.envoyerRappelDixJours("p1")).toBe(false);
+    expect(await m.envoyerRappelDixJours("p1", J10)).toBe(false);
     expect(h.envois).toEqual([]);
     h.prisAt = null;
-    expect(await m.envoyerRappelDixJours("p1")).toBe(true);
+    expect(await m.envoyerRappelDixJours("p1", J10)).toBe(true);
     expect(h.envois).toHaveLength(1);
   });
 
@@ -85,10 +89,10 @@ describe("emails-reservation : rendez-vous pris avant l'échéance", () => {
     const m = await import("../emails-reservation");
     h.statut = "terminee";
     h.prisAt = new Date("2026-12-30T10:00:00Z");
-    expect(await m.envoyerFinReservation("p1")).toBe(false);
+    expect(await m.envoyerFinReservation("p1", APRES_TERME)).toBe(false);
     expect(h.envois).toEqual([]);
     h.prisAt = null;
-    expect(await m.envoyerFinReservation("p1")).toBe(true);
+    expect(await m.envoyerFinReservation("p1", APRES_TERME)).toBe(true);
     expect(h.envois).toHaveLength(1);
   });
 
@@ -102,9 +106,9 @@ describe("emails-reservation : rendez-vous pris avant l'échéance", () => {
     const m = await import("../emails-reservation");
     h.siren = "108018631";
     expect(await m.envoyerAccuseDeclaration("p1")).toBe(false);
-    expect(await m.envoyerRappelDixJours("p1")).toBe(false);
+    expect(await m.envoyerRappelDixJours("p1", J10)).toBe(false);
     h.statut = "terminee";
-    expect(await m.envoyerFinReservation("p1")).toBe(false);
+    expect(await m.envoyerFinReservation("p1", APRES_TERME)).toBe(false);
     expect(h.envois).toEqual([]);
   });
 

@@ -9,9 +9,9 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
   pitchEn:
     "Montereau-Fault-Yonne (77, Seine-et-Marne), 22 279 habitants, 14e ville du département, au confluent de la Seine et de l'Yonne. Port industriel de 33 hectares, héritage faïence et sidérurgie (SAM, Soletanche Bachy), TPE artisanat, PME industrielles et commerces. Axion-IA.com accompagne le tissu TPE/PME du Pays de Montereau et du sud Seine-et-Marne.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montereau-Fault-Yonne (77). Nous accompagnons en priorité les TPE, puis les TPE, PME et ETI du Pays de Montereau : artisans BTP, PME industrielles et logistique du port, commerces et restauration, services aux entreprises. Audit sur place {{price:audit-flash|flat}}, tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montereau-Fault-Yonne (77). Nous accompagnons en priorité les TPE, puis les PME du Pays de Montereau : artisans BTP, PME industrielles et logistique du port, commerces et restauration, services aux entreprises. Audit sur place {{price:audit-flash|flat}}, tarifs publics.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montereau-Fault-Yonne (77). Nous accompagnons en priorité les TPE, puis les TPE, PME et ETI du Pays de Montereau : artisans BTP, PME industrielles et logistique du port, commerces et restauration, services aux entreprises. Audit sur place {{price:audit-flash|flat}}, tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montereau-Fault-Yonne (77). Nous accompagnons en priorité les TPE, puis les PME du Pays de Montereau : artisans BTP, PME industrielles et logistique du port, commerces et restauration, services aux entreprises. Audit sur place {{price:audit-flash|flat}}, tarifs publics.",
   seoHook: "industrie & logistique fluviale sud Seine-et-Marne",
   ecosystemFr:
     "Montereau-Fault-Yonne est un pôle industriel et logistique du sud Seine-et-Marne, au confluent Seine-Yonne. Tissu économique structuré autour du port industriel de 33 hectares (transport fluvial, vrac, conteneurs), des PME industrielles héritières des manufactures de faïence Creil-Montereau et de la sidérurgie (SAM, Soletanche Bachy), des artisans BTP, commerces de centre-ville et services aux entreprises. Ville haute (Surville) et ville basse (centre, gare, parc) complémentaires.",
@@ -234,7 +234,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous à Montereau-Fault-Yonne ?",
-      a: "À Montereau, en priorité les TPE et PME : artisans BTP, PME industrielles héritières de la faïence et sidérurgie (SAM, Soletanche Bachy), logistique fluviale du port Seine-Yonne, commerces et services aux entreprises. Les ETI sont également accompagnées en complément.",
+      a: "À Montereau, en priorité les TPE et PME : artisans BTP, entreprises industrielles héritières de la faïence et sidérurgie (SAM, Soletanche Bachy), logistique fluviale du port Seine-Yonne, commerces et services aux entreprises.",
     },
     {
       q: "Comment se déroule une mission IA sur site à Montereau-Fault-Yonne ?",

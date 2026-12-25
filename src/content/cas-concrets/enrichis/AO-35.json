@@ -1,0 +1,111 @@
+{
+  "id": "AO-35",
+  "requete_principale": "pièces du nouveau salarié",
+  "titre_question": "Comment réunir les pièces du nouveau salarié avec l'IA ?",
+  "meta_description": "Réunir les pièces du nouveau salarié avec l'IA : liste envoyée, dépôts suivis, manques visibles avant l'arrivée. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à réunir les pièces du nouveau salarié avant son arrivée : elle compare les dépôts à votre liste, signale les manques et prépare le rappel. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez avant envoi.",
+  "definition": "Les pièces du nouveau salarié sont les documents que l'entreprise lui demande avant son arrivée pour préparer son dossier et sa première paie, selon sa propre liste.",
+  "intertitres": {
+    "gain": "Savoir ce qui manque avant le premier jour",
+    "demonstration": "Une semaine avant l'arrivée : trois points ouverts",
+    "situation": "La carte vitale réclamée à la pause",
+    "moyen": "De la liste envoyée au dossier complet",
+    "conditions": "Ce que la liste ne règle pas",
+    "validation": "Qui relit avant de clore le dossier ?",
+    "questions": "Vos questions sur le dossier d'arrivée"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA compare les fichiers déposés à votre liste, signale un document illisible ou absent et rédige le rappel que vous relisez.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : lundi 15 mars 2027. Arrivée de Noé Martin prévue le lundi 22 mars.",
+      "Liste de la responsable : pièce d'identité, RIB, carte vitale, attestation de mutuelle.",
+      "Déposés : la pièce d'identité, lisible, et une photo floue du RIB.",
+      "Aucun dépôt pour la carte vitale ni pour l'attestation de mutuelle."
+    ],
+    "traitement": [
+      "Chaque pièce de la liste reçoit un seul état.",
+      "Lisible : « Reçue ». Illisible : « À refaire ». Absente : « Manquante »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossier d'arrivée de Noé Martin au 15 mars",
+      "colonnes": ["Pièce demandée", "Dépôt constaté", "État"],
+      "lignes": [
+        ["Pièce d'identité", "Fichier lisible", "Reçue"],
+        ["RIB", "Photo floue", "À refaire"],
+        ["Carte vitale", "Aucun fichier", "Manquante"],
+        ["Attestation de mutuelle", "Aucun fichier", "Manquante"]
+      ]
+    },
+    "lecture": "Il reste sept jours avant l'arrivée. Un message est préparé pour Noé : renvoyer un RIB lisible, puis ajouter la carte vitale et l'attestation de mutuelle."
+  },
+  "prerequis": [
+    "Une liste de pièces fixée par vous pour chaque poste.",
+    "Une date d'arrivée connue et une adresse pour joindre la personne.",
+    "Un espace de dépôt à accès limité, choisi avec vous."
+  ],
+  "limites": [
+    "Un fichier lisible peut être périmé ou appartenir à une autre personne : une relecture humaine reste nécessaire.",
+    "Si la liste fixée au début oublie une pièce, le dossier paraît complet alors qu'un document manque encore.",
+    "Un nouveau venu qui n'ouvre pas ses messages devra être joint par téléphone ou rencontré sur place."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment le nouveau salarié dépose-t-il ses documents ?",
+      "reponse": "Le nouveau salarié dépose ses documents depuis son téléphone ou un ordinateur, sur l'espace indiqué dans le message. Une photo à plat, entière et bien éclairée suffit souvent. La liste lui montre ce qui est attendu, ce qui évite d'envoyer les fichiers un par un à plusieurs personnes de l'entreprise."
+    },
+    {
+      "question": "Que faire si la personne n'est pas à l'aise avec l'informatique ?",
+      "reponse": "Une personne peu à l'aise avec l'informatique peut apporter ses papiers, et la responsable les photographie ou les scanne pour elle. La même liste s'applique et les mêmes manques apparaissent. Proposez ce choix dès le premier message, pour que personne ne reste bloqué devant un écran."
+    },
+    {
+      "question": "Peut-on adapter la liste selon le poste ?",
+      "reponse": "Oui, la liste des pièces peut changer selon le poste, par exemple pour un chauffeur ou un cuisinier. Préparez quelques listes types et choisissez la bonne avant l'envoi. Demandez à votre conseil habituel quels documents y mettre : l'outil suit votre liste, il ne la décide pas."
+    },
+    {
+      "question": "Le dossier part-il vers le logiciel de paie ?",
+      "reponse": "Le dossier ne rejoint le logiciel de paie que si une liaison est possible avec votre outil, ce qui s'étudie au départ. Sinon, la personne chargée de la paie reçoit les pièces réunies en une fois. Elle saisit les informations et les relit dans son logiciel."
+    },
+    {
+      "question": "Quand envoyer le rappel des pièces manquantes ?",
+      "reponse": "Le rappel des pièces manquantes s'envoie quelques jours après la première demande, à une date que vous fixez avec l'arrivée en vue. Le message nomme seulement ce qui reste à fournir. Relisez-le avant envoi : un document remis en main propre doit d'abord être pointé comme reçu."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre pièces fictives et leur état ; le RIB à refaire est mis en couleur.",
+    "legende": "Données fictives : un RIB flou à redemander avant l'arrivée.",
+    "lignes": [
+      ["Identité", "Reçue"],
+      ["RIB", "À refaire"],
+      ["Carte vitale", "Manquante"],
+      ["Mutuelle", "Manquante"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pièces d'arrivée réunies dans un seul dossier, manques visibles",
+    "resume_court": "La personne reçoit la liste des pièces, les dépose au même endroit, et ce qui manque reste visible jusqu'à la clôture du dossier.",
+    "ce_que_ca_change": "Vous voyez en un coup d'œil les pièces reçues, à refaire ou manquantes. Le rappel est préparé avec les bons noms de documents, et un seul message regroupe ce qui reste à fournir.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Lundi matin, la nouvelle recrue arrive et il manque encore sa carte vitale, son RIB et l'attestation de mutuelle. La responsable réclame par SMS, par e-mail, puis à la pause, et ne sait plus ce qu'elle a déjà bien reçu.",
+    "moyen": "Avant l'arrivée, la personne reçoit la liste des pièces attendues et les dépose sur un espace à accès limité. Chaque fichier est rapproché de la liste. La responsable voit les manques et relit le rappel préparé.",
+    "etapes": [
+      "Vous fixez la liste des pièces",
+      "L'espace de dépôt est réglé avec vous",
+      "La personne dépose ses documents",
+      "Vous relisez le dossier et les rappels"
+    ],
+    "validation_humaine": "La responsable relit les pièces déposées et choisit quand le dossier est complet.",
+    "formation_associee": "La formation apprend à préparer l'arrivée d'une personne avec un dossier complet."
+  },
+  "a_verifier_droit": null
+}

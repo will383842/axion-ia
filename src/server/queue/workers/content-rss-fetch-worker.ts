@@ -11,6 +11,8 @@
  * Pour chaque item nouveau :
  *
  * 1. Vérifie dedup via hash(url + title) → ContentGenJob.idempotencyKey
+ * 1bis. (F143) Écarte les doublons de SUJET (même annonce reprise par une autre source) contre les
+ *    jobs des 14 derniers jours, tous statuts, et contre les items retenus dans le même passage.
  * 2. Enqueue job content-gen `contentType=blog_from_rss` avec inputPayload
  *    contenant l'item RSS (title + link + publishedAt + summary)
  * 3. Skip si auto-publish désactivé ET score insuffisant (post-gen)
@@ -19,8 +21,10 @@
  * V1.5 migrera vers table RssItem propre quand volume > 1000 items.
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import {
   plafondActualitesEffectif,
+  plafondActualitesSemaineEffectif,
   type PolitiquesRelecture,
 } from "@/server/content-gen/quality/relecture-obligatoire";
 import { Queue, Worker, type Job } from "bullmq";
@@ -29,13 +33,40 @@ import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { prisma } from "@/lib/prisma";
 import { ssrfSafeFetch } from "@/lib/ssrf-safe-fetch";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
+import { redis } from "@/lib/redis";
 import { persistContentGenConfig } from "@/server/content-gen/config-store";
+import {
+  budgetPassage,
+  compterActualites,
+  comparerParUtilite,
+  estUtileDirigeant,
+  FENETRE_SEMAINE_JOURS,
+  scoreUtiliteDirigeant,
+} from "@/server/content-gen/rss/utilite-dirigeant";
+import {
+  construireSujetCle,
+  chargerCorpusActus,
+  debutFenetreSujets,
+  journaliserEcartes,
+  textePourVecteur,
+  vecteurSujet,
+  type EcarteJournal,
+} from "@/server/content-gen/rss/sujet-actualite-io";
+import {
+  detecterMemeSujet,
+  extraireEntites,
+  extraireEntitesTitre,
+  type SujetActu,
+} from "@/server/content-gen/rss/sujet-actualite";
 import { parseFeed, type FeedItem } from "@/server/queue/lib/feed-parser";
 import type { ContentGenJobPayload } from "./content-gen-worker";
 
 const QUEUE_NAME = "content-rss-fetch";
 const SEEN_KEY = "rss_items_seen";
 const MAX_SEEN = 5000; // capping pour éviter explosion ContentGenConfig.value
+/** F143 — plafond de vecteurs Voyage par passage : au-delà, ou après 60 s cumulées, secours lexical. */
+const MAX_VECTEURS_PASSAGE = 20;
+const MAX_MS_VECTEURS_PASSAGE = 60_000;
 
 /**
  * Forme runtime d'une source RSS — alignée sur les champs nécessaires au
@@ -228,7 +259,36 @@ async function loadRssSources(): Promise<ReadonlyArray<RssSource>> {
   return legacy;
 }
 
+/** Verrou de passage : deux passages simultanés (déploiement qui chevauche, relance) compteraient en même temps. */
+const VERROU_CLE = "verrou:rss-fetch";
+const VERROU_TTL_S = 900;
+
 async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void> {
+  const jeton = crypto.randomUUID();
+  try {
+    const pris = await redis.set(VERROU_CLE, jeton, "EX", VERROU_TTL_S, "NX");
+    if (pris !== "OK") {
+      console.log("[rss-fetch-worker] un autre passage est en cours — skip tick");
+      return;
+    }
+  } catch {
+    // Fail-safe, comme le comptage : sans verrou on ne peut pas exclure un double comptage.
+    console.log("[rss-fetch-worker] verrou Redis indisponible — skip tick par sécurité");
+    return;
+  }
+  try {
+    await passage();
+  } finally {
+    try {
+      // Ne relâche que son propre verrou (le TTL a pu expirer et un autre passage le reprendre).
+      if ((await redis.get(VERROU_CLE)) === jeton) await redis.del(VERROU_CLE);
+    } catch {
+      // Le TTL libérera le verrou.
+    }
+  }
+}
+
+async function passage(): Promise<void> {
   // Kill switch hard-gate (P1-7 fix audit opérationnel 2026-05-14).
   // Sans ce check, le RSS fetch continue à crawler les sources tiers et
   // accumuler des items "rss_items_seen" même quand Will a tout coupé.
@@ -242,42 +302,66 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   const sources = await loadRssSources();
   const seenHashes = new Set(await readContentGenConfig<ReadonlyArray<string>>(SEEN_KEY, []));
 
-  // 2026-06-14 — Cap journalier de news RSS (policy `policies.rssMaxPerDay`,
-  // défaut 20). Avant : le worker enquêtait TOUS les items nouveaux de TOUS les
-  // flux à chaque tick horaire → volume non maîtrisé. Désormais on compte les
-  // jobs `blog_from_rss` déjà créés aujourd'hui (UTC) et on n'enqueue plus une
-  // fois le budget atteint. Les items au-delà du budget ne sont PAS marqués
-  // "seen" → ils restent éligibles aux ticks suivants / au lendemain.
+  // R1 (2026-12-19) — jusqu'à 5 par semaine (décision du 20/12/2026) ; le plafond lui-même est réglé en console. Budget du passage = min(reste du
+  // jour, reste sur 7 jours glissants), au plus 1 par jour. On compte les jobs `blog_from_rss`
+  // de TOUS les statuts : un échec ne rouvre pas le quota. Les articles au-delà du budget ne
+  // sont PAS marqués « vus » (ils restent éligibles tant qu'ils sont frais).
   const rssPolicies = await readContentGenConfig<
     {
       rssMaxPerDay?: number;
+      rssMaxPerWeek?: number;
       rssMaxAgeDays?: number;
     } & PolitiquesRelecture
   >("policies", {});
-  // C2 : relecture obligatoire → actualités plafonnées à 2/jour (3 − 1). Elles comptent dans le
-  // budget global de l'orchestrateur (3) : sans cette réserve, 3 actualités le matin
-  // affameraient les articles de campagne toute la journée. 0 = pause RSS (jamais relevé).
+  // C2 : relecture obligatoire → actualités plafonnées à 2/jour (3 − 1) avant le plafond R1.
+  // 0 = pause RSS (jamais relevé), idem pour rssMaxPerWeek = 0.
   const maxPerDay = plafondActualitesEffectif(
     rssPolicies.rssMaxPerDay,
     rssPolicies as PolitiquesRelecture,
   );
+  const maxPerWeek = plafondActualitesSemaineEffectif(rssPolicies.rssMaxPerWeek);
+  if (maxPerDay <= 0 || maxPerWeek <= 0) {
+    console.log("[rss-fetch-worker] actualités en pause (jour ou semaine à 0) — skip tick");
+    return;
+  }
   const startOfDayUtc = new Date();
   startOfDayUtc.setUTCHours(0, 0, 0, 0);
-  // 2026-07-04 — Fail-SAFE : l'ancien `.catch(() => 0)` faisait « fuiter » le cap.
-  // Si le comptage échouait (hoquet DB), todayCount=0 restaurait un budget PLEIN
-  // (maxPerDay news possibles) à CHAQUE tick en erreur → dépassement silencieux.
-  // Désormais un échec de comptage skippe le tick (réessayé au tick suivant).
-  const todayCount = await prisma.contentGenJob
-    .count({ where: { contentType: "blog_from_rss", createdAt: { gte: startOfDayUtc } } })
+  const debutSemaine = new Date(Date.now() - FENETRE_SEMAINE_JOURS * 86_400_000);
+  // 2026-07-04 — Fail-SAFE : un comptage en échec ne doit jamais restaurer un budget plein.
+  // Un échec (hoquet DB) skippe le tick, réessayé au suivant.
+  // Lecture bornée sur 7 jours (id, date, payload), filtrée en JS : actualités lancées à la main ou
+  // par une campagne comprises, régénérations exclues (cf. `compterActualites`).
+  const lues = await prisma.contentGenJob
+    .findMany({
+      // `cancelled` sans coût : n'a rien produit, ne consomme pas le quota. Un job annulé APRÈS
+      // une dépense et un `failed` restent comptés VOLONTAIREMENT : les exclure ouvrirait une
+      // boucle de dépenses (arrêt, quota rouvert, nouvel essai payant).
+      where: {
+        contentType: "blog_from_rss",
+        createdAt: { gte: debutSemaine },
+        NOT: { status: "cancelled", OR: [{ costUsd: null }, { costUsd: 0 }] },
+      },
+      select: { id: true, createdAt: true, inputPayload: true },
+      orderBy: { createdAt: "desc" },
+      take: 2_000,
+    })
     .catch(() => null);
-  if (todayCount === null) {
+  const comptes = lues === null ? null : compterActualites(lues, startOfDayUtc);
+  const todayCount = comptes?.jour ?? null;
+  const weekCount = comptes?.semaine ?? null;
+  if (todayCount === null || weekCount === null) {
     console.log("[rss-fetch-worker] comptage cap indisponible (DB) — skip tick par sécurité");
     return;
   }
-  const dailyBudget = Math.max(0, maxPerDay - todayCount);
+  const dailyBudget = budgetPassage({
+    maxParJour: maxPerDay,
+    maxParSemaine: maxPerWeek,
+    dejaAujourdhui: todayCount,
+    dejaSurSeptJours: weekCount,
+  });
   if (dailyBudget <= 0) {
     console.log(
-      `[rss-fetch-worker] cap journalier news atteint (${todayCount}/${maxPerDay}) — skip tick`,
+      `[rss-fetch-worker] cap news atteint (jour ${todayCount}/${Math.min(maxPerDay, 1)}, 7 jours ${weekCount}/${maxPerWeek}) — skip tick`,
     );
     return;
   }
@@ -291,7 +375,9 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   const freshnessCutoffMs = Date.now() - maxAgeDays * 86_400_000;
 
   let totalEnqueued = 0;
+  let doublonsSujet = 0;
   let offTopicSkipped = 0;
+  let peuUtiles = 0;
   const newSeen: string[] = [];
 
   // 1. Collecte de TOUS les items nouveaux (non vus) de TOUS les flux + santé source.
@@ -300,6 +386,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     source: RssSource;
     hash: string;
     ts: number | null;
+    score: number;
   }> = [];
   for (const source of sources) {
     const items = await fetchSource(source);
@@ -330,7 +417,22 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
         offTopicSkipped++;
         continue;
       }
-      candidates.push({ item, source, hash, ts: item.published ? item.published.getTime() : null });
+      // R1 — utilité pour un dirigeant de TPE/PME (gratuit, sans IA). Sous le seuil : consommé
+      // (vu) sans génération, jamais reconsidéré.
+      const score = scoreUtiliteDirigeant(item.title, item.summary);
+      if (!estUtileDirigeant(score)) {
+        seenHashes.add(hash);
+        newSeen.push(hash);
+        peuUtiles++;
+        continue;
+      }
+      candidates.push({
+        item,
+        source,
+        hash,
+        ts: item.published ? item.published.getTime() : null,
+        score,
+      });
     }
   }
 
@@ -347,16 +449,65 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     }
   }
 
-  // 3. Tri par fraîcheur DÉCROISSANTE (news la plus récente d'abord). Quand le
-  // budget journalier < volume disponible, on choisit ainsi les MEILLEURES news
-  // (les plus récentes), pas l'ordre arbitraire des flux. Items sans date → fin.
-  fresh.sort((a, b) => (b.ts ?? 0) - (a.ts ?? 0));
+  // 3. Tri par UTILITÉ décroissante, puis fraîcheur (la plus récente d'abord). Le budget étant
+  // de jusqu'à 5 par semaine, on retient les news les plus utiles à un dirigeant, pas les plus
+  // récentes. Items sans date → après les datés de même score.
+  fresh.sort(comparerParUtilite);
 
   // 4. Génération jusqu'au budget journalier. Les items frais NON retenus restent
   // non-"seen" → reconsidérés au prochain tick / lendemain TANT qu'ils sont frais
   // (au-delà de maxAgeDays ils seront abandonnés à l'étape 2 — pas de news périmée).
+  // F143 — corpus des sujets déjà traités (14 jours, tous statuts), chargé UNE fois. Base en erreur
+  // (null) : on continue sans lui, en ne comparant que les items du passage. Ne bloque jamais.
+  const corpusSujets: SujetActu[] = (await chargerCorpusActus(debutFenetreSujets())) ?? [];
+  const ecartes: EcarteJournal[] = [];
+  const vecteurs = { restants: MAX_VECTEURS_PASSAGE, msRestantes: MAX_MS_VECTEURS_PASSAGE };
+
   for (const { item, source, hash } of fresh) {
-    if (totalEnqueued >= dailyBudget) break;
+    // Budget atteint : on continue seulement pour marquer « vus » les doublons de sujet de ce qui
+    // vient d'être retenu (ils le seraient encore demain) ; les autres restent éligibles.
+    const budgetAtteint = totalEnqueued >= dailyBudget;
+
+    const resume = (item.summary ?? "").slice(0, 600);
+    let vecteur: { emb: number[]; modele: string } | null = null;
+    if (vecteurs.restants > 0 && vecteurs.msRestantes > 0) {
+      vecteurs.restants--;
+      const t0 = Date.now();
+      vecteur = await vecteurSujet(textePourVecteur(item.title, resume));
+      vecteurs.msRestantes -= Date.now() - t0;
+    }
+    const entites = extraireEntites(item.title, resume);
+    const entitesTitre = extraireEntitesTitre(item.title, resume);
+    const doublon = detecterMemeSujet(
+      { titreSource: item.title, entites, entitesTitre, emb: vecteur?.emb ?? null },
+      corpusSujets,
+    );
+    if (doublon) {
+      seenHashes.add(hash);
+      newSeen.push(hash);
+      doublonsSujet++;
+      let site = source.name;
+      try {
+        site = new URL(item.link).hostname;
+      } catch {
+        // Lien illisible : le nom de la source fait foi.
+      }
+      ecartes.push({
+        hash,
+        date: new Date().toISOString(),
+        titreSource: item.title,
+        site,
+        lien: item.link || null,
+        avecId: doublon.avec.id,
+        avecTitre: doublon.avec.titreSource,
+        regle: doublon.regle,
+        score: Math.round(doublon.score * 1000) / 1000,
+        degrade: doublon.degrade,
+      });
+      continue; // ne consomme PAS le budget
+    }
+    if (budgetAtteint) continue;
+
     seenHashes.add(hash);
     newSeen.push(hash);
 
@@ -375,6 +526,8 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       ...(item.author ? { rssAuthor: item.author } : {}),
       ...(item.updated ? { rssUpdated: item.updated.toISOString() } : {}),
       ...(item.tags && item.tags.length > 0 ? { rssItemTags: item.tags } : {}),
+      // F143 — clé de sujet (champ facultatif : la forme du job BullMQ ne change pas).
+      sujetCle: construireSujetCle(item.title, resume, vecteur),
     };
     let contentGenJobId: string | null = null;
     try {
@@ -408,11 +561,29 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     };
     await getContentGenQueue().add("blog_from_rss", payload, { jobId: `gen-${contentGenJobId}` });
     totalEnqueued++;
+    corpusSujets.push({
+      id: contentGenJobId,
+      titreSource: item.title,
+      entites,
+      entitesTitre,
+      emb: vecteur?.emb ?? null,
+      source: "passage",
+      nomSite: source.name,
+    });
+  }
+  await journaliserEcartes(ecartes);
+  if (doublonsSujet > 0) {
+    console.log(`[rss-fetch-worker] ${doublonsSujet} item(s) écarté(s) : même sujet déjà traité`);
   }
 
   if (offTopicSkipped > 0) {
     console.log(
       `[rss-fetch-worker] ${offTopicSkipped} item(s) hors-sujet IA écarté(s) des flux généralistes`,
+    );
+  }
+  if (peuUtiles > 0) {
+    console.log(
+      `[rss-fetch-worker] ${peuUtiles} item(s) sous le seuil d'utilité dirigeant écarté(s)`,
     );
   }
   if (dropped > 0) {
@@ -439,6 +610,10 @@ export function startRssFetchWorker(): Worker {
     connection: { url: redisUrl },
     concurrency: 1, // serial pour éviter de spammer les sources tiers
     lockDuration: 120_000,
+    // Un job répétable (cron) dont le verrou expire échappe à maxStalledCount et est rejoué
+    // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
+    // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
   });
   workerInstance.on("failed", (job, err) => {
     console.error(`[content-rss-fetch-worker] job ${job?.id} failed:`, err);

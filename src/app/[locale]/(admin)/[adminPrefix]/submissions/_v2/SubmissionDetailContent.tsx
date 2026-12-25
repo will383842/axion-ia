@@ -136,6 +136,11 @@ export async function SubmissionDetailContent({
   const messageText = details && typeof details.message === "string" ? details.message.trim() : "";
   const ville = details && typeof details.ville === "string" ? details.ville : null;
   const sourceUrl = details && typeof details.source === "string" ? details.source : null;
+  const detailsEquipe =
+    details && typeof details.equipe === "object" && details.equipe !== null
+      ? (details.equipe as Record<string, unknown>)
+      : null;
+  const rappelSouhaite = details?.rappelSouhaite === true || detailsEquipe?.rappelSouhaite === true;
   // Candidature commerciale (tunnel sans CV 2026-08-12) : bloc structuré rendu
   // par un composant dédié (expériences en accordéon, chips IA/zone). Le pitch
   // vit déjà dans `details.message` → la carte Message générique est masquée
@@ -371,6 +376,14 @@ export async function SubmissionDetailContent({
             >
               {messageText}
             </p>
+            {rappelSouhaite ? (
+              <p
+                className="mt-[var(--space-admin-4)] font-semibold text-[color:var(--color-admin-fg)]"
+                data-testid="rappel-souhaite"
+              >
+                Rappel souhaité : la personne préfère être rappelée.
+              </p>
+            ) : null}
             {(ville || sourceUrl) && (
               <p className="mt-[var(--space-admin-4)] text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
                 {ville ? <>{ville}</> : null}

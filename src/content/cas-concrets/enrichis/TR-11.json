@@ -1,0 +1,110 @@
+{
+  "id": "TR-11",
+  "requete_principale": "contrôler une facture d'intérim",
+  "titre_question": "Comment contrôler une facture d'intérim avec l'IA ?",
+  "meta_description": "Contrôler une facture d'intérim avec l'IA : relevés d'heures validés, tarifs convenus et écarts à vérifier. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à contrôler une facture d'intérim en la comparant, ligne par ligne, aux relevés d'heures validés. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous validez les relevés, puis acceptez ou contestez la facture.",
+  "definition": "Contrôler une facture d'intérim consiste à vérifier que les heures et les tarifs facturés par l'agence correspondent aux relevés validés et aux conditions convenues avec elle.",
+  "intertitres": {
+    "gain": "Payer en sachant qui a travaillé",
+    "demonstration": "Quatre intérimaires, deux écarts à vérifier",
+    "situation": "Des noms notés sur un coin de papier",
+    "moyen": "De la mission à la facture",
+    "conditions": "Ce qui fausse la comparaison",
+    "validation": "Qui accepte ou conteste la facture ?",
+    "questions": "Vos questions sur les factures d'agence"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA compare chaque ligne de la facture au relevé validé, calcule l'écart et liste les points à vérifier auprès de l'agence.",
+  "demonstration": {
+    "entree": [
+      "Semaine du 7 septembre, relevés validés : Morel 35 h, Petit 28 h, Diallo 35 h, Roux 21 h.",
+      "Tarif convenu pour les quatre : 24 € HT l'heure.",
+      "Facture de l'agence : Morel 35 h, Petit 35 h, Diallo 35 h à 24 € HT ; Roux 21 h à 26 € HT."
+    ],
+    "traitement": [
+      "Attendu = heures validées × tarif convenu.",
+      "Écart = montant facturé − montant attendu.",
+      "Tout écart différent de zéro est signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : contrôle d'une facture d'agence pour quatre intérimaires",
+      "colonnes": ["Intérimaire", "Attendu HT", "Facturé HT", "Écart HT", "État"],
+      "lignes": [
+        ["Morel", "840 €", "840 €", "0 €", "Conforme"],
+        ["Petit", "672 €", "840 €", "168 €", "Heures à vérifier"],
+        ["Diallo", "840 €", "840 €", "0 €", "Conforme"],
+        ["Roux", "504 €", "546 €", "42 €", "Tarif à vérifier"]
+      ]
+    },
+    "lecture": "La facture totalise 3 066 € hors taxes, pour 2 856 € attendus. L'écart de 210 € HT vient de 7 heures chez Petit et du tarif de Roux : demandez l'explication à l'agence."
+  },
+  "prerequis": [
+    "Les conditions convenues avec chaque agence, tarifs compris, écrites.",
+    "Un responsable qui valide les heures à la fin de chaque semaine.",
+    "Les factures d'agence disponibles en fichier ou en photo lisible."
+  ],
+  "limites": [
+    "Un relevé validé à la va-vite rend la comparaison trompeuse, même quand les deux montants semblent concorder.",
+    "Des majorations ou des frais convenus mais non notés apparaissent comme des écarts, à tort.",
+    "Le contrôle repère une différence, mais ne dit pas seul qui se trompe entre vous et l'agence."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand la facture d'agence montre un écart ?",
+      "reponse": "Un écart sur une facture d'agence se vérifie d'abord avec le responsable qui a validé le relevé. Une correction tardive ou un tarif modifié peuvent l'expliquer. Si la différence reste, envoyez à l'agence le relevé en face de la ligne concernée, puis notez sa réponse."
+    },
+    {
+      "question": "L'agence doit-elle changer sa façon de facturer ?",
+      "reponse": "Non, l'agence peut continuer à facturer comme aujourd'hui, car la comparaison se fait chez vous. Il faut seulement que sa facture permette d'identifier chaque intérimaire, la période, les heures et le tarif. Quand une de ces informations manque, la ligne reste à vérifier à la main."
+    },
+    {
+      "question": "Comment saisir les heures si le chef d'atelier est débordé ?",
+      "reponse": "Le chef d'atelier peut dicter les heures ou corriger une liste déjà préparée à partir des missions de la semaine. Il ne reste alors que les absences, les retards et les changements à reprendre. La validation reste la sienne, avant toute comparaison avec la facture."
+    },
+    {
+      "question": "Peut-on suivre les demandes envoyées à plusieurs agences ?",
+      "reponse": "Oui, les demandes envoyées à plusieurs agences peuvent être suivies sur une seule liste : poste, dates, agence sollicitée et réponse reçue. Vous rédigez la demande une fois, vous la relisez, puis vous l'envoyez. La liste évite de commander deux fois la même mission."
+    },
+    {
+      "question": "Un intérimaire qui change de poste fausse-t-il le contrôle ?",
+      "reponse": "Oui, un changement de poste peut fausser le contrôle si le tarif change avec lui et n'est pas noté. Indiquez sur le relevé le jour et le nouveau poste. La comparaison applique alors le tarif convenu pour chaque période, au lieu de signaler un écart inexpliqué."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune donnée officielle vérifiée ne porte sur les écarts entre relevés d'heures et factures d'agence.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Contrôle fictif d'une facture d'intérim sur quatre lignes ; l'écart de Petit est mis en couleur.",
+    "legende": "Données fictives : deux lignes de la facture sont à vérifier.",
+    "lignes": [
+      ["Morel", "0 € HT"],
+      ["Petit", "+168 € HT"],
+      ["Diallo", "0 € HT"],
+      ["Roux", "+42 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La facture de l'agence d'intérim comparée aux heures validées",
+    "resume_court": "Missions notées, relevés d'heures validés et factures d'agence comparées ligne par ligne, avec les écarts à vérifier.",
+    "ce_que_ca_change": "Vous voyez avant de payer quelles heures et quels tarifs diffèrent de vos relevés. La demande à l'agence s'appuie sur des lignes précises.",
+    "situation_depart": "Lors d'un pic d'activité, le chef d'atelier appelle plusieurs agences et note les noms sur un papier. Le vendredi, les relevés d'heures arrivent en désordre. La comptable reçoit ensuite la facture d'agence sans savoir précisément qui a travaillé quel jour.",
+    "moyen": "La demande de mission est rédigée une fois, puis envoyée par vous aux agences. Les heures sont saisies ou dictées par le responsable chaque semaine. À réception, chaque ligne de facture est rapprochée du relevé validé.",
+    "etapes": [
+      "Vous décrivez vos commandes et vos relevés",
+      "La mission et la saisie sont réglées avec vous",
+      "Le responsable valide les heures chaque semaine",
+      "La comptabilité traite les écarts avec l'agence"
+    ],
+    "validation_humaine": "Le responsable valide les relevés d'heures, puis décide de contester ou d'accepter la facture de l'agence.",
+    "formation_associee": "Votre équipe apprend à rapprocher les relevés d'heures et les factures d'agence."
+  },
+  "a_verifier_droit": null
+}

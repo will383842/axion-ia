@@ -6,6 +6,7 @@
  * Pas d'import serveur ici : le module est pur, donc testable sans base.
  */
 import { livresPublies } from "@/content/livres";
+import { REFONTE, type ChoixRefonte } from "@/lib/refonte/pages";
 import {
   isRoutableArticleSlug,
   resolveArticleRoute,
@@ -59,6 +60,11 @@ export function pageLivresIndexable(): boolean {
  */
 export const INDEXABILITE_PAGES_STATIQUES: Readonly<Record<string, () => boolean>> = {
   "/livres": pageLivresIndexable,
+  // Refonte 2027 : la page répond 404 tant que la clé est « ancienne » (aperçu admin seulement).
+  "/plan-du-site": () => (REFONTE.pages["plan-du-site"] as ChoixRefonte) === "nouvelle",
+  // « Retrouvez Axion-IA.com » : clé `retrouvez` absente de `pages.ts` (réservé) ; au plan seulement quand elle vaudra « nouvelle ».
+  "/retrouvez": () =>
+    ((REFONTE.pages as Record<string, string>)["retrouvez"] ?? "ancienne") === "nouvelle",
 };
 
 /** Faux si la page statique est connue comme non indexable ; vrai sinon. */

@@ -29,18 +29,20 @@ describe("textes de l'offre : la caducité n'est ni « sans conséquence » ni �
     });
   }
 
-  it("la FAQ de l'offre dans l'interrupteur renvoie à la règle commune de l'article 3.5", () => {
+  it("la FAQ de l'offre dans l'interrupteur dit que, l'heure limite passée, Axion-IA.com s'en occupe", () => {
     expect(lire("src/server/equipe/interrupteurs.ts")).toContain(
-      "selon la règle commune de l'article 3.5",
+      "une fois l'heure limite passée, Axion-IA.com s'en occupe",
     );
   });
 
   it("le message d'acceptation refusée ne promet pas « sans conséquence »", () => {
-    const t = lire("src/server/equipe/demandes/garde-clic.ts");
-    const messages = t.slice(
-      t.indexOf("export const MESSAGE_APRES_HEURE"),
-      t.indexOf("type Raison"),
-    );
+    const t = lire("src/server/equipe/demandes/garde-messages.ts");
+    const debut = t.indexOf("export const MESSAGE_APRES_HEURE");
+    const fin = t.indexOf("export const RAISONS_REFUS");
+    expect(debut).not.toBe(-1);
+    expect(fin).toBeGreaterThan(debut);
+    const messages = t.slice(debut, fin);
+    expect(messages.length).toBeGreaterThan(0);
     expect(messages).not.toMatch(/sans conséquence/i);
   });
 });

@@ -1,0 +1,110 @@
+{
+  "id": "OR-34",
+  "requete_principale": "comparer les marges des magasins",
+  "titre_question": "Comment comparer les marges des magasins avec l'IA ?",
+  "meta_description": "Comparer les marges des magasins d'un réseau avec l'IA : ventes, achats et pertes côte à côte. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à comparer les marges des magasins proches par leur taille et leur zone, en montrant les écarts d'achats et de pertes. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; la direction interprète les écarts.",
+  "definition": "Comparer les marges des magasins consiste à rapprocher, sur une même période et avec les mêmes règles, ce que chaque point de vente garde après ses achats et ses pertes.",
+  "intertitres": {
+    "gain": "Savoir quel poste regarder en premier",
+    "demonstration": "Deux magasins, mêmes ventes, marges différentes",
+    "situation": "Même taille, résultats opposés",
+    "moyen": "Des relevés différents au même tableau",
+    "conditions": "Des écarts à ne pas surinterpréter",
+    "validation": "Qui interprète l'écart entre deux magasins ?",
+    "questions": "Vos questions sur la comparaison entre magasins"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA remet les chiffres des magasins dans un même format, calcule les marges et les écarts, puis désigne les postes à examiner.",
+  "demonstration": {
+    "entree": [
+      "Septembre : magasins Nord et Sud, même taille, même type de quartier.",
+      "Nord : ventes 40 000 € HT, achats des produits vendus 24 000 € HT, pertes 800 € HT.",
+      "Sud : ventes 40 000 € HT, achats des produits vendus 26 000 € HT, pertes 2 000 € HT."
+    ],
+    "traitement": [
+      "Marge = ventes − achats des produits vendus − pertes.",
+      "Écart = valeur du Sud − valeur du Nord.",
+      "Les deux magasins sont comparés sur le même mois."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : marges de septembre de deux magasins comparables",
+      "colonnes": ["Poste", "Nord HT", "Sud HT", "Écart HT"],
+      "lignes": [
+        ["Ventes", "40 000 €", "40 000 €", "0 €"],
+        ["Achats", "24 000 €", "26 000 €", "+2 000 €"],
+        ["Pertes", "800 €", "2 000 €", "+1 200 €"],
+        ["Marge", "15 200 €", "12 000 €", "−3 200 €"]
+      ]
+    },
+    "lecture": "À ventes égales, le Sud garde 3 200 € HT de marge de moins : 2 000 € viennent des achats, 1 200 € des pertes. Commencez par comparer les commandes des deux magasins."
+  },
+  "prerequis": [
+    "Des ventes, achats et pertes relevés sur la même période.",
+    "Des pertes notées de la même façon dans chaque magasin.",
+    "Des groupes de magasins semblables, choisis par la direction."
+  ],
+  "limites": [
+    "Un stock compté différemment d'un magasin à l'autre fausse les achats attribués au mois.",
+    "Des travaux, une ouverture récente ou une rue fermée peuvent expliquer un écart qui ne vient pas de la gestion.",
+    "La comparaison montre où regarder, mais elle ne prouve pas la cause de l'écart."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si nos magasins sont trop différents ?",
+      "reponse": "Des magasins très différents se comparent mal, et il vaut mieux le reconnaître. Formez des groupes proches par la surface, l'emplacement et l'assortiment. Un magasin sans voisin comparable est suivi face à ses propres mois précédents. L'animateur de terrain ajoute ce que les chiffres ne montrent pas."
+    },
+    {
+      "question": "Faut-il le même logiciel de caisse partout ?",
+      "reponse": "Non, le même logiciel de caisse n'est pas nécessaire : des exports différents peuvent être remis dans un tableau commun. Il faut surtout que chaque colonne ait le même sens partout, par exemple pour les remises et les retours. Ces règles sont fixées au départ puis vérifiées sur un mois."
+    },
+    {
+      "question": "Peut-on suivre aussi les horaires et le panier moyen ?",
+      "reponse": "Oui, les horaires d'ouverture et le panier moyen peuvent être ajoutés à la comparaison, quand chaque magasin les relève de la même manière. Commencez par les ventes, les achats et les pertes. Ajoutez ensuite un poste à la fois, pour que les responsables comprennent d'où vient chaque écart."
+    },
+    {
+      "question": "Comment reprendre les pratiques du magasin qui réussit mieux ?",
+      "reponse": "Les pratiques d'un magasin qui réussit mieux se reprennent après une visite, et non sur la seule foi d'un chiffre. Demandez au responsable comment il commande, range et suit ses produits fragiles. Choisissez un geste à essayer dans l'autre magasin, puis regardez le même poste le mois suivant."
+    },
+    {
+      "question": "À quel rythme refaire la comparaison entre points de vente ?",
+      "reponse": "La comparaison entre points de vente se refait en général chaque mois, quand les achats et les pertes du mois sont saisis. Un rythme plus court convient aux produits frais si les relevés suivent. Gardez la même règle de calcul d'un mois à l'autre, sinon l'évolution ne veut rien dire."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif, écarts d'achats, de pertes et de marge ; la marge est mise en couleur.",
+    "legende": "Données fictives : le magasin Sud garde 3 200 € HT de moins.",
+    "lignes": [
+      ["Achats", "+2 000 € HT"],
+      ["Pertes", "+1 200 € HT"],
+      ["Marge", "−3 200 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La marge de chaque magasin comparée entre magasins semblables",
+    "resume_court": "Les ventes, achats et pertes de magasins semblables sont mis côte à côte pour voir quel poste examiner.",
+    "ligne_des_comptes": "Marge des points de vente",
+    "ce_que_ca_change": "Chaque responsable voit sur quel poste son magasin s'écarte d'un magasin comparable, en commençant par les achats et les pertes. La discussion démarre sur un sujet précis, à vérifier ensuite sur place.",
+    "situation_depart": "Deux magasins de votre réseau ont la même taille et le même genre de quartier. L'un gagne sa vie, l'autre non. Les relevés arrivent sous des formes différentes, et personne ne sait dire clairement d'où vient cette différence entre eux.",
+    "moyen": "Les relevés de chaque magasin sont remis dans un même tableau. Les points de vente sont regroupés par taille et par zone. Chaque écart est calculé poste par poste, puis commenté avec les animateurs de terrain.",
+    "etapes": [
+      "La direction choisit les chiffres à comparer",
+      "La collecte et les groupes sont réglés",
+      "Les responsables transmettent leurs chiffres",
+      "La direction interprète avec les animateurs"
+    ],
+    "validation_humaine": "La direction du réseau interprète les écarts avec les animateurs de terrain.",
+    "formation_associee": "Vos responsables apprennent à lire un écart et à choisir le point à vérifier."
+  },
+  "a_verifier_droit": null
+}

@@ -8,14 +8,16 @@ import {
   STUDY_SECTOR_COUNT,
 } from "@/content/observatoire/study";
 import { BAROMETER_QUESTIONS } from "@/content/observatoire/questions";
+import { DATE_MAJ_OBSERVATOIRE_2027 } from "@/content/dates-editoriales-pages";
 
-export const MAJ_OBSERVATOIRE_2027 = "2026-12-16";
+/** Date montrée par `<time>` ET rendue au `dateModified` du JSON-LD : une seule source (`dates-editoriales-pages.ts`). */
+export const MAJ_OBSERVATOIRE_2027 = DATE_MAJ_OBSERVATOIRE_2027;
 export const NB_QUESTIONS = BAROMETER_QUESTIONS.length;
 
 export const TITRE_OBSERVATOIRE_2027 = "Observatoire de l’IA en entreprise · Axion-IA.com";
-export const DESCRIPTION_OBSERVATOIRE_2027 = `${NB_QUESTIONS} questions, résultats par taille, secteur, région, méthode, limites, données ouvertes.`;
+export const DESCRIPTION_OBSERVATOIRE_2027 = `L’IA dans les entreprises françaises : ${NB_QUESTIONS} questions, résultats par taille, secteur et région, méthode, limites et données ouvertes.`;
 
-export const BREF_OBSERVATOIRE_2027 = `L’Observatoire de l’IA dans les entreprises françaises est une étude en ligne d’Axion-IA.com : ${NB_QUESTIONS} questions posées à des dirigeants et décideurs, des résultats par taille, secteur et région, et des données ouvertes sous licence CC BY 4.0, avec la méthode et ses limites.`;
+export const BREF_OBSERVATOIRE_2027 = `L’Observatoire de l’IA dans les entreprises françaises est une étude en ligne d’Axion-IA.com : ${NB_QUESTIONS} questions posées à des dirigeants et décideurs. Les résultats se lisent par taille, secteur et région ; les données sont ouvertes sous licence CC BY 4.0, avec la méthode et ses limites.`;
 
 export const CHIFFRES_ETUDE: ReadonlyArray<{ n: number; l: string }> = [
   { n: NB_QUESTIONS, l: "questions" },
@@ -79,7 +81,7 @@ export const FAQ_OBSERVATOIRE_2027: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Puis-je citer ou réutiliser les données de l’Observatoire\u00a0?",
-    r: "Oui. Les données sont publiées sous licence CC BY 4.0 : vous pouvez les citer et les réutiliser, à condition d’indiquer la source, « Observatoire Axion-IA 2026 — axion-ia.com ». Les résultats sont téléchargeables en CSV et en JSON depuis la page.",
+    r: "Oui. Les données sont publiées sous licence CC BY 4.0 : vous pouvez les citer et les réutiliser, à condition d’indiquer la source, « Observatoire Axion-IA.com 2026 — axion-ia.com ». Les résultats sont téléchargeables en CSV et en JSON depuis la page.",
   },
   {
     q: "Qui peut répondre à l’étude\u00a0?",

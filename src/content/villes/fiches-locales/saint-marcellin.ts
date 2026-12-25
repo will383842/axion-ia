@@ -154,7 +154,7 @@ export const FICHE_SAINT_MARCELLIN: FicheLocale = {
       "L’Urssaf recense à Saint-Marcellin, fin 2025, 272 employeurs privés et 2 257 salariés. Le commerce arrive premier (66 établissements, 331 salariés), suivi des services scientifiques et administratifs (53 et 498). L’industrie pèse lourd pour une petite ville : 14 établissements des autres industries emploient 429 salariés, soit plus que les 66 commerces. L’information et la communication ne comptent que 6 établissements.",
     ecosysteme:
       "Aucune institution du territoire n’est présentée ici : seuls les chiffres de l’Urssaf et la liste des communes de la communauté servent de repères publics.",
-    zone: "Entre le Vercors et la vallée de l’Isère, Saint-Marcellin est l’une des 47 communes de Saint-Marcellin Vercors Isère Communauté (45 296 habitants), avec Vinay, Chatte, Saint-Lattier, Pont-en-Royans et Saint-Antoine-l’Abbaye. Dans vos locaux, la journée suit un premier échange gratuit de 45 minutes, qui précède toute réservation.",
+    zone: "Entre le Vercors et la vallée de l’Isère, Saint-Marcellin est l’une des 47 communes de Saint-Marcellin Vercors Isère Communauté (45 296 habitants), avec Vinay, Chatte, Saint-Lattier, Pont-en-Royans et Saint-Antoine-l’Abbaye. Dans vos locaux, la journée suit un premier échange gratuit, qui précède toute réservation.",
   },
   faqLocale: [
     {
@@ -163,7 +163,7 @@ export const FICHE_SAINT_MARCELLIN: FicheLocale = {
     },
     {
       q: "Une entreprise de Vinay ou de Chatte peut-elle réserver ?",
-      a: "Oui : la demande vaut pour les 47 communes de la communauté, de Pont-en-Royans à Chatte, Vinay comprise. La formation est plafonnée à 15 participants. Le Diagnostic IA gratuit, 45 minutes de discussion, tranche la date et l’adresse avant tout engagement.",
+      a: "Oui : la demande vaut pour les 47 communes de la communauté, de Pont-en-Royans à Chatte, Vinay comprise. La formation est plafonnée à 15 participants. Le premier échange gratuit, tranche la date et l’adresse avant tout engagement.",
     },
     {
       q: "Que signifie le Territoire d’industrie pour une petite structure ?",

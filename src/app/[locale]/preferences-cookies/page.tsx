@@ -9,6 +9,7 @@ import { Cta } from "@/components/marketing/Cta";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { CookieConsentControl } from "@/components/analytics/CookieConsentControl";
 import { buildProductMetadata } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -17,6 +18,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : même URL et mêmes hreflang ; noindex seulement en aperçu admin.
+  if (await pageNouvelle("preferences-cookies", locale)) {
+    const { metaPreferencesCookies2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("preferences-cookies", await metaPreferencesCookies2027());
+  }
   return buildProductMetadata({
     locale,
     path: "/preferences-cookies",
@@ -33,6 +39,11 @@ export default async function CookiePreferencesPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps ; le contrôle de consentement (`CookieConsentControl`) est le MÊME composant.
+  if (await pageNouvelle("preferences-cookies", locale)) {
+    const { CorpsPreferencesCookies2027 } = await import("./_v2027/Corps");
+    return <CorpsPreferencesCookies2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

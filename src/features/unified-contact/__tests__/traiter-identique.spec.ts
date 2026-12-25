@@ -125,3 +125,20 @@ describe("submitUnifiedContactAction : comportement inchangé", () => {
     expect(h.enqueueEmail).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("échec d'écriture : journal sans donnée de la demande", () => {
+  it("n'écrit qu'un code court, jamais l'erreur brute", async () => {
+    const err = Object.assign(new Error("camille@example.invalid +33 6 39 98 12 34"), {
+      code: "P2002",
+    });
+    h.submissionCreate.mockRejectedValue(err);
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const r = await submitUnifiedContactAction(ETAT, formulaire());
+    expect(r.ok).toBe(false);
+    const texte = JSON.stringify(log.mock.calls);
+    expect(texte).toContain("P2002");
+    expect(texte).not.toContain("camille@example.invalid");
+    expect(log.mock.calls.every((c) => c.length === 1)).toBe(true);
+    log.mockRestore();
+  });
+});

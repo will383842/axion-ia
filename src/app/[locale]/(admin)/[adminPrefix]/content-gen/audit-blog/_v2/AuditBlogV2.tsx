@@ -18,6 +18,8 @@ import {
 } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { archiveArticle, demoteArticle } from "@/server/actions/content-gen/article";
+import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { raisonInterdit } from "@/lib/contenu/interdits-publication";
 import { buildArticlePath } from "@/server/content-gen/indexing/url-builder";
 import {
@@ -36,10 +38,7 @@ interface Props {
 }
 
 /** Catégories pour lesquelles on montre le trafic Search Console. */
-const AVEC_TRAFIC: ReadonlySet<CategorieAudit> = new Set<CategorieAudit>([
-  "grenoble",
-  "tres-courts",
-]);
+const AVEC_TRAFIC: ReadonlySet<CategorieAudit> = new Set<CategorieAudit>(["tres-courts"]);
 
 function Geste({
   adminPrefix,
@@ -52,15 +51,18 @@ function Geste({
 }) {
   const pageAudit = `/fr/${adminPrefix}/content-gen/audit-blog`;
 
-  async function retirer() {
+  // Le refus (article introuvable, mauvais statut…) est renvoyé et affiché sous le bouton.
+  async function retirer(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await demoteArticle(ligne.id);
+    const r = await demoteArticle(ligne.id);
     revalidatePath(pageAudit);
+    return r;
   }
-  async function archiver() {
+  async function archiver(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await archiveArticle(ligne.id);
+    const r = await archiveArticle(ligne.id);
     revalidatePath(pageAudit);
+    return r;
   }
 
   if (geste === "liste-seule") {
@@ -68,7 +70,7 @@ function Geste({
   }
   if (geste === "retirer-de-google") {
     return peutRetirerDeGoogle(ligne) ? (
-      <form action={retirer}>
+      <FormulaireAvecRefus action={retirer}>
         <button
           type="submit"
           className="admin-button-ghost admin-button-xs"
@@ -76,13 +78,13 @@ function Geste({
         >
           Retirer de Google
         </button>
-      </form>
+      </FormulaireAvecRefus>
     ) : (
       <span className="admin-meta-block">Déjà hors de Google</span>
     );
   }
   return (
-    <form action={archiver}>
+    <FormulaireAvecRefus action={archiver}>
       <button
         type="submit"
         className="admin-button-ghost admin-button-xs"
@@ -90,7 +92,7 @@ function Geste({
       >
         Archiver
       </button>
-    </form>
+    </FormulaireAvecRefus>
   );
 }
 
@@ -191,9 +193,9 @@ export function AuditBlogV2({ adminPrefix, audit }: Props): React.ReactElement {
         <p className="admin-meta-block">
           Aucune action en masse, aucune suppression. « Retirer de Google » rend l&apos;article non
           indexé sans le dépublier ; « Archiver » le dépublie. Les deux se défont : bouton «
-          Restaurer » dans Publications, puis nouvelle promotion. Les listes « Grenoble » et « moins
-          de {SEUIL_MOTS_COURT} mots » n&apos;ont volontairement aucun bouton : la décision est
-          celle de Will, avec le trafic Search Console sous les yeux.
+          Restaurer » dans Publications, puis nouvelle promotion. La liste « moins de{" "}
+          {SEUIL_MOTS_COURT} mots » n&apos;a volontairement aucun bouton : la décision est celle de
+          Will, avec le trafic Search Console sous les yeux.
           {audit.gscDisponible
             ? ""
             : " Search Console n'a pas répondu depuis ce serveur : le trafic est affiché « — »."}

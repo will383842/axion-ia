@@ -1,5 +1,5 @@
 {
-  "total": 225,
+  "total": 224,
   "parFichier": {
     "src/app/[locale]/(admin)/[adminPrefix]/blog/BlogForm.tsx": 1,
     "src/app/[locale]/(admin)/[adminPrefix]/case-studies/CaseStudyForm.tsx": 1,
@@ -34,7 +34,6 @@
     "src/features/apporteurs-reseau/actions-etablissement.ts": 1,
     "src/features/apporteurs-reseau/facturation.ts": 1,
     "src/features/apporteurs-reseau/modeles-emails.ts": 1,
-    "src/features/apporteurs-reseau/purge-rgpd.ts": 1,
     "src/features/apporteurs-reseau/siret-apporteur.ts": 1,
     "src/features/dossier-client/fiche/etiquettes.ts": 1,
     "src/features/dossier-client/retrait-personne.ts": 2,
@@ -119,9 +118,10 @@
     "src/server/queue/workers/site-route-anomaly-detector-worker.ts": 1,
     "src/server/ressources/cookie.ts": 1,
     "src/server/ressources/magic-link.ts": 1,
-    "src/server/seo-pilotage/geo/robots-cloudflare.ts": 2,
+    "src/server/seo-pilotage/geo/robots-cloudflare.ts": 1,
     "src/server/seo-pilotage/ingestion/jour.ts": 2,
     "src/server/seo-pilotage/ingestion/purge.ts": 6,
+    "src/server/seo-pilotage/series/conservation.ts": 1,
     "src/server/visio/depot-donnees.ts": 2,
     "src/server/visio/gestes-suivi.ts": 1,
     "src/server/visio/morceaux.ts": 1,

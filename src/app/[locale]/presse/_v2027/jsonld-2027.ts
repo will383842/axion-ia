@@ -1,12 +1,13 @@
 /**
  * Données structurées de la salle de presse et du kit média v2027 (FICHE-SEO, jury SEO du 16/12) :
  * - salle de presse : CollectionPage (about → Organization par `@id`, speakable, `mentions` → fiche du fondateur par `@id`,
- *   `hasPart` = un NewsArticle par communiqué RÉEL). Aucune Person recopiée, aucune Organization recopiée, aucun FAQPage.
+ *   `hasPart` = un NewsArticle par communiqué RÉEL), puis le `Person` du porte-parole (rebranché : l'ancienne page
+ *   l'émettait, et `mentions` pointait un nœud absent). Aucune Organization recopiée, aucun FAQPage.
  * - kit média : WebPage + ContactPage et ImageObject du logo (sans `license` : le logo est exclu de la licence CC BY).
  * Le BreadcrumbList vient de `FilAriane`.
  */
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
-import { SITE_URL, buildWebPageJsonLd } from "@/lib/seo";
+import { SITE_URL, buildPersonJsonLd, buildWebPageJsonLd } from "@/lib/seo";
 
 import {
   CHEMIN,
@@ -54,6 +55,11 @@ export function jsonLdPresse2027(communiques: ReadonlyArray<CommuniqueCarte>) {
   });
 }
 
+/** `Person` du fondateur, porte-parole visible de la salle de presse : le nœud que `mentions` cite par `@id`. */
+export function jsonLdPorteParole2027() {
+  return buildPersonJsonLd({ locale: "fr" });
+}
+
 export function jsonLdKit2027() {
   const page = buildWebPageJsonLd({
     locale: "fr",
@@ -63,6 +69,7 @@ export function jsonLdKit2027() {
     description: DESCRIPTION_META_KIT,
     dateModified: DATE_MAJ_ISO,
     breadcrumb: { "@id": `${SITE_URL}/fr${CHEMIN_KIT}#breadcrumb` },
+    speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
     about: { "@id": `${SITE_URL}/#organization` },
   });
   const logo = {

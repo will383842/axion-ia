@@ -30,6 +30,11 @@ import { Section } from "@/components/layout/Section";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildProductMetadata } from "@/lib/seo";
 import { JobApplicationForm } from "@/components/forms/JobApplicationForm";
+import { pageNouvelle } from "@/lib/refonte/choix";
+import type { PageRefonte } from "@/lib/refonte/pages";
+
+/** Clé proposée, absente de `pages.ts` (réservé) : sans elle, la version 2027 ne se voit qu'en aperçu admin. Même valeur que dans `_v2027/cles.ts`. */
+const CLE_SPONTANEE = "candidature-spontanee" as PageRefonte;
 
 // Même cadence que `[slug]/postuler` : la page est statique, seul le formulaire
 // est vivant.
@@ -65,6 +70,20 @@ export default async function CandidatureSpontaneePage({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const isFr = locale === "fr";
+
+  // Refonte 2027 : nouvelle présentation derrière la clé « candidature-spontanee » ; même formulaire, mêmes props.
+  if (await pageNouvelle(CLE_SPONTANEE, locale)) {
+    const { CorpsCandidatureSpontanee2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsCandidatureSpontanee2027>
+        <JobApplicationForm
+          requiresDriverLicense={false}
+          requiresVehicle={false}
+          screeningQuestions={[]}
+        />
+      </CorpsCandidatureSpontanee2027>
+    );
+  }
 
   return (
     <Section tone="halo-cool">

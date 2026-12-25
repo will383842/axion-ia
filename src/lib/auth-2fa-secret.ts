@@ -61,3 +61,23 @@ export function verifierCode2FAStocke(
   const chiffre = chiffrerSecret2FA(adminUserId, secret);
   return { valide: true, aReecrire: isEncryptedPii(chiffre) ? chiffre : null };
 }
+
+/**
+ * Lit le secret TOTP en clair depuis la valeur stockée (chiffrée ou ancienne
+ * valeur en clair). Rend `null` si rien n'est stocké ou si la valeur est
+ * illisible (altération, mauvaise ligne, clé absente) : l'appelant en
+ * régénère un. Ne journalise jamais le secret.
+ */
+export function lireSecret2FA(
+  adminUserId: string,
+  stocke: string | null | undefined,
+): string | null {
+  if (!stocke) return null;
+  if (!isEncryptedPii(stocke)) return stocke;
+  try {
+    const secret = decryptPii(stocke, { aad: aadSecret2FA(adminUserId) });
+    return secret || null;
+  } catch {
+    return null;
+  }
+}

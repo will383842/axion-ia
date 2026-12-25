@@ -71,17 +71,24 @@ describe("l'interrupteur", () => {
     expect(modePurgeRgpd()).toBeNull();
     process.env.APPORTEURS_PURGE_RGPD = "true";
     expect(modePurgeRgpd()).toBeNull();
+    // Neutralisée : même une valeur valable de l'ancien régime rend « éteint ».
+    process.env.APPORTEURS_PURGE_RGPD = "essai";
+    expect(modePurgeRgpd()).toBeNull();
+    process.env.APPORTEURS_PURGE_RGPD = "appliquer";
+    expect(modePurgeRgpd()).toBeNull();
+    delete process.env.APPORTEURS_PURGE_RGPD;
     await etapePurgeRgpd(maintenant);
     expect((etat.prisma as ReturnType<typeof fauxPrisma>).appels).toEqual([]);
   });
-  it("allumé : seulement le 1er du mois à Paris", async () => {
+  it("même posé à « essai » : l'étape du passage quotidien ne fait rien", async () => {
     process.env.APPORTEURS_PURGE_RGPD = "essai";
     expect(jourDuMoisParis(new Date("2031-01-01T10:00:00Z"))).toBe(1);
     expect(jourDuMoisParis(new Date("2031-01-02T10:00:00Z"))).toBe(2);
     await etapePurgeRgpd(new Date("2031-01-02T10:00:00Z"));
     expect((etat.prisma as ReturnType<typeof fauxPrisma>).appels).toEqual([]);
     await etapePurgeRgpd(maintenant);
-    expect(etat.alertes).toHaveLength(1);
+    expect(etat.alertes).toHaveLength(0);
+    expect((etat.prisma as ReturnType<typeof fauxPrisma>).appels).toEqual([]);
   });
   it("journal absent (P2021) : rien n'est fait", async () => {
     etat.prisma = fauxPrisma({

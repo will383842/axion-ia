@@ -15,6 +15,10 @@
  *   n'existait pas → 404 + IndexNow ping mort).
  */
 
+import { champsImageJsonLd } from "@/lib/images/image-json-ld";
+import { franciserAlts } from "@/server/content-gen/blog/transformations";
+import { altFrOuNull } from "@/lib/image-alt-fr";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
@@ -73,12 +77,18 @@ import { ArticleSources, aDesSourcesAffichables } from "@/components/content-gen
 import { ArticleKeyTakeaway } from "@/components/content-gen/ArticleKeyTakeaway";
 import { ArticleExpertQuote } from "@/components/content-gen/ArticleExpertQuote";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import { ArticleTOC, type TocItem } from "@/components/seo/ArticleTOC";
 import { buildToc } from "@/lib/knowledge/article-enrich";
 import { ArticleShareBar } from "@/components/content-gen/ArticleShareBar";
 import { ArticleTransparencyBlock } from "@/components/content-gen/ArticleTransparencyBlock";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
+import { photoMontrable, sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
 
 // ISR pure : revalidate toutes les heures + on-demand generation au premier
 // hit pour les nouveaux slugs. Ni `force-static` (incompatible avec dynamic
@@ -163,7 +173,24 @@ async function loadNewsArticle(slug: string) {
       },
     },
   });
-  return translation;
+  if (!translation) return translation;
+  // Toutes les sorties publiques de la brève (corps, chapô, description, TL;DR, point clé) :
+  // aucune mention d'un document interne. La FAQ passe par `parseFaqItems`.
+  const net = (v: string | null): string | null => (v ? sansDocumentsInternes(v) : v);
+  return {
+    ...translation,
+    // Une image cachée de la banque n'est jamais rendue (page, partage, données structurées).
+    ogImage: photoMontrable(translation.ogImage),
+    body: sansDocumentsInternes(translation.body),
+    bodyText: net(translation.bodyText),
+    excerpt: net(translation.excerpt),
+    metaDescription: net(translation.metaDescription),
+    article: {
+      ...sansPhotoCachee(translation.article),
+      keyTakeaway: net(translation.article.keyTakeaway),
+      expertQuoteText: net(translation.article.expertQuoteText),
+    },
+  };
 }
 
 /**
@@ -303,6 +330,13 @@ export default async function NewsArticlePage({ params }: Props) {
     // archiveArticle()/deleteArticle() côté server action.
     const tombstone = await findArticleTombstone(slug);
     if (tombstone) {
+      // Refonte 2027 : même message, mêmes signaux « noindex », habillage de la page 404.
+      if (await pageNouvelle("actualite", locale)) {
+        const { ActualiteRetiree2027 } = await import("./_v2027/Retiree");
+        return (
+          <ActualiteRetiree2027 titre={tombstone.title} raison={tombstone.reason} locale={locale} />
+        );
+      }
       return (
         <Tombstone
           title={tombstone.title}
@@ -327,8 +361,33 @@ export default async function NewsArticlePage({ params }: Props) {
 
   // NewsArticle JSON-LD ne s'émet que si la source RSS est tracée (compliance
   // § 28.3 — citation source obligatoire).
-  const imageUrl = t.ogImage ?? article.featuredImage ?? undefined;
+  // Photo Unsplash sans crédit complet : pas affichée, donc pas déclarée (illustration à la place).
+  const imageDeclaree = t.ogImage ?? article.featuredImage;
+  const imageUrl =
+    imageDeclaree &&
+    (!estUrlPhotoUnsplash(imageDeclaree) ||
+      photoAffichable(imageDeclaree, {
+        nom: article.featuredImagePhotographerName,
+        url: article.featuredImagePhotographerUrl,
+      }))
+      ? imageDeclaree
+      : undefined;
   const section = article.newsCategory ?? article.category?.id ?? undefined;
+  // F131 — alt et crédit photo du JSON-LD = ceux de la page (même calcul que le blog). Seulement
+  // quand l'image déclarée EST la photo de couverture ; une image de partage distincte reste telle
+  // quelle (pas de crédit d'une autre photo). Le nom de la source média reste dans `sourceName`.
+  const imageNews =
+    imageUrl && imageUrl === article.featuredImage
+      ? champsImageJsonLd({
+          src: article.featuredImage,
+          alt: article.featuredImageAltFr,
+          titre: t.title,
+          locale: "fr",
+          photographerName: article.featuredImagePhotographerName,
+          photographerUrl: article.featuredImagePhotographerUrl,
+          siteUrl: SITE_URL,
+        })
+      : null;
 
   // P1-18 — Article.citation[] array depuis les ContentCitation persistées.
   // Query séparée car Article n'expose pas la relation inverse Prisma.
@@ -366,13 +425,15 @@ export default async function NewsArticlePage({ params }: Props) {
     urlSegment: "actualites",
     ...(sourceUrl ? { sourceUrl } : {}),
     ...(sourceName ? { sourceName } : {}),
-    ...(imageUrl
-      ? {
-          imageUrl: imageUrl.startsWith("http")
-            ? imageUrl
-            : `${SITE_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`,
-        }
-      : { imagesJsonLd: imagesJsonLdIllustration(article.category?.slug, SITE_URL) }),
+    ...(imageNews
+      ? imageNews
+      : imageUrl
+        ? {
+            imageUrl: imageUrl.startsWith("http")
+              ? imageUrl
+              : `${SITE_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`,
+          }
+        : { imagesJsonLd: imagesJsonLdIllustration(article.category?.slug, SITE_URL) }),
     auteur: auteurArticleJsonLd(),
     ...(section ? { section } : {}),
     ...(article.publishedAtDateline ? { dateline: article.publishedAtDateline } : {}),
@@ -423,7 +484,7 @@ export default async function NewsArticlePage({ params }: Props) {
   const newsBodyToc = hasHtmlBody
     ? buildToc(
         unSeulBlocSources(
-          sanitizeContentGenHtml(t.body),
+          franciserAlts(sansDocumentsInternes(sanitizeContentGenHtml(t.body)), t.title),
           aDesSourcesAffichables(citations.map((c) => ({ name: c.title, url: c.url }))),
         ),
       )
@@ -522,7 +583,7 @@ export default async function NewsArticlePage({ params }: Props) {
             // Sans photo (tous les nouveaux articles) : illustration de rubrique, alt en français.
             src: article.featuredImage ?? urlIllustrationArticle(article.category?.slug),
             alt: article.featuredImage
-              ? (article.featuredImageAltFr ?? null)
+              ? altFrOuNull(article.featuredImageAltFr, t.title)
               : altIllustrationParCategorie(article.category?.slug),
             photographerName: article.featuredImagePhotographerName ?? null,
             photographerUrl: article.featuredImagePhotographerUrl ?? null,
@@ -587,17 +648,27 @@ export default async function NewsArticlePage({ params }: Props) {
         titleEm={titleParts.em}
         description={t.excerpt ?? undefined}
         // Photo hero À DROITE du titre (parité /blog 2026-06-24). LCP critique →
-        // priority. Ratio 16/10 réservé (CLS = 0), cadre premium (rounded-2xl +
+        // priority. Ratio 16/9 réservé (CLS = 0), cadre premium (rounded-2xl +
         // bordure + ombre). Rendue uniquement si Article.featuredImage existe.
         media={
-          article.featuredImage ? (
+          article.featuredImage &&
+          (!estUrlPhotoUnsplash(article.featuredImage) ||
+            photoAffichable(article.featuredImage, {
+              nom: article.featuredImagePhotographerName,
+              url: article.featuredImagePhotographerUrl,
+            })) ? (
             <figure className="m-0">
-              <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
+              <div className="border-border/60 shadow-card relative aspect-[16/9] w-full overflow-hidden rounded-2xl border">
                 <Image
-                  src={article.featuredImage}
-                  alt={article.featuredImageAltFr ?? t.title}
+                  src={
+                    estUrlPhotoUnsplash(article.featuredImage)
+                      ? urlUnsplashLargeur(article.featuredImage, 1200)
+                      : article.featuredImage
+                  }
+                  alt={altFrOuNull(article.featuredImageAltFr, t.title) ?? t.title}
                   fill
                   priority
+                  unoptimized={estUrlPhotoUnsplash(article.featuredImage)}
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="object-cover"
                 />

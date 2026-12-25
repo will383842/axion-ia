@@ -8,6 +8,7 @@
 import { useState, useTransition } from "react";
 
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 import type { ApercuAvenant } from "@/features/apporteurs-reseau/avenant/console";
 import {
   apercuAvenantAction,
@@ -25,6 +26,8 @@ export interface LigneAvenantAffichee {
   enregistreLe: string | null;
   aPreuve: boolean;
   pdfHref: string | null;
+  /** Contrat 2.11 allumé : la version que la ligne met en place (« 2.8 » n° 1, « 2.11 » n° 2, « 2.12 » n° 3). */
+  versionCible?: string;
 }
 
 const LIBELLE_STATUT: Record<LigneAvenantAffichee["statut"], string> = {
@@ -48,6 +51,7 @@ export function BlocAvenant({
   relancePossible,
   enregistrable,
   peutVoirPdf = true,
+  aProposer,
 }: {
   apporteurId: string;
   eligibilite: boolean;
@@ -57,12 +61,17 @@ export function BlocAvenant({
   enregistrable: boolean;
   /** Faux pour un rôle que la route du PDF refuserait (droit « contresigner ») : lien masqué. */
   peutVoirPdf?: boolean;
+  /**
+   * Contrat 2.11 allumé SEULEMENT (absent : bloc d'avant, inchangé) : l'avenant que « Proposer » mettrait en place,
+   * lu côté serveur sur la version EN VIGUEUR ; `null` : rien à proposer (ou une ligne est déjà en cours).
+   */
+  aProposer?: { numero: 1 | 2 | 3; versionCible: string } | null;
 }) {
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   const [enCours, demarrer] = useTransition();
 
   const agir = (fn: () => Promise<{ ok: boolean; message: string }>) =>
-    demarrer(async () => setRetour(await fn()));
+    demarrer(async () => setRetour(await appelSur(fn)));
 
   // Les trois gestes qui touchent l'apporteur (e-mail, ou retrait de l'offre) passent par un
   // aperçu : le premier clic montre ce qui va se passer, « Confirmer » seulement agit.
@@ -70,27 +79,35 @@ export function BlocAvenant({
   const demanderApercu = (geste: Geste) =>
     demarrer(async () => {
       setRetour(null);
-      const r = await apercuAvenantAction({ apporteurId, geste });
+      const r = await appelSur(() => apercuAvenantAction({ apporteurId, geste }));
       if (r.ok) setApercu(r);
       else setRetour({ ok: false, message: r.message });
     });
   const confirmer = (geste: Geste) => {
+    // La version montrée à l'aperçu part avec le clic : le serveur refuse si elle n'est plus celle en vigueur.
+    const versionAffichee = apercu?.versionCible;
     setApercu(null);
     agir(() =>
       geste === "proposer"
-        ? proposerAvenantAction({ apporteurId })
+        ? proposerAvenantAction({ apporteurId, ...(versionAffichee ? { versionAffichee } : {}) })
         : geste === "relancer"
-          ? relancerAvenantAction({ apporteurId })
+          ? relancerAvenantAction({ apporteurId, ...(versionAffichee ? { versionAffichee } : {}) })
           : retirerPropositionAvenantAction({ apporteurId }),
     );
   };
+  const allume = aProposer !== undefined;
+  const nomAProposer = aProposer
+    ? `l'avenant n° ${aProposer.numero} (version ${aProposer.versionCible})`
+    : "l'avenant 2.8";
   const LIBELLE_CONFIRMER: Record<Geste, string> = {
-    proposer: "Confirmer : proposer l'avenant 2.8",
+    proposer: `Confirmer : proposer ${nomAProposer}`,
     relancer: "Confirmer : relancer",
     retirer: "Confirmer : retirer la proposition",
   };
 
-  const proposable = eligibilite && (!ligne || !ACTIFS.has(ligne.statut));
+  const proposable = allume
+    ? eligibilite && aProposer !== null
+    : eligibilite && (!ligne || !ACTIFS.has(ligne.statut));
 
   return (
     <div
@@ -157,7 +174,11 @@ export function BlocAvenant({
       {ligne ? (
         <>
           <p>
-            État : <strong>{LIBELLE_STATUT[ligne.statut]}</strong>
+            {(allume || ligne.versionCible === "2.11" || ligne.versionCible === "2.12") &&
+            ligne.versionCible
+              ? `Dernier avenant (version ${ligne.versionCible}) — état : `
+              : "État : "}
+            <strong>{LIBELLE_STATUT[ligne.statut]}</strong>
           </p>
           <p>Proposé le {ligne.proposeLe}</p>
           {ligne.relanceLe ? <p>Relancé le {ligne.relanceLe}</p> : null}
@@ -179,9 +200,13 @@ export function BlocAvenant({
             disabled={enCours}
             onClick={() => demanderApercu("proposer")}
           >
-            Proposer l&apos;avenant 2.8
+            {allume ? `Proposer ${nomAProposer}` : "Proposer l'avenant 2.8"}
           </button>
-          {versionSignee ? (
+          {allume && aProposer ? (
+            <p className="mt-1 text-[color:var(--color-admin-fg-muted)]">
+              {`Version en vigueur → ${aProposer.versionCible}. L'e-mail « avenant proposé » partira.`}
+            </p>
+          ) : versionSignee ? (
             <p className="mt-1 text-[color:var(--color-admin-fg-muted)]">
               Version signée {versionSignee} → 2.8. L&apos;e-mail « avenant proposé » partira.
             </p>
@@ -251,7 +276,11 @@ export function BlocAvenant({
             target="_blank"
             rel="noreferrer"
           >
-            Avenant 2.8 (PDF)
+            {ligne.versionCible === "2.12"
+              ? "Avenant n° 3 (PDF)"
+              : ligne.versionCible === "2.11"
+                ? "Avenant n° 2 (PDF)"
+                : "Avenant 2.8 (PDF)"}
           </a>
         ) : (
           <p className="text-[color:var(--color-admin-fg-muted)]">
@@ -260,7 +289,12 @@ export function BlocAvenant({
         )
       ) : null}
 
-      {!proposable && !ligne ? (
+      {allume && !proposable && !ligne ? (
+        <p className="text-[color:var(--color-admin-fg-muted)]">
+          Non éligible : aucun avenant à proposer pour la version en vigueur de son contrat.
+        </p>
+      ) : null}
+      {!allume && !proposable && !ligne ? (
         <p className="text-[color:var(--color-admin-fg-muted)]">
           Non éligible : actif, contresigné, en version antérieure à 2.8, non résilié, hors dossier
           d&apos;essai.

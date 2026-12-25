@@ -19,6 +19,7 @@
 // Fail-soft : si DB inaccessible (stub.invalid build OR P2021 bootstrap),
 // retourne XML vide valide (feed reader ignore gracieusement).
 
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { reponseConditionnelle } from "@/lib/http/lecture-conditionnelle";
 import { prisma } from "@/lib/prisma";
 import { routing, type Locale } from "@/i18n/routing";
@@ -103,7 +104,7 @@ export async function GET(req: Request, { params }: RouteContext) {
       const link = `${SITE_URL}/${locale}/actualites/${t.slug}`;
       const pub = row.publishedAt.toUTCString();
       const iso = row.publishedAt.toISOString();
-      const desc = t.excerpt ?? "";
+      const desc = sansDocumentsInternes(t.excerpt ?? "");
       // dc:creator = le fondateur, comme l'auteur du JSON-LD et de la signature visible.
       const creator = FOUNDER.fullName;
       const categoryLine = row.newsCategory

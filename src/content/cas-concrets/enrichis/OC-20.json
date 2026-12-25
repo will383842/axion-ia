@@ -1,0 +1,111 @@
+{
+  "id": "OC-20",
+  "requete_principale": "dossier de réunion d'associés",
+  "titre_question": "Comment préparer le dossier de réunion d'associés avec l'IA ?",
+  "meta_description": "Préparer le dossier de réunion d'associés avec l'IA : chiffres, points ouverts et projets de décision. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut aider à préparer un dossier de réunion d'associés qui rassemble les chiffres, comptes rendus, points ouverts, projets de décision et questions probables. Axion-IA.com met en place cet assemblage avec les TPE et les PME ; la direction relit, ajuste puis envoie.",
+  "definition": "Un dossier de réunion d'associés rassemble, avant la séance, l'ordre du jour, les chiffres utiles, les points restés ouverts et les décisions proposées aux participants.",
+  "intertitres": {
+    "gain": "Arriver avec les pièces en main",
+    "demonstration": "Quatre points, une pièce manquante",
+    "situation": "Le document qui manque",
+    "moyen": "Des pièces éparses au dossier",
+    "conditions": "Quand le dossier reste incomplet",
+    "validation": "Qui ajuste le dossier ?",
+    "questions": "Vos questions sur le dossier"
+  },
+  "forme": "document",
+  "role_ia": "L'IA classe les pièces déposées selon l'ordre du jour, rédige des projets de décision et signale les éléments manquants.",
+  "demonstration": {
+    "entree": [
+      "17 mars 2027, veille de la réunion ; ordre du jour : trésorerie, véhicule, assureur, activité.",
+      "Fichier : solde de 42 000 € au 28 février. Devis véhicule : 28 000 € HT.",
+      "Dernier compte rendu : choix de l'assureur ouvert, confié à Marc.",
+      "Rapport d'activité de Julie : non déposé."
+    ],
+    "traitement": [
+      "Une rubrique par point de l'ordre du jour.",
+      "Toute pièce attendue et absente est signalée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossier en quatre points, veille de réunion",
+      "colonnes": ["Point", "Contenu réuni", "État"],
+      "lignes": [
+        ["Trésorerie", "Solde de 42 000 € au 28 février", "Prêt"],
+        ["Véhicule", "Devis de 28 000 € HT et projet de décision", "À relire"],
+        ["Assureur", "Choix confié à Marc", "Point ouvert"],
+        ["Activité", "Rapport de Julie", "Manquant"]
+      ]
+    },
+    "lecture": "Question probable sur le véhicule : « Le solde permet-il cet achat ? » La direction doit compléter avec les dépenses à venir et demander son rapport à Julie."
+  },
+  "prerequis": [
+    "Un ordre du jour fixé avant de rassembler les pièces.",
+    "Un dossier partagé où chacun dépose ses pièces.",
+    "Le compte rendu de la réunion précédente, relu et disponible."
+  ],
+  "limites": [
+    "Un chiffre ancien déposé par erreur sera repris si personne ne regarde sa date.",
+    "Les échanges restés oraux depuis la dernière séance n'apparaissent dans aucun point ouvert.",
+    "Les questions préparées sont des hypothèses : les membres peuvent en poser de toutes différentes."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelles pièces déposer avant une réunion d'associés ?",
+      "reponse": "Les pièces utiles à une réunion d'associés sont celles liées à l'ordre du jour : chiffres datés, compte rendu précédent, devis, projets et rapports d'activité. Évitez de tout verser dans le dossier. Pour chaque point, demandez-vous ce qu'un membre doit lire pour se prononcer."
+    },
+    {
+      "question": "D'où viennent les questions probables proposées par l'IA ?",
+      "reponse": "Les questions probables viennent des pièces du dossier et des points laissés ouverts : un montant élevé, un retard ou un choix repoussé. Elles aident à préparer vos réponses, sans prédire la séance. Supprimez celles qui sont hors sujet et ajoutez celles que vos associés posent habituellement."
+    },
+    {
+      "question": "Une association peut-elle préparer ses dossiers de réunion avec l'IA ?",
+      "reponse": "Oui, une association peut préparer avec l'IA le dossier de son bureau ou de son conseil, avec ses propres rubriques. Les bénévoles déposent leurs éléments au même endroit. La liste des manques indique à qui les demander. Adaptez simplement les intitulés à vos habitudes."
+    },
+    {
+      "question": "Que faire quand un rapport arrive après l'envoi ?",
+      "reponse": "Un rapport arrivé après l'envoi s'ajoute comme complément clairement daté, et la direction prévient les membres. Ne remplacez pas le dossier sans le signaler, car certains l'ont déjà lu. Au début de la réunion, indiquez ce qui a changé et laissez le temps de le parcourir."
+    },
+    {
+      "question": "Le dossier sert-il aussi à rédiger le compte rendu ?",
+      "reponse": "Le dossier peut servir de trame au compte rendu, point par point, mais il ne dit pas ce qui a été décidé. Ces décisions sont notées pendant la séance par la personne désignée. Les points non tranchés reviennent ensuite dans la préparation suivante."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre points fictifs du dossier avec leur état ; le rapport d'activité manquant est mis en couleur.",
+    "legende": "Données fictives : une pièce manque la veille.",
+    "lignes": [
+      ["Trésorerie", "Prêt"],
+      ["Véhicule", "À relire"],
+      ["Assureur", "Ouvert"],
+      ["Activité", "Manquant"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le dossier de la réunion d'associés préparé la veille",
+    "resume_court": "Chiffres, anciens comptes rendus, points ouverts et projets de décision sont réunis dans un dossier à relire.",
+    "ce_que_ca_change": "La préparation part d'un assemblage à relire. Les membres peuvent voir avant la séance les chiffres, les choix proposés et les pièces qui manquent.",
+    "situation_depart": "La réunion du trimestre entre associés a lieu demain matin. Le trésorier cherche encore le dernier solde, la direction retrouve un devis dans ses e-mails et le rapport d'activité n'est pas arrivé. La soirée se passe à assembler les pages.",
+    "moyen": "Chacun dépose ses éléments au même endroit. Ils sont rangés sous les points de l'ordre du jour, à côté du compte rendu précédent, avec la liste de ce qui manque.",
+    "etapes": [
+      "La direction fixe l'ordre du jour",
+      "L'assemblage du dossier est réglé avec vous",
+      "Chacun dépose ses chiffres et rapports",
+      "Le trésorier ou la direction relit et ajuste",
+      "La direction envoie le dossier aux membres"
+    ],
+    "validation_humaine": "La direction ou le trésorier relit et ajuste le dossier avant l'envoi.",
+    "formation_associee": "Votre équipe apprend à préparer une réunion à partir d'un dossier commun."
+  },
+  "a_verifier_droit": null
+}

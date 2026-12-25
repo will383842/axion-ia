@@ -26,7 +26,10 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
+import { slugify } from "@/lib/slug";
+
 import { CORRECTIONS_AIDE, HUB_AIDE } from "../contenu-2027";
+import { STRUCTURE_ARTICLES } from "../structure-2027";
 import { themesDe, vueArticle, voirAussi } from "../donnees";
 import { CorpsArticleAide2027, CorpsHubAide2027, CorpsThemeAide2027 } from "../CorpsAide";
 
@@ -65,9 +68,14 @@ describe("contenu", () => {
     );
   });
 
-  it("les six articles et leurs titres, slugs et thèmes sont ceux de l'ancien code (aucune URL perdue)", () => {
+  it("les six articles et leurs slugs et thèmes sont ceux de l'ancien code (aucune URL perdue) ; les titres sont ceux de la maquette", () => {
     expect(articles.map((a) => a.slug)).toEqual(HELP_ARTICLES.map((a) => a.slug));
-    expect(articles.map((a) => a.titre)).toEqual(HELP_ARTICLES.map((a) => a.fr.title));
+    expect(articles.map((a) => a.categorieSlug)).toEqual(
+      HELP_ARTICLES.map((a) => slugify(a.category)),
+    );
+    expect(articles.map((a) => a.titre)).toEqual(
+      HELP_ARTICLES.map((a) => STRUCTURE_ARTICLES[a.slug]!.titre),
+    );
     expect(themes.length).toBe(6);
     expect(
       Object.keys(CORRECTIONS_AIDE).every((s) => HELP_ARTICLES.some((a) => a.slug === s)),
@@ -122,14 +130,35 @@ describe("rendu", () => {
     expect(art).toContain('href="/fr/transparence"');
   });
 
-  it("l'interrupteur reste éteint", () => {
-    expect(REFONTE.pages.aide).toBe("ancienne");
-    expect(REFONTE.pages["aide-article"]).toBe("ancienne");
+  it("maquette 19/12 : compteurs et recherche du hub, thèmes avec pictos, bloc final « Une autre question ? »", () => {
+    const hub = pages[0]![1];
+    expect(hub).toContain("Chercher une question");
+    expect(hub).toContain("<b>6</b><span>questions</span>");
+    expect(hub).toContain("Des réponses courtes pour avancer vite");
+    for (const [nom, html] of pages) {
+      expect(html, nom).toContain("Une autre ");
+      expect(html, nom).toContain("Nous écrire");
+      expect(html, nom).not.toContain("/fr/appel");
+    }
+    const cat = pages.find(([n]) => n === "thème comprendre-un-audit-ia")![1];
+    expect(cat).toContain('<em class="p27-acc">Comprendre un audit IA</em>');
+    expect(cat).not.toContain("Catégorie");
+  });
+
+  it("l'interrupteur est allumé", () => {
+    expect(REFONTE.pages.aide).toBe("nouvelle");
+    expect(REFONTE.pages["aide-article"]).toBe("nouvelle");
   });
 });
 
 describe("sources", () => {
-  for (const f of ["CorpsAide.tsx", "contenu-2027.ts", "donnees.ts", "meta-2027.ts"]) {
+  for (const f of [
+    "CorpsAide.tsx",
+    "contenu-2027.ts",
+    "donnees.ts",
+    "meta-2027.ts",
+    "structure-2027.ts",
+  ]) {
     it(`${f} : aucun « use client », aucune valeur interdite`, () => {
       const src = sansCommentaires(readFileSync(resolve(DOSSIER, f), "utf8"));
       expect(src).not.toMatch(/["']use client["']/);

@@ -100,6 +100,10 @@ const WizardInputSchema = z
     ]),
     name: z.string().min(2).max(120),
     dailyArticles: z.number().int().min(1).max(1000),
+    // Cible totale de la campagne. Absente : `dailyArticles × 30` (comportement historique).
+    totalTargetCount: z.number().int().min(1).max(10_000).optional(),
+    // Coût estimé affiché au récapitulatif (facultatif ; enregistré tel quel sur la campagne).
+    estimatedCostUsd: z.number().min(0).max(100_000).optional(),
     targetPerCity: z.number().int().min(1).max(200),
     villeScopeMode: z.enum(["global_queue", "custom_subset"]),
     customVilleSlugs: z.array(z.string().min(1).max(120)).max(2200),
@@ -159,9 +163,21 @@ const WizardInputSchema = z
 
 export type CampaignWizardInput = z.infer<typeof WizardInputSchema>;
 
-export interface CampaignWizardResult {
-  readonly campaignId: string;
-  readonly status: "draft" | "running";
+export type CampaignWizardResult =
+  | {
+      readonly ok: true;
+      readonly campaignId: string;
+      readonly status: "draft" | "running" | "scheduled";
+    }
+  | { readonly ok: false; readonly message: string };
+
+/** Types qui n'ont de sens qu'ancrés sur une ville précise. */
+const TYPES_PUREMENT_LOCAUX: ReadonlySet<string> = new Set(["case_study_local", "faq_geo"]);
+
+/** Vrai si tous les types pondérés (> 0) sont purement locaux. */
+function estCampagnePurementLocale(weights: Record<string, number | undefined>): boolean {
+  const actifs = Object.entries(weights).filter(([, w]) => (w ?? 0) > 0);
+  return actifs.length > 0 && actifs.every(([t]) => TYPES_PUREMENT_LOCAUX.has(t));
 }
 
 // ─── Action ─────────────────────────────────────────────────────────────────
@@ -173,8 +189,36 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
   });
   const input = WizardInputSchema.parse(rawInput);
 
+  // Refus métier : renvoyé (jamais levé) pour que le message arrive jusqu'à l'écran.
+  const maintenant = new Date();
+  const debut = input.startDate ? new Date(input.startDate) : null;
+  if (input.endDate) {
+    const fin = new Date(input.endDate);
+    if (debut && fin.getTime() <= debut.getTime()) {
+      return { ok: false, message: "La date de fin doit être après la date de début." };
+    }
+    if (fin.getTime() <= maintenant.getTime()) {
+      return { ok: false, message: "La date de fin est déjà passée." };
+    }
+  }
+  // Types purement locaux : sans ville choisie, l'orchestrateur ne produit que
+  // des articles nationaux, que ces types ne savent pas rédiger. Refus net.
+  // Hors « villes choisies », des villes restées dans le formulaire ne sont pas utilisées.
+  const sansVille = input.villeScopeMode !== "custom_subset" || input.customVilleSlugs.length === 0;
+  if (sansVille && estCampagnePurementLocale(input.contentTypeWeights)) {
+    return {
+      ok: false,
+      message:
+        "Ce contenu local a besoin d'au moins une ville : choisissez une ou plusieurs villes (étape 3).",
+    };
+  }
+  // « Lancer » avec une date de début future : la campagne est programmée, pas démarrée.
+  const programmee =
+    input.action === "launch" && debut !== null && debut.getTime() > maintenant.getTime();
+  const statutCree = input.action === "draft" ? "draft" : programmee ? "scheduled" : "running";
+
   try {
-    const totalTargetCount = input.dailyArticles * 30;
+    const totalTargetCount = input.totalTargetCount ?? input.dailyArticles * 30;
     // Axe 5 — audience pilotée par la campagne si fournie, sinon défaut historique.
     const audienceMix =
       input.audienceMix && Object.keys(input.audienceMix).length > 0
@@ -185,7 +229,7 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
     const campaign = await prisma.coverageCampaign.create({
       data: {
         name: input.name,
-        status: input.action === "launch" ? "running" : "draft",
+        status: statutCree,
         scope: "ville",
         // Activité « primaire » = fallback rétro-compat + catégorisation. L'axe 2
         // (serviceSectorWeights) prime à l'échantillonnage par job s'il est fourni.
@@ -194,6 +238,9 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
         typeDistribution: typeDistribution as never,
         audienceMix: audienceMix as never,
         dailyArticles: input.dailyArticles,
+        ...(input.estimatedCostUsd !== undefined
+          ? { estimatedCostUsd: input.estimatedCostUsd }
+          : {}),
         villeScopeMode: input.villeScopeMode,
         customVilleSlugs: input.customVilleSlugs,
         mixMode: input.mixMode,
@@ -214,7 +261,7 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
         ...(input.startDate ? { startDate: new Date(input.startDate) } : {}),
         ...(input.endDate ? { endDate: new Date(input.endDate) } : {}),
         createdBy: session.userId,
-        ...(input.action === "launch" ? { startedAt: new Date() } : {}),
+        ...(statutCree === "running" ? { startedAt: maintenant } : {}),
       },
       select: { id: true, status: true },
     });
@@ -251,8 +298,14 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
     });
 
     return {
+      ok: true,
       campaignId: campaign.id,
-      status: campaign.status === "running" ? "running" : "draft",
+      status:
+        campaign.status === "running"
+          ? "running"
+          : campaign.status === "scheduled"
+            ? "scheduled"
+            : "draft",
     };
   } catch (e) {
     Sentry.captureException(e, {

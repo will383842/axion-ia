@@ -55,10 +55,10 @@ const IDS = questionsEnvoyeesAuModele().map((q) => q.id);
 describe("consignes figées (versions pc-examen-*-v1)", () => {
   it("les quatre textes sont égaux aux chaînes figées", () => {
     expect(sha(CONSIGNE_SEO)).toBe(
-      "84d679beacd1c2b8b1d766763d61eb5cd334ca9b17d11f93f42349db50b355c6",
+      "96c0b2db825a21644f065d87f15ea6355f693dfa5ba46895d436332256baa7c9",
     );
     expect(sha(CONSIGNE_GEO)).toBe(
-      "1f65ef06afaf45394daa7e8a43ef02ed99979549c581fc66ddbff064905272c8",
+      "9997233111280a0091e27099e41e91fa68bff881f2c032ec295c4d36878b5fc0",
     );
     expect(sha(CONSIGNE_IMAGE)).toBe(
       "ae4a5635971e4df6c69f2a5ede0679ac8f4d30d2d7dae866d934e8dcdccfa219",
@@ -327,13 +327,13 @@ describe("libellés pour Will (src/server/equipe/examen/libelles.ts)", () => {
       "Le consentement à l'image n'est pas enregistré.",
     );
     expect(phraseDeRaison("photo_a_valider")).toBe(
-      "La photo n'est pas encore validée : validez-la (bouton « Photo validée ») avant la mise en ligne.",
+      "La photo n'est pas encore validée : « Valider et mettre en ligne » la valide en même temps.",
     );
     expect(phraseDeRaison("refus_page")).toBe("La personne a dit ne pas souhaiter de page.");
     expect(phraseDeRaison("retrait_effacement")).toBe("Un retrait ou un effacement est demandé.");
     expect(phraseDeRaison("siren")).toBe("Un numéro SIREN ou SIRET apparaît dans la page.");
     expect(phraseDeRaison("coordonnee")).toBe(
-      "Une coordonnée (e-mail, téléphone, lien) apparaît dans la page.",
+      "Une coordonnée apparaît dans la page : e-mail ou téléphone (sur un ancien examen, ce peut être un lien, LinkedIn, Instagram ou Facebook).",
     );
     expect(phraseDeRaison("mot_interdit")).toBe(
       "Un mot interdit par la charte apparaît dans la page.",

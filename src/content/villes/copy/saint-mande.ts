@@ -12,9 +12,9 @@ export const SAINT_MANDE_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Saint-Mandé, commune résidentielle haut de gamme du Val-de-Marne de 21 071 habitants, située en bordure du Bois de Vincennes et limitrophe des 12e et 20e arrondissements de Paris. Sur seulement 0,92 km² — l'une des cinq plus petites communes d'Île-de-France — Saint-Mandé concentre des sièges sociaux structurants (IGN, Météo-France, Ubisoft depuis 2021) et un tissu dense de PME de services. Notre cabinet conçoit du code IA sur mesure — pas du no-code — pour ce tissu de prestataires intellectuels, commerces de proximité et professions libérales.",
   directAnswerFr:
-    "Axion-IA.com intervient à Saint-Mandé pour les TPE, PME et plus rarement ETI du Val-de-Marne. Nous réalisons des audits IA sur site, des interventions ciblées d'automatisation et des implémentations sur mesure pour les sièges sociaux (IGN, Météo-France, Ubisoft), commerces de proximité et professions libérales nombreuses dans la commune. Notre équipe accède à Saint-Mandé sur site, et couvre aussi Vincennes, Montreuil ainsi que les 12e et 20e arrondissements limitrophes.",
+    "Axion-IA.com intervient à Saint-Mandé pour les TPE et PME du Val-de-Marne. Nous réalisons des audits IA sur site, des interventions ciblées d'automatisation et des implémentations sur mesure pour les sièges sociaux (IGN, Météo-France, Ubisoft), commerces de proximité et professions libérales nombreuses dans la commune. Notre équipe accède à Saint-Mandé sur site, et couvre aussi Vincennes, Montreuil ainsi que les 12e et 20e arrondissements limitrophes.",
   directAnswerEn:
-    "Axion-IA.com intervient à Saint-Mandé pour les TPE, PME et plus rarement ETI du Val-de-Marne. Nous réalisons des audits IA sur site, des interventions ciblées d'automatisation et des implémentations sur mesure pour les sièges sociaux (IGN, Météo-France, Ubisoft), commerces de proximité et professions libérales nombreuses dans la commune. Notre équipe accède à Saint-Mandé sur site, et couvre aussi Vincennes, Montreuil ainsi que les 12e et 20e arrondissements limitrophes.",
+    "Axion-IA.com intervient à Saint-Mandé pour les TPE et PME du Val-de-Marne. Nous réalisons des audits IA sur site, des interventions ciblées d'automatisation et des implémentations sur mesure pour les sièges sociaux (IGN, Météo-France, Ubisoft), commerces de proximité et professions libérales nombreuses dans la commune. Notre équipe accède à Saint-Mandé sur site, et couvre aussi Vincennes, Montreuil ainsi que les 12e et 20e arrondissements limitrophes.",
   seoHook: "sièges sociaux, services & professions libérales",
   ecosystemFr:
     "Saint-Mandé concentre sur 0,92 km² un écosystème économique singulier dominé par des sièges sociaux nationaux (IGN — Institut national de l'information géographique et forestière, Météo-France, Ubisoft installé en 2021), un tissu dense de PME de services et de professions libérales, et un commerce de proximité haut de gamme. La commune est desservie par la ligne 1 du métro (stations Saint-Mandé et Bérault), la ligne 8 et le RER A à Vincennes, et bordée par Vincennes, Montreuil, Paris 12e, Paris 20e et le Bois de Vincennes.",
@@ -245,7 +245,7 @@ export const SAINT_MANDE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs économiques de Saint-Mandé travaillez-vous le plus ?",
-      a: "À Saint-Mandé, nos clients sont majoritairement des TPE et PME des services, des professions libérales, du commerce de proximité et des équipes opérationnelles des sièges sociaux locaux (IGN, Météo-France, Ubisoft). Nous accompagnons plus rarement les ETI du secteur.",
+      a: "À Saint-Mandé, nos clients sont majoritairement des TPE et PME des services, des professions libérales, du commerce de proximité et des équipes opérationnelles des sièges sociaux locaux (IGN, Météo-France, Ubisoft).",
     },
     {
       q: "Proposez-vous du code custom ou du no-code à Saint-Mandé ?",

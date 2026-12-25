@@ -1,427 +1,636 @@
 /**
- * Audit IA v2027 : hub et niveau (gabarit partagé par les trois adresses). La demande est dans `demande/_v2027/`
- * (route à part : son formulaire n'est pas chargé par le hub). Composants SERVEUR, aucun
- * JavaScript client nouveau (aucun « use client » ici ni en dessous). Rendu seulement si `pageNouvelle(...)` (aperçu admin,
- * ou clé à « nouvelle »).
+ * Audit IA v2027 : hub. Les deux niveaux ont leur corps à part (`CorpsNiveau.tsx`) ; la demande est dans `demande/_v2027/`
+ * (route à part : son formulaire n'est pas chargé par le hub). Composants SERVEUR, aucun JavaScript client.
+ * Rendu seulement si `pageNouvelle(...)` (aperçu admin, ou clé à « nouvelle »).
  *
- * La carte de France est `CarteHub` (composant existant, non modifié), alimentée
- * par `lireCarteCollaborateurs()`. CSS : `public/refonte/pages/audit.css` (fichier statique, sous `.p27`).
+ * Décision de Will (19/12/2026) : la MAQUETTE fait référence (19-audit/maquette-audit-hub.html et
+ * maquette-audit-niveau.html). Le balisage et les noms de classes sont ceux de la maquette ; la feuille
+ * `public/refonte/pages/audit.css` est celle de la maquette, sous `.p27`. Écarts : la carte de France est la carte
+ * UNIQUE du site (`CarteFranceUnique`, fiches lues dans la base) ; la maquette n'a pas de bloc « mise à jour » du JSON-LD.
  */
 import Link from "next/link";
+import { preload } from "react-dom";
+import { type CSSProperties } from "react";
 
-import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
-import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
-import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
-import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
-import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
-import { Section } from "@/components/pages-2027/socle/Section";
-import { Titre } from "@/components/pages-2027/socle/Titre";
-import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
+import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 
-import {
-  CLE_HUB,
-  CLE_NIVEAU,
-  FICHE_NIVEAU,
-  FIL_HUB,
-  HUB,
-  NIVEAUX,
-  NIVEAU_COMMUN,
-  ORDRE_NIVEAUX,
-  PRIX_HT,
-  type CleNiveau,
-} from "./contenu-2027";
-import { jsonLdAuditHub2027, jsonLdAuditNiveau2027 } from "./jsonld-2027";
-import { Carte, EnBref, Fin, MiseAJour } from "./composants";
-import { Fleche, Pic, SchemaClassement, SchemaMarches, type NomPic } from "./visuels";
+import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService";
+import { fichesGaleriePourService } from "@/server/image-bank/liens-croises";
+import { CLE_HUB, FIL_HUB, HUB, PRIX_HT } from "./contenu-2027";
+import { jsonLdAuditHub2027 } from "./jsonld-2027";
+import { FAQ_RETROUVEE_AUDIT, SUJET_FAQ_RETROUVEE_AUDIT } from "./faq-retrouvee-2027";
+import { Appel, EnBref, FaqMq, Fil, Maj, Nuit } from "./pieces";
 
 const FEUILLE = "audit";
-
-function FicheOpportunite({
-  titre,
-  legende,
-  lignes,
-  tags,
-}: {
-  titre: string;
-  legende: string;
-  lignes: ReadonlyArray<{ i: string; barre: number; orange: boolean }>;
-  tags: ReadonlyArray<{ i: string; t: string; ok: boolean }>;
-}) {
-  return (
-    <div className="au-fiche" role="img" aria-label={legende}>
-      <span className="au-fiche-k">{HUB.fiche.k}</span>
-      <b>{titre}</b>
-      {lignes.map((l) => (
-        <div className="au-fiche-r" key={l.i}>
-          <i>{l.i}</i>
-          <span
-            className={l.orange ? "au-bar au-bar--o" : "au-bar"}
-            style={{ ["--w" as string]: `${l.barre}%` }}
-          />
-        </div>
-      ))}
-      {tags.map((t) => (
-        <div className="au-fiche-r" key={t.i}>
-          <i>{t.i}</i>
-          <span className={t.ok ? "au-tag au-tag--ok" : "au-tag"}>{t.t}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function Etapes({
-  liste,
-  icones,
-  titre,
-}: {
-  liste: ReadonlyArray<string>;
-  icones: NomPic[];
-  titre: TexteAccent;
-}) {
-  return (
-    <>
-      <Titre niveau={2} texte={titre} id="t-der" />
-      <ol className="au-etapes">
-        {liste.map((t, i) => (
-          <li className="au-e" key={t}>
-            <b aria-hidden="true">{i + 1}</b>
-            <Pic nom={icones[i] ?? "echange"} />
-            <span className="au-e-t">{t}</span>
-          </li>
-        ))}
-      </ol>
-    </>
-  );
-}
+/** « 1 490 € » : le montant lu dans `pricing.ts`, sans « HT » (la maquette le met en petit). */
+const PRIX_MONTANT = PRIX_HT.replace(/\s+HT$/, "");
 
 // ── Hub ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export async function CorpsAuditHub2027() {
+  const fichesGalerie = await fichesGaleriePourService(["audits"]);
+  // « Manrope 2027 » (`@font-face` de la feuille de la page) n'est découverte qu'avec la feuille : sans ce préchargement
+  // elle arrive après le premier affichage et le haut de page glisse au changement de police (CLS mesuré en local).
+  // Même fichier que celui du site : aucun octet de plus. Même modèle que la page contact.
+  preload("/refonte/polices/manrope-latin-var.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
   const { fiches } = await lireCarteCollaborateurs();
+  const miniFiches = await lireMiniFichesCarte();
   return (
     <CadrePage2027 cle={CLE_HUB}>
       <FeuillePage2027 cle={FEUILLE} />
-      <section className="au-hero" aria-labelledby="hero-heading">
-        <div className="p27-in au-hero-in">
-          <div className="au-hero-t">
-            <FilAriane items={FIL_HUB} />
-            <Titre niveau={1} texte={HUB.h1} id="hero-heading" />
-            <p className="au-appui">{HUB.appui}</p>
-            <div className="au-act">
-              <BoutonAppel depuis="audit-hero" micro />
-            </div>
+      <section className="fm-hero" aria-labelledby="hero-heading">
+        <div className="in">
+          <div>
+            <Fil items={FIL_HUB} />
+            <h1 className="h1" id="hero-heading">
+              Audit IA en entreprise : où{" "}
+              <span className="soul">
+                <em className="acc">gagner</em>
+                <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path
+                    d="M3 9C30 3 60 12 100 6S170 4 197 8"
+                    fill="none"
+                    stroke="var(--color-pep-braise)"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
+              </span>{" "}
+              du temps.
+            </h1>
+            <p className="appui">{HUB.appui}</p>
+            <Appel depuis="audit-hero" />
             <EnBref titre={HUB.enBrefTitre} texte={HUB.enBref} />
           </div>
-          <FicheOpportunite
-            titre={HUB.fiche.titre}
-            legende={HUB.fiche.legende}
-            lignes={HUB.fiche.lignes}
-            tags={HUB.fiche.tags}
-          />
+          <figure className="h2l-vis">
+            <img
+              src="/refonte/pages/audit/carte-audit.svg"
+              alt=""
+              aria-hidden="true"
+              width="480"
+              height="320"
+              decoding="async"
+              fetchPriority="high"
+            />
+            <div
+              className="au-fiche h2l-sur"
+              role="img"
+              aria-label="Exemple de fiche d’opportunité : tâche, gain estimé, complexité, outil pressenti, cadre RGPD"
+            >
+              <span className="k">Fiche d’opportunité</span>
+              <b>Une tâche de votre service</b>
+              <div className="r">
+                <i>Gain estimé</i>
+                <span className="bar" style={{ "--w": "78%" } as CSSProperties} />
+              </div>
+              <div className="r">
+                <i>Complexité</i>
+                <span className="bar o" style={{ "--w": "34%" } as CSSProperties} />
+              </div>
+              <div className="r">
+                <i>Outil pressenti</i>
+                <span className="tag">à choisir avec vous</span>
+              </div>
+              <div className="r">
+                <i>Cadre RGPD</i>
+                <span className="tag ok">vérifié</span>
+              </div>
+            </div>
+          </figure>
         </div>
       </section>
-
-      <Section fond="brique" id="commencer" etiquette="t-com">
-        <Titre niveau={2} texte={HUB.portes.titre} id="t-com" />
-        <div className="au-portes">
-          <div className="au-porte au-porte--a">
-            <span className="au-big">{PRIX_HT}</span>
-            <h3 className="au-carte-t">
-              <Link href={HUB.portes.journee.href} prefetch={false} className="au-cov">
-                {HUB.portes.journee.titre}
-              </Link>
-            </h3>
-            <p>{HUB.portes.journee.texte}</p>
+      <section className="band brique serre" id="commencer" aria-labelledby="t-com">
+        <div className="in">
+          <div className="tete">
+            <h2 className="h2" id="t-com">
+              Deux façons de <em className="acc">commencer</em> à gagner
+            </h2>
           </div>
-          <div className="au-porte au-porte--b">
-            <span className="au-big">{HUB.portes.sur_devis}</span>
-            <h3 className="au-carte-t">
-              <a href={HUB.portes.approfondi.href} className="au-cov">
-                {HUB.portes.approfondi.titre}
-              </a>
-            </h3>
-            <p>{HUB.portes.approfondi.texte}</p>
+          <div className="au-portes">
+            <div className="au-p a">
+              <span className="big">
+                {PRIX_MONTANT} <small>HT</small>
+              </span>
+              <h3 className="t">
+                <Link href="/fr/journee-ia" className="cov" prefetch={false}>
+                  La Journée IA
+                </Link>
+              </h3>
+              <p className="d">Audit et formation, chez vous.</p>
+              <span className="go2" aria-hidden="true">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <path
+                    d="M5 12h14M13 6l6 6-6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            </div>
+            <div className="au-p b">
+              <span className="big">Sur devis</span>
+              <h3 className="t">
+                <a className="cov" href="#niveaux">
+                  L’audit approfondi
+                </a>
+              </h3>
+              <p className="d">Après un échange.</p>
+              <span className="go2" aria-hidden="true">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <path
+                    d="M5 12h14M13 6l6 6-6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            </div>
           </div>
         </div>
-      </Section>
-
-      <Section fond="sable" id="methode" etiquette="t-met">
-        <div className="au-split">
+      </section>
+      <section className="band sable" id="methode" aria-labelledby="t-met">
+        <div className="in fm-split">
           <div>
-            <Titre niveau={2} texte={HUB.methode.titre} id="t-met" />
-            <p className="au-lead">{HUB.methode.lead}</p>
+            <div className="tete" style={{ margin: "0 0 var(--s-5)" }}>
+              <h2 className="h2" id="t-met">
+                Vos gains, <em className="acc">repérés et chiffrés</em>
+              </h2>
+            </div>
+            <p className="au-lead">Trois gestes, dans cet ordre.</p>
             <ol className="au-trio">
-              {HUB.methode.gestes.map((g, i) => (
-                <li key={g}>
-                  <b>{i + 1}</b>
-                  {g}
-                </li>
-              ))}
+              <li>
+                <b>1</b>Service par service
+              </li>
+              <li>
+                <b>2</b>Par rentabilité
+              </li>
+              <li>
+                <b>3</b>En heures et en euros
+              </li>
             </ol>
           </div>
           <div>
-            <SchemaClassement legende={HUB.methode.legendeSchema} />
-            <ul className="au-cle">
-              <li className="au-cle-p">{HUB.methode.cle[0]}</li>
-              <li className="au-cle-s">{HUB.methode.cle[1]}</li>
-              <li>{HUB.methode.cle[2]}</li>
+            <svg
+              className="au-ill"
+              viewBox="0 0 520 330"
+              role="img"
+              aria-label="Des tâches classées de la plus rentable à la moins rentable : les trois premières, en orange, sont les priorités à lancer."
+            >
+              <rect
+                x="4"
+                y="4"
+                width="512"
+                height="322"
+                rx="26"
+                fill="var(--color-paper)"
+                stroke="var(--color-sand-deep)"
+                strokeWidth="2"
+              />
+              <circle cx="38" cy="48" r="13" fill="var(--color-mocha)" />
+              <rect x="64" y="34" width="349" height="28" rx="14" fill="var(--color-terracotta)" />
+              <circle cx="399" cy="48" r="9" fill="var(--color-pep-safran)" />
+              <path
+                d="M395 48l3 3 6-7"
+                fill="none"
+                stroke="var(--color-mocha)"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="38" cy="94" r="13" fill="var(--color-mocha)" />
+              <rect x="64" y="80" width="296" height="28" rx="14" fill="var(--color-terracotta)" />
+              <circle cx="346" cy="94" r="9" fill="var(--color-pep-safran)" />
+              <path
+                d="M342 94l3 3 6-7"
+                fill="none"
+                stroke="var(--color-mocha)"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="38" cy="140" r="13" fill="var(--color-mocha)" />
+              <rect x="64" y="126" width="239" height="28" rx="14" fill="var(--color-terracotta)" />
+              <circle cx="289" cy="140" r="9" fill="var(--color-pep-safran)" />
+              <path
+                d="M285 140l3 3 6-7"
+                fill="none"
+                stroke="var(--color-mocha)"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="38" cy="186" r="13" fill="var(--color-hm-sable-clair)" />
+              <rect
+                x="64"
+                y="172"
+                width="167"
+                height="28"
+                rx="14"
+                fill="var(--color-hm-sable-clair)"
+              />
+              <circle cx="38" cy="232" r="13" fill="var(--color-hm-sable-clair)" />
+              <rect
+                x="64"
+                y="218"
+                width="114"
+                height="28"
+                rx="14"
+                fill="var(--color-hm-sable-clair)"
+              />
+              <circle cx="38" cy="278" r="13" fill="var(--color-hm-sable-clair)" />
+              <rect
+                x="64"
+                y="264"
+                width="68"
+                height="28"
+                rx="14"
+                fill="var(--color-hm-sable-clair)"
+              />
+              <path
+                d="M468 36v128"
+                stroke="var(--color-mocha)"
+                strokeWidth="3"
+                fill="none"
+                strokeLinecap="round"
+              />
+              <path
+                d="M458 36h10M458 164h10"
+                stroke="var(--color-mocha)"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+            </svg>
+            <ul className="au-cle" aria-hidden="true">
+              <li style={{ "--c": "var(--color-terracotta)" } as CSSProperties}>
+                Les trois priorités à lancer
+              </li>
+              <li style={{ "--c": "var(--color-hm-sable-clair)" } as CSSProperties}>
+                Les suivantes
+              </li>
+              <li className="sens">De haut en bas : du plus au moins rentable</li>
             </ul>
           </div>
         </div>
-      </Section>
-
-      <Section id="niveaux" etiquette="t-niv">
-        <Titre niveau={2} large texte={HUB.niveaux.titre} id="t-niv" />
-        <div className="au-niveaux">
-          {HUB.niveaux.cartes.map((c) => (
-            <div className={`au-n au-n--${c.hauteur}`} key={c.href}>
-              <Pic nom={c.hauteur === 1 ? "service" : c.hauteur === 2 ? "carte" : "audit"} />
-              <span className="au-pill">{c.pill}</span>
-              <h3 className="au-carte-t">
-                <Link href={c.href} prefetch={false} className="au-cov">
-                  {c.nom}
+      </section>
+      <section className="band" id="niveaux" aria-labelledby="t-niv">
+        <div className="in">
+          <div className="tete">
+            <h2 className="h2 large" id="t-niv">
+              Un audit à la mesure de <em className="acc">vos enjeux</em>
+            </h2>
+          </div>
+          <div className="au-niveaux">
+            <div
+              className="au-n"
+              style={{ "--bar": "var(--color-terracotta)", "--h": "250px" } as CSSProperties}
+            >
+              <span className="pic">
+                <svg className="" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <g
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="10.500" cy="10.500" r="6" />
+                    <path d="M15 15l5.5 5.5M8.5 10.5h4" />
+                  </g>
+                  <circle className="ac" cx="10.5" cy="10.5" r="2" />
+                </svg>
+              </span>
+              <span className="pill">Un service</span>
+              <h3 className="n">
+                <Link href="/fr/audit/cible" className="cov" prefetch={false}>
+                  Audit ciblé
                 </Link>
               </h3>
-              <p>{c.texte}</p>
-              <span className="au-carte-go" aria-hidden="true">
-                <Fleche />
+              <p className="b">Un service passé au crible.</p>
+              <span className="go" aria-hidden="true">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <path
+                    d="M5 12h14M13 6l6 6-6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </span>
             </div>
-          ))}
+            <div
+              className="au-n"
+              style={{ "--bar": "var(--color-mocha)", "--h": "290px" } as CSSProperties}
+            >
+              <span className="pic">
+                <svg className="" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <g
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M4 4v16h16M8 15l3.5-4.5 3 3L19 8" />
+                  </g>
+                  <circle className="ac" cx="19" cy="8" r="2" />
+                </svg>
+              </span>
+              <span className="pill">Plusieurs services</span>
+              <h3 className="n">
+                <Link href="/fr/audit/strategique-pme" className="cov" prefetch={false}>
+                  Audit stratégique
+                </Link>
+              </h3>
+              <p className="b">Plusieurs services, un plan.</p>
+              <span className="go" aria-hidden="true">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <path
+                    d="M5 12h14M13 6l6 6-6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            </div>
+          </div>
         </div>
-      </Section>
-
-      <Section fond="mocha" id="remis" etiquette="t-rem">
-        <Titre niveau={2} texte={HUB.remis.titre} id="t-rem" />
-        <ul className="au-docs">
-          {HUB.remis.pieces.map((p, i) => (
-            <li className="au-doc" key={p}>
-              <Pic nom={(["carte", "classement", "plan"] as const)[i] ?? "plan"} />
-              <span>{p}</span>
+      </section>
+      <section className="band mocha" id="remis" aria-labelledby="t-rem">
+        <div className="in">
+          <div className="tete">
+            <h2 className="h2" id="t-rem">
+              Ce que vous <em className="acc">recevez</em>
+            </h2>
+          </div>
+          <ul className="au-docs">
+            <li className="au-doc">
+              <svg
+                className="au-doc-ill"
+                viewBox="0 0 240 170"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect x="14" y="8" width="212" height="154" rx="14" fill="var(--color-paper)" />
+                <circle cx="120" cy="44" r="15" fill="var(--color-mocha)" />
+                <path
+                  d="M120 59v20M120 79H62M120 79h58M62 79v18M120 79v18M178 79v18"
+                  stroke="var(--color-mocha)"
+                  strokeWidth="3"
+                  fill="none"
+                  strokeLinecap="round"
+                />
+                <rect x="38" y="97" width="48" height="26" rx="8" fill="var(--color-terracotta)" />
+                <rect x="96" y="97" width="48" height="26" rx="8" fill="var(--color-pep-safran)" />
+                <rect
+                  x="154"
+                  y="97"
+                  width="48"
+                  height="26"
+                  rx="8"
+                  fill="var(--color-terracotta-on-mocha)"
+                />
+                <rect
+                  x="38"
+                  y="132"
+                  width="164"
+                  height="7"
+                  rx="3.5"
+                  fill="var(--color-hm-sable-clair)"
+                />
+              </svg>
+              <span className="n">La carte des tâches</span>
             </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section fond="safran" id="deroule" etiquette="t-der">
-        <Etapes
-          titre={HUB.deroule.titre}
-          liste={HUB.deroule.etapes}
-          icones={["echange", "devis", "audit"]}
-        />
-        <p className="au-note">{HUB.deroule.note}</p>
-      </Section>
-
-      <Section fond="sable" id="france" etiquette="t-fr">
-        <div className="au-france">
+            <li className="au-doc">
+              <svg
+                className="au-doc-ill"
+                viewBox="0 0 240 170"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect x="14" y="8" width="212" height="154" rx="14" fill="var(--color-paper)" />
+                <rect x="34" y="26" width="150" height="16" rx="8" fill="var(--color-terracotta)" />
+                <circle cx="198" cy="34" r="7" fill="var(--color-mocha)" />
+                <rect x="34" y="52" width="116" height="16" rx="8" fill="var(--color-terracotta)" />
+                <circle cx="164" cy="60" r="7" fill="var(--color-mocha)" />
+                <rect x="34" y="78" width="84" height="16" rx="8" fill="var(--color-pep-safran)" />
+                <circle cx="132" cy="86" r="7" fill="var(--color-mocha)" />
+                <rect
+                  x="34"
+                  y="104"
+                  width="52"
+                  height="16"
+                  rx="8"
+                  fill="var(--color-hm-sable-clair)"
+                />
+                <circle cx="100" cy="112" r="7" fill="var(--color-mocha)" />
+                <rect
+                  x="34"
+                  y="130"
+                  width="30"
+                  height="16"
+                  rx="8"
+                  fill="var(--color-hm-sable-clair)"
+                />
+                <circle cx="78" cy="138" r="7" fill="var(--color-mocha)" />
+              </svg>
+              <span className="n">Le classement</span>
+            </li>
+            <li className="au-doc">
+              <svg
+                className="au-doc-ill"
+                viewBox="0 0 240 170"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect x="14" y="8" width="212" height="154" rx="14" fill="var(--color-paper)" />
+                <path
+                  d="M34 124h172"
+                  stroke="var(--color-mocha)"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                <circle cx="52" cy="124" r="8" fill="var(--color-terracotta)" />
+                <circle cx="104" cy="124" r="8" fill="var(--color-pep-safran)" />
+                <circle cx="156" cy="124" r="8" fill="var(--color-terracotta-on-mocha)" />
+                <circle cx="204" cy="124" r="8" fill="var(--color-mocha)" />
+                <rect x="38" y="36" width="44" height="64" rx="8" fill="var(--color-terracotta)" />
+                <rect x="92" y="54" width="44" height="46" rx="8" fill="var(--color-pep-safran)" />
+                <rect
+                  x="146"
+                  y="70"
+                  width="44"
+                  height="30"
+                  rx="8"
+                  fill="var(--color-terracotta-on-mocha)"
+                />
+                <circle
+                  cx="60"
+                  cy="80"
+                  r="11"
+                  fill="none"
+                  stroke="var(--color-paper)"
+                  strokeWidth="4"
+                />
+              </svg>
+              <span className="n">Le plan chiffré</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+      <section className="band safran serre" id="deroule" aria-labelledby="t-der">
+        <div className="in">
+          <div className="tete">
+            <h2 className="h2" id="t-der">
+              Du premier échange à <em className="acc">votre plan chiffré</em>
+            </h2>
+          </div>
+          <ol className="au-etapes">
+            <li className="au-e">
+              <b aria-hidden="true">1</b>
+              <span className="pic">
+                <svg className="" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <g
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 4v-4H6a2 2 0 0 1-2-2z" />
+                    <path d="M8.5 9h7M8.5 12h4" />
+                  </g>
+                  <circle className="ac" cx="17" cy="12" r="2" />
+                </svg>
+              </span>
+              <span className="t">Un échange</span>
+            </li>
+            <li className="au-e">
+              <b aria-hidden="true">2</b>
+              <span className="pic">
+                <svg className="" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <g
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 15h4" />
+                    <circle cx="16" cy="17.500" r="1.800" />
+                  </g>
+                  <circle className="ac" cx="16" cy="17.5" r="2" />
+                </svg>
+              </span>
+              <span className="t">Un devis écrit</span>
+            </li>
+            <li className="au-e">
+              <b aria-hidden="true">3</b>
+              <span className="pic">
+                <svg className="" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <g
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 15.5h6M9 19h3" />
+                  </g>
+                  <circle className="ac" cx="16" cy="5" r="2" />
+                </svg>
+              </span>
+              <span className="t">L’audit, puis le plan</span>
+            </li>
+          </ol>
+          <p className="au-note">Vous réglez sur devis écrit.</p>
+          <p className="au-note">
+            Chaque audit part de ce qui compte pour vous : un service, un projet de croissance, la
+            conformité, ou vos comptes (marge, trésorerie, coûts).
+          </p>
+        </div>
+      </section>
+      <section className="band sable" id="france" aria-labelledby="t-fr">
+        <div className="in fm-france">
           <div>
-            <Titre niveau={2} texte={HUB.france.titre} id="t-fr" />
-            <p className="au-lead">{HUB.france.lead}</p>
+            <h2 className="h2" id="t-fr">
+              Partout en <em className="acc">France</em>
+            </h2>
+            <p className="au-lead">Sur site ou à distance, partout en France.</p>
             <p>
-              <Link href={HUB.france.lien.href} prefetch={false} className="p27-btn">
-                {HUB.france.lien.texte}
+              <Link href="/fr/implantations" className="btn-p" prefetch={false}>
+                Voir les villes{" "}
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <path
+                    d="M5 12h14M13 6l6 6-6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </Link>
             </p>
           </div>
-          {fiches.length > 0 ? (
-            <div className="au-carte-fr">
-              <HubShell>
-                <CarteHub
-                  fiches={fiches}
-                  taille="moyenne"
-                  avecListe={false}
-                  jsonLd={false}
-                  idListe="carte-audit"
-                  outreMer={false}
-                  appelHref="/fr/appel?depuis=audit-carte"
-                />
-              </HubShell>
-            </div>
-          ) : null}
-        </div>
-      </Section>
-
-      <Section id="questions" etiquette="t-faq">
-        <Titre niveau={2} large texte={HUB.faqTitre} id="t-faq" />
-        <Faq id="faq-audit" questions={HUB.faq} />
-        <MiseAJour />
-      </Section>
-
-      <Fin titre={HUB.fin.titre} liens={HUB.fin.liens} depuis="audit-fin" />
-      <JsonLd graphe={[...jsonLdAuditHub2027()]} />
-    </CadrePage2027>
-  );
-}
-
-// ── Niveau ───────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
-  const n = NIVEAUX[cle];
-  const autres = ORDRE_NIVEAUX.filter((c) => c !== cle).map((c) => NIVEAUX[c]);
-  const fil = [...FIL_HUB, { nom: n.nomCourt, href: n.chemin }];
-  return (
-    <CadrePage2027 cle={CLE_NIVEAU}>
-      <FeuillePage2027 cle={FEUILLE} />
-      <section className="au-hero" aria-labelledby="hero-heading">
-        <div className="p27-in au-hero-in">
-          <div className="au-hero-t">
-            <FilAriane items={fil} />
-            <Titre niveau={1} texte={n.h1} id="hero-heading" />
-            <p className="au-appui">{n.appui}</p>
-            <ul className="au-pills">
-              {n.pastilles.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-            <div className="au-act">
-              <BoutonAppel depuis={`audit-${cle}-hero`} micro />
-            </div>
-            <EnBref titre={NIVEAU_COMMUN.enBrefTitre} texte={n.enBref} />
+          {/* Une carte s'affiche toujours : sans fiche publiée, la carte de référence (villes et siège). */}
+          <div className="au-carte-fr">
+            {fiches.length > 0 ? (
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
+            ) : (
+              <CarteFranceUnique usage="reference" />
+            )}
           </div>
-          <FicheOpportunite
-            titre={FICHE_NIVEAU.titre}
-            legende={FICHE_NIVEAU.legende}
-            lignes={HUB.fiche.lignes}
-            tags={HUB.fiche.tags}
-          />
         </div>
       </section>
-
-      <Section fond="sable" id="services" etiquette="t-srv">
-        <Titre niveau={2} texte={n.choix.titre} id="t-srv" />
-        <ul className="au-cas">
-          {n.choix.elements.map((e) => (
-            <li className="au-cas-i" key={e}>
-              <Pic nom="service" />
-              <span>{e}</span>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section fond="mocha" id="remis" etiquette="t-rem">
-        <Titre niveau={2} texte={NIVEAU_COMMUN.remisTitre} id="t-rem" />
-        <div className="au-remis">
-          <FicheOpportunite
-            titre={FICHE_NIVEAU.titre}
-            legende={FICHE_NIVEAU.legende}
-            lignes={HUB.fiche.lignes}
-            tags={HUB.fiche.tags}
-          />
-          <ul className="au-docs au-docs--mini">
-            {n.remis.pieces.map((p, i) => (
-              <li className="au-doc" key={p}>
-                <Pic nom={(["carte", "classement", "plan"] as const)[i] ?? "plan"} />
-                <span>{p}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <details className="au-plus">
-          <summary>{NIVEAU_COMMUN.detailResume}</summary>
-          <dl>
-            {n.remis.detail.map((d) => (
-              <div key={d.terme}>
-                <dt>{d.terme}</dt>
-                <dd>{d.def}</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      </Section>
-
-      {n.profondeur ? (
-        <Section id="niveaux" etiquette="t-mar">
-          <div className="au-split">
-            <div>
-              <Titre niveau={2} texte={n.profondeur.titre} id="t-mar" />
-              <p className="au-lead">{n.profondeur.lead}</p>
-            </div>
-            <div>
-              <SchemaMarches
-                legende={`${NIVEAU_COMMUN.profondeurLabel} : ${n.profondeur.marches.map((m) => m.nom).join(", ")}`}
-              />
-              <ul className="au-legende">
-                {n.profondeur.marches.map((m, i) => (
-                  <li key={m.nom} className={`au-leg-${i + 1}`}>
-                    <b>{m.nom}</b> {m.texte}
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <section className="band" id="questions" aria-labelledby="t-faq">
+        <div className="in">
+          <div className="tete">
+            <h2 className="h2 large" id="t-faq">
+              Avant de <em className="acc">demander</em> un audit
+            </h2>
           </div>
-        </Section>
-      ) : null}
-
-      <Section fond="sable" id="deroule" etiquette="t-der">
-        <Etapes
-          titre={n.etapes.titre}
-          liste={n.etapes.liste}
-          icones={["echange", "carte", "plan"]}
-        />
-      </Section>
-
-      <Section fond="brique" id="renvoi" etiquette="t-ren">
-        <div className="au-split">
-          <Titre niveau={2} texte={NIVEAU_COMMUN.renvoi.titre} id="t-ren" />
-          <Carte
-            href={NIVEAU_COMMUN.renvoi.href}
-            k={NIVEAU_COMMUN.renvoi.k}
-            titre={NIVEAU_COMMUN.renvoi.carte}
-            texte={NIVEAU_COMMUN.renvoi.texte}
-            fond="clair"
-          />
+          <FaqMq questions={HUB.faq} enPlus={FAQ_RETROUVEE_AUDIT} />
+          <Maj />
         </div>
-      </Section>
-
-      <Section id="questions" etiquette="t-faq">
-        <Titre niveau={2} large texte={n.faqTitre} id="t-faq" />
-        <Faq id={`faq-audit-${cle}`} questions={n.faq} />
-        <details className="au-plus">
-          <summary>{NIVEAU_COMMUN.pourQuiResume}</summary>
-          <dl>
-            {n.pourQui.map((d) => (
-              <div key={d.terme}>
-                <dt>{d.terme}</dt>
-                <dd>{d.def}</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-        <MiseAJour />
-      </Section>
-
-      <Section id="voisines" etiquette="t-v">
-        <Titre niveau={2} large texte={NIVEAU_COMMUN.voisinesTitre} id="t-v" />
-        <nav className="au-voisines" aria-label="Autres niveaux d’audit">
-          {autres.map((a) => (
-            <Link key={a.chemin} href={`/fr${a.chemin}`} prefetch={false}>
-              {a.nomCourt}
-            </Link>
-          ))}
-          <Link href={NIVEAU_COMMUN.tousLesAudits.href} prefetch={false}>
-            {NIVEAU_COMMUN.tousLesAudits.nom}
-          </Link>
-          <Link href={NIVEAU_COMMUN.voisinesGlossaire.href} prefetch={false}>
-            {NIVEAU_COMMUN.voisinesGlossaire.nom}
-          </Link>
-        </nav>
-      </Section>
-
-      <Fin
-        titre={n.fin}
-        liens={[
-          { nom: "La Journée IA", href: "/fr/journee-ia" },
-          { nom: "Demander un audit", href: n.hrefDemande },
-        ]}
-        depuis={`audit-${cle}-fin`}
+      </section>
+      <ImagesGalerieService
+        fiches={fichesGalerie}
+        titre={{ avant: "L’audit IA ", accent: "en images" }}
+        fond="sable"
       />
-      <JsonLd graphe={[...jsonLdAuditNiveau2027(cle)]} />
+      <Nuit
+        titre={
+          <>
+            Du temps rendu, des coûts <em className="acc">mieux pilotés</em> ?
+          </>
+        }
+        liens={HUB.fin.liens}
+        depuis="audit-fin"
+      />
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_AUDIT} questions={FAQ_RETROUVEE_AUDIT} />
+      <JsonLd graphe={[...jsonLdAuditHub2027()]} />
     </CadrePage2027>
   );
 }

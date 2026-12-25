@@ -7,7 +7,7 @@
  * Aucun total, compteur, objectif ni classement n'est produit.
  */
 
-import { echeancePaiement, aVirerPartielCents } from "./autofacture-donnees";
+import { echeancePaiement, aVirerPartielCents, jourParis } from "./autofacture-donnees";
 import { etatPourApporteur, type EtatDeclaration } from "./declaration-regles";
 import {
   etatPrincipal,
@@ -15,7 +15,9 @@ import {
   type EtatPrincipal,
   type StatutLigne,
 } from "./etat-commission";
+import { echeanceExamen } from "@/server/equipe/demandes/echeance-examen";
 import { reservationPourAffichage } from "./regle-attribution";
+import type { VerificationVue } from "./textes-verification";
 import { libellePalierFormation } from "./regles";
 
 export type RegimeTva = "assujetti" | "franchise_293b" | null;
@@ -67,6 +69,11 @@ export interface CommissionVue {
   echeanceLe: Date | null;
   verseeLe: Date | null;
   numeroAvoir: string | null;
+  /**
+   * Vérification de la présentation de l'apporteur : absent quand il n'y en a pas (la vue d'avant, au champ près).
+   * Jamais posé sur une part de parrainage ni sur une prime.
+   */
+  verification?: VerificationVue;
 }
 
 export interface EntrepriseVue {
@@ -135,11 +142,62 @@ const MONTRE_MONTANT: ReadonlySet<EtatPrincipal> = new Set([
 /** Dates de paiement intégral du client, par numéro d'autofacture (le délai de 30 jours en part). */
 type PaiementsIntegraux = ReadonlyMap<string, Date | null>;
 
+/** États où une phrase de vérification a un sens : la commission existe et n'est ni versée, ni reprise, ni annulée. */
+const VERIFIABLE: ReadonlySet<EtatPrincipal> = new Set([
+  "a_preciser",
+  "suspendue",
+  "facturee",
+  "en_attente_pieces",
+  "en_attente_fiche",
+  "en_attente_fiche_solde_negatif",
+  "due",
+]);
+
+/** Ce que l'écran sait de l'examen, par présentation (de l'apporteur lui-même seulement). */
+export interface ExamenAffiche {
+  /** Examen ouvert. */
+  readonly enCours: ReadonlySet<string>;
+  /** Examen clos, appel maintenu. */
+  readonly termines: ReadonlySet<string>;
+  /** Jour d'ouverture de l'examen, par présentation : la date promise se calcule avec (`echeanceExamen`). */
+  readonly ouvertures?: ReadonlyMap<string, Date>;
+}
+
+function verificationDe(
+  l: CommissionLue,
+  etat: EtatPrincipal,
+  examen: ExamenAffiche | undefined,
+  maintenant: Date,
+  paiements?: PaiementsIntegraux,
+): { verification: VerificationVue } | Record<string, never> {
+  if (!examen || l.presentationId === null || !VERIFIABLE.has(etat)) return {};
+  if (examen.enCours.has(l.presentationId)) {
+    // La plus proche entre le 15e jour de l'examen et l'échéance de 30 jours de l'autofacture ; une date qui manque :
+    // la phrase sans date. Une date atteinte n'est jamais promise (comparaison en JOURS DE PARIS).
+    const limite = echeanceExamen({
+      ouvertAt: examen.ouvertures?.get(l.presentationId),
+      emissionAutofacture: l.autofactureNumero ? emission(l) : null,
+      paiementIntegral: l.autofactureNumero ? paiements?.get(l.autofactureNumero) : null,
+    });
+    return {
+      verification: {
+        phase: "en_cours",
+        avantLe: limite && jourParis(limite) > jourParis(maintenant) ? limite : null,
+      },
+    };
+  }
+  // « Terminée » sous un statut suspendu (litige) se contredirait : la commission ne « suit pas son cours ».
+  if (examen.termines.has(l.presentationId) && etat !== "suspendue")
+    return { verification: { phase: "terminee" } };
+  return {};
+}
+
 function vueLigne(
   l: CommissionLue,
   etat: EtatPrincipal,
   cle: string,
   paiements?: PaiementsIntegraux,
+  verification: { verification: VerificationVue } | Record<string, never> = {},
 ): CommissionVue {
   const m = l.montantCents;
   const reprise = etat === "reprise_a_deduire" || etat === "reprise_deduite";
@@ -164,6 +222,7 @@ function vueLigne(
         : null,
     verseeLe: etat === "versee" ? (l.verseeAt ?? null) : null,
     numeroAvoir: l.avoirNumero,
+    ...verification,
   };
 }
 
@@ -187,7 +246,12 @@ function virements(
   regimeRepli: RegimeTva,
   regimes?: RegimesLus,
   paiements?: PaiementsIntegraux,
+  enExamen?: ReadonlySet<string>,
 ): VirementAVenirVue[] {
+  // Présentation dont l'appel d'origine est en examen ou non retenu : même chemin que le litige (la ligne n'est pas
+  // comptée « à virer »), SANS en dire la raison (aucun libellé, aucun état de ligne ne change).
+  const examen = (l: CommissionLue) =>
+    !!enExamen && l.presentationId !== null && enExamen.has(l.presentationId);
   const parNumero = new Map<string, CommissionLue[]>();
   for (const l of lignes) {
     if (!l.autofactureNumero) continue;
@@ -196,10 +260,11 @@ function virements(
   const out: VirementAVenirVue[] = [];
   for (const [numero, ls] of parNumero) {
     const suspendue = (l: CommissionLue) =>
-      l.statut === "retenue" || (l.statut === "due" && l.litigeDepuis !== null);
+      l.statut === "retenue" || (l.statut === "due" && (l.litigeDepuis !== null || examen(l)));
     const aVirer = ls.filter(
       (l) =>
-        (l.statut === "due" && l.litigeDepuis === null) || (l.statut === "reprise" && !l.verseeAt),
+        (l.statut === "due" && l.litigeDepuis === null && !examen(l)) ||
+        (l.statut === "reprise" && !l.verseeAt),
     );
     if (!aVirer.some((l) => l.statut === "due")) continue;
     const suspendues = ls.filter(suspendue).map((l) => l.montantCents ?? 0);
@@ -254,6 +319,16 @@ export function assemblerEspaceCommissions(e: {
   reservations: readonly ReservationLue[];
   commissions: readonly CommissionLue[];
   tronque: boolean;
+  /**
+   * Présentations dont l'appel d'origine est en examen ou non retenu (`etatExamenPresentations`). Absent ou vide :
+   * résultat strictement identique à avant. Jamais affiché : seul le virement à venir en tient compte.
+   */
+  presentationsSuspendues?: ReadonlySet<string>;
+  /**
+   * Ce qui s'affiche de l'examen sur les commissions de la PROPRE présentation de l'apporteur. Absent : rien de plus.
+   * Jamais lu pour une part de parrainage (silence : voir plus bas).
+   */
+  examen?: ExamenAffiche;
 }): EspaceCommissionsVue {
   const resa = new Map(e.reservations.map((r) => [r.presentationId, r]));
   const propres = new Set(e.presentations.map((p) => p.id));
@@ -297,6 +372,7 @@ export function assemblerEspaceCommissions(e: {
         etat,
         `c${parPresentation.get(c.presentationId)?.length ?? 0}`,
         e.paiementsIntegraux,
+        verificationDe(c, etat, e.examen, e.maintenant, e.paiementsIntegraux),
       ),
     ]);
   }
@@ -306,7 +382,14 @@ export function assemblerEspaceCommissions(e: {
     // Jamais « suspendue » ni montant d'une part contestée : cela révélerait un litige chez le
     // client du filleul. Les parts réglées et les parts dues sont présentées séparément.
     const versees = ls.filter((l) => l.statut === "versee" && l.verseeAt);
-    const dues = ls.filter((l) => l.statut === "due" && l.litigeDepuis === null);
+    // Même silence pour une présentation en examen ou non retenue (celle du filleul) : la part n'est ni dite ni
+    // comptée ici, comme le virement à venir qui l'écarte déjà. Aucune phrase de vérification pour le parrain.
+    const dues = ls.filter(
+      (l) =>
+        l.statut === "due" &&
+        l.litigeDepuis === null &&
+        !(l.presentationId !== null && e.presentationsSuspendues?.has(l.presentationId)),
+    );
     const d = new Date(Math.min(...ls.map((l) => emission(l).getTime())));
     const somme = (xs: CommissionLue[]) => xs.reduce((s, l) => s + (l.montantCents ?? 0), 0);
     if (versees.length > 0 && somme(versees) !== 0)
@@ -381,7 +464,9 @@ export function assemblerEspaceCommissions(e: {
     entreprises,
     horsEntreprise: hors,
     // Lecture tronquée : une autofacture pourrait être coupée, aucun montant de virement n'est donné.
-    virements: e.tronque ? [] : virements(mes, e.regimeTva, e.regimes, e.paiementsIntegraux),
+    virements: e.tronque
+      ? []
+      : virements(mes, e.regimeTva, e.regimes, e.paiementsIntegraux, e.presentationsSuspendues),
     pieces: [...pieces.values()].sort(
       (a, b) =>
         (a.genre === b.genre ? 0 : a.genre === "facture" ? -1 : 1) ||

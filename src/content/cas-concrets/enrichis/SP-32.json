@@ -1,0 +1,109 @@
+{
+  "id": "SP-32",
+  "requete_principale": "confirmer les transferts en agence",
+  "titre_question": "Comment confirmer les transferts en agence de voyages avec l'IA ?",
+  "meta_description": "Confirmer les transferts en agence de voyages avec l'IA : réponses attendues, soldes et carnets par dossier. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à confirmer les transferts en agence de voyages : elle repère les réponses manquantes et prépare les relances. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez chaque message avant de l'envoyer vous-même.",
+  "definition": "Confirmer les transferts en agence, c'est recevoir du transporteur, avant le départ, un message indiquant qu'un chauffeur attendra les voyageurs au lieu et à l'heure prévus.",
+  "intertitres": {
+    "gain": "Savoir quel chauffeur manque avant le départ",
+    "demonstration": "Quatre dossiers, une réponse de transporteur attendue",
+    "situation": "Une arrivée à l'aube sans chauffeur",
+    "moyen": "De la demande à la réponse reçue",
+    "conditions": "Les imprévus que le dossier ignore",
+    "validation": "Qui relance le transporteur ?",
+    "questions": "Vos questions sur les dossiers de voyage"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA réunit les échéances de chaque dossier, repère les réponses et paiements attendus, puis prépare les messages sans les envoyer.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 8 juin. Martin part le 12 juin : transfert demandé, sans réponse du transporteur.",
+      "Leroux part le 15 juin : solde du client attendu le 10 juin, pas encore reçu.",
+      "Benali part le 20 juin : carnet de voyage prêt, non envoyé.",
+      "Garcia part le 25 juin : hôtel confirmé."
+    ],
+    "traitement": [
+      "Dossiers classés par date de départ.",
+      "Réponse, paiement ou envoi manquant : message préparé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre dossiers de voyage au 8 juin",
+      "colonnes": ["Dossier", "Départ", "Point suivi", "État", "Message préparé"],
+      "lignes": [
+        ["Martin", "12 juin", "Transfert", "Sans réponse", "Relance au transporteur"],
+        ["Leroux", "15 juin", "Solde attendu le 10", "À recevoir", "Rappel au client"],
+        ["Benali", "20 juin", "Carnet de voyage", "À envoyer", "Envoi au client"],
+        ["Garcia", "25 juin", "Hôtel", "Confirmé", "Aucun"]
+      ]
+    },
+    "lecture": "Le transfert Martin arrive en tête, quatre jours avant le départ. Vous relisez et envoyez la relance au transporteur, puis faites de même pour les deux messages destinés aux clients."
+  },
+  "prerequis": [
+    "Des dossiers avec une date de départ pour chaque voyage.",
+    "La liste des prestataires et de leurs adresses de contact.",
+    "Les réponses reçues notées dans le dossier le jour même."
+  ],
+  "limites": [
+    "Une confirmation donnée par téléphone et jamais notée laisse le transfert affiché sans réponse.",
+    "Le suivi n'annonce ni un retard de vol ni l'absence d'un chauffeur le jour même."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment repérer un transfert resté sans réponse ?",
+      "reponse": "Un transfert resté sans réponse se repère grâce à son état dans le dossier, classé par date de départ. La demande envoyée reste ouverte tant qu'aucune réponse n'est notée. Fixez aussi une date de relance, assez tôt pour chercher un autre transporteur si le premier reste muet."
+    },
+    {
+      "question": "Les voyages en groupe sont-ils suivis de la même façon ?",
+      "reponse": "Les voyages en groupe se suivent de la même façon, avec une ligne par prestation et la liste des participants. Les paiements se notent personne par personne, pour voir qui n'a pas réglé. Un changement de participant se saisit dans le dossier avant de renvoyer la liste aux prestataires."
+    },
+    {
+      "question": "Que faire des confirmations reçues par e-mail ?",
+      "reponse": "Les confirmations reçues par e-mail peuvent être rapprochées du bon dossier, avec la date et la prestation concernées. Vous vérifiez le nom, l'horaire et le lieu avant de passer la ligne à l'état confirmé. Un message ambigu, sans référence ni nom, reste à rattacher à la main."
+    },
+    {
+      "question": "Un changement de vol met-il les transferts à jour ?",
+      "reponse": "Un changement de vol ne met pas les transferts à jour tant que le nouvel horaire n'est pas saisi dans le dossier. Une fois saisi, les prestations liées sont signalées à revoir. Une demande de modification est préparée pour le transporteur, et vous attendez sa réponse."
+    },
+    {
+      "question": "Faut-il changer de logiciel de réservation ?",
+      "reponse": "Changer de logiciel de réservation n'est pas forcément nécessaire, et cela se vérifie au départ. Selon l'outil, les dossiers sont lus par connexion, par export de fichier ou saisis à part. Quand aucune liaison n'est possible, prévoyez qui reporte les nouvelles réservations, et à quel moment."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif de voyages ; Martin, sans réponse, est mis en couleur.",
+    "legende": "Données fictives : un transfert attend encore sa réponse.",
+    "lignes": [
+      ["Martin", "Sans réponse"],
+      ["Leroux", "À recevoir"],
+      ["Garcia", "Confirmé"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque dossier de voyage suivi jusqu'au départ",
+    "resume_court": "Prestataires, dates, paiements et documents sont réunis par dossier, et les départs les plus proches apparaissent en tête.",
+    "ce_que_ca_change": "Les réponses et les paiements attendus se voient avant le départ. Vous pouvez relancer tant qu'il reste du temps pour trouver une autre solution.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Samedi à 6 h, une famille atterrit et aucun chauffeur ne l'attend : le transfert demandé trois semaines plus tôt au transporteur n'avait jamais reçu de réponse. L'agence paie un taxi en urgence, s'excuse et craint de perdre ces voyageurs.",
+    "moyen": "Chaque dossier réunit les prestataires, les dates, les paiements et les documents. Les réponses manquantes remontent selon la date de départ. Les messages aux transporteurs et aux clients sont préparés, puis attendent votre relecture.",
+    "etapes": [
+      "Vous fixez les échéances à surveiller",
+      "Le dossier et les rappels sont réglés ensemble",
+      "Vous notez chaque réponse dans son dossier",
+      "Vous relisez puis envoyez les messages"
+    ],
+    "validation_humaine": "Vous relisez chaque message avant de l'envoyer au transporteur ou au client.",
+    "formation_associee": "La formation apprend à suivre les échéances d'un dossier voyage."
+  },
+  "a_verifier_droit": null
+}

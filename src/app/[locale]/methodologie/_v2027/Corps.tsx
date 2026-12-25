@@ -9,6 +9,7 @@ import Link from "next/link";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -31,8 +32,9 @@ import {
   REGLE,
   TEMPS,
 } from "./contenu-2027";
+import { FAQ_RETROUVEE_METHODE, SUJET_FAQ_RETROUVEE_METHODE } from "./faq-retrouvee-2027";
 import { jsonLdMethodologie2027 } from "./jsonld-2027";
-import { RouteMethode } from "./visuels";
+import { PiedProduction, RouteMethode } from "./visuels";
 
 const FEUILLE = "methodo-transparence";
 
@@ -85,7 +87,10 @@ export function CorpsMethodologie2027() {
                 </span>
                 <h3 id={`et-${i + 1}`}>{t.nom}</h3>
                 <p className="mt-appui">{t.appui}</p>
-                <p>{t.detail}</p>
+                <details className="mt-plus">
+                  <summary>Le détail</summary>
+                  <p>{t.detail}</p>
+                </details>
                 <p className="mt-livre">{t.livre}</p>
                 {t.lien ? (
                   <Link className="mt-lien" href={t.lien.href} prefetch={false}>
@@ -120,8 +125,11 @@ export function CorpsMethodologie2027() {
       {/* 4. Le Bras droit IA : la phrase validée, aucune fonction */}
       <Section fond="safran" id="bras-droit" etiquette="t-bd">
         <Titre niveau={2} id="t-bd" large texte={BRAS_DROIT.titre} />
-        <blockquote className="mt-cite">{BRAS_DROIT.phrase}</blockquote>
-        <p className="mt-sous">{BRAS_DROIT.evolue}</p>
+        <details className="mt-detail" open>
+          <summary className="mt-lien">Voir le détail du Bras droit IA</summary>
+          <blockquote className="mt-cite">{BRAS_DROIT.phrase}</blockquote>
+          <p className="mt-sous">{BRAS_DROIT.evolue}</p>
+        </details>
       </Section>
 
       {/* 5. Notre façon de travailler + règle de remboursement */}
@@ -151,8 +159,8 @@ export function CorpsMethodologie2027() {
 
       {/* 6. Questions fréquentes (texte visible = FAQPage) */}
       <Section id="questions" etiquette="t-faq">
-        <Titre niveau={2} id="t-faq" large texte="Questions fréquentes" />
-        <Faq id="faq-methodologie" questions={FAQ} />
+        <Titre niveau={2} id="t-faq" large texte="Questions sur la méthode" />
+        <Faq id="faq-methodologie" questions={FAQ} enPlus={FAQ_RETROUVEE_METHODE} />
       </Section>
 
       {/* 7. Dernier écran : un seul bouton principal */}
@@ -161,7 +169,16 @@ export function CorpsMethodologie2027() {
         <div className="mt-actions">
           <BoutonAppel depuis="methodologie" micro />
         </div>
+        <p className="mt-fin-q">
+          Une question ?{" "}
+          <Link className="mt-lien" href="/fr/contact" prefetch={false}>
+            Nous écrire
+          </Link>
+          .
+        </p>
       </Section>
+      <PiedProduction iso={DATE_MAJ_ISO} lisible={DATE_MAJ_LISIBLE} />
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_METHODE} questions={FAQ_RETROUVEE_METHODE} />
     </CadrePage2027>
   );
 }

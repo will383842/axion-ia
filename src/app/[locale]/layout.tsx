@@ -4,14 +4,14 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing, STATIC_LOCALES } from "@/i18n/routing";
+import { messagesClient } from "@/i18n/messages-client";
 import { SkipToContent } from "@/components/a11y/SkipToContent";
 import { ScrollToTop } from "@/components/nav/ScrollToTop";
 import { Header } from "@/components/nav/Header";
 import { Footer } from "@/components/nav/Footer";
-import { REFONTE, type ChoixRefonte } from "@/lib/refonte/pages";
+import { REFONTE, UNE_PAGE_NOUVELLE, type ChoixRefonte } from "@/lib/refonte/pages";
 import { lireApercu } from "@/lib/refonte/apercu";
 import { QualiopiReassuranceBand } from "@/components/qualiopi/QualiopiReassuranceBand";
-import { getQualiopiCredentialForJsonLd } from "@/components/qualiopi/organization-credential";
 import { WebVitals } from "@/components/analytics/WebVitals";
 import { SpeculationRules } from "@/components/perf/SpeculationRules";
 import { Plausible } from "@/components/analytics/Plausible";
@@ -21,13 +21,11 @@ import { Clarity } from "@/components/analytics/Clarity";
 import { LinkedInInsight } from "@/components/analytics/LinkedInInsight";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { ChatWidgetMount } from "@/components/chatbot/ChatWidgetMount";
-import { SITE_URL, buildOrganizationJsonLd, buildWebsiteJsonLd } from "@/lib/seo";
-import { buildSiteNavigationJsonLd } from "@/lib/seo/extended-schemas";
-import { SERVICES, serviceOfficial } from "@/content/services";
+import { SITE_URL, buildOrganizationReferenceJsonLd, buildWebsiteReferenceJsonLd } from "@/lib/seo";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { env } from "@/env";
 import type { Locale } from "@/i18n/routing";
-import "../globals.css";
+import "../public.css";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Fontes auto-hébergées DEPUIS LE DÉPÔT (`next/font/local`), plus depuis Google.
@@ -173,12 +171,18 @@ export function generateStaticParams() {
 //   - colorScheme "light" : Axion-IA.com est light-only (charte ivoire/sand) — on
 //     bloque le dark auto pour préserver l'identité éditoriale
 //   - width device-width + initialScale 1 : mobile-first standard
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: "#c24a1b", // hex-ok: signature terracotta SSOT, dupliquée de globals.css --color-terracotta
-  colorScheme: "light",
-};
+// Refonte 2027 : la barre du navigateur prend le mocha quand l'en-tête v2027 est affiché ; sinon
+// terracotta, comme avant. Même condition que le choix de l'en-tête dans `LocaleLayout`.
+export async function generateViewport(): Promise<Viewport> {
+  const nouvelEntete =
+    (REFONTE.header as ChoixRefonte) === "nouvelle" || UNE_PAGE_NOUVELLE || (await lireApercu());
+  return {
+    width: "device-width",
+    initialScale: 1,
+    themeColor: nouvelEntete ? "#14100e" : "#c24a1b", // hex-ok: charte (mocha) / terracotta SSOT, hex littéral exigé par Next
+    colorScheme: "light",
+  };
+}
 
 interface LocaleLayoutProps {
   children: React.ReactNode;
@@ -207,8 +211,8 @@ export async function generateMetadata({
       template: "%s · Axion-IA.com",
     },
     description: isFr
-      ? "Axion-IA.com, start-up française : une journée dans vos locaux pour repérer vos gains avec l’IA, puis la mise en place. Partout en France."
-      : "Axion-IA.com, a French start-up: a day in your premises to spot your AI gains, then the rollout. Across France.",
+      ? "Axion-IA.com, entreprise française : une journée dans vos locaux pour repérer vos gains avec l’IA, puis la mise en place. Partout en France."
+      : "Axion-IA.com, a French company: a day in your premises to spot your AI gains, then the rollout. Across France.",
     // GEO-138 (audit GEO/AEO 2026-08-15) — PAS d'`alternates` ici.
     //
     // Next Metadata fait hériter aux pages tout champ top-level qu'elles ne
@@ -260,27 +264,6 @@ export async function generateMetadata({
   };
 }
 
-// Espaces de noms lus par des composants CLIENT (useTranslations) : common, chatbot,
-// podcast.form, errors. Les autres (home, press, knowledge, observatoire : ~25 Ko)
-// ne sont lus que côté serveur et n'ont pas à être envoyés au navigateur sur chaque page.
-const NAMESPACES_CLIENT = [
-  "_",
-  "common",
-  "nav",
-  "cta",
-  "footer",
-  "errors",
-  "breadcrumb",
-  "chatbot",
-  "podcast",
-] as const;
-
-function messagesClient(messages: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(
-    NAMESPACES_CLIENT.filter((ns) => ns in messages).map((ns) => [ns, messages[ns]]),
-  );
-}
-
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -293,8 +276,10 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   // Importés seulement si on les rend : le CSS (fichier statique lié au rendu) n'est donc jamais chargé interrupteur éteint.
   // Le JS, lui, reste dans le chunk du layout (~1 Ko gzip) : Next ne scinde pas les composants client d'un composant
   // serveur importé dynamiquement (mesuré, `next/dynamic` n'y change rien non plus).
-  const nouvelEntete = (REFONTE.header as ChoixRefonte) === "nouvelle" || apercuRefonte;
-  const nouveauPied = (REFONTE.footer as ChoixRefonte) === "nouvelle" || apercuRefonte;
+  const nouvelEntete =
+    (REFONTE.header as ChoixRefonte) === "nouvelle" || UNE_PAGE_NOUVELLE || apercuRefonte;
+  const nouveauPied =
+    (REFONTE.footer as ChoixRefonte) === "nouvelle" || UNE_PAGE_NOUVELLE || apercuRefonte;
   const HeaderV2027 = nouvelEntete
     ? (await import("@/components/nav/v2027/HeaderV2027")).HeaderV2027
     : null;
@@ -305,58 +290,10 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   // JSON-LD: Organization + WebSite (axionia-seo-aeo). Built via factories
   // in `lib/seo.ts` so the same Organization entity is reused on landing
   // pages (régions, villes, IA tools) without copy-paste drift.
-  // vatID (FR-TVA) + numéro d'immatriculation RCS sourced depuis env.ts
-  // — passés en optional. Si non définis, JSON-LD sans ces champs
-  // (validateur Google n'exige pas, mais signal E-E-A-T plus fort
-  // quand présents pour LLMs disambiguation Wikidata).
-  // Build conditionnel pour exactOptionalPropertyTypes — on n'assigne la
-  // prop que si la valeur est definie (Sprint 15 fix typecheck strict).
-  // Skip sur admin (private console, noindex).
-  const organizationJsonLdInput: {
-    locale: Locale;
-    vatID?: string;
-    registrationNumber?: string;
-    qualiopiCertification?: { number: string; description: string; issuer?: string };
-  } = { locale: locale as Locale };
-  if (env.COMPANY_VAT_NUMBER) organizationJsonLdInput.vatID = env.COMPANY_VAT_NUMBER;
-  if (env.COMPANY_REGISTRATION_NUMBER)
-    organizationJsonLdInput.registrationNumber = env.COMPANY_REGISTRATION_NUMBER;
-  // Certification Qualiopi (Phase B, DB-sourcée) → nœud #organization sur toutes
-  // les pages. `null` hors Phase B (build stub inclus) ⇒ champ omis, 0 régression.
-  // L'ISR repeuple au runtime une fois la Phase B activée.
-  const qualiopiCredential = await getQualiopiCredentialForJsonLd();
-  if (qualiopiCredential) organizationJsonLdInput.qualiopiCertification = qualiopiCredential;
-  const organizationJsonLd = buildOrganizationJsonLd(organizationJsonLdInput);
-  const websiteJsonLd = buildWebsiteJsonLd({ locale: locale as Locale });
-
-  // SiteNavigationElement JSON-LD — dérivé du SSOT `SERVICES` (`content/services.ts`)
-  // pour rester aligné sur la nav primaire RÉELLE du header desktop (5 services +
-  // Tarifs), au lieu d'une liste figée à la main. Corrige l'audit maillage 2026-07-03 :
-  // l'ancienne liste pointait vers `/interventions` (hub inexistant → redirigé) et
-  // divergeait du header (Cas concrets/Implantations ne sont pas dans la nav desktop).
-  // Signal AEO/GEO : permet à Perplexity/Claude.ai/SGE de comprendre la structure
-  // de navigation primaire et de citer les hubs. URLs FR (EN désactivé, cf. AGENTS.md).
-  const isFrLocale = (locale as Locale) === "fr";
-  //
-  // Audit SEO 2026-11-11 (B3) : La Journée IA, offre phare, ouvre la liste
-  // (position 1) ; les services suivent, décalés d'un rang.
-  const siteNavigationJsonLd = buildSiteNavigationJsonLd([
-    {
-      name: "La Journée IA",
-      url: `${SITE_URL}/${locale}/journee-ia`,
-      position: 1,
-    },
-    ...SERVICES.map((s, i) => ({
-      name: serviceOfficial(s, isFrLocale),
-      url: `${SITE_URL}/${locale}${s.href}`,
-      position: i + 2,
-    })),
-    {
-      name: isFrLocale ? "Tarifs" : "Pricing",
-      url: `${SITE_URL}/${locale}/tarifs`,
-      position: SERVICES.length + 2,
-    },
-  ]);
+  // Entité : forme compacte sur toutes les pages ; l'accueil et /a-propos émettent en plus
+  // la forme complète (`EntiteComplete`), sous les mêmes `@id` (H7b L4).
+  const organizationJsonLd = buildOrganizationReferenceJsonLd();
+  const websiteJsonLd = buildWebsiteReferenceJsonLd({ locale: locale as Locale });
 
   // P1-14 (audit re-run 2026-05-15 AGENT 5) — Resource Hints preconnect.
   // Réduit le TBT initial de ~60-150 ms p75 en pré-établissant les
@@ -441,7 +378,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
               accept, `Clarity` charge le script (afterInteractive) + dépose
               cookies `_clck` / `_clsk`. Si decline ou pas de choix → null.
               Plausible (anonyme, EU, cookie-less) reste toujours actif. */}
-          <CookieConsent />
+          <CookieConsent refonte={nouvelEntete} />
           <Clarity />
           {/* LinkedIn Insight Tag (2026-08-20) — retargeting publicitaire UNIQUEMENT.
               Rend `null` tant que `NEXT_PUBLIC_LINKEDIN_PARTNER_ID` est absent :
@@ -470,7 +407,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
             via JsonLdGraph @graph (au lieu de 2 scripts inline séparés).
             Gain doc parse -300/-500 ms sur 100 % des routes (signal LCP/FCP).
             Admin noindex (cf. robots.ts) → Google ignore ; sans effet négatif. */}
-        <JsonLdGraph schemas={[organizationJsonLd, websiteJsonLd, siteNavigationJsonLd]} />
+        <JsonLdGraph schemas={[organizationJsonLd, websiteJsonLd]} />
         {/* V-04 P3 (2026-05-22) — Speculation Rules désormais posées via
             <SpeculationRules /> client component (gating /admin/* + DOM
             injection). Voir src/components/perf/SpeculationRules.tsx. */}

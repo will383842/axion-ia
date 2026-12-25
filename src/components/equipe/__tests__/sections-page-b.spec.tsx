@@ -129,7 +129,7 @@ describe("GAB-4b : sections de la personne (2)", () => {
     const r = rendre(
       membre(CAMILLE_V2, {
         pourquoi_axion:
-          "On commence par mesurer. Le travail est fait, pas seulement expliqué. Une start-up française qui parle simplement.",
+          "On commence par mesurer. Le travail est fait, pas seulement expliqué. Une entreprise française qui parle simplement.",
       }),
     );
     const cartes = Array.from(r.c.querySelectorAll("#pourquoi-axion li.rs"));
@@ -137,7 +137,7 @@ describe("GAB-4b : sections de la personne (2)", () => {
     expect(cartes.map((c) => c.textContent)).toEqual([
       "On commence par mesurer.",
       "Le travail est fait, pas seulement expliqué.",
-      "Une start-up française qui parle simplement.",
+      "Une entreprise française qui parle simplement.",
     ]);
   });
 
@@ -181,9 +181,7 @@ describe("GAB-4b : sections de la personne (2)", () => {
   it("mise en relation : trois étapes fixes, aucun délai, aucun mot interdit", () => {
     const r = rendre(membre(THOMAS_V2));
     const t = r.c.textContent ?? "";
-    expect(t).toContain(
-      "Depuis cette page, en quelques lignes. Vous pouvez aussi réserver une visio.",
-    );
+    expect(t).toContain("Depuis cette page, en quelques lignes.");
     expect(t).toContain("Axion-IA.com reçoit votre message et vous répond");
     expect(t).toContain("L'offre et le travail sont ceux d'Axion-IA.com.");
     expect(t).toContain(
@@ -192,10 +190,7 @@ describe("GAB-4b : sections de la personne (2)", () => {
     // La section vient juste après les chiffres, avant « Qui est Thomas ? ».
     const ordre = Array.from(r.c.querySelectorAll("section[id]")).map((s) => s.id);
     expect(ordre.indexOf("mise-en-relation")).toBeLessThan(ordre.indexOf("presentation"));
-    const sansPhrase = t.replaceAll(
-      "Depuis cette page, en quelques lignes. Vous pouvez aussi réserver une visio.",
-      "",
-    );
+    const sansPhrase = t.replaceAll("Depuis cette page, en quelques lignes.", "");
     for (const mot of ["recommande", "informé", "transmis", "sous 24"]) {
       expect(sansPhrase).not.toContain(mot);
     }

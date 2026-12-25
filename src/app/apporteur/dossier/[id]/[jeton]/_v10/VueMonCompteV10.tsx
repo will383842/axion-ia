@@ -8,7 +8,11 @@ import { getSignedUrlR2, isR2Configured } from "@/lib/r2-storage";
 
 import { avenantActif } from "@/features/apporteurs-reseau/avenant/depot";
 import { lireLivret } from "@/features/apporteurs-reseau/documents-prives";
-import { avenant28Affiche, documentsRemis } from "@/features/apporteurs-reseau/documents-remis";
+import {
+  avenant28Affiche,
+  avenantAffiche,
+  documentsRemis,
+} from "@/features/apporteurs-reseau/documents-remis";
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { depotAutorise } from "@/features/apporteurs-reseau/dossier-ferme";
 import type { PieceVue } from "@/features/apporteurs-reseau/donnees";
@@ -32,11 +36,14 @@ import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
 const VALIDITE_LIEN_AVENANT_S = 15 * 60;
 
 /** Lien signé (15 min) vers le PDF de l'avenant accepté, émis après la vérification du lien du dossier. */
-async function lienPdfAvenant(pdfCle: string | null): Promise<string | null> {
+async function lienPdfAvenant(
+  pdfCle: string | null,
+  nom = "Avenant-2.8-Axion-IA.com.pdf",
+): Promise<string | null> {
   if (!pdfCle || !isR2Configured()) return null;
   try {
     return await getSignedUrlR2(pdfCle, VALIDITE_LIEN_AVENANT_S, {
-      fichier: { nom: "Avenant-2.8-Axion-IA.com.pdf", disposition: CONSULTATION },
+      fichier: { nom, disposition: CONSULTATION },
     });
   } catch {
     return null;
@@ -63,10 +70,14 @@ export async function VueMonCompteV10({
 }: PropsVueMonCompteV10): Promise<React.JSX.Element> {
   const enConsole = estConsole(ctx);
   const espace = ctx.base;
+  // `avenantActif` : contrat 2.11 allumé, la ligne EN COURS d'abord, sinon le dernier avenant enregistré (jamais
+  // la première ligne trouvée). Apparence inchangée : seuls la ligne lue et, pour l'avenant n° 2, son libellé.
   const avenant = await avenantActif(dossierId);
   const accepte = avenant?.statut === "accepte" || avenant?.statut === "enregistre";
+  // Avenant n° 2 ou n° 3 : titres et nom de fichier propres à la version.
+  const deux = avenant?.versionCible === "2.11" || avenant?.versionCible === "2.12";
   const vueAvenant = avenant
-    ? avenant28Affiche(
+    ? (deux ? avenantAffiche : avenant28Affiche)(
         {
           statut: avenant.statut,
           accepteAt: avenant.accepteAt,
@@ -75,7 +86,18 @@ export async function VueMonCompteV10({
           versionCible: avenant.versionCible,
           preuve: avenant.preuve,
         },
-        { espace, lienPdf: accepte && !enConsole ? await lienPdfAvenant(avenant.pdfCle) : null },
+        {
+          espace,
+          lienPdf:
+            accepte && !enConsole
+              ? deux
+                ? await lienPdfAvenant(
+                    avenant.pdfCle,
+                    `Avenant-${avenant.versionCible}-Axion-IA.com.pdf`,
+                  )
+                : await lienPdfAvenant(avenant.pdfCle)
+              : null,
+        },
       )
     : null;
   const compte = await lireCompteV10(dossierId);

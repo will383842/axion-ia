@@ -14,7 +14,7 @@
 // Le PDF est COMMUN à tous les candidats (cache R2 par empreinte) : son bouton ne porte aucun lien
 // personnel, il renvoie au bouton de l'e-mail. Module pur : aucun accès base, aucun `server-only`.
 
-import { DELAI_RAPPORT_JOURS_OUVRES, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
+import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { SEUIL_VIGILANCE_CENTS } from "@/lib/vigilance";
 
@@ -117,10 +117,7 @@ export const FICHE_DEVENIR_APPORTEUR = {
           "Dans leurs locaux, partout en France.",
           "Un audit le matin, la formation des équipes l'après-midi.",
         ),
-        l(
-          `Un rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
-          ": les gains chiffrés et un plan d'action sur 90 jours.",
-        ),
+        l("Un rapport écrit", ": les gains chiffrés et un plan d'action sur 90 jours."),
         l("Le remboursement d'Axion-IA.com", `: « ${GARANTIE_PHRASE} »`),
       ],
       note: "Ce remboursement engage Axion-IA.com envers son client. Vous n'avez pas à la présenter : nous le faisons.",

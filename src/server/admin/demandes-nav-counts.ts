@@ -8,9 +8,24 @@ import { prisma } from "@/lib/prisma";
 import { compterGardesAFaire } from "@/server/equipe/demandes/suivi-garde";
 import { compterPastilleDemandes } from "@/server/equipe/demandes/console";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
-import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { lireFileAppels } from "@/server/equipe/demandes/file-appels";
+import {
+  CLES_EQUIPE,
+  interrupteurEquipeActif,
+  lireInterrupteursEquipe,
+} from "@/server/equipe/interrupteurs";
 
-type Db = Pick<typeof prisma, "teamMemberDemande" | "emailLog" | "siteSetting" | "submission">;
+type Db = Pick<
+  typeof prisma,
+  | "teamMemberDemande"
+  | "emailLog"
+  | "siteSetting"
+  | "submission"
+  | "teamMember"
+  | "teamMemberDemandeAppel"
+  | "presentationEntreprise"
+  | "apporteurReseau"
+>;
 
 export interface CompteDemandes {
   maintenant: number;
@@ -55,6 +70,11 @@ export async function compterDemandesARappeler(
         relancesMotif: true,
         calendlyEventId: true,
         issue: true,
+        regime: true,
+        appelPrisAt: true,
+        appelJusquAt: true,
+        appelEtat: true,
+        gardeJusquAt: true,
       },
       orderBy: { creeAt: "desc" },
       take: 500,
@@ -93,6 +113,25 @@ export async function compterDemandesARappeler(
   }
 }
 
+/** Durée de vie du compte de la file d'appels pour la pastille : la lecture complète n'est pas refaite à chaque affichage. */
+export const DUREE_CACHE_PASTILLE_APPELS_MS = 30_000;
+let cacheAppels: { at: number; valeur: CompteDemandes } | null = null;
+
+/** Vide le cache de la pastille (tests). */
+export function viderCachePastilleAppels(): void {
+  cacheAppels = null;
+}
+
+async function compteFileAppelsEnCache(maintenant: Date, db: Db): Promise<CompteDemandes> {
+  const t = maintenant.getTime();
+  if (cacheAppels && Math.abs(t - cacheAppels.at) < DUREE_CACHE_PASTILLE_APPELS_MS)
+    return cacheAppels.valeur;
+  const f = await lireFileAppels(maintenant, db as never);
+  const valeur = { maintenant: f.nombreAAppeler, nonRecontactes: f.nombreDepasses };
+  cacheAppels = { at: t, valeur };
+  return valeur;
+}
+
 /**
  * Pastille du menu : demandes à rappeler (fenêtre) + demandes que la Société doit traiter (offres caduques et demandes acceptées).
  * Interrupteur `equipe.garde_demandes` éteint : le second terme vaut zéro, sans lecture.
@@ -101,10 +140,29 @@ export async function compterDemandesNav(
   maintenant: Date,
   db: Db = prisma,
 ): Promise<CompteDemandes> {
-  const base = await compterDemandesARappeler(maintenant, db);
-  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return base;
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return ZERO;
+  // Une seule lecture d'interrupteurs, comme avant : `console_appels` y est ajouté. Allumé, la pastille compte les
+  // cartes de la section « À appeler maintenant » de l'écran (même lecture, même règle, demandes de test exclues).
+  let etats;
   try {
-    if (!(await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes, db))) return base;
+    etats = await lireInterrupteursEquipe(
+      [CLES_EQUIPE.consoleAppels, CLES_EQUIPE.gardeDemandes],
+      db,
+    );
+  } catch {
+    return compterDemandesARappeler(maintenant, db);
+  }
+  if (etats[CLES_EQUIPE.consoleAppels].actif) {
+    try {
+      return await compteFileAppelsEnCache(maintenant, db);
+    } catch {
+      return compterDemandesARappeler(maintenant, db);
+    }
+  }
+  // Calcul de `base` hors de tout `try` : un échec plus bas ne le rejoue pas (`compterDemandesARappeler` se protège seul).
+  const base = await compterDemandesARappeler(maintenant, db);
+  if (!etats[CLES_EQUIPE.gardeDemandes].actif) return base;
+  try {
     const g = await compterGardesAFaire(db);
     return {
       maintenant: base.maintenant + g.aAppeler,

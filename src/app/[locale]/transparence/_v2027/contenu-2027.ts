@@ -39,13 +39,13 @@ export const FIL = [
 export const PUCE = "Article 50 · règlement européen sur l’IA";
 
 export const H1 = {
-  avant: "Transparence IA : où nous utilisons ",
+  avant: "Transparence IA\u00a0: où nous utilisons ",
   accent: "l’IA",
 } as const;
 
 /** Phrase citable (GEO) : 40 mots au plus. */
 export const EN_BREF =
-  "Les contenus éditoriaux d’Axion-IA.com sont rédigés avec l’aide de l’IA générative, contrôlés automatiquement avant publication, puis revérifiés ; une personne relit quand un contrôle bloque. Vous gardez tous vos droits sur vos données.";
+  "Axion-IA.com rédige les contenus éditoriaux de son site avec l’aide de l’IA générative. Ils sont contrôlés automatiquement avant publication, puis les chiffres sont revérifiés. Cette page s’adresse à tous nos visiteurs.";
 
 /** Barre commune aux trois pages de confiance (la page courante n'est pas un lien actif). */
 export const TRIO = [
@@ -58,10 +58,10 @@ export const ETIQUETTE = {
   titre: "Étiquette de transparence",
   sous: "Contenus éditoriaux du site",
   lignes: [
-    { texte: "Rédigés avec l’aide de l’IA", precision: "Articles, fiches villes, FAQ, guides." },
+    { texte: "Rédigés avec l’aide de l’IA", precision: null },
     { texte: "Contrôles automatiques avant publication", precision: null },
     { texte: "Chiffres revérifiés après la mise en ligne", precision: null },
-    { texte: "Relecture humaine", precision: "Quand un contrôle bloque, et sur signalement." },
+    { texte: "Relecture humaine sur signalement", precision: null },
   ],
 } as const;
 
@@ -71,16 +71,16 @@ export const QUI = {
   ia: {
     titre: "L’IA",
     lignes: [
-      "Rédige les contenus éditoriaux : articles, fiches villes, FAQ, guides.",
-      "Revérifie les chiffres après la mise en ligne.",
+      "Prépare les premiers jets : articles, fiches villes, FAQ, guides.",
+      "Contrôle chaque contenu automatiquement.",
+      "Revérifie les chiffres après publication.",
     ],
   },
   equipe: {
     titre: "L’équipe",
     lignes: [
-      "Fixe la voix et les règles du site.",
-      "Signe les articles (voir la charte).",
-      "Relit quand un contrôle bloque un contenu, et sur signalement.",
+      "Rédige avec l’aide de l’IA et répond des contenus publiés.",
+      "Relit si un contrôle bloque, ou sur signalement.",
       "Répond à vos messages, sans filtre d’IA.",
     ],
   },
@@ -103,9 +103,8 @@ export const DONNEES = {
 // ── Ce que nous ne faisons pas ──────────────────────────────────────────────────────────────────────────────────────
 
 export const NE_FAISONS_PAS = [
-  "Aucune décision automatisée qui vous concerne.",
-  "Aucun contenu d’IA présenté comme écrit à la main.",
-  "Aucune donnée de visiteur dans les consignes qui écrivent nos contenus.",
+  "Les décisions qui vous concernent restent humaines.",
+  "Un contenu écrit avec l’IA est présenté comme tel.",
 ] as const;
 
 // ── Questions (texte visible = FAQPage) ─────────────────────────────────────────────────────────────────────────────
@@ -116,28 +115,23 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
     r: `${textesPagesIa("fr").trFaqLlm} Vous pouvez vous opposer à tout traitement de vos données par un modèle d’IA en écrivant à contact@axion-ia.com ou depuis la page Mes données.`,
   },
   {
-    q: "Êtes-vous concernés par le règlement européen sur l’IA ?",
-    r: "Oui, au titre de l’article 50 (transparence) : nous indiquons ce qui est écrit avec l’aide de l’IA. Nous utilisons l’IA générative pour produire des contenus, pas pour prendre des décisions qui touchent vos droits.",
+    q: "Le règlement européen sur l’IA vous concerne-t-il ?",
+    r: "Nous pourrions être concernés par l’article 50 du règlement européen sur l’IA, qui peut demander de la transparence. Par précaution, nous indiquons ce qui est écrit avec l’aide de l’IA. Nous utilisons l’IA générative pour produire des contenus, pas pour prendre des décisions qui touchent vos droits.",
   },
   {
-    q: "Comment exercer mes droits sur mes données ?",
-    r: "Depuis la page Mes données ou en écrivant à contact@axion-ia.com. Vous avez les droits d’accès, de rectification, d’effacement, d’opposition, de portabilité et de limitation. L’autorité compétente est la CNIL.",
+    q: "Comment exercer mes droits ?",
+    r: "Vous exercez vos droits depuis la page Mes données ou en écrivant à contact@axion-ia.com. Vous avez les droits d’accès, de rectification, d’effacement, d’opposition, de portabilité et de limitation. L’autorité compétente est la CNIL, auprès de laquelle vous pouvez introduire une réclamation.",
   },
   {
-    q: "Les contenus écrits avec l’IA sont-ils relus par un humain ?",
-    r: "Pas systématiquement. Chaque contenu passe des contrôles automatiques avant publication, et les chiffres sont revérifiés après la mise en ligne. Une personne relit quand un contrôle bloque un contenu, et sur signalement. Pour signaler une erreur, voir la page Corrections.",
-  },
-  {
-    q: "Qui répond quand je vous écris ?",
-    r: "L’équipe Axion-IA.com répond directement, sans filtre d’IA : un message écrit à contact@axion-ia.com ou depuis la page de contact est lu et traité par une personne de l’équipe.",
+    q: "Un humain relit-il les contenus écrits avec l’IA ?",
+    r: "Une personne relit un contenu écrit avec l’IA quand un contrôle bloque, et sur signalement ; la relecture humaine n’est pas systématique. Chaque contenu passe des contrôles automatiques avant publication, et les chiffres sont revérifiés après la mise en ligne. Pour signaler une erreur, voir la page Corrections.",
   },
 ];
 
 // ── Dernier écran ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const FIN = {
-  titre: { avant: "Une question sur notre usage de ", accent: "l’IA", apres: " ?" },
-  appui: "L’équipe Axion-IA.com répond directement, sans filtre d’IA.",
+  titre: { avant: "Une question sur notre usage de ", accent: "l’IA", apres: "\u202f?" },
+  appui: "L’équipe répond sans filtre d’IA.",
   contact: { href: "/fr/contact", libelle: "Nous écrire" },
-  charte: { href: "/fr/charte-editoriale", libelle: "Lire la charte éditoriale" },
 } as const;

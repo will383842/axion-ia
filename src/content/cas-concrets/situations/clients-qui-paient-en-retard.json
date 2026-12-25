@@ -1,0 +1,221 @@
+{
+  "slug": "clients-qui-paient-en-retard",
+  "requete_principale": "retard de paiement client",
+  "titre_question": "Retard de paiement client : que faire ?",
+  "meta_description": "Retard de paiement client : listez les factures échues, rappelez avec le bon ton, simplifiez le règlement et évitez les blocages avant l'envoi.",
+  "reponse_directe": "Face à un retard de paiement client, commencez par lister les factures échues, avec le reste dû et la dernière promesse, puis fixez une action datée pour chaque client. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA.",
+  "definition": "Un retard de paiement client est une somme facturée à un client qui n'a pas été reçue à la date de règlement convenue avec lui.",
+  "intro": "La livraison est faite, la facture est partie, et l'argent n'arrive pas. Pendant ce temps, vous avancez les fournitures et les salaires. Appeler le client vous gêne, surtout quand il commande souvent.\n\nLe premier besoin est simple : savoir qui vous doit quoi, depuis quand, et ce qui a déjà été dit. Ensuite viennent les rappels, les moyens de payer et les causes de blocage à corriger.\n\nTraiter ces points dans cet ordre évite de relancer à tort.",
+  "signaux": [
+    "Vous découvrez qu'un client n'a pas payé le jour où il vous passe une nouvelle commande.",
+    "Vous repoussez l'appel de relance parce que vous craignez de froisser un bon client.",
+    "Vos clients répondent souvent qu'ils n'ont pas reçu la facture ou qu'ils ne la retrouvent plus.",
+    "Vous ne savez pas si un règlement attendu est déjà arrivé sur votre compte.",
+    "Une promesse de virement faite au téléphone n'est notée nulle part."
+  ],
+  "parties": [
+    {
+      "intertitre": "Dresser la liste de ce qui reste dû",
+      "texte": "Rassemblez les factures non réglées et les paiements reçus au même endroit. Pour chaque client, notez le montant restant, l'échéance, la dernière promesse et la personne qui doit rappeler.\n\nMettez la liste à jour avant toute nouvelle commande importante. Vous décidez alors de livrer en connaissant la situation.",
+      "cas": [
+        {
+          "id": "AA-15",
+          "slug": "creances-clients-a-jour-chaque-matin",
+          "phrase": "Vous consultez chaque matin une page qui montre qui doit quoi, depuis quand, les promesses saisies par l'équipe et la personne chargée d'appeler."
+        },
+        {
+          "id": "OC-18",
+          "slug": "qui-me-doit-de-l-argent",
+          "phrase": "Vous demandez en langage courant quel client est en retard et recevez la réponse avec les chiffres, leur origine et leur date."
+        },
+        {
+          "id": "AA-30",
+          "slug": "rapprochement-bancaire-presque-tout-seul",
+          "phrase": "Vous repérez plus tôt les factures restées impayées, car les lignes bancaires évidentes sont associées et seules les douteuses vous sont soumises."
+        }
+      ]
+    },
+    {
+      "intertitre": "Rappeler sans abîmer la relation",
+      "texte": "Décidez à l'avance ce que vous écrivez au premier rappel, puis au suivant. Gardez un ton courtois au début. Mettez de côté les factures contestées : un rappel automatique y ferait plus de mal que de bien.\n\nAvant une démarche plus formelle, demandez l'avis de votre expert-comptable ou de votre avocat.",
+      "cas": [
+        {
+          "id": "AA-14",
+          "slug": "relances-d-impayes-avec-le-bon-ton",
+          "phrase": "Chaque facture échue donne lieu à un message adapté à la relation, d'abord courtois ; les rappels fermes et les cas sensibles attendent votre accord."
+        },
+        {
+          "id": "OR-02",
+          "slug": "cotisations-rentrees-plus-tot-relances-graduees",
+          "phrase": "Pour vos cotisations d'adhérents, vous préparez les appels par catégorie et relancez par degrés, sans déranger ceux qui ont déjà réglé."
+        }
+      ]
+    },
+    {
+      "intertitre": "Rendre le règlement facile",
+      "texte": "Un client peut tarder parce que payer demande un effort : retrouver la facture, recopier les coordonnées, poser la question à un collègue. Enlevez ces étapes.\n\nDonnez un accès direct aux documents et au paiement. Notez aussi l'arrivée de chaque règlement, pour ne pas relancer quelqu'un qui a déjà payé.",
+      "cas": [
+        {
+          "id": "AA-13",
+          "slug": "lien-de-paiement-sur-chaque-facture",
+          "phrase": "Votre client règle depuis la facture grâce à un lien ; le paiement est rapproché à son arrivée et les rappels prévus s'annulent."
+        },
+        {
+          "id": "TR-02",
+          "slug": "clients-retrouvent-factures-seuls",
+          "phrase": "Votre client retrouve seul ses devis, ses factures et le suivi de sa commande, sans attendre que votre équipe les lui renvoie."
+        }
+      ]
+    },
+    {
+      "intertitre": "Empêcher la facture de se bloquer",
+      "texte": "Certains clients ne paient pas une facture incomplète : numéro de commande absent, bon non signé, mauvaise adresse d'envoi. Le rappel ne sert à rien tant que la pièce manque.\n\nDemandez à chaque client important ce qu'il lui faut, écrivez-le, puis vérifiez chaque facture avant de l'envoyer.",
+      "cas": [
+        {
+          "id": "NV-05",
+          "slug": "faites-accepter-factures-premier-coup-encaissez-echeance",
+          "phrase": "Chaque facture est contrôlée selon les exigences propres au client avant de partir, et les blocages restants sont classés chaque semaine par motif."
+        }
+      ]
+    },
+    {
+      "intertitre": "Surveiller les prélèvements réguliers",
+      "texte": "Avec un prélèvement régulier, un refus passe facilement inaperçu. Relevez les échecs à date fixe, contactez la personne avec courtoisie et vérifiez qu'elle souhaite toujours le service.\n\nUne demande d'arrêt doit être notée tout de suite, pour éviter une facturation qui fâche.",
+      "cas": [
+        {
+          "id": "TR-01",
+          "slug": "abonnements-encaisses-souscription-resiliation",
+          "phrase": "Chaque prélèvement refusé donne lieu à un message poli, les demandes de départ sont signalées, et leurs motifs sont notés pour que vous les lisiez."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Additionner les petites factures d'un même client",
+    "entree": "Atelier Lumen, entreprise fictive, fait le point le lundi 9 mars. Alba a trois factures échues, sans promesse : 900 €, 1 200 € et 600 €. Berto doit 2 000 €, promis pour le 6 mars. Cèdre doit 1 300 €, promis pour le 16 mars.",
+    "tableau": {
+      "titre": "Exemple fictif : sommes échues regroupées par client au 9 mars",
+      "colonnes": [
+        "Client",
+        "Factures échues",
+        "Reste dû",
+        "Dernière promesse",
+        "Prochaine action"
+      ],
+      "lignes": [
+        ["Alba", "3", "2 700 €", "Aucune", "Appeler ce lundi"],
+        ["Berto", "1", "2 000 €", "6 mars, non tenue", "Rappeler ce lundi"],
+        ["Cèdre", "1", "1 300 €", "16 mars", "Vérifier le 17 mars"]
+      ]
+    },
+    "lecture": "Le total échu est de 6 000 €. Prise une par une, aucune facture d'Alba n'est la plus grosse ; réunies, elles font 2 700 € et placent Alba en tête. Berto n'a pas tenu sa date. Pour Cèdre, la vérification attendra le 17 mars."
+  },
+  "premier_pas": "Lundi, sortez toutes les factures non réglées dont la date est passée. Écrivez une ligne par client, avec le total qu'il vous doit et la dernière réponse reçue.\n\nClassez du plus gros total au plus petit. Avant chaque appel, vérifiez sur votre compte que rien n'est arrivé. Appelez les trois premiers et notez la date promise. Pour toute facture contestée, réglez d'abord le désaccord.",
+  "limites": [
+    "L'IA ne peut pas obliger un client à payer, ni réparer ses difficultés financières.",
+    "L'IA ne décide pas d'arrêter les livraisons, d'accorder un délai ou d'engager une démarche : ces choix sont les vôtres, avec vos conseils.",
+    "Des règlements saisis tard ou des factures mal datées faussent la liste des factures échues, et une personne doit la vérifier avant tout message délicat."
+  ],
+  "chiffres_publics": [
+    {
+      "phrase": "Fin 2025, les retards de paiement atteignaient 13,4 jours en France, selon la Banque de France.",
+      "organisme": "Banque de France, Observatoire des délais de paiement",
+      "document": "Le rapport annuel 2025 de l'Observatoire des délais de paiement : des résultats contrastés selon les acteurs (communiqué)",
+      "date": "2026-09-24",
+      "url": "https://www.banque-france.fr/system/files/2026-09/CP_RA-ODP_20260924.pdf",
+      "extrait": "les retards de paiement en France demeurent légèrement au-dessus de la moyenne européenne, s’établissant à 13,4 jours en fin d’année.",
+      "consulte_le": "2026-12-22"
+    }
+  ],
+  "questions": [
+    {
+      "question": "Quand envoyer le premier rappel à un client ?",
+      "reponse": "Envoyez le premier rappel dès que la date de règlement convenue est passée, après avoir vérifié que le paiement n'est pas arrivé. Un message court et poli suffit : numéro de facture, montant, date. Plus vous attendez, plus la conversation devient gênante et plus les souvenirs de la commande s'effacent."
+    },
+    {
+      "question": "Que faire quand un client promet de payer et ne le fait pas ?",
+      "reponse": "Rappelez le client le jour même où la date promise est dépassée, en citant ce qu'il avait annoncé. Demandez ce qui a bloqué et obtenez une nouvelle date précise. Notez l'échange. Si les promesses se répètent sans suite, demandez à votre expert-comptable ou à votre avocat quoi envisager."
+    },
+    {
+      "question": "Faut-il continuer à livrer un client qui n'a pas payé ?",
+      "reponse": "La décision de livrer un client en retard vous appartient et se prend au cas par cas. Regardez le reste dû, l'ancienneté des factures, ses promesses et son importance pour vous. Parlez-lui avant d'engager de nouveaux achats. En cas de doute sur vos droits ou vos engagements, consultez votre avocat."
+    },
+    {
+      "question": "L'IA peut-elle relancer les clients à ma place ?",
+      "reponse": "L'IA peut préparer les rappels et envoyer les premiers messages que vous avez approuvés. Les messages fermes et les cas sensibles attendent votre accord. Elle ne négocie pas, ne juge pas un désaccord et ne remplace pas un appel. Vérifiez que les règlements sont bien saisis avant de la laisser travailler."
+    },
+    {
+      "question": "Comment réagir si le client conteste la facture ?",
+      "reponse": "Arrêtez les rappels sur cette facture et écoutez précisément ce que le client conteste. Rassemblez le devis, le bon signé et les échanges. Corrigez la facture si elle est fausse. Si le désaccord persiste, transmettez le dossier à votre avocat ou à votre expert-comptable avant d'aller plus loin."
+    },
+    {
+      "question": "Que demander à un client avant de commencer sa commande ?",
+      "reponse": "Demandez qui reçoit la facture, à quelle adresse, avec quel numéro de commande et quels justificatifs. Confirmez par écrit le prix, la date de règlement et, si vous le souhaitez, un acompte. Cette courte fiche limite le risque que la facture reste en attente chez lui pour une pièce manquante."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif des sommes échues de trois clients ; Alba vient en tête avec trois factures réunies.",
+    "legende": "Exemple type : réunir les factures pour voir le total dû.",
+    "lignes": [
+      ["Alba", "2 700 €"],
+      ["Berto", "2 000 €"],
+      ["Cèdre", "1 300 €"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "AA-15",
+      "slug": "creances-clients-a-jour-chaque-matin"
+    },
+    {
+      "code": "AA-14",
+      "slug": "relances-d-impayes-avec-le-bon-ton"
+    },
+    {
+      "code": "AA-13",
+      "slug": "lien-de-paiement-sur-chaque-facture"
+    },
+    {
+      "code": "TR-02",
+      "slug": "clients-retrouvent-factures-seuls"
+    },
+    {
+      "code": "OC-18",
+      "slug": "qui-me-doit-de-l-argent"
+    },
+    {
+      "code": "AA-30",
+      "slug": "rapprochement-bancaire-presque-tout-seul"
+    },
+    {
+      "code": "TR-01",
+      "slug": "abonnements-encaisses-souscription-resiliation"
+    },
+    {
+      "code": "NV-05",
+      "slug": "faites-accepter-factures-premier-coup-encaissez-echeance"
+    },
+    {
+      "code": "AA-16",
+      "slug": "reperez-tot-un-client-fragile"
+    },
+    {
+      "code": "AA-50",
+      "slug": "dossier-d-impaye-pret-pour-agir"
+    },
+    {
+      "code": "OC-19",
+      "slug": "rappel-des-promesses-faites-aux-clients"
+    },
+    {
+      "code": "NV-14",
+      "slug": "raccourcissez-les-retards-premier-client-faits-appui"
+    },
+    {
+      "code": "OR-02",
+      "slug": "cotisations-rentrees-plus-tot-relances-graduees"
+    }
+  ]
+}

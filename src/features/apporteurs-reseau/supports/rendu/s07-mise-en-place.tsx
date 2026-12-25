@@ -39,6 +39,7 @@ import {
   geometrieQr,
   mm,
   themeMaquette,
+  ContactAxion,
 } from "../fiche-pdf-primitives";
 import {
   CACHET_S07,
@@ -102,7 +103,8 @@ export const COUPES_S07: Readonly<Record<string, readonly string[]>> = {
   ],
   "Un cas d’usage prioritaire": ["Un cas d’usage", "prioritaire"],
   "Plusieurs cas, équipes formées": ["Plusieurs cas, équipes", "formées"],
-  "Déploiement transverse": ["Déploiement", "transverse"],
+  "Déploiement transverse": ["Déploiement transverse"],
+  "Plusieurs services": ["Plusieurs", "services"],
   "Grand programme": ["Grand", "programme"],
   "Nous choisissons un cas d’usage prioritaire avec vous.": [
     "Nous choisissons un cas",
@@ -912,6 +914,17 @@ function Pastille({ couleur, icone }: { couleur: string; icone: keyof typeof ICO
 function ContactS07({ m, fp }: { m: ModeleFiche; fp: number }) {
   const W = mm(L + 2 * fp);
   const HH = mm(HAUTEUR_CONTACT_S07);
+  if (m.sansApporteur)
+    return (
+      <ContactAxion
+        fp={fp}
+        marge={X}
+        hauteur={HAUTEUR_CONTACT_S07}
+        fond={C.mocha}
+        disque={{ couleur: C.brique, opacite: 0.75 }}
+        idClip="s07clipContactAxion"
+      />
+    );
   const cote = geometrieQr(m.urlQr).cote;
   const largeurTexte = L - 2 * X - cote - 6;
   const unSeulRang = Boolean(m.telephone) && m.email.lignes.length === 1;
@@ -1106,7 +1119,7 @@ function Page({ m, fp }: { m: ModeleFiche; fp: number }) {
         <ContactS07 m={m} fp={fp} />
       </View>
       <View style={{ position: "absolute", left: 0, top: mm(cote + HAUTEUR_CONTACT_S07) }}>
-        <Pied t={t} fp={fp} hauteur={HAUTEUR_PIED_S07} />
+        <Pied t={t} fp={fp} hauteur={HAUTEUR_PIED_S07} sansApporteur={m.sansApporteur} />
       </View>
     </View>
   );

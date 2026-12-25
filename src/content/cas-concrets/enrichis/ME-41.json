@@ -1,0 +1,108 @@
+{
+  "id": "ME-41",
+  "requete_principale": "prévenir d'un retard de livraison",
+  "titre_question": "Comment prévenir d'un retard de livraison avec l'IA ?",
+  "meta_description": "Prévenir d'un retard de livraison avec l'IA : signalement du chauffeur, nouvelle heure estimée et appel si besoin. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à prévenir d'un retard de livraison dès que le chauffeur le signale, avec une heure estimée. Axion-IA.com met en place ces messages avec les TPE et les PME ; en cas de retard important, le responsable appelle le client.",
+  "definition": "Prévenir d'un retard de livraison consiste à annoncer au client, avant qu'il n'appelle, que l'heure prévue change et quelle nouvelle heure est estimée.",
+  "intertitres": {
+    "gain": "Le client averti avant d'appeler",
+    "demonstration": "Deux signalements, trois clients concernés",
+    "situation": "Trois appels pour un même camion",
+    "moyen": "Du signalement au message",
+    "conditions": "Une estimation, pas une certitude",
+    "validation": "Qui appelle en cas de gros retard ?",
+    "questions": "Vos questions sur les annonces de retard"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA calcule la nouvelle heure estimée, rédige le message, l'envoie pour un petit retard et signale l'appel à passer.",
+  "demonstration": {
+    "entree": [
+      "Mercredi 9 décembre, camion arrêté, le chauffeur signale 20 minutes de retard.",
+      "Clients suivants : Nord attendu à 10 h, Sud à 11 h.",
+      "À 13 h, il signale 90 minutes pour Est, attendu à 14 h."
+    ],
+    "traitement": [
+      "Jusqu'à 30 minutes, le message part avec l'heure estimée.",
+      "Au-delà, le responsable appelle lui-même le client."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : retards signalés le mercredi 9 décembre",
+      "colonnes": ["Client", "Prévu", "Estimé", "Suite"],
+      "lignes": [
+        ["Nord", "10 h", "10 h 20", "Message envoyé"],
+        ["Sud", "11 h", "11 h 20", "Message envoyé"],
+        ["Est", "14 h", "15 h 30", "Appel à passer"]
+      ]
+    },
+    "lecture": "Nord et Sud reçoivent leur nouvelle heure estimée. Pour Est, le retard de 90 minutes dépasse le seuil : le responsable appelle et propose une solution."
+  },
+  "prerequis": [
+    "Une tournée saisie avec les clients et leurs coordonnées.",
+    "Un geste simple pour que le chauffeur signale son retard.",
+    "Des messages types relus et un seuil d'appel fixé."
+  ],
+  "limites": [
+    "L'heure annoncée est une estimation, qu'un nouvel incident sur la route peut encore modifier.",
+    "Si le chauffeur ne signale rien, le client n'est pas prévenu et le bureau l'ignore aussi.",
+    "Un message ne règle pas un problème grave, qui demande un appel et une proposition."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que fait le bureau si le chauffeur ne signale rien ?",
+      "reponse": "Si le chauffeur ne signale rien, le bureau ne reçoit aucune alerte et aucun message ne part. Convenez avec lui d'un appel au bureau à certains arrêts de la journée, même quand tout va bien. Quand un client appelle, la secrétaire contacte le chauffeur dès qu'il est arrêté."
+    },
+    {
+      "question": "L'heure annoncée au client est-elle fiable ?",
+      "reponse": "L'heure annoncée au client reste une estimation, et le message doit le dire clairement. Elle part du retard signalé et de l'ordre des arrêts prévu. Une nouvelle difficulté peut la changer. Dans ce cas, le chauffeur signale de nouveau et un second message remplace le premier."
+    },
+    {
+      "question": "Comment le chauffeur signale-t-il son retard ?",
+      "reponse": "Le chauffeur signale son retard d'un geste sur son téléphone, une fois le camion arrêté. Il choisit une durée parmi quelques choix proposés et, s'il le souhaite, un motif court. La manipulation reste brève pour qu'elle soit faite, et elle n'a jamais lieu pendant la conduite."
+    },
+    {
+      "question": "Que faire quand le retard devient un vrai problème ?",
+      "reponse": "Quand le retard devient un vrai problème, le message ne suffit plus : le responsable appelle le client lui-même. Il propose une autre heure, un autre jour ou une solution de dépannage. Fixez à l'avance le seuil et les clients sensibles, pour que l'appel ne soit pas oublié."
+    },
+    {
+      "question": "À qui arrive la réponse d'un client prévenu du retard ?",
+      "reponse": "La réponse d'un client prévenu du retard arrive au numéro ou à l'adresse que vous avez choisis, suivis par le bureau. Indiquez-le dans le message type. Une personne la lit, puis change l'heure avec le chauffeur à son prochain arrêt ou reporte la livraison à un autre jour."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois clients fictifs ; l'appel à passer chez Est, en gros retard, est mis en couleur.",
+    "legende": "Données fictives : un retard important demande un appel.",
+    "lignes": [
+      ["Nord", "10 h 20"],
+      ["Sud", "11 h 20"],
+      ["Est", "Appel à passer"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les clients avertis quand la tournée prend du retard",
+    "resume_court": "Quand le chauffeur signale un retard, le client reçoit une heure estimée, ou un appel si ce retard est important.",
+    "ce_que_ca_change": "Le client apprend le retard sans avoir à le demander, et le bureau sait quels appels passer en premier.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un camion est bloqué par un incident. Le client attend, appelle trois fois, et la secrétaire ne sait pas répondre. Le retard tourne à la dispute.",
+    "moyen": "Camion arrêté, le chauffeur signale son retard d'un geste. Une heure estimée est calculée, puis un message part ou un appel est demandé au responsable.",
+    "etapes": [
+      "Le responsable fixe le seuil et les messages",
+      "La tournée et les envois sont réglés avec vous",
+      "Le chauffeur signale le retard à l'arrêt",
+      "Le responsable appelle en cas de gros retard"
+    ],
+    "validation_humaine": "Le responsable d'exploitation fixe les messages types et appelle lui-même en cas de retard important.",
+    "formation_associee": "Votre équipe apprend à annoncer un retard avant l'appel du client."
+  },
+  "a_verifier_droit": null
+}

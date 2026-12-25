@@ -2,7 +2,12 @@
  * Fichier pur : aucun import de `next/cache`, utilisable depuis le worker.
  */
 
-import { adressePhoto, type FormatAdressePhoto, type LargeurAdressePhoto } from "./photo-adresse";
+import {
+  adressePhoto,
+  adressePhotoAncienne,
+  type FormatAdressePhoto,
+  type LargeurAdressePhoto,
+} from "./photo-adresse";
 import type { Accord } from "./types";
 
 const LARGEURS: readonly LargeurAdressePhoto[] = [1024, 640, 256];
@@ -17,11 +22,19 @@ export function cheminsMediasFiche(
   slug: string,
   photo: { jeton: string; accord: Accord } | null,
 ): string[] {
-  const photos = photo
-    ? LARGEURS.flatMap((l) =>
-        FORMATS.map((f) => adressePhoto({ slug, accord: photo.accord, jeton: photo.jeton }, l, f)),
-      )
-    : [];
+  // Les six adresses actuelles d'abord, puis les six anciennes (sans `l2`) : leur 301 ne doit pas survivre au retrait.
+  const toutes = (f: typeof adressePhotoAncienne) =>
+    photo
+      ? LARGEURS.flatMap((l) =>
+          FORMATS.map((fm) => f({ slug, accord: photo.accord, jeton: photo.jeton }, l, fm)),
+        )
+      : [];
+  // La vignette 256 n'a plus de logo, mais l'ancienne adresse `l2-256` (désormais redirigée) est purgée aussi.
+  const avecLogo: typeof adressePhotoAncienne = (e, l, fm) =>
+    l === 256
+      ? adressePhotoAncienne(e, l, fm).replace(/-256\./, "-l2-256.")
+      : adressePhoto(e, l, fm, true);
+  const photos = [...toutes(avecLogo), ...toutes(adressePhotoAncienne)];
   return [`/api/og/equipe/${slug}`, ...photos];
 }
 

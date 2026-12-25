@@ -5,6 +5,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getQualityLoop } from "@/server/actions/content-gen/policies";
+import { lireStatsBoucle } from "@/server/content-gen/quality/stats-boucle-qualite-io";
 import { QualityLoopV2 } from "./_v2/QualityLoopV2";
 
 export const dynamic = "force-dynamic";
@@ -20,5 +21,8 @@ export default async function QualityLoopSettingsPage({ params }: PageProps) {
 
   const cfg = await getQualityLoop();
 
-  return <QualityLoopV2 cfg={cfg} />;
+  // Lecture seule : un échec de lecture ne casse jamais l'écran des réglages.
+  const stats = await lireStatsBoucle(cfg.minScoreThreshold, cfg.targetScore).catch(() => null);
+
+  return <QualityLoopV2 cfg={cfg} stats={stats} />;
 }

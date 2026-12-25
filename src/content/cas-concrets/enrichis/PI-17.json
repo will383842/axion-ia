@@ -1,0 +1,111 @@
+{
+  "id": "PI-17",
+  "requete_principale": "rapport mensuel pour la banque",
+  "titre_question": "Comment préparer un rapport mensuel pour la banque avec l'IA ?",
+  "meta_description": "Préparer un rapport mensuel pour la banque avec l'IA : chiffres comparés et écarts expliqués à relire. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut préparer un rapport mensuel pour la banque ou les associés : chiffres comparés au mois précédent, écarts marquants et phrases d'explication en langage clair. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous relisez, complétez et envoyez.",
+  "definition": "Un rapport mensuel pour la banque est un document court qui présente les chiffres du mois, les compare au mois précédent et explique les écarts qui comptent.",
+  "intertitres": {
+    "gain": "Des chiffres expliqués, prêts à relire",
+    "demonstration": "Juillet et août côte à côte",
+    "situation": "La demi-journée d'assemblage",
+    "moyen": "Des exports au texte",
+    "conditions": "Quand le rapport trompe",
+    "validation": "Qui relit et complète avant l'envoi ?",
+    "questions": "Vos questions sur le rapport mensuel"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rassemble les chiffres du mois, calcule les écarts et rédige un projet d'explication à partir de vos notes.",
+  "demonstration": {
+    "entree": [
+      "Juillet : ventes 82 000 € HT, charges 71 000 € HT.",
+      "Août : ventes 68 000 € HT, charges 66 000 € HT.",
+      "Factures clients en attente : 24 000 € TTC en juillet, 31 000 € TTC en août.",
+      "Note de la responsable : atelier fermé deux semaines en août."
+    ],
+    "traitement": [
+      "Écart = montant d'août moins montant de juillet.",
+      "Différence = ventes hors taxes moins charges hors taxes.",
+      "Une cause n'est citée que si une note la fournit."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : chiffres de juillet et d'août comparés",
+      "colonnes": ["Indicateur", "Juillet", "Août", "Écart"],
+      "lignes": [
+        ["Ventes HT", "82 000 €", "68 000 €", "−14 000 €"],
+        ["Charges HT", "71 000 €", "66 000 €", "−5 000 €"],
+        ["Ventes moins charges HT", "11 000 €", "2 000 €", "−9 000 €"],
+        ["Factures en attente TTC", "24 000 €", "31 000 €", "+7 000 €"]
+      ]
+    },
+    "lecture": "Projet de texte : « Les ventes baissent de 14 000 € HT, avec l'atelier fermé deux semaines. » La hausse des factures en attente reste sans explication : à vérifier avant envoi."
+  },
+  "prerequis": [
+    "Des ventes et des charges saisies avant la préparation.",
+    "La liste des destinataires et des chiffres qu'ils attendent.",
+    "Une responsable disponible pour relire et ajouter le contexte."
+  ],
+  "limites": [
+    "Des factures saisies en retard donnent un mois flatteur ou sombre, sans rapport avec la réalité.",
+    "L'IA peut proposer une cause plausible mais fausse : seule l'équipe sait ce qui s'est passé.",
+    "Le rapport mensuel pour la banque ne remplace ni les comptes établis ni l'avis de votre expert-comptable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que met-on dans un rapport destiné à la banque ?",
+      "reponse": "Un rapport destiné à la banque contient peu de chiffres, choisis et stables d'un mois à l'autre : ventes, charges, trésorerie et factures en attente, par exemple. Ajoutez les faits marquants et vos prochaines actions. Demandez à votre conseiller bancaire ce qu'il souhaite suivre."
+    },
+    {
+      "question": "Peut-on préparer une version différente pour les associés ?",
+      "reponse": "Oui, une version pour les associés peut être préparée à partir des mêmes chiffres. Le détail et les commentaires changent, pas les montants. Vous pouvez y ajouter les projets et les arbitrages à venir. Relisez chaque version séparément et vérifiez les destinataires avant tout envoi."
+    },
+    {
+      "question": "L'explication des écarts rédigée par l'IA est-elle fiable ?",
+      "reponse": "L'explication rédigée par l'IA est un projet, à vérifier avant envoi. Elle reprend les notes que vous avez données et ne connaît pas ce qui n'est écrit nulle part. Quand aucune note n'explique un écart, la phrase doit le dire, puis attendre votre réponse."
+    },
+    {
+      "question": "Que faire si le mois n'est pas entièrement saisi ?",
+      "reponse": "Un mois incomplet doit être signalé en tête du rapport, avec la liste de ce qui manque. Vous pouvez attendre les dernières factures ou envoyer une version marquée provisoire. Notez la date d'arrêt des chiffres, pour que chacun compare des périodes préparées de la même façon."
+    },
+    {
+      "question": "Qui peut voir les chiffres avant l'envoi ?",
+      "reponse": "Seules les personnes que vous désignez doivent voir les chiffres avant l'envoi. Les accès se règlent au départ, outil par outil. Évitez les pièces jointes transférées de boîte en boîte. Pour les données de salaires, préférez des totaux aux montants par personne."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes fictives du tableau sur les écarts d'août ; les factures en attente sont mises en couleur.",
+    "legende": "Données fictives : une hausse reste à expliquer.",
+    "lignes": [
+      ["Ventes HT", "−14 000 €"],
+      ["Charges HT", "−5 000 €"],
+      ["En attente TTC", "+7 000 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le rapport du mois préparé pour la banque et les associés",
+    "resume_court": "Chiffres, comparaisons et projet d'explication sont préparés chaque mois ; la personne responsable relit, complète et envoie.",
+    "ce_que_ca_change": "Les destinataires lisent des chiffres présentés de la même façon chaque mois. La personne qui les assemblait peut consacrer son attention aux écarts à comprendre.",
+    "situation_depart": "Au début de chaque mois, l'assistante de direction exporte les ventes, recopie les charges et cherche les factures en attente. Il lui faut une demi-journée pour tout assembler. Quand le document part enfin aux associés, plusieurs montants ont déjà changé.",
+    "moyen": "Les chiffres sont repris de vos outils ou de fichiers exportés. Ils sont placés face au mois précédent, puis les écarts marquants reçoivent un projet de phrase tiré de vos notes.",
+    "etapes": [
+      "Vous choisissez les chiffres et les destinataires",
+      "La préparation est réglée avec vos outils",
+      "Vous ajoutez le contexte du mois",
+      "La personne responsable relit et complète",
+      "Elle envoie aux associés ou à la banque"
+    ],
+    "validation_humaine": "La personne responsable relit et complète avant l'envoi aux associés ou aux banquiers.",
+    "formation_associee": "Votre équipe apprend à relire, corriger et commenter le rapport."
+  },
+  "a_verifier_droit": null
+}

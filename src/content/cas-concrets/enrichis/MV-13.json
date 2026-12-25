@@ -1,0 +1,110 @@
+{
+  "id": "MV-13",
+  "requete_principale": "pièces demandées par le fisc",
+  "titre_question": "Comment classer les pièces demandées par le fisc avec l'IA ?",
+  "meta_description": "Classer les pièces demandées par le fisc avec l'IA : tri par année et sujet, registre des envois. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à classer les pièces demandées par le fisc, par année et par sujet, et à tenir le registre des envois. Axion-IA.com met en place ce dossier avec les TPE et les PME ; votre expert-comptable ou votre avocat rédige chaque réponse.",
+  "definition": "Classer les pièces demandées par le fisc consiste à ranger par année et par sujet les documents d'un contrôle, puis à noter ce qui a été transmis, et quand.",
+  "intertitres": {
+    "gain": "Savoir ce qui est déjà parti",
+    "demonstration": "Trois courriers, un registre à jour",
+    "situation": "Des cartons et des boîtes mail",
+    "moyen": "Du courrier reçu à la copie d'envoi",
+    "conditions": "Quand le registre devient trompeur",
+    "validation": "Qui rédige les réponses à l'administration ?",
+    "questions": "Vos questions sur le registre des envois"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA retrouve les documents, propose leur année et leur sujet, recopie la date de chaque courrier et tient le registre des envois.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 22 mars 2027.",
+      "Courrier du 8 mars : factures d'achat 2024, à remettre pour le 31 mars.",
+      "Courrier du 15 mars : relevés bancaires 2025, pour le 9 avril.",
+      "Courrier du 18 mars : contrats de location 2024, pour le 12 avril.",
+      "Factures 2024 envoyées le 19 mars, copie jointe ; contrats confiés au conseil."
+    ],
+    "traitement": [
+      "Les dates sont recopiées du courrier, puis relues par une personne.",
+      "Une demande passe à « Envoyée » quand la copie de l'envoi est jointe."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : registre des demandes et des envois au 22 mars",
+      "colonnes": ["Demande", "Courrier du", "Date indiquée", "État"],
+      "lignes": [
+        ["Factures 2024", "8 mars", "31 mars", "Envoyée le 19 mars"],
+        ["Relevés 2025", "15 mars", "9 avril", "Pièces à réunir"],
+        ["Contrats 2024", "18 mars", "12 avril", "Chez le conseil"]
+      ]
+    },
+    "lecture": "La première réponse est partie, et sa copie est jointe. Les relevés 2025 restent à réunir ; les contrats sont chez le conseil, pour la réponse attendue le 12 avril."
+  },
+  "prerequis": [
+    "Les courriers reçus, scannés le jour même de leur arrivée.",
+    "Un accès aux factures, relevés et contrats des années concernées.",
+    "Une personne désignée pour relire les dates et les envois."
+  ],
+  "limites": [
+    "Une pièce jamais numérisée, restée dans un carton, n'apparaît nulle part dans le dossier.",
+    "Un envoi fait depuis une autre boîte mail et non noté fausse le registre.",
+    "Le classement ne dit pas si une pièce répond bien à la question posée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment la date d'une demande est-elle notée ?",
+      "reponse": "La date d'une demande est recopiée du courrier reçu, puis vérifiée par une personne avant d'entrer dans le registre. Le scan du courrier reste joint à la ligne. Si la date se lit mal ou semble incohérente, la ligne est signalée et vous la montrez à votre conseil."
+    },
+    {
+      "question": "L'IA rédige-t-elle la réponse à l'administration ?",
+      "reponse": "Non, l'IA ne rédige pas la réponse à l'administration : elle retrouve les pièces demandées et tient le registre. Votre expert-comptable ou votre avocat fiscaliste rédige, relit et signe chaque réponse. Vous lui transmettez un dossier rangé, avec la liste de ce qui a déjà été envoyé."
+    },
+    {
+      "question": "Comment retrouver une pièce déjà transmise ?",
+      "reponse": "Une pièce déjà transmise se retrouve dans la ligne de la demande à laquelle elle répondait, avec la date d'envoi et la copie exacte. Vous pouvez aussi chercher par année, par sujet ou par fournisseur. Cela évite d'envoyer deux versions différentes d'un même document."
+    },
+    {
+      "question": "Que faire quand une facture reste introuvable ?",
+      "reponse": "Quand une facture reste introuvable, la ligne garde l'état « Pièces à réunir » et la pièce manquante est nommée. Demandez un duplicata au fournisseur, puis notez la date de cette demande. Signalez aussi le manque à votre expert-comptable, sans remplacer le document par une reconstitution."
+    },
+    {
+      "question": "Peut-on classer ses pièces par année hors de tout contrôle ?",
+      "reponse": "Oui, le classement des pièces par année et par sujet peut se tenir toute l'année, sans courrier de l'administration. Les factures et les relevés sont alors rangés à leur arrivée. L'intérêt est surtout de retrouver une pièce pour votre comptable sans rouvrir des cartons."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Registre fictif de trois demandes ; les relevés 2025, encore à réunir, sont mis en couleur.",
+    "legende": "Données fictives : une demande attend encore ses pièces.",
+    "lignes": [
+      ["Factures 2024", "Envoyée"],
+      ["Relevés 2025", "À réunir"],
+      ["Contrats 2024", "Chez le conseil"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pièces d'un contrôle fiscal classées et les envois notés",
+    "resume_court": "Les documents sont rangés par année et par sujet, et chaque envoi est noté au registre avec sa copie.",
+    "ce_que_ca_change": "Vous savez ce qui a été demandé, ce qui est parti et ce qui manque. Votre conseil reçoit un dossier rangé au lieu d'une pile à trier.",
+    "ligne_des_comptes": "Honoraires",
+    "situation_depart": "Un avis de contrôle arrive dans votre négoce. Les factures sont dans des cartons, les relevés sur le site de la banque, les contrats dans trois boîtes mail. Deux semaines plus tard, personne ne sait ce qui est parti.",
+    "moyen": "Les documents sont retrouvés dans vos espaces, puis classés par année et par sujet. Chaque courrier reçu ouvre une ligne du registre, avec sa date et les pièces attendues. La copie de chaque envoi y est jointe.",
+    "etapes": [
+      "Vous désignez la personne qui suit le dossier",
+      "Le classement et le registre sont préparés avec vous",
+      "Votre équipe réunit les pièces demandées",
+      "Votre conseil rédige et signe chaque réponse"
+    ],
+    "validation_humaine": "Votre expert-comptable ou votre avocat fiscaliste rédige, relit et signe chaque réponse.",
+    "formation_associee": "Votre équipe apprend à classer les pièces et à tenir le registre des envois."
+  },
+  "a_verifier_droit": null
+}

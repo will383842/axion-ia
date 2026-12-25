@@ -228,7 +228,7 @@ export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Rosny-sous-Bois ?",
-      a: "Audit sur place livré sous 5 jours ouvrés. Interventions sur site planifiées sous 2 à 3 semaines selon disponibilité de votre équipe. Implémentations sur 4 à 8 semaines selon complexité (commerce détail, BTP, services numériques).",
+      a: "L'audit sur place donne lieu à un rapport écrit. Interventions sur site planifiées sous 2 à 3 semaines selon disponibilité de votre équipe. Implémentations sur 4 à 8 semaines selon complexité (commerce détail, BTP, services numériques).",
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Rosny-sous-Bois ?",

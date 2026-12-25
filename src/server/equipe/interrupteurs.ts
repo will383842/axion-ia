@@ -3,7 +3,9 @@
 // Clé `equipe.<nom>` dans `SiteSetting`, valeur `{ "actif": true|false, "depuis": "<ISO>" | null }`.
 // Sûreté : clé absente, valeur mal formée, erreur de base ou build (stub.invalid) = ÉTEINT.
 // Lu par l'app ET par le worker : pas de `server-only`, pas de `next/*`.
-// Aucun écran, aucun bouton ne l'écrit : seule la commande `cli/interrupteur.ts` le fait.
+// Deux voies d'écriture : la commande `cli/interrupteur.ts` (pilote) et l'écran « Interrupteurs » de la console
+// (`actions/apporteurs/interrupteurs.ts`, super administrateur seul, 44 clés de la liste fermée). Les deux passent
+// par `ecrireInterrupteurEquipe`.
 
 import { prisma } from "@/lib/prisma";
 
@@ -73,10 +75,27 @@ export const CLES_EQUIPE = {
   suiviDemandePage: "equipe.suivi_demande_page",
   /** Demandes de clients : offre de priorité (« Je prends cette demande » avant une heure limite). Éteint par défaut. */
   gardeDemandes: "equipe.garde_demandes",
+  /** Demandes de clients : réception sous le régime « appel » (offre, appel réel). Éteint par défaut. */
+  appelReception: "equipe.appel_reception",
+  /** Avenant « option d'appel » (`option-appel-v1`) : proposition et acceptation en ligne. Éteint par défaut. */
+  avenantAppel: "equipe.avenant_appel",
   /** « Ma page » : droit d'accès du collaborateur sur les demandes de contact (liste, export, demande d'effacement = mise à l'écart). Éteint par défaut. */
   accesDemandesContact: "equipe.acces_demandes_contact",
   /** Mention « Vient de rejoindre Axion-IA.com » (60 jours après la contresignature) sur les cartes et la page. Éteint par défaut. */
   nouvelArrivant: "equipe.nouvel_arrivant",
+  /** Console des demandes : écran « À appeler maintenant » (file des clients à appeler). Éteint par défaut. */
+  consoleAppels: "equipe.console_appels",
+  /** E-mails de suivi des demandes d'appel (rappel avant la fin de l'offre, question, décision). Éteint par défaut. */
+  emailsDemandeAppel: "equipe.e_mails_demande_appel",
+  /** Fiche locale par département : la recherche (compte désigné, sous plafonds). Éteint par défaut. */
+  fichesDepartement: "equipe.fiches_departement",
+  /** Fiche locale par département : l'affichage sur les pages. Éteint par défaut. */
+  fichesDepartementAffichage: "equipe.fiches_departement_affichage",
+  /**
+   * COUPE-CIRCUIT : retire les pages génériques de Google (noindex, hors plan du site, hors ItemList). Éteint par
+   * défaut : les pages génériques sont indexées. Ne sert qu'à éteindre ; il ne touche pas à la liste visible.
+   */
+  pagesGeneriquesRetirees: "equipe.pages_generiques_retirees",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -84,7 +103,8 @@ export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
 /**
  * Registre de l'ALLUMAGE DES PAGES des collaborateurs : les interrupteurs que la commande
  * `cli/interrupteur.ts pages allumer` pose ensemble, dans cet ordre. Rien ne s'allume tout seul :
- * éteints par défaut, seule la commande du pilote (avec `--appliquer`) les écrit.
+ * éteints par défaut, seule la commande du pilote (avec `--appliquer`) les écrit ensemble (l'écran de la console
+ * les bascule un par un).
  * Les trois derniers (signalement aux moteurs, logo sur les photos, section « Collaborateurs »
  * du `llms.txt`) font partie de l'allumage : sans eux, des pages en ligne ne seraient ni
  * signalées à IndexNow/Bing, ni marquées, ni citées dans `llms.txt`.
@@ -113,6 +133,41 @@ export const REGLAGES_EQUIPE = {
 
 export type CleReglageEquipe = (typeof REGLAGES_EQUIPE)[keyof typeof REGLAGES_EQUIPE];
 type CleLue = CleEquipe | CleReglageEquipe;
+
+/**
+ * Prérequis d'allumage : un interrupteur « enfant » n'a d'effet que si son « parent » est allumé (le code ne
+ * lit l'enfant qu'à cette condition). Allumer l'enfant parent éteint ne ferait rien et laisserait croire le
+ * contraire : l'écran de la console et la commande du pilote refusent. Éteindre n'est jamais refusé.
+ * Aucune valeur déjà posée n'est modifiée par cette règle.
+ */
+export const PREREQUIS_ALLUMAGE: Readonly<
+  Partial<Record<CleLue, CleEquipe | readonly CleEquipe[]>>
+> = {
+  [REGLAGES_EQUIPE.examenPagesVision]: CLES_EQUIPE.examenPages,
+  [REGLAGES_EQUIPE.examenPagesRelectureEcriture]: CLES_EQUIPE.examenPages,
+  [REGLAGES_EQUIPE.photoAutoVision]: CLES_EQUIPE.photoAuto,
+  [CLES_EQUIPE.provisoireSurCarte]: CLES_EQUIPE.pageProvisoire,
+};
+
+/**
+ * Message de refus si `cle` ne peut pas être allumé parce que son parent est éteint, sinon `null`.
+ * Lit l'état du parent à l'instant (cache vidé par l'appelant s'il veut un état frais).
+ */
+export async function refusPrerequisAllumage(
+  cle: CleLue,
+  lire: (cles: readonly CleEquipe[]) => Promise<Readonly<Record<CleEquipe, { actif: boolean }>>> = (
+    c,
+  ) => lireInterrupteursEquipe(c),
+): Promise<string | null> {
+  const declare = PREREQUIS_ALLUMAGE[cle];
+  if (!declare) return null;
+  const parents: readonly CleEquipe[] = typeof declare === "string" ? [declare] : declare;
+  if (parents.length === 0) return null;
+  const etats = await lire(parents);
+  const parent = parents.find((p) => !etats[p].actif);
+  if (!parent) return null;
+  return `Impossible d'allumer ${cle} : ${parent} est éteint. Allumez d'abord ${parent}.`;
+}
 
 /** Réglage (valeur `{ "adminIds": ["<uuid>"] }`) : qui peut publier une page malgré l'examen. */
 export const CLE_AUTORISES_FORCAGE = "equipe.publication_forcee.autorises";
@@ -151,7 +206,7 @@ function dateIsoValide(v: unknown): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-function lireValeur(value: unknown): { actif: boolean; depuis: Date | null } {
+export function lireValeur(value: unknown): { actif: boolean; depuis: Date | null } {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
     return { actif: false, depuis: null };
   }
@@ -267,7 +322,7 @@ export async function lireAutorisesForcage(db: Db = prisma): Promise<string[]> {
   }
 }
 
-/** Ajoute un compte à la liste des autorisés (commande du pilote seulement). */
+/** Ajoute un compte à la liste des autorisés (commande du pilote seulement : aucun écran ne l'écrit). */
 export async function autoriserForcage(adminId: string, par: string | null): Promise<string[]> {
   const avant = await prisma.siteSetting.findUnique({
     where: { key: CLE_AUTORISES_FORCAGE },
@@ -300,14 +355,19 @@ export async function autoriserForcage(adminId: string, par: string | null): Pro
 }
 
 /**
- * Allume ou éteint (commande du pilote seulement). `depuis` est posé au passage
+ * Allume ou éteint (commande du pilote ou écran de la console). `depuis` est posé au passage
  * éteint → allumé et gardé sinon. `adminId` nul = commande du pilote.
+ *
+ * Une seule trace par bascule : par défaut celle-ci (`equipe.interrupteur.allume|eteint`, tolérante). L'écran
+ * de la console passe `tracer: false` : il journalise lui-même, AVANT l'écriture et de façon exigée, l'ancien
+ * et le nouvel état (`apporteurs.interrupteur_bascule`). Jamais les deux.
  */
 export async function ecrireInterrupteurEquipe(
   cle: CleLue,
   actif: boolean,
   adminId: string | null,
   maintenant: Date = new Date(),
+  options: { tracer?: boolean } = {},
 ): Promise<void> {
   const avant = await prisma.siteSetting.findUnique({
     where: { key: cle },
@@ -326,25 +386,53 @@ export async function ecrireInterrupteurEquipe(
     create: { key: cle, value, ...commun },
     update: { value, ...commun },
   });
-  try {
-    await prisma.activityLog.create({
-      data: {
-        adminUserId: adminId,
-        action: actif ? "equipe.interrupteur.allume" : "equipe.interrupteur.eteint",
-        targetType: "site_setting",
-        changes: { cle },
-      },
-    });
-  } catch {
-    // Journal en échec : ignoré, l'interrupteur est déjà écrit.
+  if (options.tracer !== false) {
+    try {
+      await prisma.activityLog.create({
+        data: {
+          adminUserId: adminId,
+          action: actif ? "equipe.interrupteur.allume" : "equipe.interrupteur.eteint",
+          targetType: "site_setting",
+          changes: { cle },
+        },
+      });
+    } catch {
+      // Journal en échec : ignoré, l'interrupteur est déjà écrit.
+    }
   }
   viderCacheInterrupteursEquipe();
 }
+
+/**
+ * Dépendance annoncée par la commande des interrupteurs (et par le libellé de `equipe.appel_reception` à l'écran) : la réception « appel » n'est en service que si
+ * `equipe.garde_demandes` ET `equipe.appel_reception` sont allumés (`reception-en-service.ts`).
+ */
+export const PHRASE_DEPENDANCE_RECEPTION_APPEL =
+  "La réception « appel » ne fonctionne que si « Demandes de clients : offre de priorité » (equipe.garde_demandes) et « Demandes de clients : réception sous le régime appel » (equipe.appel_reception) sont allumés ensemble : sans le premier, aucune offre ne naît.";
 
 export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
   { nom: string; allume: string; eteint: string }
 > = {
+  [CLES_EQUIPE.fichesDepartement]: {
+    nom: "Fiche locale par département : recherche",
+    allume:
+      "à la contresignature, si le département n'a pas de fiche, une recherche sur des sources officielles en crée une (plafonds de dépense obligatoires, compte désigné seulement)",
+    eteint: "aucune recherche, aucun appel payant ; les fiches existantes ne bougent pas",
+  },
+  [CLES_EQUIPE.fichesDepartementAffichage]: {
+    nom: "Fiche locale par département : affichage",
+    allume:
+      "la page du département et les pages des personnes montrent la fiche locale publiée (secteurs, métiers, villes, chiffres sourcés)",
+    eteint: "aucune fiche affichée : pages inchangées",
+  },
+  [CLES_EQUIPE.pagesGeneriquesRetirees]: {
+    nom: "Retirer les pages génériques de Google (coupe-circuit)",
+    allume:
+      "les pages génériques passent en noindex et sortent du plan du site et des listes pour les moteurs ; elles restent visibles sur le site",
+    eteint:
+      "les pages génériques sont indexées, dans le plan du site et dans les listes (état normal)",
+  },
   [CLES_EQUIPE.nouvelArrivant]: {
     nom: "Mention « Vient de rejoindre Axion-IA.com »",
     allume:
@@ -360,7 +448,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.pageProvisoire]: {
     nom: "Page provisoire à la contresignature",
     allume:
-      "la contresignature crée la page provisoire (avatar, prénom, ville ou département) pour les personnes qui ont coché la case",
+      "la contresignature crée la page générique (avatar, prénom, département) de chaque personne contresignée, sauf refus ou retrait de sa part",
     eteint: "aucune page provisoire n'est créée ; les pages existantes ne bougent pas",
   },
   [CLES_EQUIPE.provisoireSurCarte]: {
@@ -383,8 +471,21 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.gardeDemandes]: {
     nom: "Demandes de clients : offre de priorité",
     allume:
-      "une demande reçue par la page d'une personne lui est proposée jusqu'à une heure limite ; elle peut la prendre en un clic, sinon l'offre devient caduque et Axion-IA.com s'en charge, selon la règle commune de l'article 3.5",
+      "une demande reçue par la page d'une personne lui est proposée jusqu'à une heure limite ; elle peut la prendre en un clic, sinon, une fois l'heure limite passée, Axion-IA.com s'en occupe",
     eteint: "aucune offre : comportement actuel, aucune heure limite posée",
+  },
+  [CLES_EQUIPE.appelReception]: {
+    nom: "Demandes de clients : réception sous le régime appel",
+    allume:
+      "une demande reçue par la page d'une personne ayant signé l'avenant appel est reçue sous ce régime : offre posée, ou demande rendue à Axion-IA.com si l'entreprise est déjà occupée ; ne vaut que si « Demandes de clients : offre de priorité » (equipe.garde_demandes) est aussi allumé, sinon aucune offre ne naît",
+    eteint: "aucune demande n'est reçue sous ce régime : comportement actuel, rien n'est écrit",
+  },
+  [CLES_EQUIPE.avenantAppel]: {
+    nom: "Avenant « option d'appel » : proposition et acceptation en ligne",
+    allume:
+      "la fiche de l'apporteur permet de lui proposer l'avenant de l'option d'appel ; il le lit et l'accepte depuis son espace ; l'avenant prend effet à l'envoi réussi de l'e-mail de confirmation",
+    eteint:
+      "aucune proposition ni acceptation de cet avenant : la fiche et l'espace restent comme avant ; un avenant déjà accepté reste lu tel quel",
   },
   [CLES_EQUIPE.accesDemandesContact]: {
     nom: "Ma page : accès du collaborateur à ses demandes de contact",
@@ -452,9 +553,9 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.maPageV2]: {
     nom: "« Ma page » v2",
     allume:
-      "« Ma page » v2 (questions, exemples, brouillon, refus, état `en_apercu`, aperçu, « C'est bon pour moi ») ; l'e-mail #6 v2 part à la mise en ligne (PUB-1b)",
+      "la personne utilise la nouvelle « Ma page » : questions avec exemples, brouillon, aperçu avant la mise en ligne, puis « C'est bon pour moi » ou refus ; le nouvel e-mail « page en ligne » part à la mise en ligne",
     eteint:
-      "« Ma page » v1 actuelle ; à la mise en ligne, l'ancien e-mail `equipe-page-en-ligne` (A5) part comme aujourd'hui",
+      "« Ma page » v1 actuelle ; à la mise en ligne, l'ancien e-mail « page en ligne » part comme aujourd'hui",
   },
   [CLES_EQUIPE.redactionAuto]: {
     nom: "Amélioration automatique des textes",
@@ -468,17 +569,19 @@ export const LIBELLES_INTERRUPTEURS: Record<
   },
   [CLES_EQUIPE.controleApresPublication]: {
     nom: "Contrôle après mise en ligne",
-    allume: "contrôle de la page publique (200, robots, canonique, plan du site) + alerte #18",
+    allume:
+      "contrôle de la page publique (200, robots, canonique, plan du site) + alerte à Axion-IA.com",
     eteint: "aucun contrôle",
   },
   [CLES_EQUIPE.invitationAuto]: {
     nom: "Invitation automatique",
-    allume: "#1 à J+2 de la contresignature, pour les contrats contresignés après `depuis`",
+    allume:
+      "e-mail d'invitation à J+2 de la contresignature, pour les contrats contresignés après la date d'allumage",
     eteint: "aucun envoi automatique ; bouton manuel inchangé",
   },
   [CLES_EQUIPE.rappels]: {
     nom: "Rappels de l’invitation",
-    allume: "#2 à J+5 et J+12, puis rien",
+    allume: "rappels de l'invitation à J+5 et J+12, puis rien",
     eteint: "aucun rappel",
   },
   [CLES_EQUIPE.invitationGroupee]: {
@@ -488,17 +591,19 @@ export const LIBELLES_INTERRUPTEURS: Record<
   },
   [CLES_EQUIPE.contactPage]: {
     nom: "Contact depuis la page",
-    allume: "bouton « Écrire à {Prénom} » et sous-page `/fr/equipe/<slug>/contact` ; #13 fusionné",
-    eteint: "boutons V1a (`/fr/contact?depuis=…`, `/fr/appel?depuis=…`), sous-page 404",
+    allume:
+      "bouton « Écrire à {Prénom} » et sous-page de contact de la personne ; accusé de réception à l'entreprise fusionné",
+    eteint:
+      "boutons V1a (`/fr/contact?depuis=…`, `/fr/appel?depuis=…`), sous-page de contact introuvable (404)",
   },
   [CLES_EQUIPE.informerCollaborateur]: {
     nom: "Information du collaborateur sur les demandes",
-    allume: "#7 (avec coordonnées) ou #17 (sans)",
+    allume: "e-mail d'information du collaborateur, avec ou sans coordonnées du client",
     eteint: "aucune information ; écran : « non envoyé : interrupteur éteint »",
   },
   [CLES_EQUIPE.relancesEntreprise]: {
     nom: "Relances de l’entreprise",
-    allume: "#15 (J+2 ouvrés) et #16 (J+7 ouvrés), arrêts de l'étude §3",
+    allume: "relances de l'entreprise à J+2 et J+7 ouvrés, avec leurs règles d'arrêt",
     eteint: "aucune relance",
   },
   [CLES_EQUIPE.visioRattachee]: {
@@ -508,7 +613,8 @@ export const LIBELLES_INTERRUPTEURS: Record<
   },
   [CLES_EQUIPE.fenetreDeclarationPage]: {
     nom: "Fenêtre de déclaration de la page",
-    allume: "fenêtre de 10 jours de l'avenant ; phrases W26 dans #6, #7, rubrique, guide",
+    allume:
+      "fenêtre de 10 jours de l'avenant ; phrases de la fenêtre dans les e-mails, la rubrique et le guide",
     eteint: "droit commun seul, aucune phrase de fenêtre",
   },
   [CLES_EQUIPE.affectationForcee]: {
@@ -518,7 +624,8 @@ export const LIBELLES_INTERRUPTEURS: Record<
   },
   [CLES_EQUIPE.logoPhoto]: {
     nom: "Logo Axion-IA.com sur les photos publiées",
-    allume: "logo Axion-IA.com en bas à droite des variantes publiques (10 %)",
+    allume:
+      "logo Axion-IA.com dans un cartouche blanc, en bas à droite de la photo du haut de la page d'un collaborateur",
     eteint: "photo sans logo",
   },
   [CLES_EQUIPE.antiDoublon]: {
@@ -548,27 +655,40 @@ export const LIBELLES_INTERRUPTEURS: Record<
   },
   [CLES_EQUIPE.listePourStudio]: {
     nom: "Liste pour le Studio",
-    allume: "G1 répond",
-    eteint: "503",
+    allume: "l'API de liste du Studio répond",
+    eteint: "l'API de liste du Studio refuse de répondre (service indisponible)",
   },
   [CLES_EQUIPE.etatPostsStudio]: {
     nom: "État des posts du Studio",
-    allume: "G6 accepte",
-    eteint: "503",
+    allume: "l'API d'état des posts du Studio accepte les mises à jour",
+    eteint: "l'API d'état des posts du Studio refuse de répondre (service indisponible)",
   },
   [CLES_EQUIPE.examenPages]: {
     nom: "Examen des pages avant mise en ligne",
     allume:
-      "la chaîne d'examen tourne au passage « à valider » et sur « Relancer l'examen » ; la mise en ligne demande une page « prête » (examen frais) ou un forçage",
+      "la chaîne d'examen tourne au passage « à valider » et sur « Relancer l'examen » ; son avis CONSEILLE et ne bloque pas la mise en ligne",
     eteint:
       "aucune tâche, aucun appel ; le bloc de console dit « Examen avant mise en ligne : éteint » ; « Valider et mettre en ligne » marche comme avant",
   },
-  [CLES_EQUIPE.fenetreRappel]: {
-    nom: "Fenêtre de 4 heures pour rappeler le client",
+  [CLES_EQUIPE.consoleAppels]: {
+    nom: "Console : écrans « À appeler maintenant » et « À relancer »",
     allume:
-      "la fenêtre de 4 heures ouvrées est posée à l'envoi de l'e-mail #7 ; la rubrique « Demandes reçues » montre le compte à rebours et le bouton « J'ai rappelé le client » ; à l'échéance Axion-IA.com reprend la main ; file et pastille de la console",
+      "la rubrique « Demandes reçues » montre la file des clients à appeler (délai promis, cause, bouton « Noter l'appel »), en deux sections : à appeler maintenant, chez un apporteur ; les gestes de l'équipe et l'examen d'un appel déclaré s'ouvrent avec le même interrupteur ; l'écran « À relancer » apparaît aussi, en lecture seule, sans aucun envoi",
+    eteint: "la rubrique « Demandes reçues » garde l'écran actuel, sans aucune requête de plus",
+  },
+  [CLES_EQUIPE.emailsDemandeAppel]: {
+    nom: "E-mails de suivi des demandes d'appel",
+    allume:
+      "trois e-mails à l'apporteur : le rappel avant la fin de l'offre (s'il l'a demandé), la décision de l'équipe quand elle maintient l'appel qu'il a noté, et la question que le super administrateur lui pose sur cet appel depuis la fiche de la demande (bouton « Envoyer la question », visible si la console des appels est allumée aussi)",
     eteint:
-      "aucune fenêtre posée, aucune phrase ajoutée à l'e-mail #7, ni bouton, ni passage de reprise ; la pastille et les textes client restent ceux d'avant",
+      "aucun de ces e-mails ne part ; rien n'est mis en file ; le bouton « Envoyer la question » n'apparaît pas",
+  },
+  [CLES_EQUIPE.fenetreRappel]: {
+    nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",
+    allume:
+      "la fenêtre de l'ancien régime est posée à l'envoi de l'e-mail d'information du collaborateur ; la rubrique « Demandes reçues » montre le compte à rebours et le bouton « J'ai rappelé le client » ; à l'échéance Axion-IA.com reprend la main ; file et pastille de la console",
+    eteint:
+      "aucune fenêtre posée, aucune phrase ajoutée à l'e-mail d'information du collaborateur, ni bouton, ni passage de reprise ; la pastille et les textes client restent ceux d'avant",
   },
   [CLES_EQUIPE.pageFondateurV2]: {
     nom: "Page de Williams refaite",

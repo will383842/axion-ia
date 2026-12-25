@@ -397,6 +397,23 @@
   --color-carte-creme: #fff4dc; /* fiche ouverte d'un point de carte ; texte --color-fg dessus */
   --color-role-carte-formateur: #ff4d5e; /* losange « formateur » de la carte, décor ; texte --color-ink dessus */
   --color-role-carte-equipe: #e6b52e; /* étoile « équipe » de la carte, décor ; texte --color-ink dessus */
+  /* Parcours de rendez-vous v2027 (maquette 18-parcours-rdv du 19/12/2026) : valeurs déjà rendues par `appel.css`, passées en jetons sans changer le rendu. */
+  --color-rdv-mocha-muted: #c9bfb0; /* texte discret sur mocha */
+  --color-rdv-trait: #8d8170; /* contour des champs et traits */
+  --color-rdv-erreur: #9b1c1c; /* contour et picto d'erreur */
+  --color-rdv-erreur-fond: #fdecea; /* fond du bandeau d'erreur */
+  --color-rdv-erreur-texte: #6f1313; /* texte du bandeau d'erreur */
+  --color-rdv-ok: #1f6b3a; /* étape faite, coche */
+  --color-rdv-ok-fond: #e8f4ec; /* fond des pastilles « gratuit » */
+  --color-rdv-ok-texte: #14522b; /* texte sur --color-rdv-ok-fond */
+  --color-rdv-brique-vive: #c24a1d; /* haut du dégradé du bouton principal */
+  --color-rdv-brique-pale: #f6cdb5; /* liseré de la porte choisie */
+  --color-rdv-halo: #fbe7c9; /* halo chaud des fonds */
+  --color-rdv-inactif: #6b6254; /* bouton principal sans clic */
+  --color-rdv-placeholder: #7a6f62; /* texte indicatif des champs */
+  --color-rdv-champ-actif: #fffdf9; /* fond d'un champ actif */
+  --color-rdv-mocha-chaud: #33261f; /* milieu du dégradé du billet */
+  --color-rdv-mocha-brique: #4a2414; /* fin du dégradé du billet */
 
   /* ----- Typography v3 ----- */
   --font-sans:

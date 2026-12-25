@@ -1,8 +1,8 @@
 // Page MERCI de la page VSL apporteurs — `/fr/apporteur-affaires/video/merci`.
 //
 // La personne vient de laisser son e-mail, son téléphone et sa réponse : elle est
-// au maximum de son attention, et l'étape utile est UNE : choisir son créneau de
-// 15 minutes (décision du plan 03 : « Calendly tout de suite après l'étape 2 »,
+// au maximum de son attention, et l'étape utile est UNE : choisir son créneau
+// (décision du plan 03 : « Calendly tout de suite après l'étape 2 »,
 // jamais après la seule étape 1).
 //
 // ── La réservation du SITE, plus la page Calendly (Will, 2026-10-07) ────────
@@ -76,6 +76,7 @@ import {
 } from "@/features/commercial-application/identite-reservation-vsl";
 import { verifierJeton } from "@/features/commercial-application/jeton-lead";
 import { ligneDejaConnue } from "@/features/commercial-application/deja-connu-vsl";
+import { pageACreerNouvelle } from "@/lib/refonte/cles-a-creer";
 
 export const dynamic = "force-dynamic";
 
@@ -154,6 +155,30 @@ export default async function Page({ params, searchParams }: Props) {
   const resolu = reservationDirecteActive() ? await resoudreChoix(CHOIX) : null;
 
   const kit = liensKitApporteur("fr");
+
+  // Refonte 2027 (présentation seule) : nouveau corps si la clé « apporteur-video-merci » vaut « nouvelle », ou en
+  // aperçu admin. Il ne reçoit que les valeurs calculées ci-dessus ; métadonnées inchangées. L'ancien rendu suit.
+  if (await pageACreerNouvelle("apporteur-video-merci", locale)) {
+    const { CorpsMerci2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsMerci2027
+        locale={locale}
+        dejaConnue={dejaConnue}
+        hrefCreneau={lienDuCalendrier(locale, CHOIX, DEPUIS_MERCI_VSL, suivi)}
+        catalogueUrl={kit.catalogueUrl}
+        calendrier={
+          resolu
+            ? {
+                url: resolu.url,
+                utmContent: utmContentDuChoix(CHOIX, DEPUIS_MERCI_VSL),
+                parametres,
+                suivi,
+              }
+            : null
+        }
+      />
+    );
+  }
 
   return (
     <TunnelFacebookShell sousTitre="Apporteurs d'affaires">

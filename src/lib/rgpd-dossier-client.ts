@@ -293,6 +293,16 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "prénoms) et peuvent citer d'autres personnes : réponse manuelle sous un mois, tiers " +
       "occultés (contact@axion-ia.com).",
   },
+  {
+    modele: "ApporteurReseauOpposition",
+    motif:
+      "opposition d'un apporteur à l'animation du réseau, reçue du CRM : exportée avec son dossier d'apporteur (`rgpd-reseau-apporteur.ts`, champ `oppositionReseau`), pas avec le dossier client.",
+  },
+  {
+    modele: "CrmReseauDementi",
+    motif:
+      "démenti d'une présentation : pas dans la partie « dossier client » ; si vous êtes la personne présentée, il est rendu à part une fois confirmé, dans la partie « reseauApporteurs » de cet export (`presenteePar`, champ `dementi`), retrouvé par l'empreinte de votre adresse.",
+  },
 ];
 
 /**
@@ -948,6 +958,48 @@ export async function exporterArriveesRendezVousPour(email: string): Promise<Rea
     return lignes.map((l) => ({
       pageArrivee: l.pageArrivee,
       canalArrivee: l.canalArrivee,
+      creeLe: l.createdAt,
+    }));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Droit d'accès (art. 15) à ce que la personne a écrit dans le formulaire de rendez-vous (entreprise, « un mot »,
+ * porte : `rendez_vous_demandes`, `rgpd: dossier-client`). Retrouvée par les rendez-vous DE CETTE ADRESSE
+ * (`inviteeEmail` désigne le titulaire, jamais ses invités). Les deux textes sont déchiffrés ; une valeur
+ * illisible rend `null` pour ce champ. Ne lève pas : une lecture impossible rend `null`.
+ */
+export async function exporterDemandesRendezVousPour(email: string): Promise<ReadonlyArray<{
+  readonly entreprise: string | null;
+  readonly unMot: string | null;
+  readonly porte: string | null;
+  readonly creeLe: Date;
+}> | null> {
+  try {
+    const evenements = await prisma.calendlyEvent.findMany({
+      where: { inviteeEmail: email },
+      select: { eventUri: true },
+    });
+    const uris = evenements.map((e) => e.eventUri).filter((u): u is string => !!u);
+    if (uris.length === 0) return [];
+    const lignes = await prisma.rendezVousDemande.findMany({
+      where: { eventUri: { in: uris } },
+      orderBy: { createdAt: "desc" },
+      select: { entrepriseChiffree: true, unMotChiffre: true, porte: true, createdAt: true },
+    });
+    const lire = (v: string | null): string | null => {
+      try {
+        return dechiffrerParoleOuNull(v);
+      } catch {
+        return null;
+      }
+    };
+    return lignes.map((l) => ({
+      entreprise: lire(l.entrepriseChiffree),
+      unMot: lire(l.unMotChiffre),
+      porte: l.porte,
       creeLe: l.createdAt,
     }));
   } catch {

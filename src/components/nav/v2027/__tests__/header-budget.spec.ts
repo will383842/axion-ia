@@ -127,9 +127,10 @@ describe("budget d'espace du header", () => {
     );
     expect(bande).toMatch(/\.nv-sep,\.nv-txtlink\{display:none;?\}/);
     expect(bande).toMatch(/\.nv-ni\{padding:0 8px/);
-    // Le panneau « Ressources » (680 px) est calé à droite dans la bande, sinon il sort de l'écran à 1024 px.
+    // Le panneau « Ressources » (680 px) est CENTRÉ sous son entrée dans la bande. Calé à droite (`right:-24px`,
+    // règle d'origine), il sortait de l'écran par la gauche à 1024 px : 151 px coupés, mesuré le 22/12/2026.
     expect(css).toMatch(
-      /@media \(min-width:1024px\) and \(max-width:1279px\)\{\.nv-panel\.nv-small\{left:auto;right:-24px/,
+      /@media \(min-width:1024px\) and \(max-width:1279px\)\{\.nv-panel\.nv-small\{left:50%;transform:translateX\(-50%\)/,
     );
     // Retour au plein format dès 1280 px.
     expect(css).toMatch(/\.nv-hd-row\{gap:24px;?\}\.nv-ni\{padding:0 16px/);

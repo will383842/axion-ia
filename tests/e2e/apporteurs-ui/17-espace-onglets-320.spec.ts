@@ -8,12 +8,13 @@ import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { refuserCookies } from "./outillage/aides";
 import { apporteurMonde, monde, type ApporteurMonde } from "./outillage/campagne";
 
+const PREFIXE_E2E = "[e2e-17-espace-onglets-320]";
 test.describe.configure({ timeout: 300_000 });
 sauterSansBacASable();
 
 let ap: ApporteurMonde;
 test.beforeAll(() => {
-  monde("purger-challenges");
+  monde("purger-challenges", { prefixe: PREFIXE_E2E });
   ap = apporteurMonde("onglets-320");
 });
 
@@ -70,7 +71,9 @@ for (const largeur of [320] as const) {
       await expect(page.locator("nav a.flex-col").first()).toBeVisible({ timeout: 120_000 });
       const cases = await mesurer(page);
       expect(cases.length, "onglets de la barre").toBeGreaterThanOrEqual(4);
-      expect(cases.map((c) => c.texte)).toContain("Documents");
+      // Barre actuelle : Accueil, Entreprises, Supports, Commissions (« Documents » n'y est plus : il est dans l'en-tête).
+      for (const t of ["Accueil", "Entreprises", "Commissions"])
+        expect(cases.map((c) => c.texte)).toContain(t);
       for (const [i, c] of cases.entries()) {
         expect
           .soft(c.texteG, `${c.texte} : déborde à gauche`)
@@ -104,7 +107,9 @@ for (const largeur of [320] as const) {
 test.describe("@apporteur parcours 17 — 375 px : l'affichage ne change pas", () => {
   test.use({ viewport: { width: 375, height: 740 } });
 
-  test("17.375 une seule rangée de 64 px, libellés à 11 px", async ({ page }) => {
+  test("17.375 une seule rangée de 64 px, libellés à 11 px (menu complet) ou 13 px (menu simplifié)", async ({
+    page,
+  }) => {
     await refuserCookies(page);
     await page.goto(ap.lien, { waitUntil: "domcontentloaded" });
     await expect(page.locator("nav a.flex-col").first()).toBeVisible({ timeout: 120_000 });
@@ -112,7 +117,7 @@ test.describe("@apporteur parcours 17 — 375 px : l'affichage ne change pas", (
     expect(new Set(cases.map((c) => Math.round(c.caseH))).size, "rangées").toBe(1);
     for (const c of cases) {
       expect(c.hauteur, `${c.texte} : hauteur`).toBe(64);
-      expect(c.taille, `${c.texte} : corps`).toBe(11);
+      expect([11, 13], `${c.texte} : corps ${c.taille}`).toContain(c.taille);
     }
   });
 });

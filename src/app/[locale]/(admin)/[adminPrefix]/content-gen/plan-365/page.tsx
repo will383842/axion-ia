@@ -7,7 +7,11 @@
 import { gardePage } from "@/server/auth/garde-page";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
-import { getVuePlan365, remettreEnJeuPlan365Action } from "@/server/actions/content-gen/plan-365";
+import {
+  getParJourPlan365,
+  getVuePlan365,
+  remettreEnJeuPlan365Action,
+} from "@/server/actions/content-gen/plan-365";
 import type { LigneJobVue, LigneSujetVue } from "@/server/content-gen/plan-365/vue-console";
 
 export const dynamic = "force-dynamic";
@@ -82,13 +86,13 @@ export default async function Plan365Page({
   }
   const sp = await searchParams;
   const retour = `/${locale}/${adminPrefix}/content-gen/plan-365`;
-  const vue = await getVuePlan365();
+  const [vue, parJour] = await Promise.all([getVuePlan365(), getParJourPlan365()]);
 
   return (
     <AdminPageShell>
       <AdminPageHeader
         title="Plan 365"
-        description={`Au ${vue.jour} : aucun sujet n'est perdu. Ce qui est reporté part dans l'ordre, les plus anciens d'abord, sans jamais dépasser 5 par jour ni les plafonds de coût.`}
+        description={`Au ${vue.jour} : aucun sujet n'est perdu. Ce qui est reporté part dans l'ordre, les plus anciens d'abord, sans jamais dépasser ${parJour} par jour ni les plafonds de coût.`}
       />
       {sp.remis ? (
         <p role="status">Sujet remis en jeu : il sera repris au prochain passage.</p>

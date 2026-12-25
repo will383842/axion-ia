@@ -1,3 +1,5 @@
+import { MINIMUMS_MA_PAGE_V2 } from "@/lib/equipe/donnees/questionnaires";
+
 /** Textes de l'écran « Ma page web » v2 (questions, brouillon, messages d'erreur). Français simple. */
 const JOUR_PARIS = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
@@ -12,6 +14,11 @@ export const TEXTES_MA_PAGE_V2 = {
     titre: "Retirer ma page web ?",
     texte:
       "Votre page sera retirée du site tout de suite, et votre photo publiée effacée. Vous pourrez en demander une nouvelle plus tard. Ce retrait n'a aucun effet sur votre contrat ni sur vos commissions. Les demandes déjà reçues par votre page restent dans votre espace.",
+    /** Page PROVISOIRE : ni photo publiée, ni demandes reçues dans l'espace. */
+    texteProvisoire:
+      "Votre page sera retirée du site tout de suite. Ce retrait n'a aucun effet sur votre contrat ni sur vos commissions.",
+    /** Page provisoire en ligne ET demande de vraie page en cours : le même geste annule les deux. */
+    demandeAnnulee: "Votre demande de page en cours sera aussi annulée.",
     oui: "Oui, retirer ma page web",
     non: "Non, garder ma page web",
     oui_demande: "Oui, retirer ma demande",
@@ -154,13 +161,14 @@ export const TEXTES_MA_PAGE_V2 = {
     presenteeComme: "Répondez « Une femme » ou « Un homme ».",
     lieu: "Indiquez votre ville ou votre département, sans adresse.",
     intitule: "Pour publier la page, écrivez une phrase pour vous présenter.",
-    presentation: "Pour publier la page, votre présentation doit faire au moins 300 caractères.",
+    presentation: `Pour publier la page, « Présentez-vous en quelques lignes » doit faire au moins ${MINIMUMS_MA_PAGE_V2.presentation} caractères.`,
     etape: "Pour publier la page, indiquez au moins une étape de votre parcours, avec sa période.",
+    etape_courte: `Pour publier la page, « Ce que vous faisiez, et où » doit faire au moins ${MINIMUMS_MA_PAGE_V2.parcours} caractères : décrivez un peu plus votre première étape.`,
     secteur_autre: "Précisez votre secteur.",
     secteurs_nombre: "Cochez de 2 à 5 secteurs.",
     secteur: "Pour publier la page, cochez de 2 à 5 secteurs et écrivez une phrase sur le premier.",
-    chemin_ia: "Pour publier la page, cette réponse doit faire au moins 120 caractères.",
-    pourquoi_axion: "Pour publier la page, cette réponse doit faire au moins 80 caractères.",
+    chemin_ia: `Pour publier la page, « Ce qui vous a amené(e) à vous intéresser à l'IA » doit faire au moins ${MINIMUMS_MA_PAGE_V2.chemin_ia} caractères.`,
+    pourquoi_axion: `Pour publier la page, « Pourquoi avez-vous choisi de travailler avec Axion-IA.com ? » doit faire au moins ${MINIMUMS_MA_PAGE_V2.pourquoi_axion} caractères.`,
     photo_manque: "Ajoutez votre photo : elle est nécessaire pour publier votre page.",
     photo_format: "Cette photo n'a pas pu être lue. Choisissez une photo JPEG, PNG ou WebP.",
     photo_petite:
@@ -176,9 +184,17 @@ export const TEXTES_MA_PAGE_V2 = {
     indisponible:
       "Cette demande n'est pas disponible pour le moment. Si vous pensez qu'il s'agit d'une erreur, écrivez-nous depuis votre espace.",
   } as Record<string, string>,
-  /** Sous un champ trop court : « Encore N caractères ». */
-  encore: (n: number) =>
-    `Encore ${n} caractère${n > 1 ? "s" : ""} : quelques phrases de plus suffisent.`,
+  /** Sous chaque grand champ, sur petit écran seulement. */
+  dicter: "Sur téléphone, vous pouvez dicter avec le micro de votre clavier.",
+  /** Le nom court d'un champ à longueur minimale, pour le dire dans son message (recette lot 5, D-11). */
+  nomsChamps: {
+    presentation: "Présentez-vous en quelques lignes",
+    chemin_ia: "Ce qui vous a amené(e) à vous intéresser à l'IA",
+    pourquoi_axion: "Pourquoi avez-vous choisi de travailler avec Axion-IA.com ?",
+  } as Record<string, string>,
+  /** Sous un champ trop court : le champ, la longueur attendue et ce qu'il manque. */
+  encore: (nom: string, min: number, n: number) =>
+    `${nom} : au moins ${min} caractères, il en manque ${n}.`,
   preparationTitre: "Nous préparons votre page web",
   preparationTexte:
     "Nous mettons vos réponses en forme, sans en changer le sens. Cela prend en général moins d'une minute. Cette page se met à jour toute seule.",
@@ -240,6 +256,7 @@ export const ANCRE_ERREUR_V2: Record<string, string> = {
   intitule: "#q-intitule",
   presentation: "#q-presentation",
   etape: "#q-etape_1_periode",
+  etape_courte: "#q-etape_1_texte",
   secteur: "#q-secteurs_choix",
   secteurs_nombre: "#q-secteurs_choix",
   secteur_autre: "#q-secteur_autre",

@@ -1,0 +1,111 @@
+{
+  "id": "ME-12",
+  "requete_principale": "état des lieux sur tablette",
+  "titre_question": "Comment faire un état des lieux sur tablette avec l'IA ?",
+  "meta_description": "Faire un état des lieux sur tablette avec l'IA : photos classées par pièce et demandes des locataires suivies. Exemple sur données fictives et limites.",
+  "reponse_directe": "Avec un état des lieux sur tablette, l'IA classe photos et notes par pièce, et ouvre un dossier suivi pour chaque demande d'un locataire. Axion-IA.com met en place cet outil avec les TPE et les PME ; la gestionnaire valide artisan et montant.",
+  "definition": "Un état des lieux sur tablette est la description d'un logement, pièce par pièce, saisie sur place avec des photos datées, à l'entrée ou à la sortie du locataire.",
+  "intertitres": {
+    "gain": "Retrouver la photo et la demande",
+    "demonstration": "Deux demandes et deux pièces comparées",
+    "situation": "Une fuite signalée trois fois",
+    "moyen": "De la visite au dossier suivi",
+    "conditions": "Quand l'outil ne suffit pas",
+    "validation": "Qui envoie l'artisan ?",
+    "questions": "Vos questions sur les états des lieux"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe les photos et les notes par pièce, regroupe les messages d'une même demande et prépare les réponses au locataire, à relire.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 17 novembre.",
+      "Perrin : fuite sous l'évier, signalée le 16 ; plombier proposé, 145 € HT.",
+      "Robin : volet bloqué, courrier saisi le 12.",
+      "Colas, sortie le 17 : trace au salon, cuisine sans trace.",
+      "Photos d'entrée de Colas, 3 septembre 2024 : salon et cuisine sans trace."
+    ],
+    "traitement": [
+      "Photos d'entrée et de sortie comparées par pièce ; aucune différence : « Sans écart ».",
+      "Un même problème forme un seul dossier ; aucun artisan prévenu sans accord."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : état des lieux et demandes au 17 novembre",
+      "colonnes": ["Locataire", "Objet", "Depuis", "Suite", "État"],
+      "lignes": [
+        ["Perrin", "Fuite évier", "16 novembre", "Plombier, 145 € HT", "À valider"],
+        ["Robin", "Volet bloqué", "12 novembre", "Choisir l'artisan", "À traiter"],
+        ["Colas", "Salon : une trace", "17 novembre", "Comparer les photos", "À vérifier"],
+        ["Colas", "Cuisine : aucune trace", "17 novembre", "Aucune", "Sans écart"]
+      ]
+    },
+    "lecture": "La fuite attend l'accord de la gestionnaire sur 145 € HT. Le volet attend depuis cinq jours. Au salon de Colas, la trace n'apparaît pas sur la photo d'entrée."
+  },
+  "prerequis": [
+    "Un modèle d'état des lieux adapté à vos logements.",
+    "Une tablette chargée, avec un appareil photo correct.",
+    "Un seul endroit où noter les appels, messages et courriers.",
+    "Une gestionnaire désignée pour valider artisans et montants."
+  ],
+  "limites": [
+    "Une photo floue ou prise sans lumière ne montre pas ce qui a changé dans la pièce.",
+    "Un appel que personne ne saisit n'ouvre aucun dossier et peut se perdre comme avant.",
+    "En cas d'urgence, le locataire doit pouvoir joindre quelqu'un directement, sans attendre le suivi."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand une photo d'entrée manque ?",
+      "reponse": "Une photo d'entrée manquante est signalée dans le dossier, sans être remplacée par une autre. La comparaison s'appuie alors sur les notes écrites à l'entrée, souvent moins précises. Pour les prochaines visites, préparez une liste des pièces et des angles à photographier, et relisez-la avant de quitter le logement."
+    },
+    {
+      "question": "Le locataire doit-il installer une application ?",
+      "reponse": "Non, le locataire n'a pas besoin d'installer une application : son appel, son message ou son courrier peut être saisi par l'équipe. La demande suit ensuite le même chemin qu'une autre. Il est tenu au courant par le moyen qu'il utilise déjà, après relecture du message préparé."
+    },
+    {
+      "question": "Que se passe-t-il quand la connexion manque dans le logement ?",
+      "reponse": "La saisie sans connexion dépend de l'outil choisi, à vérifier avant le premier état des lieux. Faites un essai dans une cave ou un logement mal couvert. Contrôlez au retour que toutes les photos sont bien arrivées dans le dossier, avant d'effacer quoi que ce soit."
+    },
+    {
+      "question": "Comment comparer l'entrée et la sortie d'un logement ?",
+      "reponse": "La comparaison entre l'entrée et la sortie se fait pièce par pièce, avec les photos des deux visites côte à côte. Prenez les mêmes angles à chaque fois, et notez ce que la photo ne montre pas, comme une odeur ou un robinet qui goutte."
+    },
+    {
+      "question": "Une fuite signalée le soir attend-elle le lendemain ?",
+      "reponse": "Une fuite ne doit pas attendre le suivi : gardez un numéro direct pour les urgences et donnez-le à chaque locataire. La demande est ensuite saisie dans le dossier, avec ce qui a été fait. Vous retrouvez ainsi qui a prévenu l'artisan et à quelle heure."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du suivi fictif de locataires ; celle de Perrin, à valider, est en couleur.",
+    "legende": "Données fictives : la fuite attend l'accord de la gestionnaire.",
+    "lignes": [
+      ["Perrin", "À valider"],
+      ["Robin", "À traiter"],
+      ["Colas", "À vérifier"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "L'état des lieux sur tablette et les demandes des locataires suivies",
+    "resume_court": "Photos datées à l'entrée et à la sortie, et chaque demande du locataire suivie dans un dossier avec son état.",
+    "ce_que_ca_change": "À la sortie, les photos datées aident à voir ce qui a changé. Chaque demande saisie a un état visible, pour repérer une fuite qui attend.",
+    "situation_depart": "Un locataire signale une fuite par téléphone, message, puis courrier. Personne ne sait qui a prévenu le plombier. L'état des lieux d'entrée dort sur papier, ses photos sont introuvables. À la sortie, chacun a son souvenir de la cuisine.",
+    "moyen": "Pendant la visite, vous remplissez la trame pièce par pièce et prenez les photos sur la tablette. Ensuite, chaque appel ou message saisi rejoint un dossier qui montre la demande, l'artisan proposé et l'état.",
+    "etapes": [
+      "La gestionnaire fixe le modèle d'état des lieux",
+      "La tablette et le suivi sont mis en place",
+      "L'équipe et le locataire constatent ensemble",
+      "La gestionnaire valide artisan et montant"
+    ],
+    "validation_humaine": "La gestionnaire valide l'envoi d'un artisan et les montants engagés.",
+    "formation_associee": "Votre équipe apprend à faire un état des lieux précis et bien illustré."
+  },
+  "a_verifier_droit": null
+}

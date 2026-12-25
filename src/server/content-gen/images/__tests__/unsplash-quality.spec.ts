@@ -1,7 +1,7 @@
 /**
  * Chaîne qualité complète (provider réel, fetch / Redis / Prisma simulés) :
  * photo déjà utilisée jamais reprise, pas de doublon dans un même article,
- * repli générique sans doublon, hors sujet → rien, attribution conservée.
+ * cascade sans doublon, hors sujet → rien, attribution conservée.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
@@ -60,7 +60,6 @@ let responses: Array<unknown[]>;
 const fetchMock = vi.fn();
 
 beforeEach(() => {
-  process.env.HERO_PHOTOS_LEGACY = "true"; // circuit photo rallumé : ces tests couvrent le retour arrière
   redisSets.clear();
   prismaState.heroes = [];
   prismaState.bodyKeys = [];
@@ -109,17 +108,17 @@ describe("hero qualité", () => {
     );
   });
 
-  it("deux articles successifs ne reçoivent jamais la même photo (repli générique compris)", async () => {
+  it("deux articles successifs ne reçoivent jamais la même photo (cascade spécifique puis court)", async () => {
     const same = [raw("a", { likes: 100 }), raw("b", { likes: 50 })];
     responses = [same, same, same, same, same, same];
-    const h1 = await selectHeroImage({ ...HERO_IN, primaryKeyword: "zzz qqq xxx" });
-    const h2 = await selectHeroImage({ ...HERO_IN, jobId: "j2", primaryKeyword: "zzz qqq xxx" });
+    const h1 = await selectHeroImage(HERO_IN);
+    const h2 = await selectHeroImage({ ...HERO_IN, jobId: "j2" });
     expect(h1?.url).toBeTruthy();
     expect(h2?.url).toBeTruthy();
     expect(h1?.url).not.toBe(h2?.url);
   });
 
-  it("repli générique : si tout est déjà utilisé → null (image en attente)", async () => {
+  it("si tout est déjà utilisé → null (illustration de rubrique)", async () => {
     prismaState.heroes = ["https://images.unsplash.com/photo-a-hh"];
     responses = [[raw("a")], [raw("a")], [raw("a")]];
     expect(await selectHeroImage(HERO_IN)).toBeNull();

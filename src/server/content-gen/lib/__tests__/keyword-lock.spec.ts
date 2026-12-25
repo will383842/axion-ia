@@ -66,7 +66,7 @@ describe("keyword-lock (Sprint Final P1-14)", () => {
       expect(got).toBe(true);
       expect(redisSetMock).toHaveBeenCalledOnce();
       expect(redisSetMock).toHaveBeenCalledWith(
-        "keyword-lock:formation ia paris",
+        "keyword-lock:formation ia pari",
         "1",
         "EX",
         1800,
@@ -106,8 +106,8 @@ describe("keyword-lock (Sprint Final P1-14)", () => {
       expect(b).toBe(false);
       // Les deux appels visent la même clé normalisée
       const calls = redisSetMock.mock.calls;
-      expect(calls[0]?.[0]).toBe("keyword-lock:implementation ia");
-      expect(calls[1]?.[0]).toBe("keyword-lock:implementation ia");
+      expect(calls[0]?.[0]).toBe("keyword-lock:ia implementation");
+      expect(calls[1]?.[0]).toBe("keyword-lock:ia implementation");
     });
 
     it("returns true (no-op) for empty keyword", async () => {
@@ -152,7 +152,7 @@ describe("keyword-lock (Sprint Final P1-14)", () => {
 
       expect(got).toBe(true);
       expect(redisSetMock).toHaveBeenCalledWith(
-        "keyword-lock:formation ia paris",
+        "keyword-lock:formation ia pari",
         "job-abc",
         "EX",
         1800,
@@ -174,10 +174,10 @@ describe("keyword-lock (Sprint Final P1-14)", () => {
       const got = await acquireKeywordLock("formation IA Paris", 1800, "job-abc");
 
       expect(got).toBe(true);
-      expect(redisGetMock).toHaveBeenCalledWith("keyword-lock:formation ia paris");
+      expect(redisGetMock).toHaveBeenCalledWith("keyword-lock:formation ia pari");
       // 2e SET = rafraîchissement du TTL en mode XX (ne recrée pas la clé si expirée).
       expect(redisSetMock).toHaveBeenLastCalledWith(
-        "keyword-lock:formation ia paris",
+        "keyword-lock:formation ia pari",
         "job-abc",
         "EX",
         1800,
@@ -241,7 +241,7 @@ describe("keyword-lock (Sprint Final P1-14)", () => {
       await releaseKeywordLock("Formation IA Paris");
 
       expect(redisDelMock).toHaveBeenCalledOnce();
-      expect(redisDelMock).toHaveBeenCalledWith("keyword-lock:formation ia paris");
+      expect(redisDelMock).toHaveBeenCalledWith("keyword-lock:formation ia pari");
     });
 
     it("acquire → release → acquire (same keyword) → succeeds again", async () => {
@@ -295,7 +295,7 @@ describe("keyword-lock (Sprint Final P1-14)", () => {
         expect(redisEvalMock).toHaveBeenCalledOnce();
         const args = redisEvalMock.mock.calls[0] as unknown[];
         expect(String(args[0])).toContain("get");
-        expect(args.slice(1)).toEqual([1, "keyword-lock:formation ia paris", "job-1"]);
+        expect(args.slice(1)).toEqual([1, "keyword-lock:formation ia pari", "job-1"]);
       });
 
       it("lock d'un autre propriétaire : le script rend 0, rien n'est supprimé", async () => {
@@ -320,9 +320,18 @@ describe("keyword-lock (Sprint Final P1-14)", () => {
     it("produces consistent normalized keys", async () => {
       const { buildKeywordLockKey } = await import("../keyword-lock");
 
-      expect(buildKeywordLockKey("Formation IA Paris")).toBe("keyword-lock:formation ia paris");
+      expect(buildKeywordLockKey("Formation IA Paris")).toBe("keyword-lock:formation ia pari");
       expect(buildKeywordLockKey("  Implémentation  ")).toBe("keyword-lock:implementation");
       expect(buildKeywordLockKey("AUDIT RGPD")).toBe("keyword-lock:audit rgpd");
     });
+  });
+});
+
+describe("keyword-lock — normalisation de requête (R2)", () => {
+  it("une variante (ordre, pluriel) vise la même clé, à l'acquisition et à la libération", async () => {
+    const { buildKeywordLockKey } = await import("../keyword-lock");
+    expect(buildKeywordLockKey("formation IA comptable")).toBe(
+      buildKeywordLockKey("formations comptable IA"),
+    );
   });
 });

@@ -20,14 +20,14 @@ import type { VilleCopy } from "./types";
 
 export const MONTPELLIER_COPY: VilleCopy = {
   pitchFr:
-    "Montpellier concentre 36 590 établissements actifs, le 2e pôle jeux vidéo de France (Ubisoft), le cluster santé-biotech Euromédecine, le siège France de Dell et French Tech Méditerranée. Axion-IA.com peut y intervenir sur site, des TPE du numérique aux ETI santé et industrie de la Méditerranée.",
+    "Montpellier concentre 36 590 établissements actifs, le 2e pôle jeux vidéo de France (Ubisoft), le cluster santé-biotech Euromédecine, le siège France de Dell et French Tech Méditerranée. Axion-IA.com peut y intervenir sur site, des TPE du numérique aux PME santé et industrie de la Méditerranée.",
   pitchEn:
-    "Montpellier hosts 36,590 active businesses, France's 2nd video-game hub (Ubisoft), the Euromédecine health-biotech cluster, Dell's French HQ and the French Tech Méditerranée label. Axion-IA.com delivers on site, from digital micro-businesses to health and industry mid-caps across the Mediterranean region.",
+    "Montpellier hosts 36,590 active businesses, France's 2nd video-game hub (Ubisoft), the Euromédecine health-biotech cluster, Dell's French HQ and the French Tech Méditerranée label. Axion-IA.com delivers on site, from digital micro-businesses to health and industry SMEs across the Mediterranean region.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Montpellier : nous cartographions vos processus automatisables et chiffrons le ROI à 12-24 mois. 4 niveaux du Sur place au Stratégique ETI, calibrés pour les TPE tech du Cap Omega, les PME santé d'Euromédecine et les ETI industrielles de l'Hérault.",
-      en: "Operational AI audit in Montpellier: we map your automatable processes and quantify the 12-24 month ROI. 4 tiers from Sur place to Mid-cap Strategic, calibrated for Cap Omega tech micro-businesses, Euromédecine health SMEs and Hérault industrial mid-caps.",
+      fr: "Audit IA opérationnel à Montpellier : nous cartographions vos processus automatisables et chiffrons le ROI à 12-24 mois. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), calibrés pour les TPE tech du Cap Omega, les PME santé d'Euromédecine et les PME industrielles de l'Hérault.",
+      en: "Operational AI audit in Montpellier: we map your automatable processes and quantify the 12-24 month ROI. Two levels: targeted audit (one department) or strategic audit (several departments), calibrated for Cap Omega tech micro-businesses, Euromédecine health SMEs and Hérault industrial SMEs.",
     },
     interventions: {
       fr: "Interventions IA à Montpellier : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA configurés pour leur métier réel.",
@@ -42,15 +42,15 @@ export const MONTPELLIER_COPY: VilleCopy = {
       en: "Individual AI coaching in Montpellier: 1-to-1 support rooted in your reality — health/biotech, IT, video games or agri-food. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI héraultaises — site vitrine pour acteurs santé-biotech, portail client B2B pour scale-ups French Tech Méditerranée, dashboard métier pour studios jeux vidéo et agritech connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Hérault SMEs and mid-caps — showcase site for health-biotech players (Euromédecine, Sanofi R&D), B2B client portal for French Tech Méditerranée scale-ups (Cap Omega, Cap Alpha), business dashboard for video-game studios and agritech connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME héraultaises — site vitrine pour acteurs santé-biotech, portail client B2B pour scale-ups French Tech Méditerranée, dashboard métier pour studios jeux vidéo et agritech connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Hérault SMEs — showcase site for health-biotech players (Euromédecine, Sanofi R&D), B2B client portal for French Tech Méditerranée scale-ups (Cap Omega, Cap Alpha), business dashboard for video-game studios and agritech connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Montpellier (34) dans vos locaux, dans la métropole et le bassin héraultais. Nous accompagnons les TPE du numérique (Cap Omega, Cap Alpha), les entreprises et ETI santé-biotech, les studios jeux vidéo, les acteurs de l'agritech et les groupes IT sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Montpellier (34) dans vos locaux, dans la métropole et le bassin héraultais. Nous accompagnons les TPE du numérique (Cap Omega, Cap Alpha), les entreprises santé-biotech, les studios jeux vidéo, les acteurs de l'agritech et les groupes IT sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company delivering on site in Montpellier (34) across the metropolis and the Hérault basin. We support digital micro-businesses (Cap Omega, Cap Alpha), health-biotech SMEs and mid-caps, video-game studios, agritech players and IT groups on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company delivering on site in Montpellier (34) across the metropolis and the Hérault basin. We support digital micro-businesses (Cap Omega, Cap Alpha), health-biotech SMEs, video-game studios, agritech players and IT groups on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "medtech, agronomie & numérique",
 
@@ -81,14 +81,14 @@ export const MONTPELLIER_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Montpellier cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux couvrent toutes les tailles — des TPE numériques de Cap Omega aux ETI santé-biotech d'Euromédecine, en passant par les PME de l'agritech et les groupes IT comme Dell ou IBM implantés dans l'Hérault.",
+        hero: "L'audit IA Axion-IA.com à Montpellier cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Il est proposé sur devis à toutes les structures locales — TPE numériques de Cap Omega, PME de la santé et de la biotech à Euromédecine, PME de l'agritech, associations et collectivités de l'Hérault.",
         whyHere: [
           "Montpellier est l'un de nos pôles d'intervention prioritaires en Occitanie : tissu B2B dense (36 590 établissements actifs, 121 pour 1 000 habitants) avec une surreprésentation des secteurs santé, IT et agronomie qui concentrent nos cas clients.",
           "Cluster Euromédecine + CHU Montpellier + Sanofi R&D : nos auditeurs maîtrisent les contraintes réglementaires de la santé (HDS, MDR, données patients) et adaptent le périmètre IA en conséquence.",
           "Pôle IT et jeux vidéo (Dell France siège, IBM Client Center, Ubisoft Montpellier, Cap Omega) : nos cas couvrent la qualification de leads B2B, le support client IA et la génération de contenus pour éditeurs.",
           "French Tech Méditerranée et BIC Montpellier : nos audits sont calibrés pour les startups et scale-ups du numérique qui veulent passer du POC IA à un déploiement opérationnel.",
           "Restitutions toujours en présentiel dans vos locaux montpelliérains : ateliers d'idéation, lecture du livrable avec votre comité de direction, plan d'action transmis en main propre.",
-          "Tarifs publics affichés, pas de devis opaque : vous savez exactement ce que vous payez avant de signer, et votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
+          "Un devis détaillé, préparé après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer, et votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
         ],
         methodology: [
           {
@@ -120,13 +120,13 @@ export const MONTPELLIER_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et startups numériques de Cap Omega ou Cap Alpha jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour PME santé-biotech Euromédecine, studios jeux vidéo, agences IT, cabinets d'ingénierie de quelques dizaines à 250 collaborateurs.",
           },
@@ -146,7 +146,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Montpellier ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Nous ne pouvons pas répondre avant de vous connaître un peu. Une PME de la biotech et un studio de jeux vidéo montpelliérain n'ont pas les mêmes processus à étudier, ni en même quantité. C'est pourquoi la durée est fixée ensemble dès le brief de cadrage initial, avant de commencer.",
           },
           {
             q: "Gérez-vous les contraintes spécifiques de la santé (HDS, données patients) ?",
@@ -173,7 +173,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD et secteur santé (HDS sur demande), hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Montpellier maps what can be automated in your organization and quantifies the 12-24 month ROI. Four tiers cover every size — from Cap Omega digital micro-businesses to Euromédecine health-biotech mid-caps, through agritech SMEs and IT groups such as Dell and IBM established in the Hérault.",
+        hero: "Axion-IA.com's AI audit in Montpellier maps what can be automated in your organization and quantifies the 12-24 month ROI. It is offered on quote to all local organizations — Cap Omega digital micro-businesses, health and biotech SMEs at Euromédecine, agritech SMEs, associations and local authorities in the Hérault.",
         whyHere: [
           "Montpellier is one of our priority engagement hubs in Occitania: dense B2B fabric (36,590 active businesses, 121 per 1,000 inhabitants) with an over-representation of health, IT and agronomy sectors that concentrate our client cases.",
           "Euromédecine cluster + CHU Montpellier + Sanofi R&D: our auditors master health regulatory constraints (HDS, MDR, patient data) and adapt the AI scope accordingly.",
@@ -212,13 +212,13 @@ export const MONTPELLIER_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to freelancers, micro-firms and digital startups at Cap Omega or Cap Alpha up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for Euromédecine health-biotech SMEs, video-game studios, IT agencies, engineering firms from a few dozen to 250 staff.",
           },
@@ -238,7 +238,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Montpellier?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the initial framing brief.",
+            a: "We cannot answer before knowing you a little. A biotech SME and a Montpellier video game studio do not have the same processes to study, nor the same number of them. That is why the duration is set together at the initial framing brief, before we start.",
           },
           {
             q: "Do you handle healthcare-specific constraints (HDS, patient data)?",
@@ -274,7 +274,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
           "Toute la métropole couverte en présentiel ainsi que les communes voisines (Castelnau-le-Lez, Lattes, Pérols, Saint-Jean-de-Védas, Mauguio) et les pôles d'activité périphériques.",
           "Le format collectif (1 journée) est calibré pour les structures montpelliéraines de quelques personnes à une centaine de collaborateurs — startups numériques, PME biotech, studios jeux vidéo.",
           "Le format Conférence convient aux grandes plénières (Campus IBM, salles Parc Millénaire, amphithéâtres Cap Omega, espaces Montpellier Business School).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction ETI ou les comités d'innovation des groupes IT et pharmaceutiques implantés à Montpellier.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction de PME ou les comités d'innovation des groupes IT et pharmaceutiques implantés à Montpellier.",
           "Vocabulaire ajusté à votre secteur dominant : santé/médical, numérique/IT, jeux vidéo, agronomie/agroalimentaire, ingénierie. Aucune session générique recyclée.",
         ],
         methodology: [
@@ -366,7 +366,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
           "The entire metropolis covered in person along with neighbouring communes (Castelnau-le-Lez, Lattes, Pérols, Saint-Jean-de-Védas, Mauguio) and peripheral business parks.",
           "The group format is calibrated for Montpellier structures from a few people to about a hundred staff — digital startups, biotech SMEs, video-game studios.",
           "The Talk format suits large plenaries (IBM Campus, Parc Millénaire rooms, Cap Omega auditoria, Montpellier Business School spaces).",
-          "The Executives format enables in-camera framing for ETI executive committees or innovation committees of IT and pharmaceutical groups established in Montpellier.",
+          "The Executives format enables in-camera framing for SME executive committees or innovation committees of IT and pharmaceutical groups established in Montpellier.",
           "Vocabulary adjusted to your dominant sector: health/medical, digital/IT, video games, agronomy/agri-food, engineering. No recycled generic session.",
         ],
         methodology: [
@@ -462,7 +462,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
           "Itérations à distance avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction.",
           "Recette finale toujours en présentiel à Montpellier : passation de pouvoir, formation des ambassadeurs IA internes installés sur leur poste, documentation runbook remise.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Cas typiques montpelliérains : PME biotech (analyse de résultats d'essais), ETI pharmaceutique (rédaction réglementaire automatisée), IT (qualification de leads B2B et support client), studios jeux vidéo (génération de contenus et documentation technique).",
+          "Cas typiques montpelliérains : PME biotech (analyse de résultats d'essais), PME pharmaceutique (rédaction réglementaire automatisée), IT (qualification de leads B2B et support client), studios jeux vidéo (génération de contenus et documentation technique).",
         ],
         methodology: [
           {
@@ -515,7 +515,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Montpellier ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Gérez-vous les contraintes de données de santé pour les déploiements biotech ?",
@@ -549,7 +549,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
           "Remote iterations with a short daily check-in on video and a monthly on-site visit for progress demos with your executive committee.",
           "Final acceptance always in person in Montpellier: handover, training of internal AI ambassadors on their workstations, runbook documentation delivered.",
           "Training included for your identified key staff: they become internal AI ambassadors, autonomous after mission end.",
-          "Typical Montpellier cases: biotech SMEs (clinical trial result analysis), pharmaceutical ETI (automated regulatory writing), IT (B2B lead qualification and customer support), video-game studios (content generation and technical documentation).",
+          "Typical Montpellier cases: biotech SMEs (clinical trial result analysis), pharmaceutical SMEs (automated regulatory writing), IT (B2B lead qualification and customer support), video-game studios (content generation and technical documentation).",
         ],
         methodology: [
           {
@@ -602,7 +602,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Montpellier take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a large multi-deployment program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a large multi-deployment program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Do you handle health data constraints for biotech deployments?",
@@ -637,7 +637,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
           "Montpellier concentre des profils très différents — médecin ou data scientist chez Sanofi, studio director chez Ubisoft, directeur technique dans une PME Cap Omega — qui n'ont ni le même rythme ni les mêmes cas d'usage : le 1-to-1 est la seule formule qui s'adapte à chacun.",
           "L'écosystème santé d'Euromédecine impose des contraintes réglementaires (HDS, RGPD santé, MDR) que seul un accompagnement individuel peut intégrer dans chaque exercice pratique.",
           "Les studios jeux vidéo (Ubisoft Montpellier) et les startups French Tech Méditerranée ont des roadmaps produit très précises : le coaching calé sur votre backlog réel produit des gains immédiats.",
-          "Les ETI industrielles de l'Hérault (Dell France, IBM, CIRAD) ont souvent un ou deux profils « référents IA » à former en priorité avant toute cascade équipe : le 1-to-1 est la voie la plus rapide.",
+          "Les entreprises industrielles de l'Hérault (Dell France, IBM, CIRAD) ont souvent un ou deux profils « référents IA » à former en priorité avant toute cascade équipe : le 1-to-1 est la voie la plus rapide.",
           "Séances sur site dans vos locaux montpelliérains (Cap Omega, Euromédecine, Agropolis, vos bureaux) ou à distance selon votre disponibilité — rythme calé à la signature.",
           "Confidentialité sans accord de confidentialité imposé : vos données, vos cas, votre contexte. Aucun document ne quitte votre environnement.",
         ],
@@ -653,7 +653,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
               "Construction d'un plan séance par séance calé sur vos outils (Claude, Mistral, GPT-4, outils métier), vos livrables réels et vos contraintes sectorielles montpelliéraines.",
           },
           {
-            step: "Séances pratiques sur vos vrais cas",
+            step: "Séances pratiques sur vos propres cas",
             detail:
               "Chaque séance travaille directement sur vos documents, vos prompts, votre workflow : rédaction médicale, documentation technique, génération de contenus jeux vidéo, analyse agronomique.",
           },
@@ -701,7 +701,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
           },
           {
             q: "Combien de séances faut-il pour être autonome sur l'IA à Montpellier ?",
-            a: "Cela dépend de votre niveau de départ et de vos objectifs. Un dirigeant TPE numérique atteint une autonomie confortable en quelques séances. Un manager ETI cherchant à maîtriser des intégrations avancées (HDS, pipelines agro) aura un programme plus étendu. Le plan est cadré à la première séance.",
+            a: "Cela dépend de votre niveau de départ et de vos objectifs. Un dirigeant TPE numérique atteint une autonomie confortable en quelques séances. Un manager de PME cherchant à maîtriser des intégrations avancées (HDS, pipelines agro) aura un programme plus étendu. Le plan est cadré à la première séance.",
           },
           {
             q: "Le coaching peut-il se tenir dans mes locaux montpelliérains ?",
@@ -729,7 +729,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
           "Montpellier brings together very diverse profiles — a physician or data scientist at Sanofi, a studio director at Ubisoft, a technical lead at a Cap Omega SME — who have different paces and use cases: 1-to-1 is the only format that adapts to each.",
           "The Euromédecine health ecosystem imposes regulatory constraints (HDS, health GDPR, MDR) that only individual coaching can integrate into each practical exercise.",
           "Video-game studios (Ubisoft Montpellier) and French Tech Méditerranée startups have precise product roadmaps: coaching aligned with your real backlog produces immediate gains.",
-          "Hérault industrial mid-caps (Dell France, IBM, CIRAD) often have one or two priority 'AI champions' to train before any team cascade: 1-to-1 is the fastest route.",
+          "Hérault industrial companies (Dell France, IBM, CIRAD) often have one or two priority 'AI champions' to train before any team cascade: 1-to-1 is the fastest route.",
           "Sessions on site at your Montpellier offices (Cap Omega, Euromédecine, Agropolis, your offices) or remote depending on availability — cadence agreed at sign-up.",
           "Confidentiality without imposed accord de confidentialité: your data, your cases, your context. No document leaves your environment.",
         ],
@@ -793,7 +793,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
           },
           {
             q: "How many sessions are needed to become AI-autonomous in Montpellier?",
-            a: "It depends on your starting level and objectives. A digital micro-business executive reaches comfortable autonomy in a few sessions. A mid-cap manager seeking advanced integrations (HDS, agro pipelines) will have a longer programme. The plan is framed in the first session.",
+            a: "It depends on your starting level and objectives. A digital micro-business executive reaches comfortable autonomy in a few sessions. A company manager seeking advanced integrations (HDS, agro pipelines) will have a longer programme. The plan is framed in the first session.",
           },
           {
             q: "Can coaching sessions be held at my Montpellier premises?",
@@ -995,7 +995,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Montpellier ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre secteur.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis écrit noir sur blanc après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre secteur.",
     },
     {
       q: "Intervenez-vous dans les entreprises du parc Euromédecine ?",

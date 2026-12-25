@@ -38,6 +38,8 @@ import { join } from "node:path";
 
 import { EMAIL_TEMPLATE_NAMES } from "./index";
 import { DORMANTS } from "@/server/email/apercu/catalogue";
+import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
+import { NOMS_APPEL_TOUS } from "./demande-appel-noms";
 
 const RACINE_SRC = join(process.cwd(), "src");
 const DOSSIER_GABARITS = join("src", "lib", "email", "templates");
@@ -123,6 +125,9 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
     // retirées avec — classer un gabarit n'est plus un cas particulier pour eux.)
     const EXEMPTIONS: Readonly<Record<string, ReadonlyArray<string>>> = {
       "src/server/newsletter/retention.ts": ["newsletter-confirm-optin"],
+      // Classement v2027 des gabarits par famille (`familles.ts`) : nomme les deux e-mails au client
+      // de l'offre de priorité (plus émis) pour les ranger, sans les envoyer.
+      "src/lib/email/v2027/familles.ts": ["garde-client-temoin", "garde-client-message"],
       // Rappels d'invitation arrêtés le 26/10/2026 (gabarit dormant) : ces deux fichiers le NOMMENT
       // sans l'envoyer — la règle de classement des envois (`verdict-envoi.ts`) et la constante lue
       // par le code des rappels, gardé tel quel (`relance-invitation.ts`).
@@ -146,6 +151,8 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         // (aucun contrôle envers le client) ; leur libellé de console reste, gabarit conservé.
         "garde-client-temoin",
         "garde-client-message",
+        // Règle « appel réel » (lot S3) : onze libellés de console, exigés par le type avant tout émetteur.
+        ...NOMS_APPEL_TOUS,
       ],
       // B3a1 + B6a + F1a : `envois.ts` NOMME les gabarits de l'apporteur (type, listes) sans les émettre ;
       // les émetteurs arrivent avec B3a2, B6b et PUB-1b.
@@ -157,6 +164,8 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       // Console des apporteurs (CON-2b, #3095) : LIT `email_logs` pour afficher la dernière invitation
       // envoyée ; le nom est un filtre de lecture, pas un envoi.
       "src/features/apporteurs-reseau/page-equipe-console.ts": ["apporteur-page-invitation"],
+      // Droit de lecture du corps d'un e-mail : NOMME le gabarit pour le classer, sans l'envoyer.
+      "src/server/email/droit-corps-email.ts": ["apporteur-invitation-relance"],
       "src/server/email/verdict-envoi.ts": [
         "apporteur-invitation-relance",
         "apporteur-page-invitation",
@@ -171,7 +180,8 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       );
     const fichiers = fichiersDeProduction();
     const sources = fichiers.map((f) => ({ f, texte: readFileSync(f, "utf8") }));
-    const reveilles = DORMANTS.filter((nom) =>
+    // Coupés par l'interrupteur de financement : cités et dormants à la fois, par construction.
+    const reveilles = DORMANTS.filter((nom) => !gabaritEnSommeil(nom)).filter((nom) =>
       sources.some(({ f, texte }) => !exempte(f, nom) && texte.includes(`"${nom}"`)),
     );
     expect(

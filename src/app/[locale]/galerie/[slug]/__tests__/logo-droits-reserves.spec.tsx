@@ -37,6 +37,12 @@ vi.mock("@/lib/i18n/en-to-fr-redirect", () => ({ isEnLocaleDisabled: () => true 
 import ImageDetailPublicPage from "../page";
 import { MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 
+const refonte = vi.hoisted(() => ({ nouvelle: false }));
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => refonte.nouvelle,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 let SLUG = "axion-ia-logo-horizontal-fond-blanc";
 let PARAMS = Promise.resolve({ locale: "fr" as const, slug: SLUG });
 
@@ -92,12 +98,22 @@ function traduction() {
   };
 }
 
-async function rendre(slug: string, module: string): Promise<string> {
+async function rendre(
+  slug: string,
+  module: string,
+  licence = "CC BY 4.0",
+  slugImage?: string,
+): Promise<string> {
   SLUG = slug;
   PARAMS = Promise.resolve({ locale: "fr" as const, slug });
   const base = traduction();
-  bd.findFirst.mockResolvedValue({ ...base, image: { ...base.image, module } });
-  return renderToStaticMarkup((await ImageDetailPublicPage({ params: PARAMS })) as ReactNode);
+  bd.findFirst.mockResolvedValue({
+    ...base,
+    image: { ...base.image, module, licenseType: licence, slug: slugImage ?? slug },
+  });
+  const html = renderToStaticMarkup((await ImageDetailPublicPage({ params: PARAMS })) as ReactNode);
+  // La page protège la marque (`span.nw`, espaces insécables) : on compare la phrase telle qu'elle se lit.
+  return html.replace(/<span class="nw">([^<]*)<\/span>/g, "$1").replace(/\u00a0/g, " ");
 }
 
 function noeudImage(html: string): Record<string, unknown> | undefined {
@@ -107,6 +123,7 @@ function noeudImage(html: string): Record<string, unknown> | undefined {
 }
 
 beforeEach(() => {
+  refonte.nouvelle = false;
   bd.findFirst.mockReset();
   bd.findMany.mockReset().mockResolvedValue([]);
 });
@@ -129,7 +146,7 @@ describe("fiche d'un logo : tous droits réservés", () => {
     expect(image).toBeDefined();
     expect(image).not.toHaveProperty("license");
     expect(image).not.toHaveProperty("acquireLicensePage");
-    expect(image).not.toHaveProperty("creditText");
+    expect(image?.creditText).toBe("Axion-IA.com");
     expect(String(image?.copyrightNotice)).toContain("tous droits réservés");
     expect(JSON.stringify(image)).not.toMatch(/CC BY|creativecommons/i);
   });
@@ -138,6 +155,82 @@ describe("fiche d'un logo : tous droits réservés", () => {
     const html = await rendre("axion-ia-icone-app-transparent", "autre");
     expect(noeudImage(html)).not.toHaveProperty("license");
   });
+});
+
+describe.each([
+  ["fiche actuelle", false],
+  ["fiche 2027", true],
+])("logo au slug traduit, module absent, noté CC BY en base, %s", (_n, nouvelle) => {
+  it("est reconnu par le slug de l'image : droits réservés, usage de presse, jamais CC BY", async () => {
+    refonte.nouvelle = nouvelle;
+    const html = await rendre(
+      "axion-ia-horizontal-logo-white-background",
+      "autre",
+      "cc-by-4.0",
+      "axion-ia-logo-horizontal-fond-blanc",
+    );
+    expect(html).toContain(MENTION_LOGO_DROITS_RESERVES);
+    expect(html).not.toMatch(/CC[ -]BY|creativecommons|librement/i);
+    const image = noeudImage(html);
+    expect(String(image?.copyrightNotice)).toContain(MENTION_LOGO_DROITS_RESERVES);
+    expect(image).not.toHaveProperty("license");
+    expect(image).not.toHaveProperty("acquireLicensePage");
+  });
+});
+
+const PRESSE = "tous droits réservés, usage de presse et de citation autorisé.";
+
+describe.each([
+  ["fiche actuelle, nouveau logo", false, "all-rights-reserved-press"],
+  ["fiche actuelle, ancien logo noté CC BY en base", false, "cc-by-4.0"],
+  ["fiche 2027, nouveau logo", true, "all-rights-reserved-press"],
+  ["fiche 2027, ancien logo noté CC BY en base", true, "cc-by-4.0"],
+])("logo, usage de presse autorisé : %s", (_n, nouvelle, licence) => {
+  it("page, FAQ et JSON-LD disent la même chose, sans licence libre", async () => {
+    refonte.nouvelle = nouvelle;
+    const html = await rendre(
+      "axion-ia-logo-officiel-cercle-orange-fond-blanc-avatar-profil",
+      "logo",
+      licence,
+    );
+    const visible = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
+    expect(MENTION_LOGO_DROITS_RESERVES).toBe(`Logo Axion-IA.com : ${PRESSE}`);
+    expect(visible).toContain(MENTION_LOGO_DROITS_RESERVES);
+    expect(html).not.toMatch(/CC[ -]BY|creativecommons|librement/i);
+    const image = noeudImage(html);
+    expect(image?.copyrightNotice).toBe(`© 2026 Axion IA SAS — Logo Axion-IA.com : ${PRESSE}`);
+    expect((image?.copyrightHolder as Record<string, unknown>).name).toBe("Axion IA SAS");
+    expect(image?.creditText).toBe("Axion-IA.com");
+    expect(image).not.toHaveProperty("license");
+    expect(image).not.toHaveProperty("acquireLicensePage");
+    // Ni la FAQ visible ni la FAQ structurée ne mettent un refus devant l'autorisation de presse.
+    expect(html).not.toMatch(/pas sans autorisation écrite/);
+    // La réponse de la FAQ structurée est la phrase affichée.
+    expect(html.split(MENTION_LOGO_DROITS_RESERVES).length).toBeGreaterThan(4);
+  });
+});
+
+describe.each([
+  ["fiche actuelle", false],
+  ["fiche 2027", true],
+])("photo du fondateur notée CC BY en base, %s", (_n, nouvelle) => {
+  it.each(["axion-ia-williams-jullin-reunion-dirigeant", "williams-jullin-portrait-a-son-bureau"])(
+    "%s : page, FAQ et JSON-LD réservés, sans autorisation ajoutée",
+    async (slug) => {
+      refonte.nouvelle = nouvelle;
+      const html = await rendre(slug, "audits", "cc-by-4.0");
+      const phrase = "© 2026 Axion IA SAS — Tous droits réservés.";
+      expect(html).not.toMatch(/CC[ -]BY|creativecommons|librement/i);
+      expect(html).not.toMatch(/usage de presse|citation autoris/i);
+      // Crédit, mention à recopier, FAQ visible et FAQ structurée.
+      expect(html.split(phrase).length).toBeGreaterThan(4);
+      const image = noeudImage(html);
+      expect(image?.copyrightNotice).toBe(phrase);
+      expect(image?.creditText).toBe("Axion-IA.com");
+      expect(image).not.toHaveProperty("license");
+      expect(image).not.toHaveProperty("acquireLicensePage");
+    },
+  );
 });
 
 describe("fiche d'une image qui n'est pas un logo : licence inchangée", () => {
@@ -150,7 +243,24 @@ describe("fiche d'une image qui n'est pas un logo : licence inchangée", () => {
     const image = noeudImage(html);
     expect(image?.license).toBeTruthy();
     expect(image?.acquireLicensePage).toBe("https://axion-ia.com/fr/galerie/audit-ia-pme");
-    expect(image?.creditText).toBe("Axion IA SAS");
+    expect(image?.creditText).toBe("Axion-IA.com");
     expect(image?.copyrightNotice).toBe("© 2026 Axion IA SAS — Licence CC BY 4.0");
+  });
+});
+
+describe("nom de la licence à l'écran", () => {
+  it("écrit « CC BY 4.0 », jamais le code « cc-by-4.0 » rangé en base", async () => {
+    SLUG = "audit-ia-pme";
+    PARAMS = Promise.resolve({ locale: "fr" as const, slug: SLUG });
+    const base = traduction();
+    bd.findFirst.mockResolvedValue({
+      ...base,
+      image: { ...base.image, licenseType: "cc-by-4.0" },
+    });
+    const html = renderToStaticMarkup(
+      (await ImageDetailPublicPage({ params: PARAMS })) as ReactNode,
+    );
+    expect(html).toContain("CC BY 4.0");
+    expect(html).not.toContain("cc-by-4.0");
   });
 });

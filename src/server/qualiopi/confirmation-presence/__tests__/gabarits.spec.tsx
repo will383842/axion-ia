@@ -78,6 +78,42 @@ describe("gabarits de confirmation de présence", () => {
     expect(html).toContain("Camille Dupont");
   });
 
+  it("L5f : un seul nom, rendu identique à celui d'une charge sans liste", async () => {
+    const avant = await render(
+      <QualiopiPresenceEntrepriseEmail locale="fr" payload={PAYLOAD_ENTREPRISE} />,
+      { plainText: true },
+    );
+    const apres = await render(
+      <QualiopiPresenceEntrepriseEmail
+        locale="fr"
+        payload={{ ...PAYLOAD_ENTREPRISE, stagiaires: ["Camille Dupont"] }}
+      />,
+      { plainText: true },
+    );
+    expect(apres).toBe(avant);
+    const texte = apres.replace(/\s+/g, " ");
+    expect(texte).toContain("Camille Dupont n'a pas confirmé sa présence à ce jour.");
+    expect(texte).toContain("un mot à votre collaborateur nous aidera");
+  });
+
+  it("L5f : plusieurs noms, pluriel dans l'aperçu et le corps", async () => {
+    const html = await render(
+      <QualiopiPresenceEntrepriseEmail
+        locale="fr"
+        payload={{
+          ...PAYLOAD_ENTREPRISE,
+          stagiaires: ["Bao Nguyen", "Camille Dupont"],
+          stagiairePrenomNom: "Bao Nguyen et Camille Dupont",
+        }}
+      />,
+    );
+    expect(html).toContain("Des participants n&#x27;ont pas encore confirmé leur présence.");
+    expect(html).toContain("Des présences restent à confirmer");
+    expect(html).toContain("Bao Nguyen et Camille Dupont");
+    expect(html).toContain("pas confirmé leur présence à ce jour");
+    expect(html).toContain("vos collaborateurs");
+  });
+
   it("🔴 sans lien, la demande ne se rend pas : jamais de repli silencieux sur mon-espace", async () => {
     const { lienPresence: _lien, ...sansLien } = PAYLOAD_CONFIRMATION;
     await expect(

@@ -1,0 +1,115 @@
+{
+  "id": "NV-19",
+  "requete_principale": "facturer les demandes en plus",
+  "titre_question": "Comment facturer les demandes en plus avec l'IA ?",
+  "meta_description": "Facturer les demandes en plus avec l'IA en bureau d'études : temps par affaire, prévu, en plus et non facturé. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider un bureau d'études à repérer et facturer les demandes en plus, en classant le temps dicté par affaire. Axion-IA.com met en place ce relevé avec les TPE et les PME ; le chef de projet décide de chaque avenant.",
+  "definition": "Facturer les demandes en plus consiste à noter le travail demandé au-delà de ce qui était prévu sur une affaire, puis à le proposer au client par un avenant.",
+  "intertitres": {
+    "gain": "Voir ce qui n'est pas facturé au client",
+    "demonstration": "Trois affaires, deux avenants à préparer",
+    "situation": "Des plans repris après un coup de téléphone",
+    "moyen": "Du temps dicté au brouillon d'avenant",
+    "conditions": "Les demandes qui échappent au relevé",
+    "validation": "Avenant ou geste commercial : qui tranche ?",
+    "questions": "Vos questions sur le travail hors contrat"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA transcrit les notes dictées, les classe par affaire et par nature, additionne le temps et prépare un brouillon d'avenant.",
+  "demonstration": {
+    "entree": [
+      "Semaine du 14 décembre 2026, temps dicté par affaire.",
+      "Atelier Morel : 30 h prévues, 6 h demandées en plus, 1 h non facturée.",
+      "Halle Sud : 24 h prévues, 3 h non facturées.",
+      "Quai Nord : 18 h prévues, 4 h demandées en plus.",
+      "Tarif convenu : 80 € HT l'heure."
+    ],
+    "traitement": [
+      "Chaque temps est classé : prévu, demandé en plus, non facturé (reprise interne ou travail accordé sans frais).",
+      "Un temps demandé en plus donne un avenant à préparer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : temps par affaire, semaine du 14 décembre",
+      "colonnes": ["Affaire", "Prévu", "Demandé en plus", "Non facturé", "État"],
+      "lignes": [
+        ["Atelier Morel", "30 h", "6 h", "1 h", "Avenant à préparer"],
+        ["Halle Sud", "24 h", "0 h", "3 h", "Sans avenant"],
+        ["Quai Nord", "18 h", "4 h", "0 h", "Avenant à préparer"]
+      ]
+    },
+    "lecture": "Les demandes en plus représentent 10 heures, soit 800 € HT à proposer : 480 € pour Atelier Morel et 320 € pour Quai Nord. Le chef de projet tranche."
+  },
+  "prerequis": [
+    "Une liste d'affaires avec le travail prévu pour chacune.",
+    "Une explication du but du relevé donnée à l'équipe avant démarrage.",
+    "Un chef de projet désigné pour chaque affaire suivie."
+  ],
+  "limites": [
+    "Une demande acceptée au téléphone et jamais dictée n'apparaît dans aucun tableau de la semaine.",
+    "Si le travail prévu est décrit trop largement, la limite avec le supplément reste discutable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment présenter le relevé d'affaires à l'équipe ?",
+      "reponse": "Le relevé d'affaires se présente à l'équipe avant de commencer, avec son but : savoir ce que chaque dossier demande et ce qui peut être facturé. Montrez le tableau tel qu'il sera. Il additionne du temps par affaire et ne sert pas à noter les personnes."
+    },
+    {
+      "question": "Peut-on encore offrir une reprise à un bon client ?",
+      "reponse": "Offrir une reprise à un bon client reste possible, car c'est un choix commercial. Le chef de projet voit le temps que représente le geste avant de décider. La ligne peut alors passer en geste commercial, pour que vous sachiez ensuite ce qui a été accordé sans frais."
+    },
+    {
+      "question": "Comment annoncer un avenant à un client habitué au gratuit ?",
+      "reponse": "Un avenant s'annonce plus facilement quand la demande est décrite avec ses mots, sa date et le travail concerné. Prévenez le client au moment où il demande, avant de commencer si possible. Le brouillon préparé se relit et s'adapte, puis le chef de projet choisit le ton."
+    },
+    {
+      "question": "Que faire d'une note dictée sans nom d'affaire ?",
+      "reponse": "Une note dictée sans nom d'affaire est mise de côté avec la mention « à rattacher ». La personne qui l'a dictée ou le chef de projet la complète ensuite. Le temps concerné reste hors des totaux tant que le rattachement manque, pour éviter de facturer le mauvais client."
+    },
+    {
+      "question": "Les rapports et comptes rendus peuvent-ils aussi être mis en forme ?",
+      "reponse": "Les rapports et comptes rendus peuvent aussi être mis en forme à partir de notes ou d'un modèle que vous choisissez. Le brouillon est relu par son auteur avant envoi, surtout pour les chiffres, les plans cités et les conclusions techniques, qui restent de sa main."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Relevé fictif du temps demandé en plus sur trois affaires ; Atelier Morel est mis en couleur.",
+    "legende": "Données fictives : deux affaires donnent lieu à un avenant à préparer.",
+    "lignes": [
+      ["Morel", "+6 h"],
+      ["Halle Sud", "0 h"],
+      ["Quai Nord", "+4 h"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les demandes en plus visibles affaire par affaire",
+    "resume_court": "Un relevé dicté par affaire distingue le travail prévu, demandé en plus et non facturé, puis prépare les avenants.",
+    "ce_que_ca_change": "Le travail demandé au-delà du prévu devient visible chaque semaine. Vous choisissez de le facturer ou de l'offrir en connaissance de cause.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Dans un bureau d'études de trente personnes, tout le monde est débordé. Des reprises de plans demandées par téléphone et des réunions de chantier hors contrat restent pourtant absentes des factures.",
+    "moyen": "Le temps est dicté en fin de journée, par affaire et par nature. Chaque semaine, un tableau réunit les demandes en plus et prépare un brouillon d'avenant pour le chef de projet.",
+    "etapes": [
+      "Vous expliquez le but du relevé à l'équipe",
+      "Chacun dicte le temps de ses affaires",
+      "Le tableau et les brouillons sont préparés",
+      "Le chef de projet décide de chaque avenant"
+    ],
+    "validation_humaine": "Le chef de projet décide de chaque avenant ou geste commercial.",
+    "formation_associee": "Votre équipe apprend à dicter son temps et à repérer une demande en plus.",
+    "secteurs": [
+      "bureau d'études",
+      "agence de communication",
+      "cabinet de conseil",
+      "société de services informatiques"
+    ]
+  },
+  "a_verifier_droit": null
+}

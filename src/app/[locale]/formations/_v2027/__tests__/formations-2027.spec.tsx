@@ -26,6 +26,7 @@ const RACINE = resolve(__dirname, "../../../../../..");
 const DOSSIER = resolve(__dirname, "..");
 const texte = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<\/(?:li|p|h\d|dt|dd|summary|div)>/g, ".")
     .replace(/<[^>]+>/g, " ")
@@ -35,10 +36,10 @@ const texte = (html: string) =>
 const sansPrixCalcule = (liste: string[]) => liste.filter((x) => !x.includes("1 490"));
 const hrefs = (html: string) => [...html.matchAll(/href="(\/fr[^"#?]*)/g)].map((m) => m[1] ?? "");
 
-describe("interrupteur : la famille reste éteinte", () => {
-  it("formations et formation-fiche valent « ancienne »", () => {
-    expect(REFONTE.pages.formations).toBe("ancienne");
-    expect(REFONTE.pages["formation-fiche"]).toBe("ancienne");
+describe("interrupteur : la famille est allumée", () => {
+  it("formations et formation-fiche valent « nouvelle » (allumage du 20/12, page par page)", () => {
+    expect(REFONTE.pages.formations).toBe("nouvelle");
+    expect(REFONTE.pages["formation-fiche"]).toBe("nouvelle");
   });
 
   it("les deux page.tsx n'importent _v2027 que dynamiquement", () => {
@@ -50,18 +51,22 @@ describe("interrupteur : la famille reste éteinte", () => {
   });
 });
 
-describe("hub /fr/formations v2027", () => {
-  const html = renderToStaticMarkup(<CorpsFormations2027 />);
+const html = renderToStaticMarkup(await CorpsFormations2027());
 
+describe("hub /fr/formations v2027", () => {
   it("un seul H1, marqueur de bascule, feuille de la famille", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain("Formation IA en entreprise, sur <em");
+    // H1 de la maquette du 19/12 (la balise <title> garde « sur vos dossiers » : FICHE-SEO).
+    expect(html).toContain("Formation IA en entreprise\u00a0: des équipes plus <span");
+    expect(html).toContain('<em class="p27-acc">productives</em>');
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain("/refonte/pages/formations.css");
   });
 
   it("une seule adresse d'appel préchargée, jamais de durée", () => {
-    expect(html).toContain('href="/fr/appel?depuis=formations"');
+    expect(html).toContain('href="/fr/appel"');
+    expect(html).not.toMatch(/\/appel\?depuis=/);
+    expect(html).toContain('plausible-event-name=Appel+clic plausible-event-depuis=formations"');
     expect(sansPrixCalcule(trouverInterdits(texte(html)))).toEqual([]);
   });
 

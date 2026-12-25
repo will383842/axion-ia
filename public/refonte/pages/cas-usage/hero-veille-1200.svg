@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" font-family="Manrope, &quot;Segoe UI&quot;, system-ui, sans-serif"><title>Schéma de la veille</title><desc>Des avis publiés passent par votre veille, réglée sur votre métier, et ressortent en une note, avec un premier avis pour chacun.</desc><rect width="1200" height="630" fill="#f0e9da"/><g transform="translate(190 33) scale(1.3125)"><rect width="640" height="480" fill="#f0e9da"/>
+    <text x="30" y="46" font-size="26" font-weight="800" fill="#524b41">Avis publiés</text>
+    <text x="410" y="46" font-size="26" font-weight="800" fill="#524b41">Votre note</text>
+    <g fill="#fff" stroke="#e6dcc4" stroke-width="2">
+     <rect x="30" y="68" width="170" height="92" rx="14"/><rect x="30" y="188" width="170" height="92" rx="14"/><rect x="30" y="308" width="170" height="92" rx="14"/>
+    </g>
+    <g stroke="#b5aa9c" stroke-width="6" stroke-linecap="round">
+     <path d="M52 94h90M52 114h120M52 134h70"/><path d="M52 214h110M52 234h80M52 254h120"/><path d="M52 334h120M52 354h70M52 374h100"/>
+    </g>
+    <path d="M214 114h22M214 234h22M214 354h22" stroke="#b23f16" stroke-width="5" stroke-linecap="round"/>
+    <path d="M236 104 346 104 300 250 300 350 272 350 272 250z" fill="#b23f16"/>
+    <circle cx="288" cy="150" r="26" fill="#faf8f3"/><circle cx="283" cy="145" r="11" fill="none" stroke="#b23f16" stroke-width="5"/><path d="m292 154 9 9" stroke="#b23f16" stroke-width="5" stroke-linecap="round"/>
+    <text x="272" y="400" font-size="24" font-weight="800" fill="#8c3010" text-anchor="middle">Votre veille</text>
+    <path d="M352 114h36M352 234h36M352 354h36" stroke="#b23f16" stroke-width="5" stroke-linecap="round"/>
+    <g>
+     <rect x="410" y="68" width="200" height="92" rx="14" fill="#e3f1e8" stroke="#bcdcc8" stroke-width="2"/>
+     <circle cx="444" cy="114" r="17" fill="#4a8a63"/><path d="m436 114 6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+     <text x="470" y="123" font-size="22" font-weight="800" fill="#245238">À regarder</text>
+     <rect x="410" y="188" width="200" height="92" rx="14" fill="#e3f1e8" stroke="#bcdcc8" stroke-width="2"/>
+     <circle cx="444" cy="234" r="17" fill="#4a8a63"/><path d="m436 234 6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+     <text x="470" y="243" font-size="22" font-weight="800" fill="#245238">À regarder</text>
+     <rect x="410" y="308" width="200" height="92" rx="14" fill="#fff" stroke="#e6dcc4" stroke-width="2"/>
+     <circle cx="444" cy="354" r="17" fill="#b5aa9c"/><path d="m437 347 14 14M451 347 437 361" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+     <text x="470" y="363" font-size="22" font-weight="800" fill="#524b41">À écarter</text>
+    </g></g></svg>

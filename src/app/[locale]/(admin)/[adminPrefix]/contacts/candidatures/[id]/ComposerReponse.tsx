@@ -6,10 +6,9 @@
  *
  * ## Ce qu'il montre, et pourquoi ça compte
  *
- * L'aperçu à droite rend le texte avec la MÊME grammaire que l'e-mail qui
- * partira — la partie pure de `markdown-leger`, importée par les deux. Une
- * seconde implémentation « pour l'aperçu » finirait par montrer autre chose que
- * ce qui part, et c'est précisément ce dont un composeur doit protéger.
+ * L'aperçu à droite est calculé par le SERVEUR (`apercuReponseCandidatAction`), avec la même
+ * fonction de rendu que l'envoi, et affiché dans le lecteur isolé (`LecteurEmail`). Aucune
+ * seconde mise en forme dans le navigateur, et aucun jeton n'y arrive.
  *
  * ## La machine d'états, et pourquoi elle n'a pas d'état « envoyé »
  *
@@ -22,10 +21,11 @@
  * pris à l'endroit où il se produit.
  */
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import {
+  apercuReponseCandidatAction,
   repondreAuCandidatAction,
   rejouerReponseEchoueeAction,
   etatLivraisonReponseAction,
@@ -39,7 +39,10 @@ import {
   remplirModele,
   type ModeleComposeurId,
 } from "@/content/recrutement/modeles-reponse";
-import { fragmenter, paragraphes } from "@/lib/email/markdown-leger";
+import { MarquerEnvoyeeButton } from "@/components/admin/contacts/MarquerEnvoyeeButton";
+import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
+import { useApercuVif } from "../_v2/useApercuVif";
+import { estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
 import { OBJET_MAX } from "@/lib/email/objet-email";
 import {
   LIBELLE_ENVOYE,
@@ -47,6 +50,7 @@ import {
   LIBELLE_TRAITEMENT_LONG,
   phaseApresSondage,
 } from "@/features/admin-job-applications/etat-envoi";
+import { RetryFailedReplyButton } from "@/components/admin/contacts/RetryFailedReplyButton";
 
 type Phase =
   | { readonly nom: "repos" }
@@ -54,7 +58,13 @@ type Phase =
   | { readonly nom: "en_file"; readonly replyId: string }
   /** Accepté par le relais d'envoi (`sent`), remise non confirmée. */
   | { readonly nom: "envoye" }
-  | { readonly nom: "echec"; readonly message: string; readonly replyId?: string }
+  | {
+      readonly nom: "echec";
+      readonly message: string;
+      readonly replyId?: string;
+      /** Le serveur exige la vérification dans ZeptoMail avant tout renvoi. */
+      readonly verificationRequise?: boolean;
+    }
   /** Adresse refusée par le serveur du destinataire : jamais rejouable. */
   | { readonly nom: "rebond"; readonly message: string };
 
@@ -84,30 +94,10 @@ interface Props {
   readonly modelesFormateur?: boolean;
 }
 
-/** Rendu de l'aperçu — mêmes fragments que l'e-mail, apparence de la console. */
-function Apercu({ texte }: { texte: string }): React.ReactElement {
-  const blocs = useMemo(() => paragraphes(texte), [texte]);
-  if (blocs.length === 0) {
-    return <p className="admin-meta-small">L’aperçu s’affichera ici pendant que vous écrivez.</p>;
-  }
-  return (
-    <>
-      {blocs.map((bloc, i) => (
-        <p key={i} className="mb-[var(--space-admin-3)] text-sm leading-relaxed">
-          {fragmenter(bloc).map((f, j) => {
-            if (f.type === "gras") return <strong key={j}>{f.valeur}</strong>;
-            if (f.type === "italique") return <em key={j}>{f.valeur}</em>;
-            if (f.type === "lien")
-              return (
-                <a key={j} href={f.href} className="admin-link" rel="noopener">
-                  {f.valeur}
-                </a>
-              );
-            return <span key={j}>{f.valeur}</span>;
-          })}
-        </p>
-      ))}
-    </>
+/** La saisie est portée par la clé : l'aperçu reçu est toujours celui de CE texte. */
+function chargerApercu(cle: string) {
+  return apercuReponseCandidatAction(
+    JSON.parse(cle) as Parameters<typeof apercuReponseCandidatAction>[0],
   );
 }
 
@@ -230,6 +220,14 @@ export function ComposerReponse({
     };
   }, [phase, router]);
 
+  const apercuPossible = ouvert && objet.trim().length >= 2 && corps.trim().length > 0;
+  const { resultat: apercu, enEchec } = useApercuVif(
+    apercuPossible
+      ? JSON.stringify({ applicationId, subject: objet, bodyMarkdown: corps, modele })
+      : null,
+    chargerApercu,
+  );
+
   function envoyer(): void {
     if (envoiVerrouille.current) return;
     envoiVerrouille.current = true;
@@ -283,6 +281,7 @@ export function ComposerReponse({
           nom: "echec",
           // Le lien de complément expiré n'est jamais rejouable : pas de « Réessayer ».
           ...(r.error === "lien_complement_expire" ? {} : { replyId }),
+          ...(r.error === "verification_requise" ? { verificationRequise: true } : {}),
           message: LIBELLES_ERREUR_REPONSE[r.error] ?? r.error,
         });
       });
@@ -399,7 +398,24 @@ export function ComposerReponse({
         <div className="admin-field">
           <span className="admin-label">Aperçu</span>
           <div className="admin-card-inset">
-            <Apercu texte={corps} />
+            {apercu?.ok ? (
+              <LecteurEmail
+                html={apercu.html}
+                objet={apercu.objet}
+                liensOuvrables
+                titre="Aperçu de la réponse"
+              />
+            ) : (
+              <p className="admin-meta-small" role="status">
+                {!apercuPossible
+                  ? "L’aperçu apparaîtra ici : c’est l’e-mail tel que la personne le recevra."
+                  : apercu
+                    ? (LIBELLES_ERREUR_REPONSE[apercu.error] ?? "Aperçu impossible.")
+                    : enEchec
+                      ? "Aperçu indisponible pour le moment."
+                      : "Préparation de l’aperçu…"}
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -453,7 +469,14 @@ export function ComposerReponse({
           <span role="alert" className="admin-alert admin-alert-error">
             {" "}
             {phase.message}
-            {phase.replyId ? (
+            {phase.replyId && (phase.verificationRequise || estIssueInconnue(phase.message)) ? (
+              <RetryFailedReplyButton
+                replyId={phase.replyId}
+                gabarit="candidature-reponse"
+                incertain
+                onDone={() => setPhase({ nom: "en_file", replyId: phase.replyId! })}
+              />
+            ) : phase.replyId ? (
               <button
                 type="button"
                 className="admin-button-ghost"
@@ -461,6 +484,16 @@ export function ComposerReponse({
               >
                 Réessayer
               </button>
+            ) : null}
+            {phase.replyId && (phase.verificationRequise || estIssueInconnue(phase.message)) ? (
+              <MarquerEnvoyeeButton
+                replyId={phase.replyId}
+                gabarit="candidature-reponse"
+                onDone={() => {
+                  setPhase({ nom: "envoye" });
+                  router.refresh();
+                }}
+              />
             ) : null}
           </span>
         ) : null}

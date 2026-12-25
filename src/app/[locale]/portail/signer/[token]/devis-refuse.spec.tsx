@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { verif, statut } = vi.hoisted(() => ({ verif: vi.fn(), statut: vi.fn() }));
+// Refonte 2027 : l'interrupteur « portail » est éteint dans ces specs (page actuelle).
+vi.mock("@/lib/refonte/choix", () => ({ pageNouvelle: vi.fn(async () => false) }));
 vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
 vi.mock("@/server/qualiopi/documents/signature/token-document", () => ({
   verifierTokenDocument: (...a: unknown[]) => verif(...a),

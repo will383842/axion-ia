@@ -5,7 +5,8 @@
 
 import { prisma } from "@/lib/prisma";
 import type { KbType, Locale } from "../../../prisma/generated/client";
-import { buildKbPublicUrl } from "@/content/knowledge/routes";
+import { KB_TYPES_SANS_PAGE_OUVERTE, buildKbPublicUrl } from "@/content/knowledge/routes";
+import { KB_TYPES_COUVERTS_PAR_LEUR_PLAN } from "./knowledge-sitemap";
 
 export interface FeedItem {
   readonly entryId: string;
@@ -30,10 +31,16 @@ export interface FeedItem {
  * tourne au boot du container mais on n'arrive jamais à booter si le build fail).
  * Au premier boot réussi, la migration crée la table ; l'ISR `revalidate=3600`
  * de la page hub repeuplera dans l'heure, ou plus tôt via revalidatePath.
+ *
+ * Seules les fiches dont la page est ouverte sont listées (même prédicat que
+ * `publicEntryFilter` : publiées, datées dans le passé). `syndication` (flux RSS
+ * et JSON) écarte en plus les types dont la page applique sa propre règle
+ * d'indexation (blog, FAQ, glossaire), comme le plan du site de la base.
  */
 export async function listPublicEntriesForFeed(
   locale: Locale,
   type?: KbType,
+  options: { readonly syndication?: boolean } = {},
 ): Promise<readonly FeedItem[]> {
   // Build-time short-circuit : si DATABASE_URL pointe vers le stub GH Actions
   // (`stub.invalid`), on ne tente même pas la connexion. Évite ~45s de
@@ -46,15 +53,23 @@ export async function listPublicEntriesForFeed(
   try {
     const entries = await prisma.knowledgeEntry.findMany({
       where: {
-        ...(type ? { type } : {}),
         audience: "public",
         // P0 audit KB 2026-05-29 — anti-fuite : confidentialité publique +
         // pas de futur-daté + embargo respecté (alignement public-fetch.ts).
         confidentiality: "public",
-        status: { in: ["published", "deprecated"] },
+        status: "published",
+        publishedAt: { lte: now },
         deletedAt: null,
         AND: [
-          { OR: [{ publishedAt: null }, { publishedAt: { lte: now } }] },
+          ...(type ? [{ type }] : []),
+          {
+            type: {
+              notIn: [
+                ...KB_TYPES_SANS_PAGE_OUVERTE,
+                ...(options.syndication ? KB_TYPES_COUVERTS_PAR_LEUR_PLAN : []),
+              ],
+            },
+          },
           { OR: [{ embargoUntil: null }, { embargoUntil: { lte: now } }] },
         ],
       },
@@ -63,7 +78,13 @@ export async function listPublicEntriesForFeed(
       take: 50,
     });
 
+    // Filet : le `where` les écarte déjà.
+    const fermes: readonly string[] = [
+      ...KB_TYPES_SANS_PAGE_OUVERTE,
+      ...(options.syndication ? KB_TYPES_COUVERTS_PAR_LEUR_PLAN : []),
+    ];
     return entries
+      .filter((e) => !fermes.includes(String(e.type)))
       .map((e): FeedItem | null => {
         const t = e.translations[0];
         if (!t) return null;

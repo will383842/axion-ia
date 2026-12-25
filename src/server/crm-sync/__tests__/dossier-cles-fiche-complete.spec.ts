@@ -453,6 +453,78 @@ describe("lecture du dossier : fiche complète", () => {
     }
   });
 
+  it.each([
+    ["éteinte par avoir", -100_000, "bonne"],
+    ["partiellement créditée", -50_000, "a_surveiller"],
+  ])(
+    "facture échue %s : le niveau de santé suit, aucun montant transmis",
+    async (_nom, ht, sante) => {
+      const piece = (h: number) => ({
+        montantHtCents: h,
+        montantTvaCents: h / 5,
+        montantTtcCents: h + h / 5,
+      });
+      p.factureFormation.findMany.mockImplementation(
+        async (a: { select?: { echeanceAt?: boolean } }) =>
+          a.select?.echeanceAt
+            ? [
+                {
+                  statut: "en_retard",
+                  avoirDeId: null,
+                  echeanceAt: new Date("2026-09-01T00:00:00Z"),
+                  ...piece(100_000),
+                  payments: [],
+                  avoirs: [{ statut: "emise", ...piece(ht) }],
+                },
+              ]
+            : [],
+      );
+      const d = await dossier();
+      expect(d.sante === "bonne" ? "bonne" : "a_surveiller").toBe(sante);
+      expect(JSON.stringify(d)).not.toMatch(/120000|100000|montantT|montantH|avoir/);
+    },
+  );
+
+  it.each([
+    ["soldée par encaissement et avoir partiel", -50_000, 60_000, "bonne"],
+    ["à 1 centime près", -50_000, 59_999, "a_surveiller"],
+    ["encaissée en partie, sans avoir", null, 60_000, "a_surveiller"],
+  ])(
+    "facture échue %s : niveau de santé, aucun montant transmis",
+    async (_nom, ht, paye, sante) => {
+      const piece = (h: number) => ({
+        montantHtCents: h,
+        montantTvaCents: h / 5,
+        montantTtcCents: h + h / 5,
+      });
+      let selectPaiements: unknown;
+      p.factureFormation.findMany.mockImplementation(
+        async (a: { select?: { echeanceAt?: boolean; payments?: unknown } }) => {
+          if (!a.select?.echeanceAt) return [];
+          selectPaiements = a.select.payments;
+          return [
+            {
+              statut: "en_retard",
+              avoirDeId: null,
+              echeanceAt: new Date("2026-09-01T00:00:00Z"),
+              ...piece(100_000),
+              payments: [{ amountCents: paye }],
+              avoirs: ht === null ? [] : [{ statut: "emise", ...piece(ht) }],
+            },
+          ];
+        },
+      );
+      const d = await dossier();
+      expect(d.sante === "bonne" ? "bonne" : "a_surveiller").toBe(sante);
+      // Seuls les encaissements réussis sont lus, et seul leur montant.
+      expect(selectPaiements).toEqual({
+        where: { status: "succeeded" },
+        select: { amountCents: true },
+      });
+      expect(JSON.stringify(d)).not.toMatch(/120000|100000|60000|59999|montant|avoir|payment/i);
+    },
+  );
+
   it("une tâche en retard met le compte à surveiller", async () => {
     p.clientTache.count.mockResolvedValue(2);
     const d = await dossier();

@@ -18,6 +18,8 @@ import { Link } from "@/i18n/navigation";
 
 import { lirePedagogie } from "@/server/qualiopi/pedagogie/interrupteur";
 
+import { pageNouvelle } from "@/lib/refonte/choix";
+
 import { CoquilleStagiaire } from "../_coquille";
 
 const LIBELLES_ATTESTATION: Record<string, string> = {
@@ -59,10 +61,22 @@ export default async function MesDocumentsPage({ params }: PageProps) {
   const { locale } = await params;
   // Lot L08 — la rubrique « Mes supports » n'existe que si le lot est allumé.
   const supportsOuverts = (await lirePedagogie()) !== "eteint";
+  const nouveau = await pageNouvelle("portail", "fr");
+  const Documents2027 = nouveau ? (await import("../../_v2027/Espace")).Documents2027 : null;
 
   return (
     <CoquilleStagiaire section="documents" locale={locale}>
       {(espace) => {
+        if (Documents2027) {
+          return (
+            <Documents2027
+              espace={espace}
+              locale={locale}
+              supportsOuverts={supportsOuverts}
+              lienPiece={(p) => lienPiece(locale, p)}
+            />
+          );
+        }
         const rien = espace.attestations.length === 0 && espace.pieces.length === 0;
 
         // Un espace s'organise par DOSSIER, pas par type de pièce (Lot 18).

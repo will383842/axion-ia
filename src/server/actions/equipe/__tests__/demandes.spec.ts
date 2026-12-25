@@ -89,7 +89,13 @@ describe("« Reprendre la main » et second rappel [DEM-1i]", () => {
     const r = await reprendreLaMainDemande(ID, NOW);
     expect(r).toEqual({ ok: true, message: "C'est à Axion-IA.com de rappeler ce client." });
     expect(h.updateMany).toHaveBeenCalledWith({
-      where: { id: ID, repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
+      where: {
+        id: ID,
+        repriseAt: null,
+        rappelPersonneAt: null,
+        rappelAxionAt: null,
+        AND: [{ OR: [{ regime: null }, { regime: { not: "appel_v4" } }] }],
+      },
       data: { repriseAt: NOW, repriseMotif: "will", reprisePar: "adm-1" },
     });
     expect(h.event.mock.calls[0]![0].data).toMatchObject({
@@ -107,6 +113,14 @@ describe("« Reprendre la main » et second rappel [DEM-1i]", () => {
     expect((await reprendreLaMainDemande(ID, NOW)).ok).toBe(false);
     expect(h.updateMany).not.toHaveBeenCalled();
   });
+  it.each(["appel_v4", "regime_futur"])(
+    "régime %s : refusé nettement, même avec une fenêtre en cours, aucune écriture",
+    async (regime) => {
+      h.find.mockResolvedValue({ memberId: "m1", fenetreRappelFinAt: FUTUR, regime });
+      expect((await reprendreLaMainDemande(ID, NOW)).ok).toBe(false);
+      expect(h.updateMany).not.toHaveBeenCalled();
+    },
+  );
   it("refusé quand l'écriture ne change aucune ligne (déjà reprise ou rappelée)", async () => {
     h.find.mockResolvedValue({ memberId: "m1", fenetreRappelFinAt: FUTUR });
     h.updateMany.mockResolvedValue({ count: 0 });

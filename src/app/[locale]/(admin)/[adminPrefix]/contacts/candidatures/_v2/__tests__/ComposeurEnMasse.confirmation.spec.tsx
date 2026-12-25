@@ -20,8 +20,10 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 
+const envoyer = vi.fn();
 vi.mock("@/features/admin-job-applications/actions-reponse-en-masse", () => ({
-  repondreEnMasseAction: vi.fn(),
+  repondreEnMasseAction: (...a: unknown[]) => envoyer(...a),
+  apercuReponseEnMasseAction: vi.fn(async () => ({ ok: false, error: "indisponible" })),
 }));
 
 import { ComposeurEnMasse } from "../ComposeurEnMasse";
@@ -116,5 +118,29 @@ describe("ComposeurEnMasse — combien de destinataires, avant d'envoyer", () =>
 
     fireEvent.change(corps, { target: { value: "Un message modifié" } });
     expect(boutonEnvoyer()).toBeDisabled();
+  });
+});
+
+describe("ComposeurEnMasse — compte rendu des messages retenus", () => {
+  it("dit pourquoi ils ne sont pas renvoyés : en cours, parti depuis moins de 24 h, ou ZeptoMail", async () => {
+    envoyer.mockResolvedValue({
+      ok: true,
+      envoyees: 0,
+      ecartees: 0,
+      echouees: 0,
+      details: [],
+      dejaEnFile: 2,
+    });
+    const { cases, objet, corps } = rendre();
+    fireEvent.click(cases[0]!);
+    fireEvent.change(objet, { target: { value: "Un objet" } });
+    fireEvent.change(corps, { target: { value: "Un message" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /Je confirme l.envoi/ }));
+    fireEvent.click(boutonEnvoyer());
+    expect(
+      await screen.findByText(
+        /2 non renvoyés : le même message est déjà en cours d’envoi, déjà parti depuis moins de 24 h, ou à vérifier dans ZeptoMail/,
+      ),
+    ).toBeVisible();
   });
 });

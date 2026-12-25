@@ -23,6 +23,8 @@ interface AdminEmptyStateProps {
    * - "not-found" : variante page 404 (icon plus grosse, padding plus large).
    */
   variant?: "card" | "inline" | "not-found";
+  /** Niveau du titre : "h1" quand l'état vide EST la page (404), "h2" (défaut) dans une page qui a déjà son h1. */
+  niveauTitre?: "h1" | "h2";
   className?: string;
 }
 
@@ -46,8 +48,10 @@ export function AdminEmptyState({
   primaryAction,
   secondaryAction,
   variant = "card",
+  niveauTitre = "h2",
   className,
 }: AdminEmptyStateProps): React.ReactElement {
+  const Titre = niveauTitre;
   return (
     <div
       role="status"
@@ -71,14 +75,14 @@ export function AdminEmptyState({
           {icon}
         </div>
       ) : null}
-      <h2
+      <Titre
         className={cn(
           "text-[length:var(--text-admin-lg)] font-semibold",
           "text-[color:var(--color-admin-fg)]",
         )}
       >
         {title}
-      </h2>
+      </Titre>
       {description ? (
         <p
           className={cn(

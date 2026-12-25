@@ -1,8 +1,8 @@
-import { roleCollaborateur } from "@/lib/equipe/depuis-arrivee";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
 import type { Accord } from "@/lib/equipe/types";
 import { avecMarque } from "./marque";
 import { illDeSecteur } from "./ill-de-secteur";
+import { secteurDansPhrase } from "@/lib/equipe/secteurs-phrase";
 
 /**
  * Années de métier : écart entre l'année de mise à jour de la page et la première année citée dans le
@@ -26,10 +26,10 @@ export function anneesDeMetier(
  */
 export function RepereCollaborateur({
   v2,
-  accord = "n",
   anneeReference,
 }: {
   v2: ContenuV2;
+  /** Reçu des pages, sans effet : les repères sont les mêmes aux trois accords. */
   accord?: Accord;
   anneeReference: number;
 }) {
@@ -39,24 +39,21 @@ export function RepereCollaborateur({
     libelle: string;
     fusee?: boolean;
     illustrations?: string[];
+    /** Texte réservé aux lecteurs d'écran : les icônes sont décoratives, on nomme les secteurs. */
+    exemplesSr?: string;
   }> = [];
   const ans = anneesDeMetier(v2, anneeReference);
   if (ans !== null) reperes.push({ valeur: String(ans), unite: "ans", libelle: "de métier" });
   if (v2.secteurs.length > 0) {
-    const n = v2.secteurs.length;
-    const connait =
-      accord === "f" ? "qu'elle connaît" : accord === "m" ? "qu'il connaît" : "connus";
+    // Jamais un nombre de secteurs : il ferait croire à un dirigeant d'un autre secteur qu'on ne peut pas
+    // l'aider. Les secteurs de la personne sont des exemples ; Axion-IA.com accompagne tous les secteurs.
+    const trois = v2.secteurs.slice(0, 3);
     reperes.push({
-      valeur: String(n),
-      libelle: n > 1 ? `secteurs ${connait}` : `secteur ${connait}`,
-      illustrations: v2.secteurs.slice(0, 3).map((x, i) => illDeSecteur(x.nom, i)),
-    });
-  }
-  if (v2.arrivee !== undefined) {
-    reperes.push({
-      valeur: v2.arrivee.moisAnneeCourt,
-      libelle: `${roleCollaborateur(accord)} depuis`,
-      fusee: true,
+      valeur: "Tous",
+      unite: "les secteurs",
+      libelle: "par exemple",
+      illustrations: trois.map((x, i) => illDeSecteur(x.nom, i)),
+      exemplesSr: `par exemple : ${trois.map((x) => secteurDansPhrase(x.nom) ?? x.nom).join(", ")}`,
     });
   }
   if (v2.langues.length >= 2) {
@@ -88,6 +85,7 @@ export function RepereCollaborateur({
                 <small>{r.unite}</small>
               </>
             ) : null}
+            {r.exemplesSr ? <span className="sr"> {r.exemplesSr}</span> : null}
             {r.illustrations ? (
               <span className="mp" aria-hidden="true">
                 {r.illustrations.map((id, k) => (

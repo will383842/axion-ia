@@ -1,13 +1,28 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("@/server/actions/content-gen/pilotage-corrections-indexation", () => ({
+  validerCorrectionIndexation: vi.fn(),
+  ecarterCorrectionIndexation: vi.fn(),
+}));
 vi.mock("@/server/actions/content-gen/marquer-alerte-seo", () => ({
   marquerAlerteSeoAction: async () => ({ ok: true, fausses: 0 }),
+}));
+vi.mock("@/server/actions/content-gen/pilotage-explorees", () => ({
+  arreterEssaiExplorees: vi.fn(),
+  demarrerEssaiExplorees: vi.fn(),
+  ecarterExploree: vi.fn(),
+  fusionnerExploree: vi.fn(),
+  marquerExploreeEnrichie: vi.fn(),
+  reecrireExploree: vi.fn(),
 }));
 vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   validerPropositionSeo: async () => {},
   refuserPropositionSeo: async () => {},
   annulerEnMesureSeo: async () => {},
+}));
+vi.mock("@/server/actions/content-gen/pilotage-concurrents", () => ({
+  enregistrerConcurrentsSeo: async () => {},
 }));
 vi.mock("@/server/actions/content-gen/pilotage-ia-generative", () => ({
   deposerIaGenerative: async () => {},
@@ -170,6 +185,24 @@ describe("PilotageV2", () => {
     }
   });
 
+  it("liste des pages : vraie note « citable par une IA », « pas encore mesurée » si elle manque", () => {
+    const html = (notesIa: Parameters<typeof PilotageV2>[0]["notesIa"]) =>
+      renderToStaticMarkup(
+        <PilotageV2 modele={base} adminPrefix="admin" onglet="google" notesIa={notesIa} />,
+      );
+    const avec = html({ calculeLe: "2026-12-21", notes: new Map([["/fr/blog/x", 65]]) });
+    expect(avec).toContain("65 sur 100");
+    expect(avec).toContain("calcul du 21/12/2026");
+    expect(avec).not.toContain("pas encore mesurée");
+    // Note réelle de 0 : affichée, jamais prise pour une absence.
+    expect(html({ calculeLe: null, notes: new Map([["/fr/blog/x", 0]]) })).toContain("0 sur 100");
+    // Cette page n'a pas de note, ou aucun calcul n'a eu lieu.
+    expect(html({ calculeLe: "2026-12-21", notes: new Map() })).toContain("pas encore mesurée");
+    expect(html(null)).toContain("pas encore mesurée");
+    // Panne de lecture : dite, pas confondue avec « pas encore mesurée ».
+    expect(html("illisible")).not.toContain("pas encore mesurée");
+  });
+
   it("requêtes : intention en français et cannibalisation signalée", () => {
     const html = rendre(base, "google");
     expect(html).toContain("formation ia lyon");
@@ -312,5 +345,117 @@ describe("PilotageV2 : écran « Visibilité » à 7 onglets", () => {
       const texte = rendre(base, cle).replace(/<[^>]*>/g, " ");
       expect(texte, cle).not.toMatch(/\b(GSC|GEO|HCU|Analytics)\b/);
     }
+  });
+});
+
+describe("P-mesure-2 : résultats enrichis", () => {
+  const avec = (apparences: Parameters<typeof PilotageV2>[0]["apparences"]) =>
+    renderToStaticMarkup(
+      <PilotageV2 modele={base} adminPrefix="admin" onglet="google" apparences={apparences} />,
+    );
+  it("section absente sans l'interrupteur", () => {
+    expect(avec(undefined)).not.toContain("sec-enrichis");
+  });
+  it("jours provisoires tracés à part, seulement s'il y en a", () => {
+    const jour = (j: string, provisoire: boolean) => ({
+      jour: j,
+      type: "FAQ",
+      clics: 1,
+      impressions: provisoire ? 3 : 40,
+      provisoire,
+    });
+    const vue = (jours: ReturnType<typeof jour>[]) => ({
+      dernierJour: "2026-11-24",
+      types: [
+        { type: "FAQ", clics28: 2, impressions28: 80, moyenne3: 40, reference28: null, jours },
+      ],
+    });
+    const definitifs = [jour("2026-11-23", false), jour("2026-11-24", false)];
+    expect(avec(vue(definitifs))).not.toContain("Provisoire");
+    const html = avec(vue([...definitifs, jour("2026-11-25", true)]));
+    expect(html).toContain("Provisoire");
+    // La variation lue à voix haute ne descend pas jusqu'au point provisoire.
+    expect(html).toContain("Affichages : dernière valeur 40, stable");
+  });
+});
+
+describe("RELECTURE-407 (3) : « Valider » suit le mode du pilotage", () => {
+  const decisions = {
+    propositions: [
+      {
+        id: "p1",
+        page: "/fr/blog/x",
+        champ: "metaTitle",
+        ancien: "Ancien",
+        propose: "Proposé",
+        raison: "Peu de clics",
+        proposeeLe: "2026-12-01",
+      },
+    ],
+    enMesure: [],
+  };
+  const equipe = (mode: "observation" | "proposition") =>
+    renderToStaticMarkup(
+      <PilotageV2
+        modele={{ ...base, mode }}
+        adminPrefix="admin"
+        onglet="equipe"
+        decisions={decisions as never}
+      />,
+    );
+  it("observation : bouton inactif", () => {
+    expect(equipe("observation")).toMatch(/<button[^>]*disabled=""[^>]*>Valider<\/button>/);
+  });
+  it("proposition : la confirmation de publication est proposée", () => {
+    expect(equipe("proposition")).toContain("Oui, publier sur le site");
+  });
+});
+
+describe("P-mesure-3 : résultats enrichis lus à l'inspection", () => {
+  const avec = (enrichisInspection: Parameters<typeof PilotageV2>[0]["enrichisInspection"]) =>
+    renderToStaticMarkup(
+      <PilotageV2
+        modele={base}
+        adminPrefix="admin"
+        onglet="google"
+        enrichisInspection={enrichisInspection}
+      />,
+    );
+  it("section absente sans interrupteur ; affichée sans l'archive des apparences", () => {
+    expect(avec(undefined)).not.toContain("sec-enrichis");
+    const html = avec({
+      jours: [
+        {
+          jour: "2026-12-02",
+          chemins: 7,
+          types: { FAQ: { pages: 3, elements: 5, valides: 4, erreurs: 1, avertissements: 0 } },
+        },
+      ],
+    });
+    expect(html).toContain("sec-enrichis");
+    expect(html).toContain("FAQ");
+    expect(html).toContain("7 pages");
+    expect(html).toContain("02/12/2026");
+  });
+  it("illisible : « Indisponible », pas un zéro ; série vide : état vide", () => {
+    expect(avec(null)).toContain("Indisponible");
+    expect(avec({ jours: [] })).toContain("Pas encore de relevé");
+  });
+  it("un type tombé à 0 reste affiché à 0, en tête", () => {
+    const t = (pages: number) => ({
+      pages,
+      elements: pages,
+      valides: pages,
+      erreurs: 0,
+      avertissements: 0,
+    });
+    const html = avec({
+      jours: [
+        { jour: "2026-12-01", chemins: 7, types: { FAQ: t(2), Offres: t(5) } },
+        { jour: "2026-12-02", chemins: 7, types: { FAQ: t(2) } },
+      ],
+    });
+    expect(html).toContain("Offres : éléments valides");
+    expect(html.indexOf("Offres")).toBeLessThan(html.indexOf("FAQ"));
   });
 });

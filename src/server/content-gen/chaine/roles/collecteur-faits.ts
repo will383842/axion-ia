@@ -21,20 +21,22 @@ import {
   CONSIGNE_DONNEES,
   appelerRole,
   encadrerDonnees,
+  diagnosticDe,
   lireJson,
+  lireJsonAvecUneCorrection,
+  PlafondAtteintError,
+  listeFermee,
   type AppelModele,
   type CompteurCout,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
+import { DOMAINES_TEXTE_REFERENCE } from "./domaines-reference";
+import { normaliserUrl } from "./sortie-structuree";
 import type { ChiffreVerifie } from "../../kb/chiffres-verifies";
 import { nombresDe } from "./nombres";
+import { MARQUE_DESACCORD } from "../desaccord";
 
-/** Seuls ces domaines peuvent porter un « texte de référence » exempté de la règle des 3 ans. */
-export const DOMAINES_TEXTE_REFERENCE = [
-  "legifrance.gouv.fr",
-  "eur-lex.europa.eu",
-  "journal-officiel.gouv.fr",
-  "service-public.fr",
-];
+export { DOMAINES_TEXTE_REFERENCE };
 
 /** Plafond de recherches de la phase de collecte (relevé de 4 à 8, conception § 3 R3). */
 export const PLAFOND_RECHERCHES_COLLECTE = 8;
@@ -44,6 +46,8 @@ export const AGE_MAX_SOURCE_MOIS = 36;
 export const AGE_MAX_SOURCE_SENSIBLE_MOIS = 18;
 const EXTRAIT_MIN_CARACTERES = 15;
 const MAX_FAITS = 30;
+const ENONCE_MAX = 1000;
+export { MARQUE_DESACCORD };
 
 export const RAISONS_ECART_FAIT = [
   "url_non_lue",
@@ -61,18 +65,33 @@ export const RAISONS_ECART_FAIT = [
 ] as const;
 export type RaisonEcartFait = (typeof RAISONS_ECART_FAIT)[number];
 
+export const CONFIANCES_FAIT = ["haute", "moyenne", "basse"] as const;
+
 const faitBrutSchema = z
   .object({
-    enonce: z.string().trim().min(1).max(1000),
+    enonce: z.string().trim().min(1).max(ENONCE_MAX),
     valeur: z.string().trim().min(1).max(100).nullish(),
     extrait: z.string().trim().min(1),
     url: z.string().trim().min(1).max(1000),
     editeur: z.string().trim().min(1).max(200).nullish(),
     datePublication: z.string().trim().nullish(),
-    confiance: z.enum(["haute", "moyenne", "basse"]),
+    confiance: listeFermee(CONFIANCES_FAIT, {
+      elevee: "haute",
+      forte: "haute",
+      high: "haute",
+      moyen: "moyenne",
+      medium: "moyenne",
+      faible: "basse",
+      low: "basse",
+    }),
     texteReference: z.boolean().optional(),
+    // Mal typé ou trop long : traité comme absent, sans rendre toute la réponse hors schéma.
+    contreditUrl: z.string().trim().max(1000).nullish().catch(undefined),
   })
   .strict();
+
+/** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
+const MAX_TOKENS_COLLECTEUR = 12000;
 
 const sortieSchema = z.object({ faits: z.array(faitBrutSchema).max(MAX_FAITS) }).strict();
 
@@ -102,15 +121,23 @@ export interface ResultatCollecte {
   readonly ecartes: ReadonlyArray<{ readonly enonce: string; readonly raison: RaisonEcartFait }>;
   /** Raison en français simple quand le dossier est insuffisant. */
   readonly raison: string | null;
+  /** URL déclarées contradictoires sans paire (le fait déclarant reste marqué). */
+  readonly desaccordsSansPaire?: ReadonlyArray<string>;
+  /** Réponse illisible : erreur de schéma + extrait borné de la réponse brute (colonne `preuve`). */
+  readonly diagnostic?: string;
 }
 
-const SYSTEM = [
-  "Tu es le collecteur de faits d'une équipe éditoriale pour le décideur du public visé (toute organisation, sans priorité).",
+export const SYSTEM_COLLECTEUR = [
+  "Tu es le collecteur de faits d'une équipe éditoriale pour le décideur du public visé (TPE, PME, association, collectivité…, sans priorité).",
   "Tu réponds aux questions factuelles avec des sources PRIMAIRES : statistiques publiques, textes officiels, études, documentation d'éditeurs. Cherche avec web_search, lis avec web_fetch.",
   "Pour chaque fait, donne : enonce (une phrase), valeur (le chiffre tel qu'écrit, sinon null), extrait (copie EXACTE, mot pour mot, d'une phrase de la page lue), url (la page lue), editeur, datePublication (AAAA-MM-JJ, date de la source), confiance (haute, moyenne ou basse), texteReference (true seulement pour un texte de loi ou une norme de référence).",
+  `RÈGLES DE RECEVABILITÉ (le code refuse tout fait qui y déroge) : au moins ${SOURCES_DISTINCTES_MIN} sources d'hôtes (noms de domaine) DIFFÉRENTS dans l'ensemble des faits ; datePublication COMPLÈTE au format AAAA-MM-JJ (jamais l'année seule) ; source de moins de ${AGE_MAX_SOURCE_MOIS} mois (18 mois sur un sujet d'IA ou de réglementation), sauf texte de loi ou norme de référence ; l'année de publication doit figurer sur la page lue.`,
+  "Deux sources officielles se contredisent-elles sur un même point ? Garde les deux faits et mets dans contreditUrl l'URL de l'autre.",
   "Aucun fait sans extrait exact. En cas de doute, n'écris pas le fait. Jamais de résultat chiffré attribué à Axion-IA.com.",
+  `Valeurs admises de confiance (copie-les exactement) : ${CONFIANCES_FAIT.join(", ")}.`,
   CONSIGNE_DONNEES,
-  'Réponds uniquement par un objet JSON : {"faits":[...]}.',
+  `Longueurs : enonce 1000 caractères au plus, valeur 100, url 1000, editeur 200 ; ${MAX_FAITS} faits au plus.`,
+  'Réponds uniquement par un objet JSON : {"faits":[...]}. Exemple : {"faits":[{"enonce":"Le délai maximal de paiement est de 60 jours.","valeur":"60 jours","extrait":"Le délai convenu entre les parties ne peut dépasser soixante jours.","url":"https://exemple.gouv.fr/page","editeur":"Administration","datePublication":"2026-03-01","confiance":"haute","texteReference":false}]}.',
 ].join("\n");
 
 function construireUser(e: EntreeCollecte): string {
@@ -125,9 +152,15 @@ function construireUser(e: EntreeCollecte): string {
   ].join("\n\n");
 }
 
-const normaliser = (s: string) =>
+/**
+ * Forme comparable d'un texte : apostrophes et guillemets courbes ramenés aux droits, espaces
+ * insécables et espaces multiples ramenés à une espace, minuscules. Appliquée des DEUX côtés.
+ */
+export const normaliser = (s: string) =>
   s
-    .replace(/[\s  ]+/g, " ")
+    .replace(/[\u2018\u2019\u201B\u02BC\u2032`´]/g, "'")
+    .replace(/[\u201C\u201D\u201E\u00AB\u00BB]/g, '"')
+    .replace(/[\s\u00A0\u2007\u2009\u202F]+/g, " ")
     .trim()
     .toLowerCase();
 
@@ -148,56 +181,158 @@ function hoteDe(url: string): string {
 
 export async function collecterFaits(
   entree: EntreeCollecte,
-  appel: AppelModele,
+  appelBrut: AppelModele,
   compteur: CompteurCout,
 ): Promise<ResultatCollecte> {
+  // C44 : au plus UNE relance payante pour tout le rôle (correction du JSON OU relance du dossier).
+  let appelsFaits = 0;
+  const appel: AppelModele = (requete) => {
+    appelsFaits += 1;
+    return appelBrut(requete);
+  };
   const reponse = await appelerRole(appel, compteur, "collecteur", {
-    system: SYSTEM,
+    system: SYSTEM_COLLECTEUR,
     user: construireUser(entree),
-    maxTokens: 6000,
+    maxTokens: MAX_TOKENS_COLLECTEUR,
     outils: ["web_search", "web_fetch"],
     maxRecherches: PLAFOND_RECHERCHES_COLLECTE,
     maxLectures: MAX_LECTURES_COLLECTE,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
 
-  const lu = lireJson(reponse.texte, sortieSchema);
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "collecteur",
+    reponse,
+    sortieSchema,
+    MAX_TOKENS_COLLECTEUR,
+  );
   if (!lu.ok) {
     return {
       verdict: "dossier_insuffisant",
       faits: [],
       ecartes: [],
       raison: `Réponse du collecteur illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
     };
   }
 
-  const pagesLues = new Map((reponse.sources ?? []).map((s) => [s.url, s.texte ?? ""]));
+  const pagesLues = new Map<string, string>();
+  const noterPages = (r: { sources?: ReadonlyArray<{ url: string; texte?: string }> }) => {
+    for (const src of r.sources ?? [])
+      pagesLues.set(src.url, src.texte ?? pagesLues.get(src.url) ?? "");
+  };
+  noterPages(reponse);
   const faits: FaitSource[] = [];
   const ecartes: Array<{ enonce: string; raison: RaisonEcartFait }> = [];
-
-  for (const brut of lu.valeur.faits) {
-    const raison = motifDEcart(brut, pagesLues, entree.maintenant);
-    if (raison) {
-      ecartes.push({ enonce: brut.enonce, raison });
-      continue;
+  const examines = new Set<string>();
+  const contradictions: Array<{ fait: FaitSource; url: string }> = [];
+  const retenir = (brutes: ReadonlyArray<z.infer<typeof faitBrutSchema>>) => {
+    for (const brut of brutes) {
+      // Un fait déjà examiné (relance qui répète la 1re passe) n'est pas compté deux fois.
+      const cle = JSON.stringify(brut);
+      if (examines.has(cle)) continue;
+      examines.add(cle);
+      const raison = motifDEcart(brut, pagesLues, entree.maintenant);
+      if (raison) {
+        ecartes.push({ enonce: brut.enonce, raison });
+        continue;
+      }
+      const retenu: FaitSource = {
+        enonce: brut.enonce,
+        valeur: brut.valeur ?? null,
+        extrait: brut.extrait,
+        url: brut.url,
+        editeur: brut.editeur ?? null,
+        datePublication: brut.datePublication as string,
+        confiance: brut.confiance as "haute" | "moyenne",
+        texteReference: brut.texteReference === true,
+      };
+      faits.push(retenu);
+      if (brut.contreditUrl) contradictions.push({ fait: retenu, url: brut.contreditUrl });
     }
-    faits.push({
-      enonce: brut.enonce,
-      valeur: brut.valeur ?? null,
-      extrait: brut.extrait,
-      url: brut.url,
-      editeur: brut.editeur ?? null,
-      datePublication: brut.datePublication as string,
-      confiance: brut.confiance as "haute" | "moyenne",
-      texteReference: brut.texteReference === true,
-    });
-  }
+  };
+  retenir(lu.valeur.faits);
+  // Faits retirés par le code d'E/S (url non renvoyée par la lecture) : écartés avec un motif, pas en silence.
+  const noterRetires = (r: { retiresUrlNonLue?: ReadonlyArray<{ enonce: string }> }) => {
+    for (const x of r.retiresUrlNonLue ?? []) {
+      if (!ecartes.some((e) => e.enonce === x.enonce)) {
+        ecartes.push({ enonce: x.enonce, raison: "url_non_lue" });
+      }
+    }
+  };
+  noterRetires(reponse);
 
-  const raisonDossier = verifierDossier(faits, entree);
+  let raisonDossier = verifierDossier(faits, entree);
+  // UNE relance bornée si les règles ne sont pas tenues : on rappelle ce qui manque et les faits déjà
+  // retenus ; les nouveaux faits passent par exactement les mêmes contrôles du code.
+  if (raisonDossier !== null && appelsFaits < 2) {
+    try {
+      const relance = await appelerRole(appel, compteur, "collecteur", {
+        system: SYSTEM_COLLECTEUR,
+        user: [
+          construireUser(entree),
+          encadrerDonnees(
+            "faits-deja-retenus",
+            faits.map((f) => `- ${f.enonce} [${f.url}, ${f.datePublication}]`).join("\n") ||
+              "(aucun)",
+          ),
+          `Le dossier ne tient pas les règles : ${raisonDossier} Trouve d'autres faits, d'autres hôtes, avec une date AAAA-MM-JJ complète. Ne répète pas les faits déjà retenus.`,
+          "Une source contredit un fait déjà retenu ? Ajoute le nouveau fait et mets dans contreditUrl l'une de ces adresses, copiée en entier.",
+        ].join("\n\n"),
+        maxTokens: MAX_TOKENS_COLLECTEUR,
+        outils: ["web_search", "web_fetch"],
+        maxRecherches: PLAFOND_RECHERCHES_COLLECTE,
+        maxLectures: MAX_LECTURES_COLLECTE,
+        schemaJson: schemaJsonDe(sortieSchema),
+      });
+      noterPages(relance);
+      noterRetires(relance);
+      // C44 : la relance n'a pas de seconde correction de JSON (une relance au plus).
+      const lue = lireJson(relance.texte, sortieSchema);
+      if (lue.ok) retenir(lue.valeur.faits);
+    } catch (e) {
+      // Plafond de coût atteint : on garde le dossier de la 1re passe. Tout le reste remonte.
+      if (!(e instanceof PlafondAtteintError)) throw e;
+    }
+    raisonDossier = verifierDossier(faits, entree);
+  }
+  const desaccords = marquerDesaccords(faits, contradictions);
   return {
     verdict: raisonDossier ? "dossier_insuffisant" : "dossier_complet",
-    faits,
+    faits: desaccords.faits,
+    desaccordsSansPaire: desaccords.sansPaire,
     ecartes,
     raison: raisonDossier,
+  };
+}
+
+/**
+ * Marque les deux faits d'un désaccord (autre fait RETENU, d'un autre hôte). Sans paire (autre fait
+ * écarté, même hôte, adresse inconnue), le fait déclarant est marqué quand même (relecture forcée) :
+ * un désaccord signalé ne se perd jamais sans trace.
+ */
+function marquerDesaccords(
+  faits: ReadonlyArray<FaitSource>,
+  contradictions: ReadonlyArray<{ fait: FaitSource; url: string }>,
+): { faits: FaitSource[]; sansPaire: string[] } {
+  const marques = new Set<FaitSource>();
+  const sansPaire: string[] = [];
+  for (const { fait, url } of contradictions) {
+    const cible = normaliserUrl(url);
+    const autre = faits.find(
+      (f) => normaliserUrl(f.url) === cible && hoteDe(f.url) !== hoteDe(fait.url),
+    );
+    marques.add(fait);
+    if (autre) marques.add(autre);
+    else sansPaire.push(url);
+  }
+  return {
+    faits: faits.map((f) =>
+      marques.has(f) ? { ...f, enonce: `${MARQUE_DESACCORD}${f.enonce}`.slice(0, ENONCE_MAX) } : f,
+    ),
+    sansPaire,
   };
 }
 
@@ -323,6 +458,8 @@ export function chiffresVerifiesDepuisFaits(faits: ReadonlyArray<FaitRelu>): Chi
   const sortie: ChiffreVerifie[] = [];
   for (const f of faits) {
     if (f.statut !== "verifie" || !f.valeur || !f.verifieLe || !f.editeur) continue;
+    // Une valeur contestée par une autre source officielle n'est jamais un chiffre citable.
+    if (f.enonce.startsWith(MARQUE_DESACCORD)) continue;
     sortie.push({
       valeur: f.valeur,
       libelle: f.enonce,
@@ -333,3 +470,6 @@ export function chiffresVerifiesDepuisFaits(faits: ReadonlyArray<FaitRelu>): Chi
   }
   return sortie;
 }
+
+/** Schéma de lecture de la sortie du rôle (exporté pour les tests de valeurs admises). */
+export { sortieSchema as schemaSortieCollecteur };

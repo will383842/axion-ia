@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
+
 import type { Chiffres } from "./chiffres";
 import {
   EN_BREF_APPORTEURS_CORPS,
@@ -40,14 +40,14 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
                   <svg className="ico" aria-hidden="true" focusable="false">
                     <use href="#i-main" />
                   </svg>
-                  Réserver mon échange de 15 minutes
+                  Réserver mon échange
                 </Link>
                 <Link className="porte" href="/apporteur/dossier/retrouver">
                   Déjà apporteur&nbsp;? Retrouver mon lien personnel
                 </Link>
               </div>
               <p className="h-reassur">
-                15 minutes en visio · zéro CV · sans frais d’entrée · sans exclusivité
+                Un court échange en visio · zéro CV · sans frais d’entrée · sans exclusivité
               </p>
               <ul className="chiffres" aria-label="L’essentiel en chiffres">
                 {p.commissionPublique ? (
@@ -190,7 +190,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
               <svg className="ico" aria-hidden="true" focusable="false">
                 <use href="#i-main" />
               </svg>
-              Réserver mon échange de 15 minutes
+              Réserver mon échange
             </Link>
           </div>
         </div>
@@ -262,8 +262,8 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
                       </svg>
                     </span>
                     <span className="t">
-                      <b>Dans leurs locaux, partout en France.</b> Rapport et plan d’action sur 90
-                      jours sous {DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.
+                      <b>Dans leurs locaux, partout en France.</b> Rapport chiffré et plan d’action
+                      sur 90 jours.
                     </span>
                   </li>
                 </ul>
@@ -529,7 +529,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
               <svg className="ico" aria-hidden="true" focusable="false">
                 <use href="#i-main" />
               </svg>
-              Réserver mon échange de 15 minutes
+              Réserver mon échange
             </Link>
           </div>
         </div>
@@ -593,19 +593,19 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
             </span>
             Prochaine étape
           </p>
-          <h2 id="h-final">Un échange de 15 minutes, sans CV</h2>
+          <h2 id="h-final">Un court échange, sans CV</h2>
           <ol className="etapes-v2">
             <li>
               <span className="n" aria-hidden="true">
                 1
               </span>
-              Vous choisissez un créneau de 15 minutes, directement en ligne
+              Vous choisissez un créneau, directement en ligne
             </li>
             <li>
               <span className="n" aria-hidden="true">
                 2
               </span>
-              Un échange de 15 minutes en visio, pour faire connaissance et répondre à vos questions
+              Un court échange en visio, pour faire connaissance et répondre à vos questions
             </li>
             <li>
               <span className="n" aria-hidden="true">
@@ -621,7 +621,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
             <svg className="ico" aria-hidden="true" focusable="false">
               <use href="#i-main" />
             </svg>
-            Réserver mon échange de 15 minutes
+            Réserver mon échange
           </Link>
           <p className="reassur-t">Sans exclusivité · Aucun frais d’entrée</p>
         </div>

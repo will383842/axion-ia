@@ -1,0 +1,120 @@
+{
+  "id": "IS-06",
+  "requete_principale": "coffre de mots de passe",
+  "titre_question": "Comment préparer un coffre de mots de passe avec l'IA ?",
+  "meta_description": "Préparer un coffre de mots de passe avec l'IA : accès recensés, manques signalés, droits décidés par la direction. Exemple fictif et limites.",
+  "reponse_directe": "Pour préparer un coffre de mots de passe, l'IA aide à classer la liste des accès et à signaler ceux qu'une seule personne connaît. Axion-IA.com installe le coffre avec les TPE et les PME ; la direction décide qui ouvre les comptes sensibles.",
+  "definition": "Un coffre de mots de passe est un logiciel protégé où l'entreprise range ses accès et décide qui peut les utiliser, et pour combien de temps.",
+  "intertitres": {
+    "gain": "Remplacer un absent sans fouiller",
+    "demonstration": "Quatre accès, deux tenus par une personne",
+    "situation": "Le code connu d'une seule personne",
+    "moyen": "Du recensement au partage",
+    "conditions": "Ce que le coffre ne règle pas",
+    "validation": "Qui ouvre les comptes sensibles ?",
+    "questions": "Vos questions sur le coffre partagé"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe la liste des accès, sans les mots de passe, repère ceux tenus par une seule personne et prépare les partages.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 24 novembre.",
+      "Portail de dépôt des factures : connu de Nadia seule.",
+      "Banque en ligne : Nadia et le dirigeant.",
+      "Site de commande fournisseur : Hugo seul, écrit sur un papier.",
+      "Messagerie commune : quatre personnes, dont Léo, parti le 30 octobre."
+    ],
+    "traitement": [
+      "Un accès connu d'une seule personne est signalé ; la banque est classée sensible.",
+      "Personne partie : accès à retirer, code à changer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : recensement de quatre accès au 24 novembre",
+      "colonnes": ["Accès", "Connu par", "Signal", "Action proposée"],
+      "lignes": [
+        ["Portail factures", "Nadia", "Une personne", "Ajouter un remplaçant"],
+        ["Banque en ligne", "Nadia, dirigeant", "Sensible", "Décision de la direction"],
+        ["Commande fournisseur", "Hugo", "Une personne", "Ranger, changer le code"],
+        ["Messagerie commune", "4, dont Léo", "Ancien salarié", "Retirer Léo, changer le code"]
+      ]
+    },
+    "lecture": "Deux accès reposent sur une seule personne, et Léo connaît toujours le code de la messagerie. La direction décide des partages ; les mots de passe se saisissent dans le coffre, jamais dans la liste."
+  },
+  "prerequis": [
+    "La liste des outils et sites que l'équipe utilise chaque semaine.",
+    "Une personne désignée pour tenir le coffre et son secours.",
+    "Une décision de la direction sur les comptes sensibles.",
+    "Un appareil protégé pour chaque personne qui ouvre le coffre."
+  ],
+  "limites": [
+    "Retirer un accès dans le coffre n'efface pas un mot de passe que la personne a noté.",
+    "Certains sites envoient un code sur un seul téléphone, qu'il faut prévoir à part.",
+    "Un accès non recensé reste hors du coffre et peut encore bloquer l'équipe."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il donner les mots de passe à l'IA ?",
+      "reponse": "Non, les mots de passe ne doivent pas être confiés à l'IA : elle travaille sur la liste des accès, avec les noms des sites et des personnes. Les codes sont saisis directement dans le coffre. Ne les collez ni dans un assistant de discussion ni dans un tableur de recensement."
+    },
+    {
+      "question": "Tout mettre au même endroit, est-ce risqué ?",
+      "reponse": "Oui, réunir les accès dans un coffre concentre le risque, et demande une protection sérieuse : un mot de passe principal long et une seconde vérification à l'ouverture. Il reste à choisir qui l'ouvre et à protéger les appareils. Un papier sous le clavier ou un fichier commun expose davantage les mêmes accès."
+    },
+    {
+      "question": "Que faire si le mot de passe principal est oublié ?",
+      "reponse": "Un mot de passe principal oublié se traite par la procédure de secours, prévue à l'installation avec une personne désignée. Elle varie d'un coffre à l'autre : essayez-la avant la mise en service, car sans elle les accès rangés peuvent être perdus. Notez où se trouve le moyen de secours et qui y accède."
+    },
+    {
+      "question": "Que faire des accès quand quelqu'un quitte l'entreprise ?",
+      "reponse": "Au départ d'une personne, retirez ses partages dans le coffre, puis changez les mots de passe qu'elle a pu voir. Commencez par la banque, la messagerie et les portails de facturation. La liste des partages par personne indique lesquels reprendre, à condition que le coffre soit tenu à jour."
+    },
+    {
+      "question": "Les accès personnels des salariés vont-ils dans le coffre ?",
+      "reponse": "Non, le coffre de l'entreprise reçoit seulement les accès de l'entreprise, pas les comptes privés des salariés. Annoncez cette règle dès le départ à toute l'équipe. Chacun sait ainsi ce qui sera partagé, qui peut le voir et ce qui lui reste personnel."
+    }
+  ],
+  "chiffre_public": {
+    "phrase": "En 2025, parmi les TPE-PME équipées de dispositifs de sécurité, 46 sur 100 déclaraient utiliser un gestionnaire de mots de passe, selon Cybermalveillance.gouv.fr.",
+    "valeur": "46 %",
+    "periode": "2025",
+    "source": "Cybermalveillance.gouv.fr (enquête OpinionWay)",
+    "titre": "Maturité cyber des TPE-PME : encore un cap à franchir",
+    "url": "https://www.cybermalveillance.gouv.fr/medias/2025/10/CP-TPE-PME-07102025-3.pdf",
+    "publie_le": "2025-10-07",
+    "consulte_le": "2026-12-22",
+    "extrait": "de gestionnaires de mots de passe (46 %, +8 points), de solutions de double authentification pour 26 % d’entre elles (+6 points)"
+  },
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre accès fictifs : portail et commande connus d'une personne, Léo à retirer de la messagerie ; portail en couleur.",
+    "legende": "Données fictives : le portail repose sur une personne.",
+    "lignes": [
+      ["Portail", "Une personne"],
+      ["Commande", "Une personne"],
+      ["Messagerie", "Léo à retirer"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un coffre partagé pour les mots de passe de l'entreprise",
+    "resume_court": "Chaque accès de l'entreprise est rangé dans un coffre protégé, partagé par équipe, et retiré à la personne qui n'en a plus besoin.",
+    "ce_que_ca_change": "Une absence bloque moins une facture ou une commande : la personne qui remplace reçoit le bon accès dans le coffre, puis il lui est retiré.",
+    "situation_depart": "La veille d'une échéance, l'assistante, seule à avoir l'accès au portail d'un client, est en arrêt. On fouille ses tiroirs, on demande un nouveau code, la facture attend. Un collègue croit avoir vu le mot de passe sur un papier.",
+    "moyen": "Les accès utilisés sont d'abord recensés, sans les mots de passe, puis classés par équipe. Le coffre est installé, chaque personne y saisit ses codes, et la direction choisit qui peut ouvrir quoi.",
+    "etapes": [
+      "L'équipe recense les accès utilisés chaque semaine",
+      "Le coffre est installé et rempli avec elle",
+      "La direction décide qui ouvre les comptes sensibles",
+      "Chacun est accompagné pour s'en servir au quotidien"
+    ],
+    "validation_humaine": "La direction décide qui a accès à quels comptes sensibles.",
+    "formation_associee": "L'équipe apprend à ranger et partager ses accès avec prudence."
+  },
+  "a_verifier_droit": null
+}

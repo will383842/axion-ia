@@ -1,0 +1,109 @@
+{
+  "id": "PI-32",
+  "requete_principale": "date de livraison tenable",
+  "titre_question": "Comment annoncer une date de livraison tenable avec l'IA ?",
+  "meta_description": "Annoncer une date de livraison tenable avec l'IA : commandes promises, congés et heures libres par semaine. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à annoncer une date de livraison tenable en plaçant la nouvelle commande face aux heures libres, congés déduits. Axion-IA.com met en place cette vue avec les TPE et les PME ; le responsable consulte l'équipe puis décide.",
+  "definition": "Une date de livraison tenable est une date compatible avec les heures de travail encore libres, une fois retirés les commandes déjà promises et les congés prévus.",
+  "intertitres": {
+    "gain": "Répondre au client en connaissant la charge",
+    "demonstration": "Trente heures à placer sur trois semaines",
+    "situation": "Le oui donné sans regarder le planning",
+    "moyen": "Des commandes promises aux heures libres",
+    "conditions": "Quand la date calculée trompe",
+    "validation": "Qui accepte, décale ou se fait aider ?",
+    "questions": "Vos questions sur la charge de l'atelier"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA additionne le travail promis, le retire des heures disponibles, cumule les heures libres et propose la première semaine possible.",
+  "demonstration": {
+    "entree": [
+      "Lundi 7 septembre, semaine déjà complète. Nouvelle commande : 30 heures de montage, souhaitée le 18 septembre.",
+      "Montage, semaine du 14 : 70 heures disponibles, congés déduits, 60 promises.",
+      "Semaine du 21 : 105 heures disponibles, 95 promises.",
+      "Semaine du 28 : 105 heures disponibles, 60 promises."
+    ],
+    "traitement": [
+      "Heures libres = heures disponibles moins heures promises.",
+      "Date à examiner : le vendredi de la semaine où le cumul atteint la commande."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : heures de montage libres à partir du 14 septembre",
+      "colonnes": ["Semaine du", "Disponibles", "Promises", "Libres", "Cumul libre"],
+      "lignes": [
+        ["14 septembre", "70 h", "60 h", "10 h", "10 h"],
+        ["21 septembre", "105 h", "95 h", "10 h", "20 h"],
+        ["28 septembre", "105 h", "60 h", "45 h", "65 h"]
+      ]
+    },
+    "lecture": "La date du 18 septembre ne tient pas : 10 heures seulement sont libres. Les 30 heures sont réunies la semaine du 28 : le vendredi 2 octobre est la date à examiner avec l'équipe."
+  },
+  "prerequis": [
+    "Les commandes déjà promises listées avec leurs heures restantes estimées.",
+    "Les congés et absences prévus notés avant le calcul.",
+    "Une estimation des heures de la nouvelle commande, par compétence."
+  ],
+  "limites": [
+    "Une durée sous-estimée décale tout le calcul et fait annoncer au client une semaine trop proche.",
+    "Des heures libres ne suffisent pas si la matière manque ou si une machine nécessaire est déjà prise.",
+    "La semaine proposée reste une hypothèse de travail tant que l'équipe concernée ne l'a pas examinée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment estimer les heures d'une commande encore floue ?",
+      "reponse": "Les heures d'une commande floue s'estiment à partir de travaux proches déjà réalisés, avec une fourchette plutôt qu'un chiffre unique. Testez la valeur haute dans la vue de charge : si la semaine change, précisez la demande avec le client avant d'annoncer quoi que ce soit."
+    },
+    {
+      "question": "Que répondre quand la date demandée ne tient pas ?",
+      "reponse": "Quand la date demandée ne tient pas, proposez au client un choix clair : une livraison plus tard, une livraison en deux fois ou un périmètre réduit. Vérifiez d'abord chaque option dans la vue de charge et avec l'équipe. Évitez de dire oui en espérant trouver une solution ensuite."
+    },
+    {
+      "question": "Faut-il suivre les compétences rares à part ?",
+      "reponse": "Oui, une compétence détenue par une ou deux personnes mérite sa propre ligne de charge. Un total d'heures libres dans l'atelier peut rassurer alors que la seule personne capable du travail est prise. La vue signale le manque ; vous choisissez de décaler, former ou sous-traiter."
+    },
+    {
+      "question": "Comment tenir la charge à jour pendant la production ?",
+      "reponse": "La charge se tient à jour en notant chaque semaine les heures restantes sur les travaux en cours, les retards et les absences nouvelles. Une saisie courte, faite le même jour, suffit souvent. Sans elle, le calcul repose sur le plan de départ et non sur l'atelier réel."
+    },
+    {
+      "question": "À quoi servent les semaines creuses repérées d'avance ?",
+      "reponse": "Les semaines creuses repérées d'avance laissent le temps d'agir : relancer un devis en attente, proposer une date plus proche à un client ou placer de l'entretien et de la formation. La vue ne crée pas de commandes ; elle montre où des heures restent disponibles."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Heures de montage fictives sur trois semaines ; celle du 28 septembre est mise en couleur.",
+    "legende": "Données fictives : la commande trouve sa place la semaine du 28.",
+    "lignes": [
+      ["14 sept.", "10 h libres"],
+      ["21 sept.", "10 h libres"],
+      ["28 sept.", "45 h libres"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une date annoncée au client après examen de la charge",
+    "resume_court": "Avant de répondre au client, la nouvelle commande est placée face aux heures encore libres et une première semaine possible apparaît.",
+    "ce_que_ca_change": "Vous répondez au client en voyant ce que l'atelier a déjà promis. Les semaines très chargées ou creuses apparaissent assez tôt pour décaler, demander de l'aide ou chercher des commandes.",
+    "ligne_des_comptes": "Sous-traitance",
+    "situation_depart": "Un bon client veut sa pièce pour le 18. Vous dites oui : on ne refuse pas une telle commande. Trois jours avant, deux personnes sont en congé et une troisième termine un autre travail. La livraison part en grand retard.",
+    "moyen": "Les commandes promises, leurs heures restantes et les congés sont réunis semaine par semaine. La nouvelle commande est ajoutée à titre d'essai. La première semaine possible apparaît pour la compétence demandée, comme le montage.",
+    "etapes": [
+      "Vous saisissez les commandes promises et les congés",
+      "La charge par semaine est réglée avec vous",
+      "Le responsable teste la nouvelle commande",
+      "Il décide après en avoir parlé à l'équipe"
+    ],
+    "validation_humaine": "Le responsable décide d'accepter, de décaler ou de se faire aider, avec l'équipe.",
+    "formation_associee": "Votre équipe apprend à lire la charge et à répartir les travaux."
+  },
+  "a_verifier_droit": null
+}

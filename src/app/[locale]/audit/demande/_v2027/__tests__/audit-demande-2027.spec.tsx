@@ -26,6 +26,7 @@ const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
 const rendu = () => renderToStaticMarkup(<>{CorpsAuditDemande2027()}</>);
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -36,7 +37,7 @@ describe("demande d'audit v2027", () => {
   it("un seul H1 avec le mot-clé, marqueur, pas de main imbriqué, feuille de la famille", () => {
     const html = rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-    expect(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])).toContain("Demander un audit IA");
+    expect(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])).toContain("Votre audit IA");
     expect(html).toContain('data-page="audit-demande"');
     expect(html).toContain('data-refonte="2027"');
     expect(html).not.toContain("<" + "main");
@@ -60,7 +61,7 @@ describe("demande d'audit v2027", () => {
     expect(t).not.toMatch(/€/);
   });
 
-  it("liens : pages sur disque, appels vers /fr/appel?depuis=, aucun lien externe", () => {
+  it("liens : pages sur disque, appels vers /fr/appel nu (H10), aucun lien externe", () => {
     const html = rendu();
     const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]!);
     expect(hrefs.length).toBeGreaterThan(4);
@@ -68,8 +69,8 @@ describe("demande d'audit v2027", () => {
       expect(h.startsWith("/"), h).toBe(true);
       expect(lienResolu(h.replace(/^\/fr(?=\/|$|#|\?)/, "") || "/"), h).toBe(true);
     }
-    for (const h of hrefs.filter((x) => x.startsWith("/fr/appel")))
-      expect(h).toMatch(/^\/fr\/appel\?depuis=audit-demande-/);
+    for (const h of hrefs.filter((x) => x.startsWith("/fr/appel"))) expect(h).toBe("/fr/appel");
+    expect(html).toContain("plausible-event-name=Appel+clic plausible-event-depuis=audit-demande-");
   });
 
   it("FAQ visible (4) = FAQPage ; JSON-LD ContactPage, BreadcrumbList, aucune Organization", () => {
@@ -105,5 +106,15 @@ describe("demande d'audit v2027", () => {
     expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
     for (const f of ["Corps.tsx", "jsonld-2027.ts", "meta-2027.ts"])
       expect(lire(f), f).not.toMatch(/["']use client["']/);
+  });
+
+  it("appel final illustré, « Nous écrire », formule de la maquette ; rien de « consultant senior »", () => {
+    const html = rendu();
+    expect(html).toContain("/refonte/pages/audit/nuit-d.svg");
+    const t = texteDe(html);
+    expect(t).toContain("Savoir où l’IA vous fait gagner");
+    expect(t).toContain("Nous écrire");
+    expect(t).toContain("Rien à payer en ligne");
+    expect(t).toContain("19 décembre 2026");
   });
 });

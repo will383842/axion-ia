@@ -1,0 +1,109 @@
+{
+  "id": "SP-11",
+  "requete_principale": "coût matière d'une recette",
+  "titre_question": "Comment recalculer le coût matière d'une recette avec l'IA ?",
+  "meta_description": "Recalculer le coût matière d'une recette avec l'IA : nouveaux prix d'achat, marge par boîte et seuil. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut recalculer le coût matière d'une recette quand un prix d'achat change, et signaler une marge sous votre seuil. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous vérifiez les prix saisis, puis la direction décide.",
+  "definition": "Le coût matière d'une recette est la somme payée pour les ingrédients qu'elle consomme, calculée avec les quantités utilisées et les prix d'achat du moment.",
+  "intertitres": {
+    "gain": "Voir quel produit perd sa marge",
+    "demonstration": "Une hausse du beurre sur 100 boîtes",
+    "situation": "Le tarif reste, le beurre monte",
+    "moyen": "De la facture d'achat à la recette",
+    "conditions": "Ce que le coût matière oublie",
+    "validation": "Qui décide du nouveau tarif ?",
+    "questions": "Vos questions sur vos recettes"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA relève les nouveaux prix d'achat saisis, recalcule les recettes concernées et signale les produits passés sous le seuil.",
+  "demonstration": {
+    "entree": [
+      "Sablé, 100 boîtes : beurre 10 kg, farine 20 kg, sucre 8 kg.",
+      "Au kilo, HT : farine 1 €, sucre 1,50 €.",
+      "Beurre au kilo, HT : 7 € avant, 9 € maintenant.",
+      "Vente : 4 € HT la boîte ; seuil de marge : 2,80 € HT."
+    ],
+    "traitement": [
+      "Coût par boîte = total des ingrédients ÷ 100.",
+      "Marge sur matières = prix de vente moins coût par boîte."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : sablé au beurre avant et après la hausse",
+      "colonnes": ["Poste", "Avant, HT", "Après, HT"],
+      "lignes": [
+        ["Beurre, 10 kg", "70 €", "90 €"],
+        ["Farine et sucre", "32 €", "32 €"],
+        ["Coût par boîte", "1,02 €", "1,22 €"],
+        ["Marge par boîte", "2,98 €", "2,78 €"]
+      ]
+    },
+    "lecture": "La marge sur matières passe à 2,78 € HT, sous le seuil de 2,80 € HT. Le sablé est signalé ; vous étudiez alors le tarif ou la recette."
+  },
+  "prerequis": [
+    "Des recettes écrites avec la quantité de chaque ingrédient.",
+    "Les prix d'achat saisis à partir de vos factures fournisseurs.",
+    "Un seuil de marge choisi par produit par la direction."
+  ],
+  "limites": [
+    "Le coût matière ne compte ni le travail, ni l'énergie, ni l'emballage s'il n'est pas saisi.",
+    "Un prix saisi au carton au lieu du kilo fausse toutes les recettes qui l'utilisent.",
+    "Si les quantités réelles au fournil s'écartent de la fiche, le résultat s'écarte aussi."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les pertes de fabrication sont-elles comptées dans la recette ?",
+      "reponse": "Les pertes de fabrication comptent seulement si vous les ajoutez à la recette. Vous pouvez indiquer, produit par produit, la quantité réellement consommée ou une part de perte mesurée chez vous. Comparez de temps en temps avec la production, puis corrigez la fiche."
+    },
+    {
+      "question": "Nos recettes restent-elles réservées à l'entreprise ?",
+      "reponse": "Les recettes peuvent être réservées aux personnes que vous nommez, avec des droits distincts pour lire et modifier. Avant de choisir l'outil, vérifiez où les fiches sont conservées et si elles servent à autre chose. Ce point se règle avant toute saisie."
+    },
+    {
+      "question": "Faut-il revoir un tarif à chaque variation de prix ?",
+      "reponse": "Non, un tarif ne se revoit pas à chaque variation de prix. L'alerte sert à repérer les produits passés sous votre seuil. Vous jugez ensuite si la hausse paraît durable, si une négociation est prévue et si le client peut l'accepter."
+    },
+    {
+      "question": "Comment traiter deux fournisseurs avec des prix différents ?",
+      "reponse": "Avec deux fournisseurs, choisissez une règle de prix et gardez-la : dernier achat, moyenne ou fournisseur habituel. La règle change le résultat, surtout quand les écarts sont forts. Indiquez-la sur la fiche pour que la direction et l'acheteur lisent le même calcul."
+    },
+    {
+      "question": "Peut-on essayer une autre recette avant de la fabriquer ?",
+      "reponse": "Oui, une autre recette peut être essayée sur le papier en changeant les quantités ou un ingrédient. Le calcul montre le nouveau coût matière, sans dire si le goût ou la tenue suivront. Seul un essai au fournil permet d'en juger avant de vendre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes fictives : coût de la boîte avant et après, puis marge mise en couleur.",
+    "legende": "Données fictives : après la hausse du beurre, la marge passe sous le seuil.",
+    "lignes": [
+      ["Coût avant", "1,02 € HT"],
+      ["Coût après", "1,22 € HT"],
+      ["Marge après", "2,78 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le coût de vos recettes recalculé quand un prix d'achat change",
+    "resume_court": "Un prix d'achat modifié recalcule les recettes concernées et signale les produits passés sous votre seuil.",
+    "ce_que_ca_change": "Vous repérez le produit concerné sans attendre le bilan. Vous pouvez alors revoir un tarif, négocier un achat ou modifier la recette.",
+    "situation_depart": "Le beurre, la farine ou le cacao changent de prix plusieurs fois par an. Vos tarifs restent ceux de la dernière négociation. Sur certains de vos biscuits, la marge fond sans que personne le voie avant le bilan annuel.",
+    "moyen": "Chaque recette liste ses ingrédients et leurs quantités. Quand un nouveau prix d'achat est saisi, toutes les fiches qui utilisent cette matière sont recalculées, puis comparées au seuil du produit.",
+    "etapes": [
+      "Vous fixez un seuil de marge par produit",
+      "Les recettes sont reliées aux prix d'achat avec vous",
+      "L'acheteur ou la comptable vérifie les prix",
+      "La direction décide des tarifs et recettes"
+    ],
+    "validation_humaine": "La direction décide des hausses de tarifs et des modifications de recettes.",
+    "formation_associee": "Votre équipe apprend à réviser un prix quand la matière monte."
+  },
+  "a_verifier_droit": null
+}

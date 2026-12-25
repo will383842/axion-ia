@@ -5,26 +5,19 @@
 
 import crypto from "node:crypto";
 import type {
+  CompanySize,
   ContentType,
   Locale,
+  OrganisationType,
   ProviderKey,
   SearchIntent,
   ServiceSector,
 } from "../../../../prisma/generated/client";
+import { motCleDuJob } from "@/server/content-gen/queue/mot-cle-du-job";
+import { contexteDuBrouillon } from "@/server/content-gen/queue/contexte-brouillon";
 
-// Types à générateur direct (aligné sur enqueueDirectGen / generators/index.ts).
-// `landing_ville` exclu (CLI-only, hors REGISTRY) → pas régénérable par cette voie.
-export const REGENERABLE_CONTENT_TYPES: ReadonlySet<string> = new Set<ContentType>([
-  "blog_article",
-  "blog_from_rss",
-  "blog_from_keywords",
-  "blog_from_title",
-  "comparison",
-  "guide_pilier",
-  "qa_derived",
-  "faq_standalone",
-  "barometer_insight",
-]);
+// Types régénérables : défini dans un module pur partagé avec `articleRegenerable`.
+export { REGENERABLE_CONTENT_TYPES } from "@/server/content-gen/lib/types-regenerables";
 
 // Statuts NON terminaux : si un job de refresh dans un de ces états cible déjà
 // l'article, on ne ré-enqueue pas (anti-doublon en vol).
@@ -61,7 +54,12 @@ export interface RegenSourceJob {
   readonly campaignId: string | null;
   readonly primaryProvider: ProviderKey;
   readonly fallbackProvider: ProviderKey;
+  /** F132 — audience du job source, recopiée sur le job de refresh. */
+  readonly targetAudienceSize?: CompanySize | null;
+  readonly targetAudienceOrganisation?: OrganisationType | null;
   readonly inputPayload: unknown;
+  /** Sortie brute du job source : porte le mot-clé résolu par le worker (campagnes). */
+  readonly outputJsonRaw?: unknown;
 }
 
 /**
@@ -114,6 +112,10 @@ export function buildRegenerationJobData(params: {
     ...(sourceJob.anchorRegionSlug ? { anchorRegionSlug: sourceJob.anchorRegionSlug } : {}),
     ...(sourceJob.anchorDepartementCode
       ? { anchorDepartementCode: sourceJob.anchorDepartementCode }
+      : {}),
+    ...(sourceJob.targetAudienceSize ? { targetAudienceSize: sourceJob.targetAudienceSize } : {}),
+    ...(sourceJob.targetAudienceOrganisation
+      ? { targetAudienceOrganisation: sourceJob.targetAudienceOrganisation }
       : {}),
     inputPayload,
     targetLocale: sourceJob.targetLocale,
@@ -173,5 +175,59 @@ export function deriveSourceJobFromArticle(article: {
     primaryProvider: "anthropic",
     fallbackProvider: "openai",
     inputPayload: { primaryKeyword },
+  };
+}
+
+/** Message lisible à l'écran quand l'article n'a aucun sujet à reprendre. */
+export const MESSAGE_REGENERATION_SANS_SUJET =
+  "Régénération impossible : le sujet de cet article est introuvable (ni mot-clé, ni titre français). Rien n'a été lancé, aucune dépense.";
+
+/** Types dont le worker ne choisit jamais de mot-clé : la règle du sujet ne les concerne pas. */
+const TYPES_SANS_MOT_CLE: ReadonlySet<string> = new Set(["blog_from_rss"]);
+
+function texteNonVide(v: unknown): string | null {
+  return typeof v === "string" && v.trim().length > 0 ? v.trim() : null;
+}
+
+/**
+ * Sujet d'une régénération (PUR). Un job de campagne n'a pas de `primaryKeyword` : le worker le
+ * choisit plus tard ; il reste dans la sortie (voir `motCleDuJob`). Sans lui, le job de refresh
+ * tirerait un NOUVEAU mot-clé et changerait le sujet sous la même URL.
+ * Ordre : mot-clé du payload, mot-clé de la sortie du job source, mot-clé résolu rangé dans le
+ * brouillon (`contexteGeneration.resolvedKeyword`, F132), titre français de l'article.
+ */
+export function sujetDeRegeneration(params: {
+  contentType: string;
+  inputPayload: unknown;
+  outputJsonRaw: unknown;
+  titreFr: string | null;
+}):
+  | { readonly ok: true; readonly primaryKeyword: string | null }
+  | { readonly ok: false; readonly skippedReason: string; readonly message: string } {
+  if (TYPES_SANS_MOT_CLE.has(params.contentType)) return { ok: true, primaryKeyword: null };
+  const payload =
+    params.inputPayload &&
+    typeof params.inputPayload === "object" &&
+    !Array.isArray(params.inputPayload)
+      ? (params.inputPayload as Record<string, unknown>)
+      : {};
+  const duPayload = texteNonVide(payload["primaryKeyword"]);
+  if (duPayload) return { ok: true, primaryKeyword: duPayload };
+  const sortie =
+    params.outputJsonRaw &&
+    typeof params.outputJsonRaw === "object" &&
+    !Array.isArray(params.outputJsonRaw)
+      ? (params.outputJsonRaw as Record<string, unknown>)
+      : null;
+  const resolu = texteNonVide(motCleDuJob(params.contentType, payload, sortie));
+  if (resolu) return { ok: true, primaryKeyword: resolu };
+  const duBrouillon = texteNonVide(contexteDuBrouillon(sortie).resolvedKeyword);
+  if (duBrouillon) return { ok: true, primaryKeyword: duBrouillon };
+  const titre = texteNonVide(params.titreFr);
+  if (titre) return { ok: true, primaryKeyword: titre };
+  return {
+    ok: false,
+    skippedReason: "sujet_introuvable",
+    message: MESSAGE_REGENERATION_SANS_SUJET,
   };
 }

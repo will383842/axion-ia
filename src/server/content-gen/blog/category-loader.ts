@@ -2,6 +2,7 @@
 // Les pages /blog/categorie/[slug] fusionnent ces articles content-gen (DB) avec
 // les articles file-system existants (transversal.ts) — sans régression FS.
 import { prisma } from "@/lib/prisma";
+import { altFrOuNull } from "@/lib/image-alt-fr";
 import type { Locale } from "@/i18n/routing";
 import { BLOG_CATEGORY_SLUGS } from "@/server/content-gen/lib/category-mapper";
 import { getAllBlogCategorySlugs } from "@/content/transversal";
@@ -10,6 +11,8 @@ import {
   isRoutableArticleSlug,
   type ArticleRouteSegment,
 } from "@/server/content-gen/blog/resolve-article-route";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
+import { sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
 
 export interface BlogCategoryArticle {
   readonly slug: string;
@@ -22,6 +25,9 @@ export interface BlogCategoryArticle {
   readonly featuredImage: string | null;
   /** Alt sémantique de la miniature (Article.featuredImageAlt per-locale). */
   readonly featuredImageAlt: string | null;
+  /** F122 — crédit Unsplash de la miniature (nom + page du photographe). */
+  readonly photographerName: string | null;
+  readonly photographerUrl: string | null;
 }
 
 /** Slugs des 5 catégories de blog content-gen (mappées aux ServiceSector). */
@@ -147,6 +153,8 @@ export async function getDbArticlesByCategorySlug(
         featuredImage: true,
         featuredImageAltFr: true,
         featuredImageAltEn: true,
+        featuredImagePhotographerName: true,
+        featuredImagePhotographerUrl: true,
         translations: {
           where: { locale },
           select: { slug: true, title: true, excerpt: true },
@@ -155,7 +163,8 @@ export async function getDbArticlesByCategorySlug(
       },
     })
     .catch(() => []);
-  return rows.flatMap((a) => {
+  return rows.flatMap((ligne) => {
+    const a = sansPhotoCachee(ligne);
     const t = a.translations[0];
     if (!t) return [];
     // Garde-fou 2026-07-11 : un slug à slash 404 (route à segment unique) → ne pas
@@ -166,7 +175,7 @@ export async function getDbArticlesByCategorySlug(
       {
         slug: t.slug,
         title: t.title,
-        excerpt: t.excerpt ?? "",
+        excerpt: sansDocumentsInternes(t.excerpt ?? ""),
         // Date seule (YYYY-MM-DD) : affichée telle quelle dans <time> par
         // ArticleCard (audit SEO 2026-06-24 — évite l'ISO brut « …T07:00:00.000Z »
         // visible à l'écran) ; reste un datePublished valide en JSON-LD.
@@ -178,7 +187,12 @@ export async function getDbArticlesByCategorySlug(
           slug: t.slug,
         }),
         featuredImage: a.featuredImage ?? null,
-        featuredImageAlt: (locale === "fr" ? a.featuredImageAltFr : a.featuredImageAltEn) ?? null,
+        featuredImageAlt:
+          locale === "fr"
+            ? altFrOuNull(a.featuredImageAltFr, t.title)
+            : (a.featuredImageAltEn ?? null),
+        photographerName: a.featuredImagePhotographerName ?? null,
+        photographerUrl: a.featuredImagePhotographerUrl ?? null,
       },
     ];
   });

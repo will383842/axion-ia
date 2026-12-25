@@ -30,7 +30,8 @@ describe("publicDuJob", () => {
   });
   it("l'organisation prime sur la taille", () => {
     expect(publicDuJob({ org: "mairie", size: "TPE" })).toBe("collectivite-services");
-    expect(publicDuJob({ org: "entreprise_privee", size: "ETI" })).toBe("dirigeant-eti");
+    expect(publicDuJob({ org: "entreprise_privee", size: "ETI" })).toBe("dirigeant-pme");
+    expect(publicDuJob({ size: "GRANDE_ENTREPRISE" })).toBe("dirigeant-pme");
   });
   it("rien → undefined", () => {
     expect(publicDuJob({})).toBeUndefined();

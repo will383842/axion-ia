@@ -56,9 +56,7 @@ describe("titreFiche dans ficheDepuisMembre (v2)", () => {
     expect(titreFiche(pub)).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
     expect(pub.photo?.alt).toBe("Portrait de Camille, collaboratrice Axion-IA.com à Lyon");
     expect(pub.reponseQui).toBe(fiche.reponseQui);
-    expect(pub.reponseQui.startsWith("Camille accompagne les dirigeants de TPE et de PME")).toBe(
-      true,
-    );
+    expect(pub.reponseQui.startsWith("Camille aide les dirigeants")).toBe(true);
     // GAB-10a : la méta est propre à la page (≤ 155), plus la réponse courte.
     expect(contenu.metaDescription).toBe(metaBesoinVilleV3({ ...pub, fonction: "" }));
   });

@@ -15,6 +15,7 @@ import { peutEngager } from "@/server/auth/habilitations";
 
 import {
   apercuAvenant,
+  MESSAGE_VERSION_CHANGEE,
   enregistrerAcceptationAvenant,
   lireEligiblesAvenant,
   proposerAvenant,
@@ -25,6 +26,8 @@ import {
   type GesteAvenant,
   type RetourAvenant,
 } from "./console";
+import { contrat2_11Actif } from "../interrupteur-contrat-2-11";
+import { contrat2_12Actif } from "../interrupteur-contrat-2-12";
 import { erreurNeutre } from "../nom-erreur-neutre";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -44,12 +47,22 @@ function rafraichir(apporteurId?: string): void {
 
 export async function proposerAvenantAction(input: {
   apporteurId: string;
+  /** La version cible montrée à l'aperçu : refus si elle a changé entre l'aperçu et le clic. */
+  versionAffichee?: string;
 }): Promise<RetourAvenant> {
   const a = await acteur();
   if ("erreur" in a) return { ok: false, message: a.erreur };
   if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
   try {
-    const r = await proposerAvenant(input.apporteurId.toLowerCase());
+    const r =
+      input.versionAffichee === undefined
+        ? await proposerAvenant(input.apporteurId.toLowerCase())
+        : await proposerAvenant(
+            input.apporteurId.toLowerCase(),
+            undefined,
+            new Date(),
+            input.versionAffichee,
+          );
     if (r.ok) rafraichir(input.apporteurId.toLowerCase());
     return r;
   } catch (err) {
@@ -80,14 +93,27 @@ export async function apercuAvenantAction(input: {
   }
 }
 
-export async function apercuTousEligiblesAction(): Promise<
+/** `numero` : 1, 2 ou 3 (contrats allumés), sinon ignoré ; toute autre valeur venue du navigateur : refusée. */
+function numeroValide(numero: unknown): numero is 1 | 2 | 3 | undefined {
+  return numero === undefined || numero === 1 || numero === 2 || numero === 3;
+}
+
+export async function apercuTousEligiblesAction(
+  numero?: 1 | 2 | 3,
+): Promise<
   | { ok: true; eligibles: Array<{ id: string; nom: string; versionSignee: string }> }
   | { ok: false; message: string }
 > {
   const a = await acteur();
   if ("erreur" in a) return { ok: false, message: a.erreur };
+  if (!numeroValide(numero)) return { ok: false, message: "Avenant inconnu." };
+  if ((numero !== undefined && !contrat2_11Actif()) || (numero === 3 && !contrat2_12Actif()))
+    return { ok: false, message: MESSAGE_VERSION_CHANGEE };
   try {
-    return { ok: true, eligibles: await lireEligiblesAvenant() };
+    return {
+      ok: true,
+      eligibles: numero ? await lireEligiblesAvenant(numero) : await lireEligiblesAvenant(),
+    };
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-avenant-apercu" },
@@ -96,13 +122,16 @@ export async function apercuTousEligiblesAction(): Promise<
   }
 }
 
-export async function proposerAvenantATousAction(): Promise<
+export async function proposerAvenantATousAction(
+  numero?: 1 | 2 | 3,
+): Promise<
   { ok: true; proposes: number; enEchec: number; message: string } | { ok: false; message: string }
 > {
   const a = await acteur();
   if ("erreur" in a) return { ok: false, message: a.erreur };
+  if (!numeroValide(numero)) return { ok: false, message: "Avenant inconnu." };
   try {
-    const r = await proposerAvenantATous();
+    const r = numero ? await proposerAvenantATous(numero) : await proposerAvenantATous();
     if (r.ok) rafraichir();
     return r;
   } catch (err) {
@@ -115,12 +144,16 @@ export async function proposerAvenantATousAction(): Promise<
 
 export async function relancerAvenantAction(input: {
   apporteurId: string;
+  versionAffichee?: string;
 }): Promise<RetourAvenant> {
   const a = await acteur();
   if ("erreur" in a) return { ok: false, message: a.erreur };
   if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
   try {
-    const r = await relancerAvenant(input.apporteurId.toLowerCase());
+    const r =
+      input.versionAffichee === undefined
+        ? await relancerAvenant(input.apporteurId.toLowerCase())
+        : await relancerAvenant(input.apporteurId.toLowerCase(), new Date(), input.versionAffichee);
     if (r.ok) rafraichir(input.apporteurId.toLowerCase());
     return r;
   } catch (err) {

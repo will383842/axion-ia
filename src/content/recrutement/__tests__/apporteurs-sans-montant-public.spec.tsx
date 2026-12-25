@@ -19,6 +19,11 @@ import { prerenderToNodeStream } from "react-dom/static";
 import { NextIntlClientProvider } from "next-intl";
 import messagesFr from "@/messages/fr.json";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_id: string, meta: unknown) => meta,
+}));
+
 vi.mock("next-intl/server", async () => {
   const { createTranslator } = await import("next-intl");
   const messages = (await import("@/messages/fr.json")).default;

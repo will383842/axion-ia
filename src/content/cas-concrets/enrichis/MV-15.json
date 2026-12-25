@@ -1,0 +1,112 @@
+{
+  "id": "MV-15",
+  "requete_principale": "formations et contrôles de chantier",
+  "titre_question": "L'IA peut-elle suivre les formations et contrôles de chantier ?",
+  "meta_description": "Suivre les formations et contrôles de chantier avec l'IA : matériel, dates et rappels sur une liste. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut tenir la liste des formations et contrôles de chantier, avec leurs dates et des rappels. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fournissez la liste et le chef de chantier vérifie sur place.",
+  "definition": "Suivre les formations et contrôles de chantier consiste à noter, pour chaque personne et chaque matériel, la date et le document à retrouver avant de commencer les travaux.",
+  "intertitres": {
+    "gain": "Partir sur chantier avec ses preuves",
+    "demonstration": "Une nacelle, deux formations, un harnais",
+    "situation": "L'attestation restée au bureau",
+    "moyen": "De la liste fournie au téléphone",
+    "conditions": "Les limites d'une liste de dates",
+    "validation": "Qui regarde le matériel sur place ?",
+    "questions": "Vos questions sur les preuves de chantier"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA associe chaque document à sa ligne, relève la date inscrite, prépare les rappels et signale les documents introuvables.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui, 5 mai 2027 ; démarrage de la charpente Morel le 10 mai.",
+      "Liste et dates fournies par le dirigeant et son conseil spécialisé.",
+      "Formation hauteur : Hugo, fin au 12 mai ; Léa, fin au 3 février 2028.",
+      "Contrôle de la nacelle : prochaine date notée, 20 juin 2027.",
+      "Contrôle du harnais 3 : aucun document retrouvé."
+    ],
+    "traitement": [
+      "Une date proche du chantier est mise en évidence.",
+      "Un document absent est marqué « Introuvable »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : preuves à réunir avant le chantier Morel",
+      "colonnes": ["Élément", "Date notée", "État"],
+      "lignes": [
+        ["Harnais 3, contrôle", "Aucune", "Introuvable"],
+        ["Hugo, formation hauteur", "12/05/2027", "À renouveler"],
+        ["Léa, formation hauteur", "03/02/2028", "Au dossier"],
+        ["Nacelle, contrôle", "20/06/2027", "Au dossier"]
+      ]
+    },
+    "lecture": "Deux points ressortent cinq jours avant le démarrage : le harnais sans document et la date de Hugo, au 12 mai. Vous cherchez la preuve et prévoyez la session."
+  },
+  "prerequis": [
+    "Une liste des documents et des dates, fournie avec votre conseil.",
+    "Les attestations et comptes rendus de contrôle en fichiers ou photos.",
+    "Un chef de chantier disposant d'un téléphone pour les consulter."
+  ],
+  "limites": [
+    "Une ligne jamais inscrite dans la liste de départ ne déclenchera aucun rappel.",
+    "Un document au dossier ne dit rien de l'état réel du matériel sur le terrain.",
+    "Une date mal photographiée peut être mal lue : comparez avec le document d'origine."
+  ],
+  "questions_longues": [
+    {
+      "question": "D'où vient la liste des documents à suivre ?",
+      "reponse": "La liste des documents à suivre vient de vous et de votre conseil spécialisé, avec les dates qui vont avec. L'outil ne la compose pas et ne la complète pas de lui-même. Quand elle change, vous ajoutez ou retirez la ligne, et les rappels suivent la nouvelle version."
+    },
+    {
+      "question": "Comment retrouver une attestation depuis le chantier ?",
+      "reponse": "Une attestation se retrouve depuis le téléphone, en cherchant le nom de la personne, le matériel ou le chantier. Le fichier s'ouvre avec sa date. Vérifiez avant le départ que le réseau passe sur place, ou gardez une copie des documents du jour dans l'appareil."
+    },
+    {
+      "question": "Quand le rappel d'une formation est-il envoyé ?",
+      "reponse": "Le rappel d'une formation part avec l'avance que vous choisissez, assez tôt pour trouver une session et organiser le planning. Il nomme la personne, la formation et la date notée. La liste se limite à ces dates : elle ne juge ni les compétences ni le travail de chacun."
+    },
+    {
+      "question": "La liste remplace-t-elle le tour du matériel ?",
+      "reponse": "Non, la liste des formations et contrôles ne remplace pas le tour du matériel avant de commencer. Elle indique quels documents sont au dossier et lesquels manquent. Le chef de chantier regarde la réalité sur place : harnais, nacelle, accès et zone de travail, puis signale ce qui ne va pas."
+    },
+    {
+      "question": "Que faire d'un document introuvable avant démarrage ?",
+      "reponse": "Un document introuvable se cherche d'abord auprès de la personne ou du prestataire qui l'a établi. Demandez une copie et notez la date de la demande sur la ligne. En attendant, décidez avec votre conseil si le matériel reste au dépôt ou si le travail s'organise autrement."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes de la liste fictive ; le harnais sans document est mis en couleur.",
+    "legende": "Données fictives : un document manque avant le démarrage.",
+    "lignes": [
+      ["Harnais 3", "Introuvable"],
+      ["Hugo, hauteur", "À renouveler"],
+      ["Nacelle", "Au dossier"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les preuves de formation et de matériel prêtes avant le chantier",
+    "resume_court": "Chaque attestation et chaque contrôle de matériel a sa date et son rappel, consultables depuis le chantier.",
+    "ce_que_ca_change": "Vous repérez un document absent ou une formation à replanifier avant le départ de l'équipe, pendant qu'il reste possible de s'organiser.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Lundi matin, l'équipe de charpente charge le camion. Au moment de partir, le chef de chantier cherche l'attestation d'un compagnon et le dernier contrôle de la nacelle. L'une est au bureau, l'autre dans un courriel ancien.",
+    "moyen": "Vous fournissez avec votre conseil la liste des documents et des dates. Les fichiers sont rattachés à chaque ligne, consultables au téléphone. Un rappel précède chaque date choisie, et les documents introuvables apparaissent clairement.",
+    "etapes": [
+      "Vous arrêtez la liste avec votre conseil",
+      "Le suivi et les rappels sont réglés avec vous",
+      "Le chef de chantier vérifie sur place",
+      "Vous traitez les documents manquants"
+    ],
+    "validation_humaine": "Le chef de chantier vérifie la réalité sur place, au-delà de la liste.",
+    "formation_associee": "Votre équipe apprend à ranger une preuve et à la retrouver depuis le chantier.",
+    "secteurs": ["charpente", "BTP", "industrie", "transport", "hôtellerie-restauration"]
+  },
+  "a_verifier_droit": null
+}

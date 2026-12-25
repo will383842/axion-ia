@@ -5,16 +5,16 @@ import type { VilleCopy } from "./types";
 
 export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
   pitchFr:
-    "Boulogne-sur-Mer (62), premier port de pêche de France, est le cœur de la filière des produits de la mer : marée, transformation et logistique du froid sur la zone de Capécure, tourisme autour de Nausicaá. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME boulonnaises, les ETI en complément.",
+    "Boulogne-sur-Mer (62), premier port de pêche de France, est le cœur de la filière des produits de la mer : marée, transformation et logistique du froid sur la zone de Capécure, tourisme autour de Nausicaá. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME boulonnaises.",
   pitchEn:
-    "Boulogne-sur-Mer (62), premier port de pêche de France, est le cœur de la filière des produits de la mer : marée, transformation et logistique du froid sur la zone de Capécure, tourisme autour de Nausicaá. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME boulonnaises, les ETI en complément.",
+    "Boulogne-sur-Mer (62), premier port de pêche de France, est le cœur de la filière des produits de la mer : marée, transformation et logistique du froid sur la zone de Capécure, tourisme autour de Nausicaá. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME boulonnaises.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Boulogne-sur-Mer et sur toute la Côte d'Opale. Nous accompagnons en priorité les TPE et PME locales — mareyeurs et transformateurs de produits de la mer de Capécure, logistique du froid, tourisme et restauration, commerces — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Boulogne-sur-Mer et sur toute la Côte d'Opale. Nous accompagnons en priorité les TPE et PME locales — mareyeurs et transformateurs de produits de la mer de Capécure, logistique du froid, tourisme et restauration, commerces. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Boulogne-sur-Mer et sur toute la Côte d'Opale. Nous accompagnons en priorité les TPE et PME locales — mareyeurs et transformateurs de produits de la mer de Capécure, logistique du froid, tourisme et restauration, commerces — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Boulogne-sur-Mer et sur toute la Côte d'Opale. Nous accompagnons en priorité les TPE et PME locales — mareyeurs et transformateurs de produits de la mer de Capécure, logistique du froid, tourisme et restauration, commerces. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "port de pêche & produits de la mer",
   ecosystemFr:
-    "Boulogne-sur-Mer structure la première filière française des produits de la mer : pêche, mareyage et transformation agroalimentaire sur la zone de Capécure, logistique du froid, complétés par le tourisme (Nausicaá) et le commerce. Un tissu de TPE/PME spécialisées, avec quelques ETI agroalimentaires.",
+    "Boulogne-sur-Mer structure la première filière française des produits de la mer : pêche, mareyage et transformation agroalimentaire sur la zone de Capécure, logistique du froid, complétés par le tourisme (Nausicaá) et le commerce. Un tissu de TPE/PME spécialisées.",
   ecosystemEn:
     "Boulogne-sur-Mer structure la première filière française des produits de la mer : pêche, mareyage et transformation agroalimentaire sur la zone de Capécure, logistique du froid, complétés par le tourisme (Nausicaá) et le commerce. Un tissu de TPE/PME spécialisées, avec quelques ETI agroalimentaires.",
   distancesFr:
@@ -230,7 +230,7 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Boulogne-sur-Mer et sur la Côte d'Opale ?",
-      a: "Oui, Axion-IA.com se déplace sur site à Boulogne-sur-Mer, Calais et sur toute la Côte d'Opale. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      a: "Oui, Axion-IA.com se déplace sur site à Boulogne-sur-Mer, Calais et sur toute la Côte d'Opale. Nous accompagnons en priorité les TPE et PME.",
     },
     {
       q: "Travaillez-vous avec les mareyeurs et transformateurs de Capécure ?",

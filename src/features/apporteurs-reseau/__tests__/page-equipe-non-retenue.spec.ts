@@ -90,4 +90,33 @@ describe("état non_retenue", () => {
     m.ev.findFirst.mockResolvedValue(null);
     expect((await lire()).etat).toBe("en_relecture");
   });
+
+  it("refus depuis la console d'une fiche SANS accord v2 : le mot est gardé ET le nouvel accord reste demandé", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      fiche({ publicationConsentVersion: "team-publication-apporteur-v1" }),
+    );
+    m.ev.findFirst.mockResolvedValue({
+      action: "refus",
+      details: { note: "Trop court.", envoyeALaPersonne: true },
+    });
+    const v = await lire();
+    expect(v.etat).toBe("accord_a_renouveler");
+    expect(v.nonRetenue).toEqual({ note: "Trop court." });
+  });
+
+  it("brouillon sans accord v2 et sans refus : nouvel accord seul", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche({ publicationConsentVersion: null }));
+    m.ev.findFirst.mockResolvedValue(null);
+    const v = await lire();
+    expect(v.etat).toBe("accord_a_renouveler");
+    expect(v.nonRetenue ?? null).toBeNull();
+  });
+
+  it("fiche à valider sans accord v2 : aucune lecture du journal de refus", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      fiche({ status: "a_valider", publicationConsentVersion: null }),
+    );
+    expect((await lire()).etat).toBe("accord_a_renouveler");
+    expect(m.ev.findFirst).not.toHaveBeenCalled();
+  });
 });
