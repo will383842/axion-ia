@@ -44,6 +44,9 @@ describe("🔴 garé pour validation : l'écran ne dit PAS « envoyé »", () =>
     expect(sansNote.ton).toBe("attention");
     expect(sansNote.texte).toContain("n'est PAS parti");
     expect(sansNote.texte).toContain("Emails → À valider");
+    // Le rôle qui envoie ne peut pas toujours approuver : jamais « votre validation ».
+    expect(sansNote.texte).toContain("la validation d'une personne habilitée");
+    expect(sansNote.texte).not.toContain("votre validation");
   });
 });
 

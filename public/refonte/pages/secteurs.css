@@ -134,6 +134,7 @@
 .p27 .sc-pg .sc-fil a{text-decoration:underline;text-underline-offset:3px;min-height:44px;min-width:44px;padding:0 6px;display:inline-flex;align-items:center}
 .p27 .sc-pg .sc-fil [aria-current]{padding:0 6px}
 .p27 .sc-pg .sc-maj{font:600 1rem/1.3 var(--font-sans);margin-top:var(--s-4);opacity:.9}
+.p27 .sc-pg .sc-maj a{display:inline-flex;align-items:center;min-height:44px}
 .p27 .sc-pg .sc-pastille{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 8px;border-radius:999px;background:color-mix(in srgb, var(--color-paper) 92%, transparent);color:var(--color-ink);font:800 1rem/1 var(--font-sans);margin-bottom:var(--s-4)}
 .p27 .sc-pg .sc-pastille .pp{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--color-terracotta);color:var(--color-paper)}
 .p27 .sc-pg .sc-pastille svg{width:18px;height:18px}

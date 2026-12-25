@@ -7,10 +7,10 @@
  */
 export const CHEMINS_NOTIFIES = [
   "/fr",
-  "/fr/interventions",
+  "/fr/formations",
   "/fr/appel",
   "/fr/methodologie",
-  "/fr/comparer",
+  "/fr/comparaisons",
   "/fr/stack-ia",
   "/fr/centre-aide",
 ] as const;

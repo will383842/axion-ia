@@ -90,6 +90,38 @@ describe("⛔ une fusion se défait et rend chaque élément à sa fiche", () =>
         motif: "Ce n'était pas le même client finalement.",
         parAdminId: ADMIN,
       }),
-    ).rejects.toThrow("reçoit l'accusé d'un questionnaire");
+    ).rejects.toThrow(
+      /reçoit l'accusé d'un questionnaire .*\(tant que son lien est ouvert, choisissez sur ce questionnaire une personne qui venait de la même fiche que lui avant la fusion ; .*ne peut plus être changée depuis la console\)/,
+    );
+  });
+
+  it.each([
+    ["à rendre tous les deux", true],
+    ["restés tous les deux", false],
+  ])("permis : le questionnaire et la personne désignée %s", async (_cas, rendus) => {
+    const s = sceneFusion();
+    const r = await fusionnerFiches(s.base.client as never, {
+      absorbeeId: s.absorbeeId,
+      absorbanteId: s.absorbanteId,
+      motif: MOTIF,
+      reporterSiren: false,
+      parAdminId: ADMIN,
+    });
+    (s.base.tables["questionnaireCadrage"] ??= []).push({
+      id: id(20),
+      clientId: s.absorbanteId,
+      projetId: rendus ? s.projetId : id(21),
+      contactDestinataireId: rendus ? s.contactId : id(22),
+    });
+
+    await defaireFusion(s.base.client as never, {
+      fusionId: r.fusionId,
+      motif: "Ce n'était pas le même client finalement.",
+      parAdminId: ADMIN,
+    });
+
+    expect(s.base.tables["questionnaireCadrage"]?.[0]?.["clientId"]).toBe(
+      rendus ? s.absorbeeId : s.absorbanteId,
+    );
   });
 });

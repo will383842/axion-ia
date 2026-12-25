@@ -6,17 +6,15 @@ export {};
 //
 // Critère 5.2 audit C6 : « IndexNow endpoint passif sans caller » → résolu.
 // Lance `pnpm postbuild` (hook automatique) et POST batch URLs stratégiques
-// à api.indexnow.org pour signaler à Bing/Yandex que les pages sont fraîches.
-//
-// Bénéfice : time-to-index ≤ 24-48h sur Bing au lieu de 7+ jours en crawl
-// passif (cible cert : ≥ 80 % indexation J+30 sur nouvelles URLs).
+// aux points d'accès IndexNow (Microsoft refuse ce domaine, Yandex accepte).
 //
 // Comportement :
 //   - Si `INDEXNOW_KEY` ou `NEXT_PUBLIC_SITE_URL` non définis → no-op exit 0.
 //     C'est attendu en dev / preview Vercel / CI sans secret.
 //   - Sinon → POST des seules URLs stratégiques (villes et galerie : voir ci-dessous).
-//   - Échec total (ni IndexNow ni l'API Bing directe) : code de sortie 1, le job post-déploiement
-//     devient rouge. Une clé absente reste un no-op exit 0.
+//   - Aucun point IndexNow n'accepte : code de sortie 1, le job post-déploiement devient rouge.
+//     Une clé absente reste un no-op exit 0.
+//   - L'API Bing directe n'est pas appelée ici (2026-12-24) : l'envoi quotidien s'en charge.
 //
 // 🔴 2026-12-07 : les villes et la galerie ne sont PLUS soumises ici (ce ping part à chaque mise
 // en ligne). `daily-indexnow-resubmit.ts` les signale une fois par `lastmod`, sous plafond.
@@ -24,7 +22,7 @@ export {};
 import { signalerAuxMoteurs } from "../src/lib/indexnow";
 import { STRATEGIC_PATHS } from "../src/lib/seo/indexnow-chemins";
 
-async function main(): Promise<void> {
+export async function main(): Promise<void> {
   const key = process.env["INDEXNOW_KEY"];
   const siteUrl = process.env["NEXT_PUBLIC_SITE_URL"];
 
@@ -67,16 +65,13 @@ async function main(): Promise<void> {
   // renvoie 403 `UserForbiddedToAccessSite` pour ce domaine — cause non
   // établie, pas un défaut établi de notre clé (cf. le commentaire du SSOT).
   //
-  // M11 : l'API Bing directe part AUSSI, quoi que dise IndexNow (Yandex qui accepte ne prouve rien
-  // pour Bing), et le job devient ROUGE quand aucune des deux portes n'a pris les URLs : avant,
-  // `|| true` et `exit 0` rendaient l'échec invisible.
-  const rapport = await signalerAuxMoteurs(host, key, urlList, "indexnow-ping", {
-    bing: "toujours",
+  // `bing: "jamais"` : l'API Bing directe n'est plus appelée ici. Ce ping lui renvoyait les mêmes pages
+  // à chaque mise en ligne et vidait son quota du jour. `daily-indexnow-resubmit.ts` lui donne ces pages
+  // quand leur `lastmod` change. M11 : le job devient ROUGE quand aucun point IndexNow n'accepte.
+  const { indexnow: result } = await signalerAuxMoteurs(host, key, urlList, "indexnow-ping", {
+    bing: "jamais",
     timeoutMs: 15_000,
   });
-  const result = rapport.indexnow;
-  const bing = rapport.bing;
-  const bingOk = bing != null && bing.configured && bing.failed === 0 && bing.submitted > 0;
   if (result?.accepted) {
     console.log(`[indexnow-ping] OK — ${urlList.length} URLs acceptées par ${result.accepted}.`);
     // Un endpoint a beau accepter, si l'agrégateur refuse c'est que Bing ne
@@ -85,19 +80,9 @@ async function main(): Promise<void> {
     if (refus.length > 0) {
       warn(`endpoint(s) en échec malgré le succès global — ${refus.join(" | ")}`);
     }
-  }
-  if (bingOk) {
-    console.log(`[indexnow-ping] OK — ${bing.submitted} URLs acceptées par l'API Bing directe.`);
   } else {
-    warn(
-      bing?.configured
-        ? "API Bing directe : soumission en échec ou incomplète."
-        : "API Bing directe non configurée (BING_WMT_API_KEY absente) : Bing n'est pas notifié.",
-    );
-  }
-  if (!result?.accepted && !bingOk) {
     console.error(
-      `[indexnow-ping] AUCUNE porte n'a pris les ${urlList.length} URLs — ${(result?.attempts ?? []).join(" | ")}`,
+      `[indexnow-ping] AUCUN point IndexNow n'a pris les ${urlList.length} URLs — ${(result?.attempts ?? []).join(" | ")}`,
     );
     process.exitCode = 1;
   }
@@ -112,10 +97,13 @@ function warn(message: string): void {
   );
 }
 
-main().then(
-  () => process.exit(process.exitCode ?? 0),
-  (e) => {
-    console.error(e);
-    process.exit(1);
-  },
-);
+// Pas d'exécution sous Vitest : le test appelle `main` lui-même.
+if (!process.env["VITEST"]) {
+  main().then(
+    () => process.exit(process.exitCode ?? 0),
+    (e) => {
+      console.error(e);
+      process.exit(1);
+    },
+  );
+}

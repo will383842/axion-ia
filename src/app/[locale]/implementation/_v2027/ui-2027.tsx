@@ -180,8 +180,8 @@ export function AppelFinal({
 export function Maj() {
   return (
     <p className="mp-maj">
-      {MENTION_REDACTION} Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
-      {" · "}
+      {MENTION_REDACTION} Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>{" "}
+      <span aria-hidden="true">·</span>{" "}
       <Link href="/fr/equipe/williams" prefetch={false}>
         Qui est derrière
       </Link>

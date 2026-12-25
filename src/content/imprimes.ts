@@ -188,7 +188,7 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
       "A3 ouvert / A4 fermé · 420 × 297 mm à plat, 210 × 297 mm plié · pli central · " +
       "pages 2-3 conçues comme une seule double page, bandeau traversant le pli",
     resume:
-      "Les 21 formations et le séminaire sur une seule page, avec les prix publics. Le format à laisser après un rendez-vous quand le catalogue 48 p. est trop lourd.",
+      "Les 21 formations et le séminaire sur une seule page, avec les prix. Le format à laisser après un rendez-vous quand le catalogue 48 p. est trop lourd.",
     fichiersPublics: [],
     fichiersHorsLigne: [
       {

@@ -13,40 +13,26 @@ import { writeFileSync } from "fs";
 
 const BASE = process.env.BASE_URL || "http://localhost:3000";
 
-// 100 URL sample: services + Paris verticales + Lyon + Annecy + Roanne + other hubs
+// Sample: services + hubs villes + autres pages (les anciennes adresses ville × service sont redirigées)
 const SAMPLE_URLS = [
   // 5 main services
   `${BASE}/fr/audit`,
-  `${BASE}/fr/interventions`,
+  `${BASE}/fr/formations`,
   `${BASE}/fr/implementation`,
   `${BASE}/fr/un-a-un`,
   `${BASE}/fr/sites-web-augmentes`,
-  // Paris (Tier 1) - all 5 verticales + hub
+  // Paris (Tier 1)
   `${BASE}/fr/implantations/ile-de-france/paris`,
-  `${BASE}/fr/implantations/ile-de-france/paris/audits`,
-  `${BASE}/fr/implantations/ile-de-france/paris/interventions`,
-  `${BASE}/fr/implantations/ile-de-france/paris/implementations`,
-  `${BASE}/fr/implantations/ile-de-france/paris/un-a-un`,
-  `${BASE}/fr/implantations/ile-de-france/paris/sites-web-ia`,
   // Lyon (Tier 1)
   `${BASE}/fr/implantations/auvergne-rhone-alpes/lyon`,
-  `${BASE}/fr/implantations/auvergne-rhone-alpes/lyon/audits`,
-  `${BASE}/fr/implantations/auvergne-rhone-alpes/lyon/interventions`,
-  `${BASE}/fr/implantations/auvergne-rhone-alpes/lyon/implementations`,
   // Marseille (Tier 1)
   `${BASE}/fr/implantations/provence-alpes-cote-d-azur/marseille`,
-  `${BASE}/fr/implantations/provence-alpes-cote-d-azur/marseille/audits`,
   // Toulouse
   `${BASE}/fr/implantations/occitanie/toulouse`,
-  `${BASE}/fr/implantations/occitanie/toulouse/audits`,
-  `${BASE}/fr/implantations/occitanie/toulouse/interventions`,
   // Bordeaux
   `${BASE}/fr/implantations/nouvelle-aquitaine/bordeaux`,
-  `${BASE}/fr/implantations/nouvelle-aquitaine/bordeaux/implementations`,
   // Annecy (Tier 2)
   `${BASE}/fr/implantations/auvergne-rhone-alpes/annecy`,
-  `${BASE}/fr/implantations/auvergne-rhone-alpes/annecy/audits`,
-  `${BASE}/fr/implantations/auvergne-rhone-alpes/annecy/un-a-un`,
   // Other key pages
   `${BASE}/fr`,
   `${BASE}/fr/a-propos`,
