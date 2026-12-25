@@ -183,6 +183,16 @@ describe("pilotage-decider : décisions", () => {
     expect(r).toContain("resultat=eteint");
   });
 
+  it("base en panne : les trois gestes le disent au lieu de remplacer l'écran par une erreur", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    for (const f of [appliquer, refuser, annuler])
+      f.mockRejectedValueOnce(new Error("base perdue"));
+    for (const action of [validerPropositionSeo, refuserPropositionSeo, annulerEnMesureSeo]) {
+      expect(await aller(() => action(form()))).toContain("resultat=decision_indisponible");
+    }
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
   it("Annuler : conflit rendu avec son motif", async () => {
     annuler.mockResolvedValue({ ok: false, motif: "conflit" });
     expect(await aller(() => annulerEnMesureSeo(form("m3")))).toContain("resultat=conflit");

@@ -626,6 +626,8 @@ const RESULTATS: Readonly<Record<string, string>> = {
   geo_refuse:
     "Liste refusée, rien n'a été écrit : dix concurrents au plus, un nom par ligne, des domaines valides (jamais celui d'Axion-IA.com).",
   geo_indisponible: "Liste non enregistrée : le stockage est indisponible, réessayer.",
+  decision_indisponible:
+    "Geste peut-être non enregistré : le stockage a répondu en erreur. Vérifier la liste ci-dessous avant de réessayer.",
   deja_traitee: "Cette proposition a déjà été traitée.",
   eteint: "Le pilotage est éteint : rien n'a été écrit.",
   mode_non_proposition: "Le mode « proposition » n'est pas actif : rien n'a été écrit.",

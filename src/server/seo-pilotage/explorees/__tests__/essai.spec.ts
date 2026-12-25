@@ -350,11 +350,16 @@ describe("arreterEssai", () => {
   const e = essai([article("a", { fait: "enrichi" }), article("b")]);
   const arreter = (b: ReturnType<typeof base>, env: object = ENV) =>
     arreterEssai({ prisma: b.prisma, env: env as never, maintenant: DEMAIN }, "u1");
+  const plusTard = (ms: number) => () => new Date(DEMAIN().getTime() + ms);
   it("ferme les gestes et garde l'historique", async () => {
     const b = avec(e);
     expect(await arreter(b)).toBe("arrete");
     expect(b.essais()).toEqual([{ ...e, arreteLe: jours(1).toISOString() }]);
-    expect(await arreter(b)).toBe("aucun_essai");
+    // Double clic : même résultat, rien de réécrit. Une minute après : plus d'essai à arrêter.
+    expect(await arreter(b)).toBe("arrete");
+    expect(b.essais()).toEqual([{ ...e, arreteLe: jours(1).toISOString() }]);
+    const apres = { prisma: b.prisma, env: ENV as never, maintenant: plusTard(60_000) };
+    expect(await arreterEssai(apres, "u1")).toBe("aucun_essai");
   });
   it("éteint, ou aucun essai : refus", async () => {
     expect(await arreter(avec(e), {})).toBe("eteint");

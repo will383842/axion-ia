@@ -1,5 +1,5 @@
 // Bloc « Mises à jour d'articles à valider » (lot 22), sous l'onglet Propositions. Composant serveur,
-// formulaires natifs. « Valider » n'enfile qu'un passage ciblé : le texte passe ensuite par les
+// formulaires natifs. « Valider » est PAYANT (réécriture par l'IA), donc confirmé ; il n'enfile qu'un passage ciblé : le texte passe ensuite par les
 // contrôles de la file maj-articles ; rien n'est publié par ce clic.
 import { AdminTable } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
@@ -7,6 +7,7 @@ import {
   refuserMajArticle,
   validerMajArticle,
 } from "@/server/actions/content-gen/pilotage-maj-articles";
+import { ConfirmerAction } from "./ConfirmerAction";
 import type { PropositionMaj } from "@/server/content-gen/quality/source-opportunites";
 
 const SOURCES: Readonly<Record<string, string>> = {
@@ -15,9 +16,29 @@ const SOURCES: Readonly<Record<string, string>> = {
 };
 
 const BOUTON =
-  "rounded border border-[color:var(--color-admin-accent)] px-3 py-1 text-sm text-[color:var(--color-admin-accent)]";
-const BOUTON_PLEIN =
-  "rounded bg-[color:var(--color-admin-accent)] px-3 py-1 text-sm font-semibold text-white";
+  "min-h-11 rounded border border-[color:var(--color-admin-accent)] px-3 py-1 text-sm text-[color:var(--color-admin-accent)]";
+
+function Decision({ l }: { readonly l: PropositionMaj }) {
+  return (
+    <div className="flex flex-wrap items-start gap-2">
+      <ConfirmerAction
+        libelle="Valider la mise à jour"
+        question={`Demander une réécriture PAYANTE de « ${l.slug} » par l'IA ? Le texte passe encore les contrôles, et la demande peut ne rien publier.`}
+        confirmer="Oui, réécriture payante"
+        action={validerMajArticle}
+        champs={{ semaine: l.semaine, slug: l.slug }}
+        plein
+      />
+      <form action={refuserMajArticle}>
+        <input type="hidden" name="semaine" value={l.semaine} />
+        <input type="hidden" name="slug" value={l.slug} />
+        <button type="submit" className={BOUTON}>
+          Refuser
+        </button>
+      </form>
+    </div>
+  );
+}
 
 export function MajArticles({
   donnees,
@@ -44,29 +65,14 @@ export function MajArticles({
     {
       key: "actions",
       header: "Décision",
-      cell: (l) => (
-        <div className="flex gap-2">
-          {[
-            { action: validerMajArticle, texte: "Valider la mise à jour", classe: BOUTON_PLEIN },
-            { action: refuserMajArticle, texte: "Refuser", classe: BOUTON },
-          ].map((b) => (
-            <form key={b.texte} action={b.action}>
-              <input type="hidden" name="semaine" value={l.semaine} />
-              <input type="hidden" name="slug" value={l.slug} />
-              <button type="submit" className={b.classe}>
-                {b.texte}
-              </button>
-            </form>
-          ))}
-        </div>
-      ),
+      cell: (l) => <Decision l={l} />,
     },
   ];
   return (
     <div className="space-y-2">
       <h3 className="text-base font-semibold">Mises à jour d&apos;articles à valider</h3>
       <p className="admin-meta-block">
-        « Valider » programme un passage ciblé de la file de mise à jour : le texte réécrit passe
+        « Valider » demande une confirmation, puis programme une réécriture payante : le texte passe
         encore les contrôles et la porte qualité avant toute publication. 3 articles par semaine au
         plus.
       </p>
@@ -88,24 +94,7 @@ export function MajArticles({
             <p>{SOURCES[l.source] ?? l.source}</p>
             <p>Clics à gagner : {Math.round(l.gainClics)}</p>
             <p className="break-words">Constat : {l.motif || "—"}</p>
-            <div className="flex gap-2">
-              {[
-                {
-                  action: validerMajArticle,
-                  texte: "Valider la mise à jour",
-                  classe: BOUTON_PLEIN,
-                },
-                { action: refuserMajArticle, texte: "Refuser", classe: BOUTON },
-              ].map((b) => (
-                <form key={b.texte} action={b.action}>
-                  <input type="hidden" name="semaine" value={l.semaine} />
-                  <input type="hidden" name="slug" value={l.slug} />
-                  <button type="submit" className={`${b.classe} min-h-11`}>
-                    {b.texte}
-                  </button>
-                </form>
-              ))}
-            </div>
+            <Decision l={l} />
           </li>
         ))}
       </ul>
