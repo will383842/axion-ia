@@ -84,6 +84,15 @@ function requis(gabarit: string, payload: Record<string, unknown>, cle: string, 
   return v;
 }
 
+/** Libellé du bouton des e-mails qui renvoient à une demande sans avoir de libellé propre. */
+const BOUTON_DEMANDE = "Ouvrir la demande";
+
+/** Le bouton facultatif : rien sans lien (charge ancienne). */
+function boutonDemande(payload: Record<string, unknown>): { label: string; href: string } | null {
+  const href = lienDemande(payload);
+  return href ? { label: BOUTON_DEMANDE, href } : null;
+}
+
 /** Le bouton : l'espace de l'apporteur, ancré sur la demande. Jamais un autre hôte qu'https, jamais recomposé. */
 function lienDemande(payload: Record<string, unknown>): string {
   const base = borne(payload["lienEspace"], 600);
@@ -167,9 +176,9 @@ export const COPY_APPEL = {
   question: {
     objet: "Une question sur l'appel que vous avez noté",
     titre: "Une question sur l'appel que vous avez noté",
-    preview: "Répondez à cet e-mail ou depuis votre espace.",
+    preview: "Répondez à cet e-mail.",
     corps: (date: string, q: string) =>
-      `Nous avons une question sur l'appel que vous avez noté${date ? ` le ${date}` : ""} : ${finPhrase(q)} Répondez à cet e-mail ou dans votre espace.`,
+      `Nous avons une question sur l'appel que vous avez noté${date ? ` le ${date}` : ""} : ${finPhrase(q)} Répondez à cet e-mail.`,
   },
   decision: {
     objet: "Notre réponse sur l'appel que vous avez noté",
@@ -274,6 +283,7 @@ export function DemandeAppelRappelOffreEmail({ locale, payload }: Props) {
       payload={payload}
       preview={c.preview}
       titre={c.titre}
+      bouton={boutonDemande(payload)}
       premier={c.corps(requis(g, payload, "entreprise", 120), requis(g, payload, "limite", 60))}
     />
   );
@@ -392,6 +402,7 @@ export function DemandeAppelReponseEmail({ locale, payload }: Props) {
       payload={payload}
       preview={c.preview}
       titre={c.titre}
+      bouton={boutonDemande(payload)}
       premier={c.corps(requis(g, payload, "entreprise", 120))}
     />
   );
@@ -415,6 +426,7 @@ export function DemandeAppelAttribueeEmail({ locale, payload }: Props) {
       payload={payload}
       preview={c.preview}
       titre={c.titre}
+      bouton={boutonDemande(payload)}
       premier={c.corps(requis(g, payload, "entreprise", 120))}
     />
   );
@@ -434,6 +446,7 @@ export function DemandeAppelQuestionDeclarationEmail({ locale, payload }: Props)
       payload={payload}
       preview={c.preview}
       titre={c.titre}
+      bouton={boutonDemande(payload)}
       premier={c.corps(borne(payload["dateDeclaration"], 60), requis(g, payload, "question", 500))}
     />
   );
@@ -453,6 +466,7 @@ export function DemandeAppelDecisionDeclarationEmail({ locale, payload }: Props)
       payload={payload}
       preview={c.preview}
       titre={c.titre}
+      bouton={boutonDemande(payload)}
       premier={c.corps(requis(g, payload, "decision", 300), requis(g, payload, "motif", 500))}
     />
   );

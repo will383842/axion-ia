@@ -14,18 +14,12 @@
 // NEXT_PUBLIC_SITE_URL=https://localhost:3000 (serveur et Playwright) pour les voir ; les liens sont ouverts en `http`.
 // Les cas « interrupteur éteint » de A et B se jouent en relançant serveur, worker et Playwright SANS les deux
 // variables `APPORTEURS_*_ENABLED` : chaque moitié se saute quand elle ne correspond pas à l'environnement.
-import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
-
 import { expect, test, type Page } from "@playwright/test";
-import { Queue } from "bullmq";
 import Redis from "ioredis";
 
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import {
   aujourdhuiParis,
-  CAPTURES,
   capture,
   refuserCookies,
   remplirPersonneEtAdresse,
@@ -45,7 +39,28 @@ import {
   type Collab,
 } from "./outillage/aides-demandes";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
-import { INTERDITS, mailpitJoignable, messagesPour, type Message } from "./outillage/mailpit";
+import {
+  DECISION_MAINTENUE_MOTIF,
+  DECISION_MAINTENUE_TEXTE,
+} from "../../../src/server/equipe/demandes/decision-maintenue-pur";
+import type { Message } from "./outillage/mailpit";
+import {
+  erreursNavigateur,
+  journalDe,
+  lienEspace,
+  manque,
+  nouveaux,
+  nouvelApporteur,
+  outil,
+  presentationDe,
+  surveiller,
+  verifierEcran,
+  verifierEmail,
+  viderBoite,
+  viderPlafondHoraire,
+  type Apporteur,
+  type Presentation,
+} from "./outillage/emails-reels";
 
 test.describe.configure({ timeout: 600_000 });
 sauterSansBacASable();
@@ -53,162 +68,6 @@ test.use({ viewport: { width: 1280, height: 900 } });
 
 const DECLARATION_ALLUMEE = process.env["APPORTEURS_DECLARATION_EMAILS_ENABLED"] === "true";
 const LIEN_ALLUME = process.env["APPORTEURS_LIEN_RESERVATION_ENABLED"] === "true";
-
-/** Motif de saut si Mailpit ou le worker manque, sinon `null`. */
-async function manque(): Promise<string | null> {
-  if (!(await mailpitJoignable())) return "Mailpit injoignable (puits d'e-mails local non lancé)";
-  const adresse = process.env["REDIS_URL"] ?? "redis://127.0.0.1:6379";
-  if (!["localhost", "127.0.0.1", "::1", "[::1]"].includes(new URL(adresse).hostname))
-    return "Redis non local";
-  const connexion = new Redis(adresse, { maxRetriesPerRequest: 1, lazyConnect: true });
-  try {
-    await connexion.connect();
-    const file = new Queue("emails", { connection: connexion });
-    const n = await file.getWorkersCount();
-    await file.close();
-    return n > 0
-      ? null
-      : "worker d'e-mails non lancé (tests/e2e/apporteurs-ui/outillage/worker-emails.ts)";
-  } catch {
-    return "Redis injoignable";
-  } finally {
-    connexion.disconnect();
-  }
-}
-
-// ── Décor en base (scripts tsx) ─────────────────────────────────────────────────────────────────────────────
-function outil<T>(script: string, commande: string, arg: Record<string, unknown> = {}): T {
-  const sortie = execFileSync(
-    "npx",
-    ["tsx", `tests/e2e/apporteurs-ui/outillage/${script}.ts`, commande, JSON.stringify(arg)],
-    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
-  );
-  return JSON.parse(sortie.trim().split("\n").pop()!) as T;
-}
-interface Apporteur {
-  id: string;
-  email: string;
-  lien: string;
-}
-interface Presentation {
-  id: string;
-  denomination: string;
-  statut: string;
-  code: string | null;
-  regle: string | null;
-  terme: string | null;
-}
-const presentationDe = (apporteurId: string) =>
-  outil<Presentation>("monde-emails", "presentation", { apporteurId });
-const journalDe = (adresse: string) =>
-  outil<{ template: string; status: string; error: string | null }[]>("monde-emails", "journal", {
-    adresse,
-  });
-
-function nouvelApporteur(court: string, prenom = "Éléonore"): Apporteur {
-  const a = outil<Apporteur>("monde", "apporteur", { court, version: "2.8" });
-  outil("monde-emails", "prenommer", { apporteurId: a.id, prenom });
-  return a;
-}
-
-// ── Contrôles des écrans ────────────────────────────────────────────────────────────────────────────────────
-const erreursNavigateur: string[] = [];
-function surveiller(page: Page): void {
-  page.on("console", (m) => {
-    // Apporteurs fictifs sans photo : la vignette répond 404, ce n'est pas une erreur de la page.
-    if (m.location().url.endsWith("/photo/vignette")) return;
-    if (m.type() === "error") erreursNavigateur.push(`${page.url()} : ${m.text()}`);
-  });
-  page.on("pageerror", (e) => erreursNavigateur.push(`${page.url()} : ${e.message}`));
-}
-
-/** Capture et absence de débordement à 1280 puis 375 px. */
-async function verifierEcran(page: Page, nom: string): Promise<void> {
-  for (const largeur of [1280, 375]) {
-    await page.setViewportSize({ width: largeur, height: largeur === 375 ? 812 : 900 });
-    const ecart = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect.soft(ecart, `${nom} à ${largeur} px : débordement`).toBeLessThanOrEqual(0);
-    await capture(page, `33-${nom}-${largeur}`);
-  }
-  await page.setViewportSize({ width: 1280, height: 900 });
-}
-
-const normaliser = (t: string): string => t.replace(/[\s\u00a0\u202f]+/g, " ").trim();
-
-/** Lit un e-mail reçu : texte complet écrit dans les captures, contrôlé, et rendu HTML à 1280 et 375 px. */
-async function verifierEmail(page: Page, m: Message, nom: string): Promise<string> {
-  writeFileSync(join(CAPTURES, `33-${nom}.txt`), `Objet : ${m.objet}\n\n${m.texte}\n`, "utf8");
-  const vue = await page.context().browser()!.newPage();
-  try {
-    // Rendu hors ligne : rien n'est chargé hors du serveur local.
-    await vue.route("**/*", (r) =>
-      ["localhost", "127.0.0.1"].includes(new URL(r.request().url()).hostname)
-        ? r.continue()
-        : r.abort(),
-    );
-    await vue.setContent(m.html, { waitUntil: "load" });
-    const visible = await vue.locator("body").innerText();
-    for (const motif of INTERDITS) {
-      for (const [ou, t] of [
-        ["objet", m.objet],
-        ["texte brut", m.texte],
-        ["HTML affiché", visible],
-      ] as const)
-        expect.soft(t, `${nom} (${ou}) : ${motif}`).not.toMatch(motif);
-    }
-    await verifierEcran(vue, `${nom}-email`);
-  } finally {
-    await vue.close();
-  }
-  return normaliser(m.texte);
-}
-
-/** Le worker plafonne les envois à l'heure ; des campagnes rapprochées l'atteignent. Compteur local remis à zéro. */
-async function viderPlafondHoraire(): Promise<void> {
-  const redis = new Redis(process.env["REDIS_URL"] ?? "redis://127.0.0.1:6379");
-  await redis.del("bull:emails:limiter");
-  redis.disconnect();
-}
-
-/** Attend des messages nouveaux, puis laisse le temps à un doublon d'arriver : rend exactement les nouveaux. */
-async function nouveaux(
-  adresse: string,
-  connus: Set<string>,
-  attendus: number,
-): Promise<Message[]> {
-  if (attendus > 0) {
-    await expect
-      .poll(async () => (await messagesPour(adresse)).filter((m) => !connus.has(m.id)).length, {
-        timeout: 120_000,
-        message: `${attendus} e-mail(s) attendu(s)`,
-      })
-      .toBeGreaterThanOrEqual(attendus);
-  }
-  await new Promise((r) => setTimeout(r, 8_000));
-  const recus = (await messagesPour(adresse)).filter((m) => !connus.has(m.id));
-  expect(recus.map((m) => m.objet)).toHaveLength(attendus);
-  for (const m of recus) connus.add(m.id);
-  return recus;
-}
-
-/** Marque comme connus les e-mails déjà arrivés (après un délai) et les rend. */
-async function viderBoite(adresse: string, connus: Set<string>): Promise<Message[]> {
-  await new Promise((r) => setTimeout(r, 8_000));
-  const recus = (await messagesPour(adresse)).filter((m) => !connus.has(m.id));
-  for (const m of recus) connus.add(m.id);
-  return recus;
-}
-
-/** Le lien personnel de l'espace écrit dans l'e-mail (version texte), ouvert en `http` sur le serveur local. */
-function lienEspace(texte: string, apporteurId: string): string {
-  const l = new RegExp(
-    `https?://localhost:\\d+/apporteur/dossier/${apporteurId}/[A-Za-z0-9_-]{43}[A-Za-z0-9_/#?=&-]*`,
-  ).exec(texte);
-  expect(l, "lien de l'espace dans l'e-mail").not.toBeNull();
-  return l![0].replace(/^https:\/\/localhost/, "http://localhost");
-}
 
 async function declarer(page: Page, a: Apporteur, denomination: string): Promise<void> {
   // La limite de débit des déclarations est par IP hachée : remise à zéro entre deux cas.
@@ -358,32 +217,37 @@ test.describe.serial("@apporteur parcours 33 B — lien personnel de réservatio
     expect(pa.code).toMatch(/^[0-9a-hjkmnp-tv-z]{8}$/);
     await page.goto(`${a.lien}/entreprises`, { waitUntil: "networkidle" });
     await page.getByText("Lien de réservation pour cette entreprise").first().click();
-    const lien = `http://localhost:3000/rdv/${pa.code}`;
+    const site = process.env["NEXT_PUBLIC_SITE_URL"] ?? "http://localhost:3000";
+    const lien = `${site.replace(/\/$/, "")}/rdv/${pa.code}`;
     await expect(page.getByText(lien, { exact: true })).toBeVisible();
     await verifierEcran(page, "b1-bloc-lien");
     await page.getByRole("button", { name: "Copier le message" }).first().click();
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(lien);
   });
 
-  test("B1 bis — à 375 px, les messages restent dans la carte de la déclaration", async ({
+  test("B1 bis — à 375 et 360 px, les messages restent dans la carte, sans défilement de côté", async ({
     page,
   }) => {
-    // DÉFAUT CONNU : les cartes de message dépassent de la carte (375 px) et la page défile de côté à 360 px
-    // (`BlocLienReservation.tsx`, `Message` : élément de grille sans `min-w-0` ni coupure de l'adresse).
-    test.fail();
-    await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto(`${a.lien}/entreprises`, { waitUntil: "networkidle" });
-    await refuserCookies(page);
-    await page.getByText("Lien de réservation pour cette entreprise").first().click();
-    const depassement = await page.locator("details[open]").evaluate((d) => {
-      const carte = d.closest("li")!;
-      const bord =
-        carte.getBoundingClientRect().right - parseFloat(getComputedStyle(carte).paddingRight);
-      return Math.max(
-        ...[...d.querySelectorAll("ul > li")].map((m) => m.getBoundingClientRect().right - bord),
+    for (const largeur of [375, 360]) {
+      await page.setViewportSize({ width: largeur, height: 812 });
+      await page.goto(`${a.lien}/entreprises`, { waitUntil: "networkidle" });
+      await refuserCookies(page);
+      await page.getByText("Lien de réservation pour cette entreprise").first().click();
+      const depassement = await page.locator("details[open]").evaluate((d) => {
+        const carte = d.closest("li")!;
+        const bord =
+          carte.getBoundingClientRect().right - parseFloat(getComputedStyle(carte).paddingRight);
+        return Math.max(
+          ...[...d.querySelectorAll("ul > li")].map((m) => m.getBoundingClientRect().right - bord),
+        );
+      });
+      expect(depassement, `${largeur} px : message hors de la carte`).toBeLessThanOrEqual(1);
+      const ecart = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
       );
-    });
-    expect(depassement).toBeLessThanOrEqual(1);
+      expect(ecart, `${largeur} px : défilement de côté`).toBeLessThanOrEqual(0);
+      await capture(page, `33-b1bis-bloc-${largeur}`);
+    }
   });
 
   test("B2 — /rdv/<code> mène au calendrier avec son code ; un code inconnu ne révèle rien", async ({
@@ -412,7 +276,10 @@ test.describe.serial("@apporteur parcours 33 B — lien personnel de réservatio
       expect(m.vers, chemin).toContain("/appel");
       expect(m.vers, chemin).not.toContain("decl-");
     }
-    const arrivee = await page.goto(`/rdv/${pa.code}`, { waitUntil: "domcontentloaded" });
+    // La redirection est construite sur l'adresse du site : en mode `https` (boutons des e-mails), on l'ouvre en `http`.
+    const arrivee = await page.goto(bon.vers.replace(/^https:\/\/localhost/, "http://localhost"), {
+      waitUntil: "domcontentloaded",
+    });
     expect(arrivee?.status()).toBe(200);
     expect(page.url()).toContain(`decl-${pa.code}`);
     await refuserCookies(page);
@@ -538,7 +405,12 @@ test.describe.serial("@apporteur parcours 33 C — e-mails d'appel", () => {
     await page.getByRole("radio", { name: "Au téléphone" }).check();
     await page.getByRole("radio", { name: "Être rappelé" }).check();
     await page.getByRole("checkbox", { name: /Je confirme/ }).check();
-    await page.getByRole("button", { name: "Enregistrer" }).click();
+    // La case du rappel a aussi un bouton « Enregistrer » : on vise celui de la feuille du contact.
+    await page
+      .locator("form")
+      .filter({ has: page.getByRole("checkbox", { name: /Je confirme/ }) })
+      .getByRole("button", { name: "Enregistrer" })
+      .click();
     await expect(page.getByRole("status").filter({ hasText: "C'est noté, merci." })).toBeVisible();
   }
 
@@ -586,12 +458,16 @@ test.describe.serial("@apporteur parcours 33 C — e-mails d'appel", () => {
     await expect(page.locator("body")).not.toContainText(QUESTION);
   });
 
-  test("C1 bis — l'e-mail de question porte un lien qui ouvre l'espace", () => {
-    // DÉFAUT CONNU : « Répondez à cet e-mail ou dans votre espace. » sans aucun lien. `DemandeAppelQuestion
-    // DeclarationEmail` ne passe pas de bouton, et le pied « Ouvrir mon espace » est réservé aux gabarits
-    // `apporteur-*` (`src/lib/email/templates/index.tsx`).
-    test.fail();
-    lienEspace(messageQuestion.texte, c.id);
+  test("C1 bis — l'e-mail de question porte un lien qui ouvre l'espace, sans promettre d'y répondre", async ({
+    page,
+  }) => {
+    const texte = messageQuestion.texte.replace(/\s+/g, " ");
+    expect(texte).toContain("Répondez à cet e-mail.");
+    expect(texte).not.toContain("ou dans votre espace");
+    const reponse = await page.goto(lienEspace(messageQuestion.texte, c.id), {
+      waitUntil: "networkidle",
+    });
+    expect(reponse?.status()).toBe(200);
   });
 
   test("C2 — une seconde question sur la même ligne est refusée", async () => {
@@ -614,37 +490,57 @@ test.describe.serial("@apporteur parcours 33 C — e-mails d'appel", () => {
     await maintenir("Contrôle fictif de la recette des e-mails.");
     await verifierEcran(admin, "c3-console-decision");
     const [m] = await nouveaux(c.email, connus, 1);
-    await verifierEmail(page, m!, "c3-decision");
+    const texte = await verifierEmail(page, m!, "c3-decision");
+    // La décision et le motif ÉCRITS POUR L'APPORTEUR (`decision-maintenue-pur.ts`) : le motif saisi à la console est
+    // interne et ne doit jamais partir.
+    expect(texte).toContain(`Notre réponse : ${DECISION_MAINTENUE_TEXTE}`);
+    expect(texte).toContain(`Pourquoi : ${DECISION_MAINTENUE_MOTIF}`);
+    expect(texte).not.toContain("Contrôle fictif de la recette");
+    expect(texte).not.toContain("Faits concordants");
+    expect((await page.goto(lienEspace(m!.texte, c.id)))?.status()).toBe(200);
     expect(
       journalDe(c.email).filter((l) => l.template === "demande-appel-decision-declaration"),
     ).toHaveLength(1);
   });
 
+  const caseRappel = (page: Page) => page.getByRole("checkbox", { name: /Recevoir un rappel/ });
+
   test("C4 bis — l'espace propose la case du rappel à un apporteur qui a une demande d'appel", async ({
     page,
   }) => {
-    // DÉFAUT CONNU : la case n'est montrée que s'il existe une offre de l'ancien régime (`avecOffres = d.garde`,
-    // `demandes/page.tsx` ; même condition dans `_v10/VueDemandesV10.tsx`, constaté aussi à l'écran) ; une demande
-    // « appel_v4 » n'a que `d.appel`. Le rappel reste donc inaccessible par l'écran.
-    test.fail();
     const c4 = creerCollab({ court: "r33-c4bis" });
     await nouvelleDemande(page, c4);
     await page.goto(`${c4.lien}/demandes`, { waitUntil: "networkidle" });
     await refuserCookies(page);
-    await verifierEcran(page, "c4bis-sans-case");
-    await expect(page.getByRole("checkbox", { name: /Recevoir un rappel/ })).toBeVisible({
-      timeout: 5_000,
-    });
+    await expect(caseRappel(page)).toBeVisible({ timeout: 5_000 });
   });
 
-  test("C4 — rappel avant la fin de l'offre (choix posé sans écran) : un seul e-mail", async ({
+  test("C4 bis écran — la page des demandes, avec la case, ne déborde pas", async ({ page }) => {
+    const c4 = creerCollab({ court: "r33-c4ecran" });
+    await nouvelleDemande(page, c4);
+    await page.goto(`${c4.lien}/demandes`, { waitUntil: "networkidle" });
+    await refuserCookies(page);
+    await verifierEcran(page, "c4bis-avec-case");
+  });
+
+  test("C4 — case cochée à l'écran, puis le rappel avant la fin de l'offre arrive une seule fois", async ({
     page,
   }) => {
     const c4 = creerCollab({ court: "r33-c4" });
     const vus = new Set<string>();
     const { id, d } = await nouvelleDemande(page, c4);
-    // La case n'est pas atteignable (voir C4 bis) : le choix est posé par la fonction du produit qu'elle appelle.
-    outil("monde-emails", "cocherRappel", { apporteurId: c4.id });
+    await page.goto(`${c4.lien}/demandes`, { waitUntil: "networkidle" });
+    await refuserCookies(page);
+    await expect(caseRappel(page)).not.toBeChecked();
+    await caseRappel(page).check();
+    await page
+      .getByRole("form", { name: /rappel/i })
+      .getByRole("button")
+      .click();
+    await page.waitForLoadState("networkidle");
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(caseRappel(page)).toBeChecked();
+    await verifierEcran(page, "c4-case-cochee");
     await viderBoite(c4.email, vus);
     const passer = (arg: Record<string, unknown>) =>
       outil<{ mis: number }>("monde-emails", "rappelOffre", { demandeId: id, ...arg }).mis;
@@ -659,10 +555,8 @@ test.describe.serial("@apporteur parcours 33 C — e-mails d'appel", () => {
     await nouveaux(c4.email, vus, 0);
   });
 
-  test("C4 ter — l'e-mail de rappel porte un lien qui ouvre l'espace", () => {
-    // DÉFAUT CONNU, même cause que C1 bis : `DemandeAppelRappelOffreEmail` ne passe pas de bouton.
-    test.fail();
-    lienEspace(messageRappel.texte, idRappel);
+  test("C4 ter — l'e-mail de rappel porte un lien qui ouvre l'espace", async ({ page }) => {
+    expect((await page.goto(lienEspace(messageRappel.texte, idRappel)))?.status()).toBe(200);
   });
 
   test("C5 — interrupteur éteint : refus clair à la console et aucun e-mail", async ({ page }) => {
