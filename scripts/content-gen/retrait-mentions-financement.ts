@@ -14,7 +14,11 @@
  *   --restore-dernier --plan-sha=<sha>
  *                                  ne défait que les sauvegardes du passage nommé par son PLAN_SHA. Un
  *                                  contenu dont la sauvegarde la plus récente vient d'un autre passage est
- *                                  refusé ; aucune sauvegarde de ce passage = sortie en erreur.
+ *                                  refusé ; aucune sauvegarde de ce passage = sortie en erreur, comme
+ *                                  toute clé refusée ou tout id de --only sans sauvegarde.
+ * Restaurations anciennes (sans id) : reconnues par leurs valeurs ; au moindre doute, avertissement,
+ * aucune écriture pour la sauvegarde concernée et sortie en erreur.
+ * `--apply` et les restaurations sont refusés si `ecriture.ts` de l'image est ancien.
  * Étiquettes : la liste `retrait-financement/etiquettes.json` (slug français → noms) est détachée des
  * seuls articles listés. Seul le lien article ↔ étiquette est retiré, jamais l'étiquette ; `--restore`
  * le remet.
@@ -58,12 +62,8 @@ import {
   sectionReportes,
   sectionTermesGardes,
 } from "../../src/server/content-gen/retrait-financement/plan";
-import {
-  type Depot,
-  appliquer,
-  refusEcritureSansOnly,
-  restaurer,
-} from "../../src/server/content-gen/retrait-financement/ecriture";
+// Import global : un ancien `ecriture.ts` donne un refus clair, et non une erreur de chargement.
+import * as ecriture from "../../src/server/content-gen/retrait-financement/ecriture";
 import {
   estModifie,
   listeAPurger,
@@ -104,6 +104,10 @@ import {
   lireOptions,
   sectionIdsInconnus,
 } from "../../src/server/content-gen/retrait-financement/options";
+
+const { appliquer, refusEcritureSansOnly, restaurer } = ecriture;
+/** Doit suivre `VERSION_ECRITURE` de `ecriture.ts`. */
+const VERSION_ECRITURE_ATTENDUE = 2;
 
 const prisma = new PrismaClient();
 const ACTEUR = "script:retrait-financement";
@@ -344,7 +348,7 @@ function delegue(tx: Prisma.TransactionClient, table: Table): Delegue {
 }
 
 /** Adaptateur Prisma du dépôt d'écriture (la logique, testée, est dans `ecriture.ts`). */
-const depot: Depot = {
+const depot: ecriture.Depot = {
   existe: async (action, cle) =>
     !!(await prisma.contentGenAuditLog.findFirst({
       where: { action, settingKey: cle },
@@ -353,7 +357,7 @@ const depot: Depot = {
   lignes: (actions) =>
     prisma.contentGenAuditLog.findMany({
       where: { action: { in: actions } },
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     }),
   transaction: (f) =>
     prisma.$transaction((tx) =>
@@ -464,6 +468,13 @@ function ecrireRapport(
 
 async function main() {
   const o = lireOptions(process.argv.slice(2));
+  if (ecriture.VERSION_ECRITURE !== VERSION_ECRITURE_ATTENDUE) {
+    const ancien =
+      "ecriture.ts de cette image est ancien (VERSION_ECRITURE absente ou différente) : mettre le worker à jour";
+    if (o.mode !== "dry-run")
+      throw new Error(`--${o.mode} refusé : ${ancien}. Rien n'a été lu ni écrit.`);
+    console.log(`⚠ ${ancien} avant tout --apply ou restauration, qui seront refusés.`);
+  }
   // Avant toute lecture ou écriture en base.
   const refus = refusEcritureSansOnly(o.mode, o.only);
   if (refus) throw new Error(refus);
@@ -473,14 +484,15 @@ async function main() {
     const traductions = o.only
       ? await prisma.articleTranslation.findMany({
           where: { id: { in: [...o.only] }, locale: "fr" },
-          select: { articleId: true },
+          select: { id: true, articleId: true },
         })
       : [];
-    const parTraductionFr = new Set(traductions.map((t) => t.articleId));
+    const parTraductionFr = new Map(traductions.map((t) => [t.articleId, t.id]));
     const passage = o.mode === "restore-dernier" ? o.planSha : null;
     const r = await restaurer(depot, o.only, urlsDe, parTraductionFr, passage);
     console.log(`Restaurés : ${r.restaures}`);
     for (const d of r.divergences) console.log(`⚠ ${d}`);
+    if (r.refus) process.exitCode = 1;
     const absents = await inconnusEnBase(o.only);
     signalerInconnus(absents);
     // Le workflow purge le cache et notifie IndexNow à partir de ces fichiers, aussi en restore.

@@ -5,7 +5,12 @@
 import { describe, expect, it } from "vitest";
 import { type Depot, type LigneJournal, appliquer, restaurer } from "./ecriture";
 import { lireOptions } from "./options";
-import { ACTION_RESTAURATION_OVERRIDE, type Champs, type Proposition } from "./plan";
+import {
+  ACTION_RESTAURATION_OVERRIDE,
+  ACTION_RETRAIT,
+  type Champs,
+  type Proposition,
+} from "./plan";
 
 const A = "3c8b1e86-4407-4edd-8718-709e3754127e";
 const B = "8b68b8bb-e1e7-4d1e-8e18-26b7b3045e43";
@@ -24,8 +29,8 @@ function memoire(init: Record<string, Champs>) {
     lignes: async (actions) => journal.filter((l) => actions.includes(l.action)),
     transaction: (f) =>
       f({
-        lire: async (_t, id) => ({ ...lignes[cle(id)]! }),
-        ecrire: async (_t, id, champs) => void Object.assign(lignes[cle(id)]!, champs),
+        lire: async (t, id) => ({ ...lignes[`${t}:${id}`]! }),
+        ecrire: async (t, id, champs) => void Object.assign(lignes[`${t}:${id}`]!, champs),
         journaliser: async (e) =>
           void journal.push({ ...e, id: `log-${++n}`, createdAt: new Date(++horloge) }),
       }),
@@ -172,26 +177,144 @@ describe("--restore", () => {
     expect((await tout(m)).restaures).toBe(0);
   });
 
-  it("restauration ancienne sans id : règle par date conservée", async () => {
+  /** Restauration telle que l'ancien code la laissait : sans description. */
+  const ancienne = (
+    m: ReturnType<typeof memoire>,
+    action: string,
+    ecrit: Champs,
+    remis: Champs,
+    date = 100,
+  ) => {
+    Object.assign(m.lignes[cle(A)]!, remis);
+    m.journal.push({
+      id: `ancienne-${date}`,
+      action,
+      settingKey: cle(A),
+      oldValue: ecrit,
+      newValue: remis,
+      createdAt: new Date(date),
+    });
+  };
+
+  it("restauration ancienne : reconnue par ses valeurs, l'override non défait est restauré", async () => {
     const m = deux();
     await lot1(m, A);
     await passage(m, A, "avec chapitre", "v2", SHA2);
     await passage(m, A, "v2", "v3", SHA3);
-    // Journal tel que l'ancien code le laissait : override le plus récent défait, sans description.
-    m.lignes[cle(A)]!.body = "v2";
-    m.journal.push({
-      id: "ancienne",
-      action: ACTION_RESTAURATION_OVERRIDE,
-      settingKey: cle(A),
-      oldValue: { body: "v3" },
-      newValue: { body: "v2" },
-      createdAt: new Date(100),
-    });
-    // Les deux overrides passent pour restaurés ; seul le premier passage est défait.
-    expect((await tout(m)).restaures).toBe(1);
-    expect(m.lignes[cle(A)]).toEqual({ metaDescription: "avec financement", body: "v2" });
+    ancienne(m, ACTION_RESTAURATION_OVERRIDE, { body: "v3" }, { body: "v2" });
+    expect(await tout(m)).toMatchObject({ restaures: 2, divergences: [], refus: false });
+    expect(m.lignes[cle(A)]).toEqual(ORIGINE);
   });
 
+  it("override du titre masqué par une restauration ancienne du corps : restauré", async () => {
+    const m = deux();
+    await lot1(m, A);
+    await appliquer(
+      m.depot,
+      [proposition(A, { metaDescription: "sans financement" }, { metaDescription: "titre 2" })],
+      new Set(),
+      SHA2,
+    );
+    await passage(m, A, "avec chapitre", "v2", SHA3);
+    ancienne(m, ACTION_RESTAURATION_OVERRIDE, { body: "v2" }, { body: "avec chapitre" });
+    expect(await tout(m)).toMatchObject({ restaures: 2, divergences: [] });
+    expect(m.lignes[cle(A)]).toEqual(ORIGINE);
+  });
+
+  it("une restauration ancienne ne défait qu'une seule sauvegarde", async () => {
+    const m = deux();
+    await lot1(m, A);
+    await passage(m, A, "avec chapitre", "v2", SHA2);
+    m.lignes[cle(A)]!.body = "avec chapitre";
+    await passage(m, A, "avec chapitre", "v2", SHA3);
+    ancienne(m, ACTION_RESTAURATION_OVERRIDE, { body: "v2" }, { body: "avec chapitre" });
+    m.lignes[cle(A)]!.body = "v2";
+    expect(await tout(m)).toMatchObject({ restaures: 2, divergences: [] });
+    expect(m.lignes[cle(A)]).toEqual(ORIGINE);
+  });
+
+  it("restauration ancienne inexpliquée : avertissement, refus, rien n'est écrit", async () => {
+    const m = deux();
+    await lot1(m, A);
+    await passage(m, A, "avec chapitre", "v2", SHA2);
+    ancienne(m, ACTION_RESTAURATION_OVERRIDE, { body: "autre" }, { body: "v2" });
+    const avant = structuredClone(m.lignes[cle(A)]);
+    const n = m.journal.length;
+    const r = await restaurer(m.depot, new Set([A]), async () => []);
+    expect(r.refus).toBe(true);
+    expect(r.divergences.join("\n")).toMatch(/restauration ancienne/);
+    // L'override douteux reste ; le premier passage, sans doute, est défait.
+    expect(r.restaures).toBe(1);
+    expect(m.lignes[cle(A)]!.body).toBe(avant!.body);
+    expect(m.journal).toHaveLength(n + 1);
+  });
+});
+
+describe("dates égales", () => {
+  it("l'id départage : même résultat quel que soit l'ordre de lecture", async () => {
+    const resultats = [];
+    for (const inverse of [false, true]) {
+      const m = deux();
+      await lot1(m, A);
+      await passage(m, A, "avec chapitre", "v2", SHA2);
+      await passage(m, A, "v2", "v3", SHA3);
+      for (const l of m.journal) l.createdAt = new Date(1);
+      if (inverse) m.journal.reverse();
+      const r = await tout(m);
+      resultats.push([r.restaures, m.lignes[cle(A)]!.body]);
+    }
+    expect(resultats[0]).toEqual(resultats[1]);
+  });
+});
+
+describe("--restore-dernier : signalements", () => {
+  it("un id de --only sans aucune sauvegarde est signalé et refusé", async () => {
+    const m = deux();
+    await lot1(m, A);
+    const r = await dernier(m, SHA1, [A, B]);
+    expect(r).toMatchObject({ restaures: 1, refus: true });
+    expect(r.divergences).toEqual([`${B} : aucune sauvegarde pour cet id de --only`]);
+  });
+
+  it("traduction française de --only : ses liens d'article comptent comme sauvegarde", async () => {
+    const m = deux();
+    await lot1(m, A);
+    m.journal.push({
+      id: "lien",
+      description: `plan-sha=${SHA1}`,
+      action: ACTION_RETRAIT,
+      settingKey: "article:art-1",
+      oldValue: { "etiquette:t": true },
+      newValue: { "etiquette:t": false },
+      createdAt: new Date(50),
+    });
+    m.lignes["article:art-1"] = { "etiquette:t": false };
+    const r = await restaurer(m.depot, new Set([B]), async () => [], new Map([["art-1", B]]), SHA1);
+    expect(r.divergences).toEqual([]);
+  });
+
+  it("sauvegarde sans PLAN_SHA : le message le dit", async () => {
+    const m = deux();
+    await appliquer(m.depot, [proposition(A, ORIGINE, { metaDescription: "ancien" })]);
+    await lot1(m, B);
+    const r = await dernier(m, SHA1, [A, B]);
+    expect(r.refus).toBe(true);
+    expect(r.divergences[0]).toMatch(/n'a pas de PLAN_SHA/);
+  });
+
+  it("passage plus récent déjà défait : toujours refusé, le message le dit", async () => {
+    const m = deux();
+    await lot1(m, A);
+    await passage(m, A, "avec chapitre", "v2", SHA2);
+    await dernier(m, SHA2);
+    const r = await dernier(m, SHA1);
+    expect(r).toMatchObject({ restaures: 0, refus: true });
+    expect(r.divergences[0]).toMatch(/déjà défaite.*--restore/);
+    expect(m.lignes[cle(A)]).toEqual(LOT_1);
+  });
+});
+
+describe("--restore puis nouvel apply", () => {
   it("retrait, restauration, nouvel apply du même plan, puis retour arrière", async () => {
     const m = deux();
     await lot1(m, A);

@@ -212,8 +212,10 @@ describe("gardes du script", () => {
   });
 
   it("restauration : traductions françaises seulement, et leurs articles", () => {
-    position('where: { id: { in: [...o.only] }, locale: "fr" }, select: { articleId: true },');
-    position("new Set(traductions.map((t) => t.articleId))");
+    position(
+      'where: { id: { in: [...o.only] }, locale: "fr" }, select: { id: true, articleId: true },',
+    );
+    position("new Map(traductions.map((t) => [t.articleId, t.id]))");
   });
 
   it("restauration : l'étiquette est rattachée", () => {

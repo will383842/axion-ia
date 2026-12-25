@@ -21,6 +21,13 @@ import {
 import { estChampCitation } from "./citations";
 import { estChampEtiquette } from "./etiquettes";
 
+/**
+ * Version du moteur d'écriture, vérifiée par le script : le workflow peut copier un script neuf sur
+ * une image qui porte un ancien `ecriture.ts`. À augmenter (ici et dans le script) quand ce qui est
+ * écrit ou restauré change.
+ */
+export const VERSION_ECRITURE: number = 2;
+
 /** Lien d'article (étiquette ou citation), et non un texte. */
 const estChampLien = (c: string): boolean => estChampEtiquette(c) || estChampCitation(c);
 
@@ -150,53 +157,95 @@ export async function appliquer(
   return { ecrits, deja };
 }
 
-/**
- * Sauvegardes déjà défaites. Une restauration cite l'id de sa sauvegarde. Les restaurations
- * ANCIENNES (sans id) gardent l'ancienne règle, par clé et par date : toute sauvegarde de la même
- * clé, antérieure à l'une d'elles, passe pour restaurée (même si un override ne l'a pas été).
- */
-async function dejaRestaurees(depot: Depot): Promise<(sauvegarde: LigneJournal) => boolean> {
-  const restaurations = await depot.lignes([ACTION_RESTAURATION, ACTION_RESTAURATION_OVERRIDE]);
-  const citees = new Set<string>();
-  const anciennes: LigneJournal[] = [];
-  for (const r of restaurations) {
-    if (r.description?.startsWith(PREFIXE_SAUVEGARDE))
-      citees.add(r.description.slice(PREFIXE_SAUVEGARDE.length));
-    else anciennes.push(r);
-  }
-  return (l) =>
-    citees.has(l.id) ||
-    anciennes.some(
-      (r) =>
-        r.action === actionRestaurationDe(l) &&
-        r.settingKey === l.settingKey &&
-        r.createdAt > l.createdAt,
-    );
-}
-
 const actionRestaurationDe = (l: LigneJournal): string =>
   l.action === ACTION_OVERRIDE ? ACTION_RESTAURATION_OVERRIDE : ACTION_RESTAURATION;
 
 /**
+ * Plus récent d'abord. À date égale, l'id départage : l'ordre est seulement STABLE, l'ordre réel des
+ * deux écritures n'est pas connu.
+ */
+const recentDAbord = (a: LigneJournal, b: LigneJournal): number =>
+  b.createdAt.getTime() - a.createdAt.getTime() || b.id.localeCompare(a.id);
+
+/** `restauration` peut-elle avoir défait `l` ? Même clé, postérieure. */
+const peutDefaire = (restauration: LigneJournal, l: LigneJournal): boolean =>
+  restauration.action === actionRestaurationDe(l) &&
+  restauration.settingKey === l.settingKey &&
+  restauration.createdAt > l.createdAt;
+
+/**
+ * Sauvegardes déjà défaites. Une restauration cite l'id de sa sauvegarde. Une restauration ANCIENNE
+ * (sans id) est reconnue par ses valeurs (`oldValue` = valeurs écrites, `newValue` = valeurs
+ * remises) et ne défait qu'UNE sauvegarde, la plus récente qui précède. Si aucune ne correspond, les
+ * sauvegardes antérieures de la clé sont `douteuse` : on ne sait pas si elles sont défaites.
+ */
+async function dejaRestaurees(
+  depot: Depot,
+  sauvegardes: readonly LigneJournal[],
+): Promise<{
+  restauree: (l: LigneJournal) => boolean;
+  douteuse: (l: LigneJournal) => boolean;
+}> {
+  const restaurations = await depot.lignes([ACTION_RESTAURATION, ACTION_RESTAURATION_OVERRIDE]);
+  const defaites = new Set<string>();
+  const anciennes: LigneJournal[] = [];
+  for (const r of restaurations) {
+    if (r.description?.startsWith(PREFIXE_SAUVEGARDE))
+      defaites.add(r.description.slice(PREFIXE_SAUVEGARDE.length));
+    else anciennes.push(r);
+  }
+  const candidates = [...sauvegardes].sort(recentDAbord);
+  const inexpliquees: LigneJournal[] = [];
+  for (const r of anciennes.sort((a, b) => recentDAbord(b, a))) {
+    const l = candidates.find(
+      (c) =>
+        !defaites.has(c.id) &&
+        peutDefaire(r, c) &&
+        memeValeur(c.newValue, r.oldValue) &&
+        memeValeur(
+          champsARestaurer((c.oldValue ?? {}) as Champs, (c.newValue ?? {}) as Champs),
+          r.newValue,
+        ),
+    );
+    if (l) defaites.add(l.id);
+    else inexpliquees.push(r);
+  }
+  const restauree = (l: LigneJournal) => defaites.has(l.id);
+  return {
+    restauree,
+    douteuse: (l) => !restauree(l) && inexpliquees.some((r) => peutDefaire(r, l)),
+  };
+}
+
+/** Pourquoi `--restore-dernier` refuse une clé, d'après sa sauvegarde la plus récente. */
+function motifDeRefus(recente: LigneJournal, defaite: boolean): string {
+  if (!recente.description?.startsWith("plan-sha="))
+    return "la sauvegarde la plus récente n'a pas de PLAN_SHA (écrite par l'ancien code, seul --restore la défait)";
+  if (defaite)
+    return "la sauvegarde la plus récente, déjà défaite, vient d'un autre passage (on n'enchaîne pas deux retours sur un même contenu, seul --restore remet le reste)";
+  return "la sauvegarde la plus récente n'est pas du passage demandé";
+}
+
+/**
  * Sauvegardes d'UN passage, clé par clé : la suite ininterrompue des plus récentes qui portent son
- * PLAN_SHA. Une clé dont la plus récente vient d'ailleurs est refusée (`refusees`). Les sauvegardes
- * sans PLAN_SHA ne sont jamais retenues.
+ * PLAN_SHA. Une clé dont la plus récente vient d'ailleurs est refusée (`refusees`, sa sauvegarde la
+ * plus récente). Les sauvegardes sans PLAN_SHA ne sont jamais retenues.
  */
 function sauvegardesDuPassage(
   lignes: readonly LigneJournal[],
   planSha: string,
-): { retenues: LigneJournal[]; refusees: string[]; presentes: boolean } {
+): { retenues: LigneJournal[]; refusees: LigneJournal[]; presentes: boolean } {
   const note = notePassage(planSha);
   const parCle = new Map<string, LigneJournal[]>();
-  for (const l of [...lignes].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())) {
+  for (const l of [...lignes].sort(recentDAbord)) {
     const cle = l.settingKey ?? "";
     parCle.set(cle, [...(parCle.get(cle) ?? []), l]);
   }
   const retenues: LigneJournal[] = [];
-  const refusees: string[] = [];
-  for (const [cle, historique] of parCle) {
+  const refusees: LigneJournal[] = [];
+  for (const historique of parCle.values()) {
     const fin = historique.findIndex((l) => l.description !== note);
-    if (fin === 0) refusees.push(cle);
+    if (fin === 0) refusees.push(historique[0]!);
     else retenues.push(...historique.slice(0, fin < 0 ? historique.length : fin));
   }
   return { retenues, refusees, presentes: lignes.some((l) => l.description === note) };
@@ -210,11 +259,21 @@ export async function restaurer(
   depot: Depot,
   only: Set<string> | null,
   urlsDe: (table: Table, ligne: Champs) => Promise<string[]>,
-  /** Articles dont la traduction française est dans `only` : leurs étiquettes se restaurent aussi. */
-  articlesParTraductionFr: ReadonlySet<string> = new Set(),
+  /**
+   * Articles dont la traduction française est dans `only` : leurs étiquettes se restaurent aussi.
+   * En `Map` article → id de traduction, cet id ne passe pas pour « sans sauvegarde ».
+   */
+  articlesParTraductionFr: ReadonlySet<string> | ReadonlyMap<string, string> = new Set<string>(),
   /** `--restore-dernier` : PLAN_SHA du seul passage à défaire ; `null` = tous les passages. */
   passage: string | null = null,
-): Promise<{ restaures: number; divergences: string[]; urls: string[]; lignes: string[] }> {
+): Promise<{
+  restaures: number;
+  divergences: string[];
+  urls: string[];
+  lignes: string[];
+  /** Doute, ou clé refusée par `--restore-dernier` : le script sort en erreur. */
+  refus: boolean;
+}> {
   /** La clé est-elle visée par `only` (par son id, ou par la traduction française de l'article) ? */
   const visee = (cle: string): boolean => {
     const [table, id] = cle.split(":") as [Table, string];
@@ -226,19 +285,30 @@ export async function restaurer(
     .sort(
       (a, b) =>
         Number(b.action === ACTION_OVERRIDE) - Number(a.action === ACTION_OVERRIDE) ||
-        b.createdAt.getTime() - a.createdAt.getTime(),
+        recentDAbord(a, b),
     );
   const choix = passage === null ? null : sauvegardesDuPassage(lignes, passage);
   if (choix && !choix.presentes)
     throw new Error(
       `Aucune sauvegarde du passage ${passage} pour les contenus de --only : rien n'a été écrit.`,
     );
-  const estRestauree = await dejaRestaurees(depot);
+  const etat = await dejaRestaurees(depot, lignes);
   let restaures = 0;
+  let douteux = false;
   const divergences: string[] = (choix?.refusees ?? []).map(
-    (cle) =>
-      `${cle} : la sauvegarde la plus récente n'est pas du passage demandé, rien n'est écrit`,
+    (l) => `${l.settingKey} : ${motifDeRefus(l, etat.restauree(l))}, rien n'est écrit`,
   );
+  if (choix && only) {
+    const sauvegardes = new Set<string>();
+    for (const l of lignes) {
+      const [table, id] = (l.settingKey ?? "").split(":") as [Table, string];
+      sauvegardes.add(id);
+      if (table === "article" && "get" in articlesParTraductionFr)
+        sauvegardes.add(articlesParTraductionFr.get(id) ?? id);
+    }
+    for (const id of [...only].filter((x) => !sauvegardes.has(x)).sort())
+      divergences.push(`${id} : aucune sauvegarde pour cet id de --only`);
+  }
   const urls: string[] = [];
   const restaurees: string[] = [];
   for (const l of choix?.retenues ?? lignes) {
@@ -246,7 +316,14 @@ export async function restaurer(
     const parTraduction = !!only && !only.has(id);
     const avant = (l.oldValue ?? {}) as Champs;
     const apres = (l.newValue ?? {}) as Champs;
-    if (estRestauree(l)) continue;
+    if (etat.restauree(l)) continue;
+    if (etat.douteuse(l)) {
+      douteux = true;
+      divergences.push(
+        `${l.settingKey} : une restauration ancienne du journal ne correspond à aucune sauvegarde, impossible de savoir si celle-ci (${Object.keys(apres).join(", ")}) est défaite : rien n'est écrit pour elle, à vérifier à la main`,
+      );
+      continue;
+    }
     // Retenu par la traduction : seules les étiquettes, jamais les textes de l'article.
     if (parTraduction && !Object.keys(apres).every(estChampLien)) {
       if (Object.keys(apres).some(estChampLien))
@@ -283,5 +360,11 @@ export async function restaurer(
       urls.push(...(await urlsDe(table, courant)));
     });
   }
-  return { restaures, divergences, urls: [...new Set(urls)].sort(), lignes: restaurees };
+  return {
+    restaures,
+    divergences,
+    urls: [...new Set(urls)].sort(),
+    lignes: restaurees,
+    refus: douteux || (passage !== null && divergences.length > 0),
+  };
 }
