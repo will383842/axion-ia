@@ -54,8 +54,8 @@ artificielle » et le téléchargement restent.
 - **Fichiers** (téléchargement, carte de partage, dépôt, conversion) : créateur, crédit et source
   (`photoshop:Source`, la fiche). Ces fichiers sont dans les exclus du manifeste XMP.
 - **Hors liste** : les visuels de `/illustrations/…`, même ressemblants, ne sont pas concernés.
-- Les textes généraux (« CC BY 4.0, hors logos et images réservées ») et les mentions légales ne
-  nomment pas encore cette exception.
+- Les mentions légales nomment cette exception ; l'introduction et la FAQ de la galerie
+  (« CC BY, hors logos et images réservées ») pas encore.
 
 Corriger les fichiers de `public/images` (essai à blanc par défaut, aucun pixel changé) :
 

@@ -40,6 +40,7 @@ import { MAX_TOKENS_EXPANSION_CLAUDE, maxTokensChemin } from "../providers/blog-
 import { retrieve as kbRetrieve } from "../kb-client";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
+import { guidesH1V1Allume, traiterH1DuModele } from "../shared/guides-h1-v1";
 import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
@@ -419,7 +420,10 @@ ${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, s
       ...decrireDefautsTitres(parsed, { motCle: input.primaryKeyword }),
     ];
 
-    parsed.bodyHtml = sanitizeContentGenHtml(parsed.bodyHtml);
+    const brut = parsed.bodyHtml;
+    parsed.bodyHtml = sanitizeContentGenHtml(
+      guidesH1V1Allume() ? traiterH1DuModele(brut, [parsed.title]) : brut,
+    );
     // Round 4 — section Sources d'autorité déterministe (citations garanties).
     parsed.bodyHtml = appendSourcesSection(parsed.bodyHtml, externalLinksCtx.links);
     const bodyText = parsed.bodyHtml

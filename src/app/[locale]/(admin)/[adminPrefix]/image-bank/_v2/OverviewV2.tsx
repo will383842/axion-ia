@@ -105,11 +105,7 @@ export function OverviewV2({
                   href={`${base}/library/${img.id}`}
                   className="admin-card admin-card-inline"
                 >
-                  <AdminImageThumb
-                    src={img.thumbSrc}
-                    lqip={img.lqipDataUri}
-                    alt={tr?.title ?? img.slug}
-                  />
+                  <AdminImageThumb src={img.thumbSrc} alt={tr?.title ?? img.slug} />
                   <p className="admin-meta-strong">{tr?.title ?? img.slug}</p>
                   <p className="admin-meta-small">
                     {libelleModule(img.module)} · score {img.seoScore ?? "?"}
@@ -135,11 +131,7 @@ export function OverviewV2({
                   href={`${base}/library/${img.id}`}
                   className="admin-card admin-card-inline"
                 >
-                  <AdminImageThumb
-                    src={img.thumbSrc}
-                    lqip={img.lqipDataUri}
-                    alt={tr?.title ?? img.slug}
-                  />
+                  <AdminImageThumb src={img.thumbSrc} alt={tr?.title ?? img.slug} />
                   <p className="admin-meta-strong">{tr?.title ?? img.slug}</p>
                   <p className="admin-meta-small">
                     {img.embedCount} intégrations · {img.downloadCount} téléchargements

@@ -14,9 +14,10 @@
  *      Q13 Manon est le seul gate humain, le reste avance sans demande)
  *   3. Step 2 : Per-section LLM calls séquentiels — chaque section génère
  *      son texte (~250-450 mots) à partir du brief + contexte KB partagé
- *   4. Assembly : concatène body avec marqueurs `## Étape N : Title`
- *      (compatibles avec `parseStepsFromBody` du loader /fr/guides/[slug]
- *      Batch 3.A — déclenche JSON-LD HowTo automatiquement)
+ *   4. Assembly : un `<h2 id="etape-N">Étape N : Title</h2>` par section. Cette
+ *      forme HTML n'est PAS reconnue par `parseStepsFromBody` du loader
+ *      /fr/guides/[slug] : aucun JSON-LD HowTo n'en découle. Avec
+ *      `CONTENU_GUIDES_H1_V1=true`, chaque `<h2>` porte aussi un marqueur d'étape.
  *   5. Quality checks identiques (doctrine + readability + SEO + intent)
  *   6. Coûts cumulés step 1 + N×step 2 (typically 8-12 LLM calls = 8-12×
  *      coût d'un blog standard)
@@ -50,6 +51,7 @@ import {
 import { computeSeoScore } from "../quality/seo-score";
 import { checkDoctrine } from "../quality/doctrine-check";
 import { sanitizeContentGenHtmlSansH1 } from "../shared/html-sanitizer";
+import { guidesH1V1Allume, MARQUEUR_ETAPE_GUIDE } from "../shared/guides-h1-v1";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeLlmInput, escapeSlugInput } from "../shared/prompt-input-escape";
 import { regleTitreActuel } from "./consigne-passe";
@@ -400,12 +402,13 @@ ${consigneContenuUtile("section")}`;
     }
 
     // ─── Assembly ────────────────────────────────────────────────────────
-    // Marqueurs `## Étape N : Title` reconnus par parseStepsFromBody du loader
-    // /fr/guides/[slug] (Batch 3.A) → déclenche JSON-LD HowTo automatique.
+    // Un <h2> « Étape N : Title » par section. parseStepsFromBody ne reconnaît pas cette forme HTML ;
+    // le marqueur (interrupteur allumé) désigne les étapes sans changer l'affichage.
+    const marqueur = guidesH1V1Allume() ? ` ${MARQUEUR_ETAPE_GUIDE}` : "";
     const assembledBody = sections
       .map((s, idx) => {
         const html = sectionBodies[idx] ?? PLACEHOLDER_SECTION_HTML;
-        return `<h2 id="etape-${s.position}">Étape ${s.position} : ${s.title}</h2>\n${html}`;
+        return `<h2 id="etape-${s.position}"${marqueur}>Étape ${s.position} : ${s.title}</h2>\n${html}`;
       })
       .join("\n\n");
 
