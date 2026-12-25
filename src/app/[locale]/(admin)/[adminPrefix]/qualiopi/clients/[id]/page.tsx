@@ -87,7 +87,7 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
-import { env } from "@/env";
+import { emailManuelAllume } from "@/lib/email-manuel/interrupteur";
 import { BoutonEnvoyerEmail } from "@/components/admin/email-manuel/BoutonEnvoyerEmail";
 import { HistoriqueEmailsManuels } from "@/components/admin/email-manuel/HistoriqueEmailsManuels";
 import { envoiAllume } from "@/server/qualiopi/formateurs-independants/interrupteurs-envoi";
@@ -672,7 +672,7 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
           <>
             {/* Parcours E1 : le composeur n'est chargé qu'au clic (`next/dynamic`). Bouton caché tant que
                 l'interrupteur est éteint ou que le rôle n'a pas l'acte. */}
-            {env.EMAIL_MANUEL_ACTIF === "true" && peutEngager(acces.role, "ecrire_email_manuel") ? (
+            {emailManuelAllume() && peutEngager(acces.role, "ecrire_email_manuel") ? (
               <BoutonEnvoyerEmail clientId={client.id} />
             ) : null}
             {/* Le wizard pré-sélectionne le client (?clientId=) : le parcours

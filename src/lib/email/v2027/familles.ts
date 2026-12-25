@@ -39,6 +39,7 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "reclamation-reponse": "transactionnel",
   "quote-request-received": "transactionnel",
   "submission-reply": "transactionnel",
+  "email-manuel": "transactionnel",
   "ressources-magic-link": "transactionnel",
   "garde-client-temoin": "transactionnel",
   "garde-client-message": "transactionnel",

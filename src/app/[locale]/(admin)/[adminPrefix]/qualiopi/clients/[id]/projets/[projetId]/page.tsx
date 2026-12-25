@@ -51,7 +51,7 @@ import { lireMessageDeRetour } from "@/features/dossier-client/message-de-retour
 import { toParisLocalInput } from "@/lib/calendar-grid";
 import { formatDateFrShort } from "@/lib/format-date-fr";
 import { DocumentsDuProjet } from "@/components/admin/dossier-client/DocumentsDuProjet";
-import { env } from "@/env";
+import { emailManuelAllume } from "@/lib/email-manuel/interrupteur";
 import { peutEngager } from "@/server/auth/habilitations";
 import { BoutonEnvoyerEmail } from "@/components/admin/email-manuel/BoutonEnvoyerEmail";
 
@@ -158,7 +158,7 @@ export default async function ProjetPage({ params, searchParams }: PageProps) {
         actions={
           <>
             {/* Parcours E1 : composeur chargé au clic seulement ; l'e-mail est rattaché à ce projet. */}
-            {env.EMAIL_MANUEL_ACTIF === "true" && peutEngager(acces.role, "ecrire_email_manuel") ? (
+            {emailManuelAllume() && peutEngager(acces.role, "ecrire_email_manuel") ? (
               <BoutonEnvoyerEmail clientId={id} projetId={projet.id} />
             ) : null}
             <AdminButton href={`${ficheHref}/preparer?projet=${projet.id}`}>
