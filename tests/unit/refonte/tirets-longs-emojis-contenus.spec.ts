@@ -1,6 +1,6 @@
 /**
  * Charte Axion-IA.com : ni tiret long ni émoji dans les textes visibles.
- * Contenus exportés des pages stack-ia, observatoire, presse et carrières, lus chaîne par chaîne.
+ * Contenus exportés des pages stack-ia, observatoire, transparence, presse et carrières, lus chaîne par chaîne.
  */
 import { describe, expect, it } from "vitest";
 
@@ -9,6 +9,9 @@ import * as observatoire from "@/app/[locale]/observatoire-ia/_v2027/contenu-202
 import * as presse from "@/app/[locale]/presse/_v2027/contenu-2027";
 import * as stackIa from "@/app/[locale]/stack-ia/_v2027/contenu-2027";
 import { EMPLOYER_BRAND } from "@/content/careers/employer-brand";
+import { STUDY_ATTRIBUTION } from "@/content/observatoire/study";
+import { STACK_CATEGORIES, STACK_FAQS, STACK_TOOLS } from "@/content/stack-ia";
+import { textesPagesIa } from "@/content/visio-annonce-textes";
 
 /** Tiret long ou émoji (« © », « ® » et « ™ » sont des signes de texte, pas des émojis). */
 const INTERDIT = /—|(?![©®™])\p{Extended_Pictographic}|\p{Regional_Indicator}|\uFE0F/u;
@@ -34,7 +37,14 @@ function chaines(valeur: unknown, ignorees: readonly string[], chemin = ""): [st
 describe("ni tiret long ni émoji dans les contenus 2027", () => {
   it.each([
     ["stack-ia", { ...stackIa }],
-    ["observatoire", { ...observatoire }],
+    // Version française seule : la version anglaise n'est pas servie (301 vers le français).
+    [
+      "stack-ia, catalogue",
+      [...STACK_CATEGORIES, ...STACK_TOOLS, ...STACK_FAQS].map((element) => element.fr),
+    ],
+    ["observatoire", { ...observatoire, STUDY_ATTRIBUTION }],
+    ["transparence, avant l'annonce visio", textesPagesIa("fr", false)],
+    ["transparence, après l'annonce visio", textesPagesIa("fr", true)],
     ["presse", { ...presse }],
     ["carrières", { ...carrieres }],
     ["marque employeur", EMPLOYER_BRAND],

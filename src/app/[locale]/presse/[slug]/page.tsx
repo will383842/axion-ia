@@ -308,7 +308,7 @@ export default async function PressReleaseDetailPage({ params }: Props) {
           {isThin ? (
             <>
               <span aria-hidden="true">·</span>
-              <span className="italic">{isFr ? "Brève — non indexée" : "Brief — not indexed"}</span>
+              <span className="italic">{isFr ? "Brève, non indexée" : "Brief — not indexed"}</span>
             </>
           ) : null}
         </Container>
@@ -346,7 +346,7 @@ export default async function PressReleaseDetailPage({ params }: Props) {
               <div className="flex flex-col items-center gap-4 p-10 text-center">
                 <p className="text-fg-soft text-base leading-relaxed">
                   {isFr
-                    ? "Votre navigateur ne peut pas afficher le communiqué ici — ouvrez-le ou téléchargez-le ci-dessous."
+                    ? "Votre navigateur ne peut pas afficher le communiqué ici : ouvrez-le ou téléchargez-le ci-dessous."
                     : "Your browser can’t display the release inline — open or download it below."}
                 </p>
               </div>
@@ -390,15 +390,15 @@ export default async function PressReleaseDetailPage({ params }: Props) {
           labels={{
             primaryCta: isFr ? "Voir la banque d'images" : "View the image bank",
             licenseNote: isFr
-              ? "Licence CC BY 4.0, hors logos et images réservées. Les images faites par IA n'annoncent aucune licence. Mention recommandée : « © Axion-IA.com — axion-ia.com »."
-              : "CC BY 4.0 license, excluding logos and reserved-rights images. AI-made images carry no announced license. Recommended credit: « © Axion-IA.com — axion-ia.com ».",
+              ? "Licence CC BY 4.0, hors logos et images réservées. Les images faites par IA n'annoncent aucune licence. Mention recommandée : « © Axion-IA.com, axion-ia.com »."
+              : "CC BY 4.0 license, excluding logos and reserved-rights images. AI-made images carry no announced license. Recommended credit: « © Axion-IA.com, axion-ia.com ».",
             categories: [
               {
                 id: "ia-operationnelle",
                 iconKind: "image",
                 title: isFr ? "IA opérationnelle B2B" : "Operational B2B AI",
                 description: isFr
-                  ? "Visuels métier — workflows, audits, séances de travail."
+                  ? "Visuels métier : workflows, audits, séances de travail."
                   : "Business visuals — workflows, audits, working sessions.",
               },
               {
