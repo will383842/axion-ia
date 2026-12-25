@@ -23,4 +23,16 @@ describe("console, banque d'images : les vignettes montrent l'image entière", (
     );
     expect(composant).not.toContain("backgroundImage");
   });
+
+  it("pose un damier neutre derrière l'image : un logo blanc comme un logo foncé se voit", () => {
+    const bloc = regle(".admin-image-thumb img");
+    expect(bloc).toContain("repeating-conic-gradient(");
+    expect(bloc).toContain("var(--color-admin-border-strong)");
+    expect(bloc).toContain("var(--color-admin-fg-disabled)");
+  });
+
+  it("réserve la place de l'image avant son arrivée (aucun décalage)", () => {
+    expect(regle(".admin-image-thumb")).toContain("aspect-ratio: 4 / 3;");
+    expect(regle(".admin-image-thumb img")).toContain("position: absolute;");
+  });
 });
