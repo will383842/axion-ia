@@ -187,6 +187,9 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   messageLibre: "Bonjour, voici le message d'exemple utilisé pour l'aperçu de ce gabarit.",
   messagePersonnalise: "Bonjour, voici le message d'exemple utilisé pour l'aperçu de ce gabarit.",
   modalite: "Audit IA",
+  // L5d : sans « cas » connu, les e-mails de changement de session refusent de se rendre.
+  cas: "modification",
+  changements: ["dates"],
   moment: "j1",
   montantDu: "1 450,00 €",
   montantLabel: "1 450,00 €",

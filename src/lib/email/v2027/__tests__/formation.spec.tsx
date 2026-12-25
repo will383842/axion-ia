@@ -51,8 +51,8 @@ describe("formation : l'interrupteur reste éteint", () => {
 });
 
 describe("formation : chaque message rendu en 2027", () => {
-  it("la famille compte ses 17 noms", () => {
-    expect(NOMS.length).toBe(17);
+  it("la famille compte ses 19 noms", () => {
+    expect(NOMS.length).toBe(19);
     for (const n of AVEC_BLOC) expect(NOMS, n).toContain(n);
   });
 
