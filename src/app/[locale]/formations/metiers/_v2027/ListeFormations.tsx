@@ -179,6 +179,9 @@ export function ListeFormations2027({
             <Link className="fm-nuit-ecrire" href="/fr/formations" prefetch={false}>
               Voir toutes les formations
             </Link>
+            <Link className="fm-nuit-ecrire" href="/fr/journee-ia" prefetch={false}>
+              Voir la Journée IA
+            </Link>
           </div>
         </div>
         <picture>

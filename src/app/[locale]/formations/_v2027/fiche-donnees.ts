@@ -9,7 +9,15 @@ import {
   getFormationMateriel,
 } from "@/content/formations/catalog-v2-facts";
 import { EFFECTIF_MAX, EFFECTIF_MIN } from "@/content/formations/effectif";
-import { GENERALES, METIERS, SECTEURS, SEMINAIRE_SLUG, SURCOUCHE_FICHES } from "./contenu-2027";
+import {
+  EN_BREF_FICHES,
+  EN_BREF_FORMAT,
+  GENERALES,
+  METIERS,
+  SECTEURS,
+  SEMINAIRE_SLUG,
+  SURCOUCHE_FICHES,
+} from "./contenu-2027";
 
 /** Retire « (4 heures) », « — 4h », « , 1 jour » et « demi-journée » d'un titre ou d'une phrase. */
 export function sansDuree(texte: string): string {
@@ -200,13 +208,12 @@ export function preparerFiche(slug: string): FicheDonnees | null {
     accent && h1Texte.endsWith(accent)
       ? { avant: h1Texte.slice(0, -accent.length), accent }
       : { avant: h1Texte };
-  const accrocheSure = phraseOk(f.accrocheFr) ? f.accrocheFr : null;
   const effectifPlage = f.seminaire
     ? getFormationEffectif(f)
     : `${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes`;
   const enBref =
     sur.enBref ??
-    `Axion-IA.com forme vos équipes à l’IA sur leurs propres dossiers, de ${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes, sur site partout en France ou à distance${accrocheSure ? ` : ${accrocheSure.replace(/[.\s]+$/, "")}` : ""}. Sur devis.`;
+    `${EN_BREF_FICHES[f.slugFr] ?? "Axion-IA.com forme vos équipes à l’IA sur leurs propres dossiers."} ${EN_BREF_FORMAT}`;
   const metaTitreBrut = sur.metaTitre ?? sansDuree(f.metaTitleFr);
   const metaTitre = /Axion-IA\.com\s*$/.test(metaTitreBrut)
     ? metaTitreBrut
