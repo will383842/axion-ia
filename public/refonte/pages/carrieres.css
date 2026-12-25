@@ -4,20 +4,6 @@
  * globals.css. Les cartes d'offre et les vignettes de métier (`car-carte`, `car-vig`) servent aussi à la fiche d'une
  * offre, qui charge cette feuille. Texte courant ≥ 16 px ; cibles tactiles ≥ 44 px ; dimensions réservées (CLS 0).
  */
-.p27 .car-m {
-  display: inline;
-}
-.p27 .car-d {
-  display: none;
-}
-@media (min-width: 768px) {
-  .p27 .car-m {
-    display: none;
-  }
-  .p27 .car-d {
-    display: inline;
-  }
-}
 .p27 .car-nw {
   white-space: nowrap;
 }

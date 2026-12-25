@@ -32,6 +32,31 @@ describe("onglet Moteurs IA", () => {
     expect(html).toContain("Prix ou délai différent");
   });
 
+  it("formulation interdite : la règle touchée est nommée, jamais par son code interne", () => {
+    const html = renderToStaticMarkup(
+      <TableauCitabilite
+        notes={{
+          semaine: "2026-12-28",
+          calculeLe: "2026-12-28T10:00:00Z",
+          moyenne: 40,
+          pages: [
+            {
+              chemin: "/fr/a",
+              score: 40,
+              penalites: ["interdit"],
+              interdits: ["frais-deplacement", "toString"],
+            },
+            { chemin: "/fr/ancienne", score: 41, penalites: ["interdit"] },
+          ],
+        }}
+      />,
+    );
+    expect(html).toContain("Formulation interdite (frais de déplacement, règle sans libellé)");
+    expect(html).not.toContain("frais-deplacement");
+    // Note enregistrée avant ce champ : comme avant.
+    expect(html).toContain(">Formulation interdite<");
+  });
+
   it("étalonnage : « pas assez de données » sous le seuil, critère sans effet signalé sinon", () => {
     const rendre = (etalonnage: Etalonnage) =>
       renderToStaticMarkup(

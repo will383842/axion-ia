@@ -20,6 +20,7 @@ Périmètre : accueil, Journée IA, audit, formations, mise en place, coaching, 
 - **`speakable` (7 pages)** : listes par métier et par secteur, quatre pages de coaching, demande d'intervention. Les sélecteurs par défaut ne visaient pas « En bref » ; ils visent le titre et « En bref ».
 - **Liens** : 8 fonctions (Journée IA, audit, formations), 9 briques (Journée IA, formations ; l'audit y était déjà), 2 listes de formations (Journée IA), 5 pages « pour » (formations, mise en place).
 - **Date de mise à jour** portée au 25/12/2026 seulement là où « En bref » a été réécrit (hub et fiches de formation, sites web). RH et séminaire partagent cette date commune sans avoir changé.
+- **Précision ajoutée après relecture** : `dateModified` n'a pas été avancée sur les pages où seul `speakable` a changé. Les champs « Toutes tailles » de la mise en place, que cet audit n'avait pas relevés, sont corrigés par la PR « public TPE et PME, bouton mobile des apporteurs, restes de relecture ».
 
 ## Non corrigé, et pourquoi
 

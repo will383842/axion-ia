@@ -17,7 +17,12 @@ import type {
   VueInventaire,
 } from "@/server/seo-pilotage/lecture-unique/inventaire";
 
-const FAMILLES: Readonly<Record<string, string>> = {
+/** Libellé de chaque famille de `inventaire/familles.ts` (un essai refuse une famille sans libellé). */
+export const FAMILLES: Readonly<Record<string, string>> = {
+  au_plan: "Pages du plan du site, à indexer",
+  fichier_technique: "Fichiers techniques (images, scripts, icônes…)",
+  api: "Adresses de service (api), fermées aux robots",
+  departement_sans_contenu: "Départements sans collaborateur ni contenu",
   en: "Pages en anglais (redirigées)",
   http_www: "Anciennes adresses http:// et www.",
   sans_fr: "Adresses sans /fr/ (redirigées)",
@@ -34,7 +39,7 @@ const FAMILLES: Readonly<Record<string, string>> = {
   mal_codee: "Adresses mal codées",
   a_classer: "À classer",
 };
-const nom = (famille: string): string => FAMILLES[famille] ?? famille;
+const nom = (famille: string): string => FAMILLES[famille] ?? `Famille sans libellé (${famille})`;
 const nombre = (n: number | null): string =>
   n === null ? "indisponible" : new Intl.NumberFormat("fr-FR").format(n);
 
