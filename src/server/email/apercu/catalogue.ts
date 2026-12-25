@@ -1371,11 +1371,22 @@ export const NOMS_GABARITS: readonly EmailJobName[] = (
 export type EtatGabarit = "actif" | "en-sommeil" | "en-attente-de-validation";
 
 /**
+ * E-mails écrits à la main : rien ne part tant que `EMAIL_MANUEL_ACTIF` est éteint. Le gabarit a
+ * bien un appelant ; seul l'affichage le dit en sommeil (le worker ne lit pas cet état).
+ */
+export function gabaritEteintParInterrupteur(nom: string): boolean {
+  return nom === "email-manuel" && process.env["EMAIL_MANUEL_ACTIF"] !== "true";
+}
+
+/**
  * Ce gabarit part-il ? `texteValide` vaut `null` quand le gabarit n'a pas de texte à valider.
  * « En sommeil » l'emporte : un gabarit que rien n'émet ne part pas, validé ou non.
  */
 export function etatGabarit(nom: EmailJobName, texteValide: boolean | null): EtatGabarit {
-  const dormant = CATALOGUE[nom].source === null || NOMS_GABARITS_DORMANTS.includes(nom);
+  const dormant =
+    CATALOGUE[nom].source === null ||
+    NOMS_GABARITS_DORMANTS.includes(nom) ||
+    gabaritEteintParInterrupteur(nom);
   if (dormant || gabaritEnSommeil(nom)) return "en-sommeil";
   return texteValide === false ? "en-attente-de-validation" : "actif";
 }

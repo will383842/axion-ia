@@ -8,6 +8,7 @@ const d = vi.hoisted(() => ({
   appels: [] as Record<string, unknown>[],
   session: null as null | { user: Record<string, unknown> },
   reussite: false,
+  pieces: [] as { nom: string }[],
 }));
 const noter = vi.hoisted(() => async (e: Record<string, unknown>) => {
   d.appels.push(e);
@@ -27,7 +28,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("@/server/email-manuel/brouillon", () => ({
-  ouvrirBrouillon: noter,
+  ouvrirBrouillon: vi.fn(noter),
   modifierBrouillon: noter,
 }));
 vi.mock("@/server/email-manuel/commun", () => ({ journaliserGeste: vi.fn() }));
@@ -36,7 +37,7 @@ vi.mock("@/server/email-manuel/envoyer", () => ({
   rejouerEmailManuel: noter,
 }));
 vi.mock("@/server/email-manuel/geler", () => ({ gelerBrouillon: noter }));
-vi.mock("@/server/email-manuel/pieces-envoi", () => ({ piecesJoignables: async () => [] }));
+vi.mock("@/server/email-manuel/pieces-envoi", () => ({ piecesJoignables: async () => d.pieces }));
 vi.mock("@/server/email-manuel/pieces-jointes", () => ({
   ouvrirEnvoisPiecesJointesEmail: noter,
   finaliserPiecesJointesEmail: noter,
@@ -110,5 +111,26 @@ describe("actions des e-mails écrits à la main", () => {
     d.reussite = true;
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await jouer(nom, e)).toEqual({ ok: true, dejaParti: false });
+  });
+});
+
+describe("ouvrir : pièces d'un brouillon masqué", () => {
+  it.each([
+    [true, []],
+    [false, [{ nom: "devis-camille.pdf" }]],
+  ])("masque=%s", async (masque, attendu) => {
+    const { ouvrirBrouillon } = await import("@/server/email-manuel/brouillon");
+    vi.mocked(ouvrirBrouillon).mockImplementationOnce(
+      async () => ({ ok: true, brouillon: { id: ID, masque }, destinataires: [] }) as never,
+    );
+    d.pieces = [{ nom: "devis-camille.pdf" }];
+    const r = await actions.ouvrirComposeurAction({
+      entiteType: "Client",
+      entiteId: ID,
+      cleIdempotence: ID,
+    });
+    d.pieces = [];
+    expect(r).toMatchObject({ ok: true });
+    expect((r as { pieces: unknown }).pieces).toEqual(attendu);
   });
 });

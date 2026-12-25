@@ -13,10 +13,11 @@
  * Correspondance des états : seul `en_file` vaut `pending` ; `envoye` vaut `sent` ; `echec` ne
  * vaut PAS `failed` (que le circuit accepte de renvoyer) : il ne repart que par un rejeu explicite.
  *
- * Imports : base, déchiffrement, verdict et pièces seulement (graphe sûr sous `tsx`, comme
- * `verdict-envoi`) ; jamais `suppression.ts` ni rien qui tire `next-auth`.
+ * Imports : base, déchiffrement, verdict, pièces, blocages apporteur et liste d'essai (graphe sûr
+ * sous `tsx`, comme `verdict-envoi`) ; jamais `suppression.ts` ni rien qui tire `next-auth`.
  */
 
+import { oppositionSansRetourActive } from "@/features/apporteurs-reseau/changement-email-blocages";
 import type { SendEmailParams } from "@/lib/email/client";
 import { FORMATS_PIECE_JOINTE } from "@/lib/contact/pieces-jointes";
 import {
@@ -35,6 +36,11 @@ import {
 import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { resoudrePiecesJointes } from "@/server/email/pieces-jointes";
 import { lireRebondDur, verdictAvantEnvoi } from "@/server/email/verdict-envoi";
+import {
+  CLE_ADRESSES_ESSAI,
+  adressesDepuisValeur,
+  destinatairesAutorises,
+} from "@/server/qualiopi/essai/liste-blanche";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STATUTS_AU_CIRCUIT: Readonly<Record<string, string>> = {
@@ -338,6 +344,32 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
           select: { opposeeLe: true },
         });
         if (reseau !== null) return retenir(ligne.id, "retenu au départ : oppose (réseau)");
+        for (const apporteurId of new Set(ids)) {
+          if (await oppositionSansRetourActive(apporteurId)) {
+            return retenir(ligne.id, "retenu au départ : oppose (sans retour)");
+          }
+        }
+      }
+      // Fiche d'essai : seule la liste blanche reçoit. Lue ici SANS repli (`lireAdressesDEssai`
+      // rend une liste vide sur une panne) : lecture impossible = le job réessaie.
+      const clientId = (choix.find((c) => c.contactId === ligne.contactId) ?? choix[0])?.clientId;
+      if (clientId) {
+        const essai = await prisma.clientTestInterne.findUnique({
+          where: { clientId },
+          select: { clientId: true },
+        });
+        if (essai !== null) {
+          const reglage = await prisma.setting.findUnique({
+            where: { key: CLE_ADRESSES_ESSAI },
+            select: { value: true },
+          });
+          if (!destinatairesAutorises([adresse], adressesDepuisValeur(reglage?.value))) {
+            return retenir(
+              ligne.id,
+              "retenu au départ : fiche d'essai, adresse hors liste d'essai",
+            );
+          }
+        }
       }
 
       return {

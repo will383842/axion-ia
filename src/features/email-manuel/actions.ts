@@ -96,7 +96,8 @@ export async function ouvrirComposeurAction(
     ok: true,
     brouillon: r.brouillon,
     destinataires: r.destinataires,
-    pieces: await piecesJoignables(r.brouillon.id),
+    // Brouillon masqué : un nom de fichier peut porter le nom de la personne.
+    pieces: r.brouillon.masque ? [] : await piecesJoignables(r.brouillon.id),
   };
 }
 

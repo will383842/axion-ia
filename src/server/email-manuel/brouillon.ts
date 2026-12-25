@@ -33,6 +33,7 @@ import {
   type ActeurBrouillon,
   type Echec,
 } from "./commun";
+import { elargirAuxContacts } from "./destinataires";
 import { BLOCAGES, blocageEnvoi } from "./eligibilite";
 import { choixDeLaFiche, type ChoixContact } from "./fiche";
 import { OPTIONS_TRANSACTION, brouillonNeutralise, lireEmailVerrouille } from "./verrou-email";
@@ -48,6 +49,8 @@ export interface VueBrouillon {
   readonly tutoiement: boolean;
   readonly premierContact: boolean;
   readonly apercuHtml: string | null;
+  /** Objet, texte, aperçu et noms des pièces ne doivent pas sortir (effacement, ou doute). */
+  readonly masque: boolean;
 }
 
 const SELECTION = {
@@ -86,14 +89,51 @@ const BLOCAGES_MASQUES: ReadonlySet<string> = new Set([
 const choixDeLaLigne = (l: Ligne, choix: ReadonlyArray<ChoixContact>) =>
   choix.find((c) => c.contactId === l.contactId && c.empreinte === l.destinataireHash);
 
-function vue(
+/**
+ * La personne de la LIGNE est-elle effacée, ou a-t-elle demandé l'effacement ? Lu sur l'empreinte
+ * de la ligne et sur son contact, même si l'adresse n'est plus proposée. Une adresse corrigée ou
+ * retirée ne masque pas. Contact introuvable, liste incomplète ou lecture impossible : masquer.
+ */
+async function personneEffacee(l: Ligne): Promise<boolean> {
+  try {
+    if (!l.contactId) return true;
+    const contact = await prisma.clientContact.findUnique({
+      where: { id: l.contactId },
+      select: { adresses: { select: { emailHash: true } } },
+    });
+    if (!contact) return true;
+    const elargies = await elargirAuxContacts([
+      [...new Set([l.destinataireHash, ...contact.adresses.map((a) => a.emailHash)])],
+    ]);
+    if (elargies === null) return true;
+    const [effacee, demande] = await Promise.all([
+      prisma.clientContactAdresse.findFirst({
+        where: { emailHash: l.destinataireHash, effaceLe: { not: null } },
+        select: { id: true },
+      }),
+      prisma.emailOpposition.findFirst({
+        where: { emailHash: { in: elargies[0]! }, effacementDemandeLe: { not: null } },
+        select: { id: true },
+      }),
+    ]);
+    return effacee !== null || demande !== null;
+  } catch (e) {
+    console.error(
+      "[email-manuel] vérification d'effacement impossible :",
+      e instanceof Error ? e.name : "erreur",
+    );
+    return true;
+  }
+}
+
+async function vue(
   l: Ligne,
   choix: ReadonlyArray<ChoixContact>,
   masques: ReadonlySet<string> = new Set(),
-): VueBrouillon {
+): Promise<VueBrouillon> {
   const adresseId = choixDeLaLigne(l, choix)?.adresseId ?? null;
   // Objet, texte (salutation) et aperçu (lien d'opposition) portent le nom ou l'adresse.
-  const masque = adresseId !== null && masques.has(adresseId);
+  const masque = (adresseId !== null && masques.has(adresseId)) || (await personneEffacee(l));
   return {
     id: l.id,
     entiteType: l.entiteType,
@@ -105,6 +145,7 @@ function vue(
     tutoiement: l.tutoiement,
     premierContact: l.premierContact,
     apercuHtml: masque ? null : l.corpsHtml,
+    masque,
   };
 }
 
@@ -176,9 +217,9 @@ export async function ouvrirBrouillon(
       blocage,
     };
   });
-  const reprise = (l: Ligne): ResultatOuvertureBrouillon =>
+  const reprise = async (l: Ligne): Promise<ResultatOuvertureBrouillon> =>
     l.ecritParId === acteur.id && l.entiteType === entiteType && l.entiteId === entiteId
-      ? { ok: true, brouillon: vue(l, fiche.choix, masques), destinataires }
+      ? { ok: true, brouillon: await vue(l, fiche.choix, masques), destinataires }
       : // Même clé, autre auteur ou autre fiche : on ne révèle rien.
         echec("inconnu");
 
@@ -193,7 +234,7 @@ export async function ouvrirBrouillon(
   // Repris seulement si sa personne est encore sur la fiche et qu'on peut lui écrire.
   const choixVierge = vierge ? choixDeLaLigne(vierge, fiche.choix) : undefined;
   if (vierge && choixVierge && blocages[fiche.choix.indexOf(choixVierge)] === null) {
-    return { ok: true, brouillon: vue(vierge, fiche.choix), destinataires };
+    return { ok: true, brouillon: await vue(vierge, fiche.choix), destinataires };
   }
 
   try {
@@ -218,7 +259,7 @@ export async function ouvrirBrouillon(
       select: SELECTION,
     });
     await journaliserGeste(prisma, "brouillon", acteur.id, cree.id);
-    return { ok: true, brouillon: vue(cree, fiche.choix), destinataires };
+    return { ok: true, brouillon: await vue(cree, fiche.choix), destinataires };
   } catch (e) {
     // Deux ouvertures simultanées : la seconde bute sur l'unicité de la clé ; on relit la gagnante.
     if ((e as { code?: unknown } | null)?.code === "P2002") {
@@ -297,5 +338,5 @@ export async function modifierBrouillon(entree: EntreeModification): Promise<Res
   if (resultat) return resultat;
   const maj = await lire({ id: ligne.id });
   if (!maj) return echec("inconnu");
-  return { ok: true, brouillon: vue(maj, fiche.choix) };
+  return { ok: true, brouillon: await vue(maj, fiche.choix) };
 }

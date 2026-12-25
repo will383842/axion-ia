@@ -158,13 +158,21 @@ async function mettreEnFile(ligne: Ligne, prise: Prise): Promise<ResultatEnvoi> 
   return echec("file");
 }
 
-/** La ligne est partie de ce brouillon : « déjà parti » demande, en file, que la tâche existe. */
+/**
+ * La ligne est partie de ce brouillon : « déjà parti » demande, en file, une tâche qui n'a pas
+ * échoué. Tâche en échec sur une ligne restée `en_file` (clôture du worker perdue) : « incertain ».
+ * Rien n'est écrit ni remis en file.
+ */
 async function dejaPris(id: string, statut: string, n: number): Promise<ResultatEnvoi> {
   if (statut === "envoye") return { ok: true, dejaParti: true };
   try {
     for (let essai = 0; essai < RELECTURES_TACHE; essai += 1) {
       if (essai > 0) await new Promise((r) => setTimeout(r, PAUSE_RELECTURE_MS));
-      if (await lireTache(idJobEmailManuel(id, n))) return { ok: true, dejaParti: true };
+      const tache = await lireTache(idJobEmailManuel(id, n));
+      if (!tache) continue;
+      const etat = await borne(tache.getState());
+      if (etat === "failed" || etat === "unknown") return echec("file_incertaine");
+      return { ok: true, dejaParti: true };
     }
   } catch {
     return echec("file_incertaine");

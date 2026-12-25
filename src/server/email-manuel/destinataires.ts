@@ -160,7 +160,7 @@ const CONTACTS_MAX = 200;
  * qui en partagent une, de proche en proche. `null` si la liste ne peut pas être dite complète
  * (trop de fiches ou de pas) : l'appelant refuse, il ne tronque jamais.
  */
-async function elargirAuxContacts(
+export async function elargirAuxContacts(
   personnes: ReadonlyArray<ReadonlyArray<string>>,
 ): Promise<string[][] | null> {
   let union = empreintes(...personnes.flat());
