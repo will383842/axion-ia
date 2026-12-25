@@ -22,12 +22,15 @@ function memoire(ligne: Champs) {
   const depot: Depot = {
     existe: async (action, cle) => journal.some((l) => l.action === action && l.settingKey === cle),
     lignes: async (actions) => journal.filter((l) => actions.includes(l.action)),
+    journalPresent: async (id) => journal.some((l) => l.id === id),
     transaction: (f) =>
       f({
         lire: async () => ({ ...ligne }),
         ecrire: async (_t, _id, champs) => void Object.assign(ligne, champs),
-        journaliser: async (e) =>
-          void journal.push({ ...e, id: `log-${++horloge}`, createdAt: new Date(horloge) }),
+        journaliser: async (e) => {
+          journal.push({ ...e, id: `log-${++horloge}`, createdAt: new Date(horloge) });
+          return `log-${horloge}`;
+        },
       }),
   };
   return depot;

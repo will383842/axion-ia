@@ -25,6 +25,7 @@ import {
   diagnosticDe,
   lireJson,
   lireJsonAvecUneCorrection,
+  type LectureJson,
   PlafondAtteintError,
   listeFermee,
   type AppelModele,
@@ -43,6 +44,7 @@ import {
 } from "./comparaison-souple";
 import { anneesCitees, nombresSansEquivalent, valeurDansExtrait } from "./nombres-equivalents";
 import { resumerCollecte, type EcartFait, type EtatRelance } from "./resume-collecte";
+import { consignesRelance } from "./relance-collecte";
 import { MARQUE_DESACCORD } from "../desaccord";
 
 export { DOMAINES_TEXTE_REFERENCE };
@@ -51,6 +53,8 @@ export { DOMAINES_TEXTE_REFERENCE };
 export const PLAFOND_RECHERCHES_COLLECTE = 8;
 export const MAX_LECTURES_COLLECTE = 10;
 export const SOURCES_DISTINCTES_MIN = 3;
+/** Pages d'hôtes différents que la consigne demande d'ouvrir : une de plus que le minimum exigé. */
+export const PAGES_A_OUVRIR_MIN = SOURCES_DISTINCTES_MIN + 1;
 export const AGE_MAX_SOURCE_MOIS = 36;
 export const AGE_MAX_SOURCE_SENSIBLE_MOIS = 18;
 const EXTRAIT_MIN_CARACTERES = 15;
@@ -146,8 +150,12 @@ export interface ResultatCollecte {
 export const SYSTEM_COLLECTEUR = [
   "Tu es le collecteur de faits d'une équipe éditoriale pour le décideur du public visé (TPE, PME, association, collectivité…, sans priorité).",
   "Tu réponds aux questions factuelles avec des sources PRIMAIRES : statistiques publiques, textes officiels, études, documentation d'éditeurs. Cherche avec web_search, lis avec web_fetch.",
+  "UNE ADRESSE N'EST RECEVABLE QUE SI web_fetch L'A OUVERTE AVEC SUCCÈS. Un résultat de web_search (titre, résumé, citation) n'est PAS une page lue : tout fait tiré d'une page que tu n'as pas ouverte est refusé.",
+  `Avant de répondre, ouvre avec web_fetch au moins ${PAGES_A_OUVRIR_MIN} pages d'hôtes différents, avec l'adresse copiée telle quelle depuis les résultats (jamais devinée ni raccourcie). Page inaccessible ? Ouvre une page d'un autre site à la place et ne cite pas celle qui a échoué.`,
+  "Tes seuls outils sont web_search et web_fetch. Termine toujours par l'objet JSON demandé.",
   "Pour chaque fait, donne : enonce (une phrase), valeur (le chiffre tel qu'écrit, sinon null), extrait (copie EXACTE, mot pour mot, d'une phrase de la page lue), url (la page lue), editeur, datePublication (AAAA-MM-JJ, date de la source), confiance (haute, moyenne ou basse), texteReference (true seulement pour un texte de loi ou une norme de référence).",
   `RÈGLES DE RECEVABILITÉ (le code refuse tout fait qui y déroge) : au moins ${SOURCES_DISTINCTES_MIN} sources d'hôtes (noms de domaine) DIFFÉRENTS dans l'ensemble des faits ; datePublication COMPLÈTE au format AAAA-MM-JJ (jamais l'année seule) ; source de moins de ${AGE_MAX_SOURCE_MOIS} mois (18 mois sur un sujet d'IA ou de réglementation), sauf texte de loi ou norme de référence ; l'année de publication doit figurer sur la page lue.`,
+  "Le chiffre de valeur et TOUS les chiffres de l'enonce doivent figurer dans l'extrait exact ; sinon, choisis la phrase de la page qui les porte ou retire le chiffre.",
   "Deux sources officielles se contredisent-elles sur un même point ? Garde les deux faits et mets dans contreditUrl l'URL de l'autre.",
   "Aucun fait sans extrait exact. En cas de doute, n'écris pas le fait. Jamais de résultat chiffré attribué à Axion-IA.com.",
   `Valeurs admises de confiance (copie-les exactement) : ${CONFIANCES_FAIT.join(", ")}.`,
@@ -219,31 +227,39 @@ export async function collecterFaits(
     schemaJson: schemaJsonDe(sortieSchema),
   });
 
-  const lu = await lireJsonAvecUneCorrection(
-    appel,
-    compteur,
-    "collecteur",
-    reponse,
-    sortieSchema,
-    MAX_TOKENS_COLLECTEUR,
-  );
-  if (!lu.ok) {
-    const resume = resumerCollecte({
-      retenus: 0,
-      ecartes: [],
-      reponses: [reponse],
-      // Un second appel a eu lieu : la correction du JSON a été payée et reste illisible.
-      relance: appelsFaits > 1 ? "illisible" : "sans_objet",
-    });
-    const brut = diagnosticDe(lu).diagnostic;
+  // Rien à corriger dans une réponse sans JSON (arrêt `tool_use`, texte vide, prose) : l'unique relance
+  // repart AVEC les outils web, au lieu d'une correction de JSON sans matière ou d'un abandon immédiat.
+  const lecture = lireJson(reponse.texte, sortieSchema);
+  const sansReponse = !lecture.ok && (reponse.arret === "tool_use" || !reponse.texte.includes("{"));
+  const lu: LectureJson<z.infer<typeof sortieSchema>> = sansReponse
+    ? avecArret(lecture, reponse)
+    : await lireJsonAvecUneCorrection(
+        appel,
+        compteur,
+        "collecteur",
+        reponse,
+        sortieSchema,
+        MAX_TOKENS_COLLECTEUR,
+      );
+  const abandonIllisible = (
+    echec: LectureJson<unknown> & { ok: false },
+    lues: ReadonlyArray<ReponseModele>,
+    relance: EtatRelance,
+  ): ResultatCollecte => {
+    const resume = resumerCollecte({ retenus: 0, ecartes: [], reponses: lues, relance });
+    const brut = diagnosticDe(echec).diagnostic;
     return {
       verdict: "dossier_insuffisant",
       faits: [],
       ecartes: [],
-      raison: `Réponse du collecteur illisible (${lu.raison})`,
+      raison: `Réponse du collecteur illisible (${echec.raison})`,
       bilan: resume.bilan,
       diagnostic: [resume.bilan, brut].filter(Boolean).join("\n"),
     };
+  };
+  if (!lu.ok && !sansReponse) {
+    // Un second appel a eu lieu : la correction du JSON a été payée et reste illisible.
+    return abandonIllisible(lu, [reponse], appelsFaits > 1 ? "illisible" : "sans_objet");
   }
 
   // Pages renvoyées par l'outil, retrouvées par leur adresse ou par l'adresse demandée (redirection).
@@ -263,23 +279,28 @@ export async function collecterFaits(
   const reponses: ReponseModele[] = [reponse];
   const faits: FaitSource[] = [];
   const ecartes: Array<EcartFait<RaisonEcartFait>> = [];
-  const examines = new Set<string>();
+  /** Faits déjà examinés : leur écart, ou `null` s'ils ont été retenus. */
+  const examines = new Map<string, EcartFait<RaisonEcartFait> | null>();
   const contradictions: Array<{ fait: FaitSource; url: string }> = [];
   const retenir = (brutes: ReadonlyArray<z.infer<typeof faitBrutSchema>>) => {
     for (const brut of brutes) {
-      // Un fait déjà examiné (relance qui répète la 1re passe) n'est pas compté deux fois.
+      // Un fait répété à la relance n'est pas compté deux fois. Déjà refusé, il repasse par TOUS les
+      // contrôles : sa page a pu être ouverte entre-temps, et son ancien écart est alors remplacé.
       const cle = JSON.stringify(brut);
-      if (examines.has(cle)) continue;
-      examines.add(cle);
+      const ancien = examines.get(cle);
+      if (ancien === null) continue;
+      if (ancien !== undefined) ecartes.splice(ecartes.indexOf(ancien), 1);
       const page = pagesLues.get(cleUrl(brut.url));
       const raison = motifDEcart(brut, page, entree.maintenant);
       if (raison || !page) {
-        ecartes.push({
+        const ecart: EcartFait<RaisonEcartFait> = {
           enonce: brut.enonce,
           raison: raison ?? "url_non_lue",
           url: brut.url,
           ...(brut.datePublication ? { date: brut.datePublication } : {}),
-        });
+        };
+        ecartes.push(ecart);
+        examines.set(cle, ecart);
         continue;
       }
       const retenu: FaitSource = {
@@ -294,10 +315,11 @@ export async function collecterFaits(
         texteReference: estReferenceAdmise(brut, page),
       };
       faits.push(retenu);
+      examines.set(cle, null);
       if (brut.contreditUrl) contradictions.push({ fait: retenu, url: brut.contreditUrl });
     }
   };
-  retenir(lu.valeur.faits);
+  if (lu.ok) retenir(lu.valeur.faits);
   // Faits retirés par le code d'E/S (url non renvoyée par la lecture) : écartés avec un motif, pas en silence.
   const noterRetires = (r: ReponseModele) => {
     for (const x of r.retiresUrlNonLue ?? []) {
@@ -324,7 +346,15 @@ export async function collecterFaits(
             faits.map((f) => `- ${f.enonce} [${f.url}, ${f.datePublication}]`).join("\n") ||
               "(aucun)",
           ),
-          `Le dossier ne tient pas les règles : ${raisonDossier} Trouve d'autres faits, d'autres hôtes, avec une date AAAA-MM-JJ complète. Ne répète pas les faits déjà retenus.`,
+          ...consignesRelance({
+            pages: [...new Set(pagesLues.values())],
+            ecartes,
+            ratees: reponse.lecturesRatees ?? [],
+            hotesRetenus: new Set(faits.map((f) => sourceDe(f.url))),
+            hotesExiges: SOURCES_DISTINCTES_MIN,
+            hoteDe: sourceDe,
+          }),
+          `${sansReponse ? "Ta première passe s'est arrêtée sans rendre l'objet JSON." : `Le dossier ne tient pas les règles : ${raisonDossier}`} Trouve d'autres faits, d'autres hôtes, avec une date AAAA-MM-JJ complète. Ne répète pas les faits déjà retenus.`,
           "Une source contredit un fait déjà retenu ? Ajoute le nouveau fait et mets dans contreditUrl l'une de ces adresses, copiée en entier.",
         ].join("\n\n"),
         maxTokens: MAX_TOKENS_COLLECTEUR,
@@ -347,6 +377,8 @@ export async function collecterFaits(
     }
     raisonDossier = verifierDossier(faits, entree);
   }
+  // Aucune des passes n'a rendu de JSON : même verdict qu'avant, avec l'extrait brut de la première.
+  if (!lu.ok && etatRelance !== "lue") return abandonIllisible(lu, reponses, etatRelance);
   const desaccords = marquerDesaccords(faits, contradictions, (url) =>
     cleUrl(pagesLues.get(cleUrl(url))?.url ?? url),
   );
@@ -365,6 +397,12 @@ export async function collecterFaits(
     bilan: resume.bilan,
     ...(raisonDossier ? { diagnostic: resume.detail } : {}),
   };
+}
+
+/** Lecture ratée complétée du `stop_reason`, comme le fait `lireJsonAvecUneCorrection`. */
+function avecArret<T>(lecture: LectureJson<T>, reponse: ReponseModele): LectureJson<T> {
+  if (lecture.ok || !lecture.diagnostic || reponse.arret === undefined) return lecture;
+  return { ...lecture, diagnostic: { ...lecture.diagnostic, arret: reponse.arret } };
 }
 
 /**

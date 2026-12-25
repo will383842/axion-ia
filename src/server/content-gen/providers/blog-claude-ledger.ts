@@ -25,6 +25,7 @@ import {
   BORNE_MOIS_USD,
   CLES_PILOTAGE,
   lireSousPlafondsPilotage,
+  plafondVerificationActif,
 } from "./blog-claude-plafonds";
 
 /**
@@ -55,22 +56,33 @@ export type CodeRefusBlogClaude =
   | "plafond_pilotage_jour"
   | "plafond_pilotage_mois"
   /** Sans préfixe `plafond_` : la vérification n'est pas refusée faute d'argent. */
-  | "verification_deja_payee";
+  | "verification_deja_payee"
+  /** Une autre réservation de la même vérification n'est pas soldée (en cours, ou coût inconnu). */
+  | "verification_en_cours";
 
-/** Rôle écrit dans `CostLedger.role` par la vérification web élargie. */
+/** Préfixe du rôle écrit dans `CostLedger.role` par la vérification web élargie. */
 export const ROLE_VERIFICATION_WEB = "verification-web";
+
+/** Rôle d'UN lot : le registre dit quel lot est payé, pas seulement combien. */
+export function roleLotVerificationWeb(lot: number): string {
+  return `${ROLE_VERIFICATION_WEB}:${lot}`;
+}
 
 /** Rôles jugés sur l'engagé AVANT réservation. Même texte que `ROLE_LEDGER_VERIFICATION` (import circulaire sinon). */
 export const ROLES_PLAFOND_AVANT_RESERVATION: ReadonlySet<string> = new Set([
   "verification_finale",
 ]);
 
-/** Éteint par défaut : seule la valeur exacte « true » l'allume. Relu à chaque réservation. */
-export function plafondVerificationActif(
-  env: Readonly<Record<string, string | undefined>> = process.env,
-): boolean {
-  return env["CONTENU_PLAFOND_VERIFICATION_V1"] === "true";
-}
+export { plafondVerificationActif };
+
+/**
+ * Âge au-delà duquel une réservation jamais soldée est tenue pour abandonnée (processus arrêté) :
+ * la vérification peut être reprise SI le plafond du job le permet encore. Plus long que tout appel
+ * possible (5 minutes par clé, 3 clés au plus). La somme abandonnée reste comptée au maximum : elle a
+ * pu être facturée. Sans dossier de preuves, elle vaut près de 4,90 $ et dépasse à elle seule un
+ * plafond de job à 3 $ : la reprise est alors toujours refusée (`plafond_job`).
+ */
+export const DELAI_RESERVATION_ABANDONNEE_MS = 20 * 60_000;
 
 export interface OptionVerificationWeb {
   readonly plafondJobUsd: number;
@@ -294,23 +306,31 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
           if (!Number.isInteger(lot) || lot < 0) {
             throw new BlogClaudeRefusError("Rang du lot illisible", "config_invalide");
           }
-          const deja = await tx.costLedger.aggregate({
-            where: { jobId: p.jobId, role: ROLE_VERIFICATION_WEB, costUsd: { gt: 0 } },
+          const payees = await tx.costLedger.groupBy({
+            by: ["role"],
+            where: {
+              jobId: p.jobId,
+              role: { startsWith: ROLE_VERIFICATION_WEB },
+              costUsd: { gt: 0 },
+            },
             _count: { _all: true },
             _sum: { costUsd: true },
           });
-          if (deja._count._all > lot) {
+          // Lignes d'avant le rang dans le rôle : seul leur nombre dit quels lots sont payés.
+          const sansRang = payees.find((l) => l.role === ROLE_VERIFICATION_WEB)?._count._all ?? 0;
+          if (sansRang > lot || payees.some((l) => l.role === roleLotVerificationWeb(lot))) {
             throw new BlogClaudeRefusError(
               "Vérification web déjà payée pour ce contenu",
               "verification_deja_payee",
               {
-                cumulUsd: enNombre(deja._sum.costUsd ?? 0),
+                cumulUsd: payees.reduce((t, l) => t + enNombre(l._sum.costUsd ?? 0), 0),
                 plafondUsd: p.verificationWeb.plafondJobUsd,
               },
             );
           }
         }
 
+        const role = p.verificationWeb ? roleLotVerificationWeb(p.verificationWeb.lot) : p.role;
         const ligne = await tx.costLedger.create({
           data: {
             jobId: p.jobId,
@@ -319,7 +339,7 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
             tokensInput: Math.max(0, Math.round(p.tokensInputEstimes)),
             tokensOutput: 0,
             costUsd: coutMaxUsd,
-            ...(p.role !== undefined ? { role: p.role.slice(0, 40) } : {}),
+            ...(role !== undefined ? { role: role.slice(0, 40) } : {}),
           },
           select: { id: true },
         });
@@ -327,6 +347,11 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
         // Plafond PAR JOB (optionnel, posé par le script d'essai : `inputPayload.plafondJobUsd`).
         // Vérification web élargie : en plus, au plus `PLAFOND_CONTENU_USD` par contenu.
         const brut = (job[0] as { plafondJobUsd?: unknown } | undefined)?.plafondJobUsd;
+        const surEngageAvant =
+          p.verificationWeb === undefined &&
+          p.role !== undefined &&
+          ROLES_PLAFOND_AVANT_RESERVATION.has(p.role) &&
+          plafondVerificationActif();
         const bornes: number[] = [];
         if (brut !== undefined && brut !== null) bornes.push(Number(brut));
         if (p.verificationWeb) {
@@ -341,15 +366,34 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
           );
           const total = Number(lignes[0]?.total ?? 0);
           const plafond = Math.min(...bornes);
-          const surEngageAvant =
-            p.verificationWeb === undefined &&
-            p.role !== undefined &&
-            ROLES_PLAFOND_AVANT_RESERVATION.has(p.role) &&
-            plafondVerificationActif();
           // `total` inclut la ligne posée plus haut : on la retire (4 décimales, comme la colonne).
           const engageAvant = Math.round((total - coutMaxUsd) * 1e4) / 1e4;
           if (surEngageAvant ? !(engageAvant < plafond) : total > plafond) {
             throw new BlogClaudeRefusError("Plafond du job atteint", "plafond_job");
+          }
+        }
+
+        // Jugée sur l'engagé AVANT, la réservation ne bloque plus d'elle-même la suivante : on refuse
+        // tant qu'une AUTRE ligne du même job et du même rôle n'est pas soldée (aucun jeton de
+        // sortie). Lu sous le verrou, donc deux exécutions simultanées ne paient pas deux fois.
+        // Passé le délai, la reprise est permise ; la ligne abandonnée garde son montant.
+        if (surEngageAvant && p.role !== undefined) {
+          const ouverte = await tx.costLedger.findFirst({
+            where: {
+              jobId: p.jobId,
+              role: p.role,
+              id: { not: ligne.id },
+              costUsd: { gt: 0 },
+              tokensOutput: 0,
+              timestamp: { gt: new Date(Date.now() - DELAI_RESERVATION_ABANDONNEE_MS) },
+            },
+            select: { id: true },
+          });
+          if (ouverte) {
+            throw new BlogClaudeRefusError(
+              `Vérification finale déjà réservée pour ce contenu, coût réel pas encore connu : reprise possible ${DELAI_RESERVATION_ABANDONNEE_MS / 60_000} minutes après cette réservation`,
+              "verification_en_cours",
+            );
           }
         }
 
@@ -513,7 +557,10 @@ export async function coutCumuleJobUsd(jobId: string): Promise<number> {
  */
 export async function coutHorsVerificationWebJobUsd(jobId: string): Promise<number> {
   const agg = await prisma.costLedger.aggregate({
-    where: { jobId, OR: [{ role: null }, { role: { not: ROLE_VERIFICATION_WEB } }] },
+    where: {
+      jobId,
+      OR: [{ role: null }, { NOT: { role: { startsWith: ROLE_VERIFICATION_WEB } } }],
+    },
     _sum: { costUsd: true },
   });
   const total = enNombre(agg._sum.costUsd ?? 0);

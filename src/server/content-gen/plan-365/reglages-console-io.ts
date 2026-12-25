@@ -86,6 +86,7 @@ import {
 import {
   CLE_REGLAGE_CHAINE,
   contenusApiParJour,
+  coutMaxParContenuUsd,
   lireReglageChaine,
   type ReglageChaine,
 } from "../chaine/journee";
@@ -309,6 +310,7 @@ export async function lireEcranPlan2027(
         publicationAutoPlan365Allumee(env),
       ),
       budgetUsd: bud.valeur ?? 0,
+      coutMaxParContenuUsd: coutMaxParContenuUsd(env),
       budgetRestant,
       relectureObligatoire: relectureBrideLePlan(politiques, publicationAutoPlan365Allumee(env)),
       articlesMaxJourSousRelecture: ARTICLES_MAX_JOUR_DEFAUT,

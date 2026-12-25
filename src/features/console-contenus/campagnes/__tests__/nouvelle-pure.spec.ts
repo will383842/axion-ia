@@ -410,6 +410,16 @@ describe("planifierNouvelle — budget en mode lancer", () => {
     if (!p.ok) throw new Error();
     expect(p.recap.alertes.join(" ")).toContain("Budget du jour");
   });
+  it("coût par contenu du contexte : maximum, réservation du jour et refus le suivent", () => {
+    const c = ctx({ budgetJour: budget(6), coutMaxParContenuUsd: 8 });
+    const p = planifierNouvelle(entrees({ nombre: 2, rythme: 1 }), c);
+    if (!p.ok) throw new Error(p.message);
+    expect(p.recap.coutMaxParContenuUsd).toBe(8);
+    expect(p.recap.coutMaxUsd).toBe(16);
+    expect(reservationJourUsd({ dejaUtiliseJour: 1, coutMaxParContenuUsd: 8 }, 1)).toBe(16);
+    expect(refusBudget({ ...c, dejaUtiliseJour: 0 }, 1)).toContain("Budget du jour");
+    expect(refusBudget({ budgetJour: budget(6), dejaUtiliseJour: 0 }, 1)).toBeNull();
+  });
   it("le plafond par contenu est la constante de la chaîne", () => {
     expect(COUT_MAX_PAR_CONTENU_USD).toBe(RESERVATION_PAR_CONTENU_USD);
   });

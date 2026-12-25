@@ -56,6 +56,8 @@ export interface DependancesVerificationWeb extends DependancesFactCheck {
 }
 
 const RAISON_DEJA_PAYEE = "déjà payée lors d'une exécution précédente, résultat perdu";
+const RAISON_ANCIENS_VERDICTS =
+  "en partie déjà payée lors d'une exécution précédente, anciens verdicts gardés à part (texte réécrit depuis)";
 
 const message = (err: unknown): string =>
   (err instanceof Error ? err.message : String(err)).slice(0, 300);
@@ -158,11 +160,14 @@ export function cumulRedaction<T>(
 /**
  * Texte réécrit : la note déjà payée (avec au moins un verdict) est gardée et signalée « texte
  * réécrit depuis », sans nouvel appel. Ne touche ni au texte ni au coût.
+ * `sansVerdict` : au renvoi de l'équipe, la vérification n'est pas relancée ; la note
+ * « impossible » suit donc aussi, sinon sa raison disparaîtrait.
  */
 export function reporterNote(
   ancienne:
     Pick<GeneratorOutput, "verificationWeb" | "verificationWebAbandonnee"> | null | undefined,
   nouvelle: GeneratorOutput,
+  options: { readonly sansVerdict?: boolean } = {},
 ): GeneratorOutput {
   if (nouvelle.verificationWeb !== undefined || nouvelle.verificationWebAbandonnee !== undefined) {
     return nouvelle;
@@ -170,7 +175,7 @@ export function reporterNote(
   const note = ancienne?.verificationWeb;
   // Une note sans aucun verdict n'est pas reportée : la vérification pourra avoir lieu (le registre
   // empêche déjà tout double paiement).
-  if (note && typeof note === "object" && note.verdicts?.length) {
+  if (note && typeof note === "object" && (note.verdicts?.length || options.sansVerdict)) {
     return { ...nouvelle, verificationWeb: { ...note, texteReecrit: true } };
   }
   const marqueur = ancienne?.verificationWebAbandonnee;
@@ -191,6 +196,8 @@ export async function verifierSortie(
   let sansVerdict = 0;
   // Délai dépassé ou erreur levée (hors plafond d'argent) : signalé par `console.warn`.
   let abandon = false;
+  // Panne réelle, même après un lot déjà payé (la note est alors gardée) : signalée elle aussi.
+  let panne = false;
   let plafondAtteint = false;
   // AUD-L5b-6 — lot refusé parce que déjà payé, et dépense relevée au registre.
   let dejaPayee = false;
@@ -288,8 +295,10 @@ export async function verifierSortie(
             raison = RAISON_DEJA_PAYEE;
             continue;
           }
-          raison ??= message(err);
+          // Une raison déjà notée ne cache pas la panne.
+          raison = raison ? `${raison} ; ${message(err)}` : message(err);
           abandon = !plafondAtteint && !dejaPayee;
+          panne = !plafondAtteint;
           break;
         }
       }
@@ -305,11 +314,19 @@ export async function verifierSortie(
     abandon = true;
   }
 
-  if (abandon) {
+  if (abandon || panne) {
     console.warn(
       JSON.stringify({ event: "verification_web.abandon", jobId: contexte.jobId, raison }),
     );
   }
+
+  // Lot déjà payé, puis verdicts neufs sur le reste : les anciens verdicts ne sont pas perdus.
+  const anciens = deps.ancienne?.verificationWeb?.verdicts;
+  const verdictsAnterieurs =
+    dejaPayee && verdicts.length > 0 && Array.isArray(anciens) && anciens.length > 0
+      ? anciens
+      : undefined;
+  if (verdictsAnterieurs) raison = raison?.replace(RAISON_DEJA_PAYEE, RAISON_ANCIENS_VERDICTS);
 
   const statut = !raison ? "complete" : verdicts.length > 0 ? "partielle" : "impossible";
   try {
@@ -359,6 +376,7 @@ export async function verifierSortie(
       statut,
       ...(raison ? { raison } : {}),
       verdicts,
+      ...(verdictsAnterieurs ? { verdictsAnterieurs } : {}),
       sources: [...sources].map(([url, title]) => ({ url, title })),
     },
   };
