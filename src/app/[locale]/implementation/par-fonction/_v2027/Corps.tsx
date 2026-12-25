@@ -11,10 +11,15 @@ import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
 import { CHEMIN_FONCTION, CHEMIN_HUB, FONCTIONS, HUB } from "../../_v2027/contenu-2027";
-import { CHEMIN_TECHNO, INDEX_FONCTIONS } from "../../_v2027/contenu-briques-2027";
+import {
+  CHEMIN_TECHNO,
+  FAQ_FONCTION,
+  H2_FAQ_FONCTION,
+  INDEX_FONCTIONS,
+} from "../../_v2027/contenu-briques-2027";
 import { grapheIndex } from "../../_v2027/jsonld-briques-2027";
 import { Picto } from "../../_v2027/pictos";
-import { EnBref, FeuillesImp, FinImp, HeroImp, Raccord } from "../../_v2027/famille/kit";
+import { EnBref, FaqImp, FeuillesImp, FinImp, HeroImp, Raccord } from "../../_v2027/famille/kit";
 
 const m = INDEX_FONCTIONS;
 
@@ -84,6 +89,8 @@ export function CorpsParFonction2027() {
           ))}
         </div>
       </Section>
+
+      <FaqImp id="faq-par-fonction" titre={H2_FAQ_FONCTION} questions={FAQ_FONCTION} />
       <Raccord de="ivoire" vers="encre" forme="biais" />
 
       <FinImp

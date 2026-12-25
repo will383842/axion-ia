@@ -14,6 +14,9 @@
  * personne et sans jeton.
  */
 
+import { signalerTexteChiffre } from "@/lib/signaler-texte-chiffre";
+import { masquerTexteChiffre } from "@/lib/texte-chiffre";
+
 const API = "https://api.telegram.org";
 const DELAI_MS = 3000;
 const CALLBACK_DATA_MAX_OCTETS = 64;
@@ -100,6 +103,13 @@ function clavier(
   return { inline_keyboard: lignes };
 }
 
+/** Garde sur le texte des envois : appliquée avant toute coupe de longueur. */
+async function lisible(texte: string): Promise<string> {
+  const propre = masquerTexteChiffre(texte);
+  if (propre !== texte) await signalerTexteChiffre({ canal: "telegram", champs: ["text"] });
+  return propre;
+}
+
 async function appeler(
   methode: string,
   jeton: string,
@@ -171,7 +181,7 @@ export async function envoyerAvecBoutons(opts: {
   if (kb && "raison" in kb) return { ok: false, raison: kb.raison };
   const corps: Record<string, unknown> = {
     chat_id: cfg.salon,
-    text: couper(opts.texte, TEXTE_MAX),
+    text: couper(await lisible(opts.texte), TEXTE_MAX),
     link_preview_options: { is_disabled: true },
   };
   if (kb) corps.reply_markup = kb;
@@ -200,7 +210,7 @@ export async function editerMessage(opts: {
   const corps: Record<string, unknown> = {
     chat_id: cfg.salon,
     message_id: opts.messageId,
-    text: couper(opts.texte, TEXTE_MAX),
+    text: couper(await lisible(opts.texte), TEXTE_MAX),
     link_preview_options: { is_disabled: true },
   };
   if (kb) corps.reply_markup = kb;
@@ -215,6 +225,6 @@ export async function repondreAuClic(opts: {
   const cfg = config(false);
   if (!cfg) return { ok: false, raison: "non_configure" };
   const corps: Record<string, unknown> = { callback_query_id: opts.callbackQueryId };
-  if (opts.texte) corps.text = couper(opts.texte, 200);
+  if (opts.texte) corps.text = couper(await lisible(opts.texte), 200);
   return appeler("answerCallbackQuery", cfg.jeton, corps);
 }
