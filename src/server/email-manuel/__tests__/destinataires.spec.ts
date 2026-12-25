@@ -1,0 +1,313 @@
+/**
+ * Destinataires d'un e-mail écrit à la main (fiche F6a). Base simulée ; chiffrement et empreintes
+ * réels.
+ */
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+const base = vi.hoisted(() => ({
+  client: { findUnique: vi.fn() },
+  clientContact: { findUnique: vi.fn(), findMany: vi.fn() },
+  calendlyEvent: { findUnique: vi.fn() },
+  apporteurReseau: { findUnique: vi.fn() },
+  trainer: { findUnique: vi.fn() },
+  trainee: { findUnique: vi.fn() },
+}));
+
+vi.mock("@/lib/prisma", () => ({ prisma: base }));
+
+import { encryptPii } from "@/lib/pii-crypto";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
+
+import {
+  AVERTISSEMENT_CONTACT_PARTI,
+  ORIGINE_MENTION,
+  resoudreDestinataires,
+  type ChoixDestinataire,
+  type EntiteDestinataire,
+  type ResultatDestinataires,
+} from "../destinataires";
+
+const ID = "11111111-1111-4111-8111-111111111111";
+const CLIENT_ID = "22222222-2222-4222-8222-222222222222";
+const RDV_ID = "cjld2cjxh0000qzrmn831i7rn";
+const h = (adresse: string) => hashEmailForLookup(adresse) as string;
+
+beforeAll(() => {
+  process.env["PII_ENCRYPTION_KEY"] = "a".repeat(64);
+});
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  base.client.findUnique.mockResolvedValue({ id: CLIENT_ID });
+  base.clientContact.findMany.mockResolvedValue([]);
+});
+
+function adresse(email: string, extra: Record<string, unknown> = {}) {
+  return { id: `adr-${email}`, email, emailHash: h(email), effaceLe: null, ...extra };
+}
+
+function contact(extra: Record<string, unknown> = {}) {
+  return {
+    id: ID,
+    clientId: CLIENT_ID,
+    nom: "Camille Dupont",
+    civilite: null,
+    prenom: "Camille",
+    nomFamille: null,
+    statut: "actif",
+    partiLe: null,
+    origine: "saisie",
+    adresses: [adresse("camille@exemple.test")],
+    ...extra,
+  };
+}
+
+const apporteur = () => ({
+  prenom: encryptPii("Camille"),
+  nom: encryptPii("Dupont"),
+  email: encryptPii("apporteur@exemple.test"),
+  emailHash: h("apporteur@exemple.test"),
+  effaceLe: null,
+});
+
+function choixDe(r: ResultatDestinataires): ReadonlyArray<ChoixDestinataire> {
+  if (!r.ok) throw new Error(`refus inattendu : ${r.motif}`);
+  return r.choix;
+}
+
+const resoudre = (entiteType: EntiteDestinataire, entiteId = ID) =>
+  resoudreDestinataires({ entiteType, entiteId });
+
+describe("un cas par type de fiche", () => {
+  it("client : une ligne par adresse non effacée de ses contacts", async () => {
+    base.clientContact.findMany.mockResolvedValue([
+      contact({
+        adresses: [
+          adresse("camille@exemple.test"),
+          adresse("ancienne@exemple.test", { effaceLe: new Date() }),
+        ],
+      }),
+    ]);
+
+    const choix = choixDe(await resoudre("Client", CLIENT_ID));
+
+    expect(choix).toHaveLength(1);
+    expect(choix[0]).toMatchObject({
+      adresseId: "adr-camille@exemple.test",
+      adresse: "camille@exemple.test",
+      empreinte: h("camille@exemple.test"),
+      clientId: CLIENT_ID,
+      contactId: ID,
+      nomAffiche: "Camille Dupont",
+      tutoiement: false,
+      avertissement: null,
+      origineInformation: null,
+    });
+    expect(base.clientContact.findMany.mock.calls[0]?.[0]).toMatchObject({
+      where: { clientId: CLIENT_ID },
+    });
+  });
+
+  it("contact client", async () => {
+    base.clientContact.findUnique.mockResolvedValue(contact());
+    const [c] = choixDe(await resoudre("ClientContact"));
+    expect(c).toMatchObject({ contactId: ID, clientId: CLIENT_ID });
+  });
+
+  it("rendez-vous : « Bonjour, », sans adresseId, client relié", async () => {
+    base.calendlyEvent.findUnique.mockResolvedValue({
+      inviteeEmail: "invite@exemple.test",
+      inviteeName: "Camille Dupont",
+      rencontre: { clientId: CLIENT_ID },
+      linkedSubmission: null,
+    });
+    const [c] = choixDe(await resoudre("CalendlyEvent", RDV_ID));
+    expect(c).toMatchObject({
+      adresseId: null,
+      contactId: null,
+      clientId: CLIENT_ID,
+      salutation: "Bonjour,",
+      nomAffiche: "Camille Dupont",
+    });
+  });
+
+  it("apporteur : adresse et prénom déchiffrés, tutoiement", async () => {
+    base.apporteurReseau.findUnique.mockResolvedValue(apporteur());
+    const [c] = choixDe(await resoudre("ApporteurReseau"));
+    expect(c).toMatchObject({
+      adresse: "apporteur@exemple.test",
+      adresseId: null,
+      tutoiement: true,
+      salutation: "Bonjour Camille,",
+      nomAffiche: "Camille Dupont",
+    });
+  });
+
+  it("formateur : vouvoiement, l'adresse remplacée compte pour l'opposition", async () => {
+    base.trainer.findUnique.mockResolvedValue({
+      prenom: "Camille",
+      nom: "Dupont",
+      email: "formateur@exemple.test",
+      emailHash: null,
+      emailRemplace: "avant@exemple.test",
+    });
+    const [c] = choixDe(await resoudre("Trainer"));
+    expect(c).toMatchObject({ tutoiement: false, salutation: "Bonjour Camille," });
+    expect(c?.empreintesDeLaPersonne).toEqual([
+      h("formateur@exemple.test"),
+      h("avant@exemple.test"),
+    ]);
+  });
+
+  it("stagiaire : vouvoiement", async () => {
+    base.trainee.findUnique.mockResolvedValue({
+      prenom: "Camille",
+      nom: "Dupont",
+      email: "stagiaire@exemple.test",
+      deletedAt: null,
+    });
+    const [c] = choixDe(await resoudre("Trainee"));
+    expect(c).toMatchObject({
+      adresse: "stagiaire@exemple.test",
+      tutoiement: false,
+      salutation: "Bonjour Camille,",
+    });
+  });
+});
+
+describe("refus", () => {
+  it("stagiaire supprimé", async () => {
+    base.trainee.findUnique.mockResolvedValue({
+      prenom: "Camille",
+      nom: "Dupont",
+      email: "stagiaire@exemple.test",
+      deletedAt: new Date(),
+    });
+    expect(await resoudre("Trainee")).toMatchObject({ ok: false, motif: "supprime" });
+  });
+
+  it("apporteur effacé", async () => {
+    base.apporteurReseau.findUnique.mockResolvedValue({ ...apporteur(), effaceLe: new Date() });
+    expect(await resoudre("ApporteurReseau")).toMatchObject({ ok: false, motif: "supprime" });
+  });
+
+  it.each([
+    ["illisible (chiffré abîmé)", "enc:v1:00:11:22"],
+    ["neutralisée", "erased:0123456789abcdef@erased.local"],
+    ["anonymisée", `supprime-${ID}@anonymise.invalid`],
+    ["vide de forme", "[supprime]"],
+  ])("adresse %s", async (_cas, email) => {
+    base.apporteurReseau.findUnique.mockResolvedValue({ ...apporteur(), email });
+    expect(await resoudre("ApporteurReseau")).toMatchObject({
+      ok: false,
+      motif: "aucune_adresse",
+    });
+  });
+
+  it("contact sans adresse exploitable", async () => {
+    base.clientContact.findUnique.mockResolvedValue(
+      contact({ adresses: [adresse("a@exemple.test", { effaceLe: new Date() })] }),
+    );
+    expect(await resoudre("ClientContact")).toMatchObject({ ok: false, motif: "aucune_adresse" });
+  });
+
+  it("identifiant inconnu", async () => {
+    base.trainer.findUnique.mockResolvedValue(null);
+    expect(await resoudre("Trainer")).toMatchObject({ ok: false, motif: "inconnu" });
+  });
+
+  it("identifiant mal formé ou type inconnu : refus sans lecture", async () => {
+    expect(await resoudre("Trainee", "x@exemple.test")).toMatchObject({ motif: "inconnu" });
+    expect(await resoudre("AdminUser" as EntiteDestinataire)).toMatchObject({ motif: "inconnu" });
+    expect(base.trainee.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("aucun refus ne porte d'adresse", async () => {
+    base.apporteurReseau.findUnique.mockResolvedValue({
+      ...apporteur(),
+      email: "enc:v1:00:11:22",
+    });
+    base.trainee.findUnique.mockResolvedValue({
+      prenom: "Camille",
+      nom: "Dupont",
+      email: "stagiaire@exemple.test",
+      deletedAt: new Date(),
+    });
+    for (const r of [await resoudre("ApporteurReseau"), await resoudre("Trainee")]) {
+      expect(r.ok).toBe(false);
+      expect(JSON.stringify(r)).not.toMatch(/@|enc:v/);
+    }
+  });
+});
+
+describe("contact parti et information due", () => {
+  it("contact parti : proposé, avec un avertissement", async () => {
+    base.clientContact.findUnique.mockResolvedValue(
+      contact({ statut: "parti", partiLe: new Date() }),
+    );
+    const [c] = choixDe(await resoudre("ClientContact"));
+    expect(c?.avertissement).toBe(AVERTISSEMENT_CONTACT_PARTI);
+  });
+
+  it("contact d'origine « mention » : origine de l'adresse remplie", async () => {
+    base.clientContact.findUnique.mockResolvedValue(contact({ origine: "mention" }));
+    const [c] = choixDe(await resoudre("ClientContact"));
+    expect(c?.origineInformation).toBe(ORIGINE_MENTION);
+  });
+});
+
+describe("trois salutations, jamais le nom complet", () => {
+  it.each([
+    [{ civilite: "M.", nomFamille: "Dupont" }, "Bonjour Monsieur Dupont,"],
+    [{ civilite: null, nomFamille: "Dupont" }, "Bonjour Camille,"],
+    [{ prenom: null, nomFamille: null }, "Bonjour,"],
+  ])("%o", async (champs, attendu) => {
+    base.clientContact.findUnique.mockResolvedValue(contact(champs));
+    const [c] = choixDe(await resoudre("ClientContact"));
+    expect(c?.salutation).toBe(attendu);
+    expect(c?.salutation).not.toContain("Camille Dupont");
+  });
+});
+
+describe("toutes les empreintes de la personne", () => {
+  it("contact à plusieurs adresses, effacées comprises", async () => {
+    base.clientContact.findUnique.mockResolvedValue(
+      contact({
+        adresses: [
+          adresse("un@exemple.test"),
+          adresse("deux@exemple.test"),
+          adresse("trois@exemple.test", {
+            email: `erased:${h("trois@exemple.test")}@erased.local`,
+            effaceLe: new Date(),
+          }),
+        ],
+      }),
+    );
+    const choix = choixDe(await resoudre("ClientContact"));
+    const toutes = ["un@exemple.test", "deux@exemple.test", "trois@exemple.test"].map(h);
+    expect(choix).toHaveLength(2);
+    for (const c of choix) expect(c.empreintesDeLaPersonne).toEqual(toutes);
+  });
+
+  it("hors fiche contact, les autres adresses du contact de même adresse comptent", async () => {
+    base.trainee.findUnique.mockResolvedValue({
+      prenom: "Camille",
+      nom: "Dupont",
+      email: "stagiaire@exemple.test",
+      deletedAt: null,
+    });
+    base.clientContact.findMany.mockResolvedValue([
+      {
+        adresses: [
+          { emailHash: h("stagiaire@exemple.test") },
+          { emailHash: h("bureau@exemple.test") },
+        ],
+      },
+    ]);
+    const [c] = choixDe(await resoudre("Trainee"));
+    expect(c?.empreintesDeLaPersonne).toEqual([
+      h("stagiaire@exemple.test"),
+      h("bureau@exemple.test"),
+    ]);
+  });
+});
