@@ -33,6 +33,8 @@ export interface NoteCitabilite {
   readonly chemin: string;
   readonly score: number;
   readonly penalites: readonly string[];
+  /** Codes des règles « formulation interdite » touchées (absent sur les notes anciennes). */
+  readonly interdits?: readonly string[];
   /** Critères remplis (absent sur les notes anciennes). */
   readonly criteres?: readonly string[];
 }
@@ -180,6 +182,7 @@ export async function tacheCitabilite(deps: DepsCitabilite): Promise<IssueCitabi
         chemin,
         score: r.score,
         penalites: r.penalites.map((p) => p.code),
+        ...(r.interdits.length > 0 ? { interdits: r.interdits.map((i) => i.code) } : {}),
         criteres: r.criteres.filter((c) => c.ok).map((c) => c.id),
       });
     }
@@ -258,6 +261,9 @@ export async function lireNotesCitabilite(
       penalites: Array.isArray(q["penalites"])
         ? q["penalites"].filter((x): x is string => typeof x === "string")
         : [],
+      ...(Array.isArray(q["interdits"])
+        ? { interdits: q["interdits"].filter((x): x is string => typeof x === "string") }
+        : {}),
       ...(Array.isArray(q["criteres"])
         ? { criteres: q["criteres"].filter((x): x is string => typeof x === "string") }
         : {}),

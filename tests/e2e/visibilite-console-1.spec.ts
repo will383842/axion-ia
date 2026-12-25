@@ -219,9 +219,7 @@ test.describe.serial("Visibilité, essai 1 : Santé et Exploration @visibilite",
       await expect(principal(page)).toContainText(/Dernier relevé : \d\d\/\d\d\/\d{4}\./);
       await expect(principal(page)).toContainText("Contrôles automatiques et accessibilité");
       // Passages des robots : huit codes de réponse tiennent (le tableau défile, pas la page).
-      const robots = principal(page).locator("section", {
-        has: page.getByRole("heading", { name: "Passages des robots" }),
-      });
+      const robots = principal(page).locator("section[aria-labelledby='expl-robots']");
       await expect(robots.getByRole("row", { name: /Googlebot/ })).toBeVisible();
       await expect(robots).toContainText("1 jour incomplet, non compté");
       await expect(robots).toContainText("non vérifié");
