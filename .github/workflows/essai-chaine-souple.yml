@@ -1,0 +1,120 @@
+# C44 : essai payant de la chaîne souple sur quelques titres. Lancement MANUEL SEULEMENT, par le
+# propriétaire du dépôt, depuis main.
+#
+# Ne publie rien : le script garde tout en mémoire, sur des URL de base et de Redis factices. La
+# dépense est bornée à 3 $ par le script lui-même (PLAFOND_ESSAI_USD, en dur).
+#
+#   gh workflow run essai-chaine-souple.yml -R will383842/axion-ia --ref main
+#
+# Clé : premier compte qui répond parmi COMPTES_ROBOT_AUTORISES (secrets
+# ANTHROPIC_API_KEY_COMPTE_A, _B, _C). Elle n'est donnée qu'à l'étape d'essai. Dépôt PUBLIC :
+# aucune valeur n'est affichée, aucune saisie n'est recopiée dans un script.
+
+name: Contenus · essai de la chaîne souple
+
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Titres du catalogue 2027, séparés par des virgules (10 au plus)"
+        default: "C505,C721,C557,N51,C739"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: essai-chaine-souple
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "24"
+  PNPM_VERSION: 10.33.4
+  SKIP_ENV_VALIDATION: "true"
+
+jobs:
+  essai:
+    name: Essai (rien n'est publié)
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      # Une relance du même run remettrait le plafond de 3 $ à zéro : refusée.
+      - name: Premier essai et saisie contrôlés
+        env:
+          IDS: ${{ inputs.ids }}
+        run: |
+          set -euo pipefail
+          [ "$GITHUB_RUN_ATTEMPT" = "1" ] || { echo "::error::Ne relancez pas ce run : lancez-en un nouveau."; exit 1; }
+          [[ "$IDS" =~ ^[A-Z][0-9]{1,4}(,[A-Z][0-9]{1,4}){0,9}$ ]] || { echo "::error::ids : identifiants du catalogue séparés par des virgules, 10 au plus."; exit 1; }
+
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # On ne passe au compte suivant que si celui-ci est sans crédit, sans clé ou refusé. Occupé, en
+      # panne ou au plafond de dépense : arrêt, car le compte suivant peut être payé.
+      - name: Choisir le premier compte qui a du crédit
+        id: choix
+        env:
+          CLE_A: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A }}
+          CLE_B: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B }}
+          CLE_C: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C }}
+          AUTORISES: ${{ vars.COMPTES_ROBOT_AUTORISES || 'A' }}
+        run: |
+          set -euo pipefail
+          corps="$RUNNER_TEMP/corps.json"
+          trap 'rm -f "$corps"' EXIT
+          for n in $AUTORISES; do
+            case "$n" in A | B | C) ;; *) echo "::error::COMPTES_ROBOT_AUTORISES contient un compte inconnu."; exit 1 ;; esac
+            v="CLE_$n"; k="${!v}"
+            if [ -z "$k" ]; then echo "Compte $n : clé absente du dépôt."; continue; fi
+            for i in 1 2 3; do
+              code=$(curl -s -o "$corps" -w '%{http_code}' --max-time 30 https://api.anthropic.com/v1/messages \
+                -H "x-api-key: $k" -H "anthropic-version: 2023-06-01" -H "content-type: application/json" \
+                -d '{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}') || code=000
+              echo "Compte $n : HTTP $code"
+              if [ "$code" = "200" ]; then
+                echo "Compte retenu : $n"
+                echo "compte=$n" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              if [ "$code" = "400" ] && grep -qi "credit balance" "$corps"; then echo "Compte $n : sans crédit."; continue 2; fi
+              [ "$i" = "3" ] || sleep $((20 * i))
+            done
+            if [ "$code" = "401" ]; then echo "Compte $n : clé refusée."; continue; fi
+            echo "::error::Compte $n occupé, en panne ou au plafond : arrêt sans passer au suivant. Relancer plus tard."
+            exit 1
+          done
+          echo "::error::Aucun compte autorisé n'a de crédit."
+          exit 1
+
+      - name: Essai
+        env:
+          ANTHROPIC_API_KEY: ${{ steps.choix.outputs.compte == 'A' && secrets.ANTHROPIC_API_KEY_COMPTE_A || steps.choix.outputs.compte == 'B' && secrets.ANTHROPIC_API_KEY_COMPTE_B || steps.choix.outputs.compte == 'C' && secrets.ANTHROPIC_API_KEY_COMPTE_C || '' }}
+          IDS: ${{ inputs.ids }}
+        run: |
+          set -euo pipefail
+          mkdir -p travail
+          pnpm exec tsx scripts/contenu/essai-chaine-souple.ts --vrai --ids="$IDS" --sortie=travail/C44-ESSAI-RESULTAT.md 2>&1 | tee travail/journal.txt
+
+      - name: Résumé
+        if: always()
+        run: |
+          if [ -f travail/C44-ESSAI-RESULTAT.md ]; then cat travail/C44-ESSAI-RESULTAT.md >> "$GITHUB_STEP_SUMMARY"; else echo "Aucun rapport : l'essai n'a pas abouti." >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Artefact du rapport
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: essai-chaine-souple
+          path: travail/
+          if-no-files-found: ignore
+          retention-days: 30
