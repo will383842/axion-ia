@@ -117,7 +117,7 @@ function monde() {
         return "OK";
       },
       get: async () => null,
-      del: async (...cles: string[]) => cles.forEach((c) => redis.delete(c)),
+      del: async (...cles: string[]) => cles.forEach((c) => redis.set(c, 0)),
     },
     envoyer: async (m: { text: string }) => {
       courriels.push(m.text);
