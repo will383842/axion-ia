@@ -10,7 +10,7 @@ import { FOUNDER } from "@/lib/brand";
 import type { FicheCollaborateur } from "@/lib/equipe";
 
 /** Date de dernière révision ÉDITORIALE du hub. À bouger à la main, seulement si le texte change. */
-export const HUB_DATE_MAJ = "2026-12-25";
+export const HUB_DATE_MAJ = "2026-12-05";
 
 export const HUB_TITRE = "L'équipe d'Axion-IA.com";
 
