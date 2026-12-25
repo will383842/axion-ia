@@ -122,7 +122,7 @@ le site ni envoyer à l'extérieur. « Écriture externe » = elle envoie quelqu
 | `BING_RELEVE_ELARGI_ENABLED`            | worker     | État de la clé Bing et liens entrants chaque jour ; réglages Bing une fois par mois ; alertes Bing (P-bing-5)                                                                                                                                                                                                                                    | Mesure + alerte                                                                                                                                                                                                                      | `BING_RELEVE_ENABLED` ; `BING_WMT_API_KEY` ; `CONTENT_PILOTAGE_ALERTES` pour les alertes                                                                                                                               | Avec le relevé Bing quotidien (08 h 41)                                             |
 | `BING_QUOTA_GARDE_ENABLED`              | les-deux   | Arrête les soumissions à Bing à 90 % du quota du jour (P-bing-5) ; les adresses au-delà sont retenues, pas renvoyées                                                                                                                                                                                                                             | Retient une écriture externe                                                                                                                                                                                                         | `BING_WMT_API_KEY`. `BING_QUOTA_PLAFOND_JOUR` facultatif, à la main : seulement le plafond affiché par Bing. La variable du dépôt GitHub de même nom ne sert plus : la mise en ligne n'envoie plus rien à Bing (#4927) | À chaque soumission à Bing                                                          |
 | `SOURCES_TRAFIC_ENABLED`                | les-deux   | Visites venues des autres moteurs et des IA, en totaux par semaine (R18)                                                                                                                                                                                                                                                                         | Mesure + alerte                                                                                                                                                                                                                      | `PLAUSIBLE_*` sur le worker ; `CONTENT_PILOTAGE_ALERTES` pour les alertes                                                                                                                                              | Lundi 10 h 57                                                                       |
-| `CLARITY_LECTURE_ENABLED`               | les-deux   | Gêne des visiteurs par page : clics de rage, clics morts, retours rapides, erreurs JavaScript (R19). Un appel à Microsoft Clarity par semaine, 3 derniers jours                                                                                                                                                                                  | Mesure + alerte                                                                                                                                                                                                                      | `CLARITY_EXPORT_TOKEN` sur le worker (collé à la main dans Coolify) ; `CONTENT_PILOTAGE_ALERTES` pour les alertes                                                                                                      | Lundi 11 h 57                                                                       |
+| `CLARITY_LECTURE_ENABLED`               | les-deux   | Gêne des visiteurs par page : clics de rage, clics morts, retours rapides, erreurs JavaScript (R19). Un appel à Microsoft Clarity par semaine, 3 derniers jours                                                                                                                                                                                  | Mesure + alerte                                                                                                                                                                                                                      | `CLARITY_EXPORT_TOKEN` sur le worker (`coolify-poser-variable.yml`) ; `CONTENT_PILOTAGE_ALERTES` pour les alertes                                                                                                      | Lundi 11 h 57                                                                       |
 | `SEO_DOSSIER_BING_IA_ENABLED`           | **site**   | Le dossier de passage de l'équipe SEO porte le dernier dépôt « AI Performance » de Bing (`geo.bingAiPerformance`), lu par R6                                                                                                                                                                                                                     | Mesure (lecture seule)                                                                                                                                                                                                               | Un CSV déposé dans l'onglet « IA et Bing » (sinon « indisponible »)                                                                                                                                                    | À la lecture du dossier                                                             |
 | `SEO_ARTICLES_VILLE_ENABLED`            | site       | Relevé des articles « mot-clé + ville » : compte par état, texte commun, par région (onglet Google, au clic)                                                                                                                                                                                                                                     | Mesure (lecture seule)                                                                                                                                                                                                               | Code : `seo/p-dc-5`                                                                                                                                                                                                    | Au clic                                                                             |
 | `SITEMAP_LASTMOD_REEL_ENABLED`          | site       | Dates de modification réelles (K8) dans les plans du site : la date relevée par les empreintes remplace la date actuelle ; page inconnue, panne ou date future : date actuelle ; accueil du blog : la plus récente des deux                                                                                                                      | **Change le site public** (dates des plans : Google, Bing, IndexNow)                                                                                                                                                                 | `SEO_EMPREINTES_ENABLED` allumé depuis 7 jours, table remplie, requête « dates douteuses » ci-dessous sans lot suspect                                                                                                 | À la régénération des plans (24 h au plus)                                          |
@@ -138,7 +138,10 @@ Les trois du haut (`CITABILITE_ENABLED`, `BING_RELEVE_ENABLED`, `MAJ_ARTICLES_OP
 et `MAJ_ARTICLES_ACTIVE` étaient déjà dans le workflow ; ils sont rappelés pour avoir la liste
 complète au même endroit.
 
-Sont lus ailleurs que dans le pilotage et ne sont **pas** traités ici : `EXTERNAL_LINKS_MONITOR_ENABLED`, `CONTENT_REFRESH_ENABLED`, `CHATBOT_ENABLED`.
+Sont lus ailleurs que dans le pilotage et ne sont **pas** traités ici : `CONTENT_REFRESH_ENABLED`, `CHATBOT_ENABLED`.
+`EXTERNAL_LINKS_MONITOR_ENABLED` (contrôle des liens sortants) est lu hors du pilotage lui aussi, mais se pose
+par le workflow, sur le worker seulement :
+`gh workflow run coolify-drapeau.yml -f cle=EXTERNAL_LINKS_MONITOR_ENABLED -f valeur=true -f cible=worker -f redeploy=true`.
 `HOTE_SEO_HOTE` et `EXPLORATION_CADDY_LOG` ne sont pas des interrupteurs (une valeur, pas un vrai/faux).
 
 **G2-6, lot 2** : les interrupteurs ajoutés en fin de tableau sont tous éteints par défaut. Une ligne dont le
@@ -171,6 +174,27 @@ Pour `CONTENT_PILOTAGE_SEO`, le workflow ne refuse rien : c'est une consigne, il
 `les-deux` (le worker et la console le lisent).
 
 Pour lire l'état sans rien changer : `coolify-lire-drapeaux.yml`.
+
+## Poser une clé (`coolify-poser-variable.yml`)
+
+La valeur ne se saisit jamais dans le formulaire : elle vient du secret GitHub du même nom, à créer d'abord,
+sur une seule ligne. Simuler, puis écrire :
+
+```bash
+gh workflow run coolify-poser-variable.yml -f variable=CLARITY_EXPORT_TOKEN -f confirmer=non
+gh workflow run coolify-poser-variable.yml -f variable=CLARITY_EXPORT_TOKEN -f confirmer=OUI
+```
+
+- Seul `OUI` exact écrit. `oui`, `Oui` ou `OUI` suivi d'une espace : simulation, rien n'est écrit.
+- La simulation échoue si le secret GitHub manque ou est mal collé : plusieurs lignes, espace ou tabulation au bord.
+- Une seule pose tourne à la fois ; les suivantes attendent.
+- « pose interrompue » dans le journal : le site et le worker peuvent différer. Relancer la même pose.
+- « n'est posée ici que sur le site » : la clé existe aussi sur le worker, qui garde sa valeur.
+- `CLOUDFLARE_ZONE_ID` se pose **avec** `CLOUDFLARE_ANALYTICS_TOKEN` (relevé horaire) et
+  `CLOUDFLARE_LECTURE_TOKEN` (dérive des réglages) : sans la zone sur le worker, ces deux jetons ne servent à rien.
+- `SENTRY_READ_TOKEN` va sur le site et sur le worker. Il ne sert qu'avec `SENTRY_ORG_SLUG`, que ce workflow ne
+  pose pas : à mettre à la main sur les deux.
+- Rien n'est pris en compte avant le prochain déploiement de l'application visée.
 
 ## Ordre d'allumage conseillé
 
@@ -385,8 +409,8 @@ Google n'offre aucune API pour les actions manuelles et les problèmes de sécur
    de `sc-noreply@google.com` et `wmt-noreply@google.com` vers cette boîte. Un transfert à la main crée un nouveau message : refusé.
 3. Connecté à la boîte dédiée, créer un « Self Client » sur api-console.zoho.eu avec les seules portées
    `ZohoMail.messages.READ,ZohoMail.folders.READ,ZohoMail.accounts.READ`.
-4. Poser dans Coolify, sur le **worker** : `GSC_BOITE_ZOHO_CLIENT_ID`, `GSC_BOITE_ZOHO_CLIENT_SECRET`,
-   `GSC_BOITE_ZOHO_REFRESH_TOKEN` (et `GSC_BOITE_ZOHO_ACCOUNT_ID`, facultatif). Ne jamais réutiliser les
+4. Poser avec `coolify-poser-variable.yml` (voir « Poser une clé ») les clés du **worker** : `GSC_BOITE_ZOHO_CLIENT_ID`,
+   `GSC_BOITE_ZOHO_CLIENT_SECRET`, `GSC_BOITE_ZOHO_REFRESH_TOKEN` (et `GSC_BOITE_ZOHO_ACCOUNT_ID`, facultatif). Ne jamais réutiliser les
    valeurs de `ZOHO_MAIL_*` : même jeton ou même compte = « boite_non_dediee », rien n'est lu.
 5. Allumer, puis attendre un vrai message de la Search Console et lire le journal du worker
    (`emails-gsc`) : « de Google vérifié(s) » doit passer à 1. **Avant ce premier message vérifié, ne pas

@@ -468,8 +468,8 @@ export default async function PressePage({ params, searchParams }: Props) {
             alt: isFr
               ? "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan"
               : "Portrait of Williams Jullin, Axion-IA.com founder, available for FR + EN press interviews.",
-            width: 800,
-            height: 1000,
+            width: 2048,
+            height: 2048,
           }}
           photoDownloadUrl="/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg"
           labels={{

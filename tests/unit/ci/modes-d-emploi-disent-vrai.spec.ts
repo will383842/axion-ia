@@ -50,6 +50,47 @@ describe("R37 et R40 : pose des interrupteurs", () => {
   });
 });
 
+describe("R37 : pose des clés", () => {
+  const poser = lire(".github/workflows/coolify-poser-variable.yml");
+  const clesPosables = new Set(
+    [...poser.matchAll(/^ {10}- ([A-Z][A-Z0-9_]+)$/gm)].map((m) => m[1]!),
+  );
+  const section = r37.split("\n## ").find((s) => s.startsWith("Poser une clé"));
+
+  it("aucune clé posable par le workflow n'est dite à coller à la main", () => {
+    const fautifs: string[] = [];
+    for (const p of r37.split(/\n\n|\n(?=[|#]|\d\. |- )/)) {
+      if (!/(collé|poser)e?s? (à la main )?dans\s+Coolify/i.test(p)) continue;
+      for (const m of p.matchAll(/`([A-Z][A-Z0-9_]+)`/g)) {
+        if (clesPosables.has(m[1]!)) fautifs.push(m[1]!);
+      }
+    }
+    expect(fautifs).toEqual([]);
+  });
+
+  it("liens sortants : posable, sur le worker seulement", () => {
+    expect(posables.has("EXTERNAL_LINKS_MONITOR_ENABLED")).toBe(true);
+    expect(drapeau).toContain(
+      '[ "$CLE" = "EXTERNAL_LINKS_MONITOR_ENABLED" ] && [ "$CIBLE" != "worker" ]',
+    );
+    expect(r37).toContain("-f cle=EXTERNAL_LINKS_MONITOR_ENABLED -f valeur=true -f cible=worker");
+    expect(r37).not.toMatch(/\*\*pas\*\* traités ici : `EXTERNAL_LINKS_MONITOR_ENABLED`/);
+  });
+
+  it("la section dit OUI exact, la zone avec les deux jetons, et les clés Zoho", () => {
+    expect(section).toBeDefined();
+    expect(section).toMatch(/`OUI` exact/);
+    const zone = section!.split("\n- ").find((l) => l.startsWith("`CLOUDFLARE_ZONE_ID`"));
+    expect(zone).toContain("`CLOUDFLARE_ANALYTICS_TOKEN`");
+    expect(zone).toContain("`CLOUDFLARE_LECTURE_TOKEN`");
+    for (const c of ["CLIENT_ID", "CLIENT_SECRET", "REFRESH_TOKEN", "ACCOUNT_ID"]) {
+      expect(clesPosables.has(`GSC_BOITE_ZOHO_${c}`)).toBe(true);
+    }
+    const zoho = r37.split("\n").find((l) => l.startsWith("4. ") && l.includes("ZOHO"));
+    expect(zoho).toContain("coolify-poser-variable.yml");
+  });
+});
+
 describe("R37 : cadences et effets", () => {
   it("sondes : tous les jours, les lentes le mardi", () => {
     expect(PATTERN_SEO_SONDES).toBe("7 9 * * *");
