@@ -268,15 +268,21 @@ sans table, sans migration, stable (même adresse, même jeton).
   15 minutes), puis il est effacé après le POST (succès ou échec). Le One-Click (RFC 8058) garde le jeton dans
   l'URL de l'en-tête `List-Unsubscribe`.
 
-**Ordre d'allumage** (fenêtre app↔worker de ~50 min, AGENTS.md) :
+**Ordre d'allumage** (deux conteneurs, AGENTS.md) :
 
-1. poser `OPPOSITION_JETON_SECRET` sur l'app **et** le worker ;
-2. vérifier que le code de lecture est en ligne côté **app** (`x-axion-build-sha`) ;
-3. allumer `OPPOSITION_JETON_V2` sur les deux ;
-4. vérifier un e-mail reçu : le lien du pied de page commence par `op2.` et ne contient pas l'adresse.
+1. **Secret** : vérifier que le code de lecture est en ligne côté **app** (`x-axion-build-sha`), puis lancer
+   `coolify-poser-secret-jeton-opposition.yml` (`confirmer=POSER`). Une seule fois : même valeur sur l'app
+   et le worker, jamais affichée, refus si la clé existe déjà. Ne jamais la changer ni la supprimer.
+2. **Attendre** que le redéploiement du **site** et du **worker** soit terminé et réussi avec le secret
+   avant de poser `OPPOSITION_JETON_V2` : sinon des liens de désinscription émis par le worker ne seraient
+   pas lus par un site pas encore redémarré.
+3. **Drapeau** : `coolify-drapeau.yml`, clé `OPPOSITION_JETON_V2`, valeur `true`, cible `les-deux`
+   (imposée). Refusé si le secret manque d'un côté.
+4. **Contrôle** : `coolify-lire-drapeaux.yml` (drapeau `true`, secret « présent » des deux côtés), puis un
+   e-mail reçu : le lien du pied de page commence par `op2.` et ne contient pas l'adresse.
 
-**Retour arrière** : éteindre `OPPOSITION_JETON_V2` (app + worker) → retour à `op1`. Les `op2` déjà
-envoyés restent lisibles tant que le code de lecture reste en place.
+**Retour arrière** : `coolify-drapeau.yml`, `OPPOSITION_JETON_V2` à `false` (toujours accepté) → retour à
+`op1`. Le secret reste en place : les `op2` déjà envoyés restent lisibles.
 
 ## Preuve de l'accord de la page « Recevoir le guide » (lot guide réseau 3)
 

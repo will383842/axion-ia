@@ -56,6 +56,21 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
 5. **Retour arrière** : retirer la variable (ou la passer à autre chose que `true`) et
    redémarrer. Aucune donnée n'est effacée.
 
+## Poser par les workflows
+
+- `APPORTEURS_DECLARATION_EMAILS_ENABLED` et `APPORTEURS_LIEN_RESERVATION_ENABLED` (lien personnel
+  `/rdv/<code>`, site et worker) : `coolify-drapeau.yml`, cible `les-deux` (imposée), `true` ou `false`.
+  La pose vise les deux applications à la fois : « après le worker » veut dire que le **code** du worker
+  est déjà en ligne.
+- Remettre `APPORTEURS_LIEN_RESERVATION_ENABLED` à `false` fait répondre **404** aux liens `/rdv/<code>`
+  déjà transmis.
+- Jeton de désinscription des e-mails, dans l'ordre : secret
+  (`coolify-poser-secret-jeton-opposition.yml`, une seule fois) → drapeau `OPPOSITION_JETON_V2`
+  (`coolify-drapeau.yml`, `les-deux`) → contrôle (`coolify-lire-drapeaux.yml`). Voir
+  `docs/guides-reseau-interrupteurs.md`.
+- **Retour arrière** : repasser le drapeau à `false`. Ne jamais changer ni supprimer
+  `OPPOSITION_JETON_SECRET`.
+
 ## Surveillance des passages (à connaître avant d'allumer)
 
 - Le worker note dans Redis (`apporteurs:dernier-passage-reussi:<nom>`) le dernier passage

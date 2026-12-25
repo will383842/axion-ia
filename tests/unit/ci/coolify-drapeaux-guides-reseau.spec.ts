@@ -279,7 +279,7 @@ describe("la valeur ne passe jamais par un env: (journal public)", () => {
       const f = path.join(mkdtempSync(path.join(tmpdir(), "faux-event-")), "e.json");
       writeFileSync(f, JSON.stringify({ inputs }));
       const e = readFileSync(POSER, "utf8").match(/jq -r '\.inputs\.valeur \/\/ "[^"]*"'/g) ?? [];
-      expect(e.length).toBe(3);
+      expect(e.length).toBe(4);
       return e.map((j) =>
         spawnSync("bash", ["-c", `${j} "$GITHUB_EVENT_PATH"`], {
           env: { ...process.env, GITHUB_EVENT_PATH: f },
@@ -287,8 +287,8 @@ describe("la valeur ne passe jamais par un env: (journal public)", () => {
         }).stdout.trim(),
       );
     };
-    expect(lire({ cle: "X" })).toEqual(["true", "true", "true"]);
-    expect(lire({ valeur: "" })).toEqual(["", "", ""]);
+    expect(lire({ cle: "X" })).toEqual(["true", "true", "true", "true"]);
+    expect(lire({ valeur: "" })).toEqual(["", "", "", ""]);
   });
   it("une valeur null lue dans Coolify s'affiche 0 adresse(s)", () => {
     const json = JSON.stringify([
