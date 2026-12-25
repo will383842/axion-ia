@@ -77,12 +77,60 @@ describe("worker : écriture au démarrage", () => {
       throw new Error("ECONNREFUSED");
     };
     for (const env of [ALLUME, {}]) {
+      const vite = { env, attentesMs: [1, 1] };
       await expect(
-        publierReleveInterrupteurs({ env, redis: panne as never }),
+        publierReleveInterrupteurs({ ...vite, redis: panne as never }),
       ).resolves.toBeUndefined();
       await expect(
-        publierReleveInterrupteurs({ env, redis: async () => ({ set: panne, del: panne }) }),
+        publierReleveInterrupteurs({ ...vite, redis: async () => ({ set: panne, del: panne }) }),
       ).resolves.toBeUndefined();
+    }
+  });
+
+  it("Redis en panne puis revenu : l'ancien relevé ne reste pas, la date est celle du démarrage", async () => {
+    let brut = await releve(); // même version, HOTE_ENABLED éteint
+    const pannes = vi.fn(async () => {
+      if (pannes.mock.calls.length <= 2) throw new Error("ECONNREFUSED");
+      return { set: async (_c: string, v: string) => (brut = v), del: async () => 1 };
+    });
+    await publierReleveInterrupteurs({
+      env: { ...ALLUME, HOTE_ENABLED: "true" },
+      redis: pannes,
+      maintenant: QUAND,
+      attentesMs: [1, 1, 1],
+    });
+    expect(pannes).toHaveBeenCalledTimes(3); // et plus rien une fois écrit
+    const vue = vueInterrupteurs({ SENTRY_RELEASE: SHA }, brut);
+    expect(vue.worker).toMatchObject({ connu: true, ecritLe: QUAND.toISOString() });
+    expect(ligne(vue, "HOTE_ENABLED").worker).toBe("allume");
+  });
+
+  it("Redis muet : compté comme une panne, puis retenté", async () => {
+    const set = vi
+      .fn<(c: string, v: string) => Promise<unknown>>()
+      .mockImplementationOnce(() => new Promise(() => undefined))
+      .mockResolvedValue("OK");
+    await publierReleveInterrupteurs({
+      env: ALLUME,
+      redis: async () => ({ set, del: vi.fn() }),
+      delaiMs: 5,
+      attentesMs: [1],
+    });
+    expect(set).toHaveBeenCalledTimes(2);
+  });
+
+  it("panne durable : quelques essais sur moins de deux minutes, puis abandon", async () => {
+    vi.useFakeTimers();
+    try {
+      const panne = vi.fn(async () => Promise.reject(new Error("ECONNREFUSED")));
+      const fini = publierReleveInterrupteurs({ env: ALLUME, redis: panne });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(panne).toHaveBeenCalledOnce(); // le premier essai part tout de suite
+      await vi.advanceTimersByTimeAsync(120_000);
+      await fini;
+      expect(panne).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.useRealTimers();
     }
   });
 
@@ -101,15 +149,32 @@ describe("console : site et worker côte à côte", () => {
       ...ALLUME,
       SOURCE_COMMIT: SHA.slice(0, 9),
       HOTE_ENABLED: "true",
-      CITABILITE_ENABLED: "true",
+      BING_RELEVE_ENABLED: "true",
     });
     const vue = vueInterrupteurs({ ...site, SEO_CONTROLES_CI: "true" }, brut);
     expect(vue.worker).toMatchObject({ connu: true, ecritLe: QUAND.toISOString() });
     expect(vue.lignes).toHaveLength(INTERRUPTEURS_SEO.length);
     expect(ligne(vue, "CONTENT_PILOTAGE_SEO")).toMatchObject({ site: "allume", worker: "allume" });
-    expect(ligne(vue, "CITABILITE_ENABLED")).toMatchObject({ site: "eteint", worker: "allume" });
+    expect(ligne(vue, "BING_RELEVE_ENABLED")).toMatchObject({ site: "eteint", worker: "allume" });
     expect(ligne(vue, "HOTE_ENABLED")).toMatchObject({ site: "sans-objet", worker: "allume" });
     expect(ligne(vue, "SEO_CONTROLES_CI")).toMatchObject({ site: "allume", worker: "sans-objet" });
+  });
+
+  it("lu d'un côté où on ne le pose pas : son vrai état, pas « sans objet »", async () => {
+    const tous = Object.fromEntries(INTERRUPTEURS_SEO.map((i) => [i.nom, "true"]));
+    const vue = vueInterrupteurs({ ...site, ...tous }, await releve({ ...ALLUME, ...tous }));
+    expect(ligne(vue, "GSC_SITEMAPS_LECTURE_ENABLED").worker).toBe("allume");
+    expect(ligne(vue, "DEPARTEMENTS_VIDES_NOINDEX_ENABLED").worker).toBe("allume");
+    expect(ligne(vue, "SEO_EMPREINTES_ENABLED").site).toBe("allume");
+    expect(ligne(vue, "KB_FACT_FUSION_THEMES").site).toBe("eteint"); // « true » n'est pas un thème
+    // Posés des deux côtés, lus d'un seul.
+    expect(ligne(vue, "CITABILITE_ENABLED")).toMatchObject({ site: "sans-objet" });
+    expect(ligne(vue, "IDENTITE_SANS_DATE_CREATION_ENABLED").worker).toBe("sans-objet");
+    // Lu par personne.
+    expect(ligne(vue, "SEO_DEPLOIEMENTS_RELEVE_ENABLED")).toMatchObject({
+      site: "sans-objet",
+      worker: "sans-objet",
+    });
   });
 
   it.each([

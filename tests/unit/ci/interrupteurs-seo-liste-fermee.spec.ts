@@ -22,7 +22,7 @@ const noms = INTERRUPTEURS_SEO.map((i) => i.nom);
 // Tout ce que le workflow pose SANS relever du SEO. Un nom nouveau hors de ces familles rougit ici :
 // l'ajouter au registre, ou à cette liste s'il n'a rien à voir avec le SEO.
 const HORS_SEO =
-  /^(RESERVATION_|EN_LOCALE_|DOSSIER_|ENREGISTREMENT_VISIO_|QUESTIONNAIRE_|RAPPORT_AVANT_AUDIT_|TELEGRAM_|CRM_|REPONSES_|OPPOSITIONS_|GUIDES_|PAGE_GUIDE_|CONFIRMATIONS_|CAS_|CONTENT_(EQUIPE|PLAN|GEN|CHAINE)_|CONTENT_PLAN_365$|CONTACTS_|SONDE_LIVRAISON_|SYNCHRO_|ORIGINES_|APPORTEUR_|MAINTENANCE_SITE$|CONTENU_|BLOG_GABARITS_)/;
+  /^(RESERVATION_|EN_LOCALE_|DOSSIER_|ENREGISTREMENT_VISIO_|QUESTIONNAIRE_|RAPPORT_AVANT_AUDIT_|TELEGRAM_|CRM_|REPONSES_|OPPOSITIONS?_|GUIDES_|PAGE_GUIDE_|CONFIRMATIONS_|CAS_|CONTENT_(EQUIPE|PLAN|GEN|CHAINE)_|CONTENT_PLAN_365$|CONTACTS_|SONDE_LIVRAISON_|SYNCHRO_|ORIGINES_|APPORTEURS?_|MAINTENANCE_SITE$|CONTENU_|BLOG_GABARITS_)/;
 // Un nombre d'articles par jour, pas un interrupteur.
 const PAS_UN_INTERRUPTEUR = ["MAJ_ARTICLES_PAR_JOUR"];
 
@@ -44,7 +44,7 @@ describe("liste fermée des interrupteurs SEO", () => {
     expect(new Set(noms).size).toBe(noms.length);
   });
 
-  it("chaque interrupteur annonce la cible que le workflow impose", () => {
+  it("chaque interrupteur se pose là où le workflow l'accepte", () => {
     for (const i of INTERRUPTEURS_SEO) expect(i.cible, i.nom).toBe(cibleImposee(i.nom));
   });
 

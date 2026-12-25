@@ -11,9 +11,20 @@ export type CibleInterrupteur = "site" | "worker" | "les-deux";
 
 export interface InterrupteurSeo {
   readonly nom: string;
-  /** Qui le lit (garde de cible du workflow et tableau de R37). */
+  /** Où on le POSE : garde de cible de `coolify-drapeau.yml` et tableau de R37. */
   readonly cible: CibleInterrupteur;
+  /**
+   * Qui le LIT, quand ce n'est pas l'endroit où on le pose. Vérifié contre le code, imports suivis
+   * depuis le site et depuis le worker, par `tests/unit/ci/interrupteurs-seo-qui-les-lit.spec.ts`.
+   */
+  readonly lu?: CibleInterrupteur | "personne";
   readonly libelle: string;
+}
+
+/** Ce côté lit-il l'interrupteur ? Sinon, la console affiche « sans objet ». */
+export function estLuPar(i: InterrupteurSeo, cote: "site" | "worker"): boolean {
+  const lu = i.lu ?? i.cible;
+  return lu === "les-deux" || lu === cote;
 }
 
 export const INTERRUPTEURS_SEO: ReadonlyArray<InterrupteurSeo> = [
@@ -137,6 +148,7 @@ export const INTERRUPTEURS_SEO: ReadonlyArray<InterrupteurSeo> = [
   {
     nom: "GSC_SITEMAPS_LECTURE_ENABLED",
     cible: "site",
+    lu: "les-deux",
     libelle: "Lecture des plans du site déclarés à Google",
   },
   {
@@ -229,6 +241,7 @@ export const INTERRUPTEURS_SEO: ReadonlyArray<InterrupteurSeo> = [
   {
     nom: "SEO_EMPREINTES_ENABLED",
     cible: "worker",
+    lu: "les-deux",
     libelle: "Relevé des vraies dates de modification",
   },
   {
@@ -266,6 +279,7 @@ export const INTERRUPTEURS_SEO: ReadonlyArray<InterrupteurSeo> = [
   {
     nom: "KB_FACT_FUSION_THEMES",
     cible: "worker",
+    lu: "les-deux",
     libelle: "Regroupement des fiches d'un thème en une page",
   },
   {
@@ -303,7 +317,8 @@ export const INTERRUPTEURS_SEO: ReadonlyArray<InterrupteurSeo> = [
   {
     nom: "SEO_DEPLOIEMENTS_RELEVE_ENABLED",
     cible: "les-deux",
-    libelle: "Mises en ligne affichées dans les écrans et les alertes",
+    lu: "personne",
+    libelle: "Relevé des mises en ligne (sans effet aujourd'hui)",
   },
   {
     nom: "CONTROLE_PUBLICATION_ENABLED",
@@ -392,6 +407,7 @@ export const INTERRUPTEURS_SEO: ReadonlyArray<InterrupteurSeo> = [
   {
     nom: "CITABILITE_ENABLED",
     cible: "les-deux",
+    lu: "worker",
     libelle: "Note de citabilité des pages par les IA",
   },
   {
@@ -465,16 +481,19 @@ export const INTERRUPTEURS_SEO: ReadonlyArray<InterrupteurSeo> = [
   {
     nom: "SUJETS_MOTCLE_PAR_TYPE_ENABLED",
     cible: "les-deux",
+    lu: "worker",
     libelle: "Mot-clé choisi selon le type de contenu",
   },
   {
     nom: "SUJETS_MOTS_CLES_PROBLEMES_ENABLED",
     cible: "les-deux",
+    lu: "worker",
     libelle: "Sujets tirés des problèmes rencontrés",
   },
   {
     nom: "SUJETS_VILLES_ORGANISATIONS_ENABLED",
     cible: "les-deux",
+    lu: "worker",
     libelle: "Sujets « ville » ouverts aux organisations",
   },
   {
@@ -485,6 +504,7 @@ export const INTERRUPTEURS_SEO: ReadonlyArray<InterrupteurSeo> = [
   {
     nom: "DEPARTEMENTS_VIDES_NOINDEX_ENABLED",
     cible: "site",
+    lu: "les-deux",
     libelle: "Départements sans contenu retirés de Google",
   },
   {
@@ -495,6 +515,7 @@ export const INTERRUPTEURS_SEO: ReadonlyArray<InterrupteurSeo> = [
   {
     nom: "IDENTITE_SANS_DATE_CREATION_ENABLED",
     cible: "les-deux",
+    lu: "site",
     libelle: "Présentation de l'entreprise sans date de création",
   },
   { nom: "VIDEOS_SITE_ENABLED", cible: "les-deux", libelle: "Pages vidéos du site" },
