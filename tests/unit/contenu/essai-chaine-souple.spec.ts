@@ -18,11 +18,19 @@ import {
   lireIdentifiantsCatalogue,
   lireOptions,
   resumeMarkdown,
+  pireCoutAppelUsd,
+  TARIFS_ESSAI,
   type Lanceur,
 } from "../../../scripts/contenu/essai-chaine-souple";
 import { readFileSync } from "node:fs";
 import { ChaineEteinteError } from "@/server/content-gen/chaine/roles/interrupteur";
-import { MODELES_ROLES } from "@/server/content-gen/chaine/roles/commun";
+import {
+  MODELES_ROLES,
+  estimerCoutMaxRole,
+  type AppelModele,
+} from "@/server/content-gen/chaine/roles/commun";
+import { creerAppelModeleChaine } from "@/server/content-gen/chaine/branchement/appel-modele-io";
+import { computeCost } from "@/server/content-gen/providers/anthropic";
 import type { Besoin, IssueContenu } from "@/server/content-gen/chaine/orchestrateur";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
 
@@ -330,7 +338,7 @@ describe("verdict aligné sur la production", () => {
     const md = resumeMarkdown(b, "2026-12-22");
     expect(md).toContain("Ce que l'essai ne reproduit pas");
     expect(md).toContain("CostLedger");
-    expect(md).toContain("dépassement borné par le contrôle avant appel");
+    expect(md).toContain("aucun appel ne part si son pire coût calculé dépasse le reste");
     expect(md.indexOf("ne reproduit pas")).toBeLessThan(md.indexOf("## Publiés"));
   });
 });
@@ -340,5 +348,228 @@ describe("options invalides", () => {
     expect(() => lireOptions(["--graine=abc"])).toThrow(/--graine doit être un entier/);
     expect(() => lireOptions(["--nombre=abc"])).toThrow(/--nombre doit être un entier/);
     expect(lireOptions(["--graine=7"]).graine).toBe(7);
+  });
+});
+
+describe("détail du coût et de la collecte", () => {
+  const mesure = {
+    requetes: 2,
+    miseEnForme: true,
+    recherches: 5,
+    lectures: 4,
+    jetonsEntree: 100,
+    jetonsCacheLus: 9000,
+    jetonsCacheEcrits: 3000,
+    jetonsSortie: 50,
+  };
+  const DIAGNOSTIC =
+    "collecte : 3 fait(s) proposé(s), 0 retenu(s)\n- date_absente : « x » [a.example/p]";
+  const lanceur = (echec = false) =>
+    creerLanceurAvecDependances({
+      creerAppel: (f) =>
+        (async () => {
+          await f.solder("e", 0.2, { input: 12100, output: 50 });
+          if (echec) throw new Error("réseau");
+          return { texte: "x", coutUsd: 0.2, mesure };
+        }) as never,
+      portsLecture: {} as never,
+      lancerContenu: async (_b, ports) => {
+        await ports.appel(requeteBidon()).catch(() => undefined);
+        await ports.appel(requeteBidon("redacteur")).catch(() => undefined);
+        await ports.enregistrerRefus({ role: "collecteur", preuve: DIAGNOSTIC } as never);
+        return issueAbandon("dossier_insuffisant", "Pas assez de faits");
+      },
+    });
+
+  it("journal et rapport : coût par rôle et par appel, recherches, lectures, diagnostic", async () => {
+    const b = await executerEssai({
+      mode: "vrai",
+      ids: catalogue.slice(0, 1),
+      lancer: lanceur(),
+    });
+    for (const sortie of [afficherBilan(b), resumeMarkdown(b, "2026-12-25")]) {
+      expect(sortie).toContain(
+        "coût par rôle : editeur 0.20 $ (1 appel(s)), redacteur 0.20 $ (1 appel(s))",
+      );
+      expect(sortie).toContain("5 recherche(s), 4 lecture(s), 2 requête(s) dont la mise en forme");
+      expect(sortie).toContain("3000 écrits en cache + 9000 relus du cache");
+      expect(sortie).toContain("collecte : 3 fait(s) proposé(s), 0 retenu(s)");
+      expect(sortie).toContain("- date_absente : « x » [a.example/p]");
+    }
+  });
+
+  it("un appel en échec mais payé reste compté", async () => {
+    const m = await lanceur(true)(besoinBidon, {} as never, 3);
+    expect(m.appels).toHaveLength(2);
+    expect(m.appels![0]).toMatchObject({ role: "editeur", coutUsd: 0.2, jetonsEntree: 12100 });
+    expect(m.appels![0]!.mesure).toBeUndefined();
+  });
+
+  it("mode sec : aucun détail inventé", async () => {
+    const b = await executerEssai({
+      mode: "sec",
+      ids: catalogue.slice(0, 1),
+      lancer: creerLanceurSec(),
+    });
+    expect(resumeMarkdown(b, "2026-12-25")).not.toContain("Détail par titre");
+  });
+});
+
+describe("les 3 $ de l'essai ne sont jamais dépassés (relecture 5)", () => {
+  const COLLECTE = {
+    role: "collecteur",
+    modele: MODELES_ROLES.collecteur,
+    system: "s".repeat(3000),
+    user: "u".repeat(1000),
+    maxTokens: 12000,
+    outils: ["web_search", "web_fetch"],
+    maxRecherches: 8,
+    maxLectures: 10,
+    schemaJson: { type: "object" },
+  } as unknown as Parameters<AppelModele>[0];
+
+  it("tarifs de l'essai, cache compris : ceux du calcul de coût réel", () => {
+    for (const [modele, t] of Object.entries(TARIFS_ESSAI)) {
+      expect(computeCost(modele, 1e6, 0, 0, 0)).toBeCloseTo(t.entree);
+      expect(computeCost(modele, 0, 1e6, 0, 0)).toBeCloseTo(t.sortie);
+      expect(computeCost(modele, 0, 0, 1e6, 0)).toBeCloseTo(t.relecture);
+      expect(computeCost(modele, 0, 0, 0, 1e6)).toBeCloseTo(t.ecriture);
+    }
+    for (const m of Object.values(MODELES_ROLES)) expect(TARIFS_ESSAI[m]).toBeDefined();
+  });
+
+  it("le pire coût couvre 8 recherches de 10 000 jetons et 10 lectures successives, cache compris", () => {
+    // Boucle du serveur rejouée tour par tour, dans plusieurs ordres.
+    const simuler = (tours: number[]) => {
+      let contexte = 1000 + 12000;
+      let [ecrits, relus] = [contexte, 0];
+      for (const r of tours) {
+        relus += contexte;
+        ecrits += r;
+        contexte += r;
+      }
+      return computeCost(COLLECTE.modele, 0, 12000, relus, ecrits) + 8 * 0.01;
+    };
+    const [r, l] = [Array<number>(8).fill(10000), Array<number>(10).fill(8000)];
+    const pire = pireCoutAppelUsd(COLLECTE.modele, COLLECTE);
+    for (const ordre of [
+      [...r, ...l],
+      [...l, ...r],
+    ])
+      expect(pire).toBeGreaterThan(simuler(ordre));
+    expect(pire).toBeGreaterThan(estimerCoutMaxRole(COLLECTE.modele, COLLECTE));
+    expect(pire).toBeLessThan(1.5);
+  });
+
+  /** Le VRAI `creerAppelModeleChaine`, avec une API simulée : réservation et solde de l'essai. */
+  const lancerCollectes = (appeler: () => Promise<unknown>, nombre: number, budget: number) =>
+    creerLanceurAvecDependances({
+      creerAppel: (f) =>
+        creerAppelModeleChaine("essai", "blog_article", {
+          env: { DATABASE_URL: "essai-sans-base" },
+          reserver: f.reserver as never,
+          solder: f.solder as never,
+          appeler: appeler as never,
+        }),
+      portsLecture: {} as never,
+      lancerContenu: async (_b, ports) => {
+        for (let i = 0; i < nombre; i++) await ports.appel(COLLECTE).catch(() => undefined);
+        return issueAbandon("dossier_insuffisant", "fin");
+      },
+    })(besoinBidon, {} as never, budget);
+  /** Une passe au pire : tout en cache, sortie pleine. */
+  const passe = (stop_reason: string) => ({
+    content: [{ type: "text", text: "notes" }],
+    stop_reason,
+    usage: {
+      input_tokens: 0,
+      output_tokens: 12000,
+      cache_creation_input_tokens: 173000,
+      cache_read_input_tokens: 1_700_000,
+      server_tool_use: { web_search_requests: 8 },
+    },
+  });
+
+  it.each(["end_turn", "pause_turn"])("appels au pire coût en série (%s)", async (arret) => {
+    for (const budget of [0.5, 0.9, 1.2, 1.9, 2.4, 3]) {
+      const appeler = vi.fn(async () => passe(arret));
+      const m = await lancerCollectes(appeler, 8, budget);
+      const paye = appeler.mock.calls.length * 0.8025;
+      expect(paye, `budget ${budget}`).toBeLessThanOrEqual(budget);
+      expect(m.depenseUsd).toBeGreaterThanOrEqual(paye - 1e-9);
+      expect(m.arretEssai).toBe(true);
+    }
+  });
+
+  it("reste inférieur au pire coût : l'appel ne part pas, alors que l'ancienne estimation l'admettait", async () => {
+    const ancienne = estimerCoutMaxRole(COLLECTE.modele, COLLECTE);
+    const appeler = vi.fn(async () => passe("end_turn"));
+    await lancerCollectes(appeler, 1, ancienne + 0.05);
+    expect(appeler).not.toHaveBeenCalled();
+  });
+
+  it("appel payé puis perdu : sa réservation est retirée du budget des titres suivants", async () => {
+    const vus: number[] = [];
+    const lancer: Lanceur = async (_b, _s, reste) => {
+      vus.push(reste);
+      return lancerCollectes(
+        async () => {
+          throw new Error("coupure réseau");
+        },
+        1,
+        reste,
+      );
+    };
+    const b = await executerEssai({ mode: "vrai", ids: catalogue.slice(0, 2), lancer });
+    const pire = pireCoutAppelUsd(COLLECTE.modele, COLLECTE);
+    expect(vus[1]).toBeCloseTo(3 - pire);
+    expect(b.totalUsd).toBeCloseTo(2 * pire);
+  });
+});
+
+describe("un titre arrêté par le budget n'est pas un titre traité", () => {
+  const lancer: Lanceur = async (besoin, sujet, reste) =>
+    sujet.id === catalogue[0]
+      ? creerLanceurSec(2.41)(besoin, sujet, reste)
+      : {
+          issue: issueAbandon("autre", "Plafond de l'essai atteint"),
+          jetonsEntree: 0,
+          jetonsSortie: 0,
+          arretEssai: true,
+          depenseUsd: 0.1,
+        };
+
+  it("il figure sous « Reste à faire », jamais sous « Publiés », et le code de sortie vaut 1", async () => {
+    const ids = catalogue.slice(0, 3);
+    const b = await executerEssai({ mode: "vrai", ids, lancer });
+    expect(b.restants.map((r) => r.id)).toEqual(ids.slice(1));
+    const md = resumeMarkdown(b, "2026-12-25");
+    const [avant, reste] = md.split("## Reste à faire");
+    const publies = avant!.split("## Publiés avec avertissements")[1]!;
+    expect(md.split("\n").slice(0, 6).join("\n")).toContain("2 titre(s) demandé(s) non traité(s)");
+    for (const id of ids.slice(1)) {
+      expect(publies).not.toContain(`| ${id} |`);
+      expect(reste).toContain(`- ${id} : `);
+    }
+    expect(reste).toContain("arrêté en cours, 0.10 $ dépensés");
+    expect(publies).toContain(`| ${ids[0]} |`);
+    expect(afficherBilan(b)).toContain("Reste à faire (2)");
+    expect(codeSortie(b)).toBe(1);
+  });
+
+  it("titres jamais lancés, faute de budget : code de sortie 1 aussi", async () => {
+    const b = await executerEssai({
+      mode: "sec",
+      ids: catalogue.slice(0, 3),
+      lancer: creerLanceurSec(1.5),
+    });
+    expect(b.restants).toHaveLength(1);
+    expect(codeSortie(b)).toBe(1);
+  });
+
+  it("le workflow garde son rapport avec un code non nul", () => {
+    const yml = readFileSync(".github/workflows/essai-chaine-souple.yml", "utf8");
+    for (const etape of ["Résumé", "Artefact du rapport"])
+      expect(yml).toMatch(new RegExp(`- name: ${etape}\\n\\s+if: always\\(\\)`));
   });
 });

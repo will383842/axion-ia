@@ -133,6 +133,12 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         // Message écrit à la main : classé avant que son émetteur n'existe.
         "email-manuel",
       ],
+      // Message écrit à la main, côté départ : le worker, la file et la clé Redis le NOMMENT ;
+      // aucun ne l'émet (l'émetteur arrive avec l'action serveur).
+      "src/server/queue/queues.ts": ["email-manuel"],
+      "src/server/queue/workers/email-worker.ts": ["email-manuel"],
+      "src/server/queue/workers/email-manuel-worker.ts": ["email-manuel"],
+      "src/lib/email/reponse-manuelle-etat.ts": ["email-manuel"],
       // Rappels d'invitation arrêtés le 26/10/2026 (gabarit dormant) : ces deux fichiers le NOMMENT
       // sans l'envoyer — la règle de classement des envois (`verdict-envoi.ts`) et la constante lue
       // par le code des rappels, gardé tel quel (`relance-invitation.ts`).
@@ -174,6 +180,7 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       // Droit de lecture du corps d'un e-mail : NOMME le gabarit pour le classer, sans l'envoyer.
       "src/server/email/droit-corps-email.ts": ["apporteur-invitation-relance"],
       "src/server/email/verdict-envoi.ts": [
+        "email-manuel",
         "apporteur-invitation-relance",
         "apporteur-page-invitation",
         // E7a : classé en sollicitation (opposition) avant que son émetteur (E7b) n'existe.

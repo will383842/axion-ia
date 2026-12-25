@@ -1542,7 +1542,11 @@ export async function enqueueEmail(
       ? { attachments: options.attachments }
       : {}),
   };
-  const journalise = template !== "submission-reply" && template !== "candidature-reponse";
+  // `email-manuel` : suivi propre sur `emails_manuels`, comme les deux réponses.
+  const journalise =
+    template !== "submission-reply" &&
+    template !== "candidature-reponse" &&
+    template !== "email-manuel";
   const cleOutbox = options?.cleOutbox;
   const jobId = cleOutbox ?? options?.jobId ?? (journalise ? `email-${randomUUID()}` : undefined);
   const addOptions: Record<string, unknown> = {};

@@ -49,17 +49,14 @@ import {
   MODELES_ROLES,
   modeleAutorise,
   type AppelModele,
+  type MesureAppel,
   type ReponseModele,
   type RequeteModele,
   type RoleChaine,
   type SourceLue,
 } from "../roles/commun";
 import { schemaZodDe, type SchemaJson } from "../roles/schema-json";
-import {
-  normaliserEnums,
-  normaliserUrl,
-  retirerSourcesNonRenvoyees,
-} from "../roles/sortie-structuree";
+import { cleUrl, normaliserEnums, retirerSourcesNonRenvoyees } from "../roles/sortie-structuree";
 
 /** Reprises au plus d'un tour en pause (`pause_turn`) par appel. */
 export const MAX_REPRISES_PAUSE = 2;
@@ -67,6 +64,9 @@ export const OUTIL_RECHERCHE_CHAINE = "web_search_20260318";
 export const OUTIL_LECTURE_CHAINE = "web_fetch_20260318";
 /** Borne du texte d'une page lue (jetons) : alignée sur la réserve de `estimerCoutMax` (8 000). */
 export const JETONS_PAR_LECTURE_CHAINE = 8000;
+
+/** Cache de 5 minutes : écriture 1,25 fois le tarif d'entrée, relecture bien en dessous. */
+const CACHE_COURT = { type: "ephemeral" } as const;
 
 export interface DependancesAppelChaine {
   readonly appeler?: AppelMessages;
@@ -106,6 +106,8 @@ export function fraisFixesOutilsUsd(modele: string, requete: RequeteModele): num
 /** Document rendu par `web_fetch` : texte brut (`source.type` « text ») ou fichier encodé (« base64 », PDF). */
 interface DocumentLu {
   readonly url: string;
+  /** Adresse demandée par le modèle (bloc `server_tool_use` du même identifiant). */
+  readonly demandee?: string;
   readonly titre?: string;
   readonly typeSource: string;
   readonly mediaType: string;
@@ -114,6 +116,13 @@ interface DocumentLu {
 
 function documentsLus(reponse: ReponseMessages): DocumentLu[] {
   const docs: DocumentLu[] = [];
+  const demandes = new Map<unknown, string>();
+  for (const bloc of reponse.content as ReadonlyArray<
+    ReponseMessages["content"][number] & { id?: unknown; input?: { url?: unknown } | null }
+  >) {
+    if (bloc.type === "server_tool_use" && bloc.name === "web_fetch" && urlValide(bloc.input?.url))
+      demandes.set(bloc.id, bloc.input.url);
+  }
   for (const bloc of reponse.content) {
     if (bloc.type !== "web_fetch_tool_result") continue;
     const c = bloc.content as
@@ -128,8 +137,10 @@ function documentsLus(reponse: ReponseMessages): DocumentLu[] {
       | undefined;
     if (!c || c.type !== "web_fetch_result" || !urlValide(c.url)) continue;
     const src = c.content?.source;
+    const demandee = demandes.get((bloc as { tool_use_id?: unknown }).tool_use_id);
     docs.push({
       url: c.url,
+      ...(demandee !== undefined && cleUrl(demandee) !== cleUrl(c.url) ? { demandee } : {}),
       ...(typeof c.content?.title === "string" ? { titre: c.content.title } : {}),
       typeSource: typeof src?.type === "string" ? src.type : "text",
       mediaType: typeof src?.media_type === "string" ? src.media_type : "",
@@ -164,10 +175,15 @@ export function sourcesDeLaReponse(reponse: ReponseMessages): SourceLue[] {
     parUrl.set(url, { url, titre });
   }
   for (const d of documentsLus(reponse)) {
+    const demandees = [
+      ...(parUrl.get(d.url)?.adressesDemandees ?? []),
+      ...(d.demandee !== undefined ? [d.demandee] : []),
+    ];
     parUrl.set(d.url, {
       url: d.url,
       titre: d.titre ?? parUrl.get(d.url)?.titre ?? "",
       texte: texteDuDocument(d),
+      ...(demandees.length > 0 ? { adressesDemandees: [...new Set(demandees)] } : {}),
     });
   }
   return [...parUrl.values()];
@@ -287,6 +303,16 @@ export function creerAppelModeleChaine(
       entree: number;
       sortie: number;
     };
+    const mesure: { -readonly [K in keyof MesureAppel]: MesureAppel[K] } = {
+      requetes: 0,
+      miseEnForme: false,
+      recherches: 0,
+      lectures: 0,
+      jetonsEntree: 0,
+      jetonsCacheLus: 0,
+      jetonsCacheEcrits: 0,
+      jetonsSortie: 0,
+    };
     // `partage` : réservation DÉJÀ prise (deux appels d'un rôle à outils + schéma, réservés d'un bloc,
     // frais d'outils comptés une fois). La passe n'en prend alors pas d'autre et ne solde pas : le
     // solde du bloc est fait une fois, à la somme des passes.
@@ -330,9 +356,18 @@ export function creerAppelModeleChaine(
             ? { format: { type: "json_schema", schema: requete.schemaJson } }
             : {}),
         },
-        system: p.system,
-        messages: p.messages,
-        ...(p.avecOutils && outils.length > 0 ? { tools: outils } : {}),
+        // Cache des invites, appels À OUTILS seulement : la boucle d'outils du serveur relit à chaque tour
+        // toutes les pages déjà lues. Dès qu'une requête porte un `cache_control`, l'API pose elle-même un
+        // point de cache sur chaque résultat d'outil : les relectures passent au tarif du cache. Le champ
+        // de premier niveau couvre la reprise d'un `pause_turn`. Le contenu envoyé ne change pas.
+        ...(p.avecOutils && outils.length > 0
+          ? {
+              system: [{ type: "text", text: p.system, cache_control: CACHE_COURT }],
+              cache_control: CACHE_COURT,
+              messages: p.messages,
+              tools: outils,
+            }
+          : { system: p.system, messages: p.messages }),
       });
       let rep: ReponseMessages;
       try {
@@ -377,6 +412,13 @@ export function creerAppelModeleChaine(
         computeCost(modele, usage.input_tokens, usage.output_tokens, lecture, ecriture) +
         recherchesFacturees(rep) * PRIX_RECHERCHE_USD;
       const entree = usage.input_tokens + lecture + ecriture;
+      mesure.requetes += 1;
+      mesure.recherches += recherchesFacturees(rep);
+      mesure.lectures += lecturesFaites(rep);
+      mesure.jetonsEntree += usage.input_tokens;
+      mesure.jetonsCacheLus += lecture;
+      mesure.jetonsCacheEcrits += ecriture;
+      mesure.jetonsSortie += usage.output_tokens;
       if (partage === undefined) {
         await solder(accord.reservation.id, cout, { input: entree, output: usage.output_tokens });
       }
@@ -409,7 +451,8 @@ export function creerAppelModeleChaine(
         const suite = await passe({ ...p, messages, frais });
         reponse = suite.reponse;
         coutUsd += suite.coutUsd;
-        blocs.push(...reponse.content);
+        // Séparateur de passes : leurs textes restent sur deux lignes (cf. `texteDe`).
+        blocs.push({ type: "reprise" }, ...reponse.content);
       }
       return { reponse: { ...reponse, content: blocs }, coutUsd, premiere };
     };
@@ -419,7 +462,7 @@ export function creerAppelModeleChaine(
     let premiere: ReponseMessages; // l'appel 1 : seul porteur des outils et des sources
     let coutUsd = 0;
     let dejaMisEnForme = false;
-    const retires: Array<{ enonce: string }> = [];
+    const retires: Array<{ enonce: string; url?: string }> = [];
     let texteFinal: string | null = null; // texte déjà corrigé (appel 2 filtré), sinon texte de la réponse
     if (deuxAppels) {
       // Les DEUX appels sont réservés d'avance, d'un bloc : frais fixes des outils comptés UNE fois,
@@ -463,9 +506,12 @@ export function creerAppelModeleChaine(
           // URL admises : celles de l'appel 1, plus celles que la consigne du rôle fournit elle-même.
           const urls = new Set(
             [
-              ...sourcesDeLaReponse(premiere).map((x) => x.url),
+              ...sourcesDeLaReponse(premiere).flatMap((x) => [
+                x.url,
+                ...(x.adressesDemandees ?? []),
+              ]),
               ...(requete.urlsAutorisees ?? []),
-            ].map(normaliserUrl),
+            ].map(cleUrl),
           );
           const dejaValide = jsonValideDuRole(texte1, requete.schemaJson);
           if (dejaValide !== null) {
@@ -489,6 +535,7 @@ export function creerAppelModeleChaine(
             reponse = a2.reponse;
             coutUsd += a2.coutUsd;
             dejaMisEnForme = true;
+            mesure.miseEnForme = true;
             if (reponse.stop_reason === "end_turn") {
               const lu = jsonDuTexte(texteDe(reponse));
               if (lu !== null) {
@@ -534,17 +581,38 @@ export function creerAppelModeleChaine(
       sources: await sourcesDeLaReponseAvecPdf(premiere),
       arret: reponse.stop_reason ?? null,
       erreursLecture: erreursLectureDeLaReponse(premiere),
+      mesure: { ...mesure },
       ...(dejaMisEnForme ? { dejaMisEnForme: true } : {}),
       ...(retires.length > 0 ? { retiresUrlNonLue: retires } : {}),
     };
   };
 }
 
+/** Lectures de pages demandées : compteur de l'API, sinon blocs présents. */
+function lecturesFaites(r: ReponseMessages): number {
+  const n = r.usage?.server_tool_use?.web_fetch_requests;
+  if (typeof n === "number") return n;
+  return r.content.filter((b) => b.type === "server_tool_use" && b.name === "web_fetch").length;
+}
+
+/**
+ * Texte écrit par le modèle. Avec les outils web, l'API coupe une même phrase en plusieurs blocs « text »
+ * (un par citation) : des blocs qui se suivent se recollent TELS QUELS. Un saut de ligne au milieu d'une
+ * chaîne rendait un JSON valide illisible et payait un second appel de mise en forme.
+ */
 function texteDe(r: ReponseMessages): string {
-  return r.content
-    .filter((b) => b.type === "text" && typeof b.text === "string")
-    .map((b) => b.text as string)
-    .join("\n");
+  const morceaux: string[] = [];
+  let suite = false;
+  for (const b of r.content) {
+    if (b.type !== "text" || typeof b.text !== "string") {
+      suite = false;
+      continue;
+    }
+    if (suite) morceaux[morceaux.length - 1] += b.text;
+    else morceaux.push(b.text);
+    suite = true;
+  }
+  return morceaux.join("\n");
 }
 
 /** Premier objet JSON d'un texte, ou `null` (illisible). */
@@ -576,11 +644,14 @@ function garantirSources(
   role: RoleChaine,
   valeur: unknown,
   urls: ReadonlySet<string>,
-  retires: Array<{ enonce: string }>,
+  retires: Array<{ enonce: string; url?: string }>,
 ): unknown {
   const r = retirerSourcesNonRenvoyees(valeur, urls);
   for (const x of r.elementsRetires) {
-    if (typeof x["enonce"] === "string") retires.push({ enonce: x["enonce"] });
+    if (typeof x["enonce"] === "string") {
+      const url = x["url"];
+      retires.push({ enonce: x["enonce"], ...(typeof url === "string" ? { url } : {}) });
+    }
   }
   if (r.retirees > 0) {
     console.warn(

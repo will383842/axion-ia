@@ -59,7 +59,7 @@ describe("script retrait-mentions-financement : garde-fous", () => {
     expect(script).toContain("--apply exige --plan-sha");
   });
   it("restore écrit aussi --urls et --report ; la FAQ fille purge la page de l'article parent", () => {
-    const restore = script.slice(script.indexOf('if (o.mode === "restore")'));
+    const restore = script.slice(script.indexOf('if (o.mode === "restore" ||'));
     expect(restore.slice(0, restore.indexOf("return;"))).toMatch(
       /fs\.writeFileSync\(o\.rapport[\s\S]*fs\.writeFileSync\(o\.urls/,
     );

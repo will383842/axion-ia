@@ -19,6 +19,7 @@ import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "../lib/sentry-worker";
 import { redactEmailValue, sansAdresse } from "../lib/sanitize-job-data";
 import { sendEmail, verifyTransport } from "@/lib/email/client";
+import type { SendEmailParams } from "@/lib/email/client";
 import { composerEnTetesFil, reponsesEntetesFilActives } from "@/lib/email/entetes-fil";
 import type { EnTetesFil } from "@/lib/email/entetes-fil";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
@@ -97,7 +98,12 @@ import {
   cleMarqueurEnvoiReponse,
   cleVerrouEnvoiReponse,
 } from "@/lib/email/reponse-manuelle-etat";
-import type { GabaritReponse } from "@/lib/email/reponse-manuelle-etat";
+import type { GabaritEnvoiUnique } from "@/lib/email/reponse-manuelle-etat";
+import {
+  adaptateurEmailManuel,
+  estIdentifiantEmailManuel,
+  type ControleDepart,
+} from "./email-manuel-worker";
 import { EmailLogStatus } from "../../../../prisma/generated/client";
 import type { EmailJobData, EmailJobName } from "../types";
 
@@ -247,6 +253,7 @@ export const DELAI_REPORT_GABARIT_INCONNU_MS = 10 * 60_000;
 export const GABARITS_INTERDITS_EN_REPLI: readonly string[] = [
   "submission-reply",
   "candidature-reponse",
+  "email-manuel",
 ];
 
 /**
@@ -318,6 +325,13 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
       // donnée personnelle ne transite par la file.
       if (template === "candidature-reponse") {
         await handleCandidatureReponse(payload, contexteEssai);
+        return;
+      }
+
+      // E-mail écrit à la main depuis la console : même circuit « un seul envoi », table
+      // `emails_manuels`. Pas de journal `EmailLog`, adresse relue en base.
+      if (template === "email-manuel") {
+        await handleEmailManuel(payload, contexteEssai);
         return;
       }
 
@@ -900,6 +914,7 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
       typeof job.finishedOn === "number" &&
       job.data?.template !== "submission-reply" &&
       job.data?.template !== "candidature-reponse" &&
+      job.data?.template !== "email-manuel" &&
       !(job.stalledCounter > 0) &&
       (classerEchecEnvoi(err) === "rien_parti" || jobsSansTransmission.get(job) === true)
     ) {
@@ -919,7 +934,9 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
     if (
       job &&
       (typeof job.finishedOn === "number" || err.message === MESSAGE_BLOCAGE_BULLMQ) &&
-      (job.data?.template === "submission-reply" || job.data?.template === "candidature-reponse")
+      (job.data?.template === "submission-reply" ||
+        job.data?.template === "candidature-reponse" ||
+        job.data?.template === "email-manuel")
     ) {
       cloreEchecFinal({
         id: job.id,
@@ -1058,7 +1075,7 @@ interface LigneReponse {
 }
 
 interface AdaptateurReponse<L extends LigneReponse> {
-  gabarit: GabaritReponse;
+  gabarit: GabaritEnvoiUnique;
   /** Relit la ligne (null si absente). */
   lire(replyId: string): Promise<L | null>;
   /** Pose un état sur la ligne, jamais si `sentAt` est rempli. */
@@ -1079,14 +1096,29 @@ interface AdaptateurReponse<L extends LigneReponse> {
    * Ne doit jamais lever (une erreur de lecture = pas d'en-têtes de fil, l'envoi part comme avant).
    */
   enTetesFil?(ligne: L): Promise<EnTetesFil | null>;
+  /**
+   * Facultatif (e-mails écrits à la main) : contrôles propres, appelés SOUS LE VERROU avant
+   * l'envoi. `arret` = rien ne part (l'état est déjà écrit) ; sinon paramètres d'envoi en plus.
+   * Lève si une lecture est impossible. Absent : envoi inchangé.
+   */
+  avantEnvoi?(ligne: L, adresse: string): Promise<ControleDepart>;
+  /** Facultatif : dernière relecture juste avant l'envoi ; `false` = rien ne part. */
+  encoreAEnvoyer?(ligne: L): Promise<boolean>;
+  /**
+   * Facultatif : trace une issue inconnue quel que soit l'état lu (ligne close ou remise en file
+   * entre-temps). Absent : seule une ligne `pending`/`failed` est écrite.
+   */
+  noterIssueInconnue?(id: string): Promise<void>;
+  /** Facultatif : états, hors `pending`/`failed`, où le marqueur « parti » est quand même lu. */
+  marqueurAussiSur?: readonly string[];
 }
 
 const attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 // Clés Redis `verrou:envoi-reponse:<gabarit>:<replyId>` et `envoye:envoi-reponse:…` : construites
 // par le module pur (AGENTS.md s'appuie sur ce littéral comme marqueur de contenu du conteneur).
-const cleVerrou = (gabarit: GabaritReponse, replyId: string) =>
+const cleVerrou = (gabarit: GabaritEnvoiUnique, replyId: string) =>
   cleVerrouEnvoiReponse(gabarit, replyId);
-const cleMarqueur = (gabarit: GabaritReponse, replyId: string) =>
+const cleMarqueur = (gabarit: GabaritEnvoiUnique, replyId: string) =>
   cleMarqueurEnvoiReponse(gabarit, replyId);
 
 export type IssueEchecEnvoi = "rien_parti" | "ambigu";
@@ -1217,7 +1249,8 @@ async function dejaParti<L extends LigneReponse>(
     if (l.sentAt !== null && l.deliveryStatus !== "sent") await a.reparerEnvoye(l.id);
     return true;
   }
-  if (l.deliveryStatus !== "pending" && l.deliveryStatus !== "failed") return true;
+  const horsCircuit = l.deliveryStatus !== "pending" && l.deliveryStatus !== "failed";
+  if (horsCircuit && !a.marqueurAussiSur?.includes(l.deliveryStatus)) return true;
   const issueInconnue =
     l.deliveryStatus === "failed" && (l.errorMsg ?? "").startsWith(PREFIXE_ISSUE_INCONNUE);
   let marqueur: string | null;
@@ -1246,7 +1279,7 @@ async function dejaParti<L extends LigneReponse>(
   }
   // Issue inconnue : seul un humain la débloque (« Réessayer » remet `errorMsg: null`).
   if (issueInconnue) jobsIssueInconnue.add(ctx.job as object);
-  return issueInconnue;
+  return horsCircuit || issueInconnue;
 }
 
 async function libererVerrou(cle: string, valeur: string): Promise<boolean> {
@@ -1288,13 +1321,21 @@ async function cloreIssueInconnue<L extends LigneReponse>(
       if (echec !== null) return echecEcriture(echec);
     } else if (dejaClos) {
       if (ligne.deliveryStatus !== "sent") await a.reparerEnvoye(ligne.id);
-    } else if (ligne.deliveryStatus === "pending" || ligne.deliveryStatus === "failed") {
+    } else if (
+      a.noterIssueInconnue ||
+      ligne.deliveryStatus === "pending" ||
+      ligne.deliveryStatus === "failed"
+    ) {
       try {
-        await a.ecrireSiNonEnvoye(ligne.id, {
-          deliveryStatus: "failed",
-          failedAt: maintenant,
-          errorMsg: MOTIF_ISSUE_INCONNUE,
-        });
+        if (a.noterIssueInconnue) {
+          await a.noterIssueInconnue(ligne.id);
+        } else {
+          await a.ecrireSiNonEnvoye(ligne.id, {
+            deliveryStatus: "failed",
+            failedAt: maintenant,
+            errorMsg: MOTIF_ISSUE_INCONNUE,
+          });
+        }
       } catch (err) {
         return echecEcriture(err);
       }
@@ -1415,6 +1456,13 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
       });
       return;
     }
+    let propres: Partial<SendEmailParams> = {};
+    if (a.avantEnvoi) {
+      const controle = await a.avantEnvoi(ligne, to);
+      if (controle.arret) return;
+      propres = controle.params;
+    }
+
     // Mis en file avec `to = ""` : la mise à l'écart se relit ICI, sur l'adresse déchiffrée.
     if ((await dateDeMiseAEcart(to, a.gabarit)) !== null) {
       await a.ecrireSiNiEnvoyeNiIssueInconnue(ligne.id, {
@@ -1483,6 +1531,9 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
       }
     }
 
+    // Dernière relecture : la ligne a pu être retenue ou remise en file depuis les contrôles.
+    if (a.encoreAEnvoyer && !(await a.encoreAEnvoyer(ligne))) return;
+
     let messageId: string;
     envoiTente = true;
     try {
@@ -1498,6 +1549,7 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
           ? { unsubscribeToken: jetonOpposition(to) }
           : {}),
         ...(fil ? fil : {}),
+        ...propres,
       });
       messageId = resultat.messageId;
       jobsAyantEnvoye.add(ctx.job as object);
@@ -1577,16 +1629,18 @@ async function cloreEchecFinal(job: {
   data: { template: string; payload: Record<string, unknown> };
   moveToDelayed(timestamp: number, token?: string): Promise<void>;
 }): Promise<void> {
-  const replyId = job.data.payload["replyId"];
+  const manuel = job.data.template === "email-manuel";
+  const replyId = job.data.payload[manuel ? "emailManuelId" : "replyId"];
   if (typeof replyId !== "string") return;
-  const a: AdaptateurReponse<LigneSubmissionReply> | AdaptateurReponse<LigneCandidature> | null =
-    job.data.template === "submission-reply"
+  const a = manuel
+    ? adaptateurEmailManuel(job.data.payload)
+    : job.data.template === "submission-reply"
       ? adaptateurSubmissionReply()
       : job.data.template === "candidature-reponse"
         ? adaptateurCandidature()
         : null;
   if (!a) return;
-  const ar = a as AdaptateurReponse<LigneReponse>;
+  const ar = a as unknown as AdaptateurReponse<LigneReponse>;
   const ligne = await ar.lire(replyId);
   if (!ligne || ligne.deliveryStatus !== "pending") return;
   if (ligne.sentAt !== null || ligne.providerMessageId !== null) return;
@@ -1770,4 +1824,14 @@ async function handleCandidatureReponse(
   ctx: ContexteEssai,
 ): Promise<void> {
   await envoyerReponseUnSeulEnvoi(payload, ctx, adaptateurCandidature());
+}
+
+// email-manuel : la charge porte `emailManuelId` (et non `replyId`), `piecesIds` et `n`.
+async function handleEmailManuel(
+  payload: Record<string, unknown>,
+  ctx: ContexteEssai,
+): Promise<void> {
+  const id = payload["emailManuelId"];
+  if (!estIdentifiantEmailManuel(id)) return; // rien à relire : rien ne part
+  await envoyerReponseUnSeulEnvoi({ replyId: id }, ctx, adaptateurEmailManuel(payload));
 }

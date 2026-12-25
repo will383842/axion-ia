@@ -13,6 +13,7 @@ name: Retrait des mentions de financement (blog + offres d'emploi)
 #                 diffère) ET une sauvegarde Postgres de moins de 24 h. Puis purge du cache par lots
 #                 de 30 URL et IndexNow.
 #   4. restore  → remet les valeurs d'origine (seulement si la valeur actuelle est celle écrite).
+#   5. restore-dernier → annule un seul passage, désigné par `plan_sha`, sur les contenus de `only`.
 #
 # ⚠️ La copie (mode 1) sera ROUGE à l'étape 2/5 tant que les overrides sont vides : le script refuse
 #    l'apply s'il reste un ambigu non couvert (`refuserSiAmbigus`). Ce n'est pas un défaut. Relancer
@@ -28,18 +29,18 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "copie (essai sur une copie) | dry-run (prod, lecture) | apply (prod, écrit) | restore (prod)"
+        description: "copie (essai sur une copie) | dry-run (prod, lecture) | apply (prod, écrit) | restore (prod) | restore-dernier (prod : annule un seul passage)"
         required: true
         default: "copie"
         type: choice
-        options: ["copie", "dry-run", "apply", "restore"]
+        options: ["copie", "dry-run", "apply", "restore", "restore-dernier"]
       plan_sha:
-        description: "apply seulement : empreinte PLAN_SHA lue lors du dry-run"
+        description: "apply et restore-dernier : empreinte PLAN_SHA du passage (64 caractères)"
         required: false
         default: ""
         type: string
       only:
-        description: "Ids de lignes à traiter, séparés par des virgules (vide = tout le périmètre)"
+        description: "Ids de lignes à traiter, séparés par des virgules (obligatoire pour toute écriture en production)"
         required: false
         default: ""
         type: string
@@ -161,8 +162,12 @@ jobs:
           # Valeur entière comparée : grep, lui, juge ligne par ligne.
           MOTIF_SHA='^[0-9a-f]{64}$'
           MOTIF_IDS='^[0-9a-fA-F-]+(,[0-9a-fA-F-]+)*$'
-          if [ "$MODE" = "apply" ] && [[ ! "$PLAN_SHA" =~ $MOTIF_SHA ]]; then
-            echo "::error::apply exige plan_sha (64 caractères hexadécimaux), lu dans la sortie du dry-run."
+          if { [ "$MODE" = "apply" ] || [ "$MODE" = "restore-dernier" ]; } && [[ ! "$PLAN_SHA" =~ $MOTIF_SHA ]]; then
+            echo "::error::apply exige plan_sha, restore-dernier aussi (64 caractères hexadécimaux), lu dans la sortie du dry-run."
+            exit 1
+          fi
+          if [ "$MODE" != "dry-run" ] && [ -z "$ONLY" ]; then
+            echo "::error::$MODE écrit en production : only est obligatoire."
             exit 1
           fi
           if [ -n "$ONLY" ] && [[ ! "$ONLY" =~ $MOTIF_IDS ]]; then
@@ -250,16 +255,20 @@ jobs:
         run: |
           set -euo pipefail
           FLAGS="--$MODE --overrides=scripts/content-gen/retrait-financement-overrides.json --report=/tmp/rapport.md --urls=/tmp/urls.txt"
-          if [ "$MODE" = "apply" ]; then FLAGS="$FLAGS --plan-sha=$PLAN_SHA"; fi
+          if [ "$MODE" = "apply" ] || [ "$MODE" = "restore-dernier" ]; then FLAGS="$FLAGS --plan-sha=$PLAN_SHA"; fi
           if [ -n "$ONLY" ]; then FLAGS="$FLAGS --only=$ONLY"; fi
+          # Un doute rend un code non nul alors qu'une partie a pu être écrite : on récupère D'ABORD le
+          # rapport et les URL (sinon le cache ne serait pas purgé), et l'étape échoue à la fin.
+          code=0
           # Jamais de fichier d'un passage précédent : /tmp du conteneur worker persiste entre les runs.
           ssh -o BatchMode=yes root@178.105.55.15 "docker exec '$WORKER' rm -f /tmp/rapport.md /tmp/urls.txt"
           ssh -o BatchMode=yes root@178.105.55.15 \
-            "docker exec '$WORKER' sh -ec 'cd /app && node_modules/.bin/tsx scripts/content-gen/retrait-mentions-financement.ts $FLAGS'" 2>&1 | tee run.log
+            "docker exec '$WORKER' sh -ec 'cd /app && node_modules/.bin/tsx scripts/content-gen/retrait-mentions-financement.ts $FLAGS'" 2>&1 | tee run.log || code=$?
           mkdir -p out
           ssh -o BatchMode=yes root@178.105.55.15 "docker cp '$WORKER':/tmp/rapport.md -" 2>/dev/null | tar -xO > out/rapport.md || true
           ssh -o BatchMode=yes root@178.105.55.15 "docker cp '$WORKER':/tmp/urls.txt -" 2>/dev/null | tar -xO > out/urls.txt || true
           grep -o 'PLAN_SHA=[0-9a-f]*' run.log | head -1 >> "$GITHUB_STEP_SUMMARY" || true
+          exit "$code"
 
       # apply : le plan relu APRÈS écriture doit être vide (« à réécrire : 0 » ET « ambigus : 0 »).
       # Lecture seule (dry-run), rapport à part pour ne pas écraser celui de l'apply.
@@ -282,7 +291,7 @@ jobs:
 
       # Purge du cache : par lots de 30 (limite de /api/internal/revalidate : 60/min), après apply ET restore.
       - name: Purger le cache (lots de 30)
-        if: ${{ (inputs.mode == 'apply' || inputs.mode == 'restore') && !cancelled() }}
+        if: ${{ (inputs.mode == 'apply' || inputs.mode == 'restore' || inputs.mode == 'restore-dernier') && !cancelled() }}
         env:
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
         run: |
@@ -300,7 +309,7 @@ jobs:
           done
 
       - name: IndexNow
-        if: ${{ (inputs.mode == 'apply' || inputs.mode == 'restore') && !cancelled() }}
+        if: ${{ (inputs.mode == 'apply' || inputs.mode == 'restore' || inputs.mode == 'restore-dernier') && !cancelled() }}
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
         run: |

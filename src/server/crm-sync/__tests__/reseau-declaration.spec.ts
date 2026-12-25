@@ -94,6 +94,11 @@ const h = vi.hoisted(() => {
         return l ? { bouncedAt: l["bouncedAt"] ?? null } : null;
       }),
     },
+    // Aucun e-mail écrit à la main ici (`rebond-email-manuel.spec.ts` les couvre).
+    emailManuel: {
+      findFirst: vi.fn(async () => null),
+      findMany: vi.fn(async () => []),
+    },
     emailOpposition: {
       ...table("oppositions", "emailHash"),
       findUnique: vi.fn(async (a: { where: { emailHash: string } }) => {

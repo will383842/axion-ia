@@ -1116,7 +1116,9 @@ export interface Faq {
 const COMPLEMENT_ORGANISME =
   /\s+(?:par|via|auprès (?:de|des|d')|grâce (?:à|aux?))\s*(?:l'|le |la |les )?(?:France Comp[ée]tences|OPCOs?|CPF|France Travail|P[ôo]le[- ]emploi)(?=\s*\?|\s*$)/i;
 
-function nettoyerQuestion(q: string): string {
+function nettoyerQuestion(q: string, gardees: readonly string[] = []): string {
+  // `questionsGardees` d'un override : la question EXACTE reste telle quelle, rien d'autre n'est relâché.
+  if (gardees.includes(q)) return q;
   const sans = q.replace(COMPLEMENT_ORGANISME, "");
   if (sans === q) return q;
   noter(`question reformulée sans organisme de financement : « ${q} » → « ${sans} »`);
@@ -1127,11 +1129,12 @@ function nettoyerQuestion(q: string): string {
 export function reecrireFaq(
   f: Faq,
   langue: Langue,
+  questionsGardees: readonly string[] = [],
 ): Resultat<Faq> & {
   /** Sous-ensemble de `ambigus` qui porte sur la RÉPONSE. */ ambigusReponse: string[];
 } {
   const c = decomptesCorriges;
-  const r = reecrireFaqInterne(f, langue);
+  const r = reecrireFaqInterne(f, langue, questionsGardees);
   const v = verrouiller(
     r,
     f,
@@ -1144,11 +1147,15 @@ export function reecrireFaq(
   return { ...v, ambigusReponse: [...r.ambigusReponse, ...ajoute] };
 }
 
-function reecrireFaqInterne(f: Faq, langue: Langue): Resultat<Faq> & { ambigusReponse: string[] } {
+function reecrireFaqInterne(
+  f: Faq,
+  langue: Langue,
+  gardees: readonly string[],
+): Resultat<Faq> & { ambigusReponse: string[] } {
   const qVisee = estVisee(f.question);
   const rVisee = estVisee(htmlVersTexte(f.reponse));
   if (!qVisee && !rVisee) {
-    const q = reecrireTexte(nettoyerQuestion(f.question), langue);
+    const q = reecrireTexte(nettoyerQuestion(f.question, gardees), langue);
     const r = reecrireBloc(f.reponse, langue);
     return {
       valeur: { question: q.valeur, reponse: r.valeur },
@@ -1174,7 +1181,7 @@ function reecrireFaqInterne(f: Faq, langue: Langue): Resultat<Faq> & { ambigusRe
     };
   }
   // Question sans rapport, réponse visée : réécriture de la réponse seule, sinon ambigu.
-  const questionPropre = nettoyerQuestion(f.question);
+  const questionPropre = nettoyerQuestion(f.question, gardees);
   const r = reecrireBloc(f.reponse, langue);
   if (r.ambigus.length > 0 || r.valeur.trim() === "" || r.valeur === phrase(langue)) {
     // C'est la RÉPONSE qui est visée : l'ambigu se tranche sur elle, pas sur la question.
