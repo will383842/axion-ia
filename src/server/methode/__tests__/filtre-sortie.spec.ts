@@ -301,10 +301,15 @@ describe("motifRefus — tour 3 : promesses, parts, montants, numéros spéciaux
     });
   }
   it("pas de retour arrière quadratique sur des chiffres collés", () => {
-    const t0 = Date.now();
-    motifRefus(fiche("1".repeat(50000)));
-    motifRefus(fiche(`+${"1".repeat(50000)}a`));
-    expect(Date.now() - t0).toBeLessThan(500);
+    // Meilleur de trois passages : une machine de CI chargée ralentit un passage, pas les trois.
+    // Un vrai retour arrière quadratique, lui, dépasse le seuil à chaque fois.
+    const durees = [1, 2, 3].map(() => {
+      const t0 = performance.now();
+      motifRefus(fiche("1".repeat(50000)));
+      motifRefus(fiche(`+${"1".repeat(50000)}a`));
+      return performance.now() - t0;
+    });
+    expect(Math.min(...durees)).toBeLessThan(500);
   });
   it("les phrases saines passent encore", () => {
     for (const t of [
