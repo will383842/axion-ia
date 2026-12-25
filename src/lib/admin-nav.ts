@@ -1948,6 +1948,13 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       icon: "Share2",
       group: "ops",
     },
+    // État de la refonte 2027, page par page (lecture seule) : à côté de l'inventaire des URLs du site.
+    {
+      href: `${base}/refonte`,
+      label: "Refonte du site",
+      icon: "ClipboardCheck",
+      group: "ops",
+    },
     { href: `${base}/infra`, label: "Infra & outils", icon: "Wrench", group: "ops" },
     {
       href: `${base}/infra/backups`,
