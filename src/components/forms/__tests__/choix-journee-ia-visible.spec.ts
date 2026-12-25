@@ -7,10 +7,10 @@ const lire = (...p: string[]) => readFileSync(join(process.cwd(), ...p), "utf8")
 const form = lire("src", "components", "forms", "UnifiedContactForm.tsx");
 
 describe("UnifiedContactForm — pastille « Journée IA »", () => {
-  it("porte son libellé court FR/EN, son emoji et son accent terracotta", () => {
+  it("porte son libellé court FR/EN et son accent terracotta, sans émoji", () => {
     expect(form).toContain('journee_ia: "Journée IA"');
     expect(form).toContain('journee_ia: "AI Day"');
-    expect(form).toContain('journee_ia: "🗓️"');
+    expect(form).not.toContain("🗓");
     expect(form).toContain('journee_ia: "terracotta"');
   });
 
