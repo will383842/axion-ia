@@ -1086,7 +1086,9 @@ export async function runSeoPilotageJob(
           const r = await notify({
             category: "MONITORING_ALERT",
             payload: { kind: "seo_motifs", details: { titre: a.titre, detail: a.detail } },
+            // La clé porte le jour : un passage rejoué le même jour ne renvoie pas le message.
             dedupKey: a.cle,
+            dedupTtlSec: 24 * 3600,
           });
           return Object.values(r.channels).includes("sent");
         },
