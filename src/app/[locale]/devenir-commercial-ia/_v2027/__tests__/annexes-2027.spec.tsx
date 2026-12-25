@@ -1,7 +1,7 @@
 /**
  * Pages annexes de la landing apporteurs v2027 (`/apporteur-affaires`, `/apporteur-affaires-independant-…`) : clé
- * éteinte = ancienne page, même corps que la landing sans fil d'Ariane ni données structurées, mesure
- * conservée (`landing`, `?depuis=`), aucune valeur interdite, interrupteur en import dynamique dans les deux routes.
+ * éteinte = ancienne page, même corps que la landing sans fil d'Ariane visible, données structurées sur la seule page
+ * indexable (`tests/unit/refonte/rejoindre-apporteurs-riche.spec.tsx`), mesure conservée (`landing`, `?depuis=`), aucune valeur interdite, interrupteur en import dynamique dans les deux routes.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -12,6 +12,7 @@ import {
   sansCommentaires,
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { atteints, estClient } from "../../../../../../tests/unit/refonte/outils/imports";
 import { REFONTE } from "@/lib/refonte/pages";
 import { lireDepuis } from "@/server/calendly/choix-rendez-vous";
 
@@ -104,10 +105,16 @@ describe.each(NOMS)("rendu de l'annexe %s", (a) => {
     expect(doc.querySelectorAll('main, [role="main"]')).toHaveLength(0);
   });
 
-  it("ni fil d'Ariane ni données structurées (la page principale les porte)", () => {
-    expect(html).not.toContain("application/ld+json");
+  it("pas de fil d'Ariane visible ; données structurées sur la page indexable seulement, jamais de JobPosting", () => {
     expect(html).not.toContain("Fil d&#x27;Ariane");
-    expect(html).not.toMatch(/JobPosting|BreadcrumbList|FAQPage/);
+    expect(html).not.toContain("JobPosting");
+    if (a === "facebook") {
+      for (const t of ["WebPage", "BreadcrumbList", "FAQPage"])
+        expect(html.split(`"@type":"${t}"`)).toHaveLength(2);
+    } else {
+      expect(html).not.toContain("application/ld+json");
+      expect(html).not.toMatch(/BreadcrumbList|FAQPage/);
+    }
   });
 
   it("trois boutons de réservation, avec les valeurs de mesure de l'ancienne page", () => {
@@ -145,11 +152,13 @@ describe("poids des lots JavaScript publics (Gate B, somme des page chunks publi
     ].map((m) => m[1]!);
 
   it.each(["PageAnnexe.tsx", "CorpsCommun.tsx"])(
-    "%s n'importe ni données structurées ni coquille",
+    "%s n'importe ni composant de données structurées ni coquille",
     (f) => {
       const imports = importsDe(f);
       expect(imports.length).toBeGreaterThan(3);
       for (const i of imports) {
+        // Fonctions de données pures, sans module client (test suivant) : permises dans `PageAnnexe` seulement.
+        if (f === "PageAnnexe.tsx" && i === "./jsonld-2027") continue;
         expect(i).not.toMatch(
           /JsonLd|jsonld|socle\/Faq$|FilAriane|next\/script|TunnelFacebookShell/,
         );
@@ -157,6 +166,16 @@ describe("poids des lots JavaScript publics (Gate B, somme des page chunks publi
       }
     },
   );
+
+  it("jsonld-2027.ts n'atteint ni module client ni next/script", () => {
+    const racine = resolve(APP, "../../..");
+    const fichiers = [...atteints(racine, [resolve(__dirname, "../jsonld-2027.ts")])];
+    expect(fichiers.length).toBeGreaterThan(3);
+    for (const f of fichiers) {
+      expect(estClient(f), f).toBe(false);
+      expect(sansCommentaires(readFileSync(f, "utf8")), f).not.toMatch(/["']next\/script["']/);
+    }
+  });
 
   it("la liste de FAQ du socle n'atteint aucun module", () => {
     const src = readFileSync(

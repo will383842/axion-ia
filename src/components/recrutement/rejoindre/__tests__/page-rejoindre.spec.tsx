@@ -13,6 +13,7 @@ vi.mock("@/i18n/navigation", () => ({
 import { PageRejoindre } from "../PageRejoindre";
 import { jsonLdRejoindre } from "../jsonld";
 import { composerPresenceRegions } from "@/lib/equipe/presence-par-region";
+import { COMMISSION } from "@/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027";
 import { FAQ_REJOINDRE, PHRASE_REGIONS } from "../contenu";
 
 const vide = composerPresenceRegions([]);
@@ -79,13 +80,16 @@ describe("PageRejoindre", () => {
     expect(h).not.toContain('class="cfu-rep"');
   });
 
-  it("aucun montant, pourcentage, « gratuit », « réseau », « Grenoble », « Aucun gain garanti »", () => {
+  it("aucun montant hors commission, ni pourcentage, « gratuit », « Grenoble », « Aucun gain garanti »", () => {
     // Texte visible seulement : la feuille de la carte (`<style>`) porte des pourcentages de mise en page.
     const h = rendu(deux)
       .replace(/<style[\s\S]*?<\/style>/g, " ")
       .replace(/<[^>]+>/g, " ");
-    expect(h).not.toMatch(/\d+\s?(€|%)/);
-    expect(h).not.toMatch(/gratuit|réseau|Grenoble|Aucun gain garanti/i);
+    // Seul montant permis : la commission de `pricing.ts`, visible et toujours « à titre indicatif ».
+    expect(h).toContain(COMMISSION);
+    expect(h).toContain("à titre indicatif");
+    expect(h.split(COMMISSION).join(" ")).not.toMatch(/\d+\s?(€|%)/);
+    expect(h).not.toMatch(/gratuit|Grenoble|Aucun gain garanti/i);
   });
 
   it("aucune balise <main> : le layout en porte déjà une (un seul repère main par page)", () => {
