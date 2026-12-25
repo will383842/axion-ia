@@ -29,7 +29,6 @@ const NOUVEAUX = [
   "APPORTEURS_EMAIL_REFUS",
   "APPORTEURS_KBIS_AUTO",
   "PARTNERS_SYNC_ENABLED",
-  "EMAIL_PROVIDER",
   "ZEPTOMAIL_WEBHOOK_KEY",
   "CALENDLY_APPORTEUR_URL",
   "INDEXNOW_KEY",
@@ -86,9 +85,9 @@ describe("coolify-lire-drapeaux : nouveaux drapeaux", () => {
     expect(sortie).toMatch(/CALENDLY_APPORTEUR_URL = absent/);
   });
 
-  it("EMAIL_PROVIDER et les drapeaux non booléens : jamais la valeur, true/false seulement", () => {
+  it("KB_FACT_FUSION_THEMES et les drapeaux non booléens : jamais la valeur, true/false seulement", () => {
     const sortie = afficher([
-      { key: "EMAIL_PROVIDER", value: "SENTINELLE-FOURNISSEUR" },
+      { key: "KB_FACT_FUSION_THEMES", value: "SENTINELLE-THEME" },
       { key: "APPORTEURS_KBIS_AUTO", value: "true" },
       { key: "APPORTEURS_EMAIL_REFUS", value: "SENTINELLE-AUTRE" },
     ]);

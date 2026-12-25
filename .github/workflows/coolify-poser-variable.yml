@@ -116,6 +116,22 @@ on:
           - SENTRY_READ_TOKEN
           # P-gsc-10 : fichier JSON du compte de service Google (site ET worker, créé sur les deux).
           - GSC_SA_JSON
+          # Mesure SEO. Lues par la console ET le worker : créées sur les deux.
+          - PLAUSIBLE_API_KEY
+          - PLAUSIBLE_SITE_ID
+          # Mesure SEO, lues par le worker SEULEMENT : créées sur le worker, jamais écrites sur le site.
+          # Chacune est portée par le secret GitHub du même nom, jamais saisie dans ce formulaire.
+          - PLAUSIBLE_GOALS
+          - PLAUSIBLE_GOAL_CONVERSION
+          - PLAUSIBLE_GOAL_RESERVATION
+          - PLAUSIBLE_GOAL_FORMULAIRE
+          - CLARITY_EXPORT_TOKEN
+          - CLOUDFLARE_ANALYTICS_TOKEN
+          - CLOUDFLARE_LECTURE_TOKEN
+          - GSC_BOITE_ZOHO_CLIENT_ID
+          - GSC_BOITE_ZOHO_CLIENT_SECRET
+          - GSC_BOITE_ZOHO_REFRESH_TOKEN
+          - GSC_BOITE_ZOHO_ACCOUNT_ID
           - lister-seulement
       confirmer:
         description: "Taper OUI pour écrire réellement. Toute autre valeur = simulation."
@@ -211,6 +227,8 @@ jobs:
           SEO_EQUIPE_PLAFOND_MENSUEL_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_MENSUEL_USD }}
           SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
           GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
+          PLAUSIBLE_API_KEY: ${{ secrets.PLAUSIBLE_API_KEY }}
+          PLAUSIBLE_SITE_ID: ${{ secrets.PLAUSIBLE_SITE_ID }}
           CIBLE: ${{ inputs.variable }}
           CONFIRMER: ${{ inputs.confirmer }}
         run: |
@@ -219,7 +237,7 @@ jobs:
           #    jamais écrites sur l'application web (surface d'exposition sans usage).
           #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
           case "$CIBLE" in
-            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY|CRM_RESEAU_URL|CRM_RESEAU_KID|CRM_RESEAU_SECRET)
+            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY|CRM_RESEAU_URL|CRM_RESEAU_KID|CRM_RESEAU_SECRET|PLAUSIBLE_GOALS|PLAUSIBLE_GOAL_CONVERSION|PLAUSIBLE_GOAL_RESERVATION|PLAUSIBLE_GOAL_FORMULAIRE|CLARITY_EXPORT_TOKEN|CLOUDFLARE_ANALYTICS_TOKEN|CLOUDFLARE_LECTURE_TOKEN|GSC_BOITE_ZOHO_CLIENT_ID|GSC_BOITE_ZOHO_CLIENT_SECRET|GSC_BOITE_ZOHO_REFRESH_TOKEN|GSC_BOITE_ZOHO_ACCOUNT_ID)
               echo "Clé réservée au worker : rien n'est écrit sur l'application web."
               exit 0 ;;
           esac
@@ -253,6 +271,7 @@ jobs:
           # Plafonds de dépense : ni la valeur ni sa longueur ne sont journalisées.
           case "$CIBLE" in
             GSC_SA_JSON) echo "Valeur trouvée pour $CIBLE (rien n'est affiché)." ;;
+            PLAUSIBLE_API_KEY|PLAUSIBLE_SITE_ID) echo "Valeur trouvée pour $CIBLE (rien n'est affiché)." ;;
             SEO_EQUIPE_PLAFOND_*) echo "Valeur trouvée pour $CIBLE (rien n'est affiché)." ;;
             *) echo "Valeur trouvée pour $CIBLE (${#valeur} caractères — la valeur n'est pas affichée)." ;;
           esac
@@ -314,7 +333,7 @@ jobs:
           #    jamais écrites sur l'application web (surface d'exposition sans usage).
           #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
           case "$CIBLE" in
-            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY|CRM_RESEAU_URL|CRM_RESEAU_KID|CRM_RESEAU_SECRET)
+            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY|CRM_RESEAU_URL|CRM_RESEAU_KID|CRM_RESEAU_SECRET|PLAUSIBLE_GOALS|PLAUSIBLE_GOAL_CONVERSION|PLAUSIBLE_GOAL_RESERVATION|PLAUSIBLE_GOAL_FORMULAIRE|CLARITY_EXPORT_TOKEN|CLOUDFLARE_ANALYTICS_TOKEN|CLOUDFLARE_LECTURE_TOKEN|GSC_BOITE_ZOHO_CLIENT_ID|GSC_BOITE_ZOHO_CLIENT_SECRET|GSC_BOITE_ZOHO_REFRESH_TOKEN|GSC_BOITE_ZOHO_ACCOUNT_ID)
               echo "Clé réservée au worker : rien à vérifier sur l'application web."
               exit 0 ;;
           esac
@@ -336,8 +355,8 @@ jobs:
       # 2026-09-26 — le worker (BullMQ) lit la plupart des mêmes secrets. Ne poser
       # que sur l'application web laisserait l'ancienne valeur, publique, active
       # côté worker. On ne CRÉE rien sur le worker : on ne met à jour que si la
-      # variable y existe déjà — sauf les trois clés du panel GEO, réservées au worker,
-      # qui y sont créées si elles sont absentes.
+      # variable y existe déjà — sauf les clés réservées au worker, GSC_SA_JSON et
+      # PLAUSIBLE_API_KEY / PLAUSIBLE_SITE_ID, qui y sont créées si elles sont absentes.
       - name: Poser sur le worker (si la variable y existe)
         if: ${{ inputs.variable != 'lister-seulement' && inputs.confirmer == 'OUI' }}
         env:
@@ -364,6 +383,19 @@ jobs:
           CRM_RESEAU_KID: ${{ secrets.CRM_RESEAU_KID }}
           CRM_RESEAU_SECRET: ${{ secrets.CRM_RESEAU_SECRET }}
           GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
+          PLAUSIBLE_API_KEY: ${{ secrets.PLAUSIBLE_API_KEY }}
+          PLAUSIBLE_SITE_ID: ${{ secrets.PLAUSIBLE_SITE_ID }}
+          PLAUSIBLE_GOALS: ${{ secrets.PLAUSIBLE_GOALS }}
+          PLAUSIBLE_GOAL_CONVERSION: ${{ secrets.PLAUSIBLE_GOAL_CONVERSION }}
+          PLAUSIBLE_GOAL_RESERVATION: ${{ secrets.PLAUSIBLE_GOAL_RESERVATION }}
+          PLAUSIBLE_GOAL_FORMULAIRE: ${{ secrets.PLAUSIBLE_GOAL_FORMULAIRE }}
+          CLARITY_EXPORT_TOKEN: ${{ secrets.CLARITY_EXPORT_TOKEN }}
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+          CLOUDFLARE_LECTURE_TOKEN: ${{ secrets.CLOUDFLARE_LECTURE_TOKEN }}
+          GSC_BOITE_ZOHO_CLIENT_ID: ${{ secrets.GSC_BOITE_ZOHO_CLIENT_ID }}
+          GSC_BOITE_ZOHO_CLIENT_SECRET: ${{ secrets.GSC_BOITE_ZOHO_CLIENT_SECRET }}
+          GSC_BOITE_ZOHO_REFRESH_TOKEN: ${{ secrets.GSC_BOITE_ZOHO_REFRESH_TOKEN }}
+          GSC_BOITE_ZOHO_ACCOUNT_ID: ${{ secrets.GSC_BOITE_ZOHO_ACCOUNT_ID }}
           CIBLE: ${{ inputs.variable }}
         run: |
           set -euo pipefail
@@ -379,8 +411,9 @@ jobs:
           methode=PATCH
           if [ "$existe" -eq 0 ]; then
             case "$CIBLE" in
-              PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY|CRM_RESEAU_URL|CRM_RESEAU_KID|CRM_RESEAU_SECRET) methode=POST ;;
+              PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY|CRM_RESEAU_URL|CRM_RESEAU_KID|CRM_RESEAU_SECRET|PLAUSIBLE_GOALS|PLAUSIBLE_GOAL_CONVERSION|PLAUSIBLE_GOAL_RESERVATION|PLAUSIBLE_GOAL_FORMULAIRE|CLARITY_EXPORT_TOKEN|CLOUDFLARE_ANALYTICS_TOKEN|CLOUDFLARE_LECTURE_TOKEN|GSC_BOITE_ZOHO_CLIENT_ID|GSC_BOITE_ZOHO_CLIENT_SECRET|GSC_BOITE_ZOHO_REFRESH_TOKEN|GSC_BOITE_ZOHO_ACCOUNT_ID) methode=POST ;;
               GSC_SA_JSON) methode=POST ;;
+              PLAUSIBLE_API_KEY|PLAUSIBLE_SITE_ID) methode=POST ;;
               *)
                 echo "Absente du worker : rien à faire."
                 exit 0 ;;
