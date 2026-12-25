@@ -326,3 +326,72 @@ describe("verifierFaits : urlsAutorisees (C34)", () => {
     expect(requete.urlsAutorisees).toEqual(faits.map((f) => f.url));
   });
 });
+
+describe("même règle stricte que le collecteur pour un nombre écrit autrement (relecture 10)", () => {
+  const url = faits[0]!.url;
+  const verifier = async (
+    phrase: string,
+    extrait: string,
+    affirmation = phrase,
+    page = extrait,
+  ) => {
+    const r = await verifierFaits(
+      entree({ bodyHtml: `<h2>Quel délai ?</h2><p>${phrase}</p>` }),
+      appelant(
+        [ligne({ affirmation, extrait, sourceUrl: url })],
+        [{ url, titre: "Insee", texte: page }],
+      ),
+      new CompteurCout(),
+    );
+    return r.verdict;
+  };
+
+  it.each([
+    ["Le délai de paiement est de 60 jours.", "Le délai de paiement est fixé à soixante jours."],
+    [
+      "Le taux du service est de 12 % des ventes.",
+      "Le taux du service est de 12 pour cent des ventes.",
+    ],
+    ["Il faut au moins 60 jours pour cela.", "Il faut au moins 60 jours pour cela."],
+  ])("admis : %s", async (phrase, extrait) => {
+    expect(await verifier(phrase, extrait)).toBe("verifie");
+  });
+
+  it.each([
+    ["La marge progresse de 12 % en août.", "La marge recule de 12 pour cent en août."],
+    [
+      "Le délai de paiement est de 60 jours.",
+      "Le délai de paiement est de soixante jours au plus.",
+    ],
+    ["Il faut plus de 60 jours pour cela.", "Il faut moins de soixante jours pour cela."],
+    ["Le coût atteint 1 200 € par mois.", "Le coût atteint 1 200 euros par an."],
+    ["Le délai de paiement est de 60 jours.", "Le délai de paiement est de soixante mois."],
+    ["En 2019, le délai est de 60 jours.", "Le délai de paiement est de soixante jours."],
+    ["La durée du contrat est de 3 ans.", "La durée du contrat est de un à trois ans."],
+    [
+      "Le délai de traitement est de 2 mois.",
+      "Le délai de traitement est d'un à deux mois en pratique.",
+    ],
+    ["La formation dure 2 ans.", "La formation dure un ou deux ans selon le diplôme visé."],
+    ["La durée du contrat est de 6 mois.", "La durée du contrat est de six mois à un an."],
+    [
+      "Le projet coûte 2 millions d'euros.",
+      "Le projet coûte d'un à deux millions d'euros au total.",
+    ],
+    ["La durée de l'accord est de 2 ans.", "La durée de l'accord est de deux ans et six mois."],
+    ["Le préavis est de 2 mois.", "Le préavis est de deux mois et quinze jours ici."],
+    ["Le module dure 3 heures.", "Le module dure trois heures trente en salle de cours."],
+    ["Le délai du service est de 30 jours.", "Le délai du service est ramené à trente jours."],
+    ["Le coût moyen est de 1 200 €.", "Le coût médian est de 1 200 euros."],
+  ])("retiré : %s", async (phrase, extrait) => {
+    expect(await verifier(phrase, extrait)).toBe("a_corriger");
+  });
+
+  it("extrait coupé : la page relue dit le contraire", async () => {
+    const extrait = "Le délai de paiement est de soixante jours.";
+    const page = "Il est faux que le délai de paiement est de soixante jours.";
+    expect(await verifier("Le délai de paiement est de 60 jours.", extrait, undefined, page)).toBe(
+      "a_corriger",
+    );
+  });
+});

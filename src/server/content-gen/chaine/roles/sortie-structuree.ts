@@ -13,6 +13,25 @@ export function normaliserUrl(url: string): string {
   return url.trim().replace(/#.*$/, "").replace(/\/+$/, "");
 }
 
+/** Paramètres de suivi : ils ne changent jamais la page servie. */
+const PARAMETRE_DE_SUIVI = /^(?:utm_\w+|gclid|fbclid|msclkid|xtor|mc_cid|mc_eid)$/i;
+
+/**
+ * Clé de comparaison de deux adresses d'une MÊME page : protocole, « www. », casse de l'hôte, fragment,
+ * barre finale et paramètres de suivi ignorés. Tout autre paramètre (« ?page=2 ») distingue les pages.
+ */
+export function cleUrl(url: string): string {
+  try {
+    const u = new URL(url.trim());
+    for (const nom of [...u.searchParams.keys()]) {
+      if (PARAMETRE_DE_SUIVI.test(nom)) u.searchParams.delete(nom);
+    }
+    return `${u.host.replace(/^www\./, "")}${u.pathname.replace(/\/+$/, "")}${u.search}`;
+  } catch {
+    return normaliserUrl(url);
+  }
+}
+
 /**
  * Ramène les valeurs d'enum à la valeur du schéma qui n'en diffère que par la casse (« Haute » →
  * « haute »). Aucune équivalence unique : valeur inchangée, zod la refusera. Rend une copie.
@@ -65,7 +84,7 @@ export interface SourcesRetirees {
  *  - un élément de tableau portant `url` (fait, page lue) est retiré en entier : un fait qui n'a plus
  *    de source disparaît, et la chaîne n'en garde aucun sans source ;
  *  - un champ `sourceUrl` hors liste est mis à `null` (la lecture existante traite l'absence de source).
- * Comparaison après `normaliserUrl`. Rend une copie.
+ * Comparaison par `cleUrl` : `autorisees` porte ces clés. Rend une copie.
  */
 export function retirerSourcesNonRenvoyees(
   valeur: unknown,
@@ -73,7 +92,7 @@ export function retirerSourcesNonRenvoyees(
 ): SourcesRetirees {
   let retirees = 0;
   const elementsRetires: Array<Record<string, unknown>> = [];
-  const admise = (u: unknown): boolean => typeof u !== "string" || autorisees.has(normaliserUrl(u));
+  const admise = (u: unknown): boolean => typeof u !== "string" || autorisees.has(cleUrl(u));
   const parcourir = (v: unknown): unknown => {
     if (Array.isArray(v)) {
       const gardes: unknown[] = [];
