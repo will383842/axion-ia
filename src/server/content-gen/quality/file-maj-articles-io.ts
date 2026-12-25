@@ -416,8 +416,13 @@ export function dependancesFileMaj(
         };
       } catch (e) {
         // Un appel de vérification en échec a pu être payé : son coût entre dans le plafond.
+        // Sauf la réservation gardée après une erreur du serveur (5xx, 529) : elle reste au registre
+        // du jour, mais le compteur de la campagne n'expire pas et se bloquerait pour de bon.
+        const garde = (e as { reserveErreurServeurUsd?: unknown } | null)?.reserveErreurServeurUsd;
+        const reserve = typeof garde === "number" ? garde : 0;
         const brut = e instanceof Error ? (e as { coutUsd?: unknown }).coutUsd : undefined;
-        const propre = typeof brut === "number" && Number.isFinite(brut) && brut > 0 ? brut : 0;
+        const propre =
+          typeof brut === "number" && Number.isFinite(brut) && brut > reserve ? brut - reserve : 0;
         throw avecCout(e, coutUsd + propre);
       }
     },

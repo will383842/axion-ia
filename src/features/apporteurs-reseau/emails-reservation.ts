@@ -9,6 +9,9 @@
  * WORKER, verdicts d'envoi relus au départ (opposition, rebond), clé d'idempotence stable (`jobId`) et
  * `dejaEnvoye` pour ne jamais doubler, même sur deux passages.
  *
+ * Seul le point des 10 jours, retenu au départ (ligne « annulé ») puis de nouveau dû, est repris UNE fois
+ * sous la clé `…-r2` : la même clé serait ignorée par le journal (ligne existante) et par la file.
+ *
  * La date vient TOUJOURS de la base (`PresentationReservation.reserveeJusquAt`), jamais recalculée.
  * `gabaritRepli` neutre (`apporteur-lien-espace`) : un worker qui ne connaît pas encore le gabarit
  * rend le lien de l'espace ; la charge porte donc `lien` = `urlDossier(id, versionLien)` (AGENTS.md, lot S3).
@@ -17,6 +20,7 @@
 
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { verdictAvantEnvoi } from "@/server/email/verdict-envoi";
 
 import { dejaEnvoye } from "./commissions";
 import { dateEnClairParis, emailsReservationActifs } from "./emails-reservation-regles";
@@ -43,6 +47,51 @@ export const jobIdReservationJ10 = (presentationId: string, terme: Date): string
   `apporteur-reservation-j10-${presentationId}-${terme.getTime()}`;
 export const jobIdReservationTerminee = (presentationId: string): string =>
   `apporteur-reservation-terminee-${presentationId}`;
+
+/** Préfixe du motif écrit par le worker sur un envoi retenu au départ (une annulation à la main n'en a pas). */
+const RETENU_AU_DEPART = "Retenu à l'envoi : ";
+
+/**
+ * La clé de reprise du point des 10 jours, ou `null`. Seulement si la clé d'origine n'a QUE des lignes
+ * retenues au départ (ou en échec), si la reprise n'a pas déjà servi, et si la relecture au départ (mêmes
+ * règles que le worker) laisserait partir MAINTENANT : un motif qui dure ne consomme pas la reprise.
+ */
+async function cleRepriseRappel(
+  cle: string,
+  destinataire: string,
+  presentationId: string,
+  dateFin: string,
+): Promise<string | null> {
+  const autres = await prisma.emailLog.count({
+    where: { jobId: cle, status: { notIn: ["failed", "cancelled"] } },
+  });
+  if (autres > 0) return null;
+  const retenues = await prisma.emailLog.count({
+    where: { jobId: cle, status: "cancelled", error: { startsWith: RETENU_AU_DEPART } },
+  });
+  if (retenues === 0) return null;
+  const reprise = `${cle}-r2`;
+  if (await dejaEnvoye(reprise)) return null;
+  const template = "apporteur-reservation-j10";
+  const verdict = await verdictAvantEnvoi(destinataire, {
+    template,
+    marketing: false,
+    sollicitation: true,
+    auDepart: true,
+  });
+  if (verdict.retenu) return null;
+  // Chargé seulement ici : le registre des relectures est lourd, et la reprise est rare.
+  const { RELECTURES_AU_DEPART } = await import("@/server/email/relecture-au-depart");
+  const lecteur = RELECTURES_AU_DEPART.get(template);
+  if (!lecteur) return null;
+  const motif = await lecteur({
+    template,
+    entityType: "PresentationEntreprise",
+    entityId: presentationId,
+    payload: { dateFin },
+  });
+  return motif === null ? reprise : null;
+}
 
 async function emettre(
   gabarit: GabaritReservation,
@@ -96,11 +145,17 @@ async function emettre(
       if (maintenant.getTime() - reservation.echueAt.getTime() > RATTRAPAGE_EMAIL_JOURS * JOUR_MS)
         return false;
     }
-    const cle = jobId(terme);
-    if (await dejaEnvoye(cle)) return false;
+    let cle = jobId(terme);
+    const dejaTrace = await dejaEnvoye(cle);
+    if (dejaTrace && gabarit !== "apporteur-reservation-j10") return false;
     const email = decryptPii(p.apporteur.email) ?? "";
     if (!email) return false;
     const date = dateEnClairParis(terme);
+    if (dejaTrace) {
+      const reprise = await cleRepriseRappel(cle, email, p.id, date);
+      if (!reprise) return false;
+      cle = reprise;
+    }
     const r = await envoyer({
       gabarit,
       destinataire: email,
@@ -137,7 +192,7 @@ export const envoyerAccuseDeclaration = (presentationId: string): Promise<boolea
     "reservee",
   );
 
-/** 2. Le point des 10 jours : une fois par présentation et par terme, même sur deux passages. */
+/** 2. Le point des 10 jours : envoyé une fois au plus par présentation et par terme, même sur deux passages. */
 export const envoyerRappelDixJours = (
   presentationId: string,
   maintenant: Date = new Date(),

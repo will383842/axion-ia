@@ -22,6 +22,8 @@ export interface NoteVerificationWebLue {
   /** Les faits contredits d'abord. */
   readonly faits: ReadonlyArray<FaitLu>;
   readonly texteReecrit: boolean;
+  /** Faits vérifiés sur une version précédente du texte : hors compteurs. */
+  readonly faitsAnterieurs: ReadonlyArray<FaitLu>;
 }
 
 const estObjet = (v: unknown): v is Record<string, unknown> =>
@@ -54,6 +56,23 @@ export function libelleVerdict(f: Pick<FaitLu, "statut" | "sources">): string {
     : LIBELLES[f.statut];
 }
 
+function lireFaits(verdicts: ReadonlyArray<unknown>): FaitLu[] {
+  const faits: FaitLu[] = [];
+  for (const v of verdicts) {
+    if (!estObjet(v)) continue;
+    const s = v["statut"];
+    if (s !== "verifiee" && s !== "refutee" && s !== "non-verifiee") continue;
+    faits.push({
+      affirmation: texte(v["affirmation"]),
+      statut: s,
+      note: texte(v["note"]),
+      // Sans doublon : une adresse citée deux fois ne s'affiche qu'une fois.
+      sources: Array.isArray(v["sources"]) ? [...new Set(v["sources"].filter(estLienWeb))] : [],
+    });
+  }
+  return faits.sort((a, b) => ORDRE[a.statut] - ORDRE[b.statut]);
+}
+
 export function lireNoteVerificationWeb(outputJsonRaw: unknown): NoteVerificationWebLue | null {
   if (!estObjet(outputJsonRaw)) return null;
   const note = outputJsonRaw["verificationWeb"];
@@ -69,25 +88,15 @@ export function lireNoteVerificationWeb(outputJsonRaw: unknown): NoteVerificatio
           sansPreuve: 0,
           faits: [],
           texteReecrit: false,
+          faitsAnterieurs: [],
         }
       : null;
   }
   const statut = note["statut"];
   if (statut !== "complete" && statut !== "partielle" && statut !== "impossible") return null;
   if (!Array.isArray(note["verdicts"])) return null;
-  const faits: FaitLu[] = [];
-  for (const v of note["verdicts"]) {
-    if (!estObjet(v)) continue;
-    const s = v["statut"];
-    if (s !== "verifiee" && s !== "refutee" && s !== "non-verifiee") continue;
-    faits.push({
-      affirmation: texte(v["affirmation"]),
-      statut: s,
-      note: texte(v["note"]),
-      // Sans doublon : une adresse citée deux fois ne s'affiche qu'une fois.
-      sources: Array.isArray(v["sources"]) ? [...new Set(v["sources"].filter(estLienWeb))] : [],
-    });
-  }
+  const faits = lireFaits(note["verdicts"]);
+  const anterieurs = note["verdictsAnterieurs"];
   const compte = (s: VerdictLu): number => faits.filter((f) => f.statut === s).length;
   const raison = texte(note["raison"]);
   return {
@@ -96,7 +105,8 @@ export function lireNoteVerificationWeb(outputJsonRaw: unknown): NoteVerificatio
     confirmes: compte("verifiee"),
     contredits: compte("refutee"),
     sansPreuve: compte("non-verifiee"),
-    faits: [...faits].sort((a, b) => ORDRE[a.statut] - ORDRE[b.statut]),
+    faits,
     texteReecrit: note["texteReecrit"] === true,
+    faitsAnterieurs: Array.isArray(anterieurs) ? lireFaits(anterieurs) : [],
   };
 }

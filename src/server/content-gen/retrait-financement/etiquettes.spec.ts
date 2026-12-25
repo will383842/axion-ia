@@ -62,6 +62,7 @@ function memoire(liens: Set<string>) {
   const depot: Depot = {
     existe: async (action, cle) => journal.some((l) => l.action === action && l.settingKey === cle),
     lignes: async (actions) => journal.filter((l) => actions.includes(l.action)),
+    journalPresent: async (id) => journal.some((l) => l.id === id),
     transaction: (f) =>
       f({
         lire: async () =>
@@ -78,6 +79,7 @@ function memoire(liens: Set<string>) {
         },
         journaliser: async (e) => {
           journal.push({ ...e, id: `log-${++horloge}`, createdAt: new Date(horloge) });
+          return `log-${horloge}`;
         },
       }),
   };

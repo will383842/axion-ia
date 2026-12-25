@@ -170,6 +170,12 @@ export interface SourceLue {
   readonly adressesDemandees?: ReadonlyArray<string>;
 }
 
+/** Lecture `web_fetch` échouée : code de l'API et adresse demandée (absente si le bloc ne la porte pas). */
+export interface LectureRatee {
+  readonly code: string;
+  readonly url?: string;
+}
+
 /** Consommation réelle d'un appel de rôle, reprises et mise en forme comprises. */
 export interface MesureAppel {
   /** Requêtes envoyées à l'API : 1, plus les reprises `pause_turn`, plus la mise en forme. */
@@ -193,6 +199,10 @@ export interface ReponseModele {
   readonly arret?: string | null;
   /** Codes d'erreur des lectures `web_fetch` échouées (jamais ignorées en silence), pour le diagnostic. */
   readonly erreursLecture?: ReadonlyArray<string>;
+  /** Les mêmes lectures échouées, avec l'adresse demandée : la relance du collecteur les écarte. */
+  readonly lecturesRatees?: ReadonlyArray<LectureRatee>;
+  /** Outils appelés par un bloc `tool_use` (outil CLIENT) : la chaîne n'en déclare aucun, l'appel reste sans suite. */
+  readonly outilsSansSuite?: ReadonlyArray<string>;
   /** Vrai quand un 2e appel (mise en forme contrainte) a eu lieu : une redemande payante n'apporterait rien. */
   readonly dejaMisEnForme?: boolean;
   /** Éléments (faits…) retirés par le code car leur `url` n'a pas été lue : le rôle les écarte avec `url_non_lue`. */
