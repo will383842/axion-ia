@@ -133,6 +133,13 @@ import {
   MARQUEUR_FACT_CHECK_CLAUDE,
 } from "@/server/content-gen/fact-check/fact-check-claude";
 import { barrieresAPersister } from "@/server/content-gen/approbation-forcee";
+import {
+  CLE_VERIFICATION_PAYEE,
+  lireMemoireVerification,
+  sansMemoireVerification,
+  type MemoireVerification,
+} from "@/server/content-gen/fact-check/memoire-verification-finale";
+import { plafondVerificationActif } from "@/server/content-gen/providers/blog-claude-plafonds";
 import { equipeEditorialeActive } from "@/server/content-gen/fact-check/equipe-editoriale-drapeau";
 import { CLE_AFFIRMATIONS_VERIFIEES } from "@/server/content-gen/fact-check/couverture-faits";
 import {
@@ -925,6 +932,11 @@ async function processJobInterne(
   let sortieEcrite: GeneratorOutput | undefined;
   let contexteBrouillon: ContexteGeneration | undefined;
   let photoBrouillon: PhotoEntete | null = null;
+  // Vérification finale déjà payée (`CONTENU_PLAFOND_VERIFICATION_V1` seulement), rangée dans chaque
+  // brouillon : une relance du job ne la repaie pas. Éteint : toujours `null`, brouillons inchangés.
+  let verificationPayee: MemoireVerification | null = null;
+  const clesVerificationPayee = (): Record<string, unknown> =>
+    verificationPayee ? { [CLE_VERIFICATION_PAYEE]: verificationPayee } : {};
   let relacherVerrouMotCle: (() => Promise<void>) | undefined;
   // Mot-clé verrouillé avant que `relacherVerrouMotCle` soit assigné : le catch doit pouvoir le rendre.
   let motCleVerrouille: string | undefined;
@@ -1099,6 +1111,11 @@ async function processJobInterne(
       reprendreBrouillon(prevOutput, improvementFeedback) !== null
         ? contexteDuBrouillon(prevOutput)
         : null;
+    if (contexteRepris !== null && plafondVerificationActif()) {
+      verificationPayee = lireMemoireVerification(prevOutput);
+    }
+    // Le brouillon rangé avec une vérification payée EST le texte vérifié, retouches faites.
+    const repriseDejaVerifiee = verificationPayee !== null;
     // F129 — Réécriture (« Demander des modifications », boucle qualité) : le texte est neuf mais le
     // SUJET reste celui de l'article. `reprendreBrouillon` rend null ici, donc sans ceci un job de
     // campagne (sans `primaryKeyword`) tirerait un nouveau mot-clé. On reprend le mot-clé du job,
@@ -1458,6 +1475,18 @@ async function processJobInterne(
     const constituerPhaseA = async (): Promise<{ coutUsd: number; detail?: string }> => {
       // Hors du try : l'annulation ne doit pas être convertie en « dossier indisponible ».
       await leverSiAnnule(contentGenJobId, jeton);
+      // Relance : le dossier qui a servi à la vérification payée est repris. Un dossier neuf serait
+      // payé une seconde fois et changerait l'empreinte, donc ferait aussi repayer la vérification.
+      if (verificationPayee?.dossier) {
+        dossierPreuves = verificationPayee.dossier;
+        await logStep(
+          contentGenJobId,
+          "validation",
+          "Dossier de preuves déjà payé : repris avec la vérification finale enregistrée",
+          { recherches: dossierPreuves.recherches, cout_usd_deja_depense: dossierPreuves.coutUsd },
+        );
+        return { coutUsd: 0, detail: "dossier déjà payé, repris" };
+      }
       try {
         dossierPreuves = await constituerDossierPreuves({
           jobId: contentGenJobId,
@@ -1608,6 +1637,10 @@ async function processJobInterne(
           ...(angleRepli ? { angle: angleRepli } : {}),
         },
       }) as never;
+    // Arrêt DÉFINITIF (job terminé) : la vérification payée n'a plus de relance à servir. Une erreur
+    // relancée par la file, elle, la garde (`journaliserPuisRelancer`).
+    const sortieArretFinal = (journal: JournalEquipe) =>
+      sansMemoireVerification(sortieArret(journal)) as never;
     // Reprise arrêtée avant ou pendant la réécriture : ce qui a été dépensé compte pour le plafond
     // mensuel de la boucle qualité (comme à la fin normale de l'exécution).
     const compterDepenseReprise = async (): Promise<void> => {
@@ -1701,7 +1734,7 @@ async function processJobInterne(
               : "cancelled",
           errorMessage: `Équipe éditoriale (${avant.issue}) : ${avant.raison}`.slice(0, 1000),
           completedAt: new Date(),
-          outputJsonRaw: sortieArret(journal),
+          outputJsonRaw: sortieArretFinal(journal),
         });
         await compterDepenseReprise();
         if (reprise && (avant.issue === "relecture_humaine" || avant.issue === "plafond")) {
@@ -1937,7 +1970,7 @@ async function processJobInterne(
           status: reprise ? "needs_review" : "cancelled",
           errorMessage: `Équipe éditoriale (plafond) : ${premiere.arret}`.slice(0, 1000),
           completedAt: new Date(),
-          outputJsonRaw: sortieArret(journal),
+          outputJsonRaw: sortieArretFinal(journal),
         });
         await inscrireCoutJobAnnule(contentGenJobId, jeton);
         await compterDepenseReprise();
@@ -2043,6 +2076,7 @@ async function processJobInterne(
           ...(templateOverride ? { templateId: templateOverride.templateId } : {}),
         },
         jeton,
+        clesVerificationPayee(),
       );
     }
 
@@ -2052,14 +2086,40 @@ async function processJobInterne(
       sortieEcrite = output;
     }
 
-    // AUD-L5b-4 — vérification web élargie (ÉTEINTE par défaut). Lancée ICI, après la sauvegarde
-    // du brouillon payé ; elle note, elle ne retient rien. Un brouillon déjà noté n'est pas repayé.
-    if (
-      verificationWebActive(contentType) &&
-      !parChaine &&
-      output.verificationWeb === undefined &&
-      output.verificationWebAbandonnee === undefined
-    ) {
+    // AUD-L5b-4 — vérification web élargie (ÉTEINTE par défaut), toujours APRÈS la sauvegarde du
+    // brouillon payé ; elle note, elle ne retient rien. Un brouillon déjà noté n'est pas repayé.
+    const contexteSauvegarde = contexteBrouillon;
+    // Vérification finale : le lot payé est rangé aussitôt avec le texte vérifié. Ni la chaîne (sa
+    // relance ne vérifie pas de nouveau) ni une réécriture (texte neuf à chaque relance).
+    const memoireVerification = (texteVerifie: GeneratorOutput) =>
+      plafondVerificationActif() && !parChaine && improvementFeedback === undefined
+        ? {
+            memoire: {
+              lire: () => verificationPayee,
+              enregistrer: async (m: MemoireVerification) => {
+                verificationPayee = m;
+                sortieEcrite = texteVerifie;
+                await sauvegarderBrouillon(
+                  prisma,
+                  contentGenJobId,
+                  texteVerifie,
+                  contexteSauvegarde,
+                  jeton,
+                  { ...clesPhotoDuBrouillon(photoBrouillon), ...clesVerificationPayee() },
+                );
+              },
+            },
+          }
+        : {};
+    const verifierWeb = async (): Promise<void> => {
+      if (
+        !verificationWebActive(contentType) ||
+        parChaine ||
+        output.verificationWeb !== undefined ||
+        output.verificationWebAbandonnee !== undefined
+      ) {
+        return;
+      }
       await leverSiAnnule(contentGenJobId, jeton);
       try {
         const { verifierSortie } =
@@ -2079,7 +2139,14 @@ async function processJobInterne(
         sortieEcrite = output;
         // Note et coût (déjà ajouté au total) gardés avec le brouillon : une reprise ne repaie pas.
         if (improvementFeedback === undefined) {
-          await sauvegarderBrouillon(prisma, contentGenJobId, output, contexteBrouillon, jeton);
+          await sauvegarderBrouillon(
+            prisma,
+            contentGenJobId,
+            output,
+            contexteSauvegarde,
+            jeton,
+            clesVerificationPayee(),
+          );
         }
       } catch (err) {
         const raison = err instanceof Error ? err.message : String(err);
@@ -2093,7 +2160,11 @@ async function processJobInterne(
           {},
         );
       }
-    }
+    };
+    // Briques complétées plus bas (`retoucherSortie`) : on vérifie APRÈS, sur le texte complet. Sinon
+    // la FAQ, l'avis ou la réponse directe ajoutés échapperaient à une note dite « complète ».
+    const verifierApresBriques = completionBriquesAllumee();
+    if (!verifierApresBriques) await verifierWeb();
 
     // B.5 — Validation keyword dans le titre (warning si absent, pas de blocage).
     if (resolvedKeyword && output.title) {
@@ -2397,7 +2468,8 @@ async function processJobInterne(
       }
       return output;
     };
-    output = await retoucherSortie(output);
+    if (!repriseDejaVerifiee) output = await retoucherSortie(output);
+    if (verifierApresBriques) await verifierWeb();
 
     // PR 12 — suite de l'équipe éditoriale : vérificateur (phase B) → mailleur → éditeur SEO →
     // conformité (sur le texte final) → rédacteur en chef (publier / renvoyer / abandonner).
@@ -2443,7 +2515,7 @@ async function processJobInterne(
               ),
             },
             undefined,
-            dossierPreuves ? { dossier: dossierPreuves } : {},
+            { ...(dossierPreuves ? { dossier: dossierPreuves } : {}), ...memoireVerification(o) },
           );
           sourcesFactCheck = d.sources;
           coutFactCheckUsd += d.coutUsd;
@@ -2525,7 +2597,9 @@ async function processJobInterne(
           const nouveau = await retoucherSortie(await genererArticle(consigneRenvoi(renvois)));
           return {
             // AUD-L5b-6 — la note déjà payée suit le texte régénéré, sans nouvel appel.
-            output: verificationWebActive(contentType) ? reporterNote(o, nouveau) : nouveau,
+            output: verificationWebActive(contentType)
+              ? reporterNote(o, nouveau, { sansVerdict: true })
+              : nouveau,
             decision: "réécrit",
             coutUsd: nouveau.totalCostUsd,
             detail: renvois.map((r) => `${r.role}:${r.criteres.join("+")}`).join(" ; "),
@@ -2900,7 +2974,7 @@ async function processJobInterne(
           ].join(". "),
         },
         undefined,
-        dossierPreuves ? { dossier: dossierPreuves } : {},
+        { ...(dossierPreuves ? { dossier: dossierPreuves } : {}), ...memoireVerification(output) },
       );
       sourcesFactCheck = decisionFc.sources;
       coutFactCheckUsd = decisionFc.coutUsd;
@@ -3635,7 +3709,7 @@ async function processJobInterne(
           sortieEcrite,
           contexteBrouillon ?? {},
           jeton,
-          clesPhotoDuBrouillon(photoBrouillon),
+          { ...clesPhotoDuBrouillon(photoBrouillon), ...clesVerificationPayee() },
         );
       }
       await logStep(contentGenJobId, "validation", `${err.message} — report, brouillon conservé`, {

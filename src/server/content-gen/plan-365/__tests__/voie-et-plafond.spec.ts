@@ -1,3 +1,4 @@
+import { construireInstantane, lireInstantane } from "../instantane-drapeaux";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -118,6 +119,15 @@ describe("plafond effectif : nommé, jamais un « 5 » en dur", () => {
     );
     expect(p.effectif).toBe(3);
     expect(p.bridePar).toEqual(["Relecture obligatoire"]);
+  });
+  it("budget de la chaîne : 9 places à 3 $, 3 places quand un contenu peut coûter 8 $", () => {
+    const r = lireReglageChaine({ actif: true, sujetsParJour: 3, contenusApiParJour: 20 });
+    const e = entrees({ parJourPlan: 20, voie: voieSuivie(TOUT, r), reglageChaine: r });
+    const budget = (x: EntreesPlafondEffectif) =>
+      plafondEffectifPlan(x).limites.find((l) => l.nom === "Budget par jour");
+    expect(budget(e)?.valeur).toBe(9);
+    expect(budget({ ...e, coutMaxParContenuUsd: 8 })?.valeur).toBe(3);
+    expect(budget({ ...e, coutMaxParContenuUsd: 8 })?.detail).toContain("à 8 $ maximum");
   });
   it("voie API : ne bride que si la chaîne est la voie suivie", () => {
     const api = lireReglageChaine({ actif: true, sujetsParJour: 3, contenusApiParJour: 1 });
@@ -265,5 +275,19 @@ describe("plafond de génération du plan : la bride de 3 suit PUBLICATION_AUTO"
     expect(horsChaine.limites.find((l) => l.nom === "Budget par jour")?.valeur).toBe(1);
     const illisible = plafondEffectifPlan(entrees({ parJourPlan: 20, budgetRestant: null }));
     expect(illisible.limites.find((l) => l.nom === "Budget par jour")?.valeur).toBe(0);
+  });
+});
+
+describe("instantané du worker : plafond propre à la vérification", () => {
+  it("recopié « true » ou « false », relu par la console", () => {
+    const cle = "CONTENU_PLAFOND_VERIFICATION_V1";
+    const maintenant = new Date("2026-12-25T10:00:00Z");
+    const lu = (v?: string) => {
+      const l = lireInstantane(construireInstantane({ [cle]: v }, maintenant), maintenant);
+      return l.connu ? l.env[cle] : undefined;
+    };
+    expect(lu("true")).toBe("true");
+    expect(lu("1")).toBe("false");
+    expect(lu()).toBe("false");
   });
 });

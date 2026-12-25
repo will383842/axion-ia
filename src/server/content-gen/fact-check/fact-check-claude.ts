@@ -17,7 +17,15 @@ import {
   type ResultatFactCheck,
 } from "../clients/claude-search";
 import { equipeEditorialeActive, type EnvEquipeEditoriale } from "./equipe-editoriale-drapeau";
+import { plafondVerificationActif } from "../providers/blog-claude-plafonds";
 import {
+  memesPhrases,
+  resultatDejaPaye,
+  type LotVerifie,
+  type PortMemoireVerification,
+} from "./memoire-verification-finale";
+import {
+  empreinteVerificationFinale,
   verifierTexteFinal,
   type DossierPreuves,
   type ResultatVerificationFinale,
@@ -62,6 +70,8 @@ export interface OptionsDeuxPhases {
   /** Dossier de la phase A, constitué avant la rédaction. */
   readonly dossier?: DossierPreuves;
   readonly verifierFinal?: typeof verifierTexteFinal;
+  /** Lots déjà payés par une exécution précédente du même job. Absent : chaque lot est payé. */
+  readonly memoire?: PortMemoireVerification;
 }
 
 type Verifier = typeof verifierAffirmationsAvecClaude;
@@ -194,7 +204,7 @@ const DOSSIER_VIDE: DossierPreuves = {
 
 /** Phase B : ne lève jamais ; erreur = barrière « non vérifié » (fail-closed). */
 async function decisionDeuxPhases(
-  args: { readonly jobId: string; readonly contentType: string },
+  args: { readonly jobId: string; readonly contentType: string; readonly texte: string },
   lots: ReadonlyArray<ReadonlyArray<string>>,
   options: OptionsDeuxPhases,
   nbClaims: number,
@@ -203,19 +213,56 @@ async function decisionDeuxPhases(
   const verifierFinal = options.verifierFinal ?? verifierTexteFinal;
   const phrases = lots.flat();
   let r: ResultatVerificationFinale;
+  const parties: ResultatVerificationFinale[] = [];
+  let recherchesFaites = 0;
   try {
-    const parties: ResultatVerificationFinale[] = [];
-    let recherchesFaites = 0;
-    for (const lot of lots) {
-      // Les recherches déjà faites par les lots précédents entament le plafond de l'article.
-      const p = await verifierFinal({
+    const payes: LotVerifie[] = [];
+    const anterieure = options.memoire?.lire() ?? null;
+    for (const [rang, lot] of lots.entries()) {
+      const demande = {
         jobId: args.jobId,
         contentType: args.contentType,
         phrases: lot,
+        // Les recherches déjà faites par les lots précédents entament le plafond de l'article.
         dossier: { ...dossier, recherches: dossier.recherches + recherchesFaites },
-      });
+      };
+      const empreinte = options.memoire
+        ? empreinteVerificationFinale(demande, { texte: args.texte, rang, total: lots.length })
+        : "";
+      const deja = options.memoire ? resultatDejaPaye(anterieure, empreinte, lot) : null;
+      const p = deja?.resultat ?? (await verifierFinal(demande));
       recherchesFaites += p.recherches;
       parties.push(p);
+      if (!options.memoire) continue;
+      payes.push(deja ?? { empreinte, verifieLe: new Date().toISOString(), resultat: p });
+      if (deja) {
+        console.warn(
+          JSON.stringify({ event: "verification_finale.reutilisee", jobId: args.jobId, lot: rang }),
+        );
+        continue;
+      }
+      // Dès que le lot est payé, avant toute autre étape. Une panne d'écriture ne change pas le verdict.
+      try {
+        await options.memoire.enregistrer({
+          version: 1,
+          dossier: options.dossier ?? null,
+          // Un lot suivant déjà payé reste rangé : le premier peut être périmé avant lui.
+          lots: [
+            ...payes,
+            ...(anterieure?.lots ?? []).filter((l) =>
+              lots.slice(rang + 1).some((suivant) => memesPhrases(l, suivant)),
+            ),
+          ],
+        });
+      } catch (err) {
+        console.warn(
+          JSON.stringify({
+            event: "verification_finale.non_enregistree",
+            jobId: args.jobId,
+            erreur: err instanceof Error ? err.name : "inconnue",
+          }),
+        );
+      }
     }
     r = {
       phrases: parties.flatMap((p) => p.phrases),
@@ -226,16 +273,41 @@ async function decisionDeuxPhases(
       sources: [...new Map(parties.flatMap((p) => p.sources).map((x) => [x.url, x])).values()],
     };
   } catch (err) {
+    // Lots déjà payés avant l'échec : leurs constats sont montrés au relecteur. L'article reste NON
+    // vérifié (ni preuve, ni retrait automatique de phrase). Leur coût n'est ajouté que réglage
+    // allumé : éteint, le coût du job (et le plafond de la boucle qualité) reste celui d'avant.
+    const faites = parties.flatMap((p) => p.phrases);
+    const aRetirer = faites.filter((p) => p.statut === "a_retirer");
+    const coutEchec = (err as { coutUsd?: unknown } | null)?.coutUsd;
     return {
       barriere: {
         code: "fact-check-claude",
-        libelle: `Vérification finale par Claude indisponible : article NON vérifié, relecture humaine requise (${err instanceof Error ? err.message : String(err)})`,
-        detail: { erreur: true, affirmations: phrases.length },
+        libelle: `Vérification finale par Claude indisponible : article NON vérifié, relecture humaine requise (${err instanceof Error ? err.message : String(err)})${faites.length > 0 ? ` ; ${faites.length} phrase(s) sur ${phrases.length} déjà vérifiée(s), dont ${aRetirer.length} non confirmée(s)` : ""}`,
+        detail: {
+          erreur: true,
+          affirmations: phrases.length,
+          ...(faites.length > 0
+            ? {
+                deja_verifiees: faites.length,
+                a_retirer: aRetirer.length,
+                constats: aRetirer.slice(0, 20).map((p) => ({ phrase: p.phrase, note: p.note })),
+              }
+            : {}),
+        },
       },
-      sources: dossier.sources,
+      sources: [
+        ...new Map(
+          [...dossier.sources, ...parties.flatMap((p) => p.sources)].map((x) => [x.url, x]),
+        ).values(),
+      ],
       affirmations: phrases.length,
-      coutUsd: dossier.coutUsd,
-      recherches: dossier.recherches,
+      coutUsd:
+        dossier.coutUsd +
+        (plafondVerificationActif()
+          ? parties.reduce((n, p) => n + p.coutUsd, 0) +
+            (typeof coutEchec === "number" && Number.isFinite(coutEchec) ? coutEchec : 0)
+          : 0),
+      recherches: dossier.recherches + recherchesFaites,
     };
   }
   const base = {
