@@ -64,6 +64,7 @@ import { lirePlansDuSite } from "@/server/seo-pilotage/lecture-unique/plans-du-s
 import { resoudreOnglet } from "./_v2/onglets";
 import { lireImagesVideos } from "@/server/seo-pilotage/images-videos/lecture";
 import { lireJournalControles } from "@/server/seo-pilotage/controles-mise-en-ligne/lecture";
+import { chargerInterrupteurs } from "@/server/seo-pilotage/interrupteurs/releve";
 import { controleImagesAffiche } from "./_v2/ControleImages";
 import { lireInstantane } from "@/server/seo-pilotage/images/tache";
 import { lireInstantanePlans } from "@/server/seo-pilotage/images/plans-images";
@@ -320,6 +321,11 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
         ? await lireDepenses(prisma, maintenant)
         : ("reserve" as const)
       : undefined;
+  // Administrateurs seulement : `undefined` = rôle sans accès, autre onglet ou suivi éteint (carte absente).
+  const interrupteurs =
+    ouvert === "sante" && modele.etat === "actif" && voitLArgent
+      ? await chargerInterrupteurs()
+      : undefined;
   // Feu Santé « Dépenses de l'équipe » : argent, donc administrateurs seulement ; `null` = illisible.
   const depensesEquipeSante =
     ouvert === "sante" && voitLArgent ? await lireJournalEquipe(prisma, maintenant) : undefined;
@@ -327,6 +333,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     <PilotageV2
       depenses={depenses}
       depensesEquipeSante={depensesEquipeSante}
+      interrupteurs={interrupteurs}
       depensesLueLe={maintenant.toISOString()}
       modele={modele}
       aujourdhui={aujourdhui}

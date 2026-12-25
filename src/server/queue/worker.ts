@@ -98,6 +98,7 @@ import { startVisioWorker } from "./workers/visio-worker";
 import { startOpcoSiroImportWorker } from "./workers/opco-siro-import-worker";
 import { bootRepeatableJobs } from "./queues";
 import { isBullmqDisabled } from "./connection";
+import { publierReleveInterrupteurs } from "@/server/seo-pilotage/interrupteurs/releve";
 import { ligneJournalCleIndexNow } from "@/lib/indexnow-empreinte";
 
 /** Durée max du drain à l'arrêt (≥ durée réelle d'un job de génération). */
@@ -126,6 +127,10 @@ async function main() {
   // Diagnostic de la clé IndexNow (P-bing-1) : empreinte seulement, jamais la clé. Comparée par le
   // workflow `diagnostic-cle-indexnow.yml` à celle du secret GitHub et du fichier statique.
   console.log(ligneJournalCleIndexNow(process.env));
+
+  // État des interrupteurs SEO vu par CE conteneur, pour la console (Visibilité, onglet Santé) :
+  // allumé / éteint seulement, jamais une valeur. Non attendu : une panne Redis ne bloque rien.
+  void publierReleveInterrupteurs();
 
   const workers = [
     startEmailWorker(),

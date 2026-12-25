@@ -206,6 +206,20 @@ test.describe.serial("Visibilité, essai 1 : Santé et Exploration @visibilite",
     }
   });
 
+  test("interrupteurs : carte repliée, ouverte au clavier, sans bouton, « inconnu » sans relevé", async () => {
+    await ouvrir(page, "sante");
+    const carte = principal(page).locator("details", { hasText: "CONTENT_PILOTAGE_SEO" });
+    const tableau = carte.getByRole("table");
+    await expect(tableau).toBeHidden();
+    await carte.locator("summary").press("Enter");
+    await expect(tableau).toBeVisible();
+    // Aucun worker ne tourne pendant l'essai : le site se connaît, le worker reste « inconnu ».
+    const ligne = tableau.getByRole("row", { name: /CONTENT_PILOTAGE_SEO/ });
+    await expect(ligne.getByRole("cell").nth(1)).toHaveText("allumé");
+    await expect(ligne.getByRole("cell").nth(2)).toHaveText("inconnu");
+    await expect(carte.locator("button, form, input, a")).toHaveCount(0);
+  });
+
   test("390 px : Santé et Exploration ne débordent pas ; dates des plans en français", async () => {
     await page.setViewportSize({ width: 390, height: 844 });
     try {
