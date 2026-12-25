@@ -29,6 +29,7 @@ const CLES = [
   "seo:pages-temoins",
   "seo:pages-temoins-verif",
   "exploration_maison",
+  "robots_ia_404",
 ];
 const LISTE = CLES.map((c) => `'${c}'`).join(",");
 
@@ -71,6 +72,21 @@ function poser(): void {
         code,
         nombre: 1234,
       })),
+    },
+    robots_ia_404: {
+      mesureLe: maintenant,
+      jours: [jour],
+      joursIncomplets: 1,
+      robots: [
+        {
+          robot: "meta-externalagent",
+          total: 45,
+          gabarits: [
+            { gabarit: "/api/markdown/faq/*", nombre: 40 },
+            { gabarit: "/_next/*/*/*", nombre: 5 },
+          ],
+        },
+      ],
     },
     "seo:pages-temoins-verif": { verifieLe: maintenant, sha: "e2e", motif: "releve_fait" },
     "seo:pages-temoins": {
@@ -237,6 +253,12 @@ test.describe.serial("Visibilité, essai 1 : Santé et Exploration @visibilite",
       await expect(robots.getByRole("row", { name: /Googlebot/ })).toBeVisible();
       await expect(robots).toContainText("1 jour incomplet, non compté");
       await expect(robots).toContainText("non vérifié");
+      // 404 par robot : les formes d'adresses les plus demandées, et leur nombre.
+      const introuvables = principal(page).locator("section[aria-labelledby='expl-robots-404']");
+      const meta = introuvables.getByRole("row", { name: /meta-externalagent/ });
+      await expect(meta).toContainText("/api/markdown/faq/* : 40");
+      await expect(meta).toContainText("/_next/*/*/* : 5");
+      await expect(introuvables).toContainText("Jours incomplets, non comptés : 1");
     } finally {
       await page.setViewportSize({ width: 1280, height: 720 });
     }

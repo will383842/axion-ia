@@ -137,6 +137,37 @@ export function declarationsNext(): Declarations {
   return depuisRegles(reglesDeRedirection(racinesApp()), "next.config");
 }
 
+/**
+ * Motif d'une règle (`/:locale(fr|en)/x`, `/fr/blog/:taxo(tag|auteur)/:rest*`) en expression régulière. Ne
+ * connaît que les formes écrites dans le dépôt ; un essai compare chaque règle au moteur de Next.
+ */
+export function motifEnRegExp(source: string): RegExp {
+  const corps = source
+    .split("/")
+    .filter((s) => s !== "")
+    .map((s) => {
+      const m = /^:\w+(\([^()]+\))?([*+?]?)$/.exec(s);
+      if (!m) return `/${s.replace(/[.+?^${}()|[\]\\*]/g, "\\$&")}`;
+      const valeur = m[1] ? `(?:${m[1].slice(1, -1)})` : "[^/]+";
+      if (m[2] === "*") return `(?:/${valeur})*`;
+      if (m[2] === "+") return `(?:/${valeur})+`;
+      return m[2] === "?" ? `(?:/${valeur})?` : `/${valeur}`;
+    })
+    .join("");
+  return new RegExp(`^${corps}/?$`, "i");
+}
+
+/** Le site redirige-t-il ce chemin exprès ? Règles de `next.config.ts` (motifs compris), proxy et galerie. */
+export function lecteurDeRedirections(): (pathname: string) => boolean {
+  const { sondables } = fusionner(declarationsRetraits(), declarationsGalerie());
+  const exacts = new Set(sondables.filter((d) => d.statut !== 410).map((d) => d.source));
+  const motifs = (reglesDeRedirection(racinesApp()) as ReadonlyArray<RegleDeclaree>)
+    // À condition (`has`, `missing`) : la redirection ne vaut pas pour tout le monde, on ne conclut rien.
+    .filter((r) => statutDe(r) !== null && r.has === undefined && r.missing === undefined)
+    .map((r) => motifEnRegExp(r.source));
+  return (pathname) => exacts.has(pathname) || motifs.some((m) => m.test(pathname));
+}
+
 export function fusionner(...lots: ReadonlyArray<Declarations>): Declarations {
   const vues = new Set<string>();
   const sondables: Declaration[] = [];

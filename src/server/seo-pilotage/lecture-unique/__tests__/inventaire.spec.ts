@@ -83,6 +83,25 @@ describe("lireInventaire", () => {
     expect(v!.majLe).toBe("2026-12-08");
   });
 
+  it("attente et écart séparés, sans rien perdre : contrôlées = conformes + attente + écarts", async () => {
+    const v = await lireInventaire(
+      prismaFactice([
+        g("au_plan", "indexable", "indexe", 10),
+        g("au_plan", "indexable", "explore_non_indexe", 5),
+        g("au_plan", "indexable", "inconnue_google", 2),
+        g("au_plan", "indexable", "noindex", 3),
+        g("telecharger", "bloquee_voulue", "inconnue_google", 7),
+        g("telecharger", "bloquee_voulue", "indexe_bloque_robots", 1),
+        g("markdown_ferme", "introuvable_voulue", "noindex", 4),
+      ]).prisma as never,
+    );
+    expect(v).toMatchObject({ controlees: 32, attenteIndexables: 7, ecartsIndexables: 3 });
+    const f = (n: string) => v!.parFamille.find((x) => x.famille === n);
+    expect(f("au_plan")).toMatchObject({ attente: 7, ecarts: 3 });
+    expect(f("telecharger")).toMatchObject({ attente: 0, ecarts: 1 });
+    expect(f("markdown_ferme")).toMatchObject({ attente: 0, ecarts: 0 });
+  });
+
   it("familles triées par taille décroissante, puis par nom", async () => {
     const p = prismaFactice([
       g("b", "indexable", null, 1),
@@ -106,7 +125,9 @@ describe("lireInventaire", () => {
     );
     expect(v!.controlees).toBe(0);
     expect(v!.ecartsIndexables).toBeNull();
+    expect(v!.attenteIndexables).toBeNull();
     expect(v!.parFamille[0]!.ecarts).toBeNull();
+    expect(v!.parFamille[0]!.attente).toBeNull();
   });
 
   it("seules des adresses NON indexables contrôlées : écarts à indexer indisponibles (null), pas 0", async () => {
