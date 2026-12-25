@@ -97,7 +97,7 @@ on:
           # (worker), jeton de l'API de l'équipe SEO (site). Chacun est porté par le secret
           # GitHub du même nom. Le worker n'en reçoit que si la variable y existe déjà, sauf : les clés réservées au
           # worker (liste fermée des étapes, créées si absentes, jamais sur le site) et CLOUDFLARE_ZONE_ID, GSC_SA_JSON,
-          # PLAUSIBLE_API_KEY et PLAUSIBLE_SITE_ID, créées sur les deux.
+          # PLAUSIBLE_API_KEY, PLAUSIBLE_SITE_ID et SENTRY_READ_TOKEN, créées sur les deux.
           - CLOUDFLARE_ZONE_ID
           - PANEL_GEO_OPENAI_API_KEY
           - PANEL_GEO_PERPLEXITY_API_KEY
@@ -108,12 +108,13 @@ on:
           - CRM_RESEAU_KID
           - CRM_RESEAU_SECRET
           - SEO_EQUIPE_JETON
-          # Plafonds de dépense de l'équipe SEO et jeton de lecture Sentry : site seulement,
-          # chacun porté par le secret GitHub du même nom (valeur jamais affichée).
+          # Plafonds de dépense de l'équipe SEO : site seulement, chacun porté par le secret
+          # GitHub du même nom (valeur jamais affichée).
           - SEO_EQUIPE_PLAFOND_PASSAGE_USD
           - SEO_EQUIPE_PLAFOND_JOUR_USD
           - SEO_EQUIPE_PLAFOND_SEMAINE_USD
           - SEO_EQUIPE_PLAFOND_MENSUEL_USD
+          # Jeton de lecture Sentry : lu par la console ET le worker (`sources-site`), créé sur les deux.
           - SENTRY_READ_TOKEN
           # P-gsc-10 : fichier JSON du compte de service Google (site ET worker, créé sur les deux).
           - GSC_SA_JSON
@@ -417,7 +418,7 @@ jobs:
       # que sur l'application web laisserait l'ancienne valeur, publique, active
       # côté worker. On ne CRÉE rien sur le worker : on ne met à jour que si la
       # variable y existe déjà — sauf les clés réservées au worker, CLOUDFLARE_ZONE_ID, GSC_SA_JSON
-      # et PLAUSIBLE_API_KEY / PLAUSIBLE_SITE_ID, qui y sont créées si elles sont absentes.
+      # PLAUSIBLE_API_KEY / PLAUSIBLE_SITE_ID et SENTRY_READ_TOKEN, qui y sont créées si elles sont absentes.
       - name: Poser sur le worker (si la variable y existe)
         if: ${{ inputs.variable != 'lister-seulement' && inputs.confirmer == 'OUI' }}
         env:
@@ -446,6 +447,7 @@ jobs:
           GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
           PLAUSIBLE_API_KEY: ${{ secrets.PLAUSIBLE_API_KEY }}
           PLAUSIBLE_SITE_ID: ${{ secrets.PLAUSIBLE_SITE_ID }}
+          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
           PLAUSIBLE_GOALS: ${{ secrets.PLAUSIBLE_GOALS }}
           PLAUSIBLE_GOAL_CONVERSION: ${{ secrets.PLAUSIBLE_GOAL_CONVERSION }}
           PLAUSIBLE_GOAL_RESERVATION: ${{ secrets.PLAUSIBLE_GOAL_RESERVATION }}
@@ -482,6 +484,7 @@ jobs:
               CLOUDFLARE_ZONE_ID) methode=POST ;;
               GSC_SA_JSON) methode=POST ;;
               PLAUSIBLE_API_KEY|PLAUSIBLE_SITE_ID) methode=POST ;;
+              SENTRY_READ_TOKEN) methode=POST ;;
               *)
                 echo "Absente du worker : rien à faire."
                 exit 0 ;;

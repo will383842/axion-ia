@@ -4,9 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/server/actions/content-gen/pilotage-import-gsc", () => ({
   importerExportGsc: async () => {},
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+const base = vi.hoisted(() => ({
+  seoImportGsc: { findFirst: vi.fn() },
+  seoMotifJour: { findMany: vi.fn() },
+}));
+vi.mock("@/lib/prisma", () => ({ prisma: base }));
 
-import { ImportGscVue } from "../_v2/ImportGsc";
+import { ImportGsc, ImportGscVue } from "../_v2/ImportGsc";
 
 describe("ImportGscVue", () => {
   it("éteint : pas de formulaire, message clair", () => {
@@ -43,5 +47,22 @@ describe("ImportGscVue", () => {
     expect(h).not.toContain("<form");
     expect(h).not.toContain('type="file"');
     expect(h).toContain("réservé aux administrateurs");
+  });
+});
+
+describe("ImportGsc : dates illisibles", () => {
+  it("date invalide rendue par la base : « indisponible », l'écran tient", async () => {
+    const date = new Date(Number.NaN);
+    base.seoImportGsc.findFirst.mockResolvedValue({
+      importeLe: date,
+      type: "gsc_enrichi",
+      motif: null,
+    });
+    base.seoMotifJour.findMany.mockResolvedValue([
+      { date, motif: "enrichi:fil_ariane:valide", nombre: 3 },
+    ]);
+    const h = renderToStaticMarkup(await ImportGsc());
+    expect(h).toContain("Dernier dépôt : <strong>indisponible</strong>");
+    expect(h).toContain("Résultats enrichis : <strong>indisponibles</strong>");
   });
 });

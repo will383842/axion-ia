@@ -142,3 +142,21 @@ describe("P-mesure-9 : valeur par page d'arrivée", () => {
     expect(h).not.toContain("Aucune page à montrer");
   });
 });
+
+describe("onglet Prospects : dates illisibles", () => {
+  // Les deux dates sont relues telles quelles dans les comptes figés de la semaine (JSON en base).
+  it.each(["", "pas une date"])("« %s » : « jour inconnu » ou rien, sans erreur", (d) => {
+    if (rempli.rendezVous.statut !== "ok" || rempli.valeur.statut !== "ok") throw new Error("jeu");
+    const h = renderToStaticMarkup(
+      <Prospects
+        donnees={{
+          ...rempli,
+          rendezVous: { ...rempli.rendezVous, arreteLe: d },
+          valeur: { ...rempli.valeur, depuisLe: d },
+        }}
+      />,
+    );
+    expect(h.match(/jour inconnu/g)?.length ?? 0).toBe(d === "" ? 0 : 2);
+    expect(h).toContain("/fr/journee-ia");
+  });
+});

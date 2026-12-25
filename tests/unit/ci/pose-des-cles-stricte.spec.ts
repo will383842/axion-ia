@@ -427,16 +427,18 @@ describe("aucun indice sur la valeur, et une simulation qui dit vrai", () => {
   });
 });
 
-describe("CLOUDFLARE_ZONE_ID (relecture 522)", () => {
-  it("🔴 créée sur le worker si elle y manque, mise à jour sinon", () => {
-    const cle = "CLOUDFLARE_ZONE_ID";
-    const neuve = jouer(cle, "OUI", { [cle]: VALEUR });
-    expect([neuve.code, neuve.site, neuve.worker]).toEqual([0, VALEUR, VALEUR]);
-    expect(neuve.ecritures.split("\n").map((l) => l.split(" ")[0])).toEqual(["POST", "POST"]);
-    const connue = jouer(cle, "OUI", { [cle]: VALEUR }, deja(cle));
-    expect([connue.site, connue.worker]).toEqual([VALEUR, VALEUR]);
-    expect(connue.ecritures.split("\n").map((l) => l.split(" ")[0])).toEqual(["PATCH", "PATCH"]);
-  });
+describe("clés du site ET du worker (relecture 522)", () => {
+  it.each(["CLOUDFLARE_ZONE_ID", "SENTRY_READ_TOKEN"])(
+    "🔴 %s : créée sur le worker si elle y manque, mise à jour sinon",
+    (cle) => {
+      const neuve = jouer(cle, "OUI", { [cle]: VALEUR });
+      expect([neuve.code, neuve.site, neuve.worker]).toEqual([0, VALEUR, VALEUR]);
+      expect(neuve.ecritures.split("\n").map((l) => l.split(" ")[0])).toEqual(["POST", "POST"]);
+      const connue = jouer(cle, "OUI", { [cle]: VALEUR }, deja(cle));
+      expect([connue.site, connue.worker]).toEqual([VALEUR, VALEUR]);
+      expect(connue.ecritures.split("\n").map((l) => l.split(" ")[0])).toEqual(["PATCH", "PATCH"]);
+    },
+  );
   it("une clé du site absente du worker n'y est toujours pas créée", () => {
     const r = jouer("AUTH_SECRET", "OUI", { AUTH_SECRET: VALEUR });
     expect([r.site, r.worker]).toEqual([VALEUR, undefined]);
