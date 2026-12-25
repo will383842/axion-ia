@@ -43,7 +43,7 @@ const LIGNES: LigneControle[] = [
     etat: "indisponible",
     date: null,
     sha: null,
-    constat: "Jeton de lecture Sentry (SENTRY_READ_TOKEN) non posé.",
+    constat: "Non branché : le jeton de lecture Sentry n'est pas posé.",
   },
 ];
 

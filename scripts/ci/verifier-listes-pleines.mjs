@@ -4,6 +4,8 @@
  * ou d'article. Sinon c'est une coquille pré-rendue sans base (stub.invalid, ADR 0026) :
  * on relance la revalidation de ces pages seules, on contrôle de nouveau, et si la liste
  * reste vide on échoue (code 1) avec une annotation GitHub claire.
+ * Les rubriques du blog (RUBRIQUES_AVERTIES) sont contrôlées en plus, en AVERTISSEMENT
+ * seulement : ni échec, ni revalidation.
  *
  * Usage : node scripts/ci/verifier-listes-pleines.mjs
  * Env   : SITE (défaut https://axion-ia.com), REVALIDATE_SECRET (requis pour réparer),
@@ -22,6 +24,26 @@ export const LISTES = [
   ...["", "/page/2"].map((s) => ({ chemin: `/fr/blog${s}`, section: "blog" })),
   { chemin: "/fr/actualites", section: "actualites" },
 ];
+
+/** Rubriques du blog : contrôlées en avertissement seulement, jamais réparées ni bloquantes. */
+export const RUBRIQUES_AVERTIES = [
+  "blog-audits-ia",
+  "blog-coaching-1-to-1",
+  "blog-formations-ia",
+  "blog-implementations-ia",
+  "blog-sites-web-augmentes",
+].map((slug) => `/fr/blog/categorie/${slug}`);
+
+/** Titre affiché par une rubrique sans article (blog/_v2027/CorpsRubrique.tsx). */
+export const TEXTE_RUBRIQUE_VIDE = "Cette rubrique se remplit";
+
+/**
+ * Vrai si la page est celle d'une rubrique vide. Le nombre de liens ne suffit pas : une
+ * rubrique vide porte quand même un lien d'article ailleurs dans la page.
+ */
+export function rubriqueVide(html) {
+  return html.includes(TEXTE_RUBRIQUE_VIDE);
+}
 
 /** Segments qui ne sont pas une fiche (pagination, flux, taxonomies). */
 const RESERVES = new Set([
@@ -74,6 +96,40 @@ export async function lirePage(liste, { site, fetchImpl, bust }) {
       nb: 0,
     };
   }
+}
+
+/**
+ * Contrôle les rubriques du blog et écrit un `::warning::` par rubrique vide ou illisible.
+ * Ne lève jamais et ne revalide rien. Lectures en parallèle avec un délai court, pour ne
+ * pas consommer le temps de l'étape CI (`timeout-minutes`).
+ */
+export async function avertirRubriquesVides({
+  site = "https://axion-ia.com",
+  rubriques = RUBRIQUES_AVERTIES,
+  fetchImpl = fetch,
+  log = console.log,
+} = {}) {
+  const bust = Date.now();
+  const verdicts = await Promise.all(
+    rubriques.map(async (chemin) => {
+      try {
+        const res = await fetchImpl(`${site}${chemin}?verif=${bust}`, {
+          headers: { "User-Agent": "AxionIA-ListeCheck/1.0", "Cache-Control": "no-cache" },
+          signal: AbortSignal.timeout(15_000),
+        });
+        if (res.status !== 200) return { chemin, raison: `illisible, HTTP ${res.status}` };
+        return rubriqueVide(await res.text()) ? { chemin, raison: "servie vide" } : null;
+      } catch (e) {
+        return { chemin, raison: `illisible, ${e instanceof Error ? e.name : "erreur"}` };
+      }
+    }),
+  );
+  const signalees = verdicts.filter(Boolean);
+  for (const { chemin, raison } of signalees)
+    log(
+      `::warning::Rubrique du blog ${chemin} : ${raison}. Avertissement seulement, rien ne bloque.`,
+    );
+  return signalees;
 }
 
 /** Attend (au plus `essais` × `pauseMs`) que `x-axion-build-sha` annonce le commit déployé. */
@@ -170,8 +226,26 @@ export async function verifierListesPleines({
   return { ok: false, vides, reparees, sansSecret: false };
 }
 
-async function main() {
-  const r = await verifierListesPleines({
+/** Contrôle des listes (seul à décider du code de sortie), puis avertissements des rubriques. */
+export async function executer(options = {}) {
+  const { site, fetchImpl, log = console.log } = options;
+  const r = await verifierListesPleines(options);
+  await avertirRubriquesVides({ site, fetchImpl, log });
+  if (r.ok) {
+    log(
+      `::notice::Toutes les pages de liste portent des fiches${r.reparees ? " (après revalidation de rattrapage)" : ""}.`,
+    );
+    return 0;
+  }
+  const noms = r.vides.map((v) => `${v.chemin} (${v.raison})`).join(", ");
+  log(
+    `::error::LISTES VIDES APRÈS MISE EN LIGNE${r.sansSecret ? " (REVALIDATE_SECRET absent, aucune réparation tentée)" : " malgré revalidation"} : ${noms}. Relancer la revalidation à la main ou attendre l'ISR (1 h).`,
+  );
+  return 1;
+}
+
+function main() {
+  return executer({
     site: process.env.SITE || "https://axion-ia.com",
     secret: process.env.REVALIDATE_SECRET || "",
     sha: process.env.GITHUB_SHA || "",
@@ -183,17 +257,6 @@ async function main() {
     tentatives: Number(process.env.TENTATIVES) || 3,
     pauseMs: Number(process.env.PAUSE_MS) || 20_000,
   });
-  if (r.ok) {
-    console.log(
-      `::notice::Toutes les pages de liste portent des fiches${r.reparees ? " (après revalidation de rattrapage)" : ""}.`,
-    );
-    return 0;
-  }
-  const noms = r.vides.map((v) => `${v.chemin} (${v.raison})`).join(", ");
-  console.log(
-    `::error::LISTES VIDES APRÈS MISE EN LIGNE${r.sansSecret ? " (REVALIDATE_SECRET absent, aucune réparation tentée)" : " malgré revalidation"} : ${noms}. Relancer la revalidation à la main ou attendre l'ISR (1 h).`,
-  );
-  return 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

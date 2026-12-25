@@ -660,7 +660,7 @@ interface Props {
   readonly enrichisInspection?: SerieEnrichis | null | undefined;
   /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
   readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
-  /** Onglet « Google » : part marque officielle / heuristique, ou « classement officiel indisponible ». */
+  /** Onglet « Google » : part marque officielle / heuristique, ou « Classement officiel indisponible ». */
   readonly marqueLibelle?: string | undefined;
   /** Onglet « Prospects » : chiffres déjà lus (`null` = illisible ou rôle sans accès). */
   readonly prospects?: ProspectsEcran | null | undefined;

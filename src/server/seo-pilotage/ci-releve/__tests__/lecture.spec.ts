@@ -275,6 +275,9 @@ describe("R12 : Sentry, erreurs nouvelles sur la release", () => {
     );
     expect(r.etat).toBe("indisponible");
     expect(vues).toEqual([]);
+    // Le constat est lu à l'écran : aucun nom de variable.
+    expect(r.constat).toMatch(/^Non branché : /);
+    expect(r.constat).not.toMatch(/[A-Z]+_[A-Z]+/);
   });
 });
 
