@@ -201,8 +201,7 @@ describe.skipIf(!baseJetable)("chaîne e-mails de réservation sur Postgres rée
     },
   );
 
-  // Entre la mise en file et le départ. L'émetteur relit bien l'état À LA MISE EN FILE ; aucun lecteur n'est inscrit
-  // dans `RELECTURES_AU_DEPART` pour ces trois gabarits.
+  // Entre la mise en file et le départ : relu par `RELECTURES_AU_DEPART`.
   const RETRAITS = {
     écartée: (id: string) =>
       prisma.presentationEntreprise.update({ where: { id }, data: { statut: "deja_connue" } }),
@@ -214,15 +213,14 @@ describe.skipIf(!baseJetable)("chaîne e-mails de réservation sur Postgres rée
     },
   };
   for (const [cas, retirer] of Object.entries(RETRAITS)) {
-    // DÉFAUT : l'accusé, le rappel et la fin partent alors que la présentation n'existe plus ou a été écartée.
-    it.fails(`présentation ${cas} avant le départ : l'accusé ne part pas`, async () => {
+    it(`présentation ${cas} avant le départ : l'accusé ne part pas`, async () => {
       const a = await apporteur();
       const p = await declarer(a);
       await retirer(p.id);
       expect(await partis(ACCUSE, a.email)).toHaveLength(0);
     });
 
-    it.fails(
+    it(
       `présentation ${cas} avant le départ : le rappel des 10 jours ne part pas`,
       async () => {
         const a = await apporteur();
@@ -234,7 +232,7 @@ describe.skipIf(!baseJetable)("chaîne e-mails de réservation sur Postgres rée
       },
     );
 
-    it.fails(`présentation ${cas} avant le départ : la fin ne part pas`, async () => {
+    it(`présentation ${cas} avant le départ : la fin ne part pas`, async () => {
       const a = await apporteur();
       const p = await declarer(a);
       await faireLesDeparts();
@@ -243,4 +241,56 @@ describe.skipIf(!baseJetable)("chaîne e-mails de réservation sur Postgres rée
       expect(await partis(FIN, a.email)).toHaveLength(0);
     });
   }
+
+  /** Met en file l'un des trois e-mails pour une nouvelle déclaration. */
+  const miseEnFile = {
+    [ACCUSE]: async (_terme: number) => undefined,
+    [J10]: async (terme: number) => {
+      await faireLesDeparts();
+      await passer(terme - 9.5 * JOUR);
+    },
+    [FIN]: async (terme: number) => {
+      await faireLesDeparts();
+      await passer(terme + 3_600_000);
+    },
+  };
+
+  async function enFile(gabarit: keyof typeof miseEnFile) {
+    const a = await apporteur();
+    const p = await declarer(a);
+    await miseEnFile[gabarit](p.terme!.getTime());
+    expect(gabaritsPour(a.email, gabarit)).toHaveLength(1);
+    return { a, p };
+  }
+
+  describe.each([ACCUSE, J10, FIN] as const)("au départ — %s", (gabarit) => {
+    it("interrupteur éteint après la mise en file : retenu", async () => {
+      const { a } = await enFile(gabarit);
+      delete process.env["APPORTEURS_DECLARATION_EMAILS_ENABLED"];
+      expect(await partis(gabarit, a.email)).toHaveLength(0);
+    });
+
+    it("apporteur effacé seul : retenu", async () => {
+      const { a } = await enFile(gabarit);
+      await prisma.apporteurReseau.update({ where: { id: a.id }, data: { effaceLe: new Date() } });
+      expect(await partis(gabarit, a.email)).toHaveLength(0);
+    });
+
+    it("job sans les champs de date (ancienne charge) : il part", async () => {
+      const { a } = await enFile(gabarit);
+      const charge = gabaritsPour(a.email, gabarit)[0]!.data["payload"] as Record<string, unknown>;
+      delete charge["dateFin"];
+      delete charge["dateTerme"];
+      expect(await partis(gabarit, a.email)).toHaveLength(1);
+    });
+
+    it("terme changé après la mise en file : retenu", async () => {
+      const { a, p } = await enFile(gabarit);
+      await prisma.presentationReservation.update({
+        where: { presentationId: p.id },
+        data: { reserveeJusquAt: new Date(p.terme!.getTime() - 3 * JOUR) },
+      });
+      expect(await partis(gabarit, a.email)).toHaveLength(0);
+    });
+  });
 });
