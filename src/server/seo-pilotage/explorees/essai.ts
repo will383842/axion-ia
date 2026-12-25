@@ -11,6 +11,12 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { redirectionsSeoActives } from "../adaptateur/axion-lib-seo-redirections-regles";
 import { hashTexte } from "../actions/journal";
 import type { Communes } from "../articles-ville/releve";
+import {
+  estSecondEnvoi,
+  noterPremierSucces,
+  type Geste,
+  type RedisDoubleClic,
+} from "../double-clic";
 import { fusionnerArticle, type MotifRefusFusion } from "../redirections";
 import { communesDuSite } from "./communes";
 import {
@@ -318,24 +324,32 @@ export function figerResultat(
 
 /** Ferme les gestes et garde l'historique. Les fusions déjà faites restent annulables. */
 export async function arreterEssai(
-  deps: DepsGeste,
+  deps: DepsGeste & { readonly redis: RedisDoubleClic },
   auteur: string,
 ): Promise<RefusEssai | "arrete"> {
   if (!exploreesActif(deps.env ?? process.env)) return "eteint";
   const maintenant = heure(deps);
-  return sousVerrou(deps.prisma, async (tx) => {
+  const { issue, element } = await sousVerrou<{
+    issue: RefusEssai | "arrete";
+    element?: string;
+  }>(deps.prisma, async (tx) => {
     const lu = await lireDernierEssai(tx);
-    if (lu === "illisible") return "illisible";
+    if (lu === "illisible") return { issue: "illisible" };
     const e = lu.essais.at(-1);
-    // Le second envoi d'un double clic rend le résultat du premier.
-    if (e?.arreteLe && Math.abs(maintenant.getTime() - Date.parse(e.arreteLe)) < DOUBLE_CLIC_MS)
-      return "arrete";
-    if (!e || e.arreteLe) return "aucun_essai";
+    if (!e) return { issue: "aucun_essai" };
+    // L'essai visé : l'arrêt du précédent n'est pas un premier envoi pour celui-ci.
+    const element = `${e.themeId}/${e.demarreLe}`;
+    if (e.arreteLe) return { issue: "aucun_essai", element };
     await ecrire(
       tx,
       [...lu.essais.slice(0, -1), { ...e, arreteLe: maintenant.toISOString() }],
       auteur,
     );
-    return "arrete";
+    return { issue: "arrete", element };
   });
+  if (!element) return issue;
+  const geste: Geste = { geste: "essai-arreter", element, personne: auteur };
+  if (issue === "arrete") await noterPremierSucces(deps.redis, geste);
+  else if (await estSecondEnvoi(deps.redis, geste)) return "arrete";
+  return issue;
 }
