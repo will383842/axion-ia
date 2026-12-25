@@ -31,4 +31,13 @@ describe("workflow retrait-mentions-financement : annuler un seul passage", () =
   it("purge le cache et prévient les moteurs après l'annulation", () => {
     expect(yml.split("inputs.mode == 'restore-dernier') && !cancelled()").length - 1).toBe(2);
   });
+  it("récupère les URL à purger même si le script échoue, puis fait échouer l'étape", () => {
+    const executer = etape("Exécuter", '"Vérifier après apply');
+    const garde = executer.indexOf("| tee run.log || code=$?");
+    const urls = executer.indexOf("> out/urls.txt");
+    const echec = executer.indexOf('exit "$code"');
+    expect(garde).toBeGreaterThan(-1);
+    expect(urls).toBeGreaterThan(garde);
+    expect(echec).toBeGreaterThan(urls);
+  });
 });
