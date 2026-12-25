@@ -20,7 +20,9 @@
  *                                  signalé quand la traduction est traitée.
  * Restaurations : code non nul aussi pour un champ modifié depuis ou une ligne introuvable. Une relance
  * redonne les URL des contenus déjà restaurés (lecture seule). Après une erreur, le rapport et les URL
- * de ce qui est fait sont écrits avant de sortir en erreur.
+ * de ce qui est fait sont écrits avant de sortir en erreur, avec la liste de ce qui reste.
+ * Écritures et restaurations : comptées seulement si leur ligne de journal est retrouvée hors
+ * transaction. Sinon « non confirmé » (journal et rapport), URL gardée, code non nul : relancer.
  * Restaurations anciennes (sans id) : reconnues par leurs valeurs ; au moindre doute, avertissement,
  * aucune écriture pour la sauvegarde concernée et sortie en erreur.
  * `--apply` et les restaurations sont refusés si `ecriture.ts` de l'image est ancien.
@@ -364,6 +366,8 @@ const depot: ecriture.Depot = {
       where: { action: { in: actions } },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     }),
+  journalPresent: async (id) =>
+    !!(await prisma.contentGenAuditLog.findUnique({ where: { id }, select: { id: true } })),
   transaction: (f) =>
     prisma.$transaction((tx) =>
       f({
@@ -429,7 +433,8 @@ const depot: ecriture.Depot = {
             await delegue(tx, table).update({ where: { id }, data });
         },
         journaliser: async (e) => {
-          await tx.contentGenAuditLog.create({
+          const ligne = await tx.contentGenAuditLog.create({
+            select: { id: true },
             data: {
               action: e.action,
               settingKey: e.settingKey,
@@ -439,6 +444,7 @@ const depot: ecriture.Depot = {
               actorEmail: ACTEUR,
             },
           });
+          return ligne.id;
         },
       }),
     ),
@@ -479,6 +485,13 @@ function sectionDejaRestaures(deja: readonly string[]): string[] {
   ];
 }
 
+function section(titre: string, lignes: readonly string[]): string[] {
+  return lignes.length === 0 ? [] : ["", `## ${titre}`, "", ...lignes.map((x) => `- ${x}`)];
+}
+
+const TITRE_NON_CONFIRMES = "NON CONFIRMÉS (non comptés comme faits, à relancer)";
+const TITRE_RESTANTS = "Restants après l'interruption (ni faits ni confirmés, à relancer)";
+
 // ───────────────────────────── main ─────────────────────────────
 
 async function main() {
@@ -517,24 +530,39 @@ async function main() {
     console.log(`Restaurés : ${r.restaures}`);
     for (const d of r.divergences) console.log(`⚠ ${d}`);
     for (const d of r.dejaRestaures) console.log(`↺ déjà restauré auparavant : ${d}`);
+    for (const d of r.nonConfirmes) console.log(`⛔ restauration non confirmée : ${d}`);
+    for (const d of r.restants) console.log(`… restant : ${d}`);
+    if (r.nonConfirmes.length > 0 || r.restants.length > 0)
+      console.log("Relancer la même commande : ce qui est déjà restauré ne sera pas réécrit.");
     if (r.refus) process.exitCode = 1;
+    const interrompue = erreur !== null;
     let absents: string[] = [];
+    let rechercheEnEchec = false;
     try {
       absents = await inconnusEnBase(o.only);
     } catch (e) {
+      rechercheEnEchec = true;
       erreur ??= e;
     }
     signalerInconnus(absents);
     // Le workflow purge le cache et notifie IndexNow à partir de ces fichiers, aussi en restore.
     if (o.rapport) {
-      const section = [
+      const suite = [
         ...sectionDejaRestaures(r.dejaRestaures),
+        ...section(TITRE_NON_CONFIRMES, r.nonConfirmes),
         ...sectionIdsInconnus(absents),
-        ...(erreur
+        ...(interrompue
           ? ["", "⚠ Restauration interrompue par une erreur (voir le journal) : bilan partiel."]
           : []),
+        ...section(TITRE_RESTANTS, r.restants),
+        ...(rechercheEnEchec
+          ? [
+              "",
+              "⚠ La recherche des ids de --only sans contenu a échoué (voir le journal) : ils ne sont pas listés.",
+            ]
+          : []),
       ].map((x) => `${x}\n`);
-      fs.writeFileSync(o.rapport, rapportRestauration(r) + section.join(""));
+      fs.writeFileSync(o.rapport, rapportRestauration(r) + suite.join(""));
     }
     if (o.urls) fs.writeFileSync(o.urls, r.urls.length > 0 ? `${r.urls.join("\n")}\n` : "");
     if (erreur) throw erreur;
@@ -583,10 +611,44 @@ async function main() {
     throw new Error(
       `Empreinte du plan différente (essai à blanc ${o.planSha}, maintenant ${sha}) : refus. Relancer l'essai à blanc.`,
     );
-  const e = await appliquer(depot, propositions, detachementsSeuls, sha);
+  let erreur: unknown = null;
+  let e: ecriture.Application;
+  try {
+    e = await appliquer(depot, propositions, detachementsSeuls, sha);
+  } catch (x) {
+    if (!(x instanceof ecriture.ApplicationInterrompue)) throw x;
+    e = x.partiel;
+    erreur = x;
+  }
   console.log(
     `Écrits : ${e.ecrits} · déjà traités (sauvegarde existante, non écrasée) : ${e.deja.length}`,
   );
+  for (const d of e.nonConfirmes) console.log(`⛔ écriture non confirmée : ${d}`);
+  for (const d of e.restants) console.log(`… restant : ${d}`);
+  if (e.nonConfirmes.length > 0 || e.restants.length > 0) {
+    process.exitCode = 1;
+    const relance =
+      "Relancer un essai à blanc, puis --apply avec le nouveau PLAN_SHA : ce qui est déjà écrit ne le sera pas deux fois.";
+    console.log(relance);
+    // Le rapport et les URL du plan entier sont déjà écrits : on y ajoute ce qui n'est pas acquis.
+    if (o.rapport)
+      fs.appendFileSync(
+        o.rapport,
+        [
+          "",
+          "## Résultat de l'écriture",
+          "",
+          `Contenus écrits et confirmés : ${e.ecrits}`,
+          ...section(TITRE_NON_CONFIRMES, e.nonConfirmes),
+          ...section(TITRE_RESTANTS, e.restants),
+          "",
+          relance,
+        ]
+          .map((x) => `${x}\n`)
+          .join(""),
+      );
+  }
+  if (erreur) throw erreur;
 }
 
 main()

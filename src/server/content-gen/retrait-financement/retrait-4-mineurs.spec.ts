@@ -1,17 +1,26 @@
 /**
  * Défauts mineurs de la relecture de la PR 5003 : rapport et URL d'une restauration interrompue,
- * relance, code de sortie, messages, et les deux trous de tests.
+ * relance, code de sortie, messages, et les deux trous de tests. Puis, relecture de la PR 5014 : rien
+ * n'est compté comme fait sans sa ligne de journal retrouvée hors transaction.
  */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type Depot, type LigneJournal, restaurer } from "./ecriture";
+import {
+  ApplicationInterrompue,
+  type Depot,
+  type LigneJournal,
+  RestaurationInterrompue,
+  appliquer,
+  restaurer,
+} from "./ecriture";
 import {
   ACTION_RESTAURATION,
   ACTION_RESTAURATION_OVERRIDE,
   ACTION_RETRAIT,
   type Champs,
+  type Proposition,
   type Table,
 } from "./plan";
 
@@ -46,6 +55,7 @@ function memoire(init: Record<string, Champs>, journal: LigneJournal[]) {
   const depot: Depot = {
     existe: async (action, c) => journal.some((l) => l.action === action && l.settingKey === c),
     lignes: async (actions) => journal.filter((l) => actions.includes(l.action)),
+    journalPresent: async (id) => journal.some((l) => l.id === id),
     transaction: (f) =>
       f({
         lire: async (t, id) => (lignes[`${t}:${id}`] ? { ...lignes[`${t}:${id}`]! } : null),
@@ -56,6 +66,7 @@ function memoire(init: Record<string, Champs>, journal: LigneJournal[]) {
         journaliser: async (e) => {
           ecritures.push("journal");
           journal.push({ ...e, id: `r-${++n}`, createdAt: new Date(1000 + n) });
+          return `r-${n}`;
         },
       }),
   };
@@ -221,19 +232,145 @@ describe("une restauration ancienne ne défait qu'une sauvegarde", () => {
   });
 });
 
+/** La transaction `rang` perd tout ce qu'elle a écrit : sans erreur (coupure muette), ou en rejetant. */
+function perdre(m: ReturnType<typeof memoire>, rang: number, rejette: boolean) {
+  const reelle = m.depot.transaction;
+  let n = 0;
+  m.depot.transaction = async (f) => {
+    if (++n !== rang) return reelle(f);
+    const lignes = structuredClone(m.lignes);
+    const nb = m.journal.length;
+    const resultat = await reelle(f);
+    Object.assign(m.lignes, lignes);
+    m.journal.length = nb;
+    if (rejette) throw new Error("COMMIT rejeté");
+    return resultat;
+  };
+}
+
+const proposition = (id: string): Proposition => ({
+  cle: trad(id),
+  table: "article_translation",
+  id,
+  avant: { body: "avant" },
+  apres: { body: "après" },
+  ambigus: [],
+  conserves: [],
+});
+const deuxArticles = (body: string, journal: LigneJournal[] = []) =>
+  memoire({ [trad(A)]: { body, slug: "a" }, [trad(B)]: { body, slug: "b" } }, journal);
+const deuxSauvegardes = () => [
+  sauvegarde("s1", trad(A), { body: "avant" }, { body: "après" }, SHA1, 2),
+  sauvegarde("s2", trad(B), { body: "avant" }, { body: "après" }, SHA1, 1),
+];
+
+describe("rien n'est compté dans la transaction : COMMIT rejeté après une écriture réussie", () => {
+  it("apply : 0 écrit, tout est restant", async () => {
+    const m = deuxArticles("avant");
+    perdre(m, 1, true);
+    const e = await appliquer(m.depot, [proposition(A), proposition(B)]).catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(ApplicationInterrompue);
+    expect((e as ApplicationInterrompue).partiel).toEqual({
+      ecrits: 0,
+      deja: [],
+      nonConfirmes: [],
+      restants: [trad(A), trad(B)],
+    });
+  });
+  it.each([
+    ["restore", null],
+    ["restore-dernier", SHA1],
+  ])("%s : 0 restauré, URL gardée, tout est restant", async (_mode, sha) => {
+    const m = deuxArticles("après", deuxSauvegardes());
+    perdre(m, 1, true);
+    const e = await restaurer(m.depot, new Set([A, B]), urlsDe, new Set(), sha).catch(
+      (x: unknown) => x,
+    );
+    expect(e).toBeInstanceOf(RestaurationInterrompue);
+    expect((e as RestaurationInterrompue).partiel).toMatchObject({
+      restaures: 0,
+      lignes: [],
+      urls: ["/article_translation/a"],
+      restants: [`${trad(A)} : body`, `${trad(B)} : body`],
+    });
+  });
+});
+
+describe("COMMIT perdu sans erreur : non confirmé, puis la relance termine sans double écriture", () => {
+  it("apply", async () => {
+    const m = deuxArticles("avant");
+    perdre(m, 1, false);
+    const plan = [proposition(A), proposition(B)];
+    const r = await appliquer(m.depot, plan, new Set(), SHA1);
+    expect(r).toMatchObject({ ecrits: 1, deja: [] });
+    expect(r.nonConfirmes).toEqual([
+      expect.stringContaining(`${trad(A)} : ligne de journal absente`),
+    ]);
+    expect(await appliquer(m.depot, [proposition(A)], new Set(), SHA2)).toMatchObject({
+      ecrits: 1,
+      nonConfirmes: [],
+    });
+    expect(m.journal.map((l) => l.settingKey)).toEqual([trad(B), trad(A)]);
+  });
+  it("override : la sauvegarde absente est vue aussi", async () => {
+    const m = memoire({ [trad(A)]: { body: "avant", slug: "a" } }, [
+      sauvegarde("s0", trad(A), { body: "origine" }, { body: "avant" }, SHA1, 1),
+    ]);
+    perdre(m, 1, false);
+    const r = await appliquer(m.depot, [{ ...proposition(A), surcharges: ["body"] }]);
+    expect(r).toMatchObject({ ecrits: 0, deja: [] });
+    expect(r.nonConfirmes).toHaveLength(1);
+  });
+  it("deux passages sur un contenu : le plus ancien attend, la relance défait les deux", async () => {
+    const m = deuxPassages();
+    perdre(m, 1, false);
+    const un = () => restaurer(m.depot, new Set([A]), urlsDe);
+    const r = await un();
+    expect(r).toMatchObject({ restaures: 0, refus: true, divergences: [] });
+    expect(r.nonConfirmes).toEqual([
+      expect.stringContaining("sauvegarde t2) : ligne de journal absente"),
+      expect.stringContaining("sauvegarde t1) : non tentée"),
+    ]);
+    expect(await un()).toMatchObject({ restaures: 2, refus: false, nonConfirmes: [] });
+    expect(m.lignes[trad(A)]!.body).toBe("origine");
+    m.ecritures.length = 0;
+    expect(await un()).toMatchObject({ restaures: 0, refus: false });
+    expect(m.ecritures).toEqual([]);
+  });
+});
+
+describe("un contenu n'est pas dit à la fois restauré et déjà restauré auparavant", () => {
+  it("deux passages, le dernier déjà défait", async () => {
+    const m = deuxPassages();
+    await restaurer(m.depot, new Set([A]), urlsDe, new Set(), SHA2);
+    const r = await restaurer(m.depot, new Set([A]), urlsDe);
+    expect(r).toMatchObject({
+      restaures: 1,
+      lignes: [`${trad(A)} : body`],
+      dejaRestaures: [],
+      urls: ["/article_translation/a"],
+    });
+  });
+});
+
 // ───────────────────────────── script réel, base simulée ─────────────────────────────
 
-async function lancer(args: string[], panne: "boucle" | "inconnus" | null = null) {
-  vi.resetModules();
-  vi.doUnmock("./ecriture");
-  const rows: Record<string, Champs> = {
+type Panne = "boucle" | "inconnus" | "commit" | "relecture" | null;
+type Etat = { rows: Record<string, Champs>; journal: LigneJournal[] };
+
+const etatRestauration = (): Etat => ({
+  rows: {
     [A]: { id: A, locale: "fr", slug: "a", body: "après" },
     [B]: { id: B, locale: "fr", slug: "b", body: "après" },
-  };
-  const journal: LigneJournal[] = [
-    sauvegarde("s1", trad(A), { body: "avant" }, { body: "après" }, SHA1, 2),
-    sauvegarde("s2", trad(B), { body: "avant" }, { body: "après" }, SHA1, 1),
-  ];
+  },
+  journal: deuxSauvegardes(),
+});
+
+/** `boucle`, `commit` et `relecture` frappent la 2e transaction (ou sa relecture). */
+async function lancer(args: string[], panne: Panne = null, etat: Etat = etatRestauration()) {
+  vi.resetModules();
+  vi.doUnmock("./ecriture");
+  const { rows, journal } = etat;
   const ordres: unknown[] = [];
   let transactions = 0;
   let fini: () => void;
@@ -241,12 +378,16 @@ async function lancer(args: string[], panne: "boucle" | "inconnus" | null = null
   const vide = { findMany: async () => [] };
   const base = {
     articleTranslation: {
-      findMany: async () => [],
+      // Le plan lit tout ; les autres lectures filtrent (`where`) et ne servent pas ici.
+      findMany: async (q?: object) => (q ? [] : Object.values(structuredClone(rows))),
       findUnique: async ({ where }: { where: { id: string } }) => ({ ...rows[where.id]! }),
       update: async ({ where, data }: { where: { id: string }; data: Champs }) =>
         void Object.assign(rows[where.id]!, data),
     },
     article: vide,
+    articleTag: vide,
+    contentCitation: vide,
+    externalReference: vide,
     fAQ: vide,
     jobOffer: {
       findMany: async () => {
@@ -259,12 +400,31 @@ async function lancer(args: string[], panne: "boucle" | "inconnus" | null = null
         ordres.push(q.orderBy);
         return journal.filter((l) => q.where.action.in.includes(l.action));
       },
-      create: async () => ({}),
+      findFirst: async ({ where }: { where: { action: string; settingKey: string } }) =>
+        journal.find((l) => l.action === where.action && l.settingKey === where.settingKey) ?? null,
+      findUnique: async ({ where }: { where: { id: string } }) => {
+        if (panne === "relecture" && transactions === 2) throw new Error("hôte secret injoignable");
+        return journal.find((l) => l.id === where.id) ?? null;
+      },
+      create: async ({ data }: { data: Omit<LigneJournal, "id" | "createdAt"> }) => {
+        const n = journal.length;
+        journal.push({ ...structuredClone(data), id: `j-${n}`, createdAt: new Date(1000 + n) });
+        return { id: `j-${n}` };
+      },
     },
     $disconnect: async () => fini(),
     $transaction: async (f: (tx: unknown) => Promise<unknown>) => {
-      if (panne === "boucle" && ++transactions === 2) throw new Error("panne boucle");
-      return f(base);
+      const frappe = ++transactions === 2;
+      if (panne === "boucle" && frappe) throw new Error("panne boucle");
+      const avant = structuredClone(rows);
+      const nb = journal.length;
+      const resultat = await f(base);
+      // Connexion coupée pendant le COMMIT : rien n'est validé, et Prisma ne rejette pas.
+      if (panne === "commit" && frappe) {
+        Object.assign(rows, avant);
+        journal.length = nb;
+      }
+      return resultat;
     },
   };
   vi.doMock("../../../../prisma/generated/client", () => ({
@@ -313,7 +473,9 @@ describe("script : restauration interrompue", () => {
     expect(r.sortie).toContain("panne boucle");
     expect(r.urls).toBe("/fr/blog/a\n");
     expect(r.rapport).toContain("Contenus restaurés : 1");
-    expect(r.rapport).toContain("interrompue");
+    expect(r.rapport).toContain("bilan partiel");
+    expect(r.rapport).toMatch(new RegExp(`Restants[^#]*- ${trad(B)} : body`));
+    expect(r.rapport).not.toMatch(new RegExp(`Restants[^#]*${A}`));
   });
   it("erreur dans inconnusEnBase : fichiers écrits, erreur relancée", async () => {
     const r = await lancer(args, "inconnus");
@@ -321,11 +483,98 @@ describe("script : restauration interrompue", () => {
     expect(r.sortie).toContain("panne inconnus");
     expect(r.urls).toBe("/fr/blog/a\n/fr/blog/b\n");
     expect(r.rapport).toContain("Contenus restaurés : 2");
+    // Tout est restauré : seule la recherche des ids a échoué.
+    expect(r.rapport).not.toMatch(/partiel|interrompue|Restants/);
+    expect(r.rapport).toContain("La recherche des ids de --only");
   });
   it("le journal est lu par date puis id", async () => {
     const r = await lancer(args);
     expect(r.code).toBe(0);
     expect(r.ordres.length).toBeGreaterThan(0);
     for (const o of r.ordres) expect(o).toEqual([{ createdAt: "desc" }, { id: "desc" }]);
+  });
+});
+
+describe("script : rien n'est annoncé fait sans sa ligne de journal", () => {
+  const TEXTE =
+    "<p>Nous formons vos équipes sur leurs vrais dossiers. Le financement OPCO est possible. Ensuite nous mesurons les résultats obtenus.</p>";
+  const article = (id: string, slug: string): Champs => ({
+    id,
+    slug,
+    locale: "fr",
+    title: "Titre",
+    excerpt: null,
+    body: TEXTE,
+    bodyJson: null,
+    bodyText: null,
+    metaTitle: null,
+    metaDescription: null,
+    ogImageAlt: null,
+  });
+  const etatApply = (): Etat => ({
+    rows: { [A]: article(A, "a"), [B]: article(B, "b") },
+    journal: [],
+  });
+  const only = `--only=${A},${B}`;
+  const planSha = async (etat: Etat) =>
+    /PLAN_SHA=([0-9a-f]{64})/.exec((await lancer(["--dry-run", only], null, etat)).sortie)![1]!;
+
+  it.each([
+    ["restore", ["--restore"], "commit"],
+    ["restore", ["--restore"], "relecture"],
+    ["restore-dernier", ["--restore-dernier", `--plan-sha=${SHA1}`], "commit"],
+    ["restore-dernier", ["--restore-dernier", `--plan-sha=${SHA1}`], "relecture"],
+  ] as const)(
+    "%s (%j), panne %s : code 1, id au rapport, URL gardée, relance sûre",
+    async (_m, args, panne) => {
+      const etat = etatRestauration();
+      const r = await lancer([...args, only], panne, etat);
+      expect(r.code).toBe(1);
+      expect(r.rapport).toContain("Contenus restaurés : 1");
+      expect(r.rapport).toMatch(new RegExp(`NON CONFIRMÉS[^#]*- ${trad(B)} `));
+      expect(r.sortie).toContain("Restaurés : 1");
+      expect(r.sortie).toMatch(/Relancer la même commande/);
+      expect(r.sortie + r.rapport).not.toContain("hôte secret");
+      expect(r.urls).toBe("/fr/blog/a\n/fr/blog/b\n");
+      const relance = await lancer([...args, only], null, etat);
+      expect(relance.code).toBe(0);
+      expect(relance.rapport).toContain(`Contenus restaurés : ${panne === "commit" ? 1 : 0}`);
+      expect(etat.rows[B]!.body).toBe("avant");
+      // Deux sauvegardes, une restauration chacune : rien n'est écrit deux fois.
+      expect(etat.journal).toHaveLength(4);
+    },
+  );
+
+  it.each(["commit", "relecture", "boucle"] as const)(
+    "apply, panne %s : code 1, id au rapport, URL gardées, relance sûre",
+    async (panne) => {
+      const etat = etatApply();
+      const r = await lancer(["--apply", `--plan-sha=${await planSha(etat)}`, only], panne, etat);
+      expect(r.code).toBe(1);
+      expect(r.sortie).toContain("Écrits : 1 ");
+      const titre = panne === "boucle" ? "Restants" : "NON CONFIRMÉS";
+      expect(r.rapport).toMatch(new RegExp(`${titre}[^#]*- ${trad(B)}`));
+      expect(r.rapport).toContain("Contenus écrits et confirmés : 1");
+      expect(r.sortie).toContain("Relancer un essai à blanc");
+      expect(r.sortie + r.rapport).not.toContain("hôte secret");
+      expect(r.urls).toBe("/fr/blog/a\n/fr/blog/b\n");
+      const relance = await lancer(
+        ["--apply", `--plan-sha=${await planSha(etat)}`, only],
+        null,
+        etat,
+      );
+      expect(relance.code).toBe(0);
+      expect(relance.sortie).toContain(`Écrits : ${panne === "relecture" ? 0 : 1} `);
+      expect(etat.rows[B]!.body).not.toContain("OPCO");
+      expect(etat.journal.map((l) => l.settingKey).sort()).toEqual([trad(A), trad(B)].sort());
+    },
+  );
+
+  it("apply sans panne : code 0, rapport sans section d'échec", async () => {
+    const etat = etatApply();
+    const r = await lancer(["--apply", `--plan-sha=${await planSha(etat)}`, only], null, etat);
+    expect(r.code).toBe(0);
+    expect(r.sortie).toContain("Écrits : 2 ");
+    expect(r.rapport).not.toMatch(/NON CONFIRMÉS|Restants/);
   });
 });

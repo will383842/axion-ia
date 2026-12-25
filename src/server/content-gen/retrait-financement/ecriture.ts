@@ -64,13 +64,16 @@ export interface Transaction {
     oldValue: Champs;
     newValue: Champs;
     description: string | null;
-  }): Promise<void>;
+    /** Rend l'id de la ligne ajoutée : c'est lui qu'on recherche une fois la transaction finie. */
+  }): Promise<string>;
 }
 
 export interface Depot {
   /** Une ligne de journal de cette action existe-t-elle pour cette clé ? */
   existe(action: string, cle: string): Promise<boolean>;
   lignes(actions: string[]): Promise<LigneJournal[]>;
+  /** Lecture HORS transaction : cette ligne de journal est-elle vraiment en base ? */
+  journalPresent(id: string): Promise<boolean>;
   transaction<T>(f: (tx: Transaction) => Promise<T>): Promise<T>;
 }
 
@@ -78,17 +81,33 @@ const nul = (v: unknown): unknown => (v === null || v === undefined ? null : v);
 const memeValeur = (a: unknown, b: unknown): boolean => empreinte(nul(a)) === empreinte(nul(b));
 
 /**
+ * Une transaction qui se termine sans erreur ne prouve pas que la base l'a validée : si la connexion
+ * tombe pendant le COMMIT, Prisma 5.22 ne rejette pas. Rien n'est donc compté sans avoir retrouvé, hors
+ * transaction, la ligne de journal écrite avec le contenu. Rend `null` si elle y est, sinon le motif.
+ * Le détail d'une erreur de lecture n'est pas repris : le rapport est publié.
+ */
+async function defautDeConfirmation(depot: Depot, idJournal: string): Promise<string | null> {
+  try {
+    if (await depot.journalPresent(idJournal)) return null;
+    return "ligne de journal absente après la transaction";
+  } catch {
+    return "relecture du journal impossible après la transaction";
+  }
+}
+
+/**
  * Override sur un contenu DÉJÀ traité : seuls les champs surchargés sont réécrits, avec leur propre
  * sauvegarde (action « override », ancienne valeur = valeur courante) écrite dans la même
- * transaction ; la sauvegarde du premier passage n'est jamais touchée.
+ * transaction ; la sauvegarde du premier passage n'est jamais touchée. Rend l'id de la ligne de
+ * journal à confirmer, ou `null` s'il n'y avait rien à écrire.
  */
 export async function appliquerOverride(
   depot: Depot,
   p: Proposition,
   planSha: string | null = null,
-): Promise<boolean> {
+): Promise<string | null> {
   const champs = (p.surcharges ?? []).filter((c) => c in p.apres);
-  if (champs.length === 0) return false;
+  if (champs.length === 0) return null;
   const avant: Champs = {};
   const apres: Champs = {};
   for (const c of champs) {
@@ -99,11 +118,11 @@ export async function appliquerOverride(
     const courant = await tx.lire(p.table, p.id);
     if (!courant) throw new Error(`${p.cle} : ligne introuvable`);
     // Déjà à la valeur voulue : rien à faire (relance idempotente).
-    if (champs.every((c) => memeValeur(courant[c], apres[c]))) return false;
+    if (champs.every((c) => memeValeur(courant[c], apres[c]))) return null;
     for (const c of champs)
       if (!memeValeur(courant[c], avant[c]))
         throw new Error(`${p.cle}.${c} : modifié depuis l'essai à blanc, refus`);
-    await tx.journaliser({
+    const idJournal = await tx.journaliser({
       action: ACTION_OVERRIDE,
       settingKey: p.cle,
       oldValue: avant,
@@ -111,8 +130,28 @@ export async function appliquerOverride(
       description: notePassage(planSha),
     });
     await tx.ecrire(p.table, p.id, apres);
-    return true;
+    return idJournal;
   });
+}
+
+export interface Application {
+  /** Contenus écrits, sauvegarde retrouvée en base après la transaction. */
+  ecrits: number;
+  deja: string[];
+  /** « clé : motif » : écriture lancée mais sauvegarde non retrouvée. Jamais comptée. */
+  nonConfirmes: string[];
+  /** Après une interruption : contenus ni faits ni confirmés. */
+  restants: string[];
+}
+
+/** Erreur survenue pendant `appliquer` : `partiel` porte ce qui est fait et ce qui reste. */
+export class ApplicationInterrompue extends Error {
+  constructor(
+    cause: unknown,
+    readonly partiel: Application,
+  ) {
+    super(cause instanceof Error ? cause.message : String(cause), { cause });
+  }
 }
 
 export async function appliquer(
@@ -125,25 +164,32 @@ export async function appliquer(
   detachementsSeuls: ReadonlySet<string> = new Set(),
   /** PLAN_SHA du passage, noté sur chaque sauvegarde : `--restore-dernier` le retrouve. */
   planSha: string | null = null,
-): Promise<{ ecrits: number; deja: string[] }> {
+): Promise<Application> {
   let ecrits = 0;
   const deja: string[] = [];
-  for (const p of propositions) {
-    if (Object.keys(p.apres).length === 0) continue;
+  const nonConfirmes: string[] = [];
+  const aEcrire = propositions.filter((p) => Object.keys(p.apres).length > 0);
+  const traiter = async (p: Proposition): Promise<void> => {
+    const compter = async (idJournal: string): Promise<void> => {
+      const defaut = await defautDeConfirmation(depot, idJournal);
+      if (defaut) nonConfirmes.push(`${p.cle} : ${defaut}`);
+      else ecrits++;
+    };
     // Jamais d'écrasement d'une sauvegarde existante : contenu déjà traité → on s'arrête là pour lui,
     // sauf un override humain, qui est une réécriture ciblée avec sa propre sauvegarde.
     if (detachementsSeuls.has(p.cle) || (await depot.existe(ACTION_RETRAIT, p.cle))) {
-      if (await appliquerOverride(depot, p, planSha)) ecrits++;
-      else deja.push(p.cle);
-      continue;
+      const idJournal = await appliquerOverride(depot, p, planSha);
+      if (idJournal === null) deja.push(p.cle);
+      else await compter(idJournal);
+      return;
     }
-    await depot.transaction(async (tx) => {
+    const idJournal = await depot.transaction(async (tx) => {
       const courant = await tx.lire(p.table, p.id);
       if (!courant) throw new Error(`${p.cle} : ligne introuvable`);
       for (const [champ, ancien] of Object.entries(p.avant))
         if (!memeValeur(courant[champ], ancien))
           throw new Error(`${p.cle}.${champ} : modifié depuis l'essai à blanc, refus`);
-      await tx.journaliser({
+      const ligne = await tx.journaliser({
         action: ACTION_RETRAIT,
         settingKey: p.cle,
         oldValue: p.avant,
@@ -151,10 +197,19 @@ export async function appliquer(
         description: notePassage(planSha),
       });
       await tx.ecrire(p.table, p.id, p.apres);
+      return ligne;
     });
-    ecrits++;
+    await compter(idJournal);
+  };
+  for (const [i, p] of aEcrire.entries()) {
+    try {
+      await traiter(p);
+    } catch (e) {
+      const restants = aEcrire.slice(i).map((x) => x.cle);
+      throw new ApplicationInterrompue(e, { ecrits, deja, nonConfirmes, restants });
+    }
   }
-  return { ecrits, deja };
+  return { ecrits, deja, nonConfirmes, restants: [] };
 }
 
 const actionRestaurationDe = (l: LigneJournal): string =>
@@ -257,9 +312,13 @@ export interface Restauration {
   /** URL à purger : contenus restaurés ici, et ceux déjà restaurés auparavant. */
   urls: string[];
   lignes: string[];
-  /** « clé : URL » des contenus déjà restaurés auparavant (rien n'est écrit pour eux). */
+  /** « clé : URL » des contenus déjà restaurés auparavant (rien n'est écrit pour eux ici). */
   dejaRestaures: string[];
-  /** Doute, champ non restauré, ligne introuvable ou clé refusée : le script sort en erreur. */
+  /** Restauration lancée mais non retrouvée au journal, ou sautée à cause d'elle. Jamais comptée. */
+  nonConfirmes: string[];
+  /** Après une interruption : « clé : champs » ni restaurés ni confirmés. */
+  restants: string[];
+  /** Doute, restauration non confirmée, champ non restauré, ligne introuvable ou clé refusée : le script sort en erreur. */
   refus: boolean;
 }
 
@@ -353,12 +412,20 @@ export async function restaurer(
   const urls: string[] = [];
   const restaurees: string[] = [];
   const dejaRestaures = new Map<string, string>();
-  const bilan = (): Restauration => ({
+  const nonConfirmes: string[] = [];
+  /** Clés dont une restauration a été lancée ici : elles ne sont plus dites « déjà restaurées ». */
+  const lanceesIci = new Set<string>();
+  const clesNonConfirmees = new Set<string>();
+  const bilan = (restants: string[] = []): Restauration => ({
     restaures,
     divergences,
     urls: [...new Set(urls)].sort(),
     lignes: restaurees,
-    dejaRestaures: [...dejaRestaures].map(([cle, u]) => `${cle} : ${u}`),
+    dejaRestaures: [...dejaRestaures]
+      .filter(([cle]) => !lanceesIci.has(cle))
+      .map(([cle, u]) => `${cle} : ${u}`),
+    nonConfirmes,
+    restants,
     refus,
   });
   const aTraiter = choix?.retenues ?? lignes;
@@ -367,13 +434,17 @@ export async function restaurer(
     return { table, id, parTraduction: !!only && !only.has(id) };
   };
   const apresDe = (l: LigneJournal) => (l.newValue ?? {}) as Champs;
+  /** Retenu par la seule traduction : les liens seulement, jamais les textes de l'article. */
+  const textesHorsDemande = (l: LigneJournal): boolean =>
+    cible(l).parTraduction && !Object.keys(apresDe(l)).every(estChampLien);
+  let position = 0;
   try {
     // Déjà restaurés : lecture seule, AVANT les écritures, pour redonner les URL à purger.
     for (const l of aTraiter) {
-      const { table, id, parTraduction } = cible(l);
+      const { table, id } = cible(l);
       const cle = l.settingKey ?? "";
       if (!etat.restauree(l) || dejaRestaures.has(cle)) continue;
-      if (parTraduction && !Object.keys(apresDe(l)).every(estChampLien)) continue;
+      if (textesHorsDemande(l)) continue;
       // Une lecture qui échoue ne doit pas empêcher les restaurations qui suivent.
       try {
         const trouvees = await depot.transaction(async (tx) => {
@@ -386,8 +457,10 @@ export async function restaurer(
         bloquer(`${cle} : déjà restauré, URL non retrouvée, à purger à la main`);
       }
     }
-    for (const l of aTraiter) {
-      const { table, id, parTraduction } = cible(l);
+    for (const [i, l] of aTraiter.entries()) {
+      position = i;
+      const { table, id } = cible(l);
+      const cle = l.settingKey ?? "";
       const avant = (l.oldValue ?? {}) as Champs;
       const apres = apresDe(l);
       if (etat.restauree(l)) continue;
@@ -397,8 +470,7 @@ export async function restaurer(
         );
         continue;
       }
-      // Retenu par la traduction : seules les étiquettes, jamais les textes de l'article.
-      if (parTraduction && !Object.keys(apres).every(estChampLien)) {
+      if (textesHorsDemande(l)) {
         if (Object.keys(apres).some(estChampLien))
           bloquer(
             `${l.settingKey} : étiquette sauvegardée avec des textes, à restaurer avec l'id de l'article`,
@@ -409,22 +481,29 @@ export async function restaurer(
           );
         continue;
       }
-      let remisEnBase: string | null = null;
-      await depot.transaction(async (tx) => {
+      // Le retour précédent sur ce contenu est incertain : défaire une sauvegarde plus ancienne par
+      // dessus n'aurait pas de sens. La relance reprend dans l'ordre.
+      if (clesNonConfirmees.has(cle)) {
+        nonConfirmes.push(
+          `${cle} (sauvegarde ${l.id}) : non tentée, la restauration précédente de ce contenu n'est pas confirmée`,
+        );
+        continue;
+      }
+      const faite = await depot.transaction(async (tx) => {
         const courant = await tx.lire(table, id);
         if (!courant) {
           bloquer(`${l.settingKey} : ligne introuvable`);
-          return;
+          return null;
         }
         // Remet l'original SEULEMENT si la valeur actuelle est celle que le script a écrite.
         const diverge = Object.keys(apres).filter((c) => !memeValeur(courant[c], apres[c]));
         if (diverge.length > 0) {
           bloquer(`${l.settingKey} : champs modifiés depuis (${diverge.join(", ")}), non restauré`);
-          return;
+          return null;
         }
         const remis = champsARestaurer(avant, apres);
         await tx.ecrire(table, id, remis);
-        await tx.journaliser({
+        const idJournal = await tx.journaliser({
           action: actionRestaurationDe(l),
           settingKey: l.settingKey ?? "",
           oldValue: apres,
@@ -433,16 +512,30 @@ export async function restaurer(
         });
         // Notées avant la validation : purger une page de trop est sans effet, en oublier non.
         urls.push(...(await urlsDe(table, courant)));
-        remisEnBase = `${l.settingKey} : ${Object.keys(remis).join(", ")}`;
+        return { idJournal, texte: `${cle} : ${Object.keys(remis).join(", ")}` };
       });
-      // Comptée seulement une fois la transaction validée.
-      if (remisEnBase) {
-        restaures++;
-        restaurees.push(remisEnBase);
+      if (!faite) continue;
+      lanceesIci.add(cle);
+      // Comptée seulement si sa ligne de journal est retrouvée hors transaction.
+      const defaut = await defautDeConfirmation(depot, faite.idJournal);
+      if (defaut) {
+        refus = true;
+        clesNonConfirmees.add(cle);
+        nonConfirmes.push(`${cle} (sauvegarde ${l.id}) : ${defaut}`);
+        continue;
       }
+      restaures++;
+      restaurees.push(faite.texte);
     }
   } catch (e) {
-    throw new RestaurationInterrompue(e, bilan());
+    const restantes = aTraiter
+      .slice(position)
+      .filter((l) => !etat.restauree(l) && !textesHorsDemande(l));
+    for (const l of restantes) lanceesIci.add(l.settingKey ?? "");
+    throw new RestaurationInterrompue(
+      e,
+      bilan(restantes.map((l) => `${l.settingKey} : ${Object.keys(apresDe(l)).join(", ")}`)),
+    );
   }
   return bilan();
 }
