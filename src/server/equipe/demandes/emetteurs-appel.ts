@@ -41,6 +41,8 @@ export const REGIME_APPEL = "appel_v4";
 export type ResultatEmission = "mis-en-file" | "retenu" | "ignore" | "deja" | "indisponible";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** `SubmissionInboundReply.id` est un `cuid`, pas un UUID. */
+const CUID = /^c[a-z0-9]{24}$/;
 
 function partiesParis(d: Date): Record<string, string> {
   const o: Record<string, string> = {};
@@ -455,7 +457,7 @@ export async function emettreReponseClient(
   submissionId: string,
   replyId: string,
 ): Promise<ResultatEmission> {
-  if (!UUID.test(replyId) || !UUID.test(submissionId)) return "ignore";
+  if (!(CUID.test(replyId) || UUID.test(replyId)) || !UUID.test(submissionId)) return "ignore";
   const l = await prisma.teamMemberDemande.findUnique({
     where: { submissionId },
     select: SELECTION,

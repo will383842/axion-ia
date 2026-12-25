@@ -3,17 +3,22 @@
 //
 // Usage : tsx tests/e2e/apporteurs-ui/outillage/monde-emails.ts <commande> '<json>'   (sortie : une ligne JSON)
 // Garde : mêmes refus que `semer.ts` (APPORTEUR_BAC_A_SABLE=1, base locale, nom de base de test).
-import { dateEnClairParis } from "@/features/apporteurs-reseau/emails-reservation-regles";
-import { proposerPourRendezVous } from "@/features/apporteurs-reseau/rapprochement-rendez-vous";
-import { passerReseauApporteurs } from "@/features/apporteurs-reseau/passage-quotidien";
-import { decryptPii, encryptPii } from "@/lib/pii-crypto";
-import { prisma } from "@/lib/prisma";
-import { choisirRappelGarde } from "@/server/equipe/demandes/rappel-garde";
-import { passerRappelsOffreAppel } from "@/server/equipe/demandes/rappel-offre-appel";
-
 import { verifierTransport } from "./transport-local";
 
+// Avant tout import du produit : ses files ouvrent une connexion Redis dès leur chargement.
 verifierTransport();
+
+const { dateEnClairParis } = await import("@/features/apporteurs-reseau/emails-reservation-regles");
+const { proposerPourRendezVous } =
+  await import("@/features/apporteurs-reseau/rapprochement-rendez-vous");
+const { passerReseauApporteurs } = await import("@/features/apporteurs-reseau/passage-quotidien");
+const { decryptPii, encryptPii } = await import("@/lib/pii-crypto");
+const { prisma } = await import("@/lib/prisma");
+const { choisirRappelGarde } = await import("@/server/equipe/demandes/rappel-garde");
+const { passerRappelsOffreAppel } = await import("@/server/equipe/demandes/rappel-offre-appel");
+const { rejouerDecisionsMaintenues } = await import("@/server/equipe/demandes/decision-maintenue");
+const { passerReponsesContacts } =
+  await import("@/features/admin-submissions/reponses-entrantes-contact");
 
 const [commande, brut] = [process.argv[2], process.argv[3] ?? "{}"];
 const a = JSON.parse(brut) as Record<string, unknown>;
@@ -162,6 +167,40 @@ async function journal(): Promise<unknown> {
   });
 }
 
+/** Le rejeu des décisions d'examen non parties, comme le worker, `minutes` minutes plus tard (délai du 1er essai). */
+async function rejeuDecisions(): Promise<unknown> {
+  const r = await rejouerDecisionsMaintenues(
+    new Date(Date.now() + Number(a["minutes"] ?? 0) * 60_000),
+  );
+  return { rejouees: r.rejouees, abandons: r.abandons, echecs: r.echecs.map((e) => e.name) };
+}
+
+/**
+ * Le VRAI relevé des réponses des contacts, avec une FAUSSE boîte Zoho (aucune connexion) qui contient un seul message
+ * écrit depuis l'adresse du client de la demande.
+ */
+async function reponseClient(): Promise<unknown> {
+  const u = `${Date.now()}`;
+  const message = {
+    messageId: u,
+    folderId: "1",
+    fromAddress: `Client Fictif <${String(a["adresse"])}>`,
+    subject: "Re: votre message (essai fictif)",
+    summary: "Oui, rappelez-moi.",
+    receivedAt: new Date(),
+  };
+  const r = await passerReponsesContacts({
+    env: { CONTACTS_REPONSES_RECUES_ENABLED: "true" },
+    client: {
+      listerMessagesRecus: async () => ({ messages: [message], complet: true }),
+      listerMessagesIndesirables: async () => ({ messages: [], complet: true }),
+      lireEntetes: async () => ({}),
+      lireContenu: async () => "<p>Oui, rappelez-moi.</p>",
+    },
+  });
+  return { enregistrees: r.enregistrees, erreurs: r.erreurs, suspendu: r.suspendu ?? null };
+}
+
 const commandes: Record<string, () => Promise<unknown>> = {
   prenommer,
   presentation,
@@ -171,6 +210,8 @@ const commandes: Record<string, () => Promise<unknown>> = {
   poserCode,
   cocherRappel,
   rappelOffre,
+  rejeuDecisions,
+  reponseClient,
   ligneAppel,
   journal,
 };
