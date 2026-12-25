@@ -9,6 +9,10 @@
  * `tentatives` compte les MISES EN FILE : identifiant de tâche `email-manuel-<id>-<n>`, `n` dans la
  * charge, le worker ignore un `n` périmé. Une ligne n'est écrite `echec` après une mise en file
  * ratée que si la file répond qu'elle n'a PAS la tâche.
+ *
+ * Tout appel à la file est borné : Redis coupé, BullMQ ne rejette jamais, il attend. Délai dépassé
+ * = `file_incertaine`, ligne laissée `en_file`. « Déjà parti » n'est rendu que pour CE message
+ * (même empreinte que l'aperçu), et `en_file` seulement si la file confirme avoir la tâche.
  */
 
 import { corpsSansTexte } from "@/lib/email-manuel/composeur";
@@ -28,13 +32,39 @@ import {
 } from "./commun";
 import { blocageEnvoi } from "./eligibilite";
 import { choixDeLaFiche } from "./fiche";
-import { piecesAEnvoyer } from "./pieces-envoi";
+import { piecesAEnvoyer, piecesJoignables } from "./pieces-envoi";
 import { empreinteApercu } from "./rendu";
 import { expirerPiecesAbandonnees } from "./pieces-jointes";
 import { OPTIONS_TRANSACTION, brouillonNeutralise, lireEmailVerrouille } from "./verrou-email";
 
 export const LIMITE_ENVOIS_PAR_HEURE = 20;
 export const LIMITE_ENVOIS_PAR_JOUR = 100;
+/** Borne de chaque appel à la file. */
+export const DELAI_FILE_MS = 5_000;
+/** Double clic : le premier appel a validé la ligne et n'a pas encore ajouté la tâche. */
+const RELECTURES_TACHE = 5;
+const PAUSE_RELECTURE_MS = 200;
+
+/** Lève si `promesse` ne répond pas à temps ; son issue tardive est ignorée. */
+async function borne<T>(promesse: Promise<T>): Promise<T> {
+  let minuteur: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promesse,
+      new Promise<never>((_resolve, rejeter) => {
+        minuteur = setTimeout(() => rejeter(new DelaiFileDepasse()), DELAI_FILE_MS);
+      }),
+    ]);
+  } finally {
+    clearTimeout(minuteur);
+  }
+}
+class DelaiFileDepasse extends Error {}
+
+const lireTache = (jobId: string) => {
+  if (!emailsQueue) return Promise.reject(new Error("file absente"));
+  return borne(emailsQueue.getJob(jobId));
+};
 
 export type ResultatEnvoi = { readonly ok: true; readonly dejaParti: boolean } | Echec;
 
@@ -88,7 +118,7 @@ interface Prise {
 async function mettreEnFile(ligne: Ligne, prise: Prise): Promise<ResultatEnvoi> {
   const jobId = idJobEmailManuel(ligne.id, prise.n);
   try {
-    const r = await enqueueEmail(
+    const ajout = enqueueEmail(
       "email-manuel",
       // Aucune adresse dans Redis : le worker la relit et la déchiffre au départ.
       "",
@@ -103,14 +133,16 @@ async function mettreEnFile(ligne: Ligne, prise: Prise): Promise<ResultatEnvoi> 
         entityId: ligne.id,
       },
     );
+    const r = await borne(ajout);
     if (r.enqueued) return { ok: true, dejaParti: false };
-  } catch {
-    // La suite demande à la file ce qu'il en est.
+  } catch (e) {
+    // Sans réponse : l'ajout peut encore aboutir au retour de la file.
+    if (e instanceof DelaiFileDepasse) return echec("file_incertaine");
+    // Sinon la suite demande à la file ce qu'il en est.
   }
   // Un ajout sans réponse peut avoir abouti : on ne dit « échec » que si la file dit ne pas l'avoir.
   try {
-    if (!emailsQueue) throw new Error("file absente");
-    if (await emailsQueue.getJob(jobId)) return { ok: true, dejaParti: false };
+    if (await lireTache(jobId)) return { ok: true, dejaParti: false };
   } catch {
     return echec("file_incertaine");
   }
@@ -124,6 +156,26 @@ async function mettreEnFile(ligne: Ligne, prise: Prise): Promise<ResultatEnvoi> 
     },
   });
   return echec("file");
+}
+
+/** La ligne est partie de ce brouillon : « déjà parti » demande, en file, que la tâche existe. */
+async function dejaPris(id: string, statut: string, n: number): Promise<ResultatEnvoi> {
+  if (statut === "envoye") return { ok: true, dejaParti: true };
+  try {
+    for (let essai = 0; essai < RELECTURES_TACHE; essai += 1) {
+      if (essai > 0) await new Promise((r) => setTimeout(r, PAUSE_RELECTURE_MS));
+      if (await lireTache(idJobEmailManuel(id, n))) return { ok: true, dejaParti: true };
+    }
+  } catch {
+    return echec("file_incertaine");
+  }
+  return echec("file_incertaine");
+}
+
+/** Réponse de la transaction quand la ligne n'est plus à prendre. */
+interface DejaPris {
+  readonly statut: string;
+  readonly n: number;
 }
 
 export async function envoyerEmailManuel(entree: {
@@ -141,23 +193,29 @@ export async function envoyerEmailManuel(entree: {
 
   const ligne = await lireLigne(entree.emailManuelId, acteur.id);
   if (!ligne) return echec("inconnu");
-  // Double clic, ou réponse perdue : déjà en route ou partie, rien à refaire.
-  if (ligne.statut === "en_file" || ligne.statut === "envoye") {
-    return { ok: true, dejaParti: true };
+  // Déjà en route ou partie (double clic, autre onglet) : la comparaison se fait sous le verrou.
+  if (!["brouillon", "en_file", "envoye"].includes(ligne.statut)) return echec("inconnu");
+  if (ligne.statut === "brouillon") {
+    const bloque = await verifierDestinataire(ligne);
+    if (bloque) return bloque;
   }
-  if (ligne.statut !== "brouillon") return echec("inconnu");
-  const bloque = await verifierDestinataire(ligne);
-  if (bloque) return bloque;
 
   // Lecture, comparaison, pièces et passage en file : une seule transaction, sous le verrou.
-  const prise = await prisma.$transaction(async (tx): Promise<Prise | ResultatEnvoi> => {
+  const prise = await prisma.$transaction(async (tx): Promise<Prise | DejaPris | Echec> => {
     const v = await lireEmailVerrouille(tx, ligne.id);
     if (!v || v.ecrit_par_id !== acteur.id) return echec("inconnu");
-    if (brouillonNeutralise(v)) return echec("neutralise");
-    if (v.statut === "en_file" || v.statut === "envoye") return { ok: true, dejaParti: true };
-    if (v.statut !== "brouillon") return echec("inconnu");
     const l = await tx.emailManuel.findUnique({ where: { id: ligne.id } });
     if (!l) return echec("inconnu");
+    if (v.statut === "en_file" || v.statut === "envoye") {
+      const ids = (await piecesJoignables(l.id, tx)).map((p) => p.id);
+      const meme =
+        l.corpsHtml !== null &&
+        empreinteApercu(l.objet, l.corpsHtml, l.destinataireHash, ids) === entree.empreinte;
+      if (meme) return { statut: v.statut, n: l.tentatives };
+      return echec(brouillonNeutralise(v) ? "neutralise" : "autre_message");
+    }
+    if (brouillonNeutralise(v)) return echec("neutralise");
+    if (v.statut !== "brouillon") return echec("inconnu");
     // Le destinataire vérifié plus haut doit être celui de la ligne.
     if (l.destinataireHash !== ligne.destinataireHash) return echec("apercu_perime");
     if (l.corpsHtml === null || l.corpsTexte === null || l.messageId === null) {
@@ -182,19 +240,19 @@ export async function envoyerEmailManuel(entree: {
         modifieLe: new Date(),
       },
     });
-    if (pris.count !== 1) return { ok: true, dejaParti: true };
+    if (pris.count !== 1) return echec("apercu_perime");
     await journaliserGeste(tx, "envoi", acteur.id, l.id, { exiger: true, n });
     return { n, piecesIds };
   }, OPTIONS_TRANSACTION);
-  return "ok" in prise ? prise : mettreEnFile(ligne, prise);
+  if ("ok" in prise) return prise;
+  return "statut" in prise ? dejaPris(ligne.id, prise.statut, prise.n) : mettreEnFile(ligne, prise);
 }
 
 /** Une tâche de cette mise en file peut-elle encore envoyer ? Lève si la file ne répond pas. */
 async function tacheVivante(jobId: string): Promise<boolean> {
-  if (!emailsQueue) throw new Error("file absente");
-  const job = await emailsQueue.getJob(jobId);
+  const job = await lireTache(jobId);
   if (!job) return false;
-  const etat = await job.getState();
+  const etat = await borne(job.getState());
   return etat !== "completed" && etat !== "failed";
 }
 
@@ -212,7 +270,7 @@ export async function rejouerEmailManuel(entree: {
   const ligne = await lireLigne(entree.emailManuelId, acteur.id);
   if (!ligne) return echec("inconnu");
   if (ligne.statut === "en_file" || ligne.statut === "envoye") {
-    return { ok: true, dejaParti: true };
+    return dejaPris(ligne.id, ligne.statut, ligne.tentatives);
   }
   if (ligne.statut !== "echec") return echec("inconnu");
   if (ligne.motif?.startsWith(PREFIXE_ISSUE_INCONNUE)) return echec("issue_inconnue");
@@ -224,14 +282,16 @@ export async function rejouerEmailManuel(entree: {
   const bloque = await verifierDestinataire(ligne);
   if (bloque) return bloque;
 
-  const prise = await prisma.$transaction(async (tx): Promise<Prise | ResultatEnvoi> => {
+  const prise = await prisma.$transaction(async (tx): Promise<Prise | DejaPris | ResultatEnvoi> => {
     const v = await lireEmailVerrouille(tx, ligne.id);
     if (!v || v.ecrit_par_id !== acteur.id) return echec("inconnu");
     if (brouillonNeutralise(v)) return echec("neutralise");
-    if (v.statut === "en_file" || v.statut === "envoye") return { ok: true, dejaParti: true };
-    if (v.statut !== "echec") return echec("inconnu");
     const l = await tx.emailManuel.findUnique({ where: { id: ligne.id } });
     if (!l) return echec("inconnu");
+    if (v.statut === "en_file" || v.statut === "envoye") {
+      return { statut: v.statut, n: l.tentatives };
+    }
+    if (v.statut !== "echec") return echec("inconnu");
     // Relu sous le verrou : le worker peut avoir noté « issue inconnue » entre-temps.
     if (l.motif?.startsWith(PREFIXE_ISSUE_INCONNUE)) return echec("issue_inconnue");
     if (l.envoyeLe !== null) return { ok: true, dejaParti: true };
@@ -253,9 +313,10 @@ export async function rejouerEmailManuel(entree: {
         modifieLe: new Date(),
       },
     });
-    if (pris.count !== 1) return { ok: true, dejaParti: true };
+    if (pris.count !== 1) return echec("inconnu");
     await journaliserGeste(tx, "rejeu", acteur.id, l.id, { exiger: true, n });
     return { n, piecesIds: pieces.map((p) => p.id) };
   }, OPTIONS_TRANSACTION);
-  return "ok" in prise ? prise : mettreEnFile(ligne, prise);
+  if ("ok" in prise) return prise;
+  return "statut" in prise ? dejaPris(ligne.id, prise.statut, prise.n) : mettreEnFile(ligne, prise);
 }

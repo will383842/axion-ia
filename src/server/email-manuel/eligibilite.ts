@@ -4,7 +4,9 @@
  *
  * Refus : adresse effacée ; opposition ou demande d'effacement sur UNE des adresses connues de la
  * personne ; adresse en rebond définitif ; apporteur opposé à l'animation du réseau ou en opposition
- * sans retour ; fiche d'essai dont l'adresse n'est pas dans la liste blanche.
+ * sans retour ; fiche d'essai dont l'adresse n'est pas dans la liste blanche ; personne qui doit
+ * d'abord être informée de l'origine de ses coordonnées (art. 14), tant que le bloc d'information du
+ * premier contact n'existe pas.
  * Toute lecture impossible = refus.
  */
 
@@ -23,11 +25,16 @@ export const BLOCAGES = {
   oppose: MESSAGE_PERSONNE_OPPOSEE,
   rebond: "Cette adresse est en rebond définitif : les messages n'arrivent pas.",
   essai: "Fiche d'essai : cette adresse n'est pas dans la liste des adresses d'essai.",
+  information:
+    "Cette personne doit d'abord être informée de l'origine de ses coordonnées. L'envoi depuis la console n'est pas encore possible.",
   verification: "Impossible de vérifier que l'on peut écrire à cette personne : rien n'est envoyé.",
 } as const;
 
 export interface EntreeEligibilite {
-  readonly choix: Pick<ChoixDestinataire, "adresse" | "empreinte" | "empreintesDeLaPersonne">;
+  readonly choix: Pick<
+    ChoixDestinataire,
+    "adresse" | "empreinte" | "empreintesDeLaPersonne" | "origineInformation"
+  >;
   readonly clientId: string | null;
 }
 
@@ -95,6 +102,8 @@ async function blocage(e: EntreeEligibilite): Promise<string | null> {
       return BLOCAGES.essai;
     }
   }
+  // En dernier : une opposition ou un effacement l'emportent.
+  if (e.choix.origineInformation !== null) return BLOCAGES.information;
   return null;
 }
 

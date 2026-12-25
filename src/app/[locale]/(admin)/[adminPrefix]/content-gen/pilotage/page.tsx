@@ -55,6 +55,7 @@ import {
   CLE_CONFIG_SOUS_DOMAINES,
   lireReleveSousDomaines,
 } from "@/server/seo-pilotage/hote/sous-domaines";
+import { compterActualitesAnciennes } from "@/server/seo-pilotage/lecture-unique/actualites-anciennes";
 import { chargerEnvoisBing } from "@/server/seo-pilotage/lecture-unique/envois-bing";
 import { lireVueRobots } from "@/server/seo-pilotage/lecture-unique/exploration-robots";
 import { lireNotesParPage } from "@/server/seo-pilotage/citabilite/tache";
@@ -296,11 +297,11 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
   const notesIa =
     ouvert === "google" && modele.etat === "actif" ? await lireNotesParPage(prisma) : null;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
-  // Qui consomme le quota Bing : administrateurs seulement ; `null` = illisible.
-  const envoisBing =
+  // Qui consomme le quota Bing, et le retard d'archivage : administrateurs seulement ; `null` = illisible.
+  const [envoisBing, actualitesAnciennes] =
     ouvert === "ia-bing" && (acces.role === "super_admin" || acces.role === "admin")
-      ? await chargerEnvoisBing()
-      : undefined;
+      ? await Promise.all([chargerEnvoisBing(), compterActualitesAnciennes(prisma)])
+      : [undefined, undefined];
   const prospectsObjectifs =
     ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
   const verifications = ouvert === "sante" ? await lireVerifications() : undefined;
@@ -360,6 +361,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
       envoisBing={envoisBing}
+      actualitesAnciennes={actualitesAnciennes}
       prospectsObjectifs={prospectsObjectifs}
       calendrier={calendrier}
       apparences={apparences}

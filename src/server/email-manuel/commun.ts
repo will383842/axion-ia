@@ -26,6 +26,7 @@ export type RefusEmail =
   | "bloque"
   | "liens"
   | "apercu_perime"
+  | "autre_message"
   | "pieces"
   | "issue_inconnue"
   | "en_cours"
@@ -52,6 +53,7 @@ const MESSAGES: Readonly<Record<RefusEmail, string>> = {
   liens: "Le message contient trop d'adresses web.",
   apercu_perime:
     "Le message a changé depuis l'aperçu. Regardez l'aperçu à nouveau avant d'envoyer.",
+  autre_message: "Un autre message est parti depuis ce brouillon ; celui-ci n'est pas envoyé.",
   pieces: "Une pièce jointe n'est pas prête : attendez son contrôle ou retirez-la.",
   issue_inconnue:
     "On ne sait pas si cet e-mail est parti : vérifiez dans ZeptoMail avant toute chose.",

@@ -38,7 +38,10 @@ import { Worker, type Job } from "bullmq";
 
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import type { SeoPilotageJobData } from "@/server/queue/types";
+import { ArretTache, pauseQuiSarrete, relancerSiArret } from "@/server/seo-pilotage/arret";
+import { noterDernierPassage } from "@/server/seo-pilotage/derniers-passages";
 import type { AlerteEmailsGsc } from "@/server/seo-pilotage/emails-gsc";
+import type { ArretRotation } from "@/server/seo-pilotage/inspection/rotation";
 import {
   buildStub,
   estTableAbsente,
@@ -169,7 +172,7 @@ export type IssueJob =
   | {
       readonly issue: "fait";
       readonly tache: TacheSeoPilotage;
-      /** Passage coupé par l'arrêt du worker : pages contrôlées avant la coupure. Absent = allé au bout. */
+      /** Passage coupé (arrêt du worker, erreurs de Google) : pages contrôlées avant. Absent = allé au bout. */
       readonly interrompuApres?: number;
     };
 
@@ -362,26 +365,42 @@ export async function lancerCompteurEquipe(
 }
 
 /** Le temps que le nouveau worker prenne la file. */
-const DELAI_REPRISE_INSPECTION_MS = 60_000;
+const DELAI_REPRISE_MS = 60_000;
 
 /**
- * Inspection arrêtée par une mise en ligne : la suite est posée pour le worker suivant (même forme de
- * job). Sans risque de boucle : elle n'est posée qu'à l'arrêt d'un worker, les pages déjà vues ne
- * reviennent pas, et le quota du jour est partagé. Jamais bloquante : au pire, reprise le lendemain.
+ * Tâche arrêtée par une mise en ligne : la suite est posée pour le worker suivant (même forme de job),
+ * et l'issue dit combien de pages sont gardées (0 = la tâche n'écrit qu'à la fin, elle repart du début).
+ * Sans risque de boucle : une suite n'est posée qu'à l'arrêt d'un worker, et les quotas sont partagés.
+ * Jamais bloquante : au pire, reprise au prochain passage planifié.
  */
-async function reporterInspection(): Promise<void> {
+async function interrompre(tache: TacheSeoPilotage, pages: number): Promise<IssueJob> {
   try {
     const { seoPilotageQueue } = await import("@/server/queue/queues");
     await seoPilotageQueue?.add(
-      "inspection",
-      { tache: "inspection", tick: new Date().toISOString() },
-      { delay: DELAI_REPRISE_INSPECTION_MS, jobId: `inspection-suite-${Date.now()}` },
+      tache,
+      { tache, tick: new Date().toISOString() },
+      { delay: DELAI_REPRISE_MS, jobId: `${tache}-suite-${Date.now()}` },
     );
   } catch (e) {
     console.warn(
-      `[seo-pilotage-worker] suite de l'inspection non posée : ${e instanceof Error ? e.name : "erreur"}`,
+      `[seo-pilotage-worker] suite de ${tache} non posée : ${e instanceof Error ? e.name : "erreur"}`,
     );
   }
+  return { issue: "fait", tache, interrompuApres: pages };
+}
+
+/**
+ * Fin d'un contrôle Google. Quota du jour utilisé ou liste finie : passage normal. Worker arrêté : suite posée.
+ * Google muet, qui refuse ou sans identifiants : passage dit « interrompu », jamais « fait », et SANS suite
+ * (elle insisterait auprès d'un service en panne) ; le passage planifié suivant reprend.
+ */
+async function finControleGoogle(
+  tache: TacheSeoPilotage,
+  b: { readonly arret: ArretRotation; readonly inspectees: number },
+): Promise<IssueJob> {
+  if (b.arret === "arret_worker") return interrompre(tache, b.inspectees);
+  if (b.arret === "fini" || b.arret === "quota_jour") return { issue: "fait", tache };
+  return { issue: "fait", tache, interrompuApres: b.inspectees };
 }
 
 export async function runSeoPilotageJob(
@@ -389,7 +408,7 @@ export async function runSeoPilotageJob(
   panelGeo?: TachePanelGeoInjectee,
   lirePagesBing?: LirePagesBingInjectee,
   autres?: TachesInjectees,
-  /** Vrai dès que ce worker s'arrête : l'inspection (longue) s'arrête alors entre deux pages. */
+  /** Vrai dès que ce worker s'arrête : les tâches longues s'arrêtent alors entre deux pages. */
   arretDemande?: () => boolean,
 ): Promise<IssueJob> {
   const tache: unknown = job.data?.tache;
@@ -430,6 +449,8 @@ export async function runSeoPilotageJob(
       import("@/server/seo-pilotage/geo"),
     ]);
     const mode = await lireModePilotage(prisma);
+    // Tâches longues qui n'écrivent qu'à la fin : leurs pauses s'interrompent (`ArretTache`, plus bas).
+    const attendre = pauseQuiSarrete(arretDemande);
     if (tache === "analytique-horaire") {
       const { tacheAnalytiqueHoraire } = await import("@/server/seo-pilotage/cloudflare/horaire");
       const r = await tacheAnalytiqueHoraire({ prisma });
@@ -458,7 +479,6 @@ export async function runSeoPilotageJob(
         import("@/server/seo-pilotage/inspection/tache"),
       ]);
       const b = await tacheInspection({ prisma, redis, arretDemande });
-      if (b.arret === "arret_worker") await reporterInspection();
       // Des nombres seulement : jamais un chemin, jamais une URL.
       const journal = b.arret === "fini" ? console.log : console.warn;
       journal(
@@ -466,9 +486,7 @@ export async function runSeoPilotageJob(
           `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), ${b.enrichisEchecs} archive(s) enrichie(s) en échec, arrêt ${b.arret}`,
       );
       // La suite, si elle va au bout, remplacera ce passage à l'écran ; sinon l'interruption se voit.
-      return b.arret === "arret_worker"
-        ? { issue: "fait", tache, interrompuApres: b.inspectees }
-        : { issue: "fait", tache };
+      return finControleGoogle(tache, b);
     }
     if (tache === "purge") {
       const b = await ingestion.tachePurge({ prisma });
@@ -572,7 +590,7 @@ export async function runSeoPilotageJob(
     }
     if (tache === "citabilite") {
       const { tacheCitabilite } = await import("@/server/seo-pilotage/citabilite/tache");
-      const b = await tacheCitabilite({ prisma });
+      const b = await tacheCitabilite({ prisma, attendre });
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] citabilite sauté : ${b.motif}`);
         return { issue: "saute", motif: b.motif };
@@ -629,7 +647,7 @@ export async function runSeoPilotageJob(
     if (tache === "sondes") {
       // Interrupteur propre `SEO_SONDES_ENABLED`, lu dans la tâche AVANT tout appel réseau.
       const { tacheSondes } = await import("@/server/seo-pilotage/sondes");
-      const b = await tacheSondes({ prisma });
+      const b = await tacheSondes({ prisma, attendre, pause: () => attendre(150) });
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] sondes sauté : ${b.motif}`);
         return { issue: "saute", motif: b.motif };
@@ -661,7 +679,7 @@ export async function runSeoPilotageJob(
       const { passageLiens, passagesNecessaires } =
         await import("@/server/seo-pilotage/liens/rotation");
       const { PASSAGES_LIENS_PAR_JOUR } = await import("@/server/seo-pilotage/planification");
-      const b = await passageLiens(autres!.liensRotation!);
+      const b = await passageLiens({ ...autres!.liensRotation!, arretDemande });
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] liens sauté : ${b.motif}`);
         return { issue: "saute", motif: b.motif };
@@ -677,6 +695,7 @@ export async function runSeoPilotageJob(
           `${r.versErreur} vers 4xx, ${r.horsNonSondees} cible(s) hors plan non sondée(s)` +
           `${r.partiel ? ", résultat partiel" : ""}`,
       );
+      if (b.interrompu) return interrompre(tache, b.traitees);
       if (necessaires > PASSAGES_LIENS_PAR_JOUR * 14) {
         console.warn(
           `[seo-pilotage-worker] liens : ${necessaires} passage(s) pour couvrir le plan, la cadence en offre ${PASSAGES_LIENS_PAR_JOUR * 14} en 14 jours`,
@@ -865,6 +884,7 @@ export async function runSeoPilotageJob(
       const { notify } = await import("@/server/notifications");
       const b = await tacheCoherencePlan({
         prisma,
+        arretDemande,
         alerter: async (a) => {
           const r = await notify({
             category: "MONITORING_ALERT",
@@ -882,6 +902,7 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] coherence-plan (${mode}) : ${b.controlees} URL contrôlée(s), ${b.termine ? "terminé" : "à reprendre"}, ${b.nouveaux} nouvelle(s) incohérence(s)`,
       );
+      if (b.interrompu) return interrompre(tache, b.controlees);
       return { issue: "fait", tache };
     }
     if (tache === "pages-temoins") {
@@ -919,7 +940,7 @@ export async function runSeoPilotageJob(
       const { jsonldValidateurActif, tacheJsonldValidateur } =
         await import("@/server/seo-pilotage/donnees-structurees");
       if (!jsonldValidateurActif()) return { issue: "saute", motif: "eteint" };
-      const b = await tacheJsonldValidateur({ prisma });
+      const b = await tacheJsonldValidateur({ prisma, pause: attendre });
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] jsonld-validateur sauté : ${b.motif}`);
         return { issue: "saute", motif: b.motif };
@@ -965,6 +986,7 @@ export async function runSeoPilotageJob(
         echecs: memoireEchecsRedis(redis),
         inspecter: tacheInsp.inspecterAvecEtat,
         attendre: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+        arretDemande,
       });
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] inspection-hors-liste sautée : ${b.motif}`);
@@ -975,7 +997,7 @@ export async function runSeoPilotageJob(
         `[seo-pilotage-worker] inspection-hors-liste (${mode}) : ${b.inspectees} adresse(s) inspectée(s), ` +
           `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), ${b.enrichisEchecs} archive(s) enrichie(s) en échec, arrêt ${b.arret}`,
       );
-      return { issue: "fait", tache };
+      return finControleGoogle(tache, b);
     }
     if (tache === "echantillon-familles") {
       // Interrupteur propre `INSPECTION_FAMILLES_ENABLED`, lu dans la tâche AVANT toute lecture.
@@ -992,6 +1014,7 @@ export async function runSeoPilotageJob(
         magasinQuota: quota.magasinQuotaRedis(redis),
         inspecter: tacheInsp.inspecterAvecEtat,
         attendre: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+        arretDemande,
       });
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] echantillon-familles sauté : ${b.motif}`);
@@ -1002,7 +1025,7 @@ export async function runSeoPilotageJob(
         `[seo-pilotage-worker] echantillon-familles (${mode}) : ${b.inspectees} adresse(s) inspectée(s), ` +
           `${b.echecs} échec(s), ${b.restantes} restante(s), arrêt ${b.arret}`,
       );
-      return { issue: "fait", tache };
+      return finControleGoogle(tache, b);
     }
     if (tache === "plans-du-site") {
       // Interrupteur propre `SEO_PLANS_DU_SITE_ENABLED`, lu dans la tâche AVANT tout appel réseau.
@@ -1074,7 +1097,9 @@ export async function runSeoPilotageJob(
           const r = await notify({
             category: "MONITORING_ALERT",
             payload: { kind: "seo_motifs", details: { titre: a.titre, detail: a.detail } },
+            // La clé porte le jour : un passage rejoué le même jour ne renvoie pas le message.
             dedupKey: a.cle,
+            dedupTtlSec: 24 * 3600,
           });
           return Object.values(r.channels).includes("sent");
         },
@@ -1231,7 +1256,7 @@ export async function runSeoPilotageJob(
     if (tache === "controle-images") {
       await lancerCompteurEquipe(prisma);
       const { tacheControleImages } = await import("@/server/seo-pilotage/images/tache");
-      const b = await tacheControleImages({ prisma });
+      const b = await tacheControleImages({ prisma, attendre });
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] controle-images sauté : ${b.motif}`);
         return { issue: "saute", motif: b.motif };
@@ -1241,7 +1266,7 @@ export async function runSeoPilotageJob(
       try {
         const { tacheControlePlansImages } =
           await import("@/server/seo-pilotage/images/plans-images");
-        const p = await tacheControlePlansImages({ prisma });
+        const p = await tacheControlePlansImages({ prisma, attendre });
         if (p.issue === "saute") {
           console.log(`[seo-pilotage-worker] controle-images/plans sauté : ${p.motif}`);
         } else {
@@ -1250,6 +1275,7 @@ export async function runSeoPilotageJob(
           );
         }
       } catch (e) {
+        relancerSiArret(e);
         console.error(
           `[seo-pilotage-worker] controle-images/plans en échec : ${e instanceof Error ? e.name : "erreur"}`,
         );
@@ -1258,7 +1284,7 @@ export async function runSeoPilotageJob(
       // pas échouer le reste.
       try {
         const { tacheControlePoids } = await import("@/server/seo-pilotage/images/poids");
-        const w = await tacheControlePoids({ prisma });
+        const w = await tacheControlePoids({ prisma, attendre });
         if (w.issue === "saute") {
           console.log(`[seo-pilotage-worker] controle-images/poids sauté : ${w.motif}`);
         } else {
@@ -1267,6 +1293,7 @@ export async function runSeoPilotageJob(
           );
         }
       } catch (e) {
+        relancerSiArret(e);
         console.error(
           `[seo-pilotage-worker] controle-images/poids en échec : ${e instanceof Error ? e.name : "erreur"}`,
         );
@@ -1274,7 +1301,7 @@ export async function runSeoPilotageJob(
       // R4 : aperçus de partage, une page par gabarit. Même interrupteur, panne isolée.
       try {
         const { tacheApercus } = await import("@/server/seo-pilotage/apercus/tache");
-        const a = await tacheApercus({ prisma });
+        const a = await tacheApercus({ prisma, attendre });
         if (a.issue === "saute") {
           console.log(`[seo-pilotage-worker] controle-images/apercus sauté : ${a.motif}`);
         } else {
@@ -1283,6 +1310,7 @@ export async function runSeoPilotageJob(
           );
         }
       } catch (e) {
+        relancerSiArret(e);
         console.error(
           `[seo-pilotage-worker] controle-images/apercus en échec : ${e instanceof Error ? e.name : "erreur"}`,
         );
@@ -1327,7 +1355,7 @@ export async function runSeoPilotageJob(
     const r =
       tache === "ingestion-gsc"
         ? await ingestion.tacheIngestionGsc({ prisma })
-        : await ingestion.tacheRattrapageGsc({ prisma });
+        : await ingestion.tacheRattrapageGsc({ prisma, arretDemande });
     if (r.issue === "saute") {
       console.log(`[seo-pilotage-worker] ${tache} sauté : ${r.motif}`);
       return { issue: "saute", motif: r.motif };
@@ -1359,6 +1387,10 @@ export async function runSeoPilotageJob(
     );
     return { issue: "fait", tache };
   } catch (err) {
+    if (err instanceof ArretTache) {
+      console.warn(`[seo-pilotage-worker] ${tache} arrêtée avec le worker : suite posée`);
+      return interrompre(tache, 0);
+    }
     if (estTableAbsente(err)) {
       console.warn(
         `[seo-pilotage-worker] ${tache} sauté : table du pilotage absente (migration pas encore passée).`,
@@ -1407,6 +1439,11 @@ export function startSeoPilotageWorker(
           const { redis } = await import("@/lib/redis");
           await enregistrerPassage(redis, String(j.data.tache));
         }
+      }
+      // Écran « Aujourd'hui » : la file oublie une réussite en quelques heures (`derniers-passages.ts`).
+      if (issue.issue !== "ignoree") {
+        const { redis } = await import("@/lib/redis");
+        await noterDernierPassage(redis, String(j.data.tache), issue);
       }
       return issue;
     },

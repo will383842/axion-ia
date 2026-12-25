@@ -113,6 +113,10 @@ import {
   lireDepenses,
   lireTaches,
 } from "@/server/seo-pilotage/ecran/aujourdhui-lecture";
+import {
+  CLE_DERNIERS_PASSAGES,
+  travauxDepuisPassages,
+} from "@/server/seo-pilotage/derniers-passages";
 import { lireHoraire } from "@/server/seo-pilotage/ecran/horaire";
 
 export async function chargerPilotageSeo(
@@ -219,7 +223,10 @@ export async function chargerAujourdhui(
           file.getJobs(["completed"], 0, 199, false),
           file.getJobs(["failed"], 0, 199, false),
         ]);
-        return { reussis, echoues };
+        // La file oublie une réussite en quelques heures : le dernier passage de chaque tâche est gardé à part.
+        const client = await file.client;
+        const gardes = travauxDepuisPassages(await client.hgetall(CLE_DERNIERS_PASSAGES));
+        return { reussis: [...reussis, ...gardes], echoues };
       } finally {
         await file.close().catch(() => undefined);
       }

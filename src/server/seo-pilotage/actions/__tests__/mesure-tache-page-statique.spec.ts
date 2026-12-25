@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
+const h = vi.hoisted(() => ({ notify: vi.fn() }));
+vi.mock("@/server/notifications", () => ({ notify: h.notify }));
+
 import { enJour } from "../../ingestion/dates";
 import { tacheMesureEffets, type BaseMesure } from "../mesure-tache";
 
@@ -127,6 +130,29 @@ describe("mesure-effets : pages statiques", () => {
       alerter,
     });
     expect(r.issue).toBe("fait");
+  });
+
+  it("alerte non partie : notée, renvoyée au passage suivant, puis plus jamais", async () => {
+    const { prisma, ecritures } = faux([mod("s4", "page_statique")], true);
+    const alerter = vi.fn().mockRejectedValueOnce(new Error("réseau")).mockResolvedValue(undefined);
+    const passe = () =>
+      tacheMesureEffets({ prisma, maintenant: () => MAINTENANT, annuler: vi.fn(), alerter });
+    const alerte = () => (ecritures.at(-1)!.data["mesureApres"] as { alerte?: boolean }).alerte;
+    await passe();
+    expect(alerte()).toBe(false);
+    await passe();
+    expect(alerter).toHaveBeenCalledTimes(2);
+    expect(alerte()).toBe(true);
+    await passe();
+    expect(alerter).toHaveBeenCalledTimes(2);
+  });
+
+  it("Telegram en panne : l'alerte n'est jamais notée comme partie", async () => {
+    h.notify.mockResolvedValue({ ok: false, channels: { telegram: "failed" } });
+    const { prisma, ecritures } = faux([mod("s5", "page_statique")], true);
+    await tacheMesureEffets({ prisma, maintenant: () => MAINTENANT, annuler: vi.fn() });
+    expect(h.notify).toHaveBeenCalledTimes(1);
+    expect((ecritures.at(-1)!.data["mesureApres"] as { alerte?: boolean }).alerte).toBe(false);
   });
 
   it("article inchangé : retour arrière par annuler, aucune alerte", async () => {

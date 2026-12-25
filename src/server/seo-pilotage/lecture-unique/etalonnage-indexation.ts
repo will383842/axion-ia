@@ -295,21 +295,32 @@ export interface MotifParJour {
   readonly date: string;
   readonly motif: string;
   readonly nombre: number;
+  /** `inspection` (chaque jour) ou `csv` (export déposé à la main) : deux séries jamais additionnées. */
+  readonly source: string;
 }
 
-/** Effectifs par motif d'exclusion depuis un jour donné, toutes sources (P-mesure-4 : motif qui grossit). */
+/**
+ * Effectifs par motif d'exclusion depuis un jour donné, source par source (P-mesure-4 : motif qui grossit).
+ * Totaux seulement (`famille` vide) : les lignes par famille recomptent les mêmes adresses.
+ */
 export async function lireMotifsParJour(
   db: Pick<PrismaClient, "seoMotifJour">,
   depuis: Date,
 ): Promise<MotifParJour[]> {
   const lignes = await db.seoMotifJour.findMany({
-    where: { date: { gte: depuis }, NOT: LIGNES_ENRICHIES, source: { not: "bing_releve" } },
-    select: { date: true, motif: true, nombre: true },
+    where: {
+      date: { gte: depuis },
+      famille: "",
+      NOT: LIGNES_ENRICHIES,
+      source: { not: "bing_releve" },
+    },
+    select: { date: true, motif: true, nombre: true, source: true },
     take: 5000,
   });
   return lignes.map((l) => ({
     date: l.date.toISOString().slice(0, 10),
     motif: l.motif,
     nombre: l.nombre,
+    source: l.source,
   }));
 }

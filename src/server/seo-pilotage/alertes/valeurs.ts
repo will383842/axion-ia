@@ -10,7 +10,7 @@
  * « coïncide avec », jamais « causée par ».
  * Aucune requête de recherche, aucune donnée personnelle : des codes de motif, des gabarits, des nombres.
  */
-import { alertesMotifs } from "../ecran/tendances-indexation";
+import { alertesMotifs, type AlerteMotif } from "../ecran/tendances-indexation";
 import { classer404, type ContexteClassement404 } from "../registres/404-voulues";
 import { libelleMotif } from "../motifs";
 import type { Alerte } from "./detecteurs";
@@ -46,6 +46,15 @@ export interface MotifJourLu {
   readonly date: string;
   readonly motif: string;
   readonly nombre: number;
+  /** Un export déposé à la main ne se compare jamais au relevé quotidien de l'inspection. */
+  readonly source?: string;
+}
+
+/** Les lignes, source par source : additionner deux sources ferait « grossir » tout un jour d'export. */
+function parSource<T extends { readonly source?: string }>(lignes: ReadonlyArray<T>): T[][] {
+  const par = new Map<string, T[]>();
+  for (const l of lignes) par.set(l.source ?? "", [...(par.get(l.source ?? "") ?? []), l]);
+  return [...par.values()];
 }
 
 function sommeParMotif(
@@ -65,13 +74,20 @@ export function alertesMotifExclusion(
   intervalle = "",
 ): Alerte[] {
   const motifs = (lignes ?? []).filter((l) => !HORS_MOTIFS_EXCLUSION.has(l.motif));
-  if (motifs.length === 0) return [];
-  const dernier = motifs.reduce((m, l) => (l.date > m ? l.date : m), "");
-  const t = Date.parse(dernier);
-  if (!Number.isFinite(t)) return [];
-  const apres = sommeParMotif(motifs, dernier);
-  const avant = sommeParMotif(motifs, jourIso(t - 7 * MS_JOUR));
-  return alertesMotifs(avant, apres, ECART_MIN_MOTIF).map((m) => ({
+  // Un même motif peut grossir dans les deux sources : une seule alerte, la plus forte.
+  const pires = new Map<string, AlerteMotif>();
+  for (const serie of parSource(motifs)) {
+    const dernier = serie.reduce((m, l) => (l.date > m ? l.date : m), "");
+    const t = Date.parse(dernier);
+    if (!Number.isFinite(t)) continue;
+    const apres = sommeParMotif(serie, dernier);
+    const avant = sommeParMotif(serie, jourIso(t - 7 * MS_JOUR));
+    for (const m of alertesMotifs(avant, apres, ECART_MIN_MOTIF)) {
+      const vu = pires.get(m.motif);
+      if (!vu || m.apres - m.avant > vu.apres - vu.avant) pires.set(m.motif, m);
+    }
+  }
+  return [...pires.values()].map((m) => ({
     cle: `valeur-motif:${m.motif}`,
     titre: `Le motif d'exclusion « ${libelleMotif(m.motif)} » grossit`,
     quoi: `${m.apres} adresses au lieu de ${m.avant} la semaine d'avant (+${pct((m.apres - m.avant) / m.avant)}).${intervalle}`,
@@ -89,8 +105,12 @@ export const MOTIF_404 = "introuvable_404";
 const HORS_MOTIFS_EXCLUSION: ReadonlySet<string> = new Set(["indexe", "non_indexe", MOTIF_404]);
 
 export interface Entree404 {
-  /** Effectifs quotidiens du motif « Introuvable (404) » (import « Pages »), toutes dates lues. */
-  readonly serie: ReadonlyArray<{ readonly date: string; readonly nombre: number }>;
+  /** Effectifs quotidiens du motif « Introuvable (404) » (inspection et import « Pages »), toutes dates lues. */
+  readonly serie: ReadonlyArray<{
+    readonly date: string;
+    readonly nombre: number;
+    readonly source?: string;
+  }>;
   /** Adresses du dernier export du motif 404 : celles que le registre classe « voulues » sont retirées. */
   readonly adresses: ReadonlyArray<string>;
   /** Contexte du registre (avis affichés, page indexable) ; inconnu = la 404 alerte. */
@@ -107,7 +127,14 @@ export interface Entree404 {
  * voulues peut passer inaperçue ; une vague de 404 voulues n'alerte jamais.
  */
 export function alertes404Hausse(e: Entree404 | null, intervalle = ""): Alerte[] {
-  if (!e || e.serie.length === 0) return [];
+  if (!e) return [];
+  return parSource(e.serie)
+    .flatMap((serie) => hausse404({ ...e, serie }, intervalle))
+    .slice(0, 1);
+}
+
+/** Une seule source. */
+function hausse404(e: Entree404, intervalle: string): Alerte[] {
   const dernier = e.serie.reduce((m, l) => (l.date > m ? l.date : m), "");
   const t = Date.parse(dernier);
   if (!Number.isFinite(t)) return [];

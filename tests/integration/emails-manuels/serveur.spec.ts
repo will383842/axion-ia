@@ -23,7 +23,11 @@ const h = vi.hoisted(() => {
     },
     debit: vi.fn(async (_cle: string, _c: Record<string, unknown>) => ({ allowed: true })),
     jobs: new Map<string, { data: Record<string, unknown>; etat: string }>(),
-    file: { ajout: "ok" as "ok" | "perdu" | "sans_reponse", lecture: "ok" as "ok" | "panne" },
+    file: {
+      // « muet » : Redis coupé, BullMQ ne rejette pas, il attend.
+      ajout: "ok" as "ok" | "perdu" | "sans_reponse" | "muet",
+      lecture: "ok" as "ok" | "panne" | "muet",
+    },
   };
 });
 
@@ -52,12 +56,14 @@ vi.mock("bullmq", () => ({
     async waitUntilReady() {}
     async add(_n: string, data: Record<string, unknown>, o: { jobId?: string }) {
       if (this.nom !== "emails") return { id: "autre" };
+      if (h.file.ajout === "muet") return new Promise<never>(() => {});
       if (h.file.ajout === "perdu") throw new Error("file injoignable");
       h.jobs.set(o.jobId!, { data, etat: "waiting" });
       if (h.file.ajout === "sans_reponse") throw new Error("pas de réponse");
       return { id: o.jobId };
     }
     async getJob(id: string) {
+      if (h.file.lecture === "muet") return new Promise<never>(() => {});
       if (h.file.lecture === "panne") throw new Error("file injoignable");
       const j = h.jobs.get(id);
       return j ? { id, data: j.data, getState: async () => j.etat, remove: async () => {} } : null;
@@ -75,6 +81,7 @@ vi.mock("bullmq", () => ({
 }));
 
 import { Prisma, PrismaClient } from "../../../prisma/generated/client";
+import { CORPS_MAX } from "../../../src/lib/email-manuel/composeur";
 import { encryptPii } from "../../../src/lib/pii-crypto";
 import { prisma } from "../../../src/lib/prisma";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
@@ -82,9 +89,11 @@ import { modifierBrouillon, ouvrirBrouillon } from "../../../src/server/email-ma
 import { BLOCAGES } from "../../../src/server/email-manuel/eligibilite";
 import { envoyerEmailManuel, rejouerEmailManuel } from "../../../src/server/email-manuel/envoyer";
 import { gelerBrouillon } from "../../../src/server/email-manuel/geler";
+import { empreinteApercu } from "../../../src/server/email-manuel/rendu";
 import { retirerPieceJointe } from "../../../src/server/email-manuel/retirer-piece";
 import { adaptateurEmailManuel } from "../../../src/server/queue/workers/email-manuel-worker";
 
+const ORIGINES_ACCEPTEES = ["saisie", "calendly", "reprise_client"] as const;
 const db = new PrismaClient();
 type Acteur = { id: string; role: string; nom: string };
 let A: Acteur;
@@ -806,5 +815,308 @@ describe("file en panne et « Réessayer »", () => {
   it("un brouillon n'est pas rejouable", async () => {
     const p = await pret();
     expect(await rejouer(p.id)).toMatchObject({ refus: "inconnu" });
+  });
+});
+
+/** Une écriture concurrente tient la ligne : `acte` attend le verrou, puis lit ce qu'elle a écrit. */
+async function pendantUneEcriture<T>(
+  id: string,
+  data: Prisma.EmailManuelUncheckedUpdateInput,
+  acte: () => Promise<T>,
+): Promise<T> {
+  let resultat!: Promise<T>;
+  await db.$transaction(
+    async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "emails_manuels" WHERE id = ${id}::uuid FOR UPDATE`;
+      await tx.emailManuel.update({ where: { id }, data });
+      resultat = acte();
+      await attendre(700);
+    },
+    { timeout: 20_000, isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted },
+  );
+  return resultat;
+}
+
+describe("un autre message parti du même brouillon", () => {
+  it("deux onglets : le message non parti n'est jamais dit « déjà parti »", async () => {
+    const [a, b] = [adresseNeuve(), adresseNeuve()];
+    const f = await fiche(a, b);
+    const [o1, o2] = [await ouvrir(f.clientId), await ouvrir(f.clientId)];
+    if (!o1.ok || !o2.ok) throw new Error("ouverture");
+    expect(o2.brouillon.id).toBe(o1.brouillon.id);
+    const id = o1.brouillon.id;
+    const adresseDe = (email: string) =>
+      (o1.destinataires as ReadonlyArray<{ email?: string; adresseId: string }>).find(
+        (d) => d.email === email,
+      )!.adresseId;
+    // Onglet 2 voit un message pour B, puis l'onglet 1 envoie un message pour A.
+    await modifier({ id, adresseId: adresseDe(b) });
+    const vuB = await geler(id);
+    await modifier({ id, adresseId: adresseDe(a) });
+    const vuA = await geler(id);
+    if (!vuA.ok || !vuB.ok) throw new Error("aperçu");
+    expect(await envoyer({ id, empreinte: vuA.empreinte })).toEqual({ ok: true, dejaParti: false });
+
+    expect(await envoyer({ id, empreinte: vuB.empreinte })).toMatchObject({
+      ok: false,
+      refus: "autre_message",
+    });
+    // Le vrai double clic reste accepté, en file puis parti.
+    expect(await envoyer({ id, empreinte: vuA.empreinte })).toEqual({ ok: true, dejaParti: true });
+    await db.emailManuel.update({
+      where: { id },
+      data: { statut: "envoye", envoyeLe: new Date() },
+    });
+    expect(await envoyer({ id, empreinte: vuA.empreinte })).toEqual({ ok: true, dejaParti: true });
+    expect(await envoyer({ id, empreinte: vuB.empreinte })).toMatchObject({
+      refus: "autre_message",
+    });
+    expect(jobsDe(id)).toHaveLength(1);
+  });
+});
+
+describe("Redis coupé : la file ne répond pas", { timeout: 40_000 }, () => {
+  it("ajout sans réponse : « incertain » après le délai, jamais « echec » ni « déjà parti »", async () => {
+    const p = await pret();
+    h.file.ajout = "muet";
+    h.file.lecture = "muet";
+    expect(await envoyer(p)).toMatchObject({ refus: "file_incertaine" });
+    expect((await ligne(p.id)).statut).toBe("en_file");
+    expect(await envoyer(p)).toMatchObject({ refus: "file_incertaine" });
+    expect(await rejouer(p.id)).toMatchObject({ refus: "file_incertaine" });
+    // La file répond mais n'a pas la tâche : toujours pas « déjà parti ».
+    h.file.lecture = "ok";
+    expect(await envoyer(p)).toMatchObject({ refus: "file_incertaine" });
+  });
+
+  it("ajout refusé puis lecture muette : « incertain », la ligne reste en file", async () => {
+    const p = await pret();
+    h.file.ajout = "perdu";
+    h.file.lecture = "muet";
+    expect(await envoyer(p)).toMatchObject({ refus: "file_incertaine" });
+    expect((await ligne(p.id)).statut).toBe("en_file");
+  });
+
+  it("rejeu : la lecture de la tâche précédente est bornée, rien n'est écrit", async () => {
+    const p = await pret();
+    h.file.ajout = "perdu";
+    await envoyer(p);
+    h.file.ajout = "ok";
+    h.file.lecture = "muet";
+    expect(await rejouer(p.id)).toMatchObject({ refus: "file_incertaine" });
+    expect(await ligne(p.id)).toMatchObject({ statut: "echec", tentatives: 1 });
+  });
+});
+
+describe("protections de l'envoi et du rejeu", () => {
+  it("aperçu refait PENDANT l'envoi : la comparaison se fait avec la ligne lue sous le verrou", async () => {
+    const p = await pret();
+    const r = await pendantUneEcriture(p.id, { corpsHtml: "<p>autre rendu</p>" }, () => envoyer(p));
+    expect(r).toMatchObject({ refus: "apercu_perime" });
+    expect(jobsDe(p.id)).toEqual([]);
+  });
+
+  it("destinataire changé PENDANT l'envoi : la personne non vérifiée ne reçoit rien", async () => {
+    const [a, b] = [adresseNeuve(), adresseNeuve()];
+    const p = await pret([a, b]);
+    const l = await ligne(p.id);
+    const autre = p.contacts.find((c) => c.id !== l.contactId)!;
+    const adresse = autre.adresses[0]!.email;
+    await opposer(adresse);
+    // L'empreinte est celle du message pour la personne opposée.
+    const empreinte = empreinteApercu(l.objet, l.corpsHtml!, hash(adresse), []);
+    const r = await pendantUneEcriture(
+      p.id,
+      {
+        contactId: autre.id,
+        destinataireChiffre: encryptPii(adresse),
+        destinataireHash: hash(adresse),
+      },
+      () => envoyer({ id: p.id, empreinte }),
+    );
+    expect(r).toMatchObject({ refus: "apercu_perime" });
+    expect(jobsDe(p.id)).toEqual([]);
+  });
+
+  it("pièce abandonnée depuis longtemps : expirée, l'envoi n'est pas bloqué", async () => {
+    const p = await pret();
+    const pj = await piece(p.id, "attendue", null);
+    await db.emailManuelPieceJointe.update({
+      where: { id: pj.id },
+      data: { creeLe: new Date(Date.now() - 3 * 86_400_000) },
+    });
+    expect((await envoyer(p)).ok).toBe(true);
+    expect(
+      (await db.emailManuelPieceJointe.findUniqueOrThrow({ where: { id: pj.id } })).statut,
+    ).toBe("non_recue");
+  });
+
+  it("rejeu d'une ligne déjà partie : aucune nouvelle tâche", async () => {
+    const p = await pret();
+    h.file.ajout = "perdu";
+    await envoyer(p);
+    h.file.ajout = "ok";
+    await db.emailManuel.update({ where: { id: p.id }, data: { envoyeLe: new Date() } });
+    expect(await rejouer(p.id)).toEqual({ ok: true, dejaParti: true });
+    expect(jobsDe(p.id)).toEqual([]);
+  });
+
+  it("deux ouvertures simultanées avec la même clé : une ligne, deux réponses", async () => {
+    const f = await fiche();
+    const cle = randomUUID();
+    // Les deux passent la lecture de la clé avant qu'aucune ne crée.
+    const delegue = prisma.emailManuel;
+    const origine = delegue.findMany;
+    let arrivees = 0;
+    let ouvrirLaPorte!: () => void;
+    const porte = new Promise<void>((r) => (ouvrirLaPorte = r));
+    delegue.findMany = (async (q: never) => {
+      if (++arrivees === 2) ouvrirLaPorte();
+      await porte;
+      return origine(q);
+    }) as never;
+    try {
+      const r = await Promise.all([ouvrir(f.clientId, A, cle), ouvrir(f.clientId, A, cle)]);
+      expect(r.map((x) => x.ok)).toEqual([true, true]);
+      expect(new Set(r.map((x) => x.ok && x.brouillon.id)).size).toBe(1);
+    } finally {
+      delegue.findMany = origine;
+    }
+    expect(await db.emailManuel.count({ where: { entiteId: f.clientId } })).toBe(1);
+  });
+});
+
+describe("retirer une pièce", () => {
+  const statutDe = async (id: string) =>
+    (await db.emailManuelPieceJointe.findUniqueOrThrow({ where: { id } })).statut;
+  const retirer = (emailManuelId: string, pieceId: string, acteur: Acteur = A) =>
+    retirerPieceJointe({ acteur, emailManuelId, pieceId });
+
+  it("retrait réussi : la pièce ne part plus", async () => {
+    const b = await brouillon();
+    await modifier(b);
+    const [gardee, retiree] = [await piece(b.id), await piece(b.id)];
+    expect(await retirer(b.id, retiree.id)).toEqual({ ok: true });
+    expect(await statutDe(retiree.id)).toBe("refusee");
+    const g = await geler(b.id);
+    if (!g.ok) throw new Error(g.message);
+    await envoyer({ id: b.id, empreinte: g.empreinte });
+    const data = h.jobs.get(`email-manuel-${b.id}-1`)!.data as { payload: { piecesIds: string[] } };
+    expect(data.payload.piecesIds).toEqual([gardee.id]);
+  });
+
+  it("autre auteur : refusé, la pièce reste", async () => {
+    const b = await brouillon();
+    const pj = await piece(b.id);
+    expect(await retirer(b.id, pj.id, B)).toMatchObject({ refus: "inconnu" });
+    expect(await statutDe(pj.id)).toBe("acceptee");
+  });
+
+  it("e-mail déjà en file : refusé, la pièce reste", async () => {
+    const b = await brouillon();
+    await modifier(b);
+    const pj = await piece(b.id);
+    const g = await geler(b.id);
+    if (!g.ok) throw new Error(g.message);
+    await envoyer({ id: b.id, empreinte: g.empreinte });
+    expect(await retirer(b.id, pj.id)).toMatchObject({ refus: "inconnu" });
+    expect(await statutDe(pj.id)).toBe("acceptee");
+  });
+});
+
+describe("texte trop long, brouillon vierge, fiches fusionnées", () => {
+  it("texte trop long : refus « trop longues », rien n'est écrit", async () => {
+    const b = await brouillon();
+    expect(await modifier(b, { corpsSource: "a".repeat(CORPS_MAX + 1) })).toMatchObject({
+      refus: "invalide",
+      message: expect.stringContaining("trop longues"),
+    });
+  });
+
+  it("brouillon vierge d'une personne devenue bloquée : un autre est créé", async () => {
+    const [a, b] = [adresseNeuve(), adresseNeuve()];
+    const f = await fiche(a, b);
+    const avant = await ouvrir(f.clientId);
+    if (!avant.ok) throw new Error(avant.message);
+    const vise = await ligne(avant.brouillon.id);
+    await opposer(vise.destinataireHash === hash(a) ? a : b);
+    const apres = await ouvrir(f.clientId);
+    if (!apres.ok) throw new Error(apres.message);
+    expect(apres.brouillon.id).not.toBe(avant.brouillon.id);
+    expect((await ligne(apres.brouillon.id)).destinataireHash).not.toBe(vise.destinataireHash);
+  });
+
+  it("fiche absorbée par une fusion : le rejeu et le départ suivent les contacts", async () => {
+    const a = adresseNeuve();
+    const p = await pret([a]);
+    h.file.ajout = "perdu";
+    await envoyer(p);
+    h.file.ajout = "ok";
+    const absorbant = await fiche();
+    await db.clientContact.update({
+      where: { id: p.contacts[0]!.id },
+      data: { clientId: absorbant.clientId },
+    });
+    await db.clientFusion.create({
+      data: {
+        absorbeId: p.clientId,
+        absorbantId: absorbant.clientId,
+        parAdminId: A.id,
+        motif: "doublon fictif",
+      },
+    });
+    expect(await rejouer(p.id)).toEqual({ ok: true, dejaParti: false });
+    const data = h.jobs.get(`email-manuel-${p.id}-2`)!.data as { payload: Record<string, unknown> };
+    const ad = adaptateurEmailManuel(data.payload);
+    expect(await ad.avantEnvoi((await ad.lire(p.id))!, a)).toMatchObject({ arret: false });
+  });
+});
+
+describe("contact « mention » : information due, rien ne part", () => {
+  const mentionner = (contactId: string) =>
+    db.clientContact.update({ where: { id: contactId }, data: { origine: "mention" } });
+
+  it("ouverture : bloqué avec le motif ; les autres origines sont acceptées", async () => {
+    const f = await fiche();
+    await mentionner(f.contacts[0]!.id);
+    expect(await ouvrir(f.clientId)).toMatchObject({
+      refus: "bloque",
+      message: BLOCAGES.information,
+    });
+    expect(BLOCAGES.information).toBe(
+      "Cette personne doit d'abord être informée de l'origine de ses coordonnées. L'envoi depuis la console n'est pas encore possible.",
+    );
+    for (const origine of ORIGINES_ACCEPTEES) {
+      const g = await fiche();
+      await db.clientContact.update({ where: { id: g.contacts[0]!.id }, data: { origine } });
+      expect((await ouvrir(g.clientId)).ok).toBe(true);
+    }
+  });
+
+  it("devenu « mention » après l'aperçu : ni aperçu ni envoi, ni départ", async () => {
+    const p = await pret();
+    await mentionner(p.contacts[0]!.id);
+    expect(await geler(p.id)).toMatchObject({ message: BLOCAGES.information });
+    expect(await envoyer(p)).toMatchObject({ message: BLOCAGES.information });
+    expect(jobsDe(p.id)).toEqual([]);
+  });
+
+  it("devenu « mention » après la mise en file : ni rejeu ni départ", async () => {
+    const a = adresseNeuve();
+    const p = await pret([a]);
+    await envoyer(p);
+    const data = h.jobs.get(`email-manuel-${p.id}-1`)!.data as { payload: Record<string, unknown> };
+    await mentionner(p.contacts[0]!.id);
+    const ad = adaptateurEmailManuel(data.payload);
+    expect(await ad.avantEnvoi((await ad.lire(p.id))!, a)).toEqual({ arret: true });
+    expect((await ligne(p.id)).statut).toBe("retenu");
+
+    const q = await pret();
+    h.file.ajout = "perdu";
+    await envoyer(q);
+    h.file.ajout = "ok";
+    await mentionner(q.contacts[0]!.id);
+    expect(await rejouer(q.id)).toMatchObject({ message: BLOCAGES.information });
+    expect(jobsDe(q.id)).toEqual([]);
   });
 });

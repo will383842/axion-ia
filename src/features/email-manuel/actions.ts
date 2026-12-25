@@ -17,7 +17,6 @@ import { z } from "zod";
 
 import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
-import { CORPS_MAX } from "@/lib/email-manuel/composeur";
 import { prisma } from "@/lib/prisma";
 import { ouvrirBrouillon, modifierBrouillon } from "@/server/email-manuel/brouillon";
 import { journaliserGeste, type ActeurBrouillon } from "@/server/email-manuel/commun";
@@ -37,6 +36,9 @@ const REFUS_ENTREE: ErreurAction = { ok: false, message: "Demande invalide : rec
 
 const id = z.string().uuid();
 
+/** Borne anti-abus seulement : la limite réelle et son message sont dans `modifierBrouillon`. */
+const CORPS_RECU_MAX = 200_000;
+
 const schemas = {
   ouvrir: z.strictObject({
     entiteType: z.string().max(30),
@@ -47,7 +49,7 @@ const schemas = {
     emailManuelId: id,
     adresseId: id,
     objet: z.string().max(1_000),
-    corpsSource: z.string().max(CORPS_MAX),
+    corpsSource: z.string().max(CORPS_RECU_MAX),
   }),
   envoyer: z.strictObject({ emailManuelId: id, empreinte: z.string().max(64) }),
   rejouer: z.strictObject({ emailManuelId: id }),
@@ -115,11 +117,19 @@ export async function apercuAction(entree: unknown): Promise<ApercuFige | Erreur
 }
 
 async function rafraichirFiche(emailManuelId: string): Promise<void> {
-  const l = await prisma.emailManuel.findUnique({
-    where: { id: emailManuelId },
-    select: { clientId: true },
-  });
-  if (l?.clientId) revalidatePath(adminPath("fr", `qualiopi/clients/${l.clientId}`));
+  // La mise en file est faite : un rafraîchissement en échec ne doit pas afficher une erreur.
+  try {
+    const l = await prisma.emailManuel.findUnique({
+      where: { id: emailManuelId },
+      select: { clientId: true },
+    });
+    if (l?.clientId) revalidatePath(adminPath("fr", `qualiopi/clients/${l.clientId}`));
+  } catch (e) {
+    console.error(
+      "[email-manuel] rafraîchissement de la fiche impossible :",
+      e instanceof Error ? e.name : "erreur",
+    );
+  }
 }
 
 export async function envoyerAction(

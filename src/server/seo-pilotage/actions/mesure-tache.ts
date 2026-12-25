@@ -24,6 +24,7 @@ import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { MISES_A_JOUR_GOOGLE, type MiseAJourGoogle } from "../donnees/mises-a-jour-google";
 import { lireClicsGoogleParChemin, type SommeClics } from "../lecture-unique/clics-google";
 import { annulerModification, type TxAnnulation } from "./annuler";
+import { envoyerTelegramOuLever } from "./telegram-sur";
 import {
   calendrierReleves,
   fenetrePerturbee,
@@ -84,17 +85,13 @@ async function alerterParDefaut(a: {
   readonly chemin: string;
   readonly champ: string;
 }): Promise<void> {
-  const { sendTelegram } = await import("../adaptateur/axion-lib-telegram");
-  await sendTelegram({
-    tag: "MONITORING",
-    silent: false,
-    body:
-      `*[📉 META_STATIQUE_A_REVENIR]* Perte confirmée (deux relevés de suite) après ` +
+  await envoyerTelegramOuLever(
+    `*[📉 META_STATIQUE_A_REVENIR]* Perte confirmée (deux relevés de suite) après ` +
       (a.champ === "correction"
         ? "une correction du registre des recettes sur "
         : `la réécriture du champ ${a.champ} de `) +
       `\`${a.chemin}\`. Aucun retour arrière automatique : à reprendre à la main.`,
-  });
+  );
 }
 
 export type IssueMesure =
@@ -337,7 +334,22 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
     const chemin = m.url ? normaliserChemin(m.url) : null;
     if (!chemin || !m.appliqueeLe) continue;
     const deja = lireApres(m.mesureApres);
-    if (deja?.final) continue;
+    if (deja?.final) {
+      // Alerte de perte non partie (Telegram en panne) : la mesure est close, seul le message repart.
+      if (deja.alerte === false && deja.retour === RAISON_A_REVENIR) {
+        try {
+          await alerter({ chemin, champ: m.champ });
+          const stocke: MesureApresStockee = { ...deja, alerte: true };
+          await prisma.seoModification.update({
+            where: { id: m.id },
+            data: { mesureApres: stocke as never },
+          });
+        } catch {
+          // Toujours en panne : nouvel essai au passage suivant.
+        }
+      }
+      continue;
+    }
     const faits = new Set((deja?.releves ?? []).map((r) => r.jour));
     const jourModif = enJour(m.appliqueeLe);
 
