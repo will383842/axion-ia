@@ -141,6 +141,8 @@ function CorpsPage({ p }: { p: PagePour }) {
       : []),
     ...(p.lienAudit ? [p.lienAudit] : []),
     { href: "/journee-ia", texte: "La Journée IA en détail" },
+    { href: "/formations", texte: "Les formations IA" },
+    { href: "/implementation", texte: "La mise en place de l’IA" },
     { href: "/secteurs", texte: "L’IA par secteur d’activité" },
   ];
   return (

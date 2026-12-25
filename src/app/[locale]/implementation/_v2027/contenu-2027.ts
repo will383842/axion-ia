@@ -443,7 +443,8 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     teinte: "t3",
     icone: "t-megaphone",
     title: "Automatiser votre marketing avec l’IA · Axion-IA.com",
-    benefice: "Publications, newsletter, visuels : l’IA prépare, vous relisez avant l’envoi.",
+    benefice:
+      "Publications, newsletter, articles, visuels : l’IA prépare votre marketing, vous relisez avant l’envoi.",
     h1: { avant: "Marketing et IA : la même équipe publie ", accent: "plus souvent", apres: "." },
     appui: "Des publications prêtes à relire.",
     enBref:
@@ -634,7 +635,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     carte: "Recruter, accueillir, former",
     teinte: "t2",
     icone: "t-people",
-    title: "Automatiser les RH avec l’IA · Axion-IA.com",
+    title: "Automatiser vos tâches RH avec l’IA · Axion-IA.com",
     benefice:
       "Candidatures classées, réponses préparées, arrivées organisées : l’IA allège vos ressources humaines.",
     h1: { avant: "RH et IA : la même équipe accueille ", accent: "mieux", apres: "." },
@@ -1035,6 +1036,12 @@ export function descriptionFonction(f: FonctionV2027): string {
 
 /** Fin de la 4e réponse de chaque fonction (maquette) : renvoie vers la demande de devis. */
 export const PHRASE_AUTRE_TACHE = "Autre tâche ? Décrivez-la dans une demande de devis.";
+/** Offres liées, au pied des fiches « fonction » et « brique » (audit GEO et SEO du 25/12/2026). */
+export const LIENS_OFFRES = [
+  { href: "/fr/journee-ia", libelle: "La Journée IA" },
+  { href: "/fr/audit", libelle: "Audit IA" },
+  { href: "/fr/formations", libelle: "Formations IA" },
+] as const;
 export const LIEN_DEVIS = { libelle: "demande de devis", href: "/fr/demande-devis" } as const;
 
 /** Questions d'une fonction : la dernière se termine par la phrase « Autre tâche ? » (une seule fois). */
