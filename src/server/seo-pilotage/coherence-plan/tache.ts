@@ -9,6 +9,7 @@
  * 10 s de délai, et un budget de temps par passage (le contrôle reprend au curseur au passage suivant :
  * le plan compte ~1 700 URL, la file du worker n'a qu'une voie). Le planificateur appelle la tâche
  * plusieurs fois entre 02 h et 06 h ; une fois le jour terminé, les passages suivants sautent.
+ * Si le worker s'arrête (mise en ligne), le passage écrit son avance et rend la main : rien n'est refait.
  *
  * Alerte Telegram (technique, `MONITORING_ALERT`) à la fin du contrôle seulement : « nouvelle incohérence »
  * = écart absent du dernier contrôle terminé. Des motifs fixes et des chemins du site : aucune donnée perso.
@@ -86,6 +87,8 @@ export interface EtatCoherence {
   /** Clés des écarts du dernier contrôle TERMINÉ (base de « nouvelle incohérence »). */
   readonly dernieresCles: ReadonlyArray<string>;
   readonly historique: ReadonlyArray<ResumeJour>;
+  /** Défaut 537 : liens internes (cible, page source) d'un passage coupé, à contrôler au suivant. */
+  readonly liensEnAttente?: ReadonlyArray<readonly [string, string]>;
   /** P-sitemap-2 : nombre de sous-plans de l'index illisibles au dernier passage du jour. */
   readonly illisibles?: number;
 }
@@ -97,6 +100,8 @@ export type IssueCoherence =
       readonly controlees: number;
       readonly termine: boolean;
       readonly nouveaux: number;
+      /** Vrai si l'arrêt du worker a coupé le passage avant la fin : une suite reste à faire. */
+      readonly interrompu?: true;
     };
 
 export interface DepsCoherence {
@@ -112,6 +117,8 @@ export interface DepsCoherence {
   readonly base?: string;
   readonly budgetMs?: number;
   readonly concurrence?: number;
+  /** Vrai dès que le worker s'arrête : lu avant chaque URL et chaque lien. */
+  readonly arretDemande?: (() => boolean) | undefined;
 }
 
 export function jourParis(d: Date): string {
@@ -318,7 +325,9 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
   let liensCasses = etat.liens.casses;
   let liensRediriges = etat.liens.rediriges;
   const cibles = new Map<string, { statut: number | null; location: string | null }>();
-  const ciblesAFaire = new Map<string, string>(); // cible → page source
+  // cible → page source ; d'abord les liens laissés par un passage coupé du même jour.
+  const ciblesAFaire = new Map<string, string>(etat.liensEnAttente ?? []);
+  const arrete = (): boolean => deps.arretDemande?.() === true;
   let controlees = 0;
   const nombre = (m: string): void => {
     parMotif[m] = (parMotif[m] ?? 0) + 1;
@@ -410,7 +419,7 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
   const budgetUrlsEpuise = (): boolean =>
     maintenant().getTime() - debut >= budgetMs * PART_BUDGET_URLS;
   const voie = async (): Promise<void> => {
-    while (prochain < fin && !budgetUrlsEpuise()) {
+    while (prochain < fin && !budgetUrlsEpuise() && !arrete()) {
       const i = prochain++;
       await verifierUne(plan[i]!);
       controlees += 1;
@@ -424,8 +433,18 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
   // Liens internes : chaque cible une fois par passage, HEAD, hors budget des URL déjà vues du plan.
   const etaitSurLePlan = new Set(plan.map((p) => normaliserUrl(p.url)));
   let aVerifier = 0;
+  let liensEnAttente: Array<readonly [string, string]> = [];
   const clesVues = new Set(ecarts.map(cleEcart));
   for (const [cible, source] of ciblesAFaire) {
+    if (arrete()) {
+      // La cible en cours et les suivantes sont gardées ; celles du plan sont jugées ailleurs.
+      const restantes = [...ciblesAFaire];
+      liensEnAttente = restantes
+        .slice(restantes.findIndex(([c]) => c === cible))
+        .filter(([c]) => !etaitSurLePlan.has(c))
+        .slice(0, LIENS_CIBLES_MAX_PAR_PASSAGE);
+      break;
+    }
     if (aVerifier >= LIENS_CIBLES_MAX_PAR_PASSAGE || termineDansBudget()) break;
     // Une cible du plan est déjà jugée par le contrôle des URL du plan : pas de double compte.
     if (etaitSurLePlan.has(cible)) continue;
@@ -481,7 +500,8 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
     }
   }
 
-  const termine = curseur >= fin;
+  // Des liens en attente : le contrôle du jour n'est pas fini, même si toutes les URL sont lues.
+  const termine = curseur >= fin && liensEnAttente.length === 0;
   let nouveaux = 0;
   let historique = etat.historique;
   let dernieresCles = etat.dernieresCles;
@@ -524,6 +544,7 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
     dernieresCles,
     historique,
     illisibles,
+    ...(liensEnAttente.length > 0 ? { liensEnAttente } : {}),
   };
   const json = JSON.parse(JSON.stringify(suivant)) as object;
   await deps.prisma.contentGenConfig.upsert({
@@ -542,7 +563,13 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
     maintenant(),
     env,
   );
-  return { issue: "fait", controlees, termine, nouveaux };
+  return {
+    issue: "fait",
+    controlees,
+    termine,
+    nouveaux,
+    ...(!termine && arrete() ? { interrompu: true as const } : {}),
+  };
 }
 
 function shortPath(u: string): string {
