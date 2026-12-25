@@ -60,15 +60,11 @@ describe("stockage Redis des propositions (sans migration)", () => {
     expect(await decider(r, "2026-W49", "x", "validee")).toBe("deja_traitee");
   });
 
-  it("double clic : la même décision dans la minute rend « ok », une autre ou plus tard non", async () => {
+  it("une décision prise ne se rejoue pas, même identique : l'action reconnaît le double clic", async () => {
     const r = faussRedis();
-    const t = new Date("2026-12-03T10:00:00Z");
-    const apres = (ms: number) => new Date(t.getTime() + ms);
     await enregistrer(r, P("x"));
-    expect(await decider(r, "2026-W49", "x", "validee", t)).toBe("ok");
-    expect(await decider(r, "2026-W49", "x", "validee", apres(300))).toBe("ok");
-    expect(await decider(r, "2026-W49", "x", "rejetee", apres(300))).toBe("deja_traitee");
-    expect(await decider(r, "2026-W49", "x", "validee", apres(60_000))).toBe("deja_traitee");
+    expect(await decider(r, "2026-W49", "x", "validee")).toBe("ok");
+    expect(await decider(r, "2026-W49", "x", "validee")).toBe("deja_traitee");
   });
 
   it("tâche non posée : la proposition validée revient à valider, une refusée non", async () => {
