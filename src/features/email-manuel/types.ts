@@ -7,6 +7,7 @@ import type {
 } from "@/lib/email-manuel/composeur";
 import type { VueBrouillon } from "@/server/email-manuel/brouillon";
 import type { ApercuFige } from "@/server/email-manuel/geler";
+import type { RefusEmail } from "@/server/email-manuel/commun";
 import type { PieceMontree } from "@/server/email-manuel/pieces-envoi";
 
 export type {
@@ -21,6 +22,8 @@ export type {
 export interface ErreurAction {
   readonly ok: false;
   readonly message: string;
+  /** Motif du refus du serveur, quand l'écran doit réagir différemment. */
+  readonly refus?: RefusEmail;
 }
 
 export interface OuvertureComposeur {

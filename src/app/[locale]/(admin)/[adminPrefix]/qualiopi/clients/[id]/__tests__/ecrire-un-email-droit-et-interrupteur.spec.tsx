@@ -92,6 +92,9 @@ describe("fiche client : écrire un e-mail", () => {
       expect(personnes).toContain(BOUTON);
       expect(personnes).toContain(CONTACT);
       const emails = await rendreFiche(Page, "emails");
+      // Le bouton de l'EN-TÊTE : sur cet onglet, aucun contact n'en porte un.
+      expect(emails).toContain(BOUTON);
+      expect(emails).not.toContain(CONTACT);
       expect(emails).toContain("HISTORIQUE-DES-EMAILS");
       expect(d.historique).toHaveBeenCalledWith({ clientId: ID_CLIENT, acteurId: "u1" });
     },

@@ -52,6 +52,13 @@ const PANNE_ENVOI =
 type Destinataire = Pick<DestinatairePossible, "adresseId" | "blocage"> &
   Partial<Pick<DestinatairePossible, "nom" | "email" | "salutation" | "avertissement">>;
 
+/** Après un de ces refus, le brouillon n'est plus reprenable : le composeur se fige. */
+const REFUS_SANS_REPRISE: ReadonlySet<string> = new Set([
+  "file",
+  "file_incertaine",
+  "autre_message",
+]);
+
 function libelleDestinataire(d: Destinataire, rang: number): string {
   const connu = [d.nom, d.email].filter(Boolean).join(" — ");
   return connu || `Personne bloquée (${rang})`;
@@ -71,6 +78,12 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
   /** Ce qui avait le focus quand la question « perdre le texte ? » s'est ouverte. */
   const avantQuestion = useRef<HTMLElement | null>(null);
   const fichierRetire = useRef(false);
+  const zoneErreur = useRef<HTMLParagraphElement | null>(null);
+  /** Un aperçu ou un envoi refusé : le bouton actionné disparaît, le focus va sur le message. */
+  const focusErreur = useRef(false);
+  const [envoiEnCours, setEnvoiEnCours] = useState(false);
+  /** « retrouver » : l'e-mail est dans l'historique ; « autre » : ce texte-ci n'est pas parti. */
+  const [fige, setFige] = useState<"retrouver" | "autre" | null>(null);
   const [cle] = useState(cleAleatoire);
   const [enCours, demarrer] = useTransition();
   const [brouillon, setBrouillon] = useState<VueBrouillon | null>(null);
@@ -93,6 +106,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
   // Y a-t-il quelque chose à perdre ? La salutation posée d'office ne compte pas.
   const saisie =
     !parti &&
+    fige !== "retrouver" &&
     brouillon !== null &&
     (objet.trim() !== "" || pieces.length > 0 || (corps.trim() !== "" && !intact));
 
@@ -151,8 +165,15 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
     fichierRetire.current = false;
     champFichiers.current?.focus();
   }, [enCours]);
+  useEffect(() => {
+    if (enCours || !erreur || !focusErreur.current) return;
+    focusErreur.current = false;
+    zoneErreur.current?.focus();
+  }, [enCours, erreur]);
 
   const demanderFermeture = () => {
+    // Fermer ne retient pas un envoi demandé : on ne laisse pas croire le contraire.
+    if (envoiEnCours) return;
     if (!saisie) {
       dialogue.current?.close();
       return;
@@ -176,9 +197,16 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
   const changerDestinataire = (suivant: string) =>
     modifie(() => {
       const nouveau = destinataires.find((d) => d.adresseId === suivant);
-      // Le message n'a encore que la salutation : elle suit la personne choisie.
+      // La salutation suit la personne choisie : tout le message s'il n'a qu'elle, sinon la seule
+      // première ligne, et seulement si elle est encore une salutation posée d'office.
+      const [premiere = "", ...suite] = corps.split("\n");
       if (nouveau?.salutation && intact) {
         setCorps(`${nouveau.salutation}\n\n`);
+      } else if (
+        nouveau?.salutation &&
+        destinataires.some((d) => d.salutation?.trim() === premiere.trim())
+      ) {
+        setCorps([nouveau.salutation, ...suite].join("\n"));
       }
       setAdresseId(suivant);
     });
@@ -196,6 +224,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
     lancer(async () => {
       if (!brouillon) return;
       setErreur(null);
+      focusErreur.current = true;
       const r = await apercuAction({
         emailManuelId: brouillon.id,
         adresseId,
@@ -207,22 +236,41 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
         setErreur(r.message);
         return;
       }
+      focusErreur.current = false;
       setApercu(r);
     });
 
-  const envoyer = () =>
-    lancer(async () => {
-      if (!brouillon || !apercu) return;
-      const r = await envoyerAction({ emailManuelId: brouillon.id, empreinte: apercu.empreinte });
-      // L'historique de la fiche change aussi après un échec (« Réessayer »).
-      routeur.refresh();
-      if (!r.ok) {
+  const envoyer = () => {
+    setConfirmation(false);
+    setEnvoiEnCours(true);
+    focusErreur.current = true;
+    demarrer(async () => {
+      try {
+        if (!brouillon || !apercu) return;
+        const r = await envoyerAction({ emailManuelId: brouillon.id, empreinte: apercu.empreinte });
+        // L'historique de la fiche change aussi après un échec (« Réessayer »).
+        routeur.refresh();
+        if (!r.ok) {
+          setApercu(null);
+          setErreur(r.message);
+          if (r.refus && REFUS_SANS_REPRISE.has(r.refus)) {
+            setFige(r.refus === "autre_message" ? "autre" : "retrouver");
+          }
+          return;
+        }
+        focusErreur.current = false;
+        setParti(true);
+      } catch {
+        // Réponse perdue : l'envoi a pu avoir lieu. Jamais de second essai depuis cette fenêtre.
         setApercu(null);
-        setErreur(r.message);
-        return;
+        setErreur(PANNE_ENVOI);
+        setFige("retrouver");
+        routeur.refresh();
+      } finally {
+        setEnvoiEnCours(false);
       }
-      setParti(true);
-    }, PANNE_ENVOI);
+    });
+  };
 
   const ajouterFichiers = (fichiers: ReadonlyArray<File>) =>
     lancer(async () => {
@@ -237,6 +285,16 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
         setErreur(annonce.message);
         return;
       }
+      // Affichées dès l'annonce : si la suite échoue, on peut encore les retirer.
+      setPieces((avant) => [
+        ...avant,
+        ...annonce.envois.map((e) => ({
+          id: e.id,
+          nomFichier: e.nomFichier,
+          tailleOctets: e.taille,
+          prete: false,
+        })),
+      ]);
       let rate = false;
       for (const [i, envoi] of annonce.envois.entries()) {
         const f = fichiers[i];
@@ -276,6 +334,10 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
       const r = await retirerPieceAction({ emailManuelId: brouillon.id, pieceId });
       if (!r.ok) {
         setErreur(r.message);
+        // Pièce jamais prête et introuvable au serveur : elle ne compte plus, on l'enlève.
+        if (r.refus === "inconnu") {
+          setPieces((avant) => avant.filter((p) => p.id !== pieceId || p.prete !== false));
+        }
         return;
       }
       setPieces(r.joignables);
@@ -288,6 +350,8 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
       aria-labelledby="em-titre"
       onClose={onFermer}
       onCancel={(e) => {
+        // « cancel » remonte : fermer le choix de fichiers ne doit pas fermer la fenêtre.
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         echapper();
       }}
@@ -304,7 +368,12 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
           <h2 id="em-titre" className="text-[length:var(--text-admin-lg)] font-semibold">
             Écrire un e-mail
           </h2>
-          <button type="button" className="admin-button-ghost" onClick={demanderFermeture}>
+          <button
+            type="button"
+            className="admin-button-ghost"
+            disabled={envoiEnCours}
+            onClick={demanderFermeture}
+          >
             Fermer
           </button>
         </div>
@@ -373,6 +442,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
                   id="em-destinataire"
                   className={champ}
                   value={adresseId}
+                  disabled={fige !== null}
                   aria-describedby={blocage !== null ? "em-blocage" : undefined}
                   onChange={(e) => changerDestinataire(e.target.value)}
                 >
@@ -402,6 +472,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
                   id="em-objet"
                   className={champ}
                   value={objet}
+                  readOnly={fige !== null}
                   maxLength={OBJET_MAX}
                   onChange={(e) => modifie(() => setObjet(e.target.value))}
                 />
@@ -416,6 +487,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
                   className={champ}
                   rows={10}
                   value={corps}
+                  readOnly={fige !== null}
                   onChange={(e) => modifie(() => setCorps(e.target.value))}
                 />
               </div>
@@ -431,12 +503,20 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
                         key={p.id}
                         className="flex items-center justify-between gap-2 text-[length:var(--text-admin-sm)]"
                       >
-                        <span>
+                        <span className="min-w-0 break-all">
                           {p.nomFichier} · {Math.max(1, Math.round(p.tailleOctets / 1024))} Ko
+                          {p.prete === false ? (
+                            <span className="block text-[color:var(--color-admin-warning)]">
+                              {enCours
+                                ? "Vérification en cours…"
+                                : "Pas vérifié : retirez-le, puis ajoutez-le à nouveau."}
+                            </span>
+                          ) : null}
                         </span>
                         <button
                           type="button"
-                          className="admin-button-ghost"
+                          className="admin-button-ghost shrink-0"
+                          disabled={fige !== null}
                           aria-label={`Retirer ${p.nomFichier}`}
                           onClick={() => retirer(p.id)}
                         >
@@ -451,6 +531,8 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
                   id="em-fichiers"
                   type="file"
                   multiple
+                  className="max-w-full"
+                  disabled={fige !== null}
                   accept=".pdf,.docx,.xlsx,.pptx,.odt,.txt,.csv,.png,.jpg,.jpeg"
                   onChange={(e) => {
                     ajouterFichiers(Array.from(e.target.files ?? []));
@@ -461,7 +543,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
             </fieldset>
 
             {erreur ? (
-              <p role="alert" className={rouge}>
+              <p ref={zoneErreur} tabIndex={-1} role="alert" className={rouge}>
                 {erreur}
               </p>
             ) : null}
@@ -474,7 +556,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
                 className="flex flex-col gap-3"
               >
                 <p className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
-                  Voici l&apos;e-mail exact qui partira.
+                  Voici l&apos;e-mail qui partira. Les liens personnels sont masqués ici.
                 </p>
                 <LecteurEmail
                   // Liens retirés du document, pas seulement insensibles à la souris : au clavier,
@@ -489,7 +571,18 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
               </section>
             ) : null}
 
-            {blocage === null ? (
+            {fige !== null ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p>
+                  {fige === "autre"
+                    ? "Retrouvez le message parti dans l'onglet E-mails de la fiche."
+                    : "Retrouvez-le dans l'onglet E-mails de la fiche."}
+                </p>
+                <button type="button" className="admin-button" onClick={demanderFermeture}>
+                  Terminer
+                </button>
+              </div>
+            ) : blocage === null ? (
               <div className="flex justify-end gap-3">
                 {apercu ? (
                   <button

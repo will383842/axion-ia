@@ -17,12 +17,14 @@ import { z } from "zod";
 
 import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
+import { rendreLiensInertes } from "@/lib/email/apercu-lecteur";
+import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
 import { prisma } from "@/lib/prisma";
 import { ouvrirBrouillon, modifierBrouillon } from "@/server/email-manuel/brouillon";
 import { journaliserGeste, type ActeurBrouillon } from "@/server/email-manuel/commun";
 import { envoyerEmailManuel, rejouerEmailManuel } from "@/server/email-manuel/envoyer";
 import { gelerBrouillon } from "@/server/email-manuel/geler";
-import { piecesJoignables } from "@/server/email-manuel/pieces-envoi";
+import { piecesDuBrouillon } from "@/server/email-manuel/pieces-envoi";
 import {
   finaliserPiecesJointesEmail,
   ouvrirEnvoisPiecesJointesEmail,
@@ -94,9 +96,10 @@ export async function ouvrirComposeurAction(
   if (!r.ok) return { ok: false, message: r.message };
   return {
     ok: true,
-    brouillon: r.brouillon,
+    // Le rendu figé porte le lien d'opposition du destinataire : il ne part pas au navigateur.
+    brouillon: { ...r.brouillon, apercuHtml: null },
     destinataires: r.destinataires,
-    pieces: await piecesJoignables(r.brouillon.id),
+    pieces: await piecesDuBrouillon(r.brouillon.id),
   };
 }
 
@@ -113,7 +116,10 @@ export async function apercuAction(entree: unknown): Promise<ApercuFige | Erreur
   });
   if (!m.ok) return { ok: false, message: m.message };
   const g = await gelerBrouillon({ emailManuelId: p.donnees.emailManuelId, acteur: p.acteur });
-  return g.ok ? g : { ok: false, message: g.message };
+  if (!g.ok) return { ok: false, message: g.message };
+  // Liens personnels masqués AVANT de quitter le serveur ; l'empreinte reste celle du rendu exact.
+  const masque = masquerSecretsEmail({ subject: g.objet, html: g.html, text: "" });
+  return { ...g, objet: masque.subject, html: rendreLiensInertes(masque.html) };
 }
 
 async function rafraichirFiche(emailManuelId: string): Promise<void> {
@@ -142,7 +148,7 @@ export async function envoyerAction(
     empreinte: p.donnees.empreinte,
     acteur: p.acteur,
   });
-  if (!r.ok) return { ok: false, message: r.message };
+  if (!r.ok) return { ok: false, refus: r.refus, message: r.message };
   await rafraichirFiche(p.donnees.emailManuelId);
   return { ok: true, dejaParti: r.dejaParti };
 }
@@ -187,7 +193,7 @@ export async function finaliserPiecesAction(entree: unknown) {
   return {
     ok: true as const,
     pieces: r.pieces,
-    joignables: await piecesJoignables(p.donnees.emailManuelId),
+    joignables: await piecesDuBrouillon(p.donnees.emailManuelId),
   };
 }
 
@@ -199,6 +205,6 @@ export async function retirerPieceAction(entree: unknown) {
     pieceId: p.donnees.pieceId,
     acteur: p.acteur,
   });
-  if (!r.ok) return { ok: false as const, message: r.message };
-  return { ok: true as const, joignables: await piecesJoignables(p.donnees.emailManuelId) };
+  if (!r.ok) return { ok: false as const, refus: r.refus, message: r.message };
+  return { ok: true as const, joignables: await piecesDuBrouillon(p.donnees.emailManuelId) };
 }

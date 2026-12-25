@@ -8,6 +8,7 @@ const d = vi.hoisted(() => ({
   appels: [] as Record<string, unknown>[],
   session: null as null | { user: Record<string, unknown> },
   reussite: false,
+  apercu: null as null | Record<string, unknown>,
 }));
 const noter = vi.hoisted(() => async (e: Record<string, unknown>) => {
   d.appels.push(e);
@@ -35,8 +36,10 @@ vi.mock("@/server/email-manuel/envoyer", () => ({
   envoyerEmailManuel: noter,
   rejouerEmailManuel: noter,
 }));
-vi.mock("@/server/email-manuel/geler", () => ({ gelerBrouillon: noter }));
-vi.mock("@/server/email-manuel/pieces-envoi", () => ({ piecesJoignables: async () => [] }));
+vi.mock("@/server/email-manuel/geler", () => ({
+  gelerBrouillon: async (e: Record<string, unknown>) => d.apercu ?? (await noter(e)),
+}));
+vi.mock("@/server/email-manuel/pieces-envoi", () => ({ piecesDuBrouillon: async () => [] }));
 vi.mock("@/server/email-manuel/pieces-jointes", () => ({
   ouvrirEnvoisPiecesJointesEmail: noter,
   finaliserPiecesJointesEmail: noter,
@@ -65,6 +68,7 @@ const jouer = (nom: keyof typeof actions, entree: unknown) =>
 beforeEach(() => {
   d.appels.length = 0;
   d.reussite = false;
+  d.apercu = null;
   d.session = { user: { id: MOI, role: "lecture", name: null, email: "moi@example.invalid" } };
 });
 
@@ -110,5 +114,33 @@ describe("actions des e-mails écrits à la main", () => {
     d.reussite = true;
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await jouer(nom, e)).toEqual({ ok: true, dejaParti: false });
+  });
+
+  it("aperçu : le lien d'opposition ne part pas au navigateur, l'empreinte est inchangée", async () => {
+    d.reussite = true;
+    d.apercu = {
+      ok: true,
+      objet: "o",
+      html: '<a href="https://axion-ia.com/fr/opposition?t=secret-jeton-0123456789">Non</a>',
+      empreinte: "h-du-rendu-exact",
+      pieces: [],
+    };
+    const r = await actions.apercuAction({
+      emailManuelId: ID,
+      adresseId: ID,
+      objet: "o",
+      corpsSource: "c",
+    });
+    expect(JSON.stringify(r)).not.toContain("secret-jeton");
+    expect(JSON.stringify(r)).not.toContain("href");
+    expect(r).toMatchObject({ ok: true, empreinte: "h-du-rendu-exact" });
+  });
+
+  it("envoi refusé : le motif du refus arrive à l'écran", async () => {
+    expect(await actions.envoyerAction({ emailManuelId: ID, empreinte: "e" })).toEqual({
+      ok: false,
+      refus: "inconnu",
+      message: "refus du service",
+    });
   });
 });

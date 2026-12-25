@@ -14,6 +14,8 @@ export interface PieceMontree {
   readonly id: string;
   readonly nomFichier: string;
   readonly tailleOctets: number;
+  /** `false` : reçue ou annoncée mais pas vérifiée ; elle bloque l'envoi tant qu'elle reste. */
+  readonly prete?: boolean;
 }
 
 type Client = Pick<typeof prisma, "emailManuelPieceJointe">;
@@ -28,6 +30,24 @@ export async function piecesJoignables(
     orderBy: { creeLe: "asc" },
     select: { id: true, nomFichier: true, tailleOctets: true },
   });
+}
+
+/**
+ * Ce que le composeur liste : TOUT ce qui compte à l'envoi, prêt ou non, pour que chaque pièce qui
+ * bloque puisse être retirée.
+ */
+export async function piecesDuBrouillon(emailManuelId: string): Promise<PieceMontree[]> {
+  const lignes = await prisma.emailManuelPieceJointe.findMany({
+    where: { emailManuelId, statut: { in: ["attendue", "controle", "acceptee"] } },
+    orderBy: { creeLe: "asc" },
+    select: { id: true, nomFichier: true, tailleOctets: true, statut: true, antivirus: true },
+  });
+  return lignes.map(({ id, nomFichier, tailleOctets, statut, antivirus }) => ({
+    id,
+    nomFichier,
+    tailleOctets,
+    prete: statut === "acceptee" && antivirus === "sain",
+  }));
 }
 
 /** Les pièces à envoyer, ou `null` si l'une n'est pas prête ou si les limites sont dépassées. */
