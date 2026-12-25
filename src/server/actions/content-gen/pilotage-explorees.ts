@@ -10,6 +10,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { redis } from "@/lib/redis";
 import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 import { majArticlesActive } from "@/server/content-gen/quality/file-maj-articles";
 import { jobDeValidation } from "@/server/content-gen/quality/source-opportunites";
@@ -66,7 +67,7 @@ export async function ecarterExploree(formData: FormData): Promise<void> {
 }
 
 export async function arreterEssaiExplorees(formData: FormData): Promise<void> {
-  await agir(formData, null, (_id, auteur) => arreterEssai({ prisma }, auteur));
+  await agir(formData, null, (_id, auteur) => arreterEssai({ prisma, redis }, auteur));
 }
 
 /** PAYANT. Ne vaut pas « enrichi » : la file peut ne rien publier. */
