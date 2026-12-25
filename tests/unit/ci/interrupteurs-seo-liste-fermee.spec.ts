@@ -9,7 +9,6 @@ import {
   interrupteurAllume,
   INTERRUPTEURS_SEO,
 } from "../../../src/server/seo-pilotage/interrupteurs/registre";
-import { INTRODUCTIONS, themeAFusionner } from "../../../prisma/seeds/content-gen/fusion-kb-theme";
 
 const drapeau = readFileSync(".github/workflows/coolify-drapeau.yml", "utf8");
 const lecteur = readFileSync(".github/workflows/coolify-lire-drapeaux.yml", "utf8");
@@ -72,7 +71,7 @@ describe("liste fermée des interrupteurs SEO", () => {
 describe("« allumé » suit la règle de lecture du code", () => {
   it("seul « true » exact allume", () => {
     for (const { nom } of INTERRUPTEURS_SEO) {
-      if (nom === "KB_FACT_FUSION_THEMES") continue;
+      if (nom === "KB_FACT_FUSION_THEMES") continue; // un thème, pas « true » : fusion-kb-theme.spec.ts
       expect(interrupteurAllume(nom, { [nom]: "true" }), nom).toBe(true);
       for (const v of ["TRUE", " true", "true ", "1", "false", "", undefined]) {
         expect(interrupteurAllume(nom, { [nom]: v }), `${nom}=${String(v)}`).toBe(false);
@@ -100,24 +99,6 @@ describe("« allumé » suit la règle de lecture du code", () => {
         ).test(l),
       );
       expect(autres, nom).toEqual([]);
-    }
-  });
-
-  it("regroupement d'un thème : même verdict que le code qui le lit", () => {
-    const cas = [
-      ...Object.keys(INTRODUCTIONS),
-      " ai-act ",
-      "ai-act,",
-      "ai-act,web",
-      "true",
-      "",
-      "x",
-    ];
-    for (const v of [...cas, undefined]) {
-      const env = { KB_FACT_FUSION_THEMES: v };
-      expect(interrupteurAllume("KB_FACT_FUSION_THEMES", env), String(v)).toBe(
-        themeAFusionner(env) !== null,
-      );
     }
   });
 });
