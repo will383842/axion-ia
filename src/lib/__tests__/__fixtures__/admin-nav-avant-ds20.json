@@ -10,7 +10,8 @@
       "href": "/fr/p/backlinks",
       "label": "Backlinks",
       "icon": "Link2",
-      "group": "visibilite"
+      "group": "visibilite",
+      "epingle": true
     },
     {
       "href": "/fr/p/presence",
@@ -1160,7 +1161,8 @@
       "href": "/fr/p/backlinks",
       "label": "Backlinks",
       "icon": "Link2",
-      "group": "visibilite"
+      "group": "visibilite",
+      "epingle": true
     },
     {
       "href": "/fr/p/presence",
