@@ -151,4 +151,10 @@ describe("V1-C-11 — la ligne « en attente » est écrite AVANT la mise en fil
     expect(d.journaliser).not.toHaveBeenCalled();
     expect(d.add).toHaveBeenCalledWith("candidature-reponse", expect.anything(), undefined);
   });
+
+  it("email-manuel est suivi sur sa propre table : ni journal, ni identifiant fabriqué", async () => {
+    await enqueueEmail("email-manuel" as never, "", "fr", {});
+    expect(d.journaliser).not.toHaveBeenCalled();
+    expect(d.add).toHaveBeenCalledWith("email-manuel", expect.anything(), undefined);
+  });
 });

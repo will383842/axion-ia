@@ -1102,6 +1102,15 @@ interface AdaptateurReponse<L extends LigneReponse> {
    * Lève si une lecture est impossible. Absent : envoi inchangé.
    */
   avantEnvoi?(ligne: L, adresse: string): Promise<ControleDepart>;
+  /** Facultatif : dernière relecture juste avant l'envoi ; `false` = rien ne part. */
+  encoreAEnvoyer?(ligne: L): Promise<boolean>;
+  /**
+   * Facultatif : trace une issue inconnue quel que soit l'état lu (ligne close ou remise en file
+   * entre-temps). Absent : seule une ligne `pending`/`failed` est écrite.
+   */
+  noterIssueInconnue?(id: string): Promise<void>;
+  /** Facultatif : états, hors `pending`/`failed`, où le marqueur « parti » est quand même lu. */
+  marqueurAussiSur?: readonly string[];
 }
 
 const attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -1240,7 +1249,8 @@ async function dejaParti<L extends LigneReponse>(
     if (l.sentAt !== null && l.deliveryStatus !== "sent") await a.reparerEnvoye(l.id);
     return true;
   }
-  if (l.deliveryStatus !== "pending" && l.deliveryStatus !== "failed") return true;
+  const horsCircuit = l.deliveryStatus !== "pending" && l.deliveryStatus !== "failed";
+  if (horsCircuit && !a.marqueurAussiSur?.includes(l.deliveryStatus)) return true;
   const issueInconnue =
     l.deliveryStatus === "failed" && (l.errorMsg ?? "").startsWith(PREFIXE_ISSUE_INCONNUE);
   let marqueur: string | null;
@@ -1269,7 +1279,7 @@ async function dejaParti<L extends LigneReponse>(
   }
   // Issue inconnue : seul un humain la débloque (« Réessayer » remet `errorMsg: null`).
   if (issueInconnue) jobsIssueInconnue.add(ctx.job as object);
-  return issueInconnue;
+  return horsCircuit || issueInconnue;
 }
 
 async function libererVerrou(cle: string, valeur: string): Promise<boolean> {
@@ -1311,13 +1321,21 @@ async function cloreIssueInconnue<L extends LigneReponse>(
       if (echec !== null) return echecEcriture(echec);
     } else if (dejaClos) {
       if (ligne.deliveryStatus !== "sent") await a.reparerEnvoye(ligne.id);
-    } else if (ligne.deliveryStatus === "pending" || ligne.deliveryStatus === "failed") {
+    } else if (
+      a.noterIssueInconnue ||
+      ligne.deliveryStatus === "pending" ||
+      ligne.deliveryStatus === "failed"
+    ) {
       try {
-        await a.ecrireSiNonEnvoye(ligne.id, {
-          deliveryStatus: "failed",
-          failedAt: maintenant,
-          errorMsg: MOTIF_ISSUE_INCONNUE,
-        });
+        if (a.noterIssueInconnue) {
+          await a.noterIssueInconnue(ligne.id);
+        } else {
+          await a.ecrireSiNonEnvoye(ligne.id, {
+            deliveryStatus: "failed",
+            failedAt: maintenant,
+            errorMsg: MOTIF_ISSUE_INCONNUE,
+          });
+        }
       } catch (err) {
         return echecEcriture(err);
       }
@@ -1512,6 +1530,9 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
         fil = null;
       }
     }
+
+    // Dernière relecture : la ligne a pu être retenue ou remise en file depuis les contrôles.
+    if (a.encoreAEnvoyer && !(await a.encoreAEnvoyer(ligne))) return;
 
     let messageId: string;
     envoiTente = true;

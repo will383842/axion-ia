@@ -25,7 +25,7 @@ import {
   estFormatSortant,
   prefixesStockageEmail,
 } from "@/lib/email-manuel/pieces-jointes";
-import { PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
+import { MOTIF_ISSUE_INCONNUE, PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import {
@@ -131,6 +131,8 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
 
   return {
     gabarit: "email-manuel" as const,
+    // Le marqueur « parti » se lit aussi sur une ligne que le site a close entre-temps.
+    marqueurAussiSur: ["echec", "retenu"] as readonly string[],
 
     async lire(id: string): Promise<LigneEmailManuel | null> {
       const l = await lireLigne(id);
@@ -168,10 +170,11 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
         where: { id, statut: { in: ["en_file", "echec"] }, envoyeLe: { not: null } },
         data: { statut: "envoye", modifieLe: new Date() },
       }),
-    // L'e-mail EST parti : on l'écrit quel que soit le numéro de mise en file.
+    // L'e-mail EST parti : on l'écrit quel que soit le numéro de mise en file, même sur une ligne
+    // retenue entre-temps (le contenu vidé par une neutralisation n'est pas remis).
     marquerEnvoye: (ligne: { id: string }, messageId: string, maintenant: Date) =>
       prisma.emailManuel.updateMany({
-        where: { id: ligne.id, statut: { in: ["en_file", "echec"] } },
+        where: { id: ligne.id, envoyeLe: null, statut: { in: ["en_file", "echec", "retenu"] } },
         data: {
           statut: "envoye",
           envoyeLe: maintenant,
@@ -181,6 +184,31 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
           modifieLe: maintenant,
         },
       }),
+
+    // Issue inconnue : SANS condition sur `tentatives` (un rejeu déjà posé ne doit pas partir).
+    // Une ligne retenue le reste, mais sa trace ne doit pas laisser croire que rien n'est parti.
+    async noterIssueInconnue(id: string): Promise<void> {
+      const maintenant = new Date();
+      await prisma.emailManuel.updateMany({
+        where: { id, envoyeLe: null, statut: { in: ["en_file", "echec"] } },
+        data: {
+          statut: "echec",
+          echecLe: maintenant,
+          motif: MOTIF_ISSUE_INCONNUE,
+          modifieLe: maintenant,
+        },
+      });
+      await prisma.emailManuel.updateMany({
+        where: { id, envoyeLe: null, statut: "retenu" },
+        data: { motif: MOTIF_ISSUE_INCONNUE, modifieLe: maintenant },
+      });
+    },
+
+    /** Dernière relecture, juste avant l'envoi : la ligne est-elle toujours à ce job ? */
+    async encoreAEnvoyer(ligne: { id: string }): Promise<boolean> {
+      const l = await lireLigne(ligne.id);
+      return l !== null && l.statut === "en_file" && l.tentatives === numero;
+    },
 
     /**
      * Contrôles au DÉPART, appelés SOUS LE VERROU avant l'envoi. Une lecture impossible LÈVE :
@@ -203,52 +231,8 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
         return echec(ligne.id, "rendu figé absent : rien n'est parti");
       }
 
-      // Rebond dur : lu ICI sans repli (le verdict, lui, laisse passer si la lecture échoue).
-      if ((await lireRebondDur(adresse)) !== null) {
-        return retenir(ligne.id, "retenu au départ : adresse en rebond définitif");
-      }
-      // Opposition et mise à l'écart, échange en cours ou non (règle QD2).
-      const verdict = await verdictAvantEnvoi(adresse, {
-        template: "email-manuel",
-        marketing: false,
-        sollicitation: true,
-        auDepart: true,
-      });
-      if (verdict.retenu) return retenir(ligne.id, `retenu au départ : ${verdict.motif}`);
-      // … sur TOUTES les adresses connues de la personne.
-      // Même règle que le choix du destinataire : la fiche est relue. Refus (fiche effacée,
-      // adresse liée illisible, adresse retirée de la fiche) = rien ne part.
-      const fiche = await resoudreDestinataires({
-        entiteType: ligne.entiteType as EntiteDestinataire,
-        entiteId: ligne.entiteId,
-      });
-      if (!fiche.ok) return echec(ligne.id, `${fiche.message} Rien n'est parti.`);
-      const choix = fiche.choix.filter((c) => c.empreinte === ligne.destinataireHash);
-      if (choix.length === 0) {
-        return echec(ligne.id, "cette adresse n'est plus sur la fiche : rien n'est parti");
-      }
-      const empreintes = [...new Set(choix.flatMap((c) => c.empreintesDeLaPersonne))];
-      const opposee = await prisma.emailOpposition.findFirst({
-        where: { emailHash: { in: empreintes } },
-        select: { id: true },
-      });
-      if (opposee !== null) {
-        return retenir(ligne.id, "retenu au départ : opposition sur une adresse de la personne");
-      }
-      // Apporteur opposé à l'animation du réseau : lecture stricte, on ne lui écrit pas.
-      const apporteurs = await prisma.apporteurReseau.findMany({
-        where: { emailHash: { in: empreintes } },
-        select: { id: true },
-      });
-      if (apporteurs.length > 0) {
-        const reseau = await prisma.apporteurReseauOpposition.findFirst({
-          where: { apporteurId: { in: apporteurs.map((a) => a.id) } },
-          select: { opposeeLe: true },
-        });
-        if (reseau !== null) return retenir(ligne.id, "retenu au départ : oppose (réseau)");
-      }
-
-      // Pièces : TOUTES celles du job, ou rien.
+      // Pièces : TOUTES celles du job, ou rien. Lues D'ABORD : le téléchargement est long, et
+      // rebond, opposition et réseau doivent être jugés APRÈS lui.
       const demandees = payload["piecesIds"];
       if (
         !Array.isArray(demandees) ||
@@ -299,6 +283,57 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       }
       // Mode STRICT : aucune pièce `facultative` ; introuvable = le job réessaie.
       const resolues = await resoudrePiecesJointes(jointes, { silencieux: true });
+
+      // Rebond dur : lu ICI sans repli (le verdict, lui, laisse passer si la lecture échoue).
+      if ((await lireRebondDur(adresse)) !== null) {
+        return retenir(ligne.id, "retenu au départ : adresse en rebond définitif");
+      }
+      // Opposition et mise à l'écart, échange en cours ou non (règle QD2).
+      const verdict = await verdictAvantEnvoi(adresse, {
+        template: "email-manuel",
+        marketing: false,
+        sollicitation: true,
+        auDepart: true,
+      });
+      if (verdict.retenu) return retenir(ligne.id, `retenu au départ : ${verdict.motif}`);
+      // … sur TOUTES les adresses connues de la personne.
+      // Même règle que le choix du destinataire : la fiche est relue. Refus (fiche effacée,
+      // adresse liée illisible, adresse retirée de la fiche) = rien ne part.
+      const fiche = await resoudreDestinataires({
+        entiteType: ligne.entiteType as EntiteDestinataire,
+        entiteId: ligne.entiteId,
+      });
+      if (!fiche.ok) return echec(ligne.id, `${fiche.message} Rien n'est parti.`);
+      const choix = fiche.choix.filter((c) => c.empreinte === ligne.destinataireHash);
+      if (choix.length === 0) {
+        return echec(ligne.id, "cette adresse n'est plus sur la fiche : rien n'est parti");
+      }
+      const empreintes = [...new Set(choix.flatMap((c) => c.empreintesDeLaPersonne))];
+      const opposee = await prisma.emailOpposition.findFirst({
+        where: { emailHash: { in: empreintes } },
+        select: { id: true },
+      });
+      if (opposee !== null) {
+        return retenir(ligne.id, "retenu au départ : opposition sur une adresse de la personne");
+      }
+      // Apporteur opposé à l'animation du réseau : lecture stricte, on ne lui écrit pas.
+      const apporteurs = await prisma.apporteurReseau.findMany({
+        where: { emailHash: { in: empreintes } },
+        select: { id: true },
+      });
+      // … et par une adresse qu'il a QUITTÉE (changement confirmé).
+      const quittees = await prisma.apporteurChangementEmail.findMany({
+        where: { ancienEmailHash: { in: empreintes }, statut: "confirmee" },
+        select: { apporteurId: true },
+      });
+      const ids = [...apporteurs.map((a) => a.id), ...quittees.map((q) => q.apporteurId)];
+      if (ids.length > 0) {
+        const reseau = await prisma.apporteurReseauOpposition.findFirst({
+          where: { apporteurId: { in: ids } },
+          select: { opposeeLe: true },
+        });
+        if (reseau !== null) return retenir(ligne.id, "retenu au départ : oppose (réseau)");
+      }
 
       return {
         arret: false,

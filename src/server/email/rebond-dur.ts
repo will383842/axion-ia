@@ -48,10 +48,15 @@ export async function consignerRebondDur(input: {
   readonly destinataire: string;
   readonly motif: string | null;
   readonly survenuLe: Date;
+  /**
+   * L'adresse est DÉJÀ bloquée par ailleurs (e-mail écrit à la main) : la ligne est posée quel que
+   * soit le motif, pour que le blocage se voie et se lève depuis « E-mails envoyés ».
+   */
+  readonly dejaBloquee?: boolean;
 }): Promise<boolean> {
   // Jamais pour le domaine d'envoi (alerte seule), ni sans motif « adresse ou domaine inexistant ».
   if (estAdresseDuDomaineDEnvoi(input.destinataire)) return false;
-  if (!motifDitAdresseInexistante(input.motif)) return false;
+  if (input.dejaBloquee !== true && !motifDitAdresseInexistante(input.motif)) return false;
   const deja = await prisma.emailLog.findFirst({
     where: { recipient: input.destinataire, status: "bounced", bounceType: "hard" },
     select: { id: true },

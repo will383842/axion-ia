@@ -394,15 +394,18 @@ describe("opposition relue au départ", () => {
     await processeur()(job());
     rienParti("echec");
   });
-  it.each(["emailOpposition", "emailLog", "clientContact", "apporteurReseau"])(
-    "lecture impossible (%s) : erreur relevée, rien ne part",
-    async (table) => {
-      d.pannes.add(table);
-      await expect(processeur()(job())).rejects.toThrow("lecture impossible");
-      rienParti("en_file");
-      expect([...d.redis.keys()]).toEqual([]);
-    },
-  );
+  it.each([
+    "emailOpposition",
+    "emailLog",
+    "clientContact",
+    "apporteurReseau",
+    "apporteurChangementEmail",
+  ])("lecture impossible (%s) : erreur relevée, rien ne part", async (table) => {
+    d.pannes.add(table);
+    await expect(processeur()(job())).rejects.toThrow("lecture impossible");
+    rienParti("en_file");
+    expect([...d.redis.keys()]).toEqual([]);
+  });
 });
 
 describe("un seul envoi", () => {
@@ -497,6 +500,172 @@ describe("pièces jointes", () => {
     d.getObjet.mockRejectedValue(new Error("absent"));
     await expect(processeur()(job({ piecesIds: [P1] }))).rejects.toThrow("introuvable");
     rienParti("en_file");
+  });
+});
+
+const neutraliser = () =>
+  Object.assign(ligne(), {
+    statut: "retenu",
+    motif: "envoi arrêté : effacement demandé",
+    objet: "[contenu effacé]",
+    corpsHtml: "",
+    corpsTexte: null,
+  });
+const pendantLEnvoi = (fn: () => void, resultat: () => Promise<unknown>) =>
+  d.sendEmail.mockImplementationOnce(() => {
+    fn();
+    return resultat();
+  });
+const accepte = () => Promise.resolve({ messageId: "<relais-1@x>" });
+const ambigu = () => Promise.reject(new Error("Unexpected socket close"));
+
+describe("issue ambiguë sur une ligne qui a changé pendant l'envoi (A1)", () => {
+  it.each([
+    ["passée « echec » (rejouable)", { statut: "echec", motif: "ajout sans réponse" }],
+    ["déjà remise en file, n = 2", { statut: "en_file", tentatives: 2 }],
+  ])("ligne %s : préfixe, et le rejeu n = 2 n'envoie pas", async (_nom, changement) => {
+    const run = processeur();
+    pendantLEnvoi(() => Object.assign(ligne(), changement), ambigu);
+    await run(job(), "t1");
+    expect(ligne()["statut"]).toBe("echec");
+    expect(String(ligne()["motif"]).startsWith(PREFIXE_ISSUE_INCONNUE)).toBe(true);
+    await run(job({ n: 2 }, { id: "email-manuel-2" }), "t2");
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+  });
+  it("ligne neutralisée pendant l'envoi : reste « retenu », et la trace dit qu'on ne sait pas", async () => {
+    pendantLEnvoi(neutraliser, ambigu);
+    await processeur()(job());
+    expect(ligne()["statut"]).toBe("retenu");
+    expect(String(ligne()["motif"]).startsWith(PREFIXE_ISSUE_INCONNUE)).toBe(true);
+    expect(ligne()["corpsHtml"]).toBe("");
+  });
+});
+
+describe("changement pendant la lecture des pièces (A2, B1)", () => {
+  const pendantLeTelechargement = (fn: () => void) => {
+    d.tables["emailManuelPieceJointe"] = [piece()];
+    d.getObjet.mockImplementation(async () => {
+      fn();
+      return Buffer.from("contenu");
+    });
+  };
+  it("opposition posée : retenu, rien ne part", async () => {
+    pendantLeTelechargement(() => {
+      d.tables["emailOpposition"] = [{ id: "o-1", emailHash: h(MAIL) }];
+    });
+    await processeur()(job({ piecesIds: [P1] }));
+    rienParti("retenu");
+  });
+  it("ligne neutralisée : rien ne part, la neutralisation reste intacte", async () => {
+    pendantLeTelechargement(neutraliser);
+    await processeur()(job({ piecesIds: [P1] }));
+    rienParti("retenu");
+    expect(ligne()["motif"]).toBe("envoi arrêté : effacement demandé");
+  });
+  it("ligne remise en file (n = 2) : le job n = 1 n'envoie pas", async () => {
+    pendantLeTelechargement(() => Object.assign(ligne(), { tentatives: 2 }));
+    await processeur()(job({ piecesIds: [P1] }));
+    rienParti("en_file");
+  });
+});
+
+describe("l'e-mail est parti, la ligne a changé (B2, A4)", () => {
+  it("neutralisée pendant l'envoi : « envoye » avec date et identifiant, contenu toujours vidé", async () => {
+    pendantLEnvoi(neutraliser, accepte);
+    await processeur()(job());
+    expect(ligne()).toMatchObject({
+      statut: "envoye",
+      idRelais: "<relais-1@x>",
+      corpsHtml: "",
+      corpsTexte: null,
+      objet: "[contenu effacé]",
+      motif: null,
+    });
+    expect(ligne()["envoyeLe"]).toBeInstanceOf(Date);
+  });
+  it.each(["echec", "retenu"])(
+    "écritures en échec, puis ligne « %s » avant la reprise : réparée, un seul envoi",
+    async (statut) => {
+      d.echecsEcritureEnvoye.n = 3;
+      const run = processeur();
+      await expect(run(job(), "t1")).rejects.toThrow("DelayedError");
+      ligne()["statut"] = statut;
+      await run(job({}, { attemptsStarted: 2 }), "t2");
+      expect(d.sendEmail).toHaveBeenCalledTimes(1);
+      expect(ligne()).toMatchObject({ statut: "envoye", idRelais: "<relais-1@x>" });
+    },
+  );
+});
+
+describe("opposition « réseau » et ancienne adresse d'un apporteur (B3)", () => {
+  it("fiche contact qui porte l'ancienne adresse confirmée : retenu", async () => {
+    d.tables["apporteurReseau"] = [{ id: APPORTEUR, emailHash: h("nouvelle@exemple-fictif.fr") }];
+    d.tables["apporteurChangementEmail"] = [
+      { apporteurId: APPORTEUR, statut: "confirmee", ancienEmailHash: h(MAIL) },
+    ];
+    d.tables["apporteurReseauOpposition"] = [{ apporteurId: APPORTEUR, opposeeLe: new Date() }];
+    await processeur()(job());
+    rienParti("retenu");
+    expect(ligne()["motif"]).toContain("réseau");
+  });
+  it("lecture de l'opposition « réseau » impossible : rien ne part", async () => {
+    apporteur();
+    d.pannes.add("apporteurReseauOpposition");
+    await expect(processeur()(job())).rejects.toThrow("lecture impossible");
+    rienParti("en_file");
+  });
+});
+
+describe("protections des écritures (angle C, point 1)", () => {
+  const refus = () => Promise.reject(Object.assign(new Error("550 refusé"), { responseCode: 550 }));
+  const dernierEssai = () => processeur()(job({}, { attemptsMade: 4 }));
+  it.each([
+    ["remise en file (n = 2)", { statut: "en_file", tentatives: 2 }],
+    ["retenue", { statut: "retenu", motif: "envoi arrêté : effacement demandé" }],
+  ])("un refus n'écrit rien sur une ligne %s", async (_nom, changement) => {
+    pendantLEnvoi(() => Object.assign(ligne(), changement), refus);
+    await expect(dernierEssai()).rejects.toThrow();
+    expect(ligne()["statut"]).toBe(changement.statut);
+    expect(ligne()["motif"]).toBe("motif" in changement ? changement.motif : null);
+  });
+  it("un refus n'efface jamais un préfixe « issue inconnue »", async () => {
+    const motif = `${PREFIXE_ISSUE_INCONNUE}à vérifier`;
+    pendantLEnvoi(() => Object.assign(ligne(), { motif }), refus);
+    await expect(dernierEssai()).rejects.toThrow();
+    expect(ligne()).toMatchObject({ statut: "en_file", motif });
+  });
+  it.each(["en_file", "echec"])(
+    "ligne « %s » déjà datée : repassée « envoye », sans envoi",
+    async (statut) => {
+      Object.assign(ligne(), { statut, envoyeLe: new Date(), idRelais: "<r@x>" });
+      await processeur()(job());
+      rienParti("envoye");
+    },
+  );
+  it.each([
+    ["objet absent", { objet: " " }],
+    ["texte absent", { corpsTexte: "" }],
+    ["Message-ID absent", { messageId: null }],
+  ])("%s : échec sans envoi", async (_nom, over) => {
+    Object.assign(ligne(), over);
+    await processeur()(job());
+    rienParti("echec");
+  });
+  it("six pièces pourtant saines : rien ne part", async () => {
+    const ids = [1, 2, 3, 4, 5, 6].map((i) => `00000000-0000-4000-8000-0000000002a${i}`);
+    d.tables["emailManuelPieceJointe"] = ids.map((id) =>
+      piece({ id, cleStockage: `emails-manuels/${ID}/${id}.docx` }),
+    );
+    await processeur()(job({ piecesIds: ids }));
+    rienParti("echec");
+  });
+  it("clé de stockage qui remonte avec « .. » : rien ne part", async () => {
+    d.tables["emailManuelPieceJointe"] = [
+      piece({ cleStockage: `emails-manuels/${ID}/../autre/x.docx` }),
+    ];
+    await processeur()(job({ piecesIds: [P1] }));
+    rienParti("echec");
+    expect(d.getObjet).not.toHaveBeenCalled();
   });
 });
 
