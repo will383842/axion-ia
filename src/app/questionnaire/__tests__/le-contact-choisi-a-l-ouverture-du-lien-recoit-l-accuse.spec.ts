@@ -125,7 +125,7 @@ describe("le contact choisi à l'ouverture du lien reçoit l'accusé", () => {
   );
 
   it("sans contact : le lien s'ouvre, le message le dit, aucun accusé", async () => {
-    await expect(ouvrir()).resolves.toContain("Aucun accusé");
+    await expect(ouvrir()).resolves.toContain("aucune personne n'est choisie");
     expect(questionnaire).toMatchObject({ mode: "en_ligne", statut: "copie" });
     expect(await repondre()).toEqual([]);
   });

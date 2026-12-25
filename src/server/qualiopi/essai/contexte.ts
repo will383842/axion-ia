@@ -11,8 +11,10 @@
  * (candidature, devis, apporteur…) n'appartient à aucune session : pas d'essai.
  *
  * QuestionnaireCadrage (accusé de réception et recueil du besoin) porte un
- * projet, pas une session : il est d'essai si TOUTES les sessions du projet le
- * sont (au moins une). Un projet sans session, ou avec une vraie session, est réel.
+ * projet, pas une session. Seul le recueil du besoin (lancé depuis une session)
+ * peut être d'essai : il l'est si TOUTES les sessions du projet le sont (au
+ * moins une). Un cadrage ordinaire, ou un projet sans session ou avec une vraie
+ * session, est réel.
  *
  * PortailAcces porte un stagiaire, pas une session : il est d'essai si TOUTES
  * les inscriptions du stagiaire le sont (au moins une). Un stagiaire inscrit à
@@ -26,6 +28,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { MODELE_RECUEIL_BESOIN } from "@/server/qualiopi/recueil/constantes";
 import {
   estInscriptionReelle,
   estSessionReelle,
@@ -123,9 +126,9 @@ export async function verdictEssaiDeLEntite(ref: ReferenceEnvoi): Promise<Verdic
       case "QuestionnaireCadrage": {
         const q = await prisma.questionnaireCadrage.findUnique({
           where: { id },
-          select: { projetId: true },
+          select: { projetId: true, modele: true },
         });
-        if (q === null) return "reel";
+        if (q === null || q.modele !== MODELE_RECUEIL_BESOIN) return "reel";
         const sessions = await prisma.trainingSession.findMany({
           where: { projetId: q.projetId },
           select: { estTestInterne: true },

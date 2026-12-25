@@ -90,7 +90,9 @@ describe("⛔ une fusion se défait et rend chaque élément à sa fiche", () =>
         motif: "Ce n'était pas le même client finalement.",
         parAdminId: ADMIN,
       }),
-    ).rejects.toThrow("reçoit l'accusé d'un questionnaire");
+    ).rejects.toThrow(
+      /reçoit l'accusé d'un questionnaire .*\(tant que son lien est ouvert, choisissez sur ce questionnaire une personne qui venait de la même fiche que lui avant la fusion ; .*ne peut plus être changée depuis la console\)/,
+    );
   });
 
   it.each([

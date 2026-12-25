@@ -78,6 +78,7 @@ import {
 import { emettreFaitFacture } from "@/server/partners-sync/producteurs/facturation";
 import { emettreAutofacture } from "@/server/qualiopi/remuneration/autofacture-emission";
 import { sortieSaufEssai } from "@/server/qualiopi/essai/sorties";
+import { verdictEssaiDeLEntite } from "@/server/qualiopi/essai/contexte";
 import { CLE_ADRESSES_ESSAI } from "@/server/qualiopi/essai/liste-blanche";
 import { FACTURE_HORS_ESSAI } from "@/server/qualiopi/essai/perimetre";
 import type { Prisma } from "../../../../../prisma/generated/client";
@@ -91,6 +92,9 @@ const Q_REEL = "9a000000-0000-4000-8000-000000000001";
 const Q_ESSAI = "9a000000-0000-4000-8000-0000000000e1";
 const Q_MIXTE = "9a000000-0000-4000-8000-000000000002";
 const Q_SANS_SESSION = "9a000000-0000-4000-8000-000000000003";
+const Q_CADRAGE_ESSAI = "9a000000-0000-4000-8000-0000000000e2";
+const Q_ABSENT = "9a000000-0000-4000-8000-000000000009";
+const RECUEIL = "recueil_besoin_v1";
 
 function sessionLigne(id: string, essai: boolean): Ligne {
   return {
@@ -151,10 +155,11 @@ beforeEach(() => {
       { ...essai, id: "s-mixte-essai", projetId: "p-mixte" },
     ],
     questionnaireCadrage: [
-      { id: Q_REEL, projetId: "p-reel" },
-      { id: Q_ESSAI, projetId: "p-essai" },
-      { id: Q_MIXTE, projetId: "p-mixte" },
-      { id: Q_SANS_SESSION, projetId: "p-vide" },
+      { id: Q_REEL, projetId: "p-reel", modele: RECUEIL },
+      { id: Q_ESSAI, projetId: "p-essai", modele: RECUEIL },
+      { id: Q_MIXTE, projetId: "p-mixte", modele: RECUEIL },
+      { id: Q_SANS_SESSION, projetId: "p-vide", modele: RECUEIL },
+      { id: Q_CADRAGE_ESSAI, projetId: "p-essai", modele: null },
     ],
     enrollment: [
       { id: E_REELLE, estTestInterne: false, session: reelle },
@@ -244,6 +249,8 @@ describe("e-mail — liste blanche des adresses d'essai", () => {
     ["réel", Q_REEL],
     ["d'un projet qui a aussi une vraie session", Q_MIXTE],
     ["d'un projet sans session", Q_SANS_SESSION],
+    ["de cadrage ordinaire sur un projet aux seules sessions d'essai", Q_CADRAGE_ESSAI],
+    ["introuvable", Q_ABSENT],
   ])("témoin — un questionnaire %s part", async (_cas, id) => {
     const r = await enqueueEmail(
       "questionnaire-cadrage-recu",
@@ -254,6 +261,18 @@ describe("e-mail — liste blanche des adresses d'essai", () => {
     );
     expect(r.essaiBloque).toBeUndefined();
     expect(file.add).toHaveBeenCalled();
+  });
+
+  it("base muette : le verdict du questionnaire est « inconnu », jamais « essai » ni « reel »", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    Object.defineProperty(etat.tables, "questionnaireCadrage", {
+      get: () => {
+        throw new Error("base muette");
+      },
+    });
+    await expect(
+      verdictEssaiDeLEntite({ entityType: "QuestionnaireCadrage", entityId: Q_ESSAI }),
+    ).resolves.toBe("inconnu");
   });
 
   it("une adresse de la liste blanche reçoit l'e-mail d'essai (casse et espaces ignorés)", async () => {
