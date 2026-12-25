@@ -234,6 +234,21 @@ dans « Santé » avec les mises en ligne (`SEO_JOURNAL_DEPLOIEMENTS_ENABLED` po
   des pages qu'il vient de lire.
 - **Liste tronquée** : au-delà de 500 écarts, l'alerte le dit ; les « nouveaux » peuvent alors osciller.
 
+## Voir ce que le site et le worker voient vraiment (console)
+
+Console, « Visibilité », onglet « Santé », carte « Interrupteurs du suivi » (administrateurs seulement,
+suivi allumé). Une ligne par interrupteur : allumé ou éteint, pour le site et pour le worker.
+
+- Le worker écrit son relevé dans Redis (`seo:interrupteurs:worker`) **à son démarrage** : allumé ou
+  éteint, la date et le SHA, jamais une valeur. Avec `CONTENT_PILOTAGE_SEO` éteint sur le worker, rien
+  n'est écrit et l'ancien relevé est retiré.
+- « inconnu » : relevé absent, illisible, ou écrit par une autre version que celle du site. Le worker est
+  bâti depuis la tête de `main` : après une pose qui le redéploie seul, il peut être en avance sur le
+  site ; la carte donne alors les deux versions, et l'état revient à la mise en ligne suivante du site.
+- « sans objet » : ce côté ne lit pas cet interrupteur.
+- Liste fermée : `src/server/seo-pilotage/interrupteurs/registre.ts`. Un interrupteur SEO ajouté à
+  `coolify-drapeau.yml` s'y ajoute aussi (un test le réclame).
+
 ## Vérifier la valeur en production (lecture seule)
 
 `GSC_TYPES_ENABLED` et `CONTROLE_IMAGES_ENABLED` sont lus par le **worker** seulement

@@ -89,6 +89,8 @@ import { CalendrierGoogleBloc } from "./CalendrierGoogle";
 import { ResultatsEnrichis } from "./ResultatsEnrichis";
 import { ControleImages } from "./ControleImages";
 import { libelleErreurImport } from "./libelles-erreurs";
+import { EtatInterrupteurs } from "./EtatInterrupteurs";
+import type { VueInterrupteurs } from "@/server/seo-pilotage/interrupteurs/releve";
 import { PagesTemoins } from "./PagesTemoins";
 import type { VuePagesTemoins } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 import { EnrichisInspection } from "./EnrichisInspection";
@@ -670,6 +672,8 @@ interface Props {
   readonly depenses?: DonneesDepenses | undefined;
   /** Onglet « Santé » : journal des dépenses de l'équipe pour son feu (`null` = illisible, absent = non chargé ou rôle sans accès). */
   readonly depensesEquipeSante?: JournalEquipe | null | undefined;
+  /** Onglet « Santé », administrateurs : état des interrupteurs (absent = non chargé ou rôle sans accès). */
+  readonly interrupteurs?: VueInterrupteurs | undefined;
   /** Onglet « Dépenses » : instant de la lecture (ISO). */
   readonly depensesLueLe?: string | undefined;
   /** Onglet « Prospects » : conversions par page d'arrivée × objectif (`null` = illisible, absent = non chargé). */
@@ -759,6 +763,7 @@ export function PilotageV2({
   depenses,
   depensesLueLe,
   depensesEquipeSante,
+  interrupteurs,
   indexNowConfigure = false,
   iaBing = null,
   prospectsObjectifs,
@@ -883,6 +888,11 @@ export function PilotageV2({
           <Section id="sec-fiabilite" titre="Fiabilité des chiffres">
             {m ? <Sante modele={m} sitemaps={sitemaps} /> : <SuiviEteint />}
           </Section>
+          {interrupteurs !== undefined ? (
+            <Section id="sec-interrupteurs" titre="Interrupteurs du suivi">
+              <EtatInterrupteurs vue={interrupteurs} />
+            </Section>
+          ) : null}
         </div>
       ) : null}
       {actif === "prospects" ? (
