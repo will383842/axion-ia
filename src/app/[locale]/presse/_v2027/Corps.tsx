@@ -134,7 +134,8 @@ export async function CorpsPresse2027({
         graphe={[
           jsonLdPresse2027(tous),
           jsonLdPorteParole2027(),
-          buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN }),
+          // Les nœuds de l'image, à plat : un `@graph` dans un `@graph` n'est pas lu.
+          ...(buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN })?.["@graph"] ?? []),
         ]}
       />
 

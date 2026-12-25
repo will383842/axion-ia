@@ -56,6 +56,7 @@ export async function CorpsRessources2027() {
             name: "Ressources IA pour décider plus vite",
             description: DESCRIPTION_RESSOURCES_2027,
             ...(derniere ? { dateModified: derniere } : {}),
+            speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
           }),
           entries.length > 0
             ? buildItemListJsonLd({

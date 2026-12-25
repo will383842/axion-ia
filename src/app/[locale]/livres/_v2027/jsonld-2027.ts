@@ -5,6 +5,7 @@
  */
 import { LIVRES } from "@/content/livres";
 import { BRAND } from "@/lib/brand";
+import { buildCollectionPageJsonLd } from "@/lib/seo";
 import { livreUrl } from "@/lib/seo/livre-jsonld";
 
 import { H1_TEXTE, REPONSE_HUB } from "./contenu-2027";
@@ -12,17 +13,15 @@ import { H1_TEXTE, REPONSE_HUB } from "./contenu-2027";
 export function jsonLdHubLivres2027(): Array<Record<string, unknown>> {
   const url = `${BRAND.url}/fr/livres`;
   return [
-    {
-      "@type": "CollectionPage",
-      "@id": `${url}#page`,
-      url,
+    // La date vient de la route (`fraicheur.ts`), comme sur les autres pages : aucune date écrite ici.
+    buildCollectionPageJsonLd({
+      locale: "fr",
+      path: "/livres",
+      id: `${url}#page`,
       name: H1_TEXTE,
       description: REPONSE_HUB,
-      inLanguage: "fr",
-      isPartOf: { "@id": `${BRAND.url}/#website` },
-      publisher: { "@id": `${BRAND.url}/#organization` },
       mainEntity: { "@id": `${url}#liste` },
-    },
+    }),
     {
       "@type": "ItemList",
       "@id": `${url}#liste`,
