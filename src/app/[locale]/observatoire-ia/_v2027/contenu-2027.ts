@@ -81,7 +81,7 @@ export const FAQ_OBSERVATOIRE_2027: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Puis-je citer ou réutiliser les données de l’Observatoire\u00a0?",
-    r: "Oui. Les données sont publiées sous licence CC BY 4.0 : vous pouvez les citer et les réutiliser, à condition d’indiquer la source, « Observatoire Axion-IA.com 2026 — axion-ia.com ». Les résultats sont téléchargeables en CSV et en JSON depuis la page.",
+    r: "Oui. Les données sont publiées sous licence CC BY 4.0 : vous pouvez les citer et les réutiliser, à condition d’indiquer la source, « Observatoire Axion-IA.com 2026, axion-ia.com ». Les résultats sont téléchargeables en CSV et en JSON depuis la page.",
   },
   {
     q: "Qui peut répondre à l’étude\u00a0?",

@@ -396,7 +396,7 @@ export const LIENS_VISUELS: ReadonlyArray<{ href: string; titre: string; texte: 
     href: "/galerie",
     titre: "Voir la banque d’images",
     texte:
-      "Licence CC BY 4.0, avec la mention «\u00a0© Axion-IA.com — axion-ia.com\u00a0». Hors logos et images à droits réservés. Les images faites par IA n’annoncent aucune licence.",
+      "Licence CC BY 4.0, avec la mention «\u00a0© Axion-IA.com, axion-ia.com\u00a0». Hors logos et images à droits réservés. Les images faites par IA n’annoncent aucune licence.",
   },
   { href: CHEMIN, titre: "Salle de presse", texte: "Faits, communiqués datés, porte-parole." },
 ];
@@ -484,7 +484,7 @@ export const COUVERTURE = {
 export const BANQUE = {
   titre: { avant: "La banque d’", accent: "images", apres: " Axion-IA.com" },
   texte:
-    "Visuels sous licence CC BY 4.0, avec la mention «\u00a0© Axion-IA.com — axion-ia.com\u00a0». Hors logos et images à droits réservés. Les images faites par IA n’annoncent aucune licence.",
+    "Visuels sous licence CC BY 4.0, avec la mention «\u00a0© Axion-IA.com, axion-ia.com\u00a0». Hors logos et images à droits réservés. Les images faites par IA n’annoncent aucune licence.",
   bouton: "Voir la galerie",
 } as const;
 
