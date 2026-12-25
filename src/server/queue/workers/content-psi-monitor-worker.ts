@@ -61,7 +61,7 @@ const CLE_PSI_BUREAU = "seo:psi-bureau";
 const TARGET_URLS: ReadonlyArray<string> = [
   "https://axion-ia.com/fr",
   "https://axion-ia.com/fr/audit",
-  "https://axion-ia.com/fr/interventions",
+  "https://axion-ia.com/fr/formations",
   "https://axion-ia.com/fr/implementation",
   "https://axion-ia.com/fr/methodologie",
   "https://axion-ia.com/fr/cas-concrets",
