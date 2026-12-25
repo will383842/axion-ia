@@ -78,7 +78,7 @@ export function messageEnvoi(objet: string, r: ResultatEnvoi): MessageEnvoi {
       ton: "attention",
       texte:
         r.note ??
-        `${objet} enregistré : l'e-mail n'est PAS parti — il attend votre validation dans Emails → À valider.`,
+        `${objet} enregistré : l'e-mail n'est PAS parti — il attend la validation d'une personne habilitée, dans Emails → À valider.`,
     };
   }
 

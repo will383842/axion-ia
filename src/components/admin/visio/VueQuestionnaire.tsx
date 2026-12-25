@@ -95,7 +95,9 @@ export function VueQuestionnaire({
           aria-describedby="questionnaire-destinataire-aide"
         >
           <option value="">
-            {q.contactDestinataireId === null ? "Personne (aucun accusé)" : "Ne rien changer"}
+            {q.contactDestinataireId === null
+              ? "Personne (aucun accusé)"
+              : "Garder la personne déjà choisie"}
           </option>
           {q.destinataires.map((d) => (
             <option key={d.id} value={d.id}>

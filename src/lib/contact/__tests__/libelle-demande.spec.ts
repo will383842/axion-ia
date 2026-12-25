@@ -29,6 +29,13 @@ describe("libelleDemande", () => {
     }
   });
 
+  it("no-code : le libellé parle de l'IA dans les scénarios, pas d'une liste d'outils", () => {
+    expect(libelleDemande("implementation", "no-code", "fr")).toBe(
+      "L'IA dans vos scénarios Make, Zapier, n8n",
+    );
+    expect(libelleDemande("implementation", "no-code", "en")).toBe("AI in your no-code tools");
+  });
+
   it("rend null pour tout le reste, sans jamais recopier la saisie", () => {
     for (const [type, sub] of [
       ["formation", "<b>x</b>"],

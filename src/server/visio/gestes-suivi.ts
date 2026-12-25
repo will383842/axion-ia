@@ -352,9 +352,11 @@ export async function ouvrirLienEnLigne(
   });
   const pret = "Lien prêt : copiez-le et mettez-le sous un bouton de votre e-mail.";
   if (contactId !== null) return `${pret} La personne choisie recevra un accusé de réception.`;
-  return (await accuseDejaPrevu(db, q.id, q.clientId))
-    ? `${pret} La personne déjà choisie recevra un accusé de réception.`
-    : `${pret} Aucun accusé de réception ne partira : aucune personne n'est choisie.`;
+  const deja = await accuseDejaPrevu(db, q.id, q.clientId);
+  if (deja === "recevra") return `${pret} La personne déjà choisie recevra un accusé de réception.`;
+  return deja === "personne"
+    ? `${pret} Aucun accusé de réception ne partira : aucune personne n'est choisie.`
+    : `${pret} Aucun accusé de réception ne partira : la personne choisie ne peut plus le recevoir.`;
 }
 
 /** La personne choisie : de CE client, toujours là, avec une adresse utilisable. */
@@ -377,14 +379,20 @@ async function exigerContactPourAccuse(db: Db, clientId: string, contactId: stri
 }
 
 /** Sans nouveau choix : la personne gardée peut-elle encore recevoir l'accusé ? */
-async function accuseDejaPrevu(db: Db, questionnaireId: string, clientId: string) {
+async function accuseDejaPrevu(
+  db: Db,
+  questionnaireId: string,
+  clientId: string,
+): Promise<"personne" | "recevra" | "ne_peut_plus"> {
   const q = await db.questionnaireCadrage.findUnique({
     where: { id: questionnaireId },
     select: { contactDestinataireId: true },
   });
-  if (!q?.contactDestinataireId) return false;
+  if (!q?.contactDestinataireId) return "personne";
   const c = await contactPourAccuse(db, clientId, q.contactDestinataireId);
-  return c !== null && c.statut === "actif" && adresseDeLAccuse(c.adresses) !== null;
+  return c !== null && c.statut === "actif" && adresseDeLAccuse(c.adresses) !== null
+    ? "recevra"
+    : "ne_peut_plus";
 }
 
 /**

@@ -101,6 +101,7 @@ describe("le questionnaire en ligne se voit dans la console", () => {
   it("accusé : la personne déjà désignée est présélectionnée", () => {
     const html = rendre(q({ contactDestinataireId: "c2" }));
     expect(html).toContain('<option value="c2" selected="">');
+    expect(html).toContain("Garder la personne déjà choisie</option>");
   });
 
   it("lien ouvert : « Écrire mes questions » n'est PAS pré-rempli et annonce la fermeture de l'ancien lien", () => {
