@@ -214,7 +214,10 @@ describe("interrupteurs des tâches du pilotage SEO dans coolify-drapeau.yml", (
     "%s n'a aucune branche de validation propre (true/false seulement)",
     (cle) => {
       // Les seules occurrences hors liste fermée sont les gardes de cible.
-      const lignes = drapeau.split("\n").filter((l) => l.includes(cle) && !/^\s*(#|- ")/.test(l));
+      const lignes = drapeau
+        .split("\n")
+        // Écartés : commentaires, options du formulaire, et la même liste fermée répétée dans le script.
+        .filter((l) => l.includes(cle) && !/^\s*(#|- "|RESERVATION_DIRECTE_ACTIVE\|)/.test(l));
       for (const l of lignes) expect(l).toMatch(/CIBLE/);
     },
   );
@@ -264,9 +267,9 @@ describe("variables du pilotage SEO dans coolify-poser-variable.yml", () => {
   it("les plafonds n'impriment ni la valeur ni sa longueur", () => {
     expect(PLAFONDS).toHaveLength(4);
     const poser = etape("Poser la variable");
-    expect(poser).toContain("SEO_EQUIPE_PLAFOND_*) echo");
-    expect(poser).toMatch(/SEO_EQUIPE_PLAFOND_\*\) echo "[^"\n]*\(rien n'est affiché\)\./);
-    expect(poser).toContain('[[ "$CIBLE" != SEO_EQUIPE_PLAFOND_* ]] && [[ ! "${valeur:0:1}"');
+    // Depuis la relecture 521, la règle vaut pour toutes les clés (journal joué dans pose-des-cles-stricte).
+    expect(poser).toContain('echo "Valeur trouvée pour $CIBLE (rien n\'est affiché)."');
+    expect(poser).not.toMatch(/\$\{#valeur\}|bornes non/);
   });
   it("aucune valeur n'est imprimée", () => {
     expect(variable).not.toMatch(/echo[^\n]*\$\{?valeur\}?(?!:)/);
