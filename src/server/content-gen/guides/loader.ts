@@ -24,6 +24,9 @@ import { tierEffectifArticle } from "@/lib/seo/indexabilite-article";
 import { parseFaqItems, type FaqItem } from "@/server/content-gen/shared/faq-items";
 import { sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
+import { unSeulBlocSources } from "@/server/content-gen/shared/sources-et-chapo";
+// eslint-disable-next-line no-restricted-imports -- le test même de la page (fonction pure), pour le même retrait
+import { aDesSourcesAffichables } from "@/components/content-gen/ArticleSources";
 import { etapesMarquees, type EtapeAffichee } from "./etapes-marquees";
 
 export interface GuideStep {
@@ -164,13 +167,6 @@ export async function loadGuideForView(
   const body = sansDocumentsInternes(translation.body || translation.bodyText || "");
   const steps = parseStepsFromBody(body);
 
-  // Marqueur cherché d'abord : un guide sans marqueur ne subit aucun calcul de plus. La lecture
-  // se fait sur le corps assaini, comme à l'affichage.
-  const etapesAffichees =
-    steps.length < 2 && /etape-guide/i.test(body)
-      ? etapesMarquees(sansDocumentsInternes(sanitizeContentGenHtml(body)))
-      : [];
-
   // Chantier templates 2026-06-21 — sources citées (visibles + nofollow).
   const rawCitations = await prisma.contentCitation
     .findMany({
@@ -178,6 +174,24 @@ export async function loadGuideForView(
       include: { externalReference: { select: { url: true, title: true } } },
     })
     .catch(() => []);
+
+  const citations = rawCitations.map((c) => ({
+    name: c.externalReference.title,
+    url: c.externalReference.url,
+  }));
+
+  // Marqueur cherché d'abord : un guide sans marqueur ne subit aucun calcul de plus. La lecture
+  // se fait sur le corps assaini, bloc « Sources » retiré comme à l'affichage : les ancres du
+  // HowTo suivent alors les titres affichés.
+  const etapesAffichees =
+    steps.length < 2 && /etape-guide/i.test(body)
+      ? etapesMarquees(
+          unSeulBlocSources(
+            sansDocumentsInternes(sanitizeContentGenHtml(body)),
+            aDesSourcesAffichables(citations),
+          ),
+        )
+      : [];
 
   // Une photo cachée de la banque n'est jamais rendue à la lecture.
   const photo = sansPhotoCachee(translation.article);
@@ -202,10 +216,7 @@ export async function loadGuideForView(
     readingTimeMinutes: estimateReadingTime(body),
     // Chantier templates 2026-06-21 — FAQ (jamais rendue) + sources visibles.
     faqItems: parseFaqItems(translation.article.faqJson),
-    citations: rawCitations.map((c) => ({
-      name: c.externalReference.title,
-      url: c.externalReference.url,
-    })),
+    citations,
     // Chantier templates 2026-06-21 — héros Unsplash (avant : aucune image).
     featuredImage: photo.featuredImage ?? null,
     featuredImageAlt: altFrOuNull(photo.featuredImageAltFr, translation.title),
