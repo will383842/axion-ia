@@ -31,6 +31,7 @@ async function upsertDiscovered(route: EnumeratedRoute, runStartedAt: Date): Pro
       pathPattern: route.pathPattern,
       section: route.section,
       ...(route.articleTier != null ? { articleTier: route.articleTier } : {}),
+      ...(route.raisonHorsIndex ? { raisonHorsIndex: route.raisonHorsIndex } : {}),
     },
     runStartedAt,
   );

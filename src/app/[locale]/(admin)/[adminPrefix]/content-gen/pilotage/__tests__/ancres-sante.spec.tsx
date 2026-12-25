@@ -77,6 +77,7 @@ const INVENTAIRE: VueInventaire = {
   aClasser: 0,
   controlees: 80,
   ecartsIndexables: 3,
+  attenteIndexables: 0,
   majLe: "2026-12-25",
 };
 

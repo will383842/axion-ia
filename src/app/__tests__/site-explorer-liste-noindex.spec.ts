@@ -9,7 +9,13 @@ import { dirname, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { EXCLUDED_FROM_INDEX } from "../sitemap";
-import { computeIndexability, NOINDEX_STATIC_PATHS } from "@/server/site-explorer/indexability";
+import {
+  computeIndexability,
+  NOINDEX_STATIC_PATHS,
+  PAGES_SANS_LANGUE_HORS_INDEX,
+  RAISONS_HORS_INDEX,
+} from "@/server/site-explorer/indexability";
+import { lecteurDeRedirections } from "@/server/seo-pilotage/redirections-declarees/declarations";
 
 const RACINE = join(process.cwd(), "src", "app", "[locale]");
 const indexable = (p: string) =>
@@ -88,6 +94,46 @@ describe("liste des pages statiques hors index", () => {
   it("aucune entrée sans raison : page `noindex` ou redirigée, page exclue du plan, ou adresse disparue", () => {
     const raisons = new Set<string>([...noindexReelles, ...EXCLUDED_FROM_INDEX, ...DISPARUES]);
     expect([...NOINDEX_STATIC_PATHS].filter((p) => !raisons.has(p))).toEqual([]);
+  });
+
+  it("une page dite « redirigée » l'est vraiment, et toute page redirigée sans condition l'est dite", () => {
+    const raison = (p: string) =>
+      computeIndexability({ pathRendered: `/fr${p}`, pathPattern: `/fr${p}`, section: null })
+        .reason;
+    const dites = [...NOINDEX_STATIC_PATHS].filter(
+      (p) => raison(p) === RAISONS_HORS_INDEX.redirigee,
+    );
+    // Redirigée par sa page, ou par une règle du site (`next.config.ts`, proxy, galerie).
+    const parLeSite = lecteurDeRedirections();
+    const parLaPage = pagesStatiques().filter((p) =>
+      REDIRIGEE.test(readFileSync(join(RACINE, p, "page.tsx"), "utf8")),
+    );
+    expect(dites.length).toBeGreaterThan(5);
+    expect(dites.filter((p) => !parLaPage.includes(p) && !parLeSite(`/fr${p}`))).toEqual([]);
+    expect(parLaPage.filter((p) => !dites.includes(p))).toEqual([]);
+  });
+
+  it("« privée » : seulement des pages à connexion ou à jeton, et une page de contenu ne l'est jamais", () => {
+    const privees = [...NOINDEX_STATIC_PATHS].filter(
+      (p) =>
+        computeIndexability({ pathRendered: `/fr${p}`, pathPattern: `/fr${p}`, section: null })
+          .reason === RAISONS_HORS_INDEX.privee,
+    );
+    expect(privees).toContain("/portail/mon-espace");
+    expect(privees).toContain("/appel/reporter");
+    for (const p of ["/simulateur", "/design", "/recherche", "/indeed", "/carrieres/widget"])
+      expect(privees).not.toContain(p);
+  });
+
+  it("pages servies sans /fr/ : elles existent, et sont hors index", () => {
+    for (const p of PAGES_SANS_LANGUE_HORS_INDEX) {
+      expect(existsSync(join(process.cwd(), "src", "app", p, "page.tsx")), p).toBe(true);
+      const r = computeIndexability({ pathRendered: p, pathPattern: p, section: null });
+      expect(r, p).toEqual({
+        indexable: false,
+        reason: p === "/maintenance" ? RAISONS_HORS_INDEX.fermee : RAISONS_HORS_INDEX.privee,
+      });
+    }
   });
 
   it("les pages publiques restent indexables", () => {

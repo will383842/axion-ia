@@ -8,14 +8,27 @@ const VUE: VueInventaire = {
   total: 12100,
   suivies: 4522,
   parFamille: [
-    { famille: "en", total: 5000, parEtatAttendu: { redirection: 5000 }, ecarts: 12 },
-    { famille: "faq_track_b", total: 3000, parEtatAttendu: { noindex_voulu: 3000 }, ecarts: 0 },
-    { famille: "mystere", total: 40, parEtatAttendu: { a_classer: 40 }, ecarts: null },
+    { famille: "en", total: 5000, parEtatAttendu: { redirection: 5000 }, ecarts: 12, attente: 34 },
+    {
+      famille: "faq_track_b",
+      total: 3000,
+      parEtatAttendu: { noindex_voulu: 3000 },
+      ecarts: 0,
+      attente: 0,
+    },
+    {
+      famille: "mystere",
+      total: 40,
+      parEtatAttendu: { a_classer: 40 },
+      ecarts: null,
+      attente: null,
+    },
   ],
   horsListeInspectees: null,
   aClasser: 40,
   controlees: 100,
   ecartsIndexables: 3,
+  attenteIndexables: 77,
   majLe: "2026-12-08",
 };
 const rendre = (inventaire: VueInventaire | null | undefined) =>
@@ -35,6 +48,16 @@ describe("Exploration (rendu)", () => {
     expect(h).toContain("Pages en anglais (redirigées)");
     expect(h).toContain("mystere");
     expect(h).toContain(">12<");
+  });
+
+  it("« en attente de Google » et « écart » sont deux chiffres, chacun expliqué", () => {
+    const h = rendre(VUE).replace(/&#x27;/g, "'");
+    expect(h).toContain("Pages à indexer, en attente de Google");
+    expect(h).toContain(">77<");
+    expect(h).toContain("En attente de Google</th>");
+    expect(h).toContain(">34<");
+    expect(h).toMatch(/pas encore choisi la page/);
+    expect(h).toMatch(/Google\s+contredit le site/);
   });
 
   it.each([...new Set([...REGLES.map((r) => r.famille), FAMILLE_DEFAUT.famille])])(

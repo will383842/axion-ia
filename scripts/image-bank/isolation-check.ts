@@ -255,6 +255,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // 2026-12-23 (contrôle des plans du site) : ce test compare la taille maximale attendue de `images-fr.xml`
   // à `SITEMAP_CHUNK_SIZE`, le vrai découpage du module. Lecture seule ; recopier le nombre le ferait diverger.
   "src/server/seo-pilotage/plans-du-site/__tests__/plans-du-site.spec.ts",
+  // 2026-12-25 (551, faux écarts de l'inventaire) : le recensement des pages dit si une fiche de galerie est à
+  // indexer. Il applique `isGalleryPageIndexable` et `slugCanoniqueJumelle`, comme la page et le plan
+  // d'images : recopier la règle la ferait diverger. N'importe que `indexabilite`. Lecture seule.
+  "src/server/site-explorer/route-enumerator.ts",
   // 2026-12-03 (contrôle central des doublons) : la source « FAQ galerie » lit le gabarit
   // de questions de `image-faq.service.ts` en lecture seule, pour vérifier qu'aucune autre
   // famille de pages ne reprend ses questions. Copier le texte le ferait diverger.

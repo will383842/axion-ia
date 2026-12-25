@@ -43,6 +43,7 @@ const INVENTAIRE: VueInventaire = {
   aClasser: 0,
   controlees: 80,
   ecartsIndexables: 0,
+  attenteIndexables: 0,
   majLe: "2026-12-07",
 };
 const feux = (e: EntreeAujourdhui, inventaire: VueInventaire | null | undefined = INVENTAIRE) =>
@@ -224,6 +225,14 @@ describe("feux « Inventaire » et « Écarts » (K6)", () => {
     expect(ecarts({ ...INVENTAIRE, ecartsIndexables: 1 }).constat).toContain(
       "1 adresse à indexer est",
     );
+  });
+
+  it("attente seule : pas une panne ; avec des écarts, son nombre est dit à part", () => {
+    expect(ecarts({ ...INVENTAIRE, attenteIndexables: 12 }).etat).toBe("ok");
+    const f = ecarts({ ...INVENTAIRE, ecartsIndexables: 3, attenteIndexables: 12 });
+    expect(f.etat).toBe("attention");
+    expect(f.constat).toContain("3 adresses à indexer");
+    expect(f.constat).toContain("En attente de Google, sans contradiction : 12.");
   });
 
   it("inventaire illisible, non chargé ou jamais contrôlé : « indisponible », jamais vert ni zéro", () => {

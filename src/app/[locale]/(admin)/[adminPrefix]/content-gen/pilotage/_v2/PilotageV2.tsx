@@ -46,6 +46,8 @@ import { Aujourdhui } from "./Aujourdhui";
 import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
 import { Exploration } from "./Exploration";
 import { PassagesRobots } from "./PassagesRobots";
+import { Robots404 } from "./Robots404";
+import type { VueRobots404 } from "@/server/seo-pilotage/lecture-unique/robots-404";
 import type { VueRobots } from "@/server/seo-pilotage/lecture-unique/exploration-robots";
 import type { NotesParPage } from "@/server/seo-pilotage/citabilite/tache";
 import { AnalytiqueHoraire } from "./AnalytiqueHoraire";
@@ -720,6 +722,8 @@ interface Props {
   readonly inventaire?: VueInventaire | null | undefined;
   /** Onglet « Exploration », administrateurs : passages des robots (`null` = pas encore de relevé). */
   readonly passagesRobots?: VueRobots | "illisible" | null | undefined;
+  /** 404 par robot d'IA : mêmes règles d'accès et mêmes absences que `passagesRobots`. */
+  readonly robots404?: VueRobots404 | "illisible" | null | undefined;
   /** Onglet « Google » : notes « citable par une IA », lues une fois (`null` = jamais calculées). */
   readonly notesIa?: NotesParPage | "illisible" | null | undefined;
   /** Onglet « Exploration », administrateurs : sous-domaines relevés (`null` = pas encore). */
@@ -811,6 +815,7 @@ export function PilotageV2({
   envoisBing,
   actualitesAnciennes,
   passagesRobots,
+  robots404,
   notesIa = null,
   prospectsObjectifs,
   calendrier = null,
@@ -1032,6 +1037,7 @@ export function PilotageV2({
           {/* Ancre à part : les passages des robots manquent à un éditeur, la section suivante non. */}
           <div id="expl-releves" className="space-y-6">
             {passagesRobots !== undefined ? <PassagesRobots vue={passagesRobots} /> : null}
+            {robots404 !== undefined ? <Robots404 vue={robots404} /> : null}
             {releveSondes !== undefined ? <RedirectionsEtRendu releve={releveSondes} /> : null}
           </div>
           <ControlesCi lignes={controlesCi} />

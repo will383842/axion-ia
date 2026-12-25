@@ -12,23 +12,71 @@ export const CODES_CONFORMES: Readonly<Record<EtatAttendu, readonly string[]>> =
   indexable: ["indexe"],
   redirection: ["redirection"],
   noindex_voulu: ["noindex"],
-  bloquee_voulue: ["robots_txt"],
+  // Interdite à l'exploration, une adresse que Google ne connaît pas est exactement ce qu'on veut.
+  bloquee_voulue: ["robots_txt", "inconnue_google"],
   canonique_ailleurs: ["canonique_ok", "doublon_canonique_google"],
   introuvable_voulue: ["introuvable_404"],
   a_classer: [],
 };
 
-export function estConforme(etatAttendu: string, dernierCode: string | null): boolean {
+/**
+ * Codes admis en plus pour UNE famille.
+ * - Markdown d'une page fermée : 404 depuis le 08/12/2026, `noindex` avant ; Google peut encore donner
+ *   l'ancienne réponse, les deux la tiennent hors de l'index.
+ * - Page fermée : certaines le sont aussi par robots.txt (démonstrations, données personnelles).
+ * - Page privée : sans connexion ou sans jeton, elle redirige ou répond 404.
+ */
+const CODES_CONFORMES_FAMILLE: Readonly<Record<string, readonly string[]>> = {
+  markdown_ferme: ["noindex"],
+  page_fermee: ["robots_txt"],
+  page_privee: ["robots_txt", "redirection", "introuvable_404"],
+};
+
+/** Google n'a pas encore lu l'adresse : il ne confirme rien et ne contredit rien. */
+const PAS_ENCORE_LUE: readonly string[] = ["detecte_non_indexe", "inconnue_google"];
+
+export function estConforme(
+  etatAttendu: string,
+  dernierCode: string | null,
+  famille?: string,
+): boolean {
   if (dernierCode === null) return false;
   const codes = (CODES_CONFORMES as Readonly<Record<string, readonly string[]>>)[etatAttendu];
-  return codes !== undefined && codes.includes(dernierCode);
+  if (codes === undefined) return false;
+  return (
+    codes.includes(dernierCode) ||
+    (famille !== undefined && (CODES_CONFORMES_FAMILLE[famille] ?? []).includes(dernierCode))
+  );
 }
 
-/** Écart : Google a répondu, on savait ce qu'on attendait, et ce n'est pas cela. */
-export function estEcart(etatAttendu: string, dernierCode: string | null): boolean {
+/**
+ * Attente : Google n'a pas encore choisi la page. « Explorée, non indexée » n'est une attente que pour une
+ * page À INDEXER : sur une adresse fermée ou redirigée, Google a lu un contenu qu'il n'aurait pas dû voir.
+ */
+export function estEnAttente(
+  etatAttendu: string,
+  dernierCode: string | null,
+  famille?: string,
+): boolean {
   if (dernierCode === null || etatAttendu === "a_classer") return false;
   if (!(etatAttendu in CODES_CONFORMES)) return false;
-  return !estConforme(etatAttendu, dernierCode);
+  if (estConforme(etatAttendu, dernierCode, famille)) return false;
+  return (
+    PAS_ENCORE_LUE.includes(dernierCode) ||
+    (etatAttendu === "indexable" && dernierCode === "explore_non_indexe")
+  );
+}
+
+/** Écart : Google a répondu, on savait ce qu'on attendait, et il dit le contraire (ni conforme, ni attente). */
+export function estEcart(
+  etatAttendu: string,
+  dernierCode: string | null,
+  famille?: string,
+): boolean {
+  if (dernierCode === null || etatAttendu === "a_classer") return false;
+  if (!(etatAttendu in CODES_CONFORMES)) return false;
+  if (estEnAttente(etatAttendu, dernierCode, famille)) return false;
+  return !estConforme(etatAttendu, dernierCode, famille);
 }
 
 /**

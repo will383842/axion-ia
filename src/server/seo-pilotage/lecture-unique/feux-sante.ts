@@ -235,9 +235,11 @@ function lireEcarts(inventaire: VueInventaire | null | undefined): Lecture {
   }
   if (inventaire.ecartsIndexables > 0) {
     const n = inventaire.ecartsIndexables;
+    const a = inventaire.attenteIndexables ?? 0;
+    const attente = a > 0 ? ` En attente de Google, sans contradiction : ${a}.` : "";
     return {
       etat: "attention",
-      constat: `${n} ${pluriel(n, "adresse à indexer est contredite", "adresses à indexer sont contredites")} par Google.`,
+      constat: `${n} ${pluriel(n, "adresse à indexer est contredite", "adresses à indexer sont contredites")} par Google.${attente}`,
     };
   }
   return { etat: "ok", constat: "Aucun écart sur les adresses à indexer." };

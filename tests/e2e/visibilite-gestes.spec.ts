@@ -872,6 +872,62 @@ test.describe("Visibilité, les gestes @visibilite", () => {
     }
   });
 
+  test("Exploration : « en attente de Google » et « écart » sont deux comptes, un faux écart n'est plus compté", async () => {
+    const lignes: Array<[string, string, string, string]> = [
+      ["/fr/e2e-choisie", "au_plan", "indexable", "indexe"],
+      ["/fr/e2e-exploree", "au_plan", "indexable", "explore_non_indexe"],
+      ["/fr/e2e-inconnue", "au_plan", "indexable", "inconnue_google"],
+      ["/fr/e2e-noindex", "au_plan", "indexable", "noindex"],
+      ["/fr/galerie/e2e-a/telecharger", "telecharger", "bloquee_voulue", "inconnue_google"],
+      ["/fr/galerie/e2e-b/telecharger", "telecharger", "bloquee_voulue", "indexe_bloque_robots"],
+      ["/api/markdown/faq/e2e", "markdown_ferme", "introuvable_voulue", "introuvable_404"],
+    ];
+    await banc.prisma.seoUrlConnue.deleteMany({});
+    await banc.prisma.seoUrlConnue.createMany({
+      data: lignes.map(([chemin, famille, etatAttendu, dernierCode]) => ({
+        adresse: `https://axion-ia.com${chemin}`,
+        chemin,
+        famille,
+        etatAttendu,
+        dernierCode,
+        inspecteLe: new Date(),
+        vuPlanLe: new Date(),
+      })),
+    });
+    try {
+      await ouvrir(page, "exploration");
+      const ligne = (famille: string) =>
+        principal(page)
+          .locator("tr:visible")
+          .filter({ hasText: famille })
+          .first()
+          .locator("td, th")
+          .allInnerTexts();
+      // Famille, adresses, dont voulues, en attente, écarts.
+      expect((await ligne("Pages du plan du site, à indexer")).slice(1)).toEqual([
+        "4",
+        "4",
+        "2",
+        "1",
+      ]);
+      expect((await ligne("Téléchargements")).slice(1)).toEqual(["2", "2", "0", "1"]);
+      expect((await ligne("Versions texte de pages non indexées")).slice(1)).toEqual([
+        "1",
+        "1",
+        "0",
+        "0",
+      ]);
+      await dit(page, "Pages à indexer, en attente de Google");
+      await dit(page, /Google contredit le site/);
+      await ouvrir(page, "sante");
+      await dit(page, "1 adresse à indexer est contredite par Google.");
+      // Rien n'est supprimé : les sept adresses sont toujours en base.
+      expect(await banc.prisma.seoUrlConnue.count()).toBe(lignes.length);
+    } finally {
+      await banc.prisma.seoUrlConnue.deleteMany({});
+    }
+  });
+
   /** Tout ce qui se clique ou se remplit dans les sept onglets, une fois chacun. */
   async function commandes(): Promise<string[]> {
     const vues = new Set<string>();

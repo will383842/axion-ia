@@ -146,7 +146,7 @@ export function choisirHorsListe(
     const dejaBonne =
       c.inspecteLe !== null &&
       c.inspecteLe.getTime() >= depuisConforme &&
-      estConforme(c.etatAttendu, c.dernierCode);
+      estConforme(c.etatAttendu, c.dernierCode, c.famille);
     if (dejaBonne) {
       const n = conformesParFamille.get(c.famille) ?? 0;
       if (n >= plafondConforme) return;
