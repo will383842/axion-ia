@@ -34,6 +34,7 @@ import {
   lireSignal,
   noterReponses,
   reponseBing,
+  type Reponse,
 } from "@/server/content-gen/indexing/rattrapage-actualites";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 
@@ -74,6 +75,11 @@ async function resetIndexNowFailStreak(): Promise<void> {
 export interface IndexNowJobPayload {
   readonly urls: ReadonlyArray<string>;
   readonly origin: "content-gen" | "manual" | "cron";
+  /**
+   * Posé par CE worker entre deux essais : Bing a déjà pris ces adresses, ou n'a plus de quota. Jamais émis
+   * par l'application ; un worker plus ancien l'ignore.
+   */
+  readonly bingRepondu?: "acceptee" | "attente";
 }
 
 async function processJob(job: Job<IndexNowJobPayload>): Promise<void> {
@@ -122,6 +128,8 @@ async function processJob(job: Job<IndexNowJobPayload>): Promise<void> {
   const url = validUrls[0]!;
   const suivi = origin === "cron" && validUrls.length === 1 ? await lireSignal(url) : null;
   const indexnowDejaFait = suivi?.indexnow === null;
+  // Essai rejoué parce qu'IndexNow a échoué : renvoyer l'adresse à Bing prendrait à nouveau sur son quota.
+  const bingRepondu = job.data.bingRepondu;
 
   try {
     // Cascade d'endpoints (SSOT `src/lib/indexnow.ts`) : `api.indexnow.org`
@@ -143,17 +151,18 @@ async function processJob(job: Job<IndexNowJobPayload>): Promise<void> {
       {
         // M11 : « toujours ». Microsoft répond 403 à IndexNow et Yandex accepte : en « repli »,
         // Bing direct n'était jamais appelé.
-        bing: suivi?.bing === null ? "jamais" : "toujours",
+        bing: bingRepondu || suivi?.bing === null ? "jamais" : "toujours",
         timeoutMs: 20_000,
         indexnowDejaFait,
       },
     );
+    const reponse = bingRepondu ?? reponseBing(bing);
     if (suivi) {
       const accepte = indexnowDejaFait || Boolean(result?.accepted);
       await noterReponses(
         url,
         suivi,
-        { bing: reponseBing(bing), indexnow: accepte ? "acceptee" : "refusee" },
+        { bing: reponse, indexnow: accepte ? "acceptee" : "refusee" },
         accepte || estDernierEssai(job),
       );
     }
@@ -165,6 +174,7 @@ async function processJob(job: Job<IndexNowJobPayload>): Promise<void> {
       // Constat 4 : on relance (BullMQ réessaie) ; la série d'échecs n'est comptée
       // qu'au dernier essai pour ne pas gonfler les seuils d'alerte (3, 10, 30).
       if (estDernierEssai(job)) await recordIndexNowFail(reason);
+      else if (!bingRepondu) await retenirReponseBing(job, reponse, bing?.submitted ?? 0);
       throw new EchecIndexNow(`indexnow: ${reason}`);
     }
     console.log(
@@ -232,6 +242,28 @@ async function premiereAlerte(url: string): Promise<boolean> {
 }
 
 class EchecIndexNow extends Error {}
+
+/**
+ * Note dans la tâche que Bing a répondu, avant qu'elle soit rejouée. Un vrai refus (panne, clé) n'est pas noté :
+ * il n'a rien pris sur le quota, l'essai suivant retente. Au moins une adresse prise : le lot ne repart pas.
+ */
+async function retenirReponseBing(
+  job: Job<IndexNowJobPayload>,
+  reponse: Reponse,
+  prises: number,
+): Promise<void> {
+  const bingRepondu =
+    prises > 0 || reponse === "acceptee" ? "acceptee" : reponse === "attente" ? "attente" : null;
+  if (!bingRepondu) return;
+  try {
+    await job.updateData({ ...job.data, bingRepondu });
+  } catch (err) {
+    console.warn(
+      "[indexnow-worker] réponse de Bing non retenue :",
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+}
 
 function estDernierEssai(job: Job<IndexNowJobPayload>): boolean {
   const essais = job.opts?.attempts ?? 1;

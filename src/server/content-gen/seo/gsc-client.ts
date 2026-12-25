@@ -54,10 +54,25 @@ class GscOauthError extends Error {
 }
 
 /**
- * Délai maximal d'un appel d'inspection (et du jeton qui le précède). Sans lui, un Google muet bloque la
- * file du pilotage et empêche l'arrêt propre du worker, qui dispose de 30 s.
+ * Délai maximal d'une inspection, jeton COMPRIS. Sans lui, un Google muet bloque la file du pilotage et
+ * empêche l'arrêt propre du worker, qui dispose de 30 s. Deux délais séparés s'additionnaient (40 s).
  */
 const DELAI_APPEL_GOOGLE_MS = 20_000;
+
+/** Rend `p`, ou lève à l'échéance. `p` continue seul : un jeton lent sert encore à l'appel suivant. */
+async function avantEcheance<T>(p: Promise<T>, echeance: AbortSignal): Promise<T> {
+  let couper = (): void => undefined;
+  const coupure = new Promise<never>((_ok, refuser) => {
+    couper = () => refuser(new Error("délai dépassé"));
+  });
+  if (echeance.aborted) couper();
+  else echeance.addEventListener("abort", couper, { once: true });
+  try {
+    return await Promise.race([p, coupure]);
+  } finally {
+    echeance.removeEventListener("abort", couper);
+  }
+}
 
 /**
  * Refresh access_token via OAuth refresh_token flow.
@@ -872,9 +887,11 @@ export async function gscInspecterUrlDetaille(
 ): Promise<GscInspectionDetail> {
   if (!identifiantsPresents(deps.propriete)) return { etat: "identifiants_absents" };
   const fetchImpl = deps.fetchImpl ?? fetch;
+  // Une seule échéance pour le jeton, l'appel et la lecture de la réponse.
+  const echeance = AbortSignal.timeout(DELAI_APPEL_GOOGLE_MS);
   let accessToken: string;
   try {
-    accessToken = await getAccessToken(fetchImpl);
+    accessToken = await avantEcheance(getAccessToken(fetchImpl), echeance);
   } catch {
     return { etat: "erreur" };
   }
@@ -888,7 +905,7 @@ export async function gscInspecterUrlDetaille(
         siteUrl: resoudreSiteUrl(deps.propriete),
         languageCode: "fr-FR",
       }),
-      signal: AbortSignal.timeout(DELAI_APPEL_GOOGLE_MS),
+      signal: echeance,
     });
   } catch {
     return { etat: "erreur" };

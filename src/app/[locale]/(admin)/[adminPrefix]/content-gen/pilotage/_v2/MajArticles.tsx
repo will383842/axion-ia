@@ -18,17 +18,19 @@ const SOURCES: Readonly<Record<string, string>> = {
 const BOUTON =
   "min-h-11 rounded border border-[color:var(--color-admin-accent)] px-3 py-1 text-sm text-[color:var(--color-admin-accent)]";
 
-function Decision({ l }: { readonly l: PropositionMaj }) {
+function Decision({ l, autorise }: { readonly l: PropositionMaj; readonly autorise: boolean }) {
   return (
     <div className="flex flex-wrap items-start gap-2">
-      <ConfirmerAction
-        libelle="Valider la mise à jour"
-        question={`Demander une réécriture PAYANTE de « ${l.slug} » par l'IA ? Le texte passe encore les contrôles, et la demande peut ne rien publier.`}
-        confirmer="Oui, réécriture payante"
-        action={validerMajArticle}
-        champs={{ semaine: l.semaine, slug: l.slug }}
-        plein
-      />
+      {autorise ? (
+        <ConfirmerAction
+          libelle="Valider la mise à jour"
+          question={`Demander une réécriture PAYANTE de « ${l.slug} » par l'IA ? Le texte passe encore les contrôles, et la demande peut ne rien publier.`}
+          confirmer="Oui, réécriture payante"
+          action={validerMajArticle}
+          champs={{ semaine: l.semaine, slug: l.slug }}
+          plein
+        />
+      ) : null}
       <form action={refuserMajArticle}>
         <input type="hidden" name="semaine" value={l.semaine} />
         <input type="hidden" name="slug" value={l.slug} />
@@ -42,7 +44,10 @@ function Decision({ l }: { readonly l: PropositionMaj }) {
 
 export function MajArticles({
   donnees,
+  autorise,
 }: {
+  /** Réécriture payante : administrateurs seulement. Un éditeur peut encore refuser. */
+  readonly autorise: boolean;
   readonly donnees: {
     readonly actif: boolean;
     readonly lignes: ReadonlyArray<PropositionMaj>;
@@ -65,16 +70,16 @@ export function MajArticles({
     {
       key: "actions",
       header: "Décision",
-      cell: (l) => <Decision l={l} />,
+      cell: (l) => <Decision l={l} autorise={autorise} />,
     },
   ];
   return (
     <div className="space-y-2">
       <h3 className="text-base font-semibold">Mises à jour d&apos;articles à valider</h3>
       <p className="admin-meta-block">
-        « Valider » demande une confirmation, puis programme une réécriture payante : le texte passe
-        encore les contrôles et la porte qualité avant toute publication. 3 articles par semaine au
-        plus.
+        {autorise
+          ? "« Valider » demande une confirmation, puis programme une réécriture payante : le texte passe encore les contrôles et la porte qualité avant toute publication. 3 articles par semaine au plus."
+          : "Valider programme une réécriture payante : seul un administrateur peut le faire."}
       </p>
       <div className="hidden md:block">
         <AdminTable
@@ -94,7 +99,7 @@ export function MajArticles({
             <p>{SOURCES[l.source] ?? l.source}</p>
             <p>Clics à gagner : {Math.round(l.gainClics)}</p>
             <p className="break-words">Constat : {l.motif || "—"}</p>
-            <Decision l={l} />
+            <Decision l={l} autorise={autorise} />
           </li>
         ))}
       </ul>

@@ -41,8 +41,10 @@ function panne(e: unknown): "indisponible" {
   return "indisponible";
 }
 
+/** Réservé aux administrateurs : ce geste programme une réécriture PAYANTE, comme l'onglet Dépenses. */
 export async function validerMajArticle(formData: FormData): Promise<void> {
-  await requireAdminWriteRateLimited("seo-decider");
+  const session = await requireAdminWriteRateLimited("seo-decider");
+  if (session.role !== "super_admin" && session.role !== "admin") return retour("maj_interdit");
   const v = lire(formData);
   if (!v) return retour("maj_introuvable");
   if (!sourceOpportunitesActive()) return retour("maj_eteint");

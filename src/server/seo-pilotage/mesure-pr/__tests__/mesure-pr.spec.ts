@@ -333,6 +333,26 @@ describe("tacheMesurePr", () => {
     expect(Math.max(...lectures.values())).toBe(1);
   });
 
+  it.each([
+    ["sans jeton", undefined, 50],
+    ["avec jeton", "jeton-factice", 150],
+  ])("quota GitHub partagé, %s : %s → %i PR lues au plus par passage", async (_n, jeton, max) => {
+    vi.stubEnv("GITHUB_READ_TOKEN", jeton);
+    try {
+      const b = base({ prs: PRS(1, 400) });
+      const fichiersPr = vi.fn(async () => ["README.md"]);
+      await tacheMesurePr({
+        prisma: b.prisma,
+        env: ALLUME,
+        fichiersPr,
+        maintenant: () => J("2026-03-02"),
+      });
+      expect(fichiersPr).toHaveBeenCalledTimes(max);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("gabarit « site » : aucun témoin possible, verdict indéterminé", () => {
     expect(verdictPr([])).toBe("indetermine");
   });

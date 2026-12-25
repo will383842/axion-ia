@@ -56,12 +56,20 @@ describe("Valider et Annuler demandent une confirmation", () => {
       gainClics: 3,
       motif: "",
     };
-    const h = renderToStaticMarkup(<MajArticles donnees={{ actif: true, lignes: [l] }} />);
+    const h = renderToStaticMarkup(<MajArticles autorise donnees={{ actif: true, lignes: [l] }} />);
     // Tableau et fiche téléphone : dans les deux, le seul bouton qui paie est derrière le résumé.
     expect(h.match(/<summary[^>]*>Valider la mise à jour<\/summary>/g)).toHaveLength(2);
     expect(h).not.toMatch(/<button[^>]*>Valider la mise à jour/);
     expect(h).toContain("PAYANTE");
     expect(h).toContain("Oui, réécriture payante");
+    // Éditeur : le geste payant n'est pas dans la page ; Refuser reste.
+    const e = renderToStaticMarkup(
+      <MajArticles autorise={false} donnees={{ actif: true, lignes: [l] }} />,
+    );
+    expect(e).not.toContain("Valider la mise à jour");
+    expect(e).not.toContain("Oui, réécriture payante");
+    expect(e.match(/>Refuser<\/button>/g)).toHaveLength(2);
+    expect(e).toContain("seul un administrateur");
   });
 
   it("Annuler : la remise de l'ancien texte demande aussi une confirmation", () => {

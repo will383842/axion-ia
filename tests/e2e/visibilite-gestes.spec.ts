@@ -705,7 +705,7 @@ test.describe("Visibilité, les gestes @visibilite", () => {
       },
       {
         nom: "réécriture payante",
-        reserve: false,
+        reserve: true,
         onglet: "equipe",
         jouer: async () =>
           (await demander(fiche(m), "Valider la mise à jour", "Oui, réécriture payante")).click(),
@@ -788,6 +788,7 @@ test.describe("Visibilité, les gestes @visibilite", () => {
       for (const onglet of ["equipe", "ia-bing", "google"]) {
         await ouvrir(p, onglet);
         for (const reserve of [
+          "Valider la mise à jour",
           "Démarrer l'essai",
           "Écarter",
           "Remettre au plan",

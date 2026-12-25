@@ -645,6 +645,7 @@ const RESULTATS: Readonly<Record<string, string>> = {
   maj_refusee: "Mise à jour refusée : rien ne sera réécrit.",
   maj_introuvable: "Mise à jour introuvable.",
   maj_deja_traitee: "Cette mise à jour a déjà été traitée.",
+  maj_interdit: "La réécriture payante est réservée aux administrateurs : rien n'a été écrit.",
   maj_eteint: "La source « opportunités » est éteinte : rien n'a été écrit.",
   maj_file_indisponible: "La file de mise à jour est indisponible : rien n'a été écrit.",
 };
@@ -1094,7 +1095,7 @@ export function PilotageV2({
               lignes={decisions?.propositions ?? null}
               observation={m.mode === "observation"}
             />
-            <MajArticles donnees={majArticles} />
+            <MajArticles donnees={majArticles} autorise={voitLArgent === true} />
             <CorrectionsIndexationVue donnees={corrections} autorise={prospectsAutorise} />
             {explorees ? (
               <ArticlesExplores

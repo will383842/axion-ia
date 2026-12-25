@@ -87,11 +87,11 @@ describe("sitemap-index.xml et les images de l'équipe", () => {
   it("≥ 1 fiche indexable → listé, <lastmod> = fiche la plus récente", async () => {
     h.membres = [
       fiche("camille-lyon", new Date("2026-11-05T09:00:00Z")),
-      fiche("claire-lyon", new Date("2026-12-01T09:00:00Z")),
+      fiche("claire-lyon", new Date("2026-12-20T09:00:00Z")),
     ];
     const xml = await (await GET()).text();
     expect(xml).toMatch(
-      /<loc>[^<]*\/sitemaps\/images-equipe\.xml<\/loc>\s*<lastmod>2026-12-01T09:00:00\.000Z<\/lastmod>/,
+      /<loc>[^<]*\/sitemaps\/images-equipe\.xml<\/loc>\s*<lastmod>2026-12-20T09:00:00\.000Z<\/lastmod>/,
     );
   });
 

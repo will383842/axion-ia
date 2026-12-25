@@ -41,6 +41,7 @@ import type { SeoPilotageJobData } from "@/server/queue/types";
 import { ArretTache, pauseQuiSarrete, relancerSiArret } from "@/server/seo-pilotage/arret";
 import { noterDernierPassage } from "@/server/seo-pilotage/derniers-passages";
 import type { AlerteEmailsGsc } from "@/server/seo-pilotage/emails-gsc";
+import type { ArretRotation } from "@/server/seo-pilotage/inspection/rotation";
 import {
   buildStub,
   estTableAbsente,
@@ -171,7 +172,7 @@ export type IssueJob =
   | {
       readonly issue: "fait";
       readonly tache: TacheSeoPilotage;
-      /** Passage coupé par l'arrêt du worker : pages contrôlées avant la coupure. Absent = allé au bout. */
+      /** Passage coupé (arrêt du worker, erreurs de Google) : pages contrôlées avant. Absent = allé au bout. */
       readonly interrompuApres?: number;
     };
 
@@ -388,6 +389,20 @@ async function interrompre(tache: TacheSeoPilotage, pages: number): Promise<Issu
   return { issue: "fait", tache, interrompuApres: pages };
 }
 
+/**
+ * Fin d'un contrôle Google. Quota du jour utilisé ou liste finie : passage normal. Worker arrêté : suite posée.
+ * Google muet, qui refuse ou sans identifiants : passage dit « interrompu », jamais « fait », et SANS suite
+ * (elle insisterait auprès d'un service en panne) ; le passage planifié suivant reprend.
+ */
+async function finControleGoogle(
+  tache: TacheSeoPilotage,
+  b: { readonly arret: ArretRotation; readonly inspectees: number },
+): Promise<IssueJob> {
+  if (b.arret === "arret_worker") return interrompre(tache, b.inspectees);
+  if (b.arret === "fini" || b.arret === "quota_jour") return { issue: "fait", tache };
+  return { issue: "fait", tache, interrompuApres: b.inspectees };
+}
+
 export async function runSeoPilotageJob(
   job: Pick<Job<SeoPilotageJobData>, "data">,
   panelGeo?: TachePanelGeoInjectee,
@@ -471,9 +486,7 @@ export async function runSeoPilotageJob(
           `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), ${b.enrichisEchecs} archive(s) enrichie(s) en échec, arrêt ${b.arret}`,
       );
       // La suite, si elle va au bout, remplacera ce passage à l'écran ; sinon l'interruption se voit.
-      return b.arret === "arret_worker"
-        ? interrompre(tache, b.inspectees)
-        : { issue: "fait", tache };
+      return finControleGoogle(tache, b);
     }
     if (tache === "purge") {
       const b = await ingestion.tachePurge({ prisma });
@@ -984,8 +997,7 @@ export async function runSeoPilotageJob(
         `[seo-pilotage-worker] inspection-hors-liste (${mode}) : ${b.inspectees} adresse(s) inspectée(s), ` +
           `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), ${b.enrichisEchecs} archive(s) enrichie(s) en échec, arrêt ${b.arret}`,
       );
-      if (b.arret === "arret_worker") return interrompre(tache, b.inspectees);
-      return { issue: "fait", tache };
+      return finControleGoogle(tache, b);
     }
     if (tache === "echantillon-familles") {
       // Interrupteur propre `INSPECTION_FAMILLES_ENABLED`, lu dans la tâche AVANT toute lecture.
@@ -1013,8 +1025,7 @@ export async function runSeoPilotageJob(
         `[seo-pilotage-worker] echantillon-familles (${mode}) : ${b.inspectees} adresse(s) inspectée(s), ` +
           `${b.echecs} échec(s), ${b.restantes} restante(s), arrêt ${b.arret}`,
       );
-      if (b.arret === "arret_worker") return interrompre(tache, b.inspectees);
-      return { issue: "fait", tache };
+      return finControleGoogle(tache, b);
     }
     if (tache === "plans-du-site") {
       // Interrupteur propre `SEO_PLANS_DU_SITE_ENABLED`, lu dans la tâche AVANT tout appel réseau.
