@@ -12,6 +12,9 @@ vi.mock("@/server/actions/content-gen/pilotage", () => ({
   chargerAmeliorationsSeo: async () => ({ etat: "eteint" }),
   chargerSitemapsSeo: async () => null,
   chargerAujourdhui: async () => null,
+  chargerPagesTemoins: async () => null,
+  chargerOpportunitesValeur: async () => null,
+  chargerObjectifs: async () => null,
   chargerProspectsObjectifs: async () => null,
   chargerClarity: async () => undefined,
 }));
@@ -57,6 +60,10 @@ vi.mock("@/server/actions/content-gen/marquer-alerte-seo", () => ({
 }));
 vi.mock("@/server/actions/content-gen/indexnow-ping", () => ({
   pingIndexNowAction: async () => ({ ok: true, status: 200, message: "", urlsPinged: 0 }),
+}));
+const chargerInterrupteurs = vi.fn();
+vi.mock("@/server/seo-pilotage/interrupteurs/releve", () => ({
+  chargerInterrupteurs: () => chargerInterrupteurs(),
 }));
 vi.mock("@/env", () => ({ env: {} }));
 vi.mock("../_v2/ImportGsc", () => ({ ImportGsc: () => <p>import-gsc</p> }));
@@ -118,6 +125,18 @@ describe("page Visibilité : accès", () => {
     chargerPilotageSeo.mockResolvedValue({ etat: "eteint" });
     await PilotageSeoPage({ ...props, searchParams: Promise.resolve({ onglet: "prospects" }) });
     expect(chargerProspects).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["super_admin", 1],
+    ["admin", 1],
+    ["editor", 0],
+  ] as const)("Santé, rôle %s : relevé des interrupteurs lu %i fois", async (role, fois) => {
+    chargerInterrupteurs.mockReset();
+    gardePage.mockResolvedValue({ autorise: true, role, peutEcrire: true });
+    chargerPilotageSeo.mockResolvedValue({ etat: "actif", source: {} });
+    await PilotageSeoPage({ ...props, searchParams: Promise.resolve({ onglet: "sante" }) });
+    expect(chargerInterrupteurs).toHaveBeenCalledTimes(fois);
   });
 
   it("les autres onglets ne lisent pas les prospects", async () => {

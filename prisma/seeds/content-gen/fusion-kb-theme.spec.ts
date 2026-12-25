@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { verifierDoctrineFiche } from "../../../src/lib/knowledge/banned-words";
 import { sansSourceInterne } from "../../../src/lib/knowledge/sans-source-interne";
+import { interrupteurAllume } from "../../../src/server/seo-pilotage/interrupteurs/registre";
 import { ALL_KB_FACTS } from "./seed-kb-facts";
 import { fusionnerThemeKb, INTRODUCTIONS, themeAFusionner } from "./fusion-kb-theme";
 
@@ -66,6 +67,16 @@ describe("fusion d'un thème kb-fact (P-dc-3)", () => {
     expect(themeAFusionner({ KB_FACT_FUSION_THEMES: "ai-act" })).toBe("ai-act");
     expect(themeAFusionner({ KB_FACT_FUSION_THEMES: "ai-act,web" })).toBeNull();
     expect(themeAFusionner({ KB_FACT_FUSION_THEMES: "inconnu" })).toBeNull();
+  });
+
+  it("la carte « Interrupteurs » de la console rend le même verdict", () => {
+    const cas = [...Object.keys(INTRODUCTIONS), " ai-act ", "ai-act,", "ai-act,web", "true", ""];
+    for (const v of [...cas, undefined]) {
+      const env = { KB_FACT_FUSION_THEMES: v };
+      expect(interrupteurAllume("KB_FACT_FUSION_THEMES", env), String(v)).toBe(
+        themeAFusionner(env) !== null,
+      );
+    }
   });
 
   it("éteint : aucune lecture, aucune écriture", async () => {

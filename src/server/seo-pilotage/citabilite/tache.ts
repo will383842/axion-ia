@@ -16,6 +16,7 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
+import { normaliserChemin } from "../donnees/chemins";
 import { enJour } from "../ingestion/dates";
 import { etalonner, FENETRE_JOURS, historiser, type Etalonnage } from "./etalonnage";
 import { calculerCitabilite, HOTE_SITE, TAILLE_HTML_MAX } from "./score";
@@ -32,6 +33,8 @@ export interface NoteCitabilite {
   readonly chemin: string;
   readonly score: number;
   readonly penalites: readonly string[];
+  /** Codes des règles « formulation interdite » touchées (absent sur les notes anciennes). */
+  readonly interdits?: readonly string[];
   /** Critères remplis (absent sur les notes anciennes). */
   readonly criteres?: readonly string[];
 }
@@ -179,6 +182,7 @@ export async function tacheCitabilite(deps: DepsCitabilite): Promise<IssueCitabi
         chemin,
         score: r.score,
         penalites: r.penalites.map((p) => p.code),
+        ...(r.interdits.length > 0 ? { interdits: r.interdits.map((i) => i.code) } : {}),
         criteres: r.criteres.filter((c) => c.ok).map((c) => c.id),
       });
     }
@@ -257,6 +261,9 @@ export async function lireNotesCitabilite(
       penalites: Array.isArray(q["penalites"])
         ? q["penalites"].filter((x): x is string => typeof x === "string")
         : [],
+      ...(Array.isArray(q["interdits"])
+        ? { interdits: q["interdits"].filter((x): x is string => typeof x === "string") }
+        : {}),
       ...(Array.isArray(q["criteres"])
         ? { criteres: q["criteres"].filter((x): x is string => typeof x === "string") }
         : {}),
@@ -272,6 +279,31 @@ export async function lireNotesCitabilite(
     moyenne,
     ...(estEtalonnage(o["etalonnage"]) ? { etalonnage: o["etalonnage"] } : {}),
   };
+}
+
+/** Notes rangées par chemin NORMALISÉ (celui des chiffres de Google), pour la liste des pages. */
+export interface NotesParPage {
+  /** Jour du calcul (`AAAA-MM-JJ`) ; `null` = inconnu. */
+  readonly calculeLe: string | null;
+  readonly notes: ReadonlyMap<string, number>;
+}
+
+/** UNE lecture pour toute la liste. `null` = jamais calculé ; « illisible » = panne de lecture. */
+export async function lireNotesParPage(
+  prisma: Pick<PrismaClient, "contentGenConfig">,
+): Promise<NotesParPage | "illisible" | null> {
+  try {
+    const n = await lireNotesCitabilite(prisma);
+    if (n === null) return null;
+    const notes = new Map<string, number>();
+    for (const p of n.pages) {
+      const c = normaliserChemin(p.chemin);
+      if (c !== null && !notes.has(c)) notes.set(c, p.score);
+    }
+    return { calculeLe: /^\d{4}-\d{2}-\d{2}/.exec(n.calculeLe)?.[0] ?? null, notes };
+  } catch {
+    return "illisible";
+  }
 }
 
 function estEtalonnage(v: unknown): v is Etalonnage {

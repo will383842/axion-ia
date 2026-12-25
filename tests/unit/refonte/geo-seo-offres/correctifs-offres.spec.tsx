@@ -83,7 +83,7 @@ describe("« En bref » : 2 à 4 phrases, propres à la page", () => {
       expect(phrases(t), `${slugs[i]} : ${t}`).toBeGreaterThanOrEqual(2);
       expect(phrases(t), `${slugs[i]} : ${t}`).toBeLessThanOrEqual(4);
       expect(t, slugs[i]).toContain("Axion-IA.com");
-      expect(t, slugs[i]).not.toMatch(/[—']/);
+      expect(t, slugs[i]).not.toMatch(/—|'|&#x27;|&#39;/);
     });
     expect(new Set(textes).size).toBe(slugs.length);
   });

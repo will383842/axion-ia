@@ -120,7 +120,7 @@ export const CONTENU = {
     titreOui: "C’est pour vous",
     titreNon: "Pas pour vous",
     pourVous: [
-      "Entreprise, association ou collectivité, de toute taille",
+      "TPE, PME, association ou collectivité",
       "Des tâches qui reviennent et prennent trop de place",
       "Chacun utilise l’IA dans son coin",
     ],

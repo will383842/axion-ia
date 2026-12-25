@@ -680,6 +680,17 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
     await expect(table).not.toContainText("_");
   });
 
+  test("liste des pages : la vraie note « citable par une IA », et le manque dit en toutes lettres", async () => {
+    poserChiffresGoogle();
+    poserReleves();
+    await ouvrir(page, "google");
+    const table = principal(page).getByRole("table", {
+      name: "Pages les plus affichées sur 28 jours",
+    });
+    await expect(table.getByRole("row", { name: /article-a/ })).toContainText("65 sur 100");
+    await expect(table.getByRole("row", { name: /accueil/ })).toContainText("pas encore mesurée");
+  });
+
   test("essai « lus sans les garder » : écarter au clavier, un second envoi ne redécide pas", async () => {
     test.skip(
       PRINCIPAL_ALLUME && process.env["SEO_EXPLOREES_ENABLED"] !== "true",
