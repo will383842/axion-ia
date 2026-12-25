@@ -20,6 +20,7 @@ vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: vi.fn(async () => ({ allowed: true, count: 1 })),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/redis", () => ({ redis: {} }));
 vi.mock("@/server/seo-pilotage/explorees/essai", () => ({
   demarrerEssai: m.geste,
   marquerEnrichi: m.geste,

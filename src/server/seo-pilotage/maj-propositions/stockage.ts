@@ -62,9 +62,6 @@ export async function lireAValider(
   return out.sort((a, b) => b.gainClics - a.gainClics);
 }
 
-/** Deux envois à moins d'une minute : un double clic. */
-const DOUBLE_CLIC_MS = 60_000;
-
 export type IssueDecision = "ok" | "introuvable" | "deja_traitee";
 
 export async function decider(
@@ -72,18 +69,11 @@ export async function decider(
   semaine: string,
   slug: string,
   etat: Exclude<EtatProposition, "a_valider">,
-  maintenant: Date = new Date(),
 ): Promise<IssueDecision> {
-  const p = lire(await redis.hget(cle(semaine), slug)) as
-    (PropositionMaj & { readonly decideeLe?: string }) | null;
+  const p = lire(await redis.hget(cle(semaine), slug));
   if (!p) return "introuvable";
-  if (p.etat !== "a_valider") {
-    // Second envoi d'un double clic : la même décision vient d'être prise, on rend son résultat.
-    const depuis = maintenant.getTime() - Date.parse(p.decideeLe ?? "");
-    return p.etat === etat && depuis >= 0 && depuis < DOUBLE_CLIC_MS ? "ok" : "deja_traitee";
-  }
-  const decidee = { ...p, etat, decideeLe: maintenant.toISOString() };
-  await redis.hset(cle(semaine), slug, JSON.stringify(decidee));
+  if (p.etat !== "a_valider") return "deja_traitee";
+  await redis.hset(cle(semaine), slug, JSON.stringify({ ...p, etat }));
   return "ok";
 }
 

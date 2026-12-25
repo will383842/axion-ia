@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   auth: vi.fn<() => Promise<unknown>>(),
   updateMany: vi.fn(async (..._a: unknown[]) => ({ count: 1 })),
-  recente: vi.fn(async (..._a: unknown[]): Promise<unknown> => null),
+  cles: new Map<string, string>(),
   valider301: vi.fn(async (..._a: unknown[]): Promise<unknown> => null),
   annuler301: vi.fn(async (..._a: unknown[]): Promise<unknown> => null),
   purger: vi.fn(async (..._a: unknown[]) => undefined),
@@ -17,7 +17,13 @@ vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: vi.fn(async () => ({ allowed: true, count: 1 })),
 }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { seoOpportunite: { updateMany: m.updateMany, findFirst: m.recente } },
+  prisma: { seoOpportunite: { updateMany: m.updateMany, findFirst: async () => ({ id: "abc" }) } },
+}));
+vi.mock("@/lib/redis", () => ({
+  redis: {
+    get: async (c: string) => m.cles.get(c) ?? null,
+    set: async (c: string, v: string) => void m.cles.set(c, v),
+  },
 }));
 vi.mock("@/server/seo-pilotage/redirections", () => ({
   validerRedirection: m.valider301,
@@ -42,7 +48,10 @@ const form = () => {
 };
 
 describe("actions de décision des corrections d'indexation", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    m.cles.clear();
+  });
 
   it.each(["reader", "editor"])("rôle %s refusé : aucune écriture", async (role) => {
     session(role);
@@ -82,21 +91,6 @@ describe("actions de décision des corrections d'indexation", () => {
     await expect(validerCorrectionIndexation(form())).rejects.toThrow(/correction_introuvable/);
   });
 
-  it("double clic : le second envoi rend le résultat du premier, dans la minute seulement", async () => {
-    session("admin");
-    m.updateMany.mockResolvedValue({ count: 0 });
-    m.recente.mockResolvedValue({ details: { action: "corriger_liens" } });
-    await expect(validerCorrectionIndexation(form())).rejects.toThrow(/correction_validee/);
-    await expect(ecarterCorrectionIndexation(form())).rejects.toThrow(/correction_ecartee/);
-    const { where } = m.recente.mock.calls[0]![0] as { where: Record<string, unknown> };
-    expect(where).toMatchObject({ id: "abc", detecteur: "m", etat: "traitee" });
-    const depuis = (where["misAJourLe"] as { gt: Date }).gt.getTime();
-    expect(Date.now() - depuis).toBeGreaterThanOrEqual(60_000);
-    expect(Date.now() - depuis).toBeLessThan(65_000);
-    m.updateMany.mockResolvedValue({ count: 1 });
-    m.recente.mockResolvedValue(null);
-  });
-
   it("identifiant absent : aucune écriture", async () => {
     session("admin");
     await expect(validerCorrectionIndexation(new FormData())).rejects.toThrow(
@@ -109,6 +103,7 @@ describe("actions de décision des corrections d'indexation", () => {
 describe("redirections 301 (SEO_REDIRECTIONS_ENABLED)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    m.cles.clear();
     session("admin");
   });
   afterEach(() => vi.unstubAllEnvs());
@@ -148,14 +143,17 @@ describe("redirections 301 (SEO_REDIRECTIONS_ENABLED)", () => {
 
   it("allumé, double clic : une correction simple vient d'être validée, jamais une redirection", async () => {
     vi.stubEnv("SEO_REDIRECTIONS_ENABLED", "true");
-    m.valider301.mockResolvedValue({ ok: false, motif: "introuvable" });
-    m.recente.mockResolvedValueOnce({ details: { action: "corriger_liens" } });
+    m.valider301.mockResolvedValueOnce({ ok: false, motif: "autre_action" });
     await expect(validerCorrectionIndexation(form())).rejects.toThrow(/correction_validee/);
-    // Redirection traitée par quelqu'un d'autre : « rien n'a changé sur le site » serait faux.
-    m.recente.mockResolvedValueOnce({ details: { action: "redirection_301" } });
+    m.valider301.mockResolvedValueOnce({ ok: false, motif: "introuvable" });
+    await expect(validerCorrectionIndexation(form())).rejects.toThrow(/correction_validee/);
+    expect(m.updateMany).toHaveBeenCalledTimes(1);
+    // Une redirection créée n'est pas notée : « rien n'a changé sur le site » serait faux.
+    m.cles.clear();
+    m.valider301.mockResolvedValueOnce({ ok: true, source: "/fr/blog/a", cible: "/fr/blog/b" });
+    await expect(validerCorrectionIndexation(form())).rejects.toThrow(/redirection_creee/);
+    m.valider301.mockResolvedValueOnce({ ok: false, motif: "introuvable" });
     await expect(validerCorrectionIndexation(form())).rejects.toThrow(/redirection_introuvable/);
-    expect(m.updateMany).not.toHaveBeenCalled();
-    m.valider301.mockResolvedValue(null);
   });
 
   it("annule, purge, et reste possible interrupteur éteint", async () => {
