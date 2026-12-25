@@ -166,6 +166,22 @@ export interface SourceLue {
   readonly titre: string;
   /** Texte de la page lue (blocs `web_fetch` de type texte), compté et cité par le code. */
   readonly texte?: string;
+  /** Adresses DEMANDÉES à la lecture quand l'outil a rendu cette page sous une autre (redirection). */
+  readonly adressesDemandees?: ReadonlyArray<string>;
+}
+
+/** Consommation réelle d'un appel de rôle, reprises et mise en forme comprises. */
+export interface MesureAppel {
+  /** Requêtes envoyées à l'API : 1, plus les reprises `pause_turn`, plus la mise en forme. */
+  readonly requetes: number;
+  readonly miseEnForme: boolean;
+  readonly recherches: number;
+  readonly lectures: number;
+  /** Jetons d'entrée au plein tarif, relus depuis le cache, puis écrits dans le cache. */
+  readonly jetonsEntree: number;
+  readonly jetonsCacheLus: number;
+  readonly jetonsCacheEcrits: number;
+  readonly jetonsSortie: number;
 }
 
 export interface ReponseModele {
@@ -180,7 +196,9 @@ export interface ReponseModele {
   /** Vrai quand un 2e appel (mise en forme contrainte) a eu lieu : une redemande payante n'apporterait rien. */
   readonly dejaMisEnForme?: boolean;
   /** Éléments (faits…) retirés par le code car leur `url` n'a pas été lue : le rôle les écarte avec `url_non_lue`. */
-  readonly retiresUrlNonLue?: ReadonlyArray<{ readonly enonce: string }>;
+  readonly retiresUrlNonLue?: ReadonlyArray<{ readonly enonce: string; readonly url?: string }>;
+  /** Consommation réelle (jetons, recherches, lectures), pour le diagnostic de coût. */
+  readonly mesure?: MesureAppel;
 }
 
 /** Appel injecté : l'implémentation réelle (réservation de coût, API) vient avec l'orchestration. */
@@ -335,11 +353,28 @@ const MOTIFS_SECRETS: ReadonlyArray<RegExp> = [
   /\bAKIA[0-9A-Z]{12,}\b/g,
 ];
 
+const SEGMENTS = new Intl.Segmenter("fr", { granularity: "grapheme" });
+
+/**
+ * Début d'un texte, `max` unités au plus, coupé entre deux caractères ENTIERS (jamais dans un emoji, même
+ * composé). Demi-caractère isolé ou caractère nul, que Postgres refuse : remplacé par « \uFFFD ».
+ */
+export function couperTexte(texte: string, max: number): string {
+  const borne = Math.max(0, max);
+  const debut =
+    texte.length <= borne
+      ? texte
+      : texte.slice(0, SEGMENTS.segment(texte).containing(borne)?.index ?? 0);
+  return debut
+    .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "\uFFFD")
+    .replaceAll("\0", "\uFFFD");
+}
+
 /** Extrait borné et expurgé de la réponse brute d'un rôle (jamais plus de `EXTRAIT_BRUT_MAX`). */
 export function extraitBorne(texte: string, max: number = EXTRAIT_BRUT_MAX): string {
   let t = texte;
   for (const m of MOTIFS_SECRETS) t = t.replace(m, "[masqué]");
-  return t.slice(0, Math.max(0, max));
+  return couperTexte(t, max);
 }
 
 /** Texte enregistré dans `preuve` : erreur de schéma de la 1re lecture + extrait brut borné. */
@@ -462,7 +497,7 @@ export function lireJson<T>(
 ): LectureJson<T> {
   const brut = extraireObjet(texte);
   const diag = (erreurSchema: string): DiagnosticLecture => ({
-    erreurSchema: erreurSchema.slice(0, MAX_CARACTERES_RAISON),
+    erreurSchema: couperTexte(erreurSchema, MAX_CARACTERES_RAISON),
     extrait: extraitBorne(texte),
   });
   if (brut === null) {
@@ -492,7 +527,7 @@ export function lireJson<T>(
       .slice(0, MAX_ERREURS_SCHEMA)
       .map((i) => `${i.path.join(".") || "(racine)"} ${i.message}`)
       .join(" ; ");
-    const raison = `JSON hors schéma : ${erreurs || "?"}`.slice(0, MAX_CARACTERES_RAISON);
+    const raison = couperTexte(`JSON hors schéma : ${erreurs || "?"}`, MAX_CARACTERES_RAISON);
     return { ok: false, raison, diagnostic: diag(raison) };
   }
   return formeCorrigee.length > 0

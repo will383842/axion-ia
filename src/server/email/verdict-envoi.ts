@@ -133,6 +133,9 @@ export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = n
   // 2026-12-16 (audit e-mails, n°26) — l'invitation au questionnaire d'un collaborateur porte un
   // `List-Unsubscribe` : une personne opposée ne la reçoit pas (« Renvoyer » compris).
   "equipe-questionnaire-invitation",
+  // E-mail écrit à la main depuis la console : une personne opposée ne le reçoit jamais, même
+  // avec un échange en cours. Relu à l'enfilage et au départ.
+  "email-manuel",
 ]);
 
 /**
@@ -321,7 +324,16 @@ export async function lireRebondDur(adresse: string): Promise<{ depuis: Date | n
     orderBy: { bouncedAt: "desc" },
     select: { bouncedAt: true },
   });
-  return ligne === null ? null : { depuis: ligne.bouncedAt };
+  if (ligne !== null) return { depuis: ligne.bouncedAt };
+  // Les e-mails écrits à la main ne sont pas au journal : leur rebond est sur leur propre table.
+  const empreinte = hashEmailForLookup(adresse);
+  if (empreinte === null) return null;
+  const manuel = await prisma.emailManuel.findFirst({
+    where: { destinataireHash: empreinte, statut: "rebondi", rebondType: "hard" },
+    orderBy: { rebondiLe: "desc" },
+    select: { rebondiLe: true },
+  });
+  return manuel === null ? null : { depuis: manuel.rebondiLe };
 }
 
 export async function verdictAvantEnvoi(

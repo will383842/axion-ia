@@ -263,6 +263,10 @@ describe("S3-S1 — replis interdits", () => {
     await attendreRefus("candidature-reponse");
   });
 
+  it("🔴 T2b — repli `email-manuel` : refusé", async () => {
+    await attendreRefus("email-manuel");
+  });
+
   it.each(["opco-suivi-entreprise", "facture-pieces-remboursement-opco"])(
     "🔴 T3 — repli en sommeil (%s), drapeau éteint : refusé",
     async (repli) => {
