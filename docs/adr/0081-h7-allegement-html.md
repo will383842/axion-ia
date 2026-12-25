@@ -1,6 +1,6 @@
 # ADR 0081 — H7 : alléger le HTML servi aux robots d'exploration
 
-- **Statut** : **PROPOSÉ** — accord de principe de Will pour H7 (allégement des pages pour l'exploration Google), **à condition de ne dégrader AUCUN seuil Web Vitals** (LCP ≤ 1 800 ms, INP ≤ 100 ms, CLS = 0, TBT ≤ 150 ms, First Load JS ≤ 75 KB gz ; `/appel` 110 KB). Chaque PR du plan reste soumise à cette condition ; le lot L1 (`inlineCss`) demande une validation explicite après mesure.
+- **Statut** : **PROPOSÉ** — accord de principe de Will pour H7 (allégement des pages pour l'exploration Google), **à condition de ne dégrader AUCUN seuil Web Vitals** (LCP ≤ 1 800 ms, INP ≤ 100 ms, CLS = 0, TBT ≤ 150 ms, First Load JS ≤ 75 KB gz ; `/appel` 110 KB). Chaque PR du plan reste soumise à cette condition ; le lot L1 (`inlineCss`) demande une validation explicite après mesure : **mesuré le 2026-12-24, non retenu** (§ 8).
 - **Date** : 2026-12-07
 - **Auteur** : Claude (concepteur Opus), sous mandat de Will
 - **Référence** : plan privé `seo-outil/H-exploration-robots.md` (lot H7) ; plan d'exécution `docs/plans/h7-plan-execution.md` ; mesures brutes `docs/mesures/2026-12-07-h7-poids-html-avant.jsonl` ; `next.config.ts` (`experimental.inlineCss`) ; doc Next `node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/inlineCss.md`.
@@ -113,3 +113,15 @@ Chaque lot est une PR autonome qui se défait par `git revert` puis le créneau 
 - Le commentaire de `next.config.ts` sur `inlineCss` (« ~5-10 KB ») est corrigé dans L1, quelle que soit l'issue.
 - Le poids HTML devient une gate bloquante (L0), comme le poids du bundle.
 - La liste des 15 pages stratégiques de `_AUDIT/AUDIT-WEB-VITALS-2026-BUDGETS.md` est rafraîchie (L0) : 5 entrées redirigent.
+
+## 8. Conclusion du lot L1 (H7b), 2026-12-24 : `inlineCss` reste à `true`
+
+**Le CSS reste dans la page.** L1 n'est pas retenu ; H7b est clos. Aucun code n'a changé.
+
+- **Mesure** : deux builds de production du même commit (`11741e89f`), seule différence `experimental.inlineCss`, en local, sur six pages (accueil, formation, article, ville, `/appel`, cas concret).
+- **Poids** : sans CSS dans la page, le HTML compressé perd 50 à 65 Ko, soit 39 à 57 % ; le navigateur demande en échange 2 à 4 feuilles externes par page (35 à 51 Ko compressés).
+- **Affichage à la première visite** : pas de gain net. En Lighthouse mobile simulé, un gain de premier affichage (75 ms, formation), deux pertes (`/appel` 100 ms, cas concret 78 ms), le reste sous la dispersion. Sur un réseau bridé qui respecte les priorités, le premier affichage recule de 120 à 350 ms sur les six pages.
+- **Page suivante de la même visite** : égale ou un peu plus rapide sur ce même réseau bridé ; mais une feuille pas encore en cache coûte un aller-retour (premier affichage plus tardif de 516 à 572 ms sur deux enchaînements, latence simulée de 562 ms).
+- **Limites** : aucune mesure en ligne (Cloudflare, HTTP/3, Early Hints), INP non mesurable en laboratoire, effet sur l'exploration par les moteurs non mesuré.
+
+**Rouvrir** seulement par un essai mesuré en ligne, seul dans sa mise en ligne, avec les critères d'arrêt du § 4 et l'accord de Will. Piste non mesurée, sans aller-retour ajouté : alléger la feuille elle-même.

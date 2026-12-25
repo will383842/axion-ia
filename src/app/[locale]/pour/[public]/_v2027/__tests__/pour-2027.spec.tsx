@@ -209,7 +209,9 @@ describe("pages Pour v2027", () => {
       for (const m of html.matchAll(/href="\/fr\/secteurs\/([^"#?]+)"/g))
         expect(CLIENT_SECTOR_SLUGS, `${p.slug} → /fr/secteurs/${m[1]}`).toContain(m[1]);
     }
-    expect(pages.find((x) => x.p.slug === "tpe")!.html).toContain('href="/fr/audit/tpe-1-jour"');
+    expect(pages.find((x) => x.p.slug === "tpe")!.html).not.toContain(
+      'href="/fr/audit/tpe-1-jour"',
+    );
   });
 
   it("accessibilité : images décoratives vides, illustration décrite, aucun JavaScript client", () => {
