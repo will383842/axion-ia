@@ -84,15 +84,16 @@ export async function rendreEmailManuel(entree: EntreeRendu): Promise<RenduFige>
 }
 
 /**
- * Empreinte de ce que l'administrateur a sous les yeux : objet, HTML figé, pièces montrées.
+ * Empreinte de ce que l'administrateur a sous les yeux : objet, HTML figé, destinataire, pièces.
  * L'envoi la redemande : si quelque chose a bougé depuis l'aperçu, rien ne part.
  */
 export function empreinteApercu(
   objet: string,
   html: string,
+  destinataireHash: string,
   piecesIds: ReadonlyArray<string>,
 ): string {
   return createHash("sha256")
-    .update(JSON.stringify([objet, html, [...piecesIds].sort()]))
+    .update(JSON.stringify([objet, html, destinataireHash, [...piecesIds].sort()]))
     .digest("hex");
 }

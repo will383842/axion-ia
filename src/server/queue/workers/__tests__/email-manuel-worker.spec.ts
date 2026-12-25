@@ -15,6 +15,7 @@ const d = vi.hoisted(() => ({
   getObjet: vi.fn(),
   tables: {} as Record<string, Record<string, unknown>[]>,
   pannes: new Set<string>(),
+  redisEnPanne: false,
   echecsEcritureEnvoye: { n: 0 },
   selects: [] as unknown[],
   redis: new Map<string, { v: string; expireAt: number }>(),
@@ -72,7 +73,10 @@ vi.mock("@/lib/redis", () => {
         d.redis.set(k, { v, expireAt: Date.now() + ttl * 1000 });
         return "OK";
       },
-      get: async (k: string) => vivant(k)?.v ?? null,
+      get: async (k: string) => {
+        if (d.redisEnPanne) throw new Error("redis injoignable");
+        return vivant(k)?.v ?? null;
+      },
       pttl: async (k: string) => {
         const e = vivant(k);
         return e ? e.expireAt - Date.now() : -2;
@@ -246,6 +250,7 @@ beforeEach(() => {
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
   d.pannes.clear();
+  d.redisEnPanne = false;
   d.redis.clear();
   d.selects.length = 0;
   d.echecsEcritureEnvoye.n = 0;
@@ -718,6 +723,14 @@ describe("worker tué pendant l'envoi d'une ligne close par le site (relecture d
   it("échec final du job sur une ligne close : la trace dit « issue inconnue »", async () => {
     Object.assign(ligne(), { statut: "echec", motif: null });
     poser("email-manuel-1-1-1");
+    processeur();
+    await d.handlers["failed"]!(job({}, { finishedOn: Date.now() }), new Error("tué"));
+    await vi.waitFor(() => expect(ligne()["motif"]).toContain(PREFIXE_ISSUE_INCONNUE));
+  });
+
+  it("Redis en panne à l'échec final d'une ligne close : « issue inconnue »", async () => {
+    Object.assign(ligne(), { statut: "echec", motif: "ajout sans réponse" });
+    d.redisEnPanne = true;
     processeur();
     await d.handlers["failed"]!(job({}, { finishedOn: Date.now() }), new Error("tué"));
     await vi.waitFor(() => expect(ligne()["motif"]).toContain(PREFIXE_ISSUE_INCONNUE));

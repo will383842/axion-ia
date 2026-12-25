@@ -20,7 +20,7 @@ import {
   OBJET_MAX,
   corpsSansTexte,
   nettoyerObjet,
-  type DestinatairePossible,
+  type DestinataireDuComposeur,
 } from "@/lib/email-manuel/composeur";
 import { encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
@@ -33,7 +33,7 @@ import {
   type ActeurBrouillon,
   type Echec,
 } from "./commun";
-import { blocageEnvoi } from "./eligibilite";
+import { BLOCAGES, blocageEnvoi } from "./eligibilite";
 import { choixDeLaFiche, type ChoixContact } from "./fiche";
 import { OPTIONS_TRANSACTION, brouillonNeutralise, lireEmailVerrouille } from "./verrou-email";
 
@@ -72,20 +72,39 @@ async function lire(where: { id: string } | { cleIdempotence: string }) {
 }
 type Ligne = NonNullable<Awaited<ReturnType<typeof lire>>>;
 
-function vue(l: Ligne, choix: ReadonlyArray<ChoixContact>): VueBrouillon {
+/**
+ * Motifs qui ne laissent sortir ni nom ni adresse : effacement demandé ou fait, et vérification
+ * impossible (on ne sait pas si un effacement est demandé). Les autres motifs gardent le nom, que
+ * la fiche client montre déjà.
+ */
+const BLOCAGES_MASQUES: ReadonlySet<string> = new Set([
+  BLOCAGES.effacement,
+  BLOCAGES.effacee,
+  BLOCAGES.verification,
+]);
+
+const choixDeLaLigne = (l: Ligne, choix: ReadonlyArray<ChoixContact>) =>
+  choix.find((c) => c.contactId === l.contactId && c.empreinte === l.destinataireHash);
+
+function vue(
+  l: Ligne,
+  choix: ReadonlyArray<ChoixContact>,
+  masques: ReadonlySet<string> = new Set(),
+): VueBrouillon {
+  const adresseId = choixDeLaLigne(l, choix)?.adresseId ?? null;
+  // Objet, texte (salutation) et aperçu (lien d'opposition) portent le nom ou l'adresse.
+  const masque = adresseId !== null && masques.has(adresseId);
   return {
     id: l.id,
     entiteType: l.entiteType,
     entiteId: l.entiteId,
     statut: l.statut,
-    adresseId:
-      choix.find((c) => c.contactId === l.contactId && c.empreinte === l.destinataireHash)
-        ?.adresseId ?? null,
-    objet: l.objet,
-    corpsSource: l.corpsSource,
+    adresseId,
+    objet: masque ? "" : l.objet,
+    corpsSource: masque ? "" : l.corpsSource,
     tutoiement: l.tutoiement,
     premierContact: l.premierContact,
-    apercuHtml: l.corpsHtml,
+    apercuHtml: masque ? null : l.corpsHtml,
   };
 }
 
@@ -100,7 +119,7 @@ export type ResultatOuvertureBrouillon =
   | {
       readonly ok: true;
       readonly brouillon: VueBrouillon;
-      readonly destinataires: ReadonlyArray<DestinatairePossible>;
+      readonly destinataires: ReadonlyArray<DestinataireDuComposeur>;
     }
   | Echec;
 
@@ -139,19 +158,27 @@ export async function ouvrirBrouillon(
   const blocages = await Promise.all(
     fiche.choix.map((c) => blocageEnvoi({ choix: c, clientId: c.clientId })),
   );
-  const destinataires: DestinatairePossible[] = fiche.choix.map((c, i) => ({
-    adresseId: c.adresseId,
-    contactId: c.contactId,
-    nom: c.nomAffiche,
-    email: c.adresse,
-    salutation: c.salutation,
-    avertissement: c.avertissement,
-    origineInformation: c.origineInformation,
-    blocage: blocages[i] ?? null,
-  }));
+  const masques = new Set<string>();
+  const destinataires: DestinataireDuComposeur[] = fiche.choix.map((c, i) => {
+    const blocage = blocages[i] ?? null;
+    if (blocage !== null && BLOCAGES_MASQUES.has(blocage)) {
+      masques.add(c.adresseId);
+      return { adresseId: c.adresseId, blocage };
+    }
+    return {
+      adresseId: c.adresseId,
+      contactId: c.contactId,
+      nom: c.nomAffiche,
+      email: c.adresse,
+      salutation: c.salutation,
+      avertissement: c.avertissement,
+      origineInformation: c.origineInformation,
+      blocage,
+    };
+  });
   const reprise = (l: Ligne): ResultatOuvertureBrouillon =>
     l.ecritParId === acteur.id && l.entiteType === entiteType && l.entiteId === entiteId
-      ? { ok: true, brouillon: vue(l, fiche.choix), destinataires }
+      ? { ok: true, brouillon: vue(l, fiche.choix, masques), destinataires }
       : // Même clé, autre auteur ou autre fiche : on ne révèle rien.
         echec("inconnu");
 
@@ -163,7 +190,11 @@ export async function ouvrirBrouillon(
   if (!premier) return echec("bloque", blocages[0] ?? undefined);
 
   const vierge = await brouillonVierge(acteur.id, entiteType, entiteId);
-  if (vierge) return { ok: true, brouillon: vue(vierge, fiche.choix), destinataires };
+  // Sa salutation nomme la personne : pas de reprise si elle est masquée ou n'est plus sur la fiche.
+  const adresseVierge = vierge ? choixDeLaLigne(vierge, fiche.choix)?.adresseId : undefined;
+  if (vierge && adresseVierge !== undefined && !masques.has(adresseVierge)) {
+    return { ok: true, brouillon: vue(vierge, fiche.choix), destinataires };
+  }
 
   try {
     const cree = await prisma.emailManuel.create({
@@ -233,6 +264,9 @@ export async function modifierBrouillon(entree: EntreeModification): Promise<Res
   if (!fiche.ok) return fiche;
   const choix = fiche.choix.find((c) => c.adresseId === entree.adresseId);
   if (!choix) return echec("inconnu");
+  // Lu AVANT d'écrire : aucune nouvelle copie des données d'une personne bloquée.
+  const blocage = await blocageEnvoi({ choix, clientId: choix.clientId });
+  if (blocage !== null) return echec("bloque", blocage);
 
   const resultat = await prisma.$transaction(async (tx): Promise<Echec | null> => {
     const v = await lireEmailVerrouille(tx, ligne.id);

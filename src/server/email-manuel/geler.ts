@@ -117,6 +117,7 @@ export async function gelerBrouillon(entree: {
       // L'empreinte porte sur les colonnes que l'envoi relira.
       ligne.objet,
       rendu.html,
+      ligne.destinataireHash,
       pieces.map((p) => p.id),
     ),
     premierContact: ligne.premierContact,
