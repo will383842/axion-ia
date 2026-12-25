@@ -58,6 +58,8 @@ const NON_CSS_ADMIN_STRINGS = new Set([
   "admin-inbox", // segment de chemin de module (features/admin-inbox)
   "admin-auth", // segment de chemin de module
   "admin-tokens", // nom de couche CSS
+  "admin-blog", // expéditeur Bing (content-gen/pilotage)
+  "admin-case-studies", // expéditeur Bing (content-gen/pilotage)
   "admin-login", // nom de fenêtre window.open (AdminSessionExpiryWarning)
 ]);
 
