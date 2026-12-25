@@ -13,6 +13,7 @@ const hoisted = vi.hoisted(() => ({
   hget: vi.fn(async (): Promise<string | null> => null),
   hset: vi.fn(),
   hdel: vi.fn(),
+  controler: vi.fn(async () => ({ ecarts: [] })),
 }));
 
 vi.mock("bullmq", () => ({
@@ -41,6 +42,12 @@ vi.mock("@/lib/redis", () => ({
 }));
 vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
   alertIndexNowFailStreak: vi.fn(),
+}));
+// Après une publication, le worker relit la page servie. Sans ce faux, l'essai appelait le vrai site : la page
+// fictive y rend 404 et le contrôle attend 20 s avant de la relire (contrôle joué dans `…-page-servie.spec.ts`).
+vi.mock("@/server/content-gen/shared/controle-page-servie", async (orig) => ({
+  ...(await orig<typeof import("@/server/content-gen/shared/controle-page-servie")>()),
+  controlerPageServie: hoisted.controler,
 }));
 vi.mock("@/server/queue/lib/sentry-worker", () => ({ captureWorkerError: vi.fn() }));
 

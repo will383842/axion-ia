@@ -14,6 +14,7 @@ import { Queue } from "bullmq";
 import { Redis } from "ioredis";
 
 import { PrismaClient } from "../../../prisma/generated/client/index.js";
+import { copierBase } from "./copie-base";
 import { baseLocaleDeTest } from "./visibilite-donnees";
 import { envServeurAllume, lancerServeur, type ServeurAllume } from "./visibilite-serveur";
 
@@ -68,10 +69,7 @@ export async function ouvrirBanc(prefixeAdmin: string, port: number): Promise<Ba
   psql(sansParametres(source), `DROP DATABASE IF EXISTS "${nom}" WITH (FORCE)`);
   psql(sansParametres(source), `CREATE DATABASE "${nom}"`);
   const dossier = mkdtempSync(join(tmpdir(), "visib-gestes-"));
-  const copie = join(dossier, "copie.dump");
-  const muet = { stdio: ["ignore", "ignore", "pipe"] as ["ignore", "ignore", "pipe"] };
-  execFileSync("pg_dump", ["-Fc", "-Z0", "--no-owner", "-f", copie, sansParametres(source)], muet);
-  execFileSync("pg_restore", ["--no-owner", "-j", "4", "-d", cible, copie], muet);
+  copierBase(sansParametres(source), cible, dossier);
 
   const journal = join(dossier, "exterieur.log");
   writeFileSync(journal, "");
