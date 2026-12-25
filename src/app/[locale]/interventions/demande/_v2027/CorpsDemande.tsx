@@ -140,7 +140,7 @@ export function CorpsDemande2027({ formulaire }: { formulaire: ParamsFormulaire 
             type: "ContactPage",
             description: D.description,
             dateModified: DATE_MAJ_DEMANDE_ISO,
-            speakable: true,
+            speakable: { selectors: ["h1", "[data-en-bref]"] },
             breadcrumb: { "@id": `${SITE_URL}/fr${D.chemin}#breadcrumb` },
           }),
         ]}

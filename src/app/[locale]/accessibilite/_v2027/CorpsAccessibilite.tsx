@@ -1,9 +1,10 @@
 /**
  * Corps v2027 de /fr/accessibilite : mêmes textes que la page actuelle, dans le cadre des pages de texte du socle.
  *
- * RÈGLE D'OR : aucun mot n'est écrit ni modifié ici. Rubriques, référent handicap, catalogue de mesures, circuit,
- * délai et partenaires arrivent tels quels de la page (donc de `mesures-handicap` et `legal-mentions`) ; seule la
- * mise en page change. Les ancres suivent le même algorithme que les pages légales.
+ * RÈGLE D'OR : aucun mot de la déclaration n'est écrit ni modifié ici. Seul ajout (GEO, 25/12/2026) : « En bref »,
+ * repris des rubriques « État de conformité » et « Contenus non accessibles connus », et deux liens. Rubriques,
+ * référent handicap, catalogue de mesures, circuit, délai et partenaires arrivent tels quels de la page (donc de
+ * `mesures-handicap` et `legal-mentions`) ; seule la mise en page change. Les ancres suivent le même algorithme que les pages légales.
  *
  * Serveur seulement, sans JavaScript client.
  */
@@ -11,7 +12,18 @@ import type { ReactNode } from "react";
 
 import { ancres } from "../../mentions-legales/_v2027/CorpsLegal";
 import type { mesuresHandicapTextes } from "@/content/accessibilite/mesures-handicap";
+import { SITE_URL } from "@/lib/seo";
 import { CadreTexte2027, RubriqueTexte } from "./CadreTexte";
+
+/** Repris des rubriques de la déclaration : à corriger ici si elles changent (la page porte les textes). */
+const EN_BREF =
+  "Axion-IA.com vise la conformité WCAG 2.2 AA et RGAA 4.1 pour son site. L’audit de conformité complet n’a pas encore été réalisé. Si un contenu vous pose difficulté, signalez-le-nous\u00a0: nous vous le transmettrons sous une forme accessible.";
+
+/** Pages voisines ajoutées à « Voir aussi ». */
+const LIENS_EN_PLUS = [
+  { href: "/formations", label: "Formations IA" },
+  { href: "/plan-du-site", label: "Plan du site" },
+];
 
 type Mesures = ReturnType<typeof mesuresHandicapTextes>;
 
@@ -40,6 +52,21 @@ export function CorpsAccessibilite2027(p: PropsCorpsAccessibilite): ReactNode {
   const { isFr, mesures } = p;
   const toutes = [...p.sections.map((s) => ({ title: s.h })), { title: p.handicap.titre }];
   const ids = ancres(toutes);
+  const urlPage = `${SITE_URL}/${isFr ? "fr" : "en"}${p.chemin}`;
+  // Le nœud WebPage de la page, complété : passages à lire et renvoi au fil d'Ariane.
+  const jsonLd = p.jsonLd.map((n) =>
+    n && n["@type"] === "WebPage"
+      ? {
+          ...n,
+          ...(isFr ? { description: EN_BREF } : {}),
+          breadcrumb: { "@id": `${urlPage}#breadcrumb` },
+          speakable: {
+            "@type": "SpeakableSpecification",
+            cssSelector: ["#t-h1", "[data-en-bref]"],
+          },
+        }
+      : n,
+  );
   return (
     <CadreTexte2027
       cle="accessibilite"
@@ -47,6 +74,7 @@ export function CorpsAccessibilite2027(p: PropsCorpsAccessibilite): ReactNode {
       title={p.title}
       titleEm={p.titleEm}
       intro={p.intro}
+      enBref={isFr ? EN_BREF : undefined}
       nomFil={p.nomFil}
       chemin={p.chemin}
       maj={
@@ -55,8 +83,8 @@ export function CorpsAccessibilite2027(p: PropsCorpsAccessibilite): ReactNode {
           <time dateTime={p.dateIso}>{p.dateAffichee}</time>
         </>
       }
-      jsonLd={p.jsonLd}
-      voirAussi={p.voirAussi}
+      jsonLd={jsonLd}
+      voirAussi={isFr ? [...p.voirAussi, ...LIENS_EN_PLUS] : p.voirAussi}
       libelleVoirAussi={isFr ? "Voir aussi" : "See also"}
       libelleTexte={isFr ? "Texte" : "Text"}
       sommaire={{

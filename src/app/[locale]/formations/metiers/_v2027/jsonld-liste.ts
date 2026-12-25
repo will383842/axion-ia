@@ -18,7 +18,7 @@ export function grapheListe2027(c: ConfigListe): Array<Record<string, unknown>> 
       name: c.h1Texte,
       description: c.description(formations.length),
       dateModified: c.dateIso,
-      speakable: true,
+      speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
       breadcrumb: { "@id": `${SITE_URL}/fr${c.chemin}#breadcrumb` },
     }),
     buildItemListJsonLd({

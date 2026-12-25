@@ -9,9 +9,11 @@ import {
   AdminCard,
   AdminEmptyState,
   AdminFilterTabs,
+  AdminPagination,
 } from "@/components/admin/ui";
 import { AdminImageThumb } from "@/components/admin/image-bank/AdminImageThumb";
 import { libelleModule } from "@/server/image-bank/taxonomy";
+import type { TranchePage } from "@/server/image-bank/utils/pagination-bibliotheque";
 
 interface ImageRow {
   id: string;
@@ -28,17 +30,38 @@ interface Props {
   base: string;
   status: string | undefined;
   module: string | undefined;
+  /** Nombre d'images du filtre courant, toutes pages confondues. */
+  total: number;
+  tranche: TranchePage;
   images: ReadonlyArray<ImageRow>;
 }
 
-export function LibraryV2({ base, status, images }: Props): React.ReactElement {
+export function LibraryV2({
+  base,
+  status,
+  module,
+  total,
+  tranche,
+  images,
+}: Props): React.ReactElement {
+  // Les onglets repartent de la page 1 (aucun `page` dans le lien) et gardent le module.
+  const lienOnglet = (valeur?: string) => {
+    const params = new URLSearchParams();
+    if (valeur) params.set("status", valeur);
+    if (module) params.set("module", module);
+    const requete = params.toString();
+    return requete ? `${base}/library?${requete}` : `${base}/library`;
+  };
+
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="Bibliothèque"
-        description={`${images.length} image${images.length > 1 ? "s" : ""} affiché${
-          images.length > 1 ? "es" : "e"
-        } (max 60)`}
+        description={
+          total === 0
+            ? "0 image"
+            : `${tranche.debut} à ${tranche.fin} sur ${total} image${total > 1 ? "s" : ""}`
+        }
         actions={
           <Link href={`${base}/upload`} className="admin-button">
             + Téléverser
@@ -50,9 +73,9 @@ export function LibraryV2({ base, status, images }: Props): React.ReactElement {
         className="mb-[var(--space-admin-5)]"
         current={status ?? "all"}
         options={[
-          { value: "all", label: "Tous", href: `${base}/library` },
-          { value: "published", label: "Publiés", href: `${base}/library?status=published` },
-          { value: "draft", label: "Brouillons", href: `${base}/library?status=draft` },
+          { value: "all", label: "Tous", href: lienOnglet() },
+          { value: "published", label: "Publiés", href: lienOnglet("published") },
+          { value: "draft", label: "Brouillons", href: lienOnglet("draft") },
         ]}
       />
 
@@ -87,6 +110,13 @@ export function LibraryV2({ base, status, images }: Props): React.ReactElement {
           </ul>
         </AdminCard>
       )}
+
+      <AdminPagination
+        page={tranche.page}
+        totalPages={tranche.totalPages}
+        baseHref={`${base}/library`}
+        preservedParams={{ status, module }}
+      />
     </AdminPageShell>
   );
 }

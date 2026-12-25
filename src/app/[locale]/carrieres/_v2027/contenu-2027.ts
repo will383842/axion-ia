@@ -14,6 +14,10 @@ export const FIL = [
   { nom: "Carrières", href: CHEMIN },
 ];
 
+/** Même description que la balise de la page (`page.tsx`). */
+export const DESCRIPTION_JSONLD =
+  "Axion-IA.com, entreprise française de l’IA, recrute. Voyez les postes ouverts et postulez sur le site, ou envoyez une candidature spontanée.";
+
 export const SURTITRE = "Offres d’emploi";
 /** Même H1 que l'ancienne page, mot d'accent déplacé sur le verbe. */
 export const H1 = {
@@ -24,8 +28,9 @@ export const H1 = {
   marque: "Axion-IA.com",
 };
 export const HERO = {
-  court: "Tous métiers, partout en France et en télétravail.",
-  long: "Entreprise française de l’IA à taille humaine. Nous recrutons dans de nombreux métiers, partout en France et en télétravail.",
+  /** « En bref » : la même phrase au téléphone et à l'ordinateur, citable (`data-en-bref`). */
+  enBref:
+    "Axion-IA.com, entreprise française de l’IA, recrute dans de nombreux métiers, partout en France et en télétravail. Vous postulez en ligne en quelques minutes.",
   principal: "Voir les offres",
   secondaire: "Candidature spontanée",
   badge: "Votre poste",

@@ -1,0 +1,39 @@
+/**
+ * Pagination de la bibliothèque de la console (banque d'images). Fonctions pures.
+ */
+
+export const IMAGES_PAR_PAGE = 60;
+
+/** Ordre total : `id` départage les images créées au même instant (import en lot). */
+export const ORDRE_BIBLIOTHEQUE = [{ createdAt: "desc" }, { id: "desc" }] satisfies Array<
+  Record<string, "desc">
+>;
+
+/** Page demandée dans l'adresse. Absente, répétée, non entière ou < 1 : page 1. */
+export function lirePageDemandee(brut: string | string[] | undefined): number {
+  if (typeof brut !== "string" || !/^[0-9]+$/.test(brut)) return 1;
+  return Math.max(1, Number(brut));
+}
+
+export interface TranchePage {
+  page: number;
+  totalPages: number;
+  skip: number;
+  /** Rang de la première et de la dernière image affichées (0 si aucune). */
+  debut: number;
+  fin: number;
+}
+
+/** Au-delà de la fin : dernière page. */
+export function trancheDePage(demandee: number, total: number): TranchePage {
+  const totalPages = Math.max(1, Math.ceil(total / IMAGES_PAR_PAGE));
+  const page = Math.min(Math.max(1, demandee), totalPages);
+  const skip = (page - 1) * IMAGES_PAR_PAGE;
+  return {
+    page,
+    totalPages,
+    skip,
+    debut: total === 0 ? 0 : skip + 1,
+    fin: Math.min(skip + IMAGES_PAR_PAGE, total),
+  };
+}

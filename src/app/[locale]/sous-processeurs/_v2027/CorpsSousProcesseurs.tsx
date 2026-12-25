@@ -118,10 +118,11 @@ export function CorpsSousProcesseurs2027(p: PropsCorpsSousProcesseurs): ReactNod
       libelleVoirAussi={isFr ? "Voir aussi" : "See also"}
       libelleTexte={isFr ? "Texte" : "Text"}
       large
+      brefDansCorps
     >
       <Section etiquette="sp-en-bref">
         <Titre niveau={2} id="sp-en-bref" large texte={p.titreEnBref} />
-        <p className="t-intro" data-answer>
+        <p className="t-intro" data-answer data-en-bref>
           {p.enBref}
         </p>
         <dl className="t-stats">

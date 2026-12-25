@@ -200,6 +200,9 @@ export function CorpsMetiers2027(): ReactNode {
               <Link href="/fr/formations" prefetch={false}>
                 Voir toutes les formations
               </Link>
+              <Link href="/fr/journee-ia" prefetch={false}>
+                Voir la Journée IA
+              </Link>
             </div>
           </div>
         </div>

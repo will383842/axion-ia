@@ -42,7 +42,7 @@ export function grapheIntervention2027(c: ConfigIntervention): Array<Record<stri
       name: c.h1Texte,
       description: c.description,
       dateModified: DATE_MAJ_INTERVENTIONS_ISO,
-      speakable: true,
+      speakable: { selectors: ["h1", "[data-en-bref]"] },
       breadcrumb: { "@id": `${SITE_URL}/fr${c.chemin}#breadcrumb` },
     }),
     ...(liste ? [liste] : []),
