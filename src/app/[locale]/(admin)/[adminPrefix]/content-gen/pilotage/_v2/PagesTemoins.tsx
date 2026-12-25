@@ -3,12 +3,16 @@
 import { AdminCard } from "@/components/admin/ui";
 import type { VuePagesTemoins } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 
-const quand = (iso: string): string =>
-  new Intl.DateTimeFormat("fr-FR", {
+const quand = (iso: string): string => {
+  const d = new Date(iso);
+  // `format` lève sur une date illisible : l'onglet entier tomberait.
+  if (Number.isNaN(d.getTime())) return "date inconnue";
+  return new Intl.DateTimeFormat("fr-FR", {
     dateStyle: "short",
     timeStyle: "short",
     timeZone: "Europe/Paris",
-  }).format(new Date(iso));
+  }).format(d);
+};
 
 const MOTIFS: Readonly<Record<string, string>> = {
   releve_fait: "relevé fait",
