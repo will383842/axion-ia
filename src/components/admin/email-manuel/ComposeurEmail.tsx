@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
+import { rendreLiensInertes } from "@/lib/email/apercu-lecteur";
 import {
   annoncerPiecesAction,
   apercuAction,
@@ -44,8 +45,16 @@ const PANNE = "La demande n'a pas abouti. Vérifiez la connexion, puis réessaye
 const PANNE_ENVOI =
   "On ne sait pas si l'envoi a été lancé : regardez l'historique (onglet E-mails) avant de recommencer.";
 
-function libelleDestinataire(d: DestinatairePossible): string {
-  return `${d.nom} — ${d.email}`;
+/**
+ * Ce que l'écran exige d'un destinataire : l'identifiant de l'adresse et le blocage. Pour une
+ * personne bloquée, le serveur peut ne rien envoyer d'autre (ni nom, ni adresse, ni salutation).
+ */
+type Destinataire = Pick<DestinatairePossible, "adresseId" | "blocage"> &
+  Partial<Pick<DestinatairePossible, "nom" | "email" | "salutation" | "avertissement">>;
+
+function libelleDestinataire(d: Destinataire, rang: number): string {
+  const connu = [d.nom, d.email].filter(Boolean).join(" — ");
+  return connu || `Personne bloquée (${rang})`;
 }
 
 function cleAleatoire(): string {
@@ -56,10 +65,16 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
   const routeur = useRouter();
   const dialogue = useRef<HTMLDialogElement | null>(null);
   const continuer = useRef<HTMLButtonElement | null>(null);
+  const terminer = useRef<HTMLButtonElement | null>(null);
+  const zoneApercu = useRef<HTMLElement | null>(null);
+  const champFichiers = useRef<HTMLInputElement | null>(null);
+  /** Ce qui avait le focus quand la question « perdre le texte ? » s'est ouverte. */
+  const avantQuestion = useRef<HTMLElement | null>(null);
+  const fichierRetire = useRef(false);
   const [cle] = useState(cleAleatoire);
   const [enCours, demarrer] = useTransition();
   const [brouillon, setBrouillon] = useState<VueBrouillon | null>(null);
-  const [destinataires, setDestinataires] = useState<ReadonlyArray<DestinatairePossible>>([]);
+  const [destinataires, setDestinataires] = useState<ReadonlyArray<Destinataire>>([]);
   const [pieces, setPieces] = useState<ReadonlyArray<PieceMontree>>([]);
   const [adresseId, setAdresseId] = useState("");
   const [objet, setObjet] = useState("");
@@ -71,13 +86,15 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
 
   const choisi = destinataires.find((d) => d.adresseId === adresseId);
   const blocage = choisi?.blocage ?? null;
+  // Le message n'a-t-il encore que ce qui a été posé d'office (une salutation, ou rien) ?
+  const intact = [brouillon?.corpsSource, ...destinataires.map((d) => d.salutation)].some(
+    (t) => t !== undefined && t.trim() === corps.trim(),
+  );
   // Y a-t-il quelque chose à perdre ? La salutation posée d'office ne compte pas.
   const saisie =
     !parti &&
     brouillon !== null &&
-    (objet.trim() !== "" ||
-      pieces.length > 0 ||
-      (corps.trim() !== "" && corps.trim() !== (choisi?.salutation ?? "").trim()));
+    (objet.trim() !== "" || pieces.length > 0 || (corps.trim() !== "" && !intact));
 
   useEffect(() => {
     dialogue.current?.showModal();
@@ -118,11 +135,35 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
 
   useEffect(() => {
     if (confirmation) continuer.current?.focus();
+    else avantQuestion.current?.focus();
   }, [confirmation]);
 
+  // Le bouton actionné est désactivé puis remplacé : sans cela, le focus clavier se perd.
+  // L'aperçu reçoit le focus, pas « Envoyer » : un second appui sur Entrée ne doit rien envoyer.
+  useEffect(() => {
+    if (apercu) zoneApercu.current?.focus();
+  }, [apercu]);
+  useEffect(() => {
+    if (parti) terminer.current?.focus();
+  }, [parti]);
+  useEffect(() => {
+    if (enCours || !fichierRetire.current) return;
+    fichierRetire.current = false;
+    champFichiers.current?.focus();
+  }, [enCours]);
+
   const demanderFermeture = () => {
-    if (saisie) setConfirmation(true);
-    else dialogue.current?.close();
+    if (!saisie) {
+      dialogue.current?.close();
+      return;
+    }
+    if (!confirmation) avantQuestion.current = document.activeElement as HTMLElement | null;
+    setConfirmation(true);
+  };
+  // Échap ferme la question si elle est posée, sinon demande la fermeture.
+  const echapper = () => {
+    if (confirmation) setConfirmation(false);
+    else demanderFermeture();
   };
 
   // Tout changement du texte, du destinataire ou des pièces périme l'aperçu.
@@ -136,7 +177,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
     modifie(() => {
       const nouveau = destinataires.find((d) => d.adresseId === suivant);
       // Le message n'a encore que la salutation : elle suit la personne choisie.
-      if (nouveau && choisi && corps.trim() === choisi.salutation.trim()) {
+      if (nouveau?.salutation && intact) {
         setCorps(`${nouveau.salutation}\n\n`);
       }
       setAdresseId(suivant);
@@ -238,6 +279,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
         return;
       }
       setPieces(r.joignables);
+      fichierRetire.current = true;
     });
 
   return (
@@ -247,13 +289,13 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
       onClose={onFermer}
       onCancel={(e) => {
         e.preventDefault();
-        demanderFermeture();
+        echapper();
       }}
       onKeyDown={(e) => {
         // Échap passe par la même question : un second appui fermerait sinon sans prévenir.
         if (e.key !== "Escape") return;
         e.preventDefault();
-        demanderFermeture();
+        echapper();
       }}
       className="m-auto w-[min(56rem,96vw)] rounded-[var(--radius-admin-lg)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-surface)] p-0 text-left font-normal text-[color:var(--color-admin-fg)] backdrop:bg-black/40"
     >
@@ -302,6 +344,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
             </p>
             <div>
               <button
+                ref={terminer}
                 type="button"
                 className="admin-button"
                 onClick={() => dialogue.current?.close()}
@@ -330,11 +373,12 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
                   id="em-destinataire"
                   className={champ}
                   value={adresseId}
+                  aria-describedby={blocage !== null ? "em-blocage" : undefined}
                   onChange={(e) => changerDestinataire(e.target.value)}
                 >
-                  {destinataires.map((d) => (
+                  {destinataires.map((d, i) => (
                     <option key={d.adresseId} value={d.adresseId}>
-                      {libelleDestinataire(d)}
+                      {libelleDestinataire(d, i + 1)}
                     </option>
                   ))}
                 </select>
@@ -344,7 +388,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
                   </p>
                 ) : null}
                 {blocage !== null ? (
-                  <p role="alert" className={`mt-1 ${rouge}`}>
+                  <p id="em-blocage" role="alert" className={`mt-1 ${rouge}`}>
                     {blocage}
                   </p>
                 ) : null}
@@ -403,6 +447,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
                   </ul>
                 ) : null}
                 <input
+                  ref={champFichiers}
                   id="em-fichiers"
                   type="file"
                   multiple
@@ -422,12 +467,19 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
             ) : null}
 
             {apercu ? (
-              <section aria-label="Aperçu exact" className="flex flex-col gap-3">
+              <section
+                ref={zoneApercu}
+                tabIndex={-1}
+                aria-label="Aperçu exact"
+                className="flex flex-col gap-3"
+              >
                 <p className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
                   Voici l&apos;e-mail exact qui partira.
                 </p>
                 <LecteurEmail
-                  html={apercu.html}
+                  // Liens retirés du document, pas seulement insensibles à la souris : au clavier,
+                  // Entrée ouvrirait sinon le lien d'opposition du destinataire.
+                  html={rendreLiensInertes(apercu.html)}
                   objet={apercu.objet}
                   a={choisi?.email}
                   piecesJointes={apercu.pieces.map((p) => p.nomFichier)}

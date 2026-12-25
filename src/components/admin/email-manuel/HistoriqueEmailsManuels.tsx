@@ -78,8 +78,13 @@ export async function HistoriqueEmailsManuels({
                     ({sansAdresse(l.motif ?? "motif inconnu")})
                   </span>
                 ) : null}
-                {l.statut === "echec" && !incertain && l.ecritParId === acteurId ? (
-                  <ReessayerEmail emailManuelId={l.id} objet={objet} />
+                {/* Monté pour toute ligne de l'auteur : la réponse reste lisible quand le statut change. */}
+                {l.ecritParId === acteurId ? (
+                  <ReessayerEmail
+                    emailManuelId={l.id}
+                    objet={objet}
+                    possible={l.statut === "echec" && !incertain}
+                  />
                 ) : null}
               </li>
             );
