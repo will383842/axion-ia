@@ -125,7 +125,7 @@ describe("le contact choisi à l'ouverture du lien reçoit l'accusé", () => {
   );
 
   it("sans contact : le lien s'ouvre, le message le dit, aucun accusé", async () => {
-    await expect(ouvrir()).resolves.toContain("Aucun accusé");
+    await expect(ouvrir()).resolves.toContain("aucune personne n'est choisie");
     expect(questionnaire).toMatchObject({ mode: "en_ligne", statut: "copie" });
     expect(await repondre()).toEqual([]);
   });
@@ -134,6 +134,11 @@ describe("le contact choisi à l'ouverture du lien reçoit l'accusé", () => {
     await ouvrir("alice");
     await expect(ouvrir()).resolves.toContain("déjà choisie");
     expect(await repondre()).toEqual(["alice@exemple.fr"]);
+  });
+
+  it("réouverture sans choix, personne désignée partie : le message le dit", async () => {
+    questionnaire["contactDestinataireId"] = "parti";
+    await expect(ouvrir()).resolves.toContain("la personne choisie ne peut plus le recevoir");
   });
 
   it("réouverture avec un autre contact : le choix est remplacé", async () => {

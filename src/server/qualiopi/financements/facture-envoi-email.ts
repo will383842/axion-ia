@@ -20,10 +20,11 @@
  * Rien ne part à un client sans sa validation. Le gabarit `facture-envoi` est
  * en mode `validation` par défaut (`outbox-policy.ts`), MAIS une règle
  * d'automatisation par client peut le passer en `auto`. Sur le chemin du
- * bouton, c'est un choix humain déjà exprimé : on ne le contredit pas. Sur le
- * chemin automatique, personne n'a rien exprimé — l'appelant passe
- * `exigerValidation: true`, et `enqueueEmail` gare l'e-mail quoi que disent les
- * règles.
+ * bouton, avec un rôle qui peut ouvrir le PDF, c'est un choix humain déjà
+ * exprimé : on ne le contredit pas. Avec un rôle qui ne peut pas l'ouvrir
+ * (`peutOuvrirPiecePdf`), comme sur le chemin automatique, où personne n'a rien
+ * exprimé, l'appelant passe `exigerValidation: true`, et `enqueueEmail` gare
+ * l'e-mail quoi que disent les règles.
  */
 
 import { ttcCents } from "@/server/qualiopi/financements/facture-vivante";
@@ -60,7 +61,7 @@ export interface EnvoiFacturePrepare {
  *
  * @param options.exigerValidation  force le garage en « E-mails à valider »,
  *   quelles que soient les règles d'automatisation. Obligatoire sur tout chemin
- *   automatique.
+ *   automatique, et sur le bouton quand le rôle ne peut pas ouvrir le PDF.
  */
 export async function preparerEnvoiFactureEmail(
   input: PreparerEnvoiFactureInput,
@@ -176,8 +177,8 @@ export async function preparerEnvoiFactureEmail(
       entityType: "FactureFormation",
       entityId: facture.id,
       sujet: `${estAvoir ? "Avoir" : "Facture"} ${facture.numero} — Axion-IA`,
-      // 🛑 Présent SEULEMENT quand l'appelant l'exige : le bouton n'ajoute rien,
-      // et son appel reste octet pour octet celui d'avant l'extraction.
+      // 🛑 Présent SEULEMENT quand l'appelant l'exige : pour un rôle qui peut
+      // ouvrir le PDF, le bouton n'ajoute rien.
       ...(options?.exigerValidation === true ? { exigerValidation: true } : {}),
     },
   );

@@ -24,4 +24,6 @@ export const CHAMPS_VIDES_G5: readonly string[] = [
   "qualiopi-presence-entreprise|vide|espace-avant-point", // champ : titreFormation, dateDebutFormation (« débute le . »)
   "documents-nouvelle-version|vide|parentheses-vides", // champ : familleLabel, interventionLabel (« Document () »)
   "documents-nouvelle-version|vide|undefined", // champ : version
+  "session-changement-stagiaire|vide|rendu-leve", // champ : cas (absent : le gabarit lève volontairement)
+  "session-changement-entreprise|vide|rendu-leve", // champ : cas (absent : le gabarit lève volontairement)
 ];
