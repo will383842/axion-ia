@@ -64,6 +64,7 @@ import {
   Wrench,
   WandSparkles,
   Rocket,
+  Link2,
 } from "lucide-react";
 import { navIcon } from "@/lib/admin-nav-icons";
 import type { AdminNavItem, AdminNavGroup } from "@/lib/admin-nav";
@@ -1096,6 +1097,28 @@ export function AdminSidebarNav({
           >
             <WandSparkles className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden />
             {!collapsed && <span className="flex-1 text-sm font-medium">Commandes</span>}
+          </Link>
+
+          {/* Backlinks (2026-12-25) : sorti du groupe « Visibilité » pour rester à vue. */}
+          <Link
+            href={`${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.backlinks}`}
+            title="Ouvrir les backlinks"
+            aria-label={collapsed ? "Backlinks" : undefined}
+            {...(activeHref === `${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.backlinks}`
+              ? { "aria-current": "page" as const }
+              : {})}
+            className={cn(
+              "mb-[var(--space-admin-3)] flex items-center gap-[var(--space-admin-4)]",
+              "rounded-[var(--radius-admin-md)] px-[var(--space-admin-3)] py-[var(--space-admin-3)]",
+              "text-[color:var(--color-admin-rail-text)] ring-1 ring-[color:var(--color-admin-rail-border)]",
+              "transition-opacity hover:opacity-80",
+              activeHref === `${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.backlinks}` &&
+                "bg-[color:var(--color-admin-rail-active-bg)]",
+              collapsed && "justify-center",
+            )}
+          >
+            <Link2 className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden />
+            {!collapsed && <span className="flex-1 text-sm font-medium">Backlinks</span>}
           </Link>
 
           {/* Rendez-vous — épinglé le 2026-09-27, en TÊTE depuis le 2026-09-28.

@@ -452,6 +452,9 @@ export const ADMIN_LIENS_EPINGLES = {
   // outils de travail du bloc « Studio ». Page INTERNE (pas d'`external`), donc rendue
   // par un `Link` de la barre, juste après « Calendrier éditorial ».
   commandes: "/commandes",
+  // « Backlinks » (2026-12-25) : remonté du groupe « Visibilité » (replié par défaut) vers le
+  // haut du menu, juste sous « Commandes ».
+  backlinks: "/backlinks",
 } as const;
 
 /** L'entrée épinglée en tête du menu (hors groupes) : libellé et icône lucide du rendu. */
@@ -643,6 +646,8 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       label: "Backlinks",
       icon: "Link2",
       group: "visibilite",
+      // Épinglée sous « Commandes » : retirée de la liste du groupe, reste dans ⌘K.
+      epingle: true,
     },
     {
       href: `${base}/presence`,
