@@ -86,26 +86,24 @@ export async function POST(req: NextRequest): Promise<Response> {
   // les crawlers** pendant tout ce délai. On passe désormais par le helper
   // partagé, qui enchaîne origine puis edge — dans cet ordre, jamais l'inverse.
   const cheminsDemandes = Array.isArray(body.paths) ? body.paths : [];
-  const invalidation = await revalidateAndPurge(
-    cheminsDemandes,
-    revalidatePath,
-    "api/internal/revalidate",
-    purgerLEdge,
-  );
 
   // L'accueil du blog entraîne ses rubriques (mêmes articles, pré-rendues vides au build).
   // Appel SÉPARÉ : le job `warm` envoie déjà 26 chemins, les ajouter au même appel dépasserait
   // le plafond de 30 URLs par purge et les dernières rubriques resteraient vides à l'edge.
+  // Les deux appels partent ENSEMBLE : Next n'applique l'invalidation d'origine qu'une fois la
+  // réponse rendue, donc un second appel en série laisserait `/fr/blog` périmé plus longtemps.
   const rubriques = cheminsRubriquesAAjouter(cheminsDemandes);
-  const invalidationRubriques =
+  const [invalidation, invalidationRubriques] = await Promise.all([
+    revalidateAndPurge(cheminsDemandes, revalidatePath, "api/internal/revalidate", purgerLEdge),
     rubriques.length > 0
-      ? await revalidateAndPurge(
+      ? revalidateAndPurge(
           rubriques,
           revalidatePath,
           "api/internal/revalidate:rubriques",
           purgerLEdge,
         )
-      : null;
+      : null,
+  ]);
   const revalidatedPaths = [
     ...invalidation.cheminsRevalides,
     ...(invalidationRubriques?.cheminsRevalides ?? []),
