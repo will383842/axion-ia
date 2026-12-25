@@ -65,6 +65,85 @@ describe("changement de session : le rendu", () => {
     ).rejects.toThrow(/changements/);
   });
 
+  it.each([
+    [
+      "annulation",
+      "Formation annulée — Atelier IA",
+      "La formation est annulée",
+      "Votre session n'aura pas lieu.",
+      "est annulée",
+    ],
+    [
+      "report",
+      "Formation reportée — Atelier IA",
+      "La formation est reportée",
+      "Votre session change de dates.",
+      "est reportée",
+    ],
+    [
+      "modification",
+      "Formation modifiée — Atelier IA",
+      "La formation a changé",
+      "Des informations sur votre session ont été mises à jour.",
+      "a changé",
+    ],
+  ])("%s : objet, titre, aperçu et ouverture exacts", async (cas, objet, titre, apercu, etat) => {
+    for (const nom of NOMS) {
+      const r = await renderEmailTemplate(nom, "fr", { ...CHARGE, cas, changements: ["dates"] });
+      expect(r.subject).toBe(objet);
+      const html = r.html.replace(/&#x27;/g, "'");
+      expect(html).toContain(`>${titre}<`);
+      expect(html).toContain(`>${apercu}<`);
+      expect(r.text.replace(/\s+/g, " ")).toContain(
+        `Bonjour Camille, la formation « Atelier IA » ${etat}.`,
+      );
+    }
+  });
+
+  it("modification de dates : les nouvelles et les anciennes", async () => {
+    const r = await rendre(STAGIAIRE, { cas: "modification", changements: ["dates"] });
+    expect(r.text).toContain("Elle aura lieu du 10/11/2026 au 11/11/2026.");
+    expect(r.text).toContain("Elle était prévue du 03/11/2026 au 04/11/2026.");
+  });
+
+  it.each(["teams.microsoft.com/l/meetup-join/salle-42", "meet.google.com/salle-42"])(
+    "une adresse sans « https:// » n'est pas affichée (%s)",
+    async (lieu) => {
+      const r = await rendre(STAGIAIRE, { cas: "modification", changements: ["lieu"], lieu });
+      expect(r.text).toContain("Le lieu a changé.");
+      expect(r.tout).not.toContain("salle-42");
+    },
+  );
+
+  it("un lieu ou un nom fait d'espaces : phrases sans trou", async () => {
+    const r = await rendre(STAGIAIRE, {
+      cas: "modification",
+      changements: ["lieu", "formateur"],
+      lieu: "  ",
+      formateurNom: " ",
+    });
+    expect(r.text).toContain("Le lieu a changé.");
+    expect(r.text).toContain("La formation change de formateur.");
+    expect(r.text).not.toContain("Nouveau lieu");
+    expect(r.text).not.toContain("animée par");
+  });
+
+  it("un report sans nouvelle date échoue", async () => {
+    await expect(rendre(STAGIAIRE, { cas: "report", dateDebut: undefined })).rejects.toThrow(
+      /dateDebut/,
+    );
+  });
+
+  it("un report aux mêmes dates ne les répète pas", async () => {
+    const r = await rendre(STAGIAIRE, {
+      cas: "report",
+      ancienneDateDebut: "10/11/2026",
+      ancienneDateFin: "11/11/2026",
+    });
+    expect(r.text).toContain("Elle a toujours lieu du 10/11/2026 au 11/11/2026.");
+    expect(r.text).not.toContain("Elle était prévue");
+  });
+
   it("annulation : les dates qui étaient prévues, et rien d'une nouvelle date", async () => {
     const r = await rendre(STAGIAIRE, { cas: "annulation" });
     expect(r.subject).toBe("Formation annulée — Atelier IA");

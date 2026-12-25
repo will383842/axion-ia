@@ -85,6 +85,12 @@ function periode(debut: string | undefined, fin: string | undefined): string | n
   return !fin || fin === debut ? `le ${debut}` : `du ${debut} au ${fin}`;
 }
 
+/** Schéma, `www.`, ou nom de domaine suivi d'un chemin (« meet.google.com/abc »). */
+const ADRESSE_WEB = /:\/\/|www\.|(?:[a-z0-9-]+\.)+[a-z]{2,}\//i;
+
+const memesDates = (periodeActuelle: string): string =>
+  `Les journées ou les horaires ont changé. Elle a toujours lieu ${periodeActuelle}.`;
+
 function phrases(p: Payload, cas: CasChangementSession): string[] {
   const nouvelle = periode(p.dateDebut, p.dateFin);
   const ancienne = periode(p.ancienneDateDebut, p.ancienneDateFin);
@@ -93,16 +99,18 @@ function phrases(p: Payload, cas: CasChangementSession): string[] {
     return prevue ? [`Elle était prévue ${prevue}.`] : [];
   }
   if (cas === "report") {
-    return [
-      ...(ancienne ? [`Elle était prévue ${ancienne}.`] : []),
-      ...(nouvelle ? [`Elle aura lieu ${nouvelle}.`] : []),
-    ];
+    // Un report crée toujours une session datée : sans date, la charge est fausse.
+    if (nouvelle === null) {
+      throw new Error("e-mail de changement de session : « dateDebut » absent d'un report");
+    }
+    if (ancienne === nouvelle) return [memesDates(nouvelle)];
+    return [...(ancienne ? [`Elle était prévue ${ancienne}.`] : []), `Elle aura lieu ${nouvelle}.`];
   }
   const changements = changementsDe(p);
   const lignes: string[] = [];
   if (changements.has("dates")) {
     if (ancienne !== null && ancienne === nouvelle) {
-      lignes.push(`Les journées ou les horaires ont changé. Elle a toujours lieu ${nouvelle}.`);
+      lignes.push(memesDates(ancienne));
     } else {
       lignes.push(nouvelle ? `Elle aura lieu ${nouvelle}.` : "Les dates ont changé.");
       if (ancienne) lignes.push(`Elle était prévue ${ancienne}.`);
@@ -110,15 +118,13 @@ function phrases(p: Payload, cas: CasChangementSession): string[] {
   }
   if (changements.has("lieu")) {
     // Une adresse web ici serait un lien de visio : on dit seulement que le lieu a changé.
-    const lieu = p.lieu && !/:\/\/|www\./i.test(p.lieu) ? p.lieu : null;
+    const saisi = p.lieu?.trim();
+    const lieu = saisi && !ADRESSE_WEB.test(saisi) ? saisi : null;
     lignes.push(lieu ? `Nouveau lieu : ${lieu}.` : "Le lieu a changé.");
   }
   if (changements.has("formateur")) {
-    lignes.push(
-      p.formateurNom
-        ? `Elle sera animée par ${p.formateurNom}.`
-        : "La formation change de formateur.",
-    );
+    const nom = p.formateurNom?.trim();
+    lignes.push(nom ? `Elle sera animée par ${nom}.` : "La formation change de formateur.");
   }
   return lignes;
 }

@@ -8,6 +8,8 @@ const etat = vi.hoisted(() => ({
   session: null as null | Record<string, unknown>,
   inscriptions: [] as Array<Record<string, unknown>>,
   panne: null as null | "session" | "inscriptions",
+  contact: "rh@exemple.fr" as null | string,
+  effaces: 0,
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -17,6 +19,10 @@ vi.mock("@/lib/prisma", () => ({
         if (etat.panne === "session") throw new Error("base muette");
         return etat.session;
       },
+    },
+    client: { findUnique: async () => ({ contactEmail: etat.contact }) },
+    emailOpposition: {
+      findFirst: async () => (etat.effaces > 0 ? { effacementDemandeLe: new Date() } : null),
     },
     enrollment: {
       findMany: async () => {
@@ -62,18 +68,30 @@ const session = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
+const stagiaire = (over: Record<string, unknown> = {}) => ({
+  deletedAt: null,
+  email: "rh@exemple.fr",
+  prenom: "Dana",
+  nom: "Petit",
+  ...over,
+});
+
 const inscrit = (over: Record<string, unknown> = {}) => ({
   sessionId: "s1",
   statut: "planifiee",
   clientId: "c-a",
-  trainee: { deletedAt: null },
+  trainee: stagiaire(),
   ...over,
 });
+
+const second = (over: Record<string, unknown> = {}) =>
+  inscrit({ trainee: stagiaire({ prenom: "Lou", nom: "Roux" }), ...over });
 
 const job = (template: string, payload: Record<string, unknown> = {}) => ({
   template,
   to: "rh@exemple.fr",
   payload: {
+    cas: "modification",
     sessionId: "s1",
     etat: empreinteEtatSession(BASE),
     inscriptions: template.endsWith("entreprise") ? ["e1", "e2"] : ["e1"],
@@ -95,8 +113,10 @@ const SORTIE = "une inscription citée n'est plus à cette session";
 describe.each([STAGIAIRE, ENTREPRISE])("%s relu au départ", (nom) => {
   beforeEach(() => {
     etat.session = session();
-    etat.inscriptions = nom === ENTREPRISE ? [inscrit(), inscrit()] : [inscrit()];
+    etat.inscriptions = nom === ENTREPRISE ? [inscrit(), second()] : [inscrit()];
     etat.panne = null;
+    etat.contact = "rh@exemple.fr";
+    etat.effaces = 0;
   });
 
   it("rien n'a bougé : il part", async () => {
@@ -111,6 +131,22 @@ describe.each([STAGIAIRE, ENTREPRISE])("%s relu au départ", (nom) => {
     ["lieu", { lieuIntitule: "Salle des Iris" }],
     ["lien de visio", { lieuVisioUrl: "https://visio.exemple.invalid/a" }],
     ["formateur", { formateurPrincipalId: "f2" }],
+    ["date d'une journée", { jours: [JOUR("2026-11-09"), JOUR("2026-11-11")] }],
+    [
+      "heure de fin d'une journée",
+      { jours: [{ ...JOUR("2026-11-10"), heureFin: "18:00" }, JOUR("2026-11-11")] },
+    ],
+    [
+      "formateur d'une journée",
+      { jours: [{ ...JOUR("2026-11-10"), trainerId: "f2" }, JOUR("2026-11-11")] },
+    ],
+    ["journée ajoutée", { jours: [...BASE.jours, JOUR("2026-11-12")] }],
+    ["journée retirée", { jours: [JOUR("2026-11-10")] }],
+    ["type de lieu", { lieuType: "distanciel" }],
+    ["adresse", { lieuAdresse: "1 rue des Iris" }],
+    ["code postal", { lieuCodePostal: "69001" }],
+    ["ville", { lieuVille: "Lyon" }],
+    ["salle", { lieuSalle: "B2" }],
   ])("session changée (%s) : retenu", async (_libelle, over) => {
     etat.session = session(over);
     await expect(lire(job(nom))).resolves.toBe(CHANGEE);
@@ -125,10 +161,41 @@ describe.each([STAGIAIRE, ENTREPRISE])("%s relu au départ", (nom) => {
     ["sortie (abandon)", { statut: "abandon" }],
     ["exclue", { statut: "exclu" }],
     ["déplacée", { sessionId: "s2" }],
-    ["stagiaire effacé", { trainee: { deletedAt: new Date() } }],
+    ["stagiaire effacé", { trainee: stagiaire({ deletedAt: new Date() }) }],
   ])("inscription %s : retenu", async (_libelle, over) => {
     etat.inscriptions = [...etat.inscriptions.slice(1), inscrit(over)];
     await expect(lire(job(nom))).resolves.toBe(SORTIE);
+  });
+
+  const ADRESSE = "l'adresse du destinataire a changé";
+  const viser = (adresse: string) => {
+    if (nom === ENTREPRISE) etat.contact = adresse;
+    else etat.inscriptions = [inscrit({ trainee: stagiaire({ email: adresse }) })];
+  };
+
+  it("adresse du destinataire différente : retenu", async () => {
+    viser("autre@exemple.fr");
+    await expect(lire(job(nom))).resolves.toBe(ADRESSE);
+  });
+
+  it("même adresse, casse et espaces différents : il part", async () => {
+    viser(" RH@Exemple.FR ");
+    await expect(lire(job(nom))).resolves.toBeNull();
+  });
+
+  it("sans destinataire : lève", async () => {
+    await expect(lire({ ...job(nom), to: "" })).rejects.toThrow("destinataire absent");
+  });
+
+  it("annulation annoncée sur une session non annulée : retenu", async () => {
+    await expect(lire(job(nom, { cas: "annulation" }))).resolves.toMatch("statut");
+  });
+
+  it("autre annonce sur une session annulée : retenu", async () => {
+    etat.session = session({ statut: "annulee" });
+    const annulee = empreinteEtatSession({ ...BASE, statut: "annulee" });
+    await expect(lire(job(nom, { etat: annulee }))).resolves.toMatch("statut");
+    await expect(lire(job(nom, { etat: annulee, cas: "annulation" }))).resolves.toBeNull();
   });
 
   it("inscription supprimée : retenu", async () => {
@@ -156,8 +223,10 @@ describe.each([STAGIAIRE, ENTREPRISE])("%s relu au départ", (nom) => {
 describe("un client ne voit jamais les stagiaires d'un autre", () => {
   beforeEach(() => {
     etat.session = session();
-    etat.inscriptions = [inscrit(), inscrit({ clientId: "c-b" })];
+    etat.inscriptions = [inscrit(), second({ clientId: "c-b" })];
     etat.panne = null;
+    etat.contact = "rh@exemple.fr";
+    etat.effaces = 0;
   });
 
   it("une inscription d'une autre entreprise : retenu", async () => {
@@ -165,19 +234,52 @@ describe("un client ne voit jamais les stagiaires d'un autre", () => {
   });
 
   it("un stagiaire sans employeur en inter-entreprises n'est rattaché à personne", async () => {
-    etat.inscriptions = [inscrit(), inscrit({ clientId: null })];
+    etat.inscriptions = [inscrit(), second({ clientId: null })];
     await expect(lire(job(ENTREPRISE))).resolves.toBe(SORTIE);
   });
 
   it("en intra, sans employeur sur l'inscription : l'entreprise de la session", async () => {
     etat.session = session({ interEntreprises: false, clientId: "c-a" });
-    etat.inscriptions = [inscrit(), inscrit({ clientId: null })];
+    etat.inscriptions = [inscrit(), second({ clientId: null })];
     await expect(lire(job(ENTREPRISE))).resolves.toBeNull();
   });
 
   it("un nom de plus que d'inscriptions vérifiées : lève", async () => {
     await expect(lire(job(ENTREPRISE, { stagiaires: ["A", "B", "C"] }))).rejects.toThrow(
       "en désaccord",
+    );
+  });
+
+  it("même nombre de noms, mais un autre nom : retenu", async () => {
+    etat.inscriptions = [inscrit(), second()];
+    await expect(
+      lire(job(ENTREPRISE, { stagiaires: ["Dana Petit", "Sam Faure"] })),
+    ).resolves.toMatch("nom d'un stagiaire");
+  });
+
+  it("l'ordre des noms ne compte pas", async () => {
+    etat.inscriptions = [inscrit(), second()];
+    await expect(
+      lire(job(ENTREPRISE, { stagiaires: ["Lou Roux", "Dana Petit"] })),
+    ).resolves.toBeNull();
+  });
+
+  it("inscription en double, ou noms non conformes : lève", async () => {
+    etat.inscriptions = [inscrit()];
+    await expect(lire(job(ENTREPRISE, { inscriptions: ["e1", "e1"] }))).rejects.toThrow(
+      "en double",
+    );
+    await expect(lire(job(ENTREPRISE, { stagiaires: undefined }))).rejects.toThrow("non conformes");
+    await expect(lire(job(ENTREPRISE, { stagiaires: ["Dana Petit", 3] }))).rejects.toThrow(
+      "non conformes",
+    );
+  });
+
+  it("un stagiaire nommé a demandé l'effacement : retenu, motif sans nom ni adresse", async () => {
+    etat.inscriptions = [inscrit(), second()];
+    etat.effaces = 1;
+    await expect(lire(job(ENTREPRISE))).resolves.toBe(
+      "un stagiaire cité a demandé l'effacement de ses données",
     );
   });
 
