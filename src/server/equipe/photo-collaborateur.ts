@@ -24,6 +24,7 @@ import { prisma } from "@/lib/prisma";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
 import { NOTE_PREUVE_MIN, idSchema } from "@/lib/equipe/console/schemas";
 import { textesLibresContiennentFamille } from "@/lib/equipe/regles";
+import { lirePii } from "@/lib/pii-lisible";
 import { getCvStorageBasePath } from "@/server/careers/cv-storage";
 import { getReviewMediaBasePath } from "@/server/reviews/photo-storage";
 import {
@@ -314,14 +315,23 @@ export async function deposerPhotoCollaborateur(
       where: { id: avant.apporteurReseauId },
       select: { prenom: true, nom: true },
     });
-    if (
-      dossier &&
-      textesLibresContiennentFamille([alt], avant.firstName, `${dossier.prenom} ${dossier.nom}`)
-    ) {
-      return {
-        ok: false,
-        erreur: "Le texte alternatif contient le nom de famille de la personne : retirez-le.",
-      };
+    if (dossier) {
+      // Chiffrés en base. Nom illisible : le contrôle est impossible, on refuse le texte.
+      const nom = lirePii(dossier.nom);
+      if (nom === null) {
+        return {
+          ok: false,
+          erreur:
+            "Le nom de la personne est illisible dans son dossier : laissez le texte alternatif vide.",
+        };
+      }
+      const prenom = lirePii(dossier.prenom) ?? avant.firstName;
+      if (textesLibresContiennentFamille([alt], avant.firstName, `${prenom} ${nom}`)) {
+        return {
+          ok: false,
+          erreur: "Le texte alternatif contient le nom de famille de la personne : retirez-le.",
+        };
+      }
     }
   }
 

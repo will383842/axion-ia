@@ -43,8 +43,8 @@ export const H1 = { avant: "Guide IA entreprise : où l’IA ", accent: "vous fa
 export const SOUS_TITRE = `${PAGES} pages gratuites pour décider avant d’investir.`;
 
 export const EN_BREF =
-  `Axion-IA.com publie le ${NOM}, un PDF gratuit de ${PAGES} pages pour décider avant de déployer l’IA : ` +
-  `usages, coûts réels, données, retour sur investissement et ${T.outils.liste.length} outils à recopier.`;
+  `Axion-IA.com publie le ${NOM}, un PDF gratuit de ${PAGES} pages pour décider avant de déployer l’IA. ` +
+  `Il traite des usages, des coûts réels, des données et du retour sur investissement, avec ${T.outils.liste.length} outils à recopier.`;
 
 export const FIL = [
   { nom: "Accueil", href: "/" },

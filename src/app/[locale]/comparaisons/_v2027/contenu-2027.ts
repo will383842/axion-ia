@@ -16,7 +16,7 @@ export const DATE_CONSULTATION_SOURCES: string | null = null;
 
 export const TITRE_HUB_2027 = "Comparatifs IA : que choisir ? · Axion-IA.com";
 export const DESCRIPTION_HUB_2027 =
-  "Trois comparatifs avec critères, limites, sources citées et notre intérêt déclaré.";
+  "Logiciel IA, projet sur mesure, prestataire ou équipe interne : trois comparatifs avec critères, limites, sources citées et notre intérêt déclaré.";
 
 export const BREF_HUB_2027 =
   "Axion-IA.com compare les façons de mettre l’IA au travail : logiciel prêt à l’emploi, projet sur mesure, prestataire ou équipe interne. Chaque comparatif donne points forts, limites et sources de chaque option, et dit en tête que nous en sommes une.";
