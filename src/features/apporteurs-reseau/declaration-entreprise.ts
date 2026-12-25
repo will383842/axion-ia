@@ -25,6 +25,7 @@ import "server-only";
 import * as Sentry from "@sentry/nextjs";
 
 import { adminPath } from "@/lib/admin-path";
+import { lirePii } from "@/lib/pii-lisible";
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { prisma } from "@/lib/prisma";
 import { normaliserTelephone } from "@/lib/telephone";
@@ -45,7 +46,7 @@ import { envoyerAccuseDeclaration } from "./emails-reservation";
 import { consommerSiRedeclaration, lireIdsEnAttente } from "./file-attente";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { programmerContactAuto } from "./contact-auto";
-import { creerPresentation, nomComplet, presentationOccupe } from "./presentations";
+import { creerPresentation, presentationOccupe } from "./presentations";
 import { MESSAGE_CONFLIT_SERIALISATION } from "./serialisation";
 import { reservationPourAffichage, versReservationProvisoire } from "./regle-attribution";
 import { lireReservations } from "./reservation-presentation";
@@ -271,7 +272,10 @@ export async function declarerEntreprise(
   // Lot 4 : l'e-mail « m'a parlé de vous » part 2 h plus tard, si l'interrupteur est allumé et que
   // tout est en règle à ce moment-là (`contact-auto.ts`). Ne lève jamais : la déclaration est écrite.
   const contactAuto = await programmerContactAuto(r.id);
-  await prevenirWilliams(r.id, d.denomination, nomComplet(apporteur.prenom, apporteur.nom));
+  // Chiffrés en base ; illisibles = vides, la déclaration écrite n'échoue pas pour autant.
+  const prenom = lirePii(apporteur.prenom) ?? "";
+  const nom = lirePii(apporteur.nom) ?? "";
+  await prevenirWilliams(r.id, d.denomination, [prenom, nom].filter(Boolean).join(" ").trim());
   try {
     // Accusé « {Entreprise} vous est réservée jusqu'au {date} » (éteint par défaut) : jamais pour
     // une déclaration conservée en attente (art. 3.5), et la date est relue en base.
@@ -285,8 +289,8 @@ export async function declarerEntreprise(
       denomination: d.denomination,
       ville: villeAlerte(r.ville, r.etatRegistre),
       recueAt: maintenant,
-      prenom: apporteur.prenom,
-      nom: apporteur.nom,
+      prenom,
+      nom,
       lienConsole: lienConsoleEntreprises(),
     });
   } catch {
