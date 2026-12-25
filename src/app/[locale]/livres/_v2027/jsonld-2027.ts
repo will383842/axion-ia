@@ -21,7 +21,6 @@ export function jsonLdHubLivres2027(): Array<Record<string, unknown>> {
       name: H1_TEXTE,
       description: REPONSE_HUB,
       mainEntity: { "@id": `${url}#liste` },
-      speakable: { selectors: ["#lvh-h1", "[data-en-bref]"] },
     }),
     {
       "@type": "ItemList",

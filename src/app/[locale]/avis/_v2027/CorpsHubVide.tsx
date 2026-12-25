@@ -1,11 +1,8 @@
-import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
-import { buildCollectionPageJsonLd } from "@/lib/seo";
 import { AppelFinalAvis, Bouton, CadreAvis, HeroAvis, LienDiscret } from "./commun";
 import { ETAPES, LIENS_HUB, REGLES } from "./contenu-2027";
 import { ReglesAvis, VoirAussiFamille } from "./famille";
-import { DESCRIPTION_HUB } from "./meta-2027";
 
 /**
  * Hub /avis quand aucun avis n'est affiché (bouton général éteint ou moins de 3 avis publiés).
@@ -15,24 +12,13 @@ import { DESCRIPTION_HUB } from "./meta-2027";
 export function CorpsHubVide2027() {
   return (
     <CadreAvis>
-      <JsonLd
-        graphe={[
-          buildCollectionPageJsonLd({
-            locale: "fr",
-            path: "/avis",
-            name: "Avis clients Axion-IA.com",
-            description: DESCRIPTION_HUB,
-            speakable: { selectors: ["#av-h1", "[data-en-bref]"] },
-          }),
-        ]}
-      />
       <HeroAvis
         fil={[
           { nom: "Accueil", href: "/" },
           { nom: "Avis clients", href: "/avis" },
         ]}
         titre={{ avant: "Avis clients ", accent: "Axion-IA.com" }}
-        intro="Les premiers retours de nos clients arrivent ici. Chaque avis est relu à la main avant publication, qu’il soit positif ou négatif."
+        intro="Les premiers retours de nos clients arrivent ici, relus à la main avant publication, positifs comme négatifs."
         visuel="vide"
         introTel="Relus à la main, positifs comme négatifs."
       >

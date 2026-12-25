@@ -8,8 +8,10 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 // Les formulaires importent des actions serveur qui ouvriraient une file Redis : inutile ici.
 vi.hoisted(() => {
   process.env["BULLMQ_DISABLED"] = "true";
+  // Une seule adresse de site pour toutes les fabriques de JSON-LD, comme en production.
+  process.env["NEXT_PUBLIC_SITE_URL"] = "https://axion-ia.com";
 });
-vi.mock("@/env", () => ({ env: {} }));
+vi.mock("@/env", () => ({ env: { NEXT_PUBLIC_SITE_URL: "https://axion-ia.com" } }));
 vi.mock("@/auth", () => ({ auth: async () => null }));
 vi.mock("next-intl/server", () => ({
   setRequestLocale: vi.fn(),
@@ -32,9 +34,12 @@ const DESCRIPTION_HORS_LOT = new Set(["/livres", "/glossaire/jailbreak"]);
 const LUES_EN_BASE = new Set(["/connaissances/fiche-1", "/actualites/breve-1"]);
 /** Une fiche de connaissance importée met sa première phrase en « En bref », les suivantes en « points clés ». */
 const BREF_D_UNE_PHRASE = new Set(["/connaissances/fiche-1"]);
-const NOINDEX = new Set(["/avis", "/avis/charte", "/avis/deposer"]);
+/** Une page noindex ne porte ni `speakable`, ni « En bref » réécrit pour ce lot. */
+const NOINDEX = new Set(["/avis", "/avis/charte", "/avis/deposer", "/livres", "/livres/le-second"]);
+/** `speakable` déjà présent avant ce lot, dans un fichier hors du lot (`avis/deposer/_v2027/CorpsDeposer.tsx`). */
+const SPEAKABLE_ANTERIEUR = ["/avis/deposer"];
 const MOTS_INTERDITS =
-  /Diagnostic IA|garanti|\boffert|Qualiopi|certifié|Axion-IA(?!\.com)|Grenoble|\bETI\b|grands? groupes?|interlocuteur unique|un seul interlocuteur|prix publics|tarifs transparents|vrais dossiers|temps perdu|\bpatrons?\b|\p{Extended_Pictographic}/iu;
+  /Diagnostic IA|garanti|\boffert|Qualiopi|certifié|Axion-IA(?!\.com)|Grenoble|\bETI\b|grands? groupes?|interlocuteur unique|un seul interlocuteur|prix publics|bo[iî]te 53|animée par Williams|toutes? (les )?tailles|\d+\s?min(utes)?\b|jours ouvrés|tarifs transparents|vrais dossiers|temps perdu|\bpatrons?\b|\p{Extended_Pictographic}/iu;
 
 const mesures: Mesure[] = [];
 beforeAll(async () => {
@@ -43,6 +48,7 @@ beforeAll(async () => {
 
 const types = (n: Record<string, unknown>) => [n["@type"]].flat() as string[];
 const PAGE_WEB = ["WebPage", "CollectionPage", "ContactPage", "AboutPage"];
+const indexees = () => mesures.filter((m) => !NOINDEX.has(m.chemin));
 const ecarts = (f: (m: Mesure) => unknown, liste: readonly Mesure[] = mesures) =>
   liste.flatMap((m) => {
     const e = f(m);
@@ -116,12 +122,39 @@ describe("pages de confiance et de ressources", () => {
             m.phrasesBref > 4 ||
             (m.phrasesBref < 2 && !BREF_D_UNE_PHRASE.has(m.chemin))) &&
           `${m.bref.length} bloc(s), ${m.phrasesBref} phrase(s)`,
+        indexees(),
       ),
     ).toEqual([]);
   });
 
   it("JSON-LD : une page web datée, ses passages à lire, un fil d'Ariane", () => {
-    expect(ecarts(ecartJsonLd)).toEqual([]);
+    expect(ecarts(ecartJsonLd, indexees())).toEqual([]);
+  });
+
+  it("aucune page noindex ne porte `speakable`, à aucun niveau du JSON-LD", () => {
+    const fermees = mesures.filter((m) => NOINDEX.has(m.chemin));
+    expect(fermees).toHaveLength(NOINDEX.size);
+    // Texte brut des blocs : @graph et nœuds imbriqués compris.
+    const blocs = (m: Mesure) =>
+      [...m.html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+        .map((s) => s[1]!)
+        .join(" ");
+    expect(fermees.filter((m) => blocs(m).includes('"speakable"')).map((m) => m.chemin)).toEqual(
+      SPEAKABLE_ANTERIEUR,
+    );
+  });
+
+  it("pages d'aide : la page web a le même @id que le `mainEntityOfPage` de l'article", () => {
+    const aides = mesures.filter((m) => /^\/centre-aide\/(?!categorie\/)/.test(m.chemin));
+    expect(aides.length).toBeGreaterThan(0);
+    expect(
+      ecarts((m) => {
+        const page = m.noeuds.find((n) => types(n).includes("WebPage"))?.["@id"];
+        const article = m.noeuds.find((n) => types(n).includes("Article"));
+        const cite = (article?.["mainEntityOfPage"] as { "@id"?: string } | undefined)?.["@id"];
+        return (!page || page !== cite) && `${String(page)} / ${String(cite)}`;
+      }, aides),
+    ).toEqual([]);
   });
 
   it("une FAQPage au plus, dont chaque question et chaque réponse sont visibles", () => {

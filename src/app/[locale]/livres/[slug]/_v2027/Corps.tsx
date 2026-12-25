@@ -44,7 +44,6 @@ export function CorpsFicheLivre2027({ livre }: { livre: Livre }) {
     // Le catalogue ne porte pas de date par livre : celle du rayon, lue à la même source que les autres pages.
     ...(dateRayon ? { dateModified: dateRayon } : {}),
     mainEntity: { "@id": `${livreUrl(livre)}#book` },
-    speakable: { selectors: ["#lvf-h1", "[data-en-bref]"] },
   });
 
   return (

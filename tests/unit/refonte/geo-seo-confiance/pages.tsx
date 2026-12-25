@@ -235,7 +235,8 @@ export async function analyser(chemin: string, meta: Metadata, corps: ReactNode)
   const bref = [
     ...html.matchAll(/<(\w+)[^>]*\sdata-en-bref(?:="[^"]*")?[^>]*>([\s\S]*?)<\/\1>/g),
   ].map((b) => texteDe(b[2]!));
-  const robots = meta.robots as { index?: boolean } | undefined;
+  // `robots` est un objet ou une chaîne (« noindex, follow »).
+  const r = meta.robots;
   const questionsInvisibles = noeuds
     .filter((n) => n["@type"] === "FAQPage")
     .flatMap((n) => n["mainEntity"] as Array<{ name: string; acceptedAnswer: { text: string } }>)
@@ -249,7 +250,10 @@ export async function analyser(chemin: string, meta: Metadata, corps: ReactNode)
     chemin,
     titre,
     description: String(meta.description ?? ""),
-    indexee: robots?.index !== false,
+    indexee:
+      typeof r === "string"
+        ? !/noindex/i.test(r)
+        : (r as { index?: boolean } | undefined)?.index !== false,
     h1: [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((h) => texteDe(h[1]!)),
     bref,
     phrasesBref: phrases(bref.join(" ")).length,

@@ -409,6 +409,8 @@ export function CorpsArticleAide2027({
     ...buildWebPageJsonLd({
       locale: "fr",
       path: url(a.slug),
+      // Même @id que le `mainEntityOfPage` de l'article : une seule identité de page.
+      id: `${SITE_URL}/fr${url(a.slug)}`,
       name: a.titre,
       description: a.extrait,
       datePublished: SITE_EDITORIAL_DATE,
