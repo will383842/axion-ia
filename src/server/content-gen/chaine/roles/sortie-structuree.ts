@@ -23,9 +23,9 @@ const PARAMETRE_DE_SUIVI = /^(?:utm_\w+|gclid|fbclid|msclkid|xtor|mc_cid|mc_eid)
 export function cleUrl(url: string): string {
   try {
     const u = new URL(url.trim());
-    for (const nom of [...u.searchParams.keys()]) {
-      if (PARAMETRE_DE_SUIVI.test(nom)) u.searchParams.delete(nom);
-    }
+    const parametres = [...u.searchParams.entries()];
+    const gardes = parametres.filter(([nom]) => !PARAMETRE_DE_SUIVI.test(nom));
+    if (gardes.length !== parametres.length) u.search = new URLSearchParams(gardes).toString();
     return `${u.host.replace(/^www\./, "")}${u.pathname.replace(/\/+$/, "")}${u.search}`;
   } catch {
     return normaliserUrl(url);
