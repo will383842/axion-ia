@@ -127,21 +127,7 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       "src/server/newsletter/retention.ts": ["newsletter-confirm-optin"],
       // Classement v2027 des gabarits par famille (`familles.ts`) : nomme les deux e-mails au client
       // de l'offre de priorité (plus émis) pour les ranger, sans les envoyer.
-      "src/lib/email/v2027/familles.ts": [
-        "garde-client-temoin",
-        "garde-client-message",
-        "session-changement-stagiaire",
-        "session-changement-entreprise",
-      ],
-      // L5d, temps 1 : classement et filet du départ posés avant l'émetteur.
-      "src/server/qualiopi/dossier-session/classement.ts": [
-        "session-changement-stagiaire",
-        "session-changement-entreprise",
-      ],
-      "src/server/email/relecture-au-depart.ts": [
-        "session-changement-stagiaire",
-        "session-changement-entreprise",
-      ],
+      "src/lib/email/v2027/familles.ts": ["garde-client-temoin", "garde-client-message"],
       // Rappels d'invitation arrêtés le 26/10/2026 (gabarit dormant) : ces deux fichiers le NOMMENT
       // sans l'envoyer — la règle de classement des envois (`verdict-envoi.ts`) et la constante lue
       // par le code des rappels, gardé tel quel (`relance-invitation.ts`).
@@ -161,9 +147,6 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "entreprise-demande-page-relance",
         "apporteur-page-precisions",
         "apporteur-page-en-ligne",
-        // L5d, temps 1 : libellé et classement posés avant l'émetteur.
-        "session-changement-stagiaire",
-        "session-changement-entreprise",
         // Offre de priorité (la PR 3990, 17/12/2026) : les deux e-mails au client ne sont plus émis
         // (aucun contrôle envers le client) ; leur libellé de console reste, gabarit conservé.
         "garde-client-temoin",

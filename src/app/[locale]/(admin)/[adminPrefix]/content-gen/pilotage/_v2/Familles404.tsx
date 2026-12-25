@@ -3,10 +3,14 @@
 import { AdminCard } from "@/components/admin/ui";
 import type { Familles404 } from "@/server/seo-pilotage/familles-404";
 
-const jourFr = (iso: string): string =>
-  new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" }).format(
-    new Date(iso),
+const jourFr = (iso: string): string => {
+  const d = new Date(iso);
+  // `format` lève sur une date illisible : l'onglet entier tomberait.
+  if (Number.isNaN(d.getTime())) return "jour inconnu";
+  return new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" }).format(
+    d,
   );
+};
 
 export function Familles404Vue({ donnees }: { readonly donnees: Familles404 }) {
   return (

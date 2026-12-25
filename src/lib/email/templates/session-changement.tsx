@@ -1,6 +1,6 @@
 // E-mails « la session a changé » (L5d, temps 1) : un fichier, deux noms —
 // `session-changement-stagiaire` et `session-changement-entreprise`.
-// Connus du worker, émis par PERSONNE pour l'instant (le bouton est le temps 2).
+// Émis par le seul bouton « Prévenir les inscrits » (`session-prevenir-inscrits.ts`), à valider.
 //
 // 🔴 `cas` absent ou inconnu : le rendu ÉCHOUE. Annoncer une annulation pour un report (ou
 // l'inverse) est pire que ne rien envoyer. Même règle pour une modification sans changement connu.

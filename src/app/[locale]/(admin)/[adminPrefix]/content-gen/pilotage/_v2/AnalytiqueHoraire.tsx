@@ -10,14 +10,18 @@ type Ligne = VueHoraire["lignes"][number];
 type Mesure = Ligne["actuel"];
 
 const nombre = (n: number): string => new Intl.NumberFormat("fr-FR").format(n);
-const dateHeure = (iso: string): string =>
-  new Intl.DateTimeFormat("fr-FR", {
+const dateHeure = (iso: string): string => {
+  const d = new Date(iso);
+  // `format` lève sur une date illisible : l'onglet entier tomberait.
+  if (Number.isNaN(d.getTime())) return "date inconnue";
+  return new Intl.DateTimeFormat("fr-FR", {
     timeZone: "Europe/Paris",
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
-  }).format(new Date(iso));
+  }).format(d);
+};
 
 const robots = (m: Mesure): string => nombre(Object.values(m.robots).reduce((s, n) => s + n, 0));
 const hit = (m: Mesure): string =>

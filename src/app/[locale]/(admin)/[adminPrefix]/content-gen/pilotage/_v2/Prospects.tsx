@@ -179,10 +179,14 @@ function RendezVous({ r }: { readonly r: ProspectsEcran["rendezVous"] }) {
   );
 }
 
-const jour = (iso: string): string =>
-  new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" }).format(
-    new Date(iso),
+const jour = (iso: string): string => {
+  const d = new Date(iso);
+  // `format` lève sur une date illisible : l'onglet entier tomberait.
+  if (Number.isNaN(d.getTime())) return "jour inconnu";
+  return new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" }).format(
+    d,
   );
+};
 
 const texteValeur = (c: CompteValeur): string =>
   c === "masque" ? "masqué" : c === "indisponible" ? "indisponible" : nombre(c);

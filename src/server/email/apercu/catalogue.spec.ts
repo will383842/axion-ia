@@ -194,9 +194,6 @@ describe("le catalogue décrit le code réel", () => {
       // 11/11/2026 (décision de Williams) : la demande d'effacement met à l'écart ; le courriel
       // « vos données ont été effacées » ne part plus (il serait faux).
       "rgpd-effacement-confirme",
-      // L5d, temps 1 : connus du worker, leur émetteur (le bouton) arrive au lot suivant.
-      "session-changement-entreprise",
-      "session-changement-stagiaire",
       // Lot présence 2/3 (NC6) : les deux gabarits de présence ne sont plus dormants, le
       // lot pose leur `source` (`confirmation-presence/envois.ts`).
     ]);
