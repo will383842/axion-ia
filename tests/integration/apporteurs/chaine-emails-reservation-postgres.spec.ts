@@ -216,6 +216,8 @@ describe.skipIf(!baseJetable)("chaîne e-mails de réservation sur Postgres rée
     it(`présentation ${cas} avant le départ : l'accusé ne part pas`, async () => {
       const a = await apporteur();
       const p = await declarer(a);
+      // Sans ceci, « zéro envoi » passerait aussi si rien n'avait été mis en file.
+      expect(gabaritsPour(a.email, ACCUSE)).toHaveLength(1);
       await retirer(p.id);
       expect(await partis(ACCUSE, a.email)).toHaveLength(0);
     });
@@ -225,6 +227,8 @@ describe.skipIf(!baseJetable)("chaîne e-mails de réservation sur Postgres rée
       const p = await declarer(a);
       await faireLesDeparts();
       await passer(p.terme!.getTime() - 9.5 * JOUR);
+      // Sans ceci, « zéro envoi » passerait aussi si rien n'avait été mis en file.
+      expect(gabaritsPour(a.email, J10)).toHaveLength(1);
       await retirer(p.id);
       expect(await partis(J10, a.email)).toHaveLength(0);
     });
@@ -234,6 +238,8 @@ describe.skipIf(!baseJetable)("chaîne e-mails de réservation sur Postgres rée
       const p = await declarer(a);
       await faireLesDeparts();
       await passer(p.terme!.getTime() + 3_600_000);
+      // Sans ceci, « zéro envoi » passerait aussi si rien n'avait été mis en file.
+      expect(gabaritsPour(a.email, FIN)).toHaveLength(1);
       await retirer(p.id);
       expect(await partis(FIN, a.email)).toHaveLength(0);
     });
@@ -259,6 +265,26 @@ describe.skipIf(!baseJetable)("chaîne e-mails de réservation sur Postgres rée
     expect(gabaritsPour(a.email, gabarit)).toHaveLength(1);
     return { a, p };
   }
+
+  it.each([
+    ["ouverte", null, 0],
+    ["écartée", new Date(), 1],
+  ] as const)(
+    "rappel en file puis rendez-vous proposé (proposition %s)",
+    async (_cas, ecarteeAt, envois) => {
+      const { a, p } = await enFile(J10);
+      await prisma.propositionRendezVousPresentation.create({
+        data: {
+          presentationId: p.id,
+          rendezVousCle: `calendly:${p.id}`,
+          motif: "meme_entreprise",
+          prisAt: new Date(),
+          ecarteeAt,
+        },
+      });
+      expect(await partis(J10, a.email)).toHaveLength(envois);
+    },
+  );
 
   describe.each([ACCUSE, J10, FIN] as const)("au départ — %s", (gabarit) => {
     it("interrupteur éteint après la mise en file : retenu", async () => {

@@ -10,7 +10,7 @@
  *
  * Et la conséquence n'est pas un message d'erreur, c'est pire : toutes les
  * actions serveur traitent un honeypot non vide comme un robot et répondent
- * **succès silencieux**. La personne lit « Candidature envoyée 🎉 » et rien
+ * **succès silencieux**. La personne lit « Candidature envoyée » et rien
  * n'est enregistré. Aucune trace, aucune réclamation possible — elle croit
  * avoir postulé.
  *

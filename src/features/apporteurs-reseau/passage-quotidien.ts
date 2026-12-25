@@ -58,10 +58,10 @@ import { alerteInterne } from "./alerte-interne";
 import { avertirDemandesExpirees } from "./changement-iban";
 import {
   alerterAnnulationsNonQualifiees,
-  clesQuiNeRetiennentPlus,
   constaterAnnulations,
   validerAnnulationsAxion,
 } from "./annulations-rendez-vous";
+import { clesQuiNeRetiennentPlus, lirePropositionsOuvertes } from "./propositions-ouvertes";
 import { horsGesteCommercial } from "./geste-commercial";
 import { etapeConstatPrimes } from "./constat-primes-etape";
 import { etapeAnnonceChallenge } from "./etape-annonce-challenge";
@@ -2833,22 +2833,6 @@ async function valideeParCommandeLe(presentationId: string): Promise<Date | null
   } catch (err) {
     if (!tableAbsente(err)) throw err;
     return null;
-  }
-}
-
-/** Les propositions de rendez-vous non écartées d'une présentation (table absente : aucune). */
-async function lirePropositionsOuvertes(presentationId: string, maintenant: Date): Promise<Date[]> {
-  try {
-    const ls = await prisma.propositionRendezVousPresentation.findMany({
-      where: { presentationId, ecarteeAt: null },
-      select: { prisAt: true, rendezVousCle: true },
-    });
-    // Annulée par l'entreprise, sans report, 15 jours passés : ne retient plus (art. 3.2).
-    const nePlusRetenir = await clesQuiNeRetiennentPlus(presentationId, maintenant);
-    return ls.filter((l) => !nePlusRetenir.has(l.rendezVousCle)).map((l) => l.prisAt);
-  } catch (err) {
-    if (!tableAbsente(err)) throw err;
-    return [];
   }
 }
 
