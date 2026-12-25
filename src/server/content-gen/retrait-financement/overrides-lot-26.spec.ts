@@ -38,6 +38,14 @@ const passage3 = lire<Record<string, Champs>>(
   "scripts/content-gen/retrait-financement-origines/passage-3-faq.json",
 );
 
+/** L'origine du texte brut de Grenoble, surchargé après le lot, a son propre fichier. */
+for (const [cle, champs] of Object.entries(
+  lire<Record<string, Champs>>(
+    "scripts/content-gen/retrait-financement-origines/grenoble-body-text.json",
+  ),
+))
+  origines[cle] = { ...origines[cle], ...champs };
+
 const cles = Object.keys(origines);
 
 /**
