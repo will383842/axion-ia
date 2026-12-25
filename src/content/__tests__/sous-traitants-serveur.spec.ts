@@ -220,6 +220,10 @@ const CLASSEMENT: Readonly<Record<string, Rattachement>> = {
     exempt:
       "Secret de la porte interne Studio de la couche Méthode, comparé à l'en-tête x-methode-secret par POST /api/internal/methode/studio. Aucun tiers ne le reçoit.",
   },
+  BACKLINKS_SYNC_SECRET: {
+    exempt:
+      "Secret de la route interne POST /api/internal/backlinks, comparé à l'en-tête x-backlinks-secret. Aucun tiers ne le reçoit.",
+  },
   SENTRY_DSN: { tiers: "Sentry" },
   SENTRY_AUTH_TOKEN: { tiers: "Sentry" },
   SENTRY_READ_TOKEN: { tiers: "Sentry" },
