@@ -41,6 +41,7 @@ import {
   PlafondAtteintError,
   estimerCoutMax,
   type AppelModele,
+  type MesureAppel,
   type RoleChaine,
 } from "@/server/content-gen/chaine/roles/commun";
 import {
@@ -86,6 +87,16 @@ export const ROLES_ESSAI: readonly RoleChaine[] = [
   "editeur",
 ];
 
+/** Un appel de rôle de l'essai, à son coût RÉEL (y compris s'il a échoué après avoir été payé). */
+export interface AppelEssai {
+  readonly role: RoleChaine;
+  readonly coutUsd: number;
+  readonly jetonsEntree: number;
+  readonly jetonsSortie: number;
+  /** Absente si l'appel a échoué. */
+  readonly mesure?: MesureAppel;
+}
+
 export interface LigneEssai {
   readonly id: string;
   readonly titre: string;
@@ -99,6 +110,9 @@ export interface LigneEssai {
   readonly verdict: VerdictEssai;
   /** Vrai si la ligne est publiable alors qu'un problème de FOND est signalé. */
   readonly fondPublieSansRelecture: boolean;
+  readonly appels?: readonly AppelEssai[];
+  /** Diagnostic de la collecte de faits (faits écartés par motif, pages lues, relance). */
+  readonly diagnosticCollecte?: string;
 }
 
 export interface BilanEssai {
@@ -122,6 +136,8 @@ export interface MesureTitre {
   readonly reecritures?: number;
   /** Vrai si un appel a été refusé par le garde de l'essai (plafond de l'essai). */
   readonly arretEssai?: boolean;
+  readonly appels?: readonly AppelEssai[];
+  readonly diagnosticCollecte?: string;
 }
 export type Lanceur = (
   besoin: Besoin,
@@ -284,7 +300,13 @@ export async function executerEssai(args: {
     }
     const besoin = besoinDepuisSujetPlan365(sujet, `essai-${id}`);
     const mesure = await args.lancer(besoin, sujet, plafond - total);
-    const ligne = { id, titre: sujet.question, ...analyserIssue(id, sujet.question, mesure) };
+    const ligne: LigneEssai = {
+      id,
+      titre: sujet.question,
+      ...analyserIssue(id, sujet.question, mesure),
+      ...(mesure.appels ? { appels: mesure.appels } : {}),
+      ...(mesure.diagnosticCollecte ? { diagnosticCollecte: mesure.diagnosticCollecte } : {}),
+    };
     lignes.push(ligne);
     total += ligne.coutUsd;
   }
@@ -303,6 +325,30 @@ export async function executerEssai(args: {
 
 const usd = (v: number): string => `${v.toFixed(2)} $`;
 
+/** Détail d'un titre : coût par rôle, puis par appel, puis diagnostic de la collecte. */
+export function detailLigne(x: LigneEssai): string[] {
+  const l: string[] = [];
+  const parRole = new Map<RoleChaine, { cout: number; appels: number }>();
+  for (const a of x.appels ?? []) {
+    const r = parRole.get(a.role) ?? { cout: 0, appels: 0 };
+    parRole.set(a.role, { cout: r.cout + a.coutUsd, appels: r.appels + 1 });
+  }
+  if (parRole.size > 0) {
+    const roles = [...parRole].map(([r, v]) => `${r} ${usd(v.cout)} (${v.appels} appel(s))`);
+    l.push(`coût par rôle : ${roles.join(", ")}`);
+  }
+  (x.appels ?? []).forEach((a, i) => {
+    const m = a.mesure;
+    const detail = m
+      ? `entrée ${m.jetonsEntree} plein tarif + ${m.jetonsCacheEcrits} écrits en cache + ${m.jetonsCacheLus} relus du cache, sortie ${m.jetonsSortie} ; ` +
+        `${m.recherches} recherche(s), ${m.lectures} lecture(s), ${m.requetes} requête(s)${m.miseEnForme ? " dont la mise en forme" : ""}`
+      : `entrée ${a.jetonsEntree}, sortie ${a.jetonsSortie} ; appel en échec`;
+    l.push(`appel ${i + 1}, ${a.role} : ${usd(a.coutUsd)} ; ${detail}`);
+  });
+  if (x.diagnosticCollecte) l.push(...x.diagnosticCollecte.split("\n"));
+  return l;
+}
+
 export function afficherBilan(b: BilanEssai): string {
   const l: string[] = [];
   l.push(`Essai de la chaîne souple (mode ${b.mode === "sec" ? "SEC, appels simulés" : "VRAI"})`);
@@ -318,6 +364,7 @@ export function afficherBilan(b: BilanEssai): string {
     );
     for (const p of x.problemesFond) l.push(`    FOND   ${p}`);
     for (const p of x.avertissementsForme) l.push(`    FORME  ${p}`);
+    for (const d of detailLigne(x)) l.push(`    ${d}`);
   }
   l.push(`TOTAL : ${usd(b.totalUsd)} sur un plafond de ${usd(b.plafondUsd)}`);
   if (b.arretPlafond) {
@@ -365,6 +412,14 @@ export function resumeMarkdown(b: BilanEssai, date: string): string {
   if (b.lignes.length > 0) {
     const tries = b.lignes.map((x) => x.coutUsd).sort((a, c) => a - c);
     l.push(`Médiane par article : ${usd(tries[Math.floor(tries.length / 2)]!)}.`);
+  }
+  const details = b.lignes.filter((x) => detailLigne(x).length > 0);
+  if (details.length > 0) l.push("", "## Détail par titre : coût et collecte de faits");
+  for (const x of details) {
+    // Bloc de code : ni lien ni mise en forme ne viennent d'un texte lu sur le web.
+    l.push("", `### ${x.id}`, "", "```text");
+    l.push(...detailLigne(x).map((d) => d.replace(/`{3,}/g, "…")));
+    l.push("```");
   }
   if (b.arretPlafond) {
     l.push("", "## Reste à faire (plafond atteint)", "");
@@ -508,6 +563,8 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
     let depense = 0;
     let reecritures = 0;
     let arretEssai = false;
+    const appels: AppelEssai[] = [];
+    let diagnosticCollecte: string | undefined;
     const refuser = (coutMax: number, role: RoleChaine | null): void => {
       if (depense + coutMax > budgetRestantUsd + 1e-9) {
         arretEssai = true;
@@ -534,7 +591,21 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
     });
     const appel: AppelModele = async (requete) => {
       refuser(estimerCoutMax(requete.modele, requete), requete.role);
-      return appelReel(requete);
+      const avant = { depense, entree, sortie };
+      let mesure: MesureAppel | undefined;
+      try {
+        const reponse = await appelReel(requete);
+        mesure = reponse.mesure;
+        return reponse;
+      } finally {
+        appels.push({
+          role: requete.role,
+          coutUsd: depense - avant.depense,
+          jetonsEntree: entree - avant.entree,
+          jetonsSortie: sortie - avant.sortie,
+          ...(mesure ? { mesure } : {}),
+        });
+      }
     };
     const ports: PortsChaine = {
       appel,
@@ -544,10 +615,13 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
       urlCouvrante: () => null,
       pageProprietaire: () => null,
       ...deps.portsLecture,
-      enregistrerRefus: async () => undefined,
+      enregistrerRefus: async (ligne) => {
+        if (ligne.role === "collecteur" && ligne.preuve) diagnosticCollecte = ligne.preuve;
+      },
       journaliser: async (e) => {
         const m = /^réécriture (\d+)/.exec(e.detail ?? "");
         if (m) reecritures = Math.max(reecritures, Number(m[1]));
+        if (e.detail?.startsWith("collecte :")) diagnosticCollecte = e.detail;
       },
       deposerEnRelecture: async () => undefined,
     };
@@ -559,7 +633,15 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
         throw new Error(`Chaîne éditoriale éteinte malgré les interrupteurs posés : ${e.message}`);
       throw e;
     }
-    return { issue, jetonsEntree: entree, jetonsSortie: sortie, reecritures, arretEssai };
+    return {
+      issue,
+      jetonsEntree: entree,
+      jetonsSortie: sortie,
+      reecritures,
+      arretEssai,
+      appels,
+      ...(diagnosticCollecte !== undefined ? { diagnosticCollecte } : {}),
+    };
   };
 }
 

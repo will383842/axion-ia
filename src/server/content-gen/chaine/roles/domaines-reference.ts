@@ -6,4 +6,6 @@ export const DOMAINES_TEXTE_REFERENCE = [
   "eur-lex.europa.eu",
   "journal-officiel.gouv.fr",
   "service-public.fr",
+  // Adresse de service-public.fr depuis le 1er octobre 2025 (l'ancienne redirige vers celle-ci).
+  "service-public.gouv.fr",
 ];

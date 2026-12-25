@@ -723,6 +723,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         );
       }
       faits = collecte.faits;
+      if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
       if (ports.memoriserFaits !== undefined) {
         await ecrire(() => ports.memoriserFaits!(besoin.contenuId, collecte.faits));
       }
@@ -1803,6 +1804,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         );
       }
       faits = collecte.faits;
+      if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
       if (ports.memoriserFaits !== undefined) {
         await ecrire(() => ports.memoriserFaits!(d.contenuId, collecte.faits));
       }

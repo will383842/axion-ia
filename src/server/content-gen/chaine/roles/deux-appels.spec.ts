@@ -372,7 +372,7 @@ describe("C34 relecture : URL autorisées, accolade, coût, consigne en système
     ]);
     const r = await m.appel(requete("collecteur", AVEC_OUTILS));
     expect(JSON.parse(r.texte).faits).toEqual([FAIT]);
-    expect(r.retiresUrlNonLue).toEqual([{ enonce: "Fait inventé" }]);
+    expect(r.retiresUrlNonLue).toEqual([{ enonce: "Fait inventé", url: "https://invente.fr/x" }]);
     warn.mockRestore();
   });
 

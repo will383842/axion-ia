@@ -342,3 +342,67 @@ describe("options invalides", () => {
     expect(lireOptions(["--graine=7"]).graine).toBe(7);
   });
 });
+
+describe("détail du coût et de la collecte", () => {
+  const mesure = {
+    requetes: 2,
+    miseEnForme: true,
+    recherches: 5,
+    lectures: 4,
+    jetonsEntree: 100,
+    jetonsCacheLus: 9000,
+    jetonsCacheEcrits: 3000,
+    jetonsSortie: 50,
+  };
+  const DIAGNOSTIC =
+    "collecte : 3 fait(s) proposé(s), 0 retenu(s)\n- date_absente : « x » [a.example/p]";
+  const lanceur = (echec = false) =>
+    creerLanceurAvecDependances({
+      creerAppel: (f) =>
+        (async () => {
+          await f.solder("e", 0.2, { input: 12100, output: 50 });
+          if (echec) throw new Error("réseau");
+          return { texte: "x", coutUsd: 0.2, mesure };
+        }) as never,
+      portsLecture: {} as never,
+      lancerContenu: async (_b, ports) => {
+        await ports.appel(requeteBidon()).catch(() => undefined);
+        await ports.appel(requeteBidon("redacteur")).catch(() => undefined);
+        await ports.enregistrerRefus({ role: "collecteur", preuve: DIAGNOSTIC } as never);
+        return issueAbandon("dossier_insuffisant", "Pas assez de faits");
+      },
+    });
+
+  it("journal et rapport : coût par rôle et par appel, recherches, lectures, diagnostic", async () => {
+    const b = await executerEssai({
+      mode: "vrai",
+      ids: catalogue.slice(0, 1),
+      lancer: lanceur(),
+    });
+    for (const sortie of [afficherBilan(b), resumeMarkdown(b, "2026-12-25")]) {
+      expect(sortie).toContain(
+        "coût par rôle : editeur 0.20 $ (1 appel(s)), redacteur 0.20 $ (1 appel(s))",
+      );
+      expect(sortie).toContain("5 recherche(s), 4 lecture(s), 2 requête(s) dont la mise en forme");
+      expect(sortie).toContain("3000 écrits en cache + 9000 relus du cache");
+      expect(sortie).toContain("collecte : 3 fait(s) proposé(s), 0 retenu(s)");
+      expect(sortie).toContain("- date_absente : « x » [a.example/p]");
+    }
+  });
+
+  it("un appel en échec mais payé reste compté", async () => {
+    const m = await lanceur(true)(besoinBidon, {} as never, 3);
+    expect(m.appels).toHaveLength(2);
+    expect(m.appels![0]).toMatchObject({ role: "editeur", coutUsd: 0.2, jetonsEntree: 12100 });
+    expect(m.appels![0]!.mesure).toBeUndefined();
+  });
+
+  it("mode sec : aucun détail inventé", async () => {
+    const b = await executerEssai({
+      mode: "sec",
+      ids: catalogue.slice(0, 1),
+      lancer: creerLanceurSec(),
+    });
+    expect(resumeMarkdown(b, "2026-12-25")).not.toContain("Détail par titre");
+  });
+});

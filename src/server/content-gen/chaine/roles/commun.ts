@@ -166,6 +166,22 @@ export interface SourceLue {
   readonly titre: string;
   /** Texte de la page lue (blocs `web_fetch` de type texte), compté et cité par le code. */
   readonly texte?: string;
+  /** Adresses DEMANDÉES à la lecture quand l'outil a rendu cette page sous une autre (redirection). */
+  readonly adressesDemandees?: ReadonlyArray<string>;
+}
+
+/** Consommation réelle d'un appel de rôle, reprises et mise en forme comprises. */
+export interface MesureAppel {
+  /** Requêtes envoyées à l'API : 1, plus les reprises `pause_turn`, plus la mise en forme. */
+  readonly requetes: number;
+  readonly miseEnForme: boolean;
+  readonly recherches: number;
+  readonly lectures: number;
+  /** Jetons d'entrée au plein tarif, relus depuis le cache, puis écrits dans le cache. */
+  readonly jetonsEntree: number;
+  readonly jetonsCacheLus: number;
+  readonly jetonsCacheEcrits: number;
+  readonly jetonsSortie: number;
 }
 
 export interface ReponseModele {
@@ -180,7 +196,9 @@ export interface ReponseModele {
   /** Vrai quand un 2e appel (mise en forme contrainte) a eu lieu : une redemande payante n'apporterait rien. */
   readonly dejaMisEnForme?: boolean;
   /** Éléments (faits…) retirés par le code car leur `url` n'a pas été lue : le rôle les écarte avec `url_non_lue`. */
-  readonly retiresUrlNonLue?: ReadonlyArray<{ readonly enonce: string }>;
+  readonly retiresUrlNonLue?: ReadonlyArray<{ readonly enonce: string; readonly url?: string }>;
+  /** Consommation réelle (jetons, recherches, lectures), pour le diagnostic de coût. */
+  readonly mesure?: MesureAppel;
 }
 
 /** Appel injecté : l'implémentation réelle (réservation de coût, API) vient avec l'orchestration. */
