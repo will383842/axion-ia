@@ -87,7 +87,7 @@ export const WILLIAMS_DESCRIPTION_PERSON = `${FOUNDER.fullName} dirige Axion-IA.
  * Doctrine en une phrase — reprise en `abstract` du `ProfilePage`.
  */
 export const WILLIAMS_DOCTRINE =
-  "Nous chiffrons ce que chaque tâche coûte, nous essayons à petite échelle sur les propres dossiers de l'entreprise, puis le dirigeant tranche : ce qui rapporte est installé de A à Z, le reste est abandonné.";
+  "Nous repérons avec le dirigeant les tâches où l'IA est utile, nous mettons l'IA en place sur les outils de l'entreprise, puis nous formons les équipes pour que l'usage dure.";
 
 /**
  * Fiche d'identité — rendue en `<dl>` et reprise en `Person` JSON-LD.
@@ -352,7 +352,7 @@ export const WILLIAMS_METHODE = {
       numero: "1",
       titre: "Repérer",
       texte: "Avec vous, les tâches où l'IA est utile, et ce que chacune vous coûte.",
-      obtenu: "Vos tâches utiles, avec leur coût",
+      obtenu: "Les tâches à confier à l'IA, avec leur coût",
     },
     {
       numero: "2",
@@ -419,7 +419,7 @@ export const WILLIAMS_ENTETES = {
   "en-bref": {
     surTitre: "En bref",
     question: `Qui est ${FOUNDER.fullName}, en bref ?`,
-    reponse: `${FOUNDER.fullName} est le fondateur et dirigeant d'Axion-IA.com, une ${NATURE_AXION_IA} française spécialisée dans l'IA pour les TPE et les PME. Dirigeant d'entreprises depuis plus de trente ans et consacré à l'IA, il pilote une équipe qui chiffre, teste puis installe l'IA dans les outils existants, partout en France.`,
+    reponse: `${FOUNDER.fullName} est le fondateur et dirigeant d'Axion-IA.com, une ${NATURE_AXION_IA} française spécialisée dans l'IA pour les TPE et les PME. Dirigeant d'entreprises depuis plus de trente ans et consacré à l'IA, il pilote une équipe qui repère les tâches utiles, met l'IA en place dans les outils existants puis forme les équipes, partout en France.`,
   },
   "pour-qui": {
     surTitre: "Pour qui",
@@ -442,7 +442,7 @@ export const WILLIAMS_ENTETES = {
     surTitre: "Méthode",
     question: "Quelle méthode suit Axion-IA.com pour installer l'IA ?",
     reponse:
-      "Axion-IA.com suit une méthode en trois temps : Repérer, Mettre en place, Faire durer. L'équipe repère avec le dirigeant les tâches où l'IA est utile et ce que chacune coûte aujourd'hui, la met en place sur les outils de l'entreprise, puis forme les équipes pour que l'usage dure.",
+      "Axion-IA.com suit une méthode en trois temps : Repérer, Mettre en place, Faire durer. L'équipe repère avec le dirigeant les tâches où l'IA est utile et ce que chacune coûte aujourd'hui, met l'IA en place sur les outils de l'entreprise, puis forme les équipes pour que l'usage dure.",
   },
   "journee-ia": {
     surTitre: "Journée IA",
@@ -459,7 +459,7 @@ export const WILLIAMS_ENTETES = {
   parcours: {
     surTitre: "Parcours",
     question: `Quel est le parcours de ${FOUNDER.fullName} ?`,
-    reponse: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans, en France et à l'international, à la tête de plusieurs entités et de grandes équipes. Il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise. Il a fondé Axion-IA.com pour offrir aux TPE et PME une équipe qui chiffre, teste et installe l'IA.`,
+    reponse: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans, en France et à l'international, à la tête de plusieurs entités et de grandes équipes. Il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise. Il a fondé Axion-IA.com pour offrir aux TPE et PME une équipe qui repère les tâches utiles, met l'IA en place puis forme les équipes.`,
   },
   constats: {
     surTitre: "Sur le terrain",
@@ -526,7 +526,7 @@ export const WILLIAMS_VOUS_ETES: {
       titre: "PME, de 10 à 249 salariés",
       cout: "Plusieurs services, plusieurs outils, et des comptes rendus ou des relances qui dépendent de chacun.",
       action:
-        "Nous chiffrons service par service où part le temps, nous testons à petite échelle, puis nous installons ce qui rapporte.",
+        "Nous repérons service par service les tâches utiles et leur coût, puis nous mettons l'IA en place et formons vos équipes.",
       gain: "Vous décidez avec des chiffres sous les yeux, et vos services travaillent de la même façon.",
       icone: "Building2",
     },
@@ -632,7 +632,7 @@ export function buildWilliamsFaq({
     {
       id: "qui-est-williams-jullin",
       question: `Qui est ${FOUNDER.fullName} ?`,
-      answer: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il s'est tourné vers l'IA et a fondé Axion-IA.com, une ${NATURE_AXION_IA} française, pour la mettre au service des TPE et des PME. Sa façon de travailler : partir du métier du dirigeant, mesurer avant d'agir, tester sur les propres dossiers de l'entreprise, puis laisser le dirigeant trancher.`,
+      answer: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il s'est tourné vers l'IA et a fondé Axion-IA.com, une ${NATURE_AXION_IA} française, pour la mettre au service des TPE et des PME. Sa façon de travailler : partir du métier du dirigeant, repérer les tâches utiles et leur coût, mettre l'IA en place, puis former les équipes.`,
     },
     {
       id: "qui-a-fonde-axion-ia",
@@ -667,7 +667,7 @@ export function buildWilliamsFaq({
       id: "premiers-effets",
       question: "Combien de temps faut-il pour voir les premiers effets de l'IA dans une PME ?",
       answer:
-        "Les premiers effets se voient dès la Journée IA : l'après-midi, chaque participant produit un résultat utilisable sur ses propres dossiers. Les gains plus larges dépendent des tâches retenues ; ils sont chiffrés avant tout achat, puis vérifiés à petite échelle avant d'être étendus.",
+        "Les premiers effets se voient dès la Journée IA : l'après-midi, chaque participant produit un résultat utilisable sur ses propres dossiers. Les gains plus larges dépendent des tâches retenues ; ils sont chiffrés avant tout achat, puis l'IA est mise en place et vos équipes sont formées.",
     },
     {
       id: "toute-la-france",

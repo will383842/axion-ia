@@ -2813,8 +2813,9 @@ export const CSS_HUB = `.hubm {
   .hubm .tl p {
     font-size: 1rem;
   }
+  /* En haut : la pastille ronde dépasse de l'encart, elle ne doit pas être coupée par le bord de la section. */
   .hubm .rej-sec {
-    padding-block: 1.75rem;
+    padding-block: 3.5rem 1.75rem;
   }
   .hubm .dir-txt .l1 {
     font-size: 1.2rem;

@@ -3,7 +3,10 @@
  * Le test lit le contenu tel qu'il est rendu (adaptateur), pas les constantes une à une.
  */
 import { describe, expect, it } from "vitest";
+import { HUB_TRAVAIL_ETAPES } from "@/content/equipe/hub";
+import { WILLIAMS_DOCTRINE } from "@/content/equipe/williams";
 import { ficheDepuisWilliams } from "@/lib/equipe";
+import { ficheFondateurPourGabarit } from "@/lib/equipe/fondateur/fiche-fondateur";
 import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 
 function texteComplet(financementPublic = false): string {
@@ -201,5 +204,46 @@ describe("fiche Williams — bloc « Partout en France »", () => {
   it("n'annonce ni bureau ni agence", () => {
     expect(bloc?.reponse).not.toMatch(/bureau|agence|notre siège/i);
     expect(bloc?.reponse).toMatch(/partout en France/);
+  });
+});
+
+/** Toutes les chaînes de texte d'une valeur, à toute profondeur. */
+function chaines(valeur: unknown): string[] {
+  if (typeof valeur === "string") return [valeur];
+  if (valeur && typeof valeur === "object") return Object.values(valeur).flatMap(chaines);
+  return [];
+}
+
+describe("ancienne démarche, même conjuguée", () => {
+  // Le trio « mesurer / chiffrer », « essayer / tester », « trancher / installer ».
+  const TRIO = [/\b(chiffr|mesur)/i, /\b(essa[iy]|test(?!a))/i, /\b(tranch|install)/i];
+  const ancienne = (phrase: string) => TRIO.every((motif) => motif.test(phrase));
+
+  it("aucune phrase de la fiche, doctrine comprise, ne la reprend", () => {
+    const fautives = [false, true]
+      .flatMap((financementPublic) => [
+        ...chaines(ficheDepuisWilliams({ financementPublic })),
+        WILLIAMS_DOCTRINE,
+      ])
+      .flatMap((texte) => texte.split(/(?<=[.!?])\s+/))
+      .filter(ancienne);
+    expect([...new Set(fautives)]).toEqual([]);
+  });
+});
+
+describe("méthode : les trois titres", () => {
+  const TITRES = ["Repérer", "Mettre en place", "Faire durer"];
+
+  it("hub", () => {
+    expect(HUB_TRAVAIL_ETAPES.map((e) => e.titre)).toEqual(TITRES);
+  });
+
+  it("fiche du fondateur", () => {
+    const { contenu } = ficheFondateurPourGabarit({
+      contenu: {} as Parameters<typeof ficheFondateurPourGabarit>[0]["contenu"],
+      faq: [],
+      dateModified: "2026-12-25T00:00:00.000Z",
+    });
+    expect(contenu.methode?.etapes.map((e) => e.titre)).toEqual(TITRES);
   });
 });

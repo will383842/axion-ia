@@ -64,8 +64,8 @@ describe("hub — vocabulaire public", () => {
     expect(hub.HUB_META_DESCRIPTION.length).toBeLessThanOrEqual(160);
   });
 
-  it("date de mise à jour = jour de la fiche", () => {
-    expect(hub.HUB_DATE_MAJ).toBe("2026-12-05");
+  it("date de mise à jour = dernière retouche des textes", () => {
+    expect(hub.HUB_DATE_MAJ).toBe("2026-12-25");
   });
 
   it("l'équipe suit le dossier : texte exact, phrases courtes", () => {
