@@ -7,15 +7,25 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const d = vi.hoisted(() => ({
   appels: [] as Record<string, unknown>[],
   session: null as null | { user: Record<string, unknown> },
+  reussite: false,
 }));
 const noter = vi.hoisted(() => async (e: Record<string, unknown>) => {
   d.appels.push(e);
+  if (d.reussite) return { ok: true as const, dejaParti: false };
   return { ok: false as const, refus: "inconnu", message: "refus du service" };
 });
 
 vi.mock("@/auth", () => ({ auth: async () => d.session }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    emailManuel: {
+      findUnique: async () => {
+        throw new Error("base indisponible");
+      },
+    },
+  },
+}));
 vi.mock("@/server/email-manuel/brouillon", () => ({
   ouvrirBrouillon: noter,
   modifierBrouillon: noter,
@@ -54,6 +64,7 @@ const jouer = (nom: keyof typeof actions, entree: unknown) =>
 
 beforeEach(() => {
   d.appels.length = 0;
+  d.reussite = false;
   d.session = { user: { id: MOI, role: "lecture", name: null, email: "moi@example.invalid" } };
 });
 
@@ -79,5 +90,25 @@ describe("actions des e-mails écrits à la main", () => {
     d.session = null;
     expect((await jouer(nom, entree)).ok).toBe(false);
     expect(d.appels).toEqual([]);
+  });
+
+  it("un texte trop long va jusqu'au service, qui dit « trop longues »", async () => {
+    const r = await jouer("apercuAction", {
+      emailManuelId: ID,
+      adresseId: ID,
+      objet: "o",
+      corpsSource: "a".repeat(20_001),
+    });
+    expect(r.message).toBe("refus du service");
+    expect(d.appels).toHaveLength(1);
+  });
+
+  it.each([
+    ["envoyerAction", { emailManuelId: ID, empreinte: "e" }],
+    ["rejouerAction", { emailManuelId: ID }],
+  ] as const)("%s : fiche non rafraîchie après la mise en file, pas d'erreur", async (nom, e) => {
+    d.reussite = true;
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await jouer(nom, e)).toEqual({ ok: true, dejaParti: false });
   });
 });

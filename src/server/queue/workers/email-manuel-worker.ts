@@ -308,6 +308,10 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       if (choix.length === 0) {
         return echec(ligne.id, "cette adresse n'est plus sur la fiche : rien n'est parti");
       }
+      // Information due (art. 14) et pas encore donnée : rien ne part.
+      if (choix.some((c) => c.origineInformation !== null)) {
+        return retenir(ligne.id, "retenu au départ : information sur l'origine de l'adresse due");
+      }
       const empreintes = [...new Set(choix.flatMap((c) => c.empreintesDeLaPersonne))];
       const opposee = await prisma.emailOpposition.findFirst({
         where: { emailHash: { in: empreintes } },

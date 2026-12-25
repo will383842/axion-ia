@@ -331,8 +331,11 @@ export async function resoudreDestinataires(entree: {
     case "Client": {
       const client = await prisma.client.findUnique({ where, select: { id: true } });
       if (!client) return refus("inconnu");
+      // Une fusion déplace les contacts ; la ligne d'e-mail, elle, garde la fiche absorbée.
+      const actuelle = await ficheApresFusions(entiteId);
+      if (actuelle === null) return refus("a_verifier");
       const contacts = await prisma.clientContact.findMany({
-        where: { clientId: entiteId },
+        where: { clientId: actuelle },
         // Les présents d'abord (`actif` précède `parti` dans l'énumération), la facturation en tête.
         orderBy: [{ statut: "asc" }, { estContactFacturation: "desc" }, { createdAt: "asc" }],
         select: SELECTION_CONTACT,

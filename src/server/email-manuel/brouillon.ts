@@ -190,9 +190,9 @@ export async function ouvrirBrouillon(
   if (!premier) return echec("bloque", blocages[0] ?? undefined);
 
   const vierge = await brouillonVierge(acteur.id, entiteType, entiteId);
-  // Sa salutation nomme la personne : pas de reprise si elle est masquée ou n'est plus sur la fiche.
-  const adresseVierge = vierge ? choixDeLaLigne(vierge, fiche.choix)?.adresseId : undefined;
-  if (vierge && adresseVierge !== undefined && !masques.has(adresseVierge)) {
+  // Repris seulement si sa personne est encore sur la fiche et qu'on peut lui écrire.
+  const choixVierge = vierge ? choixDeLaLigne(vierge, fiche.choix) : undefined;
+  if (vierge && choixVierge && blocages[fiche.choix.indexOf(choixVierge)] === null) {
     return { ok: true, brouillon: vue(vierge, fiche.choix), destinataires };
   }
 
