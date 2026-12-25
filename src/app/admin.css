@@ -2789,18 +2789,20 @@ a.admin-card-inline {
   overflow: hidden;
   border-radius: var(--radius-admin-lg);
   background-color: var(--color-admin-surface-sunken);
-  background-size: cover;
+  background-size: contain;
   background-position: center;
+  background-repeat: no-repeat;
 }
 .admin-image-thumb-large {
   aspect-ratio: 3 / 2;
 }
+/* Image entière, jamais rognée : logos carrés et bannières larges se lisent en entier. */
 .admin-image-thumb img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 /* Aperçu d'un brouillon de connaissance (connaissances/[id]/apercu). */
