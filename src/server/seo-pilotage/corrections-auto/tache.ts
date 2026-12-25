@@ -33,6 +33,7 @@ import { SITE_URL } from "../adaptateur/axion-lib-seo";
 export const DECIDE_PAR_K10 = "k10_auto";
 export const CIBLE_TYPE_PLAN = "plan_du_site";
 export const CHAMP_RETRAIT = "retrait_du_plan";
+const DOUBLE_CLIC_MS = 60_000;
 /** Plafond de canari (14 premiers jours) ; le plan autorise 20 ensuite. */
 export const PLAFOND_JOUR = 5;
 export const JOURS_SANS_CLIC = 90;
@@ -142,7 +143,20 @@ export async function remettreAuPlan(
     const t = tx as unknown as Tx;
     const liste = await lireRetraitsVerrouilles(t);
     const r = liste.find((x) => x.chemin === chemin);
-    if (!r) return null;
+    if (!r) {
+      // Second envoi d'un double clic : la remise vient d'être faite à l'écran, on rend son résultat.
+      const faite = await t.seoModification.findFirst({
+        where: {
+          url: chemin,
+          champ: CHAMP_RETRAIT,
+          etat: "annulee",
+          annulePar: "ecran",
+          annuleeLe: { gt: new Date(maintenant.getTime() - DOUBLE_CLIC_MS) },
+        },
+        select: { id: true },
+      });
+      return faite ? "/sitemap.xml" : null;
+    }
     await ecrireRetraits(
       t,
       liste.filter((x) => x.chemin !== chemin),

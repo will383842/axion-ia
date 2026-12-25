@@ -9,6 +9,7 @@ import {
   enregistrer,
   lireAValider,
   lireDeLaSemaine,
+  remettreAValider,
   semainesRecentes,
   type RedisMaj,
 } from "../stockage";
@@ -57,6 +58,27 @@ describe("stockage Redis des propositions (sans migration)", () => {
     await enregistrer(r, P("x"));
     expect(await decider(r, "2026-W49", "x", "rejetee")).toBe("ok");
     expect(await decider(r, "2026-W49", "x", "validee")).toBe("deja_traitee");
+  });
+
+  it("double clic : la même décision dans la minute rend « ok », une autre ou plus tard non", async () => {
+    const r = faussRedis();
+    const t = new Date("2026-12-03T10:00:00Z");
+    const apres = (ms: number) => new Date(t.getTime() + ms);
+    await enregistrer(r, P("x"));
+    expect(await decider(r, "2026-W49", "x", "validee", t)).toBe("ok");
+    expect(await decider(r, "2026-W49", "x", "validee", apres(300))).toBe("ok");
+    expect(await decider(r, "2026-W49", "x", "rejetee", apres(300))).toBe("deja_traitee");
+    expect(await decider(r, "2026-W49", "x", "validee", apres(60_000))).toBe("deja_traitee");
+  });
+
+  it("tâche non posée : la proposition validée revient à valider, une refusée non", async () => {
+    const r = faussRedis();
+    await enregistrer(r, P("x"));
+    await enregistrer(r, P("y"));
+    await decider(r, "2026-W49", "x", "validee");
+    await decider(r, "2026-W49", "y", "rejetee");
+    for (const slug of ["x", "y", "absent"]) await remettreAValider(r, "2026-W49", slug);
+    expect((await lireAValider(r, ["2026-W49"])).map((p) => p.slug)).toEqual(["x"]);
   });
 
   it("lireAValider ne rend que les « a_valider » des semaines récentes", async () => {

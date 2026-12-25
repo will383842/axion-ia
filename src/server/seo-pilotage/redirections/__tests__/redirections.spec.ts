@@ -433,7 +433,12 @@ describe("annulerRedirection", () => {
     expect(await annulerRedirection(b.prisma, id, "u2", T)).toEqual({ source: A, article: null });
     expect(b.lignes[0]).toMatchObject({ etat: "annulee", annuleePar: "u2", annuleeLe: T });
     expect(b.modifications[0]).toMatchObject({ etat: "annulee", annulePar: "u2" });
-    expect(await annulerRedirection(b.prisma, id, "u2", T)).toBeNull();
+    // Double clic : le second envoi de la même personne rend le résultat du premier, sans rien réécrire.
+    expect(await annulerRedirection(b.prisma, id, "u2", T)).toEqual({ source: A, article: null });
+    expect(b.lignes[0]).toMatchObject({ annuleeLe: T });
+    expect(await annulerRedirection(b.prisma, id, "u3", T)).toBeNull();
+    const plusTard = new Date(T.getTime() + 60_000);
+    expect(await annulerRedirection(b.prisma, id, "u2", plusTard)).toBeNull();
     expect(await listerRedirectionsServies(b.prisma)).toEqual([]);
   });
 });

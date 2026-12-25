@@ -27,7 +27,8 @@ vi.mock("bullmq", () => ({
   },
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
-vi.mock("@/lib/redis", () => ({ redis: {} }));
+const hset = vi.fn(async (..._a: unknown[]) => 1);
+vi.mock("@/lib/redis", () => ({ redis: { hset } }));
 vi.mock("@/server/seo-pilotage/ingestion", () => ({}));
 vi.mock("@/server/seo-pilotage/recalcul", () => ({}));
 vi.mock("@/server/seo-pilotage/geo", () => ({}));
@@ -42,16 +43,72 @@ vi.mock("@/server/seo-pilotage/interrupteur", async (orig) => ({
 }));
 const add = vi.fn(async (..._a: unknown[]) => undefined);
 vi.mock("@/server/queue/queues", () => ({ seoPilotageQueue: { add } }));
+/** Fin d'une inspection qui n'est ni la fin de la liste ni l'arrêt du worker (défaut 2 de la relecture 536). */
+let finInspection: string | null = null;
 const BILAN = { inspectees: 111, ecrites: 1, inchangees: 0, echecs: 0, enrichisEchecs: 0 };
 vi.mock("@/server/seo-pilotage/inspection/tache", () => ({
+  inspecterAvecEtat: async () => ({ etat: "ok" }),
   // Comme la vraie rotation : lit la demande d'arrêt, et s'arrête si elle est vraie.
   tacheInspection: async (d: { arretDemande?: () => boolean }) => ({
     ...BILAN,
-    arret: d.arretDemande?.() ? "arret_worker" : "fini",
+    arret: d.arretDemande?.() ? "arret_worker" : (finInspection ?? "fini"),
   }),
 }));
 
+// Défaut 537 : comme les vraies tâches, chacune lit la demande d'arrêt (directement ou par sa pause).
+const passe = (cle: string) => async (d: Record<string, unknown>) => {
+  const arret = (d["arretDemande"] as (() => boolean) | undefined)?.() === true;
+  return {
+    issue: "fait",
+    [cle]: 7,
+    arret: arret ? "arret_worker" : (finInspection ?? "fini"),
+    interrompu: arret,
+  };
+};
+const parPause = (champ: string) => async (d: Record<string, unknown>) => {
+  await (d[champ] as (ms: number) => Promise<void>)(1);
+  return { issue: "fait", statuts: {}, plans: 1 };
+};
+vi.mock("@/server/seo-pilotage/coherence-plan", () => ({
+  coherencePlanActif: () => true,
+  tacheCoherencePlan: passe("controlees"),
+}));
+vi.mock("@/server/notifications", () => ({ notify: vi.fn() }));
+vi.mock("@/server/seo-pilotage/inspection/hors-liste", () => ({
+  inspectionHorsListeActive: () => true,
+  memoireEchecsRedis: () => ({}),
+  tacheInspectionHorsListe: passe("inspectees"),
+}));
+vi.mock("@/server/seo-pilotage/inspection/quota", () => ({ magasinQuotaRedis: () => ({}) }));
+vi.mock("@/server/seo-pilotage/inspection/echantillon-familles", () => ({
+  inspectionFamillesActive: () => true,
+  tacheEchantillonFamilles: passe("inspectees"),
+}));
+vi.mock("@/server/seo-pilotage/citabilite/tache", () => ({
+  tacheCitabilite: parPause("attendre"),
+}));
+vi.mock("@/server/seo-pilotage/sondes", () => ({ tacheSondes: parPause("pause") }));
+vi.mock("@/server/seo-pilotage/donnees-structurees", () => ({
+  jsonldValidateurActif: () => true,
+  tacheJsonldValidateur: parPause("pause"),
+}));
+vi.mock("@/server/seo-pilotage/empreintes", () => ({
+  tacheCompteurEquipe: async () => ({ issue: "saute", motif: "eteint" }),
+}));
+vi.mock("@/server/seo-pilotage/images/tache", () => ({
+  tacheControleImages: async () => ({ issue: "fait", pages: 1, images: 1, echecs: 0, alertes: 0 }),
+}));
+const plansImages = vi.fn(parPause("attendre"));
+vi.mock("@/server/seo-pilotage/images/plans-images", () => ({
+  tacheControlePlansImages: plansImages,
+}));
+const poids = vi.fn(parPause("attendre"));
+vi.mock("@/server/seo-pilotage/images/poids", () => ({ tacheControlePoids: poids }));
+vi.mock("@/server/seo-pilotage/apercus/tache", () => ({ tacheApercus: parPause("attendre") }));
+
 const { startSeoPilotageWorker } = await import("../seo-pilotage-worker");
+const { travauxDepuisPassages } = await import("@/server/seo-pilotage/derniers-passages");
+const { passagesDepuisTravaux } = await import("@/server/seo-pilotage/ecran/aujourdhui-lecture");
 const JOB = { data: { tache: "inspection", tick: "x" } };
 
 describe("inspection et arrêt du worker", () => {
@@ -62,6 +119,60 @@ describe("inspection et arrêt du worker", () => {
     process.env.DATABASE_URL = "postgresql://u:p@db:5432/x";
     startSeoPilotageWorker();
     delete crees[0]!.closing;
+    finInspection = null;
+  });
+
+  const CONTROLES_GOOGLE = [
+    ["inspection", 111],
+    ["inspection-hors-liste", 7],
+    ["echantillon-familles", 7],
+  ] as const;
+  const ligneEcran = async (tache: string) => {
+    const garde = hset.mock.calls.filter((c) => c[0] === "seo:derniers-passages" && c[1] === tache);
+    // La file garde un passage réussi plus ancien : il ne doit pas masquer l'interruption.
+    const ancien = {
+      name: tache,
+      finishedOn: Date.now() - 3_600_000,
+      returnvalue: { issue: "fait", tache },
+    };
+    const [passage] = passagesDepuisTravaux(
+      [ancien, ...travauxDepuisPassages({ [tache]: garde.at(-1)![2] as string })],
+      [],
+    );
+    return passage!.dernier!;
+  };
+
+  it.each(
+    CONTROLES_GOOGLE.flatMap(([tache, pages]) =>
+      ["erreurs_de_suite", "quota_google", "identifiants_absents"].map(
+        (fin) => [tache, fin, pages] as const,
+      ),
+    ),
+  )("%s arrêtée par « %s » : dite interrompue, gardée ainsi, sans suite", async (tache, fin, n) => {
+    finInspection = fin;
+    const issue = await crees[0]!.traiter({ data: { tache, tick: "x" } });
+    expect(issue).toEqual({ issue: "fait", tache, interrompuApres: n });
+    expect(add).not.toHaveBeenCalled();
+    expect(await ligneEcran(tache)).toMatchObject({ issue: "fait", interrompuApres: n });
+  });
+
+  it.each(CONTROLES_GOOGLE)("%s : quota du jour utilisé, passage normal", async (tache) => {
+    finInspection = "quota_jour";
+    const issue = await crees[0]!.traiter({ data: { tache, tick: "x" } });
+    expect(issue).toEqual({ issue: "fait", tache });
+    expect(await ligneEcran(tache)).not.toHaveProperty("interrompuApres");
+  });
+
+  it("coupée par une mise en ligne, puis suite arrêtée par Google : reste interrompue ; puis réussie : faite", async () => {
+    crees[0]!.closing = Promise.resolve();
+    await crees[0]!.traiter(JOB);
+    delete crees[0]!.closing;
+    finInspection = "erreurs_de_suite";
+    await crees[0]!.traiter(JOB);
+    expect(await ligneEcran("inspection")).toHaveProperty("interrompuApres", 111);
+    finInspection = null;
+    await crees[0]!.traiter(JOB);
+    expect(await ligneEcran("inspection")).not.toHaveProperty("interrompuApres");
   });
 
   it("worker en marche : passage complet, aucune suite posée", async () => {
@@ -91,5 +202,48 @@ describe("inspection et arrêt du worker", () => {
 
   it("une suite supporte deux coupures brutales, comme la tâche planifiée ; 3 démarrages au plus", () => {
     expect(crees[0]!.options).toMatchObject({ maxStalledCount: 2, maxStartedAttempts: 3 });
+  });
+
+  const LONGUES = [
+    ["coherence-plan", 7],
+    ["inspection-hors-liste", 7],
+    ["echantillon-familles", 7],
+    // N'écrivent qu'à la fin : rien n'est gardé, elles repartent du début.
+    ["citabilite", 0],
+    ["sondes", 0],
+    ["jsonld-validateur", 0],
+    ["controle-images", 0],
+  ] as const;
+
+  it.each(LONGUES)("%s : coupée, elle rend la main et pose sa suite", async (tache, pages) => {
+    crees[0]!.closing = Promise.resolve();
+    const issue = await crees[0]!.traiter({ data: { tache, tick: "x" } });
+    expect(issue).toEqual({ issue: "fait", tache, interrompuApres: pages });
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(add.mock.calls[0]![0]).toBe(tache);
+    expect(add.mock.calls[0]![1]).toMatchObject({ tache });
+  });
+
+  it.each(LONGUES)("%s : non coupée, aucune suite", async (tache) => {
+    const issue = await crees[0]!.traiter({ data: { tache, tick: "x" } });
+    expect(issue).toEqual({ issue: "fait", tache });
+    expect(add).not.toHaveBeenCalled();
+  });
+
+  it("le dernier passage est gardé hors de la file, avec son issue", async () => {
+    hset.mockClear();
+    await crees[0]!.traiter({ data: { tache: "coherence-plan", tick: "x" } });
+    const appel = hset.mock.calls.find((c) => c[0] === "seo:derniers-passages")!;
+    expect(appel[1]).toBe("coherence-plan");
+    expect(JSON.parse(appel[2] as string)).toMatchObject({ issue: "fait" });
+  });
+
+  it("Redis en panne au moment de noter le passage : la tâche reste réussie", async () => {
+    hset.mockRejectedValueOnce(new Error("Connection is closed."));
+    expect(await crees[0]!.traiter({ data: { tache: "coherence-plan", tick: "x" } })).toMatchObject(
+      {
+        issue: "fait",
+      },
+    );
   });
 });

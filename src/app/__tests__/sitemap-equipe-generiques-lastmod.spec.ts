@@ -36,6 +36,7 @@ vi.mock("@/lib/equipe/provisoire-lecture", () => ({
 
 import { GET as index } from "@/app/sitemap-index.xml/route";
 import { GET as plan } from "@/app/sitemaps/equipe.xml/route";
+import { GET as images } from "@/app/sitemaps/images-equipe.xml/route";
 import { dateRevisionFondateur } from "@/lib/equipe/date-fondateur";
 import { membreDepuisProvisoire } from "@/lib/equipe/depuis-provisoire";
 import type { MembrePublic } from "@/lib/equipe/depuis-membre";
@@ -167,5 +168,13 @@ describe("date des pages génériques", () => {
     const sans = await autres();
     h.provisoires.mockResolvedValue([generique(APRES)]);
     expect(await autres()).toEqual(sans);
+  });
+});
+
+describe("plan des images de l'équipe", () => {
+  it("sans fiche avec photo : l'index annonce la date du fondateur, comme le plan", async () => {
+    const attendue = dateRevisionFondateur().toISOString();
+    expect(bloc(await (await images()).text(), "/fr/equipe/williams")).toBe(attendue);
+    expect(bloc(await (await index()).text(), "/sitemaps/images-equipe\\.xml")).toBe(attendue);
   });
 });

@@ -569,7 +569,8 @@ export async function GET(req?: Request): Promise<Response> {
           ...generiquesEquipe,
         ]);
       case "/sitemaps/images-equipe.xml":
-        return isoEquipe(imagesEquipe);
+        // Le portrait du fondateur (statique) figure toujours dans ce plan, à sa date de révision.
+        return isoEquipe([{ updatedAt: dateRevisionFondateur() }, ...imagesEquipe]);
       case "/sitemaps/images-fr.xml":
         return derniereImageGalerie?.toISOString() ?? lastmods.fallback;
       case "/sitemap-videos.xml":

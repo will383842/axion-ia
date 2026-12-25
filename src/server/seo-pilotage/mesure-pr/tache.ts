@@ -17,6 +17,7 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { exigerColonnesRegistre } from "../actions/registre";
 import { lireDeploiementsEntre } from "../adaptateur/axion-server-deploiement-journal";
 import { tirerGroupe, verdict, type Fenetre, type Releve } from "../actions/mesure";
+import { envoyerTelegramOuLever } from "../actions/telegram-sur";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { lireSommesGoogleParChemin } from "../lecture-unique/clics-google";
 import { estDansGabarit, gabaritsDeFichiers, GABARIT_SITE } from "./gabarits";
@@ -25,8 +26,11 @@ export const CIBLE_PR = "pr";
 export const RELEVES_PR = [7, 14, 28] as const;
 const DELAI_DONNEES_JOURS = 3;
 const HISTORIQUE_JOURS = 45;
-const PR_PAR_PASSAGE = 20;
-const PR_MEMOIRE = 500;
+/** PR lues par passage : GitHub accepte 60 appels par heure sans jeton, 5 000 avec. */
+const PR_PAR_PASSAGE = 50;
+const PR_PAR_PASSAGE_AVEC_JETON = 150;
+/** Lectures en échec DE SUITE avant d'arrêter le passage (GitHub en panne ou quota atteint). */
+const ECHECS_DE_SUITE_MAX = 5;
 const TEMOINS_MAX = 30;
 export const CLE_PR_VUES = "seo:mesure-pr:vues";
 
@@ -40,13 +44,19 @@ export type BaseMesurePr = Pick<
   "seoDeploiement" | "seoModification" | "gscPageJour" | "gscInspection" | "contentGenConfig"
 >;
 
+export interface AlertePr {
+  readonly prs: ReadonlyArray<string>;
+  readonly gabarit: string;
+}
+
 export interface DepsMesurePr {
   readonly prisma: BaseMesurePr;
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly maintenant?: () => Date;
   /** Fichiers touchés par une PR ; `null` = illisible (reprise au passage suivant). */
   readonly fichiersPr?: (numero: number) => Promise<ReadonlyArray<string> | null>;
-  readonly alerter?: (a: { readonly pr: string; readonly gabarit: string }) => Promise<void>;
+  /** Un message par gabarit et par passage. Lève si rien n'est parti. */
+  readonly alerter?: (a: AlertePr) => Promise<void>;
 }
 
 export function mesurePrActive(
@@ -82,15 +92,11 @@ async function fichiersGitHub(numero: number): Promise<string[] | null> {
   }
 }
 
-async function alerterTelegram(a: { readonly pr: string; readonly gabarit: string }) {
-  const { sendTelegram } = await import("../adaptateur/axion-lib-telegram");
-  await sendTelegram({
-    tag: "MONITORING",
-    silent: false,
-    body:
-      `*[📉 PR_SEO_NUISIBLE]* Perte confirmée (J+14 / J+28) après la PR #${a.pr}, ` +
-      `gabarit \`${a.gabarit}\`. Aucun retour arrière automatique.`,
-  });
+async function alerterTelegram(a: AlertePr) {
+  await envoyerTelegramOuLever(
+    `*[📉 PR_SEO_NUISIBLE]* Perte confirmée (J+14 / J+28) sur le gabarit \`${a.gabarit}\` après ` +
+      `${a.prs.length} PR : ${a.prs.map((pr) => `#${pr}`).join(", ")}. Aucun retour arrière automatique.`,
+  );
 }
 
 export function verdictPr(releves: ReadonlyArray<Releve>): VerdictPr {
@@ -109,8 +115,11 @@ async function creerLignes(deps: DepsMesurePr, maintenant: Date): Promise<number
     maintenant,
   );
   const memoire = await prisma.contentGenConfig.findUnique({ where: { key: CLE_PR_VUES } });
-  const stockees = (memoire?.value as { prs?: unknown } | undefined)?.prs;
-  const vues = new Set<number>(Array.isArray(stockees) ? (stockees as number[]) : []);
+  const stocke = memoire?.value as { prs?: unknown; echecs?: unknown } | undefined;
+  const vues = new Set<number>(Array.isArray(stocke?.prs) ? (stocke.prs as number[]) : []);
+  const echecs = new Map<number, number>(
+    Object.entries((stocke?.echecs ?? {}) as Record<string, number>).map(([k, n]) => [+k, n]),
+  );
 
   const existantes = await prisma.seoModification.findMany({
     where: { cibleType: CIBLE_PR },
@@ -118,36 +127,53 @@ async function creerLignes(deps: DepsMesurePr, maintenant: Date): Promise<number
   });
   for (const l of existantes) vues.add(Number(numeroPr(l.cibleId)));
 
-  let lues = 0;
-  let creees = 0;
+  // Première mise en ligne de chaque PR du journal ; les lectures déjà ratées passent en dernier, sinon
+  // quelques PR illisibles bloqueraient toutes les autres.
+  const duJournal = new Map<number, (typeof deploiements)[number]>();
   for (const d of deploiements) {
-    for (const pr of d.prs) {
-      if (vues.has(pr) || lues >= PR_PAR_PASSAGE) continue;
-      lues += 1;
-      const fichiers = await lireFichiers(pr);
-      if (fichiers === null) continue;
-      vues.add(pr);
-      const gabarits = gabaritsDeFichiers(fichiers);
-      if (gabarits.length === 0) continue;
-      await prisma.seoModification.createMany({
-        data: gabarits.map((champ) => ({
-          cibleType: CIBLE_PR,
-          cibleId: `${pr}:${champ}`,
-          champ,
-          origine: "deploiement",
-          etat: "appliquee",
-          appliqueeLe: d.creeLe,
-          prNumero: pr,
-          shaDeploye: d.sha.slice(0, 40),
-          pool: champ,
-          indicateur: "clics",
-        })),
-      });
-      creees += gabarits.length;
-    }
+    for (const pr of d.prs) if (!duJournal.has(pr)) duJournal.set(pr, d);
   }
-  if (lues > 0) {
-    const value = { prs: [...vues].slice(-PR_MEMOIRE) };
+  const aLire = [...duJournal]
+    .filter(([pr]) => !vues.has(pr))
+    .sort(([a], [b]) => (echecs.get(a) ?? 0) - (echecs.get(b) ?? 0))
+    .slice(0, process.env["GITHUB_READ_TOKEN"] ? PR_PAR_PASSAGE_AVEC_JETON : PR_PAR_PASSAGE);
+
+  let deSuite = 0;
+  let creees = 0;
+  for (const [pr, d] of aLire) {
+    const fichiers = await lireFichiers(pr);
+    if (fichiers === null) {
+      echecs.set(pr, (echecs.get(pr) ?? 0) + 1);
+      deSuite += 1;
+      if (deSuite >= ECHECS_DE_SUITE_MAX) break;
+      continue;
+    }
+    deSuite = 0;
+    vues.add(pr);
+    const gabarits = gabaritsDeFichiers(fichiers);
+    if (gabarits.length === 0) continue;
+    await prisma.seoModification.createMany({
+      data: gabarits.map((champ) => ({
+        cibleType: CIBLE_PR,
+        cibleId: `${pr}:${champ}`,
+        champ,
+        origine: "deploiement",
+        etat: "appliquee",
+        appliqueeLe: d.creeLe,
+        prNumero: pr,
+        shaDeploye: d.sha.slice(0, 40),
+        pool: champ,
+        indicateur: "clics",
+      })),
+    });
+    creees += gabarits.length;
+  }
+  if (aLire.length > 0) {
+    // Bornée par le journal (45 jours), jamais par un nombre : une PR oubliée serait relue sans fin.
+    const value = {
+      prs: [...vues].filter((pr) => duJournal.has(pr)),
+      echecs: Object.fromEntries([...echecs].filter(([pr]) => duJournal.has(pr) && !vues.has(pr))),
+    };
     await prisma.contentGenConfig.upsert({
       where: { key: CLE_PR_VUES },
       create: { key: CLE_PR_VUES, value },
@@ -221,6 +247,10 @@ async function mesurer(deps: DepsMesurePr, maintenant: Date): Promise<number> {
   };
 
   let releves = 0;
+  const nuisibles = new Map<
+    string,
+    Array<{ pr: string; fermeture: { id: string; data: { mesureApres: never } } }>
+  >();
   for (const l of lignes) {
     const deja = l.mesureApres as unknown as MesurePr | null;
     if (!l.appliqueeLe || deja?.final) continue;
@@ -255,18 +285,31 @@ async function mesurer(deps: DepsMesurePr, maintenant: Date): Promise<number> {
     const final = tous.length >= RELEVES_PR.length;
     // Le relevé J+7 (fenêtre trop courte) informe mais ne pèse pas dans le verdict.
     const v = final ? verdictPr(tous.filter((r) => r.jour >= 14)) : null;
+    const fermeture = {
+      id: l.id,
+      data: {
+        mesureApres: { releves: tous, verdict: v, final } satisfies MesurePr as never,
+        ...(final ? { etat: "mesuree", verdict: v } : {}),
+      },
+    };
     if (v === "nuisible") {
-      try {
-        await alerter({ pr: numeroPr(l.cibleId), gabarit: l.champ });
-      } catch {
-        continue; // alerte non partie : la ligne reste ouverte, reprise au passage suivant
-      }
+      const groupe = nuisibles.get(l.champ) ?? [];
+      nuisibles.set(l.champ, [...groupe, { pr: numeroPr(l.cibleId), fermeture }]);
+      continue;
     }
-    const stocke: MesurePr = { releves: tous, verdict: v, final };
-    await prisma.seoModification.update({
-      where: { id: l.id },
-      data: { mesureApres: stocke as never, ...(final ? { etat: "mesuree", verdict: v } : {}) },
-    });
+    await prisma.seoModification.update({ where: { id: fermeture.id }, data: fermeture.data });
+  }
+
+  // Une seule perte touche toutes les PR récentes du gabarit : un message par gabarit, pas un par PR.
+  for (const [gabarit, lot] of nuisibles) {
+    try {
+      await alerter({ prs: lot.map((x) => x.pr), gabarit });
+    } catch {
+      continue; // alerte non partie : les lignes restent ouvertes, reprise au passage suivant
+    }
+    for (const { fermeture } of lot) {
+      await prisma.seoModification.update({ where: { id: fermeture.id }, data: fermeture.data });
+    }
   }
   return releves;
 }

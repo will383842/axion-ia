@@ -400,23 +400,13 @@ async function main() {
 
   trace.observerWorkers(workers);
 
-  await bootRepeatableJobs();
-  // Alertes clients — conteneur arrêté à 7 h 30 : on envoie le récap du jour maintenant (le jobId
-  // de l'e-mail interdit tout doublon). En arrière-plan : ne retarde ni ne fait échouer le boot.
-  void rattraperRecapSiManque();
-  // SUJ-S1 — colonnes cible des mots-clés : passage borné et rejouable au démarrage, ÉTEINT par
-  // défaut (`SUJETS_CIBLES_ENABLED="true"`). En arrière-plan : un échec ne gêne pas le démarrage.
-  void remplirCiblesAuDemarrage();
-  // INT-T02 — même verrou : drapeau fermé, aucune file `partners-sync` n'est créée.
-  if (canalPartnersOuvert()) await programmerRelaisPartners();
-
-  console.log(`✓ ${workers.length} workers running. Cron jobs scheduled.`);
-
   // Graceful shutdown sur SIGTERM/SIGINT (Coolify, Ctrl+C dev).
   // Audit complétude (constat 2) : une génération dure plusieurs minutes ; à 25 s, chaque mise
   // en ligne tuait les jobs en vol (appel au modèle payé deux fois). Le drain attend maintenant
   // jusqu'à 10 min. ⚠️ Le délai d'arrêt du conteneur worker dans Coolify doit être AU MOINS
   // égal (≥ 10 min), sinon Docker tue le processus avant la fin du drain.
+  // Posé AVANT la pose des crons : les workers ci-dessus travaillent déjà, et un arrêt reçu pendant
+  // le démarrage (réglages posés coup sur coup) tuait le processus net, sans arrêt propre.
   const shutdown = async (signal: string) => {
     trace.signalerArret(signal);
     console.log(`\n[worker] ${signal} received, draining (10 min max)…`);
@@ -428,6 +418,18 @@ async function main() {
   };
   process.on("SIGTERM", () => void shutdown("SIGTERM"));
   process.on("SIGINT", () => void shutdown("SIGINT"));
+
+  await bootRepeatableJobs();
+  // Alertes clients — conteneur arrêté à 7 h 30 : on envoie le récap du jour maintenant (le jobId
+  // de l'e-mail interdit tout doublon). En arrière-plan : ne retarde ni ne fait échouer le boot.
+  void rattraperRecapSiManque();
+  // SUJ-S1 — colonnes cible des mots-clés : passage borné et rejouable au démarrage, ÉTEINT par
+  // défaut (`SUJETS_CIBLES_ENABLED="true"`). En arrière-plan : un échec ne gêne pas le démarrage.
+  void remplirCiblesAuDemarrage();
+  // INT-T02 — même verrou : drapeau fermé, aucune file `partners-sync` n'est créée.
+  if (canalPartnersOuvert()) await programmerRelaisPartners();
+
+  console.log(`✓ ${workers.length} workers running. Cron jobs scheduled.`);
 }
 
 main().catch((err) => {

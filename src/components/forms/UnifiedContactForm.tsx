@@ -14,7 +14,7 @@
 //
 // CE QUI CHANGE
 // -------------
-//   1. Sélecteur d'objet COMPACT : pastilles à emoji, les six intentions
+//   1. Sélecteur d'objet COMPACT : pastilles de texte, les six intentions
 //      commerciales visibles, les sept autres repliées derrière « Autre sujet ».
 //      Le bloc passe d'environ 480 px de haut à environ 190 px.
 //   2. `<input type="radio">` NATIFS, visuellement masqués, au lieu de
@@ -291,32 +291,8 @@ const LABELS = {
   },
 } as const;
 
-// ---- Emoji + accent par intention -----------------------------------------
+// ---- Accent par intention -------------------------------------------------
 //
-// Le pictogramme est un EMOJI et non une icône `lucide-react` : décision de
-// Will du 2026-08-25, qui lève la doctrine « jamais d'emoji décoratif ». Un
-// emoji est reconnu plus vite qu'un glyphe monochrome sur une pastille de
-// 32 px, et il donne à la page le ton que Will demande.
-//
-// Chaque emoji est enveloppé d'un `aria-hidden` : le libellé textuel porte
-// seul l'information, donc rien ne dépend de la police emoji du poste ni de la
-// couleur (WCAG 1.4.1).
-const TYPE_EMOJI: Record<UnifiedContactType, string> = {
-  journee_ia: "🗓️",
-  audit: "🔍",
-  implementation: "⚙️",
-  formation: "🎓",
-  un_a_un: "🧭",
-  devis: "📄",
-  partenariat: "🤝",
-  presse: "📰",
-  recrutement: "💼",
-  speaker: "🎤",
-  investisseur: "📈",
-  support_client: "🛟",
-  autre: "💬",
-};
-
 // Groupe 1 = les accents de la palette services (le visiteur retrouve le
 // bleu de l'Audit et le sage de l'Implémentation vus dans le menu).
 // Groupe 2 = terracotta unique, à dessein : la polychromie reste réservée aux
@@ -884,9 +860,6 @@ function UnifiedContactFormBody({
             PILL_CHECKED[accent],
           )}
         >
-          <span aria-hidden="true" className={compact ? "text-[13px]" : "text-[15px]"}>
-            {TYPE_EMOJI[opt]}
-          </span>
           {t.typeOptions[opt]}
           {opt === "journee_ia" ? (
             // Badge statique, dans le flux de la pastille : il ne change jamais
