@@ -14,6 +14,16 @@ import {
   champsARestaurer,
   empreinte,
 } from "./plan";
+import { estChampEtiquette } from "./etiquettes";
+
+/** Toute écriture (`--apply`, `--restore`) exige `--only` : message d'erreur, ou `null` si permis. */
+export function refusEcritureSansOnly(
+  mode: "dry-run" | "apply" | "restore",
+  only: ReadonlySet<string> | null,
+): string | null {
+  if (mode === "dry-run" || (only && only.size > 0)) return null;
+  return `--${mode} exige --only=<id,id,…> : aucune écriture sur tout le périmètre. Rien n'a été lu ni écrit.`;
+}
 
 export interface LigneJournal {
   action: string;
@@ -83,6 +93,11 @@ export async function appliquerOverride(depot: Depot, p: Proposition): Promise<b
 export async function appliquer(
   depot: Depot,
   propositions: Proposition[],
+  /**
+   * Clés retenues par la seule traduction française : détachement d'étiquette sans les textes. Il est
+   * sauvegardé comme un override, pour que l'article ne passe pas pour « déjà traité ».
+   */
+  detachementsSeuls: ReadonlySet<string> = new Set(),
 ): Promise<{ ecrits: number; deja: string[] }> {
   let ecrits = 0;
   const deja: string[] = [];
@@ -90,7 +105,7 @@ export async function appliquer(
     if (Object.keys(p.apres).length === 0) continue;
     // Jamais d'écrasement d'une sauvegarde existante : contenu déjà traité → on s'arrête là pour lui,
     // sauf un override humain, qui est une réécriture ciblée avec sa propre sauvegarde.
-    if (await depot.existe(ACTION_RETRAIT, p.cle)) {
+    if (detachementsSeuls.has(p.cle) || (await depot.existe(ACTION_RETRAIT, p.cle))) {
       if (await appliquerOverride(depot, p)) ecrits++;
       else deja.push(p.cle);
       continue;
@@ -122,6 +137,8 @@ export async function restaurer(
   depot: Depot,
   only: Set<string> | null,
   urlsDe: (table: Table, ligne: Champs) => Promise<string[]>,
+  /** Articles dont la traduction française est dans `only` : leurs étiquettes se restaurent aussi. */
+  articlesParTraductionFr: ReadonlySet<string> = new Set(),
 ): Promise<{ restaures: number; divergences: string[]; urls: string[]; lignes: string[] }> {
   const lignes = (await depot.lignes([ACTION_OVERRIDE, ACTION_RETRAIT])).sort(
     (a, b) =>
@@ -134,12 +151,26 @@ export async function restaurer(
   const restaurees: string[] = [];
   for (const l of lignes) {
     const [table, id] = (l.settingKey ?? "").split(":") as [Table, string];
-    if (!table || !id || (only && !only.has(id))) continue;
+    const parTraduction = !!only && !only.has(id);
+    if (
+      !table ||
+      !id ||
+      (parTraduction && !(table === "article" && articlesParTraductionFr.has(id)))
+    )
+      continue;
     const avant = (l.oldValue ?? {}) as Champs;
     const apres = (l.newValue ?? {}) as Champs;
     const actionRestauration =
       l.action === ACTION_OVERRIDE ? ACTION_RESTAURATION_OVERRIDE : ACTION_RESTAURATION;
     if (await depot.existeApres(actionRestauration, l.settingKey ?? "", l.createdAt)) continue;
+    // Retenu par la traduction : seules les étiquettes, jamais les textes de l'article.
+    if (parTraduction && !Object.keys(apres).every(estChampEtiquette)) {
+      if (Object.keys(apres).some(estChampEtiquette))
+        divergences.push(
+          `${l.settingKey} : étiquette sauvegardée avec des textes, à restaurer avec l'id de l'article`,
+        );
+      continue;
+    }
     await depot.transaction(async (tx) => {
       const courant = await tx.lire(table, id);
       if (!courant) {
