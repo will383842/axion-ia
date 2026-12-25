@@ -150,6 +150,21 @@ describe("bibliothèque paginée", () => {
     expect(lien("Brouillons")).toBe(`${BASE}?status=draft&module=ville`);
   });
 
+  // Constaté dans un navigateur : `module` répété ou octet nul = écran d'erreur ; statut inconnu = aucun onglet actif.
+  it.each([
+    ["module répété", { module: ["audits", "logo"] }],
+    ["module avec octet nul", { module: "\u0000" }],
+    ["module vide", { module: "" }],
+    ["statut inconnu", { status: "zzz" }],
+    ["statut vide", { status: "" }],
+    ["statut répété", { status: ["draft", "published"] }],
+  ])("%s : filtre ignoré, onglet « Tous » actif, liens propres", async (_, sp) => {
+    await afficher({ ...sp, page: "2" });
+    expect(etat.count[0]?.where).toEqual({ deletedAt: null });
+    expect(screen.getByRole("link", { name: "Tous" }).getAttribute("aria-current")).toBe("page");
+    expect(lien("Suivant →")).toBe(`${BASE}?page=3`);
+  });
+
   it("aucune image : ni tranche ni pagination", async () => {
     etat.images = [];
     await afficher({ page: "4" });

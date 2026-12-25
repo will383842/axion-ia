@@ -9,6 +9,7 @@ import { resolveAdminThumbSrc } from "@/server/image-bank/utils/paths";
 import {
   IMAGES_PAR_PAGE,
   ORDRE_BIBLIOTHEQUE,
+  lireFiltres,
   lirePageDemandee,
   trancheDePage,
 } from "@/server/image-bank/utils/pagination-bibliotheque";
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ locale: "fr" | "en"; adminPrefix: string }>;
-  searchParams?: Promise<{ status?: string; module?: string; page?: string | string[] }>;
+  searchParams?: Promise<Partial<Record<"status" | "module" | "page", string | string[]>>>;
 }
 
 export default async function LibraryPage({ params, searchParams }: PageProps) {
@@ -36,11 +37,12 @@ export default async function LibraryPage({ params, searchParams }: PageProps) {
   }
   const base = `/${locale}/${adminPrefix}/image-bank`;
 
+  const { status, module } = lireFiltres(sp);
   const where = {
     deletedAt: null,
-    ...(sp.status === "published" ? { publishedAt: { not: null } } : {}),
-    ...(sp.status === "draft" ? { publishedAt: null } : {}),
-    ...(sp.module ? { module: sp.module } : {}),
+    ...(status === "published" ? { publishedAt: { not: null } } : {}),
+    ...(status === "draft" ? { publishedAt: null } : {}),
+    ...(module ? { module } : {}),
   };
 
   const total = await prisma.imageAsset.count({ where });
@@ -57,8 +59,8 @@ export default async function LibraryPage({ params, searchParams }: PageProps) {
   return (
     <LibraryV2
       base={base}
-      status={sp.status}
-      module={sp.module}
+      status={status}
+      module={module}
       total={total}
       tranche={tranche}
       images={images.map((img) => ({
@@ -67,6 +69,8 @@ export default async function LibraryPage({ params, searchParams }: PageProps) {
         module: img.module,
         seoScore: img.seoScore,
         publishedAt: img.publishedAt,
+        width: img.width,
+        height: img.height,
         thumbSrc: resolveAdminThumbSrc(img),
         lqipDataUri: img.lqipDataUri,
         translations: img.translations.map((t) => ({ title: t.title })),

@@ -15,6 +15,20 @@ export function lirePageDemandee(brut: string | string[] | undefined): number {
   return Math.max(1, Number(brut));
 }
 
+/**
+ * Filtres de l'adresse. Un filtre répété, vide ou illisible est ignoré, jamais transmis à la base : un `module`
+ * répété ou avec un octet nul y levait une erreur, un statut inconnu laissait la liste sans onglet actif.
+ */
+export function lireFiltres(sp: {
+  status?: string | string[] | undefined;
+  module?: string | string[] | undefined;
+}): { status: "published" | "draft" | undefined; module: string | undefined } {
+  return {
+    status: sp.status === "published" || sp.status === "draft" ? sp.status : undefined,
+    module: typeof sp.module === "string" && /^[a-z0-9-]+$/.test(sp.module) ? sp.module : undefined,
+  };
+}
+
 export interface TranchePage {
   page: number;
   totalPages: number;
