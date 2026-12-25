@@ -73,6 +73,7 @@ import {
   BingBloc,
   IndexNowJoursBloc,
   PanelIaBloc,
+  ActualitesAnciennesBloc,
   EnvoisBingBloc,
   ReleveBingBlocs,
   RobotsIaBloc,
@@ -738,6 +739,8 @@ interface Props {
   readonly iaBing?: DonneesIaBing | null | undefined;
   /** Onglet « IA et Bing », administrateurs : envois à Bing par expéditeur (`null` = illisible). */
   readonly envoisBing?: ReadonlyArray<EnvoiBing> | null | undefined;
+  /** Même onglet, administrateurs : actualités de plus de 90 jours en ligne (`null` = illisible). */
+  readonly actualitesAnciennes?: number | null | undefined;
   readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
@@ -803,6 +806,7 @@ export function PilotageV2({
   indexNowConfigure = false,
   iaBing = null,
   envoisBing,
+  actualitesAnciennes,
   passagesRobots,
   notesIa = null,
   prospectsObjectifs,
@@ -1038,6 +1042,9 @@ export function PilotageV2({
               <ReleveBingBlocs donnees={iaBing.releveBing} />
             ) : null}
             {envoisBing !== undefined ? <EnvoisBingBloc donnees={envoisBing} /> : null}
+            {actualitesAnciennes !== undefined ? (
+              <ActualitesAnciennesBloc nombre={actualitesAnciennes} />
+            ) : null}
             {iaBing?.temoinBing !== undefined ? (
               <SuiviDemandesBingBloc donnees={iaBing.temoinBing} />
             ) : null}

@@ -226,7 +226,12 @@ export async function signalerAuxMoteurs(
   key: string | undefined,
   urls: ReadonlyArray<string>,
   label: string,
-  options: { bing?: "toujours" | "repli" | "jamais"; timeoutMs?: number } = {},
+  options: {
+    bing?: "toujours" | "repli" | "jamais";
+    timeoutMs?: number;
+    /** IndexNow a déjà accepté ces adresses : seul Bing reste à prévenir. */
+    indexnowDejaFait?: boolean;
+  } = {},
 ): Promise<RapportSignalement> {
   const mode = options.bing ?? "toujours";
   const timeoutMs = options.timeoutMs ?? DELAI_INDEXNOW_PAR_DEFAUT_MS;
@@ -236,7 +241,7 @@ export async function signalerAuxMoteurs(
       return null;
     });
   const versIndexNow = (): Promise<IndexNowResult | null> =>
-    key
+    key && !options.indexnowDejaFait
       ? submitToIndexNow(host, key, urls, { timeoutMs }).catch((err: unknown) => ({
           accepted: null,
           attempts: [err instanceof Error ? err.message : String(err)],
@@ -305,11 +310,13 @@ export async function signalerAuxMoteurs(
         detail: premier?.detail || `${bing.failed} url(s) refusée(s)`,
         nbUrls: bing.failed,
         contexte: label,
-        repli: !key
-          ? "aucun repli configuré (INDEXNOW_KEY absente)"
-          : indexnow?.accepted
-            ? `IndexNow a pris le relais (${indexnow.accepted})`
-            : "IndexNow tenté mais en échec aussi",
+        repli: options.indexnowDejaFait
+          ? "IndexNow avait déjà accepté"
+          : !key
+            ? "aucun repli configuré (INDEXNOW_KEY absente)"
+            : indexnow?.accepted
+              ? `IndexNow a pris le relais (${indexnow.accepted})`
+              : "IndexNow tenté mais en échec aussi",
       });
     }
   } catch {

@@ -362,6 +362,22 @@ export function EnvoisBingBloc({ donnees }: { readonly donnees: ReadonlyArray<En
   );
 }
 
+/** Actualités de plus de 90 jours encore en ligne : un nombre, aucune action. */
+export function ActualitesAnciennesBloc({ nombre: n }: { readonly nombre: number | null }) {
+  const titre = "Actualités de plus de 90 jours encore en ligne";
+  if (n === null) return <Indisponible titre={titre} />;
+  return (
+    <AdminCard>
+      <h3 className="text-base font-semibold">{titre}</h3>
+      <p className="text-2xl font-semibold">{nombre(n)}</p>
+      <p className="admin-meta-block">
+        Une tâche les retire du site chaque jour à 05:00 UTC et en examine 200 au plus. Si ce nombre
+        ne baisse pas d&apos;un jour à l&apos;autre, certaines ne passent jamais.
+      </p>
+    </AdminCard>
+  );
+}
+
 const compte = (c: { readonly oui: number; readonly mesurees: number } | null): string =>
   c === null ? "Pas encore mesuré" : `${nombre(c.oui)} sur ${nombre(c.mesurees)}`;
 
