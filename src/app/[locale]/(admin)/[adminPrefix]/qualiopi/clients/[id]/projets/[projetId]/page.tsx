@@ -51,6 +51,9 @@ import { lireMessageDeRetour } from "@/features/dossier-client/message-de-retour
 import { toParisLocalInput } from "@/lib/calendar-grid";
 import { formatDateFrShort } from "@/lib/format-date-fr";
 import { DocumentsDuProjet } from "@/components/admin/dossier-client/DocumentsDuProjet";
+import { emailManuelAllume } from "@/lib/email-manuel/interrupteur";
+import { peutEngager } from "@/server/auth/habilitations";
+import { BoutonEnvoyerEmail } from "@/components/admin/email-manuel/BoutonEnvoyerEmail";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -153,9 +156,15 @@ export default async function ProjetPage({ params, searchParams }: PageProps) {
           </>
         }
         actions={
-          <AdminButton href={`${ficheHref}/preparer?projet=${projet.id}`}>
-            Préparer le prochain échange
-          </AdminButton>
+          <>
+            {/* Parcours E1 : composeur chargé au clic seulement ; l'e-mail est rattaché à ce projet. */}
+            {emailManuelAllume() && peutEngager(acces.role, "ecrire_email_manuel") ? (
+              <BoutonEnvoyerEmail clientId={id} projetId={projet.id} />
+            ) : null}
+            <AdminButton href={`${ficheHref}/preparer?projet=${projet.id}`}>
+              Préparer le prochain échange
+            </AdminButton>
+          </>
         }
       />
 

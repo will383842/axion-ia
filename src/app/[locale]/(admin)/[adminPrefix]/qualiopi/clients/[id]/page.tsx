@@ -87,6 +87,9 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
+import { emailManuelAllume } from "@/lib/email-manuel/interrupteur";
+import { BoutonEnvoyerEmail } from "@/components/admin/email-manuel/BoutonEnvoyerEmail";
+import { HistoriqueEmailsManuels } from "@/components/admin/email-manuel/HistoriqueEmailsManuels";
 import { envoiAllume } from "@/server/qualiopi/formateurs-independants/interrupteurs-envoi";
 import { lireFormateursProches } from "@/server/qualiopi/formateurs-proches/formateurs-proches-service";
 import { FormateursProches } from "@/components/admin/qualiopi/FormateursProches";
@@ -458,6 +461,15 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
         adminPrefix={adminPrefix}
       />
     );
+    // Parcours E1 : historique des e-mails écrits depuis la console (visible des seuls rôles qui écrivent).
+    if (peutEngager(acces.role, "ecrire_email_manuel")) {
+      contenuDossier = (
+        <>
+          {contenuDossier}
+          <HistoriqueEmailsManuels clientId={id} />
+        </>
+      );
+    }
   } else if (voitEchanges && onglet === "prestations") {
     const [projets, faitsARanger, nbDocuments] = await Promise.all([
       projetsLus ?? lireProjetsDuClient(id),
@@ -658,6 +670,11 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
         }
         actions={
           <>
+            {/* Parcours E1 : le composeur n'est chargé qu'au clic (`next/dynamic`). Bouton caché tant que
+                l'interrupteur est éteint ou que le rôle n'a pas l'acte. */}
+            {emailManuelAllume() && peutEngager(acces.role, "ecrire_email_manuel") ? (
+              <BoutonEnvoyerEmail clientId={client.id} />
+            ) : null}
             {/* Le wizard pré-sélectionne le client (?clientId=) : le parcours
                 de vente démarre depuis la fiche, sans re-chercher le client. */}
             {/* Envoi du questionnaire, SANS rendez-vous : bouton secondaire (aucun bouton plein quand le

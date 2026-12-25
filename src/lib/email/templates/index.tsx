@@ -583,7 +583,7 @@ const TEMPLATES: TemplateMap = {
     subject: candidatureReponseSubject,
     component: CandidatureReponseEmail,
   },
-  // Message écrit à la main depuis la console (gabarit prêt, aucun émetteur).
+  // Parcours E1 — message écrit à la main depuis la fiche d'un client (rendu figé à la validation).
   "email-manuel": {
     subject: emailManuelSubject,
     component: EmailManuelEmail,

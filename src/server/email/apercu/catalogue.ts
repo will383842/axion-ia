@@ -1261,9 +1261,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "email-manuel": {
     categorie: "divers",
     quand:
-      "Pas encore branché : message écrit à la main depuis la console, après validation de l'aperçu, aucun LLM",
-    destinataire: "la personne choisie dans la console",
-    source: null,
+      "Message écrit À LA MAIN depuis la fiche d'un client, après validation de l'aperçu — part tout de suite, aucun LLM",
+    destinataire: "un contact de la fiche client",
+    source: "server/email-manuel/envoyer.ts",
   },
   "candidature-entretien-rappel": {
     categorie: "divers",

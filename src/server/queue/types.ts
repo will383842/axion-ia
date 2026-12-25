@@ -100,7 +100,8 @@ export type EmailJobName =
   // Lot 1 du chantier recrutement (2026-09-03) — réponse écrite à la main à un
   // candidat. Jumeau de `submission-reply`, sur `JobApplicationReply`.
   | "candidature-reponse"
-  // E-mail écrit à la main depuis la console (chantier e-mails, lot 1 : gabarit seul, aucun émetteur).
+  // Parcours E1 (2026-12) — e-mail écrit à la main depuis la fiche d'un client (console). La charge
+  // ne porte qu'un identifiant (`emailManuelId`) : l'adresse et le texte sont relus en base au départ.
   | "email-manuel"
   // Lot 2 — rappel d'entretien au candidat, J-1 puis H-1.
   | "candidature-entretien-rappel"

@@ -76,6 +76,7 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   auditType: "Audit IA",
   avecCoordonnees: true,
   bodyMarkdown: "Bonjour, voici le message d'exemple utilisé pour l'aperçu de ce gabarit.",
+  objet: "Suite à notre échange de ce matin",
   bookingId: "demo-0000",
   budget: "10 000 – 25 000 €",
   calendlyUrl: "https://exemple.invalid/lien-de-demonstration",
