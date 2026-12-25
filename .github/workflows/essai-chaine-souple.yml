@@ -58,6 +58,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Le script importe src/lib/prisma.ts : sans client généré, il s'arrête au démarrage.
+      - run: pnpm prisma:generate
 
       # On ne passe au compte suivant que si celui-ci est sans crédit, sans clé ou refusé. Occupé, en
       # panne ou au plafond de dépense : arrêt, car le compte suivant peut être payé.
@@ -97,7 +99,12 @@ jobs:
           exit 1
 
       - name: Essai
+        # Moins que le job : le résumé et l'artefact gardent le temps de partir.
+        timeout-minutes: 75
         env:
+          DATABASE_URL: postgresql://stub:stub@stub.invalid:5432/stub
+          REDIS_URL: redis://stub.invalid:6379
+          BULLMQ_DISABLED: "true"
           ANTHROPIC_API_KEY: ${{ steps.choix.outputs.compte == 'A' && secrets.ANTHROPIC_API_KEY_COMPTE_A || steps.choix.outputs.compte == 'B' && secrets.ANTHROPIC_API_KEY_COMPTE_B || steps.choix.outputs.compte == 'C' && secrets.ANTHROPIC_API_KEY_COMPTE_C || '' }}
           IDS: ${{ inputs.ids }}
         run: |
