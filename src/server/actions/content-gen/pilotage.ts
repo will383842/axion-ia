@@ -40,6 +40,8 @@ import {
 import {
   lireBingSemaines,
   lireIndexNowJours,
+  lirePanelIa,
+  type PanelIaEcran,
   lireReleveBing,
   type ReleveBingEcran,
   lireRobotsIa,
@@ -47,11 +49,17 @@ import {
   type IndexNowJours,
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
+import { panelGeoV2Actif } from "@/server/content-gen/seo/panel-geo/tirages";
 import { lireSuiviBing, type ResumeSuiviBing } from "@/server/seo-pilotage/bing/temoin";
 import {
   lireSourcesEcran,
   type SourcesEcran,
 } from "@/server/seo-pilotage/sources-trafic/historique";
+import {
+  clarityActif,
+  lireClarityEcran,
+  type ClarityEcran,
+} from "@/server/seo-pilotage/clarity/tache";
 import { CLE_INSTANTANE_SOURCES_TRAFIC } from "@/server/seo-pilotage/sources-trafic/tache";
 import {
   lireIaApi,
@@ -260,6 +268,8 @@ export interface DonneesIaBing {
   readonly sources?: SourcesEcran | null;
   /** P-bing-6 : demandes à Bing face au témoin (`null` = illisible). L'interrupteur est au worker. */
   readonly temoinBing?: ResumeSuiviBing | null;
+  /** P-ia-5 : absent tant que `PANEL_GEO_V2_ENABLED` est éteint ; `null` = illisible. */
+  readonly panelIa?: PanelIaEcran | null;
 }
 
 /** Onglet « Google » : calendrier des mises à jour et baisses expliquées. */
@@ -272,6 +282,13 @@ export async function chargerCalendrierGoogle(): Promise<CalendrierGoogle> {
 export async function chargerResultatsEnrichis(): Promise<VueApparences | null> {
   await requireAdmin();
   return lireApparencesJour(prisma, new Date());
+}
+
+/** Onglet « Prospects » : gêne par page (R19). `undefined` = éteint, `null` = illisible. */
+export async function chargerClarity(): Promise<ClarityEcran | null | undefined> {
+  await requireAdmin();
+  if (!clarityActif()) return undefined;
+  return lireClarityEcran(prisma, new Date());
 }
 
 /** Onglet « Santé » : pages témoins (G6). `undefined` = jamais passée. */
@@ -341,6 +358,7 @@ export async function chargerIaBing(): Promise<DonneesIaBing> {
       : {}),
     iaGoogleApi,
     temoinBing: await lireSuiviBing(prisma),
+    ...(panelGeoV2Actif() ? { panelIa: await lirePanelIa(prisma, maintenant) } : {}),
   };
 }
 

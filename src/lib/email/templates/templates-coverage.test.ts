@@ -59,6 +59,9 @@ const PAYLOAD: Record<string, unknown> = {
   intituleFormation: "IA appliquée aux entreprises",
   // Le gabarit de demande de présence refuse de se rendre sans lien (jamais de repli).
   lienPresence: "https://axion-ia.com/fr/portail/presence/jeton",
+  // Changement de session (L5d) : le rendu refuse de partir sans « cas » connu.
+  cas: "modification",
+  changements: ["dates"],
 };
 
 // Règle « appel réel » (lot S3) : ces gabarits exigent une charge `v: 1` (échec franc sinon, pas de repli).

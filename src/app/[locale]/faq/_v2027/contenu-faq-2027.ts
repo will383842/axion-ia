@@ -377,13 +377,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Un mix, choisi cas par cas : des modèles open-source (Llama, Mistral) et des modèles propriétaires (GPT-4, Claude). Le choix est justifié dans chaque devis et il n’y a aucun lock-in technologique — vous n’êtes lié ni à un éditeur, ni à nous.",
       "En formation, on prend en main les assistants réellement utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion. La page Stack IA détaille les 11 outils que nous utilisons au quotidien, répartis en cinq usages : réfléchir, produire, capter, construire, orchestrer.",
-      "En implémentation, nous livrons du code sur mesure (Node.js, Python, TypeScript) dans vos systèmes plutôt que des workflows montés sur une plateforme tierce ; Make ou Zapier ne sont mobilisés que sur demande explicite. Pour les données sensibles, les modèles open-source peuvent tourner dans votre propre infrastructure ou sur une infrastructure dédiée hébergée dans l’Union européenne.",
+      "Pour la mise en place, nous livrons du code sur mesure (Node.js, Python, TypeScript) dans vos systèmes plutôt que des workflows montés sur une plateforme tierce ; Make ou Zapier ne sont mobilisés que sur demande explicite. Pour les données sensibles, les modèles open-source peuvent tourner dans votre propre infrastructure ou sur une infrastructure dédiée hébergée dans l’Union européenne.",
     ],
     points: [
       "Open-source (Llama, Mistral) et propriétaire (GPT-4, Claude), selon le cas",
       "Choix du modèle justifié dans chaque devis, aucun lock-in technologique",
       "En formation : ChatGPT, Claude, Gemini, extensions et transcripteurs de réunion",
-      "En implémentation : code sur mesure dans vos systèmes, pas de no-code par défaut",
+      "Pour la mise en place : code sur mesure dans vos systèmes, pas de no-code par défaut",
       "Modèles open-source déployables chez vous ou sur infrastructure dédiée en UE",
     ],
     chiffres: [
@@ -798,7 +798,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Par des gains de temps sur des tâches quotidiennes, obtenus sans projet informatique. Dans une PME, les usages qui rapportent le plus vite sont toujours les mêmes : la rédaction d’e-mails et de propositions commerciales, les comptes-rendus de réunion générés automatiquement, la recherche d’informations et la veille, la qualification de prospects par scoring automatisé et la génération de rapports internes.",
       "Ce sont des usages transversaux : ils concernent le commercial comme la comptabilité, les RH comme la direction. Une PME n’a donc pas besoin de lancer un chantier data pour en profiter — un assistant bien configuré sur les bons cas suffit à démarrer.",
-      "Les automatisations plus lourdes, quand elles se justifient, passent ensuite en implémentation.",
+      "Les automatisations plus lourdes, quand elles se justifient, passent ensuite à la mise en place.",
     ],
     points: [
       "Rédaction d’e-mails et de propositions commerciales",
@@ -874,7 +874,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "audit",
     q: "Qu’est-ce qu’un audit IA d’entreprise\u00a0?",
     reponse: [
-      "Un audit IA d’entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d’automatisation ou d’assistance par l’IA, les scores sur deux axes — ROI estimé et complexité technique —, chiffre chacune en effort, coût et délai, puis livre un plan d’implémentation priorisé.",
+      "Un audit IA d’entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d’automatisation ou d’assistance par l’IA, les scores sur deux axes — ROI estimé et complexité technique —, chiffre chacune en effort, coût et délai, puis livre un plan de mise en place priorisé.",
       "Il existe deux niveaux : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services.",
       "Le livrable est toujours un document écrit, accompagné d’une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique).",
     ],
@@ -908,7 +908,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Scoring et chiffrage",
         detail:
-          "Chaque opportunité IA reçoit un score ROI et complexité, puis un chiffrage en effort, coût et délai d’implémentation.",
+          "Chaque opportunité IA reçoit un score ROI et complexité, puis un chiffrage en effort, coût et délai de mise en place.",
       },
       {
         titre: "Plan priorisé et restitution",
@@ -1076,7 +1076,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Un devis n’est pas un diagnostic",
         detail:
-          "Le chiffrage d’une implémentation n’a de sens qu’après cartographie des processus. Un budget annoncé avant tout diagnostic mérite une explication.",
+          "Le chiffrage d’une mise en place n’a de sens qu’après cartographie des processus. Un budget annoncé avant tout diagnostic mérite une explication.",
       },
     ],
     liees: ["deroule-mission-axion", "tarifs-publics-transparents", "audit-ia-definition"],
@@ -1405,13 +1405,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Combien coûte un projet IA de la TPE à la PME\u00a0?",
     reponse: [
       "Seule la Journée IA a un prix fixe : {journee-ia}. L’audit IA approfondi, les formations IA en entreprise, les automatisations et la mise en place de l’IA sont sur devis, après un échange. Le montant dépend de l’effectif, du périmètre et du format. Une formation a un prix par groupe, jamais par personne.",
-      "L’implémentation se chiffre au périmètre. Le pilote se concentre sur un seul cas d’usage prioritaire ; les déploiements multi-cas en PME passent par un devis détaillé, parce que le nombre d’intégrations et de connexions à vos outils change tout. Une PME démarre presque toujours par une seule journée, pas par un programme.",
+      "La mise en place de l’IA se chiffre au périmètre. Le pilote se concentre sur un seul cas d’usage prioritaire ; les déploiements multi-cas en PME passent par un devis détaillé, parce que le nombre d’intégrations et de connexions à vos outils change tout. Une PME démarre presque toujours par une seule journée, pas par un programme.",
     ],
     points: [
       "Cinq offres : la Journée IA à prix fixe, les quatre autres sur devis, après un échange",
       "Formats collectifs facturés par groupe de 2 à 15 participants, jamais par personne",
       "La Journée IA : le premier pas recommandé",
-      "Implémentation chiffrée au périmètre, après cadrage écrit",
+      "Mise en place de l’IA chiffrée au périmètre, après cadrage écrit",
     ],
     chiffres: [
       {
@@ -1450,7 +1450,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Le RGPD ne crée pas de régime spécial pour l’IA : il applique aux projets IA les mêmes obligations qu’à tout traitement de données personnelles. Cinq points reviennent systématiquement — une base légale pour chaque traitement, l’information des personnes concernées, le respect de leurs droits (accès, rectification, effacement), des durées de conservation définies, et des mesures de sécurité proportionnées au risque.",
       "Un réflexe propre à l’IA s’y ajoute : savoir où partent les données. Un assistant en ligne est un traitement comme un autre, avec un hébergeur, un sous-traitant et parfois un transfert hors UE à encadrer.",
-      "Axion-IA.com intègre ces exigences dans ses implémentations et conclut, le cas échéant, un accord de sous-traitance au titre de l’article 28. La qualification de vos traitements, elle, relève de votre responsable de traitement et se valide avec votre conseil. La CNIL reste l’autorité de contrôle compétente.",
+      "Axion-IA.com intègre ces exigences dans ses projets de mise en place et conclut, le cas échéant, un accord de sous-traitance au titre de l’article 28. La qualification de vos traitements, elle, relève de votre responsable de traitement et se valide avec votre conseil. La CNIL reste l’autorité de contrôle compétente.",
     ],
     points: [
       "Mêmes obligations que pour tout traitement : pas de régime spécial IA",
@@ -1726,13 +1726,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Quel budget prévoir pour démarrer l’IA dans mon entreprise\u00a0?",
     reponse: [
       "Le ticket d’entrée est celui d’une journée, pas celui d’un programme. Le premier pas recommandé est la Journée IA, à prix fixe ({journee-ia}) : l’audit le matin, la formation l’après-midi sur vos tâches, dans vos locaux. Un premier échange gratuit la précède. L’audit IA approfondi, les formations IA en entreprise, les automatisations et la mise en place de l’IA sont sur devis, après un échange.",
-      "La méthode compte plus que le montant : commencer petit sur un cas à fort impact, mesurer le temps réellement gagné, puis étendre. Un pilote d’implémentation sur un seul cas d’usage vient ensuite, sur devis. Le déploiement multi-cas, lui, se chiffre au périmètre — et seulement une fois la valeur constatée. Prévoyez aussi le budget non financier : une journée bloquée sans réunion parallèle, un échantillon de données anonymisées, et quelqu’un en interne pour porter le sujet après notre départ.",
+      "La méthode compte plus que le montant : commencer petit sur un cas à fort impact, mesurer le temps réellement gagné, puis étendre. Un pilote de mise en place sur un seul cas d’usage vient ensuite, sur devis. Le déploiement multi-cas, lui, se chiffre au périmètre — et seulement une fois la valeur constatée. Prévoyez aussi le budget non financier : une journée bloquée sans réunion parallèle, un échantillon de données anonymisées, et quelqu’un en interne pour porter le sujet après notre départ.",
     ],
     points: [
       "Une journée suffit pour démarrer : la Journée IA",
       "Formation facturée au groupe, de 2 à 15 participants",
       "Commencer petit, mesurer le temps gagné, puis étendre",
-      "Le pilote d’implémentation ne vient qu’après la preuve de valeur",
+      "Le pilote de mise en place ne vient qu’après la preuve de valeur",
       "Prévoir aussi du temps interne et un porteur du sujet",
     ],
     chiffres: [
@@ -1772,7 +1772,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Démarrer n’est pas déployer",
         detail:
-          "La première journée met des usages entre les mains d’une personne ou d’une équipe. Automatiser un processus complet relève de l’implémentation, avec son propre chiffrage.",
+          "La première journée met des usages entre les mains d’une personne ou d’une équipe. Automatiser un processus complet relève de la mise en place, avec son propre chiffrage.",
       },
     ],
     liees: ["cout-projet-ia-pme", "comment-commencer", "tarifs-publics-transparents"],
@@ -2316,7 +2316,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "process",
     q: "Comment se déroule une mission avec Axion-IA.com\u00a0?",
     reponse: [
-      "En quatre temps, chacun produisant un livrable et chacun pouvant être le dernier. Tout commence par un échange gratuit, en visio ou par téléphone, pour cerner le besoin. Viennent ensuite les quatre étapes : identifier, auditer, implémenter, mesurer.",
+      "En quatre temps, chacun produisant un livrable et chacun pouvant être le dernier. Tout commence par un échange gratuit, en visio ou par téléphone, pour cerner le besoin. Viennent ensuite les quatre étapes : identifier, auditer, mettre en place, mesurer.",
       "Identifier, c’est une journée sur site : 3 à 5 process candidats, des démonstrations sur vos données anonymisées, des quick-wins déployables sous trente jours, et une cartographie terrain en sortie. Auditer, c’est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d’un document de 25 à 40 pages et d’un atelier de restitution. Mesurer, c’est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.",
     ],
     points: [
@@ -3670,9 +3670,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "Il est fixé par groupe et par formation, jamais par personne : réunir 12 collaborateurs plutôt que 4 ne change pas le montant du devis.",
       },
       {
-        titre: "Une formation n’est pas une implémentation",
+        titre: "Une formation n’est pas une mise en place de l’IA",
         detail:
-          "La formation rend l’équipe autonome sur ses outils. Concevoir et déployer une automatisation dans vos systèmes relève de l’implémentation IA, une prestation distincte.",
+          "La formation rend l’équipe autonome sur ses outils. Concevoir et déployer une automatisation dans vos systèmes relève de la mise en place de l’IA, une prestation distincte.",
       },
     ],
     liees: ["formation-ia-difference", "presentiel-distance", "equipes-operationnelles"],
@@ -3891,7 +3891,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas un audit IA",
         detail:
-          "L’audit cartographie et chiffre les opportunités de toute l’entreprise ; l’implémentation construit et met en production une solution. Ce sont deux prestations distinctes.",
+          "L’audit cartographie et chiffre les opportunités de toute l’entreprise ; la mise en place construit et met en production une solution. Ce sont deux prestations distinctes.",
       },
     ],
     liees: [
@@ -3907,7 +3907,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Par étapes, et en commençant petit. Un audit IA identifie d’abord les cas d’usage à plus fort retour, chiffrés et classés par complexité. On déploie ensuite une première solution sur un seul de ces cas, on forme les équipes concernées, on mesure les gains réels, puis on étend au suivant. Cette progression prouve la valeur en quelques semaines et évite les grands programmes coûteux qui n’aboutissent jamais.",
       "L’IA se greffe sur vos outils existants — CRM, ERP, messagerie, agenda — via leurs API ou des connecteurs. Vous ne refondez pas votre système d’information, et vos équipes continuent de travailler là où elles ont l’habitude.",
-      "Rien n’oblige à aller au bout : la démarche est volontairement découplée du contrat long. Vous pouvez vous arrêter après l’audit, après la première implémentation ou après la mesure, et le plan chiffré reste exploitable même si vous internalisez la suite. Beaucoup d’entreprises déploient elles-mêmes les gains rapides identifiés en début de parcours, puis reviennent pour les chantiers plus lourds.",
+      "Rien n’oblige à aller au bout : la démarche est volontairement découplée du contrat long. Vous pouvez vous arrêter après l’audit, après la première mise en place ou après la mesure, et le plan chiffré reste exploitable même si vous internalisez la suite. Beaucoup d’entreprises déploient elles-mêmes les gains rapides identifiés en début de parcours, puis reviennent pour les chantiers plus lourds.",
     ],
     points: [
       "Un cas d’usage à la fois, choisi pour son retour et sa faisabilité",

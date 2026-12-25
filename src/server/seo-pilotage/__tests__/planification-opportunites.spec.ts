@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import * as planification from "../planification";
 import {
   PATTERN_SEO_INGESTION,
   PATTERN_SEO_MESURE_EFFETS,
@@ -31,6 +32,17 @@ describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'e
     }
   });
 
+  it.each(["PATTERN_SEO_EMAILS_GSC", "PATTERN_SEO_CLARITY"] as const)(
+    "%s : créneau à elle seule, jamais sur la minute 0",
+    (nom) => {
+      const memes = Object.entries(planification)
+        .filter(([cle, valeur]) => cle.startsWith("PATTERN_SEO_") && valeur === planification[nom])
+        .map(([cle]) => cle);
+      expect(memes).toEqual([nom]);
+      expect(planification[nom].split(" ")[0]).not.toBe("0");
+    },
+  );
+
   it("queues.ts programme les trois noms, et les nouveaux noms sont à la FIN de la liste", () => {
     const src = readFileSync(join(process.cwd(), "src/server/queue/queues.ts"), "utf8");
     for (const t of ["opportunites", "propositions", "mesure-effets"]) {
@@ -44,9 +56,9 @@ describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'e
     const noms = [...liste.matchAll(/"([a-z-]+)"/g)]
       .map((m) => m[1])
       .filter((n) => n !== "entite" && n !== "rapport-mensuel");
-    expect(noms.slice(-39, -36)).toEqual(["opportunites", "propositions", "mesure-effets"]);
+    expect(noms.slice(-41, -38)).toEqual(["opportunites", "propositions", "mesure-effets"]);
     // Lots 9, 23, 16, 15, 21, 24, 25, 26, 30, 31, 22, 29 puis les alertes : à la fin (un ancien worker les ignore).
-    expect(noms.slice(-36)).toEqual([
+    expect(noms.slice(-38)).toEqual([
       "citabilite",
       "meta-statiques",
       "exploration",
@@ -83,6 +95,8 @@ describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'e
       "veille-docs-google",
       "pages-temoins",
       "gsc-ia-generative",
+      "emails-gsc",
+      "clarity",
     ]);
     expect(noms.slice(0, 8)).toEqual([
       "ingestion-gsc",

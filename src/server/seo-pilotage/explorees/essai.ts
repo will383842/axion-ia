@@ -47,6 +47,10 @@ type RefusGeste = RefusEssai | "gestes_fermes" | "refuse" | "deja_decide";
 const heure = (d: { readonly maintenant?: () => Date }): Date =>
   (d.maintenant ?? (() => new Date()))();
 
+/** Deux envois du même administrateur à moins d'une minute : un double clic. */
+const doubleClic = (le: string, par: string, auteur: string, maintenant: Date): boolean =>
+  par === auteur && Math.abs(maintenant.getTime() - Date.parse(le)) < 60_000;
+
 /** Le dernier essai, fusions lues dans les redirections. `null` : aucun essai. */
 export async function lireDernierEssai(
   prisma: Lecteur,
@@ -119,7 +123,12 @@ export async function demarrerEssai(
   return sousVerrou(deps.prisma, async (tx) => {
     const lu = await lireDernierEssai(tx);
     if (lu === "illisible") return "illisible";
-    if (lu.dernier && calendrierEssai(lu.dernier, maintenant).enCours) return "deja_en_cours";
+    const d = lu.dernier;
+    if (d && calendrierEssai(d, maintenant).enCours) {
+      const meme =
+        d.themeId === themeId && doubleClic(d.demarreLe, d.demarrePar, auteur, maintenant);
+      return meme ? "demarre" : "deja_en_cours";
+    }
     await ecrire(tx, [...lu.essais, nouveau], auteur);
     return "demarre";
   });
@@ -175,6 +184,15 @@ async function decider<R extends string>(
   const maintenant = heure(deps);
   return sousVerrou(deps.prisma, async (tx) => {
     const t = await trouver(tx, articleId, action, maintenant);
+    if (t === "deja_decide") {
+      const lu = await lireDernierEssai(tx);
+      const g =
+        lu === "illisible"
+          ? undefined
+          : lu.dernier?.articles.find((a) => a.articleId === articleId)?.geste;
+      // Le même geste redemandé aussitôt : on rend le résultat du premier envoi, sans rien écrire.
+      return g?.etat === etat && doubleClic(g.le, g.par, auteur, maintenant) ? etat : t;
+    }
     if (typeof t === "string") return t;
     const refus = await controler?.(tx, t.article);
     if (refus) return refus;

@@ -51,6 +51,14 @@ import {
   VERSION_CHARGE_APPEL,
 } from "@/lib/email/templates/demande-appel-noms";
 import { decryptPii } from "@/lib/pii-crypto";
+import { dateDeMiseAEcart } from "@/server/email/verdict-envoi";
+import { relireCopieConvocation } from "@/server/email/relecture-copie-convocation";
+import { estInscriptionActive } from "@/server/qualiopi/inscriptions/inscriptions-actives";
+import { payeurDe } from "@/server/qualiopi/notifications/champs-convocation";
+import {
+  empreinteEtatSession,
+  SELECTION_ETAT_ANNONCE,
+} from "@/server/qualiopi/sessions/etat-annonce";
 import {
   MOTIF_ATTRIBUEE_PAR_AXION,
   motifRetenueAppel,
@@ -1032,6 +1040,126 @@ function lecteurReprise(options: { annonce: boolean }): LecteurAuDepart {
   };
 }
 
+/**
+ * L5d — « la session a changé », garé en corbeille : relu au départ. Retenu si la session n'est
+ * plus dans l'état annoncé (`etat`) ou contredit `cas`, si une inscription citée n'est plus
+ * active à cette session (et, pour l'entreprise, chez la même entreprise), ou si l'adresse
+ * visée (`to`) n'est plus celle du stagiaire ou du contact de l'entreprise (`contactEmail`).
+ *
+ * Contrat de l'émetteur, variante entreprise : `stagiaires` = un « prénom nom » par
+ * inscription, sans doublon d'inscription. Un stagiaire qui a demandé l'effacement n'est pas
+ * nommé : l'e-mail est retenu pour relecture humaine (la marque est seulement lue).
+ *
+ * Aucun `try/catch` : une base muette LÈVE (rien ne part, réessai). Une charge incomplète lève
+ * aussi : on ne sait pas vérifier, donc on ne laisse pas partir. Motifs sans nom ni adresse.
+ */
+const relireSessionChangement: LecteurAuDepart = async (job) => {
+  const p = (job.payload ?? {}) as Record<string, unknown>;
+  const { cas, sessionId, etat, inscriptions, entrepriseId, stagiaires } = p;
+  const destinataire = adresseComparable(job.to);
+  const entreprise = job.template === "session-changement-entreprise";
+  if (typeof sessionId !== "string" || typeof etat !== "string") {
+    chargeInconnue(job, "session ou état absent");
+  }
+  if (
+    !Array.isArray(inscriptions) ||
+    inscriptions.length === 0 ||
+    !inscriptions.every((i): i is string => typeof i === "string")
+  ) {
+    chargeInconnue(job, "inscriptions absentes");
+  }
+  if (destinataire === "") chargeInconnue(job, "destinataire absent");
+  if (new Set(inscriptions).size !== inscriptions.length) {
+    chargeInconnue(job, "inscription en double");
+  }
+  let nomsAnnonces: string[] = [];
+  if (entreprise) {
+    if (typeof entrepriseId !== "string") chargeInconnue(job, "entreprise absente");
+    if (
+      !Array.isArray(stagiaires) ||
+      !stagiaires.every((n): n is string => typeof n === "string" && n.trim() !== "")
+    ) {
+      chargeInconnue(job, "stagiaires absents ou non conformes");
+    }
+    // Un nom par inscription vérifiée : un nom de plus ne serait relu par rien.
+    if (stagiaires.length !== inscriptions.length) {
+      chargeInconnue(job, "stagiaires et inscriptions en désaccord");
+    }
+    nomsAnnonces = stagiaires;
+  } else if (inscriptions.length !== 1) {
+    chargeInconnue(job, "une seule inscription attendue");
+  }
+
+  const session = await prisma.trainingSession.findUnique({
+    where: { id: sessionId },
+    select: { ...SELECTION_ETAT_ANNONCE, interEntreprises: true, clientId: true },
+  });
+  if (session === null) return "la session n'existe plus";
+  if (empreinteEtatSession(session) !== etat) return "la session a changé depuis la préparation";
+  if ((cas === "annulation") !== (session.statut === "annulee")) {
+    return "le changement annoncé ne correspond pas au statut de la session";
+  }
+
+  const lues = await prisma.enrollment.findMany({
+    where: { id: { in: inscriptions } },
+    select: {
+      sessionId: true,
+      statut: true,
+      clientId: true,
+      trainee: { select: { deletedAt: true, email: true, prenom: true, nom: true } },
+    },
+  });
+  const toujoursLa =
+    lues.length === inscriptions.length &&
+    lues.every(
+      (i) =>
+        i.sessionId === sessionId &&
+        estInscriptionActive(i.statut) &&
+        i.trainee.deletedAt === null &&
+        (!entreprise || payeurDe({ clientId: i.clientId, session }) === entrepriseId),
+    );
+  if (!toujoursLa) return "une inscription citée n'est plus à cette session";
+
+  const adresse =
+    typeof entrepriseId === "string" && entreprise
+      ? (
+          await prisma.client.findUnique({
+            where: { id: entrepriseId },
+            select: { contactEmail: true },
+          })
+        )?.contactEmail
+      : lues[0]?.trainee.email;
+  if (adresseComparable(decryptPii(adresse)) !== destinataire) {
+    return "l'adresse du destinataire a changé";
+  }
+  if (!entreprise) return null; // la marque du destinataire est relue par `verdictAvantEnvoi`
+
+  if (
+    !memesNoms(
+      nomsAnnonces,
+      lues.map((i) => `${i.trainee.prenom} ${i.trainee.nom}`),
+    )
+  ) {
+    return "le nom d'un stagiaire cité ne correspond plus aux inscriptions";
+  }
+  for (const i of lues) {
+    if ((await dateDeMiseAEcart(i.trainee.email, job.template)) !== null) {
+      return "un stagiaire cité a demandé l'effacement de ses données";
+    }
+  }
+  return null;
+};
+
+/** Sans espaces ni casse ; chaîne vide si l'adresse manque. */
+function adresseComparable(adresse: string | null | undefined): string {
+  return (adresse ?? "").replace(/\s+/g, "").toLowerCase();
+}
+
+function memesNoms(annonces: readonly string[], lus: readonly string[]): boolean {
+  const trier = (noms: readonly string[]) => JSON.stringify(noms.map((n) => n.trim()).sort());
+  return trier(annonces) === trier(lus);
+}
+
 /** Le registre : gabarit → lecteur d'état. */
 export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Map<
   string,
@@ -1061,7 +1189,12 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   [F17, relireCodeSignature],
   ["apporteur-page-invitation", relireInvitationPageRang0],
   ["devis-code-signature", relireCodeDevis],
+  // L5f : la copie de convocation groupée (le même gabarit, chez le stagiaire, n'est pas relu).
+  ["qualiopi-convocation", relireCopieConvocation],
   ["relance-devis-client", relireRelanceDevisClient],
+  // L5d : changement de session.
+  ["session-changement-stagiaire", relireSessionChangement],
+  ["session-changement-entreprise", relireSessionChangement],
   // Règle « appel réel » (lot S3) : relus juste avant l'envoi. Les noms viennent de `demande-appel-noms.ts`.
   [NOMS_APPEL_APPORTEUR.offre, lecteurApporteurAppel(reglePartagee)],
   [NOMS_APPEL_APPORTEUR.rappelOffre, lecteurApporteurAppel(regleRappelOffre)],

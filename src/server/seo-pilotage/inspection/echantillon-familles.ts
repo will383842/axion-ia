@@ -120,6 +120,8 @@ export interface ReleveFamille {
 export interface FamilleSemaine {
   readonly tires: readonly string[];
   readonly releves: readonly ReleveFamille[];
+  /** Adresses déjà en échec cette semaine : retentées APRÈS les autres (elles bloqueraient la file). */
+  readonly echouees?: readonly string[];
 }
 
 export interface TauxFamille {
@@ -232,9 +234,16 @@ export async function tacheEchantillonFamilles(deps: DepsFamilles): Promise<Issu
       // Un échantillon déjà tiré cette semaine reste le même : seules les adresses non relevées restent.
       const base = dejaTires.length > 0 ? dejaTires : tires;
       const faits = new Set((familles[famille]?.releves ?? []).map((r) => r.chemin));
-      familles[famille] = { tires: base, releves: familles[famille]?.releves ?? [] };
+      familles[famille] = {
+        ...familles[famille],
+        tires: base,
+        releves: familles[famille]?.releves ?? [],
+      };
       for (const chemin of base) if (!faits.has(chemin)) aFaire.push({ famille, chemin });
     }
+    const dejaEchouee = (x: { famille: string; chemin: string }): number =>
+      familles[x.famille]?.echouees?.includes(x.chemin) ? 1 : 0;
+    aFaire.sort((a, b) => dejaEchouee(a) - dejaEchouee(b));
 
     let inspectees = 0;
     let echecs = 0;
@@ -264,6 +273,8 @@ export async function tacheEchantillonFamilles(deps: DepsFamilles): Promise<Issu
           break;
         }
         echecs++;
+        const e = familles[famille]!;
+        familles[famille] = { ...e, echouees: [...new Set([...(e.echouees ?? []), chemin])] };
         if (++deSuite >= ERREURS_DE_SUITE_MAX) {
           arret = "erreurs_de_suite";
           break;
@@ -273,7 +284,7 @@ export async function tacheEchantillonFamilles(deps: DepsFamilles): Promise<Issu
       deSuite = 0;
       const f = familles[famille]!;
       familles[famille] = {
-        tires: f.tires,
+        ...f,
         releves: [
           ...f.releves,
           {

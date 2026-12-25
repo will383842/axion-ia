@@ -15,9 +15,9 @@
  *   - le gabarit, la pièce jointe (clé R2 dérivée du document), le `clientId`,
  *     le sujet et le montant réclamé (reste dû net) ;
  *   - un e-mail GARÉ en validation est un succès, et il est journalisé ;
- *   - le bouton ne force PAS la validation : les règles d'automatisation par
- *     client restent souveraines sur ce chemin (c'est la génération
- *     automatique, et elle seule, qui l'exige).
+ *   - avec le droit d'ouvrir le PDF, le bouton ne force PAS la validation : les
+ *     règles d'automatisation par client restent souveraines ;
+ *   - sans ce droit, l'e-mail attend toujours la relecture.
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -27,6 +27,7 @@ const d = vi.hoisted(() => ({
   documentFindUnique: vi.fn(),
   enqueueEmail: vi.fn(),
   log: vi.fn(),
+  role: "super_admin",
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -39,7 +40,7 @@ vi.mock("@/server/queue/queues", () => ({
   enqueueEmail: (...a: unknown[]) => d.enqueueEmail(...a),
 }));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
-  requireAdminWrite: vi.fn().mockResolvedValue({ userId: "admin-1", role: "super_admin" }),
+  requireAdminWrite: vi.fn(async () => ({ userId: "admin-1", role: d.role })),
   logQualiopiActivity: (...a: unknown[]) => d.log(...a),
 }));
 vi.mock("@/server/qualiopi/documents/signature/token-document", () => ({
@@ -72,6 +73,7 @@ function facture(over: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  d.role = "super_admin";
   d.factureFindUnique.mockResolvedValue(facture());
   d.documentFindUnique.mockResolvedValue({
     type: "facture",
@@ -131,6 +133,49 @@ describe("envoyerFactureEmailAction — comportement du bouton", () => {
     expect(d.enqueueEmail.mock.calls[0]![1]).toBe("autre@acme.test");
   });
 
+  it("sans le droit sur le PDF : autre adresse refusée, rien en file ni au journal", async () => {
+    d.role = "editor";
+    const r = await envoyerFactureEmailAction({ factureId: FACTURE_ID, to: "autre@acme.test" });
+    expect(r).toEqual({ error: expect.stringContaining("réservé à la direction") });
+    expect(d.enqueueEmail).not.toHaveBeenCalled();
+    expect(d.log).not.toHaveBeenCalled();
+  });
+
+  it("sans le droit sur le PDF : l'adresse du contact, casse différente, passe", async () => {
+    d.role = "editor";
+    const r = await envoyerFactureEmailAction({ factureId: FACTURE_ID, to: "Compta@ACME.test" });
+    expect(r).toHaveProperty("data");
+    expect(d.enqueueEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it("sans le droit sur le PDF : toujours garé, même en envoi automatique", async () => {
+    d.role = "editor";
+    // La file imite l'envoi automatique : seule `exigerValidation` la fait garer.
+    d.enqueueEmail.mockImplementation(async (...a: unknown[]) =>
+      (a[4] as { exigerValidation?: boolean }).exigerValidation === true
+        ? { enqueued: false, garePourValidation: true, outboxId: "o-1" }
+        : { enqueued: true },
+    );
+    const r = await envoyerFactureEmailAction({ factureId: FACTURE_ID });
+    expect(r).toEqual({
+      data: { enqueued: false, garePourValidation: true, to: "compta@acme.test" },
+    });
+    expect(d.enqueueEmail.mock.calls[0]![4]).toMatchObject({ exigerValidation: true });
+  });
+
+  it.each(["super_admin", "admin"])(
+    "%s : envoi automatique inchangé, aucune option passée",
+    async (role) => {
+      d.role = role;
+      d.enqueueEmail.mockResolvedValue({ enqueued: true });
+      const r = await envoyerFactureEmailAction({ factureId: FACTURE_ID });
+      expect(r).toEqual({
+        data: { enqueued: true, garePourValidation: false, to: "compta@acme.test" },
+      });
+      expect(d.enqueueEmail.mock.calls[0]![4]).not.toHaveProperty("exigerValidation");
+    },
+  );
+
   it("brouillon : refus, rien en file, rien au journal", async () => {
     d.factureFindUnique.mockResolvedValue(facture({ statut: "brouillon" }));
     const r = await envoyerFactureEmailAction({ factureId: FACTURE_ID });
@@ -168,5 +213,32 @@ describe("envoyerFactureEmailAction — comportement du bouton", () => {
     const r = await envoyerFactureEmailAction({ factureId: "pas-un-uuid" });
     expect(r).toEqual({ error: "Entrée invalide." });
     expect(d.factureFindUnique).not.toHaveBeenCalled();
+  });
+});
+
+describe("envoyerFactureEmailAction — TTC non renseigné : HT + TVA", () => {
+  const montant = () =>
+    (d.enqueueEmail.mock.calls[0]![3] as Record<string, unknown>)["montantLabel"];
+
+  it("facture : le reste dû réclamé comprend la TVA", async () => {
+    d.factureFindUnique.mockResolvedValue(
+      facture({ montantTvaCents: 20000, montantTtcCents: null, payments: [] }),
+    );
+    await envoyerFactureEmailAction({ factureId: FACTURE_ID });
+    expect(montant()).toMatch(/^1\s200,00\s€ TTC$/);
+  });
+
+  it("avoir : son montant comprend la TVA", async () => {
+    d.factureFindUnique.mockResolvedValue(
+      facture({
+        avoirDeId: "f-origine",
+        montantHtCents: -100000,
+        montantTvaCents: -20000,
+        montantTtcCents: null,
+        payments: [],
+      }),
+    );
+    await envoyerFactureEmailAction({ factureId: FACTURE_ID });
+    expect(montant()).toMatch(/^-1\s200,00\s€ TTC$/);
   });
 });

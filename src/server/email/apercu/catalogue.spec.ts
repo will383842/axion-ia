@@ -154,6 +154,9 @@ describe("le catalogue décrit le code réel", () => {
       // d'autres gabarits, d'où l'association du scan : exemption nominative, par fichier ET par nom.
       const NOMME_SANS_ETRE_ENVOYE: Readonly<Record<string, string>> = {
         "apporteur-page-precisions": "features/apporteurs-reseau/envois.ts",
+        // L5d, temps 1 : le filet du départ les nomme pour les relire, sans les envoyer.
+        "session-changement-entreprise": "server/email/relecture-au-depart.ts",
+        "session-changement-stagiaire": "server/email/relecture-au-depart.ts",
       };
       const reels = [...(APPELANTS.get(nom) ?? [])].filter(
         (f) => f.split(sep).join("/") !== NOMME_SANS_ETRE_ENVOYE[nom as string],
@@ -188,11 +191,12 @@ describe("le catalogue décrit le code réel", () => {
       "payment-failed",
       "payment-link",
       "payment-receipt",
-      // L5c, temps 1 : connu du worker, son émetteur arrive au lot suivant.
-      "questionnaire-cadrage-recu",
       // 11/11/2026 (décision de Williams) : la demande d'effacement met à l'écart ; le courriel
       // « vos données ont été effacées » ne part plus (il serait faux).
       "rgpd-effacement-confirme",
+      // L5d, temps 1 : connus du worker, leur émetteur (le bouton) arrive au lot suivant.
+      "session-changement-entreprise",
+      "session-changement-stagiaire",
       // Lot présence 2/3 (NC6) : les deux gabarits de présence ne sont plus dormants, le
       // lot pose leur `source` (`confirmation-presence/envois.ts`).
     ]);

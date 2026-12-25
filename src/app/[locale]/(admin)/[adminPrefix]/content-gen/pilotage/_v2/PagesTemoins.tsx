@@ -3,12 +3,16 @@
 import { AdminCard } from "@/components/admin/ui";
 import type { VuePagesTemoins } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 
-const quand = (iso: string): string =>
-  new Intl.DateTimeFormat("fr-FR", {
+const quand = (iso: string): string => {
+  const d = new Date(iso);
+  // `format` lève sur une date illisible : l'onglet entier tomberait.
+  if (Number.isNaN(d.getTime())) return "date inconnue";
+  return new Intl.DateTimeFormat("fr-FR", {
     dateStyle: "short",
     timeStyle: "short",
     timeZone: "Europe/Paris",
-  }).format(new Date(iso));
+  }).format(d);
+};
 
 const MOTIFS: Readonly<Record<string, string>> = {
   releve_fait: "relevé fait",
@@ -16,6 +20,15 @@ const MOTIFS: Readonly<Record<string, string>> = {
   bascule_en_cours: "mise en ligne pas finie, nouvel essai au prochain passage",
   sha_illisible: "version du site illisible",
   pages_illisibles_en_masse: "trop de pages sans réponse, nouvel essai au prochain passage",
+};
+
+/** Clés : `GENRES_ECART` de `pages-temoins/types`. */
+const GENRES: Readonly<Record<string, string>> = {
+  statut: "la page ne répond plus normalement",
+  robots: "indexation interdite depuis la mise en ligne",
+  canonique: "adresse de référence changée",
+  jsonld: "données structurées disparues",
+  titre_vide: "titre vide",
 };
 
 export function PagesTemoins({ vue }: { readonly vue: VuePagesTemoins | null }) {
@@ -46,7 +59,7 @@ export function PagesTemoins({ vue }: { readonly vue: VuePagesTemoins | null }) 
           <ul className="list-disc pl-5">
             {vue.exemples.map((e) => (
               <li key={`${e.chemin}-${e.genre}`} className="break-all">
-                {e.chemin} : {e.genre}
+                {e.chemin} : {GENRES[e.genre] ?? e.genre}
               </li>
             ))}
           </ul>

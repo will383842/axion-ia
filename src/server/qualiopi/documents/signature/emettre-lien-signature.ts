@@ -43,6 +43,7 @@ import type { PartieSignataire } from "./document-signature-hash";
 import { circuitPour } from "./parties-requises";
 import { emailDevisEnAttente } from "@/server/qualiopi/devis/email-devis-en-attente";
 import { prendreVerrouEnvoiDevis } from "@/server/qualiopi/devis/marquer-devis-envoye";
+import { MOTIF_LIEN_NON_PARTI, MOTIF_RELANCE_NON_PARTIE } from "./lien-precedent";
 import { creerTokenDocument, TokenDocumentError } from "./token-document";
 
 export type ResultatEmission<T> = { data: T } | { error: string };
@@ -569,8 +570,17 @@ export async function emettreLienSignatureSystem(
   ) {
     return { error: "Cette partie a déjà signé cette pièce." };
   }
+  // Un lien retiré parce que son e-mail n'est pas parti ne compte pas : le précédent, rendu,
+  // reste renouvelable. `revokedMotif: null` est dit à part : en SQL, `NOT IN` le perdrait.
   const dernier = await prisma.documentSignatureToken.findFirst({
-    where: { documentGenereId, partie },
+    where: {
+      documentGenereId,
+      partie,
+      OR: [
+        { revokedMotif: null },
+        { revokedMotif: { notIn: [MOTIF_RELANCE_NON_PARTIE, MOTIF_LIEN_NON_PARTI] } },
+      ],
+    },
     orderBy: { createdAt: "desc" },
     select: { revokedAt: true, revokedById: true },
   });

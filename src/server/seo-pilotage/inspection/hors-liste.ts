@@ -53,6 +53,15 @@ export const CONFORME_RECENT_JOURS = 60;
 export const PART_MAX_CONFORME = 0.1;
 /** « Vue récemment » dans Search Analytics. */
 export const VU_RECENT_JOURS = 28;
+/** Une adresse en échec passe en fin de liste pendant ce nombre de jours, puis elle est réessayée. */
+export const ECHEC_RECENT_JOURS = 30;
+/**
+ * Réessais garantis par lot, en FIN de lot : sous le seuil des échecs de suite, un paquet d'adresses
+ * toujours refusées ne peut donc pas arrêter la tâche de nouveau chaque mois.
+ */
+export const REESSAIS_PAR_LOT = ERREURS_DE_SUITE_MAX - 1;
+/** Redis : adresse → date (ms) de son dernier échec d'inspection. */
+export const CLE_ECHECS_HORS_LISTE = "gsc:inspection:hors-liste:echecs";
 
 export function inspectionHorsListeActive(
   env: Readonly<Record<string, string | undefined>> = process.env,
@@ -94,11 +103,12 @@ function tourniquet(liste: readonly CandidatHorsListe[]): CandidatHorsListe[] {
   return sortie;
 }
 
-/** Choisit au plus `taille` adresses, dans l'ordre d'inspection. PUR. */
+/** Choisit au plus `taille` adresses, dans l'ordre d'inspection. `echecs` : adresse → dernier échec (ms). PUR. */
 export function choisirHorsListe(
   candidats: readonly CandidatHorsListe[],
   maintenant: Date,
   taille: number,
+  echecs: ReadonlyMap<string, number> = new Map(),
 ): CandidatHorsListe[] {
   const limite = Math.floor(taille);
   if (!(limite > 0)) return [];
@@ -107,41 +117,74 @@ export function choisirHorsListe(
   const palier1: CandidatHorsListe[] = [];
   const palier2: CandidatHorsListe[] = [];
   const palier3: CandidatHorsListe[] = [];
+  // Sans ce palier, cinq adresses toujours refusées reviendraient en tête chaque jour et arrêteraient
+  // la tâche (« erreurs_de_suite ») pour toujours. Une inspection réussie depuis efface le refus.
+  const enEchec: CandidatHorsListe[] = [];
+  const aReessayer: CandidatHorsListe[] = [];
+  const depuisEchec = maintenant.getTime() - ECHEC_RECENT_JOURS * JOUR_MS;
   for (const c of nonSuivies) {
-    if (c.etatAttendu === "a_classer" && c.inspecteLe === null) palier1.push(c);
+    const echec = echecs.get(c.adresse);
+    if (echec !== undefined && !(c.inspecteLe !== null && c.inspecteLe.getTime() >= echec)) {
+      (echec >= depuisEchec ? enEchec : aReessayer).push(c);
+    } else if (c.etatAttendu === "a_classer" && c.inspecteLe === null) palier1.push(c);
     else if (c.vuGscPerfLe !== null && c.vuGscPerfLe.getTime() >= depuisVu) palier2.push(c);
     else palier3.push(c);
   }
   const ordre = [palier1, palier2, palier3].flatMap((p) =>
     tourniquet([...p].sort(plusAncienneDabord)),
   );
+  aReessayer.sort((a, b) => (echecs.get(a.adresse) ?? 0) - (echecs.get(b.adresse) ?? 0));
+  const reserves = Math.min(REESSAIS_PAR_LOT, aReessayer.length, limite - 1);
   const plafondConforme = Math.max(1, Math.floor(limite * PART_MAX_CONFORME));
   const depuisConforme = maintenant.getTime() - CONFORME_RECENT_JOURS * JOUR_MS;
   const conformesParFamille = new Map<string, number>();
   const sortie: CandidatHorsListe[] = [];
   // GscInspection est indexée par chemin : une seule adresse par chemin et par lot.
   const cheminsPris = new Set<string>();
-  for (const c of ordre) {
-    if (sortie.length >= limite) break;
-    if (cheminsPris.has(c.chemin)) continue;
+  const prendre = (c: CandidatHorsListe, max: number): void => {
+    if (sortie.length >= max || cheminsPris.has(c.chemin)) return;
     const dejaBonne =
       c.inspecteLe !== null &&
       c.inspecteLe.getTime() >= depuisConforme &&
       estConforme(c.etatAttendu, c.dernierCode);
     if (dejaBonne) {
       const n = conformesParFamille.get(c.famille) ?? 0;
-      if (n >= plafondConforme) continue;
+      if (n >= plafondConforme) return;
       conformesParFamille.set(c.famille, n + 1);
     }
     cheminsPris.add(c.chemin);
     sortie.push(c);
-  }
+  };
+  for (const c of ordre) prendre(c, limite - reserves);
+  for (const c of [...aReessayer, ...enEchec]) prendre(c, limite);
   return sortie;
+}
+
+/** Mémoire des échecs. Best-effort : une panne ici ne casse jamais le passage. */
+export interface MemoireEchecs {
+  lire(): Promise<ReadonlyMap<string, number>>;
+  noter(adresse: string, quand: Date): Promise<void>;
+}
+
+export function memoireEchecsRedis(redis: {
+  hgetall(cle: string): Promise<Record<string, string>>;
+  hset(cle: string, champ: string, valeur: string): Promise<unknown>;
+}): MemoireEchecs {
+  return {
+    lire: async () =>
+      new Map(
+        Object.entries(await redis.hgetall(CLE_ECHECS_HORS_LISTE)).map(([a, t]) => [a, Number(t)]),
+      ),
+    noter: async (adresse, quand) => {
+      await redis.hset(CLE_ECHECS_HORS_LISTE, adresse, String(quand.getTime()));
+    },
+  };
 }
 
 export interface DepsHorsListe {
   readonly prisma: Pick<PrismaClient, "seoUrlConnue" | "gscInspection"> & PrismaEnrichis;
   readonly magasinQuota: MagasinQuota;
+  readonly echecs?: MemoireEchecs;
   readonly inspecter: (url: string) => Promise<ResultatInspection>;
   readonly attendre: (ms: number) => Promise<void>;
   readonly maintenant?: () => Date;
@@ -205,7 +248,8 @@ export async function tacheInspectionHorsListe(deps: DepsHorsListe): Promise<Iss
     ]);
     const cheminsSuivis = new Set(suivies.map((s) => s.chemin));
     const candidats = lues.filter((c) => !cheminsSuivis.has(c.chemin));
-    const choisies = choisirHorsListe(candidats, maintenant(), QUOTA_PAR_USAGE.hors_liste);
+    const echecs = await deps.echecs?.lire().catch(() => undefined);
+    const choisies = choisirHorsListe(candidats, maintenant(), QUOTA_PAR_USAGE.hors_liste, echecs);
 
     let deSuite = 0;
     let premier = true;
@@ -224,6 +268,7 @@ export async function tacheInspectionHorsListe(deps: DepsHorsListe): Promise<Iss
         if (r.etat === "quota") return fin("quota_google");
         if (r.etat === "identifiants_absents") return fin("identifiants_absents");
         bilan.echecs++;
+        await deps.echecs?.noter(c.adresse, maintenant()).catch(() => undefined);
         if (++deSuite >= ERREURS_DE_SUITE_MAX) return fin("erreurs_de_suite");
         continue;
       }

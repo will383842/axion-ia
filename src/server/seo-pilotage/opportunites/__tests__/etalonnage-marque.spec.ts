@@ -43,7 +43,7 @@ describe("tacheEtalonnageMarque", () => {
     const arg = upsert.mock.calls[0]![0];
     expect(arg.where.key).toBe(CLE_ETALONNAGE_MARQUE);
     expect(arg.update.value.motif).toBe("indisponible pour la propriete");
-    expect(libelleMarque(arg.update.value)).toBe("classement officiel indisponible");
+    expect(libelleMarque(arg.update.value)).toBe("Classement officiel indisponible");
   });
 
   it("lignes présentes : stocke les parts officielles et l'écart avec l'heuristique", async () => {

@@ -23,11 +23,17 @@ import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiop
 import { enqueueEmail, sonderEnvoiOutboxAvecLien } from "@/server/queue/queues";
 import { cleTacheOutbox, MiseEnFileIncertaine } from "@/server/email/outbox-en-cours";
 import type { MotifRetenue } from "@/server/email/suppression";
-import { CLE_SUJET_CHOISI } from "@/server/qualiopi/devis/contenu-email-devis";
 import type { EmailJobName } from "@/server/queue/types";
 import { estSuperAdmin } from "@/server/auth/habilitations";
 import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
 import { refusGabaritFormateur } from "@/server/email/outbox-policy";
+import { refusPromesseIndemnite } from "@/server/qualiopi/formateurs-independants/paiement/garde-promesse-indemnite";
+import {
+  refusGestePiecePdf,
+  refusReglagePiecePdf,
+} from "@/server/qualiopi/emails/outbox-piece-pdf";
+import { preparerApercuOutbox } from "@/server/actions/qualiopi/email-outbox-apercu";
+import { chargeApprouvee, objetApprouve } from "@/server/qualiopi/emails/outbox-charge";
 import {
   GABARITS_AVEC_LIEN_SIGNATURE,
   masquerLienSignaturePayload,
@@ -40,12 +46,56 @@ import {
   envoyerAvecLienALEnvoi,
 } from "@/server/qualiopi/documents/signature/lien-a-l-envoi";
 import * as Sentry from "@sentry/nextjs";
+import { AccesRefuse, exigerAccesEchanges } from "@/features/dossier-client/acces";
+import {
+  echangesExigesPar,
+  NATURE_EMAIL_GARDE,
+  type EchangesExigesPar,
+} from "@/server/qualiopi/emails/outbox-devis";
 import type { Prisma } from "../../../../prisma/generated/client";
 
 type ActionResult<T> = { data: T } | { error: string };
 
 function estStub(): boolean {
   return process.env["DATABASE_URL"]?.includes("stub.invalid") === true;
+}
+
+/** Message de refus si le geste exige l'accès aux échanges et que la session ne l'a pas. */
+async function refusHorsEchanges(
+  exige: EchangesExigesPar | null,
+  phrase: (nature: string) => string,
+): Promise<string | null> {
+  if (exige === null) return null;
+  try {
+    await exigerAccesEchanges(() => phrase(NATURE_EMAIL_GARDE[exige]));
+    return null;
+  } catch (err) {
+    if (err instanceof AccesRefuse) return err.message;
+    throw err;
+  }
+}
+
+/**
+ * Gardes d'un réglage d'envoi (le poser ou le retirer). Un gabarit nommé suit la règle de sa
+ * validation. Une règle générale (`template: null`) qui lève la relecture touche aussi les
+ * devis : même accès exigé.
+ */
+async function refusReglageGarde(
+  template: string | null,
+  leveLaRelecture: boolean,
+): Promise<string | null> {
+  if (template !== null) {
+    return refusHorsEchanges(
+      echangesExigesPar(template, {}),
+      (nature) => `Le réglage d'un e-mail ${nature} est réservé à Williams et aux administrateurs.`,
+    );
+  }
+  if (!leveLaRelecture) return null;
+  return refusHorsEchanges(
+    "devis",
+    () =>
+      "Une règle générale qui lève la relecture touche les devis : elle est réservée à Williams et aux administrateurs.",
+  );
 }
 
 const approuverSchema = z.object({
@@ -57,29 +107,15 @@ const approuverSchema = z.object({
 });
 
 /**
- * L'objet que le worker doit imposer, ou `undefined` (le gabarit décide).
- *
- * Règle d'origine : seul un objet retouché à l'approbation s'impose. Exception unique : un devis
- * (`devis-envoi`) dont l'objet a été choisi à l'envoi — la ligne porte alors le marqueur
- * `sujetChoisi` égal à son objet. Sans marqueur, l'objet de la ligne n'est qu'une étiquette de
- * corbeille (« Devis N — Axion-IA », « Convention à signer — … ») : jamais envoyée au client.
+ * I2-3 — l'aperçu de la file « à valider ». Rien n'est écrit, mais il montre ce qui partira :
+ * mêmes droits que l'approbation (droit d'écriture, gabarits formateur réservés au super-admin,
+ * accès aux échanges pour un devis ou un suivi de rendez-vous). Le rendu est dans `email-outbox-apercu.ts`.
  */
-function sujetAImposerALEnvoi(
-  email: { template: string; sujet: string },
-  payload: Record<string, unknown>,
-  sujetDemande: string | undefined,
-): string | undefined {
-  if (sujetDemande !== undefined) {
-    return sujetDemande !== email.sujet ? sujetDemande : undefined;
-  }
-  if (
-    email.template === "devis-envoi" &&
-    email.sujet.trim() !== "" &&
-    payload[CLE_SUJET_CHOISI] === email.sujet
-  ) {
-    return email.sujet;
-  }
-  return undefined;
+export async function apercuEmailEnAttenteAction(
+  input: Parameters<typeof preparerApercuOutbox>[0],
+): ReturnType<typeof preparerApercuOutbox> {
+  const session = await requireAdminWrite();
+  return preparerApercuOutbox(input, session.role);
 }
 
 /**
@@ -114,6 +150,7 @@ export async function approuverEmailAction(
       entityType: true,
       entityId: true,
       attachments: true,
+      jobId: true,
     },
   });
   if (!email) return { error: "Email introuvable" };
@@ -124,6 +161,24 @@ export async function approuverEmailAction(
   if (email.statut !== "a_valider") {
     return { error: `Cet email a déjà été traité (statut : ${email.statut}).` };
   }
+
+  // B3-S1, I2-3 — un devis (avec ou sans lien), un exemplaire signé ou un suivi de
+  // rendez-vous engage le dossier client : écrire dans la console ne suffit pas, il faut l'accès aux échanges, comme pour
+  // l'aperçu. AVANT le verrou et avant tout jeton.
+  const horsEchanges = await refusHorsEchanges(
+    echangesExigesPar(email.template, email.payload),
+    (nature) =>
+      `La validation d'un e-mail ${nature} est réservée à Williams et aux administrateurs.`,
+  );
+  if (horsEchanges) return { error: horsEchanges };
+
+  // Facture et convention : approuver demande le droit d'ouvrir leur PDF.
+  const refusPdf = refusGestePiecePdf(email.template, session.role);
+  if (refusPdf) return { error: refusPdf };
+
+  // L8-5 — une indemnité annoncée doit d'abord être écrite : refus AVANT le verrou.
+  const refusPromesse = await refusPromesseIndemnite(email);
+  if (refusPromesse) return { error: refusPromesse };
 
   // Verrou : seule la première approbation passe.
   const verrou = await prisma.emailOutbox.updateMany({
@@ -144,12 +199,12 @@ export async function approuverEmailAction(
 
   // Le message personnalisé rejoint la charge utile : c'est le template qui
   // décide où l'insérer, pas cette action.
-  const payload = {
-    ...((email.payload as Record<string, unknown>) ?? {}),
-    ...(v.messagePersonnalise ? { messagePersonnalise: v.messagePersonnalise } : {}),
-  };
+  const payload = chargeApprouvee(email.payload, v.messagePersonnalise);
 
-  const sujetAImposer = sujetAImposerALEnvoi(email, payload, v.sujet);
+  const sujetAImposer = objetApprouve(v.sujet, email.sujet, {
+    template: email.template,
+    payload,
+  });
 
   const attachments = Array.isArray(email.attachments)
     ? (email.attachments as Array<{ filename: string; r2Key: string; contentType?: string }>)
@@ -438,13 +493,23 @@ export async function refuserEmailAction(
     where: { id: v.id },
     select: { template: true, payload: true, entityType: true, entityId: true },
   });
+  // Ligne illisible : on ne sait pas quoi garder, on n'écrit rien.
+  if (!ligne) return { error: "Cet email a déjà été traité." };
+  // Mêmes gardes que l'approbation : refuser décide aussi du sort de l'e-mail et de son lien.
+  const refusFormateur = refusGabaritFormateur(ligne.template, estSuperAdmin(session.role));
+  if (refusFormateur) return { error: refusFormateur };
+  const refusPdf = refusGestePiecePdf(ligne.template, session.role);
+  if (refusPdf) return { error: refusPdf };
+  const horsEchanges = await refusHorsEchanges(
+    echangesExigesPar(ligne.template, ligne.payload),
+    (nature) => `Le refus d'un e-mail ${nature} est réservé à Williams et aux administrateurs.`,
+  );
+  if (horsEchanges) return { error: horsEchanges };
 
   // B2a — un e-mail refusé ne part jamais : son lien est un lien vivant que personne n'a reçu.
   // Le masquage est écrit dans la MÊME mise à jour que le refus ; le jeton du lien (et lui
   // seul) est révoqué ensuite.
-  const masque = ligne
-    ? masquerLienSignaturePayload(ligne.template, ligne.payload)
-    : { payload: null, modifie: false };
+  const masque = masquerLienSignaturePayload(ligne.template, ligne.payload);
   const res = await prisma.emailOutbox.updateMany({
     where: { id: v.id, statut: "a_valider" },
     data: {
@@ -456,9 +521,7 @@ export async function refuserEmailAction(
   });
   if (res.count === 0) return { error: "Cet email a déjà été traité." };
 
-  const rev = ligne
-    ? await revoquerLienNonEnvoye(ligne.template, ligne.payload, session.userId)
-    : { revoques: 0, echec: false };
+  const rev = await revoquerLienNonEnvoye(ligne.template, ligne.payload, session.userId);
 
   await logQualiopiActivity({
     action: "email.outbox.refuser",
@@ -509,6 +572,10 @@ export async function definirReglageEmailAction(
   const template = v.template ?? null;
   const refusFormateur = refusGabaritFormateur(template, estSuperAdmin(session.role));
   if (refusFormateur) return { error: refusFormateur };
+  const refusGarde = await refusReglageGarde(template, v.mode === "auto");
+  if (refusGarde) return { error: refusGarde };
+  const refusPdf = refusReglagePiecePdf(template, v.mode === "auto", session.role);
+  if (refusPdf) return { error: refusPdf };
 
   // `upsert` sur une clé composite dont deux membres sont nullables n'est pas
   // exprimable en Prisma 5 : le type d'entrée exige des non-null. On fait donc
@@ -554,11 +621,16 @@ export async function supprimerReglageEmailAction(input: {
   // au super-admin, comme la poser.
   const regle = await prisma.emailAutomationSetting.findUnique({
     where: { id: parsed.data.id },
-    select: { template: true },
+    select: { template: true, mode: true },
   });
   if (!regle) return { error: "Règle introuvable" };
   const refusFormateur = refusGabaritFormateur(regle.template, estSuperAdmin(session.role));
   if (refusFormateur) return { error: refusFormateur };
+  // Retirer une règle générale de relecture peut laisser partir seul ce qu'elle retenait.
+  const refusGarde = await refusReglageGarde(regle.template, regle.mode === "validation");
+  if (refusGarde) return { error: refusGarde };
+  const refusPdf = refusReglagePiecePdf(regle.template, regle.mode === "validation", session.role);
+  if (refusPdf) return { error: refusPdf };
 
   await prisma.emailAutomationSetting.delete({ where: { id: parsed.data.id } });
   await logQualiopiActivity({

@@ -146,6 +146,17 @@ describe("lancerRecueil", () => {
     expect(m.questionnaires).toHaveLength(1);
     expect(m.remises).toHaveLength(0);
   });
+
+  it("e-mail retenu par la garde d'essai : le résultat le dit", async () => {
+    const m = fauxMonde({ interrupteur: "actif" });
+    const bloque: PortEnvoi = async () => ({
+      parti: false,
+      garePourValidation: false,
+      essaiBloque: true,
+    });
+    const r = await lancerRecueil(m.db, { sessionId: SESSION, auteurId: null }, bloque);
+    expect(r).toMatchObject({ etat: "lance", envoye: false, essaiBloque: true });
+  });
 });
 
 describe("relancerRecueils", () => {

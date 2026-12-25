@@ -92,12 +92,11 @@ function HeroVisuel() {
 
 /** Grandes tuiles (deux colonnes) de la maquette 24-faq. */
 const TUILE_LARGE = new Set(["general", "audit", "sites-web", "un-a-un"]);
-/** Libellés courts du hub (maquette 24-faq) ; les pages thème gardent le libellé complet. */
-const LIBELLE_TUILE: Record<string, string> = { "sites-web": "Sites web IA" };
-const LIBELLE_INDEX: Record<string, string> = {
-  implementation: "Implémentation",
-  "sites-web": "Sites web IA",
-};
+/**
+ * Libellés courts du hub (maquette 24-faq) ; les pages thème gardent le libellé complet. Une seule table pour les tuiles
+ * et pour l'index : un sujet porte le même nom dans les deux blocs.
+ */
+const LIBELLE_COURT: Record<string, string> = { "sites-web": "Sites web IA" };
 
 export function CorpsHub2027() {
   const depart = questionsVisiblesHub();
@@ -169,7 +168,7 @@ export function CorpsHub2027() {
                     <Pic nom={ICONE_THEME[t.slug] ?? "help"} />
                   </span>
                   <span>
-                    <b>{LIBELLE_TUILE[t.slug] ?? t.label}</b>
+                    <b>{LIBELLE_COURT[t.slug] ?? t.label}</b>
                     <small>
                       <span>{n} questions</span>
                       <Fleche />
@@ -228,7 +227,7 @@ export function CorpsHub2027() {
                   >
                     <Pic nom={ICONE_THEME[t.slug] ?? "help"} />
                   </span>
-                  <span>{LIBELLE_INDEX[t.slug] ?? t.label}</span>
+                  <span>{LIBELLE_COURT[t.slug] ?? t.label}</span>
                   <span className="fq-k">{qs.length}</span>
                 </summary>
                 <ul>

@@ -215,10 +215,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
         r: "Rien ne part sans votre accord. Pendant l’audit, nous listons ce qui peut être confié à un outil et ce qui doit rester dans vos dossiers, notamment les données de vos clients. Vous repartez avec des règles simples, écrites pour votre entreprise et faciles à respecter au quotidien.",
       },
     ],
-    lienAudit: {
-      href: "/fr/audit/tpe-1-jour",
-      texte: "Audit TPE en une journée",
-    },
+    lienAudit: null,
     perimetre: null,
   },
   {

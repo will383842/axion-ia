@@ -1,6 +1,6 @@
 /** Affichage console (onglet Requêtes) de l'étalonnage de la part marque. Module PUR, sans dépendance serveur. */
 export const CLE_ETALONNAGE_MARQUE_LECTURE = "gsc:marque:etalonnage";
-export const TEXTE_CLASSEMENT_INDISPONIBLE = "classement officiel indisponible";
+export const TEXTE_CLASSEMENT_INDISPONIBLE = "Classement officiel indisponible";
 
 const nombreOuNull = (v: unknown): number | null =>
   typeof v === "number" && Number.isFinite(v) ? v : null;

@@ -45,7 +45,7 @@
 .p27 .sc-pg .sf-hero h1.sc-h1 {
   max-width: 19ch;
   margin: 0;
-  font-size: clamp(1.875rem, 1rem + 3.4vw, 3.75rem);
+  font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
   line-height: 1.04;
   overflow-wrap: normal;
 }

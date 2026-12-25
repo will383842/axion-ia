@@ -39,19 +39,19 @@ const LIGNES: LigneControle[] = [
   },
   {
     cle: "sentry",
-    titre: "Erreurs nouvelles sur la release en service (Sentry)",
+    titre: "Erreurs nouvelles sur la version en ligne (Sentry)",
     etat: "indisponible",
     date: null,
     sha: null,
-    constat: "Jeton de lecture Sentry (SENTRY_READ_TOKEN) non posé.",
+    constat: "Non branché : le jeton de lecture Sentry n'est pas posé.",
   },
 ];
 
 describe("ControlesCi (rendu)", () => {
-  it("quatre lignes datées, chacune avec un feu, un commit et un constat", () => {
+  it("quatre lignes datées, chacune avec un feu, une version et un constat", () => {
     const h = renderToStaticMarkup(<ControlesCi lignes={LIGNES} />);
     expect(h.match(/data-controle=/g)?.length).toBe(4);
-    expect(h).toContain("commit bbbbbbb");
+    expect(h).toContain("version bbbbbbb");
     expect(h).toContain("Le 16 déc. à 07 h 20");
     expect(h).toContain("Pas de passage lu");
   });

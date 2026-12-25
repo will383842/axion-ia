@@ -105,6 +105,36 @@ describe("marche / arrêt", () => {
   });
 });
 
+describe("marche / arrêt réservé aux administrateurs", () => {
+  const editeur = () =>
+    authMock.mockResolvedValue({ user: { id: "u3", email: "e@x.fr", role: "editor" } });
+
+  it.each([true, false])("éditeur refusé (marche : %s), rien n'est écrit ni tracé", async (m) => {
+    editeur();
+    expect(await definirMarcheEquipe(m)).toEqual({
+      ok: false,
+      message: "Réservé aux administrateurs.",
+    });
+    expect(persistMock).not.toHaveBeenCalled();
+    expect(logMock).not.toHaveBeenCalled();
+  });
+
+  it.each(["admin", "super_admin"])("%s : permis", async (role) => {
+    authMock.mockResolvedValue({ user: { id: "u1", email: "a@x.fr", role } });
+    expect(await definirMarcheEquipe(true)).toEqual({ ok: true });
+    expect(persistMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("l'éditeur garde les autres actions : état, quotas, publier, renvoyer", async () => {
+    editeur();
+    expect((await getPilotageEquipe()).etat).toBeDefined();
+    await definirQuotasEquipe({ articlesMaxJour: 1, majMaxJour: 1 });
+    expect(persistMock).toHaveBeenCalledTimes(2);
+    expect(await publierArticleEquipe("r1")).toEqual({ ok: true });
+    expect(await renvoyerArticleEquipe("r1")).toEqual({ ok: true });
+  });
+});
+
 describe("Publier", () => {
   it("réutilise approveReview (chemin existant) et trace l'action", async () => {
     await publierArticleEquipe("r1");

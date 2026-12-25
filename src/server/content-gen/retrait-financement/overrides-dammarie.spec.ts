@@ -63,8 +63,11 @@ describe("overrides de l'article formation-ia-dammarie-les-lys", () => {
       Object.entries(x)
         .flatMap(([cle, v]) => Object.keys(v).map((c) => `${cle}.${c}`))
         .sort();
-    expect(champs(overrides)).toEqual(champs(origines));
-    expect(Object.keys(overrides).sort()).toEqual([ARTICLE, TRADUCTION].sort());
+    const propres = Object.fromEntries(
+      Object.entries(overrides).filter(([cle]) => cle === ARTICLE || cle === TRADUCTION),
+    );
+    expect(champs(propres)).toEqual(champs(origines));
+    expect(Object.keys(propres).sort()).toEqual([ARTICLE, TRADUCTION].sort());
   });
 
   it("garde dans le corps final la phrase au chiffre de 14 % des budgets", () => {

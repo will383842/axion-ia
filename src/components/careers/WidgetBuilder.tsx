@@ -106,7 +106,7 @@ export function WidgetBuilder({ locale, baseUrl, cities }: WidgetBuilderProps) {
                 type="button"
                 aria-pressed={variant === v.value}
                 onClick={() => setVariant(v.value)}
-                className={`rounded-xl border px-3 py-2 text-sm transition-colors ${
+                className={`min-h-11 rounded-xl border px-3 py-2 text-sm transition-colors ${
                   variant === v.value
                     ? "border-terracotta bg-terracotta/10 font-medium"
                     : "border-border hover:border-terracotta"
@@ -130,7 +130,7 @@ export function WidgetBuilder({ locale, baseUrl, cities }: WidgetBuilderProps) {
                 type="button"
                 aria-pressed={theme === th.value}
                 onClick={() => setTheme(th.value)}
-                className={`rounded-xl border px-3 py-2 text-sm transition-colors ${
+                className={`min-h-11 rounded-xl border px-3 py-2 text-sm transition-colors ${
                   theme === th.value
                     ? "border-terracotta bg-terracotta/10 font-medium"
                     : "border-border hover:border-terracotta"
@@ -274,9 +274,12 @@ function FormatCard({ label, help, code, copied, onCopy, previewSrc, isFr }: For
           <button
             type="button"
             onClick={onCopy}
-            className="bg-terracotta hover:bg-terracotta/90 absolute top-2 right-2 z-10 rounded-md px-3 py-1 text-xs font-semibold text-white transition-colors"
+            className="group absolute top-0 right-0 z-10 flex min-h-11 items-start p-2"
           >
-            {copied ? (isFr ? "Copié ✓" : "Copied ✓") : isFr ? "Copier" : "Copy"}
+            {/* La pastille garde sa taille ; le bouton autour porte la zone de 44 px. */}
+            <span className="bg-terracotta group-hover:bg-terracotta/90 rounded-md px-3 py-1 text-xs font-semibold text-white transition-colors">
+              {copied ? (isFr ? "Copié ✓" : "Copied ✓") : isFr ? "Copier" : "Copy"}
+            </span>
           </button>
           {/* 🔴 a11y 2026-08-21 — `scrollable-region-focusable` (serious). Ce bloc
               défile (`max-h-72 overflow-auto`) mais n'était pas atteignable au clavier :
@@ -298,7 +301,7 @@ function FormatCard({ label, help, code, copied, onCopy, previewSrc, isFr }: For
           <p className="text-fg-muted mb-2 text-xs font-semibold tracking-wide uppercase">
             {isFr ? "Aperçu en direct" : "Live preview"}
           </p>
-          <div className="border-border bg-canvas overflow-hidden rounded-xl border">
+          <div className="border-border bg-paper overflow-hidden rounded-xl border">
             <iframe
               src={previewSrc}
               title={isFr ? "Aperçu du widget offres" : "Offers widget preview"}

@@ -25,6 +25,8 @@ const tacheInspection = vi.fn();
 vi.mock("@/server/seo-pilotage/inspection/tache", () => ({ tacheInspection }));
 const tacheOpportunites = vi.fn();
 vi.mock("@/server/seo-pilotage/opportunites/tache", () => ({ tacheOpportunites }));
+const tacheClarity = vi.fn();
+vi.mock("@/server/seo-pilotage/clarity/tache", () => ({ tacheClarity }));
 vi.mock("@/lib/redis", () => ({ redis: {} }));
 const lireMode = vi.fn(async () => "observation");
 vi.mock("@/server/seo-pilotage/interrupteur", async (orig) => ({
@@ -113,6 +115,8 @@ describe("worker seo-pilotage", () => {
       "echantillon-familles",
       "sources-trafic",
       "gsc-ia-generative",
+      "emails-gsc",
+      "clarity",
     ]) {
       expect(await runSeoPilotageJob(job(t))).toEqual({
         issue: "saute",
@@ -130,6 +134,22 @@ describe("worker seo-pilotage", () => {
     expect(tacheRecalcul).not.toHaveBeenCalled();
     expect(tacheInspection).not.toHaveBeenCalled();
     expect(tacheOpportunites).not.toHaveBeenCalled();
+  });
+
+  it("clarity : une mesure absente ou partielle s'écrit au journal, un relevé entier non", async () => {
+    process.env.CONTENT_PILOTAGE_SEO = "true";
+    const journal = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fait = { issue: "fait", alertes: [], absentes: [], partielles: [] };
+    tacheClarity.mockResolvedValueOnce(fait);
+    expect(await runSeoPilotageJob(job("clarity"))).toEqual({ issue: "fait", tache: "clarity" });
+    expect(journal).not.toHaveBeenCalled();
+    tacheClarity.mockResolvedValueOnce({ ...fait, absentes: ["rage"], partielles: ["morts"] });
+    await runSeoPilotageJob(job("clarity"));
+    expect(journal.mock.calls.flat()).toEqual([
+      "[seo-pilotage-worker] clarity mesure_absente : rage",
+      "[seo-pilotage-worker] clarity mesure_partielle : morts",
+    ]);
+    journal.mockRestore();
   });
 
   it("build stub : saut, base non touchée", async () => {

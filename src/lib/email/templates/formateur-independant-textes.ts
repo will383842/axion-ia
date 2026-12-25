@@ -749,7 +749,6 @@ export const TEXTES_FORMATEUR = {
         paragraphes: [
           "La mission [intitulé] du [date] ne vous est plus confiée.",
           "La raison : [motif : changement d'organisation du client / autre choix d'Axion].",
-          "Comme le prévoit votre lettre de mission, la moitié des honoraires des journées annulées vous sera réglée, hors forfait de déplacement.",
           "Cela ne remet pas en cause notre collaboration : d'autres missions pourront vous être proposées.",
         ],
         boutons: [],
@@ -782,6 +781,33 @@ export const TEXTES_FORMATEUR = {
         ],
         boutons: [],
       },
+      // Lot L8-5 — annulation à moins de 72 heures : retenus en corbeille, à valider.
+      {
+        etape: "indemnité, lettre non signée",
+        objet: "Une mission ne vous est plus confiée",
+        objetPropose: "La mission [intitulé] ne vous est plus confiée",
+        paragraphes: [
+          "La mission [intitulé] du [date] ne vous est plus confiée.",
+          "La raison : [motif].",
+          "La lettre de mission, que vous n'aviez pas encore signée, est annulée.",
+          "Votre contrat prévoit, pour une annulation à moins de 72 heures, la moitié des honoraires des journées annulées, hors forfait de déplacement. Elle vous sera réglée au plus tard 30 jours après la date de l'annulation.",
+          "Cela ne remet pas en cause notre collaboration : d'autres missions pourront vous être proposées.",
+        ],
+        boutons: [],
+      },
+      {
+        etape: "indemnité, sans lettre",
+        objet: "Une mission ne vous est plus confiée",
+        objetPropose: "La mission [intitulé] ne vous est plus confiée",
+        paragraphes: [
+          "La mission [intitulé] du [date] ne vous est plus confiée.",
+          "La raison : [motif].",
+          "Nous ne vous avions pas encore adressé de lettre de mission.",
+          "Votre contrat prévoit, pour une annulation à moins de 72 heures, la moitié des honoraires des journées annulées, hors forfait de déplacement. Elle vous sera réglée au plus tard 30 jours après la date de l'annulation.",
+          "Cela ne remet pas en cause notre collaboration : d'autres missions pourront vous être proposées.",
+        ],
+        boutons: [],
+      },
     ],
   },
   "formateur-formation-annulee": {
@@ -796,10 +822,7 @@ export const TEXTES_FORMATEUR = {
         etape: null,
         objet: "La formation [intitulé] du [date] est annulée",
         objetPropose: null,
-        paragraphes: [
-          "La formation [intitulé] du [date] est annulée, et votre mission avec elle.",
-          "Comme le prévoit votre lettre de mission, la moitié des honoraires des journées annulées vous sera réglée, hors forfait de déplacement.",
-        ],
+        paragraphes: ["La formation [intitulé] du [date] est annulée, et votre mission avec elle."],
         boutons: [],
       },
       // Fin de mission (L11e) — lettre émise mais pas encore signée : aucune
@@ -823,6 +846,29 @@ export const TEXTES_FORMATEUR = {
         paragraphes: [
           "La formation [intitulé] du [date] est annulée, et votre mission avec elle.",
           "Nous ne vous avions pas encore adressé de lettre de mission : vous n'avez rien à faire.",
+        ],
+        boutons: [],
+      },
+      // Lot L8-5 — annulation à moins de 72 heures : retenus en corbeille, à valider.
+      {
+        etape: "indemnité, lettre non signée",
+        objet: "La formation [intitulé] du [date] est annulée",
+        objetPropose: null,
+        paragraphes: [
+          "La formation [intitulé] du [date] est annulée, et votre mission avec elle.",
+          "La lettre de mission, que vous n'aviez pas encore signée, est annulée.",
+          "Votre contrat prévoit, pour une annulation à moins de 72 heures, la moitié des honoraires des journées annulées, hors forfait de déplacement. Elle vous sera réglée au plus tard 30 jours après la date de l'annulation.",
+        ],
+        boutons: [],
+      },
+      {
+        etape: "indemnité, sans lettre",
+        objet: "La formation [intitulé] du [date] est annulée",
+        objetPropose: null,
+        paragraphes: [
+          "La formation [intitulé] du [date] est annulée, et votre mission avec elle.",
+          "Nous ne vous avions pas encore adressé de lettre de mission.",
+          "Votre contrat prévoit, pour une annulation à moins de 72 heures, la moitié des honoraires des journées annulées, hors forfait de déplacement. Elle vous sera réglée au plus tard 30 jours après la date de l'annulation.",
         ],
         boutons: [],
       },

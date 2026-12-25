@@ -60,6 +60,7 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "enrichis-serie": 24 * H,
   "plans-du-site": 24 * H,
   "sources-trafic": 7 * 24 * H,
+  clarity: 7 * 24 * H,
   "offres-google": 24 * H,
   "veille-google": 24 * H,
   // Mensuelle (le 1er) : 31 jours au plus entre deux passages.
@@ -74,6 +75,7 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   // Cinq passages de nuit : 22 h au plus entre le dernier et le suivant.
   "coherence-plan": 24 * H,
   "gsc-ia-generative": 24 * H,
+  "emails-gsc": 1 * H,
   "rapport-mensuel": 24 * H,
 };
 

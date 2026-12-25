@@ -65,6 +65,10 @@ const h = vi.hoisted(() => ({
   regle: vi.fn(),
   supprimer: vi.fn(),
 }));
+// B3-S1 : la garde d'accès aux échanges lit la session (rôle habilité ici).
+vi.mock("@/auth", () => ({
+  auth: async () => ({ user: { id: "u-1", role: "super_admin" } }),
+}));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: async () => h.session,
   logQualiopiActivity: vi.fn(),
@@ -137,6 +141,8 @@ describe("definirReglageEmailAction", () => {
     expect(h.create).not.toHaveBeenCalled();
   });
   it("une règle attrape-tout reste permise (elle ne les emporte pas)", async () => {
+    // Elle lève la relecture des factures : il faut le droit sur leur PDF, pas le super-admin.
+    h.session = { userId: "u-1", role: "admin" };
     const r = await definirReglageEmailAction({ scope: "global", template: null, mode: "auto" });
     expect(r).toEqual({ data: { id: OUTBOX } });
   });

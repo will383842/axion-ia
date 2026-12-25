@@ -10,6 +10,8 @@ import { AdminCourbe } from "@/components/admin/ui/charts";
 import type {
   BingSemaines,
   IndexNowJours,
+  MoteurPanelIa,
+  PanelIaEcran,
   ReleveBingEcran,
   RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
@@ -119,8 +121,11 @@ export function BingBloc({ donnees }: { readonly donnees: BingSemaines | null })
       <div className="space-y-3">
         <h3 className="text-base font-semibold">{titre}</h3>
         <p className="admin-meta-block">
-          Clics et affichages dans Bing, semaine par semaine ({donnees.semaines.length} dernières
-          semaines relevées).
+          Clics et affichages dans Bing, semaine par semaine
+          {donnees.semaines.length > 0
+            ? ` (${donnees.semaines.length} dernières semaines relevées)`
+            : ""}
+          .
         </p>
         {donnees.etat === "vide" ? (
           <AdminFeu etat="indisponible" libelle="Pas encore de relevé" />
@@ -335,6 +340,83 @@ export function SuiviDemandesBingBloc({ donnees }: { readonly donnees: ResumeSui
           getRowId={(l) => `${l.jour}-${l.groupe}`}
           caption="Adresses connues et affichées par Bing à J+7, J+14 et J+28"
         />
+      </div>
+    </AdminCard>
+  );
+}
+
+const NOMS_MOTEURS_IA: Readonly<Record<string, string>> = {
+  "claude-web-search": "Claude",
+  openai: "OpenAI",
+  perplexity: "Perplexity",
+  gemini: "Gemini",
+};
+const pct = (x: number): string =>
+  new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 0 }).format(x);
+const tauxEtIntervalle = (t: MoteurPanelIa["citation"]): string =>
+  t === "indisponible"
+    ? "indisponible"
+    : `${pct(t.taux)} (entre ${pct(t.bas)} et ${pct(t.haut)}, ${nombre(t.n)} réponse${t.n > 1 ? "s" : ""})`;
+
+/** P-ia-5 : part des réponses d'IA qui nous citent, par moteur, avec son intervalle à 95 %. */
+export function PanelIaBloc({ donnees }: { readonly donnees: PanelIaEcran | null }) {
+  const titre = "Sommes-nous cités par les IA ?";
+  if (donnees === null) return <Indisponible titre={titre} />;
+  const colonnes: AdminTableColumn<MoteurPanelIa>[] = [
+    {
+      key: "m",
+      header: "IA",
+      cell: (l) => <strong>{NOMS_MOTEURS_IA[l.moteur] ?? l.moteur}</strong>,
+    },
+    { key: "c", header: "Cite une page du site", cell: (l) => tauxEtIntervalle(l.citation) },
+    { key: "n", header: "Nomme Axion-IA.com", cell: (l) => tauxEtIntervalle(l.mention) },
+    {
+      key: "s",
+      header: "Dont sans lien",
+      align: "right",
+      cell: (l) => (l.mention === "indisponible" ? "indisponible" : nombre(l.sansLien)),
+    },
+    {
+      key: "f",
+      header: "Faits vérifiés",
+      cell: (l) =>
+        l.mention === "indisponible"
+          ? "indisponible"
+          : l.faitsVrais + l.faitsFaux === 0
+            ? "aucun"
+            : `${nombre(l.faitsVrais)} juste${l.faitsVrais > 1 ? "s" : ""}, ${nombre(l.faitsFaux)} faux`,
+    },
+  ];
+  return (
+    <AdminCard>
+      <div className="space-y-3">
+        <h3 className="text-base font-semibold">{titre}</h3>
+        <p className="admin-meta-block">
+          Indicateur approché : les questions passent par l&apos;accès technique de chaque IA, pas
+          par son application grand public. Sur les 90 derniers jours, pour la liste de questions en
+          cours. La même question revient jusqu&apos;à trois fois par mois : l&apos;intervalle réel
+          est un peu plus large que celui affiché. Comparer d&apos;un trimestre à l&apos;autre, pas
+          d&apos;une semaine à l&apos;autre.
+        </p>
+        {donnees.etat === "vide" ? (
+          <AdminFeu etat="indisponible" libelle="Pas encore de relevé" />
+        ) : donnees.perime ? (
+          <AdminFeu etat="perime" />
+        ) : (
+          <AdminFeu etat="ok" />
+        )}
+        {donnees.dernierReleve !== null ? (
+          <p className="admin-meta-block">Dernier relevé : {jourCourt(donnees.dernierReleve)}</p>
+        ) : null}
+        {donnees.tronque ? <NoteTronque /> : null}
+        {donnees.etat === "ok" ? (
+          <AdminTable
+            columns={colonnes}
+            rows={[...donnees.moteurs]}
+            getRowId={(l) => l.moteur}
+            caption="Part des réponses qui nous citent, par IA, avec intervalle à 95 %"
+          />
+        ) : null}
       </div>
     </AdminCard>
   );

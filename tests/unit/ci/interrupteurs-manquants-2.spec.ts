@@ -10,6 +10,7 @@ const r37 = readFileSync("docs/runbooks/R37-pilotage-seo-interrupteurs.md", "utf
 const PAR_CIBLE = {
   worker: [
     "SEO_VEILLE_GOOGLE_ENABLED",
+    "SEO_EMAILS_GSC_ENABLED",
     "ACTUALITES_PART_PROPRE_ENABLED",
     "BING_RELEVE_ELARGI_ENABLED",
     "CLOUDFLARE_DERIVE_ENABLED",
@@ -43,6 +44,7 @@ const PAR_CIBLE = {
     "GSC_SITEMAP_SUBMIT_ENABLED",
     "VIDEOS_SITE_ENABLED",
     "GOOGLE_INDEXING_API_ENABLED",
+    "SEO_GOOGLE_COMPTE_SERVICE_ENABLED",
   ],
 } as const;
 

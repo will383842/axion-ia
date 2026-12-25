@@ -48,7 +48,7 @@ export const FAQ_CATEGORIES: ReadonlyArray<FaqCategoryDef> = [
   },
   {
     slug: "implementation",
-    labelFr: "Implémentation",
+    labelFr: "Mise en place de l’IA",
     labelEn: "Implementation",
     descFr: "Automatisations, IA sur mesure, intégrations, délais de mise en œuvre.",
     descEn: "Automation, custom AI, integrations, delivery timelines.",

@@ -2,7 +2,7 @@
 /**
  * Lots L4 + L5 — le hub nu `/fr/galerie` est un sommaire par thème : un H1, des H2 par thème dans
  * l'ordre de `THEMES`, des H3 par tâche et par région, un lien « voir tout » par section,
- * jamais de lien vers `/appel`, jamais Grenoble, aucun composant client.
+ * jamais de lien vers `/appel`, Grenoble listée comme les autres villes, aucun composant client.
  */
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -211,9 +211,10 @@ describe("hub nu en sections", () => {
     expect(html).toContain('href="/fr/journee-ia"');
   });
 
-  it("aucun « Grenoble » dans le HTML, même quand la base en renvoie une image", async () => {
+  it("Grenoble est liée à sa fiche, sous sa région, quand la base en renvoie une image", async () => {
     const html = await rendre();
-    expect(html).not.toMatch(/grenobl/i);
+    const region = /<section id="ville-auvergne-rhone-alpes".*?<\/section>/s.exec(html)?.[0] ?? "";
+    expect(region).toContain('<a href="/fr/galerie/axion-ia-ville-grenoble">Grenoble</a>');
   });
 
   it("aucun « généré par IA »", async () => {

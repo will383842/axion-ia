@@ -155,3 +155,36 @@ describe("relance d'impayé — salutation", () => {
     expect(c).not.toHaveProperty("salutation");
   });
 });
+
+describe("relance d'impayé — facture éteinte par avoir", () => {
+  it("HT annulé, 1 centime de TVA restant : rien n'est envoyé", async () => {
+    h.facture.mockResolvedValue(
+      facture({
+        montantHtCents: 1_000,
+        montantTvaCents: 201,
+        montantTtcCents: 1_201,
+        avoirs: [
+          {
+            statut: "emise",
+            montantHtCents: -1_000,
+            montantTvaCents: -200,
+            montantTtcCents: -1_200,
+          },
+        ],
+      }),
+    );
+    const r = await envoyerRelanceAction({ relanceId: RELANCE, confirmationReleveBancaire: true });
+    expect(r).toMatchObject({ error: expect.stringContaining("est soldée") });
+    expect(h.enqueue).not.toHaveBeenCalled();
+    const select = h.facture.mock.calls[0]![0].select;
+    expect(select.montantTvaCents).toBe(true);
+    expect(select.avoirs.select.montantTvaCents).toBe(true);
+  });
+});
+
+describe("relance d'impayé — TTC non renseigné", () => {
+  it("le reste dû réclamé est HT + TVA", async () => {
+    const c = await charge({ montantTvaCents: 20_000, montantTtcCents: null });
+    expect(Object.values(c).join(" ")).toMatch(/1\s200,00\s€/);
+  });
+});

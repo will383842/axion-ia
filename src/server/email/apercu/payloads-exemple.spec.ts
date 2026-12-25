@@ -217,8 +217,10 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // RELEVÉ À 116 : `demande-garde` (lot L5, huit gabarits dans un fichier) ; champs tous facultatifs, valeurs d'exemple déclarées.
     // RELEVÉ À 117 : `demande-appel` (règle « appel réel », lot S3, onze gabarits dormants dans un fichier) ; la charge
     // exige `v: 1` (échec franc sinon), les autres champs ont leur exemple déclaré.
-    // RELEVÉ À 118 : `questionnaire-cadrage-recu` (L5c, sans émetteur) ; champs tous facultatifs.
-    expect(tous.length).toBe(118);
+    // RELEVÉ À 118 : `questionnaire-cadrage-recu` (L5c) ; champs tous facultatifs.
+    // RELEVÉ À 119 : `session-changement` (L5d, deux gabarits dans un fichier, sans émetteur) ; champs
+    // facultatifs, mais `cas` et `changements` ont leur valeur d'exemple (le rendu échoue sans eux).
+    expect(tous.length).toBe(119);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {

@@ -24,6 +24,7 @@
 ## 3. Aucune fusion par l'équipe
 
 - L'équipe **ne fusionne jamais**, ni par `gh`, ni par l'API, ni par la fusion automatique.
+- Le programme de `FUSION-AUTO.md` (éteint par défaut) n'est pas un rôle de l'équipe : c'est un programme sans IA, lu sur `main`, qui fusionne avec sa propre App, et seulement des corrections de classe A. L'équipe ne l'allume pas et ne le lance pas.
 - Le dernier mot de l'équipe est un commentaire « bon pour fusion » du relecteur Opus (R8), donné **après CI verte**.
 - La fusion revient à la session qui tient la file, ou au dirigeant. **Aucune fusion sans CI verte.**
 - L'équipe n'approuve pas de PR par l'API de revue.

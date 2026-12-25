@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "../../../../prisma/generated/client";
 import type { Client, ClientStatut } from "@/server/qualiopi/crm/types";
 import { estFactureOuverte } from "@/server/qualiopi/financements/statuts-facture";
+import { factureEteinteParAvoir, ttcCents } from "@/server/qualiopi/financements/facture-vivante";
 
 export interface ListClientsOpts {
   /** Filtre par statut. */
@@ -188,12 +189,20 @@ const CLIENT_360_INCLUDE = {
       statut: true,
       avoirDeId: true,
       montantHtCents: true,
+      montantTvaCents: true,
       montantTtcCents: true,
       emiseAt: true,
       echeanceAt: true,
       createdAt: true,
       payments: { select: { amountCents: true, status: true } },
-      avoirs: { select: { montantHtCents: true, montantTtcCents: true, statut: true } },
+      avoirs: {
+        select: {
+          montantHtCents: true,
+          montantTvaCents: true,
+          montantTtcCents: true,
+          statut: true,
+        },
+      },
     },
   },
   documents: {
@@ -226,25 +235,33 @@ export interface FactureEncoursInput {
   statut: string;
   avoirDeId: string | null;
   montantHtCents: number;
+  montantTvaCents: number | null;
   montantTtcCents: number | null;
   payments: { amountCents: number; status: string }[];
-  avoirs: { montantHtCents: number; montantTtcCents: number | null; statut: string }[];
+  avoirs: {
+    montantHtCents: number;
+    montantTvaCents: number | null;
+    montantTtcCents: number | null;
+    statut: string;
+  }[];
 }
 
 /**
  * Reste dû net d'UNE facture — même formule que la fiche facture
- * (`facturation/[id]/page.tsx`) : TTC (repli HT) + avoirs non annulés (montants
- * NÉGATIFS en base) − encaissements `succeeded`.
+ * (`facturation/[id]/page.tsx`) : TTC (non renseigné : HT + TVA) + avoirs non
+ * annulés (montants NÉGATIFS en base) − encaissements `succeeded`. Une facture
+ * éteinte par avoir vaut 0 − l'encaissé : le trop-perçu reste visible, sans
+ * centime résiduel dû aux arrondis de TVA.
  */
 export function resteDuNetCents(f: FactureEncoursInput): number {
-  const ttc = f.montantTtcCents ?? f.montantHtCents;
-  const avoirsTtc = f.avoirs
-    .filter((a) => a.statut !== "annulee")
-    .reduce((acc, a) => acc + (a.montantTtcCents ?? a.montantHtCents), 0);
   const encaisse = f.payments
     .filter((p) => p.status === "succeeded")
     .reduce((acc, p) => acc + p.amountCents, 0);
-  return ttc + avoirsTtc - encaisse;
+  if (factureEteinteParAvoir(f)) return 0 - encaisse;
+  const avoirsTtc = f.avoirs
+    .filter((a) => a.statut !== "annulee")
+    .reduce((acc, a) => acc + ttcCents(a), 0);
+  return ttcCents(f) + avoirsTtc - encaisse;
 }
 
 /**

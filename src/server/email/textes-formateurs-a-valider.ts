@@ -34,8 +34,20 @@ export const VARIANTES_VALIDEES_A_PART: Readonly<
   Partial<Record<GabaritFormateurIndependant, Readonly<Record<number, string>>>>
 > = {
   // L11e (fin de mission) — lettre non signée : aucune indemnité annoncée.
-  "formateur-mission-retiree": { 2: "lettre-non-signee", 3: "sans-lettre" },
-  "formateur-formation-annulee": { 2: "lettre-non-signee", 3: "sans-lettre" },
+  "formateur-mission-retiree": {
+    2: "lettre-non-signee",
+    3: "sans-lettre",
+    // Lot L8-5 — les seules qui annoncent l'indemnité d'annulation.
+    4: "indemnite-lettre-non-signee",
+    5: "indemnite-sans-lettre",
+  },
+  "formateur-formation-annulee": {
+    2: "lettre-non-signee",
+    3: "sans-lettre",
+    // Lot L8-5 — les seules qui annoncent l'indemnité d'annulation.
+    4: "indemnite-lettre-non-signee",
+    5: "indemnite-sans-lettre",
+  },
   // Lot G1 — F40 à l'approche du seuil de vigilance.
   "formateur-vigilance": { 4: "approche-seuil" },
 };

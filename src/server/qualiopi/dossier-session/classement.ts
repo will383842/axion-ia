@@ -127,6 +127,8 @@ const DESTINATAIRE_PAR_GABARIT: Readonly<Record<string, Destinataire>> = {
   // Le questionnaire à froid de l'ENTREPRISE vise le commanditaire, même
   // lorsqu'il est rattaché à une inscription.
   "qualiopi-enquete-entreprise": "entreprise",
+  "session-changement-stagiaire": "stagiaire",
+  "session-changement-entreprise": "entreprise",
   "convention-envoi": "entreprise",
   "devis-envoi": "entreprise",
   "relance-devis-client": "entreprise",

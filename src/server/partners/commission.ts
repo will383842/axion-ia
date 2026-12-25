@@ -137,7 +137,7 @@ const LIBELLE_BLOQUEE = "Prestation hors grille de commissions";
  * si elle diffère. La recopier est le seul moyen de reverdir, et la recopier change la version
  * transmise. Republier ensuite la grille : `pnpm exec tsx scripts/gates/grille-check.ts --publier`.
  */
-export const EMPREINTE_REGLES = "04e015bb4768";
+export const EMPREINTE_REGLES = "220036abf530";
 
 /**
  * La version de la grille et des règles, DÉRIVÉE de leur contenu.

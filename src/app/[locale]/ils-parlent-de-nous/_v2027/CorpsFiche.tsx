@@ -104,10 +104,12 @@ export function CorpsFiche2027({
       {p.transcription && p.transcriptionAutorisee ? (
         <Section etiquette="t-transcription">
           <Titre niveau={2} texte="Transcription" id="t-transcription" />
-          <details className="ip-faq">
-            <summary>Lire la transcription</summary>
-            <p className="ip-transcription">{p.transcription}</p>
-          </details>
+          <div className="p27-faq ip-faq">
+            <details>
+              <summary>Lire la transcription</summary>
+              <p className="p27-rep ip-transcription">{p.transcription}</p>
+            </details>
+          </div>
         </Section>
       ) : null}
       {aLire.length ? (

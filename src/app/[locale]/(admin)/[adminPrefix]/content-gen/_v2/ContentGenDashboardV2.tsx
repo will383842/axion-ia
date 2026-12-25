@@ -40,6 +40,7 @@ import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAv
 import { resumerLotRegeneration } from "@/server/actions/content-gen/resume-lot-regeneration";
 import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import { montantUsd } from "@/lib/montant-usd";
 
 interface Props {
   adminPrefix: string;
@@ -253,7 +254,7 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
               ? "réservé"
               : kpis.costSpent7dUsd === null
                 ? "indisponible"
-                : `$${kpis.costSpent7dUsd.toFixed(2)}`
+                : montantUsd(kpis.costSpent7dUsd)
           }
           icon={Wallet}
         />

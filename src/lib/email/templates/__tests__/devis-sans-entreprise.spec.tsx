@@ -11,7 +11,7 @@ describe("quote-request-received sans entreprise", () => {
       contactName: "X",
       submissionId: "s",
     });
-    expect(html).toContain("Nous avons bien reçu votre demande de devis.");
+    expect(html).toContain("nous avons bien reçu votre demande de devis.");
     expect(html).not.toContain("undefined");
   });
 });

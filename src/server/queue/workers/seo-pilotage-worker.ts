@@ -38,6 +38,7 @@ import { Worker, type Job } from "bullmq";
 
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import type { SeoPilotageJobData } from "@/server/queue/types";
+import type { AlerteEmailsGsc } from "@/server/seo-pilotage/emails-gsc";
 import {
   buildStub,
   estTableAbsente,
@@ -153,6 +154,12 @@ export const TACHES_SEO_PILOTAGE = [
   // P-mesure-10 : rapport mensuel d'une page, À LA FIN (un ancien worker l'ignore : tâche inconnue).
   // Éteint par `SEO_RAPPORT_MENSUEL_ENABLED`.
   "rapport-mensuel",
+  // O12 : e-mails de la Search Console (actions manuelles, sécurité), À LA FIN (un ancien worker l'ignore :
+  // tâche inconnue). Éteinte par `SEO_EMAILS_GSC_ENABLED`.
+  "emails-gsc",
+  // R19 : Microsoft Clarity, hebdomadaire, À LA FIN (un ancien worker l'ignore). Éteinte par
+  // `CLARITY_LECTURE_ENABLED`.
+  "clarity",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -229,6 +236,27 @@ async function alerterVeilleDocs(a: {
       payload: { kind: "seo_veille_docs_google", details: { titre: a.titre, detail: a.detail } },
       sync: true,
     });
+    return Object.values(r.channels).includes("sent");
+  });
+}
+
+/** O12 : une alerte par message. Grave = canal `SEO_ALERTE_GRAVE` ; sinon avis technique. Textes fixes seulement. */
+async function alerterEmailsGsc(a: AlerteEmailsGsc): Promise<boolean> {
+  const [{ notify }, { alerterUneFois }] = await Promise.all([
+    import("@/server/notifications"),
+    import("@/server/notifications/alerte-unique"),
+  ]);
+  const { cle, titre, quoi, action } = a;
+  return alerterUneFois(a.grave ? "SEO_ALERTE_GRAVE" : "MONITORING_ALERT", cle, async () => {
+    const r = await notify(
+      a.grave
+        ? { category: "SEO_ALERTE_GRAVE", payload: { cle, titre, quoi, action }, sync: true }
+        : {
+            category: "MONITORING_ALERT",
+            payload: { kind: "seo_emails_gsc", details: { titre, detail: `${quoi} ${action}` } },
+            sync: true,
+          },
+    );
     return Object.values(r.channels).includes("sent");
   });
 }
@@ -885,17 +913,22 @@ export async function runSeoPilotageJob(
     }
     if (tache === "inspection-hors-liste") {
       // Interrupteur propre `SEO_INSPECTION_HORS_LISTE_ENABLED`, lu dans la tâche AVANT toute lecture.
-      const [{ redis }, { inspectionHorsListeActive, tacheInspectionHorsListe }, tacheInsp, quota] =
-        await Promise.all([
-          import("@/lib/redis"),
-          import("@/server/seo-pilotage/inspection/hors-liste"),
-          import("@/server/seo-pilotage/inspection/tache"),
-          import("@/server/seo-pilotage/inspection/quota"),
-        ]);
+      const [
+        { redis },
+        { inspectionHorsListeActive, memoireEchecsRedis, tacheInspectionHorsListe },
+        tacheInsp,
+        quota,
+      ] = await Promise.all([
+        import("@/lib/redis"),
+        import("@/server/seo-pilotage/inspection/hors-liste"),
+        import("@/server/seo-pilotage/inspection/tache"),
+        import("@/server/seo-pilotage/inspection/quota"),
+      ]);
       if (!inspectionHorsListeActive()) return { issue: "saute", motif: "eteint" };
       const b = await tacheInspectionHorsListe({
         prisma,
         magasinQuota: quota.magasinQuotaRedis(redis),
+        echecs: memoireEchecsRedis(redis),
         inspecter: tacheInsp.inspecterAvecEtat,
         attendre: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
       });
@@ -1022,6 +1055,25 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
+    if (tache === "clarity") {
+      // Interrupteur et jeton lus dans la tâche AVANT toute lecture.
+      const { tacheClarity } = await import("@/server/seo-pilotage/clarity/tache");
+      const b = await tacheClarity({ prisma });
+      if (b.issue === "saute") {
+        // Motif fixe : ni jeton, ni adresse, ni corps de réponse.
+        console.log(`[seo-pilotage-worker] clarity sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(`[seo-pilotage-worker] clarity (${mode}) : ${b.alertes.length} alerte(s)`);
+      // Motifs fixes suivis de noms de mesures : jamais une adresse.
+      if (b.absentes.length > 0) {
+        console.warn(`[seo-pilotage-worker] clarity mesure_absente : ${b.absentes.join(", ")}`);
+      }
+      if (b.partielles.length > 0) {
+        console.warn(`[seo-pilotage-worker] clarity mesure_partielle : ${b.partielles.join(", ")}`);
+      }
+      return { issue: "fait", tache };
+    }
     if (tache === "sources-trafic") {
       // Interrupteur propre `SOURCES_TRAFIC_ENABLED`, lu dans la tâche AVANT toute lecture.
       const { tacheSourcesTrafic } = await import("@/server/seo-pilotage/sources-trafic/tache");
@@ -1095,6 +1147,20 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais une adresse.
       console.log(
         `[seo-pilotage-worker] offres-google (${mode}) : ${b.retraits} retrait(s), ${b.envoyees} envoyée(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "emails-gsc") {
+      // Interrupteur propre `SEO_EMAILS_GSC_ENABLED`, lu dans la tâche AVANT toute lecture et tout appel.
+      const { tacheEmailsGsc } = await import("@/server/seo-pilotage/emails-gsc");
+      const b = await tacheEmailsGsc({ prisma, alerter: alerterEmailsGsc });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] emails-gsc sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse, un objet ni un texte de message.
+      console.log(
+        `[seo-pilotage-worker] emails-gsc (${mode}) : ${b.lus} message(s), ${b.authentiques} de Google vérifié(s), ${b.nonProuves} non prouvé(s), ${b.illisibles} illisible(s), ${b.alertes} alerte(s), ${b.nonReconnus} non reconnu(s), ${b.enAttente} en attente`,
       );
       return { issue: "fait", tache };
     }

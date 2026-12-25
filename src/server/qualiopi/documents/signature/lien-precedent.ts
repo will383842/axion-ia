@@ -32,6 +32,9 @@ export const MOTIF_REMPLACE = "Remplacé par un nouveau lien";
 
 export const MOTIF_RELANCE_NON_PARTIE = "Relance non partie : le lien précédent reste valable";
 
+/** Posé par le worker sur un lien dont l'e-mail n'est pas parti (`lien-signature-echec.ts`). */
+export const MOTIF_LIEN_NON_PARTI = "E-mail non parti : lien de signature retiré";
+
 /** Le jeton d'un lien `…/portail/signer/<jeton>`, ou `null`. Jamais journalisé. */
 export function jetonDuLienSignature(url: unknown): string | null {
   if (typeof url !== "string") return null;
@@ -59,12 +62,22 @@ export async function ligneDuLien(url: unknown): Promise<{
   partie: string;
   createdAt: Date;
   revokedAt: Date | null;
+  expiresAt: Date;
+  usedAt: Date | null;
 } | null> {
   const jeton = jetonDuLienSignature(url);
   if (jeton === null) return null;
   return prisma.documentSignatureToken.findUnique({
     where: { tokenHash: empreinteJeton(jeton) },
-    select: { id: true, documentGenereId: true, partie: true, createdAt: true, revokedAt: true },
+    select: {
+      id: true,
+      documentGenereId: true,
+      partie: true,
+      createdAt: true,
+      revokedAt: true,
+      expiresAt: true,
+      usedAt: true,
+    },
   });
 }
 

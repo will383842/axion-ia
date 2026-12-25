@@ -154,11 +154,13 @@ export function SanteFeux({
                 <h3 className="text-base font-semibold">{f.titre}</h3>
                 <p className="text-sm">{f.constat}</p>
                 <p className="admin-meta-block">
-                  {f.derniereReussite !== null
-                    ? `Dernière réussite : ${dateParis(f.derniereReussite)}`
-                    : f.etat === "ok"
-                      ? "Relevé du mois en cours lu."
-                      : "Pas encore de relevé réussi"}
+                  {f.pied !== undefined
+                    ? f.pied
+                    : f.derniereReussite !== null
+                      ? `Dernière réussite : ${dateParis(f.derniereReussite)}`
+                      : f.etat === "ok"
+                        ? "Relevé du mois en cours lu."
+                        : "Pas encore de relevé réussi"}
                 </p>
                 <Link href={href(f.onglet)} className={LIEN}>
                   Voir le détail

@@ -4,7 +4,7 @@
  * - le slug de la ville passe par `slugVilleImage` (même règle que l'indexation des fiches) ;
  * - la région vient de `@/content/villes/core` (données INSEE), jamais de `targetRegion`, dont le
  *   remplissage en base n'est pas garanti ;
- * - GRENOBLE EST RETIRÉE ICI, par une règle unique : elle ne paraît que sur sa propre fiche ;
+ * - Grenoble est rangée comme toute autre ville (Auvergne-Rhône-Alpes) ;
  * - les régions suivent l'ordre du site (`REGIONS`).
  */
 import { REGIONS } from "@/content/regions";
@@ -65,13 +65,8 @@ export interface RegionRangee {
   vignette: string | null;
 }
 
-export function estGrenoble(image: Pick<ImageDeVille, "slug" | "targetCity" | "geoPlacename">) {
-  return /grenobl/i.test(`${image.slug} ${image.targetCity ?? ""} ${image.geoPlacename ?? ""}`);
-}
-
-/** Région d'une image de ville, ou `null` (ville inconnue des données ou Grenoble). */
+/** Région d'une image de ville, ou `null` (ville inconnue des données). */
 export function regionDeImage(image: ImageDeVille): string | null {
-  if (estGrenoble(image)) return null;
   const slug = slugVilleImage(image);
   return (slug && getVilleCore(slug)?.region) || null;
 }

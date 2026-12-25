@@ -91,7 +91,7 @@ export const STRASBOURG_COPY: VilleCopy = {
         whyHere: [
           "Strasbourg est une place atypique : tissu institutionnel dense (Parlement européen, Conseil de l'Europe, CEDH, INSP ex-ENA) coexistant avec un secteur privé B2B très actif — chaque type d'organisation a ses cas IA propres que nous maîtrisons.",
           "Pôle biotech-santé de rang mondial : Alsace BioValley, Parc d'Innovation d'Illkirch (PII), IGBMC, Eli Lilly, IRCAD — secteur R&D intense où l'IA accélère la gestion documentaire, l'analyse de données cliniques et la veille réglementaire.",
-          "Tissu PME-ETI industriel dense (Hager Group, Schmidt Groupe, Kronenbourg, logistique Port du Rhin) avec des besoins IA précis sur la maintenance prédictive, la gestion de production et la relation client.",
+          "Tissu industriel dense (Hager Group, Schmidt Groupe, Kronenbourg, logistique Port du Rhin) avec des besoins IA précis sur la maintenance prédictive, la gestion de production et la relation client.",
           "Dimension transfrontalière unique : près de 200 000 frontaliers franco-allemands actifs dans l'Eurodistrict — nous gérons nativement les contraintes multilingues FR/DE/EN et la conformité RGPD pour les organisations transfrontalières.",
           "Univers académique très riche (Unistra, EM Strasbourg, INSA, Sciences Po) : nos audits pour startups deeptech issues de SEMIA ou de l'Unistra tiennent compte du contexte transfert de technologie.",
           "Restitutions toujours en présentiel à Strasbourg : ateliers d'idéation dans vos locaux, livrable PDF remis en main propre, plan d'action transmis à votre comité de direction.",

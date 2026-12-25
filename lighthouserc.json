@@ -3,8 +3,7 @@
     "collect": {
       "url": [
         "http://127.0.0.1:3000/fr",
-        "http://127.0.0.1:3000/fr/interventions",
-        "http://127.0.0.1:3000/fr/interventions/essentielle",
+        "http://127.0.0.1:3000/fr/formations",
         "http://127.0.0.1:3000/fr/audit",
         "http://127.0.0.1:3000/fr/implementation",
         "http://127.0.0.1:3000/fr/blog",

@@ -35,6 +35,9 @@ const VERDICTS: Readonly<Record<string, string>> = {
   perturbe: "mesure perturbée par une mise à jour de Google",
 };
 
+/** `AAAA-MM-JJ…` en `jj/mm/aaaa`. */
+const jourFr = (j: string): string => `${j.slice(8, 10)}/${j.slice(5, 7)}/${j.slice(0, 4)}`;
+
 export function CorrectionsIndexationVue({
   donnees,
   autorise = false,
@@ -160,7 +163,7 @@ export function CorrectionsIndexationVue({
                 <li key={r.id} className="flex flex-wrap items-center gap-2 text-sm">
                   <span>
                     {r.source} → {r.cible} · {r.fusion ? "article fusionné " : ""}depuis le{" "}
-                    {r.creeLe} ·{" "}
+                    {jourFr(r.creeLe)} ·{" "}
                     {r.mesure
                       ? `${VERDICTS[r.mesure.etat] ?? r.mesure.etat} (J+${r.mesure.jour})`
                       : "pas encore mesurée"}
@@ -190,7 +193,7 @@ export function CorrectionsIndexationVue({
               {donnees.retirees.map((r) => (
                 <li key={r.chemin} className="flex flex-wrap items-center gap-2 text-sm">
                   <span>
-                    {r.chemin} · retirée le {r.le.slice(0, 10)}
+                    {r.chemin} · retirée le {jourFr(r.le)}
                   </span>
                   {autorise ? (
                     <ConfirmerAction

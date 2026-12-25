@@ -31,21 +31,22 @@ describe("villes rangées par région", () => {
     expect(IMAGES_GRAINE).toHaveLength(64);
   });
 
-  it("chaque ville de la graine a une région, sauf Grenoble qui est retirée", () => {
+  it("chaque ville de la graine a une région, Grenoble comprise", () => {
     for (const image of IMAGES_GRAINE) {
       const ville = slugVilleImage(image);
-      if (ville === "grenoble") {
-        expect(regionDeImage(image)).toBeNull();
-        continue;
-      }
       expect(getVilleCore(ville ?? ""), `${image.slug} (${ville})`).toBeTruthy();
       expect(regionDeImage(image), image.slug).toBeTruthy();
     }
   });
 
-  it("Grenoble est absente de toutes les sorties", () => {
-    const sortie = JSON.stringify(villesParRegion(IMAGES_GRAINE));
-    expect(sortie).not.toMatch(/grenobl/i);
+  it("Grenoble est rangée en Auvergne-Rhône-Alpes, sans être l'image de la région", () => {
+    const region = villesParRegion(IMAGES_GRAINE).find((r) => r.region === "auvergne-rhone-alpes");
+    expect(region?.villes.find((v) => v.slugVille === "grenoble")).toMatchObject({
+      nom: "Grenoble",
+      nbImages: 1,
+      indexable: true,
+    });
+    expect(region?.vignette).not.toMatch(/grenobl/i);
   });
 
   it("la liste fermée des régions est exactement celle des villes de la graine", () => {

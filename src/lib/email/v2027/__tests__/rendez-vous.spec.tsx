@@ -163,7 +163,7 @@ describe("rendez-vous : l'interrupteur reste éteint", () => {
 });
 
 describe("rendez-vous : chaque message rendu en 2027", () => {
-  it("la famille compte ses 14 noms", () => {
+  it("la famille compte ses 15 noms", () => {
     expect(NOMS.length).toBe(15);
   });
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { marquer } = vi.hoisted(() => ({ marquer: vi.fn() }));
@@ -52,5 +52,45 @@ describe("AlertesSeoEtats", () => {
     fireEvent.click(screen.getByRole("button", { name: "Vue" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("a échoué"));
     expect(screen.queryByRole("status")).toBeNull();
+  });
+});
+
+describe("double clic", () => {
+  it("un double clic sur « Réglée » ne vaut pas confirmation : rien n'est envoyé", () => {
+    marquer.mockClear();
+    render(<AlertesSeoEtats lignes={lignes} />);
+    const bouton = screen.getByRole("button", { name: "Réglée" });
+    fireEvent.click(bouton, { detail: 1 });
+    fireEvent.click(screen.getByRole("button", { name: "Confirmer : réglée" }), { detail: 2 });
+    expect(marquer).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Confirmer : réglée" })).toBeDefined();
+  });
+
+  it("au doigt : un second appui trop rapproché (`detail` 1) ne confirme pas, un appui posé confirme", async () => {
+    marquer.mockReset().mockResolvedValue({ ok: true, fausses: 0 });
+    render(<AlertesSeoEtats lignes={lignes} />);
+    const appui = (nom: string, instant: number) => {
+      const ev = createEvent.click(screen.getByRole("button", { name: nom }), { detail: 1 });
+      Object.defineProperty(ev, "timeStamp", { value: instant });
+      fireEvent(screen.getByRole("button", { name: nom }), ev);
+    };
+    appui("Réglée", 1000);
+    appui("Confirmer : réglée", 1200);
+    expect(marquer).not.toHaveBeenCalled();
+    appui("Confirmer : réglée", 1900);
+    await waitFor(() => expect(marquer).toHaveBeenCalledWith(lignes[0]!.cle, "reglee"));
+  });
+
+  it("au clavier : Entrée gardée enfoncée ne confirme pas ; un nouvel appui confirme", async () => {
+    marquer.mockReset().mockResolvedValue({ ok: true, fausses: 0 });
+    render(<AlertesSeoEtats lignes={lignes} />);
+    fireEvent.click(screen.getByRole("button", { name: "Réglée" }), { detail: 0 });
+    const confirmer = screen.getByRole("button", { name: "Confirmer : réglée" });
+    // `false` = action par défaut (le clic) empêchée.
+    expect(fireEvent.keyDown(confirmer, { key: "Enter", repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(confirmer, { key: "Enter", repeat: false })).toBe(true);
+    expect(fireEvent.keyDown(confirmer, { key: "Tab", repeat: true })).toBe(true);
+    fireEvent.click(confirmer, { detail: 0 });
+    await waitFor(() => expect(marquer).toHaveBeenCalledTimes(1));
   });
 });

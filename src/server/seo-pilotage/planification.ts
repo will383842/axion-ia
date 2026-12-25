@@ -107,6 +107,8 @@ export const PATTERN_SEO_ENRICHIS_SERIE = "52 8 * * *";
 export const PATTERN_SEO_PLANS_DU_SITE = "29 8 * * *";
 /** Autres moteurs et IA (R18) : le lundi, 10 h 57 à Paris ; jamais sur la minute 0. Éteint par `SOURCES_TRAFIC_ENABLED`. */
 export const PATTERN_SEO_SOURCES_TRAFIC = "57 10 * * 1";
+/** Microsoft Clarity (R19) : le lundi, 11 h 57 à Paris (11 h 17 est pris par `propositions-motifs`) ; jamais sur la minute 0. Éteint par `CLARITY_LECTURE_ENABLED`. */
+export const PATTERN_SEO_CLARITY = "57 11 * * 1";
 /** Retraits des offres expirées vers Google (URL_DELETED) : tous les jours à 08 h 12 à Paris ; jamais sur la minute 0. Éteinte par `GOOGLE_INDEXING_API_ENABLED`. */
 export const PATTERN_SEO_OFFRES_GOOGLE = "12 8 * * *";
 
@@ -120,3 +122,6 @@ export const PATTERN_SEO_PAGES_TEMOINS = "9,29,49 * * * *";
 
 /** Performances dans l'IA générative (P-gsc-2) : tous les jours à 07 h 42 à Paris, après l'ingestion de 06 h 37 ; jamais sur la minute 0. Éteinte par `SEO_GSC_IA_GENERATIVE_ENABLED`. */
 export const PATTERN_SEO_GSC_IA_GENERATIVE = "42 7 * * *";
+
+/** E-mails de la Search Console (O12) : toutes les heures à la minute 33 (Paris) ; jamais sur la minute 0. Éteints par `SEO_EMAILS_GSC_ENABLED`. */
+export const PATTERN_SEO_EMAILS_GSC = "33 * * * *";

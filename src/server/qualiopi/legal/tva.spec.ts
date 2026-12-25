@@ -9,6 +9,7 @@ import { describe, it, expect } from "vitest";
 import {
   tauxTvaLigne,
   computeTotauxFacture,
+  arrondirCents,
   mentionTva,
   mentionTvaKey,
   isRegimeTva,
@@ -107,5 +108,48 @@ describe("mentionTva / mentionTvaKey", () => {
     expect(mentionTvaKey("franchise_293b")).toBe("factureFranchiseTva");
     expect(mentionTva("franchise_293b")).toBe(LEGAL_MENTIONS.factureFranchiseTva);
     expect(LEGAL_MENTIONS.factureFranchiseTva).toContain("293 B");
+  });
+});
+
+describe("arrondi de la TVA symétrique (avoirs)", () => {
+  const TAUX = [20, 10, 5.5, 2.1] as const;
+  const totaux = (ht: number, taux: number) =>
+    computeTotauxFacture(
+      [{ quantite: 1, prixUnitaireHtCents: ht, tauxTvaPercent: taux }],
+      "assujetti",
+    );
+  /** Petits montants en continu, puis une série étalée jusqu'à plusieurs millions de centimes. */
+  const MONTANTS = [
+    ...Array.from({ length: 5_000 }, (_, i) => i),
+    ...Array.from({ length: 5_000 }, (_, i) => 5_000 + i * 997),
+    100_005,
+  ];
+
+  it.each([
+    [100_005, 10, 10_001],
+    [100, 5.5, 6],
+    [500, 2.1, 11],
+  ])("HT %i à %f %% : TVA %i, et son opposé pour l'avoir", (ht, taux, tva) => {
+    expect(totaux(ht, taux).totalTvaCents).toBe(tva);
+    expect(totaux(-ht, taux).totalTvaCents).toBe(-tva);
+  });
+
+  it.each(TAUX)("à %f %% : l'opposé donne l'opposé exact, les positifs ne changent pas", (taux) => {
+    const ecarts = MONTANTS.filter((ht) => {
+      const positif = totaux(ht, taux);
+      const negatif = totaux(-ht, taux);
+      return (
+        positif.totalTvaCents !== Math.round((ht * taux) / 100) ||
+        negatif.totalTvaCents !== 0 - positif.totalTvaCents ||
+        negatif.totalTtcCents !== 0 - positif.totalTtcCents
+      );
+    });
+    expect(ecarts).toEqual([]);
+  });
+
+  it("jamais de -0", () => {
+    for (const n of [0, -0, -0.2, -0.4999]) expect(Object.is(arrondirCents(n), 0)).toBe(true);
+    expect(Object.is(totaux(-1, 20).totalTvaCents, 0)).toBe(true);
+    expect(arrondirCents(-0.5)).toBe(-1);
   });
 });

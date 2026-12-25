@@ -74,7 +74,7 @@ export function CorpsMerci2027({
       <VslMerciMesure landing={VSL_SLUG} />
 
       {/* Exception charte : écran de réussite d'un parcours (titre, fil B4 en trois moments, billet). */}
-      <section className={`avm-hero${calendrier ? "avm-hero--cal" : ""}`} aria-labelledby="avm-h1">
+      <section className={`avm-hero ${calendrier ? "avm-hero--cal" : ""}`} aria-labelledby="avm-h1">
         <div className="p27-in avm-g">
           <div className="avm-t">
             <div className="avm-titre">

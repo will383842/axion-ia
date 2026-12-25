@@ -27,7 +27,7 @@ import { GET as carte } from "@/app/api/og/carte/page/[[...chemin]]/route";
 import { FAQ_CATEGORIES } from "@/content/faq-categories";
 import { CLIENT_SECTORS } from "@/content/sectors";
 import { SITE_URL } from "@/lib/seo";
-import { imageDePartageDesMetadonnees } from "@/lib/seo/image-de-partage";
+import { imageDePartageDesMetadonnees, noeudImageDePartage } from "@/lib/seo/image-de-partage";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 
 type Noeud = Record<string, unknown>;
@@ -57,6 +57,21 @@ const noeudsLd = (html: string): Noeud[] =>
   [...html.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/g)].flatMap((m) =>
     aPlat(JSON.parse(m[1]!) as Noeud | Noeud[]),
   );
+
+describe("format annoncé d'une image de partage", () => {
+  it.each([
+    ["fichier JPEG", `${SITE_URL}/refonte/secteurs/og/btp.jpg`, "image/jpeg"],
+    ["fichier JPEG avec version", `${SITE_URL}/refonte/secteurs/og/btp.jpg?v=2`, "image/jpeg"],
+    ["adresse relative avec version", "/refonte/secteurs/og/btp.jpg?v=2", "image/jpeg"],
+    ["carte calculée", `${SITE_URL}/api/og/carte/page/faq?v=3`, undefined],
+    ["nom de fichier en paramètre seulement", `${SITE_URL}/api/og?f=btp.jpg`, undefined],
+    ["adresse vide, mal saisie", "https://", undefined],
+    ["adresse avec espace, mal saisie", "http://a b/c.jpg", "image/jpeg"],
+  ])("%s", (_cas, url, format) => {
+    const noeud: Noeud = noeudImageDePartage({ url, alt: "Aperçu" });
+    expect(noeud.encodingFormat).toBe(format);
+  });
+});
 
 describe("image principale = image de partage", () => {
   it("la liste contrôlée couvre le hub, les sujets, les catégories et les secteurs", () => {

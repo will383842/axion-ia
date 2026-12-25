@@ -30,6 +30,7 @@ export interface FacturePourPieces {
   numeroDossierOpco: string | null;
   montantTtcCents: number | null;
   montantHtCents: number;
+  montantTvaCents: number;
   paidAt: Date | null;
   clientId: string | null;
   /** Document PDF de la facture, `null` tant qu'il n'est pas généré. */
@@ -78,6 +79,7 @@ export async function chargerPiecesFacturation(
       numeroDossierOpco: true,
       montantTtcCents: true,
       montantHtCents: true,
+      montantTvaCents: true,
       paidAt: true,
       clientId: true,
       documentId: true,
@@ -155,6 +157,7 @@ export async function chargerPiecesFacturation(
     numeroDossierOpco: f.numeroDossierOpco,
     montantTtcCents: f.montantTtcCents,
     montantHtCents: f.montantHtCents,
+    montantTvaCents: f.montantTvaCents,
     paidAt: f.paidAt,
     clientId: f.clientId,
     document,

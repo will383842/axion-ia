@@ -950,7 +950,8 @@ export function htLignesRecurrentesCents(lignes: unknown): number {
     // Quantité 0 ou négative (option non retenue) : la ligne ne pèse rien ; illisible : 1.
     const q = typeof o.quantite === "number" ? Math.max(0, o.quantite) : 1;
     const pu = typeof o.prixUnitaireHtCents === "number" ? o.prixUnitaireHtCents : 0;
-    total += Math.abs(Math.round(q * pu));
+    // Valeur absolue AVANT l'arrondi : la ligne d'un avoir pèse comme celle de sa facture.
+    total += Math.round(Math.abs(q * pu));
   }
   return Math.max(0, total);
 }

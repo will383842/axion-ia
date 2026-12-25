@@ -68,6 +68,7 @@ import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectif
 import {
   BingBloc,
   IndexNowJoursBloc,
+  PanelIaBloc,
   ReleveBingBlocs,
   RobotsIaBloc,
   SourcesTraficBloc,
@@ -75,6 +76,8 @@ import {
 } from "./IaBing";
 import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
+import { ClarityBloc } from "./ClarityBloc";
+import type { ClarityEcran } from "@/server/seo-pilotage/clarity/tache";
 import { Prospects } from "./Prospects";
 import type { ProspectsEcran } from "@/server/seo-pilotage/ecran/prospects";
 import { IndexNowBloc } from "./IndexNowBloc";
@@ -85,6 +88,7 @@ import { VisitesIA } from "./VisitesIA";
 import { CalendrierGoogleBloc } from "./CalendrierGoogle";
 import { ResultatsEnrichis } from "./ResultatsEnrichis";
 import { ControleImages } from "./ControleImages";
+import { libelleErreurImport } from "./libelles-erreurs";
 import { PagesTemoins } from "./PagesTemoins";
 import type { VuePagesTemoins } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 import { EnrichisInspection } from "./EnrichisInspection";
@@ -468,7 +472,7 @@ function Sante({
       cell: (l) => (comptesMesures(l.statut) ? nombre(l.nbLignesRequete) : "—"),
     },
     { key: "t", header: "Essais", align: "right", cell: (l) => nombre(l.tentatives) },
-    { key: "e", header: "Erreur", cell: (l) => l.erreurCode ?? "—" },
+    { key: "e", header: "Erreur", cell: (l) => libelleErreurImport(l.erreurCode) },
   ];
   return (
     <div className="space-y-2">
@@ -547,8 +551,12 @@ const RESULTATS: Readonly<Record<string, string>> = {
   redirection_introuvable: "Redirection introuvable ou déjà traitée.",
   redirection_non_permise:
     "Redirection refusée : seules les adresses d'articles du blog peuvent être redirigées ici.",
+  redirection_boucle:
+    "Redirection refusée : l'ancienne et la nouvelle adresse sont les mêmes, elle tournerait en boucle.",
   redirection_source_vivante:
     "Redirection refusée : l'ancienne adresse ne répond plus « introuvable ».",
+  redirection_injoignable:
+    "Redirection non créée : le site n'a pas répondu à la vérification, réessayer plus tard.",
   redirection_cible_invalide:
     "Redirection refusée : la page d'arrivée ne répond pas, est redirigée ou n'est pas indexable.",
   redirection_deja_faite: "Cette redirection est déjà en place.",
@@ -638,6 +646,8 @@ interface Props {
   readonly journalControles?: ReadonlyArray<ReleveControle> | null | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
+  /** Onglet « Prospects » : gêne par page (Clarity) ; `undefined` = éteint, `null` = illisible. */
+  readonly clarity?: ClarityEcran | null | undefined;
   /** Onglet « Google » : calendrier des mises à jour et baisses expliquées (`null` = illisible ou non chargé). */
   readonly calendrier?: CalendrierGoogle | null | undefined;
   /** Onglet « Google » : résultats enrichis ; `undefined` = bloc éteint, `null` = illisible. */
@@ -650,7 +660,7 @@ interface Props {
   readonly enrichisInspection?: SerieEnrichis | null | undefined;
   /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
   readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
-  /** Onglet « Google » : part marque officielle / heuristique, ou « classement officiel indisponible ». */
+  /** Onglet « Google » : part marque officielle / heuristique, ou « Classement officiel indisponible ». */
   readonly marqueLibelle?: string | undefined;
   /** Onglet « Prospects » : chiffres déjà lus (`null` = illisible ou rôle sans accès). */
   readonly prospects?: ProspectsEcran | null | undefined;
@@ -743,6 +753,7 @@ export function PilotageV2({
   verifications = [],
   journalControles,
   audience,
+  clarity,
   prospects = null,
   prospectsAutorise = false,
   depenses,
@@ -879,6 +890,7 @@ export function PilotageV2({
           {prospectsObjectifs !== undefined ? (
             <ProspectsObjectifsBloc donnees={prospectsObjectifs} />
           ) : null}
+          {clarity !== undefined ? <ClarityBloc donnees={clarity} /> : null}
           {audience ? <AudienceSite audience={audience} /> : null}
           {prospectsAutorise ? (
             <Prospects donnees={prospects} />
@@ -913,7 +925,7 @@ export function PilotageV2({
             </Section>
           ) : null}
           {controleImages ? (
-            <Section id="sec-images" titre="Contrôle des images">
+            <Section id="sec-controle-images" titre="Contrôle des images">
               <ControleImages {...controleImages} />
             </Section>
           ) : null}
@@ -980,6 +992,11 @@ export function PilotageV2({
             ) : null}
             {iaBing?.sources !== undefined ? <SourcesTraficBloc donnees={iaBing.sources} /> : null}
           </Section>
+          {iaBing?.panelIa !== undefined ? (
+            <Section id="sec-panel-ia" titre="Citations dans les réponses d'IA">
+              <PanelIaBloc donnees={iaBing.panelIa} />
+            </Section>
+          ) : null}
           <Section id="sec-geo-concurrents" titre="Concurrents dans les réponses d'IA">
             <GeoConcurrentsBloc
               donnees={iaBing?.geoConcurrents ?? null}

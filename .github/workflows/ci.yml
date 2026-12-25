@@ -3071,6 +3071,14 @@ jobs:
       - name: Équipe SEO — réservation de dépense (Postgres réel)
         run: pnpm test:integration tests/integration/seo-equipe-depenses
 
+      # Compteur de la galerie : il faut un vrai Postgres (`uuid = text` est refusé puis avalé
+      # en silence, un faux client ne le voit pas). Sans la variable, le test est ignoré :
+      # l'étape serait verte sans rien vérifier.
+      - name: Galerie — compteur de téléchargements (Postgres réel)
+        env:
+          COMPTEUR_TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
+        run: pnpm test:integration tests/integration/image-bank
+
       # Vidéos du site (W1, ADR 0070) — la migration additive `site_videos_reception`
       # jouée sur le vrai Postgres : unicité du slug, du studio_video_id et du nonce.
       # Transaction ANNULÉE : rien ne reste.

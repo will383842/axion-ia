@@ -47,6 +47,7 @@ vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
 import { PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 import { whereEnvoisBloques, whereIssueInconnue } from "@/server/email/health";
+import { MOTIF_LIEN_RETIRE_AU_DEPART } from "@/server/email/lien-signature-echec";
 import { MOTIF_LIEN_REFUSE_AU_RENDU } from "@/server/email/lien-signature-refuse-au-rendu";
 import { renvoyerEchecsEnLotAction, renvoyerEmailAction } from "../actions";
 import { resumerEchecsRenvoyables } from "../query";
@@ -153,6 +154,7 @@ describe("le lot et le compte du bouton", () => {
     for (const e of DOUTEUX) expect(vaut(surLeMotif(where), e), e).not.toBe(true);
     for (const e of SURS) expect(vaut(surLeMotif(where), e), String(e)).toBe(true);
     expect(vaut(surLeMotif(where), MOTIF_LIEN_REFUSE_AU_RENDU)).toBe(false);
+    expect(vaut(surLeMotif(where), MOTIF_LIEN_RETIRE_AU_DEPART)).toBe(false);
   };
 
   it("le lot écarte les motifs douteux et les liens refusés", async () => {
@@ -175,6 +177,11 @@ describe("le lot et le compte du bouton", () => {
     verifie((d.count.mock.calls[0]![0] as { where: unknown }).where);
     expect(r.sansJob).toBe(2);
     expect(r.lienRefuse).toBe(3);
+    // Le compte à part couvre les deux motifs de lien mort.
+    expect((d.count.mock.calls[1]![0] as { where: { OR: unknown[] } }).where.OR).toEqual([
+      { error: { startsWith: MOTIF_LIEN_REFUSE_AU_RENDU } },
+      { error: { startsWith: MOTIF_LIEN_RETIRE_AU_DEPART } },
+    ]);
   });
 
   it("panne en cours et dernier motif « lien refusé » : ce motif est dit", async () => {

@@ -130,7 +130,17 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       "src/lib/email/v2027/familles.ts": [
         "garde-client-temoin",
         "garde-client-message",
-        "questionnaire-cadrage-recu",
+        "session-changement-stagiaire",
+        "session-changement-entreprise",
+      ],
+      // L5d, temps 1 : classement et filet du départ posés avant l'émetteur.
+      "src/server/qualiopi/dossier-session/classement.ts": [
+        "session-changement-stagiaire",
+        "session-changement-entreprise",
+      ],
+      "src/server/email/relecture-au-depart.ts": [
+        "session-changement-stagiaire",
+        "session-changement-entreprise",
       ],
       // Rappels d'invitation arrêtés le 26/10/2026 (gabarit dormant) : ces deux fichiers le NOMMENT
       // sans l'envoyer — la règle de classement des envois (`verdict-envoi.ts`) et la constante lue
@@ -151,8 +161,9 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "entreprise-demande-page-relance",
         "apporteur-page-precisions",
         "apporteur-page-en-ligne",
-        // L5c, temps 1 : libellé et classement posés avant l'émetteur.
-        "questionnaire-cadrage-recu",
+        // L5d, temps 1 : libellé et classement posés avant l'émetteur.
+        "session-changement-stagiaire",
+        "session-changement-entreprise",
         // Offre de priorité (la PR 3990, 17/12/2026) : les deux e-mails au client ne sont plus émis
         // (aucun contrôle envers le client) ; leur libellé de console reste, gabarit conservé.
         "garde-client-temoin",
@@ -170,6 +181,8 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       // Console des apporteurs (CON-2b, #3095) : LIT `email_logs` pour afficher la dernière invitation
       // envoyée ; le nom est un filtre de lecture, pas un envoi.
       "src/features/apporteurs-reseau/page-equipe-console.ts": ["apporteur-page-invitation"],
+      // Droit de lecture du corps d'un e-mail : NOMME le gabarit pour le classer, sans l'envoyer.
+      "src/server/email/droit-corps-email.ts": ["apporteur-invitation-relance"],
       "src/server/email/verdict-envoi.ts": [
         "apporteur-invitation-relance",
         "apporteur-page-invitation",

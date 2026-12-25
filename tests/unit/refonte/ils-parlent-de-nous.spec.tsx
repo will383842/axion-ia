@@ -141,6 +141,15 @@ describe("rendu serveur", () => {
     expect(html).toContain("Une courte citation de test.");
     expect(html).toContain('rel="noopener noreferrer external"');
   });
+  it("socle : titres de carte et questions passent par les classes communes", () => {
+    expect((html.match(/<h3[^>]*class="p27-h p27-h--3"/g) ?? []).length).toBe(4);
+    expect(html).toContain('class="p27-faq ip-faq"');
+    expect((html.match(/class="p27-rep"/g) ?? []).length).toBe(3);
+    expect(html).not.toContain("<main");
+    const fiche = renderToStaticMarkup(<CorpsFiche2027 p={video} />);
+    expect(fiche).toContain('class="p27-faq ip-faq"');
+    expect(fiche).not.toContain("<main");
+  });
   it("capture : dimensions réelles et alt ; état vide sans passage", () => {
     expect(html).toContain('width="1400"');
     expect(html).toContain('height="300"');

@@ -109,6 +109,10 @@ function base(
       },
     },
     seoRedirection: {
+      findFirst: async (a: { where: Partial<Ligne> }) =>
+        lignes.find((l) =>
+          (["source", "cible", "etat", "auteur"] as const).every((k) => l[k] === a.where[k]),
+        ) ?? null,
       count: async (a: { where: { creeLe: { gte: Date } } }) =>
         lignes.filter((l) => l.creeLe >= a.where.creeLe.gte).length,
       findMany: async (a: { where?: { etat?: string; OR?: unknown[] } }) =>
@@ -233,6 +237,33 @@ describe("validerRedirection", () => {
     });
   });
 
+  it("double clic : le second envoi rend le résultat du premier, sans rien réécrire", async () => {
+    const b = base();
+    await valider(b);
+    expect(await valider(b)).toEqual({ ok: true, source: A, cible: B });
+    expect(b.lignes).toHaveLength(1);
+    expect(b.modifications).toHaveLength(1);
+  });
+
+  it.each([
+    ["un autre administrateur", "u2", 1_000],
+    ["plus d'une minute après", "u1", 61_000],
+  ])("proposition déjà traitée, %s : refus", async (_n, auteur, apres) => {
+    const b = base();
+    await valider(b);
+    const r = await validerRedirection(
+      {
+        prisma: b.prisma,
+        env: ENV as never,
+        fetchImpl: site(introuvable),
+        maintenant: () => new Date(T.getTime() + apres),
+      },
+      "o1",
+      auteur,
+    );
+    expect(r).toEqual({ ok: false, motif: "introuvable" });
+  });
+
   it("éteint : aucune lecture ni écriture", async () => {
     const b = base();
     const f = site(introuvable);
@@ -248,6 +279,14 @@ describe("validerRedirection", () => {
       () => new Response(null, { status: 301 }),
       undefined,
       "source_vivante",
+    ],
+    [
+      "le site ne répond pas : dit « injoignable », pas « l'adresse existe »",
+      () => {
+        throw new Error("réseau");
+      },
+      undefined,
+      "injoignable",
     ],
     ["source en erreur 500", () => new Response("", { status: 500 }), undefined, "source_vivante"],
     [
@@ -274,7 +313,6 @@ describe("validerRedirection", () => {
   it.each([
     ["externe", A, "https://ailleurs.example/x"],
     ["protocole relatif", A, "//ailleurs.example"],
-    ["boucle", A, A],
     ["admin", "/fr/admin-secret/x", B],
     ["API", "/api/healthz", B],
     ["accueil", "/fr", B],
@@ -285,6 +323,15 @@ describe("validerRedirection", () => {
     });
     const f = site(introuvable);
     expect(await valider(b, f)).toEqual({ ok: false, motif: "non_permise" });
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it("boucle : un refus qui le dit, sans rien lire sur le site", async () => {
+    const b = base({
+      details: { action: "redirection_301", motif: "introuvable_404", chemin: A, cibleProposee: A },
+    });
+    const f = site(introuvable);
+    expect(await valider(b, f)).toEqual({ ok: false, motif: "boucle" });
     expect(f).not.toHaveBeenCalled();
   });
 

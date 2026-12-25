@@ -8,6 +8,7 @@ import { updateQualityLoop } from "@/server/actions/content-gen/policies";
 import type { Mesure } from "@/server/content-gen/quality/stats-boucle-qualite";
 import type { StatsBoucleAvecMois } from "@/server/content-gen/quality/stats-boucle-qualite-io";
 import { QualityLoopFormClient } from "@/components/admin/content-gen/QualityLoopFormClient";
+import { montantUsd } from "@/lib/montant-usd";
 
 interface QualityLoopConfig {
   enabled: boolean;
@@ -83,7 +84,7 @@ export function QualityLoopV2({ cfg, stats }: Props): React.ReactElement {
               <li>
                 <strong>Coût de la boucle :</strong> {mesure(stats.stats.cout)}
                 {stats.coutMoisUsd !== null
-                  ? ` ; cumul du mois en cours : ${stats.coutMoisUsd.toFixed(2)} USD`
+                  ? ` ; cumul du mois en cours : ${montantUsd(stats.coutMoisUsd)}`
                   : ""}
               </li>
             </ul>

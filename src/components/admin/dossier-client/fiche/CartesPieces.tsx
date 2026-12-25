@@ -16,7 +16,9 @@ import {
   dateCourte,
   estFactureOuverte,
   encaisseCents,
+  factureEteinteParAvoir,
   resteDuNetCents,
+  resteReclamableCents,
   montantHt,
   montantTtc,
   montantTtcNonRenseigne,
@@ -125,16 +127,19 @@ export function CartesFactures({
       {factures.map((f) => {
         const estAvoir = f.avoirDeId !== null;
         const ttcConnu = f.montantTtcCents !== null;
-        const partiel = paiementPartiel(f);
         const reste = resteDuNetCents(f);
-        const ouverteDue = !estAvoir && estFactureOuverte(f.statut) && reste > 0;
+        const aReclamer = !estAvoir && estFactureOuverte(f.statut) && resteReclamableCents(f) > 0;
+        const partiel = aReclamer ? paiementPartiel(f) : null;
+        const ouverteDue = aReclamer && reste > 0;
+        // Le statut stocké reste « en_retard » ; l'affichage ne le réclame plus.
+        const plusEnRetard = !estAvoir && f.statut === "en_retard" && !aReclamer;
         const tropPercu = !estAvoir && estFactureOuverte(f.statut) && reste < 0;
         const echeanceDepassee =
           f.echeanceAt !== null && dayKeyInParis(f.echeanceAt) < dayKeyInParis(new Date());
         const avant = f.echeanceAt
           ? `${echeanceDepassee ? ", en retard depuis le" : " avant le"} ${dateCourte(f.echeanceAt)}`
           : "";
-        // Sans TTC en base, le chiffre mêle HT et TTC : on ne l'étiquette ni HT ni TTC, on le dit.
+        // Sans TTC en base, le chiffre est reconstitué (HT + TVA) : on le signale à côté du montant.
         const somme = (c: number): string =>
           resteMelangeHtTtc(f) ? montantTtcNonRenseigne(c) : montantTtc(c);
         return (
@@ -146,7 +151,19 @@ export function CartesFactures({
                 </Link>
                 {estAvoir ? <AdminBadge tone="outline">Avoir</AdminBadge> : null}
               </span>
-              <Statut map={statuts} statut={f.statut} />
+              {plusEnRetard ? (
+                factureEteinteParAvoir(f) ? (
+                  <AdminBadge tone="neutral" dot>
+                    Annulée par avoir
+                  </AdminBadge>
+                ) : (
+                  <AdminBadge tone="neutral" dot>
+                    Rien à réclamer
+                  </AdminBadge>
+                )
+              ) : (
+                <Statut map={statuts} statut={f.statut} />
+              )}
             </div>
             <p className="mt-[var(--space-admin-2)] font-semibold tabular-nums">
               {montantHt(f.montantHtCents)}

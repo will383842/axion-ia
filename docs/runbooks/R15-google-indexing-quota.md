@@ -14,7 +14,7 @@
 
 ## Prérequis (V1.5+)
 
-- Pas de compte de service : le client (`src/server/content-gen/seo/indexing-client.ts`) s'authentifie par OAuth (jeton de rafraîchissement). Variables : `GSC_OAUTH_CLIENT_ID`, `GSC_OAUTH_CLIENT_SECRET` (client partagé avec la Search Console) et `INDEXING_OAUTH_REFRESH_TOKEN` (portée `auth/indexing`, obtenu par `scripts/indexing-oauth-init.mjs`). `GOOGLE_INDEXING_SA_JSON` n'est lu par aucun code : ne pas la renseigner.
+- Compte de service : possible depuis P-gsc-10, éteint par défaut (`SEO_GOOGLE_COMPTE_SERVICE_ENABLED`, voir R37). Éteint, le client (`src/server/content-gen/seo/indexing-client.ts`) s'authentifie par OAuth (jeton de rafraîchissement). Variables : `GSC_OAUTH_CLIENT_ID`, `GSC_OAUTH_CLIENT_SECRET` (client partagé avec la Search Console) et `INDEXING_OAUTH_REFRESH_TOKEN` (portée `auth/indexing`, obtenu par `scripts/indexing-oauth-init.mjs`). `GOOGLE_INDEXING_SA_JSON` n'est lu par aucun code : ne pas la renseigner.
 - Interrupteur `GOOGLE_INDEXING_API_ENABLED` : éteint par défaut, rien n'est mis en file tant qu'il n'est pas `true`. L'allumer est une décision de Will.
 - Indexing API activée sur le projet Google Cloud.
 - Compteur du jour : clé Redis `google-indexing:quota:<jour Pacifique>`, incrémentée par le worker ; affichée dans la console (Pilotage SEO, onglet Google, bloc « Indexation ») : « envoyées aujourd'hui / 200, interrupteur allumé|éteint ».

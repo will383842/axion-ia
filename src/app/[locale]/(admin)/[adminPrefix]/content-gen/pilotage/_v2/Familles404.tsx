@@ -19,8 +19,8 @@ export function Familles404Vue({ donnees }: { readonly donnees: Familles404 }) {
           </p>
         ) : donnees.exportLe === null ? (
           <p className="text-sm">
-            Aucun export « Introuvable (404) » déposé. Dans la Search Console, ouvre ce motif,
-            bouton « Exporter », puis dépose le fichier ci-dessus.
+            Aucun export « Introuvable (404) » déposé. Dans la Search Console, ouvrez ce motif,
+            bouton « Exporter », puis déposez le fichier ci-dessus.
           </p>
         ) : (
           <>

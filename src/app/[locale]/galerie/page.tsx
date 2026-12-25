@@ -20,7 +20,6 @@ import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { visuelsAvecTextesFondateur } from "@/content/galerie/textes-photos-fondateur";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
-import { exclureGrenobleDuHub } from "@/lib/galerie/sans-grenoble";
 import { SANS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
 import {
   MENTION_LOGO_DROITS_RESERVES,
@@ -455,8 +454,6 @@ function buildWhere(
       SANS_IMAGES_MASQUEES,
       // Aucune fiche `noindex` n'est liée depuis une liste (même règle que la page).
       { id: { notIn: idsNoindex } },
-      // Grenoble n'apparaît nulle part hors de sa propre fiche.
-      ...exclureGrenobleDuHub(),
       ...(filters.theme
         ? [
             {
@@ -752,7 +749,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
 
   rubriquesApres.forEach(rubrique);
 
-  // Villes rangées par région (L5) : Grenoble n'y figure jamais (règle de `villes-par-region`).
+  // Villes rangées par région (L5), Grenoble comprise.
   elements.push({
     id: "villes",
     titre: TITRES_SECTIONS.villes,

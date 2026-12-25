@@ -56,7 +56,7 @@ export function ImportGscVue({
       <div className="space-y-3">
         <h3 className="text-base font-semibold">Déposer un export de la Search Console</h3>
         <p className="admin-meta-block">
-          Dans la Search Console, onglet « Pages », bouton « Exporter » : dépose ici l&apos;aperçu
+          Dans la Search Console, onglet « Pages », bouton « Exporter » : déposez ici l&apos;aperçu
           ou un motif d&apos;exclusion, ou un rapport « Améliorations » (fils d&apos;Ariane, offres
           d&apos;emploi…) (fichier .zip ou .csv, 2 Mo au plus). Un fichier déjà déposé n&apos;est
           jamais compté deux fois.

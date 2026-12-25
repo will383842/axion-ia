@@ -210,7 +210,8 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   },
   "contact-confirmed": {
     categorie: "rendez-vous",
-    quand: "Formulaire /contact envoyé, demande générale",
+    quand:
+      "Formulaire /contact envoyé, toute demande sauf audit, mise en place et devis (Journée IA, formation, presse, candidature…), et toute demande adressée à un membre de l'équipe",
     destinataire: "le demandeur",
     source: "features/unified-contact/traiter.ts",
   },
@@ -239,6 +240,19 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand: "La veille de la session — porte le lien de connexion en entier",
     destinataire: "le stagiaire",
     source: "server/qualiopi/notifications/notifications-service.ts",
+  },
+  "session-changement-stagiaire": {
+    categorie: "formation",
+    quand: "Session annulée, reportée ou modifiée : information du stagiaire — pas encore branché",
+    destinataire: "le stagiaire",
+    source: null,
+  },
+  "session-changement-entreprise": {
+    categorie: "formation",
+    quand:
+      "Session annulée, reportée ou modifiée : information de l'entreprise — pas encore branché",
+    destinataire: "l'entreprise",
+    source: null,
   },
   "formateur-mission-proposee": {
     categorie: "formation",
@@ -1185,9 +1199,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "questionnaire-cadrage-recu": {
     categorie: "rendez-vous",
     quand:
-      "Accusé au client de ses réponses au questionnaire de cadrage en ligne — pas encore branché",
-    destinataire: "le client",
-    source: null,
+      "Un client envoie ses réponses au questionnaire de cadrage en ligne — accusé au seul contact désigné du questionnaire, une fois, sans aucune réponse recopiée",
+    destinataire: "le contact désigné du questionnaire",
+    source: "app/questionnaire/[id]/[jeton]/actions.ts",
   },
 
   // ── RGPD ──────────────────────────────────────────────────────────────────

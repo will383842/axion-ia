@@ -123,6 +123,35 @@ describe("rien ne part tant que le texte n'est pas validé", () => {
   });
 });
 
+// Lot L8-5 — l'annonce d'une indemnité : toujours garée (la file, elle, est prouvée
+// par `enqueue-email-exiger-validation.spec.ts`, règle « auto » et base muette comprises).
+describe("exigerValidation", () => {
+  const g = "formateur-formation-annulee";
+  const retenu = () =>
+    envoi({
+      gabarit: g,
+      payload: { prenom: "Claire", etape: 5, valeurs: { intitulé: "x", date: "y" } },
+      exigerValidation: true,
+    });
+  beforeEach(() => reglages({ interrupteur: true, valides: [g, `${g}#indemnite-sans-lettre`] }));
+
+  it("transmise à la file, l'e-mail garé rend « en-validation »", async () => {
+    h.enqueueEmail.mockResolvedValue({ enqueued: false, garePourValidation: true });
+    expect(await retenu()).toBe("en-validation");
+    expect(h.enqueueEmail.mock.calls[0]![4]).toMatchObject({ exigerValidation: true });
+    expect(h.enqueueEmail.mock.calls[0]![4]).not.toHaveProperty("bypassValidation");
+  });
+  it("corbeille indisponible : ce n'est pas un succès", async () => {
+    h.enqueueEmail.mockResolvedValue({ enqueued: false, corbeilleIndisponible: true });
+    expect(await retenu()).toBe("indisponible");
+  });
+  it("variante non validée : rien n'est enfilé ni garé", async () => {
+    reglages({ interrupteur: true, valides: [g] });
+    expect(await retenu()).toBe("texte-non-valide");
+    expect(h.enqueueEmail).not.toHaveBeenCalled();
+  });
+});
+
 describe("un [crochet] non rempli ne part jamais", () => {
   beforeEach(() => reglages({ interrupteur: true, valides: ["formateur-virement-fait"] }));
   it("sans ses valeurs : rien n'est enfilé", async () => {

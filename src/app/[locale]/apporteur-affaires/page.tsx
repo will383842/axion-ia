@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Refonte 2027 : métadonnées de la nouvelle landing si la clé vaut « nouvelle » ou en aperçu admin (noindex).
   if (await pageNouvelle("landing-annonce", locale)) {
     const { metaAnnexeApporteurs2027 } = await import("../devenir-commercial-ia/_v2027/meta-2027");
-    return avecApercu("landing-annonce", await metaAnnexeApporteurs2027("facebook"));
+    return avecApercu("landing-annonce", await metaAnnexeApporteurs2027("facebook", locale));
   }
   return buildFacebookLandingMetadata(locale);
 }

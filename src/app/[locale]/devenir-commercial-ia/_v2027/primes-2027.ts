@@ -1,16 +1,16 @@
 /**
- * Les primes d'apporteur affichées sur la landing v2027 : UNE source, tirée du plan des challenges
- * (`challenges-2027/10-PLAN-CHALLENGES-2027.md` v3.5 sur la branche main du dépôt des plans, § 3.2 et 3.3 ; la copie de refonte-2027 est périmée).
+ * Valeurs d'EXEMPLE d'un challenge d'apporteur. Elles ne sont PLUS affichées sur la page publique
+ * `/fr/apporteur-affaires` : les primes et les challenges changent chaque mois, la page ne cite
+ * donc ni montant ni palier.
  *
- * Règles que cette page ne contredit jamais :
- * - aucune prime sans Journée IA apportée par l'apporteur ET payée par l'entreprise ;
- * - un palier est un TOTAL : le plus haut palier atteint paie son montant, rien ne s'additionne ;
- * - les paliers du mois sont les mêmes les douze mois ;
- * - aucune prime pour un recrutement, aucun « parrainage » (la cooptation n'est pas affichée ici).
+ * Seul usage restant : semer un challenge d'exemple pour les captures de l'espace apporteur
+ * (`tests/e2e/apporteurs-ui/outillage/captures-landing.ts`).
  *
- * Décembre 2026 garde ses montants annoncés (150 / 700 / 2 000) : il n'est pas affiché ici.
- * ⚠️ Le code de calcul des primes vit en base et dans `src/features/apporteurs-reseau/**` (zone interdite à cette
- * page) : ces montants ne le pilotent pas, ils ne servent qu'à l'AFFICHAGE. S'ils changent, le plan change d'abord.
+ * ⛔ Ne pas rebrancher ce fichier sur une page publique : le test
+ * `tests/e2e/flows/tunnel-apporteur-bout-en-bout.spec.ts` refuse tout montant de prime sur la page.
+ *
+ * Ces valeurs ne pilotent aucun calcul : les primes réelles vivent en base et dans
+ * `src/features/apporteurs-reseau/**`.
  */
 
 /** 150 € HT par Journée comptée, jusqu'à 4 Journées : 600 € au plus par entrant. */
@@ -21,6 +21,3 @@ export const PALIERS_DU_MOIS = [
   { journees: 6, montantEur: 600 },
   { journees: 10, montantEur: 2000 },
 ] as const;
-
-/** Le plus haut palier du mois (affiché en grand). */
-export const PALIER_MAX = PALIERS_DU_MOIS[PALIERS_DU_MOIS.length - 1]!;
