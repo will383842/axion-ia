@@ -19,6 +19,8 @@ import { remettreAuPlan } from "@/server/seo-pilotage/corrections-auto/tache";
 import { requireAdminWriteRateLimited } from "./_auth";
 
 const ID_MAX = 60;
+/** Deux envois à moins d'une minute : un double clic. Le second rend le résultat du premier. */
+const DOUBLE_CLIC_MS = 60_000;
 
 function base(): string {
   return `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/pilotage`;
@@ -28,6 +30,25 @@ async function exigerDecideur(): Promise<string> {
   const session = await requireAdminWriteRateLimited("seo-corrections-indexation", { limit: 60 });
   if (session.role !== "super_admin" && session.role !== "admin") throw new Error("forbidden");
   return session.userId;
+}
+
+/**
+ * La correction vient-elle d'être mise dans cet état ? Une redirection est à part : « traitée » y veut dire
+ * que le site a changé, `validerRedirection` répond déjà pour elle.
+ */
+async function vientDEtreDecidee(id: string, etat: "traitee" | "ecartee"): Promise<boolean> {
+  const l = await prisma.seoOpportunite.findFirst({
+    where: {
+      id,
+      detecteur: "m",
+      etat,
+      misAJourLe: { gt: new Date(Date.now() - DOUBLE_CLIC_MS) },
+    },
+    select: { details: true },
+  });
+  if (!l) return false;
+  const action = (l.details as { action?: unknown } | null)?.action;
+  return !(etat === "traitee" && action === "redirection_301" && redirectionsSeoActives());
 }
 
 async function decider(
@@ -45,7 +66,7 @@ async function decider(
         where: { id, detecteur: "m", etat: "ouverte" },
         data: { etat },
       });
-      sortie = r.count > 0 ? resultat : "correction_introuvable";
+      if (r.count > 0 || (await vientDEtreDecidee(id, etat))) sortie = resultat;
     } catch {
       sortie = "correction_indisponible";
     }
@@ -69,11 +90,11 @@ export async function validerCorrectionIndexation(formData: FormData): Promise<v
         const r = await validerRedirection({ prisma }, id, auteur);
         if (r.ok) await revalidateAndPurge([r.source], revalidatePath);
         // Toute autre action garde le geste habituel, ci-dessous.
-        sortie = r.ok
-          ? "redirection_creee"
-          : r.motif === "autre_action"
-            ? null
-            : `redirection_${r.motif}`;
+        if (r.ok) sortie = "redirection_creee";
+        else if (r.motif === "autre_action") sortie = null;
+        else if (r.motif === "introuvable" && (await vientDEtreDecidee(id, "traitee")))
+          sortie = "correction_validee";
+        else sortie = `redirection_${r.motif}`;
       } catch {
         sortie = "correction_indisponible";
       }

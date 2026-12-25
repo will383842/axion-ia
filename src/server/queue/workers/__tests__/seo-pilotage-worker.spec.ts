@@ -190,7 +190,7 @@ describe("worker seo-pilotage", () => {
     }
   });
 
-  it("inspection : un quota Google atteint se journalise sans faire échouer le job", async () => {
+  it("inspection : un quota Google atteint se journalise, dit le passage interrompu, sans échec", async () => {
     process.env.CONTENT_PILOTAGE_SEO = "true";
     tacheInspection.mockResolvedValueOnce({
       inspectees: 3,
@@ -203,6 +203,7 @@ describe("worker seo-pilotage", () => {
     expect(await runSeoPilotageJob(job("inspection"))).toEqual({
       issue: "fait",
       tache: "inspection",
+      interrompuApres: 3,
     });
     expect(warn.mock.calls.some((c) => String(c[0]).includes("quota_google"))).toBe(true);
     warn.mockRestore();

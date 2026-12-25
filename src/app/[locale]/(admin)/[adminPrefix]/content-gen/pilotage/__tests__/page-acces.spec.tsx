@@ -70,6 +70,10 @@ const chargerEnvoisBing = vi.fn();
 vi.mock("@/server/seo-pilotage/lecture-unique/envois-bing", () => ({
   chargerEnvoisBing: () => chargerEnvoisBing(),
 }));
+const compterActualitesAnciennes = vi.fn();
+vi.mock("@/server/seo-pilotage/lecture-unique/actualites-anciennes", () => ({
+  compterActualitesAnciennes: () => compterActualitesAnciennes(),
+}));
 vi.mock("@/env", () => ({ env: {} }));
 vi.mock("../_v2/ImportGsc", () => ({ ImportGsc: () => <p>import-gsc</p> }));
 
@@ -148,13 +152,18 @@ describe("page Visibilité : accès", () => {
     ["super_admin", 1],
     ["admin", 1],
     ["editor", 0],
-  ] as const)("IA et Bing, rôle %s : envois par expéditeur lus %i fois", async (role, fois) => {
-    chargerEnvoisBing.mockReset();
-    gardePage.mockResolvedValue({ autorise: true, role, peutEcrire: true });
-    chargerPilotageSeo.mockResolvedValue({ etat: "actif", source: {} });
-    await PilotageSeoPage({ ...props, searchParams: Promise.resolve({ onglet: "ia-bing" }) });
-    expect(chargerEnvoisBing).toHaveBeenCalledTimes(fois);
-  });
+  ] as const)(
+    "IA et Bing, rôle %s : envois par expéditeur et actualités anciennes lus %i fois",
+    async (role, fois) => {
+      chargerEnvoisBing.mockReset();
+      compterActualitesAnciennes.mockReset();
+      gardePage.mockResolvedValue({ autorise: true, role, peutEcrire: true });
+      chargerPilotageSeo.mockResolvedValue({ etat: "actif", source: {} });
+      await PilotageSeoPage({ ...props, searchParams: Promise.resolve({ onglet: "ia-bing" }) });
+      expect(chargerEnvoisBing).toHaveBeenCalledTimes(fois);
+      expect(compterActualitesAnciennes).toHaveBeenCalledTimes(fois);
+    },
+  );
 
   it("les autres onglets ne lisent pas les prospects", async () => {
     gardePage.mockResolvedValue({ autorise: true, role: "admin", peutEcrire: true });

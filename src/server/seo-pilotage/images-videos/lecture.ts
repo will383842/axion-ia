@@ -33,6 +33,8 @@ export const JOURS_LUS = 70;
 const MODIFICATIONS_MAX = 20;
 /** Au-delà, le dernier relevé est trop vieux pour alerter (collecte arrêtée). */
 const AGE_MAX_ALERTE_JOURS = 10;
+/** Tout ce que l'alerte compare : deux semaines qui finissent il y a 10 jours au plus. Pas 70 jours en mémoire. */
+export const JOURS_LUS_ALERTE = AGE_MAX_ALERTE_JOURS + 15;
 /** Avant cet âge, J+14 n'est pas mesurable : la modification n'occupe pas une place du relevé. */
 const AGE_MIN_RELEVE_JOURS = 14;
 
@@ -177,8 +179,9 @@ export type LecteurTypes = Pick<PrismaClient, "gscImportRun" | "gscPageJour">;
 export async function lireEntreeTypes(
   prisma: LecteurTypes,
   maintenant: Date,
+  joursLus: number = JOURS_LUS,
 ): Promise<EntreeTypes> {
-  const depuis = new Date(maintenant.getTime() - JOURS_LUS * 86_400_000);
+  const depuis = new Date(maintenant.getTime() - joursLus * 86_400_000);
   const types = [...TYPES_SUIVIS];
   const runs = await prisma.gscImportRun.findMany({
     where: { typeRecherche: { in: types }, jour: { gte: depuis } },

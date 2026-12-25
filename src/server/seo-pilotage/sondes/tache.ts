@@ -11,6 +11,7 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
+import { relancerSiArret } from "../arret";
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
 import {
   declarationsDisparues,
@@ -245,7 +246,8 @@ function revaliderVia(
 async function sans<T>(f: () => Promise<T>): Promise<T | { statut: "erreur" }> {
   try {
     return await f();
-  } catch {
+  } catch (e) {
+    relancerSiArret(e);
     return { statut: "erreur" };
   }
 }
