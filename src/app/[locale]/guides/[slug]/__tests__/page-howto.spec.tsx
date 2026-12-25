@@ -20,7 +20,7 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 vi.mock("next-intl/server", () => ({ setRequestLocale: vi.fn() }));
 vi.mock("../_v2027/Corps", () => ({
-  CorpsGuide2027: ({ slug }: { slug: string }) => <main>corps {slug}</main>,
+  CorpsGuide2027: ({ slug }: { slug: string }) => <section>corps {slug}</section>,
 }));
 
 import GuidePiliersPage from "../page";
@@ -45,22 +45,22 @@ beforeEach(() => vi.clearAllMocks());
 
 describe("page guide — HowTo des étapes marquées", () => {
   it("guide sans marqueur : sortie identique à celle d'avant", async () => {
-    expect(await rendre({})).toBe("<main>corps guide-x</main>");
+    expect(await rendre({})).toBe("<section>corps guide-x</section>");
   });
 
   it("une seule étape marquée : pas de HowTo, sortie identique", async () => {
     const etapesAffichees = etapesMarquees(CORPS).slice(0, 1);
-    expect(await rendre({ etapesAffichees })).toBe("<main>corps guide-x</main>");
+    expect(await rendre({ etapesAffichees })).toBe("<section>corps guide-x</section>");
   });
 
   it("étape sans texte : pas de HowTo", async () => {
     const etapesAffichees = etapesMarquees(CORPS.replace("<p>Essayer.</p>", ""));
-    expect(await rendre({ etapesAffichees })).toBe("<main>corps guide-x</main>");
+    expect(await rendre({ etapesAffichees })).toBe("<section>corps guide-x</section>");
   });
 
   it("étapes marquées : un HowTo dans l'ordre, au texte exactement affiché", async () => {
     const html = await rendre({ etapesAffichees: etapesMarquees(CORPS) });
-    expect(html.endsWith("<main>corps guide-x</main>")).toBe(true);
+    expect(html.endsWith("<section>corps guide-x</section>")).toBe(true);
     const howTo = lireHowTo(html);
     expect(howTo["@type"]).toBe("HowTo");
     const url = howTo.url as string;
