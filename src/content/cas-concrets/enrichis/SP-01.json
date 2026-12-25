@@ -1,7 +1,7 @@
 {
   "id": "SP-01",
   "requete_principale": "répartir le matériel entre chantiers",
-  "titre_question": "Répartir le matériel entre chantiers avec l'IA ?",
+  "titre_question": "Comment répartir le matériel entre chantiers avec l'IA ?",
   "meta_description": "Répartir le matériel entre chantiers avec l'IA : équipes, engins et conflits signalés avant le jour prévu. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à répartir le matériel entre chantiers en rapprochant les besoins saisis et en signalant les matériels réservés deux fois le même jour. Axion-IA.com met en place ce planning avec les TPE et les PME ; le directeur des travaux valide chaque arbitrage.",
   "definition": "Répartir le matériel entre chantiers consiste à décider quel échafaudage, engin ou camion va sur quel site et quel jour, avec l'équipe qui doit s'en servir.",

@@ -1,7 +1,7 @@
 {
   "id": "OR-07",
   "requete_principale": "dossier d'assemblée d'association",
-  "titre_question": "Préparer un dossier d'assemblée d'association avec l'IA ?",
+  "titre_question": "Comment réunir le dossier d'assemblée d'association avec l'IA ?",
   "meta_description": "Préparer un dossier d'assemblée d'association avec l'IA : pièces et versions réunies, liste des décisions suivie. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut aider à préparer un dossier d'assemblée d'association : elle réunit les pièces reçues, repère les versions différentes et tient la liste des décisions. Axion-IA.com met en place ce dossier ; le secrétaire rédige et envoie lui-même la convocation aux membres.",
   "definition": "Un dossier d'assemblée d'association rassemble au même endroit l'ordre du jour, les rapports, les comptes et les autres pièces utiles à la réunion et à sa suite.",

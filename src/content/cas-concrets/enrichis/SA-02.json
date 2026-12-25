@@ -1,7 +1,7 @@
 {
   "id": "SA-02",
   "requete_principale": "reproposer un créneau annulé",
-  "titre_question": "Reproposer un créneau annulé au cabinet avec l'IA ?",
+  "titre_question": "Comment reproposer un créneau annulé au cabinet avec l'IA ?",
   "meta_description": "Reproposer un créneau annulé avec l'IA : rappels sans détail médical et liste d'attente triée. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à reproposer un créneau annulé en repérant, dans la liste d'attente, les patients disponibles et en préparant le message. Axion-IA.com met en place rappels et propositions avec les petits cabinets ; la secrétaire valide chaque proposition avant envoi.",
   "definition": "Reproposer un créneau annulé consiste à offrir une consultation devenue libre à une personne qui attendait une date plus proche et peut venir à cette heure.",

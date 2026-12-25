@@ -1,7 +1,7 @@
 {
   "id": "ME-40",
   "requete_principale": "arrivée d'un client à l'hôtel",
-  "titre_question": "Préparer l'arrivée d'un client à l'hôtel avec l'IA ?",
+  "titre_question": "Comment préparer l'arrivée d'un client à l'hôtel avec l'IA ?",
   "meta_description": "Préparer l'arrivée d'un client à l'hôtel avec l'IA : heure, demandes et fiche pour l'équipe avant sa venue. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer l'arrivée d'un client à l'hôtel en lui envoyant un message, puis en résumant sa réponse sur une fiche. Axion-IA.com met en place ces envois avec les TPE et les PME ; la réception relit les réponses aux questions avant l'envoi.",
   "definition": "Préparer l'arrivée d'un client à l'hôtel consiste à connaître avant sa venue son heure prévue et ses demandes, pour que la chambre et l'accueil suivent.",

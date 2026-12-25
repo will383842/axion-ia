@@ -1,7 +1,7 @@
 {
   "id": "JC-04",
   "requete_principale": "suivre les délais de procédure",
-  "titre_question": "Suivre les délais de procédure avec l'IA ?",
+  "titre_question": "Comment suivre les délais de procédure avec l'IA ?",
   "meta_description": "Suivre les délais de procédure avec l'IA : dates relevées dans les actes, rappels à deux personnes. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à suivre les délais de procédure en relevant les dates des actes reçus et en envoyant des rappels. Axion-IA.com met en place ce calendrier avec les petits cabinets d'avocats ; l'avocat confirme chaque date, une seconde personne la contrôle.",
   "definition": "Suivre les délais de procédure consiste à noter les dates de chaque dossier contentieux, à les confirmer sur les actes, puis à les rappeler aux personnes désignées.",

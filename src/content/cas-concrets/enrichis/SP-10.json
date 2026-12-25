@@ -1,7 +1,7 @@
 {
   "id": "SP-10",
   "requete_principale": "lot d'ingrédient",
-  "titre_question": "Retrouver où est parti un lot d'ingrédient avec l'IA ?",
+  "titre_question": "Comment savoir où est parti un lot d'ingrédient avec l'IA ?",
   "meta_description": "Retrouver où est parti un lot d'ingrédient avec l'IA : recettes, fabrications et livraisons reliées, lors d'un exercice interne. Exemple fictif.",
   "reponse_directe": "L'IA aide à retrouver où est parti un lot d'ingrédient en reliant les recettes, les fabrications et les livraisons aux clients professionnels. Axion-IA.com met en place ce suivi pour vos exercices internes, en TPE et en PME ; la direction qualité contrôle la liste.",
   "definition": "Retrouver un lot d'ingrédient consiste à suivre son numéro, depuis la réception, jusqu'aux fabrications qui l'ont utilisé et aux clients professionnels livrés.",

@@ -1,7 +1,7 @@
 {
   "id": "SP-44",
   "requete_principale": "retours des stagiaires par module",
-  "titre_question": "Trier les retours des stagiaires par module avec l'IA ?",
+  "titre_question": "Comment trier les retours des stagiaires par module avec l'IA ?",
   "meta_description": "Trier les retours des stagiaires par module avec l'IA : remarques regroupées et mises à jour proposées au formateur. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut regrouper les retours des stagiaires par module et proposer des mises à jour de vos supports de cours. Axion-IA.com met en place ce tri avec les TPE et les PME ; vous choisissez les changements, puis publiez la nouvelle version.",
   "definition": "Trier les retours des stagiaires par module, c'est rattacher chaque remarque de fin de stage à la partie du cours concernée, pour voir lesquelles reviennent.",

@@ -1,7 +1,7 @@
 {
   "id": "OC-35",
   "requete_principale": "modèle d'offre commerciale",
-  "titre_question": "Relier un modèle d'offre commerciale aux tarifs avec l'IA ?",
+  "titre_question": "Comment remplir un modèle d'offre commerciale avec l'IA ?",
   "meta_description": "Relier un modèle d'offre commerciale à vos tarifs avec l'IA : même présentation, prix à jour, manques signalés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut remplir votre modèle d'offre commerciale avec les quantités notées et les prix de votre liste à jour, en signalant les manques. Axion-IA.com met en place ce modèle avec les TPE et les PME ; le commercial relit puis envoie.",
   "definition": "Un modèle d'offre commerciale est un document type aux couleurs de l'entreprise, avec des rubriques fixes et un tableau de prix, que chaque commercial complète pour son client.",

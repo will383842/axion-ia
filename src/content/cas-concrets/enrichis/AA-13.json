@@ -1,7 +1,7 @@
 {
   "id": "AA-13",
   "requete_principale": "lien de paiement sur facture",
-  "titre_question": "Ajouter un lien de paiement sur facture avec l'IA ?",
+  "titre_question": "Lien de paiement sur facture : que peut faire l'IA ?",
   "meta_description": "Ajouter un lien de paiement sur facture avec l'IA : règlement rapproché à son arrivée, rappels arrêtés. Exemple sur données fictives et limites.",
   "reponse_directe": "Avec un lien de paiement sur facture, l'IA peut reconnaître chaque règlement reçu, le rattacher à sa facture et annuler les rappels devenus inutiles. Axion-IA.com met en place ce circuit avec les TPE et les PME ; un paiement partiel ou douteux attend votre décision.",
   "definition": "Un lien de paiement sur facture est une adresse cliquable ou un code à scanner qui conduit votre client vers la page où régler la somme de cette facture.",

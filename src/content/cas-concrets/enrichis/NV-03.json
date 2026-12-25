@@ -1,7 +1,7 @@
 {
   "id": "NV-03",
   "requete_principale": "reprise du matériel loué",
-  "titre_question": "Demander la reprise du matériel loué avec l'IA ?",
+  "titre_question": "Comment demander la reprise du matériel loué avec l'IA ?",
   "meta_description": "Demander la reprise du matériel loué avec l'IA : retours prévus, rappels au chantier et demandes prêtes. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut préparer la reprise du matériel loué : suivi par chantier, rappel au chef et demande au loueur. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le chef confirme la fin du besoin et vous envoyez la demande.",
   "definition": "La reprise du matériel loué est le retour au loueur d'un engin ou d'un équipement dont le chantier n'a plus besoin, à la suite d'une demande.",

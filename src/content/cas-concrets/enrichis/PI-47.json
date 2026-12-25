@@ -1,7 +1,7 @@
 {
   "id": "PI-47",
   "requete_principale": "repérer un colis bloqué",
-  "titre_question": "Repérer un colis bloqué avant le client avec l'IA ?",
+  "titre_question": "Comment repérer un colis bloqué avec l'IA ?",
   "meta_description": "Comment repérer un colis bloqué avec l'IA : suivi des envois, alerte à l'équipe et message client à relire. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut repérer un colis bloqué en relevant le suivi de vos envois, puis alerter votre équipe et préparer un message au client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre service client relit et envoie.",
   "definition": "Repérer un colis bloqué consiste à remarquer qu'un envoi n'avance plus ou dépasse la date annoncée, afin d'agir avant que le destinataire ne réclame.",

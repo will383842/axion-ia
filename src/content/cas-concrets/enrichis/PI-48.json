@@ -1,7 +1,7 @@
 {
   "id": "PI-48",
   "requete_principale": "la casse et les pannes",
-  "titre_question": "Noter la casse et les pannes d'atelier avec l'IA ?",
+  "titre_question": "Comment noter la casse et les pannes d'atelier avec l'IA ?",
   "meta_description": "Noter la casse et les pannes avec l'IA : fait, date, responsable du suivi, mesure prise et causes qui reviennent. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut vous aider à noter la casse et les pannes, à les classer par cause et à montrer les mesures encore ouvertes. Axion-IA.com met en place ce registre ; un responsable du suivi choisit la mesure et clôt la ligne.",
   "definition": "Noter la casse et les pannes consiste à écrire chaque incident matériel ou de service, sa date, qui le traite, la mesure prise et son état.",

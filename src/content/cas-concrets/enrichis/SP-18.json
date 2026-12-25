@@ -1,7 +1,7 @@
 {
   "id": "SP-18",
   "requete_principale": "reporter un changement de prix",
-  "titre_question": "Reporter un changement de prix en magasin avec l'IA ?",
+  "titre_question": "Comment reporter un changement de prix avec l'IA ?",
   "meta_description": "Comment reporter un changement de prix en magasin avec l'IA : rayon, caisse et site comparés au prix décidé. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut vous aider à reporter un changement de prix en comparant le rayon, la caisse et le site au tarif décidé, puis en listant les corrections. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fixez les prix.",
   "definition": "Reporter un changement de prix consiste à remplacer l'ancien tarif partout où le client le voit ou le paie : étiquette du rayon, caisse et site de vente.",

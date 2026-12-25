@@ -1,7 +1,7 @@
 {
   "id": "AO-34",
   "requete_principale": "grille d'entretien d'embauche",
-  "titre_question": "Préparer une grille d'entretien d'embauche avec l'IA ?",
+  "titre_question": "Comment créer une grille d'entretien d'embauche avec l'IA ?",
   "meta_description": "Préparer une grille d'entretien d'embauche avec l'IA : questions liées au poste et compte rendu à la même trame. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut préparer une grille d'entretien d'embauche à partir du poste, puis mettre vos notes au propre dans la même trame. Axion-IA.com met en place cette méthode avec les TPE et les PME ; vous relisez les questions et tirez les conclusions.",
   "definition": "Une grille d'entretien d'embauche est la liste des points à aborder et des questions prévues pour un poste, reprise à chaque rencontre afin de comparer les réponses.",

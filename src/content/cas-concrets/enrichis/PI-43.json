@@ -1,7 +1,7 @@
 {
   "id": "PI-43",
   "requete_principale": "rentabilité de deux boutiques",
-  "titre_question": "Comparer la rentabilité de deux boutiques avec l'IA ?",
+  "titre_question": "Comment comparer la rentabilité de deux boutiques avec l'IA ?",
   "meta_description": "Comparer la rentabilité de deux boutiques avec l'IA : ventes, achats, personnel et loyer par adresse. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA aide à comparer la rentabilité de deux boutiques en répartissant ventes, achats, personnel, loyer et frais communs entre les adresses. Axion-IA.com met en place ce tableau mensuel avec les TPE et les PME ; vous validez la règle de partage et décidez.",
   "definition": "La rentabilité de deux boutiques se mesure par ce qui reste des ventes de chacune, une fois retirés ses achats, son personnel, son loyer et sa part des frais communs.",

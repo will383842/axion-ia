@@ -1,7 +1,7 @@
 {
   "id": "SP-25",
   "requete_principale": "marge par plat entre restaurants",
-  "titre_question": "Comparer la marge par plat entre restaurants avec l'IA ?",
+  "titre_question": "Comment comparer la marge par plat entre restaurants avec l'IA ?",
   "meta_description": "Comparer la marge par plat entre restaurants avec l'IA : grammages et prix d'achat côte à côte. Exemple sur données fictives, conditions et limites.",
   "reponse_directe": "L'IA peut comparer la marge par plat entre restaurants à partir des recettes, des prix de carte et des factures d'achat de chaque adresse. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; vous décidez ensuite quoi revoir avec vos chefs.",
   "definition": "La marge par plat entre restaurants désigne, pour une même assiette, le prix de vente hors taxes moins le coût des ingrédients, calculé de la même façon dans chaque établissement.",

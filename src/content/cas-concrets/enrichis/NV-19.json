@@ -1,7 +1,7 @@
 {
   "id": "NV-19",
   "requete_principale": "facturer les demandes en plus",
-  "titre_question": "Facturer les demandes en plus en bureau d'études avec l'IA ?",
+  "titre_question": "Comment facturer les demandes en plus avec l'IA ?",
   "meta_description": "Facturer les demandes en plus avec l'IA en bureau d'études : temps par affaire, prévu, en plus et non facturé. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut aider un bureau d'études à repérer et facturer les demandes en plus, en classant le temps dicté par affaire. Axion-IA.com met en place ce relevé avec les TPE et les PME ; le chef de projet décide de chaque avenant.",
   "definition": "Facturer les demandes en plus consiste à noter le travail demandé au-delà de ce qui était prévu sur une affaire, puis à le proposer au client par un avenant.",

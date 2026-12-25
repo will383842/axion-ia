@@ -1,7 +1,7 @@
 {
   "id": "OC-40",
   "requete_principale": "liste de tâches du lundi",
-  "titre_question": "Envoyer la liste de tâches du lundi avec l'IA ?",
+  "titre_question": "Comment envoyer la liste de tâches du lundi avec l'IA ?",
   "meta_description": "Envoyer la liste de tâches du lundi avec l'IA : une liste par personne, échéances et retards visibles. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer et envoyer à chacun sa liste de tâches du lundi, avec échéances, rendez-vous et retards. Axion-IA.com met en place cet envoi avec les TPE et les PME ; le responsable peut ajuster les listes avant leur départ à l'heure prévue.",
   "definition": "Une liste de tâches du lundi est le récapitulatif remis à chaque personne pour la semaine, avec ce qu'elle doit faire, les dates à tenir et les retards.",

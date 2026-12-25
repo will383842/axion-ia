@@ -1,7 +1,7 @@
 {
   "id": "ME-01",
   "requete_principale": "facture d'avancement de chantier",
-  "titre_question": "Préparer une facture d'avancement de chantier avec l'IA ?",
+  "titre_question": "L'IA peut-elle préparer une facture d'avancement de chantier ?",
   "meta_description": "Préparer une facture d'avancement de chantier avec l'IA : avancement par lot, avenants acceptés, puis relecture. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer votre facture d'avancement de chantier à partir de l'avancement saisi par lot et des avenants acceptés par le client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; l'avancement est confirmé, puis vous relisez avant d'envoyer.",
   "definition": "Une facture d'avancement de chantier demande au client de payer la part des travaux déjà réalisée, déduction faite de ce qui a été facturé.",

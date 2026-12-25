@@ -1,7 +1,7 @@
 {
   "id": "PI-24",
   "requete_principale": "calculer sa commande fournisseur",
-  "titre_question": "Calculer sa commande fournisseur avec l'IA ?",
+  "titre_question": "Comment calculer sa commande fournisseur avec l'IA ?",
   "meta_description": "Calculer sa commande fournisseur avec l'IA : ventes, stock et délais réunis, quantités à corriger avant envoi. Exemple sur données fictives et limites.",
   "reponse_directe": "Pour calculer sa commande fournisseur, on peut partir des ventes, du stock et des délais : l'IA propose alors une quantité par produit. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous corrigez les jours particuliers, validez et envoyez.",
   "definition": "Calculer une commande fournisseur consiste à estimer la quantité à acheter en partant des ventes attendues, du stock encore disponible et de la prochaine date de livraison.",

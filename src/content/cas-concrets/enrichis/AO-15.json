@@ -1,7 +1,7 @@
 {
   "id": "AO-15",
   "requete_principale": "échéances des marchés en cours",
-  "titre_question": "Suivre les échéances des marchés en cours avec l'IA ?",
+  "titre_question": "Comment suivre les échéances des marchés en cours avec l'IA ?",
   "meta_description": "Suivre les échéances des marchés en cours avec l'IA : livrables, retards et renouvellements à préparer. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut suivre les échéances des marchés en cours : elle réunit les dates des livrables et des renouvellements à préparer, puis signale ce qui presse. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez des suites.",
   "definition": "Les échéances des marchés en cours sont les dates à tenir pendant leur exécution : livrables à remettre, points prévus avec le client et préparation des renouvellements.",

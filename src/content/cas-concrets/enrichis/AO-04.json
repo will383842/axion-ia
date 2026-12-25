@@ -1,7 +1,7 @@
 {
   "id": "AO-04",
   "requete_principale": "suivre la validité des attestations",
-  "titre_question": "Suivre la validité des attestations avec l'IA ?",
+  "titre_question": "Comment suivre la validité des attestations avec l'IA ?",
   "meta_description": "Suivre la validité des attestations avec l'IA : dates relevées, rappels et pièces manquantes avant une candidature. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut aider à suivre la validité des attestations : elle relève les dates sur les pièces déposées, envoie un rappel et signale les documents manquants. Axion-IA.com met en place cet espace avec les TPE et les PME ; une personne responsable confirme chaque pièce.",
   "definition": "Suivre la validité des attestations consiste à noter jusqu'à quand chaque pièce administrative reste utilisable, puis à préparer sa nouvelle version avant de déposer une candidature.",

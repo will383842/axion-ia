@@ -1,7 +1,7 @@
 {
   "id": "PI-31",
   "requete_principale": "heures passées par projet",
-  "titre_question": "Comparer les heures passées par projet avec l'IA ?",
+  "titre_question": "Comment comparer les heures passées par projet avec l'IA ?",
   "meta_description": "Comparer les heures passées par projet aux heures vendues avec l'IA, pour préparer les prochains prix. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut réunir les heures passées par projet, saisies et relues par chaque collaborateur, et les comparer aux heures vendues. Axion-IA.com met en place cette saisie avec les agences et cabinets ; la direction s'en sert pour préparer ses prochains prix.",
   "definition": "Les heures passées par projet sont le temps que l'équipe a noté sur une mission, comparé aux heures prévues dans l'offre vendue au client.",

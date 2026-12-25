@@ -1,7 +1,7 @@
 {
   "id": "SP-61",
   "requete_principale": "tournées d'enlèvement de bennes",
-  "titre_question": "Organiser les tournées d'enlèvement de bennes avec l'IA ?",
+  "titre_question": "L'IA peut-elle organiser les tournées d'enlèvement de bennes ?",
   "meta_description": "Organiser les tournées d'enlèvement de bennes avec l'IA : demandes notées, chauffeurs et créneaux. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer les tournées d'enlèvement de bennes : elle enregistre les demandes, les répartit entre chauffeurs et signale ce qui manque. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous relisez avant l'envoi aux chauffeurs et aux clients.",
   "definition": "Les tournées d'enlèvement de bennes sont les trajets prévus pour reprendre, remplacer ou déposer des contenants chez des clients, avec un chauffeur et un moment de passage.",

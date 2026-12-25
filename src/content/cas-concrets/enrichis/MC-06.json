@@ -1,7 +1,7 @@
 {
   "id": "MC-06",
   "requete_principale": "commande de produits de revente",
-  "titre_question": "Préparer la commande de produits de revente avec l'IA ?",
+  "titre_question": "Comment préparer la commande de produits de revente avec l'IA ?",
   "meta_description": "Préparer la commande de produits de revente avec l'IA : stock en rayon, usage en cabine, flacons qui dorment. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer la commande de produits de revente d'un salon à partir des ventes et de l'usage en cabine, et signaler les flacons qui dorment. Axion-IA.com met en place ce suivi avec les TPE et PME ; vous validez chaque commande.",
   "definition": "Une commande de produits de revente est la liste des articles à racheter au fournisseur pour que le salon puisse les proposer aux clientes et aux clients.",

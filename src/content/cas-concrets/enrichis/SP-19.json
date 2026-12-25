@@ -1,7 +1,7 @@
 {
   "id": "SP-19",
   "requete_principale": "planning d'un magasin",
-  "titre_question": "Caler le planning d'un magasin sur l'affluence avec l'IA ?",
+  "titre_question": "Comment caler le planning d'un magasin avec l'IA ?",
   "meta_description": "Caler le planning d'un magasin sur l'affluence avec l'IA : nombre de personnes proposé par créneau, sans nom. Exemple sur données fictives.",
   "reponse_directe": "L'IA aide à préparer le planning d'un magasin en proposant, créneau par créneau, un nombre de personnes selon l'affluence passée, puis en le comparant aux souhaits recueillis. Axion-IA.com met en place cette proposition avec les TPE et les PME ; le directeur affecte et valide.",
   "definition": "Le planning d'un magasin calé sur l'affluence prévoit, pour chaque créneau, le nombre de personnes utile au regard des passages observés les semaines précédentes.",

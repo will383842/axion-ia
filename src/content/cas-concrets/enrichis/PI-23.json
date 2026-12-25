@@ -1,7 +1,7 @@
 {
   "id": "PI-23",
   "requete_principale": "liste des articles sans vente",
-  "titre_question": "Dresser la liste des articles sans vente avec l'IA ?",
+  "titre_question": "Comment dresser la liste des articles sans vente avec l'IA ?",
   "meta_description": "Dresser la liste des articles sans vente avec l'IA : quantité, valeur d'achat, dernière vente et piste d'action. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut dresser la liste des articles sans vente depuis la durée que vous fixez, avec leur quantité, leur valeur d'achat et une piste. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous décidez quoi brader, retourner ou garder.",
   "definition": "La liste des articles sans vente recense les références qu'aucun client n'a achetées pendant une durée choisie, avec leur quantité, leur valeur d'achat et la date de leur dernière vente.",

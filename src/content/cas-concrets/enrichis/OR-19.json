@@ -1,7 +1,7 @@
 {
   "id": "OR-19",
   "requete_principale": "registre des dates de mandats",
-  "titre_question": "Tenir un registre des dates de mandats avec l'IA ?",
+  "titre_question": "Comment tenir un registre des dates de mandats avec l'IA ?",
   "meta_description": "Tenir un registre des dates de mandats avec l'IA : nom, fonction, date de fin et date d'alerte au même endroit. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut aider à tenir un registre des dates de mandats : elle range les noms et les fonctions, calcule chaque date d'alerte et la signale à temps. Axion-IA.com met en place ce registre ; le secrétaire général saisit et vérifie chaque date.",
   "definition": "Un registre des dates de mandats est la liste des personnes élues ou désignées, avec leur fonction, la date de fin saisie et la date d'alerte choisie.",

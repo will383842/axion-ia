@@ -1,7 +1,7 @@
 {
   "id": "ME-30",
   "requete_principale": "suivre les cotisations d'une association",
-  "titre_question": "Suivre les cotisations d'une association avec l'IA ?",
+  "titre_question": "Comment suivre les cotisations d'une association avec l'IA ?",
   "meta_description": "Suivre les cotisations d'une association avec l'IA : rappels préparés, dépenses saisies et bilan des actions. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut vous aider à suivre les cotisations d'une association, à préparer les rappels et à composer le bilan des actions. Axion-IA.com met en place ce suivi avec les associations ; le trésorier relit chaque rappel et chaque bilan avant envoi.",
   "definition": "Suivre les cotisations d'une association consiste à savoir, pour chaque adhérent, ce qui est réglé, ce qui reste attendu et quel rappel a déjà été envoyé.",

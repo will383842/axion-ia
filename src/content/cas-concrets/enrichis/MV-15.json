@@ -1,7 +1,7 @@
 {
   "id": "MV-15",
   "requete_principale": "formations et contrôles de chantier",
-  "titre_question": "Suivre les formations et contrôles de chantier avec l'IA ?",
+  "titre_question": "L'IA peut-elle suivre les formations et contrôles de chantier ?",
   "meta_description": "Suivre les formations et contrôles de chantier avec l'IA : matériel, dates et rappels sur une liste. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut tenir la liste des formations et contrôles de chantier, avec leurs dates et des rappels. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fournissez la liste et le chef de chantier vérifie sur place.",
   "definition": "Suivre les formations et contrôles de chantier consiste à noter, pour chaque personne et chaque matériel, la date et le document à retrouver avant de commencer les travaux.",

@@ -1,7 +1,7 @@
 {
   "id": "OR-31",
   "requete_principale": "confirmation de consigne en magasin",
-  "titre_question": "Obtenir la confirmation de consigne en magasin avec l'IA ?",
+  "titre_question": "L'IA peut-elle obtenir la confirmation de consigne en magasin ?",
   "meta_description": "Obtenir la confirmation de consigne en magasin avec l'IA : message court, réponses et questions au même endroit, appels à passer. Exemple fictif.",
   "reponse_directe": "L'IA peut rédiger un message court, l'envoyer aux points de vente et réunir chaque confirmation de consigne en magasin, avec les questions posées. Axion-IA.com met en place ce suivi avec vous ; vous relisez le message avant envoi, et l'animateur appelle les magasins sans réponse.",
   "definition": "Une confirmation de consigne en magasin est la réponse par laquelle un point de vente indique qu'il a lu une demande, qu'il est prêt ou qu'il a une question.",

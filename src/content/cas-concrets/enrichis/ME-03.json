@@ -1,7 +1,7 @@
 {
   "id": "ME-03",
   "requete_principale": "suivre les réserves de chantier",
-  "titre_question": "Suivre les réserves de chantier avec l'IA ?",
+  "titre_question": "Comment suivre les réserves de chantier avec l'IA ?",
   "meta_description": "Suivre les réserves de chantier avec l'IA : photo, responsable, date de reprise et levée confirmée. Exemple sur données fictives, conditions et limites.",
   "reponse_directe": "L'IA peut vous aider à suivre les réserves de chantier avec photo, responsable et date de reprise pour chacune. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous confirmez chaque levée avant que le client soit informé.",
   "definition": "Suivre les réserves de chantier consiste à noter chaque défaut signalé à la réception, puis à vérifier qui le reprend, pour quelle date et si la reprise est confirmée.",

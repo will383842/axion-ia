@@ -1,7 +1,7 @@
 {
   "id": "IS-05",
   "requete_principale": "seconde vérification de la messagerie",
-  "titre_question": "Activer la seconde vérification de la messagerie avec l'IA ?",
+  "titre_question": "Seconde vérification de la messagerie : que peut faire l'IA ?",
   "meta_description": "Mettre en place la seconde vérification de la messagerie avec l'IA : suivi par personne, guides et relances. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à déployer la seconde vérification de la messagerie, en préparant un guide par personne, le suivi des activations et les relances. Axion-IA.com active cette étape avec les TPE et les PME ; vous choisissez les outils et envoyez les relances.",
   "definition": "La seconde vérification de la messagerie, ou double authentification, est une preuve demandée en plus du mot de passe à la connexion, par exemple un code affiché sur un téléphone.",

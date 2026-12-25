@@ -1,7 +1,7 @@
 {
   "id": "JC-19",
   "requete_principale": "tableau des litiges en cours",
-  "titre_question": "Tenir un tableau des litiges en cours avec l'IA ?",
+  "titre_question": "Comment tenir un tableau des litiges en cours avec l'IA ?",
   "meta_description": "Tenir un tableau des litiges en cours avec l'IA : montants, honoraires, prochaines dates. Exemple sur données fictives, conditions et limites.",
   "reponse_directe": "L'IA peut préparer un tableau des litiges en cours avec montants en jeu, honoraires et prochaines dates, à partir des informations notées. Axion-IA.com le met en place avec les TPE et les PME ; vos avocats confirment chaque ligne et vous décidez.",
   "definition": "Un tableau des litiges en cours est une liste unique des désaccords ouverts de l'entreprise, avec pour chacun le montant en jeu, les honoraires payés et la prochaine date.",

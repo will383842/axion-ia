@@ -1,7 +1,7 @@
 {
   "id": "ME-28",
   "requete_principale": "préparer l'attestation annuelle",
-  "titre_question": "Préparer l'attestation annuelle d'un client avec l'IA ?",
+  "titre_question": "Comment préparer l'attestation annuelle des clients avec l'IA ?",
   "meta_description": "Préparer l'attestation annuelle avec l'IA : factures et paiements rapprochés, brouillon contrôlé puis envoyé. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut préparer l'attestation annuelle de chaque client en rapprochant ses factures et ses paiements, puis en remplissant votre modèle. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous contrôlez chaque brouillon avant qu'il ne soit envoyé.",
   "definition": "Préparer l'attestation annuelle consiste à réunir, pour un client, les paiements enregistrés pendant l'année et à les reporter sur le document que votre entreprise lui remet.",

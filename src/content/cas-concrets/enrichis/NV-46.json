@@ -1,7 +1,7 @@
 {
   "id": "NV-46",
   "requete_principale": "quantités au camion-restaurant",
-  "titre_question": "Prévoir les quantités au camion-restaurant avec l'IA ?",
+  "titre_question": "Comment prévoir les quantités au camion-restaurant avec l'IA ?",
   "meta_description": "Prévoir les quantités au camion-restaurant avec l'IA : emplacement, jour, météo et ventes de la caisse. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut proposer les quantités au camion-restaurant d'après les ventes par emplacement, le jour, la saison et la météo annoncée pour le lendemain. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous ajustez chaque quantité avant les courses.",
   "definition": "Prévoir les quantités au camion-restaurant consiste à estimer les portions de chaque plat pour le lendemain, d'après les ventes passées au même endroit et dans des conditions proches.",

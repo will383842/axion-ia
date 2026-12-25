@@ -1,7 +1,7 @@
 {
   "id": "OR-36",
   "requete_principale": "répartir les demandes entre agences",
-  "titre_question": "Répartir les demandes entre agences d'un réseau avec l'IA ?",
+  "titre_question": "Comment répartir les demandes entre agences avec l'IA ?",
   "meta_description": "Répartir les demandes entre agences avec l'IA : besoin, zone et agence proposée pour chaque personne qui attend. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut vous aider à répartir les demandes entre agences, en proposant pour chaque demande reçue celle qui correspond au besoin et à la zone. Axion-IA.com met en place cette orientation ; le responsable du réseau fixe les règles et peut réattribuer.",
   "definition": "Répartir les demandes entre agences consiste à confier chaque demande reçue par le réseau à l'agence qui couvre la zone et sait répondre au besoin exprimé.",

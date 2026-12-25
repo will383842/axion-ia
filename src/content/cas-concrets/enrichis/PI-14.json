@@ -1,7 +1,7 @@
 {
   "id": "PI-14",
   "requete_principale": "budget consommé par chantier",
-  "titre_question": "Suivre le budget consommé par chantier avec l'IA ?",
+  "titre_question": "Comment suivre le budget consommé par chantier avec l'IA ?",
   "meta_description": "Suivre le budget consommé par chantier avec l'IA : avancement, dépenses, retards et rendez-vous sur un tableau. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut suivre le budget consommé par chantier en le rapprochant de l'avancement confirmé, avec les retards et le prochain rendez-vous. Axion-IA.com met en place ce tableau avec les TPE et les PME ; le responsable de chantier confirme l'avancement saisi.",
   "definition": "Le budget consommé par chantier est la part des sommes prévues qui est déjà dépensée en achats, sous-traitance et heures, à comparer avec le travail réellement fait.",

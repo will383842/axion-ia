@@ -1,7 +1,7 @@
 {
   "id": "SP-12",
   "requete_principale": "pertes par ligne en atelier",
-  "titre_question": "Suivre les pertes par ligne en atelier avec l'IA ?",
+  "titre_question": "Comment suivre les pertes par ligne en atelier avec l'IA ?",
   "meta_description": "Suivre les pertes par ligne en atelier avec l'IA : motif, heure et coût matière de chaque perte. Exemple sur données fictives, conditions et limites.",
   "reponse_directe": "L'IA peut vous aider à suivre les pertes par ligne en atelier, à partir des motifs, des heures et des quantités notés au poste. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable de production analyse et décide.",
   "definition": "Les pertes par ligne en atelier sont les produits déclassés ou jetés, rattachés à une ligne, une heure et un motif pour en chercher la cause.",

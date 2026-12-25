@@ -1,7 +1,7 @@
 {
   "id": "AO-50",
   "requete_principale": "remplir un bordereau de prix",
-  "titre_question": "Appel d'offres : remplir un bordereau de prix avec l'IA ?",
+  "titre_question": "Comment remplir un bordereau de prix avec l'IA ?",
   "meta_description": "Appel d'offres : remplir un bordereau de prix avec l'IA, depuis vos prix de référence, et voir les écarts de total. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut aider à remplir un bordereau de prix avec vos prix de référence et les quantités de l'acheteur, puis signaler les postes vides et les écarts de total. Axion-IA.com met en place cette aide avec les TPE et les PME ; vous fixez chaque prix.",
   "definition": "Remplir un bordereau de prix consiste à inscrire, pour chaque poste demandé par l'acheteur, votre prix unitaire, à le multiplier par la quantité, puis à additionner les lignes.",

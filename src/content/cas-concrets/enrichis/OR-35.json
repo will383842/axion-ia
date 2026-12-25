@@ -1,7 +1,7 @@
 {
   "id": "OR-35",
   "requete_principale": "tarif négocié non appliqué",
-  "titre_question": "Groupement : voir un tarif négocié non appliqué avec l'IA ?",
+  "titre_question": "Comment repérer un tarif négocié non appliqué avec l'IA ?",
   "meta_description": "Voir un tarif négocié non appliqué avec l'IA : factures des adhérents comparées à l'accord du groupement. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut repérer un tarif négocié non appliqué en comparant les factures des adhérents aux conditions du groupement, et signaler les achats hors accord. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la direction des achats décide des suites.",
   "definition": "Un tarif négocié non appliqué se constate quand un fournisseur facture à un adhérent un prix différent de celui convenu avec son groupement pour le même article.",

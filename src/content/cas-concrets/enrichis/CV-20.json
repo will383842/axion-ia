@@ -1,7 +1,7 @@
 {
   "id": "CV-20",
   "requete_principale": "compte rendu de visite dicté",
-  "titre_question": "Classer un compte rendu de visite dicté avec l'IA ?",
+  "titre_question": "Comment classer un compte rendu de visite dicté avec l'IA ?",
   "meta_description": "Classer un compte rendu de visite dicté avec l'IA : texte mis au propre, rangé en fiche client et actions créées. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA permet qu'un compte rendu de visite dicté soit mis au propre, rangé dans la fiche client et accompagné des actions à mener. Axion-IA.com met en place ce circuit avec les TPE et les PME ; le commercial relit le texte puis le corrige.",
   "definition": "Dicter un compte rendu de visite consiste à raconter à voix haute, juste après un rendez-vous, ce qui a été dit, décidé et promis, pour en garder une trace.",

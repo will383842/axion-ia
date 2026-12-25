@@ -1,7 +1,7 @@
 {
   "id": "ME-12",
   "requete_principale": "état des lieux sur tablette",
-  "titre_question": "Faire un état des lieux sur tablette avec l'IA ?",
+  "titre_question": "Comment faire un état des lieux sur tablette avec l'IA ?",
   "meta_description": "Faire un état des lieux sur tablette avec l'IA : photos classées par pièce et demandes des locataires suivies. Exemple sur données fictives et limites.",
   "reponse_directe": "Avec un état des lieux sur tablette, l'IA classe photos et notes par pièce, et ouvre un dossier suivi pour chaque demande d'un locataire. Axion-IA.com met en place cet outil avec les TPE et les PME ; la gestionnaire valide artisan et montant.",
   "definition": "Un état des lieux sur tablette est la description d'un logement, pièce par pièce, saisie sur place avec des photos datées, à l'entrée ou à la sortie du locataire.",

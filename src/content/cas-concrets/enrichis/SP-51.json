@@ -1,7 +1,7 @@
 {
   "id": "SP-51",
   "requete_principale": "rapport client d'agence",
-  "titre_question": "Préparer le rapport client d'agence avec l'IA ?",
+  "titre_question": "Comment préparer le rapport client d'agence avec l'IA ?",
   "meta_description": "Préparer le rapport client d'agence avec l'IA : chiffres réunis, écarts calculés, source manquante signalée et commentaire à compléter. Exemple fictif.",
   "reponse_directe": "L'IA peut préparer le rapport client d'agence en réunissant les chiffres de vos outils et en proposant un commentaire. Axion-IA.com met en place cette préparation avec les TPE et les PME ; le chef de projet relit, ajoute sa lecture et envoie lui-même.",
   "definition": "Un rapport client d'agence est le compte rendu périodique qui présente les chiffres des actions menées, explique leurs évolutions et propose la suite au client.",

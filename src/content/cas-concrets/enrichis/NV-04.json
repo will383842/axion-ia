@@ -1,7 +1,7 @@
 {
   "id": "NV-04",
   "requete_principale": "causes de retard des chantiers",
-  "titre_question": "Classer les causes de retard des chantiers bois avec l'IA ?",
+  "titre_question": "Comment classer les causes de retard des chantiers avec l'IA ?",
   "meta_description": "Classer les causes de retard des chantiers bois avec l'IA : matière, plan, reprise ou client. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut classer les causes de retard des chantiers bois à partir des notes dictées par les chefs d'équipe. Axion-IA.com met en place ce relevé avec les TPE et les PME ; vous le présentez à l'équipe et choisissez les remèdes.",
   "definition": "Les causes de retard des chantiers sont les raisons d'organisation, comme une matière absente ou un plan modifié, qui obligent à finir plus tard que prévu.",

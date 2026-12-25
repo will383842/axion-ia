@@ -1,7 +1,7 @@
 {
   "id": "ME-38",
   "requete_principale": "commander selon les réservations",
-  "titre_question": "En cuisine, commander selon les réservations avec l'IA ?",
+  "titre_question": "Comment commander selon les réservations en cuisine avec l'IA ?",
   "meta_description": "En cuisine, commander selon les réservations avec l'IA : ventes passées, recettes et réserve par fournisseur. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider le chef à commander selon les réservations, les ventes passées, les recettes et la réserve, fournisseur par fournisseur. Axion-IA.com met en place cette proposition avec les TPE et les PME ; le chef corrige les quantités et envoie lui-même les commandes.",
   "definition": "Commander selon les réservations consiste à partir du nombre de couverts attendus, des plats habituellement choisis et de la réserve pour calculer les quantités à demander à chaque fournisseur.",

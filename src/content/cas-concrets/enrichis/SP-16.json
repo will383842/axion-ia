@@ -1,7 +1,7 @@
 {
   "id": "SP-16",
   "requete_principale": "révisions de loyer d'un parc",
-  "titre_question": "Préparer les révisions de loyer d'un parc avec l'IA ?",
+  "titre_question": "Comment calculer les révisions de loyer d'un parc avec l'IA ?",
   "meta_description": "Préparer les révisions de loyer d'un parc avec l'IA : dates, indices notés, charges et courriers à relire. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer les révisions de loyer d'un parc : dates suivies, loyers proposés, décomptes de charges et projets de courriers. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous vérifiez chaque bail et envoyez les courriers.",
   "definition": "Les révisions de loyer d'un parc sont les mises à jour de prix que prévoient les baux gérés, chacun avec sa date, sa formule et son indice.",

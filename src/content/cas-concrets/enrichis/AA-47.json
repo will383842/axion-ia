@@ -1,7 +1,7 @@
 {
   "id": "AA-47",
   "requete_principale": "demande d'achat avant commande",
-  "titre_question": "Traiter une demande d'achat avant commande avec l'IA ?",
+  "titre_question": "Comment traiter une demande d'achat avant commande avec l'IA ?",
   "meta_description": "Traiter une demande d'achat avant commande avec l'IA : montant, destinataire et achats proches visibles. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut orienter chaque demande d'achat avant commande vers la personne désignée selon le montant, et signaler les achats proches. Axion-IA.com met en place ce circuit avec les TPE et les PME ; la personne désignée accepte ou refuse avant toute commande.",
   "definition": "Une demande d'achat avant commande est une courte fiche où un membre de l'équipe décrit son besoin et son montant, pour obtenir une réponse avant toute dépense.",

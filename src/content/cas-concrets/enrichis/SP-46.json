@@ -1,7 +1,7 @@
 {
   "id": "SP-46",
   "requete_principale": "remplacer une absence au ménage",
-  "titre_question": "Remplacer une absence au ménage à domicile avec l'IA ?",
+  "titre_question": "L'IA peut-elle aider à remplacer une absence au ménage ?",
   "meta_description": "Comment remplacer une absence au ménage à domicile avec l'IA : créneau à reprendre, personnes disponibles et client prévenu. Exemple fictif.",
   "reponse_directe": "L'IA aide à remplacer une absence au ménage à domicile en listant les personnes qui ont indiqué être disponibles sur le créneau à reprendre. Axion-IA.com met en place cette liste avec les TPE et les PME ; la coordinatrice choisit qui solliciter.",
   "definition": "Remplacer une absence au ménage à domicile consiste à trouver, pour un créneau prévu chez un client, une personne disponible qui accepte de le reprendre.",

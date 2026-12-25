@@ -1,7 +1,7 @@
 {
   "id": "AO-22",
   "requete_principale": "liste des informations de l'entreprise",
-  "titre_question": "Tenir la liste des informations de l'entreprise avec l'IA ?",
+  "titre_question": "L'IA peut-elle tenir la liste des informations de l'entreprise ?",
   "meta_description": "Tenir la liste des informations de l'entreprise avec l'IA : outil, usage et personne chargée. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à tenir la liste des informations de l'entreprise : quoi, dans quel outil, pour quel usage et qui met à jour. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous relisez la réponse préparée quand un client vous interroge.",
   "definition": "La liste des informations de l'entreprise est un tableau interne qui dit quelles informations sont gardées, dans quel outil, pour quel usage et qui les met à jour.",

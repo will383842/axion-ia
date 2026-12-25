@@ -1,7 +1,7 @@
 {
   "id": "SP-42",
   "requete_principale": "trouver un formateur disponible",
-  "titre_question": "Trouver un formateur disponible et proche avec l'IA ?",
+  "titre_question": "Comment trouver un formateur disponible avec l'IA ?",
   "meta_description": "Comment trouver un formateur disponible et proche avec l'IA : compétences, dates et frais de route réunis. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à trouver un formateur disponible pour une session, en croisant compétences, dates, distance et tarifs convenus. Axion-IA.com met en place cette recherche avec les TPE et les PME ; le responsable pédagogique choisit la personne et confirme les conditions.",
   "definition": "Trouver un formateur disponible consiste à repérer, pour une session donnée, les personnes qui ont la compétence demandée, sont libres ce jour-là et peuvent s'y rendre.",

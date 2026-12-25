@@ -1,7 +1,7 @@
 {
   "id": "PI-03",
   "requete_principale": "commande saisie une seule fois",
-  "titre_question": "Reprendre une commande saisie une seule fois avec l'IA ?",
+  "titre_question": "L'IA peut-elle reprendre une commande saisie une seule fois ?",
   "meta_description": "Une commande saisie une seule fois avec l'IA : suivi, livraison, stock et facture préparés ensemble. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut reprendre une commande saisie une seule fois pour préparer le suivi, le planning, le stock et la facture dans vos outils. Axion-IA.com met en place ces liaisons avec les TPE et les PME ; la personne qui saisit relit avant le report.",
   "definition": "Une commande saisie une seule fois est notée à un seul endroit, puis reprise dans les autres outils de l'entreprise, sans que personne la recopie à la main.",

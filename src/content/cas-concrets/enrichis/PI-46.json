@@ -1,7 +1,7 @@
 {
   "id": "PI-46",
   "requete_principale": "comparer les transporteurs par colis",
-  "titre_question": "Comparer les transporteurs par colis avec l'IA ?",
+  "titre_question": "Comment comparer les transporteurs par colis avec l'IA ?",
   "meta_description": "Comparer les transporteurs par colis avec l'IA : poids, destination, délai et tarifs convenus. Exemple sur données fictives, conditions et limites.",
   "reponse_directe": "L'IA peut comparer les transporteurs par colis selon le poids, la destination, le délai voulu et vos tarifs. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; le responsable expédition valide le transporteur avant la préparation de l'étiquette.",
   "definition": "Comparer les transporteurs par colis consiste à rapprocher, pour chaque envoi, les prix et les délais proposés afin de retenir l'offre adaptée à ce colis.",

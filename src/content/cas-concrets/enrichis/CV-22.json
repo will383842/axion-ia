@@ -1,7 +1,7 @@
 {
   "id": "CV-22",
   "requete_principale": "nettoyer le fichier d'adresses",
-  "titre_question": "Nettoyer le fichier d'adresses avant un envoi avec l'IA ?",
+  "titre_question": "Comment nettoyer le fichier d'adresses avec l'IA ?",
   "meta_description": "Nettoyer le fichier d'adresses avec l'IA avant un catalogue : fiches répétées, adresses incomplètes, refus. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à nettoyer le fichier d'adresses avant un envoi, en repérant les fiches proches, les adresses incomplètes et les demandes de ne plus rien recevoir. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous décidez de chaque fusion.",
   "definition": "Nettoyer le fichier d'adresses consiste à repérer les fiches répétées, incomplètes ou à écarter, puis à les corriger avant d'imprimer et de poster un envoi.",

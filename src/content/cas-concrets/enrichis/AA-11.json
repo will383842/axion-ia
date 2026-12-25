@@ -1,7 +1,7 @@
 {
   "id": "AA-11",
   "requete_principale": "prestations jamais facturées",
-  "titre_question": "Retrouver les prestations jamais facturées avec l'IA ?",
+  "titre_question": "L'IA peut-elle retrouver les prestations jamais facturées ?",
   "meta_description": "Retrouvez vos prestations jamais facturées avec l'IA : travaux et heures notés, comparés aux factures chaque semaine. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut repérer des prestations jamais facturées en comparant, chaque semaine, les travaux, livraisons et heures notés avec les factures émises. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; votre responsable de facturation décide, ligne par ligne.",
   "definition": "Une prestation jamais facturée est un travail, une livraison ou des heures réellement fournis à un client, qui ne figurent sur aucune facture de l'entreprise.",

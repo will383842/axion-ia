@@ -1,7 +1,7 @@
 {
   "id": "MC-04",
   "requete_principale": "créneaux annulés en institut",
-  "titre_question": "Remplir les créneaux annulés en institut avec l'IA ?",
+  "titre_question": "Comment remplir les créneaux annulés en institut avec l'IA ?",
   "meta_description": "Proposer les créneaux annulés en institut avec l'IA : rappels, liste d'attente et place reprise. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à remplir les créneaux annulés en institut : elle envoie seule les rappels, puis propose la place libérée aux clientes en attente. Axion-IA.com met en place ce système avec les TPE et les PME ; vous fixez la règle d'annulation et les gestes commerciaux.",
   "definition": "Les créneaux annulés en institut sont les rendez-vous qu'une cliente décommande ou déplace, et qui laissent une cabine libre si personne d'autre n'est prévenu à temps.",

@@ -1,7 +1,7 @@
 {
   "id": "AA-30",
   "requete_principale": "pointer un relevé bancaire",
-  "titre_question": "Pointer un relevé bancaire avec l'IA ?",
+  "titre_question": "Comment pointer un relevé bancaire avec l'IA ?",
   "meta_description": "Pointer un relevé bancaire avec l'IA : les lignes claires sont associées, les douteuses vous sont proposées. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut pointer un relevé bancaire en associant les mouvements évidents aux factures et en proposant une réponse pour les lignes douteuses. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; la comptable confirme chaque suggestion incertaine.",
   "definition": "Pointer un relevé bancaire consiste à associer chaque mouvement du compte à la facture ou à la pièce qui l'explique, puis à isoler ce qui reste sans explication.",

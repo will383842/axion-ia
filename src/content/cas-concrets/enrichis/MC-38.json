@@ -1,7 +1,7 @@
 {
   "id": "MC-38",
   "requete_principale": "achats d'un buffet",
-  "titre_question": "Calculer les achats d'un buffet traiteur avec l'IA ?",
+  "titre_question": "Comment calculer les achats d'un buffet traiteur avec l'IA ?",
   "meta_description": "Calculer les achats d'un buffet traiteur avec l'IA : quantités par personne, réserve déduite et prix hors taxes. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut calculer les achats d'un buffet à partir du nombre d'invités, de vos recettes, de votre réserve et de vos prix. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous vérifiez les quantités avant toute commande.",
   "definition": "Les achats d'un buffet sont les produits à commander pour une réception, calculés d'après le nombre d'invités, les quantités par personne et ce qui reste en réserve.",

@@ -1,7 +1,7 @@
 {
   "id": "NV-70",
   "requete_principale": "heures d'un matériel partagé",
-  "titre_question": "Relever les heures d'un matériel partagé avec l'IA ?",
+  "titre_question": "Comment relever les heures d'un matériel partagé avec l'IA ?",
   "meta_description": "Relever les heures d'un matériel partagé avec l'IA : compteur photographié, coût par engin, relevés à valider. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut relever les heures d'un matériel partagé à partir des photos du compteur, puis calculer le coût à l'heure de chaque engin. Axion-IA.com met en place ce suivi avec les coopératives et associations ; leur conseil fixe les tarifs et le trésorier valide chaque relevé.",
   "definition": "Les heures d'un matériel partagé sont l'écart entre le compteur au départ et au retour, rattaché à l'adhérent qui avait réservé l'engin.",
