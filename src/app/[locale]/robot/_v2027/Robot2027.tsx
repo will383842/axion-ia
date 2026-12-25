@@ -24,13 +24,15 @@ export function Robot2027() {
         }
       />
       <section className="x-bloc" aria-labelledby="t-nom">
-        <div className="p27-in x-colonne">
-          <Titre niveau={2} id="t-nom" texte={{ avant: "Son nom ", accent: "exact" }} />
-          <p className="x-chapo">Quand il visite un site, il se présente ainsi :</p>
-          <pre className="x-code">
-            <code>{NOM_COMPLET}</code>
-          </pre>
-          <p className="x-chapo">Il ne se fait pas passer pour un navigateur.</p>
+        <div className="p27-in">
+          <div className="x-colonne">
+            <Titre niveau={2} id="t-nom" texte={{ avant: "Son nom ", accent: "exact" }} />
+            <p className="x-chapo">Quand il visite un site, il se présente ainsi :</p>
+            <pre className="x-code">
+              <code>{NOM_COMPLET}</code>
+            </pre>
+            <p className="x-chapo">Il ne se fait pas passer pour un navigateur.</p>
+          </div>
         </div>
       </section>
       <section className="x-bloc sable" aria-labelledby="t-usage">
@@ -72,22 +74,24 @@ export function Robot2027() {
         </div>
       </section>
       <section className="x-bloc sable" id="refuser" aria-labelledby="t-refus">
-        <div className="p27-in x-colonne">
-          <Titre niveau={2} id="t-refus" texte={{ avant: "Refuser son ", accent: "passage" }} />
-          <p className="x-chapo">
-            Ajoutez ces deux lignes au fichier robots.txt, à la racine de votre site :
-          </p>
-          <pre className="x-code">
-            <code>{REFUS}</code>
-          </pre>
-          <p className="x-chapo">
-            Le robot lit encore ce fichier, pour connaître votre choix. Sans règle à son nom, il
-            suit celles écrites pour tous les robots (User-agent: *).
-          </p>
-          <div className="x-actions">
-            <a className="l-bt" href={`mailto:${MAIL}`}>
-              Écrire à {MAIL}
-            </a>
+        <div className="p27-in">
+          <div className="x-colonne">
+            <Titre niveau={2} id="t-refus" texte={{ avant: "Refuser son ", accent: "passage" }} />
+            <p className="x-chapo">
+              Ajoutez ces deux lignes au fichier robots.txt, à la racine de votre site :
+            </p>
+            <pre className="x-code">
+              <code>{REFUS}</code>
+            </pre>
+            <p className="x-chapo">
+              Le robot lit encore ce fichier, pour connaître votre choix. Sans règle à son nom, il
+              suit celles écrites pour tous les robots (User-agent: *).
+            </p>
+            <div className="x-actions">
+              <a className="l-bt" href={`mailto:${MAIL}`}>
+                Écrire à {MAIL}
+              </a>
+            </div>
           </div>
         </div>
       </section>
