@@ -26,6 +26,10 @@ export interface PropsCadreTexte {
   title: string;
   titleEm?: string;
   intro: string;
+  /** « En bref » citable (`data-en-bref`), affiché sous l'accroche. Sans lui, l'accroche porte la marque. */
+  enBref?: string | undefined;
+  /** La page pose elle-même son bloc `data-en-bref` dans ses `children`. */
+  brefDansCorps?: boolean;
   /** Nom de la page dans le fil d'Ariane et chemin sans locale. */
   nomFil: string;
   chemin: string;
@@ -48,6 +52,8 @@ export function CadreTexte2027({
   title,
   titleEm,
   intro,
+  enBref,
+  brefDansCorps = false,
   nomFil,
   chemin,
   maj,
@@ -79,9 +85,14 @@ export function CadreTexte2027({
               niveau={1}
               texte={titleEm ? { avant: `${title} `, accent: titleEm } : title}
             />
-            <p className="l-intro" data-en-bref>
+            <p className="l-intro" data-en-bref={enBref || brefDansCorps ? undefined : true}>
               {intro}
             </p>
+            {enBref ? (
+              <p className="l-intro" data-en-bref>
+                {enBref}
+              </p>
+            ) : null}
             {maj ? <p className="t-maj">{maj}</p> : null}
           </div>
         </div>

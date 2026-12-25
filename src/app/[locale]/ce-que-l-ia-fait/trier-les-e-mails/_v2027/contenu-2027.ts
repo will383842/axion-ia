@@ -7,7 +7,7 @@
 import { PRIX_HT } from "../../_v2027/commun";
 
 export const CHEMIN = "/ce-que-l-ia-fait/trier-les-e-mails";
-export const TITRE_META = "Trier vos e-mails avec l’IA · Axion-IA.com";
+export const TITRE_META = "Trier vos e-mails professionnels avec l’IA · Axion-IA.com";
 export const TITRE_PARTAGE = "Trier vos e-mails avec l’IA";
 export const DESCRIPTION_META =
   "L’IA classe vos e-mails par sujet et par urgence, puis prépare des brouillons de réponse. Vous relisez et envoyez. Exemple type, sur données fictives.";
