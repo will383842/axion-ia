@@ -42,6 +42,8 @@ import { formatNotification } from "./format";
 import { formatNotificationClient, type EvenementClient } from "./format-clients";
 import { formatNotificationDetail, type EvenementDetail } from "./format-detail";
 import { decouperPourTelegram, sendTelegramRaw } from "./channels/telegram";
+import { signalerTexteChiffre } from "@/lib/signaler-texte-chiffre";
+import { masquerTexteChiffre } from "@/lib/texte-chiffre";
 import { sendSentryBreadcrumb } from "./channels/sentry";
 import { sendEmailNotification } from "./channels/email";
 import { doublerAlerteClient } from "./doublon-client";
@@ -86,9 +88,16 @@ async function envoyerEnDetail(
   // renverrait le 1er morceau en double.
   // `suivi` est partagé avec l'appelant : si une exception survient APRÈS un
   // morceau parti, l'appelant sait quand même qu'un message est arrivé.
+  // Garde sur le texte des envois : AVANT la découpe, qui pourrait couper une valeur en deux.
+  // Un seul signalement ; `sendTelegramRaw` ne trouve ensuite plus rien.
+  const detail = masquerTexteChiffre(texteDetail);
+  const allege = masquerTexteChiffre(texteAllege);
+  if (detail !== texteDetail || allege !== texteAllege) {
+    await signalerTexteChiffre({ canal: "telegram", champs: ["text"] });
+  }
   if (salon) {
     let toutEstParti = true;
-    for (const morceau of decouperPourTelegram(texteDetail)) {
+    for (const morceau of decouperPourTelegram(detail)) {
       const ok = await sendTelegramRaw({
         text: morceau,
         brut: true,
@@ -110,7 +119,7 @@ async function envoyerEnDetail(
   if (!repli)
     return { statut: salon ? "failed" : "skipped", unMessageEstParti: suivi.unMessageEstParti };
   const ok = await sendTelegramRaw({
-    text: texteAllege,
+    text: allege,
     silent: silencieuxAuRepli,
     chatId: repli.chatId,
     botToken: repli.botToken,

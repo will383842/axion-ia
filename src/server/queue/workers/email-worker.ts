@@ -24,7 +24,15 @@ import type { EnTetesFil } from "@/lib/email/entetes-fil";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import * as gabarits from "@/lib/email/templates";
-import { champsTouches, retirerTexteChiffre } from "@/lib/texte-chiffre";
+import {
+  champsTouches,
+  estChampSalutation,
+  memeRendu,
+  poserSalutation,
+  PRENOM_TEMOIN,
+  retirerTexteChiffre,
+  seuleLaSalutationChange,
+} from "@/lib/texte-chiffre";
 import { signalerTexteChiffre } from "@/lib/signaler-texte-chiffre";
 import { renderEmailTemplate } from "@/lib/email/templates";
 import {
@@ -557,7 +565,6 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
         let rendu = await rendre(payloadDuRendu);
         const attachments = resolues.pieces.length > 0 ? resolues.pieces : undefined;
         const notePieces = notePiecesFacultatives(resolues);
-        const noteCloture = [noteRepli, notePieces].filter(Boolean).join(" ");
         // Lot 2 : l'objet forcé depuis la corbeille prime sur celui du gabarit.
         const objet = () => job.data.sujet?.trim() || rendu.subject;
         // Contrôle APRÈS rendu : un code scellé présent dans la charge mais absent du rendu en
@@ -571,31 +578,53 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
             piecesJointes: attachments?.map((a) => a.filename).join("\n"),
           });
         let touches = controler();
-        if (touches.length > 0) {
-          // Un seul second rendu, sans les valeurs touchées (inutile si l'adresse l'est).
-          const nettoyee = retirerTexteChiffre(payloadDuRendu);
-          const signales = [...touches, ...nettoyee.champs];
-          if (!touches.includes("destinataire") && nettoyee.champs.length > 0) {
+        const champsIllisibles = retirerTexteChiffre(payloadDuRendu).champs;
+        const prenoms = champsIllisibles.filter(estChampSalutation);
+        let noteSalutation: string | undefined;
+        if (touches.length > 0 || prenoms.length > 0) {
+          const signales = [...new Set([...touches, ...champsIllisibles])];
+          const rienDeTouche = touches.length === 0;
+          // Partir sans la valeur n'est permis que si TOUT ce qui est illisible est un prénom de
+          // salutation (un gabarit peut aussi l'écarter de lui-même : le rendu est alors propre).
+          const queLaSalutation =
+            prenoms.length > 0 &&
+            prenoms.length === champsIllisibles.length &&
+            !touches.includes("destinataire") &&
+            !touches.includes("piecesJointes");
+          let permis = false;
+          if (prenoms.length > 0 && (rienDeTouche || queLaSalutation)) {
             try {
-              rendu = await rendre(nettoyee.valeur);
-              touches = controler();
+              const sans = await rendre(poserSalutation(payloadDuRendu, prenoms, ""));
+              const avec = await rendre(poserSalutation(payloadDuRendu, prenoms, PRENOM_TEMOIN));
+              if (seuleLaSalutationChange(avec, sans)) {
+                rendu = sans;
+                touches = controler();
+                permis = touches.length === 0;
+                // Champ que le gabarit n'emploie pas : rien n'est retiré, rien à noter.
+                if (permis && !memeRendu(avec, sans)) {
+                  noteSalutation = `champ retiré (valeur illisible) : ${prenoms.join(", ")} ; envoyé sans prénom`;
+                }
+              }
             } catch {
               // Le gabarit ne se rend pas sans la valeur : l'envoi reste retenu.
             }
           }
-          await signalerTexteChiffre({
-            canal: "email",
-            gabarit: template,
-            jobId,
-            champs: signales,
-          });
-          if (touches.length > 0) {
+          if (!permis || noteSalutation) {
+            await signalerTexteChiffre({
+              canal: "email",
+              gabarit: template,
+              jobId,
+              champs: signales,
+            });
+          }
+          if (!permis) {
             texteRetenu = true;
             throw new UnrecoverableError(
-              `texte illisible dans l'envoi (${touches.join(", ")}) : rien n'est parti`,
+              `texte illisible dans l'envoi (${(touches.length > 0 ? touches : prenoms).join(", ")}) : rien n'est parti`,
             );
           }
         }
+        const noteCloture = [noteRepli, noteSalutation, notePieces].filter(Boolean).join(" ");
         const subject = objet();
         const { html, text } = rendu;
         // RFC 8058 List-Unsubscribe (P0-RGPD-3 fix audit final 2026-05-09).

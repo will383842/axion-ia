@@ -46,6 +46,34 @@ describe("détection", () => {
     }
   });
 
+  it("reconnaît une valeur coupée dès 8 caractères hexadécimaux, v1 et v2", () => {
+    for (const v2 of [false, true]) {
+      const c = chiffre("Camille", v2);
+      for (const n of [15, 30, 45, c.length - 1]) {
+        expect(contientTexteChiffre(`A ${c.slice(0, n)}… B`)).toBe(true);
+        expect(masquerTexteChiffre(`A ${c.slice(0, n)}… B`)).toBe("A non communiqué… B");
+      }
+      expect(masquerTexteChiffre(`A ${c} B`)).toBe("A non communiqué B");
+      expect(masquerTexteChiffre(encodeURIComponent(c))).toBe("non communiqué");
+    }
+  });
+
+  it("reconnaît le texte de remplacement encodé dans une adresse, entier ou coupé", () => {
+    const encode = encodeURIComponent(PII_DECRYPT_PLACEHOLDER);
+    for (const forme of [encode, encode.replace(/%20/g, "+"), encode.slice(0, 20)]) {
+      expect(contientTexteChiffre(`?x=${forme}`)).toBe(true);
+      expect(masquerTexteChiffre(`?x=${forme}&y=1`)).toContain("?x=non communiqué");
+    }
+  });
+
+  it("reste rapide sur un gros HTML", () => {
+    const html = `<p style="a:b">enc:v1: enc:v1:abcdef </p>`.repeat(50_000);
+    const debut = Date.now();
+    expect(contientTexteChiffre(html)).toBe(false);
+    expect(masquerTexteChiffre(html)).toBe(html);
+    expect(Date.now() - debut).toBeLessThan(2000);
+  });
+
   it("reste rapide sur un long texte piégeux", () => {
     const debut = Date.now();
     contientTexteChiffre(`enc:v1:${"a".repeat(24)}:`.repeat(2000) + "f".repeat(200_000));

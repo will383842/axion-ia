@@ -103,11 +103,11 @@ function job(data: Record<string, unknown>): Record<string, unknown> {
   };
 }
 
-/** Rendu factice : reprend le prénom dans l'objet, le HTML et le texte. */
+/** Rendu factice : salue par le prénom dans le HTML et le texte. */
 function rendu(_t: string, _l: string, p: Record<string, unknown>) {
   const prenom = typeof p["prenom"] === "string" ? p["prenom"] : "";
   const salut = prenom ? `Bonjour ${prenom},` : "Bonjour,";
-  return { subject: `Objet ${prenom}`.trim(), html: `<p>${salut}</p>`, text: salut };
+  return { subject: "Objet", html: `<p>${salut}</p>`, text: salut };
 }
 
 let chiffre = "";
@@ -144,7 +144,7 @@ describe("e-mails à gabarit", () => {
       const prenom = cas === "chiffré" ? chiffre : PII_DECRYPT_PLACEHOLDER;
       const donnees = { template: "contact-confirmed", payload: { prenom } };
       await processeur()(job(donnees));
-      expect(d.render).toHaveBeenCalledTimes(2);
+      expect(d.render).toHaveBeenCalledTimes(3);
       expect(d.sendEmail).toHaveBeenCalledWith(
         expect.objectContaining({
           subject: "Objet",
@@ -209,7 +209,7 @@ describe("e-mails à gabarit", () => {
     await processeur()(job({ template: "contact-confirmed", payload: { prenom: "Camille" } }));
     expect(d.render).toHaveBeenCalledTimes(1);
     expect(d.sendEmail).toHaveBeenCalledWith(
-      expect.objectContaining({ subject: "Objet Camille", text: "Bonjour Camille," }),
+      expect.objectContaining({ subject: "Objet", text: "Bonjour Camille," }),
     );
     expect(d.sentry).not.toHaveBeenCalled();
   });
