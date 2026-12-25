@@ -1,7 +1,7 @@
 {
   "id": "MC-26",
   "requete_principale": "suivre les cautions",
-  "titre_question": "Comment suivre les cautions en location avec l'IA ?",
+  "titre_question": "Comment suivre les cautions du matériel loué avec l'IA ?",
   "meta_description": "Location de matériel : suivre les cautions avec l'IA, montant, emplacement, état au retour et date de restitution. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut aider un loueur de matériel à suivre les cautions : montant, mode, emplacement, état au départ et au retour, date de restitution. Axion-IA.com met en place ce suivi avec vous ; votre responsable examine ensuite seul chaque caution en attente.",
   "definition": "Suivre les cautions consiste à noter pour chaque location la somme déposée, son mode, l'endroit où elle est gardée et ce qu'elle devient au retour.",

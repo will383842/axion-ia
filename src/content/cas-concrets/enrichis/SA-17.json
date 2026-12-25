@@ -1,7 +1,7 @@
 {
   "id": "SA-17",
   "requete_principale": "planning des manipulateurs en imagerie",
-  "titre_question": "L'IA peut-elle faire le planning des manipulateurs en imagerie ?",
+  "titre_question": "L'IA peut-elle aider au planning des manipulateurs en imagerie ?",
   "meta_description": "Faire le planning des manipulateurs en imagerie avec l'IA : absences, appareils et créneaux libérés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à tenir le planning des manipulateurs en imagerie en reliant appareils, absences et créneaux libérés, puis en proposant des solutions. Axion-IA.com met en place ce planning avec les centres ; le responsable valide chaque proposition avant tout rappel.",
   "definition": "Le planning des manipulateurs en imagerie répartit les personnes entre les appareils, les salles et les horaires, en tenant compte des absences et des rendez-vous prévus.",
