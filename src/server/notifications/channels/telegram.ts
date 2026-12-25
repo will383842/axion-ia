@@ -7,6 +7,9 @@
 //
 // Fail-soft : ne throw jamais. Retourne false si KO.
 
+import { signalerTexteChiffre } from "@/lib/signaler-texte-chiffre";
+import { masquerTexteChiffre } from "@/lib/texte-chiffre";
+
 const TG_API = "https://api.telegram.org";
 
 /**
@@ -297,11 +300,16 @@ export async function sendTelegramRaw(opts: TelegramChannelOptions): Promise<boo
     return false;
   }
   const timeoutMs = opts.timeoutMs ?? 3000;
+  // Garde sur le texte des envois : avant la troncature, qui pourrait couper le motif.
+  const texte = masquerTexteChiffre(opts.text);
+  if (texte !== opts.text) {
+    await signalerTexteChiffre({ canal: "telegram", champs: ["text"] });
+  }
   const corps = (cible: string): Record<string, unknown> => ({
     chat_id: cible,
     ...(opts.brut
-      ? { text: opts.text }
-      : { text: preparerPourTelegram(opts.text), parse_mode: "MarkdownV2" }),
+      ? { text: texte }
+      : { text: preparerPourTelegram(texte), parse_mode: "MarkdownV2" }),
     disable_notification: opts.silent ?? false,
     ...(opts.sansApercuLien ? { link_preview_options: { is_disabled: true } } : {}),
     ...(opts.boutons?.length
