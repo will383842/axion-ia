@@ -1,7 +1,7 @@
 {
   "id": "ME-17",
   "requete_principale": "pièces manquantes des clients",
-  "titre_question": "Relancer les pièces manquantes des clients avec l'IA ?",
+  "titre_question": "Comment relancer les pièces manquantes des clients avec l'IA ?",
   "meta_description": "Relancer les pièces manquantes des clients avec l'IA : listes par dossier, rappels à valider et appels à prévoir. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut suivre les pièces manquantes des clients d'un cabinet et préparer un rappel adapté à chaque dossier. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le collaborateur contrôle les pièces, valide les rappels et traite les relances délicates.",
   "definition": "Les pièces manquantes des clients sont les relevés, factures ou justificatifs qu'un cabinet attend encore pour avancer un dossier, et qu'il doit redemander à la bonne personne.",

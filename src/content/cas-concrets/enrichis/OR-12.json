@@ -1,7 +1,7 @@
 {
   "id": "OR-12",
   "requete_principale": "annuaire des adhérents à jour",
-  "titre_question": "Tenir un annuaire des adhérents à jour avec l'IA ?",
+  "titre_question": "Comment tenir un annuaire des adhérents à jour avec l'IA ?",
   "meta_description": "Tenir un annuaire des adhérents à jour avec l'IA : écarts repérés, fiches à confirmer, retraits demandés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à tenir un annuaire des adhérents à jour en comparant le fichier aux fiches publiées et en préparant les demandes de vérification. Axion-IA.com met en place ce suivi avec les fédérations ; chaque membre confirme sa fiche, le secrétariat relit avant publication.",
   "definition": "Un annuaire des adhérents à jour est une liste publiée des membres dont les coordonnées et les informations affichées correspondent à ce que chacun d'eux a confirmé.",

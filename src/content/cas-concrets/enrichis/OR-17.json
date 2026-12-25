@@ -1,7 +1,7 @@
 {
   "id": "OR-17",
   "requete_principale": "bénévole qui ne vient plus",
-  "titre_question": "Repérer le bénévole qui ne vient plus avec l'IA ?",
+  "titre_question": "Comment repérer le bénévole qui ne vient plus avec l'IA ?",
   "meta_description": "Repérer le bénévole qui ne vient plus avec l'IA : dernières venues, absences annoncées, message préparé. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut repérer le bénévole qui ne vient plus, à partir des dernières venues notées, et préparer un message pour prendre de ses nouvelles. Axion-IA.com met en place ce suivi avec les associations ; le responsable réécrit, envoie ou téléphone lui-même.",
   "definition": "Un bénévole qui ne vient plus est une personne dont l'absence atteint le repère fixé par l'association, sans avoir été annoncée à l'avance.",

@@ -1,7 +1,7 @@
 {
   "id": "ME-24",
   "requete_principale": "produits proches de la péremption",
-  "titre_question": "Repérer les produits proches de la péremption avec l'IA ?",
+  "titre_question": "Comment voir les produits proches de la péremption avec l'IA ?",
   "meta_description": "Repérer les produits proches de la péremption avec l'IA, voir les ruptures à venir et le réassort proposé. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut signaler les produits proches de la péremption et les ruptures à venir, puis proposer un réassort d'après vos ventes. Axion-IA.com met en place ce suivi avec les commerces ; le responsable valide chaque commande et chaque retrait de produit.",
   "definition": "Un produit proche de la péremption est un article dont la date limite arrive bientôt, au point qu'il risque de rester en rayon au rythme actuel des ventes.",

@@ -1,7 +1,7 @@
 {
   "id": "CV-16",
   "requete_principale": "trier les demandes du formulaire",
-  "titre_question": "Trier les demandes du formulaire avec l'IA ?",
+  "titre_question": "Comment trier les demandes du formulaire avec l'IA ?",
   "meta_description": "Trier les demandes du formulaire avec l'IA : zone, budget et délai lus, priorités proposées. Exemple sur données fictives, conditions et limites.",
   "reponse_directe": "L'IA peut trier les demandes du formulaire de votre site selon la zone, le budget et le délai que vous fixez. Axion-IA.com met en place ce tri avec les TPE et les PME ; vous rappelez les prioritaires et validez chaque réponse de refus.",
   "definition": "Trier les demandes du formulaire consiste à lire chaque message reçu par le site, à le comparer à vos critères et à décider lequel traiter en premier.",

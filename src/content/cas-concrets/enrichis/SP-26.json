@@ -1,7 +1,7 @@
 {
   "id": "SP-26",
   "requete_principale": "repas d'entreprise",
-  "titre_question": "Suivre les demandes de repas d'entreprise avec l'IA ?",
+  "titre_question": "Comment gérer les demandes de repas d'entreprise avec l'IA ?",
   "meta_description": "Suivre les demandes de repas d'entreprise avec l'IA : menu, convives, acompte et prochain rappel sur une fiche. Exemple sur données fictives.",
   "reponse_directe": "L'IA aide à suivre chaque demande de repas d'entreprise sur une fiche : menu choisi, nombre de convives, acompte reçu ou non et prochain rappel. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable valide chaque envoi.",
   "definition": "Une demande de repas d'entreprise est le message d'une société qui souhaite réserver pour un groupe, suivi depuis la proposition jusqu'à la fiche remise à la cuisine.",

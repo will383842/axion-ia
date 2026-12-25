@@ -1,7 +1,7 @@
 {
   "id": "AA-40",
   "requete_principale": "primes avant la paie",
-  "titre_question": "Réunir heures et primes avant la paie avec l'IA ?",
+  "titre_question": "Comment réunir heures et primes avant la paie avec l'IA ?",
   "meta_description": "Réunir heures et primes avant la paie avec l'IA : éléments rassemblés, incohérences signalées, validation humaine. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut réunir heures et primes avant la paie, avec absences et frais, puis signaler ce qui ne concorde pas. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous envoyez les questions et validez le récapitulatif avant calcul.",
   "definition": "Les éléments variables de paie sont les informations qui changent d'un mois à l'autre, comme les heures de nuit, les primes, les absences et les frais à rembourser.",

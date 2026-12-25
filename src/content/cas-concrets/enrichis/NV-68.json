@@ -1,7 +1,7 @@
 {
   "id": "NV-68",
   "requete_principale": "dossier commun entre artisans",
-  "titre_question": "Assembler un dossier commun entre artisans avec l'IA ?",
+  "titre_question": "Comment monter un dossier commun entre artisans avec l'IA ?",
   "meta_description": "Assembler un dossier commun entre artisans avec l'IA : trame partagée, devis manquants et planning. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider plusieurs métiers à assembler un dossier commun entre artisans, où chaque devis reste distinct et au nom de son auteur. Axion-IA.com met en place la trame et le planning ; chaque artisan fixe son prix et relit sa partie.",
   "definition": "Un dossier commun entre artisans rassemble, pour un même chantier de rénovation, le devis distinct de chaque métier et un planning des interventions.",

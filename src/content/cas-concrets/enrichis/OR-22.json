@@ -1,7 +1,7 @@
 {
   "id": "OR-22",
   "requete_principale": "pièces du conseil municipal",
-  "titre_question": "Réunir les pièces du conseil municipal avec l'IA ?",
+  "titre_question": "Comment réunir les pièces du conseil municipal avec l'IA ?",
   "meta_description": "Réunir les pièces du conseil municipal avec l'IA : dossier de séance au même endroit et liste d'actions suivie. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut aider à réunir les pièces du conseil municipal d'une petite commune et à suivre la liste d'actions datées fournie par la secrétaire de mairie. Axion-IA.com met en place ce dossier ; la commune rédige et valide elle-même ses délibérations.",
   "definition": "Les pièces du conseil municipal sont l'ordre du jour, les annexes, devis, plans et notes qu'on rassemble avant une séance pour étudier chaque sujet inscrit.",

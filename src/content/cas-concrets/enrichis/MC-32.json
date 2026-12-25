@@ -1,7 +1,7 @@
 {
   "id": "MC-32",
   "requete_principale": "heures de conduite en auto-école",
-  "titre_question": "Suivre les heures de conduite en auto-école avec l'IA ?",
+  "titre_question": "Comment suivre les heures de conduite en auto-école avec l'IA ?",
   "meta_description": "Suivre les heures de conduite en auto-école avec l'IA : forfait, leçons restantes, pièces et rappels. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à suivre les heures de conduite en auto-école : elle calcule le reste de chaque forfait et prépare les rappels utiles. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la gérante relit les rappels avant envoi.",
   "definition": "Suivre les heures de conduite en auto-école consiste à tenir, pour chaque élève, les leçons achetées, celles déjà prises et le reste à réserver.",

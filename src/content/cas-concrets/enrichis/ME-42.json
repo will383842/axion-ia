@@ -1,7 +1,7 @@
 {
   "id": "ME-42",
   "requete_principale": "tournée de paniers",
-  "titre_question": "Préparer sa tournée de paniers de la ferme avec l'IA ?",
+  "titre_question": "Comment préparer sa tournée de paniers avec l'IA ?",
   "meta_description": "Préparer sa tournée de paniers de la ferme avec l'IA : commandes réunies, quantités et arrêts à vérifier. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer votre tournée de paniers en réunissant les commandes, les quantités, les règlements et les adresses à compléter. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous choisissez l'offre, réglez les exceptions et vérifiez avant le départ.",
   "definition": "Une tournée de paniers est le parcours de livraison d'un producteur : pour chaque arrêt, le client, les paniers commandés, le règlement et l'adresse où les déposer.",

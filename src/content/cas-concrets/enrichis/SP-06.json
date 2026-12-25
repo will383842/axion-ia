@@ -1,7 +1,7 @@
 {
   "id": "SP-06",
   "requete_principale": "comparer deux ateliers",
-  "titre_question": "Comparer deux ateliers chaque semaine avec l'IA ?",
+  "titre_question": "Comment comparer deux ateliers chaque semaine avec l'IA ?",
   "meta_description": "Comparer deux ateliers avec l'IA : rebuts, arrêts et heures comptés pareil, écarts en euros chaque lundi. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à comparer deux ateliers chaque semaine sur les rebuts, les arrêts et les heures comptés de la même façon. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; les chefs d'atelier valident, puis vous décidez.",
   "definition": "Comparer deux ateliers consiste à relever les mêmes mesures, avec les mêmes règles, sur la même période, pour voir où les coûts diffèrent et chercher pourquoi.",

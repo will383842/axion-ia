@@ -1,7 +1,7 @@
 {
   "id": "MC-45",
   "requete_principale": "tournée d'entretien de chaudières",
-  "titre_question": "Préparer la tournée d'entretien de chaudières avec l'IA ?",
+  "titre_question": "L'IA peut-elle organiser la tournée d'entretien de chaudières ?",
   "meta_description": "Préparer la tournée d'entretien de chaudières avec l'IA : visites groupées par secteur, contrats à renouveler. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut préparer une tournée d'entretien de chaudières en regroupant les visites par secteur et en signalant les contrats proches de leur fin. Axion-IA.com met en place un calendrier de visites avec les TPE et les PME ; le chef d'agence confirme la tournée avant l'envoi.",
   "definition": "Une tournée d'entretien de chaudières est la suite des visites prévues chez les clients sous contrat, ordonnée par secteur et par horaire pour un technicien.",

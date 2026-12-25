@@ -1,7 +1,7 @@
 {
   "id": "PI-33",
   "requete_principale": "emprunt du matériel de chantier",
-  "titre_question": "Suivre l'emprunt du matériel de chantier avec l'IA ?",
+  "titre_question": "Comment suivre l'emprunt du matériel de chantier avec l'IA ?",
   "meta_description": "Suivre l'emprunt du matériel de chantier avec l'IA : qui l'a pris, où il est, quel entretien approche. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut suivre l'emprunt du matériel de chantier : qui a pris quoi, depuis quand, et quel entretien est à prévoir. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous confirmez les retours douteux et les entretiens réalisés.",
   "definition": "L'emprunt du matériel de chantier est la sortie d'un outil ou d'un véhicule pour un chantier, notée avec le nom de l'équipe, la date et le retour au dépôt.",

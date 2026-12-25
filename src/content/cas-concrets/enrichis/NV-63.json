@@ -1,7 +1,7 @@
 {
   "id": "NV-63",
   "requete_principale": "coût de chaque engin",
-  "titre_question": "Carrière : suivre le coût de chaque engin avec l'IA ?",
+  "titre_question": "Comment suivre le coût de chaque engin avec l'IA ?",
   "meta_description": "Suivre le coût de chaque engin avec l'IA : litres, heures, entretien et arrêts réunis chaque mois. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider une carrière à suivre le coût de chaque engin, en réunissant ses heures, ses litres, son entretien et ses arrêts. Axion-IA.com met en place ce tableau avec les TPE et les PME ; le relevé porte sur la machine et ne nomme personne.",
   "definition": "Suivre le coût de chaque engin consiste à rattacher à une machine son carburant, ses réparations, ses heures de marche et ses jours d'arrêt.",

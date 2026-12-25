@@ -1,7 +1,7 @@
 {
   "id": "OC-47",
   "requete_principale": "versions des documents qualité",
-  "titre_question": "Suivre les versions des documents qualité avec l'IA ?",
+  "titre_question": "Comment suivre les versions des documents qualité avec l'IA ?",
   "meta_description": "Suivre les versions des documents qualité avec l'IA : copies anciennes et revues en retard repérées. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à suivre les versions des documents qualité : elle compare les copies relevées à la référence et signale les revues en retard. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable qualité choisit la suite.",
   "definition": "Les versions des documents qualité sont les états successifs d'une consigne ou d'une fiche ; une seule sert de référence, avec un responsable et une date de revue.",

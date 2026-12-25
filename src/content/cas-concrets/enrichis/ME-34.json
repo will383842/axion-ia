@@ -1,7 +1,7 @@
 {
   "id": "ME-34",
   "requete_principale": "coût des arrêts machine",
-  "titre_question": "Chiffrer le coût des arrêts machine à l'atelier avec l'IA ?",
+  "titre_question": "Comment chiffrer le coût des arrêts machine avec l'IA ?",
   "meta_description": "Chiffrer le coût des arrêts machine avec l'IA : minutes perdues et pièces jetées classées par cause. Exemple d'atelier fictif et limites.",
   "reponse_directe": "L'IA peut estimer le coût des arrêts machine et des pièces jetées à partir des causes notées par les opérateurs. Axion-IA.com met en place ce relevé pour les TPE et les PME ; vous vérifiez les causes et choisissez l'action avec l'équipe.",
   "definition": "Le coût des arrêts machine est l'estimation en euros du temps d'atelier immobilisé, à laquelle s'ajoute la matière des pièces jetées pour la même cause.",

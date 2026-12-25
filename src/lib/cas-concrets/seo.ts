@@ -36,7 +36,7 @@ export const titrePage = (cas: Pick<CasConcret, "titre">, enrichi?: Enrichi): st
 
 /**
  * Titre de l'onglet : le titre de la page, suivi de la marque si l'ensemble tient en 60 caractères.
- * Avec un contenu enrichi, c'est la même question que le H1 (60 caractères au plus par le schéma : jamais coupée).
+ * Avec un contenu enrichi, c'est la même question que le H1 (65 caractères au plus par le schéma : jamais coupée).
  */
 export function titreMeta(cas: Pick<CasConcret, "titre">, enrichi?: Enrichi): string {
   const titre = titrePage(cas, enrichi);

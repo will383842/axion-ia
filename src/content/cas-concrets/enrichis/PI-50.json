@@ -1,7 +1,7 @@
 {
   "id": "PI-50",
   "requete_principale": "consommations demandées par un client",
-  "titre_question": "Réunir les consommations demandées par un client avec l'IA ?",
+  "titre_question": "L'IA peut-elle réunir les consommations demandées par un client ?",
   "meta_description": "Réunir les consommations demandées par un client avec l'IA : kWh, litres et kilos relevés mois par mois. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA aide à réunir les consommations demandées par un client en relevant sur vos factures les kWh, les litres et les kilos, mois par mois. Axion-IA.com met en place ce relevé avec les TPE et les PME ; vous relisez avant de répondre.",
   "definition": "Les consommations demandées par un client sont les quantités d'électricité, de carburant et de déchets qu'il vous demande d'indiquer, avec les factures d'où elles viennent.",

@@ -1,7 +1,7 @@
 {
   "id": "PI-52",
   "requete_principale": "matériel manquant au retour",
-  "titre_question": "Facturer le matériel manquant au retour avec l'IA ?",
+  "titre_question": "Comment facturer le matériel manquant au retour avec l'IA ?",
   "meta_description": "Facturer le matériel manquant au retour avec l'IA : quantités sorties et rendues comparées, facture à valider. Exemple sur données fictives.",
   "reponse_directe": "L'IA aide à repérer le matériel manquant au retour en comparant les quantités sorties et rendues, puis prépare la facture. Axion-IA.com met en place ce suivi avec les loueurs de matériel, TPE et PME ; le responsable valide les frais avant envoi.",
   "definition": "Le matériel manquant au retour désigne les articles notés à la sortie d'une location qui ne sont pas rendus lorsque le client rapporte le reste.",

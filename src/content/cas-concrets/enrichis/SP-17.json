@@ -1,7 +1,7 @@
 {
   "id": "SP-17",
   "requete_principale": "comparer le stock entre boutiques",
-  "titre_question": "Comparer le stock entre boutiques avec l'IA ?",
+  "titre_question": "Comment comparer le stock entre boutiques avec l'IA ?",
   "meta_description": "Comparer le stock entre boutiques avec l'IA : ventes, paires restantes et marge hors taxes, chaque lundi. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut comparer le stock entre boutiques chaque lundi, en rapprochant ventes, stocks et marge de chaque article pour proposer des transferts. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; la direction choisit les articles à déplacer.",
   "definition": "Comparer le stock entre boutiques, c'est mettre côte à côte, article par article, les quantités restantes et les ventes de chaque magasin pour repérer manques et surplus.",

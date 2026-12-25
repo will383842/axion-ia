@@ -1,7 +1,7 @@
 {
   "id": "MC-25",
   "requete_principale": "état du matériel au retour",
-  "titre_question": "Comparer l'état du matériel au retour avec l'IA ?",
+  "titre_question": "Comment comparer l'état du matériel au retour avec l'IA ?",
   "meta_description": "Comparer l'état du matériel au retour avec l'IA : photos du départ et du retour côte à côte. Exemple sur données fictives, conditions et limites.",
   "reponse_directe": "L'IA aide à comparer l'état du matériel au retour avec les notes et photos du départ, et signale les différences. Axion-IA.com met en place cet état des lieux avec les loueurs, TPE et PME ; le responsable décide de ce qui est refacturé.",
   "definition": "L'état du matériel au retour est la description, photos à l'appui, de ce qu'un loueur constate quand le client rapporte une machine ou un outil.",

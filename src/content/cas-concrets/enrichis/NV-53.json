@@ -1,7 +1,7 @@
 {
   "id": "NV-53",
   "requete_principale": "rentabilité d'une coupe de bois",
-  "titre_question": "Calculer la rentabilité d'une coupe de bois avec l'IA ?",
+  "titre_question": "Comment calculer la rentabilité d'une coupe de bois avec l'IA ?",
   "meta_description": "Calculer la rentabilité d'une coupe de bois avec l'IA : achat, abattage, transport, volumes et ventes suivis par lot. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut vous aider à suivre la rentabilité d'une coupe de bois en reliant achat, abattage, transport, volumes sciés et ventes à un même numéro. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous estimez chaque coupe et fixez votre offre.",
   "definition": "La rentabilité d'une coupe de bois compare ce que rapportent les planches vendues avec ce que le lot a coûté à acheter, abattre, débarder et transporter.",

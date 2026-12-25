@@ -1,7 +1,7 @@
 {
   "id": "ME-23",
   "requete_principale": "recalculer le coût d'un plat",
-  "titre_question": "Recalculer le coût d'un plat de restaurant avec l'IA ?",
+  "titre_question": "Comment recalculer le coût d'un plat avec l'IA ?",
   "meta_description": "Recalculer le coût d'un plat avec l'IA quand un tarif fournisseur change : ingrédients, quantités et prix de vente. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut vous aider à recalculer le coût d'un plat quand un tarif fournisseur change, en reprenant chaque ingrédient. Axion-IA.com met en place ce calcul avec les TPE et les PME ; le chef valide les fiches et décide des prix.",
   "definition": "Recalculer le coût d'un plat consiste à multiplier la quantité de chaque ingrédient par son prix d'achat actuel, puis à additionner ces montants pour une portion.",

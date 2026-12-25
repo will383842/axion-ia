@@ -1,7 +1,7 @@
 {
   "id": "AA-10",
   "requete_principale": "facturer les contrats récurrents",
-  "titre_question": "Facturer les contrats récurrents avec l'IA ?",
+  "titre_question": "Comment facturer les contrats récurrents avec l'IA ?",
   "meta_description": "Facturer les contrats récurrents avec l'IA : factures préparées à échéance, prix revus et suspensions visibles. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à facturer les contrats récurrents : elle prépare les factures à la date convenue et signale un prix à revoir ou une quantité manquante. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; vous validez avant envoi.",
   "definition": "Facturer les contrats récurrents consiste à établir, aux dates convenues avec chaque client, les factures de forfaits, de maintenance ou de loyers qui reviennent d'une période à l'autre.",

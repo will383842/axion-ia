@@ -1,7 +1,7 @@
 {
   "id": "SA-26",
   "requete_principale": "créneaux vides des médecins salariés",
-  "titre_question": "Remplir les créneaux vides des médecins salariés avec l'IA ?",
+  "titre_question": "L'IA peut-elle repérer les créneaux vides des médecins salariés ?",
   "meta_description": "Remplir les créneaux vides des médecins salariés avec l'IA : places libres, patients en attente, appels de l'accueil. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut repérer les créneaux vides des médecins salariés et proposer des patients qui attendent une date plus proche. Axion-IA.com met en place ce suivi avec les centres de santé ; l'accueil appelle les patients, et le responsable revoit les vacations avec les médecins.",
   "definition": "Les créneaux vides des médecins salariés sont les heures de consultation prévues au planning pour lesquelles aucun patient n'a encore pris de rendez-vous.",

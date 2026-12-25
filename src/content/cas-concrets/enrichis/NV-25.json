@@ -1,7 +1,7 @@
 {
   "id": "NV-25",
   "requete_principale": "suivre les sommes retenues",
-  "titre_question": "Suivre les sommes retenues sur chantier avec l'IA ?",
+  "titre_question": "Comment suivre les sommes retenues sur chantier avec l'IA ?",
   "meta_description": "Suivre les sommes retenues avec l'IA : montant, date notée au marché et réserves restantes par chantier. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut vous aider à suivre les sommes retenues sur vos chantiers : montant retenu, date notée au marché et réserves restantes. Axion-IA.com met en place ce tableau avec les TPE et les PME ; vous vérifiez les dates et signez les demandes.",
   "definition": "Suivre les sommes retenues consiste à noter, chantier par chantier, la somme retenue sur le prix, la date prévue au marché et les réserves encore ouvertes.",

@@ -1,7 +1,7 @@
 {
   "id": "ME-45",
   "requete_principale": "pannes répétées en atelier",
-  "titre_question": "Repérer les pannes répétées en atelier avec l'IA ?",
+  "titre_question": "Comment repérer les pannes répétées en atelier avec l'IA ?",
   "meta_description": "Repérer les pannes répétées en atelier avec l'IA : arrêts notés en quelques mots, entretiens rappelés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à repérer les pannes répétées en atelier en regroupant les arrêts notés par machine et en rappelant les entretiens prévus. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable de maintenance fixe les priorités.",
   "definition": "Les pannes répétées en atelier sont des arrêts de même nature qui reviennent sur une même machine, et qu'un suivi daté permet de rapprocher.",

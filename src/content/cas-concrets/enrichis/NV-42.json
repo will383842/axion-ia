@@ -1,7 +1,7 @@
 {
   "id": "NV-42",
   "requete_principale": "vérifier un relevé de commissions",
-  "titre_question": "Vérifier un relevé de commissions d'agent avec l'IA ?",
+  "titre_question": "Comment vérifier un relevé de commissions avec l'IA ?",
   "meta_description": "Vérifier un relevé de commissions avec l'IA : bons de commande face au relevé, lignes à vérifier et demande de précision. Exemple fictif.",
   "reponse_directe": "L'IA peut vous aider à vérifier un relevé de commissions en le comparant, ligne par ligne, à vos bons de commande. Axion-IA.com met en place cette comparaison avec les indépendants et les TPE ; vous relisez et envoyez chaque demande de précision.",
   "definition": "Vérifier un relevé de commissions consiste à retrouver, pour chaque bon de commande pris par l'agent, la ligne correspondante dans le document envoyé par le fabricant.",

@@ -1,7 +1,7 @@
 {
   "id": "NV-50",
   "requete_principale": "invendus de presse",
-  "titre_question": "Tabac-presse : suivre les invendus de presse avec l'IA ?",
+  "titre_question": "Comment suivre les invendus de presse avec l'IA ?",
   "meta_description": "Suivre les invendus de presse avec l'IA : dates lues sur les bordereaux et avoirs comparés aux retours. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider un tabac-presse à suivre les invendus de presse, en lisant les dates sur les bordereaux et en comparant les avoirs aux retours. Axion-IA.com met en place ce suivi avec les TPE et les PME ; les gérants relisent et envoient chaque réclamation.",
   "definition": "Suivre les invendus de presse consiste à noter quels exemplaires rendre, à quelle date portée sur le bordereau, puis à comparer les retours aux avoirs reçus.",

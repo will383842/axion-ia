@@ -1,7 +1,7 @@
 {
   "id": "OC-39",
   "requete_principale": "dicter une réception de marchandise",
-  "titre_question": "Cuisine : dicter une réception de marchandise avec l'IA ?",
+  "titre_question": "Comment dicter une réception de marchandise avec l'IA ?",
   "meta_description": "Dicter une réception de marchandise avec l'IA : quantités, colis abîmés et stock notés, relus avant d'entrer dans le suivi. Exemple fictif.",
   "reponse_directe": "L'IA permet de dicter une réception de marchandise les mains prises : après un geste pour démarrer, la phrase devient une ligne de suivi à relire. Axion-IA.com met en place cette dictée ; seul le texte que vous avez relu entre dans votre suivi.",
   "definition": "Dicter une réception de marchandise consiste à énoncer à voix haute les produits livrés, leurs quantités et les colis abîmés, pour les inscrire dans un suivi.",

@@ -1,7 +1,7 @@
 {
   "id": "OR-28",
   "requete_principale": "échéances des contrats communaux",
-  "titre_question": "Suivre les échéances des contrats communaux avec l'IA ?",
+  "titre_question": "Comment suivre les échéances des contrats communaux avec l'IA ?",
   "meta_description": "Suivre les échéances des contrats communaux avec l'IA : dates de fin, alertes choisies à l'avance et jours restants. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut vous aider à suivre les échéances des contrats communaux dans un tableau, avec une alerte à l'avance que vous choisissez. Axion-IA.com met en place ce tableau ; l'agent vérifie chaque date dans le contrat d'origine et décide de la suite.",
   "definition": "Les échéances des contrats communaux sont les dates où chaque contrat de la commune, comme le nettoyage ou la maintenance, arrive à son terme.",

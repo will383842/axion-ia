@@ -1,7 +1,7 @@
 {
   "id": "SP-40",
   "requete_principale": "anciens saisonniers",
-  "titre_question": "Rappeler ses anciens saisonniers de récolte avec l'IA ?",
+  "titre_question": "Comment rappeler ses anciens saisonniers avec l'IA ?",
   "meta_description": "Rappeler ses anciens saisonniers avant la récolte avec l'IA : besoins par semaine, réponses et planning par parcelle. Exemple sur données fictives.",
   "reponse_directe": "L'IA vous aide à rappeler vos anciens saisonniers qui ont demandé à revenir, avec le même message pour tous, puis à ranger leurs réponses par semaine. Axion-IA.com met en place cette organisation avec les TPE et les PME ; l'exploitant relit et choisit son équipe.",
   "definition": "Rappeler ses anciens saisonniers consiste à écrire aux personnes qui ont demandé à revenir, pour connaître leurs disponibilités avant de préparer le planning de récolte.",

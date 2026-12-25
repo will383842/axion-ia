@@ -1,7 +1,7 @@
 {
   "id": "ME-09",
   "requete_principale": "décliner une annonce immobilière",
-  "titre_question": "Décliner une annonce immobilière avec l'IA ?",
+  "titre_question": "Comment décliner une annonce immobilière avec l'IA ?",
   "meta_description": "Décliner une annonce immobilière avec l'IA : un texte tiré de la fiche du bien, puis adapté à chaque support. Extrait fictif et limites.",
   "reponse_directe": "L'IA peut vous aider à décliner une annonce immobilière : elle rédige un extrait depuis la fiche du bien, puis l'adapte à vos supports. Axion-IA.com met en place cette aide avec les TPE et les PME ; l'agence relit, complète et publie.",
   "definition": "Décliner une annonce immobilière consiste à reprendre la description d'un même bien pour chaque support, en changeant la longueur et la présentation sans changer les faits.",

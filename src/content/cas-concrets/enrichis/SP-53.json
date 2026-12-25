@@ -1,7 +1,7 @@
 {
   "id": "SP-53",
   "requete_principale": "regrouper les signalements d'une panne",
-  "titre_question": "Support : regrouper les signalements d'une panne avec l'IA ?",
+  "titre_question": "Comment regrouper les signalements d'une panne avec l'IA ?",
   "meta_description": "Regrouper les signalements d'une panne avec l'IA : demandes classées, cas rapprochés et développeurs informés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut regrouper les signalements d'une panne, même quand chaque client la décrit avec ses mots. Axion-IA.com met en place ce classement avec les TPE et les PME ; le responsable du support relit les réponses sensibles et fixe la priorité des corrections.",
   "definition": "Regrouper les signalements d'une panne consiste à réunir les demandes de clients qui décrivent le même dysfonctionnement, afin de le traiter comme un seul problème.",

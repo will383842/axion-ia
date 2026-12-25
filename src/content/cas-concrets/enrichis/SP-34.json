@@ -1,7 +1,7 @@
 {
   "id": "SP-34",
   "requete_principale": "consommation de carburant par véhicule",
-  "titre_question": "Suivre la consommation de carburant par véhicule avec l'IA ?",
+  "titre_question": "L'IA peut-elle suivre la consommation de carburant par véhicule ?",
   "meta_description": "Suivre la consommation de carburant par véhicule avec l'IA : litres, kilomètres et écart avec ses mois précédents. Exemple sur données fictives.",
   "reponse_directe": "L'IA aide à suivre la consommation de carburant par véhicule en rapprochant les litres et les kilomètres, puis en comparant chaque mois aux précédents. Axion-IA.com met en place ce suivi avec les TPE et les PME ; l'atelier vérifie le véhicule.",
   "definition": "La consommation de carburant par véhicule est la quantité de litres utilisée pour cent kilomètres, calculée à partir des pleins et du compteur de chaque véhicule.",

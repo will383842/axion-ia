@@ -1,7 +1,7 @@
 {
   "id": "CV-08",
   "requete_principale": "contrôler les prix d'un devis",
-  "titre_question": "Contrôler les prix d'un devis avant envoi avec l'IA ?",
+  "titre_question": "Comment contrôler les prix d'un devis avec l'IA ?",
   "meta_description": "Contrôler les prix d'un devis avant envoi avec l'IA : ancien tarif, remise hors règle, poste absent. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à contrôler les prix d'un devis en le comparant à votre grille de tarifs et à vos règles de remise. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous tranchez les alertes, puis envoyez.",
   "definition": "Contrôler les prix d'un devis consiste à vérifier, avant de le remettre au client, que les tarifs, les remises et les postes suivent les règles de l'entreprise.",

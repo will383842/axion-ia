@@ -1,7 +1,7 @@
 {
   "id": "AA-37",
   "requete_principale": "calendrier d'échéances de l'entreprise",
-  "titre_question": "Tenir un calendrier d'échéances de l'entreprise avec l'IA ?",
+  "titre_question": "L'IA peut-elle tenir le calendrier d'échéances de l'entreprise ?",
   "meta_description": "Tenir un calendrier d'échéances de l'entreprise avec l'IA : responsable, remplaçant et état visibles. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut tenir un calendrier d'échéances de l'entreprise à partir des dates que vous saisissez et préparer les rappels de chacun. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; chaque responsable confirme ce qui est fait.",
   "definition": "Un calendrier d'échéances de l'entreprise réunit les démarches datées à suivre, avec pour chacune la date saisie, la personne responsable, son remplaçant et l'état.",

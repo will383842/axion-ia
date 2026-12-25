@@ -1,7 +1,7 @@
 {
   "id": "MC-18",
   "requete_principale": "pièces demandées pour un permis",
-  "titre_question": "Suivre les pièces demandées pour un permis avec l'IA ?",
+  "titre_question": "Comment suivre les pièces demandées pour un permis avec l'IA ?",
   "meta_description": "Suivre les pièces demandées pour un permis de construire avec l'IA : courriers lus, dates notées, réponses préparées. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut repérer les pièces demandées pour un permis de construire dans vos courriers et e-mails, tenir un tableau par dossier et préparer relances et réponses. Axion-IA.com met en place ce suivi avec les agences d'architecture ; l'architecte vérifie chaque pièce et signe.",
   "definition": "Les pièces demandées pour un permis de construire sont les documents ou précisions que l'administration réclame en complément, et que l'agence prépare pour compléter le dossier.",

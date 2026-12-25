@@ -1,7 +1,7 @@
 {
   "id": "ME-18",
   "requete_principale": "échéances des dossiers d'avocat",
-  "titre_question": "Rappeler les échéances des dossiers d'avocat avec l'IA ?",
+  "titre_question": "Comment suivre les échéances des dossiers d'avocat avec l'IA ?",
   "meta_description": "Rappeler les échéances des dossiers d'avocat avec l'IA : responsable, suppléant et semaines chargées. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à rappeler les échéances des dossiers d'avocat à l'avocat responsable et à son suppléant désigné. Axion-IA.com met en place ce suivi avec les petits cabinets ; vous calculez et saisissez chaque date, puis décidez qui reprend un dossier.",
   "definition": "Les échéances des dossiers d'avocat sont les dates à tenir pour chaque affaire, comme une audience ou une remise de pièces, avec la personne chargée de chacune.",

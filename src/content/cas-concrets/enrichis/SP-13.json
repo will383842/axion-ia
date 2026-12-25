@@ -1,7 +1,7 @@
 {
   "id": "SP-13",
   "requete_principale": "mandats de vente à échéance",
-  "titre_question": "Agence : suivre les mandats de vente à échéance avec l'IA ?",
+  "titre_question": "Comment suivre les mandats de vente à échéance avec l'IA ?",
   "meta_description": "Suivre les mandats de vente à échéance avec l'IA : jours restants, visites et point vendeur préparé. Exemple d'agence sur données fictives.",
   "reponse_directe": "L'IA peut aider une agence immobilière à suivre les mandats de vente à échéance, en réunissant date de fin, visites et avis des visiteurs. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le négociateur relit le point et appelle le vendeur.",
   "definition": "Suivre les mandats de vente à échéance consiste à repérer assez tôt ceux qui se terminent bientôt, pour faire le point avec chaque vendeur avant cette date.",

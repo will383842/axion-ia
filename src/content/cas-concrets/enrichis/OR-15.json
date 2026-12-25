@@ -1,7 +1,7 @@
 {
   "id": "OR-15",
   "requete_principale": "remplacer un bénévole désisté",
-  "titre_question": "Remplacer un bénévole désisté la veille avec l'IA ?",
+  "titre_question": "L'IA peut-elle aider à remplacer un bénévole désisté ?",
   "meta_description": "Remplacer un bénévole désisté avec l'IA : disponibilités, postes déjà pris et message préparé. Exemple d'association sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à remplacer un bénévole désisté en repérant qui est libre au même horaire et en préparant le message. Axion-IA.com met en place ce planning avec les associations de petite ou moyenne taille ; le responsable choisit, envoie et confirme.",
   "definition": "Remplacer un bénévole désisté consiste à trouver, pour le même poste et le même créneau, une personne libre, prête à venir et capable de tenir la mission.",

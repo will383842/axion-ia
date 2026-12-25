@@ -1,7 +1,7 @@
 {
   "id": "AA-22",
   "requete_principale": "facture et bon de réception",
-  "titre_question": "Comparer facture et bon de réception avec l'IA ?",
+  "titre_question": "Comment comparer facture et bon de réception avec l'IA ?",
   "meta_description": "Comparer facture et bon de réception avec l'IA, commande comprise : écarts de quantité et de prix signalés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut comparer chaque facture et bon de réception avec la commande, puis signaler les écarts de quantité ou de prix. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; l'acheteur décide, pour chaque écart, de réclamer ou d'accepter.",
   "definition": "Comparer facture et bon de réception consiste à vérifier que les quantités facturées par un fournisseur correspondent aux quantités réellement reçues, au prix convenu à la commande.",

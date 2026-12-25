@@ -1,7 +1,7 @@
 {
   "id": "PI-35",
   "requete_principale": "alerte quand un chiffre dérape",
-  "titre_question": "Alerte quand un chiffre dérape : la régler avec l'IA ?",
+  "titre_question": "L'IA peut-elle donner l'alerte quand un chiffre dérape ?",
   "meta_description": "Recevoir avec l'IA une alerte quand un chiffre dérape : solde, impayés, marge et dépenses face à vos seuils. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous envoyer une alerte quand un chiffre dérape : solde en banque trop bas, impayés trop élevés, marge en retrait ou dépense inhabituelle. Axion-IA.com met en place ces seuils avec les TPE et les PME ; la personne alertée vérifie la cause et décide.",
   "definition": "Une alerte quand un chiffre dérape est un message envoyé à la bonne personne dès qu'un montant suivi passe la limite que l'entreprise a elle-même fixée.",

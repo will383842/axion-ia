@@ -1,7 +1,7 @@
 {
   "id": "SA-03",
   "requete_principale": "partager les salles de consultation",
-  "titre_question": "Partager les salles de consultation avec l'IA ?",
+  "titre_question": "Comment partager les salles de consultation avec l'IA ?",
   "meta_description": "Partager les salles de consultation avec l'IA : demandes réunies, chevauchements signalés, salles libres visibles. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut vous aider à partager les salles de consultation en réunissant les demandes et en signalant celles qui se chevauchent. Axion-IA.com met en place ce planning avec les petites structures de santé ; le coordinateur arbitre et valide les récapitulatifs.",
   "definition": "Partager les salles de consultation consiste à répartir les mêmes pièces entre plusieurs professionnels, heure par heure, pour que deux patients ne soient pas attendus au même endroit.",

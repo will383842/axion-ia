@@ -1,7 +1,7 @@
 {
   "id": "PI-27",
   "requete_principale": "lots par date",
-  "titre_question": "Ranger les lots par date chez un traiteur avec l'IA ?",
+  "titre_question": "Traiteur : comment ranger les lots par date avec l'IA ?",
   "meta_description": "Ranger les lots par date avec l'IA : saisie à la réception, alerte choisie et produits à utiliser en premier. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut vous aider à ranger les lots par date saisie, et à signaler ceux à utiliser en premier avant que vous commandiez à nouveau. Axion-IA.com met en place cette alerte ; le responsable décide, et l'outil ne juge jamais si un produit est consommable.",
   "definition": "Ranger les lots par date, c'est classer chaque arrivage selon la date saisie à la réception, pour utiliser en premier celui dont la date est la plus proche.",

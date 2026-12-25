@@ -1,7 +1,7 @@
 {
   "id": "AO-36",
   "requete_principale": "fiche d'arrivée d'un salarié",
-  "titre_question": "Remplir la fiche d'arrivée d'un salarié avec l'IA ?",
+  "titre_question": "Comment remplir la fiche d'arrivée d'un salarié avec l'IA ?",
   "meta_description": "Remplir la fiche d'arrivée d'un salarié avec l'IA : une seule saisie, des documents préremplis et la liste à préparer. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut reprendre la fiche d'arrivée d'un salarié pour remplir les champs de vos documents et dresser la liste du matériel et des accès. Axion-IA.com met en place cette fiche avec les TPE et les PME ; vous choisissez chaque modèle et relisez.",
   "definition": "La fiche d'arrivée d'un salarié rassemble, en une seule saisie, son nom, son poste, sa date d'arrivée et tout ce qu'il faut préparer pour son premier jour.",

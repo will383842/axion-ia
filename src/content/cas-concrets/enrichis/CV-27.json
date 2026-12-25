@@ -1,7 +1,7 @@
 {
   "id": "CV-27",
   "requete_principale": "proposer un créneau annulé",
-  "titre_question": "Proposer un créneau annulé à la liste d'attente avec l'IA ?",
+  "titre_question": "Comment proposer un créneau annulé avec l'IA ?",
   "meta_description": "Proposer un créneau annulé à la liste d'attente avec l'IA : tri des demandes, messages et première réponse. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut proposer un créneau annulé aux personnes en attente : elle retient les demandes compatibles, leur envoie un message et réserve pour la première réponse positive. Axion-IA.com met en place ce relais avec les TPE et les PME ; vous fixez les règles.",
   "definition": "Proposer un créneau annulé consiste à offrir l'heure redevenue libre aux personnes qui attendaient un rendez-vous plus tôt, selon l'ordre et les conditions que vous fixez.",

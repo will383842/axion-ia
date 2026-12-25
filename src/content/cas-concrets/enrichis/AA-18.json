@@ -1,7 +1,7 @@
 {
   "id": "AA-18",
   "requete_principale": "remises pour paiement rapide",
-  "titre_question": "Garder les remises pour paiement rapide avec l'IA ?",
+  "titre_question": "Comment repérer les remises pour paiement rapide avec l'IA ?",
   "meta_description": "Garder les remises pour paiement rapide avec l'IA : factures lues à l'arrivée, dates repérées et écarts signalés. Exemple fictif, limites comprises.",
   "reponse_directe": "L'IA peut repérer les remises pour paiement rapide en lisant chaque facture fournisseur dès son arrivée et en la comparant à la commande. Axion-IA.com met en place cette lecture avec les TPE et les PME ; une personne désignée valide avant paiement.",
   "definition": "Les remises pour paiement rapide sont des réductions qu'un fournisseur accorde quand sa facture est réglée avant une date qu'il indique, souvent bien avant l'échéance normale.",

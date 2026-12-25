@@ -1,7 +1,7 @@
 {
   "id": "NV-13",
   "requete_principale": "paiements d'un devis de cuisine",
-  "titre_question": "Suivre les paiements d'un devis de cuisine avec l'IA ?",
+  "titre_question": "Comment suivre les paiements d'un devis de cuisine avec l'IA ?",
   "meta_description": "Suivre les paiements d'un devis de cuisine avec l'IA : trois versements et alerte avant de commander. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut suivre les paiements d'un devis de cuisine en trois versements et vous alerter avant la commande des matériaux. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fixez les montants et décidez des exceptions.",
   "definition": "Suivre les paiements d'un devis de cuisine consiste à noter les versements prévus, à constater ceux reçus et à les rapprocher des matériaux à commander.",

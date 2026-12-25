@@ -1,7 +1,7 @@
 {
   "id": "SP-38",
   "requete_principale": "apports à la coopérative",
-  "titre_question": "Enregistrer les apports à la coopérative avec l'IA ?",
+  "titre_question": "Comment enregistrer les apports à la coopérative avec l'IA ?",
   "meta_description": "Enregistrer les apports à la coopérative avec l'IA : pesée, qualité, adhérent et décompte préparé. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à enregistrer les apports à la coopérative : elle lit le ticket de pesée, le rattache à l'adhérent et signale une mesure absente. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable relit les décomptes.",
   "definition": "Les apports à la coopérative sont les livraisons de récolte des adhérents, pesées et mesurées à leur arrivée, qui servent ensuite à établir le décompte de chacun.",

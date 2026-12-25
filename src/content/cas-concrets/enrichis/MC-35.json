@@ -1,7 +1,7 @@
 {
   "id": "MC-35",
   "requete_principale": "repérer un acte non facturé",
-  "titre_question": "Vétérinaire : repérer un acte non facturé avec l'IA ?",
+  "titre_question": "Vétérinaire : comment repérer un acte non facturé avec l'IA ?",
   "meta_description": "Vétérinaire : repérer un acte non facturé avec l'IA en rapprochant notes dictées, actes cochés, devis et facture. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut aider un cabinet vétérinaire à repérer un acte non facturé en comparant la facture préparée aux notes dictées et aux actes cochés. Axion-IA.com met en place ce rapprochement ; le vétérinaire relit chaque document et décide seul des soins.",
   "definition": "Repérer un acte non facturé consiste à comparer ce qui a été noté pendant la visite avec les lignes de la facture, pour voir ce qui manque.",

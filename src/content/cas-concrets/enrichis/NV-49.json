@@ -1,7 +1,7 @@
 {
   "id": "NV-49",
   "requete_principale": "tickets d'achat par chantier",
-  "titre_question": "Classer les tickets d'achat par chantier avec l'IA ?",
+  "titre_question": "Comment classer les tickets d'achat par chantier avec l'IA ?",
   "meta_description": "Classer les tickets d'achat par chantier avec l'IA : photo à la caisse, mot dicté et liste du vendredi. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider une agence d'architecture intérieure à classer ses tickets d'achat par chantier, à partir d'une photo et d'un mot dicté. Axion-IA.com met en place ce classement avec les TPE et les PME ; l'architecte valide chaque ligne avant tout envoi.",
   "definition": "Classer les tickets d'achat par chantier consiste à rattacher chaque dépense faite pour un client au bon projet, avec son justificatif, dès le paiement.",

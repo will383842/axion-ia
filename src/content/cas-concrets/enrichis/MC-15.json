@@ -1,7 +1,7 @@
 {
   "id": "MC-15",
   "requete_principale": "coordonner les prestataires d'un événement",
-  "titre_question": "Coordonner les prestataires d'un événement avec l'IA ?",
+  "titre_question": "L'IA peut-elle coordonner les prestataires d'un événement ?",
   "meta_description": "Coordonner les prestataires d'un événement avec l'IA : horaires, accès, confirmations et rappels au planning. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à coordonner les prestataires d'un événement : planning partagé, envoi à chacun de ses horaires et accès, rappels et report des réponses. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous tranchez et validez.",
   "definition": "Coordonner les prestataires d'un événement consiste à donner à chaque intervenant ses horaires, ses accès et ses contacts, puis à vérifier qu'il les a confirmés avant le jour J.",

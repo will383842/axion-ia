@@ -63,6 +63,7 @@ import { GET as getLlmsFull } from "../llms-full.txt/route";
 import { GET as getAiTxt } from "../ai.txt/route";
 import { GET as getAiPolicy } from "../.well-known/ai-policy.json/route";
 import {
+  CIBLE_PUBLIQUE,
   CONDITION_GARANTIE,
   DEDUCTION_JOURNEE_IA,
   DESCRIPTION_ENTITE_FR,
@@ -553,6 +554,19 @@ describe("6. Mots et sujets interdits", () => {
       expect(corps).toContain(NOM_COMPLET_BRAS_DROIT_IA);
     }
   });
+
+  it("cible (25/12/2026) : ni « de toute taille » ni « toutes (les) tailles », « tous les secteurs » reste", async () => {
+    const touteTaille = /toute(?:s)?\s+(?:les\s+)?tailles?/i;
+    for (const mot of ["de toute taille", "toutes tailles", "Toutes les tailles"]) {
+      expect(mot).toMatch(touteTaille);
+    }
+    for (const corps of [await lireLlms(), await lireFull()]) {
+      expect(touteTaille.exec(corps)?.[0] ?? null).toBeNull();
+      expect(corps).toContain(
+        `- Pour qui : les ${CIBLE_PUBLIQUE}, de tous les secteurs. Seule la formation`,
+      );
+    }
+  }, 30_000);
 
   it("AI Act : la formation « s'inscrit dans l'article 4 », rien de plus fort", async () => {
     for (const corps of [sansTour(await lireLlms()), sansTour(await lireFull())]) {

@@ -1,7 +1,7 @@
 {
   "id": "MC-03",
   "requete_principale": "pièces en stock entre garages",
-  "titre_question": "Voir les pièces en stock entre garages avec l'IA ?",
+  "titre_question": "Comment voir les pièces en stock entre garages avec l'IA ?",
   "meta_description": "Voir les pièces en stock entre garages avec l'IA, avant de commander : transfert, rayon ou achat groupé. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut montrer les pièces en stock entre garages d'une même entreprise avant chaque commande et indiquer les achats à regrouper. Axion-IA.com met en place ce stock commun ; les chefs d'atelier confirment pièce et transfert, le gérant décide des accords fournisseurs.",
   "definition": "Partager les pièces en stock entre garages, c'est permettre à chaque atelier de voir, avant d'acheter, ce que les autres sites ont déjà en rayon et peuvent céder.",

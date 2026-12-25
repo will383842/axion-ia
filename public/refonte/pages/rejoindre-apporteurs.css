@@ -1,0 +1,181 @@
+/*
+ * Page « Rejoindre l'équipe » (/devenir-commercial-ia) : feuille de la page, fichier statique écrit dans le HTML
+ * seulement quand la page est rendue. Toutes les règles sont sous `.p27`. Aucun hex, aucun rgba : jetons de globals.css.
+ * Aucune taille de titre ici : elles viennent de `echelle.ts`. Images à dimensions réservées (CLS 0).
+ */
+.p27 .rj-haut {
+  display: grid;
+  gap: var(--s-4);
+  align-items: center;
+}
+.p27 .rj-haut-t {
+  min-width: 0;
+}
+.p27 .rj-com {
+  margin: var(--s-2) 0 0;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+}
+.p27 .rj-com b {
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--color-terracotta);
+}
+.p27 .rj-com-l {
+  display: block;
+  color: var(--color-fg);
+}
+.p27 .rj-fig {
+  min-width: 0;
+  margin: 0;
+}
+.p27 .rj-fig figcaption {
+  margin-top: var(--s-1);
+  text-align: center;
+  color: var(--color-fg-muted);
+}
+.p27 .rj-cadre {
+  padding: 10px 10px 14px;
+  border-radius: 18px 18px 6px 6px;
+  background: var(--color-mocha);
+}
+.p27 .rj-cadre img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.p27 .rj-cadre--tel {
+  width: min(100%, 280px);
+  margin-inline: auto;
+  padding: 10px;
+  border-radius: 40px;
+}
+.p27 .rj-cadre--tel img {
+  border-radius: 30px;
+}
+.p27 .rj-cadre--pc {
+  display: none;
+}
+
+.p27 .rj-bref {
+  padding-block: var(--s-5);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .rj-profils {
+  padding-block: var(--s-5);
+  background: var(--color-pep-peche);
+}
+
+.p27 .rj-grille {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .rj-grille p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.p27 .rj-pic {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--color-terracotta);
+}
+.p27 .rj-point {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+}
+.p27 .rj-bref .rj-pic {
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .rj-carte {
+  min-width: 0;
+  padding: var(--s-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+}
+.p27 .rj-carte h3 {
+  margin: var(--s-1) 0;
+  line-height: 1.25;
+}
+.p27 .rj-carte p {
+  color: var(--color-fg-muted);
+}
+.p27 .rj-carte--ligne {
+  display: flex;
+  gap: var(--s-2);
+}
+.p27 .rj-carte--ligne h3 {
+  margin-top: 0;
+}
+.p27 .rj-num {
+  display: block;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-terracotta);
+}
+.p27 .rj-recevez {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .rj-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .rj-liens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 640px) {
+  .p27 .rj-grille--2,
+  .p27 .rj-grille--3,
+  .p27 .rj-grille--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 768px) {
+  .p27 .rj-cadre--tel {
+    display: none;
+  }
+  .p27 .rj-cadre--pc {
+    display: block;
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .rj-haut {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: var(--s-6);
+  }
+  .p27 .rj-recevez {
+    grid-template-columns: 1fr 1.2fr;
+    align-items: center;
+  }
+  .p27 .rj-grille--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .p27 .rj-grille--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .p27 .rj-point {
+    flex-direction: column;
+  }
+}

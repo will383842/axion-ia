@@ -1,7 +1,7 @@
 {
   "id": "OR-14",
   "requete_principale": "bilan pour chaque financeur",
-  "titre_question": "Préparer le bilan pour chaque financeur avec l'IA ?",
+  "titre_question": "Comment préparer le bilan pour chaque financeur avec l'IA ?",
   "meta_description": "Préparer le bilan pour chaque financeur avec l'IA : présences, dépenses et récit repris dans chaque trame. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer le bilan pour chaque financeur à partir des mêmes présences, dépenses et notes de projet. Axion-IA.com met en place cette préparation avec les TPE, les PME et les associations ; votre équipe relit les chiffres, complète le récit, puis envoie.",
   "definition": "Un bilan pour chaque financeur est le compte rendu d'un projet, présenté dans la trame de celui qui l'a soutenu, avec les activités, les chiffres et les justificatifs.",

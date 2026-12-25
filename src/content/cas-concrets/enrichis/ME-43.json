@@ -1,7 +1,7 @@
 {
   "id": "ME-43",
   "requete_principale": "compte rendu d'assemblée de club",
-  "titre_question": "Préparer le compte rendu d'assemblée de club avec l'IA ?",
+  "titre_question": "Comment rédiger le compte rendu d'assemblée de club avec l'IA ?",
   "meta_description": "Préparer le compte rendu d'assemblée de club avec l'IA : invitations, réponses suivies et notes mises au propre. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut aider à préparer le compte rendu d'assemblée de club à partir des notes prises en séance ; elle prépare aussi les invitations et suit les réponses. Axion-IA.com met en place cette aide avec les associations ; le secrétaire relit avec le président.",
   "definition": "Un compte rendu d'assemblée de club reprend les points abordés, les résultats des votes notés en séance et les actions à suivre, pour les membres.",

@@ -1,7 +1,7 @@
 {
   "id": "OC-18",
   "requete_principale": "qui me doit de l'argent",
-  "titre_question": "Savoir qui me doit de l'argent avec l'IA ?",
+  "titre_question": "L'IA peut-elle dire qui me doit de l'argent ?",
   "meta_description": "Savoir qui me doit de l'argent avec l'IA : posez la question, lisez les montants, leur source et leur date. Exemple sur données fictives et limites.",
   "reponse_directe": "À la question « qui me doit de l'argent », l'IA peut répondre avec les montants, leur source et leur date, à partir de vos factures et règlements saisis. Axion-IA.com relie ventes, clients et fournisseurs avec les TPE et les PME ; le dirigeant vérifie.",
   "definition": "Savoir qui vous doit de l'argent, c'est connaître à une date donnée les factures non réglées, le reste dû par chaque client et les échéances déjà passées.",

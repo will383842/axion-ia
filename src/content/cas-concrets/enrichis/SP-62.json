@@ -1,7 +1,7 @@
 {
   "id": "SP-62",
   "requete_principale": "pesée et facture de déchets",
-  "titre_question": "Rapprocher pesée et facture de déchets avec l'IA ?",
+  "titre_question": "Comment rapprocher pesée et facture de déchets avec l'IA ?",
   "meta_description": "Rapprocher pesée et facture de déchets avec l'IA : carton ou bois, un suivi interne de chaque enlèvement. Exemple sur données fictives.",
   "reponse_directe": "L'IA aide à rapprocher pesée et facture de déchets pour chaque enlèvement, avec le client, le poids, la destination et la pièce reçue. Axion-IA.com met en place ce suivi interne avec les TPE et les PME ; le responsable vérifie avant l'envoi au client.",
   "definition": "Rapprocher pesée et facture de déchets consiste à comparer, pour chaque enlèvement chez un client, le poids relevé sur le ticket avec le poids facturé.",

@@ -1,7 +1,7 @@
 {
   "id": "SA-07",
   "requete_principale": "péremption des consommables dentaires",
-  "titre_question": "Suivre la péremption des consommables dentaires avec l'IA ?",
+  "titre_question": "L'IA peut-elle suivre la péremption des consommables dentaires ?",
   "meta_description": "Suivre la péremption des consommables dentaires avec l'IA : stocks, dates limites et registre de stérilisation. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut suivre la péremption des consommables dentaires, les stocks bas et les cycles de stérilisation incomplets. Axion-IA.com met en place ce suivi avec les cabinets et centres dentaires ; l'assistante corrige puis valide chaque commande proposée avant de l'envoyer au fournisseur.",
   "definition": "La péremption des consommables dentaires désigne le dépassement de la date limite d'un produit du cabinet, comme un composite ou un implant, qui est alors mis de côté.",

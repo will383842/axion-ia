@@ -1,7 +1,7 @@
 {
   "id": "MC-13",
   "requete_principale": "suivre les échéances entre agences",
-  "titre_question": "Courtage : suivre les échéances entre agences avec l'IA ?",
+  "titre_question": "L'IA peut-elle suivre les échéances entre agences de courtage ?",
   "meta_description": "Courtage : suivre les échéances entre agences avec l'IA, sur une liste commune des clients à appeler. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider un cabinet de courtage à suivre les échéances entre agences en réunissant les contrats arrivant à leur terme et les devis sans réponse. Axion-IA.com met en place cette liste commune ; chaque collaborateur choisit qui appeler et mène l'échange.",
   "definition": "Suivre les échéances entre agences, c'est réunir sur une même liste les dates des clients de chaque bureau, avec la personne chargée d'appeler et l'état.",

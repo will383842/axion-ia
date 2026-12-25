@@ -1,7 +1,7 @@
 {
   "id": "IS-15",
   "requete_principale": "tester le formulaire de contact",
-  "titre_question": "Comment tester le formulaire de contact avec l'IA ?",
+  "titre_question": "Comment tester le formulaire de contact chaque jour avec l'IA ?",
   "meta_description": "Comment tester le formulaire de contact avec l'IA : essai chaque jour, rendez-vous, panier et alerte. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à tester le formulaire de contact chaque jour, ainsi que la prise de rendez-vous et le panier, puis vous signaler une anomalie. Axion-IA.com met en place cette surveillance avec les TPE et les PME ; votre responsable décide de la suite.",
   "definition": "Tester le formulaire de contact consiste à envoyer une demande d'essai depuis le site, puis à vérifier qu'elle arrive bien dans la boîte où vous la lisez.",

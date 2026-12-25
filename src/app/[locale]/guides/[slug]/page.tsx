@@ -7,6 +7,7 @@
  * - JSON-LD HowTo si steps structurées extraites du body (Batch 3.C livrera
  *   le pipeline 2-step qui produira des steps fiables) ; sinon fallback
  *   Article JSON-LD pour rester indexable + auteur Williams Jullin.
+ * - Corps HTML à étapes marquées (issue 4947) : un `HowTo` s'ajoute, à deux étapes ou plus.
  * - Anti-doorway HCU : meta robots dérivé de `Article.indexationTier`.
  * - ISR Next 16 : revalidate=3600 + dynamicParams=true (nouveaux guides
  *   rendus on-demand au premier hit puis cachés 1h).
@@ -43,6 +44,7 @@ import { auteurArticleJsonLd } from "@/lib/blog/auteur-article";
 import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { loadGuideForView } from "@/server/content-gen/guides/loader";
+import { howToDesEtapesMarquees } from "@/server/content-gen/guides/etapes-marquees";
 import { loadPeopleAlsoAsk, loadAdjacentArticlesByType } from "@/server/content-gen/blog/loader";
 import { ArticlePeopleAlsoAsk } from "@/components/content-gen/ArticlePeopleAlsoAsk";
 import { ArticlePrevNext } from "@/components/content-gen/ArticlePrevNext";
@@ -130,7 +132,19 @@ export default async function GuidePiliersPage({ params }: Props) {
   setRequestLocale(locale);
   if (await pageNouvelle("guide", locale)) {
     const { CorpsGuide2027 } = await import("./_v2027/Corps");
-    return <CorpsGuide2027 guide={guide} slug={slug} />;
+    const corps = <CorpsGuide2027 guide={guide} slug={slug} />;
+    const howToEnPlus = howToDesEtapesMarquees(
+      { etapes: guide.etapesAffichees, pageUrl: `${SITE_URL}/fr/guides/${slug}`, nom: guide.title },
+      "ancreSommaire",
+    );
+    return howToEnPlus ? (
+      <>
+        <JsonLd data={howToEnPlus} />
+        {corps}
+      </>
+    ) : (
+      corps
+    );
   }
 
   // JSON-LD : HowTo si steps fiables (≥ 2 extraites), sinon Article fallback.
@@ -171,6 +185,11 @@ export default async function GuidePiliersPage({ params }: Props) {
         auteur: auteurArticleJsonLd(),
         ...(imageGuide ?? {}),
       });
+
+  const howToEnPlus = howToDesEtapesMarquees(
+    { etapes: guide.etapesAffichees, pageUrl: `${SITE_URL}/fr/guides/${slug}`, nom: guide.title },
+    "ancre",
+  );
 
   // 02/12/2026 — décision de Williams : les guides sont signés par lui. Le JSON-LD porte le
   // Person complet (`auteur`) ; la byline visible n'émet pas de second Person (emitJsonLd={false}).
@@ -296,7 +315,7 @@ export default async function GuidePiliersPage({ params }: Props) {
         }))}
         precedentSuivant={{ prev: adjacent.prev, next: adjacent.next }}
         termesLies={termesPourTexte(`${guide.title}\n${guide.body}`)}
-        jsonLd={[jsonLd]}
+        jsonLd={howToEnPlus ? [jsonLd, howToEnPlus] : [jsonLd]}
       />
     );
   }
@@ -317,6 +336,7 @@ export default async function GuidePiliersPage({ params }: Props) {
       ) : null}
 
       <JsonLd data={jsonLd} />
+      {howToEnPlus ? <JsonLd data={howToEnPlus} /> : null}
       {/* BreadcrumbList : émis une seule fois, par <Breadcrumbs> ci-dessous (avec « Accueil »). */}
       <Container className="border-border border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />

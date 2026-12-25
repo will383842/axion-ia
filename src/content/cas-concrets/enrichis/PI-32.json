@@ -1,7 +1,7 @@
 {
   "id": "PI-32",
   "requete_principale": "date de livraison tenable",
-  "titre_question": "Atelier : annoncer une date de livraison tenable avec l'IA ?",
+  "titre_question": "Comment annoncer une date de livraison tenable avec l'IA ?",
   "meta_description": "Annoncer une date de livraison tenable avec l'IA : commandes promises, congés et heures libres par semaine. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à annoncer une date de livraison tenable en plaçant la nouvelle commande face aux heures libres, congés déduits. Axion-IA.com met en place cette vue avec les TPE et les PME ; le responsable consulte l'équipe puis décide.",
   "definition": "Une date de livraison tenable est une date compatible avec les heures de travail encore libres, une fois retirés les commandes déjà promises et les congés prévus.",

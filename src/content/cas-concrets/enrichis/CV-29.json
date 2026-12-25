@@ -1,7 +1,7 @@
 {
   "id": "CV-29",
   "requete_principale": "client après une intervention",
-  "titre_question": "Suivre le client après une intervention avec l'IA ?",
+  "titre_question": "Comment suivre le client après une intervention avec l'IA ?",
   "meta_description": "Suivre le client après une intervention avec l'IA : un message « Tout va bien ? » à tous et une alerte le jour même. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut suivre chaque client après une intervention en envoyant à tous un court message « Tout va bien ? » et en signalant les problèmes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; une personne rappelle et décide.",
   "definition": "Suivre un client après une intervention consiste à prendre de ses nouvelles quelques jours plus tard pour savoir si le travail ou l'appareil lui donne satisfaction.",

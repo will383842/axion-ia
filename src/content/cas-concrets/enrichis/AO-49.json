@@ -1,7 +1,7 @@
 {
   "id": "AO-49",
   "requete_principale": "pièce modifiée par l'acheteur",
-  "titre_question": "Repérer une pièce modifiée par l'acheteur avec l'IA ?",
+  "titre_question": "L'IA peut-elle repérer une pièce modifiée par l'acheteur ?",
   "meta_description": "Repérer une pièce modifiée par l'acheteur avec l'IA : versions comparées et questions sans réponse visibles. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut repérer une pièce modifiée par l'acheteur en comparant les documents de la plateforme à votre copie, puis en montrant les passages changés. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous lisez chaque changement et choisissez vos questions.",
   "definition": "Une pièce modifiée par l'acheteur est un document du marché remplacé ou ajouté après votre premier téléchargement, qui peut changer ce que votre offre doit contenir.",

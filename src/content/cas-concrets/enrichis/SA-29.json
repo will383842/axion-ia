@@ -1,7 +1,7 @@
 {
   "id": "SA-29",
   "requete_principale": "matériel prêté chez les patients",
-  "titre_question": "Suivre le matériel prêté chez les patients avec l'IA ?",
+  "titre_question": "Comment suivre le matériel prêté chez les patients avec l'IA ?",
   "meta_description": "Suivre le matériel prêté chez les patients avec l'IA : livraisons, vérifications prévues et reprises à planifier. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut suivre le matériel prêté chez les patients : lieu de chaque appareil, date de vérification prévue et reprise à organiser. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre équipe confirme chaque besoin et fixe les reprises.",
   "definition": "Le matériel prêté chez les patients regroupe les appareils livrés à domicile, comme un lit médicalisé ou une pompe, qui doivent ensuite revenir au dépôt.",

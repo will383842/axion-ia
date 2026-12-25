@@ -1,7 +1,7 @@
 {
   "id": "JC-14",
   "requete_principale": "classer les créances déclarées",
-  "titre_question": "Classer les créances déclarées avec l'IA ?",
+  "titre_question": "Comment classer les créances déclarées avec l'IA ?",
   "meta_description": "Classer les créances déclarées avec l'IA : lecture, rapprochement comptable et écarts à examiner. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à classer les créances déclarées par créancier, à les rapprocher de la comptabilité et à montrer les écarts. Axion-IA.com met en place ce tri avec les études de mandataires judiciaires ; un collaborateur relit chaque ligne signalée sur la pièce d'origine.",
   "definition": "Classer les créances déclarées consiste à ranger chaque déclaration reçue sous son créancier, puis à distinguer les montants qui concordent avec la comptabilité de ceux à examiner.",

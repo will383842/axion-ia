@@ -1,7 +1,7 @@
 {
   "id": "AO-08",
   "requete_principale": "rétroplanning d'appel d'offres",
-  "titre_question": "Bâtir un rétroplanning d'appel d'offres avec l'IA ?",
+  "titre_question": "Comment bâtir un rétroplanning d'appel d'offres avec l'IA ?",
   "meta_description": "Bâtir un rétroplanning d'appel d'offres avec l'IA : tâches, personnes et rappels placés avant la date de dépôt. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut bâtir un rétroplanning d'appel d'offres en plaçant tâches, personnes et rappels avant la date limite de dépôt. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; le responsable l'ajuste puis lance lui-même la dernière vérification.",
   "definition": "Un rétroplanning d'appel d'offres est un calendrier construit à l'envers, qui part de la date limite de dépôt pour fixer quand chaque pièce de la réponse doit être prête.",

@@ -755,6 +755,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Rendu public des articles, guides, fiches et flux : lit le contenu publié et ses fonctions de rendu (assainisseur, filtre des documents internes, JSON-LD).
   "src/app/[locale]/centre-aide/_v2027/CorpsAide.tsx",
   "src/app/[locale]/connaissances/[slug]/_v2027/CorpsFiche.tsx",
+  "src/app/[locale]/guides/[slug]/__tests__/page-howto.spec.tsx",
   "src/app/[locale]/guides/[slug]/_v2027/Corps.tsx",
   "src/app/[locale]/guides/_v2027/CorpsListe.tsx",
   "src/app/_llms/blog.ts",

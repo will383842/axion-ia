@@ -1,7 +1,7 @@
 {
   "id": "ME-25",
   "requete_principale": "tarifs des chambres par date",
-  "titre_question": "Ajuster les tarifs des chambres par date avec l'IA ?",
+  "titre_question": "Comment ajuster les tarifs des chambres par date avec l'IA ?",
   "meta_description": "Ajuster les tarifs des chambres par date avec l'IA : remplissage, événements et bornes de prix. Exemple sur données fictives, conditions et limites.",
   "reponse_directe": "L'IA peut proposer des tarifs des chambres par date en croisant le remplissage, les événements locaux et vos bornes de prix. Axion-IA.com met en place ce tableau avec les TPE et les PME ; vous acceptez, modifiez ou refusez chaque changement avant application.",
   "definition": "Fixer les tarifs des chambres par date consiste à choisir pour chaque nuit un prix qui tient compte du remplissage, de la demande locale et de vos limites.",

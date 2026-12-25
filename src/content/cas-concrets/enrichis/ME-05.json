@@ -1,7 +1,7 @@
 {
   "id": "ME-05",
   "requete_principale": "faire signer un bon d'intervention",
-  "titre_question": "Faire signer un bon d'intervention sur place avec l'IA ?",
+  "titre_question": "Comment faire signer un bon d'intervention avec l'IA ?",
   "meta_description": "Faire signer un bon d'intervention avec l'IA : pièces et heures notées chez le client, brouillon de facture au bureau. Exemple fictif et limites.",
   "reponse_directe": "Pour faire signer un bon d'intervention sur place, l'IA met au propre les pièces et les heures saisies, puis prépare un brouillon de facture au bureau. Axion-IA.com met en place ce bon avec les artisans et les PME ; vous relisez chaque facture avant envoi.",
   "definition": "Faire signer un bon d'intervention, c'est présenter au client, avant de partir, la liste des travaux, des pièces et des heures, puis recueillir sa signature sur l'écran.",

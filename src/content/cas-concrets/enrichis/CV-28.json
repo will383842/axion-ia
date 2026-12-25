@@ -1,7 +1,7 @@
 {
   "id": "CV-28",
   "requete_principale": "réservations par message au restaurant",
-  "titre_question": "Noter les réservations par message au restaurant avec l'IA ?",
+  "titre_question": "L'IA peut-elle gérer les réservations par message au restaurant ?",
   "meta_description": "Noter les réservations par message au restaurant avec l'IA : planning, confirmations et demandes à arbitrer. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut noter les réservations par message au restaurant et confirmer celles qui tiennent dans vos capacités. Axion-IA.com met en place ce planning avec les TPE et les PME ; vous arbitrez les créneaux complets et les grandes tablées avant toute réponse.",
   "definition": "Les réservations par message au restaurant sont les demandes de table envoyées par écrit, depuis le site ou une messagerie, à inscrire au planning du service.",

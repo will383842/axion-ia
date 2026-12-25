@@ -1,7 +1,7 @@
 {
   "id": "AA-12",
   "requete_principale": "fiche client facture électronique",
-  "titre_question": "Compléter une fiche client facture électronique avec l'IA ?",
+  "titre_question": "Fiche client facture électronique : que peut faire l'IA ?",
   "meta_description": "Compléter une fiche client facture électronique avec l'IA : champs vides repérés, envois contrôlés. Exemple sur données fictives et ses limites.",
   "reponse_directe": "L'IA peut préparer une fiche client facture électronique en repérant les champs vides ou différents d'un document à l'autre. Axion-IA.com met en place ce repérage avec les TPE et les PME ; vous choisissez les corrections et contrôlez les premiers envois.",
   "definition": "Une fiche client pour la facture électronique rassemble les informations qui servent à adresser la facture : nom de l'entreprise, numéro, adresse et contact qui la reçoit.",

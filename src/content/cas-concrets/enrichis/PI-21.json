@@ -1,7 +1,7 @@
 {
   "id": "PI-21",
   "requete_principale": "stock par petites listes",
-  "titre_question": "Compter le stock par petites listes en rayon avec l'IA ?",
+  "titre_question": "Comment compter le stock par petites listes avec l'IA ?",
   "meta_description": "Compter le stock par petites listes avec l'IA : quantité affichée, quantité comptée, écart et cause notée. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut vous aider à compter le stock par petites listes, en proposant les articles à contrôler en rayon, puis en affichant chaque écart avec sa cause notée. Axion-IA.com met en place ce contrôle ; le responsable de stock valide chaque correction importante.",
   "definition": "Compter le stock par petites listes consiste à contrôler régulièrement quelques articles en rayon, puis à comparer la quantité comptée avec la quantité affichée.",

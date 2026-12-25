@@ -1,7 +1,7 @@
 {
   "id": "SP-56",
   "requete_principale": "notes de version d'un logiciel",
-  "titre_question": "Rédiger les notes de version d'un logiciel avec l'IA ?",
+  "titre_question": "Comment écrire les notes de version d'un logiciel avec l'IA ?",
   "meta_description": "Rédiger les notes de version d'un logiciel avec l'IA : changements expliqués et pages d'aide à relire. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut rédiger les notes de version d'un logiciel à partir de la liste des changements et repérer les pages d'aide à reprendre. Axion-IA.com met en place cette rédaction avec les TPE et les PME ; le responsable produit relit avant publication.",
   "definition": "Les notes de version d'un logiciel sont le court texte qui explique aux utilisateurs ce qui change dans une nouvelle version et ce qu'ils doivent faire autrement.",

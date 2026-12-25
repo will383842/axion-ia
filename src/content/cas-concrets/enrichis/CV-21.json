@@ -1,7 +1,7 @@
 {
   "id": "CV-21",
   "requete_principale": "fiche client pendant l'appel",
-  "titre_question": "Afficher la fiche client pendant l'appel avec l'IA ?",
+  "titre_question": "Comment afficher la fiche client pendant l'appel avec l'IA ?",
   "meta_description": "Afficher la fiche client pendant l'appel avec l'IA : devis, promesses, livraison et réclamation sur une page. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer une fiche client pendant l'appel : en tapant le nom, vous voyez devis, commandes, remises promises et réclamations. Axion-IA.com met en place cette fiche avec les TPE et les PME ; votre équipe vérifie les rattachements incertains et vous réglez les accès.",
   "definition": "Une fiche client pendant l'appel est la page que la personne qui décroche consulte pour voir les devis, commandes, promesses et réclamations liés à son interlocuteur.",

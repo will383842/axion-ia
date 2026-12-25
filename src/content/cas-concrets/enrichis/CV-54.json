@@ -1,7 +1,7 @@
 {
   "id": "CV-54",
   "requete_principale": "appels manqués heure par heure",
-  "titre_question": "Suivre les appels manqués heure par heure avec l'IA ?",
+  "titre_question": "Comment suivre les appels manqués heure par heure avec l'IA ?",
   "meta_description": "Suivre les appels manqués heure par heure avec l'IA : repérez pics et creux avant de revoir les présences. Exemple sur données fictives et limites.",
   "reponse_directe": "Vous pouvez suivre les appels manqués heure par heure avec l'IA, qui classe aussi les messages et montre les pics et les creux. Axion-IA.com met en place ce comptage avec les TPE et PME ; vous décidez des horaires avec l'équipe.",
   "definition": "Un appel manqué est un appel reçu par l'entreprise auquel personne n'a répondu ; compté par heure, il montre à quels moments l'accueil ne suffit plus.",

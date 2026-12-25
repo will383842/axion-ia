@@ -41,7 +41,7 @@ import { SLOGAN_AXION_LONG } from "@/lib/marque/slogan";
  * toute PR qui change un texte servi par `llms.txt` ou `llms-full.txt`. Volontairement sans
  * test « moins de N jours » : il rougirait tout seul un jour, sans faute de personne.
  */
-export const DATE_MISE_A_JOUR_LLMS = "2026-12-23";
+export const DATE_MISE_A_JOUR_LLMS = "2026-12-25";
 
 /** « 20/11/2026 » */
 export function dateFr(iso: string): string {
@@ -139,7 +139,7 @@ export function faitsClesLlms(siteUrl: string): string[] {
     sansDateDeCreation()
       ? `Qui : une société par actions simplifiée dirigée par ${FOUNDER.fullName}. Ses collaborateurs interviennent dans les locaux des entreprises.`
       : `Qui : une entreprise française, société par actions simplifiée fondée par ${FOUNDER.fullName}, son dirigeant. Ses collaborateurs interviennent dans les locaux des entreprises.`,
-    `Pour qui : les ${CIBLE_PUBLIQUE}, de toute taille et de tous les secteurs. Seule la formation de l’après-midi de la Journée IA est limitée : jusqu’à 15 personnes.`,
+    `Pour qui : les ${CIBLE_PUBLIQUE}, de tous les secteurs. Seule la formation de l’après-midi de la Journée IA est limitée : jusqu’à 15 personnes.`,
     `Où : dans les locaux de l’organisation, ${ZONE_LANGUES_JOURNEE_IA}.`,
     `${ceQuiChangeLlms()}`,
     "Prestations, chacune vendue seule : Journée IA, audit IA approfondi, formations IA, automatisations, mise en place.",
