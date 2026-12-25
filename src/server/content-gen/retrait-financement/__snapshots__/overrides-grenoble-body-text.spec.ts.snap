@@ -1,0 +1,18 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Grenoble : override du texte brut > retire exactement trois passages 1`] = `
+[
+  [
+    "et aux dispositifs de financement disponibles",
+    "",
+  ],
+  [
+    "Comment financer une formation IA à Grenoble ? Les formations IA en entreprise à Grenoble peuvent être financées via plusieurs dispositifs : les OPCO (Opérateurs de Compétences), le plan de développement des compétences de l'entreprise, et pour certaines structures, les aides régionales Auvergne-Rhône-Alpes dédiées à la montée en compétences numériques. Les OPCO : le levier principal pour les PME Chaque entreprise cotise à un OPCO selon sa branche professionnelle. Ces organismes peuvent prendre en charge tout ou partie des coûts pédagogiques et des frais annexes (déplacement, hébergement). La CCI de Grenoble (Isère) peut vous orienter vers les dispositifs adaptés à votre secteur. Nos formations peuvent être montées en dossier de prise en charge avec votre OPCO. le dispositif de financement et le plan de formation le dispositif de financement est mobilisable pour les formations certifiantes. Pour les parcours intra-entreprise sur mesure, le plan de développement des compétences reste le vecteur le plus souple. Consultez France Compétences pour vérifier l'éligibilité de votre projet. Attention Toutes les formations IA ne sont pas éligibles. Seules les formations débouchant sur une certification enregistrée au RNCP ou au Répertoire Spécifique sont finançables via ce dispositif. Vérifiez l'éligibilité avant de constituer votre dossier.",
+    "",
+  ],
+  [
+    "La certification qualité : un repère utile La certification qualité nationale est obligatoire pour accéder aux financements publics (OPCO). Elle garantit un cadre qualité sur les processus pédagogiques. Vérifiez systématiquement ce point avant de choisir un prestataire. Pour les normes et référentiels, l'AFNOR publie les standards applicables à la formation professionnelle.",
+    "",
+  ],
+]
+`;
