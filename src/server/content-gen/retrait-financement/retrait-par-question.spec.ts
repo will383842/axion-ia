@@ -232,6 +232,28 @@ describe("Poitiers", () => {
   });
 });
 
+// ─────────────────────── Strasbourg et Grenoble (fichier) ───────────────────────
+
+// Empreintes relevées à l'essai à blanc ; le texte d'origine n'est pas dans le dépôt.
+describe.each([
+  [
+    "article:48f2db78-a202-4839-9e23-60d15b2bf4e0",
+    "7818f9f028e2f40346f8259024b8e99cadd792f044e2b13c10b0c31ca7ec72d5",
+    "Comment les entreprises peuvent-elles financer leurs formations IA ?",
+  ],
+  [
+    "article:8b68b8bb-e1e7-4d1e-8e18-26b7b3045e43",
+    "63deb63575927c0985fb328e9fb32e4b88940888af893ad4133cd7e5070787c3",
+    "Existe-t-il des aides publiques pour financer le référencement IA à Grenoble ?",
+  ],
+])("entrée du fichier %s", (cle, origineRelevee, question) => {
+  it("fige la clé, l'empreinte complète, la question exacte et la forme", () => {
+    expect(fichier[cle]).toStrictEqual({
+      faqJson: { origine: origineRelevee, retirerQuestions: [question] },
+    });
+  });
+});
+
 // ───────────────────────────── essai à blanc ─────────────────────────────
 
 describe("rapport d'essai à blanc", () => {

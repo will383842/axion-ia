@@ -2564,5 +2564,19 @@
         "com"
       ]
     }
+  },
+  "article:48f2db78-a202-4839-9e23-60d15b2bf4e0": {
+    "faqJson": {
+      "origine": "7818f9f028e2f40346f8259024b8e99cadd792f044e2b13c10b0c31ca7ec72d5",
+      "retirerQuestions": ["Comment les entreprises peuvent-elles financer leurs formations IA ?"]
+    }
+  },
+  "article:8b68b8bb-e1e7-4d1e-8e18-26b7b3045e43": {
+    "faqJson": {
+      "origine": "63deb63575927c0985fb328e9fb32e4b88940888af893ad4133cd7e5070787c3",
+      "retirerQuestions": [
+        "Existe-t-il des aides publiques pour financer le référencement IA à Grenoble ?"
+      ]
+    }
   }
 }

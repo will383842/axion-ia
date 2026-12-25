@@ -9,6 +9,7 @@ import { htmlVersBlocs, blocsTexteJson, blocsDeSection } from "./regles";
 import type { Proposition } from "./plan";
 import { ambigusNonCouverts, gabaritOverrides, gabaritRetraitQuestions, resume } from "./plan";
 import { estChampEtiquette } from "./etiquettes";
+import { estChampCitation } from "./citations";
 
 export const CONTEXTE_CARACTERES = 150;
 const RETIRE_MAX = 800;
@@ -342,8 +343,10 @@ export function construireRapport(
   );
   l.push("## Modifications (passage retiré, contexte, remplacement)");
   for (const x of propositions)
-    // Les étiquettes détachées ont leur propre section (ajoutée par le script).
-    for (const c of Object.keys(x.apres).filter((k) => !estChampEtiquette(k)))
+    // Les liens détachés (étiquettes, citations) ont leur section (ajoutée par le script).
+    for (const c of Object.keys(x.apres).filter(
+      (k) => !estChampEtiquette(k) && !estChampCitation(k),
+    ))
       l.push(...lignesModification(x.cle, c, x.avant[c], x.apres[c]));
   l.push("", "## Règles ciblées appliquées (fragments, décomptes, cellules, questions)");
   for (const x of propositions) for (const g of x.regles ?? []) l.push(`- \`${x.cle}\` · ${g}`);

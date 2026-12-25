@@ -40,6 +40,15 @@ const passage3 = lire<Record<string, Champs>>(
 
 const cles = Object.keys(origines);
 
+/**
+ * Retraits par question (Strasbourg, Grenoble) : empreinte relevée à l'essai à blanc, aucune origine
+ * versionnée. Liste explicite ; leur forme est figée par `retrait-par-question.spec.ts`.
+ */
+const SANS_ORIGINE_VERSIONNEE = [
+  "article:48f2db78-a202-4839-9e23-60d15b2bf4e0",
+  "article:8b68b8bb-e1e7-4d1e-8e18-26b7b3045e43",
+];
+
 /** La ligne lue par le script, réduite aux champs d'origine connus (les autres sont vides). */
 function proposer(cle: string): Proposition | null {
   const o = origines[cle]!;
@@ -79,7 +88,11 @@ describe("overrides du lot de 26 articles", () => {
     // question par `retrait-par-question.spec.ts`.
     const lot = Object.fromEntries(
       Object.entries(overrides).filter(
-        ([cle]) => !(cle in dammarie) && !(cle in passage2) && !(cle in passage3),
+        ([cle]) =>
+          !(cle in dammarie) &&
+          !(cle in passage2) &&
+          !(cle in passage3) &&
+          !SANS_ORIGINE_VERSIONNEE.includes(cle),
       ),
     );
     expect(cles).toHaveLength(40);

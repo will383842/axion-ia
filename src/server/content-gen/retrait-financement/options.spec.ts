@@ -196,7 +196,9 @@ describe("gardes du script", () => {
   });
 
   it("PLAN_SHA couvre les étiquettes et --plan-sha est comparé avant d'écrire", () => {
-    position("const sha = empreinteAvecEtiquettes(empreintePlan(propositions), etiquettes);");
+    position(
+      "const sha = empreinteAvecCitations( empreinteAvecEtiquettes(empreintePlan(propositions), etiquettes), citations, );",
+    );
     const absent = position("if (!o.planSha) throw new Error(");
     const different = position("if (o.planSha !== sha) throw new Error(");
     const ecriture = position("await appliquer(");

@@ -14,11 +14,15 @@ import {
   champsARestaurer,
   empreinte,
 } from "./plan";
+import { estChampCitation } from "./citations";
 import { estChampEtiquette } from "./etiquettes";
+
+/** Lien d'article (étiquette ou citation), et non un texte. */
+const estChampLien = (c: string): boolean => estChampEtiquette(c) || estChampCitation(c);
 
 /** Toute écriture (`--apply`, `--restore`) exige `--only` : message d'erreur, ou `null` si permis. */
 export function refusEcritureSansOnly(
-  mode: "dry-run" | "apply" | "restore",
+  mode: "dry-run" | "apply" | "restore" | "restore-dernier",
   only: ReadonlySet<string> | null,
 ): string | null {
   if (mode === "dry-run" || (only && only.size > 0)) return null;
@@ -139,17 +143,25 @@ export async function restaurer(
   urlsDe: (table: Table, ligne: Champs) => Promise<string[]>,
   /** Articles dont la traduction française est dans `only` : leurs étiquettes se restaurent aussi. */
   articlesParTraductionFr: ReadonlySet<string> = new Set(),
+  /** `--restore-dernier` : seule la sauvegarde la plus récente de chaque clé est défaite. */
+  dernierSeulement = false,
 ): Promise<{ restaures: number; divergences: string[]; urls: string[]; lignes: string[] }> {
   const lignes = (await depot.lignes([ACTION_OVERRIDE, ACTION_RETRAIT])).sort(
     (a, b) =>
       Number(b.action === ACTION_OVERRIDE) - Number(a.action === ACTION_OVERRIDE) ||
       b.createdAt.getTime() - a.createdAt.getTime(),
   );
+  // La plus récente de chaque clé, restaurée ou non : une relance ne remonte pas au passage d'avant.
+  const dernieres = new Map<string | null, LigneJournal>();
+  for (const l of lignes) {
+    const vue = dernieres.get(l.settingKey);
+    if (!vue || l.createdAt > vue.createdAt) dernieres.set(l.settingKey, l);
+  }
   let restaures = 0;
   const divergences: string[] = [];
   const urls: string[] = [];
   const restaurees: string[] = [];
-  for (const l of lignes) {
+  for (const l of dernierSeulement ? [...dernieres.values()] : lignes) {
     const [table, id] = (l.settingKey ?? "").split(":") as [Table, string];
     const parTraduction = !!only && !only.has(id);
     if (
@@ -164,8 +176,8 @@ export async function restaurer(
       l.action === ACTION_OVERRIDE ? ACTION_RESTAURATION_OVERRIDE : ACTION_RESTAURATION;
     if (await depot.existeApres(actionRestauration, l.settingKey ?? "", l.createdAt)) continue;
     // Retenu par la traduction : seules les étiquettes, jamais les textes de l'article.
-    if (parTraduction && !Object.keys(apres).every(estChampEtiquette)) {
-      if (Object.keys(apres).some(estChampEtiquette))
+    if (parTraduction && !Object.keys(apres).every(estChampLien)) {
+      if (Object.keys(apres).some(estChampLien))
         divergences.push(
           `${l.settingKey} : étiquette sauvegardée avec des textes, à restaurer avec l'id de l'article`,
         );

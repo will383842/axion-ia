@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { etatDesEtiquettes, type ListeEtiquettes } from "./etiquettes";
 import liste from "./etiquettes.json";
 import { gardeOnly } from "./options";
+import { passagesModifies } from "./rapport";
 import {
   type Champs,
   type Overrides,
@@ -108,16 +109,28 @@ describe("overrides du 2e passage", () => {
     });
   });
 
-  it("le texte brut suit chaque corps", () => {
-    for (const cle of [VENISSIEUX, SEVRAN, SAINT_DENIS, AJACCIO, GRENOBLE]) {
-      const avant = origine(cle)["body"] as string;
-      const brut = avant
+  it("le texte brut suit chaque corps, au caractère près", () => {
+    const enBrut = (html: string): string =>
+      html
         .replace(/<figure>[\s\S]*?<\/figure>/g, " ")
         .replace(/<[^>]+>/g, " ")
         .replace(/\s+/g, " ")
         .trim();
-      expect([cle, reporterDansTexteBrut(brut, avant, corps(cle))]).not.toEqual([cle, null]);
+    for (const cle of [VENISSIEUX, SEVRAN, SAINT_DENIS, AJACCIO, GRENOBLE]) {
+      const avant = origine(cle)["body"] as string;
+      const obtenu = reporterDansTexteBrut(enBrut(avant), avant, corps(cle));
+      expect([cle, obtenu?.replace(/\s+/g, " ").trim()]).toEqual([cle, enBrut(corps(cle))]);
     }
+  });
+
+  it.each([...GROUPE_A, GRENOBLE])("%s : liste exacte des passages retirés par champ", (cle) => {
+    const passages = Object.fromEntries(
+      Object.entries(surcharges(cle)[cle]!).map(([champ, o]) => [
+        champ,
+        passagesModifies(origine(cle)[champ], o.valeur).map((p) => [p.retire, p.remplace]),
+      ]),
+    );
+    expect(passages).toMatchSnapshot();
   });
 
   it("Vénissieux, Sevran, Saint-Denis : les passages de l'issue sont partis", () => {
@@ -129,10 +142,9 @@ describe("overrides du 2e passage", () => {
   });
 
   it("Ajaccio : étape 4 retirée, suivantes renumérotées, six étapes, 11 questions", () => {
-    expect(titres(AJACCIO).filter((t) => t.startsWith("Étape"))).toEqual(
-      expect.arrayContaining([expect.stringContaining("Étape 6 — Faire appel")]),
-    );
-    expect(titres(AJACCIO).filter((t) => t.startsWith("Étape"))).toHaveLength(6);
+    const etapes = titres(AJACCIO).filter((t) => t.startsWith("Étape"));
+    expect(etapes.map((t) => t.match(/^Étape (\d+)/)?.[1])).toEqual(["1", "2", "3", "4", "5", "6"]);
+    expect(etapes[5]).toContain("Étape 6 — Faire appel");
     expect(corps(AJACCIO)).not.toMatch(/OPCO|financement|finançable|Étape 7/i);
     const a = overrides[AJACCIO_ARTICLE]!;
     expect(a["keyTakeaway"]!.valeur).toContain("six étapes");
