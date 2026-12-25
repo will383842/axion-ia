@@ -61,13 +61,17 @@ describe.skipIf(!baseJetable)("lien de réservation d'une déclaration sur Postg
   const calendly = new Map<string, unknown>();
   const evenements: string[] = [];
 
-  /** Le lien montré dans l'espace pour chaque déclaration : lu dans la page rendue. */
-  async function lienMontre(a: { id: string; jeton: string }): Promise<string[]> {
+  async function rendrePage(a: { id: string; jeton: string }): Promise<string> {
     const arbre = await page.default({
       params: Promise.resolve({ id: a.id, jeton: a.jeton }),
       searchParams: Promise.resolve({}),
     } as never);
-    const html = renderToStaticMarkup(arbre as never);
+    return renderToStaticMarkup(arbre as never);
+  }
+
+  /** Le lien montré dans l'espace pour chaque déclaration : lu dans la page rendue. */
+  async function lienMontre(a: { id: string; jeton: string }): Promise<string[]> {
+    const html = await rendrePage(a);
     return [...new Set(html.match(/https?:\/\/[^"<\s]+\/rdv\/[0-9a-z]+/g) ?? [])];
   }
 
@@ -222,6 +226,28 @@ describe.skipIf(!baseJetable)("lien de réservation d'une déclaration sur Postg
     for (const repere of [`decl-${autre}`, `decl-${code}x`, "decl-", `dec-${code}`, null]) {
       expect((await reserver(repere)).propositions, String(repere)).toEqual([]);
     }
+  });
+
+  describe("espace « V10 » (apporteur pilote)", () => {
+    let a: Awaited<ReturnType<Semence["apporteur"]>>;
+    let entreprise: string;
+    beforeAll(async () => {
+      process.env["APPORTEURS_LIEN_RESERVATION_ENABLED"] = "true";
+      process.env["APPORTEURS_VALIDATION_RDV"] = "true";
+      a = await semence.apporteur();
+      entreprise = (await semence.declarer(a)).entreprise;
+    });
+    beforeEach(() => void (process.env["APPORTEUR_ESPACE_V10_PILOTES"] = a.id));
+    afterAll(() => void delete process.env["APPORTEUR_ESPACE_V10_PILOTES"]);
+
+    it("la page rend bien la déclaration", async () => {
+      expect(await rendrePage(a)).toContain(entreprise);
+    });
+
+    // DÉFAUT : `entreprises/page.tsx` sort vers `VueEntreprisesV10` sans lui passer les liens de réservation.
+    it.fails("le lien de réservation de la déclaration y est montré", async () => {
+      expect(await lienMontre(a)).toHaveLength(1);
+    });
   });
 
   it.each([undefined, "1", "TRUE"])(
