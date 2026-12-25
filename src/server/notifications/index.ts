@@ -90,14 +90,15 @@ async function envoyerEnDetail(
   // morceau parti, l'appelant sait quand même qu'un message est arrivé.
   // Garde sur le texte des envois : AVANT la découpe, qui pourrait couper une valeur en deux.
   // Un seul signalement ; `sendTelegramRaw` ne trouve ensuite plus rien.
-  const detail = masquerTexteChiffre(texteDetail);
-  const allege = masquerTexteChiffre(texteAllege);
-  if (detail !== texteDetail || allege !== texteAllege) {
+  const recus = `${texteDetail}\n${texteAllege}`;
+  texteDetail = masquerTexteChiffre(texteDetail);
+  texteAllege = masquerTexteChiffre(texteAllege);
+  if (`${texteDetail}\n${texteAllege}` !== recus) {
     await signalerTexteChiffre({ canal: "telegram", champs: ["text"] });
   }
   if (salon) {
     let toutEstParti = true;
-    for (const morceau of decouperPourTelegram(detail)) {
+    for (const morceau of decouperPourTelegram(texteDetail)) {
       const ok = await sendTelegramRaw({
         text: morceau,
         brut: true,
@@ -119,7 +120,7 @@ async function envoyerEnDetail(
   if (!repli)
     return { statut: salon ? "failed" : "skipped", unMessageEstParti: suivi.unMessageEstParti };
   const ok = await sendTelegramRaw({
-    text: allege,
+    text: texteAllege,
     silent: silencieuxAuRepli,
     chatId: repli.chatId,
     botToken: repli.botToken,
