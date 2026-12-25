@@ -187,6 +187,22 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
     else demanderFermeture();
   };
 
+  // Échap est écouté sur le document : quand le bouton actionné est désactivé, le focus retombe hors
+  // de la fenêtre, et Chromium fermerait celle-ci au second appui sans rien demander.
+  const surEchap = useRef(echapper);
+  useEffect(() => {
+    surEchap.current = echapper;
+  });
+  useEffect(() => {
+    const ecouter = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      surEchap.current();
+    };
+    document.addEventListener("keydown", ecouter);
+    return () => document.removeEventListener("keydown", ecouter);
+  }, []);
+
   // Tout changement du texte, du destinataire ou des pièces périme l'aperçu.
   const modifie = (action: () => void) => {
     setApercu(null);
@@ -355,12 +371,6 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
         e.preventDefault();
         echapper();
       }}
-      onKeyDown={(e) => {
-        // Échap passe par la même question : un second appui fermerait sinon sans prévenir.
-        if (e.key !== "Escape") return;
-        e.preventDefault();
-        echapper();
-      }}
       className="m-auto w-[min(56rem,96vw)] rounded-[var(--radius-admin-lg)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-surface)] p-0 text-left font-normal text-[color:var(--color-admin-fg)] backdrop:bg-black/40"
     >
       <div className="flex flex-col gap-4 p-5">
@@ -506,7 +516,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
                         <span className="min-w-0 break-all">
                           {p.nomFichier} · {Math.max(1, Math.round(p.tailleOctets / 1024))} Ko
                           {p.prete === false ? (
-                            <span className="block text-[color:var(--color-admin-warning)]">
+                            <span className="block break-normal text-[color:var(--color-admin-warning)]">
                               {enCours
                                 ? "Vérification en cours…"
                                 : "Pas vérifié : retirez-le, puis ajoutez-le à nouveau."}

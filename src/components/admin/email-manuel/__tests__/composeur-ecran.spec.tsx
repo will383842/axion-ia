@@ -401,6 +401,10 @@ describe("focus et fermeture pendant une demande", () => {
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect((bouton("Fermer") as HTMLButtonElement).disabled).toBe(true);
     fireEvent.keyDown(dialogue(), { key: "Escape" });
+    // Dès le premier appui : un second refermerait la question et masquerait le défaut.
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    // Focus retombé hors de la fenêtre : la touche est quand même retenue (`false` = annulée).
+    expect(fireEvent.keyDown(document.body, { key: "Escape" })).toBe(false);
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(onFermer).not.toHaveBeenCalled();
     repondre({ ok: true, dejaParti: false });
