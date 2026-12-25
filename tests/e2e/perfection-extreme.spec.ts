@@ -20,7 +20,7 @@ import { test, expect } from "@playwright/test";
 const PUBLIC_ROUTES = [
   { path: "/fr", label: "Home" },
   { path: "/fr/audit", label: "Audit" },
-  { path: "/fr/interventions", label: "Interventions" },
+  { path: "/fr/formations", label: "Formations" },
   { path: "/fr/implantations/ile-de-france/paris", label: "Hub Paris" },
 ] as const;
 

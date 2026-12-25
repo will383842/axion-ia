@@ -477,7 +477,7 @@ const LLMS_TXT_DEFAULT = `# Axion-IA.com, entreprise française de l'IA
 
 ## Pages canoniques
 - /fr — accueil
-- /fr/interventions — taxonomie 4 familles
+- /fr/formations — formations IA
 - /fr/audit — audit IA opérationnel
 - /fr/implementation — implémentation IA
 - /fr/methodologie — méthodologie 5 étapes
