@@ -100,6 +100,11 @@ export class FactCheckClaudeError extends Error {
     readonly coutUsd?: number,
     /** Sous-cause courte (`usage_absent`, `pause_turn`, `max_tokens`…) : lisible dans la trace. */
     readonly detail?: string,
+    /**
+     * Part de `coutUsd` qui n'est qu'une réservation gardée par prudence après une erreur du serveur
+     * (HTTP 5xx, 529) : au registre, mais jamais dans un compteur qui n'expire pas.
+     */
+    readonly reserveErreurServeurUsd?: number,
   ) {
     super(message);
     this.name = "FactCheckClaudeError";
@@ -171,6 +176,7 @@ export async function solderAppelEchoue(
     erreur.status,
     erreur.coutUsd ?? garde,
     erreur.detail,
+    erreur.coutUsd === undefined && (erreur.status ?? 0) >= 500 ? garde : undefined,
   );
 }
 

@@ -40,6 +40,10 @@ const h = vi.hoisted(() => {
     annuleApresVerification: false,
     /** Coût que chaque écriture du générateur inscrit au registre. */
     coutParEcriture: 0,
+    /** Plafond Claude du jour atteint juste après la vérification finale. */
+    plafondJourApresVerification: false,
+    /** L'article vient de la chaîne éditoriale. */
+    chaine: false,
   };
   // Les écritures du worker sont conditionnelles (`updateMany`, jeton d'exécution) : même suivi.
   const ecriture = vi.fn(async (_a?: unknown) => ({ count: 1 }));
@@ -222,7 +226,16 @@ vi.mock("@/server/content-gen/generators", async () => {
   };
 });
 vi.mock("@/server/actions/content-gen/_settings", () => ({
-  readContentGenConfig: async (_k: string, def: unknown) => def,
+  readContentGenConfig: async (k: string, def: unknown) => {
+    // Première lecture du worker après la vérification finale.
+    if (h.state.plafondJourApresVerification && k === "policies") {
+      throw Object.assign(new Error("plafond du jour"), {
+        name: "BlogClaudeRefusError",
+        code: "plafond_jour",
+      });
+    }
+    return def;
+  },
 }));
 vi.mock("@/server/qualiopi/config/financing", () => ({ financementPublicCitable: () => false }));
 vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
@@ -273,6 +286,16 @@ vi.mock("@/server/content-gen/fact-check/verificateur-deux-phases", () => ({
   constituerDossierPreuves: vi.fn(async () => null),
   PLAFOND_RECHERCHES_PHASE_A: 6,
 }));
+vi.mock("@/server/content-gen/chaine/branchement/execution-io", async (orig) => {
+  const reel = await orig<typeof import("@/server/content-gen/chaine/branchement/execution-io")>();
+  return {
+    ...reel,
+    sujetDepuisCharge: (...a: Parameters<typeof reel.sujetDepuisCharge>) =>
+      h.state.chaine ? { n: 1, id: "E01", secteurSlug: null } : reel.sujetDepuisCharge(...a),
+    chaineTraiteCeJob: async () => h.state.chaine,
+    produireParChaine: async () => ({ issue: "a_relire", sortie: { ...h.articleTest } }),
+  };
+});
 vi.mock("@/server/content-gen/images/select-hero-image", () => ({
   selectHeroImage: vi.fn(async () => null),
 }));
@@ -285,6 +308,7 @@ import { startContentGenWorker } from "../content-gen-worker";
 import { decisionFactCheckClaude } from "@/server/content-gen/fact-check/fact-check-claude";
 import { verifierSortie } from "@/server/content-gen/fact-check/verification-web-elargie";
 import { constituerDossierPreuves } from "@/server/content-gen/fact-check/verificateur-deux-phases";
+import { selectHeroImage } from "@/server/content-gen/images/select-hero-image";
 import { ensureDirectAnswer } from "@/server/content-gen/shared/ensure-direct-answer";
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
 import { decider } from "@/server/content-gen/equipe/gardien";
@@ -338,6 +362,8 @@ beforeEach(() => {
   h.state.coutProchaineVerification = 0;
   h.state.annuleApresVerification = false;
   h.state.coutParEcriture = 0;
+  h.state.plafondJourApresVerification = false;
+  h.state.chaine = false;
   vi.mocked(addQualityLoopSpend).mockClear();
   h.prisma.contentGenJob.findUnique.mockResolvedValue({
     id: "job-1",
@@ -867,6 +893,7 @@ describe("worker content-gen : vérification finale payée, puis job relancé", 
     lots: [
       {
         empreinte: "e1",
+        verifieLe: new Date().toISOString(),
         resultat: {
           phrases: [
             {
@@ -990,5 +1017,112 @@ describe("worker content-gen : vérification finale payée, puis job relancé", 
     await lancer();
     expect(options[0]?.memoire).toBeUndefined();
     expect(brouillons().filter((b) => b[CLE])).toEqual([]);
+  });
+
+  /** Écritures de brouillon portant la vérification payée, avec leur condition. */
+  const rangements = () =>
+    (
+      h.prisma.contentGenJob.update.mock.calls as unknown as Array<
+        [{ where: { startedAt?: unknown }; data: { outputJsonRaw?: Record<string, unknown> } }]
+      >
+    )
+      .map((c) => c[0])
+      .filter((e) => e.data.outputJsonRaw?.[CLE]);
+
+  it("rangement refusé à une exécution remplacée : l'écriture porte le jeton d'exécution", async () => {
+    await lancer();
+    const [premier] = rangements();
+    expect(premier!.where.startedAt).toBeInstanceOf(Date);
+  });
+
+  it("rangement avec la photo déjà choisie", async () => {
+    vi.mocked(selectHeroImage).mockResolvedValueOnce({
+      url: "https://images.exemple.test/a.jpg",
+      alt: "Une équipe au travail dans un atelier",
+      source: "image_bank",
+      assetId: "asset-1",
+      photographerName: null,
+      photographerUrl: null,
+    } as never);
+    await lancer();
+    expect(rangements()[0]!.data.outputJsonRaw).toMatchObject({
+      heroImageFilePath: "https://images.exemple.test/a.jpg",
+    });
+  });
+
+  it("plafond du jour juste après : le brouillon reporté garde la vérification ET le texte vérifié", async () => {
+    vi.mocked(ensureDirectAnswer).mockResolvedValueOnce({
+      repaired: true,
+      directAnswer: "Réponse directe retouchée avant la vérification.",
+      costUsd: 0,
+    } as never);
+    h.state.plafondJourApresVerification = true;
+    await lancer().catch(() => undefined);
+    expect(options).toHaveLength(1);
+    // Brouillon généré, rangement de la vérification, puis report.
+    expect(brouillons()).toHaveLength(3);
+    const reporte = brouillons().at(-1)!;
+    expect(reporte).toHaveProperty(CLE, MEMOIRE);
+    expect(reporte["directAnswer"]).toBe("Réponse directe retouchée avant la vérification.");
+  });
+
+  it("vérification web faite à la relance : son brouillon garde la vérification payée", async () => {
+    await lancer("guide_pilier");
+    await relancerAvec(brouillons().find((b) => b[CLE]));
+    process.env["CONTENU_VERIFICATION_WEB_ELARGIE"] = "true";
+    process.env["CONTENT_GEN_CLAUDE_TYPES"] = "tous";
+    await lancer("guide_pilier");
+    expect(h.ordre).toContain("verification-web");
+    const avecNote = brouillons().filter((b) => b["verificationWeb"]);
+    expect(avecNote.length).toBeGreaterThan(0);
+    for (const b of avecNote) expect(b).toHaveProperty(CLE, MEMOIRE);
+  });
+
+  it("article de la chaîne éditoriale : ni mémoire ni brouillon rangé", async () => {
+    h.state.chaine = true;
+    await lancer();
+    expect(options).toHaveLength(1);
+    expect(options[0]?.memoire).toBeUndefined();
+    expect(rangements()).toEqual([]);
+  });
+
+  for (const depasseDepuis of [1, 2]) {
+    it(`relance arrêtée pour de bon (plafond, lecture ${depasseDepuis}) : clé retirée, le reste intact`, async () => {
+      await lancer();
+      const brouillon = brouillons().find((b) => b[CLE])!;
+      await relancerAvec(brouillon);
+      h.state.appelsCout = 0;
+      h.state.depasseDepuis = depasseDepuis;
+      await lancer();
+      const arret = miseAJours().find((m) => m.data["status"] === "cancelled");
+      expect(arret).toBeDefined();
+      const { [CLE]: _m, ...reste } = JSON.parse(JSON.stringify(brouillon));
+      void _m;
+      const { equipe, ...ecrit } = arret!.data["outputJsonRaw"] as Record<string, unknown>;
+      expect(equipe).toBeDefined();
+      expect(ecrit).toEqual(reste);
+    });
+  }
+
+  it("réécriture arrêtée avant la première écriture : clé retirée, l'article gardé", async () => {
+    const article = { judgeIssues: "à étoffer", title: "T", bodyHtml: "<p>x</p>" };
+    await relancerAvec({ ...article, [CLE]: MEMOIRE });
+    h.state.appelsCout = 0;
+    h.state.depasseDepuis = 5; // après la phase A, juste avant l'écriture
+    await lancer();
+    expect(h.ordre).not.toContain("generateur");
+    expect(constituerDossierPreuves).toHaveBeenCalledTimes(1);
+    const sortie = miseAJours().find((m) => m.data["status"] === "needs_review")!;
+    expect(sortie.data["outputJsonRaw"]).toMatchObject(article);
+    expect(sortie.data["outputJsonRaw"]).not.toHaveProperty(CLE);
+  });
+
+  it("erreur que la file relancera : la vérification payée reste dans le job", async () => {
+    await lancer();
+    await relancerAvec(brouillons().find((b) => b[CLE]));
+    vi.mocked(produireBrief).mockRejectedValueOnce(new Error("réseau coupé"));
+    await lancer().catch(() => undefined);
+    const ecrit = miseAJours().find((m) => m.data["outputJsonRaw"])!;
+    expect(ecrit.data["outputJsonRaw"]).toHaveProperty(CLE, MEMOIRE);
   });
 });

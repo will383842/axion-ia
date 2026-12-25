@@ -19,6 +19,7 @@ import {
 import { equipeEditorialeActive, type EnvEquipeEditoriale } from "./equipe-editoriale-drapeau";
 import { plafondVerificationActif } from "../providers/blog-claude-plafonds";
 import {
+  memesPhrases,
   resultatDejaPaye,
   type LotVerifie,
   type PortMemoireVerification,
@@ -216,6 +217,7 @@ async function decisionDeuxPhases(
   let recherchesFaites = 0;
   try {
     const payes: LotVerifie[] = [];
+    const anterieure = options.memoire?.lire() ?? null;
     for (const [rang, lot] of lots.entries()) {
       const demande = {
         jobId: args.jobId,
@@ -227,14 +229,12 @@ async function decisionDeuxPhases(
       const empreinte = options.memoire
         ? empreinteVerificationFinale(demande, { texte: args.texte, rang, total: lots.length })
         : "";
-      const deja = options.memoire
-        ? resultatDejaPaye(options.memoire.lire(), empreinte, lot)
-        : null;
-      const p = deja ?? (await verifierFinal(demande));
+      const deja = options.memoire ? resultatDejaPaye(anterieure, empreinte, lot) : null;
+      const p = deja?.resultat ?? (await verifierFinal(demande));
       recherchesFaites += p.recherches;
       parties.push(p);
       if (!options.memoire) continue;
-      payes.push({ empreinte, resultat: p });
+      payes.push(deja ?? { empreinte, verifieLe: new Date().toISOString(), resultat: p });
       if (deja) {
         console.warn(
           JSON.stringify({ event: "verification_finale.reutilisee", jobId: args.jobId, lot: rang }),
@@ -246,7 +246,13 @@ async function decisionDeuxPhases(
         await options.memoire.enregistrer({
           version: 1,
           dossier: options.dossier ?? null,
-          lots: [...payes],
+          // Un lot suivant déjà payé reste rangé : le premier peut être périmé avant lui.
+          lots: [
+            ...payes,
+            ...(anterieure?.lots ?? []).filter((l) =>
+              lots.slice(rang + 1).some((suivant) => memesPhrases(l, suivant)),
+            ),
+          ],
         });
       } catch (err) {
         console.warn(

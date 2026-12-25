@@ -4,7 +4,8 @@
  * avant l'écriture finale, le lot n'est pas repayé.
  *
  * Réutilisé seulement si l'empreinte est identique (`empreinteVerificationFinale` : texte, lot et tout
- * ce qui change le verdict). Un appel en échec ou une réponse incomplète lève : il n'arrive jamais ici.
+ * ce qui change le verdict) et si le lot a moins de `VALIDITE_PREUVE_JOURS` jours, comme les preuves du
+ * dossier. Un appel en échec ou une réponse incomplète lève : il n'arrive jamais ici.
  * Module PUR : aucune base. Tout JSON de forme inattendue vaut « rien en mémoire » (on repaie).
  */
 import type {
@@ -13,12 +14,15 @@ import type {
   Preuve,
   ResultatVerificationFinale,
 } from "./verificateur-deux-phases";
+import { JOUR_MS, VALIDITE_PREUVE_JOURS } from "./validite-preuves";
 
 /** Clé du JSON du job. Retirée de la sortie reprise : jamais dans l'article final. */
 export const CLE_VERIFICATION_PAYEE = "verificationFinalePayee";
 
 export interface LotVerifie {
   readonly empreinte: string;
+  /** Date (ISO) de la vérification payée. Une reprise la garde : elle ne prolonge jamais le lot. */
+  readonly verifieLe: string;
   readonly resultat: ResultatVerificationFinale;
 }
 
@@ -82,16 +86,23 @@ function phraseValide(v: unknown): v is PhraseVerifiee {
   );
 }
 
-function lotValide(v: unknown): LotVerifie | null {
+/** Date absente ou illisible : `NaN`, donc périmé. */
+const encoreValable = (verifieLe: string, maintenant: Date): boolean =>
+  Date.parse(verifieLe) + VALIDITE_PREUVE_JOURS * JOUR_MS > maintenant.getTime();
+
+function lotValide(v: unknown, maintenant: Date): LotVerifie | null {
   const l = objet(v);
   const r = objet(l?.["resultat"]);
   if (l === null || r === null || !texte(l["empreinte"])) return null;
+  const verifieLe = l["verifieLe"];
+  if (!texte(verifieLe) || !encoreValable(verifieLe, maintenant)) return null;
   const phrases = r["phrases"];
   if (!Array.isArray(phrases) || phrases.length === 0 || !phrases.every(phraseValide)) return null;
   if (!montant(r["recherches"]) || !montant(r["lectures"]) || !montant(r["coutUsd"])) return null;
   if (!sourcesValides(r["sources"])) return null;
   return {
     empreinte: l["empreinte"],
+    verifieLe,
     resultat: {
       phrases,
       // Recalculé, jamais cru sur parole : une phrase non confirmée reste à retirer.
@@ -104,11 +115,16 @@ function lotValide(v: unknown): LotVerifie | null {
   };
 }
 
-/** Mémoire rangée dans le JSON du job ; `null` si absente, vide ou de forme inattendue. */
-export function lireMemoireVerification(sortie: unknown): MemoireVerification | null {
+/** Mémoire rangée dans le JSON du job ; `null` si absente, vide, périmée ou de forme inattendue. */
+export function lireMemoireVerification(
+  sortie: unknown,
+  maintenant: Date = new Date(),
+): MemoireVerification | null {
   const m = objet(objet(sortie)?.[CLE_VERIFICATION_PAYEE]);
   if (m === null || m["version"] !== 1 || !Array.isArray(m["lots"])) return null;
-  const lots = m["lots"].map(lotValide).filter((l): l is LotVerifie => l !== null);
+  const lots = m["lots"]
+    .map((l) => lotValide(l, maintenant))
+    .filter((l): l is LotVerifie => l !== null);
   if (lots.length === 0) return null;
   const dossier = m["dossier"];
   if (dossier !== null && !dossierValide(dossier)) return null;
@@ -122,13 +138,20 @@ export function sansMemoireVerification(sortie: Objet): Objet {
   return reste;
 }
 
-/** Résultat déjà payé pour cette empreinte ET ces phrases exactes, sinon `null`. */
+/** Ce lot porte-t-il exactement ces phrases, dans cet ordre ? */
+export function memesPhrases(lot: LotVerifie, phrases: ReadonlyArray<string>): boolean {
+  return (
+    lot.resultat.phrases.length === phrases.length &&
+    lot.resultat.phrases.every((p, i) => p.phrase === phrases[i])
+  );
+}
+
+/** Lot déjà payé pour cette empreinte ET ces phrases exactes, sinon `null`. */
 export function resultatDejaPaye(
   memoire: MemoireVerification | null,
   empreinte: string,
   phrases: ReadonlyArray<string>,
-): ResultatVerificationFinale | null {
+): LotVerifie | null {
   const lot = memoire?.lots.find((l) => l.empreinte === empreinte);
-  if (!lot || lot.resultat.phrases.length !== phrases.length) return null;
-  return lot.resultat.phrases.every((p, i) => p.phrase === phrases[i]) ? lot.resultat : null;
+  return lot && memesPhrases(lot, phrases) ? lot : null;
 }

@@ -136,6 +136,7 @@ import { barrieresAPersister } from "@/server/content-gen/approbation-forcee";
 import {
   CLE_VERIFICATION_PAYEE,
   lireMemoireVerification,
+  sansMemoireVerification,
   type MemoireVerification,
 } from "@/server/content-gen/fact-check/memoire-verification-finale";
 import { plafondVerificationActif } from "@/server/content-gen/providers/blog-claude-plafonds";
@@ -1636,6 +1637,10 @@ async function processJobInterne(
           ...(angleRepli ? { angle: angleRepli } : {}),
         },
       }) as never;
+    // Arrêt DÉFINITIF (job terminé) : la vérification payée n'a plus de relance à servir. Une erreur
+    // relancée par la file, elle, la garde (`journaliserPuisRelancer`).
+    const sortieArretFinal = (journal: JournalEquipe) =>
+      sansMemoireVerification(sortieArret(journal)) as never;
     // Reprise arrêtée avant ou pendant la réécriture : ce qui a été dépensé compte pour le plafond
     // mensuel de la boucle qualité (comme à la fin normale de l'exécution).
     const compterDepenseReprise = async (): Promise<void> => {
@@ -1729,7 +1734,7 @@ async function processJobInterne(
               : "cancelled",
           errorMessage: `Équipe éditoriale (${avant.issue}) : ${avant.raison}`.slice(0, 1000),
           completedAt: new Date(),
-          outputJsonRaw: sortieArret(journal),
+          outputJsonRaw: sortieArretFinal(journal),
         });
         await compterDepenseReprise();
         if (reprise && (avant.issue === "relecture_humaine" || avant.issue === "plafond")) {
@@ -1965,7 +1970,7 @@ async function processJobInterne(
           status: reprise ? "needs_review" : "cancelled",
           errorMessage: `Équipe éditoriale (plafond) : ${premiere.arret}`.slice(0, 1000),
           completedAt: new Date(),
-          outputJsonRaw: sortieArret(journal),
+          outputJsonRaw: sortieArretFinal(journal),
         });
         await inscrireCoutJobAnnule(contentGenJobId, jeton);
         await compterDepenseReprise();

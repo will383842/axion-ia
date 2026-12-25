@@ -60,6 +60,7 @@ const MEMOIRE: MemoireVerification = {
   lots: [
     {
       empreinte: "e1",
+      verifieLe: new Date().toISOString(),
       resultat: {
         phrases: [{ phrase: "p", statut: "a_retirer", url: null, via: null, note: "" }],
         aRetirer: ["p"],
@@ -126,5 +127,53 @@ describe("vérification finale d'un texte déposé", () => {
     );
     expect(terminer.mock.calls[0]![1].sortie).not.toHaveProperty(CLE_VERIFICATION_PAYEE);
     expect(terminer.mock.calls[0]![1].sortie).toMatchObject(TEXTE);
+  });
+
+  it("relance de la tâche : la mémoire du job est transmise à la vérification", async () => {
+    m.sortie = { ...TEXTE, [CLE_VERIFICATION_PAYEE]: MEMOIRE };
+    const sujet = PLAN_COMPLET[0]!;
+    const deps: DependancesRelecture = {
+      ...dependancesRelecture,
+      env: {
+        CONTENT_CHAINE_EDITORIALE: "true",
+        CONTENT_CHAINE_ROLE_COLLECTEUR: "true",
+        CONTENT_CHAINE_ROLE_REDACTEUR: "true",
+        CONTENT_CHAINE_ROLE_EXPERT: "true",
+        CONTENT_CHAINE_ROLE_VERIFICATEUR: "true",
+        CONTENT_CHAINE_ROLE_EDITEUR: "true",
+        CONTENT_GEN_FACTCHECK_CLAUDE: "true",
+        CONTENT_GEN_BLOG_CLAUDE: "true",
+        CONTENT_GEN_CLAUDE_TYPES: "blog_from_title",
+      },
+      estStub: () => false,
+      consoleAllumee: async () => true,
+      lireJob: async (id) => ({
+        ...(await dependancesRelecture.lireJob(id))!,
+        inputPayload: { plan365: { id: sujet.id, motCle: sujet.motCle } },
+      }),
+      poserPlafondJob: async () => undefined,
+      coutParRole: async () => ({}),
+      lancer: async () => ({
+        issue: "a_relire",
+        contenu: {
+          contenuId: "job-1",
+          titre: "T",
+          metaDescription: "M",
+          article: { ...TEXTE, h1DansSortieBrute: false },
+          faits: [],
+          note: 90,
+          versionPorte: "v1",
+          reecrituresFaites: 0,
+          coutUsd: 0,
+          relectureObligatoire: false,
+        },
+      }),
+      terminer: async () => undefined,
+      journaliser: async () => undefined,
+      plan: [sujet],
+    };
+    await traiterChaineRelecture("job-1", { derniereTentative: false }, deps);
+    expect(m.decision).toHaveBeenCalledTimes(1);
+    expect(m.decision.mock.calls[0]![2].memoire.lire()).toEqual(MEMOIRE);
   });
 });

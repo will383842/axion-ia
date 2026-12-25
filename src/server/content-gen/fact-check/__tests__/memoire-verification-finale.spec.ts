@@ -9,6 +9,7 @@ vi.mock("@/lib/redis", () => ({ redis: {} }));
 vi.mock("@/server/notifications", () => ({ notify: vi.fn() }));
 
 import type { ReponseMessages } from "../../clients/claude-search";
+import { MODELES } from "../../providers/blog-claude";
 import { decisionFactCheckClaude } from "../fact-check-claude";
 import {
   CLE_VERIFICATION_PAYEE,
@@ -17,6 +18,8 @@ import {
 } from "../memoire-verification-finale";
 import {
   empreinteVerificationFinale,
+  OUTIL_LECTURE,
+  OUTIL_RECHERCHE,
   verifierTexteFinal,
   type DossierPreuves,
 } from "../verificateur-deux-phases";
@@ -185,6 +188,89 @@ describe("jamais réutilisé si quelque chose a changé", () => {
       empreinteVerificationFinale({ ...args, contentType: "guide_pilier" }, lot),
     ];
     expect(new Set([e, ...autres]).size).toBe(4);
+  });
+
+  it("modèle changé : la vérification est repayée", async () => {
+    const job = creerJob();
+    await job.passer();
+    const modeles = MODELES as { court: string };
+    const avant = modeles.court;
+    try {
+      modeles.court = "autre-modele";
+      await job.passer();
+    } finally {
+      modeles.court = avant;
+    }
+    expect(job.appeler).toHaveBeenCalledTimes(2);
+  });
+
+  it("empreinte : outils et version des règles de lecture en font partie", () => {
+    // Constantes du module : on lit ce qui est haché, faute de pouvoir les changer ici.
+    const json = vi.spyOn(JSON, "stringify");
+    empreinteVerificationFinale(
+      { jobId: "j", contentType: "blog_article", phrases: [TEXTE], dossier },
+      { texte: TEXTE, rang: 7, total: 9 },
+    );
+    const hache = json.mock.calls.map((c) => c[0]).find(Array.isArray) as unknown[];
+    json.mockRestore();
+    expect(hache.slice(0, 4)).toEqual([expect.any(Number), TEXTE, 7, 9]);
+    expect(hache).toContainEqual(expect.arrayContaining([OUTIL_RECHERCHE, OUTIL_LECTURE]));
+  });
+});
+
+describe("durée de vie d'un lot : 90 jours, comme les preuves du dossier", () => {
+  const JOUR = 86_400_000;
+  const DEBUT = Date.parse("2026-12-25T10:00:00.000Z");
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(DEBUT);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("repris juste avant 90 jours, repayé à 90 jours ; une reprise ne prolonge pas le lot", async () => {
+    const job = creerJob();
+    await job.passer();
+    expect(job.lire()[CLE_VERIFICATION_PAYEE]!.lots[0]!.verifieLe).toBe("2026-12-25T10:00:00.000Z");
+    vi.setSystemTime(DEBUT + 45 * JOUR);
+    await job.passer();
+    vi.setSystemTime(DEBUT + 90 * JOUR - 1);
+    await job.passer();
+    expect(job.appeler).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(DEBUT + 90 * JOUR);
+    await job.passer();
+    expect(job.appeler).toHaveBeenCalledTimes(2);
+    // Le lot repayé repart avec sa nouvelle date.
+    await job.passer();
+    expect(job.appeler).toHaveBeenCalledTimes(2);
+  });
+
+  it("second lot payé plus tard : le premier garde sa date d'origine et expire seul", async () => {
+    const job = creerJob();
+    job.appeler.mockResolvedValueOnce(reponse(REFUSEE)).mockRejectedValueOnce(new Error("coupée"));
+    await job.passer({ texte: LONG });
+    vi.setSystemTime(DEBUT + 60 * JOUR);
+    await job.passer({ texte: LONG });
+    expect(job.appeler).toHaveBeenCalledTimes(3);
+    vi.setSystemTime(DEBUT + 100 * JOUR);
+    await job.passer({ texte: LONG });
+    expect(job.appeler).toHaveBeenCalledTimes(4);
+    // Le second, encore valable, est resté rangé.
+    await job.passer({ texte: LONG });
+    expect(job.appeler).toHaveBeenCalledTimes(4);
+  });
+
+  it.each([
+    ["absente", undefined],
+    ["illisible", "hier"],
+    ["pas un texte", 5],
+  ])("date %s : lot périmé, repayé", async (_nom, date) => {
+    const job = creerJob();
+    await job.passer();
+    const m = JSON.parse(JSON.stringify(job.lire()));
+    m[CLE_VERIFICATION_PAYEE].lots[0].verifieLe = date;
+    job.ecrire(m);
+    await job.passer();
+    expect(job.appeler).toHaveBeenCalledTimes(2);
   });
 });
 

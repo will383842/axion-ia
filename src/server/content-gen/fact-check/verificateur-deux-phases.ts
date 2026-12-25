@@ -36,18 +36,18 @@ import {
   type ReponseMessages,
 } from "../clients/claude-search";
 import { CONSIGNE_DONNEES, encadrerDonnees } from "../textes-lus/encadrement";
+import { JOUR_MS, VALIDITE_PREUVE_JOURS } from "./validite-preuves";
 
 export const PLAFOND_RECHERCHES_ARTICLE = 6;
 /** Part des 6 recherches laissée à la phase A (le reste sert la phase B). */
 export const PLAFOND_RECHERCHES_PHASE_A = 4;
 export const MAX_LECTURES_PAGE = 3;
-export const VALIDITE_PREUVE_JOURS = 90;
+export { VALIDITE_PREUVE_JOURS };
 /** Borne du texte d'une page lue (jetons) : sert aussi à dimensionner la réservation. */
 export const JETONS_PAR_LECTURE = 15_000;
 const EXTRAIT_MIN = 15;
 const MAX_PREUVES = 20;
 const MAX_PHRASES = 25;
-const JOUR_MS = 86_400_000;
 
 export const OUTIL_RECHERCHE = "web_search_20260318";
 export const OUTIL_LECTURE = "web_fetch_20260318";
@@ -279,6 +279,7 @@ async function appelerAvecReservation(
           e.status,
           (e.coutUsd ?? 0) + cumul,
           e.detail,
+          e.reserveErreurServeurUsd,
         );
       }
       throw e;

@@ -1,5 +1,5 @@
 /**
- * Mise à jour d'articles quand l'API refuse tout (429, 413) : le compteur de la campagne n'expire
+ * Mise à jour d'articles quand l'API refuse tout (429, 413) ou tombe en erreur (500, 529) : le compteur de la campagne n'expire
  * jamais et bloque à 30 $, il ne doit donc pas se remplir d'appels jamais facturés. Vraie file, vrai
  * dossier de preuves, vraie lecture de la réponse HTTP ; base, Redis, registre et réseau simulés.
  */
@@ -131,9 +131,54 @@ describe("40 articles, API qui refuse tout", () => {
     }
   }
 
-  it("HTTP 500, réglage éteint : l'erreur ne porte aucun montant, comme avant", async () => {
-    repondre(500);
+  for (const reglage of [undefined, "true"]) {
+    for (const statut of [500, 529]) {
+      it(`HTTP ${statut}, réglage ${reglage ? "allumé" : "éteint"} : compteur à zéro, le lendemain repart, registre au maximum`, async () => {
+        vi.stubEnv("CONTENU_PLAFOND_VERIFICATION_V1", reglage);
+        const appel = repondre(statut);
+        for (const jour of ["2026-12-26", "2026-12-27"]) {
+          const r = await passage(jour);
+          expect(r.resultats).toHaveLength(40);
+          expect(r.statut).toBe("termine");
+          expect(Number(m.redis.get(COMPTEUR) ?? 0)).toBe(0);
+        }
+        expect(appel).toHaveBeenCalledTimes(80);
+        // Jamais soldée : la réservation maximale reste au registre du jour.
+        expect(m.solder).not.toHaveBeenCalled();
+      });
+    }
+  }
+
+  it("réponse coupée et payée, puis 529 : seul le coût réel entre dans le compteur", async () => {
+    vi.stubEnv("CONTENU_PLAFOND_VERIFICATION_V1", "true");
+    m.articles = m.articles.slice(0, 1);
+    let n = 0;
+    vi.stubGlobal("fetch", async () =>
+      n++ === 0
+        ? new Response(
+            JSON.stringify({
+              content: [],
+              stop_reason: "max_tokens",
+              usage: { input_tokens: 100_000, output_tokens: 8000 },
+            }),
+          )
+        : new Response("{}", { status: 529 }),
+    );
     await passage("2026-12-26");
-    expect(Number(m.redis.get(COMPTEUR) ?? 0)).toBe(0);
+    expect(n).toBe(2);
+    // Sonnet : 2 $ par million en entrée, 10 $ en sortie.
+    expect(Number(m.redis.get(COMPTEUR))).toBeCloseTo(0.28);
+  });
+
+  it.each([
+    ["coupure", async () => Promise.reject(new TypeError("fetch failed"))],
+    ["délai dépassé", async () => Promise.reject(new DOMException("délai", "TimeoutError"))],
+    ["réponse illisible", async () => new Response("<html>", { status: 200 })],
+  ])("%s, réglage allumé : le montant réservé entre toujours dans le compteur", async (_nom, f) => {
+    vi.stubEnv("CONTENU_PLAFOND_VERIFICATION_V1", "true");
+    m.articles = m.articles.slice(0, 1);
+    vi.stubGlobal("fetch", f);
+    await passage("2026-12-26");
+    expect(Number(m.redis.get(COMPTEUR))).toBeCloseTo(1.35);
   });
 });
