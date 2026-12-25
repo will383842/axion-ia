@@ -1016,7 +1016,7 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
                 baseSessions={base}
               />
             </div>
-            <PrevenirInscrits sessionId={id} baseSessions={base} />
+            <PrevenirInscrits sessionId={id} baseSessions={base} peutEcrire={acces.peutEcrire} />
           </AdminBloc>
         </section>
       </>

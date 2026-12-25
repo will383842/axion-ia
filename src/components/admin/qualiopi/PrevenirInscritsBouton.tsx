@@ -1,7 +1,7 @@
 "use client";
 // use-client: bouton qui appelle prevenirInscritsAction et affiche le bilan de la préparation.
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { prevenirInscritsAction } from "@/server/actions/qualiopi/session-prevenir-inscrits";
 
@@ -11,13 +11,28 @@ export function PrevenirInscritsBouton({ sessionId }: { sessionId: string }) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  // `role="alert"` annonce sans déplacer le curseur : on y porte le focus.
+  const erreurRef = useRef<HTMLParagraphElement | null>(null);
+  useEffect(() => {
+    if (erreur !== null) erreurRef.current?.focus();
+  }, [erreur]);
 
   function preparer() {
     demarrer(async () => {
       setMessage(null);
-      const r = await prevenirInscritsAction({ sessionId });
+      setErreur(null);
+      let r: Awaited<ReturnType<typeof prevenirInscritsAction>>;
+      try {
+        r = await prevenirInscritsAction({ sessionId });
+      } catch {
+        setErreur(
+          "La préparation n'a pas abouti. Vérifiez vos droits et votre connexion, puis réessayez.",
+        );
+        return;
+      }
       if ("error" in r) {
-        setMessage(r.error);
+        setErreur(r.error);
         return;
       }
       const b = r.data;
@@ -41,6 +56,16 @@ export function PrevenirInscritsBouton({ sessionId }: { sessionId: string }) {
       <button type="button" className="admin-button" onClick={preparer} disabled={enCours}>
         {enCours ? "Préparation…" : "Prévenir les inscrits"}
       </button>
+      {erreur ? (
+        <p
+          ref={erreurRef}
+          role="alert"
+          tabIndex={-1}
+          className="text-sm font-semibold text-[color:var(--color-admin-danger)]"
+        >
+          {erreur}
+        </p>
+      ) : null}
       {message ? (
         <p role="status" className="text-sm">
           {message}

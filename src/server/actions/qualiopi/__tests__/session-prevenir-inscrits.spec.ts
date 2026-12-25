@@ -1,7 +1,8 @@
 /**
  * L5d, temps 2 — « Prévenir les inscrits » : les douze garanties du plan, sur une base en mémoire.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const S1 = "11111111-1111-4111-8111-111111111111";
@@ -13,18 +14,29 @@ const base = vi.hoisted(() => ({
   sessions: new Map<string, Record<string, unknown>>(),
   inscriptions: [] as Array<Record<string, unknown>>,
   clients: [] as Array<Record<string, unknown>>,
-  journal: [] as Array<{ targetId: string; action: string; changes: unknown }>,
+  journal: [] as Array<{
+    targetId: string;
+    action: string;
+    changes: unknown;
+    createdAt?: Date;
+  }>,
   outbox: [] as Array<Record<string, unknown>>,
   verrous: new Set<string>(),
   rebonds: new Set<string>(),
   listeBlanche: new Set<string>(),
   options: [] as Array<Record<string, unknown>>,
   lectureSeule: false,
+  /** Empreintes des adresses dont la personne a demandé l'effacement. */
+  effacements: new Set<string>(),
+  panneEffacement: false,
+  /** Lignes de `email_logs` (retenue, échec, rebond). */
+  logs: [] as Array<{ jobId: string; status: string }>,
+  traces: [] as Array<Record<string, unknown>>,
+  /** Simule une validation humaine entre la lecture des lignes et le refus. */
+  valideEntreTemps: false,
 }));
 
 vi.mock("@/lib/prisma", () => {
-  const actives = (i: Record<string, unknown>) =>
-    !["abandon", "exclu"].includes(i["statut"] as string);
   const prisma = {
     trainingSession: {
       findUnique: async ({ where }: { where: { id: string } }) =>
@@ -37,20 +49,47 @@ vi.mock("@/lib/prisma", () => {
       findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
         base.clients.filter((c) => where.id.in.includes(c["id"] as string)),
     },
-    emailOpposition: { findFirst: async () => null },
-    emailLog: { findMany: async () => [] },
+    emailOpposition: {
+      findFirst: async ({ where }: { where: { emailHash: string } }) => {
+        if (base.panneEffacement) throw new Error("base muette");
+        return base.effacements.has(where.emailHash)
+          ? { effacementDemandeLe: new Date("2026-01-01T00:00:00Z") }
+          : null;
+      },
+    },
+    emailLog: {
+      findMany: async ({
+        where,
+      }: {
+        where: { jobId: { in: string[] }; status: { in: string[] } };
+      }) =>
+        base.logs.filter(
+          (l) => where.jobId.in.includes(l.jobId) && where.status.in.includes(l.status),
+        ),
+    },
     activityLog: {
       findMany: async ({ where }: { where: { targetId: string } }) =>
         base.journal.filter((j) => j.targetId === where.targetId),
     },
     enrollment: {
-      findMany: async ({ where }: { where: { sessionId?: string; id?: { in: string[] } } }) =>
-        base.inscriptions.filter((i) =>
-          where.id
-            ? where.id.in.includes(i["id"] as string)
-            : i["sessionId"] === where.sessionId &&
-              actives(i) &&
-              (i["trainee"] as { deletedAt: unknown }).deletedAt === null,
+      // La simulation applique le `where` REÇU : un filtre oublié se voit.
+      findMany: async ({
+        where,
+      }: {
+        where: {
+          sessionId?: string;
+          id?: { in: string[] };
+          statut?: { notIn: string[] };
+          trainee?: { deletedAt: null };
+        };
+      }) =>
+        base.inscriptions.filter(
+          (i) =>
+            (where.id === undefined || where.id.in.includes(i["id"] as string)) &&
+            (where.sessionId === undefined || i["sessionId"] === where.sessionId) &&
+            (where.statut === undefined || !where.statut.notIn.includes(i["statut"] as string)) &&
+            (where.trainee === undefined ||
+              (i["trainee"] as { deletedAt: unknown }).deletedAt === where.trainee.deletedAt),
         ),
     },
     emailOutbox: {
@@ -63,6 +102,10 @@ vi.mock("@/lib/prisma", () => {
           )
           .reverse(), // les plus récentes d'abord
       updateMany: async ({ where, data }: { where: Objet; data: Objet }) => {
+        if (base.valideEntreTemps) {
+          const v = base.outbox.find((x) => x["id"] === where["id"]);
+          if (v) v["statut"] = "approuve";
+        }
         const l = base.outbox.find(
           (x) => x["id"] === where["id"] && x["statut"] === where["statut"],
         );
@@ -97,7 +140,9 @@ vi.mock("@/server/actions/qualiopi/_guards", () => ({
     if (base.lectureSeule) throw new Error("forbidden: lecture seule");
     return { userId: "u1", role: "admin" };
   },
-  logQualiopiActivity: async () => undefined,
+  logQualiopiActivity: async (trace: Record<string, unknown>) => {
+    base.traces.push(trace);
+  },
 }));
 
 // La file : la règle d'automatisation est « auto » — sans `exigerValidation`, l'e-mail partirait.
@@ -134,7 +179,9 @@ vi.mock("@/server/queue/queues", () => ({
 }));
 
 import { prevenirInscritsAction } from "@/server/actions/qualiopi/session-prevenir-inscrits";
+import { lireAnnonce } from "@/server/qualiopi/sessions/lecture-annonce";
 import { RELECTURES_AU_DEPART } from "@/server/email/relecture-au-depart";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 const session = (over: Objet = {}): Objet => ({
   statut: "planifiee",
@@ -154,6 +201,8 @@ const session = (over: Objet = {}): Objet => ({
   interEntreprises: true,
   clientId: null,
   sessionReporteeId: null,
+  createdAt: new Date("2026-01-01T00:00:00Z"),
+  formation: { dureeHeures: 14 },
   ...over,
 });
 
@@ -163,6 +212,7 @@ const inscrit = (id: string, prenom: string, clientId: string, over: Objet = {})
   statut: "planifiee",
   clientId,
   estTestInterne: false,
+  createdAt: new Date("2026-02-01T00:00:00Z"),
   trainee: {
     prenom,
     nom: "Exemple",
@@ -180,12 +230,17 @@ const client = (id: string): Objet => ({
   contactNomFamille: null,
 });
 
+/** La session née d'un report : créée APRÈS les inscriptions, qui y sont déplacées. */
+const reportee = { sessionReporteeId: S0, createdAt: new Date("2026-02-15T00:00:00Z") };
+
+/** Une entrée du journal, postérieure aux inscriptions sauf mention contraire. */
+const noter = (action: string, changes: unknown, createdAt = "2026-03-01T00:00:00Z") =>
+  base.journal.push({ targetId: S1, action, changes, createdAt: new Date(createdAt) });
+
 /** Le journal d'un changement de dates : la session est aux nouvelles, `avant` les anciennes. */
 function datesChangees(debut = "2099-11-03", fin = "2099-11-04") {
-  base.journal.push({
-    targetId: S1,
-    action: "qualiopi.session.dates.set",
-    changes: { avant: { dateDebut: `${debut}T08:00:00Z`, dateFin: `${fin}T16:00:00Z` } },
+  noter("qualiopi.session.dates.set", {
+    avant: { dateDebut: `${debut}T08:00:00Z`, dateFin: `${fin}T16:00:00Z` },
   });
 }
 
@@ -208,6 +263,11 @@ beforeEach(() => {
   base.rebonds.clear();
   base.listeBlanche.clear();
   base.lectureSeule = false;
+  base.effacements.clear();
+  base.panneEffacement = false;
+  base.logs = [];
+  base.traces = [];
+  base.valideEntreTemps = false;
 });
 
 describe("prévenir les inscrits", () => {
@@ -306,7 +366,7 @@ describe("prévenir les inscrits", () => {
   });
 
   it("5. report : destinataires de la nouvelle session, anciennes dates correctes", async () => {
-    base.sessions.set(S1, session({ sessionReporteeId: S0 }));
+    base.sessions.set(S1, session(reportee));
     base.sessions.set(
       S0,
       session({
@@ -400,5 +460,292 @@ describe("prévenir les inscrits", () => {
     base.lectureSeule = true;
     await expect(cliquer()).rejects.toThrow("forbidden");
     expect(base.outbox).toHaveLength(0);
+  });
+});
+
+const envoyer = (sauf: string[] = []) =>
+  base.outbox.forEach((l) => {
+    if (l["statut"] === "a_valider" && !sauf.includes(l["recipient"] as string)) {
+      l["statut"] = "envoye";
+    }
+  });
+const enAttente = () => base.outbox.filter((l) => l["statut"] === "a_valider");
+const pour = (adresse: string) =>
+  enAttente().find((l) => l["recipient"] === adresse)?.["payload"] as Objet | undefined;
+const salle = (nom: string, over: Objet = {}) => {
+  noter("qualiopi.session.lieu.set", {
+    avant: { lieuType: "nos_locaux", lieuIntitule: "Salle des Lilas" },
+  });
+  base.sessions.set(S1, session({ lieuIntitule: nom, ...over }));
+};
+const relireLigne = (l: Objet) =>
+  RELECTURES_AU_DEPART.get(l["template"] as string)!({
+    template: l["template"],
+    to: l["recipient"],
+    payload: l["payload"],
+  } as never);
+
+/** Deux stagiaires de la même entreprise « a ». */
+const memeEntreprise = () => {
+  base.inscriptions = [inscrit("i1", "Alix", "a"), inscrit("i2", "Bo", "a")];
+};
+const effacer = (adresse: string) => base.effacements.add(hashEmailForLookup(adresse)!);
+
+describe("demande d'effacement", () => {
+  it("la personne n'est ni nommée ni comptée, et l'entreprise reste prévenue", async () => {
+    memeEntreprise();
+    datesChangees();
+    effacer("bo@exemple.fr");
+    expect(await bilan()).toMatchObject({ prepares: 2, retenus: 1 });
+    expect(JSON.stringify(base.outbox)).not.toContain("Bo Exemple");
+    expect(pour("rh@a.fr")).toMatchObject({ stagiaires: ["Alix Exemple"], inscriptions: ["i1"] });
+    expect(await relireLigne(base.outbox.find((l) => l["recipient"] === "rh@a.fr")!)).toBeNull();
+  });
+
+  it("entreprise sans autre stagiaire : aucun e-mail ; une ligne déjà préparée est refusée", async () => {
+    datesChangees();
+    await bilan();
+    effacer("bo@exemple.fr");
+    await bilan();
+    expect(enAttente().map((l) => l["recipient"])).toEqual(["alix@exemple.fr", "rh@a.fr"]);
+  });
+
+  it("une panne de lecture fait échouer la préparation", async () => {
+    datesChangees();
+    base.panneEffacement = true;
+    expect(await cliquer()).toMatchObject({ error: expect.stringContaining("échoué") });
+    expect(base.outbox).toHaveLength(0);
+  });
+});
+
+describe("le net se calcule par destinataire", () => {
+  it.each([
+    ["dates", () => datesChangees(), () => {}],
+    [
+      "report",
+      () => {
+        base.sessions.set(S1, session(reportee));
+        base.sessions.set(
+          S0,
+          session({ statut: "reportee", dateDebut: new Date("2099-09-01T08:00:00Z") }),
+        );
+      },
+      () => {},
+    ],
+  ])("envoi partiel (%s) puis lieu : le retardataire apprend tout", async (_n, preparer) => {
+    preparer();
+    await bilan();
+    const cas = pour("bo@exemple.fr")!["cas"];
+    envoyer(["bo@exemple.fr"]);
+    salle("Salle des Roses", cas === "report" ? reportee : {});
+    await bilan();
+    expect(pour("alix@exemple.fr")).toMatchObject({ changements: ["lieu"] });
+    if (cas === "report") expect(pour("bo@exemple.fr")).toMatchObject({ cas: "report" });
+    else expect(pour("bo@exemple.fr")).toMatchObject({ changements: ["dates", "lieu"] });
+  });
+
+  it.each(["cancelled", "failed", "bounced"])(
+    "un e-mail « %s » au départ n'est pas reçu : il se prépare de nouveau, pour lui seul",
+    async (status) => {
+      datesChangees();
+      await bilan();
+      envoyer();
+      const perdue = base.outbox.find((l) => l["recipient"] === "bo@exemple.fr")!;
+      base.logs.push({ jobId: `outbox-${perdue["id"] as string}`, status });
+      expect(await bilan()).toMatchObject({ prepares: 1 });
+      expect(enAttente().map((l) => l["recipient"])).toEqual(["bo@exemple.fr"]);
+    },
+  );
+
+  it("un changement antérieur à l'inscription n'est pas annoncé à la personne", async () => {
+    noter(
+      "qualiopi.session.dates.set",
+      { avant: { dateDebut: "2099-11-03T08:00:00Z", dateFin: "2099-11-04T16:00:00Z" } },
+      "2026-01-15T00:00:00Z",
+    );
+    expect(await cliquer()).toMatchObject({ error: expect.stringContaining("inscription") });
+  });
+});
+
+describe("horaires et journées", () => {
+  const jour = (date: string, heureDebut = "09:00", heureFin = "17:00") => ({
+    date: new Date(`${date}T00:00:00Z`),
+    heureDebut,
+    heureFin,
+    trainerId: null,
+  });
+  const saisie = (dates: string[], createdAt?: string) =>
+    noter("qualiopi.session.jours.save", { dates }, createdAt);
+
+  it("une heure de début changée, même jour, avant comme après une annonce", async () => {
+    noter("qualiopi.session.dates.set", {
+      avant: { dateDebut: "2099-11-10T13:00:00Z", dateFin: "2099-11-11T16:00:00Z" },
+    });
+    expect((await bilan()).prepares).toBe(4);
+    envoyer();
+    base.sessions.set(S1, session({ dateDebut: new Date("2099-11-10T10:00:00Z") }));
+    expect((await bilan()).prepares).toBe(4);
+    expect(pour("alix@exemple.fr")).toMatchObject({ changements: ["dates"] });
+  });
+
+  it("première saisie : une journée déplacée est annoncée", async () => {
+    // 2099-11-10 est un mardi : les journées proposées sont le 10 et le 11.
+    base.sessions.set(S1, session({ jours: [jour("2099-11-10"), jour("2099-11-13")] }));
+    saisie(["2099-11-10", "2099-11-13"]);
+    await bilan();
+    expect(pour("alix@exemple.fr")).toMatchObject({ changements: ["dates"] });
+    envoyer();
+    base.sessions.set(S1, session({ jours: [jour("2099-11-10"), jour("2099-11-12")] }));
+    await bilan();
+    expect(pour("alix@exemple.fr")).toMatchObject({ changements: ["dates"] });
+  });
+
+  it("première saisie : seuls les horaires changent", async () => {
+    base.sessions.set(
+      S1,
+      session({ jours: [jour("2099-11-10", "13:00"), jour("2099-11-11", "13:00")] }),
+    );
+    saisie(["2099-11-10", "2099-11-11"]);
+    expect((await bilan()).prepares).toBe(4);
+  });
+
+  it("origine inconnue : préparation permise, et signalée comme incertaine", async () => {
+    base.sessions.set(S1, session({ jours: [jour("2099-11-10", "13:00")] }));
+    saisie(["2099-11-10"], "2026-01-10T00:00:00Z");
+    saisie(["2099-11-10"]);
+    const lu = await lireAnnonce(S1, new Date());
+    expect(lu?.refus).toBeNull();
+    expect(lu?.stagiaires[0]?.verdict).toMatchObject({ incertain: true, changements: ["dates"] });
+  });
+
+  it("journées changées après une annonce", async () => {
+    datesChangees();
+    await bilan();
+    envoyer();
+    base.sessions.set(S1, session({ jours: [jour("2099-11-10")] }));
+    expect((await bilan()).prepares).toBe(4);
+  });
+});
+
+describe("formateur, lieu, report, annulation", () => {
+  it("inscrite directement à la nouvelle session : on ne lui parle pas de l'ancienne", async () => {
+    base.sessions.set(S1, session({ sessionReporteeId: S0 }));
+    base.sessions.set(S0, session({ statut: "reportee" }));
+    expect(await cliquer()).toHaveProperty("error");
+  });
+
+  it("affecté par la liste de choix puis remplacé : le remplacement est annoncé", async () => {
+    noter("qualiopi.mission.rang_suivant", { trainerId: "f0" }, "2026-01-10T00:00:00Z");
+    noter("qualiopi.session.assign_formateur", { formateurPrincipalId: "f1" });
+    await bilan();
+    expect(pour("alix@exemple.fr")).toMatchObject({ changements: ["formateur"] });
+  });
+
+  it("retiré et annoncé, puis remplaçant nommé : son nom est donné", async () => {
+    noter("qualiopi.session.create", { formateurPrincipalId: "f1" }, "2026-01-10T00:00:00Z");
+    base.sessions.set(S1, session({ formateurPrincipalId: null }));
+    await bilan();
+    envoyer();
+    base.sessions.set(S1, session({ formateurPrincipalId: "f2" }));
+    await bilan();
+    expect(pour("alix@exemple.fr")).toMatchObject({
+      changements: ["formateur"],
+      formateurNom: "Camille Roux",
+    });
+  });
+
+  it("lieu saisi pour la première fois : rien avant toute annonce, annoncé après", async () => {
+    noter("qualiopi.session.lieu.set", { avant: {} });
+    expect(await cliquer()).toHaveProperty("error");
+    base.journal = [];
+    base.sessions.set(S1, session(reportee));
+    base.sessions.set(S0, session({ statut: "reportee", lieuType: null, lieuIntitule: null }));
+    const lu = await lireAnnonce(S1, new Date());
+    expect(lu?.stagiaires[0]?.verdict).toMatchObject({ nonCitesAuReport: ["lieu"] });
+    await bilan();
+    envoyer();
+    await bilan();
+    expect(pour("alix@exemple.fr")).toMatchObject({ changements: ["lieu"] });
+  });
+
+  it("report : ce que l'e-mail ne cite pas se dit au clic suivant", async () => {
+    base.sessions.set(S1, session(reportee));
+    base.sessions.set(S0, session({ statut: "reportee", formateurPrincipalId: "f0" }));
+    await bilan();
+    envoyer();
+    await bilan();
+    expect(pour("alix@exemple.fr")).toMatchObject({ changements: ["formateur"] });
+  });
+
+  it("une annulation ne s'annonce qu'une fois, une session passée jamais", async () => {
+    base.sessions.set(S1, session({ statut: "annulee" }));
+    await bilan();
+    envoyer();
+    expect(await cliquer()).toMatchObject({ error: expect.stringContaining("dernière annonce") });
+    base.sessions.set(S1, session({ dateFin: new Date("2020-01-01T00:00:00Z") }));
+    expect(await cliquer()).toMatchObject({ error: expect.stringContaining("terminée") });
+  });
+});
+
+describe("lignes déjà préparées", () => {
+  it("adresse ou nom corrigé : l'ancienne ligne est refusée, une nouvelle préparée", async () => {
+    datesChangees();
+    await bilan();
+    (base.inscriptions[0]!["trainee"] as Objet)["email"] = "alix2@exemple.fr";
+    (base.inscriptions[1]!["trainee"] as Objet)["prenom"] = "Bob";
+    // Alix (adresse) et son entreprise inchangée ; Bob (prénom) et son entreprise (nom cité).
+    expect(await bilan()).toMatchObject({ prepares: 3, dejaPrepares: 1 });
+    expect(enAttente()).toHaveLength(4);
+  });
+
+  it("liste de participants changée : la ligne de l'entreprise est refaite", async () => {
+    datesChangees();
+    await bilan();
+    base.inscriptions.push(inscrit("i3", "Cam", "a"));
+    expect(await bilan()).toMatchObject({ prepares: 2 });
+    expect(enAttente().filter((l) => l["recipient"] === "rh@a.fr")).toHaveLength(1);
+  });
+
+  it("inscription sortie ou stagiaire supprimé : ses lignes sont refusées et tracées", async () => {
+    datesChangees();
+    await bilan();
+    base.inscriptions[0]!["statut"] = "abandon";
+    (base.inscriptions[1]!["trainee"] as Objet)["deletedAt"] = new Date();
+    base.traces = [];
+    expect(await cliquer()).toMatchObject({ error: "Aucune personne inscrite à prévenir." });
+    expect(enAttente()).toHaveLength(0);
+    expect(base.traces).toMatchObject([{ changes: { refuses: 4 } }]);
+  });
+
+  it("validée pendant la préparation : comptée « déjà préparée », pas de doublon", async () => {
+    datesChangees();
+    await bilan();
+    base.inscriptions.push(inscrit("i3", "Cam", "a"));
+    base.valideEntreTemps = true;
+    expect(await bilan()).toMatchObject({ prepares: 1, dejaPrepares: 4 });
+    expect(base.traces.at(-1)?.["changes"]).not.toHaveProperty("refuses");
+  });
+
+  it("au-delà du budget de temps, le reste est compté en échec", async () => {
+    datesChangees();
+    let t = 0;
+    const horloge = vi.spyOn(Date, "now").mockImplementation(() => (t += 30_000));
+    try {
+      expect(await bilan()).toMatchObject({ prepares: 1, echecs: 3 });
+    } finally {
+      horloge.mockRestore();
+    }
+  });
+});
+
+describe("un seul émetteur", () => {
+  it("l'action n'est appelée que par le bouton de la fiche session", () => {
+    const appelants = readdirSync("src", { recursive: true, encoding: "utf8" })
+      .filter((f) => /\.tsx?$/.test(f) && !/\.spec\.|__tests__/.test(f))
+      .filter((f) => readFileSync(join("src", f), "utf8").includes("prevenirInscritsAction"));
+    expect(appelants.sort()).toEqual([
+      "components/admin/qualiopi/PrevenirInscritsBouton.tsx",
+      "server/actions/qualiopi/session-prevenir-inscrits.ts",
+    ]);
   });
 });
