@@ -8,15 +8,14 @@
 // cf. `next.config.ts` — seul `images.unsplash.com` y figure pour les
 // témoignages publics). Un `<img>` lazy suffit pour des vignettes de liste.
 //
-// Le LQIP (base64, `lqipDataUri` généré par le pipeline Sharp) sert de fond
-// flou pendant le chargement — même conteneur/aspect-ratio que le placeholder
-// gris qu'il remplace, donc aucun décalage de mise en page (CLS) à l'arrivée.
+// L'image s'affiche entière, sur le fond neutre du cadre. Pas de LQIP en fond : il dépasserait en
+// liseré flou autour de l'image, et en noir derrière un logo transparent (c'est un JPEG). Le cadre
+// réserve la hauteur : aucun décalage de mise en page (CLS) à l'arrivée.
 
 interface AdminImageThumbProps {
   /** URL résolue (cf. `resolveAdminThumbSrc`) ou `null` → repli placeholder gris. */
   src: string | null;
   alt: string;
-  lqip?: string | null;
   /** Fiche détail (aspect 3/2, plus grande) vs cartes de liste (4/3). */
   large?: boolean;
   /** `true` = chargement eager (image au-dessus de la ligne de flottaison, fiche détail). */
@@ -26,7 +25,6 @@ interface AdminImageThumbProps {
 export function AdminImageThumb({
   src,
   alt,
-  lqip,
   large,
   priority,
 }: AdminImageThumbProps): React.ReactElement {
@@ -49,7 +47,6 @@ export function AdminImageThumb({
       className={["admin-image-thumb", large ? "admin-image-thumb-large" : ""]
         .filter(Boolean)
         .join(" ")}
-      style={lqip ? { backgroundImage: `url(${lqip})` } : undefined}
     >
       <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} decoding="async" />
     </div>

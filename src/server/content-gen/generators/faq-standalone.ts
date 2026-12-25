@@ -22,6 +22,7 @@ import { computeSeoScore, buildAuxBodyText } from "../quality/seo-score";
 import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
+import { guidesH1V1Allume, traiterH1DuModele } from "../shared/guides-h1-v1";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
@@ -278,7 +279,13 @@ ${consigneContenuUtile("questions")}
       throw new Error("faq-standalone: aucun output valide après quality loop");
     }
 
-    parsed = { ...parsed, bodyHtml: sanitizeContentGenHtml(parsed.bodyHtml ?? "") };
+    const brut = parsed.bodyHtml ?? "";
+    parsed = {
+      ...parsed,
+      bodyHtml: sanitizeContentGenHtml(
+        guidesH1V1Allume() ? traiterH1DuModele(brut, [parsed.title]) : brut,
+      ),
+    };
     // Citations déterministes (2026-06-25) : sans liens d'autorité dans le body,
     // l'intent informational échoue (« 0/3 citations ») → needs_review. On pose
     // la section Sources comme pour blog-from-keywords. Idempotent.

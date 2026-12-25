@@ -33,6 +33,7 @@ import {
 import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
+import { guidesH1V1Allume, traiterH1DuModele } from "../shared/guides-h1-v1";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput, escapeSlugInput } from "../shared/prompt-input-escape";
@@ -315,7 +316,11 @@ ${consigneContenuUtile("questions")}
     }
 
     // 3. Sanitize les morceaux HTML
-    const safeAnswerHtml = sanitizeContentGenHtml(parsed.answerHtml ?? "");
+    const brut = parsed.answerHtml ?? "";
+    // Le gabarit écrit déjà la question en tête du corps : la répéter en H1 compte comme le titre.
+    const safeAnswerHtml = sanitizeContentGenHtml(
+      guidesH1V1Allume() ? traiterH1DuModele(brut, [parsed.title, question]) : brut,
+    );
     const safeRelatedFaq = (parsed.relatedFaq ?? []).slice(0, 8);
 
     // 4. Construire bodyHtml final avec JSON-LD Q/R (WebPage + Question) + Speakable
