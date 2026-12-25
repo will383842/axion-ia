@@ -2813,9 +2813,8 @@ export const CSS_HUB = `.hubm {
   .hubm .tl p {
     font-size: 1rem;
   }
-  /* En haut : la pastille ronde dépasse de l'encart, elle ne doit pas être coupée par le bord de la section. */
   .hubm .rej-sec {
-    padding-block: 3.5rem 1.75rem;
+    padding-block: 1.75rem;
   }
   .hubm .dir-txt .l1 {
     font-size: 1.2rem;
@@ -3696,7 +3695,7 @@ export const CSS_HUB = `.hubm {
   display: inline-flex;
   align-items: center;
 }
-/* détail des trois temps sous le bandeau « Chiffrer, Essayer, Trancher. » */
+/* détail des trois temps sous le bandeau « Repérer, Mettre en place, Faire durer. » */
 .hubm .meth .meth-detail {
   margin: 1.25rem 0 0;
   padding: 0;

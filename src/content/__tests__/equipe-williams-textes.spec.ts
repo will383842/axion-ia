@@ -39,9 +39,10 @@ describe("fiche Williams — vocabulaire interdit", () => {
     expect(texte, nom).not.toMatch(motif);
   });
 
-  it("la méthode est « Chiffrer, Essayer, Trancher », jamais l'ancienne", () => {
+  it("la méthode est « Repérer, Mettre en place, Faire durer », jamais une ancienne", () => {
     const texte = texteComplet();
-    expect(texte).toContain("Chiffrer, Essayer, Trancher");
+    expect(texte).toContain("Repérer, Mettre en place, Faire durer");
+    expect(texte).not.toMatch(/Chiffrer, Essayer, Trancher/i);
     expect(texte).not.toMatch(/Cadrer|Prouver|Déployer|Transmettre/);
   });
 
