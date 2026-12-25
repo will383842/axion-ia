@@ -8,6 +8,7 @@
  */
 import { prisma } from "@/lib/prisma";
 import { isGalleryPageIndexable, slugVilleImage } from "./indexabilite";
+import { imagesDeService } from "@/content/galerie/images-par-service";
 import { IMAGES_MASQUEES } from "@/content/galerie/images-masquees";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { SANS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
@@ -123,20 +124,35 @@ export function choisirFichesService(
   return retenues;
 }
 
-/** 3 ou 4 fiches indexables des modules donnés, ou `[]` (base indisponible, build stub). */
+/**
+ * 3 ou 4 fiches indexables des modules donnés, ou `[]` (base indisponible, build stub).
+ * Les images préférées du service sortent en tête, dans l'ordre de sa liste ; les écartées ne
+ * sortent jamais (`images-par-service.ts`). Sans liste : la base décide, en une seule requête.
+ */
 export async function fichesGaleriePourService(
   modules: ReadonlyArray<string>,
   n = 4,
 ): Promise<FicheService[]> {
-  try {
-    const images = await prisma.imageAsset.findMany({
+  const service = imagesDeService(modules);
+  const filtres = {
+    module: { in: [...modules] },
+    isActive: true,
+    deletedAt: null,
+    publishedAt: { not: null },
+    AND: [SANS_IMAGES_RETIREES, SANS_IMAGES_MASQUEES],
+  };
+  /** Fiches publiées en français, restreintes aux `slugs` s'ils sont donnés. */
+  const lire = (slugs?: ReadonlyArray<string>) =>
+    prisma.imageAsset.findMany({
       where: {
-        module: { in: [...modules] },
-        isActive: true,
-        deletedAt: null,
-        publishedAt: { not: null },
-        AND: [SANS_IMAGES_RETIREES, SANS_IMAGES_MASQUEES],
-        translations: { some: { languageCode: "fr", isPublished: true } },
+        ...filtres,
+        translations: {
+          some: {
+            languageCode: "fr",
+            isPublished: true,
+            ...(slugs ? { slug: { in: [...slugs] } } : {}),
+          },
+        },
       },
       select: {
         module: true,
@@ -153,7 +169,21 @@ export async function fichesGaleriePourService(
       orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }, { slug: "asc" }],
       take: 40,
     });
-    return choisirFichesService(images, n);
+  try {
+    if (!service) return choisirFichesService(await lire(), n);
+
+    // Requête à part : une préférée peut être au-delà des 40 premières du module.
+    const rang = (image: CandidatService) =>
+      service.preferees.indexOf(
+        image.translations.find((t) => t.languageCode === "fr")?.slug ?? "",
+      );
+    const preferees = [...(await lire(service.preferees))].sort((a, b) => rang(a) - rang(b));
+    const retenues = choisirFichesService(preferees, n);
+    if (retenues.length >= n) return retenues;
+
+    const dejaVues = new Set([...service.ecartees, ...retenues.map((f) => f.slug)]);
+    const complement = choisirFichesService(await lire(), 40).filter((f) => !dejaVues.has(f.slug));
+    return [...retenues, ...complement].slice(0, n);
   } catch {
     return [];
   }
