@@ -47,7 +47,8 @@ const normaliser = (nom: string): string => nom.normalize("NFC").trim().toLowerC
 export const estChampEtiquette = (champ: string): boolean => champ.startsWith(PREFIXE);
 
 /**
- * `only` retient un article s'il contient son id ou l'id de sa traduction française.
+ * `only` retient un article s'il contient son id ou l'id de sa traduction française. Un article
+ * introuvable ne peut pas être visé par un id : il n'est signalé que sans `only`.
  */
 export function etatDesEtiquettes(
   liste: ListeEtiquettes,
@@ -63,6 +64,7 @@ export function etatDesEtiquettes(
       a.translations.some((t) => t.locale === "fr" && t.slug === slug),
     );
     if (trouves.length === 0) {
+      if (only) continue;
       for (const nom of noms)
         etats.push({
           slug,

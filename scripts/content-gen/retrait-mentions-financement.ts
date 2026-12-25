@@ -17,7 +17,9 @@
  * `--apply` exige `--only` ; l'essai à blanc et `--restore` non. Une étiquette est retenue par l'id de
  * l'article ou par celui de sa traduction française.
  *
- * Options : --only=<id,id,…> (ids de lignes) · --report=<fichier> · --overrides=<fichier.json>.
+ * Options : --only=<uuid,uuid,…> (ids de lignes) · --report=<fichier> · --overrides=<fichier.json>.
+ * Un `--only` vide ou mal formé et tout argument inconnu sont refusés, dans tous les modes. Les ids de
+ * `--only` sans contenu correspondant sont signalés (journal et rapport).
  *
  * Sauvegarde : une ligne `ContentGenAuditLog` par contenu (action « retrait-financement-2026-11 »,
  * settingKey « <table>:<id> », oldValue = TOUS les champs textuels d'origine du contenu (et le statut
@@ -70,43 +72,17 @@ import {
   separerEtiquettes,
 } from "../../src/server/content-gen/retrait-financement/etiquettes";
 import listeEtiquettes from "../../src/server/content-gen/retrait-financement/etiquettes.json";
+import {
+  type Options,
+  deciderArticle,
+  gardeOnly,
+  idsInconnus,
+  lireOptions,
+  sectionIdsInconnus,
+} from "../../src/server/content-gen/retrait-financement/options";
 
 const prisma = new PrismaClient();
 const ACTEUR = "script:retrait-financement";
-
-interface Options {
-  mode: "dry-run" | "apply" | "restore";
-  planSha: string | null;
-  only: Set<string> | null;
-  rapport: string | null;
-  overrides: string | null;
-  urls: string | null;
-}
-
-function lireOptions(argv: string[]): Options {
-  const val = (nom: string) =>
-    argv.find((a) => a.startsWith(`--${nom}=`))?.slice(nom.length + 3) ?? null;
-  const modes = ["--dry-run", "--apply", "--restore"].filter((m) => argv.includes(m));
-  if (modes.length > 1)
-    throw new Error("Un seul mode à la fois : --dry-run | --apply | --restore.");
-  const mode = modes[0] === "--apply" ? "apply" : modes[0] === "--restore" ? "restore" : "dry-run";
-  const only = val("only");
-  return {
-    mode,
-    planSha: val("plan-sha"),
-    only: only
-      ? new Set(
-          only
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean),
-        )
-      : null,
-    rapport: val("report"),
-    overrides: val("overrides"),
-    urls: val("urls"),
-  };
-}
 
 // ───────────────────────────── URL à purger ─────────────────────────────
 
@@ -143,12 +119,14 @@ async function construirePlan(o: Options): Promise<{
   urls: string[];
   etiquettes: EtatEtiquette[];
   detachementsSeuls: Set<string>;
+  inconnus: string[];
 }> {
   const overrides: Overrides =
     o.overrides && fs.existsSync(o.overrides)
       ? (JSON.parse(fs.readFileSync(o.overrides, "utf8")) as Overrides)
       : {};
-  const garde = (id: string) => !o.only || o.only.has(id);
+  const garde = gardeOnly(o.only);
+  const connus: string[] = [];
   const propositions: Proposition[] = [];
   const ignores: string[] = [];
   const urls: string[] = [];
@@ -173,6 +151,7 @@ async function construirePlan(o: Options): Promise<{
   };
 
   for (const t of await prisma.articleTranslation.findMany()) {
+    connus.push(t.id);
     if (!garde(t.id)) continue;
     const p = proposerTraduction({ ...t, bodyJson: json(t.bodyJson) });
     ajouter(
@@ -206,25 +185,28 @@ async function construirePlan(o: Options): Promise<{
     o.only,
   );
   for (const a of articles) {
-    let finale: Proposition | null;
-    if (garde(a.id)) {
-      const p = proposerArticle({ ...a, faqJson: json(a.faqJson) });
-      finale = ajouter(p, `article:${a.id}`, a as unknown as Champs, null, (x) =>
-        ajouterDetachements(x, a.id, etiquettes),
-      );
-    } else {
+    connus.push(a.id);
+    const { finale, seule } = deciderArticle(
+      garde(a.id),
+      () => {
+        const p = proposerArticle({ ...a, faqJson: json(a.faqJson) });
+        return ajouter(p, `article:${a.id}`, a as unknown as Champs, null, (x) =>
+          ajouterDetachements(x, a.id, etiquettes),
+        );
+      },
       // Retenu par l'id de sa traduction française : l'étiquette seule, pas les textes de l'article.
-      finale = ajouterDetachements(null, a.id, etiquettes);
-      if (finale) {
-        propositions.push(finale);
-        detachementsSeuls.add(finale.cle);
-      }
+      () => ajouterDetachements(null, a.id, etiquettes),
+    );
+    if (seule) {
+      propositions.push(seule);
+      detachementsSeuls.add(seule.cle);
     }
     // Toutes les pages de l'article écrit (texte, override ou étiquette) sont à purger.
     if (estModifie(finale))
       for (const t of a.translations) urls.push(`/${t.locale}/blog/${t.slug}`);
   }
   for (const f of await prisma.fAQ.findMany({ where: { parentArticleId: { not: null } } })) {
+    connus.push(f.id);
     if (!garde(f.id)) continue;
     const p = proposerFaq(f);
     const finale = ajouter(p, `faq:${f.id}`, f as unknown as Champs, null);
@@ -232,6 +214,7 @@ async function construirePlan(o: Options): Promise<{
     if (estModifie(finale)) urls.push(...(await urlsDe("faq", f)));
   }
   for (const j of await prisma.jobOffer.findMany()) {
+    connus.push(j.id);
     if (!garde(j.id)) continue;
     const p = proposerOffre({
       ...j,
@@ -250,7 +233,28 @@ async function construirePlan(o: Options): Promise<{
     urls: listeAPurger(urls),
     etiquettes,
     detachementsSeuls,
+    inconnus: idsInconnus(o.only, connus),
   };
+}
+
+/** Ids de `--only` sans contenu (mode restore, qui ne construit pas de plan). Lecture seule. */
+async function inconnusEnBase(only: Set<string> | null): Promise<string[]> {
+  if (!only) return [];
+  const args = { where: { id: { in: [...only] } }, select: { id: true as const } };
+  const lus = await Promise.all([
+    prisma.articleTranslation.findMany(args),
+    prisma.article.findMany(args),
+    prisma.fAQ.findMany(args),
+    prisma.jobOffer.findMany(args),
+  ]);
+  return idsInconnus(
+    only,
+    lus.flat().map((x) => x.id),
+  );
+}
+
+function signalerInconnus(ids: readonly string[]): void {
+  for (const id of ids) console.log(`⚠ --only : aucun contenu ne correspond à ${id}`);
 }
 
 // ───────────────────────────── écriture ─────────────────────────────
@@ -355,11 +359,13 @@ function ecrireRapport(
   ignores: string[],
   sha: string,
   etiquettes: EtatEtiquette[],
+  inconnus: string[],
 ): void {
   const gardes = [
     ...sectionTermesGardes(p),
     ...sectionReportes(p),
     ...sectionEtiquettes(etiquettes),
+    ...sectionIdsInconnus(inconnus),
   ]
     .map((x) => `${x}\n`)
     .join("");
@@ -385,19 +391,26 @@ async function main() {
     const r = await restaurer(depot, o.only, urlsDe, new Set(traductions.map((t) => t.articleId)));
     console.log(`Restaurés : ${r.restaures}`);
     for (const d of r.divergences) console.log(`⚠ ${d}`);
+    const absents = await inconnusEnBase(o.only);
+    signalerInconnus(absents);
     // Le workflow purge le cache et notifie IndexNow à partir de ces fichiers, aussi en restore.
-    if (o.rapport) fs.writeFileSync(o.rapport, rapportRestauration(r));
+    if (o.rapport) {
+      const section = sectionIdsInconnus(absents).map((x) => `${x}\n`);
+      fs.writeFileSync(o.rapport, rapportRestauration(r) + section.join(""));
+    }
     if (o.urls) fs.writeFileSync(o.urls, r.urls.length > 0 ? `${r.urls.join("\n")}\n` : "");
     return;
   }
 
-  const { propositions, ignores, urls, etiquettes, detachementsSeuls } = await construirePlan(o);
+  const { propositions, ignores, urls, etiquettes, detachementsSeuls, inconnus } =
+    await construirePlan(o);
   const sha = empreinteAvecEtiquettes(empreintePlan(propositions), etiquettes);
   const r = resume(propositions);
   console.log(
     `Contenus concernés : ${r.total} · à réécrire : ${r.a_reecrire}${r.partiels > 0 ? ` + ${r.partiels} partiels` : ""} · ambigus : ${r.ambigus}${r.reportes ? ` · reportés : ${r.reportes}` : ""}`,
   );
   console.log(`PLAN_SHA=${sha}`);
+  signalerInconnus(inconnus);
   for (const i of ignores) console.log(`⚠ override ignoré : ${i}`);
   for (const e of etiquettes) console.log(`🏷 étiquette : ${ligneEtiquette(e)}`);
   for (const p of propositions)
@@ -411,7 +424,7 @@ async function main() {
       console.log(`⏸ reporté (encore à traiter) : ${p.cle}.${champ}`);
   for (const x of ambigusNonCouverts(propositions))
     console.log(`⛔ ambigu non couvert : ${x.cle}.${x.champ}`);
-  if (o.rapport) ecrireRapport(o.rapport, o, propositions, ignores, sha, etiquettes);
+  if (o.rapport) ecrireRapport(o.rapport, o, propositions, ignores, sha, etiquettes, inconnus);
   if (o.urls) fs.writeFileSync(o.urls, `${urls.join("\n")}\n`);
 
   if (o.mode === "dry-run") {
