@@ -4,7 +4,7 @@
  * compte dans la transaction.
  */
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { current2FACode, generate2FASecret } from "@/lib/auth-2fa";
 import { chiffrerSecret2FA } from "@/lib/auth-2fa-secret";
 
@@ -71,6 +71,17 @@ beforeEach(() => {
 });
 
 describe("anti-rejeu du code TOTP", () => {
+  // Milieu d'une fenêtre TOTP de 30 s : les deux appels à `formulaire()` rendent
+  // le même code, quelle que soit l'heure réelle. Seule `Date` est figée : les
+  // minuteurs restent réels, pour ne pas bloquer les actions asynchrones.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-01-01T00:00:15.000Z") });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("régénérer : le même code TOTP ne sert pas deux fois", async () => {
     const { regenererCodesSecoursAction } = await import("../actions");
     const etat = { ok: false as const, error: "" };
