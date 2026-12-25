@@ -282,4 +282,16 @@ describe("/apporteur-affaires (annexe facebook) : données structurées", () => 
     );
     expect(autre).not.toContain("application/ld+json");
   });
+
+  it("la page Facebook hors français (noindex) n'en porte aucune", () => {
+    const en = renderToStaticMarkup(
+      PageAnnexeApporteurs2027({
+        locale: "en",
+        annexe: "facebook",
+        Mesure: () => null,
+        Coquille: TunnelFacebookShell,
+      }),
+    );
+    expect(en).not.toContain("application/ld+json");
+  });
 });

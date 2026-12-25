@@ -64,7 +64,7 @@ export function PageAnnexeApporteurs2027({
     <>
       <CorpsCommunApporteurs2027
         depuis={depuis}
-        donnees={annexe === "facebook" ? <DonneesFacebook /> : null}
+        donnees={annexe === "facebook" && locale === "fr" ? <DonneesFacebook /> : null}
       />
       <Mesure landing={landing} />
     </>
