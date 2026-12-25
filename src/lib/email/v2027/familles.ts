@@ -26,7 +26,7 @@ import type { FamilleEmail2027 } from "./interrupteur";
 export const PREFIXE_FORMATEUR = "formateur-";
 
 export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
-  // transactionnel : 18 noms
+  // transactionnel : 19 noms
   "audit-confirmed": "transactionnel",
   "implementation-confirmed": "transactionnel",
   "contact-confirmed": "transactionnel",
@@ -39,6 +39,7 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "reclamation-reponse": "transactionnel",
   "quote-request-received": "transactionnel",
   "submission-reply": "transactionnel",
+  "email-manuel": "transactionnel",
   "ressources-magic-link": "transactionnel",
   "garde-client-temoin": "transactionnel",
   "garde-client-message": "transactionnel",
