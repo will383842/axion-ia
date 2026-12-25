@@ -220,17 +220,14 @@ describe.skipIf(!baseJetable)("chaîne e-mails de réservation sur Postgres rée
       expect(await partis(ACCUSE, a.email)).toHaveLength(0);
     });
 
-    it(
-      `présentation ${cas} avant le départ : le rappel des 10 jours ne part pas`,
-      async () => {
-        const a = await apporteur();
-        const p = await declarer(a);
-        await faireLesDeparts();
-        await passer(p.terme!.getTime() - 9.5 * JOUR);
-        await retirer(p.id);
-        expect(await partis(J10, a.email)).toHaveLength(0);
-      },
-    );
+    it(`présentation ${cas} avant le départ : le rappel des 10 jours ne part pas`, async () => {
+      const a = await apporteur();
+      const p = await declarer(a);
+      await faireLesDeparts();
+      await passer(p.terme!.getTime() - 9.5 * JOUR);
+      await retirer(p.id);
+      expect(await partis(J10, a.email)).toHaveLength(0);
+    });
 
     it(`présentation ${cas} avant le départ : la fin ne part pas`, async () => {
       const a = await apporteur();
