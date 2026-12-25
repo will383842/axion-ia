@@ -23,6 +23,8 @@ import { altFrOuNull } from "@/lib/image-alt-fr";
 import { tierEffectifArticle } from "@/lib/seo/indexabilite-article";
 import { parseFaqItems, type FaqItem } from "@/server/content-gen/shared/faq-items";
 import { sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
+import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
+import { etapesMarquees, type EtapeAffichee } from "./etapes-marquees";
 
 export interface GuideStep {
   readonly position: number;
@@ -41,6 +43,11 @@ export interface GuideArticleView {
   readonly tier: "tier_1_indexable" | "tier_2_noindex_follow" | "tier_3_noindex_nofollow";
   readonly steps: ReadonlyArray<GuideStep>;
   readonly hasStructuredSteps: boolean;
+  /**
+   * Étapes marquées du corps HTML affiché (issue 4947). Absent sans marqueur, et quand la page
+   * affiche `steps` à la place du corps.
+   */
+  readonly etapesAffichees?: ReadonlyArray<EtapeAffichee>;
   readonly readingTimeMinutes: number;
   /** FAQ structurée (Article.faqJson) — accordéon + FAQPage (chantier 2026-06-21). */
   readonly faqItems: ReadonlyArray<FaqItem>;
@@ -157,6 +164,13 @@ export async function loadGuideForView(
   const body = sansDocumentsInternes(translation.body || translation.bodyText || "");
   const steps = parseStepsFromBody(body);
 
+  // Marqueur cherché d'abord : un guide sans marqueur ne subit aucun calcul de plus. La lecture
+  // se fait sur le corps assaini, comme à l'affichage.
+  const etapesAffichees =
+    steps.length < 2 && /etape-guide/i.test(body)
+      ? etapesMarquees(sansDocumentsInternes(sanitizeContentGenHtml(body)))
+      : [];
+
   // Chantier templates 2026-06-21 — sources citées (visibles + nofollow).
   const rawCitations = await prisma.contentCitation
     .findMany({
@@ -184,6 +198,7 @@ export async function loadGuideForView(
     }),
     steps,
     hasStructuredSteps: steps.length >= 2,
+    ...(etapesAffichees.length > 0 ? { etapesAffichees } : {}),
     readingTimeMinutes: estimateReadingTime(body),
     // Chantier templates 2026-06-21 — FAQ (jamais rendue) + sources visibles.
     faqItems: parseFaqItems(translation.article.faqJson),
