@@ -178,7 +178,7 @@ export const APPEL_FINAL_SALLE = {
   appui: `${FOUNDER.fullName} répond lui-même aux journalistes.`,
   bouton: "Écrire au porte-parole",
   micro: "Écrit, voix, vidéo, podcast.",
-  objet: "Demande presse — Axion-IA.com",
+  objet: "Demande presse : Axion-IA.com",
 } as const;
 
 /** Pied de production de la maquette (rédigé avec l'aide d'une IA, sous la responsabilité du fondateur). */
@@ -496,5 +496,5 @@ export const FORMULAIRE_SALLE = {
   titre: { avant: "Envoyer une ", accent: "demande presse" },
   appui:
     "Interview, kit média, citation, podcast, vérification d’un fait : décrivez votre demande, nous vous répondons par e-mail.",
-  objet: "Demande presse — Axion-IA.com",
+  objet: "Demande presse : Axion-IA.com",
 } as const;
