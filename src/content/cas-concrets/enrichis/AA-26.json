@@ -1,7 +1,7 @@
 {
   "id": "AA-26",
   "requete_principale": "justificatif de frais en photo",
-  "titre_question": "Saisir un justificatif de frais en photo avec l'IA ?",
+  "titre_question": "Comment saisir un justificatif de frais en photo avec l'IA ?",
   "meta_description": "Saisir un justificatif de frais en photo avec l'IA : montant relevé, affaire rattachée, plafond signalé. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut lire un justificatif de frais en photo et préparer la ligne de note de frais, rattachée à la bonne affaire. Axion-IA.com met en place cette saisie avec les TPE et les PME ; le responsable approuve la note et regarde les dépassements.",
   "definition": "Un justificatif de frais en photo est l'image d'un ticket ou d'un reçu, prise au moment de la dépense, qui sert à préparer la ligne de note de frais.",

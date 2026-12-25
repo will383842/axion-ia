@@ -1,7 +1,7 @@
 {
   "id": "TR-13",
   "requete_principale": "solde d'une carte cadeau",
-  "titre_question": "Suivre le solde d'une carte cadeau avec l'IA ?",
+  "titre_question": "Comment suivre le solde d'une carte cadeau avec l'IA ?",
   "meta_description": "Suivre le solde d'une carte cadeau avec l'IA : achats, soins utilisés, points et parrainages sur une fiche. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à suivre le solde d'une carte cadeau à partir des ventes et des utilisations saisies en caisse. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fixez les règles, corrigez et envoyez les remerciements.",
   "definition": "Le solde d'une carte cadeau est la somme que son porteur peut encore dépenser chez vous, après déduction de tout ce qui a déjà été utilisé.",

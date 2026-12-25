@@ -1,7 +1,7 @@
 {
   "id": "AO-59",
   "requete_principale": "formulaire de contact en panne",
-  "titre_question": "Repérer un formulaire de contact en panne avec l'IA ?",
+  "titre_question": "Comment repérer un formulaire de contact en panne avec l'IA ?",
   "meta_description": "Repérer un formulaire de contact en panne avec l'IA : envoi d'essai, réception vérifiée, alerte et correction. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut aider à repérer un formulaire de contact en panne : elle envoie un essai, vérifie sa réception et alerte si rien n'arrive. Axion-IA.com met en place ces essais avec les TPE et les PME ; une personne corrige le site.",
   "definition": "Un formulaire de contact en panne est un formulaire qui s'affiche sur le site, parfois avec un message de remerciement, mais dont les demandes n'arrivent plus.",

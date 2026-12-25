@@ -1,7 +1,7 @@
 {
   "id": "AO-01",
   "requete_principale": "veille quotidienne des appels d'offres",
-  "titre_question": "Faire sa veille quotidienne des appels d'offres avec l'IA ?",
+  "titre_question": "L'IA peut-elle faire la veille quotidienne des appels d'offres ?",
   "meta_description": "La veille quotidienne des appels d'offres avec l'IA : métiers, zone et taille filtrés, message du matin. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut faire votre veille quotidienne des appels d'offres : elle écarte les annonces hors critères et vous envoie chaque matin les autres. Axion-IA.com met en place ce tri avec les TPE et les PME ; vous décidez pour chaque annonce retenue.",
   "definition": "La veille quotidienne des appels d'offres consiste à consulter chaque jour les nouvelles annonces et à garder celles qui correspondent à l'entreprise.",

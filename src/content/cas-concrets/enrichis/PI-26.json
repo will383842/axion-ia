@@ -1,7 +1,7 @@
 {
   "id": "PI-26",
   "requete_principale": "confirmation de livraison fournisseur",
-  "titre_question": "Obtenir la confirmation de livraison fournisseur avec l'IA ?",
+  "titre_question": "L'IA peut-elle obtenir la confirmation de livraison fournisseur ?",
   "meta_description": "Demander une confirmation de livraison fournisseur avec l'IA : dates promises, silences et reports par chantier. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer et envoyer la demande de confirmation de livraison fournisseur avant la date promise, puis signaler reports et silences. Axion-IA.com met en place ce suivi pour les TPE et les PME ; vous fixez le délai et le message, puis décidez de la suite.",
   "definition": "Une confirmation de livraison fournisseur est la réponse qui redit, quelques jours avant l'échéance, que la marchandise commandée arrivera bien à la date annoncée.",

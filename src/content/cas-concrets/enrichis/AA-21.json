@@ -1,7 +1,7 @@
 {
   "id": "AA-21",
   "requete_principale": "faux RIB fournisseur",
-  "titre_question": "Faux RIB fournisseur : le repérer avec l'IA ?",
+  "titre_question": "Comment repérer un faux RIB fournisseur avec l'IA ?",
   "meta_description": "Faux RIB fournisseur : repérer avec l'IA un compte changé ou une facture reçue deux fois, avant de payer. Exemple sur données fictives et limites.",
   "reponse_directe": "Face au risque de faux RIB fournisseur, l'IA peut comparer chaque facture à votre historique et signaler un compte nouveau avant le paiement. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous appelez le fournisseur au numéro déjà connu.",
   "definition": "Un faux RIB fournisseur désigne des coordonnées bancaires qui ne sont pas celles du fournisseur, envoyées pour qu'un paiement qui lui est dû parte vers un autre compte.",

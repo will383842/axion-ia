@@ -1,7 +1,7 @@
 {
   "id": "AO-16",
   "requete_principale": "contrat client depuis une fiche",
-  "titre_question": "Préparer un contrat client depuis une fiche avec l'IA ?",
+  "titre_question": "Comment faire un contrat client depuis une fiche avec l'IA ?",
   "meta_description": "Préparer un contrat client depuis une fiche avec l'IA : nom, adresse, mission, prix et date remplis. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer un contrat client depuis une fiche en remplissant les seuls champs prévus du modèle fourni par votre entreprise. Axion-IA.com met en place ce remplissage avec les TPE et les PME ; vous relisez chaque contrat, puis vous l'envoyez.",
   "definition": "Préparer un contrat client depuis une fiche consiste à reporter le nom, l'adresse, la mission, le prix et la date de début dans le modèle de l'entreprise.",

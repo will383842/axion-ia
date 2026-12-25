@@ -1,7 +1,7 @@
 {
   "id": "CV-25",
   "requete_principale": "réserver une coupe en ligne",
-  "titre_question": "Laisser réserver une coupe en ligne au salon avec l'IA ?",
+  "titre_question": "Comment faire réserver une coupe en ligne avec l'IA ?",
   "meta_description": "Laisser réserver une coupe en ligne avec l'IA quand le salon est fermé : créneaux libres, confirmation, agenda. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut aider vos clientes à réserver une coupe en ligne, salon fermé : elle propose les créneaux assez longs, confirme le choix et vous prévient, sans attendre votre accord. Axion-IA.com met en place ce service avec les salons ; vous réglez horaires et durées.",
   "definition": "Réserver une coupe en ligne, c'est choisir soi-même sur internet un horaire libre dans l'agenda du salon, puis recevoir la confirmation du rendez-vous.",

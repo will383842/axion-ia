@@ -1,7 +1,7 @@
 {
   "id": "AO-13",
   "requete_principale": "rentabilité des appels d'offres",
-  "titre_question": "Suivre la rentabilité des appels d'offres avec l'IA ?",
+  "titre_question": "Comment suivre la rentabilité des appels d'offres avec l'IA ?",
   "meta_description": "Suivre la rentabilité des appels d'offres avec l'IA : temps passé, résultat et marge de chaque réponse. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à suivre la rentabilité des appels d'offres en réunissant, réponse par réponse, les heures passées, le résultat et la marge connue. Axion-IA.com met en place ce tableau avec les TPE et les PME ; la direction le lit et choisit les priorités.",
   "definition": "La rentabilité des appels d'offres rapproche ce que coûtent les réponses, surtout en heures de préparation, de ce que rapportent les marchés obtenus.",

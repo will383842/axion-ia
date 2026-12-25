@@ -1,7 +1,7 @@
 {
   "id": "IS-20",
   "requete_principale": "masquer une demande de devis",
-  "titre_question": "Masquer une demande de devis avant de l'envoyer à l'IA ?",
+  "titre_question": "Comment masquer une demande de devis avant de l'envoyer à l'IA ?",
   "meta_description": "Masquer une demande de devis avant de l'envoyer à l'IA : nom, adresse et compte remplacés, puis relecture. Exemple fictif et limites.",
   "reponse_directe": "Masquer une demande de devis avant de la confier à l'IA consiste à y remplacer le nom, l'adresse et les coordonnées bancaires, puis à relire. Axion-IA.com règle ce masquage avec les TPE et les PME ; vous choisissez les outils autorisés et la liste masquée.",
   "definition": "Masquer une demande de devis, c'est remplacer les éléments qui désignent le client par des repères neutres avant de transmettre le texte à un outil d'IA.",

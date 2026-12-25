@@ -1,7 +1,7 @@
 {
   "id": "MC-19",
   "requete_principale": "honoraires par phase",
-  "titre_question": "Suivre ses honoraires par phase avec l'IA ?",
+  "titre_question": "Comment suivre ses honoraires par phase avec l'IA ?",
   "meta_description": "Suivre ses honoraires par phase avec l'IA : heures comparées au budget, alerte et facture prête à valider. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA aide à suivre vos honoraires par phase en comparant les heures saisies au budget et en préparant la facture des phases terminées. Axion-IA.com met en place ce suivi avec les agences et bureaux d'études ; l'associé valide factures et avenants.",
   "definition": "Les honoraires par phase sont la rémunération d'une mission découpée en étapes, chacune avec son montant, son temps prévu et sa facturation propre.",

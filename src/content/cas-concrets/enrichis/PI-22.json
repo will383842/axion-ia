@@ -1,7 +1,7 @@
 {
   "id": "PI-22",
   "requete_principale": "seuil d'alerte de stock",
-  "titre_question": "Calculer un seuil d'alerte de stock avec l'IA ?",
+  "titre_question": "Comment calculer un seuil d'alerte de stock avec l'IA ?",
   "meta_description": "Calculer un seuil d'alerte de stock avec l'IA : ventes par jour, délai fournisseur et réserve, article par article. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut proposer un seuil d'alerte de stock pour chaque article, à partir de ses ventes, du délai de son fournisseur et d'une réserve. Axion-IA.com met en place cette alerte avec les TPE et les PME ; l'acheteur décide ensuite de commander.",
   "definition": "Un seuil d'alerte de stock est la quantité restante à laquelle un article doit être signalé à l'acheteur, pour commander avant que le rayon soit vide.",

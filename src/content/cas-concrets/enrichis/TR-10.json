@@ -1,7 +1,7 @@
 {
   "id": "TR-10",
   "requete_principale": "budget d'heures par équipe",
-  "titre_question": "Suivre le budget d'heures par équipe avec l'IA ?",
+  "titre_question": "Comment suivre le budget d'heures par équipe avec l'IA ?",
   "meta_description": "Suivre le budget d'heures par équipe avec l'IA : heures prévues, saisies et reste de la semaine, par service. Exemple sur données fictives.",
   "reponse_directe": "L'IA aide à suivre le budget d'heures par équipe en comparant, en cours de semaine, les heures prévues aux heures saisies et en affichant le reste. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable décide des ajustements.",
   "definition": "Le budget d'heures par équipe est le nombre d'heures prévu pour un service sur la semaine, que l'on compare au fil des jours aux heures réellement saisies.",

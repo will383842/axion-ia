@@ -1,7 +1,7 @@
 {
   "id": "CV-33",
   "requete_principale": "clients qui commandent moins",
-  "titre_question": "Repérer les clients qui commandent moins avec l'IA ?",
+  "titre_question": "Comment repérer les clients qui commandent moins avec l'IA ?",
   "meta_description": "Repérer les clients qui commandent moins avec l'IA : rythme, montants et réclamations croisés, fiche d'alerte. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut repérer les clients qui commandent moins en suivant leur rythme d'achat, leurs montants et les réclamations restées sans réponse. Axion-IA.com met en place cette alerte avec les TPE et les PME ; le responsable décide qui rappelle chaque client.",
   "definition": "Les clients qui commandent moins sont ceux dont les achats s'espacent ou diminuent par rapport à leurs habitudes, ce qui peut être le premier signe d'un départ.",

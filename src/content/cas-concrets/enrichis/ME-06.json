@@ -1,7 +1,7 @@
 {
   "id": "ME-06",
   "requete_principale": "prévenir que le technicien arrive",
-  "titre_question": "Dépannage : prévenir que le technicien arrive, avec l'IA ?",
+  "titre_question": "Comment prévenir que le technicien arrive avec l'IA ?",
   "meta_description": "Dépannage : prévenir que le technicien arrive, avec l'IA : départ signalé, trajet prévu et heure estimée. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut aider à prévenir que le technicien arrive : lorsqu'il signale son départ, un message indique l'heure estimée au client qui a demandé le rendez-vous. Axion-IA.com met en place cet envoi avec vous ; la personne qui planifie ajuste la tournée.",
   "definition": "Prévenir que le technicien arrive, c'est envoyer au client qui a demandé un rendez-vous une heure estimée, calculée à partir du départ signalé.",

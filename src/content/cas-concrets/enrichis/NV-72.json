@@ -1,7 +1,7 @@
 {
   "id": "NV-72",
   "requete_principale": "proposer les surplus alimentaires",
-  "titre_question": "Association : proposer les surplus alimentaires avec l'IA ?",
+  "titre_question": "Comment proposer les surplus alimentaires avec l'IA ?",
   "meta_description": "Proposer les surplus alimentaires avec l'IA : arrivages dictés au retour, quantités en liste et message aux associations voisines. Exemple fictif.",
   "reponse_directe": "L'IA peut aider une association à proposer les surplus alimentaires : elle liste les arrivages et prépare le message aux associations voisines. Axion-IA.com met en place ce suivi ; le responsable examine les produits, décide seul des répartitions et envoie le message.",
   "definition": "Proposer les surplus alimentaires consiste à signaler à des associations voisines les produits reçus en trop, avec leur quantité et la date portée sur l'emballage.",

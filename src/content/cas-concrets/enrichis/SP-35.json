@@ -1,7 +1,7 @@
 {
   "id": "SP-35",
   "requete_principale": "livraison au quai",
-  "titre_question": "Contrôler une livraison au quai d'entrepôt avec l'IA ?",
+  "titre_question": "Comment contrôler une livraison au quai avec l'IA ?",
   "meta_description": "Contrôler une livraison au quai d'entrepôt avec l'IA : reçu comparé au commandé, écarts photographiés et message préparé. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut aider à contrôler une livraison au quai en comparant les cartons comptés à la commande, puis en préparant le message au fournisseur. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; le responsable décide des réclamations.",
   "definition": "Contrôler une livraison au quai consiste à comparer, à l'arrivée du camion, les références et quantités reçues à celles commandées, et à noter les colis abîmés.",

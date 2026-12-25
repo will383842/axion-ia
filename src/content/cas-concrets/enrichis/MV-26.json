@@ -1,7 +1,7 @@
 {
   "id": "MV-26",
   "requete_principale": "demandes de réparation d'équipements",
-  "titre_question": "Suivre les demandes de réparation d'équipements avec l'IA ?",
+  "titre_question": "L'IA peut-elle suivre les demandes de réparation d'équipements ?",
   "meta_description": "Suivre les demandes de réparation d'équipements avec l'IA : fiche, échanges, pièce et prochaine étape. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut suivre les demandes de réparation d'équipements sur une fiche : produit, échanges, pièce commandée et prochaine étape. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable du service décide seul de la prise en charge.",
   "definition": "Suivre les demandes de réparation d'équipements consiste à tenir pour chacune une fiche avec le produit, les échanges, la pièce commandée et l'action suivante jusqu'au retour.",

@@ -1,7 +1,7 @@
 {
   "id": "OC-05",
   "requete_principale": "résumer un fil de messages",
-  "titre_question": "Résumer un fil de messages avec l'IA ?",
+  "titre_question": "Comment résumer un fil de messages avec l'IA ?",
   "meta_description": "Résumer un fil de messages avec l'IA : décisions, points ouverts et actions de chacun avant de répondre. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut résumer un fil de messages en séparant les décisions, les points ouverts et les actions de chacun. Axion-IA.com met en place ce résumé avec les TPE et les PME ; vous vérifiez les points importants, puis vous répondez au client.",
   "definition": "Résumer un fil de messages consiste à ramener un long échange à quelques lignes : ce qui est décidé, ce qui reste ouvert et ce que chacun doit faire.",

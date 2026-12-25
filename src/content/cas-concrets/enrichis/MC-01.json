@@ -1,7 +1,7 @@
 {
   "id": "MC-01",
   "requete_principale": "pièces en retard au garage",
-  "titre_question": "Suivre les pièces en retard au garage avec l'IA ?",
+  "titre_question": "Comment suivre les pièces en retard au garage avec l'IA ?",
   "meta_description": "Suivre les pièces en retard au garage avec l'IA : véhicules, commandes et réceptions sur un tableau. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut signaler les pièces en retard au garage, véhicule par véhicule, et préparer les commandes à partir des ordres de réparation. Axion-IA.com met en place un tableau des pièces avec les TPE et les PME ; le chef d'atelier valide chaque commande.",
   "definition": "Les pièces en retard au garage sont des pièces commandées pour un véhicule, attendues à une date prévue et toujours non reçues quand l'atelier en a besoin.",

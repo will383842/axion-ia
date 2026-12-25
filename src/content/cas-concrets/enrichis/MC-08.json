@@ -1,7 +1,7 @@
 {
   "id": "MC-08",
   "requete_principale": "remplacer un agent de propreté",
-  "titre_question": "Remplacer un agent de propreté absent avec l'IA ?",
+  "titre_question": "L'IA peut-elle aider à remplacer un agent de propreté absent ?",
   "meta_description": "Remplacer un agent de propreté absent avec l'IA : agents disponibles et habilités, propositions envoyées, client prévenu. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut aider à remplacer un agent de propreté absent : elle repère les collègues disponibles et habilités, puis leur envoie la proposition. Axion-IA.com met en place ce circuit avec les TPE et PME ; le chef de secteur confirme le remplaçant, puis le client est prévenu.",
   "definition": "Remplacer un agent de propreté consiste à confier son créneau à un collègue disponible, proche du site et habilité à y intervenir, puis à informer le client.",

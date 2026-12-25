@@ -1,7 +1,7 @@
 {
   "id": "AO-30",
   "requete_principale": "retirer une annonce d'emploi",
-  "titre_question": "Publier puis retirer une annonce d'emploi avec l'IA ?",
+  "titre_question": "Comment publier puis retirer une annonce d'emploi avec l'IA ?",
   "meta_description": "Publier puis retirer une annonce d'emploi avec l'IA : une rédaction, plusieurs sites et un suivi des retraits. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut rédiger à partir de votre fiche de poste, puis aider à publier et retirer une annonce d'emploi sur les sites compatibles. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez avant publication et signalez l'embauche.",
   "definition": "Retirer une annonce d'emploi consiste à la faire disparaître de chaque site où elle figure, une fois le poste pourvu, pour ne plus recevoir de candidatures inutiles.",

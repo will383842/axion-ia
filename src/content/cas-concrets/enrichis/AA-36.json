@@ -1,7 +1,7 @@
 {
   "id": "AA-36",
   "requete_principale": "écritures du mois à compléter",
-  "titre_question": "Repérer les écritures du mois à compléter avec l'IA ?",
+  "titre_question": "L'IA peut-elle repérer les écritures du mois à compléter ?",
   "meta_description": "Repérer les écritures du mois à compléter avec l'IA : champs vides et dates hors période listés. Exemple sur données fictives et ses limites.",
   "reponse_directe": "L'IA peut repérer les écritures du mois à compléter : une pièce absente, un libellé vide ou une date hors période. Axion-IA.com met en place ce repérage avec les TPE et les PME ; vous réunissez les pièces, et votre comptable corrige.",
   "definition": "Les écritures du mois à compléter sont les lignes auxquelles il manque une pièce ou une information, et qu'il faut reprendre avant de transmettre le dossier.",

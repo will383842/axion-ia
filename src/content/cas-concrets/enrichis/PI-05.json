@@ -1,7 +1,7 @@
 {
   "id": "PI-05",
   "requete_principale": "retrouver un devis signé",
-  "titre_question": "Retrouver un devis signé avec l'IA ?",
+  "titre_question": "Comment retrouver un devis signé avec l'IA ?",
   "meta_description": "Retrouver un devis signé avec l'IA : recherche par client, date ou sujet et versions distinguées. Exemple sur données fictives, conditions et limites.",
   "reponse_directe": "L'IA peut vous aider à retrouver un devis signé en cherchant par client, date ou sujet dans un classement commun. Axion-IA.com met en place cette recherche avec les TPE et les PME ; vous vérifiez la pièce trouvée avant de l'envoyer.",
   "definition": "Retrouver un devis signé consiste à sortir, parmi les versions enregistrées pour un client, celle qui porte sa signature, avec la date et le montant.",

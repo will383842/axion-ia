@@ -1,7 +1,7 @@
 {
   "id": "AO-51",
   "requete_principale": "pièces d'une offre avant dépôt",
-  "titre_question": "Contrôler les pièces d'une offre avant dépôt avec l'IA ?",
+  "titre_question": "Comment vérifier les pièces d'une offre avant dépôt avec l'IA ?",
   "meta_description": "Contrôler les pièces d'une offre avant dépôt avec l'IA : présence, format, lisibilité et preuve à classer. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à contrôler les pièces d'une offre avant dépôt en les comparant à la liste demandée dans la consultation. Axion-IA.com met en place cette vérification avec les TPE et les PME ; vous corrigez, déposez, puis l'accusé de réception est classé.",
   "definition": "Contrôler les pièces d'une offre avant dépôt consiste à comparer le dossier préparé à la liste demandée, pour repérer une absence, un mauvais format ou un fichier illisible.",

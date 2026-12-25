@@ -1,7 +1,7 @@
 {
   "id": "ME-33",
   "requete_principale": "commandes reçues par e-mail",
-  "titre_question": "Saisir les commandes reçues par e-mail avec l'IA ?",
+  "titre_question": "Comment saisir les commandes reçues par e-mail avec l'IA ?",
   "meta_description": "Saisir les commandes reçues par e-mail avec l'IA : brouillons rapprochés du tarif, écarts signalés. Exemple sur données fictives, conditions et limites.",
   "reponse_directe": "L'IA peut lire les commandes reçues par e-mail, les rapprocher de vos références et tarifs, puis préparer un brouillon qui montre les écarts. Axion-IA.com met en place cette saisie avec les TPE et les PME ; l'assistante relit avant tout enregistrement.",
   "definition": "Les commandes reçues par e-mail sont les demandes d'achat que des clients écrivent dans un message ou joignent en document, et qu'il faut ensuite saisir.",

@@ -1,7 +1,7 @@
 {
   "id": "TR-01",
   "requete_principale": "prélèvement client refusé",
-  "titre_question": "Suivre un prélèvement client refusé avec l'IA ?",
+  "titre_question": "Comment suivre un prélèvement client refusé avec l'IA ?",
   "meta_description": "Suivre un prélèvement client refusé avec l'IA : message poli, demandes de départ et motifs notés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut repérer chaque prélèvement client refusé, préparer un message poli et signaler les prélèvements lancés après une demande de départ. Axion-IA.com met en place ce suivi avec les TPE et les PME ; seuls les messages déjà validés partent sans nouvel accord.",
   "definition": "Un prélèvement client refusé est un paiement récurrent que la banque n'a pas pu encaisser, par exemple à cause d'une carte expirée ou d'un compte changé.",

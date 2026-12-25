@@ -1,7 +1,7 @@
 {
   "id": "SA-12",
   "requete_principale": "suivre les péremptions en pharmacie",
-  "titre_question": "Suivre les péremptions en pharmacie avec l'IA ?",
+  "titre_question": "Comment suivre les péremptions en pharmacie avec l'IA ?",
   "meta_description": "Suivre les péremptions en pharmacie avec l'IA : dates proches, rotations lentes et commandes à valider. Exemple sur données fictives, et ses limites.",
   "reponse_directe": "L'IA peut aider à suivre les péremptions en pharmacie en comparant stock, ventes et dates limites, puis en signalant les lots à risque et les ruptures possibles. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous validez chaque commande.",
   "definition": "Suivre les péremptions en pharmacie consiste à connaître la date limite de chaque lot en stock et à repérer assez tôt ceux qui risquent de ne pas être vendus avant.",

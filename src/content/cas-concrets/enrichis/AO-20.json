@@ -1,7 +1,7 @@
 {
   "id": "AO-20",
   "requete_principale": "préparer un avenant de chantier",
-  "titre_question": "Préparer un avenant de chantier avec l'IA ?",
+  "titre_question": "Comment préparer un avenant de chantier avec l'IA ?",
   "meta_description": "Préparer un avenant de chantier avec l'IA : fiche client, tarifs et points manquants, puis votre relecture. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer un avenant de chantier à partir de la fiche client et de vos tarifs, puis signaler ce qui manque. Axion-IA.com met en place ce modèle avec les artisans et les PME ; vous complétez, relisez et validez avant l'envoi pour signature.",
   "definition": "Un avenant de chantier est un document écrit qui décrit un changement apporté aux travaux déjà convenus avec le client, comme un ajout et son prix.",

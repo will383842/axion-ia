@@ -1,7 +1,7 @@
 {
   "id": "AA-55",
   "requete_principale": "écart de caisse du magasin",
-  "titre_question": "Repérer un écart de caisse du magasin avec l'IA ?",
+  "titre_question": "Comment calculer l'écart de caisse du magasin avec l'IA ?",
   "meta_description": "Repérer un écart de caisse du magasin avec l'IA : ventes, sorties et remises en banque du jour. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut calculer chaque jour l'écart de caisse du magasin à partir des ventes en espèces, des sorties notées et des remises en banque. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous cherchez ensuite l'explication.",
   "definition": "Un écart de caisse du magasin est la différence, sur une journée, entre les espèces qui devraient rester après les sorties et celles remises à la banque.",

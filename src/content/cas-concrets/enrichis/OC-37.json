@@ -1,7 +1,7 @@
 {
   "id": "OC-37",
   "requete_principale": "rapport d'intervention",
-  "titre_question": "Rédiger un rapport d'intervention avec l'IA ?",
+  "titre_question": "Comment rédiger un rapport d'intervention avec l'IA ?",
   "meta_description": "Rédiger un rapport d'intervention avec l'IA à partir de notes dictées, mesures et photos. Exemple sur données fictives, conditions et limites.",
   "reponse_directe": "L'IA peut préparer un rapport d'intervention à partir de vos notes dictées, mesures et photos, et signaler ce qui manque. Axion-IA.com met en place cet outil avec les TPE et les PME ; vous relisez, complétez, puis envoyez vous-même le rapport.",
   "definition": "Un rapport d'intervention est le compte rendu remis après un dépannage ou une visite : ce qui a été constaté, ce qui a été fait et ce qui reste à prévoir.",

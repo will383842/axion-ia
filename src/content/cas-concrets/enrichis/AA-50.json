@@ -1,7 +1,7 @@
 {
   "id": "AA-50",
   "requete_principale": "dossier d'une facture impayée",
-  "titre_question": "Rassembler le dossier d'une facture impayée avec l'IA ?",
+  "titre_question": "Comment réunir le dossier d'une facture impayée avec l'IA ?",
   "meta_description": "Rassembler le dossier d'une facture impayée avec l'IA : pièces datées, manque signalé. Exemple sur données fictives, conditions et limites.",
   "reponse_directe": "L'IA peut ranger par date le dossier d'une facture impayée : commande, livraison, factures, rappels et échanges. Axion-IA.com met en place ce rangement avec les TPE et les PME ; vous relisez le dossier et le transmettez au professionnel de votre choix.",
   "definition": "Le dossier d'une facture impayée réunit dans l'ordre des dates les documents liés à une vente non réglée : commande, livraison, factures, rappels envoyés et échanges.",

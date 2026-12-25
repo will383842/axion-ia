@@ -1,7 +1,7 @@
 {
   "id": "IS-11",
   "requete_principale": "licences de personnes parties",
-  "titre_question": "Repérer les licences de personnes parties avec l'IA ?",
+  "titre_question": "Comment repérer les licences de personnes parties avec l'IA ?",
   "meta_description": "Repérer les licences de personnes parties avec l'IA : contrats rapprochés des utilisateurs et des prélèvements. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à repérer les licences de personnes parties en rapprochant chaque contrat de son utilisateur et de son prélèvement. Axion-IA.com met en place cette revue avec les TPE et les PME ; le dirigeant décide de garder, remplacer ou résilier.",
   "definition": "Les licences de personnes parties sont des accès logiciels ou des lignes encore attribués à quelqu'un qui a quitté l'entreprise, et parfois encore prélevés chaque mois.",

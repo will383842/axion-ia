@@ -1,7 +1,7 @@
 {
   "id": "PI-12",
   "requete_principale": "marge réelle par produit",
-  "titre_question": "Calculer la marge réelle par produit avec l'IA ?",
+  "titre_question": "Comment calculer la marge réelle par produit avec l'IA ?",
   "meta_description": "Calculer la marge réelle par produit avec l'IA : matière, heures, pertes et retours réunis. Exemple sur données fictives, conditions et limites.",
   "reponse_directe": "L'IA peut calculer la marge réelle par produit en réunissant prix de vente, matière, heures de travail, pertes et retours. Axion-IA.com met en place ce tableau avec les TPE et les PME ; la direction valide les règles de calcul et décide.",
   "definition": "La marge réelle par produit est ce qui reste du prix de vente hors taxes après les coûts réellement engagés pour le produire, pertes et retours compris.",

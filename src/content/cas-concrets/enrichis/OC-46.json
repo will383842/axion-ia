@@ -1,7 +1,7 @@
 {
   "id": "OC-46",
   "requete_principale": "demande de matériel en interne",
-  "titre_question": "Suivre une demande de matériel en interne avec l'IA ?",
+  "titre_question": "Comment suivre une demande de matériel en interne avec l'IA ?",
   "meta_description": "Suivre une demande de matériel en interne avec l'IA : une seule adresse, un responsable, des relances. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut orienter chaque demande de matériel en interne vers son responsable et relancer en cas de silence. Axion-IA.com met en place cette adresse unique avec les PME ; chaque responsable accepte, refuse ou transmet, et les achats attendent son accord.",
   "definition": "Une demande de matériel en interne est le message par lequel un salarié signale qu'il lui faut un outil, une réparation, un prêt ou un achat.",

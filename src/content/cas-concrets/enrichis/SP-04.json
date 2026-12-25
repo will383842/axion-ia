@@ -1,7 +1,7 @@
 {
   "id": "SP-04",
   "requete_principale": "demandes de reprise après chantier",
-  "titre_question": "Suivre les demandes de reprise après chantier avec l'IA ?",
+  "titre_question": "Comment gérer les demandes de reprise après chantier avec l'IA ?",
   "meta_description": "Suivre les demandes de reprise après chantier avec l'IA : photo, artisan, date de visite et état de chaque reprise. Exemple sur données fictives.",
   "reponse_directe": "L'IA aide à suivre les demandes de reprise après chantier en réunissant la demande du client, la photo, l'artisan intervenu, la visite et l'état. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable décide et valide chaque message.",
   "definition": "Les demandes de reprise après chantier sont les retouches ou réglages qu'un client signale après la remise des clés, suivis jusqu'à la visite et à la fin de la reprise.",

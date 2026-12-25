@@ -1,7 +1,7 @@
 {
   "id": "NV-14",
   "requete_principale": "rappel avant l'échéance",
-  "titre_question": "Préparer un rappel avant l'échéance d'un client avec l'IA ?",
+  "titre_question": "Comment envoyer un rappel avant l'échéance avec l'IA ?",
   "meta_description": "Préparer un rappel avant l'échéance d'un grand client avec l'IA : date prévue, retard en jours et frais de découvert. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut préparer un rappel avant l'échéance prévue sur la facture d'un grand client, puis mesurer chaque retard de règlement en jours. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable administrative relit et envoie, et vous négociez.",
   "definition": "Un rappel avant l'échéance est un message courtois envoyé quelques jours avant la date prévue sur la facture, pour vérifier que rien ne bloque le règlement.",

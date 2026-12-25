@@ -1,7 +1,7 @@
 {
   "id": "NV-31",
   "requete_principale": "saisie des commandes d'un grossiste",
-  "titre_question": "Alléger la saisie des commandes d'un grossiste avec l'IA ?",
+  "titre_question": "L'IA peut-elle alléger la saisie des commandes d'un grossiste ?",
   "meta_description": "Alléger la saisie des commandes d'un grossiste avec l'IA : courriels, photos et vocaux préparés à relire. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut alléger la saisie des commandes d'un grossiste : elle lit courriels, photos et messages vocaux, puis prépare chaque commande dans le logiciel. Axion-IA.com met cela en place avec les PME ; une assistante confirme avant tout départ du bon vers l'entrepôt.",
   "definition": "La saisie des commandes d'un grossiste consiste à reporter dans le logiciel de gestion les articles et quantités demandés par chaque client, avec les bonnes références.",

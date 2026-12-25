@@ -1,7 +1,7 @@
 {
   "id": "NV-06",
   "requete_principale": "précommandes de saison",
-  "titre_question": "Préparer ses précommandes de saison avec l'IA ?",
+  "titre_question": "Comment préparer ses précommandes de saison avec l'IA ?",
   "meta_description": "Préparer ses précommandes de saison avec l'IA : ventes par taille, stock restant et trésorerie au paiement. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer vos précommandes de saison à partir des ventes passées par taille, du stock restant et de la trésorerie prévue au paiement. Axion-IA.com met en place cette méthode avec les TPE et les PME du commerce ; le gérant ajuste et signe chaque commande.",
   "definition": "Les précommandes de saison sont les quantités qu'un commerce réserve auprès d'une marque avant la saison, puis paie à des dates convenues avec elle.",

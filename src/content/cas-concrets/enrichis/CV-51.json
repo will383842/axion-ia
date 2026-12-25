@@ -1,7 +1,7 @@
 {
   "id": "CV-51",
   "requete_principale": "commandes à emporter en boulangerie",
-  "titre_question": "Gérer les commandes à emporter en boulangerie avec l'IA ?",
+  "titre_question": "Comment gérer les commandes à emporter en boulangerie avec l'IA ?",
   "meta_description": "Gérer les commandes à emporter en boulangerie avec l'IA : créneaux de retrait et message quand c'est prêt. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à gérer les commandes à emporter en boulangerie par créneau de retrait, avec confirmation puis message quand c'est prêt. Axion-IA.com met en place ce service avec les TPE et les PME ; votre équipe fixe les créneaux et les quantités.",
   "definition": "Les commandes à emporter en boulangerie sont les produits demandés à l'avance par les clients, préparés par l'équipe puis retirés au comptoir à l'heure choisie.",

@@ -1,7 +1,7 @@
 {
   "id": "AA-46",
   "requete_principale": "saisir les bons de commande",
-  "titre_question": "Saisir les bons de commande avec l'IA ?",
+  "titre_question": "Comment saisir les bons de commande avec l'IA ?",
   "meta_description": "Saisir les bons de commande reçus par e-mail avec l'IA : lignes préparées, écarts de prix et de quantité surlignés. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut saisir les bons de commande reçus en pièce jointe dans votre logiciel et surligner les références, prix ou quantités inhabituels. Axion-IA.com met en place cette lecture pour les TPE et les PME ; chaque commande attend ensuite votre accord.",
   "definition": "Saisir les bons de commande consiste à reporter dans votre logiciel les références, quantités, prix et date demandés par le client, avant toute préparation.",

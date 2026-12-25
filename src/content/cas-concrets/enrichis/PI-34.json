@@ -1,7 +1,7 @@
 {
   "id": "PI-34",
   "requete_principale": "entretien des machines d'atelier",
-  "titre_question": "Planifier l'entretien des machines d'atelier avec l'IA ?",
+  "titre_question": "Comment prévoir l'entretien des machines d'atelier avec l'IA ?",
   "meta_description": "Planifier l'entretien des machines d'atelier avec l'IA : échéances, retards et pannes répétées réunis. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer l'entretien des machines d'atelier en calculant les prochaines dates et en repérant les retards et les pannes répétées. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; vous fixez ensuite chaque intervention avec l'atelier.",
   "definition": "L'entretien des machines d'atelier regroupe les vérifications, nettoyages et remplacements de pièces prévus à intervalles choisis pour limiter les pannes et garder chaque équipement en état.",

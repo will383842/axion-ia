@@ -1,7 +1,7 @@
 {
   "id": "OR-34",
   "requete_principale": "comparer les marges des magasins",
-  "titre_question": "Comparer les marges des magasins du réseau avec l'IA ?",
+  "titre_question": "Comment comparer les marges des magasins avec l'IA ?",
   "meta_description": "Comparer les marges des magasins d'un réseau avec l'IA : ventes, achats et pertes côte à côte. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à comparer les marges des magasins proches par leur taille et leur zone, en montrant les écarts d'achats et de pertes. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; la direction interprète les écarts.",
   "definition": "Comparer les marges des magasins consiste à rapprocher, sur une même période et avec les mêmes règles, ce que chaque point de vente garde après ses achats et ses pertes.",

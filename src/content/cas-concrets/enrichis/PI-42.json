@@ -1,7 +1,7 @@
 {
   "id": "PI-42",
   "requete_principale": "travaux ajoutés sur place",
-  "titre_question": "Noter les travaux ajoutés sur place avec l'IA ?",
+  "titre_question": "Comment noter les travaux ajoutés sur place avec l'IA ?",
   "meta_description": "Noter les travaux ajoutés sur place avec l'IA : heures, pièces et photos envoyées au bureau, puis contrôlées. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut transformer les travaux ajoutés sur place en lignes à facturer, heures et pièces comprises, à partir d'une saisie au téléphone. Axion-IA.com met en place ce formulaire avec les TPE et les PME ; votre responsable de terrain contrôle avant facturation.",
   "definition": "Les travaux ajoutés sur place sont les heures, les pièces ou les tâches demandées par le client pendant l'intervention, en plus de ce qui était prévu au départ.",

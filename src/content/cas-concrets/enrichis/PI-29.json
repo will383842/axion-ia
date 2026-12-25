@@ -1,7 +1,7 @@
 {
   "id": "PI-29",
   "requete_principale": "conflits d'un planning de chantiers",
-  "titre_question": "Repérer les conflits d'un planning de chantiers avec l'IA ?",
+  "titre_question": "L'IA peut-elle repérer les conflits d'un planning de chantiers ?",
   "meta_description": "Repérer les conflits d'un planning de chantiers avec l'IA : équipes, matériel et absences croisés avant le départ. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut repérer les conflits d'un planning de chantiers en croisant équipes, horaires et matériel, puis proposer des réaffectations. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; le responsable choisit la solution avant que l'équipe soit prévenue.",
   "definition": "Les conflits d'un planning de chantiers sont les situations où une personne, une équipe ou un matériel manque, ou se trouve attendu à deux endroits au même moment.",

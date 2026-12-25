@@ -1954,28 +1954,102 @@
   }
 }
 
-/* Cas proches en liens texte, offres en noms seuls, signature */
-.p27 .cc-liens {
+/* Cas proches : cartes sans résumé, puis les portes (situation, même gain, tous les cas) */
+.p27 .cc-grille--proches .cc-carte-h {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+}
+/* Un fond par carte : trois images qui se distinguent d'un coup d'œil */
+.p27 .cc-grille--proches > li:nth-child(1) .cc-scene {
+  --cc-fond: var(--color-pep-vert-soft);
+}
+.p27 .cc-grille--proches > li:nth-child(2) .cc-scene {
+  --cc-fond: var(--color-pep-or-soft);
+}
+.p27 .cc-grille--proches > li:nth-child(3) .cc-scene {
+  --cc-fond: var(--color-pep-mandarine-soft);
+}
+.p27 .cc-portes {
   display: grid;
-  gap: 0.25rem;
+  gap: var(--s-2);
   margin: var(--s-3) 0 0;
   padding: 0;
   list-style: none;
 }
-.p27 .cc-liens a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 1.1875rem;
+.p27 .cc-portes > li {
+  display: grid;
+  min-width: 0;
+}
+.p27 .cc-porte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px;
+  align-content: end;
+  align-items: end;
+  gap: 0.35rem var(--s-2);
+  min-height: 96px;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: transform var(--duration-base) ease-out;
+}
+.p27 .cc-porte--situation {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .cc-porte--gain {
+  background: var(--color-pep-safran);
+}
+.p27 .cc-porte--tous {
+  background: var(--color-pep-peche);
+}
+.p27 .cc-porte-l,
+.p27 .cc-porte .cc-picto {
+  grid-column: 1 / -1;
+}
+.p27 .cc-porte-l {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .cc-porte .cc-picto {
+  width: 32px;
+  height: 32px;
+}
+.p27 .cc-porte-t {
+  font-size: 1.25rem;
   font-weight: 800;
-  color: var(--color-terracotta-deep);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.p27 .cc-porte-f {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .cc-porte:hover .cc-porte-t {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
-.p27 .cc-liens a:hover {
-  color: var(--color-terracotta);
+@media (min-width: 768px) {
+  .p27 .cc-portes {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+  .p27 .cc-porte {
+    min-height: 168px;
+  }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .cc-porte:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* Offres en noms seuls, signature */
 .p27 .cc-offres-h {
   margin: 0 0 var(--s-1);
   font-size: var(--fs-h3);

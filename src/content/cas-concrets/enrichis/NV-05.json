@@ -1,7 +1,7 @@
 {
   "id": "NV-05",
   "requete_principale": "facture bloquée chez le client",
-  "titre_question": "Éviter une facture bloquée chez le client avec l'IA ?",
+  "titre_question": "Comment éviter une facture bloquée chez le client avec l'IA ?",
   "meta_description": "Éviter une facture bloquée chez le client avec l'IA : chaque pièce exigée est vérifiée avant l'envoi. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA aide à éviter une facture bloquée chez le client en vérifiant, avant l'envoi, les pièces que ce client exige. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; votre comptable valide chaque envoi et chaque message au client.",
   "definition": "Une facture bloquée chez le client est une facture reçue mais mise en attente de paiement, parce qu'une référence, une pièce ou le bon mode de dépôt manque.",

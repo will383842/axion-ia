@@ -1,7 +1,7 @@
 {
   "id": "NV-43",
   "requete_principale": "annoncer un supplément au client",
-  "titre_question": "Annoncer un supplément au client avec l'IA ?",
+  "titre_question": "Comment annoncer un supplément au client avec l'IA ?",
   "meta_description": "Annoncer un supplément au client avec l'IA : photo à la réservation, prix et durée proposés avant la venue. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à annoncer un supplément au client avant sa venue, avec le prix et la durée tirés de votre grille. Axion-IA.com met en place ce circuit avec les TPE et les PME ; chaque prix avec supplément attend votre confirmation avant envoi.",
   "definition": "Annoncer un supplément au client consiste à lui dire, avant de commencer, ce qui sera compté en plus du tarif habituel, pour quel travail et pour quelle durée.",

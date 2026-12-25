@@ -1,7 +1,7 @@
 {
   "id": "NV-40",
   "requete_principale": "coût de chaque action",
-  "titre_question": "Calculer le coût de chaque action associative avec l'IA ?",
+  "titre_question": "Comment calculer le coût de chaque action associative avec l'IA ?",
   "meta_description": "Calculer le coût de chaque action d'une association avec l'IA : salaires, frais et part des charges communes. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut aider une association à calculer le coût de chaque action : salaires, frais et part des charges communes, comparés aux ressources. Axion-IA.com met en place ce calcul avec les associations ; l'expert-comptable relit ensuite la répartition proposée et le bureau élu décide.",
   "definition": "Le coût de chaque action d'une association réunit ses dépenses directes et sa part des charges communes, à comparer avec les ressources que cette action apporte.",

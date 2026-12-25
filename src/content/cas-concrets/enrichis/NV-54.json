@@ -1,7 +1,7 @@
 {
   "id": "NV-54",
   "requete_principale": "compter le linge par client",
-  "titre_question": "Blanchisserie : compter le linge par client avec l'IA ?",
+  "titre_question": "Comment compter le linge par client avec l'IA ?",
   "meta_description": "Compter le linge par client avec l'IA : quantités livrées et reprises, écart suivi chaque mois. Exemple sur données fictives, conditions et limites.",
   "reponse_directe": "L'IA peut aider une blanchisserie à compter le linge par client, à partir des quantités livrées et reprises notées par les chauffeurs. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le dirigeant décide seul de la suite, client par client.",
   "definition": "Compter le linge par client consiste à noter, à chaque passage, les pièces livrées et reprises chez lui, pour suivre l'écart entre les deux.",

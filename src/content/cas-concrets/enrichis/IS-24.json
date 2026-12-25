@@ -1,7 +1,7 @@
 {
   "id": "IS-24",
   "requete_principale": "pannes informatiques répétées",
-  "titre_question": "Suivre les pannes informatiques répétées avec l'IA ?",
+  "titre_question": "Comment suivre les pannes informatiques répétées avec l'IA ?",
   "meta_description": "Suivre les pannes informatiques répétées avec l'IA : demandes comptées par appareil, temps passé et prix du neuf. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut vous aider à suivre les pannes informatiques répétées en classant les demandes d'aide par appareil et en préparant la liste du mois. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez des réparations et des achats.",
   "definition": "Suivre les pannes informatiques répétées consiste à noter chaque demande d'aide par appareil et par sujet, pour voir ce qui revient et décider comment le traiter.",
