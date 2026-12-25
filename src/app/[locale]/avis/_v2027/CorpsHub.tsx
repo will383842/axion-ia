@@ -90,6 +90,7 @@ export function CorpsHub2027(p: PropsHub) {
     name: "Avis clients Axion-IA.com",
     description:
       "Retours d'expérience clients sur les services IA d'Axion-IA.com (audit, formation, mise en place, accompagnement, sites web augmentés).",
+    speakable: { selectors: ["#av-h1", "[data-en-bref]"] },
   });
   const liste = p.avis.length
     ? buildItemListJsonLd({

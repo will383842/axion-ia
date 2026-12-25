@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { FOUNDER } from "@/lib/brand";
-import { SITE_URL, urlCarteParDefaut } from "@/lib/seo";
+import { SITE_URL, buildWebPageJsonLd, urlCarteParDefaut } from "@/lib/seo";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { fetchPublicKbBySlug } from "@/lib/knowledge/public-fetch";
@@ -177,6 +177,17 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
         }
       : {}),
   };
+  // La page elle-même (l'article la cite par `mainEntityOfPage`) : date, passages à lire, article porté.
+  const pageJsonLd = buildWebPageJsonLd({
+    locale: "fr",
+    path: `/connaissances/${slug}`,
+    id: `${SITE_URL}/fr/connaissances/${slug}`,
+    name: titre,
+    description,
+    dateModified: entry.updatedAt.toISOString(),
+    mainEntity: { "@id": `${SITE_URL}/fr/connaissances/${slug}#article` },
+    speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
+  });
   const lireAussi = articles.map((a) => ({
     href: `/fr/${segmentForArticleType(a.type ?? "blog")}/${a.slug}`,
     titre: a.title,
@@ -207,7 +218,9 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
       <Feuille2027 />
       <FeuilleVisuel2027 />
       <link rel="alternate" type="text/markdown" href={`/api/markdown/connaissances/${slug}`} />
-      <JsonLd graphe={[articleJsonLd, buildPersonWilliamsJsonLd("fr"), lireAussiJsonLd]} />
+      <JsonLd
+        graphe={[pageJsonLd, articleJsonLd, buildPersonWilliamsJsonLd("fr"), lireAussiJsonLd]}
+      />
       <article>
         <header className="p27-sec p27-sec--peche ac-top kv-top" aria-labelledby="hero-heading">
           <div className="p27-in kv-top-g">

@@ -10,8 +10,12 @@ import { payantImpact2027 } from "@/content/contenu-2027/glossaire-ressources";
 import {
   AUTRES_ECARTS,
   BAROMETRE_DATE_CONSULTATION,
+  BAROMETRE_DATE_MODIFICATION,
   BAROMETRE_DATE_PUBLICATION,
+  BAROMETRE_DESCRIPTION,
+  BAROMETRE_PATH,
   BAROMETRE_REPONSE,
+  BAROMETRE_TITRE,
   CHIFFRES_CLES,
   ELEMENTS_FRANCAIS,
   ENSEIGNEMENTS,
@@ -29,6 +33,7 @@ import {
   VOCABULAIRE,
   type Tableau,
 } from "@/content/barometre-2027/donnees";
+import { SITE_URL, buildWebPageJsonLd } from "@/lib/seo";
 import { FinalRessources2027 } from "../../_v2027/final-2027";
 import {
   ECARTS_2027,
@@ -125,6 +130,16 @@ function TableauDonnees({ t, series = false }: { t: Tableau; series?: boolean })
 /** Baromètre v2027 : corps serveur, chiffres lus dans `donnees.ts` (aucun nombre tapé), sources et limites visibles. */
 export function CorpsBarometre2027() {
   const jsonLd = buildBarometreJsonLd("fr");
+  const pageJsonLd = buildWebPageJsonLd({
+    locale: "fr",
+    path: BAROMETRE_PATH,
+    name: BAROMETRE_TITRE,
+    description: BAROMETRE_DESCRIPTION,
+    datePublished: BAROMETRE_DATE_PUBLICATION,
+    dateModified: BAROMETRE_DATE_MODIFICATION,
+    mainEntity: { "@id": `${SITE_URL}/fr${BAROMETRE_PATH}#dataset` },
+    speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
+  });
   const premier = CHIFFRES_CLES[0];
   const deb = EVOLUTION.lignes[0];
   const an0 = EVOLUTION.entetes[1];
@@ -138,7 +153,7 @@ export function CorpsBarometre2027() {
     <CadrePage2027 cle="barometre">
       <Feuille2027 />
       <FeuillePage2027 cle="ressources" />
-      <JsonLd graphe={[jsonLd.article, jsonLd.dataset]} />
+      <JsonLd graphe={[pageJsonLd, jsonLd.article, jsonLd.dataset]} />
       <Heros2027
         fond="safran"
         fil={[

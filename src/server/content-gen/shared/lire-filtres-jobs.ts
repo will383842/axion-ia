@@ -33,6 +33,7 @@ export interface FiltresJobsLus {
   readonly search?: string;
   readonly dateDebut?: string;
   readonly dateFin?: string;
+  readonly echecsRecents?: boolean;
   readonly page: number;
 }
 
@@ -90,6 +91,7 @@ export function lireFiltresJobs(sp: Adresse): LectureFiltresJobs {
     ...(search ? { search } : {}),
     ...(dateDebut ? { dateDebut } : {}),
     ...(dateFin ? { dateFin } : {}),
+    ...(chaine(sp["echecs"]) === "recents" ? { echecsRecents: true } : {}),
     page: lirePage(chaine(sp["page"])),
   };
   const { page: _page, ...sansPage } = filtres;

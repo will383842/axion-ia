@@ -29,7 +29,9 @@ export function questionsOutil2027(
 }
 
 export function titreOutil2027(tool: StackTool): string {
-  return `${tool.name} en entreprise : à quoi ça sert · Axion-IA.com`;
+  const complet = `${tool.name} en entreprise : à quoi ça sert · Axion-IA.com`;
+  // Nom d'outil long (« Microsoft Copilot 365 ») : forme courte, pour tenir en 62 caractères marque comprise.
+  return complet.length <= 62 ? complet : `${tool.name} en entreprise : usages · Axion-IA.com`;
 }
 
 /**

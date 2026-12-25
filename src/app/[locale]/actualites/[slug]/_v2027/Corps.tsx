@@ -13,7 +13,7 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
 import { estUrlPhotoUnsplash, photoAffichable } from "@/lib/images/photo-unsplash";
 import { prisma } from "@/lib/prisma";
-import { ensureArticleMetaDescription, SITE_URL } from "@/lib/seo";
+import { buildWebPageJsonLd, ensureArticleMetaDescription, SITE_URL } from "@/lib/seo";
 import { buildNewsArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import {
   altIllustrationParCategorie,
@@ -195,6 +195,18 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
     ...(citations.length > 0 ? { citations } : {}),
   });
 
+  // La page elle-même (l'article la cite par `mainEntityOfPage`) : date, passages à lire, article porté.
+  const pageJsonLd = buildWebPageJsonLd({
+    locale: "fr",
+    path: `/actualites/${slug}`,
+    id: `${SITE_URL}/fr/actualites/${slug}`,
+    name: t.title,
+    description: description(t),
+    dateModified: (t.updatedAt ?? article.publishedAt ?? article.createdAt).toISOString(),
+    mainEntity: { "@id": `${SITE_URL}/fr/actualites/${slug}#article` },
+    speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
+  });
+
   const [liees, adjacentes] = await Promise.all([
     findRelatedArticles({ currentSlug: slug, currentTitle: t.title, locale: "fr", limit: 3 }),
     loadAdjacentArticlesByType(slug, "fr", "news"),
@@ -240,6 +252,7 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
       ) : null}
       <JsonLd
         graphe={[
+          pageJsonLd,
           newsJsonLd,
           faqCorps,
           liees.length > 0

@@ -30,7 +30,7 @@ export const STRUCTURE_ARTICLES: Readonly<Record<string, StructureArticleAide>> 
   "preparer-une-intervention": {
     icone: "cal",
     teinte: "safran",
-    bref: "Une journée bien préparée, c’est une équipe qui repart en sachant où gagner du temps. 4 préparatifs : les tâches, les personnes, les documents, la journée.",
+    bref: "Une journée bien préparée, c’est une équipe qui repart en sachant où gagner du temps. Il y a 4 préparatifs : les tâches, les personnes, les documents, la journée.",
     blocs: [
       {
         titre: {
@@ -75,7 +75,7 @@ export const STRUCTURE_ARTICLES: Readonly<Record<string, StructureArticleAide>> 
   "perimetre-audit-ia": {
     icone: "search",
     teinte: "mocha",
-    bref: "Vous repartez en sachant où l’IA rapporte le plus dans votre entreprise, combien, et dans quel ordre agir : état des lieux, gains chiffrés et classés, plan par priorité.",
+    bref: "Vous repartez en sachant où l’IA rapporte le plus dans votre entreprise, combien, et dans quel ordre agir. L’audit couvre l’état des lieux, les gains chiffrés et classés, et un plan par priorité.",
     blocs: [
       {
         titre: {
@@ -126,7 +126,7 @@ export const STRUCTURE_ARTICLES: Readonly<Record<string, StructureArticleAide>> 
   "phases-implementation": {
     icone: "bolt",
     teinte: "brique",
-    bref: "Vos tâches répétitives prises en charge sans bloquer l’activité : une mise en place progressive, testée sur vos vrais documents. 4 phases : cadrage, premier essai, tests, mise en service.",
+    bref: "Vos tâches répétitives prises en charge sans bloquer l’activité : une mise en place progressive, testée sur vos vrais documents. Elle suit 4 phases : cadrage, premier essai, tests, mise en service.",
     blocs: [
       {
         titre: {
@@ -242,7 +242,7 @@ export const STRUCTURE_ARTICLES: Readonly<Record<string, StructureArticleAide>> 
   "securite-donnees": {
     icone: "shield",
     teinte: "encre",
-    bref: "Vos données restent dans l’UE (Hetzner, Francfort), protégées par le RGPD, et ne sont jamais partagées sans votre accord.",
+    bref: "Vos données restent dans l’UE (Hetzner, Francfort), protégées par le RGPD. Elles ne sont jamais partagées sans votre accord.",
     blocs: [
       {
         titre: {
@@ -295,7 +295,7 @@ export const STRUCTURE_ARTICLES: Readonly<Record<string, StructureArticleAide>> 
   "support-post-livraison": {
     icone: "box",
     teinte: "sable",
-    bref: "À la mise en production, vous recevez le code et la documentation ; la suite, c’est vous qui la décidez : maintenance optionnelle, sur devis.",
+    bref: "À la mise en production, vous recevez le code et la documentation. La suite, c’est vous qui la décidez : la maintenance est optionnelle, sur devis.",
     blocs: [
       {
         titre: {
@@ -347,37 +347,41 @@ export const THEMES_VISUEL: Readonly<Record<string, ThemeVisuelAide>> = {
     teinte: "safran",
     h1: "Avant l'intervention",
     intro:
-      "Une journée bien préparée : le soir même, vous savez où votre entreprise gagne du temps.",
+      "Une journée bien préparée : le soir même, vous savez où votre entreprise gagne du temps. À prévoir : les tâches, les personnes, les documents et la journée.",
   },
   "comprendre-un-audit-ia": {
     icone: "search",
     teinte: "mocha",
     h1: "Comprendre un audit IA",
-    intro: "Ce que l’audit vous apporte : où gagner, combien, dans quel ordre agir.",
+    intro:
+      "Ce que l’audit vous apporte : où gagner, combien, dans quel ordre agir. Livrable : un document PDF et un atelier de restitution.",
   },
   "implementation-ia": {
     icone: "bolt",
     teinte: "brique",
     h1: "Mise en place de l’IA",
     intro:
-      "Vos tâches répétitives prises en charge, étape par étape : la même équipe produit plus.",
+      "Vos tâches répétitives prises en charge, étape par étape : la même équipe produit plus. Les 4 phases : cadrage, premier essai, tests, mise en service.",
   },
   "facturation-tva": {
     icone: "bill",
     teinte: "peche",
     h1: "Facturation & TVA",
-    intro: "Devis, acompte, TVA : des règles claires, sans surprise.",
+    intro:
+      "Devis, acompte, TVA : des règles claires, sans surprise. Le paiement se fait par virement, au fur et à mesure.",
   },
   "securite-donnees": {
     icone: "shield",
     teinte: "encre",
     h1: "Sécurité & données",
-    intro: "Vos risques maîtrisés : données protégées, dans l’UE, à chaque étape.",
+    intro:
+      "Vos risques maîtrisés : données protégées, dans l’UE, à chaque étape. Aucun partage avec des tiers sans votre accord.",
   },
   livraison: {
     icone: "box",
     teinte: "sable",
     h1: "Livraison",
-    intro: "Après la mise en service, vous décidez de la suite.",
+    intro:
+      "Après la mise en service, vous décidez de la suite. Vous avez reçu le code et la documentation ; la maintenance est optionnelle, sur devis.",
   },
 };

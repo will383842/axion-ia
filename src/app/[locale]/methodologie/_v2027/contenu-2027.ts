@@ -45,7 +45,7 @@ export const H1 = {
 
 /** Phrase citable (GEO) : 40 mots au plus. */
 export const EN_BREF =
-  "La méthode d’Axion-IA.com tient en quatre temps : la Journée IA dans vos locaux, un rapport chiffré de vos gains, la mise en place sur devis, puis des indicateurs convenus à l’avance que vous pouvez recompter vous-même.";
+  "La méthode d’Axion-IA.com tient en quatre temps : la Journée IA dans vos locaux, un rapport chiffré, la mise en place sur devis, puis des gains mesurés. Les indicateurs sont convenus à l’avance : vous pouvez les recompter vous-même.";
 
 export const LIEN_JOURNEE = { href: "/fr/journee-ia", libelle: "Voir la Journée IA" } as const;
 

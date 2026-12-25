@@ -39,6 +39,7 @@ export function jsonLdFiche2027(slug: string) {
       description: f.bref,
       dateModified: MAJ_COMPARATIFS_2027,
       isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
+      speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
     }),
     fondateur,
   ];

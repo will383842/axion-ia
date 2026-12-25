@@ -38,6 +38,7 @@ import { signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
 import { preparerRefusNouveau } from "@/server/equipe/examen/refus";
 import { decryptPii } from "@/lib/pii-crypto";
+import { lirePii } from "@/lib/pii-lisible";
 import { envoyerPageEnLigne } from "@/features/apporteurs-reseau/envois";
 import { informationDemandesDe } from "@/features/apporteurs-reseau/avenant-page/information";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
@@ -830,7 +831,7 @@ async function mettrePageEnLigneEnFile(e: {
       apporteurId: e.apporteurId,
       memberId: e.memberId,
       destinataire,
-      prenom: dossier.prenom,
+      prenom: lirePii(dossier.prenom) ?? "",
       slug: e.slug,
       validatedAt: e.validatedAt,
       modifieeSurLeFond: await pageModifieeSurLeFond(e.memberId),

@@ -5,18 +5,22 @@ import { mkdtempSync, existsSync, readdirSync, rmSync, mkdirSync } from "node:fs
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { encryptPii } from "@/lib/pii-crypto";
 
 const m = vi.hoisted(() => ({
   revalidatePath: vi.fn(),
   tm: { findUnique: vi.fn(), updateMany: vi.fn() },
   ev: { create: vi.fn() },
+  dossier: { findUnique: vi.fn() },
 }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     teamMember: m.tm,
     teamMemberEvent: m.ev,
+    apporteurReseau: m.dossier,
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
@@ -267,6 +271,40 @@ describe("deposerPhotoCollaborateur", () => {
       alt: "  Julie devant un écran  ",
     });
     expect(m.tm.updateMany.mock.calls[0]![0].data.photoAlt).toBe("Julie devant un écran");
+  });
+});
+
+describe("texte alternatif et nom de famille du dossier (chiffré en base)", () => {
+  beforeEach(() => vi.stubEnv("PII_ENCRYPTION_KEY", "a".repeat(64)));
+  afterEach(() => vi.unstubAllEnvs());
+
+  const deposer = async (alt: string) =>
+    deposerPhotoCollaborateur({
+      memberId: ID,
+      octets: await image(800, 800),
+      acteur: "a",
+      alt,
+    });
+  const liee = () => membre({ apporteurReseauId: "22222222-2222-4222-8222-222222222222" });
+
+  it("refuse un texte alternatif qui porte le nom de famille", async () => {
+    m.tm.findUnique.mockResolvedValue(liee());
+    m.dossier.findUnique.mockResolvedValue({
+      prenom: encryptPii("Julie"),
+      nom: encryptPii("Exemple"),
+    });
+    const r = await deposer("Julie Exemple au bureau");
+    expect(r).toMatchObject({ ok: false, erreur: expect.stringContaining("nom de famille") });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("nom illisible : refus clair si le texte alternatif n'est pas vide, accepté sinon", async () => {
+    m.tm.findUnique.mockResolvedValue(liee());
+    m.dossier.findUnique.mockResolvedValue({ prenom: encryptPii("Julie"), nom: "enc:v1:x" });
+    const r = await deposer("Julie au bureau");
+    expect(r).toMatchObject({ ok: false, erreur: expect.stringContaining("illisible") });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+    expect((await deposer("")).ok).toBe(true);
   });
 });
 

@@ -18,7 +18,7 @@ export const DESCRIPTION_HUB =
 export const TITRE_CHARTE = "Comment nous contrôlons les avis · Axion-IA.com";
 export const DESCRIPTION_CHARTE =
   "Qui peut déposer un avis, comment chaque avis est relu, ce qui est publié, dans quel ordre et pendant combien de temps. Nos règles, en clair.";
-export const TITRE_DEPOSER = "Déposer un avis client · Axion-IA.com";
+export const TITRE_DEPOSER = "Déposer un avis client sur votre prestation · Axion-IA.com";
 export const DESCRIPTION_DEPOSER =
   "Partagez votre retour d’expérience sur Axion-IA.com. Chaque avis est relu par notre équipe avant publication, qu’il soit positif ou critique.";
 

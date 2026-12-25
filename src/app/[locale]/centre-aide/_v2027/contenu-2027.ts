@@ -53,7 +53,7 @@ export const HUB_AIDE = {
     "Réponses pratiques : préparer une intervention, comprendre un audit IA. Facturation et TVA, sécurité des données, livraison : une page par question.",
   h1: { avant: "Centre d’aide : trouver une réponse ", accent: "rapide" },
   intro:
-    "Des réponses courtes pour avancer vite vers plus de temps, de productivité et de rentabilité : préparer la journée, comprendre l’audit, la mise en place, la facturation, la sécurité des données et la suite après la mise en service.",
+    "Des réponses courtes pour avancer vite vers plus de temps, de productivité et de rentabilité. Les thèmes : préparer la journée, comprendre l’audit, la mise en place, la facturation, la sécurité des données et la suite après la mise en service.",
   pourAllerPlusLoin: [
     { href: "/faq", libelle: "Toutes les questions fréquentes" },
     { href: "/journee-ia", libelle: "La Journée IA" },
