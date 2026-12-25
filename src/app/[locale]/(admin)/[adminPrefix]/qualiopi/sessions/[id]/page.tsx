@@ -36,6 +36,7 @@ import {
   lireMissionCourante,
   LIBELLE_STATUT_MISSION,
 } from "@/server/qualiopi/trainers/mission-formateur";
+import { PrevenirInscrits } from "@/components/admin/qualiopi/PrevenirInscrits";
 import { SessionLieuForm } from "@/components/admin/qualiopi/SessionLieuForm";
 import { SessionDatesForm } from "@/components/admin/qualiopi/SessionDatesForm";
 import { lieuValuesDepuisSession } from "@/components/admin/qualiopi/lieu-values";
@@ -1015,6 +1016,7 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
                 baseSessions={base}
               />
             </div>
+            <PrevenirInscrits sessionId={id} baseSessions={base} peutEcrire={acces.peutEcrire} />
           </AdminBloc>
         </section>
       </>

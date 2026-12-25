@@ -132,7 +132,7 @@ export type EmailJobName =
   // de l'entreprise (P-12, étapes 3 et 4).
   | "qualiopi-presence-confirmation"
   | "qualiopi-presence-entreprise"
-  // L5d, temps 1 — « la session a changé ». Aucun émetteur pour l'instant.
+  // L5d — « la session a changé », préparé par le bouton « Prévenir les inscrits ».
   | "session-changement-stagiaire"
   | "session-changement-entreprise"
   | "qualiopi-attestation-disponible"

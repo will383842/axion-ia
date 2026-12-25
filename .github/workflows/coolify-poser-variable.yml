@@ -97,7 +97,7 @@ on:
           # (worker), jeton de l'API de l'équipe SEO (site). Chacun est porté par le secret
           # GitHub du même nom. Le worker n'en reçoit que si la variable y existe déjà, sauf : les clés réservées au
           # worker (liste fermée des étapes, créées si absentes, jamais sur le site) et CLOUDFLARE_ZONE_ID, GSC_SA_JSON,
-          # PLAUSIBLE_API_KEY et PLAUSIBLE_SITE_ID, créées sur les deux.
+          # PLAUSIBLE_API_KEY, PLAUSIBLE_SITE_ID et SENTRY_READ_TOKEN, créées sur les deux.
           - CLOUDFLARE_ZONE_ID
           - PANEL_GEO_OPENAI_API_KEY
           - PANEL_GEO_PERPLEXITY_API_KEY
@@ -108,12 +108,13 @@ on:
           - CRM_RESEAU_KID
           - CRM_RESEAU_SECRET
           - SEO_EQUIPE_JETON
-          # Plafonds de dépense de l'équipe SEO et jeton de lecture Sentry : site seulement,
-          # chacun porté par le secret GitHub du même nom (valeur jamais affichée).
+          # Plafonds de dépense de l'équipe SEO : site seulement, chacun porté par le secret
+          # GitHub du même nom (valeur jamais affichée).
           - SEO_EQUIPE_PLAFOND_PASSAGE_USD
           - SEO_EQUIPE_PLAFOND_JOUR_USD
           - SEO_EQUIPE_PLAFOND_SEMAINE_USD
           - SEO_EQUIPE_PLAFOND_MENSUEL_USD
+          # Jeton de lecture Sentry : lu par la console ET le worker (`sources-site`), créé sur les deux.
           - SENTRY_READ_TOKEN
           # P-gsc-10 : fichier JSON du compte de service Google (site ET worker, créé sur les deux).
           - GSC_SA_JSON
@@ -140,6 +141,14 @@ on:
         default: "non"
         type: string
 
+# Une seule pose à la fois : deux poses mêlées laisseraient le site et le worker en désaccord.
+# Celle en cours n'est jamais annulée ; `queue: max` garde aussi toutes celles qui attendent
+# (sans lui, GitHub n'en garde qu'une et annule les autres).
+concurrency:
+  group: coolify-poser-variable
+  cancel-in-progress: false
+  queue: max
+
 permissions:
   contents: read
 
@@ -165,10 +174,12 @@ jobs:
           COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
           COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
           COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          # Contrôlé ici, avant toute écriture : découvert absent plus tard, le site serait déjà écrit.
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
         run: |
           set -euo pipefail
           manque=0
-          for nom in COOLIFY_API_TOKEN COOLIFY_URL COOLIFY_APP_UUID; do
+          for nom in COOLIFY_API_TOKEN COOLIFY_URL COOLIFY_APP_UUID COOLIFY_WORKER_APP_UUID; do
             if [ -z "${!nom:-}" ]; then echo "::error::secret $nom absent"; manque=1; fi
           done
           [ "$manque" -eq 0 ] || exit 1
@@ -241,8 +252,8 @@ jobs:
           valeur="${!CIBLE:-}"
           while [[ "$valeur" == *[$'\r\n'] ]]; do valeur="${valeur%?}"; done
           valeur="${valeur#$'\xEF\xBB\xBF'}"
-          if [[ "$valeur" == *[$'\r\n']* || ( -n "$valeur" && ! "$valeur" =~ [[:alnum:]] ) ]]; then
-            echo "::error::le secret GitHub « $CIBLE » doit tenir sur une seule ligne non vide."
+          if [[ "$valeur" == *[$'\r\n']* || "$valeur" =~ ^[[:space:]] || "$valeur" =~ [[:space:]]$ || ( -n "$valeur" && ! "$valeur" =~ [[:alnum:]] ) ]]; then
+            echo "::error::le secret GitHub « $CIBLE » doit tenir sur une seule ligne non vide, sans espace ni tabulation au bord."
             exit 1
           fi
           [ -n "$valeur" ] || { echo "::error::le secret GitHub « $CIBLE » est vide ou absent."; exit 1; }
@@ -313,9 +324,9 @@ jobs:
           #     placer EN TETE. Mesure du 2026-09-02 : 94 caracteres lus apres le trim
           #     des fins de ligne -> le parasite n'etait pas a la fin.
           valeur="${valeur#$'\xEF\xBB\xBF'}"
-          # Plusieurs lignes ou des espaces seuls : refusé, jamais coupé (une valeur tronquée écraserait la bonne).
-          if [[ "$valeur" == *[$'\r\n']* || ( -n "$valeur" && ! "$valeur" =~ [[:alnum:]] ) ]]; then
-            echo "::error::le secret GitHub « $CIBLE » doit tenir sur une seule ligne non vide."
+          # Plusieurs lignes, espaces seuls, espace ou tabulation au bord : refusé, jamais coupé (une valeur tronquée écraserait la bonne).
+          if [[ "$valeur" == *[$'\r\n']* || "$valeur" =~ ^[[:space:]] || "$valeur" =~ [[:space:]]$ || ( -n "$valeur" && ! "$valeur" =~ [[:alnum:]] ) ]]; then
+            echo "::error::le secret GitHub « $CIBLE » doit tenir sur une seule ligne non vide, sans espace ni tabulation au bord."
             exit 1
           fi
           # GSC_SA_JSON : fichier de plusieurs lignes chez Google, déposé en base64 sur UNE ligne (R37). Toute
@@ -362,6 +373,9 @@ jobs:
             methode=POST
           fi
           echo "Méthode : $methode"
+          # Toute sortie en échec, ou un arrêt du run, à partir d'ici : dire l'état possible et quoi faire.
+          trap 'exit 130' INT TERM
+          trap '[ "$?" -eq 0 ] || echo "::error::pose interrompue pour « $CIBLE » : écriture peut-être faite, peut-être pas ; le site et le worker peuvent garder deux valeurs différentes si la clé existe des deux côtés. Relancer la même pose."' EXIT
 
           reponse=$(curl -sS -m 20 -w '\n%{http_code}' -X "$methode" \
             -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
@@ -388,6 +402,9 @@ jobs:
           set -euo pipefail
           # Dans un `if:` de GitHub, « oui » vaut « OUI » : la confirmation exacte se juge ici.
           [ "$CONFIRMER" = "OUI" ] || { echo "SIMULATION — rien n'est écrit. Relancer avec confirmer=OUI."; exit 0; }
+          # Toute sortie en échec, ou un arrêt du run, à partir d'ici : dire l'état possible et quoi faire.
+          trap 'exit 130' INT TERM
+          trap '[ "$?" -eq 0 ] || echo "::error::pose interrompue pour « $CIBLE » : écriture peut-être faite, peut-être pas ; le site et le worker peuvent garder deux valeurs différentes si la clé existe des deux côtés. Relancer la même pose."' EXIT
           # ⚠️ Clés RÉSERVÉES AU WORKER (panel GEO, envoi au CRM, mesure SEO, boîte Search Console : lues par lui seul) :
           #    jamais écrites sur l'application web (surface d'exposition sans usage).
           #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
@@ -417,7 +434,7 @@ jobs:
       # que sur l'application web laisserait l'ancienne valeur, publique, active
       # côté worker. On ne CRÉE rien sur le worker : on ne met à jour que si la
       # variable y existe déjà — sauf les clés réservées au worker, CLOUDFLARE_ZONE_ID, GSC_SA_JSON
-      # et PLAUSIBLE_API_KEY / PLAUSIBLE_SITE_ID, qui y sont créées si elles sont absentes.
+      # PLAUSIBLE_API_KEY / PLAUSIBLE_SITE_ID et SENTRY_READ_TOKEN, qui y sont créées si elles sont absentes.
       - name: Poser sur le worker (si la variable y existe)
         if: ${{ inputs.variable != 'lister-seulement' && inputs.confirmer == 'OUI' }}
         env:
@@ -446,6 +463,7 @@ jobs:
           GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
           PLAUSIBLE_API_KEY: ${{ secrets.PLAUSIBLE_API_KEY }}
           PLAUSIBLE_SITE_ID: ${{ secrets.PLAUSIBLE_SITE_ID }}
+          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
           PLAUSIBLE_GOALS: ${{ secrets.PLAUSIBLE_GOALS }}
           PLAUSIBLE_GOAL_CONVERSION: ${{ secrets.PLAUSIBLE_GOAL_CONVERSION }}
           PLAUSIBLE_GOAL_RESERVATION: ${{ secrets.PLAUSIBLE_GOAL_RESERVATION }}
@@ -463,6 +481,9 @@ jobs:
           set -euo pipefail
           # Dans un `if:` de GitHub, « oui » vaut « OUI » : la confirmation exacte se juge ici.
           [ "$CONFIRMER" = "OUI" ] || { echo "SIMULATION — rien n'est écrit. Relancer avec confirmer=OUI."; exit 0; }
+          # Toute sortie en échec, ou un arrêt du run, à partir d'ici : dire l'état possible et quoi faire.
+          trap 'exit 130' INT TERM
+          trap '[ "$?" -eq 0 ] || echo "::error::pose interrompue pour « $CIBLE » : écriture peut-être faite, peut-être pas ; le site et le worker peuvent garder deux valeurs différentes si la clé existe des deux côtés. Relancer la même pose."' EXIT
           if [ -z "${COOLIFY_WORKER_APP_UUID:-}" ]; then
             echo "::error::secret COOLIFY_WORKER_APP_UUID absent"; exit 1
           fi
@@ -482,17 +503,23 @@ jobs:
               CLOUDFLARE_ZONE_ID) methode=POST ;;
               GSC_SA_JSON) methode=POST ;;
               PLAUSIBLE_API_KEY|PLAUSIBLE_SITE_ID) methode=POST ;;
+              SENTRY_READ_TOKEN) methode=POST ;;
               *)
                 echo "Absente du worker : rien à faire."
                 exit 0 ;;
             esac
           fi
+          # Secret non transmis à cette étape (à ne pas confondre avec un secret vide) : clé posée sur le site seulement.
+          if [ "$existe" -gt 0 ] && [ -z "${!CIBLE+transmis}" ]; then
+            echo "::warning::« $CIBLE » n'est posée ici que sur le site ; elle existe aussi sur le worker, qui garde sa valeur (non mise à jour)."
+            exit 0
+          fi
           valeur="${!CIBLE:-}"
           while [[ "$valeur" == *[$'\r\n'] ]]; do valeur="${valeur%?}"; done
           valeur="${valeur#$'\xEF\xBB\xBF'}"
-          # Plusieurs lignes ou des espaces seuls : refusé, jamais coupé (une valeur tronquée écraserait la bonne).
-          if [[ "$valeur" == *[$'\r\n']* || ( -n "$valeur" && ! "$valeur" =~ [[:alnum:]] ) ]]; then
-            echo "::error::le secret GitHub « $CIBLE » doit tenir sur une seule ligne non vide."
+          # Plusieurs lignes, espaces seuls, espace ou tabulation au bord : refusé, jamais coupé (une valeur tronquée écraserait la bonne).
+          if [[ "$valeur" == *[$'\r\n']* || "$valeur" =~ ^[[:space:]] || "$valeur" =~ [[:space:]]$ || ( -n "$valeur" && ! "$valeur" =~ [[:alnum:]] ) ]]; then
+            echo "::error::le secret GitHub « $CIBLE » doit tenir sur une seule ligne non vide, sans espace ni tabulation au bord."
             exit 1
           fi
           # GSC_SA_JSON : fichier de plusieurs lignes chez Google, déposé en base64 sur UNE ligne (R37). Toute
