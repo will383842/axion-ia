@@ -4,6 +4,9 @@ import { contientTexteChiffre, masquerTexteChiffre, retirerTexteChiffre } from "
 
 afterEach(() => vi.unstubAllEnvs());
 
+/** Coupé avant le tiret : trop court pour être reconnu. */
+const avantLeTiret = () => PII_DECRYPT_PLACEHOLDER.slice(0, PII_DECRYPT_PLACEHOLDER.indexOf("—"));
+
 function chiffre(valeur: string, v2 = false): string {
   vi.stubEnv("PII_ENCRYPTION_KEY", "a".repeat(64));
   return v2 ? encryptPii(valeur, { aad: "x" }) : encryptPii(valeur);
@@ -63,6 +66,34 @@ describe("détection", () => {
     for (const forme of [encode, encode.replace(/%20/g, "+"), encode.slice(0, 20)]) {
       expect(contientTexteChiffre(`?x=${forme}`)).toBe(true);
       expect(masquerTexteChiffre(`?x=${forme}&y=1`)).toContain("?x=non communiqué");
+    }
+  });
+
+  it("reconnaît le texte de remplacement brut mais coupé", () => {
+    const t = PII_DECRYPT_PLACEHOLDER;
+    const debut = t.indexOf("—") + 1;
+    for (let n = debut; n < t.length; n++) {
+      expect(contientTexteChiffre(`Bonjour ${t.slice(0, n)}…`)).toBe(true);
+    }
+    for (const forme of [
+      t.slice(0, debut),
+      t.slice(0, debut).replace("—", "&mdash;"),
+      t.slice(0, debut).replace("[", "\\["),
+    ]) {
+      expect(masquerTexteChiffre(`A ${forme}… B`)).toBe("A non communiqué… B");
+    }
+    expect(masquerTexteChiffre(`A ${t} B`)).toBe("A non communiqué B");
+  });
+
+  it("laisse passer un crochet qui ressemble au début du remplacement", () => {
+    for (const phrase of [
+      avantLeTiret(),
+      "[encrypted file]",
+      "[encrypted data — v2]",
+      "Fichier [encrypted - key]",
+      "un fichier encrypted — key missing",
+    ]) {
+      expect(contientTexteChiffre(phrase)).toBe(false);
     }
   });
 
