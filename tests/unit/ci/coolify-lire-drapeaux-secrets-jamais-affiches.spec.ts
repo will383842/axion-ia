@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 const lire = readFileSync(".github/workflows/coolify-lire-drapeaux.yml", "utf8");
 
 function programmeJq(): string {
-  const m = lire.match(/jq -r --argjson cles "\$cles" '\n([\s\S]*?)'\n\s+done/);
+  const m = lire.match(/jq -r --argjson cles "\$cles" '\n([\s\S]*?)' 2>\/dev\/null\n\s+done/);
   if (!m) throw new Error("programme jq introuvable");
   return m[1]!;
 }

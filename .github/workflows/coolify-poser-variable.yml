@@ -95,8 +95,9 @@ on:
           # ── Pilotage SEO & IA ───────────────────────────────────────────────
           # Zone Cloudflare des robots d'IA (worker), clés des trois moteurs du panel GEO
           # (worker), jeton de l'API de l'équipe SEO (site). Chacun est porté par le secret
-          # GitHub du même nom ; le worker n'en reçoit que si la variable y existe déjà, sauf les trois clés du panel
-          # GEO et les trois réglages CRM_RESEAU_*, posés sur le worker SEULEMENT (créés si absents, jamais sur le site).
+          # GitHub du même nom. Le worker n'en reçoit que si la variable y existe déjà, sauf : les clés réservées au
+          # worker (liste fermée des étapes, créées si absentes, jamais sur le site) et CLOUDFLARE_ZONE_ID, GSC_SA_JSON,
+          # PLAUSIBLE_API_KEY et PLAUSIBLE_SITE_ID, créées sur les deux.
           - CLOUDFLARE_ZONE_ID
           - PANEL_GEO_OPENAI_API_KEY
           - PANEL_GEO_PERPLEXITY_API_KEY
@@ -147,6 +148,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # La liste du formulaire ne protège que le formulaire. Même liste ici, tenue égale par un test : aucun
+      # autre nom n'atteint une étape qui lit un secret ou appelle Coolify.
+      - name: Refuser un nom hors de la liste fermée
+        env:
+          CIBLE: ${{ inputs.variable }}
+        run: |
+          set -euo pipefail
+          case "$CIBLE" in
+            MCP_SHARED_SECRET|GITHUB_READ_TOKEN|META_CAPI_ACCESS_TOKEN|META_CAPI_TEST_EVENT_CODE|CALENDLY_APPORTEUR_URL|KB_INGEST_SECRET|AUTH_SECRET|SITE_SYNC_HMAC_SECRET|HETZNER_API_TOKEN|CLOUDFLARE_API_TOKEN|GSC_OAUTH_CLIENT_SECRET|GSC_OAUTH_REFRESH_TOKEN|INDEXING_OAUTH_REFRESH_TOKEN|TELEGRAM_CALENDLY_BOT_TOKEN|DOCUSEAL_WEBHOOK_SECRET|STRIPE_WEBHOOK_SECRET|PARTNERS_SYNC_SECRET|PARTNERS_RELECTURE_SECRET|GUIDES_RESEAU_LIEN_SECRET|CLOUDFLARE_ZONE_ID|PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY|CRM_RESEAU_URL|CRM_RESEAU_KID|CRM_RESEAU_SECRET|SEO_EQUIPE_JETON|SEO_EQUIPE_PLAFOND_PASSAGE_USD|SEO_EQUIPE_PLAFOND_JOUR_USD|SEO_EQUIPE_PLAFOND_SEMAINE_USD|SEO_EQUIPE_PLAFOND_MENSUEL_USD|SENTRY_READ_TOKEN|GSC_SA_JSON|PLAUSIBLE_API_KEY|PLAUSIBLE_SITE_ID|PLAUSIBLE_GOALS|PLAUSIBLE_GOAL_CONVERSION|PLAUSIBLE_GOAL_RESERVATION|PLAUSIBLE_GOAL_FORMULAIRE|CLARITY_EXPORT_TOKEN|CLOUDFLARE_ANALYTICS_TOKEN|CLOUDFLARE_LECTURE_TOKEN|GSC_BOITE_ZOHO_CLIENT_ID|GSC_BOITE_ZOHO_CLIENT_SECRET|GSC_BOITE_ZOHO_REFRESH_TOKEN|GSC_BOITE_ZOHO_ACCOUNT_ID|lister-seulement) ;;
+            *) echo "::error::nom hors de la liste fermée : rien n'est lu ni écrit."; exit 1 ;;
+          esac
+
       - name: Vérifier la configuration
         env:
           COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
@@ -180,6 +193,9 @@ jobs:
             echo "::error::l'API a répondu $code"
             exit 1
           fi
+          # Une seule liste d'objets, sinon arrêt : un message de jq pourrait citer la réponse.
+          printf '%s' "$corps" | jq -es 'length == 1 and (.[0] | type == "array" and all(.[]; type == "object"))' >/dev/null 2>&1 ||
+            { echo "::error::réponse de Coolify illisible (contenu non affiché)"; exit 1; }
           # is_preview distingue les paires Production/Preview : deux lignes de
           # même nom ne sont PAS un doublon (mesuré le 2026-08-31).
           printf '%s' "$corps" | jq -r '
@@ -189,6 +205,49 @@ jobs:
           echo ""
           echo "Total : $(printf '%s' "$corps" | jq 'length') variable(s)."
           printf '%s' "$corps" > /tmp/envs.json
+
+      # L'étape du site ne reçoit pas ces secrets : sans ce contrôle, une simulation finirait en vert même si le
+      # secret GitHub manque. Aucun accès à Coolify ici : cette étape ne peut rien écrire.
+      - name: Contrôler le secret d'une clé réservée au worker
+        if: ${{ inputs.variable != 'lister-seulement' }}
+        env:
+          PANEL_GEO_OPENAI_API_KEY: ${{ secrets.PANEL_GEO_OPENAI_API_KEY }}
+          PANEL_GEO_PERPLEXITY_API_KEY: ${{ secrets.PANEL_GEO_PERPLEXITY_API_KEY }}
+          PANEL_GEO_GEMINI_API_KEY: ${{ secrets.PANEL_GEO_GEMINI_API_KEY }}
+          CRM_RESEAU_URL: ${{ secrets.CRM_RESEAU_URL }}
+          CRM_RESEAU_KID: ${{ secrets.CRM_RESEAU_KID }}
+          CRM_RESEAU_SECRET: ${{ secrets.CRM_RESEAU_SECRET }}
+          PLAUSIBLE_GOALS: ${{ secrets.PLAUSIBLE_GOALS }}
+          PLAUSIBLE_GOAL_CONVERSION: ${{ secrets.PLAUSIBLE_GOAL_CONVERSION }}
+          PLAUSIBLE_GOAL_RESERVATION: ${{ secrets.PLAUSIBLE_GOAL_RESERVATION }}
+          PLAUSIBLE_GOAL_FORMULAIRE: ${{ secrets.PLAUSIBLE_GOAL_FORMULAIRE }}
+          CLARITY_EXPORT_TOKEN: ${{ secrets.CLARITY_EXPORT_TOKEN }}
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+          CLOUDFLARE_LECTURE_TOKEN: ${{ secrets.CLOUDFLARE_LECTURE_TOKEN }}
+          GSC_BOITE_ZOHO_CLIENT_ID: ${{ secrets.GSC_BOITE_ZOHO_CLIENT_ID }}
+          GSC_BOITE_ZOHO_CLIENT_SECRET: ${{ secrets.GSC_BOITE_ZOHO_CLIENT_SECRET }}
+          GSC_BOITE_ZOHO_REFRESH_TOKEN: ${{ secrets.GSC_BOITE_ZOHO_REFRESH_TOKEN }}
+          GSC_BOITE_ZOHO_ACCOUNT_ID: ${{ secrets.GSC_BOITE_ZOHO_ACCOUNT_ID }}
+          CIBLE: ${{ inputs.variable }}
+          CONFIRMER: ${{ inputs.confirmer }}
+        run: |
+          set -euo pipefail
+          case "$CIBLE" in
+            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY|CRM_RESEAU_URL|CRM_RESEAU_KID|CRM_RESEAU_SECRET|PLAUSIBLE_GOALS|PLAUSIBLE_GOAL_CONVERSION|PLAUSIBLE_GOAL_RESERVATION|PLAUSIBLE_GOAL_FORMULAIRE|CLARITY_EXPORT_TOKEN|CLOUDFLARE_ANALYTICS_TOKEN|CLOUDFLARE_LECTURE_TOKEN|GSC_BOITE_ZOHO_CLIENT_ID|GSC_BOITE_ZOHO_CLIENT_SECRET|GSC_BOITE_ZOHO_REFRESH_TOKEN|GSC_BOITE_ZOHO_ACCOUNT_ID) ;;
+            *)
+              echo "Clé non réservée au worker : contrôlée à l'étape suivante."
+              exit 0 ;;
+          esac
+          valeur="${!CIBLE:-}"
+          while [[ "$valeur" == *[$'\r\n'] ]]; do valeur="${valeur%?}"; done
+          valeur="${valeur#$'\xEF\xBB\xBF'}"
+          if [[ "$valeur" == *[$'\r\n']* || ( -n "$valeur" && ! "$valeur" =~ [[:alnum:]] ) ]]; then
+            echo "::error::le secret GitHub « $CIBLE » doit tenir sur une seule ligne non vide."
+            exit 1
+          fi
+          [ -n "$valeur" ] || { echo "::error::le secret GitHub « $CIBLE » est vide ou absent."; exit 1; }
+          echo "Secret GitHub « $CIBLE » présent (rien n'est affiché)."
+          [ "$CONFIRMER" = "OUI" ] || echo "SIMULATION — rien n'est écrit. Relancer avec confirmer=OUI."
 
       - name: Poser la variable
         if: ${{ inputs.variable != 'lister-seulement' }}
@@ -233,7 +292,7 @@ jobs:
           CONFIRMER: ${{ inputs.confirmer }}
         run: |
           set -euo pipefail
-          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo` et l'envoi au CRM, importés seulement par le worker) :
+          # ⚠️ Clés RÉSERVÉES AU WORKER (panel GEO, envoi au CRM, mesure SEO, boîte Search Console : lues par lui seul) :
           #    jamais écrites sur l'application web (surface d'exposition sans usage).
           #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
           case "$CIBLE" in
@@ -248,38 +307,35 @@ jobs:
           # ⚠️ Un secret posé par `… | gh secret set` porte le RETOUR À LA LIGNE du
           #    pipe (mesuré le 2026-09-02 : 94 caractères pour un jeton de 93). Posé
           #    tel quel dans Coolify, il ferait un en-tête « Bearer xxx\n » que
-          #    GitHub refuse. On retire les fins de ligne terminales, rien d'autre.
-          valeur="${valeur%%[$'\r\n']*}"
+          #    GitHub refuse. On retire les fins de ligne FINALES, rien d'autre.
+          while [[ "$valeur" == *[$'\r\n'] ]]; do valeur="${valeur%?}"; done
           # ... et une marque d'ordre d'octets (BOM UTF-8) qu'un pipe PowerShell peut
           #     placer EN TETE. Mesure du 2026-09-02 : 94 caracteres lus apres le trim
           #     des fins de ligne -> le parasite n'etait pas a la fin.
           valeur="${valeur#$'\xEF\xBB\xBF'}"
+          # Plusieurs lignes ou des espaces seuls : refusé, jamais coupé (une valeur tronquée écraserait la bonne).
+          if [[ "$valeur" == *[$'\r\n']* || ( -n "$valeur" && ! "$valeur" =~ [[:alnum:]] ) ]]; then
+            echo "::error::le secret GitHub « $CIBLE » doit tenir sur une seule ligne non vide."
+            exit 1
+          fi
           # GSC_SA_JSON : fichier de plusieurs lignes chez Google, déposé en base64 sur UNE ligne (R37). Toute
-          # autre forme serait coupée à la première ligne : refusée. Jamais transformée ici (masquage).
+          # autre forme est refusée. Jamais transformée ici (masquage).
           if [ "$CIBLE" = "GSC_SA_JSON" ] && [[ ! "$valeur" =~ ^[A-Za-z0-9+/]+=*$ ]]; then
             echo "::error::le secret GitHub GSC_SA_JSON doit être le fichier du compte de service en base64 (R37)."
             exit 1
-          fi
-          # Aucune information sur la valeur n'est journalisée (ni caractère, ni code).
-          if [[ "$CIBLE" != SEO_EQUIPE_PLAFOND_* ]] && [[ ! "${valeur:0:1}" =~ ^[A-Za-z0-9_]$ || ! "${valeur: -1}" =~ ^[A-Za-z0-9_]$ ]]; then
-            echo "bornes non alphanumériques"
           fi
           if [ -z "$valeur" ]; then
             echo "::error::le secret GitHub « $CIBLE » est vide ou absent."
             exit 1
           fi
-          # Plafonds de dépense : ni la valeur ni sa longueur ne sont journalisées.
-          case "$CIBLE" in
-            GSC_SA_JSON) echo "Valeur trouvée pour $CIBLE (rien n'est affiché)." ;;
-            PLAUSIBLE_API_KEY|PLAUSIBLE_SITE_ID) echo "Valeur trouvée pour $CIBLE (rien n'est affiché)." ;;
-            SEO_EQUIPE_PLAFOND_*) echo "Valeur trouvée pour $CIBLE (rien n'est affiché)." ;;
-            *) echo "Valeur trouvée pour $CIBLE (${#valeur} caractères — la valeur n'est pas affichée)." ;;
-          esac
+          # Journal public : aucun indice sur la valeur, pour aucune clé (ni longueur, ni forme, ni caractère).
+          echo "Valeur trouvée pour $CIBLE (rien n'est affiché)."
 
           # SONDE : un jeton de lecture GitHub se presente a GitHub AVANT d'etre pose.
           # Un 401 ici vaut mieux qu'un outil MCP muet apres le prochain deploiement.
           if [ "$CIBLE" = "GITHUB_READ_TOKEN" ]; then
-            sonde=$(curl -sS -m 20 -o /dev/null -w '%{http_code}'  -H "Authorization: Bearer ${valeur}" -H 'Accept: application/vnd.github+json'  "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs?per_page=1")
+            # L'en-tête passe par l'entrée standard (`-H @-`) : le jeton n'est jamais un argument de commande.
+            sonde=$(printf 'Authorization: Bearer %s' "$valeur" | curl -sS -m 20 -o /dev/null -w '%{http_code}'  -H @- -H 'Accept: application/vnd.github+json'  "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs?per_page=1")
             echo "Sonde GitHub Actions (lecture) : HTTP $sonde"
             [ "$sonde" = "200" ] || { echo "::error::le jeton est refuse par GitHub ($sonde) : ne pas le poser"; exit 1; }
           fi
@@ -291,13 +347,13 @@ jobs:
             exit 0
           fi
 
-          # Le corps est construit par jq : la valeur ne passe jamais par la
-          # ligne de commande, donc jamais par un journal de processus.
+          # Le corps est construit par jq, qui lit la valeur dans son environnement (`env.VALEUR`) :
+          # elle n'est jamais un argument de commande, donc jamais dans la liste des processus.
           # ⚠️ PAS DE `is_build_time` : mesuré le 2026-09-02 (run 33611251858), l API
           #    rend 422 « This field is not allowed ». Coolify se met à jour seul et
           #    change son API — c est le CORPS de la réponse qui l a dit.
-          jq -n --arg k "$CIBLE" --arg v "$valeur" \
-            '{key: $k, value: $v, is_preview: false, is_literal: true}' \
+          VALEUR="$valeur" jq -n --arg k "$CIBLE" \
+            '{key: $k, value: env.VALEUR, is_preview: false, is_literal: true}' \
             > /tmp/corps.json
 
           if [ "$existe" -gt 0 ]; then
@@ -327,9 +383,12 @@ jobs:
           COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
           COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
           CIBLE: ${{ inputs.variable }}
+          CONFIRMER: ${{ inputs.confirmer }}
         run: |
           set -euo pipefail
-          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo` et l'envoi au CRM, importés seulement par le worker) :
+          # Dans un `if:` de GitHub, « oui » vaut « OUI » : la confirmation exacte se juge ici.
+          [ "$CONFIRMER" = "OUI" ] || { echo "SIMULATION — rien n'est écrit. Relancer avec confirmer=OUI."; exit 0; }
+          # ⚠️ Clés RÉSERVÉES AU WORKER (panel GEO, envoi au CRM, mesure SEO, boîte Search Console : lues par lui seul) :
           #    jamais écrites sur l'application web (surface d'exposition sans usage).
           #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
           case "$CIBLE" in
@@ -343,6 +402,8 @@ jobs:
           corps=$(curl -sS -m 20 \
             -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
             "${COOLIFY_URL}/api/v1/applications/${COOLIFY_APP_UUID}/envs")
+          printf '%s' "$corps" | jq -es 'length == 1 and (.[0] | type == "array" and all(.[]; type == "object"))' >/dev/null 2>&1 ||
+            { echo "::error::réponse de Coolify illisible (contenu non affiché)"; exit 1; }
           trouve=$(printf '%s' "$corps" | jq --arg k "$CIBLE" \
             '[.[] | select(.key == $k and .is_preview == false)] | length')
           echo "« $CIBLE » en Production : $trouve occurrence(s)"
@@ -355,8 +416,8 @@ jobs:
       # 2026-09-26 — le worker (BullMQ) lit la plupart des mêmes secrets. Ne poser
       # que sur l'application web laisserait l'ancienne valeur, publique, active
       # côté worker. On ne CRÉE rien sur le worker : on ne met à jour que si la
-      # variable y existe déjà — sauf les clés réservées au worker, GSC_SA_JSON et
-      # PLAUSIBLE_API_KEY / PLAUSIBLE_SITE_ID, qui y sont créées si elles sont absentes.
+      # variable y existe déjà — sauf les clés réservées au worker, CLOUDFLARE_ZONE_ID, GSC_SA_JSON
+      # et PLAUSIBLE_API_KEY / PLAUSIBLE_SITE_ID, qui y sont créées si elles sont absentes.
       - name: Poser sur le worker (si la variable y existe)
         if: ${{ inputs.variable != 'lister-seulement' && inputs.confirmer == 'OUI' }}
         env:
@@ -397,21 +458,28 @@ jobs:
           GSC_BOITE_ZOHO_REFRESH_TOKEN: ${{ secrets.GSC_BOITE_ZOHO_REFRESH_TOKEN }}
           GSC_BOITE_ZOHO_ACCOUNT_ID: ${{ secrets.GSC_BOITE_ZOHO_ACCOUNT_ID }}
           CIBLE: ${{ inputs.variable }}
+          CONFIRMER: ${{ inputs.confirmer }}
         run: |
           set -euo pipefail
+          # Dans un `if:` de GitHub, « oui » vaut « OUI » : la confirmation exacte se juge ici.
+          [ "$CONFIRMER" = "OUI" ] || { echo "SIMULATION — rien n'est écrit. Relancer avec confirmer=OUI."; exit 0; }
           if [ -z "${COOLIFY_WORKER_APP_UUID:-}" ]; then
             echo "::error::secret COOLIFY_WORKER_APP_UUID absent"; exit 1
           fi
           envs=$(curl -sS -m 20 -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
             "${COOLIFY_URL}/api/v1/applications/${COOLIFY_WORKER_APP_UUID}/envs")
+          printf '%s' "$envs" | jq -es 'length == 1 and (.[0] | type == "array" and all(.[]; type == "object"))' >/dev/null 2>&1 ||
+            { echo "::error::réponse de Coolify illisible (contenu non affiché)"; exit 1; }
           existe=$(printf '%s' "$envs" | jq --arg k "$CIBLE" \
             '[.[] | select(.key == $k and .is_preview == false)] | length')
           echo "Présente sur le worker : $existe"
-          # Clés réservées au worker : POST si absentes, PATCH sinon (liste fermée).
+          # Créées si absentes (POST), mises à jour sinon (PATCH) : liste fermée ci-dessous.
           methode=PATCH
           if [ "$existe" -eq 0 ]; then
             case "$CIBLE" in
               PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY|CRM_RESEAU_URL|CRM_RESEAU_KID|CRM_RESEAU_SECRET|PLAUSIBLE_GOALS|PLAUSIBLE_GOAL_CONVERSION|PLAUSIBLE_GOAL_RESERVATION|PLAUSIBLE_GOAL_FORMULAIRE|CLARITY_EXPORT_TOKEN|CLOUDFLARE_ANALYTICS_TOKEN|CLOUDFLARE_LECTURE_TOKEN|GSC_BOITE_ZOHO_CLIENT_ID|GSC_BOITE_ZOHO_CLIENT_SECRET|GSC_BOITE_ZOHO_REFRESH_TOKEN|GSC_BOITE_ZOHO_ACCOUNT_ID) methode=POST ;;
+              # Exigée par la tâche horaire et la dérive Cloudflare du worker, en plus de leur jeton.
+              CLOUDFLARE_ZONE_ID) methode=POST ;;
               GSC_SA_JSON) methode=POST ;;
               PLAUSIBLE_API_KEY|PLAUSIBLE_SITE_ID) methode=POST ;;
               *)
@@ -420,17 +488,22 @@ jobs:
             esac
           fi
           valeur="${!CIBLE:-}"
-          valeur="${valeur%%[$'\r\n']*}"
+          while [[ "$valeur" == *[$'\r\n'] ]]; do valeur="${valeur%?}"; done
           valeur="${valeur#$'\xEF\xBB\xBF'}"
+          # Plusieurs lignes ou des espaces seuls : refusé, jamais coupé (une valeur tronquée écraserait la bonne).
+          if [[ "$valeur" == *[$'\r\n']* || ( -n "$valeur" && ! "$valeur" =~ [[:alnum:]] ) ]]; then
+            echo "::error::le secret GitHub « $CIBLE » doit tenir sur une seule ligne non vide."
+            exit 1
+          fi
           # GSC_SA_JSON : fichier de plusieurs lignes chez Google, déposé en base64 sur UNE ligne (R37). Toute
-          # autre forme serait coupée à la première ligne : refusée. Jamais transformée ici (masquage).
+          # autre forme est refusée. Jamais transformée ici (masquage).
           if [ "$CIBLE" = "GSC_SA_JSON" ] && [[ ! "$valeur" =~ ^[A-Za-z0-9+/]+=*$ ]]; then
             echo "::error::le secret GitHub GSC_SA_JSON doit être le fichier du compte de service en base64 (R37)."
             exit 1
           fi
           [ -n "$valeur" ] || { echo "::error::secret GitHub « $CIBLE » vide"; exit 1; }
-          jq -n --arg k "$CIBLE" --arg v "$valeur" \
-            '{key: $k, value: $v, is_preview: false, is_literal: true}' > /tmp/corps.json
+          VALEUR="$valeur" jq -n --arg k "$CIBLE" \
+            '{key: $k, value: env.VALEUR, is_preview: false, is_literal: true}' > /tmp/corps.json
           code=$(curl -sS -m 20 -o /tmp/rep.json -w '%{http_code}' -X "$methode" \
             -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
             -H "Content-Type: application/json" --data @/tmp/corps.json \

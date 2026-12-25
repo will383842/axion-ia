@@ -155,6 +155,22 @@ describe("lecture : aucune valeur de clé ne sort", () => {
     },
   );
 
+  it("un interrupteur n'est jamais rangé parmi les secrets (il serait masqué à tort)", () => {
+    expect(secrets.filter((k) => drapeauxPosables.includes(k))).toEqual([]);
+  });
+
+  it("seule la valeur de production est lue, jamais celle des aperçus", () => {
+    const cle = "BING_RELEVE_ENABLED";
+    const preview = { key: cle, value: "false", is_preview: true };
+    const production = { key: cle, value: "true", is_preview: false };
+    const lignes = (envs: unknown[]) =>
+      executer(code, JSON.stringify(envs))
+        .sortie.split("\n")
+        .filter((l) => l.startsWith(`${cle} = `));
+    expect(lignes([preview, production])).toEqual(Array(2).fill(`${cle} = true`));
+    expect(lignes([preview])).toEqual(Array(2).fill(`${cle} = absent`));
+  });
+
   it("🔴 aucun nom de la liste ne laisse sortir une valeur libre", () => {
     const r = executer(
       code,
@@ -228,7 +244,12 @@ describe("pose des clés SEO", () => {
   it.each(NOUVELLES_CLES)("%s : liste fermée, une seule fois, secret GitHub du même nom", (cle) => {
     expect(clesPosables.filter((k) => k === cle)).toHaveLength(1);
     const attendu = `          ${cle}: \${{ secrets.${cle} }}\n`;
-    expect(poser.split(attendu).length - 1).toBe(WORKER_SEULEMENT.includes(cle) ? 1 : 2);
+    // Clé réservée au worker : l'étape de contrôle (sans accès à Coolify) et celle du worker, jamais le site.
+    expect(poser.split(attendu).length - 1).toBe(2);
+    const site = poser.slice(poser.indexOf("- name: Poser la variable"));
+    expect(site.slice(0, site.indexOf("- name: Vérifier que")).includes(attendu)).toBe(
+      !WORKER_SEULEMENT.includes(cle),
+    );
   });
 
   it.each(WORKER_SEULEMENT)(
@@ -276,7 +297,7 @@ describe("pose des clés SEO", () => {
 
   it("secret GitHub absent : refus, aucune écriture", () => {
     for (const cle of NOUVELLES_CLES) {
-      const r = executer(worker, "[]", { CIBLE: cle });
+      const r = executer(worker, "[]", { CIBLE: cle, CONFIRMER: "OUI" });
       expect(r.code, cle).not.toBe(0);
       expect(r.appels).not.toMatch(/POST|PATCH/);
     }

@@ -57,7 +57,8 @@ describe("GSC_SA_JSON dans coolify-poser-variable.yml", () => {
   });
 
   it("ni la valeur ni sa longueur ne sont journalisées", () => {
-    expect(etape("Poser la variable")).toMatch(/GSC_SA_JSON\) echo "[^"\n]*rien n'est affiché/);
+    expect(etape("Poser la variable")).toMatch(/echo "[^"\n]*rien n'est affiché/);
+    expect(poser).not.toContain("${#valeur}");
   });
 });
 
