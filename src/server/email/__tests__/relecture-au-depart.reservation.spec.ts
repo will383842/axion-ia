@@ -10,12 +10,16 @@ const m = vi.hoisted(() => ({
   reservation: vi.fn(),
   apporteur: vi.fn(),
   retrait: vi.fn(),
+  propositions: vi.fn(),
+  annulations: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     presentationEntreprise: { findUnique: m.presentation },
     presentationReservation: { findUnique: m.reservation },
     apporteurReseau: { findUnique: m.apporteur },
+    propositionRendezVousPresentation: { findMany: m.propositions },
+    annulationRendezVousPresentation: { findMany: m.annulations },
   },
 }));
 vi.mock("@/features/apporteurs-reseau/page-equipe-eligibilite", () => ({
@@ -27,6 +31,8 @@ import { RELECTURES_AU_DEPART, type JobAuDepart } from "../relecture-au-depart";
 
 const TERME = new Date("2027-01-24T12:00:00Z");
 const DATE = "24 janvier 2027";
+/** 10 jours avant le terme : l'heure habituelle du point. */
+const MAINTENANT = new Date("2027-01-14T12:00:00Z");
 const ACTIF = { statut: "signe", resilieAt: null, effaceLe: null };
 const LIGNE = { reserveeJusquAt: TERME, rendezVousPrisAt: null, echueAt: null };
 
@@ -42,8 +48,15 @@ beforeEach(() => {
   m.reservation.mockReset();
   m.apporteur.mockReset().mockResolvedValue(ACTIF);
   m.retrait.mockReset().mockResolvedValue(false);
+  m.propositions.mockReset().mockResolvedValue([]);
+  m.annulations.mockReset().mockResolvedValue([]);
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(MAINTENANT);
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
 
 describe.each(CAS)("relecture au départ — $gabarit", ({ gabarit, statut, champ, rdv }) => {
   const job = (surcharge: Partial<JobAuDepart> = {}): JobAuDepart => ({
@@ -146,4 +159,101 @@ it("fin de réservation : échéance effacée, retenu", async () => {
     payload: { dateTerme: DATE },
   });
   expect(r).toBe("la réservation n'est plus terminée");
+});
+
+describe("rappel des 10 jours : rendez-vous proposés et terme passé", () => {
+  const G = "apporteur-reservation-j10";
+  const lire = () =>
+    RELECTURES_AU_DEPART.get(G)!({
+      template: G,
+      entityType: "PresentationEntreprise",
+      entityId: "pres-1",
+      payload: { dateFin: DATE },
+    });
+  const PROPOSITION = { prisAt: new Date("2027-01-12T10:00:00Z"), rendezVousCle: "calendly:ev-1" };
+
+  beforeEach(() => {
+    m.presentation.mockResolvedValue({ statut: "reservee", apporteurId: "app-1" });
+    m.reservation.mockResolvedValue(LIGNE);
+  });
+
+  /** La table : le filtre `ecarteeAt: null` de la requête est appliqué. */
+  const table = (ecarteeAt: Date | null) =>
+    m.propositions.mockImplementation(
+      async ({ where }: { where: { presentationId: string; ecarteeAt?: null } }) =>
+        where.presentationId === "pres-1" && !(where.ecarteeAt === null && ecarteeAt)
+          ? [PROPOSITION]
+          : [],
+    );
+
+  it("proposition ouverte : retenu", async () => {
+    table(null);
+    expect(await lire()).toBe("un rendez-vous est proposé");
+  });
+
+  it("proposition écartée : part", async () => {
+    table(new Date("2027-01-13T10:00:00Z"));
+    expect(await lire()).toBeNull();
+  });
+
+  it("proposition périmée (annulée par l'entreprise, sans report, 15 jours passés) : part", async () => {
+    table(null);
+    m.annulations.mockResolvedValue([
+      {
+        rendezVousCle: PROPOSITION.rendezVousCle,
+        auteur: "entreprise",
+        constateeAt: new Date("2026-12-20T10:00:00Z"),
+        reportCle: null,
+      },
+    ]);
+    expect(await lire()).toBeNull();
+  });
+
+  it.each(["2027-01-24T12:00:00Z", "2027-01-26T08:00:00Z"])(
+    "terme passé (départ le %s) : retenu",
+    async (depart) => {
+      vi.setSystemTime(new Date(depart));
+      expect(await lire()).toBe("le terme de la réservation est passé");
+    },
+  );
+
+  it.each(["2027-01-19T12:00:00Z", "2027-01-24T11:59:59Z"])(
+    "en retard, terme à venir (départ le %s) : part",
+    async (depart) => {
+      vi.setSystemTime(new Date(depart));
+      expect(await lire()).toBeNull();
+    },
+  );
+
+  it.each(["propositions", "annulations"] as const)(
+    "lecture « %s » en panne : lève",
+    async (lecture) => {
+      table(null);
+      m[lecture].mockRejectedValue(new Error("base muette"));
+      await expect(lire()).rejects.toThrow("base muette");
+    },
+  );
+
+  it.each(["apporteur-declaration-accuse", "apporteur-reservation-terminee"])(
+    "%s : inchangé, ni les propositions ni le terme ne le retiennent",
+    async (gabarit) => {
+      const fin = gabarit === "apporteur-reservation-terminee";
+      vi.setSystemTime(new Date("2027-01-26T08:00:00Z"));
+      table(null);
+      m.presentation.mockResolvedValue({
+        statut: fin ? "terminee" : "reservee",
+        apporteurId: "app-1",
+      });
+      m.reservation.mockResolvedValue({ ...LIGNE, echueAt: fin ? TERME : null });
+      expect(
+        await RELECTURES_AU_DEPART.get(gabarit)!({
+          template: gabarit,
+          entityType: "PresentationEntreprise",
+          entityId: "pres-1",
+          payload: fin ? { dateTerme: DATE } : { dateFin: DATE },
+        }),
+      ).toBeNull();
+      expect(m.propositions).not.toHaveBeenCalled();
+    },
+  );
 });

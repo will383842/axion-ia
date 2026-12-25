@@ -39,6 +39,7 @@ import {
   dateEnClairParis,
   emailsReservationActifs,
 } from "@/features/apporteurs-reseau/emails-reservation-regles";
+import { lirePropositionsOuvertes } from "@/features/apporteurs-reseau/propositions-ouvertes";
 import { motifRetenueRelanceInvitation } from "@/features/commercial-application/relance-invitation-etat";
 import { GABARIT_RELANCE_INVITATION } from "@/lib/commercial-application/relance-invitation";
 import {
@@ -1170,7 +1171,9 @@ function memesNoms(annonces: readonly string[], lus: readonly string[]): boolean
  * interrupteur `APPORTEURS_DECLARATION_EMAILS_ENABLED` éteint ; présentation disparue, ou dans un autre
  * statut que celui qu'annonce l'e-mail (écartée, validée, terminée) ; apporteur inactif (le préavis ne
  * retient pas : la réservation court toujours) ; réservation disparue ; rendez-vous pris (point et fin) ;
- * fin non écrite (fin) ; date annoncée différente de celle de la base.
+ * fin non écrite (fin) ; date annoncée différente de celle de la base. Le point des 10 jours l'est aussi
+ * quand un rendez-vous est proposé (même lecture que l'émetteur) ou que le terme est passé ; en retard
+ * mais avant le terme, il part : son texte annonce la date, aucun nombre de jours.
  *
  * L'identifiant de la présentation et la date sont déjà dans la charge des jobs en file : un champ
  * absent ne prouve rien, le contrôle qui le lit est sauté. Une lecture qui échoue LÈVE (nouvel essai).
@@ -1179,6 +1182,8 @@ function lecteurReservation(o: {
   statut: "reservee" | "terminee";
   champDate: "dateFin" | "dateTerme";
   sansRendezVous: boolean;
+  /** Point des 10 jours seul : propositions de rendez-vous et terme passé. */
+  rappel?: boolean;
 }): LecteurAuDepart {
   return async (job) => {
     if (!emailsReservationActifs()) {
@@ -1205,6 +1210,15 @@ function lecteurReservation(o: {
     const annoncee = (job.payload as Record<string, unknown> | null | undefined)?.[o.champDate];
     if (typeof annoncee === "string" && annoncee !== dateEnClairParis(r.reserveeJusquAt)) {
       return "le terme de la réservation a changé";
+    }
+    if (o.rappel) {
+      const maintenant = new Date();
+      if (r.reserveeJusquAt.getTime() <= maintenant.getTime()) {
+        return "le terme de la réservation est passé";
+      }
+      if ((await lirePropositionsOuvertes(job.entityId, maintenant)).length > 0) {
+        return "un rendez-vous est proposé";
+      }
     }
     return null;
   };
@@ -1269,7 +1283,12 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   ],
   [
     "apporteur-reservation-j10",
-    lecteurReservation({ statut: "reservee", champDate: "dateFin", sansRendezVous: true }),
+    lecteurReservation({
+      statut: "reservee",
+      champDate: "dateFin",
+      sansRendezVous: true,
+      rappel: true,
+    }),
   ],
   [
     "apporteur-reservation-terminee",
