@@ -15,7 +15,12 @@
  *                                  ne défait que les sauvegardes du passage nommé par son PLAN_SHA. Un
  *                                  contenu dont la sauvegarde la plus récente vient d'un autre passage est
  *                                  refusé ; aucune sauvegarde de ce passage = sortie en erreur, comme
- *                                  toute clé refusée ou tout id de --only sans sauvegarde.
+ *                                  toute clé refusée ou tout id de --only sans sauvegarde. Un article
+ *                                  visé par sa seule traduction, sans rien du passage, est seulement
+ *                                  signalé quand la traduction est traitée.
+ * Restaurations : code non nul aussi pour un champ modifié depuis ou une ligne introuvable. Une relance
+ * redonne les URL des contenus déjà restaurés (lecture seule). Après une erreur, le rapport et les URL
+ * de ce qui est fait sont écrits avant de sortir en erreur.
  * Restaurations anciennes (sans id) : reconnues par leurs valeurs ; au moindre doute, avertissement,
  * aucune écriture pour la sauvegarde concernée et sortie en erreur.
  * `--apply` et les restaurations sont refusés si `ecriture.ts` de l'image est ancien.
@@ -107,7 +112,7 @@ import {
 
 const { appliquer, refusEcritureSansOnly, restaurer } = ecriture;
 /** Doit suivre `VERSION_ECRITURE` de `ecriture.ts`. */
-const VERSION_ECRITURE_ATTENDUE = 2;
+const VERSION_ECRITURE_ATTENDUE = 3;
 
 const prisma = new PrismaClient();
 const ACTEUR = "script:retrait-financement";
@@ -464,6 +469,16 @@ function ecrireRapport(
   fs.writeFileSync(fichier, construireRapport(o.mode, p, ignores, sha) + gardes);
 }
 
+function sectionDejaRestaures(deja: readonly string[]): string[] {
+  if (deja.length === 0) return [];
+  return [
+    "",
+    "## Déjà restaurés auparavant (URL redonnées pour purger le cache)",
+    "",
+    ...deja.map((x) => `- ${x}`),
+  ];
+}
+
 // ───────────────────────────── main ─────────────────────────────
 
 async function main() {
@@ -489,18 +504,40 @@ async function main() {
       : [];
     const parTraductionFr = new Map(traductions.map((t) => [t.articleId, t.id]));
     const passage = o.mode === "restore-dernier" ? o.planSha : null;
-    const r = await restaurer(depot, o.only, urlsDe, parTraductionFr, passage);
+    // Une erreur après une première écriture ne doit pas perdre le rapport ni les URL à purger.
+    let erreur: unknown = null;
+    let r: ecriture.Restauration;
+    try {
+      r = await restaurer(depot, o.only, urlsDe, parTraductionFr, passage);
+    } catch (e) {
+      if (!(e instanceof ecriture.RestaurationInterrompue)) throw e;
+      r = e.partiel;
+      erreur = e;
+    }
     console.log(`Restaurés : ${r.restaures}`);
     for (const d of r.divergences) console.log(`⚠ ${d}`);
+    for (const d of r.dejaRestaures) console.log(`↺ déjà restauré auparavant : ${d}`);
     if (r.refus) process.exitCode = 1;
-    const absents = await inconnusEnBase(o.only);
+    let absents: string[] = [];
+    try {
+      absents = await inconnusEnBase(o.only);
+    } catch (e) {
+      erreur ??= e;
+    }
     signalerInconnus(absents);
     // Le workflow purge le cache et notifie IndexNow à partir de ces fichiers, aussi en restore.
     if (o.rapport) {
-      const section = sectionIdsInconnus(absents).map((x) => `${x}\n`);
+      const section = [
+        ...sectionDejaRestaures(r.dejaRestaures),
+        ...sectionIdsInconnus(absents),
+        ...(erreur
+          ? ["", "⚠ Restauration interrompue par une erreur (voir le journal) : bilan partiel."]
+          : []),
+      ].map((x) => `${x}\n`);
       fs.writeFileSync(o.rapport, rapportRestauration(r) + section.join(""));
     }
     if (o.urls) fs.writeFileSync(o.urls, r.urls.length > 0 ? `${r.urls.join("\n")}\n` : "");
+    if (erreur) throw erreur;
     return;
   }
 
