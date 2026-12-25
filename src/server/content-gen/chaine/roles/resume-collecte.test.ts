@@ -86,10 +86,12 @@ describe("dossier insuffisant : diagnostic rendu avec l'abandon", () => {
   it("réponse illisible : le bilan des lectures précède l'extrait brut", async () => {
     const r = await collecterFaits(
       entree,
-      suite(reponse([], { texte: "désolé" })),
+      // Sans JSON, l'unique relance repart avec les outils : elle est illisible elle aussi.
+      suite(reponse([], { texte: "désolé" }), reponse([], { texte: "encore désolé" })),
       new CompteurCout(),
     );
     expect(r.diagnostic).toMatch(/^collecte : 0 fait/);
+    expect(r.diagnostic).toContain("relance : faite mais illisible");
     expect(r.diagnostic).toContain("désolé");
   });
 
