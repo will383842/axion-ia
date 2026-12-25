@@ -11,6 +11,7 @@ import {
   tauxDe,
   type TauxFamille,
 } from "../inspection/echantillon-familles";
+import { decoderEntites } from "../coherence-plan/analyser";
 import { typePageDepuisChemin } from "../donnees/types-page";
 import { canoniqueDivergente, lireEnrichisBrut, type ResumeEnrichi } from "../inspection/enrichis";
 import { diagnostiquer, type CauseGoogle, type Recette } from "../diagnostic";
@@ -224,6 +225,11 @@ export async function lireIndexation(o: {
       .map(([chemin, v]) => ({ chemin, resumes: lireEnrichisBrut(v) }))
       .filter((x): x is { chemin: string; resumes: ResumeEnrichi[] } => x.resumes !== null)
       .filter((x) => x.resumes.length > 0)
+      // Google rend des libellés avec entités (« Fils d&#39;Ariane »).
+      .map((x) => ({
+        ...x,
+        resumes: x.resumes.map((r) => ({ ...r, type: decoderEntites(String(r.type)) })),
+      }))
       .sort((a, b) => {
         const e = (x: typeof a) => x.resumes.reduce((s, r) => s + r.erreurs, 0);
         return e(b) - e(a) || a.chemin.localeCompare(b.chemin);

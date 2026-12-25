@@ -4,6 +4,7 @@ import {
   CLE_CONFIG_CITABILITE,
   citabiliteActive,
   lireNotesCitabilite,
+  lireNotesParPage,
   tacheCitabilite,
 } from "../tache";
 
@@ -151,6 +152,34 @@ describe("tâche de citabilité (lot 9)", () => {
     });
     expect(ok?.pages.map((p) => p.chemin)).toEqual(["/fr/a", "/fr/b"]);
     expect(ok?.moyenne).toBe(60);
+  });
+});
+
+describe("lireNotesParPage (liste des pages de l'onglet Google)", () => {
+  it("UNE lecture, notes rangées par chemin normalisé ; jamais calculé ≠ illisible", async () => {
+    const findUnique = vi.fn().mockResolvedValue({
+      value: {
+        semaine: "2026-12-21",
+        calculeLe: "2026-12-21T10:37:00.000Z",
+        pages: [
+          { chemin: "/fr/Blog/A/", score: 40, penalites: [] },
+          { chemin: "/fr", score: 80, penalites: [] },
+        ],
+      },
+    });
+    const prisma = { contentGenConfig: { findUnique } } as never;
+    const r = await lireNotesParPage(prisma);
+    if (r === null || r === "illisible") throw new Error("notes attendues");
+    expect(r.calculeLe).toBe("2026-12-21");
+    expect([...r.notes]).toEqual([
+      ["/fr/blog/a", 40],
+      ["/fr", 80],
+    ]);
+    expect(findUnique).toHaveBeenCalledTimes(1);
+    findUnique.mockResolvedValue(null);
+    expect(await lireNotesParPage(prisma)).toBeNull();
+    findUnique.mockRejectedValue(new Error("panne"));
+    expect(await lireNotesParPage(prisma)).toBe("illisible");
   });
 });
 

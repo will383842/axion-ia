@@ -356,11 +356,36 @@ export async function lancerCompteurEquipe(
   }
 }
 
+/** Le temps que le nouveau worker prenne la file. */
+const DELAI_REPRISE_INSPECTION_MS = 60_000;
+
+/**
+ * Inspection arrêtée par une mise en ligne : la suite est posée pour le worker suivant (même forme de
+ * job). Sans risque de boucle : elle n'est posée qu'à l'arrêt d'un worker, les pages déjà vues ne
+ * reviennent pas, et le quota du jour est partagé. Jamais bloquante : au pire, reprise le lendemain.
+ */
+async function reporterInspection(): Promise<void> {
+  try {
+    const { seoPilotageQueue } = await import("@/server/queue/queues");
+    await seoPilotageQueue?.add(
+      "inspection",
+      { tache: "inspection", tick: new Date().toISOString() },
+      { delay: DELAI_REPRISE_INSPECTION_MS, jobId: `inspection-suite-${Date.now()}` },
+    );
+  } catch (e) {
+    console.warn(
+      `[seo-pilotage-worker] suite de l'inspection non posée : ${e instanceof Error ? e.name : "erreur"}`,
+    );
+  }
+}
+
 export async function runSeoPilotageJob(
   job: Pick<Job<SeoPilotageJobData>, "data">,
   panelGeo?: TachePanelGeoInjectee,
   lirePagesBing?: LirePagesBingInjectee,
   autres?: TachesInjectees,
+  /** Vrai dès que ce worker s'arrête : l'inspection (longue) s'arrête alors entre deux pages. */
+  arretDemande?: () => boolean,
 ): Promise<IssueJob> {
   const tache: unknown = job.data?.tache;
   if (!estTacheConnue(tache)) {
@@ -427,7 +452,8 @@ export async function runSeoPilotageJob(
         import("@/lib/redis"),
         import("@/server/seo-pilotage/inspection/tache"),
       ]);
-      const b = await tacheInspection({ prisma, redis });
+      const b = await tacheInspection({ prisma, redis, arretDemande });
+      if (b.arret === "arret_worker") await reporterInspection();
       // Des nombres seulement : jamais un chemin, jamais une URL.
       const journal = b.arret === "fini" ? console.log : console.warn;
       journal(
@@ -1353,7 +1379,13 @@ export function startSeoPilotageWorker(
       let issue: Awaited<ReturnType<typeof runSeoPilotageJob>>;
       try {
         issue = await avecTacheGsc(String(j.data?.tache), () =>
-          runSeoPilotageJob(j, panelGeo, lirePagesBing, autres),
+          runSeoPilotageJob(
+            j,
+            panelGeo,
+            lirePagesBing,
+            autres,
+            () => workerInstance?.closing !== undefined,
+          ),
         );
       } finally {
         // Aussi après un échec : c'est là qu'un quota dépassé se voit.
