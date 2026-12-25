@@ -5,7 +5,7 @@ Will (D11 : à **3 vidéos publiées** au moins). Références : ADR 0070 (§ 4 
 
 ## Ce que fait l'interrupteur
 
-`VIDEOS_SITE_ENABLED`, conteneur **app** (et **worker** s'il construit des inventaires ou des encarts),
+`VIDEOS_SITE_ENABLED`, sur le **site et le worker** (cible `les-deux`, la seule que le workflow accepte),
 valeur exacte `true`, lu au runtime, jamais un build-arg. Éteint : `/fr/videos` et
 `/sitemap-videos.xml` répondent 404 (voulu), aucun encart.
 
@@ -17,15 +17,21 @@ valeur exacte `true`, lu au runtime, jamais un build-arg. Éteint : `/fr/videos`
 3. LCP et INP de `/fr/videos/[slug]` mesurés (ADR 0071 : cibles LCP ≤ 1 800 ms, INP ≤ 100 ms,
    médiane de plusieurs runs). La page vidéo n'existe pas interrupteur éteint : mesurer sur un
    environnement d'essai.
-4. `VIDEOS_SITE_ENABLED` n'est **pas** dans la liste de `coolify-drapeau.yml` au 23/12/2026 : l'ajouter
-   par une PR drapeau, ou le poser à la main dans Coolify.
+4. `VIDEOS_SITE_ENABLED` se pose par le workflow `coolify-drapeau.yml` (bouton « Run workflow » sur
+   GitHub, ou la commande ci-dessous) ; `coolify-lire-drapeaux.yml` lit son état.
 
 ## Allumage
 
 La réception du studio est elle aussi éteinte avec l'interrupteur (503) : on allume d'abord, on
 publie ensuite.
 
-1. Poser `VIDEOS_SITE_ENABLED=true` (app, puis worker), redémarrer.
+1. Poser l'interrupteur ; `redeploy=true` redéploie le site et le worker (un « Restart » ne recharge pas
+   les variables) :
+
+   ```bash
+   gh workflow run coolify-drapeau.yml -f cle=VIDEOS_SITE_ENABLED -f valeur=true -f cible=les-deux -f redeploy=true
+   ```
+
 2. Publier 3 vidéos depuis le studio. Chaque publication revalide les surfaces et purge le cache
    d'edge (`src/server/videos/apres-publication.ts`). Compter en base :
    `SELECT count(*) FROM site_videos WHERE statut = 'publiee'` doit rendre 3 ou plus.
@@ -48,8 +54,8 @@ Puis : inspection d'URL de 3 pages vidéo dans la Search Console ; suivi `search
 
 ## Éteindre
 
-Suivre ADR 0070 § 6 : éteindre ne revalide rien, il faut redémarrer, purger l'edge et attendre
-l'ISR, puis vérifier les 404.
+Même commande avec `-f valeur=false`, puis suivre ADR 0070 § 6 : éteindre ne revalide rien, il faut purger l'edge
+et attendre l'ISR, puis vérifier les 404.
 
 ## Avis : règle d'allumage
 
