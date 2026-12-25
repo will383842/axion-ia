@@ -57,6 +57,7 @@ function memoire(liens: LienCitation[]) {
   const depot: Depot = {
     existe: async (action, cle) => journal.some((l) => l.action === action && l.settingKey === cle),
     lignes: async (actions) => journal.filter((l) => actions.includes(l.action)),
+    journalPresent: async (id) => journal.some((l) => l.id === id),
     transaction: (f) =>
       f({
         lire: async () => avecCitations({}, liens),
@@ -78,6 +79,7 @@ function memoire(liens: LienCitation[]) {
             id: `log-${++horloge}`,
             createdAt: new Date(horloge),
           });
+          return `log-${horloge}`;
         },
       }),
   };

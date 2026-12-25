@@ -88,6 +88,7 @@ vi.mock("@/server/content-gen/shared/generation-log", () => ({
 }));
 vi.mock("@/server/content-gen/providers/blog-claude-ledger", () => ({
   coutCumuleJobUsd: async () => 0,
+  coutHorsVerificationWebJobUsd: async () => 0,
 }));
 vi.mock("@/server/content-gen/chaine/branchement/repli-depot-io", () => ({
   NOM_TACHE_RELECTURE: "chaine-relecture",
@@ -142,6 +143,15 @@ vi.mock("@/server/content-gen/lib/mot-cle-deja-vise", async (orig) => ({
   chargerMotsClesDejaVises: h.charger,
 }));
 
+vi.mock("@/server/content-gen/fact-check/verification-web-elargie", async (orig) => ({
+  ...(await orig<object>()),
+  verifierSortie: vi.fn(async (sortie: object) => ({
+    ...sortie,
+    verificationWeb: { statut: "complete", verdicts: [], sources: [] },
+  })),
+}));
+
+import { verifierSortie } from "@/server/content-gen/fact-check/verification-web-elargie";
 import { startContentGenWorker } from "../content-gen-worker";
 
 import { logStep } from "@/server/content-gen/shared/generation-log";
@@ -165,7 +175,7 @@ const appelsBriques = () =>
     req.systemPrompt?.startsWith("Tu complètes un article"),
   );
 
-async function lancer() {
+async function lancer(contentType = "blog_article") {
   h.etat.ligne = {
     id: "job-1",
     status: "queued",
@@ -186,7 +196,7 @@ async function lancer() {
       name: "generate",
       attemptsMade: 0,
       opts: { attempts: 3 },
-      data: { contentGenJobId: "job-1", contentType: "blog_article", inputPayload: {} },
+      data: { contentGenJobId: "job-1", contentType, inputPayload: {} },
       moveToDelayed: vi.fn(),
     },
     "tok",
@@ -233,5 +243,38 @@ describe("worker — interrupteur CONTENU_COMPLETER_BRIQUES_V1", () => {
       expect.stringContaining("Briques"),
       expect.anything(),
     );
+  });
+});
+
+describe("worker — briques et vérification web allumées ensemble (#4819, point 5)", () => {
+  const verifs = () => vi.mocked(verifierSortie).mock;
+  beforeEach(() => {
+    vi.stubEnv("CONTENU_VERIFICATION_WEB_ELARGIE", "true");
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
+  });
+
+  it("les briques sont complétées D'ABORD, puis vérifiées, une seule fois", async () => {
+    vi.stubEnv("CONTENU_COMPLETER_BRIQUES_V1", "true");
+    await lancer("guide_pilier");
+    expect(appelsBriques().length).toBeGreaterThan(0);
+    expect(verifs().calls).toHaveLength(1);
+    const derniereBrique = Math.max(...h.modele.mock.invocationCallOrder);
+    expect(verifs().invocationCallOrder[0]!).toBeGreaterThan(derniereBrique);
+    // Note enregistrée avec l'article.
+    const ecrit = h.etat.ecritures.map((d) => d["outputJsonRaw"]).filter(Boolean);
+    expect(ecrit.at(-1)).toMatchObject({ verificationWeb: { statut: "complete" } });
+  });
+
+  it("briques éteintes : la vérification reste à sa place, une seule fois", async () => {
+    await lancer("guide_pilier");
+    expect(appelsBriques()).toHaveLength(0);
+    expect(verifs().calls).toHaveLength(1);
+  });
+
+  it("vérification éteinte : aucun appel", async () => {
+    vi.stubEnv("CONTENU_COMPLETER_BRIQUES_V1", "true");
+    vi.stubEnv("CONTENU_VERIFICATION_WEB_ELARGIE", "");
+    await lancer("guide_pilier");
+    expect(verifs().calls).toHaveLength(0);
   });
 });

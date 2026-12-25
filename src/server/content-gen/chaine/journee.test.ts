@@ -1,13 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   contenusApiParJour,
+  coutMaxParContenuUsd,
   fileRelectureMax,
   lancerJournee,
   lireReglageChaine,
+  RESERVATION_PAR_CONTENU_USD,
   sujetsAutorises,
   type EtatJournee,
   type PortsJournee,
 } from "./journee";
+import { PLAFOND_APPEL_VERIFICATION_FAITS_USD } from "../providers/blog-claude-plafonds";
 import type { Besoin, IssueContenu } from "./orchestrateur";
 
 const etat = (o: Partial<EtatJournee> = {}): EtatJournee => ({
@@ -45,6 +48,25 @@ describe("sujetsAutorises", () => {
   it("plafond jour de 10 $ : 2 contenus (3 $ chacun + 2 $ de pilotage)", () => {
     expect(sujetsAutorises(etat({ budgetJourRestantUsd: 10 }))).toBe(2);
     expect(sujetsAutorises(etat({ budgetJourRestantUsd: 4.9 }))).toBe(0);
+  });
+  it("plafond propre à la vérification allumé : 8 $ par contenu, donc 3 contenus à 30 $", () => {
+    const e = etat({
+      reglage: { actif: true, sujetsParJour: 20 },
+      budgetJourRestantUsd: 30,
+    });
+    const allume = { CONTENU_PLAFOND_VERIFICATION_V1: "true" };
+    expect(sujetsAutorises(e, allume)).toBe(3);
+    expect(sujetsAutorises({ ...e, budgetJourRestantUsd: 9.9 }, allume)).toBe(0);
+    for (const v of [undefined, "", "1", "TRUE"]) {
+      expect(sujetsAutorises(e, { CONTENU_PLAFOND_VERIFICATION_V1: v })).toBe(9);
+    }
+  });
+  it("coût maximal par contenu : 3 $ éteint, 3 $ + le plafond de l'appel de vérification allumé", () => {
+    expect(coutMaxParContenuUsd({})).toBe(RESERVATION_PAR_CONTENU_USD);
+    expect(coutMaxParContenuUsd({})).toBe(3);
+    expect(coutMaxParContenuUsd({ CONTENU_PLAFOND_VERIFICATION_V1: "true" })).toBe(
+      RESERVATION_PAR_CONTENU_USD + PLAFOND_APPEL_VERIFICATION_FAITS_USD,
+    );
   });
   it("compteurs corrompus : zéro", () => {
     expect(sujetsAutorises(etat({ budgetJourRestantUsd: NaN }))).toBe(0);

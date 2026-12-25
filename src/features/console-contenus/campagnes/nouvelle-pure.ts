@@ -35,7 +35,10 @@ export const RYTHMES = [1, 2, 3, 5, 10, 15] as const;
 export type Rythme = (typeof RYTHMES)[number];
 export const RYTHME_DEFAUT: Rythme = 1;
 export const JOURS_MAX_AVANT_DEBUT = 365;
-/** Réservation maximale par contenu : la constante de la chaîne (3 $), jamais recopiée. */
+/**
+ * Réservation maximale par contenu par défaut : la constante de la chaîne (3 $), jamais recopiée. La
+ * valeur du moment vient du contexte (`coutMaxParContenuUsd`), lue par le serveur.
+ */
 export const COUT_MAX_PAR_CONTENU_USD = RESERVATION_PAR_CONTENU_USD;
 /** Part des villes quand les deux familles sont cochées. */
 export const PART_VILLES = 0.25;
@@ -313,6 +316,8 @@ export interface ContexteNouvelle {
   readonly plafondGenerationJour: number;
   /** Somme des `dailyArticles` des campagnes en cours ou programmées. */
   readonly dejaUtiliseJour: number;
+  /** Dépense maximale d'un contenu, réglages du worker compris ; absent = 3 $. */
+  readonly coutMaxParContenuUsd?: number;
   /** Budget du jour en dollars ; `null` = inconnu. */
   readonly budgetJour: { readonly valeur: number | null; readonly brideur: string } | null;
   readonly relectureObligatoire: boolean;
@@ -337,6 +342,8 @@ export interface Recapitulatif {
   readonly resume: string;
   readonly coutEstimeUsd: number;
   readonly coutMaxUsd: number;
+  /** Dépense maximale d'un contenu qui a servi au calcul. */
+  readonly coutMaxParContenuUsd: number;
   readonly rythmeDemande: Rythme;
   readonly rythmeReel: number;
   readonly dejaUtiliseJour: number;
@@ -448,12 +455,17 @@ function nombreMaxAvecGuides(libres: number): number {
   return 0;
 }
 
-/** Réservation maximale du jour : (rythme déjà engagé + rythme du plan) × 3 $. UNE formule, partout. */
+/**
+ * Réservation maximale du jour : (rythme déjà engagé + rythme du plan) × coût maximal
+ * d'un contenu (3 $ par défaut). UNE formule, partout.
+ */
 export function reservationJourUsd(
-  ctx: Pick<ContexteNouvelle, "dejaUtiliseJour">,
+  ctx: Pick<ContexteNouvelle, "dejaUtiliseJour" | "coutMaxParContenuUsd">,
   rythmeTotal: number,
 ): number {
-  return (ctx.dejaUtiliseJour + rythmeTotal) * COUT_MAX_PAR_CONTENU_USD;
+  return (
+    (ctx.dejaUtiliseJour + rythmeTotal) * (ctx.coutMaxParContenuUsd ?? COUT_MAX_PAR_CONTENU_USD)
+  );
 }
 
 /**
@@ -483,11 +495,11 @@ export function rythmeSimultaneDuPlan(
 
 /**
  * Refus de budget d'un LANCEMENT : le rythme simultané du plan, ajouté à ce que les autres campagnes
- * engagent déjà, ne doit pas réserver (3 $ par contenu) plus que le budget du jour. Un budget absent,
+ * engagent déjà, ne doit pas réserver (3 $ par contenu par défaut) plus que le budget du jour. Un budget absent,
  * nul ou illisible BLOQUE : ce n'est pas une absence de limite. `null` = rien à refuser.
  */
 export function refusBudget(
-  ctx: Pick<ContexteNouvelle, "budgetJour" | "dejaUtiliseJour">,
+  ctx: Pick<ContexteNouvelle, "budgetJour" | "dejaUtiliseJour" | "coutMaxParContenuUsd">,
   rythmeTotal: number,
 ): string | null {
   const budget = ctx.budgetJour?.valeur;
@@ -625,7 +637,8 @@ export function planifierNouvelle(
     dureeTotale = v.dureeJours;
   }
 
-  const coutMaxUsd = n * COUT_MAX_PAR_CONTENU_USD;
+  const coutMaxParContenuUsd = ctx.coutMaxParContenuUsd ?? COUT_MAX_PAR_CONTENU_USD;
+  const coutMaxUsd = n * coutMaxParContenuUsd;
   const rythmeTotal = rythmeSimultaneDuPlan(campagnes);
   const refusLancement = refusBudget(ctx, rythmeTotal);
   if (options.lancer && refusLancement !== null) return { ok: false, message: refusLancement };
@@ -662,6 +675,7 @@ export function planifierNouvelle(
       resume,
       coutEstimeUsd: coutAfficheUsd(n),
       coutMaxUsd,
+      coutMaxParContenuUsd,
       rythmeDemande: entrees.rythme,
       rythmeReel,
       dejaUtiliseJour: ctx.dejaUtiliseJour,

@@ -38,6 +38,13 @@ import {
   sujetDepuisCharge,
 } from "./execution-io";
 import { creerPortsChaine, estUrlStub } from "./ports-io";
+import {
+  CLE_VERIFICATION_PAYEE,
+  lireMemoireVerification,
+  sansMemoireVerification,
+  type MemoireVerification,
+} from "../../fact-check/memoire-verification-finale";
+import { plafondVerificationActif } from "../../providers/blog-claude-plafonds";
 import { NOM_TACHE_RELECTURE, replierEnRelectureHumaine } from "./repli-depot-io";
 import { chaineDoitTraiterDepot, type EnvChaine } from "./selection";
 
@@ -75,6 +82,8 @@ export interface DependancesRelecture {
     readonly jobId: string;
     readonly contentType: string;
     readonly texte: string;
+    /** Vérification déjà payée par une tentative précédente de la même tâche. */
+    readonly dejaPayee: MemoireVerification | null;
   }) => Promise<DecisionFactCheckClaude>;
   /** Passe le job en `needs_review` et crée sa fiche de relecture (une seule, `upsert`). */
   readonly terminer: (jobId: string, fin: FinRelecture) => Promise<void>;
@@ -120,7 +129,7 @@ async function traiter(jobId: string, deps: DependancesRelecture): Promise<Resul
   if (job === null) return "ignore";
   if (job.createdBy !== CREATEUR_DEPOT || job.status !== "running_qa") return "ignore";
   if (issueTerminaleEcrite(job.sortie) !== null) return "ignore";
-  const original = job.sortie ?? {};
+  const original = sansMemoireVerification(job.sortie ?? {});
 
   const repli = async (motif: string, detail?: string): Promise<ResultatRelecture> => {
     await deps.terminer(jobId, {
@@ -188,6 +197,7 @@ async function traiter(jobId: string, deps: DependancesRelecture): Promise<Resul
         jobId,
         contentType: job.contentType,
         texte: texteAVerifier(sortie),
+        dejaPayee: lireMemoireVerification(job.sortie),
       });
     } catch (e) {
       // Échec fermé, comme la génération : jamais « vérifié » sur une erreur.
@@ -216,6 +226,25 @@ async function traiter(jobId: string, deps: DependancesRelecture): Promise<Resul
     reecritures: issue.contenu.reecrituresFaites,
   });
   return "a_relire";
+}
+
+/**
+ * Range la vérification payée à côté du texte déposé, qui reste intact. Seule cette tâche écrit le
+ * JSON d'un job `running_qa` déposé ; un job sorti de cet état n'est jamais touché.
+ */
+async function rangerVerificationPayee(jobId: string, m: MemoireVerification): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const j = await tx.contentGenJob.findUnique({
+      where: { id: jobId },
+      select: { outputJsonRaw: true },
+    });
+    const o = j?.outputJsonRaw;
+    if (!o || typeof o !== "object" || Array.isArray(o)) return;
+    await tx.contentGenJob.updateMany({
+      where: { id: jobId, status: "running_qa" },
+      data: { outputJsonRaw: { ...o, [CLE_VERIFICATION_PAYEE]: m } as never },
+    });
+  });
 }
 
 // ── Dépendances réelles ───────────────────────────────────────────────────────────────────────
@@ -255,7 +284,15 @@ export const dependancesRelecture: DependancesRelecture = {
   lancer: async (d, jobId, contentType) =>
     lancerRelecture(d, await creerPortsChaine(jobId, contentType)),
   coutParRole: (jobId) => dependancesReelles.coutParRole(jobId),
-  verifierFaits: (a) => decisionFactCheckClaude(a),
+  verifierFaits: ({ dejaPayee, ...a }) => {
+    if (!plafondVerificationActif()) return decisionFactCheckClaude(a);
+    return decisionFactCheckClaude(a, undefined, {
+      memoire: {
+        lire: () => dejaPayee,
+        enregistrer: (m) => rangerVerificationPayee(a.jobId, m),
+      },
+    });
+  },
   terminer: async (jobId, fin) => {
     await prisma.$transaction([
       prisma.contentGenJob.update({

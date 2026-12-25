@@ -15,6 +15,7 @@ export { MARQUEUR_GENERATION_TERMINEE } from "./effacer-brouillon";
 import { MARQUEUR_GENERATION_TERMINEE } from "./effacer-brouillon";
 export { CLE_CONTEXTE_GENERATION, contexteDuBrouillon } from "./contexte-brouillon";
 export type { ContexteGeneration } from "./contexte-brouillon";
+import { CLE_VERIFICATION_PAYEE } from "../fact-check/memoire-verification-finale";
 import { CLE_CONTEXTE_GENERATION, type ContexteGeneration } from "./contexte-brouillon";
 
 /** Statuts dans lesquels l'écriture du brouillon est permise (jamais sur un job déjà clos). */
@@ -29,7 +30,7 @@ export const STATUTS_ECRITURE_BROUILLON = [
 export function brouillonDepuisSortie(
   output: GeneratorOutput,
   contexte?: ContexteGeneration,
-  /** Clés `heroImage*` d'une photo reprise : sans elles, une reprise ne la retrouverait pas. */
+  /** Clés `heroImage*` d'une photo reprise (sinon perdue) et vérification finale déjà payée. */
   photo?: Record<string, unknown>,
 ): Record<string, unknown> {
   const ctx: Record<string, string> = {};
@@ -58,7 +59,7 @@ export async function sauvegarderBrouillon(
   contexte: ContexteGeneration,
   /** Jeton d'exécution (`startedAt`) : un job relancé depuis n'est pas écrasé par l'ancienne exécution. */
   jeton?: Date | null,
-  /** Clés `heroImage*` de la photo reprise, rangées dans le brouillon. */
+  /** Clés `heroImage*` de la photo reprise et vérification finale payée, rangées dans le brouillon. */
   photo?: Record<string, unknown>,
 ): Promise<boolean> {
   try {
@@ -137,10 +138,12 @@ export function reprendreBrouillon(
   const {
     [MARQUEUR_GENERATION_TERMINEE]: _marqueur,
     [CLE_CONTEXTE_GENERATION]: _contexte,
+    [CLE_VERIFICATION_PAYEE]: _verification,
     ...sortie
   } = prev;
   void _marqueur;
   void _contexte;
+  void _verification;
   return sortie as unknown as GeneratorOutput;
 }
 

@@ -381,7 +381,8 @@ async function createJobForSlot(opts: {
         inputPayload: {
           campaignName: campaign.name,
           slotIndex,
-          // Plafond de coût par contenu : garantit « au plus N × 3 $ » pour la campagne.
+          // Plafond de coût par contenu : « au plus N × 3 $ » pour la campagne (N ×
+          // `coutMaxParContenuUsd` si `CONTENU_PLAFOND_VERIFICATION_V1` est allumé).
           plafondJobUsd: RESERVATION_PAR_CONTENU_USD,
           // Pas de primaryKeyword forcé : le content-gen-worker sélectionne dans
           // le pool riche via selectKeyword (rotation atomique, filtré vertical).

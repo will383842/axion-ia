@@ -49,6 +49,7 @@ import {
   MODELES_ROLES,
   modeleAutorise,
   type AppelModele,
+  type LectureRatee,
   type MesureAppel,
   type ReponseModele,
   type RequeteModele,
@@ -114,8 +115,8 @@ interface DocumentLu {
   readonly data: string;
 }
 
-function documentsLus(reponse: ReponseMessages): DocumentLu[] {
-  const docs: DocumentLu[] = [];
+/** Adresse demandée par chaque lecture, par identifiant de bloc `server_tool_use`. */
+function adressesDemandees(reponse: ReponseMessages): Map<unknown, string> {
   const demandes = new Map<unknown, string>();
   for (const bloc of reponse.content as ReadonlyArray<
     ReponseMessages["content"][number] & { id?: unknown; input?: { url?: unknown } | null }
@@ -123,6 +124,12 @@ function documentsLus(reponse: ReponseMessages): DocumentLu[] {
     if (bloc.type === "server_tool_use" && bloc.name === "web_fetch" && urlValide(bloc.input?.url))
       demandes.set(bloc.id, bloc.input.url);
   }
+  return demandes;
+}
+
+function documentsLus(reponse: ReponseMessages): DocumentLu[] {
+  const docs: DocumentLu[] = [];
+  const demandes = adressesDemandees(reponse);
   for (const bloc of reponse.content) {
     if (bloc.type !== "web_fetch_tool_result") continue;
     const c = bloc.content as
@@ -212,14 +219,35 @@ export async function sourcesDeLaReponseAvecPdf(reponse: ReponseMessages): Promi
  * silence, ils entrent au diagnostic d'un abandon « pas de matière ». Bloc sans code lisible : « inconnu ».
  */
 export function erreursLectureDeLaReponse(reponse: ReponseMessages): string[] {
-  const codes: string[] = [];
+  return lecturesRateesDeLaReponse(reponse).map((l) => l.code);
+}
+
+/** Lectures échouées, avec l'adresse que le modèle avait demandée (bloc `server_tool_use` lié). */
+export function lecturesRateesDeLaReponse(reponse: ReponseMessages): LectureRatee[] {
+  const demandes = adressesDemandees(reponse);
+  const ratees: LectureRatee[] = [];
   for (const bloc of reponse.content) {
     if (bloc.type !== "web_fetch_tool_result") continue;
     const c = bloc.content as { type?: unknown; error_code?: unknown } | undefined;
     if (!c || c.type === "web_fetch_result") continue;
-    codes.push(typeof c.error_code === "string" && c.error_code !== "" ? c.error_code : "inconnu");
+    const url = demandes.get((bloc as { tool_use_id?: unknown }).tool_use_id);
+    ratees.push({
+      code: typeof c.error_code === "string" && c.error_code !== "" ? c.error_code : "inconnu",
+      ...(url !== undefined ? { url } : {}),
+    });
   }
-  return codes;
+  return ratees;
+}
+
+/**
+ * Outils appelés par un bloc `tool_use`, donc attendus du CLIENT. La chaîne ne déclare que des outils
+ * serveur : l'API s'arrête alors avec `stop_reason: "tool_use"` et attend un résultat que personne ne
+ * rendra (doc « Stop reasons », « Server tools »). Le nom entre au diagnostic, rien n'est exécuté.
+ */
+export function outilsSansSuiteDeLaReponse(reponse: ReponseMessages): string[] {
+  return reponse.content
+    .filter((b) => b.type === "tool_use")
+    .map((b) => (typeof b.name === "string" && b.name !== "" ? b.name : "inconnu"));
 }
 
 function enOutils(requete: RequeteModele): Array<Record<string, unknown>> {
@@ -574,13 +602,17 @@ export function creerAppelModeleChaine(
       }
     }
 
+    const lecturesRatees = lecturesRateesDeLaReponse(premiere);
+    const outilsSansSuite = outilsSansSuiteDeLaReponse(premiere);
     return {
       // Texte filtré par le code quand la sortie structurée a été lue ; sinon texte brut, relu par zod.
       texte: texteFinal ?? texteDe(reponse),
       coutUsd,
       sources: await sourcesDeLaReponseAvecPdf(premiere),
       arret: reponse.stop_reason ?? null,
-      erreursLecture: erreursLectureDeLaReponse(premiere),
+      erreursLecture: lecturesRatees.map((l) => l.code),
+      ...(lecturesRatees.length > 0 ? { lecturesRatees } : {}),
+      ...(outilsSansSuite.length > 0 ? { outilsSansSuite } : {}),
       mesure: { ...mesure },
       ...(dejaMisEnForme ? { dejaMisEnForme: true } : {}),
       ...(retires.length > 0 ? { retiresUrlNonLue: retires } : {}),

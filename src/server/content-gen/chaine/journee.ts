@@ -9,6 +9,7 @@
  */
 
 import { z } from "zod";
+import { coutMaxParContenuUsd } from "./cout-max-contenu";
 import { PLAFOND_COUT_CONTENU_USD } from "./roles/commun";
 import { chaineAllumee } from "./roles/interrupteur";
 import type { Besoin, IssueContenu } from "./orchestrateur";
@@ -30,6 +31,7 @@ export const FILE_RELECTURE_BORNES = { min: 1, max: 60, defaut: FILE_RELECTURE_M
  * estime un article avec la même somme que la réservation.
  */
 export const RESERVATION_PAR_CONTENU_USD = PLAFOND_COUT_CONTENU_USD;
+export { coutMaxParContenuUsd };
 /** Part du plafond jour réservée au pilotage SEO/GEO (§ 6.2 : 2 $/jour partagés). */
 export const RESERVE_PILOTAGE_JOUR_USD = 2;
 
@@ -80,10 +82,14 @@ export interface EtatJournee {
 }
 
 /**
- * Combien de sujets lancer maintenant. Chaque contenu réserve son coût maximal (3 $) et le
+ * Combien de sujets lancer maintenant. Chaque contenu réserve son coût maximal (3 $ par défaut) et le
  * pilotage garde ses 2 $ : avec un plafond jour de 10 $, deux contenus au plus.
  */
-export function sujetsAutorises(e: EtatJournee): number {
+export function sujetsAutorises(
+  e: EtatJournee,
+  /** Réglages lus pour le coût maximal ; absent = ceux du processus. */
+  env?: Readonly<Record<string, string | undefined>>,
+): number {
   if (!e.reglage.actif) return 0;
   const nombres = [e.lancesAujourdhui, e.enAttenteRelecture, e.budgetJourRestantUsd];
   if (nombres.some((n) => !Number.isFinite(n) || n < 0)) return 0;
@@ -92,7 +98,7 @@ export function sujetsAutorises(e: EtatJournee): number {
   const parLimite = e.reglage.sujetsParJour - e.lancesAujourdhui;
   const parFile = fileMax - e.enAttenteRelecture;
   const parBudget = Math.floor(
-    (e.budgetJourRestantUsd - RESERVE_PILOTAGE_JOUR_USD) / PLAFOND_COUT_CONTENU_USD,
+    (e.budgetJourRestantUsd - RESERVE_PILOTAGE_JOUR_USD) / coutMaxParContenuUsd(env),
   );
   return Math.max(0, Math.min(parLimite, parFile, parBudget));
 }
