@@ -66,5 +66,7 @@ describe("content-indexnow-worker : Bing direct", () => {
     });
     expect(hoisted.signaler).toHaveBeenCalledTimes(1);
     expect(hoisted.signaler.mock.calls[0]![4]).toMatchObject({ bing: "toujours" });
+    // Qui a demandé l'envoi : lu par le compteur d'envois Bing.
+    expect(hoisted.signaler.mock.calls[0]![3]).toBe("content-indexnow:content-gen");
   }, 60_000);
 });

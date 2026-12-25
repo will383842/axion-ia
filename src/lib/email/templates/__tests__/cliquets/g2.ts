@@ -40,7 +40,7 @@ export const GROUPE_G2 = {
     `questionnaire-avant-audit-confirmation`,
     "recueil-besoin",
     "questionnaire-cadrage-recu",
-    // Parcours E1 : texte écrit à la main (la salutation est celle de la personne qui écrit).
+    // Texte écrit à la main : la salutation est celle de la personne qui écrit.
     "email-manuel",
   ] as const,
   dettes: {
@@ -72,7 +72,7 @@ export const GROUPE_G2 = {
       `questionnaire-avant-audit-confirmation`,
       "recueil-besoin",
       "questionnaire-cadrage-recu",
-      // Parcours E1 : `nonMigre` seulement (le châssis n'émet pas `data-destinataire`), comme les autres.
+      // Le châssis n'émet pas `data-destinataire`, comme les autres.
       "email-manuel",
     ],
     salutationHorsOuverture: [
@@ -96,7 +96,7 @@ export const GROUPE_G2 = {
       "questionnaire-relance-equipe",
       `questionnaire-avant-audit-confirmation`,
       "recueil-besoin",
-      // Texte libre : la charge d'essai commence par « Bonjour, » seul, comme `submission-reply`.
+      // Texte libre : la salutation fait partie du corps saisi, comme `submission-reply`.
       "email-manuel",
     ],
     salutationNomComplet: [],

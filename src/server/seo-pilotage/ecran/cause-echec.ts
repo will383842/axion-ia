@@ -11,7 +11,7 @@ export const PHRASES_CAUSE = {
   base: "la base de données ne répondait pas",
   base_refus: "la base de données a refusé une lecture ou une écriture",
   memoire: "la mémoire de travail du serveur (Redis) ne répondait pas",
-  quota: "le quota de Google était atteint",
+  quota: "le quota du service interrogé était atteint",
   delai: "une réponse attendue n'est pas arrivée à temps",
   reseau: "une connexion du serveur a été coupée",
   inconnue: "cause non reconnue, à lire dans le journal du serveur",

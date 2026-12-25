@@ -102,11 +102,6 @@ export const EMAILS_AUTOMATIQUES_PAR_DEFAUT: readonly string[] = [
   "qualiopi-presence-confirmation",
   "qualiopi-presence-entreprise",
   "qualiopi-alerte-interne",
-  // Parcours E1 (décision de Will) — un e-mail écrit à la main part TOUT DE SUITE : la validation
-  // est l'aperçu, que l'administrateur a relu et validé avant le clic « Envoyer ». Le garer une
-  // seconde fois en corbeille serait le double garage déjà écarté pour la relance d'impayé.
-  // L'opposition et le rebond dur restent relus par le worker au départ.
-  "email-manuel",
   // Un rappel retenu en validation manque le rendez-vous qu il devait preparer :
   // il part seul, exactement comme la convocation et le rappel J-7.
   "appel-rappel",
@@ -186,6 +181,9 @@ export const EMAILS_AUTOMATIQUES_PAR_DEFAUT: readonly string[] = [
   "apporteur-email-deja-utilisee",
   "apporteur-email-change",
   "apporteur-email-demande-bloquee",
+  // E-mail écrit à la main depuis la console : sa validation est l'aperçu relu par son auteur, le
+  // garer une seconde fois en corbeille serait un double contrôle. Gabarit prêt, aucun émetteur.
+  "email-manuel",
 ] as const;
 
 /**
@@ -222,6 +220,7 @@ export function gabaritLitLeMessage(template: string): boolean {
  * que de passer pour un nom de code assumé.
  */
 export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
+  "email-manuel": "E-mail écrit à la main depuis la console",
   // Formateurs indépendants (lot L-ENV) : dérivés du texte, jamais recopiés.
   ...Object.fromEntries(
     (Object.keys(TEXTES_FORMATEUR) as GabaritFormateurIndependant[]).map((g) => [
@@ -348,7 +347,6 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "formateur-contresignature": "Demande de contresignature de l'émargement au formateur",
   "qualiopi-alerte-interne": "Alerte interne",
   "qualiopi-relance-impayee": "Relance d'impayé",
-  "email-manuel": "E-mail écrit à la main depuis la fiche d'un client",
   "appel-rappel": "Rappel avant un appel de découverte",
   "piece-exemplaire-signe": "Remise de l'exemplaire signé",
   "devis-commande-confirmation": "Confirmation de commande (contresignature d'Axion-IA)",

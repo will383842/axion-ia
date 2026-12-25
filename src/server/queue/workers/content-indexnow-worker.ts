@@ -127,7 +127,8 @@ async function processJob(job: Job<IndexNowJobPayload>): Promise<void> {
       host,
       key,
       validUrls,
-      "content-indexnow",
+      // L'origine suit dans le compteur d'envois Bing (console, onglet « IA et Bing »).
+      `content-indexnow:${origin}`,
       {
         // M11 : « toujours ». Microsoft répond 403 à IndexNow et Yandex accepte : en « repli »,
         // Bing direct n'était jamais appelé.

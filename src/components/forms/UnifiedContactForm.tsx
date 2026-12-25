@@ -94,7 +94,7 @@ const LABELS = {
     typeMore: "Autre sujet",
     nouveau: "Nouveau",
     typeMoreClose: "Masquer les autres sujets",
-    typePrompt: "Un seul choix suffit — il oriente votre message vers la bonne personne.",
+    typePrompt: "Un seul choix suffit : il oriente votre message vers la bonne personne.",
     // Libellés COURTS : ce sont des pastilles, pas des cartes. Le libellé long
     // reste dans `unifiedTypeLabel` (schema) pour les e-mails et la console.
     typeOptions: {
@@ -124,7 +124,7 @@ const LABELS = {
     emailPlaceholder: "vous@entreprise.com",
     telephone: "Téléphone",
     // Exemples fictifs (plage ARCEP 06 39 98 xx xx) — jamais un numéro attribuable.
-    telephoneHint: "06 39 98 12 34, ou avec l'indicatif du pays — ex. +212…",
+    telephoneHint: "06 39 98 12 34, ou avec l'indicatif du pays (ex. +212…)",
     telephonePlaceholder: "+33 6 39 98 12 34",
     ville: "Ville",
     villePlaceholder: "Paris",
@@ -139,8 +139,8 @@ const LABELS = {
     companyNamePlaceholder: "Nom de votre entreprise",
     companySize: "Effectif",
     companySizeOptions: {
-      tpe: "TPE — 1 à 19",
-      pme: "PME — 20 à 250",
+      tpe: "TPE : 1 à 19",
+      pme: "PME : 20 à 250",
       eti: "Plus de 250 personnes",
       grande_entreprise: "Plus de 5 000 personnes",
     },
@@ -177,17 +177,17 @@ const LABELS = {
       "Un consultant senior Axion-IA.com vous recontacte personnellement. Votre projet a notre entière attention.",
     failure: "Une erreur est survenue. Réessayez ou écrivez à contact@axion-ia.com.",
     captchaBlocked:
-      "Le contrôle anti-spam (Cloudflare) est bloqué par votre navigateur ou une extension. Autorisez « challenges.cloudflare.com » (ou désactivez votre bloqueur pour ce site), puis réessayez — ou écrivez-nous directement à contact@axion-ia.com.",
+      "Le contrôle anti-spam (Cloudflare) est bloqué par votre navigateur ou une extension. Autorisez « challenges.cloudflare.com » (ou désactivez votre bloqueur pour ce site), puis réessayez, ou écrivez-nous directement à contact@axion-ia.com.",
     pageOutdated:
       "Cette page a expiré suite à une mise à jour du site. Rechargez la page (Ctrl+R / ⌘+R) puis renvoyez votre demande.",
     typeRequired: "Choisissez un objet pour continuer.",
     submitAgain: "Faire une autre demande",
     referenceLabel: "Référence",
     trustPills: [
-      "✉️ Réponse personnelle",
-      "🧑 Lu par un consultant senior",
-      "🔒 RGPD · données en UE",
-      "🙂 Sans engagement",
+      "Réponse personnelle",
+      "Lu par un consultant senior",
+      "RGPD · données en UE",
+      "Sans engagement",
     ],
   },
   en: {
@@ -196,7 +196,7 @@ const LABELS = {
     typeMore: "Another topic",
     nouveau: "New",
     typeMoreClose: "Hide other topics",
-    typePrompt: "One choice is enough — it routes your message to the right person.",
+    typePrompt: "One choice is enough: it routes your message to the right person.",
     typeOptions: {
       journee_ia: "AI Day",
       audit: "AI audit",
@@ -223,7 +223,7 @@ const LABELS = {
     email: "Work email",
     emailPlaceholder: "you@company.com",
     telephone: "Phone",
-    telephoneHint: "With country code — e.g. +33 6 39 98 12 34",
+    telephoneHint: "With country code (e.g. +33 6 39 98 12 34)",
     telephonePlaceholder: "+33 6 39 98 12 34",
     ville: "City",
     villePlaceholder: "Paris",
@@ -238,10 +238,10 @@ const LABELS = {
     companyNamePlaceholder: "Company name",
     companySize: "Headcount",
     companySizeOptions: {
-      tpe: "Small — 1 to 19",
-      pme: "SME — 20 to 250",
+      tpe: "Small: 1 to 19",
+      pme: "SME: 20 to 250",
       eti: "More than 250",
-      grande_entreprise: "Enterprise — 5,000+",
+      grande_entreprise: "Enterprise: 5,000+",
     },
     companySector: "Sector",
     companySectorPlaceholder: "Industry, retail, healthcare…",
@@ -276,17 +276,17 @@ const LABELS = {
       "A senior Axion-IA.com consultant will get back to you personally. Your project has our full attention.",
     failure: "An error occurred. Try again or email contact@axion-ia.com.",
     captchaBlocked:
-      "The anti-spam check (Cloudflare) is blocked by your browser or an extension. Allow « challenges.cloudflare.com » (or disable your blocker for this site) and try again — or email us directly at contact@axion-ia.com.",
+      "The anti-spam check (Cloudflare) is blocked by your browser or an extension. Allow « challenges.cloudflare.com » (or disable your blocker for this site) and try again, or email us directly at contact@axion-ia.com.",
     pageOutdated:
       "This page expired after a site update. Reload the page (Ctrl+R / ⌘+R) and resend your request.",
     typeRequired: "Pick a topic to continue.",
     submitAgain: "Send another request",
     referenceLabel: "Reference",
     trustPills: [
-      "✉️ Personal reply",
-      "🧑 Read by a senior consultant",
-      "🔒 GDPR · data in the EU",
-      "🙂 No commitment",
+      "Personal reply",
+      "Read by a senior consultant",
+      "GDPR · data in the EU",
+      "No commitment",
     ],
   },
 } as const;

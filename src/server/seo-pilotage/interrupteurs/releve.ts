@@ -30,6 +30,7 @@ const memeVersion = (a: string | null, b: string | null): boolean =>
 export interface DepsPublication {
   readonly env?: Env;
   readonly redis?: () => Promise<{
+    get: (cle: string) => Promise<string | null>;
     set: (cle: string, valeur: string) => Promise<unknown>;
     del: (cle: string) => Promise<unknown>;
   }>;
@@ -42,9 +43,20 @@ export interface DepsPublication {
 
 /**
  * Sans nouvel essai, un Redis en panne au démarrage laisserait l'ANCIEN relevé passer pour l'état réel
- * (même version). Peu d'essais, sur moins de deux minutes : un ancien worker n'écrit pas après un neuf.
+ * (même version). Peu d'essais, sur deux minutes environ. Un ancien worker qui écrit encore ne remplace
+ * jamais un relevé plus récent que son propre démarrage.
  */
 const ATTENTES_MS: ReadonlyArray<number> = [5_000, 20_000, 60_000];
+
+/** Date d'écriture d'un relevé en place ; absente, illisible ou dans le futur (horloge fausse) : `null`. */
+function dateReleve(brut: string | null): number | null {
+  try {
+    const t = Date.parse(String((JSON.parse(brut ?? "null") as { ecritLe?: unknown })?.ecritLe));
+    return Number.isFinite(t) && t <= Date.now() ? t : null;
+  } catch {
+    return null;
+  }
+}
 
 async function borner<T>(travail: Promise<T>, delaiMs: number): Promise<T> {
   let minuterie: ReturnType<typeof setTimeout> | undefined;
@@ -73,8 +85,9 @@ const attendre = (ms: number) =>
  */
 export async function publierReleveInterrupteurs(deps: DepsPublication = {}): Promise<void> {
   const env = deps.env ?? process.env;
+  const demarrage = deps.maintenant ?? new Date();
   const releve = JSON.stringify({
-    ecritLe: (deps.maintenant ?? new Date()).toISOString(),
+    ecritLe: demarrage.toISOString(),
     // Le worker n'a pas d'image GHCR : Coolify lui injecte `SOURCE_COMMIT`.
     sha: premierSha(env["SOURCE_COMMIT"], env["SENTRY_RELEASE"]),
     etats: Object.fromEntries(
@@ -85,6 +98,8 @@ export async function publierReleveInterrupteurs(deps: DepsPublication = {}): Pr
     const redis = await (
       deps.redis ?? (async () => (await import("../adaptateur/axion-lib-redis")).redis)
     )();
+    const enPlace = dateReleve(await redis.get(CLE_RELEVE_INTERRUPTEURS));
+    if (enPlace !== null && enPlace > demarrage.getTime()) return;
     if (pilotageSeoActif(env)) await redis.set(CLE_RELEVE_INTERRUPTEURS, releve);
     else await redis.del(CLE_RELEVE_INTERRUPTEURS);
   };

@@ -78,11 +78,11 @@ describe.each(SLUGS)("implementation/%s : éteinte / allumée", (nom) => {
     expect(manquants(liensDe(ancien.html), liensDe(nouveau.html))).toEqual([]);
   });
 
-  it("FAQ visible = FAQPage : par-techno garde sa FAQ (4 questions), jamais l'un sans l'autre", () => {
+  it("FAQ visible = FAQPage : par-fonction 5 questions, par-techno 4, jamais l'un sans l'autre", () => {
     const t = typesJsonLd(nouveau.html);
     const visible = (nouveau.html.match(/<summary[^>]*data-faq-q/g) ?? []).length;
     expect(nombre(t, "FAQPage")).toBe(visible > 0 ? 1 : 0);
-    if (nom === "par-techno") expect(visible).toBe(4);
+    expect(visible).toBe(nom === "par-techno" ? 4 : 5);
     expect(nombre(t, "ItemList")).toBeGreaterThanOrEqual(1);
     expect((nouveau.html.match(/<main[\s>]/g) ?? []).length).toBe(0);
   });

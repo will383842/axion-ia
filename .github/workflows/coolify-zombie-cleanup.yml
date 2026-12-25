@@ -57,7 +57,7 @@ jobs:
 
           STUCK=$(curl -fsSL -m 15 -H "$AUTH" "${COOLIFY_URL}/api/v1/deployments" \
             | jq -r --argjson th "$THRESHOLD" \
-                '[.[] | select(.status == "in_progress" and ((.created_at // "1970-01-01T00:00:00Z") | fromdateiso8601) < $th) | (.deployment_uuid // .uuid)]
+                '[.[] | select(.status == "in_progress" and ((.created_at // "1970-01-01T00:00:00Z") | sub("\\.[0-9]+"; "") | fromdateiso8601) < $th) | (.deployment_uuid // .uuid)]
                   | .[]')
 
           if [ -z "${STUCK}" ]; then

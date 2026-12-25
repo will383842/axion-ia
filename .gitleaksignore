@@ -149,3 +149,7 @@ e4b11c830e15c2e2f8e42bd06b2525437f295830:docs/contenu/PROD-365-BRANCHEMENT.md:ge
 fbde23da0e15283cf33ae80175f4f02a2f011c2d:RELECTURE-2851.md:generic-api-key:50
 # Nom d'une ligne de réglage en base (répétition des cas concrets), aucune valeur.
 e8ac31a378f4ae9d4ad1d89e46f496ebf20b51a5:scripts/cas-concrets/repetition-ouverture.mjs:generic-api-key:371
+
+# Faux positifs du 25/12/2026 : textes factices des tests de la garde des envois chiffrés (#4988).
+73154f661afc1aa7e54ced3f5508e41ed9523ed2:src/server/queue/workers/__tests__/email-worker.garde-texte.spec.ts:generic-api-key:120
+73154f661afc1aa7e54ced3f5508e41ed9523ed2:src/server/queue/workers/__tests__/email-worker.garde-texte-rendu.spec.ts:generic-api-key:106

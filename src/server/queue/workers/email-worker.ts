@@ -24,6 +24,16 @@ import type { EnTetesFil } from "@/lib/email/entetes-fil";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import * as gabarits from "@/lib/email/templates";
+import {
+  champsTouches,
+  estChampSalutation,
+  memeRendu,
+  poserSalutation,
+  PRENOM_TEMOIN,
+  retirerTexteChiffre,
+  seuleLaSalutationChange,
+} from "@/lib/texte-chiffre";
+import { signalerTexteChiffre } from "@/lib/signaler-texte-chiffre";
 import { renderEmailTemplate } from "@/lib/email/templates";
 import {
   GABARITS_A_PHRASE_PIECES_JOINTES,
@@ -548,6 +558,8 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
 
       // W1-S6 — vrai dès l'appel au relais : avant, rien n'a pu partir (rendu, pièces jointes).
       let transmissionTentee = false;
+      // Garde sur le texte des envois : un envoi retenu est un échec définitif dès ce passage.
+      let texteRetenu = false;
       try {
         // Pièces résolues AVANT le rendu : la phrase « pièces jointes » de certains gabarits ne
         // cite que les annexes réellement parties (une facultative omise au GET n'est pas promise).
@@ -559,18 +571,73 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
               resolues.omises.map((o) => o.filename),
             )
           : payloadRendu;
-        const {
-          subject: subjectRendu,
-          html,
-          text,
-        } = await renderEmailTemplate(template, locale, payloadDuRendu, {
-          destinataire: to,
-        });
+        const rendre = (donnees: Record<string, unknown>) =>
+          renderEmailTemplate(template, locale, donnees, { destinataire: to });
+        let rendu = await rendre(payloadDuRendu);
         const attachments = resolues.pieces.length > 0 ? resolues.pieces : undefined;
         const notePieces = notePiecesFacultatives(resolues);
-        const noteCloture = [noteRepli, notePieces].filter(Boolean).join(" ");
         // Lot 2 : l'objet forcé depuis la corbeille prime sur celui du gabarit.
-        const subject = job.data.sujet?.trim() ? job.data.sujet.trim() : subjectRendu;
+        const objet = () => job.data.sujet?.trim() || rendu.subject;
+        // Contrôle APRÈS rendu : un code scellé présent dans la charge mais absent du rendu en
+        // clair n'est pas concerné. Rien n'est jamais déchiffré ici.
+        const controler = () =>
+          champsTouches({
+            destinataire: to,
+            objet: objet(),
+            html: rendu.html,
+            texte: rendu.text,
+            piecesJointes: attachments?.map((a) => a.filename).join("\n"),
+          });
+        let touches = controler();
+        const champsIllisibles = retirerTexteChiffre(payloadDuRendu).champs;
+        const prenoms = champsIllisibles.filter(estChampSalutation);
+        let noteSalutation: string | undefined;
+        if (touches.length > 0 || prenoms.length > 0) {
+          const signales = [...new Set([...touches, ...champsIllisibles])];
+          const rienDeTouche = touches.length === 0;
+          // Partir sans la valeur n'est permis que si TOUT ce qui est illisible est un prénom de
+          // salutation (un gabarit peut aussi l'écarter de lui-même : le rendu est alors propre).
+          const queLaSalutation =
+            prenoms.length > 0 &&
+            prenoms.length === champsIllisibles.length &&
+            !touches.includes("destinataire") &&
+            !touches.includes("piecesJointes");
+          let permis = false;
+          if (prenoms.length > 0 && (rienDeTouche || queLaSalutation)) {
+            try {
+              const sans = await rendre(poserSalutation(payloadDuRendu, prenoms, ""));
+              const avec = await rendre(poserSalutation(payloadDuRendu, prenoms, PRENOM_TEMOIN));
+              if (seuleLaSalutationChange(avec, sans)) {
+                rendu = sans;
+                touches = controler();
+                permis = touches.length === 0;
+                // Champ que le gabarit n'emploie pas : rien n'est retiré, rien à noter.
+                if (permis && !memeRendu(avec, sans)) {
+                  noteSalutation = `champ retiré (valeur illisible) : ${prenoms.join(", ")} ; envoyé sans prénom`;
+                }
+              }
+            } catch {
+              // Le gabarit ne se rend pas sans la valeur : l'envoi reste retenu.
+            }
+          }
+          if (!permis || noteSalutation) {
+            await signalerTexteChiffre({
+              canal: "email",
+              gabarit: template,
+              jobId,
+              champs: signales,
+            });
+          }
+          if (!permis) {
+            texteRetenu = true;
+            throw new UnrecoverableError(
+              `texte illisible dans l'envoi (${(touches.length > 0 ? touches : prenoms).join(", ")}) : rien n'est parti`,
+            );
+          }
+        }
+        const noteCloture = [noteRepli, noteSalutation, notePieces].filter(Boolean).join(" ");
+        const subject = objet();
+        const { html, text } = rendu;
         // RFC 8058 List-Unsubscribe (P0-RGPD-3 fix audit final 2026-05-09).
         // En-tête posé SI ET SEULEMENT SI le corps rendu porte un lien d'opposition ou de
         // désabonnement (S2-S1) : ni famille, ni liste de gabarits, qui divergeraient du corps.
@@ -701,7 +768,7 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           throw err;
         }
         const tentativesMax = job.opts.attempts ?? 1;
-        const definitif = attempts >= tentativesMax;
+        const definitif = texteRetenu || attempts >= tentativesMax;
         if (!definitif) {
           await noterTentativeEchouee({
             template,
@@ -1365,6 +1432,28 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
         deliveryStatus: "failed",
         failedAt: new Date(),
         errorMsg: "retenu : la personne a demandé l'effacement (mise à l'écart de tout envoi)",
+      });
+      return;
+    }
+
+    // Garde sur le texte des envois : échec franc, le texte rédigé n'est pas réécrit.
+    const illisibles = champsTouches({
+      destinataire: to,
+      objet: ligne.subject,
+      html: ligne.bodyHtml,
+      texte: ligne.bodyText,
+    });
+    if (illisibles.length > 0) {
+      await a.ecrireSiNiEnvoyeNiIssueInconnue(ligne.id, {
+        deliveryStatus: "failed",
+        failedAt: new Date(),
+        errorMsg: `retenu : texte illisible dans le message (${illisibles.join(", ")}), rien n'est parti`,
+      });
+      await signalerTexteChiffre({
+        canal: "email",
+        gabarit: a.gabarit,
+        jobId: ctx.jobId,
+        champs: illisibles,
       });
       return;
     }
