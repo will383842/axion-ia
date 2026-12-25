@@ -86,7 +86,10 @@ export function grapheBrique(f: FicheBrique): Array<Record<string, unknown>> {
   ];
 }
 
-/** Graphe d'un index : CollectionPage (speakable) + ItemList des pages listées. */
+/**
+ * Graphe d'un index : CollectionPage (speakable) + ItemList des pages listées. Le FAQPage des DEUX index vient de
+ * `FaqImp` (`Faq` du socle), depuis la liste affichée : l'ajouter ici en déclarerait deux sur la même page.
+ */
 export function grapheIndex(quel: "fonction" | "techno"): Array<Record<string, unknown>> {
   const fonction = quel === "fonction";
   const meta = fonction ? INDEX_FONCTIONS : INDEX_TECHNO;
