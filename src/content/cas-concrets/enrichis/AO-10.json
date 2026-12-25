@@ -1,7 +1,7 @@
 {
   "id": "AO-10",
   "requete_principale": "remplir un questionnaire fournisseur",
-  "titre_question": "Remplir un questionnaire fournisseur en PME avec l'IA ?",
+  "titre_question": "Comment remplir un questionnaire fournisseur avec l'IA ?",
   "meta_description": "Remplir un questionnaire fournisseur avec l'IA : réponses déjà relues reprises, anciennes à revoir, questions nouvelles à part. Exemple fictif.",
   "reponse_directe": "L'IA peut vous aider à remplir un questionnaire fournisseur à partir de réponses que vous avez déjà relues. Axion-IA.com met en place cette bibliothèque avec les TPE et les PME ; vous relisez les reprises et rédigez les nouveautés avant l'envoi.",
   "definition": "Remplir un questionnaire fournisseur, c'est répondre aux questions d'un client sur vos pratiques, par exemple qualité, sécurité ou environnement, avec des informations exactes et datées.",

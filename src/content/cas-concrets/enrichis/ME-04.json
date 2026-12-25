@@ -1,7 +1,7 @@
 {
   "id": "ME-04",
   "requete_principale": "pièces des sous-traitants",
-  "titre_question": "Bâtiment : suivre les pièces des sous-traitants avec l'IA ?",
+  "titre_question": "Comment suivre les pièces des sous-traitants avec l'IA ?",
   "meta_description": "Bâtiment : suivre les pièces des sous-traitants avec l'IA, date de fin, état et rappel avant l'arrivée. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider une entreprise du bâtiment à suivre les pièces des sous-traitants et les dates écrites dessus, à partir de votre liste. Axion-IA.com met en place ce suivi avec vous ; le responsable des achats vérifie et décide seul de l'admission sur chantier.",
   "definition": "Suivre les pièces des sous-traitants consiste à réunir les documents que vous leur demandez, à relever leurs dates de fin et à préparer les rappels.",

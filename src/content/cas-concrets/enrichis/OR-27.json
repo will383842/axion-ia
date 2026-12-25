@@ -1,7 +1,7 @@
 {
   "id": "OR-27",
   "requete_principale": "regrouper les signalements en mairie",
-  "titre_question": "Regrouper les signalements en mairie avec l'IA ?",
+  "titre_question": "Comment regrouper les signalements en mairie avec l'IA ?",
   "meta_description": "Regrouper les signalements en mairie avec l'IA : messages rapprochés, priorités proposées et ordres préparés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut regrouper les signalements en mairie, proposer une priorité et préparer ordres de travail et réponses aux habitants. Axion-IA.com met en place cet outil avec les communes ; le responsable technique arbitre et lance les interventions, un agent relit les réponses.",
   "definition": "Regrouper les signalements en mairie consiste à réunir les messages qui désignent le même problème, au même endroit, pour les traiter dans un seul ordre de travail.",

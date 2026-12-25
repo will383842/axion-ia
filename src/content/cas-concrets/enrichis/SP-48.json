@@ -1,7 +1,7 @@
 {
   "id": "SP-48",
   "requete_principale": "heures de ménage non réalisées",
-  "titre_question": "Suivre les heures de ménage non réalisées avec l'IA ?",
+  "titre_question": "Comment suivre les heures de ménage non réalisées avec l'IA ?",
   "meta_description": "Suivre les heures de ménage non réalisées avec l'IA : prévues, faites, annulées et à reporter, par agence. Exemple sur données fictives.",
   "reponse_directe": "L'IA aide à suivre les heures de ménage non réalisées en comparant, agence par agence, les heures prévues, faites, annulées, non pourvues et à reporter. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la responsable d'agence propose chaque reprise.",
   "definition": "Les heures de ménage non réalisées sont les heures prévues chez des clients qui n'ont pas été faites, parce qu'annulées, non pourvues ou repoussées à une autre date.",

@@ -1,7 +1,7 @@
 {
   "id": "SP-49",
   "requete_principale": "demandes hors contrat",
-  "titre_question": "Facturer les demandes hors contrat avec l'IA ?",
+  "titre_question": "Comment facturer les demandes hors contrat avec l'IA ?",
   "meta_description": "Repérer les demandes hors contrat avec l'IA : chaque ajout du client est comparé à ce qui était prévu. Exemple d'agence sur données fictives.",
   "reponse_directe": "L'IA peut repérer les demandes hors contrat en comparant chaque ajout du client avec ce qui était prévu, puis préparer une proposition d'avenant. Axion-IA.com met en place cette alerte avec les TPE et les PME ; votre chef de projet décide et relit avant envoi.",
   "definition": "Les demandes hors contrat sont les ajouts, versions ou modifications qu'un client demande en cours de projet et que l'accord de départ ne prévoyait pas.",

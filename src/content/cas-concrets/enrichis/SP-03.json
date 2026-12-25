@@ -1,7 +1,7 @@
 {
   "id": "SP-03",
   "requete_principale": "écart d'heures au devis",
-  "titre_question": "Repérer un écart d'heures au devis avec l'IA ?",
+  "titre_question": "Comment repérer un écart d'heures au devis avec l'IA ?",
   "meta_description": "Repérer un écart d'heures au devis avec l'IA : pointages comparés lot par lot et à l'avancement. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut signaler un écart d'heures au devis sur chaque chantier en comparant, lot par lot, les pointages et l'avancement des travaux. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le conducteur de travaux explique, vous décidez.",
   "definition": "Un écart d'heures au devis est la différence entre le temps prévu au devis et le temps pointé, rapportée à ce qui est réellement fait sur place.",

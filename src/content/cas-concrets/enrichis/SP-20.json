@@ -1,7 +1,7 @@
 {
   "id": "SP-20",
   "requete_principale": "écart de stock par rayon",
-  "titre_question": "Magasin : suivre l'écart de stock par rayon avec l'IA ?",
+  "titre_question": "Comment suivre l'écart de stock par rayon avec l'IA ?",
   "meta_description": "Suivre l'écart de stock par rayon avec l'IA : entrées, ventes, retours et casses rapprochés chaque semaine. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut suivre l'écart de stock par rayon en rapprochant chaque semaine les entrées, les ventes, les retours, les casses et vos comptages. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; le directeur du magasin enquête et décide.",
   "definition": "Un écart de stock par rayon est la différence entre les quantités que le magasin devrait avoir, d'après ses mouvements enregistrés, et celles réellement comptées.",

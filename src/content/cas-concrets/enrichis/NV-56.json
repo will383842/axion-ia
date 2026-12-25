@@ -1,7 +1,7 @@
 {
   "id": "NV-56",
   "requete_principale": "invendus en librairie",
-  "titre_question": "Retourner les invendus en librairie avec l'IA ?",
+  "titre_question": "Comment retourner les invendus en librairie avec l'IA ?",
   "meta_description": "Retourner les invendus en librairie avec l'IA : titres à renvoyer, dates saisies et avoirs attendus. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à retourner les invendus en librairie en listant les titres, les dates de retour saisies et les avoirs attendus. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous choisissez les livres gardés et préparez les cartons.",
   "definition": "Les invendus en librairie sont les exemplaires reçus qui restent en rayon : une partie peut repartir chez le distributeur, selon les conditions convenues avec lui, contre un avoir.",

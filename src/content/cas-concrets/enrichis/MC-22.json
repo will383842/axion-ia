@@ -1,7 +1,7 @@
 {
   "id": "MC-22",
   "requete_principale": "cartes professionnelles au planning",
-  "titre_question": "Suivre les cartes professionnelles au planning avec l'IA ?",
+  "titre_question": "L'IA peut-elle suivre les cartes professionnelles au planning ?",
   "meta_description": "Suivre les cartes professionnelles au planning avec l'IA : dates de fin, qualifications et agents à vérifier. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à suivre les cartes professionnelles au planning en comparant leur date de fin à chaque vacation, avec les qualifications demandées. Axion-IA.com met en place ce suivi avec les TPE et les PME de sécurité privée ; la responsable valide chaque affectation.",
   "definition": "Suivre les cartes professionnelles au planning consiste à rapprocher la date de fin de la carte de chaque agent des vacations prévues, avant de confirmer son affectation.",

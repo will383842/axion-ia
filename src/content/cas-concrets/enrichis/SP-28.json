@@ -1,7 +1,7 @@
 {
   "id": "SP-28",
   "requete_principale": "versements de livraison",
-  "titre_question": "Restaurant : suivre les versements de livraison avec l'IA ?",
+  "titre_question": "Comment vérifier les versements de livraison de repas avec l'IA ?",
   "meta_description": "Suivre les versements de livraison d'un restaurant avec l'IA : ventes, retenues et sommes reçues par canal. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut rapprocher les versements de livraison de votre restaurant avec les ventes et les retenues de chaque plateforme, puis signaler les écarts. Axion-IA.com met en place ce tableau avec les TPE et les PME ; vous vérifiez, puis décidez de réclamer ou non.",
   "definition": "Les versements de livraison sont les sommes qu'une plateforme reverse au restaurant pour les commandes passées par son service, une fois déduites sa commission et les autres retenues.",

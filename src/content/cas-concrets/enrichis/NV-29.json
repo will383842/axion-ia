@@ -1,7 +1,7 @@
 {
   "id": "NV-29",
   "requete_principale": "proposer des travaux d'hivernage",
-  "titre_question": "Proposer des travaux d'hivernage de bateaux avec l'IA ?",
+  "titre_question": "Comment proposer des travaux d'hivernage avec l'IA ?",
   "meta_description": "Proposer des travaux d'hivernage avec l'IA : constats dictés, photos, prix de l'atelier et planning. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider un chantier naval à proposer des travaux d'hivernage chiffrés, à partir des constats de sortie d'eau. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez chaque proposition avant envoi et placez les travaux acceptés au planning.",
   "definition": "Proposer des travaux d'hivernage consiste à envoyer à chaque propriétaire, après la sortie de son bateau, les interventions conseillées pour l'hiver, avec des photos et un prix.",

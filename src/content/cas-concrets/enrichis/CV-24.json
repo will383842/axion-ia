@@ -1,7 +1,7 @@
 {
   "id": "CV-24",
   "requete_principale": "pièces d'un nouveau client",
-  "titre_question": "Réunir les pièces d'un nouveau client avec l'IA ?",
+  "titre_question": "Comment réunir les pièces d'un nouveau client avec l'IA ?",
   "meta_description": "Réunir les pièces d'un nouveau client avec l'IA : message d'accueil, liste, rappels préparés et suivi. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut suivre les pièces d'un nouveau client et préparer son message d'accueil, la demande d'acompte et les rappels de pièces manquantes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez chaque message avant de l'envoyer vous-même.",
   "definition": "Les pièces d'un nouveau client sont les documents et informations qu'il vous transmet pour que la prestation puisse commencer, comme un logo, des accès ou des textes.",

@@ -341,15 +341,20 @@ describe.each(LOT_A)("page du cas enrichi %s", (id) => {
     expect(JSON.stringify(jsonLdCas(cas, dates, enrichi))).not.toMatch(/reviewedBy|Review"/);
   });
 
-  it("maillage et sobriété : l'appel, le hub, deux offres au plus, des cas proches en liens, zéro script", () => {
+  it("maillage et sobriété : l'appel, le hub, deux offres au plus, des cas proches en cartes, zéro script", () => {
     expect(html).toContain('href="/fr/appel"');
     expect(html).toContain('href="/fr/cas-concrets"');
     expect(texte).toContain(textes.APPEL_FINAL.devis);
     const offres = html.slice(html.indexOf('class="cc-offres"'), html.indexOf('class="cc-pied"'));
     expect((offres.match(/<a /g) ?? []).length).toBeLessThanOrEqual(2);
-    expect(
-      (html.match(/<ul class="cc-liens">[\s\S]*?<\/ul>/)?.[0].match(/<a /g) ?? []).length,
-    ).toBe(3);
+    const cartes = html.match(/<ul class="cc-grille cc-grille--proches">[\s\S]*?<\/ul>/)?.[0] ?? "";
+    expect((cartes.match(/<a /g) ?? []).length).toBe(3);
+    expect((cartes.match(/<svg class="cc-scene/g) ?? []).length).toBe(3);
+    const dessins = [...cartes.matchAll(/cc-scene--([a-z]+)/g)].map((m) => m[1]);
+    expect(new Set(dessins).size, "jamais deux fois le même dessin").toBe(3);
+    expect(cartes).not.toContain("cc-carte-r");
+    const portes = html.match(/<ul class="cc-portes">[\s\S]*?<\/ul>/)?.[0] ?? "";
+    expect((portes.match(/<a /g) ?? []).length).toBeGreaterThanOrEqual(2);
     expect(html.replace(/<script type="application\/ld\+json"[\s\S]*?<\/script>/g, "")).not.toMatch(
       /<script|onclick=/,
     );
@@ -422,7 +427,7 @@ describe.each(LOT_A)("page du cas enrichi %s", (id) => {
   it("balises : le titre d'onglet est la question, la description est celle de la source", () => {
     const t = titreMeta(cas, enrichi);
     expect(t.startsWith(enrichi.titre_question)).toBe(true);
-    expect(t.length).toBeLessThanOrEqual(60);
+    expect(t.length).toBeLessThanOrEqual(65);
     if (enrichi.titre_question.length <= 45)
       expect(t).toBe(`${enrichi.titre_question} · Axion-IA.com`);
     expect(descriptionMeta(cas, enrichi)).toBe(enrichi.meta_description);

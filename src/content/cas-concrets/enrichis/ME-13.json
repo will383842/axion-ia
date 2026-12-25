@@ -1,7 +1,7 @@
 {
   "id": "ME-13",
   "requete_principale": "commande en ligne sans ressaisie",
-  "titre_question": "Traiter une commande en ligne sans ressaisie avec l'IA ?",
+  "titre_question": "Comment traiter une commande en ligne sans ressaisie avec l'IA ?",
   "meta_description": "Traiter une commande en ligne sans ressaisie avec l'IA : facture, stock, comptabilité et anomalies à contrôler. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut aider à traiter une commande en ligne sans ressaisie : facture créée, stock mis à jour, vente transmise à la comptabilité. Axion-IA.com met en place cette liaison avec les TPE et les PME ; vous contrôlez les anomalies et les exceptions.",
   "definition": "Traiter une commande en ligne sans ressaisie consiste à transmettre ses informations du site marchand à la facturation, au stock et à la comptabilité, sans les recopier.",

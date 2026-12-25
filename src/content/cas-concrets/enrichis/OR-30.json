@@ -1,7 +1,7 @@
 {
   "id": "OR-30",
   "requete_principale": "relevé de ristourne",
-  "titre_question": "Préparer un relevé de ristourne en coopérative avec l'IA ?",
+  "titre_question": "Comment préparer un relevé de ristourne avec l'IA ?",
   "meta_description": "Préparer un relevé de ristourne avec l'IA : règle fournie par la coopérative, opérations détaillées et montant à contrôler. Exemple fictif.",
   "reponse_directe": "L'IA peut préparer un relevé de ristourne par associé, avec les opérations qui expliquent le montant, selon la règle fournie par la coopérative. Axion-IA.com met en place ce relevé avec les petites structures ; le comptable contrôle chaque montant avant tout envoi.",
   "definition": "Un relevé de ristourne est une page remise à un associé qui montre les opérations retenues, la règle appliquée et le montant qui en résulte pour lui.",

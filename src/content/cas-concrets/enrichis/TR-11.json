@@ -1,7 +1,7 @@
 {
   "id": "TR-11",
   "requete_principale": "contrôler une facture d'intérim",
-  "titre_question": "Contrôler une facture d'intérim avec l'IA ?",
+  "titre_question": "Comment contrôler une facture d'intérim avec l'IA ?",
   "meta_description": "Contrôler une facture d'intérim avec l'IA : relevés d'heures validés, tarifs convenus et écarts à vérifier. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à contrôler une facture d'intérim en la comparant, ligne par ligne, aux relevés d'heures validés. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous validez les relevés, puis acceptez ou contestez la facture.",
   "definition": "Contrôler une facture d'intérim consiste à vérifier que les heures et les tarifs facturés par l'agence correspondent aux relevés validés et aux conditions convenues avec elle.",

@@ -1,7 +1,7 @@
 {
   "id": "NV-51",
   "requete_principale": "commandes de colis de viande",
-  "titre_question": "Prendre des commandes de colis de viande avec l'IA ?",
+  "titre_question": "Comment prendre des commandes de colis de viande avec l'IA ?",
   "meta_description": "Prendre des commandes de colis de viande avec l'IA : formulaire simple et tableau des colis restants. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider un couple d'éleveurs à prendre ses commandes de colis de viande, avec un formulaire et un tableau des colis restant à vendre. Axion-IA.com met en place cet outil avec les TPE et les PME ; vous fixez les prix et relisez l'annonce.",
   "definition": "Les commandes de colis de viande sont les réservations passées par des clients pour une vente à la ferme, chaque colis regroupant des morceaux choisis à l'avance.",

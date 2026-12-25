@@ -1,7 +1,7 @@
 {
   "id": "CV-47",
   "requete_principale": "coût d'un client par publicité",
-  "titre_question": "Calculer le coût d'un client par publicité avec l'IA ?",
+  "titre_question": "Comment calculer le coût d'un client par publicité avec l'IA ?",
   "meta_description": "Calculer le coût d'un client par publicité avec l'IA : origine des demandes, dépenses et clients gagnés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à calculer le coût d'un client par publicité en rattachant chaque demande à son origine et chaque origine à sa dépense. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez ensuite où placer votre budget.",
   "definition": "Le coût d'un client par publicité est la somme dépensée pour une source, divisée par le nombre de clients gagnés grâce à elle sur une même période.",

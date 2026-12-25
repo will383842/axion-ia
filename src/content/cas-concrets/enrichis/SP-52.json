@@ -1,7 +1,7 @@
 {
   "id": "SP-52",
   "requete_principale": "suivre les versions d'un visuel",
-  "titre_question": "Suivre les versions d'un visuel en agence avec l'IA ?",
+  "titre_question": "Comment suivre les versions d'un visuel avec l'IA ?",
   "meta_description": "Suivre les versions d'un visuel avec l'IA : envois, remarques et accord du client sur chaque contenu. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA aide à suivre les versions d'un visuel en reliant chaque fichier aux remarques reçues et à la réponse du client. Axion-IA.com met en place ce suivi avec les agences, TPE et PME ; le chef de projet décide des envois et de la production.",
   "definition": "Suivre les versions d'un visuel consiste à numéroter chaque état du fichier et à noter, pour chacun, l'envoi au client, ses remarques et sa réponse.",

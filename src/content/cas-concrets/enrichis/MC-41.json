@@ -1,7 +1,7 @@
 {
   "id": "MC-41",
   "requete_principale": "chiffrer un devis d'impression",
-  "titre_question": "Chiffrer un devis d'impression à l'atelier avec l'IA ?",
+  "titre_question": "Comment chiffrer un devis d'impression avec l'IA ?",
   "meta_description": "Chiffrer un devis d'impression avec l'IA : matière, impression, pose et livraison comptées selon vos règles. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à chiffrer un devis d'impression en appliquant à chaque demande les mêmes coûts de matière, de machine, de pose et de livraison. Axion-IA.com met en place ce chiffrage avec les TPE et les PME ; le chiffreur vérifie et envoie le devis.",
   "definition": "Chiffrer un devis d'impression, c'est additionner les coûts de matière, de passage en machine, de pose et de livraison d'un travail, puis fixer son prix de vente.",

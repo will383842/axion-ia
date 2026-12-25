@@ -1,7 +1,7 @@
 {
   "id": "JC-34",
   "requete_principale": "suivre le temps par mission",
-  "titre_question": "Suivre le temps par mission de conseil avec l'IA ?",
+  "titre_question": "Comment suivre le temps par mission de conseil avec l'IA ?",
   "meta_description": "Suivre le temps par mission en cabinet de conseil avec l'IA : budget de jours, livrables et honoraires. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut vous aider à suivre le temps par mission en le rapprochant du budget de jours, des livrables et des honoraires, avec une alerte avant la limite. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez de la suite.",
   "definition": "Suivre le temps par mission consiste à noter les journées passées sur chaque dossier et à les comparer au budget prévu, avec l'avancement des livrables et les honoraires.",

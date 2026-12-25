@@ -1,7 +1,7 @@
 {
   "id": "SP-37",
   "requete_principale": "relancer les cavistes",
-  "titre_question": "Vigneron : relancer les cavistes avec l'IA ?",
+  "titre_question": "Comment relancer les cavistes avec l'IA ?",
   "meta_description": "Relancer les cavistes avec l'IA : rythme de commande, date attendue et message préparé, à relire. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider un vigneron à relancer les cavistes et les restaurateurs : elle repère qui atteint sa date habituelle de commande et prépare un message pour chacun. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez avant d'envoyer.",
   "definition": "Relancer les cavistes consiste à recontacter un client professionnel au moment où il passe habituellement commande, avec un message qui tient compte de ses précédents achats.",

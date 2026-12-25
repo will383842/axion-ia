@@ -1,7 +1,7 @@
 {
   "id": "OR-01",
   "requete_principale": "réunir les listes d'adhérents",
-  "titre_question": "Réunir les listes d'adhérents avec l'IA ?",
+  "titre_question": "Comment réunir les listes d'adhérents avec l'IA ?",
   "meta_description": "Réunir les listes d'adhérents avec l'IA : siège, trésorier et antennes comparés, écarts signalés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à réunir les listes d'adhérents du siège, du trésorier et des antennes, en signalant les écarts fiche par fiche. Axion-IA.com met en place ce fichier avec les petites structures ; le responsable des adhésions valide chaque fusion de fiches.",
   "definition": "Réunir les listes d'adhérents consiste à rapprocher les fichiers tenus par plusieurs personnes pour obtenir une seule fiche par membre, avec des coordonnées vérifiées.",

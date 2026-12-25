@@ -1,7 +1,7 @@
 {
   "id": "NV-67",
   "requete_principale": "cotisation de chaque fédération",
-  "titre_question": "Calculer la cotisation de chaque fédération avec l'IA ?",
+  "titre_question": "Comment calculer la cotisation de chaque fédération avec l'IA ?",
   "meta_description": "Calculer la cotisation de chaque fédération avec l'IA : effectif total, même définition et règle votée. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider une confédération à calculer la cotisation de chaque fédération, à partir d'un effectif total défini de la même façon. Axion-IA.com met en place ce calcul avec votre équipe ; chaque fédération relit son détail et valide son chiffre avant l'appel de cotisation.",
   "definition": "La cotisation de chaque fédération est le montant demandé à un membre de la confédération, calculé à partir de son effectif selon la règle votée.",

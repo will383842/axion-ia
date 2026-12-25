@@ -1,7 +1,7 @@
 {
   "id": "OR-23",
   "requete_principale": "retrouver un acte communal",
-  "titre_question": "Retrouver un acte communal en mairie avec l'IA ?",
+  "titre_question": "Comment retrouver un acte communal en mairie avec l'IA ?",
   "meta_description": "Retrouver un acte communal en mairie avec l'IA : classement par numéro, date ou sujet, et étapes non cochées. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut vous aider à retrouver un acte communal par son numéro, sa date ou son sujet, et à lister les étapes non cochées. Axion-IA.com met en place ce classement avec les petites structures ; le secrétariat général vérifie chaque fiche proposée.",
   "definition": "Retrouver un acte communal, c'est remettre la main sur le bon document et sa fiche à partir d'un numéro, d'une date, d'un sujet ou d'un lieu.",

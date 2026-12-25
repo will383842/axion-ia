@@ -1,7 +1,7 @@
 {
   "id": "MC-02",
   "requete_principale": "annoncer un véhicule prêt",
-  "titre_question": "Garage : annoncer un véhicule prêt avec l'IA ?",
+  "titre_question": "Comment annoncer un véhicule prêt au garage avec l'IA ?",
   "meta_description": "Garage : annoncer un véhicule prêt avec l'IA dès la clôture de l'ordre, avec montant et horaire repris. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider un garage à annoncer un véhicule prêt en préparant un message dès la clôture de l'ordre de réparation, avec l'horaire et le montant. Axion-IA.com met en place cet envoi avec vous ; votre atelier choisit le texte du message.",
   "definition": "Annoncer un véhicule prêt, c'est informer le client que la réparation est terminée, avec le montant à régler et l'horaire jusqu'auquel il peut venir.",

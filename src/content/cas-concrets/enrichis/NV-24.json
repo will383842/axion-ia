@@ -1,7 +1,7 @@
 {
   "id": "NV-24",
   "requete_principale": "facture pour une mairie",
-  "titre_question": "Contrôler une facture pour une mairie avec l'IA ?",
+  "titre_question": "Comment contrôler une facture pour une mairie avec l'IA ?",
   "meta_description": "Contrôler une facture pour une mairie avec l'IA avant son dépôt : numéro, service, pièces et rejets suivis. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut vous aider à contrôler une facture pour une mairie ou un bailleur avant son dépôt, puis à suivre les rejets. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre assistante corrige et dépose elle-même.",
   "definition": "Contrôler une facture pour une mairie consiste à comparer, avant son dépôt, le service destinataire, le numéro d'engagement et les pièces avec ce que cet acheteur attend.",

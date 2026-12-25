@@ -1,7 +1,7 @@
 {
   "id": "SP-50",
   "requete_principale": "plan de charge en agence",
-  "titre_question": "Tenir le plan de charge en agence avec l'IA ?",
+  "titre_question": "Comment tenir le plan de charge en agence avec l'IA ?",
   "meta_description": "Tenir le plan de charge en agence avec l'IA : jours disponibles, tâches prévues, surcharges et creux par personne. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut aider à tenir le plan de charge en agence en additionnant, par personne, les tâches de tous les projets. Axion-IA.com met en place ce plan avec les TPE et les PME ; le directeur de production arbitre les affectations avec les chefs de projet.",
   "definition": "Un plan de charge en agence montre, pour chaque personne et chaque semaine, le temps disponible face au temps demandé par les tâches de tous les projets.",

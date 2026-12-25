@@ -1,7 +1,7 @@
 {
   "id": "CV-38",
   "requete_principale": "dossier de dépannage en atelier",
-  "titre_question": "Ouvrir un dossier de dépannage en atelier avec l'IA ?",
+  "titre_question": "Comment ouvrir un dossier de dépannage en atelier avec l'IA ?",
   "meta_description": "Ouvrir un dossier de dépannage en atelier avec l'IA : historique joint, numéro de série et photo demandés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut ouvrir un dossier de dépannage en atelier dès le premier message, y joindre l'historique et demander au client les éléments manquants. Axion-IA.com met en place cette ouverture avec les TPE et les PME ; le responsable décide de la prise en charge.",
   "definition": "Un dossier de dépannage en atelier réunit, pour un appareil en panne, la demande du client, l'identification de la machine, son historique et les éléments encore attendus.",

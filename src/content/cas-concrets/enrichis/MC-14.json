@@ -1,7 +1,7 @@
 {
   "id": "MC-14",
   "requete_principale": "places libres aux cours",
-  "titre_question": "Proposer les places libres aux cours avec l'IA ?",
+  "titre_question": "Comment proposer les places libres aux cours avec l'IA ?",
   "meta_description": "Proposer les places libres aux cours avec l'IA : désistements, liste d'attente et paiements du club suivis. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA aide à remplir les places libres aux cours d'un club : elle suit inscriptions et paiements, puis propose chaque place à la liste d'attente. Axion-IA.com installe ce suivi dans les clubs et associations ; le responsable valide rappels de paiement, dérogations, remboursements et changements de créneaux.",
   "definition": "Une place libre aux cours d'un club est une place prévue sur un créneau qui n'a pas d'inscrit, ou qu'un désistement rend de nouveau disponible en cours de saison.",

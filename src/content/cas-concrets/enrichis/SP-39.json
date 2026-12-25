@@ -1,7 +1,7 @@
 {
   "id": "SP-39",
   "requete_principale": "coût de production par parcelle",
-  "titre_question": "Calculer le coût de production par parcelle avec l'IA ?",
+  "titre_question": "Comment calculer le coût de production par parcelle avec l'IA ?",
   "meta_description": "Calculer le coût de production par parcelle avec l'IA : intrants, carburant, heures et ventes rapprochés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA aide à calculer le coût de production par parcelle en rattachant intrants, carburant et heures à chaque terrain, puis en comparant le total aux ventes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous interprétez et décidez.",
   "definition": "Le coût de production par parcelle est la somme des dépenses rattachées à une surface, comme les intrants, le carburant et les heures de travail.",

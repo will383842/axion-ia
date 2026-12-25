@@ -1,7 +1,7 @@
 {
   "id": "MC-44",
   "requete_principale": "pièces d'un chantier solaire",
-  "titre_question": "Suivre les pièces d'un chantier solaire avec l'IA ?",
+  "titre_question": "Comment suivre les pièces d'un chantier solaire avec l'IA ?",
   "meta_description": "Suivre les pièces d'un chantier solaire avec l'IA : manques repérés, état, date de demande et personne qui relance. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut vous aider à suivre les pièces d'un chantier solaire et à repérer celles qui manquent, à partir de la liste que votre entreprise fournit. Axion-IA.com met en place ce suivi avec vous ; votre responsable contrôle chaque dossier avant de l'envoyer.",
   "definition": "Les pièces d'un chantier solaire sont les documents que l'entreprise prévoit pour ce dossier, suivis un par un jusqu'à leur réception lisible.",

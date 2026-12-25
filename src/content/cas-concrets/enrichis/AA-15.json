@@ -1,7 +1,7 @@
 {
   "id": "AA-15",
   "requete_principale": "encours client avant commande",
-  "titre_question": "Voir l'encours client avant commande avec l'IA ?",
+  "titre_question": "Comment voir l'encours client avant commande avec l'IA ?",
   "meta_description": "Voir l'encours client avant commande avec l'IA : montant dû, retards et promesses réunis sur une page. Exemple sur données fictives et limites.",
   "reponse_directe": "Pour vérifier l'encours client avant commande, l'IA peut additionner les factures non réglées, signaler les retards et afficher les paiements promis. Axion-IA.com met en place ce contrôle avec les PME ; l'équipe note les promesses et le dirigeant décide d'accepter ou non la commande.",
   "definition": "L'encours client est le total des factures qu'un client ne vous a pas encore réglées à une date donnée, qu'elles soient déjà en retard ou pas encore échues.",

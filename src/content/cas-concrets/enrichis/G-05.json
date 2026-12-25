@@ -1,7 +1,7 @@
 {
   "id": "G-05",
   "requete_principale": "budget de deux restaurants",
-  "titre_question": "Suivre le budget de deux restaurants avec l'IA ?",
+  "titre_question": "Comment suivre le budget de deux restaurants avec l'IA ?",
   "meta_description": "Suivre le budget de deux restaurants avec l'IA : prévu et réel de chaque adresse, écarts signalés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut suivre le budget de deux restaurants en plaçant chaque mois le réel face au prévu, adresse par adresse, et en signalant le plus gros écart. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez des corrections.",
   "definition": "Le budget de deux restaurants est le prévisionnel des ventes et des dépenses fixé pour chaque adresse, que l'on compare ensuite au réel pour voir où l'argent s'écarte.",

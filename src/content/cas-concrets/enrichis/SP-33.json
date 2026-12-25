@@ -1,7 +1,7 @@
 {
   "id": "SP-33",
   "requete_principale": "coût d'une ligne de transport",
-  "titre_question": "Chiffrer le coût d'une ligne de transport avec l'IA ?",
+  "titre_question": "Comment chiffrer le coût d'une ligne de transport avec l'IA ?",
   "meta_description": "Chiffrer le coût d'une ligne de transport avec l'IA : kilomètres, attente et retour à vide face au prix envisagé. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut aider à chiffrer le coût d'une ligne de transport à partir des kilomètres, du temps de conduite, de l'attente et du retour à vide. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous choisissez le prix proposé.",
   "definition": "Le coût d'une ligne de transport réunit les dépenses liées à un trajet régulier, notamment les kilomètres parcourus, le temps passé, l'attente et le retour à vide.",

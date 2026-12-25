@@ -1,7 +1,7 @@
 {
   "id": "NV-10",
   "requete_principale": "pertes de plants en pépinière",
-  "titre_question": "Suivre les pertes de plants en pépinière avec l'IA ?",
+  "titre_question": "Comment suivre les pertes de plants en pépinière avec l'IA ?",
   "meta_description": "Suivre les pertes de plants en pépinière avec l'IA : plants jetés, donnés ou bradés dictés chaque soir. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à suivre les pertes de plants en pépinière : elle classe les notes dictées chaque soir et les rapproche des achats et de la caisse. Axion-IA.com met ce suivi en place avec les TPE et les PME ; le gérant valide les commandes.",
   "definition": "Les pertes de plants en pépinière sont les plants achetés puis jetés, donnés ou vendus à prix réduit, qui rapportent moins que prévu ou rien du tout.",

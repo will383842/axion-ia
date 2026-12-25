@@ -1,7 +1,7 @@
 {
   "id": "OR-03",
   "requete_principale": "réponses aux adhérents",
-  "titre_question": "Préparer les réponses aux adhérents avec l'IA ?",
+  "titre_question": "Comment préparer les réponses aux adhérents avec l'IA ?",
   "meta_description": "Préparer les réponses aux adhérents avec l'IA : questions classées, brouillons tirés de réponses validées. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer les réponses aux adhérents en classant chaque question et en proposant un brouillon quand une réponse validée existe. Axion-IA.com met en place cette boîte avec les fédérations et les associations de petite taille ; un juriste relit tout avant envoi.",
   "definition": "Les réponses aux adhérents sont les explications qu'une fédération ou une association donne à ses membres sur leurs questions pratiques, sociales ou juridiques, au fil des demandes.",

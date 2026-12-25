@@ -1,7 +1,7 @@
 {
   "id": "NV-37",
   "requete_principale": "grille de remises en négoce",
-  "titre_question": "Tenir une grille de remises en négoce avec l'IA ?",
+  "titre_question": "Comment tenir une grille de remises en négoce avec l'IA ?",
   "meta_description": "Tenir une grille de remises en négoce avec l'IA : prix prévu au comptoir et marge par famille et par client. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut aider à tenir une grille de remises en négoce et à suivre la marge par famille de produits et par client professionnel. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fixez la grille et les exceptions.",
   "definition": "Une grille de remises en négoce est un tableau interne qui fixe la remise accordée à un client professionnel selon les quantités achetées et la famille de produits.",

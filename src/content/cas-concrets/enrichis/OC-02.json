@@ -1,7 +1,7 @@
 {
   "id": "OC-02",
   "requete_principale": "relancer une livraison en retard",
-  "titre_question": "Relancer une livraison en retard avec l'IA ?",
+  "titre_question": "Comment relancer une livraison en retard avec l'IA ?",
   "meta_description": "Relancer une livraison en retard avec l'IA : un brouillon au fournisseur avec la commande et la date promise. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer un brouillon pour relancer une livraison en retard auprès du fournisseur, avec le numéro de commande, les articles attendus et la date promise. Axion-IA.com met en place cette aide avec les TPE et les PME ; vous relisez et envoyez.",
   "definition": "Relancer une livraison en retard, c'est demander à un fournisseur une nouvelle date pour une marchandise commandée qui n'est pas arrivée au jour promis.",

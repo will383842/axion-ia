@@ -1,7 +1,7 @@
 {
   "id": "MC-16",
   "requete_principale": "acomptes et soldes d'événements",
-  "titre_question": "Suivre acomptes et soldes d'événements avec l'IA ?",
+  "titre_question": "Comment suivre acomptes et soldes d'événements avec l'IA ?",
   "meta_description": "Suivre acomptes et soldes d'événements avec l'IA : échéancier par événement, sommes reçues et relances à valider. Exemple sur données fictives, limites.",
   "reponse_directe": "L'IA peut suivre les acomptes et soldes d'événements en tenant un échéancier par événement et en proposant les demandes et relances à leur date. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous validez chaque message avant envoi.",
   "definition": "Le suivi des acomptes et soldes d'événements consiste à noter, pour chaque événement, les sommes attendues, leur date prévue et les règlements déjà reçus.",

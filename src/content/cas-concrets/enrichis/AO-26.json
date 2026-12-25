@@ -1,7 +1,7 @@
 {
   "id": "AO-26",
   "requete_principale": "suivi des actions correctives",
-  "titre_question": "Tenir le suivi des actions correctives avec l'IA ?",
+  "titre_question": "Comment tenir le suivi des actions correctives avec l'IA ?",
   "meta_description": "Tenir le suivi des actions correctives avec l'IA : responsables, échéances, rappels et points à vérifier. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut tenir le suivi des actions correctives : une fiche pour chaque défaut, avec responsable, échéance et rappels envoyés aux personnes concernées. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous vérifiez sur place avant de clore.",
   "definition": "Le suivi des actions correctives consiste à noter chaque défaut relevé, l'action prévue, la personne qui s'en charge, l'échéance et la vérification de la correction.",

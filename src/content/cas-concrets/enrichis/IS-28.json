@@ -1,7 +1,7 @@
 {
   "id": "IS-28",
   "requete_principale": "devis chez le client",
-  "titre_question": "Faire un devis chez le client avec l'IA ?",
+  "titre_question": "Comment faire un devis chez le client avec l'IA ?",
   "meta_description": "Faire un devis chez le client avec l'IA : tarifs sur place, remise soumise à accord, lien qui expire. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer un devis chez le client avec les tarifs en vigueur, accessibles sur place, et signaler toute remise hors limite. Axion-IA.com met en place cet accès protégé avec les TPE et les PME ; vous relisez, et le responsable accorde la remise.",
   "definition": "Un devis chez le client est un devis préparé et relu pendant la visite, avec les tarifs en vigueur et le dossier consultés depuis un téléphone ou un ordinateur portable.",

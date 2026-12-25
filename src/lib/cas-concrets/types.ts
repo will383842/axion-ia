@@ -187,8 +187,8 @@ export const schemaEnrichi = z
   .object({
     id: z.string().regex(MOTIF_ID),
     requete_principale: texte,
-    /** Le H1 et le titre d'onglet : la question tapée, 60 caractères au plus (jamais coupée). */
-    titre_question: texte.max(60),
+    /** Le H1 et le titre d'onglet : une vraie question, 65 caractères au plus (jamais coupée). */
+    titre_question: texte.max(65),
     meta_description: texte,
     reponse_directe: texte,
     /** Une phrase autonome, affichée juste sous la réponse directe. */

@@ -1,7 +1,7 @@
 {
   "id": "G-18",
   "requete_principale": "prix d'achat entre deux sociétés",
-  "titre_question": "Comparer les prix d'achat entre deux sociétés avec l'IA ?",
+  "titre_question": "Comment comparer les prix d'achat entre deux sociétés avec l'IA ?",
   "meta_description": "Comparer les prix d'achat entre deux sociétés avec l'IA : produits rapprochés, écarts et volumes réunis. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut comparer les prix d'achat entre deux sociétés en rapprochant leurs factures produit par produit, même quand les libellés diffèrent. Axion-IA.com met en place ce rapprochement avec les PME qui ont deux sociétés ; vous confirmez les correspondances, relisez le courrier et négociez.",
   "definition": "Comparer les prix d'achat entre deux sociétés consiste à mettre face à face ce que chacune paie pour un même produit, à unité et conditions comparables.",

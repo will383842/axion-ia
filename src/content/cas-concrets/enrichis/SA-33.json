@@ -1,7 +1,7 @@
 {
   "id": "SA-33",
   "requete_principale": "retrouver les clients d'un lot",
-  "titre_question": "Retrouver les clients d'un lot de matériel avec l'IA ?",
+  "titre_question": "Comment retrouver les clients d'un lot avec l'IA ?",
   "meta_description": "Retrouver les clients d'un lot de matériel médical avec l'IA : appareils, lieux et actions à décider. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider un loueur ou un distributeur de matériel médical à retrouver les clients d'un lot signalé, à partir d'un registre tenu par appareil. Axion-IA.com met en place ce registre avec les TPE et les PME ; vous décidez des actions.",
   "definition": "Retrouver les clients d'un lot consiste à relier un numéro de lot signalé par un fabricant aux appareils concernés, puis au lieu où chacun se trouve.",

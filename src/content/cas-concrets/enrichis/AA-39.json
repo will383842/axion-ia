@@ -1,7 +1,7 @@
 {
   "id": "AA-39",
   "requete_principale": "attestation de sous-traitant qui expire",
-  "titre_question": "Attestation de sous-traitant qui expire : agir avec l'IA ?",
+  "titre_question": "Attestation de sous-traitant qui expire : que peut faire l'IA ?",
   "meta_description": "Repérer une attestation de sous-traitant qui expire pendant le chantier avec l'IA : dates comparées, demande prête. Exemple fictif et limites.",
   "reponse_directe": "L'IA peut repérer une attestation de sous-traitant qui expire pendant un chantier, en comparant sa date de fin au calendrier des travaux. Axion-IA.com met en place cette alerte avec les TPE et les PME ; vous relisez et envoyez chaque demande.",
   "definition": "Une attestation de sous-traitant qui expire est un document dont la date de fin tombe avant la fin prévue du chantier où ce partenaire intervient.",

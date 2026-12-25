@@ -1,7 +1,7 @@
 {
   "id": "AA-24",
   "requete_principale": "avoir fournisseur non reçu",
-  "titre_question": "Avoir fournisseur non reçu : le suivre avec l'IA ?",
+  "titre_question": "Comment suivre un avoir fournisseur non reçu avec l'IA ?",
   "meta_description": "Avoir fournisseur non reçu : suivre avec l'IA les avoirs et remises promis, avec dates, montants et rappels. Exemple sur données fictives et limites.",
   "reponse_directe": "Pour un avoir fournisseur non reçu, l'IA peut tenir la liste des sommes promises, avec montants, dates et rappels, et préparer chaque réclamation. Axion-IA.com met en place ce suivi avec les TPE et les PME ; un responsable valide chaque envoi.",
   "definition": "Un avoir fournisseur non reçu est une somme que le fournisseur a promis de déduire, par exemple après un retour, sans vous en envoyer le document.",

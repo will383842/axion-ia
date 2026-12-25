@@ -1,7 +1,7 @@
 {
   "id": "JC-17",
   "requete_principale": "registre des contrats signés",
-  "titre_question": "Tenir un registre des contrats signés avec l'IA ?",
+  "titre_question": "Comment tenir un registre des contrats signés avec l'IA ?",
   "meta_description": "Tenir un registre des contrats signés avec l'IA : dates, préavis et montants réunis, alertes avant échéance. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut tenir un registre des contrats signés : elle y note les dates, les préavis et les montants, puis prévient le responsable avant chaque échéance. Axion-IA.com l'installe dans les PME ; le dirigeant valide les informations et décide de renouveler, renégocier ou résilier.",
   "definition": "Un registre des contrats signés est une liste unique des engagements de l'entreprise, avec pour chacun son échéance, son préavis, son montant et la personne qui le suit.",

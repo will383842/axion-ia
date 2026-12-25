@@ -1,7 +1,7 @@
 {
   "id": "SP-08",
   "requete_principale": "prévoir les matières à commander",
-  "titre_question": "Prévoir les matières à commander avec l'IA ?",
+  "titre_question": "Comment prévoir les matières à commander avec l'IA ?",
   "meta_description": "Prévoir les matières à commander avec l'IA : carnet de commandes, stock et délais fournisseurs croisés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à prévoir les matières à commander en croisant votre carnet de commandes, votre stock et les délais des fournisseurs. Axion-IA.com met en place ce calcul avec les TPE et les PME ; l'approvisionneur valide chaque commande avant son envoi.",
   "definition": "Prévoir les matières à commander consiste à déduire, des commandes clients à fabriquer et du stock présent, les quantités à acheter et la date limite pour les demander.",

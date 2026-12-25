@@ -13,7 +13,7 @@ import { Section, type FondSection } from "@/components/pages-2027/socle/Section
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { cheminSituation } from "@/lib/cas-concrets/situations-seo";
-import { altScene, sceneDuDecor } from "@/lib/cas-concrets/decors";
+import { altScene, sceneDuDecor, type Scene } from "@/lib/cas-concrets/decors";
 import { AUTEUR_CAS, cheminImageExemple } from "@/lib/cas-concrets/enrichi";
 import { FACETTES_GAIN, NOM_GAIN } from "@/lib/cas-concrets/facettes";
 import type { Gabarit } from "@/lib/cas-concrets/gabarits";
@@ -712,7 +712,49 @@ export function GrilleCartes({
   );
 }
 
-/** Maillage : des cas proches (publiés), puis le lien vers tous les cas du même gain. */
+/** Carte d'un cas proche : le dessin du métier, le gain, le titre. Sans résumé (budget de mots communs, modèle § 3). */
+/** Lieux neutres, présents dans toute entreprise : ils remplacent un dessin déjà montré dans le même bloc. */
+const SCENES_NEUTRES: readonly Scene[] = ["bureau", "reunion", "accueil"];
+
+/** Jamais deux fois le même dessin côte à côte. */
+export function scenesDifferentes(cartes: readonly CarteCas[]): Scene[] {
+  const prises: Scene[] = [];
+  const voulues = cartes.map((c) => c.scene);
+  for (const [i, scene] of voulues.entries()) {
+    const libre = SCENES_NEUTRES.find((n) => !prises.includes(n) && !voulues.includes(n));
+    prises.push(voulues.indexOf(scene) === i ? scene : (libre ?? scene));
+  }
+  return prises;
+}
+
+function CarteProche({ carte, scene }: { carte: CarteCas; scene: Scene }) {
+  return (
+    <article className={`cc-carte cc-carte--${carte.gain}`}>
+      <SceneDecor scene={scene} classe="cc-carte-s" />
+      <div className="cc-carte-t">
+        <p className="cc-carte-g">
+          <PictoGain gain={carte.gain} />
+          {carte.nomGain}
+        </p>
+        <p className="cc-carte-h">
+          <Link href={`/fr${cheminCas(carte.slug)}`} prefetch={false}>
+            {carte.titre}
+          </Link>
+        </p>
+      </div>
+    </article>
+  );
+}
+
+function Fleche() {
+  return (
+    <svg className="cc-porte-f" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+/** Maillage : des cas proches (publiés) en cartes, puis trois portes : la situation, le même gain, tous les cas. */
 export function BlocProches({
   cas,
   enrichi,
@@ -727,44 +769,56 @@ export function BlocProches({
   fond?: FondSection | undefined;
 }) {
   const gain = FACETTES_GAIN.find((g) => g.cle === cas.gain_principal);
+  const cartes = proches.flatMap((c) => (c ? [c] : []));
+  const scenes = scenesDifferentes(cartes);
   return (
     <Section fond={fond ?? "ivoire"} id="cas-proches" etiquette="cc-t-proches">
       <TitreBande libelle={Boolean(enrichi)} id="cc-t-proches" texte={SECTIONS.proches} large />
-      {enrichi ? (
-        // Contenu enrichi : des liens texte, sans résumé ni carte (modèle § 3).
-        <ul className="cc-liens">
-          {proches.flatMap((c) =>
-            c
-              ? [
-                  <li key={c.slug}>
-                    <Link href={`/fr${cheminCas(c.slug)}`} prefetch={false}>
-                      {c.titre}
-                    </Link>
-                  </li>,
-                ]
-              : [],
-          )}
+      {proches.length === 0 ? null : enrichi ? (
+        <ul className="cc-grille cc-grille--proches">
+          {cartes.map((c, i) => (
+            <li key={c.slug}>
+              <CarteProche carte={c} scene={scenes[i] ?? c.scene} />
+            </li>
+          ))}
         </ul>
-      ) : proches.length > 0 ? (
+      ) : (
         <GrilleCartes cartes={proches} />
-      ) : null}
-      <p className="cc-suite">
+      )}
+      <ul className="cc-portes">
         {situation ? (
-          <Link className="cc-lien" href={`/fr${cheminSituation(situation.slug)}`} prefetch={false}>
-            {`${HUB.situations.titre}\u00a0: ${situation.titre}`}
-          </Link>
+          <li>
+            <Link
+              className="cc-porte cc-porte--situation"
+              href={`/fr${cheminSituation(situation.slug)}`}
+              prefetch={false}
+            >
+              <span className="cc-porte-l">{`${HUB.situations.titre}\u00a0: `}</span>
+              <span className="cc-porte-t">{situation.titre}</span>
+              <Fleche />
+            </Link>
+          </li>
         ) : null}
-        <Link
-          className="cc-lien"
-          href={`/fr${adresseListe({ gain: cas.gain_principal })}`}
-          prefetch={false}
-        >
-          Les cas concrets « {gain?.nom ?? NOM_GAIN[cas.gain_principal]} »
-        </Link>
-        <Link className="cc-lien" href={PIED.tous.href} prefetch={false}>
-          {PIED.tous.libelle}
-        </Link>
-      </p>
+        <li>
+          <Link
+            className="cc-porte cc-porte--gain"
+            href={`/fr${adresseListe({ gain: cas.gain_principal })}`}
+            prefetch={false}
+          >
+            <PictoGain gain={cas.gain_principal} />
+            <span className="cc-porte-t">
+              Les cas concrets « {gain?.nom ?? NOM_GAIN[cas.gain_principal]} »
+            </span>
+            <Fleche />
+          </Link>
+        </li>
+        <li>
+          <Link className="cc-porte cc-porte--tous" href={PIED.tous.href} prefetch={false}>
+            <span className="cc-porte-t">{PIED.tous.libelle}</span>
+            <Fleche />
+          </Link>
+        </li>
+      </ul>
     </Section>
   );
 }

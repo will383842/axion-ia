@@ -1,7 +1,7 @@
 {
   "id": "JC-10",
   "requete_principale": "suivre les rejets de formalités",
-  "titre_question": "Notaire : suivre les rejets de formalités avec l'IA ?",
+  "titre_question": "Comment suivre les rejets de formalités avec l'IA ?",
   "meta_description": "Notaire : suivre les rejets de formalités avec l'IA, chaque envoi avec un état, une date et un responsable. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider une étude de notaire à suivre les rejets de formalités en proposant, pour chaque retour reçu, le dossier et l'état à inscrire. Axion-IA.com met en place ce suivi avec vous ; le clerc met à jour chaque état.",
   "definition": "Suivre les rejets de formalités consiste à repérer chaque envoi refusé après signature, à désigner qui le reprend et à noter son état jusqu'au retour attendu.",

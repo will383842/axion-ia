@@ -1,7 +1,7 @@
 {
   "id": "OR-21",
   "requete_principale": "rapport d'activité d'un jardin partagé",
-  "titre_question": "Écrire le rapport d'activité d'un jardin partagé avec l'IA ?",
+  "titre_question": "L'IA peut-elle écrire le rapport d'activité d'un jardin partagé ?",
   "meta_description": "Écrire le rapport d'activité d'un jardin partagé avec l'IA : accueils, ateliers et heures en totaux, conclusions relues. Exemple fictif.",
   "reponse_directe": "L'IA peut aider à écrire le rapport d'activité d'un jardin partagé à partir de totaux simples : nombre d'accueils, d'ateliers et d'heures d'ouverture. Axion-IA.com met en place ce suivi avec l'association ; la direction relit elle-même les conclusions avant de les publier.",
   "definition": "Un rapport d'activité d'un jardin partagé présente les accueils, les ateliers et les heures d'ouverture d'une année, puis les conclusions que l'association en tire.",

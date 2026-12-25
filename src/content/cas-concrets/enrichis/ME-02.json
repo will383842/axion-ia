@@ -1,7 +1,7 @@
 {
   "id": "ME-02",
   "requete_principale": "compte rendu de chantier dicté",
-  "titre_question": "Préparer un compte rendu de chantier dicté avec l'IA ?",
+  "titre_question": "Comment obtenir un compte rendu de chantier dicté avec l'IA ?",
   "meta_description": "Un compte rendu de chantier dicté avec l'IA : photos et notes classées par zone, réserves et suites. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer un compte rendu de chantier dicté : elle range photos et notes par zone, puis rédige réserves, points bloquants et prochaines étapes. Axion-IA.com met en place ce document avec les TPE et les PME ; le chef de chantier corrige avant envoi.",
   "definition": "Un compte rendu de chantier dicté est un document daté, établi à partir de remarques parlées et de photos, qui réunit constats, réserves, blocages et prochaines étapes.",

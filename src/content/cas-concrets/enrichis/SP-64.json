@@ -1,7 +1,7 @@
 {
   "id": "SP-64",
   "requete_principale": "dossier de raccordement",
-  "titre_question": "Préparer un dossier de raccordement solaire avec l'IA ?",
+  "titre_question": "Comment préparer un dossier de raccordement avec l'IA ?",
   "meta_description": "Préparer un dossier de raccordement avec l'IA pour un chantier solaire : pièces reçues, pièces à réclamer. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut préparer un dossier de raccordement ou d'aide financière à partir de la fiche du chantier, et lister les pièces à demander au client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez dossiers et messages avant envoi.",
   "definition": "Un dossier de raccordement rassemble les informations et les pièces préparées pour relier une installation, par exemple des panneaux solaires sur un toit, au réseau électrique.",

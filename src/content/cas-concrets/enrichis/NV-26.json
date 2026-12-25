@@ -1,7 +1,7 @@
 {
   "id": "NV-26",
   "requete_principale": "retours après la pose",
-  "titre_question": "Limiter les retours après la pose avec l'IA ?",
+  "titre_question": "Comment limiter les retours après la pose avec l'IA ?",
   "meta_description": "Limiter les retours après la pose avec l'IA : cotes à revoir avant commande, liste de chargement la veille. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut aider à limiter les retours après la pose : elle signale les cotes incohérentes et prépare la liste de chargement. Axion-IA.com met en place ces contrôles avec les TPE et les PME ; le métreur valide chaque relevé avant toute commande.",
   "definition": "Les retours après la pose sont les visites supplémentaires qu'une équipe doit faire chez un client pour terminer un chantier : cote fausse, pièce oubliée ou élément manquant.",

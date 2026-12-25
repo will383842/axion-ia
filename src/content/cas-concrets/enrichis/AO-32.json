@@ -1,7 +1,7 @@
 {
   "id": "AO-32",
   "requete_principale": "accusé de réception aux candidats",
-  "titre_question": "Envoyer un accusé de réception aux candidats avec l'IA ?",
+  "titre_question": "Comment envoyer un accusé de réception aux candidats avec l'IA ?",
   "meta_description": "Envoyer un accusé de réception aux candidats avec l'IA, puis préparer les messages de chaque étape. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut envoyer un accusé de réception aux candidats dès l'arrivée du dossier, puis préparer le message de chaque étape du recrutement. Axion-IA.com met en place ces envois avec les TPE et les PME ; les messages suivants attendent votre envoi.",
   "definition": "Un accusé de réception aux candidats est un court message qui confirme l'arrivée du dossier, nomme le poste visé et dit comment la suite sera annoncée.",

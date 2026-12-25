@@ -1,7 +1,7 @@
 {
   "id": "CV-40",
   "requete_principale": "suivi de commande par message",
-  "titre_question": "Envoyer le suivi de commande par message avec l'IA ?",
+  "titre_question": "Comment envoyer le suivi de commande par message avec l'IA ?",
   "meta_description": "Envoyer le suivi de commande par message avec l'IA : commande, expédition, passage et travaux annoncés. Exemple sur données fictives et limites.",
   "reponse_directe": "L'IA peut prendre en charge le suivi de commande par message : elle prépare et envoie au client une annonce à chaque étape marquée par l'équipe. Axion-IA.com met en place cet envoi avec les TPE et les PME ; vous validez les textes et traitez les exceptions.",
   "definition": "Le suivi de commande par message consiste à prévenir le client, par SMS ou e-mail, quand sa commande franchit une étape comme l'expédition ou le passage d'un technicien.",
