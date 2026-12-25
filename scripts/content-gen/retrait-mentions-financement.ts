@@ -14,8 +14,8 @@
  * seuls articles listés. Seul le lien article ↔ étiquette est retiré, jamais l'étiquette ; `--restore`
  * le remet.
  *
- * `--apply` exige `--only` ; l'essai à blanc et `--restore` non. Une étiquette est retenue par l'id de
- * l'article ou par celui de sa traduction française.
+ * `--apply` et `--restore` exigent `--only` ; seul l'essai à blanc s'en passe. Une étiquette est
+ * retenue par l'id de l'article ou par celui de sa traduction française.
  *
  * Options : --only=<uuid,uuid,…> (ids de lignes) · --report=<fichier> · --overrides=<fichier.json>.
  * Un `--only` vide ou mal formé et tout argument inconnu sont refusés, dans tous les modes. Les ids de
@@ -52,7 +52,7 @@ import {
 import {
   type Depot,
   appliquer,
-  refusApplySansOnly,
+  refusEcritureSansOnly,
   restaurer,
 } from "../../src/server/content-gen/retrait-financement/ecriture";
 import {
@@ -377,7 +377,7 @@ function ecrireRapport(
 async function main() {
   const o = lireOptions(process.argv.slice(2));
   // Avant toute lecture ou écriture en base.
-  const refus = refusApplySansOnly(o.mode, o.only);
+  const refus = refusEcritureSansOnly(o.mode, o.only);
   if (refus) throw new Error(refus);
   console.log(`── Retrait des mentions de financement : mode ${o.mode} ──`);
 

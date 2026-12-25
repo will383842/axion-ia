@@ -8,7 +8,7 @@ import {
   type Depot,
   type LigneJournal,
   appliquer,
-  refusApplySansOnly,
+  refusEcritureSansOnly,
   restaurer,
 } from "./ecriture";
 import {
@@ -170,12 +170,32 @@ describe("étiquettes à détacher", () => {
     expect(r.divergences[0]).toContain("id de l'article");
   });
 
-  it("garde : apply sans only refusé, dry-run sans only et apply avec only permis", () => {
-    expect(refusApplySansOnly("apply", null)).toContain("--only");
-    expect(refusApplySansOnly("apply", new Set())).toContain("--only");
-    expect(refusApplySansOnly("dry-run", null)).toBeNull();
-    expect(refusApplySansOnly("restore", null)).toBeNull();
-    expect(refusApplySansOnly("apply", new Set(["a"]))).toBeNull();
+  it.each(["apply", "restore"] as const)(
+    "garde : %s sans only ou avec only vide refusé",
+    (mode) => {
+      expect(refusEcritureSansOnly(mode, null)).toContain(`--${mode} exige --only`);
+      expect(refusEcritureSansOnly(mode, new Set())).toContain(`--${mode} exige --only`);
+      expect(refusEcritureSansOnly(mode, new Set(["a"]))).toBeNull();
+    },
+  );
+
+  it("garde : dry-run sans only permis", () => {
+    expect(refusEcritureSansOnly("dry-run", null)).toBeNull();
+    expect(refusEcritureSansOnly("dry-run", new Set())).toBeNull();
+  });
+
+  it("restore par la traduction : une autre table portant l'id de l'article n'est pas touchée", async () => {
+    const m = memoire(new Set());
+    m.journal.push({
+      action: ACTION_RETRAIT,
+      settingKey: "faq:a",
+      oldValue: { "etiquette:t1": tag },
+      newValue: { "etiquette:t1": null },
+      createdAt: new Date(0),
+    });
+    const r = await restaurer(m.depot, new Set(["tr-a"]), async () => [], new Set(["a"]));
+    expect(r).toMatchObject({ restaures: 0, divergences: [] });
+    expect(m.ecritures()).toBe(0);
   });
 
   it("PLAN_SHA change quand la liste change ; inchangé sans liste", () => {

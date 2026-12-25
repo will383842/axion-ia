@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { refusEcritureSansOnly } from "./ecriture";
 import { type ListeEtiquettes, empreinteAvecEtiquettes, etatDesEtiquettes } from "./etiquettes";
 import { deciderArticle, gardeOnly, idsInconnus, lireOptions, sectionIdsInconnus } from "./options";
 import type { Proposition } from "./plan";
@@ -33,9 +34,18 @@ describe("lireOptions : --only vide ou mal formé refusé dans tous les modes", 
     expect(lireOptions(["--apply", `--only=${A}, ${B}`]).only).toEqual(new Set([A, B]));
   });
 
-  it("sans --only : dry-run et restore permis, périmètre entier", () => {
-    expect(lireOptions([])).toMatchObject({ mode: "dry-run", only: null });
-    expect(lireOptions(["--restore"])).toMatchObject({ mode: "restore", only: null });
+  it("sans --only : dry-run permis, restore refusé à l'écriture", () => {
+    const essai = lireOptions([]);
+    expect(essai).toMatchObject({ mode: "dry-run", only: null });
+    expect(refusEcritureSansOnly(essai.mode, essai.only)).toBeNull();
+    const retour = lireOptions(["--restore"]);
+    expect(refusEcritureSansOnly(retour.mode, retour.only)).toContain("--restore exige --only");
+  });
+
+  it("un uuid en majuscules est accepté et ressort en minuscules", () => {
+    const maj = A.toUpperCase();
+    expect(maj).not.toBe(A);
+    expect(lireOptions(["--restore", `--only=${maj}`]).only).toEqual(new Set([A]));
   });
 
   it.each(["--onyl=x", "--aply", "--plan-sha", "--report", A, "--"])(
@@ -158,9 +168,9 @@ describe("gardes du script", () => {
     position("const garde = gardeOnly(o.only);");
   });
 
-  it("apply sans --only : refusé avant toute lecture du plan et avant la restauration", () => {
+  it("apply et restore sans --only : refusés avant toute lecture du plan et avant la restauration", () => {
     const garde = position(
-      "const refus = refusApplySansOnly(o.mode, o.only); if (refus) throw new Error(refus);",
+      "const refus = refusEcritureSansOnly(o.mode, o.only); if (refus) throw new Error(refus);",
     );
     expect(garde).toBeLessThan(position("await construirePlan(o)"));
     expect(garde).toBeLessThan(position("await restaurer("));

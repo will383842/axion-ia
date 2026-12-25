@@ -16,13 +16,13 @@ import {
 } from "./plan";
 import { estChampEtiquette } from "./etiquettes";
 
-/** `--apply` sans `--only` est refusé : message d'erreur, ou `null` si le mode est permis. */
-export function refusApplySansOnly(
+/** Toute écriture (`--apply`, `--restore`) exige `--only` : message d'erreur, ou `null` si permis. */
+export function refusEcritureSansOnly(
   mode: "dry-run" | "apply" | "restore",
   only: ReadonlySet<string> | null,
 ): string | null {
-  if (mode !== "apply" || (only && only.size > 0)) return null;
-  return "--apply exige --only=<id,id,…> : aucune application sur tout le périmètre. Rien n'a été lu ni écrit.";
+  if (mode === "dry-run" || (only && only.size > 0)) return null;
+  return `--${mode} exige --only=<id,id,…> : aucune écriture sur tout le périmètre. Rien n'a été lu ni écrit.`;
 }
 
 export interface LigneJournal {

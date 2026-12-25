@@ -29,7 +29,7 @@ function lireOnly(argv: readonly string[]): Set<string> | null {
   const ids = arg
     .slice("--only=".length)
     .split(",")
-    .map((s) => s.trim());
+    .map((s) => s.trim().toLowerCase());
   const faux = ids.find((id) => !UUID.test(id));
   if (faux !== undefined) throw refus(faux ? `mal formé (« ${faux} »)` : "vide ou avec un id vide");
   return new Set(ids);
