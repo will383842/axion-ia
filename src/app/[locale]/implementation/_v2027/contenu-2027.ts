@@ -558,7 +558,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       {
         titre: "Lecture des factures fournisseurs",
         texte: "L’IA lit chaque facture et saisit les données dans votre outil. Vous validez.",
-        public: "Toutes tailles",
+        public: "TPE, PME",
         icone: "t-bill",
       },
       {
@@ -582,7 +582,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       {
         titre: "Rapprochement bancaire",
         texte: "L’IA propose les rapprochements ; vous traitez seulement les cas douteux.",
-        public: "Comptabilité, toutes tailles",
+        public: "Comptabilité des TPE et des PME",
         icone: "t-chart",
       },
       {
@@ -681,7 +681,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
         titre: "Accueil d’un nouveau salarié",
         texte:
           "Une série de messages et de rappels accompagne chaque arrivée, les premiers jours puis les premières semaines.",
-        public: "Toutes tailles",
+        public: "TPE, PME",
         icone: "t-flag",
       },
       {
@@ -753,7 +753,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
         titre: "Tableau de bord à jour",
         texte:
           "Chaque matin, vos chiffres clés et vos alertes sont réunis au même endroit, tirés de vos outils.",
-        public: "Toutes tailles",
+        public: "TPE, PME",
         icone: "t-chart",
       },
       {
@@ -955,7 +955,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
         titre: "Assistant interne",
         texte:
           "RH, informatique, paie, procédures : vos équipes obtiennent une réponse tirée de vos documents.",
-        public: "Toutes tailles",
+        public: "TPE, PME",
         icone: "t-chat",
       },
       {
@@ -975,7 +975,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       {
         titre: "Recherche dans vos documents",
         texte: "Vos équipes retrouvent vite l’information cherchée dans Drive ou SharePoint.",
-        public: "Toutes tailles",
+        public: "TPE, PME",
         icone: "t-search",
       },
       {
