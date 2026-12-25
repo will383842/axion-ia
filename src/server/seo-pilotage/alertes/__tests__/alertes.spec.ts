@@ -286,6 +286,66 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     expect(f.envoyer.mock.calls[0]?.[0].text).toContain("Clé Bing refusée");
   });
 
+  const releveEntite = (f: ReturnType<typeof fabrique>, grave = false) =>
+    Object.assign(f.deps.prisma.contentGenConfig, {
+      findUnique: vi.fn(async (a: { where: { key: string } }) =>
+        a.where.key === "seo_entite_dernier"
+          ? {
+              value: {
+                releveLe: new Date(MAINTENANT.getTime() - 86_400_000).toISOString(),
+                ecarts: [
+                  {
+                    cle: "entite-siege",
+                    titre: "Siège",
+                    quoi: "q",
+                    action: "a",
+                    ...(grave ? { grave } : {}),
+                  },
+                ],
+              },
+            }
+          : null,
+      ),
+    });
+
+  it("sonde entité éteinte : le dernier relevé n'envoie plus rien", async () => {
+    const f = fabrique({});
+    releveEntite(f);
+    expect(await tacheAlertes(f.deps)).toMatchObject({ detectees: 0 });
+    expect(f.envoyer).not.toHaveBeenCalled();
+  });
+
+  it("sonde entité allumée : relevé mensuel, donc un e-mail par mois et non par jour", async () => {
+    for (const [grave, duree] of [
+      [false, 28 * 86_400],
+      [true, 86_400],
+    ] as const) {
+      const f = fabrique({ env: { ENTITE_SONDE_ENABLED: "true" } });
+      releveEntite(f, grave);
+      expect(await tacheAlertes(f.deps)).toMatchObject({ detectees: 1, envoyees: 1 });
+      const pose = vi
+        .mocked(f.redis.set)
+        .mock.calls.find((a: unknown[]) => String(a[0]).endsWith("entite-siege"));
+      expect(pose?.[3]).toBe(duree);
+    }
+  });
+
+  it("images et vidéos : l'alerte ne lit que les jours qu'elle compare", async () => {
+    const f = fabrique({ env: { SEO_IMAGES_VIDEOS_ENABLED: "true" } });
+    const groupBy = vi.fn(
+      async (_a: { where?: { date?: { gte?: Date }; typeRecherche?: unknown } }) => [],
+    );
+    Object.assign(f.deps.prisma.gscPageJour, { groupBy });
+    await tacheAlertes(f.deps);
+    const lue = groupBy.mock.calls.find(([a]) =>
+      JSON.stringify(a.where?.typeRecherche ?? "").includes("discover"),
+    )?.[0].where?.date?.gte;
+    const jours = (MAINTENANT.getTime() - (lue?.getTime() ?? 0)) / 86_400_000;
+    // Dernier jour vieux de 10 jours au plus, plus deux semaines comparées.
+    expect(jours).toBeGreaterThanOrEqual(24);
+    expect(jours).toBeLessThanOrEqual(26);
+  });
+
   it("éteint par défaut : rien lu, rien envoyé", async () => {
     const { deps, envoyer, redis } = fabrique({ env: { CONTENT_PILOTAGE_ALERTES: "" } });
     expect(await tacheAlertes(deps)).toEqual({ issue: "saute", motif: "alertes_eteintes" });
