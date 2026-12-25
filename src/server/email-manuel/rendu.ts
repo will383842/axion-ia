@@ -18,7 +18,7 @@ export interface EntreeRendu {
   readonly destinataire: string;
   readonly premierContact?: boolean;
   /** D'où vient l'adresse : requis au premier contact, sans adresse web. */
-  readonly origineAdresse?: string | null;
+  readonly origineAdresse?: string | null | undefined;
 }
 
 export interface RenduFige {

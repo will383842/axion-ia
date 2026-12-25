@@ -146,6 +146,9 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // E-mail écrit à la main (lot 4) : une fiche d'essai n'écrit qu'aux adresses d'essai. La liste
+  // blanche est une règle UNIQUE du domaine : la recopier la ferait diverger.
+  "src/server/email-manuel/eligibilite.ts",
   // « La session a changé » (L5d) : les tests du gabarit et de sa relecture au départ lisent le
   // classement et l'empreinte d'état du domaine (règles uniques). Nommés un par un.
   "src/lib/email/templates/__tests__/session-changement.spec.tsx",

@@ -1,0 +1,83 @@
+// @vitest-environment node
+//
+// L'identité vient de la SESSION, jamais de l'entrée : une action serveur reçoit un objet non
+// vérifié. Chaque action refuse un champ en trop et pose `acteur` en dernier.
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const d = vi.hoisted(() => ({
+  appels: [] as Record<string, unknown>[],
+  session: null as null | { user: Record<string, unknown> },
+}));
+const noter = vi.hoisted(() => async (e: Record<string, unknown>) => {
+  d.appels.push(e);
+  return { ok: false as const, refus: "inconnu", message: "refus du service" };
+});
+
+vi.mock("@/auth", () => ({ auth: async () => d.session }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/server/email-manuel/brouillon", () => ({
+  ouvrirBrouillon: noter,
+  modifierBrouillon: noter,
+}));
+vi.mock("@/server/email-manuel/commun", () => ({ journaliserGeste: vi.fn() }));
+vi.mock("@/server/email-manuel/envoyer", () => ({
+  envoyerEmailManuel: noter,
+  rejouerEmailManuel: noter,
+}));
+vi.mock("@/server/email-manuel/geler", () => ({ gelerBrouillon: noter }));
+vi.mock("@/server/email-manuel/pieces-envoi", () => ({ piecesJoignables: async () => [] }));
+vi.mock("@/server/email-manuel/pieces-jointes", () => ({
+  ouvrirEnvoisPiecesJointesEmail: noter,
+  finaliserPiecesJointesEmail: noter,
+}));
+vi.mock("@/server/email-manuel/retirer-piece", () => ({ retirerPieceJointe: noter }));
+
+import * as actions from "../actions";
+
+const ID = "00000000-0000-4000-8000-000000000001";
+const MOI = "00000000-0000-4000-8000-0000000000aa";
+const USURPE = { id: "00000000-0000-4000-8000-0000000000bb", role: "super_admin", nom: "Autre" };
+
+const CAS: ReadonlyArray<readonly [keyof typeof actions, Record<string, unknown>]> = [
+  ["ouvrirComposeurAction", { entiteType: "Client", entiteId: ID, cleIdempotence: ID }],
+  ["apercuAction", { emailManuelId: ID, adresseId: ID, objet: "o", corpsSource: "c" }],
+  ["envoyerAction", { emailManuelId: ID, empreinte: "e" }],
+  ["rejouerAction", { emailManuelId: ID }],
+  ["annoncerPiecesAction", { emailManuelId: ID, pieces: [{ nom: "a.pdf", taille: 1 }] }],
+  ["finaliserPiecesAction", { emailManuelId: ID, jeton: "j" }],
+  ["retirerPieceAction", { emailManuelId: ID, pieceId: ID }],
+];
+
+const jouer = (nom: keyof typeof actions, entree: unknown) =>
+  (actions[nom] as (e: unknown) => Promise<{ ok: boolean; message?: string }>)(entree);
+
+beforeEach(() => {
+  d.appels.length = 0;
+  d.session = { user: { id: MOI, role: "lecture", name: null, email: "moi@example.invalid" } };
+});
+
+describe("actions des e-mails écrits à la main", () => {
+  it("toutes les actions exportées sont couvertes", () => {
+    expect(Object.keys(actions).sort()).toEqual(CAS.map(([nom]) => nom).sort());
+  });
+
+  it.each(CAS)("%s : un « acteur » glissé dans l'entrée est refusé", async (nom, entree) => {
+    const r = await jouer(nom, { ...entree, acteur: USURPE });
+    expect(r.ok).toBe(false);
+    expect(d.appels).toEqual([]);
+  });
+
+  it.each(CAS)("%s : l'acteur transmis est celui de la session", async (nom, entree) => {
+    await jouer(nom, entree);
+    expect(d.appels[0]!["acteur"]).toMatchObject({ id: MOI, role: "lecture" });
+    // Jamais l'adresse de l'administrateur à la place d'un nom.
+    expect(JSON.stringify(d.appels[0])).not.toContain("moi@example.invalid");
+  });
+
+  it.each(CAS)("%s : sans session, rien n'est appelé", async (nom, entree) => {
+    d.session = null;
+    expect((await jouer(nom, entree)).ok).toBe(false);
+    expect(d.appels).toEqual([]);
+  });
+});
