@@ -74,4 +74,28 @@ describe("gscInspecterUrlDetaille", () => {
       (await gscInspecterUrlDetaille("https://axion-ia.com/fr", { fetchImpl: f as never })).etat,
     ).toBe("erreur");
   });
+
+  it.each(["le jeton", "l'inspection"])("Google muet sur %s : l'appel est coupé", async (quoi) => {
+    const minuterie = new AbortController();
+    const delai = vi.spyOn(AbortSignal, "timeout").mockReturnValue(minuterie.signal);
+    try {
+      vi.resetModules();
+      const { gscInspecterUrlDetaille } = await import("../gsc-client");
+      const muet = (_u: unknown, init?: RequestInit) =>
+        new Promise((_ok, refuser) => {
+          init?.signal?.addEventListener("abort", () => refuser(new Error("coupé")));
+          queueMicrotask(() => minuterie.abort());
+        });
+      const f = vi.fn().mockImplementation(muet);
+      if (quoi === "l'inspection") f.mockResolvedValueOnce(JETON);
+      const r = gscInspecterUrlDetaille("https://axion-ia.com/fr", { fetchImpl: f as never });
+      expect(await Promise.race([r, new Promise((ok) => setTimeout(ok, 1_000, "bloqué"))])).toEqual(
+        { etat: "erreur" },
+      );
+      // Sous les 30 s laissées au worker pour s'arrêter.
+      expect(Math.max(...delai.mock.calls.map(([ms]) => ms))).toBeLessThan(25_000);
+    } finally {
+      delai.mockRestore();
+    }
+  });
 });

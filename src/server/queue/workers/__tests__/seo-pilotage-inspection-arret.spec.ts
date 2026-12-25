@@ -4,13 +4,23 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const crees: Array<{ traiter: (j: unknown) => Promise<unknown>; closing?: Promise<void> }> = [];
+const crees: Array<{
+  traiter: (j: unknown) => Promise<unknown>;
+  options: Record<string, unknown>;
+  closing?: Promise<void>;
+}> = [];
 vi.mock("bullmq", () => ({
   Worker: class {
     closing?: Promise<void>;
     traiter: (j: unknown) => Promise<unknown>;
-    constructor(_nom: string, traiter: (j: unknown) => Promise<unknown>) {
+    options: Record<string, unknown>;
+    constructor(
+      _nom: string,
+      traiter: (j: unknown) => Promise<unknown>,
+      options: Record<string, unknown>,
+    ) {
       this.traiter = traiter;
+      this.options = options;
       crees.push(this);
     }
     on() {}
@@ -32,7 +42,7 @@ vi.mock("@/server/seo-pilotage/interrupteur", async (orig) => ({
 }));
 const add = vi.fn(async (..._a: unknown[]) => undefined);
 vi.mock("@/server/queue/queues", () => ({ seoPilotageQueue: { add } }));
-const BILAN = { inspectees: 1, ecrites: 1, inchangees: 0, echecs: 0, enrichisEchecs: 0 };
+const BILAN = { inspectees: 111, ecrites: 1, inchangees: 0, echecs: 0, enrichisEchecs: 0 };
 vi.mock("@/server/seo-pilotage/inspection/tache", () => ({
   // Comme la vraie rotation : lit la demande d'arrêt, et s'arrête si elle est vraie.
   tacheInspection: async (d: { arretDemande?: () => boolean }) => ({
@@ -61,7 +71,11 @@ describe("inspection et arrêt du worker", () => {
 
   it("worker qui s'arrête : une seule suite, différée, même forme de job, et pas d'échec", async () => {
     crees[0]!.closing = Promise.resolve();
-    expect(await crees[0]!.traiter(JOB)).toEqual({ issue: "fait", tache: "inspection" });
+    expect(await crees[0]!.traiter(JOB)).toEqual({
+      issue: "fait",
+      tache: "inspection",
+      interrompuApres: 111,
+    });
     expect(add).toHaveBeenCalledTimes(1);
     const [nom, charge, options] = add.mock.calls[0]!;
     expect(nom).toBe("inspection");
@@ -69,9 +83,13 @@ describe("inspection et arrêt du worker", () => {
     expect(options).toMatchObject({ delay: 60_000 });
   });
 
-  it("file injoignable à l'arrêt : le passage reste « fait », sans exception", async () => {
+  it("file injoignable à l'arrêt : pas d'exception, et l'interruption est dite (défaut 1 de la 534)", async () => {
     crees[0]!.closing = Promise.resolve();
     add.mockRejectedValueOnce(new Error("Connection is closed."));
-    expect(await crees[0]!.traiter(JOB)).toMatchObject({ issue: "fait" });
+    expect(await crees[0]!.traiter(JOB)).toMatchObject({ issue: "fait", interrompuApres: 111 });
+  });
+
+  it("une suite supporte deux coupures brutales, comme la tâche planifiée ; 3 démarrages au plus", () => {
+    expect(crees[0]!.options).toMatchObject({ maxStalledCount: 2, maxStartedAttempts: 3 });
   });
 });

@@ -80,7 +80,7 @@ export const FAQ_TITRE: TexteAccent = { accent: "Questions", apres: " fréquente
 export const FAQ = [
   {
     q: "Faut-il un CV pour postuler ?",
-    r: "Non, le CV est optionnel. Vous répondez à quelques questions et pouvez joindre un CV si vous en avez un — l'essentiel pour nous, c'est votre motivation et ce que vous savez faire. Exception : pour les missions d'intervenant (formateur), un CV de moins de 24 mois fait partie des pièces vérifiées avant toute mission.",
+    r: "Non, le CV est optionnel. Vous répondez à quelques questions et pouvez joindre un CV si vous en avez un : l'essentiel pour nous, c'est votre motivation et ce que vous savez faire. Exception : pour les missions d'intervenant (formateur), un CV de moins de 24 mois fait partie des pièces vérifiées avant toute mission.",
   },
   {
     q: "Comment se passe le recrutement ?",
@@ -96,7 +96,7 @@ export const FAQ = [
   },
   {
     q: "Puis-je envoyer une candidature spontanée ?",
-    r: "Oui : si aucune offre ne correspond, utilisez la page « Candidature spontanée » en précisant le poste qui vous intéresse. Votre dossier est suivi comme une candidature à une offre — CV, entretien, réponse.",
+    r: "Oui : si aucune offre ne correspond, utilisez la page « Candidature spontanée » en précisant le poste qui vous intéresse. Votre dossier est suivi comme une candidature à une offre : CV, entretien, réponse.",
   },
 ] as const;
 

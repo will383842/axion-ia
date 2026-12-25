@@ -77,8 +77,24 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   // l'API interne après la boucle (un seul POST au lieu de 200 no-ops).
   const archivedPaths: string[] = [];
 
+  // Le job garde son statut `published` après l'archivage (trace d'audit) : la même sélection revient donc
+  // chaque jour. Sans ce tri, tout article déjà archivé (200 au plus) était réécrit et re-signalé aux
+  // moteurs CHAQUE jour, ce qui vidait le quota Bing de 100 adresses par jour (enquête du 25/12/2026).
+  const ids = toArchive.flatMap((j) => (j.outputBlogPostId ? [j.outputBlogPostId] : []));
+  const dejaArchives = new Set(
+    ids.length === 0
+      ? []
+      : (
+          await prisma.article.findMany({
+            where: { id: { in: ids }, status: "archived" },
+            select: { id: true },
+          })
+        ).map((a) => a.id),
+  );
+  let archives = 0;
+
   for (const j of toArchive) {
-    if (!j.outputBlogPostId) continue;
+    if (!j.outputBlogPostId || dejaArchives.has(j.outputBlogPostId)) continue;
     try {
       const article = await prisma.article.update({
         where: { id: j.outputBlogPostId },
@@ -88,6 +104,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
         },
         include: { translations: { where: { locale: "fr" }, take: 1, select: { slug: true } } },
       });
+      archives += 1;
       const t = article.translations[0];
       if (t) {
         archivedPaths.push(`/fr/actualites/${t.slug}`);
@@ -152,7 +169,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   });
 
   console.log(
-    `[news-lifecycle] archived ${toArchive.length} (>${settings.archiveAfterDays}j), ${candidates} candidates demote tier-2 (Plausible sync Sprint 5+).`,
+    `[news-lifecycle] archived ${archives} (>${settings.archiveAfterDays}j, ${dejaArchives.size} déjà archivés), ${candidates} candidates demote tier-2 (Plausible sync Sprint 5+).`,
   );
 }
 

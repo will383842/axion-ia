@@ -14,6 +14,7 @@ import {
   AdminPageShell,
   AdminTable,
 } from "@/components/admin/ui";
+import type { EnvoiBing } from "@/server/seo-pilotage/lecture-unique/envois-bing";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { TYPES_PAGE } from "@/server/seo-pilotage/donnees/types-page";
 import type {
@@ -72,6 +73,7 @@ import {
   BingBloc,
   IndexNowJoursBloc,
   PanelIaBloc,
+  EnvoisBingBloc,
   ReleveBingBlocs,
   RobotsIaBloc,
   SourcesTraficBloc,
@@ -734,6 +736,8 @@ interface Props {
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
   readonly iaBing?: DonneesIaBing | null | undefined;
+  /** Onglet « IA et Bing », administrateurs : envois à Bing par expéditeur (`null` = illisible). */
+  readonly envoisBing?: ReadonlyArray<EnvoiBing> | null | undefined;
   readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
@@ -798,6 +802,7 @@ export function PilotageV2({
   interrupteurs,
   indexNowConfigure = false,
   iaBing = null,
+  envoisBing,
   passagesRobots,
   notesIa = null,
   prospectsObjectifs,
@@ -1032,6 +1037,7 @@ export function PilotageV2({
             {iaBing?.releveBing !== undefined ? (
               <ReleveBingBlocs donnees={iaBing.releveBing} />
             ) : null}
+            {envoisBing !== undefined ? <EnvoisBingBloc donnees={envoisBing} /> : null}
             {iaBing?.temoinBing !== undefined ? (
               <SuiviDemandesBingBloc donnees={iaBing.temoinBing} />
             ) : null}

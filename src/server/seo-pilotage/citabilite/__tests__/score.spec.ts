@@ -603,8 +603,33 @@ describe("« Formulation interdite » : fausses alertes (défaut 531)", () => {
   });
 
   it("carrières : l'outil d'affichage gratuit n'est pas un financement ; une formation gratuite, si", () => {
-    expect(codes("100 % gratuit, sans compte")).toEqual([]);
-    expect(codes("Formation 100 % gratuite")).toContain("financement-100");
+    const outil = "100 % gratuit, sans compte";
+    expect(codes(outil, "/fr/carrieres")).toEqual([]);
+    expect(codes("Formation 100 % gratuite", "/fr/carrieres")).toContain("financement-100");
+    // Hors de sa page, la même phrase reste signalée.
+    for (const p of [undefined, "/fr/blog/a", "/fr/carrieres/offre"]) {
+      expect(codes(`Formation ${outil}`, p)).toContain("financement-100");
+    }
+  });
+
+  it("pages légales : la formule juridique est permise, une promesse de résultat reste signalée", () => {
+    for (const p of ["mentions-legales", "politique-confidentialite", "conditions-generales"]) {
+      for (const permis of [
+        "Aucun résultat n'est garanti.",
+        "Axion-IA garantit le Client contre toute action d'un tiers.",
+      ]) {
+        expect(codes(permis, `/fr/${p}`)).toEqual([]);
+      }
+      for (const promesse of [
+        "Résultat garanti.",
+        "Nous vous garantissons un gain.",
+        "Axion-IA garantit des économies.",
+        "Axion-IA garantit que vous gagnerez du temps.",
+        "Aucun résultat n'est garanti, mais satisfait ou remboursé.",
+      ]) {
+        expect(codes(promesse, `/fr/${p}`)).toContain("promesse-garantie");
+      }
+    }
   });
 
   it("le chemin de la page est bien transmis par le calcul de la note", () => {

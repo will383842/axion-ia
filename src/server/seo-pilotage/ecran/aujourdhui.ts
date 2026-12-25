@@ -349,6 +349,8 @@ export interface PassageLu {
   readonly issue: "fait" | "saute" | "echec";
   /** Motif du saut (« interrupteur_eteint », « non_branche »…) ou code de cause d'un échec (`cause-echec.ts`). */
   readonly motif: string | null;
+  /** Passage « fait » coupé par l'arrêt du worker : pages contrôlées avant la coupure. */
+  readonly interrompuApres?: number;
 }
 export interface TacheLue {
   readonly cle: string;
@@ -427,7 +429,8 @@ export interface AValider {
   readonly phrase: string;
   readonly lien: { readonly onglet: string; readonly texte: string };
 }
-export type EtatTache = "fait" | "echec" | "eteinte" | "non_branchee" | "saute" | "inconnu";
+export type EtatTache =
+  "fait" | "interrompu" | "echec" | "eteinte" | "non_branchee" | "saute" | "inconnu";
 export interface LigneTache {
   readonly cle: string;
   readonly libelle: string;
@@ -473,18 +476,27 @@ const pluriel = (n: number, un: string, plusieurs: string): string => (n > 1 ? p
 function etatDeTache(dernier: PassageLu | null): EtatTache {
   if (dernier === null) return "inconnu";
   if (dernier.issue === "echec") return "echec";
-  if (dernier.issue === "fait") return "fait";
+  if (dernier.issue === "fait") {
+    return dernier.interrompuApres === undefined ? "fait" : "interrompu";
+  }
   const motif = dernier.motif ?? "";
   if (motif.includes("eteint")) return "eteinte";
   if (motif.includes("non_branche")) return "non_branchee";
   return "saute";
 }
 
-function phraseTache(etat: EtatTache, quand: string | null, cause?: string): string {
+function phraseTache(
+  etat: EtatTache,
+  quand: string | null,
+  cause?: string,
+  pagesControlees = 0,
+): string {
   const le = quand === null ? "" : ` le ${jourFr(quand)}`;
   switch (etat) {
     case "fait":
       return `Dernier passage${le}.`;
+    case "interrompu":
+      return `Passage${quand === null ? "" : ` du ${jourFr(quand)}`} interrompu, ${pagesControlees} ${pluriel(pagesControlees, "page contrôlée", "pages contrôlées")}.`;
     case "echec":
       return `A échoué${le}${cause ? ` : ${cause}` : ""}.`;
     case "eteinte":
@@ -607,7 +619,7 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
         cadence: t.cadence,
         etat,
         quand: dernier?.quand ?? null,
-        phrase: phraseTache(etat, dernier?.quand ?? null, cause),
+        phrase: phraseTache(etat, dernier?.quand ?? null, cause, dernier?.interrompuApres),
         ...(cause ? { cause } : {}),
       };
     });
@@ -628,7 +640,7 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
         });
       } else if (
         t.quotidienne &&
-        l.etat === "fait" &&
+        (l.etat === "fait" || l.etat === "interrompu") &&
         l.quand !== null &&
         maintenant - ms(l.quand) > JOURS_ARRET * MS_JOUR
       ) {

@@ -6,7 +6,7 @@
  *    le préfixe suivi de 8 caractères hexadécimaux, le reste étant facultatif (des gabarits
  *    bornent la longueur d'un champ) ; y compris en majuscules ou avec `:` encodé `%3A` ;
  *  - le texte de remplacement `PII_DECRYPT_PLACEHOLDER`, brut, en entités HTML, échappé
- *    MarkdownV2 ou encodé dans une adresse.
+ *    MarkdownV2 ou encodé dans une adresse, ENTIER OU COUPÉ : brut, dès le tiret long.
  * Une phrase qui cite seulement le préfixe n'est pas reconnue.
  *
  * Les motifs n'ont aucun quantificateur imbriqué et chaque répétition commence par un séparateur
@@ -19,11 +19,12 @@ const SEP = "(?::|%3a)";
 const VALEUR_CHIFFREE = `enc${SEP}v\\d{1,3}${SEP}[0-9a-f]{8}[0-9a-f]*(?:${SEP}[0-9a-f]*){0,2}`;
 const ESPACE_URL = "(?:%20|\\+)";
 const REMPLACEMENT_ENCODE = `%5bencrypted${ESPACE_URL}(?:%e2%80%94(?:${ESPACE_URL}key(?:${ESPACE_URL}missing(?:%5d)?)?)?)?`;
+// Coupé avant le tiret, le texte brut se confondrait avec une phrase ordinaire entre crochets.
+const TIRET = "(?:—|&mdash;|&#8212;|&#x2014;)";
+const REMPLACEMENT_COUPE = `\\\\?\\[encrypted ${TIRET}(?: key(?: missing(?:\\\\?\\])?)?)?`;
 
 function motifRemplacement(texte: string): string {
-  return texte
-    .replace(/[.*+?^${}()|[\]\\]/g, "\\\\?\\$&")
-    .replace("—", "(?:—|&mdash;|&#8212;|&#x2014;)");
+  return texte.replace(/[.*+?^${}()|[\]\\]/g, "\\\\?\\$&").replace("—", TIRET);
 }
 
 function motif(drapeaux: string): RegExp {
@@ -38,6 +39,7 @@ function motif(drapeaux: string): RegExp {
     VALEUR_CHIFFREE,
     REMPLACEMENT_ENCODE,
     motifRemplacement(remplacement || "[encrypted — key missing]"),
+    REMPLACEMENT_COUPE,
   ];
   return new RegExp(source.join("|"), drapeaux);
 }

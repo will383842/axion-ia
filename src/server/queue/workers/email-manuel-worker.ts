@@ -28,7 +28,10 @@ import {
 import { PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
-import { empreintesDeLaPersonne } from "@/server/email-manuel/empreintes-de-la-personne";
+import {
+  resoudreDestinataires,
+  type EntiteDestinataire,
+} from "@/server/email-manuel/destinataires";
 import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { resoudrePiecesJointes } from "@/server/email/pieces-jointes";
 import { lireRebondDur, verdictAvantEnvoi } from "@/server/email/verdict-envoi";
@@ -213,7 +216,18 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       });
       if (verdict.retenu) return retenir(ligne.id, `retenu au départ : ${verdict.motif}`);
       // … sur TOUTES les adresses connues de la personne.
-      const empreintes = await empreintesDeLaPersonne(ligne);
+      // Même règle que le choix du destinataire : la fiche est relue. Refus (fiche effacée,
+      // adresse liée illisible, adresse retirée de la fiche) = rien ne part.
+      const fiche = await resoudreDestinataires({
+        entiteType: ligne.entiteType as EntiteDestinataire,
+        entiteId: ligne.entiteId,
+      });
+      if (!fiche.ok) return echec(ligne.id, `${fiche.message} Rien n'est parti.`);
+      const choix = fiche.choix.filter((c) => c.empreinte === ligne.destinataireHash);
+      if (choix.length === 0) {
+        return echec(ligne.id, "cette adresse n'est plus sur la fiche : rien n'est parti");
+      }
+      const empreintes = [...new Set(choix.flatMap((c) => c.empreintesDeLaPersonne))];
       const opposee = await prisma.emailOpposition.findFirst({
         where: { emailHash: { in: empreintes } },
         select: { id: true },

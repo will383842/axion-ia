@@ -22,6 +22,7 @@ import type { Job } from "bullmq";
 const {
   findManyMock,
   articleUpdateMock,
+  articleFindManyMock,
   countMock,
   readConfigMock,
   enqueueIndexingMock,
@@ -33,6 +34,7 @@ const {
   return {
     findManyMock: vi.fn(),
     articleUpdateMock: vi.fn(),
+    articleFindManyMock: vi.fn(),
     countMock: vi.fn(),
     readConfigMock: vi.fn(),
     enqueueIndexingMock: vi.fn().mockResolvedValue(undefined),
@@ -61,6 +63,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     article: {
       update: articleUpdateMock,
+      findMany: articleFindManyMock,
     },
   },
 }));
@@ -103,6 +106,8 @@ describe(
     beforeEach(() => {
       findManyMock.mockReset();
       articleUpdateMock.mockReset();
+      articleFindManyMock.mockReset();
+      articleFindManyMock.mockResolvedValue([]);
       countMock.mockReset();
       readConfigMock.mockReset();
       readConfigMock.mockResolvedValue({ active: false });
@@ -192,6 +197,37 @@ describe(
       expect(revalidateContentMock).not.toHaveBeenCalled();
       // count appelé pour demote candidates
       expect(countMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("🔴 enquête Bing 25/12 — déjà archivé : ni réécriture, ni revalidation, ni nouveau signalement", async () => {
+      // Le job reste `published` après l'archivage : la même sélection revient chaque jour, et chaque
+      // article déjà archivé repartait vers Bing, sur un quota de 100 adresses par jour.
+      readConfigMock.mockImplementation(async (_cle: string, defaut: unknown) => defaut);
+      const jobs = Array.from({ length: 120 }, (_, i) => ({
+        id: `j${i}`,
+        outputBlogPostId: `a${i}`,
+      }));
+      findManyMock.mockResolvedValue(jobs);
+      countMock.mockResolvedValue(0);
+      const archives = new Set<string>();
+      articleFindManyMock.mockImplementation(
+        async (q: { where: { id: { in: string[] }; status: string } }) => {
+          expect(q.where.status).toBe("archived");
+          return q.where.id.in.filter((id) => archives.has(id)).map((id) => ({ id }));
+        },
+      );
+      articleUpdateMock.mockImplementation(async (q: { where: { id: string } }) => {
+        archives.add(q.where.id);
+        return { id: q.where.id, translations: [{ slug: q.where.id }] };
+      });
+
+      const processor = await getProcessor();
+      await processor(fakeJob()); // jour 1 : le vrai archivage
+      expect(enqueueIndexingMock).toHaveBeenCalledTimes(120);
+      await processor(fakeJob()); // jour 2 : rien de neuf
+      expect(enqueueIndexingMock).toHaveBeenCalledTimes(120);
+      expect(articleUpdateMock).toHaveBeenCalledTimes(120);
+      expect(revalidateContentMock).toHaveBeenCalledTimes(1);
     });
 
     it("kill switch actif → early-return, 0 Prisma call, 0 indexing", async () => {

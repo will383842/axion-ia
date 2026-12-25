@@ -4,7 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/actions/content-gen/pilotage", () => ({}));
 
-import { ReleveBingBlocs, SourcesTraficBloc, SuiviDemandesBingBloc } from "../_v2/IaBing";
+import {
+  EnvoisBingBloc,
+  ReleveBingBlocs,
+  SourcesTraficBloc,
+  SuiviDemandesBingBloc,
+} from "../_v2/IaBing";
 import { resumerSuiviBing } from "@/server/seo-pilotage/bing/temoin";
 
 const releve = (dernier: Record<string, number>) => ({
@@ -41,6 +46,28 @@ describe("ReleveBingBlocs, sans aucun relevé", () => {
     expect(screen.getAllByText("Clé Bing refusée")).toHaveLength(3);
     rerender(<ReleveBingBlocs donnees={{ ...releve({ cle_refusee: 1 }), perime: true }} />);
     expect(screen.getAllByText("Clé Bing refusée")).toHaveLength(3);
+  });
+});
+
+describe("EnvoisBingBloc", () => {
+  const envoi = (expediteur: string) => ({
+    jour: "2026-12-25",
+    expediteur,
+    acceptees: 90,
+    refusees: 30,
+  });
+  it("dit qui a envoyé, combien, et ce qui a été refusé", () => {
+    render(<EnvoisBingBloc donnees={[envoi("content-indexnow/cron"), envoi("nouveau")]} />);
+    expect(screen.getAllByText(/actualités archivées/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("nouveau").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("30").length).toBeGreaterThan(0);
+  });
+  it("illisible : « indisponible » ; vide : « Aucun envoi compté », jamais un feu vert", () => {
+    const { rerender } = render(<EnvoisBingBloc donnees={null} />);
+    expect(screen.getByText(/pas un zéro/)).toBeDefined();
+    rerender(<EnvoisBingBloc donnees={[]} />);
+    expect(screen.getByText("Aucun envoi compté")).toBeDefined();
+    expect(screen.queryByText("En règle")).toBeNull();
   });
 });
 

@@ -163,6 +163,7 @@ import { startEmailWorker } from "../email-worker";
 const ID = "00000000-0000-4000-8000-000000000001";
 const P1 = "00000000-0000-4000-8000-0000000001a1";
 const CONTACT = "00000000-0000-4000-8000-0000000000c1";
+const APPORTEUR = "00000000-0000-4000-8000-0000000000a1";
 const MAIL = "nadia@exemple-fictif.fr";
 const AUTRE = "nadia.perso@exemple-fictif.fr";
 const h = (a: string) => hashEmailForLookup(a)!;
@@ -191,6 +192,39 @@ function job(payload: L = {}, over: L = {}) {
     moveToDelayed: vi.fn().mockResolvedValue(undefined),
     ...over,
   };
+}
+
+function contact(id: string, ...adresses: string[]) {
+  return {
+    id,
+    clientId: "client-1",
+    nom: "Personne fictive",
+    statut: "actif",
+    partiLe: null,
+    origine: "saisie",
+    adresses: adresses.map((a) => ({
+      id: `adr-${a}`,
+      email: `chiffre(${a})`,
+      emailHash: h(a),
+      effaceLe: null,
+    })),
+  };
+}
+
+function apporteur(over: L = {}) {
+  Object.assign(ligne(), { entiteType: "ApporteurReseau", entiteId: APPORTEUR, contactId: null });
+  d.tables["apporteurReseau"] = [
+    {
+      id: APPORTEUR,
+      prenom: "Nadia",
+      nom: "Fictive",
+      email: `chiffre(${MAIL})`,
+      emailHash: h(MAIL),
+      effaceLe: null,
+      submissionId: null,
+      ...over,
+    },
+  ];
 }
 
 function piece(over: L = {}) {
@@ -241,10 +275,7 @@ beforeEach(() => {
         rebondType: null,
       },
     ],
-    clientContactAdresse: [
-      { contactId: CONTACT, emailHash: h(MAIL) },
-      { contactId: CONTACT, emailHash: h(AUTRE) },
-    ],
+    clientContact: [contact(CONTACT, MAIL, AUTRE)],
   };
 });
 afterEach(() => {
@@ -329,7 +360,7 @@ describe("opposition relue au départ", () => {
   });
   it("sur l'adresse d'une autre fiche contact qui partage une adresse : retenu", async () => {
     const tierce = "n.tierce@exemple-fictif.fr";
-    d.tables["clientContact"] = [{ adresses: [{ emailHash: h(AUTRE) }, { emailHash: h(tierce) }] }];
+    d.tables["clientContact"]!.push(contact("autre-fiche", AUTRE, tierce));
     opposer(tierce);
     await processeur()(job());
     rienParti("retenu");
@@ -340,32 +371,38 @@ describe("opposition relue au départ", () => {
     rienParti("retenu");
   });
   it("apporteur : ancienne adresse opposée, puis opposition « réseau »", async () => {
-    Object.assign(ligne(), { entiteType: "ApporteurReseau", entiteId: "a-1", contactId: null });
-    d.tables["apporteurReseau"] = [{ id: "a-1", emailHash: h(MAIL) }];
+    apporteur();
     d.tables["apporteurChangementEmail"] = [
-      { apporteurId: "a-1", statut: "confirmee", ancienEmailHash: h(AUTRE) },
+      { apporteurId: APPORTEUR, statut: "confirmee", ancienEmailHash: h(AUTRE) },
     ];
     opposer(AUTRE);
     await processeur()(job());
     rienParti("retenu");
     Object.assign(ligne(), { statut: "en_file", motif: null });
     d.tables["emailOpposition"] = [];
-    d.tables["apporteurReseauOpposition"] = [{ apporteurId: "a-1", opposeeLe: new Date() }];
+    d.tables["apporteurReseauOpposition"] = [{ apporteurId: APPORTEUR, opposeeLe: new Date() }];
     await processeur()(job());
     rienParti("retenu");
   });
-  it.each([
-    "emailOpposition",
-    "emailLog",
-    "clientContactAdresse",
-    "clientContact",
-    "apporteurReseau",
-  ])("lecture impossible (%s) : erreur relevée, rien ne part", async (table) => {
-    d.pannes.add(table);
-    await expect(processeur()(job())).rejects.toThrow("lecture impossible");
-    rienParti("en_file");
-    expect([...d.redis.keys()]).toEqual([]);
+  it("adresse retirée de la fiche depuis l'aperçu : échec, rien ne part", async () => {
+    d.tables["clientContact"] = [contact(CONTACT, AUTRE)];
+    await processeur()(job());
+    rienParti("echec");
   });
+  it("apporteur effacé depuis la mise en file : échec, rien ne part", async () => {
+    apporteur({ effaceLe: new Date() });
+    await processeur()(job());
+    rienParti("echec");
+  });
+  it.each(["emailOpposition", "emailLog", "clientContact", "apporteurReseau"])(
+    "lecture impossible (%s) : erreur relevée, rien ne part",
+    async (table) => {
+      d.pannes.add(table);
+      await expect(processeur()(job())).rejects.toThrow("lecture impossible");
+      rienParti("en_file");
+      expect([...d.redis.keys()]).toEqual([]);
+    },
+  );
 });
 
 describe("un seul envoi", () => {

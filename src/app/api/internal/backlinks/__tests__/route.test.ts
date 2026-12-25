@@ -291,6 +291,102 @@ describe("ordre des refus", () => {
   });
 });
 
+describe("renforts", () => {
+  it("date au décalage illisible (+99:99) → 400", async () => {
+    await refuse(await POST(requete(vue({ genereLe: "2026-01-02T10:00:00+99:99" }))), 400);
+  });
+
+  const NUL = String.fromCharCode(0);
+  const DEMI_EMOJI = "\ud83d";
+
+  it.each([
+    ["NUL", NUL],
+    ["surrogate isolé", DEMI_EMOJI],
+  ])("%s dans un texte ou une adresse → 400", async (_n, mauvais) => {
+    const t = `a${mauvais}b`;
+    const a = `https://exemple.fr/${mauvais}`;
+    for (const corps of [
+      vue({ sites: [site({ cle: t })] }),
+      vue({ sites: [site({ nom: t })] }),
+      vue({ sites: [site({ famille: t })] }),
+      vue({ sites: [site({ axes: [t] })] }),
+      vue({ sites: [site({ alertes: [{ niveau: 1, texte: t }] })] }),
+      vue({ sites: [site({ url: a })] }),
+      vue({ sites: [site({ compte: a })] }),
+      vue({ sites: [site({ contenus: [contenu({ titre: t })] })] }),
+      vue({ sites: [site({ contenus: [contenu({ image: a })] })] }),
+      vue({ articles: [{ numero: t, titre: "t", axe: null, etat: "e" }] }),
+      vue({ articles: [{ numero: 1, titre: t, axe: null, etat: "e" }] }),
+    ]) {
+      await refuse(await POST(requete(corps)), 400);
+    }
+  });
+
+  it("un emoji entier reste accepté", async () => {
+    expect((await POST(requete(vue({ sites: [site({ nom: "Site 🚀" })] })))).status).toBe(200);
+  });
+
+  const INTERDITS = [
+    "access_token",
+    "refresh_token",
+    "id_token",
+    "reset_token",
+    "api_key",
+    "apikey",
+    "key",
+    "code",
+    "signature",
+    "sig",
+    "session",
+    "sessionid",
+    "email",
+    "pwd",
+    "pass",
+  ];
+
+  it.each([
+    ...INTERDITS.map((p) => `https://exemple.fr/?${p}=abc`),
+    ...INTERDITS.map((p) => `https://exemple.fr/#${p}=abc`),
+    "https://exemple.fr/#a=1&Access_Token=abc",
+    "https://exemple.fr/#/retour?code=abc",
+    "https://exemple.fr/#token=abc",
+  ])("adresse %s refusée", async (adresse) => {
+    await refuse(await POST(requete(vue({ sites: [site({ url: adresse })] }))), 400);
+  });
+
+  it.each([
+    "https://exemple.fr/verifier-un-devis-avant-signature-2027",
+    "https://exemple.fr/code/session?monkey=1&design=2",
+    "https://exemple.fr/guide#signature",
+    "https://exemple.fr/guide#code-de-conduite",
+  ])("adresse %s acceptée", async (adresse) => {
+    expect((await POST(requete(vue({ sites: [site({ url: adresse })] })))).status).toBe(200);
+  });
+
+  const FORCER = { "x-backlinks-remplacer": "OUI" };
+  const gonflee = () => vue({ genereLe: dateA(-5 * MINUTE), sites: Array(4).fill(site()) });
+
+  it("x-backlinks-remplacer: OUI lève la garde du nombre de sites", async () => {
+    base.valeur = gonflee();
+    expect((await POST(requete(vue(), FORCER))).status).toBe(200);
+  });
+
+  it.each(["oui", "1", "true", "OUI,OUI"])("la valeur %s ne lève rien", async (valeur) => {
+    base.valeur = gonflee();
+    await refuse(await POST(requete(vue(), { "x-backlinks-remplacer": valeur })), 409);
+  });
+
+  it("l'en-tête ne lève ni le secret ni la garde de date", async () => {
+    base.valeur = gonflee();
+    await refuse(await POST(requete(vue(), { ...FORCER, "x-backlinks-secret": AUTRE })), 401);
+    for (const decalage of [-10 * MINUTE, 11 * MINUTE]) {
+      const r = await POST(requete(vue({ genereLe: dateA(decalage) }), FORCER));
+      await refuse(r, 409);
+      expect(await r.json()).toEqual({ error: "stale_or_future" });
+    }
+  });
+});
+
 describe("réussite", () => {
   it("9. 200 avec des nombres et la date, upsert sur backlinks.vue", async () => {
     const copie = vue({ sites: [site({ contenus: [contenu(), contenu()] }), site()] });
