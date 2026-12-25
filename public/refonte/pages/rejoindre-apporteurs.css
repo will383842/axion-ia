@@ -145,10 +145,12 @@
   text-underline-offset: 4px;
 }
 
-/* Téléphone : le libellé du bouton principal passe sur deux lignes, il se centre. */
+/* Téléphone : marge interne réduite, le bouton principal tient sur une seule ligne dès 375 px de large (taille du
+   texte inchangée) ; en dessous, son libellé passe sur deux lignes et reste centré. */
 @media (max-width: 639.98px) {
   .p27 a.bg-terracotta {
     justify-content: center;
+    padding-inline: 0.75rem;
     text-align: center;
   }
 }
