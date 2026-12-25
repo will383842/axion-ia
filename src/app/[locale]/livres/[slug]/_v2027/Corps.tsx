@@ -14,7 +14,9 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { estPublie, type Livre } from "@/content/livres";
-import { buildLivreJsonLd } from "@/lib/seo/livre-jsonld";
+import { buildWebPageJsonLd } from "@/lib/seo";
+import { dateModifiedDeChemin } from "@/lib/seo/fraicheur";
+import { buildLivreJsonLd, livreUrl } from "@/lib/seo/livre-jsonld";
 
 import { LIBELLES, titreExtrait } from "./contenu-2027";
 
@@ -33,9 +35,21 @@ export function CorpsFicheLivre2027({ livre }: { livre: Livre }) {
     { nom: livre.title, href: `/livres/${livre.slug}` },
   ];
 
+  const dateRayon = dateModifiedDeChemin("/livres", "fr");
+  const pageJsonLd = buildWebPageJsonLd({
+    locale: "fr",
+    path: `/livres/${livre.slug}`,
+    name: `${livre.title} : ${livre.subtitle}`,
+    description: livre.reponse ?? livre.hook,
+    // Le catalogue ne porte pas de date par livre : celle du rayon, lue à la même source que les autres pages.
+    ...(dateRayon ? { dateModified: dateRayon } : {}),
+    mainEntity: { "@id": `${livreUrl(livre)}#book` },
+    speakable: { selectors: ["#lvf-h1", "[data-en-bref]"] },
+  });
+
   return (
     <CadreSansMaquette cle="livre-fiche">
-      <JsonLd graphe={[buildLivreJsonLd(livre)]} />
+      <JsonLd graphe={[pageJsonLd, buildLivreJsonLd(livre)]} />
 
       {/* 1. Premier écran : le volume posé */}
       <section className="lvf-hero" aria-labelledby="lvf-h1">

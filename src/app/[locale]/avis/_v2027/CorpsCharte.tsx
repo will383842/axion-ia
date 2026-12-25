@@ -25,6 +25,7 @@ export function CorpsCharte2027() {
             path: "/avis/charte",
             name: TITRE_CHARTE,
             description: DESCRIPTION_CHARTE,
+            speakable: { selectors: ["#av-h1", "[data-en-bref]"] },
           }),
         ]}
       />
@@ -35,7 +36,7 @@ export function CorpsCharte2027() {
           { nom: "Comment nous contrôlons les avis", href: "/avis/charte" },
         ]}
         titre={{ avant: "Comment nous ", accent: "contrôlons", apres: " les avis" }}
-        intro="Nos règles, en clair : qui peut déposer un avis, comment il est relu, ce qui est publié et pendant combien de temps."
+        intro="Nos règles, en clair : qui peut déposer un avis, comment il est relu, ce qui est publié et pendant combien de temps. Une note basse n’est jamais une raison de refuser un avis."
         visuel="charte"
         introTel="Nos règles, en clair."
       >

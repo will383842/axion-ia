@@ -17,6 +17,7 @@ import {
   libelleMoisExperience,
 } from "@/lib/reviews/dates";
 import { clientSectorLabel } from "@/content/sectors";
+import { buildWebPageJsonLd } from "@/lib/seo";
 import { reviewToJsonLd } from "@/server/reviews/jsonld";
 import type { PublicReview } from "@/server/reviews/queries";
 import {
@@ -63,11 +64,18 @@ export function CorpsFiche2027({
   const secteur = r.clientSector ? clientSectorLabel(r.clientSector) : null;
   const entreprise = r.entrepriseAffichee === false ? null : r.companyName;
   const verifie = r.origine === "invitation";
+  const pageJsonLd = buildWebPageJsonLd({
+    locale: "fr",
+    path: `/avis/${slug}`,
+    name: r.title ?? `Avis de ${auteur}`,
+    dateModified: date.toISOString(),
+    speakable: { selectors: ["#av-h1", "[data-en-bref]"] },
+  });
   return (
     <CadrePage2027 cle="avis-fiche">
       <FeuilleFamilleAvis />
       <FeuillePage2027 cle="avis-fiche" />
-      <JsonLd graphe={[reviewToJsonLd(r)]} />
+      <JsonLd graphe={[pageJsonLd, reviewToJsonLd(r)]} />
 
       <section className="avm-hero avf-hero" aria-labelledby="av-h1">
         <div className="p27-in">
@@ -89,7 +97,7 @@ export function CorpsFiche2027({
                 {auteur} attribue la note de {r.rating}/5 à{" "}
                 <span className="avm-nb">Axion-IA.com</span>
                 {offre ? ` pour ${offre.avecArticle}` : ""}
-                {ville ? `, à ${ville}` : ""}.
+                {ville ? `, à ${ville}` : ""}. Avis publié le {libelleDatePublication(date)}.
               </p>
               <div className="avm-actions">
                 <BoutonAppel depuis="avis-fiche" />

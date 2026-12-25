@@ -15,9 +15,9 @@ export const MAJ_OBSERVATOIRE_2027 = DATE_MAJ_OBSERVATOIRE_2027;
 export const NB_QUESTIONS = BAROMETER_QUESTIONS.length;
 
 export const TITRE_OBSERVATOIRE_2027 = "Observatoire de l’IA en entreprise · Axion-IA.com";
-export const DESCRIPTION_OBSERVATOIRE_2027 = `${NB_QUESTIONS} questions, résultats par taille, secteur, région, méthode, limites, données ouvertes.`;
+export const DESCRIPTION_OBSERVATOIRE_2027 = `L’IA dans les entreprises françaises : ${NB_QUESTIONS} questions, résultats par taille, secteur et région, méthode, limites et données ouvertes.`;
 
-export const BREF_OBSERVATOIRE_2027 = `L’Observatoire de l’IA dans les entreprises françaises est une étude en ligne d’Axion-IA.com : ${NB_QUESTIONS} questions posées à des dirigeants et décideurs, des résultats par taille, secteur et région, et des données ouvertes sous licence CC BY 4.0, avec la méthode et ses limites.`;
+export const BREF_OBSERVATOIRE_2027 = `L’Observatoire de l’IA dans les entreprises françaises est une étude en ligne d’Axion-IA.com : ${NB_QUESTIONS} questions posées à des dirigeants et décideurs. Les résultats se lisent par taille, secteur et région ; les données sont ouvertes sous licence CC BY 4.0, avec la méthode et ses limites.`;
 
 export const CHIFFRES_ETUDE: ReadonlyArray<{ n: number; l: string }> = [
   { n: NB_QUESTIONS, l: "questions" },

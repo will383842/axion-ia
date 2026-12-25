@@ -32,7 +32,7 @@ export const PRIX_HT: string = formatTierPrice(JOURNEE_IA_TIER, "fr");
 // ── Métadonnées (FICHE-SEO) ─────────────────────────────────────────────────────────────────────────────────────────
 
 /** Titre ABSOLU (le gabarit ne s'y ajoute pas deux fois : la marque est dans le titre). */
-export const TITRE_META = "Entreprise française de l’IA · Axion-IA.com";
+export const TITRE_META = "À propos : entreprise française de l’IA · Axion-IA.com";
 
 export const DESCRIPTION_META = `Axion-IA.com, entreprise française de l’IA fondée par ${FOUNDER.fullName} : spécialistes IA, développeurs et collaborateurs, partout en France.`;
 

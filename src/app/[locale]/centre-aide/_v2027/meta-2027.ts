@@ -44,7 +44,7 @@ export const DESCRIPTIONS_THEMES_AIDE: Readonly<Record<string, string>> = {
 export const METAS_ARTICLES_AIDE: Readonly<Record<string, { titre: string; description: string }>> =
   {
     "preparer-une-intervention": {
-      titre: "Préparer une intervention IA",
+      titre: "Préparer une intervention IA : 4 préparatifs",
       description:
         "Préparer une intervention IA d’Axion-IA.com : 3 à 5 tâches à cibler, les participants à réunir, les documents à rassembler, la journée à réserver.",
     },
@@ -61,7 +61,7 @@ export const METAS_ARTICLES_AIDE: Readonly<Record<string, { titre: string; descr
     "facturation-tva": {
       titre: "Facturation et TVA : comment ça marche",
       description:
-        "Facturation chez Axion-IA.com : devis écrit, acompte, paiement au fur et à mesure par virement, TVA française au taux en vigueur.",
+        "Facturation chez Axion-IA.com : devis écrit, acompte, paiement au fur et à mesure par virement, TVA française au taux en vigueur, facture PDF.",
     },
     "securite-donnees": {
       titre: "Sécurité de vos données : nos protections",
@@ -75,13 +75,18 @@ export const METAS_ARTICLES_AIDE: Readonly<Record<string, { titre: string; descr
     },
   };
 
+/** Nom de thème trop court pour un title seul (« Livraison ») : complété par ce que la page explique. */
+const TITRES_THEMES_AIDE: Readonly<Record<string, string>> = {
+  livraison: "Livraison et suite du projet",
+};
+
 export async function metaCategorieAide(slug: string, nom: string): Promise<Metadata> {
   // Un seul nom par thème : celui que la page affiche en H1 (« Mise en place de l’IA »), pas le libellé d'origine.
   const nomAffiche = THEMES_VISUEL[slug]?.h1 ?? nom;
   return buildProductMetadata({
     locale: "fr",
     path: `/centre-aide/categorie/${slug}`,
-    title: `${nomAffiche} : centre d’aide · Axion-IA.com`,
+    title: `${TITRES_THEMES_AIDE[slug] ?? nomAffiche} : centre d’aide · Axion-IA.com`,
     description:
       DESCRIPTIONS_THEMES_AIDE[slug] ??
       `${nomAffiche} : les réponses du centre d’aide d’Axion-IA.com, article par article.`,
