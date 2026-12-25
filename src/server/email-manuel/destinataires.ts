@@ -9,12 +9,15 @@
  *   · stagiaire supprimé et apporteur effacé : refus ; contact parti : proposé avec un avertissement ;
  *   · chaque choix porte les empreintes des adresses connues de la personne, pour que l'opposition
  *     ne se contourne pas en écrivant à une autre de ses adresses : celles de sa fiche, des contacts
- *     clients qui partagent une adresse (de proche en proche), de la demande liée, et les adresses
- *     quittées par un apporteur ;
+ *     clients qui partagent une adresse (de proche en proche), de la demande ou de la candidature
+ *     liée, et les adresses quittées par un apporteur ;
+ *   · adresse liée illisible, ou trop de fiches à rapprocher : refus ;
  *   · ni les refus ni les erreurs ne portent d'adresse.
  *
- * Limites : d'un formateur, seule la DERNIÈRE adresse remplacée est gardée en base ; les adresses
- * propres à ses autres fiches (apporteur, stagiaire, formateur) ne sont pas rapprochées.
+ * Limites : d'un formateur, seule la DERNIÈRE adresse remplacée est gardée en base ; l'ancienne
+ * adresse d'un stagiaire est écrasée sans trace, et vider l'adresse d'un contact de facturation
+ * supprime sa ligne, empreinte comprise ; les adresses propres aux autres fiches d'une personne
+ * (apporteur, stagiaire, formateur) ne sont pas rapprochées.
  *
  * Ce module ne contrôle NI le droit d'écrire NI l'interrupteur, et ne lit pas l'opposition : c'est à
  * l'appelant (préparer, voir, envoyer) de le faire avant de rendre quoi que ce soit à l'écran.
@@ -69,7 +72,8 @@ const MESSAGES: Readonly<Record<MotifRefusDestinataire, string>> = {
   inconnu: "Fiche introuvable.",
   supprime: "Cette fiche a été effacée : on ne peut plus lui écrire.",
   aucune_adresse: "Cette fiche n'a aucune adresse e-mail utilisable.",
-  a_verifier: "Trop de fiches partagent cette adresse : à vérifier avant d'écrire.",
+  a_verifier:
+    "Impossible de vérifier toutes les adresses de cette personne : à vérifier avant d'écrire.",
 };
 
 function refus(motif: MotifRefusDestinataire): ResultatDestinataires {
@@ -109,6 +113,35 @@ function nomLisible(brut: string | null | undefined): string {
 /** Les empreintes encore exploitables (une ligne neutralisée porte `erased:…` à la place). */
 function empreintes(...valeurs: ReadonlyArray<string | null | undefined>): string[] {
   return [...new Set(valeurs.filter((v): v is string => !!v && !v.startsWith("erased:")))];
+}
+
+interface AdresseLiee {
+  readonly empreinte: string | null | undefined;
+  readonly adresse: string | null | undefined;
+}
+
+/**
+ * Empreintes d'adresses rattachées à la personne sans être celle où l'on écrit. Sans empreinte en
+ * base, elle est recalculée ; `null` si l'adresse existe mais ne se lit pas.
+ */
+function empreintesLiees(...liees: ReadonlyArray<AdresseLiee>): string[] | null {
+  const trouvees: Array<string | null> = [];
+  for (const l of liees) {
+    if (l.empreinte) {
+      trouvees.push(l.empreinte);
+      continue;
+    }
+    if (!l.adresse) continue;
+    let claire: string;
+    try {
+      claire = decryptPii(l.adresse).trim();
+    } catch {
+      return null;
+    }
+    if (claire.startsWith("[")) return null;
+    trouvees.push(hashEmailForLookup(adresseUtilisable(claire)));
+  }
+  return empreintes(...trouvees);
 }
 
 const PAS_MAX = 5;
@@ -290,14 +323,28 @@ export async function resoudreDestinataires(entree: {
           inviteeEmail: true,
           inviteeName: true,
           rencontre: { select: { clientId: true } },
-          linkedSubmission: { select: { ficheClientId: true, contactEmailHash: true } },
+          linkedSubmission: {
+            select: { ficheClientId: true, contactEmail: true, contactEmailHash: true },
+          },
+          linkedJobApplication: { select: { email: true, emailHash: true } },
         },
       });
       if (!rdv) return refus("inconnu");
+      const liees = empreintesLiees(
+        {
+          empreinte: rdv.linkedSubmission?.contactEmailHash,
+          adresse: rdv.linkedSubmission?.contactEmail,
+        },
+        {
+          empreinte: rdv.linkedJobApplication?.emailHash,
+          adresse: rdv.linkedJobApplication?.email,
+        },
+      );
+      if (liees === null) return refus("a_verifier");
       // Le nom tient en un seul champ : il s'affiche, il ne sert jamais à saluer.
       return choixUnique({
         adresse: rdv.inviteeEmail,
-        autresEmpreintes: [rdv.linkedSubmission?.contactEmailHash],
+        autresEmpreintes: liees,
         nomAffiche: rdv.inviteeName?.trim() ?? "",
         clientId: rdv.rencontre?.clientId ?? rdv.linkedSubmission?.ficheClientId ?? null,
       });
@@ -325,16 +372,21 @@ export async function resoudreDestinataires(entree: {
       const candidature = apporteur.submissionId
         ? await prisma.submission.findUnique({
             where: { id: apporteur.submissionId },
-            select: { contactEmailHash: true },
+            select: { contactEmail: true, contactEmailHash: true },
           })
         : null;
+      const deLaCandidature = empreintesLiees({
+        empreinte: candidature?.contactEmailHash,
+        adresse: candidature?.contactEmail,
+      });
+      if (deLaCandidature === null) return refus("a_verifier");
       const prenom = nomLisible(apporteur.prenom);
       return choixUnique({
         adresse: apporteur.email,
         autresEmpreintes: [
           apporteur.emailHash,
           ...quittees.map((q) => q.ancienEmailHash),
-          candidature?.contactEmailHash,
+          ...deLaCandidature,
         ],
         nomAffiche: `${prenom} ${nomLisible(apporteur.nom)}`.trim(),
         prenom,
@@ -344,15 +396,28 @@ export async function resoudreDestinataires(entree: {
     case "Trainer": {
       const formateur = await prisma.trainer.findUnique({
         where,
-        select: { prenom: true, nom: true, email: true, emailHash: true, emailRemplace: true },
+        select: {
+          prenom: true,
+          nom: true,
+          email: true,
+          emailHash: true,
+          emailRemplace: true,
+          candidatureOrigine: { select: { email: true, emailHash: true } },
+          candidatures: { select: { email: true, emailHash: true } },
+        },
       });
       if (!formateur) return refus("inconnu");
+      const liees = empreintesLiees(
+        { empreinte: null, adresse: formateur.emailRemplace },
+        ...[formateur.candidatureOrigine, ...formateur.candidatures].map((c) => ({
+          empreinte: c?.emailHash,
+          adresse: c?.email,
+        })),
+      );
+      if (liees === null) return refus("a_verifier");
       return choixUnique({
         adresse: formateur.email,
-        autresEmpreintes: [
-          formateur.emailHash,
-          hashEmailForLookup(adresseUtilisable(formateur.emailRemplace)),
-        ],
+        autresEmpreintes: [formateur.emailHash, ...liees],
         nomAffiche: `${formateur.prenom} ${formateur.nom}`.trim(),
         prenom: formateur.prenom,
       });

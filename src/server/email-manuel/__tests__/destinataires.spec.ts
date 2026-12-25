@@ -166,6 +166,8 @@ describe("un cas par type de fiche", () => {
       email: "formateur@exemple.test",
       emailHash: null,
       emailRemplace: "avant@exemple.test",
+      candidatureOrigine: null,
+      candidatures: [],
     });
     const [c] = choixDe(await resoudre("Trainer"));
     expect(c).toMatchObject({ tutoiement: false, salutation: "Bonjour Camille," });
@@ -425,6 +427,8 @@ describe("opposition : aucune adresse connue de la personne n'est oubliée", () 
       email: a,
       emailHash: h(c),
       emailRemplace: null,
+      candidatureOrigine: null,
+      candidatures: [],
     });
     expect(await lire("Trainer")).toEqual(attendu(a, c));
   });
@@ -459,5 +463,135 @@ describe("contacts : parti, ordre, introuvables, nom illisible", () => {
     });
     const [x] = choixDe(await resoudre("ApporteurReseau"));
     expect(x).toMatchObject({ nomAffiche: "", salutation: "Bonjour," });
+  });
+});
+
+describe("candidature reliée, bornes et pannes", () => {
+  const [a, b, c] = ["a@exemple.test", "b@exemple.test", "c@exemple.test"];
+  const illisible = { email: "enc:v1:00:11:22", emailHash: null };
+  const rendezVous = (extra: Record<string, unknown>) => ({
+    inviteeEmail: a,
+    inviteeName: null,
+    rencontre: null,
+    linkedSubmission: null,
+    linkedJobApplication: null,
+    ...extra,
+  });
+  const formateur = (extra: Record<string, unknown>) => ({
+    prenom: "Camille",
+    nom: "Dupont",
+    email: a,
+    emailHash: null,
+    emailRemplace: null,
+    candidatureOrigine: null,
+    candidatures: [],
+    ...extra,
+  });
+  const lire = async (type: EntiteDestinataire, id = ID) =>
+    [...(choixDe(await resoudre(type, id))[0]?.empreintesDeLaPersonne ?? [])].sort();
+  const attendu = (...adresses: string[]) => adresses.map(h).sort();
+
+  it("rendez-vous relié à une candidature : son adresse compte", async () => {
+    base.calendlyEvent.findUnique.mockResolvedValue(
+      rendezVous({ linkedJobApplication: { email: encryptPii(b), emailHash: h(b) } }),
+    );
+    expect(await lire("CalendlyEvent", RDV_ID)).toEqual(attendu(a, b));
+    expect(base.calendlyEvent.findUnique.mock.calls[0]?.[0]).toMatchObject({
+      select: { linkedJobApplication: { select: { emailHash: true } } },
+    });
+  });
+
+  it("formateur : candidature d'origine et candidatures rattachées comptent", async () => {
+    base.trainer.findUnique.mockResolvedValue(
+      formateur({
+        candidatureOrigine: { email: encryptPii(b), emailHash: null },
+        candidatures: [{ email: encryptPii(c), emailHash: h(c) }],
+      }),
+    );
+    expect(await lire("Trainer")).toEqual(attendu(a, b, c));
+    expect(base.trainer.findUnique.mock.calls[0]?.[0]).toMatchObject({
+      select: {
+        candidatureOrigine: { select: { emailHash: true } },
+        candidatures: { select: { emailHash: true } },
+      },
+    });
+  });
+
+  it.each<[string, () => Promise<ResultatDestinataires>]>([
+    [
+      "candidature d'un rendez-vous",
+      () => {
+        base.calendlyEvent.findUnique.mockResolvedValue(
+          rendezVous({ linkedJobApplication: illisible }),
+        );
+        return resoudre("CalendlyEvent", RDV_ID);
+      },
+    ],
+    [
+      "adresse remplacée d'un formateur",
+      () => {
+        base.trainer.findUnique.mockResolvedValue(formateur({ emailRemplace: illisible.email }));
+        return resoudre("Trainer");
+      },
+    ],
+    [
+      "candidature d'un apporteur",
+      () => {
+        base.apporteurReseau.findUnique.mockResolvedValue({ ...apporteur(), submissionId: ID });
+        base.submission.findUnique.mockResolvedValue({
+          contactEmail: illisible.email,
+          contactEmailHash: null,
+        });
+        return resoudre("ApporteurReseau");
+      },
+    ],
+  ])("illisible et sans empreinte (%s) : refus", async (_cas, jouer) => {
+    expect(await jouer()).toMatchObject({ ok: false, motif: "a_verifier" });
+  });
+
+  it("candidature d'un apporteur : lue par son identifiant, recalculée sans empreinte", async () => {
+    base.apporteurReseau.findUnique.mockResolvedValue({
+      ...apporteur(),
+      submissionId: CLIENT_ID,
+    });
+    base.submission.findUnique.mockResolvedValue({
+      contactEmail: encryptPii(b),
+      contactEmailHash: null,
+    });
+    expect(await lire("ApporteurReseau")).toEqual(attendu("apporteur@exemple.test", b));
+    expect(base.submission.findUnique.mock.calls[0]?.[0]).toMatchObject({
+      where: { id: CLIENT_ID },
+    });
+  });
+
+  it("panne de lecture de la candidature : on lève", async () => {
+    base.apporteurReseau.findUnique.mockResolvedValue({ ...apporteur(), submissionId: ID });
+    base.submission.findUnique.mockRejectedValue(new Error("base"));
+    await expect(resoudre("ApporteurReseau")).rejects.toThrow("base");
+  });
+
+  it("panne de lecture des contacts : on lève", async () => {
+    base.clientContact.findUnique.mockResolvedValue(contact());
+    base.clientContact.findMany.mockRejectedValue(new Error("base"));
+    await expect(resoudre("ClientContact")).rejects.toThrow("base");
+  });
+
+  it("200 fiches liées : refus, aussi depuis une fiche contact", async () => {
+    base.clientContact.findUnique.mockResolvedValue(contact());
+    base.clientContact.findMany.mockResolvedValue(
+      Array.from({ length: 200 }, () => ({ adresses: [{ emailHash: h(a) }] })),
+    );
+    expect(await resoudre("ClientContact")).toMatchObject({ ok: false, motif: "a_verifier" });
+  });
+
+  it("fiches rendues dans le désordre : la chaîne est suivie jusqu'au bout", async () => {
+    base.calendlyEvent.findUnique.mockResolvedValue(rendezVous({}));
+    base.clientContact.findMany.mockResolvedValue(
+      [
+        [b, c],
+        [a, b],
+      ].map((f) => ({ adresses: f.map((e) => ({ emailHash: h(e) })) })),
+    );
+    expect(await lire("CalendlyEvent", RDV_ID)).toEqual(attendu(a, b, c));
   });
 });
