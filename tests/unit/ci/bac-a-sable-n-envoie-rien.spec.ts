@@ -268,6 +268,7 @@ const SANS_ENVOI: Readonly<Record<string, string>> = {
   SMTP_FROM_NAME: "nom d'expéditeur affiché, ne désigne aucun relais",
   SMTP_FROM_MARKETING: "adresse d'expéditeur affichée, ne désigne aucun relais",
   METHODE_STUDIO_SECRET: "authentifie une route ENTRANTE du Studio, aucun appel sortant",
+  BACKLINKS_SYNC_SECRET: "authentifie une route ENTRANTE de ce serveur, aucun appel sortant",
   CALENDLY_WEBHOOK_SIGNING_KEY: "vérifie la signature de webhooks ENTRANTS",
   STRIPE_PUBLISHABLE_KEY: "clé publique côté navigateur, ne peut pas déclencher d'opération",
   STRIPE_WEBHOOK_SECRET: "vérifie la signature de webhooks ENTRANTS",
