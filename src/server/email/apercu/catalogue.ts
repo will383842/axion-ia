@@ -1258,6 +1258,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "le candidat",
     source: "features/admin-job-applications/reply-actions.ts",
   },
+  "email-manuel": {
+    categorie: "divers",
+    quand:
+      "Pas encore branché : message écrit à la main depuis la console, après validation de l'aperçu, aucun LLM",
+    destinataire: "la personne choisie dans la console",
+    source: null,
+  },
   "candidature-entretien-rappel": {
     categorie: "divers",
     quand: "Rappel d'entretien — la veille, puis une heure avant",

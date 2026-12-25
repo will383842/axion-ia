@@ -127,7 +127,12 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       "src/server/newsletter/retention.ts": ["newsletter-confirm-optin"],
       // Classement v2027 des gabarits par famille (`familles.ts`) : nomme les deux e-mails au client
       // de l'offre de priorité (plus émis) pour les ranger, sans les envoyer.
-      "src/lib/email/v2027/familles.ts": ["garde-client-temoin", "garde-client-message"],
+      "src/lib/email/v2027/familles.ts": [
+        "garde-client-temoin",
+        "garde-client-message",
+        // Message écrit à la main : classé avant que son émetteur n'existe.
+        "email-manuel",
+      ],
       // Rappels d'invitation arrêtés le 26/10/2026 (gabarit dormant) : ces deux fichiers le NOMMENT
       // sans l'envoyer — la règle de classement des envois (`verdict-envoi.ts`) et la constante lue
       // par le code des rappels, gardé tel quel (`relance-invitation.ts`).
@@ -145,6 +150,8 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "apporteur-page-invitation",
         // E7a : libellé de la file d'envoi, exigé par le type avant l'émetteur (E7b).
         "entreprise-demande-page-relance",
+        // Message écrit à la main : libellé et politique d'envoi avant tout émetteur.
+        "email-manuel",
         "apporteur-page-precisions",
         "apporteur-page-en-ligne",
         // Offre de priorité (la PR 3990, 17/12/2026) : les deux e-mails au client ne sont plus émis

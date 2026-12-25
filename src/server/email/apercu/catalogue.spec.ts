@@ -180,6 +180,8 @@ describe("le catalogue décrit le code réel", () => {
       // Rappels d'invitation arrêtés le 26/10/2026 : plus aucun passage ne les programme.
       "apporteur-invitation-relance",
       "cancellation-confirmed-by-user",
+      // Message écrit à la main depuis la console : gabarit prêt, pas encore branché.
+      "email-manuel",
       // En sommeil tant que la certification n'est pas obtenue (`sommeil.ts`).
       ENDORMIS[1],
       "force-majeure-notice",
