@@ -1,0 +1,488 @@
+// @vitest-environment node
+//
+// E-mail écrit à la main (lot 3), à travers le VRAI processeur du worker : circuit « un seul
+// envoi », contrôles au départ sous verrou, rebonds. Doublures : base en mémoire, Redis en
+// mémoire, relais, R2. Le verdict d'envoi et les pièces jointes sont les vrais modules.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+type L = Record<string, unknown>;
+
+const d = vi.hoisted(() => ({
+  ctor: vi.fn(),
+  sendEmail: vi.fn(),
+  getObjet: vi.fn(),
+  tables: {} as Record<string, Record<string, unknown>[]>,
+  pannes: new Set<string>(),
+  echecsEcritureEnvoye: { n: 0 },
+  selects: [] as unknown[],
+  redis: new Map<string, { v: string; expireAt: number }>(),
+  handlers: {} as Record<string, (...a: unknown[]) => unknown>,
+}));
+
+vi.mock("bullmq", () => ({
+  Worker: class {
+    constructor(...args: unknown[]) {
+      d.ctor(...args);
+    }
+    on(evt: string, fn: (...a: unknown[]) => unknown): this {
+      d.handlers[evt] = fn;
+      return this;
+    }
+  },
+  DelayedError: class DelayedError extends Error {
+    constructor() {
+      super("DelayedError");
+      this.name = "DelayedError";
+    }
+  },
+}));
+vi.mock("../../connection", () => ({ getBullConnectionOrThrow: () => ({ host: "doublure" }) }));
+vi.mock("../../lib/sentry-worker", () => ({ captureWorkerError: vi.fn() }));
+vi.mock("@/lib/email/client", () => ({
+  sendEmail: (...a: unknown[]) => d.sendEmail(...a),
+  verifyTransport: vi.fn().mockResolvedValue({ ok: true }),
+}));
+vi.mock("@/lib/email/templates", () => ({ renderEmailTemplate: vi.fn() }));
+vi.mock("@/lib/pii-crypto", () => ({
+  decryptPii: (v: string | null) => (v === null ? null : String(v).replace(/^chiffre\(|\)$/g, "")),
+  isDecryptedEmailUsable: (v: string) => /@/.test(v),
+}));
+vi.mock("@/server/email/opposition-jeton", () => ({
+  jetonOpposition: () => "op1.jeton",
+  estJetonOpposition: () => false,
+  lireJetonOpposition: () => null,
+  normaliserAdresse: (a: string) => a,
+}));
+vi.mock("@/lib/r2-storage", () => ({
+  isR2Configured: () => true,
+  getObjectBufferR2: (k: string) => d.getObjet(k),
+}));
+vi.mock("@/lib/redis", () => {
+  const vivant = (k: string) => {
+    const e = d.redis.get(k);
+    if (e && e.expireAt <= Date.now()) d.redis.delete(k);
+    return d.redis.get(k);
+  };
+  return {
+    redis: {
+      set: async (k: string, v: string, _ex: string, ttl: number, nx?: string) => {
+        if (nx === "NX" && vivant(k)) return null;
+        d.redis.set(k, { v, expireAt: Date.now() + ttl * 1000 });
+        return "OK";
+      },
+      get: async (k: string) => vivant(k)?.v ?? null,
+      pttl: async (k: string) => {
+        const e = vivant(k);
+        return e ? e.expireAt - Date.now() : -2;
+      },
+      eval: async (_s: string, _n: number, k: string, v: string) =>
+        vivant(k)?.v === v ? (d.redis.delete(k), 1) : 0,
+    },
+  };
+});
+vi.mock("@/lib/prisma", () => {
+  const egal = (a: unknown, b: unknown) =>
+    a instanceof Date && b instanceof Date ? a.getTime() === b.getTime() : a === b;
+  const vaut = (ligne: L, where: L): boolean =>
+    Object.entries(where ?? {}).every(([k, c]) => {
+      if (k === "OR") return (c as L[]).some((w) => vaut(ligne, w));
+      if (k === "NOT") {
+        const [champ, cond] = Object.entries(c as L)[0]!;
+        // Comme PostgreSQL : NULL ne satisfait ni la condition ni sa négation.
+        return ligne[champ] != null && !vaut(ligne, { [champ]: cond });
+      }
+      const v = ligne[k] ?? null;
+      if (c === null || typeof c !== "object" || c instanceof Date) return egal(v, c);
+      const o = c as L;
+      if ("in" in o) return (o["in"] as unknown[]).includes(v);
+      if ("not" in o) return v !== o["not"];
+      if ("startsWith" in o) return String(v ?? "").startsWith(o["startsWith"] as string);
+      if ("some" in o) return (v as L[]).some((x) => vaut(x, o["some"] as L));
+      if ("gte" in o || "lte" in o) {
+        const t = (v as Date | null)?.getTime();
+        if (t === undefined) return false;
+        return (
+          t >= ((o["gte"] as Date)?.getTime() ?? -Infinity) &&
+          t <= ((o["lte"] as Date)?.getTime() ?? Infinity)
+        );
+      }
+      throw new Error(`condition non évaluée : ${k}`);
+    });
+  const table = (nom: string) => {
+    const lignes = () => {
+      if (d.pannes.has(nom)) throw new Error(`lecture impossible : ${nom}`);
+      return (d.tables[nom] ??= []);
+    };
+    const trouver = async ({ where, select }: { where?: L; select?: unknown } = {}) => {
+      if (nom === "emailManuel") d.selects.push(select);
+      return lignes().filter((l) => vaut(l, where ?? {}));
+    };
+    return {
+      findMany: async (q?: { where?: L }) => (await trouver(q)).map((l) => ({ ...l })),
+      findUnique: async (q: { where: L }) => {
+        const l = (await trouver(q))[0];
+        return l ? { ...l } : null;
+      },
+      findFirst: async (q: { where?: L }) => {
+        const l = (await trouver(q)).at(-1);
+        return l ? { ...l } : null;
+      },
+      updateMany: async ({ where, data }: { where: L; data: L }) => {
+        const cibles = (await trouver({ where })) as L[];
+        if (data["statut"] === "envoye" && d.echecsEcritureEnvoye.n > 0) {
+          d.echecsEcritureEnvoye.n--;
+          throw new Error("base indisponible");
+        }
+        cibles.forEach((l) => Object.assign(l, data));
+        return { count: cibles.length };
+      },
+      update: async ({ where, data }: { where: L; data: L }) => {
+        const l = (await trouver({ where }))[0]!;
+        Object.assign(l, data);
+        return l;
+      },
+      create: async ({ data }: { data: L }) => (lignes().push(data), data),
+    };
+  };
+  return { prisma: new Proxy({}, { get: (_t, nom: string) => table(nom) }) };
+});
+vi.mock("@/server/email/email-log", () => ({
+  cloturerJournal: vi.fn(),
+  noterTentativeEchouee: vi.fn(),
+  marquerAnnule: vi.fn(),
+  noterIssueInconnue: vi.fn(),
+}));
+
+import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { MOTIF_ECHEC_SANS_ENVOI, PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
+import { verdictAvantEnvoi } from "@/server/email/verdict-envoi";
+import { startEmailWorker } from "../email-worker";
+
+const ID = "00000000-0000-4000-8000-000000000001";
+const P1 = "00000000-0000-4000-8000-0000000001a1";
+const CONTACT = "00000000-0000-4000-8000-0000000000c1";
+const MAIL = "nadia@exemple-fictif.fr";
+const AUTRE = "nadia.perso@exemple-fictif.fr";
+const h = (a: string) => hashEmailForLookup(a)!;
+const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+type Processeur = (job: L, token?: string) => Promise<unknown>;
+const processeur = (): Processeur => {
+  startEmailWorker();
+  return d.ctor.mock.calls.at(-1)?.[1] as Processeur;
+};
+const ligne = () => d.tables["emailManuel"]![0]!;
+
+function job(payload: L = {}, over: L = {}) {
+  return {
+    id: "email-manuel-1",
+    name: "email-manuel",
+    data: {
+      template: "email-manuel",
+      to: "",
+      locale: "fr",
+      payload: { emailManuelId: ID, piecesIds: [], n: 1, ...payload },
+    },
+    attemptsMade: 0,
+    attemptsStarted: 1,
+    opts: { attempts: 5 },
+    moveToDelayed: vi.fn().mockResolvedValue(undefined),
+    ...over,
+  };
+}
+
+function piece(over: L = {}) {
+  return {
+    id: P1,
+    emailManuelId: ID,
+    nomFichier: "offre.docx",
+    format: "docx",
+    tailleOctets: 1000,
+    cleStockage: `emails-manuels/${ID}/${P1}.docx`,
+    statut: "acceptee",
+    antivirus: "sain",
+    creeLe: new Date(),
+    ...over,
+  };
+}
+
+beforeEach(() => {
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  d.pannes.clear();
+  d.redis.clear();
+  d.selects.length = 0;
+  d.echecsEcritureEnvoye.n = 0;
+  d.sendEmail.mockReset().mockResolvedValue({ messageId: "<relais-1@x>" });
+  d.getObjet.mockReset().mockResolvedValue(Buffer.from("contenu"));
+  d.tables = {
+    emailManuel: [
+      {
+        id: ID,
+        entiteType: "ClientContact",
+        entiteId: CONTACT,
+        contactId: CONTACT,
+        destinataireChiffre: `chiffre(${MAIL})`,
+        destinataireHash: h(MAIL),
+        expediteurNom: "Axion-IA.com",
+        objet: "Suite à notre échange",
+        corpsHtml: "<p>rendu figé</p>",
+        corpsTexte: "rendu figé",
+        messageId: `<email-manuel-${ID}@axion-ia.com>`,
+        statut: "en_file",
+        motif: null,
+        tentatives: 1,
+        envoyeLe: null,
+        idRelais: null,
+        echecLe: null,
+        rebondiLe: null,
+        rebondType: null,
+      },
+    ],
+    clientContactAdresse: [
+      { contactId: CONTACT, emailHash: h(MAIL) },
+      { contactId: CONTACT, emailHash: h(AUTRE) },
+    ],
+  };
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+const rienParti = (statut: string) => {
+  expect(d.sendEmail).not.toHaveBeenCalled();
+  expect(ligne()["statut"]).toBe(statut);
+};
+
+describe("départ", () => {
+  it("envoie le rendu figé, jamais en marketing, puis écrit « envoye »", async () => {
+    await processeur()(job());
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+    expect(d.sendEmail.mock.calls[0]![0]).toMatchObject({
+      to: MAIL,
+      subject: "Suite à notre échange",
+      html: "<p>rendu figé</p>",
+      text: "rendu figé",
+      marketing: false,
+      messageId: `<email-manuel-${ID}@axion-ia.com>`,
+      fromName: "Axion-IA.com",
+      unsubscribeToken: "op1.jeton",
+    });
+    expect(ligne()).toMatchObject({ statut: "envoye", idRelais: "<relais-1@x>", motif: null });
+    expect(ligne()["envoyeLe"]).toBeInstanceOf(Date);
+    expect(ligne()["tentatives"]).toBe(1);
+  });
+  it("la ligne est lue avec un `select` explicite, sans `projetId`", async () => {
+    await processeur()(job());
+    expect(d.selects.length).toBeGreaterThan(0);
+    for (const s of d.selects) if (s !== undefined) expect(s).not.toHaveProperty("projetId");
+    expect(d.selects[0]).toHaveProperty("corpsHtml", true);
+  });
+  it.each(["brouillon", "envoye", "echec", "retenu", "rebondi"])(
+    "ligne « %s » : rien ne part, rien ne change",
+    async (statut) => {
+      ligne()["statut"] = statut;
+      await processeur()(job());
+      rienParti(statut);
+    },
+  );
+  it.each([{ n: 0 }, { n: 2 }, { n: undefined }])("numéro périmé %o : rien", async (p) => {
+    await processeur()(job(p));
+    rienParti("en_file");
+    expect(ligne()["motif"]).toBeNull();
+  });
+  it("adresse effacée : échec sans envoi", async () => {
+    ligne()["destinataireChiffre"] = `chiffre(erased:${h(MAIL)}@erased.local)`;
+    await processeur()(job());
+    rienParti("echec");
+  });
+  it("empreinte différente de l'adresse : échec sans envoi", async () => {
+    ligne()["destinataireHash"] = h(AUTRE);
+    await processeur()(job());
+    rienParti("echec");
+  });
+  it("contenu vidé : échec sans envoi", async () => {
+    ligne()["corpsHtml"] = "";
+    await processeur()(job());
+    rienParti("echec");
+  });
+});
+
+describe("opposition relue au départ", () => {
+  const opposer = (a: string, over: L = {}) => {
+    d.tables["emailOpposition"] = [{ id: "o-1", emailHash: h(a), ...over }];
+  };
+  it("posée après la mise en file, même avec un échange en cours : retenu, rien ne part", async () => {
+    d.tables["calendlyEvent"] = [{ id: "r" }]; // un échange en cours ne change rien
+    opposer(MAIL);
+    await processeur()(job());
+    rienParti("retenu");
+    expect(ligne()["motif"]).toContain("oppose");
+  });
+  it("sur une AUTRE adresse du même contact : retenu", async () => {
+    opposer(AUTRE);
+    await processeur()(job());
+    rienParti("retenu");
+  });
+  it("sur l'adresse d'une autre fiche contact qui partage une adresse : retenu", async () => {
+    const tierce = "n.tierce@exemple-fictif.fr";
+    d.tables["clientContact"] = [{ adresses: [{ emailHash: h(AUTRE) }, { emailHash: h(tierce) }] }];
+    opposer(tierce);
+    await processeur()(job());
+    rienParti("retenu");
+  });
+  it("demande d'effacement sur l'adresse : retenu", async () => {
+    opposer(MAIL, { effacementDemandeLe: new Date() });
+    await processeur()(job());
+    rienParti("retenu");
+  });
+  it("apporteur : ancienne adresse opposée, puis opposition « réseau »", async () => {
+    Object.assign(ligne(), { entiteType: "ApporteurReseau", entiteId: "a-1", contactId: null });
+    d.tables["apporteurReseau"] = [{ id: "a-1", emailHash: h(MAIL) }];
+    d.tables["apporteurChangementEmail"] = [
+      { apporteurId: "a-1", statut: "confirmee", ancienEmailHash: h(AUTRE) },
+    ];
+    opposer(AUTRE);
+    await processeur()(job());
+    rienParti("retenu");
+    Object.assign(ligne(), { statut: "en_file", motif: null });
+    d.tables["emailOpposition"] = [];
+    d.tables["apporteurReseauOpposition"] = [{ apporteurId: "a-1", opposeeLe: new Date() }];
+    await processeur()(job());
+    rienParti("retenu");
+  });
+  it.each([
+    "emailOpposition",
+    "emailLog",
+    "clientContactAdresse",
+    "clientContact",
+    "apporteurReseau",
+  ])("lecture impossible (%s) : erreur relevée, rien ne part", async (table) => {
+    d.pannes.add(table);
+    await expect(processeur()(job())).rejects.toThrow("lecture impossible");
+    rienParti("en_file");
+    expect([...d.redis.keys()]).toEqual([]);
+  });
+});
+
+describe("un seul envoi", () => {
+  it("worker tué entre l'accord du relais et le marqueur, puis deux jobs : un seul envoi, à vérifier", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const run = processeur();
+    d.sendEmail.mockReturnValue(new Promise(() => {})); // le processus meurt ici
+    void run(job(), "t1");
+    await vi.waitFor(() => expect(d.sendEmail).toHaveBeenCalledTimes(1));
+    // Détenteur peut-être vivant : report, aucun envoi.
+    const tot = job({}, { attemptsStarted: 2 });
+    await expect(run(tot, "t2")).rejects.toThrow("DelayedError");
+    vi.setSystemTime(Date.now() + 31 * 60_000);
+    await Promise.all([
+      run(job({}, { attemptsStarted: 3 }), "t3").catch(() => {}),
+      run(job({}, { attemptsStarted: 4 }), "t4").catch(() => {}),
+    ]);
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+    expect(ligne()["statut"]).toBe("echec");
+    expect(String(ligne()["motif"]).startsWith(PREFIXE_ISSUE_INCONNUE)).toBe(true);
+  });
+  it("les trois écritures « envoye » échouent : report, puis réparé sans second envoi", async () => {
+    d.echecsEcritureEnvoye.n = 3;
+    const run = processeur();
+    await expect(run(job(), "t1")).rejects.toThrow("DelayedError");
+    expect(ligne()["statut"]).toBe("en_file");
+    await run(job({}, { attemptsStarted: 2 }), "t2");
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+    expect(ligne()).toMatchObject({ statut: "envoye", idRelais: "<relais-1@x>" });
+  });
+  it("issue ambiguë : préfixe, aucune erreur relevée, aucun nouvel essai", async () => {
+    d.sendEmail.mockRejectedValue(new Error("Unexpected socket close"));
+    await processeur()(job());
+    expect(ligne()["statut"]).toBe("echec");
+    expect(String(ligne()["motif"]).startsWith(PREFIXE_ISSUE_INCONNUE)).toBe(true);
+    await processeur()(job({}, { attemptsStarted: 2 }));
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+  });
+  it("refus net : essai non final = « en_file » et relevé ; dernier = « echec » sans préfixe", async () => {
+    d.sendEmail.mockRejectedValue(Object.assign(new Error("550 refusé"), { responseCode: 550 }));
+    await expect(processeur()(job())).rejects.toThrow();
+    expect(ligne()["statut"]).toBe("en_file");
+    await expect(processeur()(job({}, { attemptsMade: 4 }))).rejects.toThrow();
+    expect(ligne()["statut"]).toBe("echec");
+    expect(String(ligne()["motif"]).startsWith("[")).toBe(false);
+    expect(ligne()["tentatives"]).toBe(1);
+  });
+  it("échec final du job sans envoi : la ligne est close, sauf si le numéro est périmé", async () => {
+    processeur();
+    const echouer = async (n: number) => {
+      d.handlers["failed"]!(job({ n }, { finishedOn: Date.now() }), new Error("x"));
+      await new Promise((r) => setTimeout(r, 10));
+    };
+    await echouer(2);
+    expect(ligne()["statut"]).toBe("en_file");
+    await echouer(1);
+    expect(ligne()).toMatchObject({ statut: "echec", motif: MOTIF_ECHEC_SANS_ENVOI });
+  });
+});
+
+describe("pièces jointes", () => {
+  it("un docx part avec son type, pas en PDF", async () => {
+    d.tables["emailManuelPieceJointe"] = [piece()];
+    await processeur()(job({ piecesIds: [P1] }));
+    expect(d.sendEmail.mock.calls[0]![0].attachments).toEqual([
+      expect.objectContaining({ filename: "offre.docx", contentType: DOCX }),
+    ]);
+  });
+  it.each([
+    ["absente", null],
+    ["refusée", { statut: "refusee" }],
+    ["non saine", { antivirus: null }],
+    ["d'un autre e-mail", { emailManuelId: "autre" }],
+    ["hors du dossier", { cleStockage: `emails-manuels/temporaire/${ID}/x` }],
+    ["trop lourde", { tailleOctets: 11 * 1024 * 1024 }],
+    ["de format refusé", { format: "zip" }],
+  ])("pièce %s : rien ne part", async (_nom, over) => {
+    d.tables["emailManuelPieceJointe"] = over === null ? [] : [piece(over)];
+    await processeur()(job({ piecesIds: [P1] }));
+    rienParti("echec");
+  });
+  it.each([[undefined], [["pas-un-uuid"]], [[P1, P1]]])(
+    "liste invalide %o : rien",
+    async (liste) => {
+      d.tables["emailManuelPieceJointe"] = [piece()];
+      await processeur()(job({ piecesIds: liste }));
+      rienParti("echec");
+    },
+  );
+  it("fichier introuvable sur R2 : erreur relevée, rien ne part", async () => {
+    d.tables["emailManuelPieceJointe"] = [piece()];
+    d.getObjet.mockRejectedValue(new Error("absent"));
+    await expect(processeur()(job({ piecesIds: [P1] }))).rejects.toThrow("introuvable");
+    rienParti("en_file");
+  });
+});
+
+describe("rebonds", () => {
+  const rebondi = { statut: "rebondi", rebondType: "hard", rebondiLe: new Date() };
+  it("un rebond d'e-mail écrit à la main retient aussi un envoi automatique", async () => {
+    Object.assign(ligne(), rebondi);
+    expect(
+      await verdictAvantEnvoi(MAIL, { template: "devis-envoi", marketing: false }),
+    ).toMatchObject({ retenu: true, motif: "rebond_dur" });
+  });
+  it("et un nouvel e-mail écrit à la main vers cette adresse est retenu", async () => {
+    d.tables["emailManuel"]!.push({ ...ligne(), id: "ancien", ...rebondi });
+    await processeur()(job());
+    rienParti("retenu");
+    expect(ligne()["motif"]).toContain("rebond");
+  });
+  it("le worker ne lit aucune colonne de projet et n'écrit jamais `marketing: true`", () => {
+    const src = readFileSync(
+      path.join(process.cwd(), "src/server/queue/workers/email-manuel-worker.ts"),
+      "utf8",
+    );
+    expect(src).not.toMatch(/projetId|marketing:\s*true|\.delete(Many)?\(/);
+    expect(src).not.toMatch(/from\s+["'][^"']*(suppression|next-auth|next\/headers)["']/);
+  });
+});

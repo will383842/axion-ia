@@ -113,6 +113,8 @@ const ARRET_RAPPELS = "https://axion-ia.com/questionnaire/rappels/1/jeton-factic
 const REPONSES_A_LA_MAIN: ReadonlySet<string> = new Set([
   "submission-reply",
   "candidature-reponse",
+  // Écrit à la main : rendu figé, adresse relue en base (`email-manuel-worker.spec.ts`).
+  "email-manuel",
 ]);
 
 /** Liens d'opposition ou de désabonnement réellement cliquables dans le HTML. */

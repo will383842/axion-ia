@@ -169,6 +169,8 @@ describe("estSollicitationSoumiseAOpposition — table de vérité", () => {
       "apporteur-reservation-terminee",
       // 2026-12-04 — premier message à l'entreprise présentée : l'opposition le retient.
       "avis-demande-client",
+      // E-mail écrit à la main : une personne opposée ne le reçoit jamais.
+      "email-manuel",
       // Pages des collaborateurs, E7a : relances J+2 / J+7 d'une entreprise qui a écrit depuis une page.
       "entreprise-demande-page-relance",
       "entreprise-information-coordonnees",

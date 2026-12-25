@@ -359,6 +359,19 @@ async function traiterRebond(
       // Même doctrine que ci-dessus : jamais d'erreur rendue à ZeptoMail.
     }
 
+    // E-mail écrit à la main depuis la console : il porte son propre état (pas de ligne au
+    // journal). Bloc à part, avec son filet, comme ci-dessus.
+    try {
+      await noterRebondSurEmailManuel(
+        rebond.destinataire,
+        rebond.type,
+        depuisRebond(survenuLe),
+        survenuLe,
+      );
+    } catch {
+      // Jamais d'erreur rendue à ZeptoMail.
+    }
+
     // Lot L3 (2026-09-24) — le rebond se lit AUSSI sur l'abonné à la lettre :
     // dur → `bounced`, mou → compteur. Jusque-là, le statut « Rejeté » n'était
     // posé par aucun code. Fail-soft, hors du bloc ci-dessus : un échec du
@@ -457,6 +470,40 @@ async function traiterPlainte(destinataire: string | null): Promise<Response> {
 /** Début de la fenêtre de rattachement — même calcul que le bloc principal. */
 function depuisRebond(survenuLe: Date): Date {
   return new Date(survenuLe.getTime() - FENETRE_RATTACHEMENT_HEURES * 3600_000);
+}
+
+/**
+ * Marque la DERNIÈRE ligne d'`emails_manuels` partie vers cette adresse dans la fenêtre. Dur :
+ * `rebondi` (l'adresse est alors retenue pour tous les envois, `lireRebondDur`) ; mou : noté, état
+ * inchangé. Déjà `rebondi` (webhook reçu deux fois) : rien, on ne descend pas à une plus ancienne.
+ */
+async function noterRebondSurEmailManuel(
+  destinataire: string,
+  type: "hard" | "soft",
+  depuis: Date,
+  survenuLe: Date,
+): Promise<void> {
+  const empreinte = hashEmailForLookup(destinataire);
+  if (empreinte === null) return;
+  const derniere = await prisma.emailManuel.findFirst({
+    where: {
+      destinataireHash: empreinte,
+      statut: { in: ["envoye", "rebondi"] },
+      envoyeLe: { gte: depuis, lte: survenuLe },
+    },
+    orderBy: { envoyeLe: "desc" },
+    select: { id: true, statut: true },
+  });
+  if (derniere === null || derniere.statut !== "envoye") return;
+  await prisma.emailManuel.updateMany({
+    where: { id: derniere.id, statut: "envoye" },
+    data: {
+      ...(type === "hard" ? { statut: "rebondi" } : {}),
+      rebondType: type,
+      rebondiLe: survenuLe,
+      modifieLe: new Date(),
+    },
+  });
 }
 
 /**
