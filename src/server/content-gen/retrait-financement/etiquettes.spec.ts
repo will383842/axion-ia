@@ -61,8 +61,6 @@ function memoire(liens: Set<string>) {
   const colonnes: Champs = { keyTakeaway: "Texte" };
   const depot: Depot = {
     existe: async (action, cle) => journal.some((l) => l.action === action && l.settingKey === cle),
-    existeApres: async (action, cle, apres) =>
-      journal.some((l) => l.action === action && l.settingKey === cle && l.createdAt > apres),
     lignes: async (actions) => journal.filter((l) => actions.includes(l.action)),
     transaction: (f) =>
       f({
@@ -79,7 +77,7 @@ function memoire(liens: Set<string>) {
           for (const id of s.rattacher) liens.add(id);
         },
         journaliser: async (e) => {
-          journal.push({ ...e, createdAt: new Date(++horloge) });
+          journal.push({ ...e, id: `log-${++horloge}`, createdAt: new Date(horloge) });
         },
       }),
   };
@@ -160,6 +158,7 @@ describe("étiquettes à détacher", () => {
   it("restore par la traduction : jamais les textes de l'article, et il le dit", async () => {
     const m = memoire(new Set());
     m.journal.push({
+      id: "ancienne",
       action: ACTION_RETRAIT,
       settingKey: "article:a",
       oldValue: { keyTakeaway: "Avant", "etiquette:t1": tag },
@@ -188,6 +187,7 @@ describe("étiquettes à détacher", () => {
   it("restore par la traduction : une autre table portant l'id de l'article n'est pas touchée", async () => {
     const m = memoire(new Set());
     m.journal.push({
+      id: "ancienne",
       action: ACTION_RETRAIT,
       settingKey: "faq:a",
       oldValue: { "etiquette:t1": tag },
@@ -226,10 +226,23 @@ describe("étiquettes à détacher", () => {
     expect([...liens].sort()).toEqual(["t1", "t2"]);
   });
 
+  it("passage nommé par son PLAN_SHA : --restore-dernier rattache l'étiquette, une seule fois", async () => {
+    const liens = new Set(["t1", "t2"]);
+    const m = memoire(liens);
+    const passage = "a".repeat(64);
+    await appliquer(m.depot, plan(article("a", SLUG, [tag, autre])), new Set(), passage);
+    const dernier = () => restaurer(m.depot, new Set(["a"]), async () => [], new Set(), passage);
+    expect(await dernier()).toMatchObject({ restaures: 1, divergences: [] });
+    expect([...liens].sort()).toEqual(["t1", "t2"]);
+    expect((await dernier()).restaures).toBe(0);
+    expect(m.ecritures()).toBe(2);
+  });
+
   it("article déjà traité : le détachement a sa propre sauvegarde et se restaure", async () => {
     const liens = new Set(["t1"]);
     const m = memoire(liens);
     m.journal.push({
+      id: "ancienne",
       action: ACTION_RETRAIT,
       settingKey: "article:a",
       oldValue: {},

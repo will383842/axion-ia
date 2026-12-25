@@ -192,7 +192,12 @@ describe("gardes du script", () => {
 
   it("étiquette seule : retenue puis transmise à l'écriture", () => {
     position("if (seule) { propositions.push(seule); detachementsSeuls.add(seule.cle); }");
-    position("await appliquer(depot, propositions, detachementsSeuls);");
+    position("await appliquer(depot, propositions, detachementsSeuls, sha);");
+  });
+
+  it("restore-dernier : le PLAN_SHA demandé est transmis à la restauration", () => {
+    position('const passage = o.mode === "restore-dernier" ? o.planSha : null;');
+    position("await restaurer(depot, o.only, urlsDe, parTraductionFr, passage);");
   });
 
   it("PLAN_SHA couvre les étiquettes et --plan-sha est comparé avant d'écrire", () => {

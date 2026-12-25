@@ -1,5 +1,5 @@
 /**
- * `--restore-dernier` : ne défait que la DERNIÈRE sauvegarde de chaque clé (1er lot, puis 2e passage).
+ * `--restore-dernier` : ne défait que les sauvegardes du passage nommé (1er lot, puis 2e passage).
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -14,20 +14,20 @@ import type { Champs, Proposition } from "./plan";
 
 const ID = "3c8b1e86-4407-4edd-8718-709e3754127e";
 const CLE = `article_translation:${ID}`;
+const SHA = "2".repeat(64);
 
 function memoire(ligne: Champs) {
   const journal: LigneJournal[] = [];
   let horloge = 0;
   const depot: Depot = {
     existe: async (action, cle) => journal.some((l) => l.action === action && l.settingKey === cle),
-    existeApres: async (action, cle, apres) =>
-      journal.some((l) => l.action === action && l.settingKey === cle && l.createdAt > apres),
     lignes: async (actions) => journal.filter((l) => actions.includes(l.action)),
     transaction: (f) =>
       f({
         lire: async () => ({ ...ligne }),
         ecrire: async (_t, _id, champs) => void Object.assign(ligne, champs),
-        journaliser: async (e) => void journal.push({ ...e, createdAt: new Date(++horloge) }),
+        journaliser: async (e) =>
+          void journal.push({ ...e, id: `log-${++horloge}`, createdAt: new Date(horloge) }),
       }),
   };
   return depot;
@@ -50,14 +50,15 @@ const LOT_1 = { metaDescription: "sans financement", body: "avec chapitre" };
 async function deuxPassages() {
   const ligne: Champs = { ...ORIGINE };
   const depot = memoire(ligne);
-  await appliquer(depot, [proposition(ORIGINE, { metaDescription: LOT_1.metaDescription })]);
-  await appliquer(depot, [proposition(LOT_1, { body: "sans chapitre" })]);
+  const lot1 = proposition(ORIGINE, { metaDescription: LOT_1.metaDescription });
+  await appliquer(depot, [lot1], new Set(), "1".repeat(64));
+  await appliquer(depot, [proposition(LOT_1, { body: "sans chapitre" })], new Set(), SHA);
   expect(ligne).toEqual({ metaDescription: "sans financement", body: "sans chapitre" });
   return { ligne, depot };
 }
 
 const restaurerDernier = (depot: Depot) =>
-  restaurer(depot, new Set([ID]), async () => [], new Set(), true);
+  restaurer(depot, new Set([ID]), async () => [], new Set(), SHA);
 
 describe("--restore-dernier", () => {
   it("retrouve l'état du 1er lot, et une relance ne va pas plus loin", async () => {
@@ -75,7 +76,8 @@ describe("--restore-dernier", () => {
   });
 
   it("option reconnue, --only exigé", () => {
-    expect(lireOptions(["--restore-dernier", `--only=${ID}`]).mode).toBe("restore-dernier");
+    const args = ["--restore-dernier", `--only=${ID}`, `--plan-sha=${SHA}`];
+    expect(lireOptions(args).mode).toBe("restore-dernier");
     expect(refusEcritureSansOnly("restore-dernier", null)).toContain("--restore-dernier exige");
   });
 

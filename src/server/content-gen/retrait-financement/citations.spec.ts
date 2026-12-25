@@ -56,8 +56,6 @@ function memoire(liens: LienCitation[]) {
   let horloge = 0;
   const depot: Depot = {
     existe: async (action, cle) => journal.some((l) => l.action === action && l.settingKey === cle),
-    existeApres: async (action, cle, apres) =>
-      journal.some((l) => l.action === action && l.settingKey === cle && l.createdAt > apres),
     lignes: async (actions) => journal.filter((l) => actions.includes(l.action)),
     transaction: (f) =>
       f({
@@ -75,7 +73,11 @@ function memoire(liens: LienCitation[]) {
         journaliser: async (e) => {
           ordre.push("journal");
           // La base relit du JSON.
-          journal.push({ ...JSON.parse(JSON.stringify(e)), createdAt: new Date(++horloge) });
+          journal.push({
+            ...JSON.parse(JSON.stringify(e)),
+            id: `log-${++horloge}`,
+            createdAt: new Date(horloge),
+          });
         },
       }),
   };
@@ -172,6 +174,18 @@ describe("citation à détacher", () => {
     const r = await restaurer(m.depot, new Set([TR]), async () => [], new Set(["a"]));
     expect(r).toMatchObject({ restaures: 1, divergences: [] });
     expect(liens.find((l) => l.id === "c1")).toStrictEqual(lien);
+    expect(liens).toHaveLength(2);
+  });
+
+  it("passage nommé par son PLAN_SHA : --restore-dernier rend la citation, une seule fois", async () => {
+    const liens = [lien, autre];
+    const m = memoire(liens);
+    const passage = "a".repeat(64);
+    await appliquer(m.depot, plan(article()), new Set(["article:a"]), passage);
+    const dernier = () => restaurer(m.depot, new Set(["a"]), async () => [], new Set(), passage);
+    expect(await dernier()).toMatchObject({ restaures: 1, divergences: [] });
+    expect(liens.find((l) => l.id === "c1")).toStrictEqual(lien);
+    expect((await dernier()).restaures).toBe(0);
     expect(liens).toHaveLength(2);
   });
 

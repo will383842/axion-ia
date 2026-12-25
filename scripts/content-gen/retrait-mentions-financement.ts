@@ -11,7 +11,10 @@
  *                                  couvert par retrait-financement-overrides.json.
  *   --restore                      remet les valeurs d'origine (seulement si la valeur actuelle = celle écrite).
  *                                  Défait TOUS les passages sur les contenus visés.
- *   --restore-dernier              ne défait que la dernière sauvegarde de chaque contenu visé.
+ *   --restore-dernier --plan-sha=<sha>
+ *                                  ne défait que les sauvegardes du passage nommé par son PLAN_SHA. Un
+ *                                  contenu dont la sauvegarde la plus récente vient d'un autre passage est
+ *                                  refusé ; aucune sauvegarde de ce passage = sortie en erreur.
  * Étiquettes : la liste `retrait-financement/etiquettes.json` (slug français → noms) est détachée des
  * seuls articles listés. Seul le lien article ↔ étiquette est retiré, jamais l'étiquette ; `--restore`
  * le remet.
@@ -29,7 +32,8 @@
  * Sauvegarde : une ligne `ContentGenAuditLog` par contenu (action « retrait-financement-2026-11 »,
  * settingKey « <table>:<id> », oldValue = TOUS les champs textuels d'origine du contenu (et le statut
  * pour les offres), newValue = les seuls champs modifiés), écrite DANS
- * la même transaction que la mise à jour. Aucune migration. Aucune sauvegarde existante n'est écrasée.
+ * la même transaction que la mise à jour. `description` = « plan-sha=<PLAN_SHA> » (sauvegarde) ou
+ * « sauvegarde=<id> » (restauration). Aucune migration. Aucune sauvegarde existante n'est écrasée.
  *
  * Le script n'appelle ni l'IA ni le réseau. La purge du cache et IndexNow sont faites par le
  * workflow, après `apply` / `restore`, à partir de la liste d'URL écrite par `--urls=<fichier>`.
@@ -346,11 +350,6 @@ const depot: Depot = {
       where: { action, settingKey: cle },
       select: { id: true },
     })),
-  existeApres: async (action, cle, apres) =>
-    !!(await prisma.contentGenAuditLog.findFirst({
-      where: { action, settingKey: cle, createdAt: { gt: apres } },
-      select: { id: true },
-    })),
   lignes: (actions) =>
     prisma.contentGenAuditLog.findMany({
       where: { action: { in: actions } },
@@ -427,6 +426,7 @@ const depot: Depot = {
               settingKey: e.settingKey,
               oldValue: e.oldValue as Prisma.InputJsonValue,
               newValue: e.newValue as Prisma.InputJsonValue,
+              description: e.description,
               actorEmail: ACTEUR,
             },
           });
@@ -477,8 +477,8 @@ async function main() {
         })
       : [];
     const parTraductionFr = new Set(traductions.map((t) => t.articleId));
-    const dernier = o.mode === "restore-dernier";
-    const r = await restaurer(depot, o.only, urlsDe, parTraductionFr, dernier);
+    const passage = o.mode === "restore-dernier" ? o.planSha : null;
+    const r = await restaurer(depot, o.only, urlsDe, parTraductionFr, passage);
     console.log(`Restaurés : ${r.restaures}`);
     for (const d of r.divergences) console.log(`⚠ ${d}`);
     const absents = await inconnusEnBase(o.only);
@@ -534,7 +534,7 @@ async function main() {
     throw new Error(
       `Empreinte du plan différente (essai à blanc ${o.planSha}, maintenant ${sha}) : refus. Relancer l'essai à blanc.`,
     );
-  const e = await appliquer(depot, propositions, detachementsSeuls);
+  const e = await appliquer(depot, propositions, detachementsSeuls, sha);
   console.log(
     `Écrits : ${e.ecrits} · déjà traités (sauvegarde existante, non écrasée) : ${e.deja.length}`,
   );

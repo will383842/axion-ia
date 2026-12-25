@@ -16,6 +16,7 @@ export interface Options {
 
 const MODES = ["--dry-run", "--apply", "--restore", "--restore-dernier"];
 const AVEC_VALEUR = ["--plan-sha=", "--only=", "--report=", "--overrides=", "--urls="];
+const SHA256 = /^[0-9a-f]{64}$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function lireOnly(argv: readonly string[]): Set<string> | null {
@@ -48,9 +49,18 @@ export function lireOptions(argv: readonly string[]): Options {
       "Un seul mode à la fois : --dry-run | --apply | --restore | --restore-dernier.",
     );
   const mode = (modes[0]?.slice(2) ?? "dry-run") as Options["mode"];
+  let planSha = val("plan-sha");
+  if (mode === "restore-dernier") {
+    const unique = argv.filter((a) => a.startsWith("--plan-sha=")).length === 1;
+    if (!unique || !planSha || !SHA256.test(planSha))
+      throw new Error(
+        "--restore-dernier exige un seul --plan-sha=<PLAN_SHA complet, 64 caractères hexadécimaux> : celui du passage à défaire. Rien n'a été lu ni écrit.",
+      );
+    planSha = planSha.toLowerCase();
+  }
   return {
     mode,
-    planSha: val("plan-sha"),
+    planSha,
     only,
     rapport: val("report"),
     overrides: val("overrides"),

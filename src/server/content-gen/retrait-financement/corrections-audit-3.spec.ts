@@ -178,8 +178,6 @@ function depotMemoire(init: Record<string, Champs>) {
   let t = 1_000;
   const depot: Depot = {
     existe: async (a, c) => journal.some((l) => l.action === a && l.settingKey === c),
-    existeApres: async (a, c, d) =>
-      journal.some((l) => l.action === a && l.settingKey === c && l.createdAt > d),
     lignes: async (actions) => journal.filter((l) => actions.includes(l.action)),
     transaction: async (f) => {
       const copie = structuredClone(lignes);
@@ -191,7 +189,7 @@ function depotMemoire(init: Record<string, Champs>) {
             Object.assign(lignes[`${tb}:${id}`]!, structuredClone(champs));
           },
           journaliser: async (e) => {
-            journal.push({ ...structuredClone(e), createdAt: new Date((t += 10)) });
+            journal.push({ ...structuredClone(e), id: `log-${t}`, createdAt: new Date((t += 10)) });
           },
         });
       } catch (e) {
