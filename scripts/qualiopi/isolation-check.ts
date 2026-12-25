@@ -146,6 +146,10 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // « La session a changé » (L5d) : les tests du gabarit et de sa relecture au départ lisent le
+  // classement et l'empreinte d'état du domaine (règles uniques). Nommés un par un.
+  "src/lib/email/templates/__tests__/session-changement.spec.tsx",
+  "src/server/email/__tests__/relecture-au-depart.session-changement.spec.ts",
   // Sortie manuelle d'un envoi d'issue inconnue (S6-SORTIE, #4885) : le test vérifie que « parti »
   // libère bien le devis, avec la vraie règle du domaine (`emailDevisEnAttente`).
   "src/server/email/__tests__/trancher-issue-outbox.spec.ts",

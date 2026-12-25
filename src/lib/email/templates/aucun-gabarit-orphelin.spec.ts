@@ -161,9 +161,6 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "entreprise-demande-page-relance",
         "apporteur-page-precisions",
         "apporteur-page-en-ligne",
-        // L5d, temps 1 : libellé et classement posés avant l'émetteur.
-        "session-changement-stagiaire",
-        "session-changement-entreprise",
         // Offre de priorité (la PR 3990, 17/12/2026) : les deux e-mails au client ne sont plus émis
         // (aucun contrôle envers le client) ; leur libellé de console reste, gabarit conservé.
         "garde-client-temoin",

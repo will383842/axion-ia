@@ -243,16 +243,15 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   },
   "session-changement-stagiaire": {
     categorie: "formation",
-    quand: "Session annulée, reportée ou modifiée : information du stagiaire — pas encore branché",
+    quand: "Session annulée, reportée ou modifiée : information du stagiaire, sur clic",
     destinataire: "le stagiaire",
-    source: null,
+    source: "server/actions/qualiopi/session-prevenir-inscrits.ts",
   },
   "session-changement-entreprise": {
     categorie: "formation",
-    quand:
-      "Session annulée, reportée ou modifiée : information de l'entreprise — pas encore branché",
+    quand: "Session annulée, reportée ou modifiée : information de l'entreprise, sur clic",
     destinataire: "l'entreprise",
-    source: null,
+    source: "server/actions/qualiopi/session-prevenir-inscrits.ts",
   },
   "formateur-mission-proposee": {
     categorie: "formation",
