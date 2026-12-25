@@ -140,6 +140,17 @@ export type Overrides = Record<
        * acceptée seulement dans les conditions de `refusDeTermesGardes`. Jamais avec `admis`.
        */
       termesGardes?: string[];
+      /**
+       * Retrait par question EXACTE, champ `faqJson` seulement. Forme exacte : `origine` +
+       * `retirerQuestions`. Les autres entrées restent strictement intactes (`refusDeRetrait`).
+       */
+      retirerQuestions?: string[];
+      /**
+       * Questions que la `valeur` d'un `faqJson` garde au caractère près alors que le moteur retirerait
+       * l'organisme nommé (« reconnu par France Compétences ? »). Seule cette règle est neutralisée
+       * (`refusDeQuestionsGardees`) ; la réponse passe tous les contrôles.
+       */
+      questionsGardees?: string[];
     }
   >
 >;
@@ -760,17 +771,25 @@ function motsPerdus(origine: unknown, valeur: unknown): string[] {
  * résultat n'est pas « propre » (mention restante, ambigu), l'override est ignoré. Rend la raison,
  * ou `null` si la valeur est propre.
  */
-function valeurSale(champ: string, valeur: unknown): string | null {
+function valeurSale(
+  champ: string,
+  valeur: unknown,
+  questionsGardees: readonly string[] = [],
+): string | null {
   // Porte 2 : contrôle lexical strict, AVANT les règles de réécriture (A4).
   // V4-4 : tirets Unicode ramenés au tiret ASCII, espaces insécables à l'espace (sauts de ligne conservés).
   const texte = normaliserPourPorte2(textesDe(valeur).join("\n"));
   const interdit = INTERDITS_PUBLICS.exec(texte);
   if (interdit) return `interdit public « ${interdit[0]} »`;
-  return refusDuMoteur(champ, valeur);
+  return refusDuMoteur(champ, valeur, questionsGardees);
 }
 
 /** La part « moteur de réécriture » de `valeurSale`, sans la porte 2 : raison du refus, ou `null`. */
-function refusDuMoteur(champ: string, valeur: unknown): string | null {
+function refusDuMoteur(
+  champ: string,
+  valeur: unknown,
+  questionsGardees: readonly string[] = [],
+): string | null {
   const langue: Langue = /En$/.test(champ) ? "en" : "fr";
   const r =
     champ === "perks"
@@ -780,7 +799,7 @@ function refusDuMoteur(champ: string, valeur: unknown): string | null {
           ? reecrireHtml(valeur, langue)
           : reecrireTexte(valeur, langue, { titre: /title/i.test(champ) })
         : Array.isArray(valeur) && /faq/i.test(champ)
-          ? reecrireFaqs(valeur, langue)
+          ? reecrireFaqs(valeur, langue, questionsGardees)
           : reecrireJson(valeur, langue);
   const c = classer(r as { valeur: unknown; modifie: boolean; ambigus: string[] });
   if (c === "propre") {
@@ -793,6 +812,7 @@ function refusDuMoteur(champ: string, valeur: unknown): string | null {
 function reecrireFaqs(
   valeur: unknown[],
   langue: Langue,
+  questionsGardees: readonly string[],
 ): { valeur: unknown; modifie: boolean; ambigus: string[] } {
   let modifie = false;
   const ambigus: string[] = [];
@@ -800,7 +820,7 @@ function reecrireFaqs(
     if (!it || typeof it !== "object") continue;
     const o = it as Record<string, unknown>;
     if (typeof o.question !== "string" || typeof o.answer !== "string") continue;
-    const r = reecrireFaq({ question: o.question, reponse: o.answer }, langue);
+    const r = reecrireFaq({ question: o.question, reponse: o.answer }, langue, questionsGardees);
     modifie = modifie || r.modifie;
     ambigus.push(...r.ambigus);
   }
@@ -979,6 +999,67 @@ function phrasesLevees(p: Proposition, champ: string, valeur: unknown): string[]
     .map((m) => m.replace(/\s+/g, " ").trim());
 }
 
+const questionDe = (it: unknown): unknown =>
+  it && typeof it === "object" ? (it as Record<string, unknown>).question : undefined;
+
+const nombreDeQuestions = (faq: unknown, question: string): number =>
+  Array.isArray(faq) ? faq.filter((it) => questionDe(it) === question).length : 0;
+
+const estListeDeTextes = (x: unknown): x is string[] =>
+  Array.isArray(x) && x.length > 0 && x.every((t) => typeof t === "string" && t.trim() !== "");
+
+/** `retirerQuestions` : la FAQ sans les questions nommées, ou la raison du refus. */
+function retirerDesQuestions(
+  champ: string,
+  o: Overrides[string][string],
+  courant: unknown,
+): { valeur: unknown[] } | { refus: string } {
+  const liste: unknown = o.retirerQuestions;
+  if (champ !== "faqJson") return { refus: "retirerQuestions ne vaut que pour faqJson" };
+  if (Object.keys(o).some((k) => k !== "origine" && k !== "retirerQuestions"))
+    return { refus: "la forme est origine + retirerQuestions, sans valeur ni autre champ" };
+  if (!estListeDeTextes(liste))
+    return { refus: "retirerQuestions doit lister au moins une question" };
+  if (empreinte(courant) !== o.origine || !Array.isArray(courant))
+    return { refus: "l'empreinte de l'original ne correspond plus" };
+  if (new Set(liste).size !== liste.length) return { refus: "question en double dans la liste" };
+  for (const q of liste) {
+    const n = nombreDeQuestions(courant, q);
+    if (n === 0) return { refus: `question absente : « ${q} »` };
+    if (n > 1) return { refus: `question en double dans la FAQ : « ${q} »` };
+  }
+  const valeur = courant.filter((it) => !liste.includes(questionDe(it) as string));
+  if (valeur.length === 0) return { refus: "le résultat serait vide" };
+  const sale = valeurSale(champ, valeur);
+  return sale ? { refus: `le résultat garde une mention : ${sale}` } : { valeur };
+}
+
+/** Jamais gardée : une question qui nomme un de ces dispositifs. */
+const ORGANISME_JAMAIS_GARDE = /\bOPCOs?\b|\bCPF\b|France[\s-]+Travail|P[ôo]le[\s-]+emploi/i;
+
+/**
+ * `questionsGardees` : chaque question est, au caractère près et une seule fois, dans la valeur ET dans
+ * l'original lu (`original` absent quand l'empreinte ne correspond pas : refusée plus loin).
+ */
+function refusDeQuestionsGardees(
+  champ: string,
+  o: Overrides[string][string],
+  original: { valeur: unknown } | null,
+): string | null {
+  const liste: unknown = o.questionsGardees;
+  if (champ !== "faqJson") return "le champ n'est pas faqJson";
+  if (o.admis !== undefined || o.termesGardes !== undefined)
+    return "ni admis ni termesGardes avec questionsGardees";
+  if (!estListeDeTextes(liste)) return "la liste doit porter au moins une question";
+  for (const q of liste) {
+    if (ORGANISME_JAMAIS_GARDE.test(normaliserPourPorte2(q))) return `organisme nommé : « ${q} »`;
+    if (nombreDeQuestions(o.valeur, q) !== 1) return `question absente de la valeur : « ${q} »`;
+    if (original && nombreDeQuestions(original.valeur, q) !== 1)
+      return `question absente de l'original : « ${q} »`;
+  }
+  return null;
+}
+
 /**
  * Applique les remplacements humains aux cas ambigus. Un override n'est pris que si l'empreinte
  * de la valeur d'ORIGINE correspond à la valeur lue maintenant : si le texte a changé depuis,
@@ -1005,10 +1086,17 @@ export function appliquerOverrides(
   // Champs reportés valides, et le texte brut dérivé d'un corps reporté (traités avant les autres entrées).
   const reportes: Record<string, string[]> = { ...(p.reportes ?? {}) };
   const suivis = new Set<string>();
+  // Questions gardées et acceptées : la règle « reformulée » ne les annonce plus au rapport.
+  const questionsConservees: string[] = [];
   for (const [champ, o] of Object.entries(surcharges)) {
     if (o.reporte === undefined) continue;
     const refus =
-      o.reporte !== true || "valeur" in o || "admis" in o || "termesGardes" in o
+      o.reporte !== true ||
+      "valeur" in o ||
+      "admis" in o ||
+      "termesGardes" in o ||
+      "retirerQuestions" in o ||
+      "questionsGardees" in o
         ? "reporte s'écrit « reporte: true », sans valeur, admis ni termesGardes"
         : empreinte(originaux[champ]) !== o.origine
           ? "l'empreinte de l'original ne correspond plus"
@@ -1034,6 +1122,20 @@ export function appliquerOverrides(
     }
     // Une entrée `reporte` refusée est déjà signalée : ses ambigus restent.
     if (o.reporte !== undefined) continue;
+    if (o.retirerQuestions !== undefined) {
+      const courant = originaux[champ];
+      const r = retirerDesQuestions(champ, o, courant);
+      if ("refus" in r)
+        ignores.push(
+          `${p.cle}.${champ} : retrait de questions refusé (${r.refus}), override ignoré`,
+        );
+      else {
+        avant[champ] = courant;
+        apres[champ] = r.valeur;
+        appliques.push(champ);
+      }
+      continue;
+    }
     if (o.valeur === "" || o.valeur === null || o.valeur === undefined) {
       ignores.push(`${p.cle}.${champ} : valeur vide (gabarit non rempli), override ignoré`);
       continue;
@@ -1087,13 +1189,32 @@ export function appliquerOverrides(
         continue;
       }
     } else {
-      const sale = valeurSale(champ, o.valeur);
+      let questions: string[] = [];
+      let dejaApplique = false;
+      if (o.questionsGardees !== undefined) {
+        const lue = empreinte(courant) === o.origine;
+        dejaApplique = !lue && empreinte(courant) === empreinte(o.valeur);
+        const refus = refusDeQuestionsGardees(champ, o, lue ? { valeur: courant } : null);
+        if (refus) {
+          ignores.push(`${p.cle}.${champ} : questionsGardees refusé (${refus}), override ignoré`);
+          continue;
+        }
+        questions = o.questionsGardees;
+      }
+      const sale = valeurSale(champ, o.valeur, questions);
       if (sale) {
         ignores.push(
           `${p.cle}.${champ} : l'override contient encore une mention de financement (non propre : ${sale}), override ignoré`,
         );
         continue;
       }
+      // ÉTAT DÉJÀ APPLIQUÉ : le moteur, qui ignore l'override, voudrait reformuler la question gardée.
+      if (dejaApplique) {
+        Reflect.deleteProperty(apres, champ);
+        questionsConservees.push(...questions);
+        continue;
+      }
+      questionsConservees.push(...questions);
     }
     if (empreinte(courant) !== o.origine) {
       ignores.push(
@@ -1163,6 +1284,18 @@ export function appliquerOverrides(
   return {
     proposition: {
       ...p,
+      ...(p.regles && questionsConservees.length > 0
+        ? {
+            regles: p.regles.filter(
+              (r) =>
+                !questionsConservees.some((q) =>
+                  r.startsWith(
+                    `${p.cle}.faqJson : question reformulée sans organisme de financement : « ${q} »`,
+                  ),
+                ),
+            ),
+          }
+        : {}),
       avant,
       apres,
       ambigus,
@@ -1237,6 +1370,26 @@ export function gabaritOverrides(propositions: readonly Proposition[]): Override
       if (typeof texteQ === "string" && questionParleDeFinancement(texteQ))
         (g[r.cle] ??= {})[q] ??= { origine: empreinte(texteQ), valeur: "" };
     }
+  }
+  return g;
+}
+
+/**
+ * Bloc `retirerQuestions` prêt à copier : pour chaque `faqJson` ambigu, les questions classées « FAQ à
+ * relire », avec l'empreinte complète de l'original. La liste est à RELIRE avant copie.
+ */
+export function gabaritRetraitQuestions(propositions: readonly Proposition[]): Overrides {
+  const g: Overrides = {};
+  for (const r of ambigusNonCouverts(propositions)) {
+    const faq = propositions.find((x) => x.cle === r.cle)?.avant["faqJson"];
+    if (r.champ !== "faqJson" || !Array.isArray(faq) || g[r.cle]) continue;
+    const questions = (faq as Array<Record<string, unknown> | null>).flatMap((it) => {
+      if (typeof it?.question !== "string" || typeof it.answer !== "string") return [];
+      const { ambigus } = reecrireFaq({ question: it.question, reponse: it.answer }, "fr");
+      return ambigus.some((a) => a.startsWith("FAQ à relire")) ? [it.question] : [];
+    });
+    if (questions.length > 0)
+      g[r.cle] = { faqJson: { origine: empreinte(faq), retirerQuestions: questions } };
   }
   return g;
 }

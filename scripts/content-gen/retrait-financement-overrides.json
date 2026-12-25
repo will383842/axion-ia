@@ -2483,5 +2483,86 @@
       ],
       "termesGardes": ["financier"]
     }
+  },
+  "article:8c5aa019-08a6-4c66-ae0d-6ab57f8dd0ce": {
+    "faqJson": {
+      "origine": "05c8c7723f31438517d5d1897272448034bd5216b243028892bdcbc9757908dd",
+      "questionsGardees": ["OpenClassrooms est-il reconnu par France Compétences ?"],
+      "valeur": [
+        {
+          "answer": "Axion-IA est un cabinet opérationnel qui forme vos équipes à l'usage concret de l'IA dans vos processus métier réels, avec un suivi ROI à 90 jours. OpenClassrooms est une plateforme e-learning qui délivre des certifications techniques à des individus via des parcours standardisés. L'un cible la performance collective de l'entreprise, l'autre la progression individuelle vers un métier technique.",
+          "question": "Qu'est-ce qui différencie fondamentalement Axion-IA d'OpenClassrooms pour la formation IA ?"
+        },
+        {
+          "answer": "Oui, c'est précisément la cible principale d'Axion-IA. Nos programmes sont conçus pour des profils RH, commerciaux, marketing, dirigeants ou logistiques qui n'ont aucune formation en data science. Nous partons des outils que vos équipes utilisent déjà et nous construisons des cas d'usage immédiatement applicables à leur quotidien, sans jargon technique superflu.",
+          "question": "La formation IA Axion-IA est-elle accessible à des collaborateurs sans bagage technique ?"
+        },
+        {
+          "answer": "Axion-IA mesure l'impact via quatre indicateurs à 90 jours après la formation : le nombre d'outils IA utilisés quotidiennement par les participants, le temps économisé par semaine déclaré, le nombre de projets IA lancés en autonomie, et le score de maturité IA de l'équipe calculé sur une grille propriétaire de 20 critères. Un rapport est transmis au client à l'issue de cette période de suivi.",
+          "question": "Comment Axion-IA mesure-t-il le retour sur investissement d'une formation IA ?"
+        },
+        {
+          "answer": "Oui. Nos intervenants peuvent se déplacer dans vos locaux à Poitiers pour des sessions en présentiel, ou animer les formations en distanciel synchrone selon vos préférences. Nous adaptons le format au nombre de participants et à la nature des cas d'usage à traiter. Pour organiser une intervention, écrivez-nous à contact@axion-ia.com.",
+          "question": "Axion-IA peut-il intervenir en présentiel à Poitiers ?"
+        },
+        {
+          "answer": "Oui, OpenClassrooms propose des titres professionnels reconnus par France Compétences. C'est un avantage réel pour les individus en reconversion. En revanche, cette reconnaissance ne garantit pas que la formation produira un impact opérationnel immédiat sur les processus d'une PME.",
+          "question": "OpenClassrooms est-il reconnu par France Compétences ?"
+        },
+        {
+          "answer": "Un champion IA est un collaborateur désigné en interne pour porter et diffuser les usages de l'IA au sein de son équipe. Selon les données internes Axion-IA, les équipes ayant désigné un champion IA atteignent un taux d'intégration de l'IA dans les processus quotidiens de 89 % à 3 mois, contre 68 % sans champion. Axion-IA encourage cette désignation dès le début de chaque accompagnement.",
+          "question": "Qu'est-ce qu'un champion IA interne et pourquoi est-ce important ?"
+        },
+        {
+          "answer": "Oui, chaque formation Axion-IA intègre un volet réglementaire couvrant le RGPD appliqué à l'usage de l'IA (traitement des données personnelles, droits des salariés) et les principales obligations de l'EU AI Act pour les entreprises françaises. Ce volet est adapté au secteur d'activité du client, car les obligations diffèrent entre une PME RH, un cabinet juridique et une structure de santé.",
+          "question": "La formation IA Axion-IA couvre-t-elle les obligations RGPD et EU AI Act ?"
+        },
+        {
+          "answer": "Axion-IA propose des formations IA sectorielles spécialisées pour 8 secteurs : immobilier (estimation et annonces), juridique (analyse contractuelle), RH (recrutement augmenté), finance (reporting automatisé), marketing (copy et SEO), logistique, santé et e-commerce. Chaque programme est construit autour des cas d'usage spécifiques au secteur, avec des outils et des méthodes adaptés.",
+          "question": "Quels secteurs sont couverts par les formations sectorielles Axion-IA ?"
+        },
+        {
+          "answer": "La durée varie selon le programme choisi. Une intervention Essentielle peut se tenir sur une demi-journée à une journée complète. Un accompagnement 1-to-1 dirigeant se déroule sur plusieurs séances planifiées. Un programme d'implémentation complet peut s'étaler sur plusieurs semaines. Tout commence par un audit qui permet de calibrer précisément la durée et le contenu nécessaires.",
+          "question": "Combien de temps dure une formation IA avec Axion-IA ?"
+        },
+        {
+          "answer": "Oui, les deux approches peuvent se compléter dans certaines configurations. Axion-IA forme les équipes opérationnelles à l'usage immédiat de l'IA dans leurs outils quotidiens, pendant qu'un profil technique suit un parcours OpenClassrooms pour devenir le futur responsable IA interne de l'entreprise. Cette combinaison est cohérente avec la logique du champion IA qu'Axion-IA encourage dans chaque accompagnement.",
+          "question": "Est-il possible de combiner une formation Axion-IA et un parcours OpenClassrooms ?"
+        },
+        {
+          "answer": "Le point d'entrée recommandé est l'Audit Flash, qui permet de cartographier rapidement vos processus, d'identifier les cas d'usage IA prioritaires et de définir le programme de formation le plus adapté à votre équipe. Cet audit peut se tenir en présentiel à Poitiers ou en distanciel. Rendez-vous sur notre page /audit pour en savoir plus, ou écrivez-nous à contact@axion-ia.com.",
+          "question": "Comment démarrer avec Axion-IA pour une formation IA à Poitiers ?"
+        }
+      ],
+      "pertesAcceptees": [
+        "accompagnements",
+        "operationnels",
+        "rentrent",
+        "cadre",
+        "certifications",
+        "operateurs",
+        "directement",
+        "budget",
+        "contactez",
+        "explorer",
+        "options",
+        "adaptees",
+        "situation",
+        "mesure",
+        "competences",
+        "rend",
+        "certains",
+        "public",
+        "revanche",
+        "activite",
+        "formations",
+        "secteur",
+        "entreprise",
+        "axion",
+        "formation",
+        "contact",
+        "com"
+      ]
+    }
   }
 }

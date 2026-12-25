@@ -7,7 +7,7 @@
  */
 import { htmlVersBlocs, blocsTexteJson, blocsDeSection } from "./regles";
 import type { Proposition } from "./plan";
-import { ambigusNonCouverts, gabaritOverrides, resume } from "./plan";
+import { ambigusNonCouverts, gabaritOverrides, gabaritRetraitQuestions, resume } from "./plan";
 import { estChampEtiquette } from "./etiquettes";
 
 export const CONTEXTE_CARACTERES = 150;
@@ -308,6 +308,16 @@ function sectionAmbigus(propositions: readonly Proposition[]): string[] {
       JSON.stringify(gabaritOverrides(propositions), null, 2),
       "```",
     );
+    const retraits = gabaritRetraitQuestions(propositions);
+    if (Object.keys(retraits).length > 0)
+      l.push(
+        "",
+        "Autre forme pour une FAQ d'article : retirer les seules questions nommées, sans recopier le `faqJson`. Relire la liste avant de copier :",
+        "",
+        "```json",
+        JSON.stringify(retraits, null, 2),
+        "```",
+      );
   }
   return l;
 }

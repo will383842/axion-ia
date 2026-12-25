@@ -34,6 +34,10 @@ const passage2 = lire<Record<string, Champs>>(
   "scripts/content-gen/retrait-financement-origines/passage-2.json",
 );
 
+const passage3 = lire<Record<string, Champs>>(
+  "scripts/content-gen/retrait-financement-origines/passage-3-faq.json",
+);
+
 const cles = Object.keys(origines);
 
 /** La ligne lue par le script, réduite aux champs d'origine connus (les autres sont vides). */
@@ -71,9 +75,12 @@ describe("overrides du lot de 26 articles", () => {
       Object.entries(x)
         .flatMap(([cle, v]) => Object.keys(v).map((c) => `${cle}.${c}`))
         .sort();
-    // Les clés du 2e passage sont couvertes par `overrides-passage-2.spec.ts`.
+    // Les clés du 2e passage sont couvertes par `overrides-passage-2.spec.ts`, celles du retrait par
+    // question par `retrait-par-question.spec.ts`.
     const lot = Object.fromEntries(
-      Object.entries(overrides).filter(([cle]) => !(cle in dammarie) && !(cle in passage2)),
+      Object.entries(overrides).filter(
+        ([cle]) => !(cle in dammarie) && !(cle in passage2) && !(cle in passage3),
+      ),
     );
     expect(cles).toHaveLength(40);
     expect(champs(lot)).toEqual(champs(origines));
