@@ -34,7 +34,13 @@ import { assertCostCapAvailable, trackCost } from "../lib/cost-tracker";
 import { exigerReservationSiPlafonne } from "./plafond-job";
 import { readProviderConfig } from "../lib/config-reader";
 import { redis } from "@/lib/redis";
-import { appelerAvecRotationCles, creerEtatCles, listerCles, type EnvCles } from "./anthropic-keys";
+import {
+  appelerAvecRotationCles,
+  creerEtatCles,
+  listerCles,
+  masquerCles,
+  type EnvCles,
+} from "./anthropic-keys";
 import { alerterCleAnthropic } from "./anthropic-credit-alert";
 
 const DEFAULT_TIMEOUT_MS = 60_000; // 60s — long-form Claude
@@ -153,18 +159,6 @@ export function computeCost(
   );
 }
 
-const MOTIF_CLE_ANTHROPIC = /sk-ant-[A-Za-z0-9_-]+/g;
-
-/** Masque `sk-ant-…` et la valeur de chaque clé d'environnement Anthropic. */
-function masquerCles(texte: string): string {
-  let sortie = texte.replace(MOTIF_CLE_ANTHROPIC, "[clé masquée]");
-  for (const nom of ["ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY_2", "ANTHROPIC_API_KEY_3"] as const) {
-    const cle = process.env[nom]?.trim();
-    if (cle) sortie = sortie.split(cle).join("[clé masquée]");
-  }
-  return sortie;
-}
-
 /**
  * Exporté pour les tests — cf. `mapOpenAiError` dans `openai.ts`.
  * Recopie le statut HTTP d'origine (`status`) sur l'erreur rendue : la rotation de
@@ -248,6 +242,10 @@ function mapAnthropicErrorBrut(err: unknown): ProviderError {
   }
   if (err instanceof Anthropic.APIConnectionError) {
     return new ProviderError(`Anthropic connection error`, "down", "anthropic", true);
+  }
+  // Réponse illisible : le message de l'analyseur recopie le début du corps, on ne le garde pas.
+  if (err instanceof SyntaxError) {
+    return new ProviderError("Anthropic : réponse illisible", "unknown", "anthropic", false);
   }
   return new ProviderError(
     `Anthropic unknown: ${err instanceof Error ? err.message : String(err)}`,

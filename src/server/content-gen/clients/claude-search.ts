@@ -18,7 +18,12 @@
  */
 
 import { appelerAvecCles, computeCost } from "../providers/anthropic";
-import { estRefusFacturation, listerCles, type EnvCles } from "../providers/anthropic-keys";
+import {
+  estRefusFacturation,
+  listerCles,
+  masquerCles,
+  type EnvCles,
+} from "../providers/anthropic-keys";
 import { assertPlafondsClaude, MODELES, type AccordBlogClaude } from "../providers/blog-claude";
 import { solderReservation } from "../providers/blog-claude-ledger";
 import { plafondVerificationActif } from "../providers/blog-claude-plafonds";
@@ -124,8 +129,10 @@ export function rienDeFacture(err: unknown): boolean {
  * Appel en échec : décide de ce qui reste compté, puis rend l'erreur à lever.
  *  - clé absente : aucune requête partie, solde à zéro (comme avant) ;
  *  - refus avant traitement, `CONTENU_PLAFOND_VERIFICATION_V1` allumé : solde à zéro ;
- *  - tout le reste (coupure, délai, 5xx…) : la réservation maximale est GARDÉE, et c'est écrit au
- *    journal et dans l'erreur.
+ *  - tout le reste (coupure, délai, 5xx…) : la réservation maximale est GARDÉE et c'est écrit au
+ *    journal. Réglage allumé, l'erreur porte aussi ce montant. Éteint, elle ne le porte pas : des
+ *    appelants l'ajoutent à des compteurs qui n'expirent pas (`file-maj-articles-io.ts`).
+ * Le message est débarrassé de toute clé : il finit dans le journal, la base et la console.
  */
 export async function solderAppelEchoue(
   err: unknown,
@@ -140,6 +147,8 @@ export async function solderAppelEchoue(
           `Appel Claude impossible : ${err instanceof Error ? err.message : String(err)}`,
           "appel",
         );
+  erreur.message = masquerCles(erreur.message);
+  if (typeof erreur.stack === "string") erreur.stack = masquerCles(erreur.stack);
   if (erreur.code === "cle_absente" || (plafondVerificationActif() && rienDeFacture(err))) {
     await solder(accord.reservation.id, 0, { input: 0, output: 0 });
     return erreur;
@@ -155,6 +164,7 @@ export async function solderAppelEchoue(
       raison: "coût réel inconnu",
     }),
   );
+  if (!plafondVerificationActif()) return erreur;
   return new FactCheckClaudeError(
     `${erreur.message} (coût réel inconnu, ${garde === undefined ? "réservation maximale gardée" : `${garde.toFixed(2)} $ gardés`} au registre)`,
     erreur.code,
@@ -208,8 +218,7 @@ async function messageErreurApi(rep: Response): Promise<string> {
   try {
     const corps = (await rep.json()) as { error?: { message?: unknown } };
     const m = corps?.error?.message;
-    if (typeof m === "string")
-      return m.replace(/sk-ant-[A-Za-z0-9_-]+/g, "[clé masquée]").slice(0, 300);
+    if (typeof m === "string") return masquerCles(m).slice(0, 300);
   } catch {
     // corps illisible : le statut suffit
   }
@@ -249,7 +258,14 @@ export const appelerMessagesApi: AppelMessages = async (corps) => {
         rep.status,
       );
     }
-    return (await rep.json()) as ReponseMessages;
+    try {
+      return (await rep.json()) as ReponseMessages;
+    } catch (err) {
+      // Coupure ou délai pendant la lecture : l'erreur d'origine suffit.
+      if (!(err instanceof SyntaxError)) throw err;
+      // Le message de l'analyseur recopie le début du corps : jamais repris. Coût inconnu.
+      throw new FactCheckClaudeError("API Anthropic : réponse illisible", "appel");
+    }
   });
 };
 

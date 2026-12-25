@@ -77,8 +77,10 @@ export { plafondVerificationActif };
 
 /**
  * Âge au-delà duquel une réservation jamais soldée est tenue pour abandonnée (processus arrêté) :
- * la vérification peut être reprise. Plus long que tout appel possible (5 minutes par clé, 3 clés
- * au plus). La somme abandonnée reste comptée au maximum : elle a pu être facturée.
+ * la vérification peut être reprise SI le plafond du job le permet encore. Plus long que tout appel
+ * possible (5 minutes par clé, 3 clés au plus). La somme abandonnée reste comptée au maximum : elle a
+ * pu être facturée. Sans dossier de preuves, elle vaut près de 4,90 $ et dépasse à elle seule un
+ * plafond de job à 3 $ : la reprise est alors toujours refusée (`plafond_job`).
  */
 export const DELAI_RESERVATION_ABANDONNEE_MS = 20 * 60_000;
 

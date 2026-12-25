@@ -339,20 +339,31 @@ export function estRefusAuthentification(e: unknown): boolean {
   return statut === 401 || statut === 403;
 }
 
-function masquer(texte: string, env: EnvCles): string {
-  let sortie = texte.replace(MOTIF_CLE_ANTHROPIC, MASQUE);
+/** Morceau de clé masqué seul (valeur coupée par un saut de ligne) : assez long pour être un secret. */
+const LONGUEUR_MIN_MORCEAU = 8;
+
+/**
+ * Masque les clés de l'environnement, puis tout `sk-ant-…`. La valeur entière passe AVANT le motif :
+ * une clé mal saisie (saut de ligne au milieu) ne serait sinon masquée que jusqu'à la coupure.
+ */
+export function masquerCles(texte: string, env: EnvCles = process.env as EnvCles): string {
+  let sortie = texte;
   for (const nom of Object.values(NOMS)) {
     const cle = env[nom]?.trim();
-    if (cle) sortie = sortie.split(cle).join(MASQUE);
+    if (!cle) continue;
+    const morceaux = cle.split(/\s+/).filter((m) => m.length >= LONGUEUR_MIN_MORCEAU);
+    for (const v of [cle, JSON.stringify(cle).slice(1, -1), ...morceaux]) {
+      sortie = sortie.split(v).join(MASQUE);
+    }
   }
-  return sortie;
+  return sortie.replace(MOTIF_CLE_ANTHROPIC, MASQUE);
 }
 
 /** Retire les clés du message et de la pile de l'erreur (sur place : l'identité est conservée). */
 function assainir<E>(e: E, env: EnvCles): E {
   if (e instanceof Error) {
-    e.message = masquer(e.message, env);
-    if (typeof e.stack === "string") e.stack = masquer(e.stack, env);
+    e.message = masquerCles(e.message, env);
+    if (typeof e.stack === "string") e.stack = masquerCles(e.stack, env);
     if (e.cause instanceof Error) assainir(e.cause, env);
   }
   return e;

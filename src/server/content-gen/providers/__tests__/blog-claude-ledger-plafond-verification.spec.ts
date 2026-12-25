@@ -586,9 +586,19 @@ describe("réglage allumé : jamais deux paiements pour la même vérification",
       );
     });
 
-    it("éteint : même un 429 garde le maximum, comme avant", async () => {
-      vi.stubEnv(DRAPEAU, undefined);
-      expect((await echouer(http(429))).compte).toBeCloseTo(2.05, 4);
+    it.each([429, 500])(
+      "éteint, HTTP %i : maximum au registre, erreur rendue sans montant, comme avant",
+      async (statut) => {
+        vi.stubEnv(DRAPEAU, undefined);
+        const r = await echouer(http(statut));
+        expect(r.compte).toBeCloseTo(2.05, 4);
+        expect(r.erreur.coutUsd).toBeUndefined();
+        expect(r.erreur.message).toBe(`API Anthropic : HTTP ${statut} : refus`);
+      },
+    );
+
+    it.each([429, 413])("allumé, HTTP %i : l'erreur ne porte aucun montant", async (statut) => {
+      expect((await echouer(http(statut))).erreur.coutUsd).toBeUndefined();
     });
   });
 });

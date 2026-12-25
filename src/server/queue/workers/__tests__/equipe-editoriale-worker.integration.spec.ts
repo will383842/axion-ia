@@ -284,6 +284,8 @@ import { addQualityLoopSpend } from "../content-quality-improver-worker";
 import { startContentGenWorker } from "../content-gen-worker";
 import { decisionFactCheckClaude } from "@/server/content-gen/fact-check/fact-check-claude";
 import { verifierSortie } from "@/server/content-gen/fact-check/verification-web-elargie";
+import { constituerDossierPreuves } from "@/server/content-gen/fact-check/verificateur-deux-phases";
+import { ensureDirectAnswer } from "@/server/content-gen/shared/ensure-direct-answer";
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
 import { decider } from "@/server/content-gen/equipe/gardien";
 import { chargerCarteRequetes } from "@/server/content-gen/strategie/carte-requetes-source";
@@ -853,5 +855,140 @@ describe("worker content-gen : équipe et vérification web (AUD-L5b-6)", () => 
     expect(sortieFinale()["outputJsonRaw"]).toMatchObject({
       verificationWeb: { statut: "impossible", raison: "Plafond du jour", texteReecrit: true },
     });
+  });
+});
+
+describe("worker content-gen : vérification finale payée, puis job relancé", () => {
+  const CLE = "verificationFinalePayee";
+  const DOSSIER = { preuves: [], refusees: 0, recherches: 4, coutUsd: 0.3, sources: [] };
+  const MEMOIRE = {
+    version: 1 as const,
+    dossier: DOSSIER,
+    lots: [
+      {
+        empreinte: "e1",
+        resultat: {
+          phrases: [
+            {
+              phrase: "p",
+              statut: "confirmee" as const,
+              url: "https://a.fr",
+              via: "lecture" as const,
+              note: "",
+            },
+          ],
+          aRetirer: [],
+          recherches: 1,
+          lectures: 1,
+          coutUsd: 0.44,
+          sources: [],
+        },
+      },
+    ],
+  };
+  type Options = Parameters<typeof decisionFactCheckClaude>[2];
+  let options: Options[] = [];
+  /** Vérification simulée : range son résultat s'il n'est pas déjà là, comme la vraie. */
+  const verifier = (apres?: () => void) =>
+    vi.mocked(decisionFactCheckClaude).mockImplementation(async (_a, _v, o) => {
+      options.push(o);
+      if (o?.memoire && !o.memoire.lire()) await o.memoire.enregistrer(MEMOIRE);
+      apres?.();
+      return {
+        barriere: null,
+        sources: [],
+        coutUsd: 0.44,
+        affirmations: 1,
+        recherches: 1,
+      };
+    });
+  const brouillons = () =>
+    miseAJours()
+      .map((m) => m.data["outputJsonRaw"] as Record<string, unknown> | undefined)
+      .filter((o): o is Record<string, unknown> => o?.["generationTerminee"] === true);
+  const relancerAvec = async (outputJsonRaw: unknown) => {
+    const base = await h.prisma.contentGenJob.findUnique();
+    h.prisma.contentGenJob.findUnique.mockResolvedValue({
+      ...base,
+      outputJsonRaw: JSON.parse(JSON.stringify(outputJsonRaw)),
+    });
+    h.prisma.contentGenJob.update.mockClear();
+    vi.mocked(constituerDossierPreuves).mockClear();
+    vi.mocked(ensureDirectAnswer).mockClear();
+    h.ordre.length = 0;
+    options = [];
+  };
+
+  beforeEach(() => {
+    options = [];
+    h.state.generateur = "ok";
+    h.state.factCheck = true;
+    process.env["CONTENU_PLAFOND_VERIFICATION_V1"] = "true";
+    vi.mocked(constituerDossierPreuves).mockReset().mockResolvedValue(DOSSIER);
+    verifier();
+  });
+  afterEach(() => {
+    vi.mocked(decisionFactCheckClaude)
+      .mockReset()
+      .mockResolvedValue({
+        barriere: null,
+        sources: [{ url: "https://exemple.test", title: "src" }],
+        coutUsd: 0.05,
+        affirmations: 1,
+        recherches: 1,
+      });
+    vi.mocked(constituerDossierPreuves)
+      .mockReset()
+      .mockResolvedValue(null as never);
+  });
+
+  for (const equipe of [true, false]) {
+    it(`${equipe ? "avec" : "sans"} équipe : rangée avec le brouillon, reprise à la relance, absente de l'article`, async () => {
+      if (!equipe) h.state.consoleMarche = false;
+      await lancer();
+      const brouillon = brouillons().find((b) => b[CLE]);
+      expect(brouillon).toMatchObject({ title: "Titre de test", [CLE]: MEMOIRE });
+      const finale = miseAJours().find((m) => m.data["qualityScore"])!.data["outputJsonRaw"];
+      expect(finale).not.toHaveProperty(CLE);
+
+      // Arrêt avant l'écriture finale : la file relance le job sur ce brouillon.
+      await relancerAvec(brouillon);
+      await lancer();
+      expect(h.ordre).not.toContain("generateur");
+      expect(constituerDossierPreuves).not.toHaveBeenCalled();
+      expect(ensureDirectAnswer).not.toHaveBeenCalled(); // texte vérifié non retouché
+      expect(options).toHaveLength(1);
+      expect(options[0]?.dossier).toEqual(DOSSIER);
+      expect(options[0]?.memoire?.lire()).toEqual(MEMOIRE);
+      const finale2 = miseAJours().find((m) => m.data["qualityScore"])!.data["outputJsonRaw"];
+      expect(finale2).toHaveProperty("bodyHtml");
+      expect(finale2).not.toHaveProperty(CLE);
+    });
+  }
+
+  it("réglage éteint : ni mémoire ni brouillon en plus, dossier et retouches refaits", async () => {
+    delete process.env["CONTENU_PLAFOND_VERIFICATION_V1"];
+    await lancer();
+    expect(options[0]).toEqual({ dossier: DOSSIER });
+    expect(brouillons()).toHaveLength(1);
+    await relancerAvec({ ...brouillons()[0], [CLE]: MEMOIRE });
+    await lancer();
+    expect(options[0]).toEqual({ dossier: DOSSIER });
+    expect(constituerDossierPreuves).toHaveBeenCalledTimes(1);
+    expect(ensureDirectAnswer).toHaveBeenCalled();
+    const finale = miseAJours().find((m) => m.data["qualityScore"])!.data["outputJsonRaw"];
+    expect(finale).not.toHaveProperty(CLE);
+  });
+
+  it("réécriture demandée (texte neuf) : aucune mémoire lue ni écrite", async () => {
+    await relancerAvec({
+      judgeIssues: "à étoffer",
+      title: "T",
+      bodyHtml: "<p>x</p>",
+      [CLE]: MEMOIRE,
+    });
+    await lancer();
+    expect(options[0]?.memoire).toBeUndefined();
+    expect(brouillons().filter((b) => b[CLE])).toEqual([]);
   });
 });

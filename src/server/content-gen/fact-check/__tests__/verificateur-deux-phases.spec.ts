@@ -3,7 +3,7 @@
  * Prouve : plafond de 6 recherches par article, extrait obligatoire, phrase non confirmée
  * marquée à retirer, interrupteur éteint = comportement d'avant.
  */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/lib/redis", () => ({ redis: {} }));
@@ -548,6 +548,18 @@ describe("interrupteur CONTENT_EQUIPE_EDITORIALE", () => {
   });
 
   describe("plusieurs lots, un lot refusé ou en panne", () => {
+    beforeEach(() => vi.stubEnv("CONTENU_PLAFOND_VERIFICATION_V1", "true"));
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("réglage éteint : le coût rendu reste celui d'avant, les constats sont montrés", async () => {
+      vi.stubEnv("CONTENU_PLAFOND_VERIFICATION_V1", undefined);
+      const d = await lancer(
+        new FactCheckClaudeError("coupée", "reponse_invalide", undefined, 0.7, "max_tokens"),
+      );
+      expect(d.coutUsd).toBeCloseTo(dossier.coutUsd, 6);
+      expect(d.barriere?.detail).toMatchObject({ deja_verifiees: 25 });
+    });
+
     const TEXTE = Array.from({ length: 30 }, (_, i) => `Le secteur ${i + 1} gagne ${i + 11} %.`);
     const lancer = async (echec: unknown) => {
       let n = 0;
