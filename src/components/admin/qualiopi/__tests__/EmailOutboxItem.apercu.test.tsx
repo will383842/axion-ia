@@ -101,7 +101,8 @@ describe("EmailOutboxItem — aperçu exact", () => {
     );
     expect((screen.getByLabelText("Objet") as HTMLInputElement).value).toBe("Objet saisi");
     expect(caseRelu().disabled).toBe(true);
-    expect((envoyer() as HTMLButtonElement).disabled).toBe(true);
+    // Le message peut s'afficher avant la fin de l'envoi : le bouton dit alors encore « Envoi… ».
+    await waitFor(() => expect((envoyer() as HTMLButtonElement).disabled).toBe(true));
   });
 
   it("le message personnalisé modifié reverrouille aussi", async () => {

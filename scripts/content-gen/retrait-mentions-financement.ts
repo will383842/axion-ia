@@ -10,11 +10,23 @@
  *                                  et REFUSE (sortie en erreur) tant qu'un contenu ambigu n'est pas
  *                                  couvert par retrait-financement-overrides.json.
  *   --restore                      remet les valeurs d'origine (seulement si la valeur actuelle = celle écrite).
+ *                                  Défait TOUS les passages sur les contenus visés.
+ *   --restore-dernier --plan-sha=<sha>
+ *                                  ne défait que les sauvegardes du passage nommé par son PLAN_SHA. Un
+ *                                  contenu dont la sauvegarde la plus récente vient d'un autre passage est
+ *                                  refusé ; aucune sauvegarde de ce passage = sortie en erreur, comme
+ *                                  toute clé refusée ou tout id de --only sans sauvegarde.
+ * Restaurations anciennes (sans id) : reconnues par leurs valeurs ; au moindre doute, avertissement,
+ * aucune écriture pour la sauvegarde concernée et sortie en erreur.
+ * `--apply` et les restaurations sont refusés si `ecriture.ts` de l'image est ancien.
  * Étiquettes : la liste `retrait-financement/etiquettes.json` (slug français → noms) est détachée des
  * seuls articles listés. Seul le lien article ↔ étiquette est retiré, jamais l'étiquette ; `--restore`
  * le remet.
+ * Citations : la liste `retrait-financement/citations.json` détache d'un seul article la ligne
+ * `ContentCitation` d'une source (`articleId` vidé, ligne conservée). La référence externe n'est
+ * jamais modifiée ; la restauration rend la ligne à l'article, sans doublon.
  *
- * `--apply` et `--restore` exigent `--only` ; seul l'essai à blanc s'en passe. Une étiquette est
+ * `--apply`, `--restore` et `--restore-dernier` exigent `--only` ; seul l'essai à blanc s'en passe. Une étiquette est
  * retenue par l'id de l'article ou par celui de sa traduction française.
  *
  * Options : --only=<uuid,uuid,…> (ids de lignes) · --report=<fichier> · --overrides=<fichier.json>.
@@ -24,7 +36,8 @@
  * Sauvegarde : une ligne `ContentGenAuditLog` par contenu (action « retrait-financement-2026-11 »,
  * settingKey « <table>:<id> », oldValue = TOUS les champs textuels d'origine du contenu (et le statut
  * pour les offres), newValue = les seuls champs modifiés), écrite DANS
- * la même transaction que la mise à jour. Aucune migration. Aucune sauvegarde existante n'est écrasée.
+ * la même transaction que la mise à jour. `description` = « plan-sha=<PLAN_SHA> » (sauvegarde) ou
+ * « sauvegarde=<id> » (restauration). Aucune migration. Aucune sauvegarde existante n'est écrasée.
  *
  * Le script n'appelle ni l'IA ni le réseau. La purge du cache et IndexNow sont faites par le
  * workflow, après `apply` / `restore`, à partir de la liste d'URL écrite par `--urls=<fichier>`.
@@ -49,12 +62,8 @@ import {
   sectionReportes,
   sectionTermesGardes,
 } from "../../src/server/content-gen/retrait-financement/plan";
-import {
-  type Depot,
-  appliquer,
-  refusEcritureSansOnly,
-  restaurer,
-} from "../../src/server/content-gen/retrait-financement/ecriture";
+// Import global : un ancien `ecriture.ts` donne un refus clair, et non une erreur de chargement.
+import * as ecriture from "../../src/server/content-gen/retrait-financement/ecriture";
 import {
   estModifie,
   listeAPurger,
@@ -71,6 +80,21 @@ import {
   sectionEtiquettes,
   separerEtiquettes,
 } from "../../src/server/content-gen/retrait-financement/etiquettes";
+import {
+  type EtatCitation,
+  type LienCitation,
+  type ListeCitations,
+  ajouterCitations,
+  avecCitations,
+  citationsACreer,
+  empreinteAvecCitations,
+  etatDesCitations,
+  ligneCitation,
+  refusCitations,
+  sectionCitations,
+  separerCitations,
+} from "../../src/server/content-gen/retrait-financement/citations";
+import listeCitations from "../../src/server/content-gen/retrait-financement/citations.json";
 import listeEtiquettes from "../../src/server/content-gen/retrait-financement/etiquettes.json";
 import {
   type Options,
@@ -80,6 +104,10 @@ import {
   lireOptions,
   sectionIdsInconnus,
 } from "../../src/server/content-gen/retrait-financement/options";
+
+const { appliquer, refusEcritureSansOnly, restaurer } = ecriture;
+/** Doit suivre `VERSION_ECRITURE` de `ecriture.ts`. */
+const VERSION_ECRITURE_ATTENDUE = 2;
 
 const prisma = new PrismaClient();
 const ACTEUR = "script:retrait-financement";
@@ -113,11 +141,45 @@ async function urlsDe(table: Table, ligne: Record<string, unknown>): Promise<str
 
 const json = (v: unknown): unknown => (v === null || v === undefined ? null : v);
 
+const enLien = (c: Omit<LienCitation, "createdAt"> & { createdAt: Date }): LienCitation => ({
+  ...c,
+  createdAt: c.createdAt.toISOString(),
+});
+
+/** État des citations listées (lecture seule). */
+async function lireCitations(
+  articles: { id: string; translations: { id: string; locale: string; slug: string }[] }[],
+  only: Set<string> | null,
+): Promise<EtatCitation[]> {
+  const liste = listeCitations as ListeCitations;
+  const slugs = new Set(Object.keys(liste));
+  const sources = Object.values(liste).flatMap((x) => x.sources);
+  const listes = articles.filter((a) => a.translations.some((t) => slugs.has(t.slug)));
+  const liens = await prisma.contentCitation.findMany({
+    where: { articleId: { in: listes.map((a) => a.id) } },
+  });
+  const references = await prisma.externalReference.findMany({
+    where: { OR: [{ id: { in: sources } }, { title: { in: sources } }] },
+    select: { id: true, title: true },
+  });
+  return etatDesCitations(
+    liste,
+    listes.map((a) => ({
+      id: a.id,
+      translations: a.translations,
+      citations: liens.filter((l) => l.articleId === a.id).map(enLien),
+    })),
+    references.map((r) => ({ id: r.id, titre: r.title })),
+    only,
+  );
+}
+
 async function construirePlan(o: Options): Promise<{
   propositions: Proposition[];
   ignores: string[];
   urls: string[];
   etiquettes: EtatEtiquette[];
+  citations: EtatCitation[];
   detachementsSeuls: Set<string>;
   inconnus: string[];
 }> {
@@ -184,6 +246,7 @@ async function construirePlan(o: Options): Promise<{
     (await prisma.articleTag.findMany({ select: { nameFr: true } })).map((t) => t.nameFr),
     o.only,
   );
+  const citations = await lireCitations(articles, o.only);
   for (const a of articles) {
     connus.push(a.id);
     const { finale, seule } = deciderArticle(
@@ -191,11 +254,11 @@ async function construirePlan(o: Options): Promise<{
       () => {
         const p = proposerArticle({ ...a, faqJson: json(a.faqJson) });
         return ajouter(p, `article:${a.id}`, a as unknown as Champs, null, (x) =>
-          ajouterDetachements(x, a.id, etiquettes),
+          ajouterCitations(ajouterDetachements(x, a.id, etiquettes), a.id, citations),
         );
       },
-      // Retenu par l'id de sa traduction française : l'étiquette seule, pas les textes de l'article.
-      () => ajouterDetachements(null, a.id, etiquettes),
+      // Retenu par l'id de sa traduction française : les liens seuls, pas les textes de l'article.
+      () => ajouterCitations(ajouterDetachements(null, a.id, etiquettes), a.id, citations),
     );
     if (seule) {
       propositions.push(seule);
@@ -232,6 +295,7 @@ async function construirePlan(o: Options): Promise<{
     ignores,
     urls: listeAPurger(urls),
     etiquettes,
+    citations,
     detachementsSeuls,
     inconnus: idsInconnus(o.only, connus),
   };
@@ -284,21 +348,16 @@ function delegue(tx: Prisma.TransactionClient, table: Table): Delegue {
 }
 
 /** Adaptateur Prisma du dépôt d'écriture (la logique, testée, est dans `ecriture.ts`). */
-const depot: Depot = {
+const depot: ecriture.Depot = {
   existe: async (action, cle) =>
     !!(await prisma.contentGenAuditLog.findFirst({
       where: { action, settingKey: cle },
       select: { id: true },
     })),
-  existeApres: async (action, cle, apres) =>
-    !!(await prisma.contentGenAuditLog.findFirst({
-      where: { action, settingKey: cle, createdAt: { gt: apres } },
-      select: { id: true },
-    })),
   lignes: (actions) =>
     prisma.contentGenAuditLog.findMany({
       where: { action: { in: actions } },
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     }),
   transaction: (f) =>
     prisma.$transaction((tx) =>
@@ -306,17 +365,46 @@ const depot: Depot = {
         lire: async (table, id) => {
           const ligne = await delegue(tx, table).findUnique({ where: { id } });
           if (!ligne || table !== "article") return ligne;
+          const citations = await tx.contentCitation.findMany({ where: { articleId: id } });
           const liens = await tx.articleTagOnArticle.findMany({
             where: { articleId: id },
             select: { tag: { select: { id: true, nameFr: true } } },
           });
-          return avecEtiquettes(
-            ligne,
-            liens.map((x) => ({ id: x.tag.id, nom: x.tag.nameFr })),
+          return avecCitations(
+            avecEtiquettes(
+              ligne,
+              liens.map((x) => ({ id: x.tag.id, nom: x.tag.nameFr })),
+            ),
+            citations.map(enLien),
           );
         },
         ecrire: async (table, id, champs) => {
-          const { colonnes, detacher, rattacher } = separerEtiquettes(champs);
+          const cit = separerCitations(champs);
+          // Détacher = vider `articleId` de la seule ligne `ContentCitation` (convention du projet
+          // quand un article disparaît) : ligne conservée, référence externe jamais touchée.
+          if (cit.detacher.length > 0)
+            await tx.contentCitation.updateMany({
+              where: { articleId: id, id: { in: cit.detacher } },
+              data: { articleId: null },
+            });
+          if (cit.rattacher.length > 0) {
+            const existantes = await tx.contentCitation.findMany({
+              where: { articleId: id },
+              select: { externalReferenceId: true },
+            });
+            for (const l of citationsACreer(cit.rattacher, existantes)) {
+              const rendue = await tx.contentCitation.updateMany({
+                where: { id: l.id, articleId: null },
+                data: { articleId: id },
+              });
+              // Ligne disparue entre-temps : recréée à l'identique depuis la sauvegarde.
+              if (rendue.count === 0)
+                await tx.contentCitation.create({
+                  data: { ...l, createdAt: new Date(l.createdAt) },
+                });
+            }
+          }
+          const { colonnes, detacher, rattacher } = separerEtiquettes(cit.reste);
           const data = donnees(colonnes);
           // Écriture imbriquée : ne touche que les liens de CET article avec CES étiquettes ;
           // la ligne `ArticleTag` n'est jamais retirée.
@@ -332,7 +420,8 @@ const depot: Depot = {
                   }
                 : {}),
             };
-          await delegue(tx, table).update({ where: { id }, data });
+          if (Object.keys(data).length > 0)
+            await delegue(tx, table).update({ where: { id }, data });
         },
         journaliser: async (e) => {
           await tx.contentGenAuditLog.create({
@@ -341,6 +430,7 @@ const depot: Depot = {
               settingKey: e.settingKey,
               oldValue: e.oldValue as Prisma.InputJsonValue,
               newValue: e.newValue as Prisma.InputJsonValue,
+              description: e.description,
               actorEmail: ACTEUR,
             },
           });
@@ -359,12 +449,14 @@ function ecrireRapport(
   ignores: string[],
   sha: string,
   etiquettes: EtatEtiquette[],
+  citations: EtatCitation[],
   inconnus: string[],
 ): void {
   const gardes = [
     ...sectionTermesGardes(p),
     ...sectionReportes(p),
     ...sectionEtiquettes(etiquettes),
+    ...sectionCitations(citations),
     ...sectionIdsInconnus(inconnus),
   ]
     .map((x) => `${x}\n`)
@@ -376,21 +468,31 @@ function ecrireRapport(
 
 async function main() {
   const o = lireOptions(process.argv.slice(2));
+  if (ecriture.VERSION_ECRITURE !== VERSION_ECRITURE_ATTENDUE) {
+    const ancien =
+      "ecriture.ts de cette image est ancien (VERSION_ECRITURE absente ou différente) : mettre le worker à jour";
+    if (o.mode !== "dry-run")
+      throw new Error(`--${o.mode} refusé : ${ancien}. Rien n'a été lu ni écrit.`);
+    console.log(`⚠ ${ancien} avant tout --apply ou restauration, qui seront refusés.`);
+  }
   // Avant toute lecture ou écriture en base.
   const refus = refusEcritureSansOnly(o.mode, o.only);
   if (refus) throw new Error(refus);
   console.log(`── Retrait des mentions de financement : mode ${o.mode} ──`);
 
-  if (o.mode === "restore") {
+  if (o.mode === "restore" || o.mode === "restore-dernier") {
     const traductions = o.only
       ? await prisma.articleTranslation.findMany({
           where: { id: { in: [...o.only] }, locale: "fr" },
-          select: { articleId: true },
+          select: { id: true, articleId: true },
         })
       : [];
-    const r = await restaurer(depot, o.only, urlsDe, new Set(traductions.map((t) => t.articleId)));
+    const parTraductionFr = new Map(traductions.map((t) => [t.articleId, t.id]));
+    const passage = o.mode === "restore-dernier" ? o.planSha : null;
+    const r = await restaurer(depot, o.only, urlsDe, parTraductionFr, passage);
     console.log(`Restaurés : ${r.restaures}`);
     for (const d of r.divergences) console.log(`⚠ ${d}`);
+    if (r.refus) process.exitCode = 1;
     const absents = await inconnusEnBase(o.only);
     signalerInconnus(absents);
     // Le workflow purge le cache et notifie IndexNow à partir de ces fichiers, aussi en restore.
@@ -402,9 +504,12 @@ async function main() {
     return;
   }
 
-  const { propositions, ignores, urls, etiquettes, detachementsSeuls, inconnus } =
+  const { propositions, ignores, urls, etiquettes, citations, detachementsSeuls, inconnus } =
     await construirePlan(o);
-  const sha = empreinteAvecEtiquettes(empreintePlan(propositions), etiquettes);
+  const sha = empreinteAvecCitations(
+    empreinteAvecEtiquettes(empreintePlan(propositions), etiquettes),
+    citations,
+  );
   const r = resume(propositions);
   console.log(
     `Contenus concernés : ${r.total} · à réécrire : ${r.a_reecrire}${r.partiels > 0 ? ` + ${r.partiels} partiels` : ""} · ambigus : ${r.ambigus}${r.reportes ? ` · reportés : ${r.reportes}` : ""}`,
@@ -413,6 +518,7 @@ async function main() {
   signalerInconnus(inconnus);
   for (const i of ignores) console.log(`⚠ override ignoré : ${i}`);
   for (const e of etiquettes) console.log(`🏷 étiquette : ${ligneEtiquette(e)}`);
+  for (const c of citations) console.log(`🔗 citation : ${ligneCitation(c)}`);
   for (const p of propositions)
     for (const [champ, termes] of Object.entries(p.conservesSurDecision ?? {}))
       console.log(`✔ conservé sur décision : ${p.cle}.${champ} (${termes.join(", ")})`);
@@ -424,7 +530,8 @@ async function main() {
       console.log(`⏸ reporté (encore à traiter) : ${p.cle}.${champ}`);
   for (const x of ambigusNonCouverts(propositions))
     console.log(`⛔ ambigu non couvert : ${x.cle}.${x.champ}`);
-  if (o.rapport) ecrireRapport(o.rapport, o, propositions, ignores, sha, etiquettes, inconnus);
+  if (o.rapport)
+    ecrireRapport(o.rapport, o, propositions, ignores, sha, etiquettes, citations, inconnus);
   if (o.urls) fs.writeFileSync(o.urls, `${urls.join("\n")}\n`);
 
   if (o.mode === "dry-run") {
@@ -432,12 +539,14 @@ async function main() {
     return;
   }
   refuserSiAmbigus(propositions, o.overrides);
+  const refusCitation = refusCitations(citations);
+  if (refusCitation) throw new Error(refusCitation);
   if (!o.planSha) throw new Error("--apply exige --plan-sha=<empreinte de l'essai à blanc>.");
   if (o.planSha !== sha)
     throw new Error(
       `Empreinte du plan différente (essai à blanc ${o.planSha}, maintenant ${sha}) : refus. Relancer l'essai à blanc.`,
     );
-  const e = await appliquer(depot, propositions, detachementsSeuls);
+  const e = await appliquer(depot, propositions, detachementsSeuls, sha);
   console.log(
     `Écrits : ${e.ecrits} · déjà traités (sauvegarde existante, non écrasée) : ${e.deja.length}`,
   );

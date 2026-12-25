@@ -192,11 +192,18 @@ describe("gardes du script", () => {
 
   it("étiquette seule : retenue puis transmise à l'écriture", () => {
     position("if (seule) { propositions.push(seule); detachementsSeuls.add(seule.cle); }");
-    position("await appliquer(depot, propositions, detachementsSeuls);");
+    position("await appliquer(depot, propositions, detachementsSeuls, sha);");
+  });
+
+  it("restore-dernier : le PLAN_SHA demandé est transmis à la restauration", () => {
+    position('const passage = o.mode === "restore-dernier" ? o.planSha : null;');
+    position("await restaurer(depot, o.only, urlsDe, parTraductionFr, passage);");
   });
 
   it("PLAN_SHA couvre les étiquettes et --plan-sha est comparé avant d'écrire", () => {
-    position("const sha = empreinteAvecEtiquettes(empreintePlan(propositions), etiquettes);");
+    position(
+      "const sha = empreinteAvecCitations( empreinteAvecEtiquettes(empreintePlan(propositions), etiquettes), citations, );",
+    );
     const absent = position("if (!o.planSha) throw new Error(");
     const different = position("if (o.planSha !== sha) throw new Error(");
     const ecriture = position("await appliquer(");
@@ -205,8 +212,10 @@ describe("gardes du script", () => {
   });
 
   it("restauration : traductions françaises seulement, et leurs articles", () => {
-    position('where: { id: { in: [...o.only] }, locale: "fr" }, select: { articleId: true },');
-    position("new Set(traductions.map((t) => t.articleId))");
+    position(
+      'where: { id: { in: [...o.only] }, locale: "fr" }, select: { id: true, articleId: true },',
+    );
+    position("new Map(traductions.map((t) => [t.articleId, t.id]))");
   });
 
   it("restauration : l'étiquette est rattachée", () => {
