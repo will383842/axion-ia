@@ -166,7 +166,12 @@ export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 export type IssueJob =
   | { readonly issue: "ignoree" }
   | { readonly issue: "saute"; readonly motif: string }
-  | { readonly issue: "fait"; readonly tache: TacheSeoPilotage };
+  | {
+      readonly issue: "fait";
+      readonly tache: TacheSeoPilotage;
+      /** Passage coupé par l'arrêt du worker : pages contrôlées avant la coupure. Absent = allé au bout. */
+      readonly interrompuApres?: number;
+    };
 
 /**
  * Tâche du panel GEO (P11), INJECTÉE par `worker.ts` : l'appel à Claude et la porte de coût vivent
@@ -460,7 +465,10 @@ export async function runSeoPilotageJob(
         `[seo-pilotage-worker] inspection (${mode}) : ${b.inspectees} page(s) inspectée(s), ` +
           `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), ${b.enrichisEchecs} archive(s) enrichie(s) en échec, arrêt ${b.arret}`,
       );
-      return { issue: "fait", tache };
+      // La suite, si elle va au bout, remplacera ce passage à l'écran ; sinon l'interruption se voit.
+      return b.arret === "arret_worker"
+        ? { issue: "fait", tache, interrompuApres: b.inspectees }
+        : { issue: "fait", tache };
     }
     if (tache === "purge") {
       const b = await ingestion.tachePurge({ prisma });
@@ -1411,6 +1419,9 @@ export function startSeoPilotageWorker(
       // sans fin (BullMQ, moveStalledJobsToWait). maxStartedAttempts le fait échouer AVANT
       // d'appeler le traitement après 3 démarrages. File en `attempts: 1` : 3 suffit.
       maxStartedAttempts: MAX_DEMARRAGES_CRON,
+      // La suite d'une inspection n'est pas répétable : avec 1 (défaut), elle échouait à la 2e coupure
+      // brutale. À 2, elle en supporte autant que la tâche planifiée ; la borne reste celle du dessus.
+      maxStalledCount: 2,
       removeOnComplete: { count: 50 },
       removeOnFail: { count: 100 },
     },

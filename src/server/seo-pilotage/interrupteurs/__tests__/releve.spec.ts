@@ -15,11 +15,13 @@ const AUTRE = "b".repeat(40);
 const QUAND = new Date("2026-12-25T05:00:00.000Z");
 const ALLUME = { CONTENT_PILOTAGE_SEO: "true", SOURCE_COMMIT: SHA };
 
-function faux() {
+function faux(enPlace: string | null = null) {
+  const get = vi.fn(async (_c: string) => enPlace);
   const set = vi.fn(async (_c: string, _v: string) => "OK");
   const del = vi.fn(async (_c: string) => 1);
-  return { set, del, redis: async () => ({ set, del }) };
+  return { get, set, del, redis: async () => ({ get, set, del }) };
 }
+const rien = async () => null;
 
 async function releve(env: Record<string, string | undefined> = ALLUME): Promise<string> {
   const f = faux();
@@ -82,7 +84,10 @@ describe("worker : écriture au démarrage", () => {
         publierReleveInterrupteurs({ ...vite, redis: panne as never }),
       ).resolves.toBeUndefined();
       await expect(
-        publierReleveInterrupteurs({ ...vite, redis: async () => ({ set: panne, del: panne }) }),
+        publierReleveInterrupteurs({
+          ...vite,
+          redis: async () => ({ get: rien, set: panne, del: panne }),
+        }),
       ).resolves.toBeUndefined();
     }
   });
@@ -91,7 +96,7 @@ describe("worker : écriture au démarrage", () => {
     let brut = await releve(); // même version, HOTE_ENABLED éteint
     const pannes = vi.fn(async () => {
       if (pannes.mock.calls.length <= 2) throw new Error("ECONNREFUSED");
-      return { set: async (_c: string, v: string) => (brut = v), del: async () => 1 };
+      return { get: rien, set: async (_c: string, v: string) => (brut = v), del: async () => 1 };
     });
     await publierReleveInterrupteurs({
       env: { ...ALLUME, HOTE_ENABLED: "true" },
@@ -112,7 +117,7 @@ describe("worker : écriture au démarrage", () => {
       .mockResolvedValue("OK");
     await publierReleveInterrupteurs({
       env: ALLUME,
-      redis: async () => ({ set, del: vi.fn() }),
+      redis: async () => ({ get: rien, set, del: vi.fn() }),
       delaiMs: 5,
       attentesMs: [1],
     });
@@ -131,6 +136,50 @@ describe("worker : écriture au démarrage", () => {
       expect(panne).toHaveBeenCalledTimes(4);
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it("un ancien worker ne remplace ni n'efface un relevé plus récent que son démarrage", async () => {
+    const neuf = JSON.stringify({ ecritLe: "2026-12-25T05:01:00.000Z", sha: SHA, etats: {} });
+    for (const env of [ALLUME, {}]) {
+      const f = faux(neuf);
+      await publierReleveInterrupteurs({ env, redis: f.redis, maintenant: QUAND });
+      expect(f.set).not.toHaveBeenCalled();
+      expect(f.del).not.toHaveBeenCalled();
+    }
+  });
+
+  it.each([
+    ["plus ancien", JSON.stringify({ ecritLe: "2026-12-25T04:59:00.000Z" })],
+    ["illisible", "{"],
+    ["sans date", "{}"],
+    ["daté du futur (horloge fausse)", JSON.stringify({ ecritLe: "2999-01-01T00:00:00.000Z" })],
+  ])("un relevé %s est remplacé", async (_nom, enPlace) => {
+    const f = faux(enPlace);
+    await publierReleveInterrupteurs({ env: ALLUME, redis: f.redis, maintenant: QUAND });
+    expect(f.set).toHaveBeenCalledOnce();
+  });
+
+  it("l'attente entre deux essais ne retient pas l'arrêt du worker", async () => {
+    const minuteries: Array<{ ms: number; m: NodeJS.Timeout }> = [];
+    const vrai = globalThis.setTimeout;
+    const espion = vi.spyOn(globalThis, "setTimeout").mockImplementation(((
+      f: () => void,
+      ms: number,
+    ) => {
+      const m = vrai(f, ms);
+      minuteries.push({ ms, m });
+      return m;
+    }) as never);
+    try {
+      const panne = async () => Promise.reject(new Error("x"));
+      const fini = publierReleveInterrupteurs({ env: ALLUME, redis: panne, attentesMs: [37] });
+      await new Promise((ok) => setImmediate(ok));
+      expect(minuteries.find((x) => x.ms === 37)?.m.hasRef()).toBe(false);
+      await new Promise((ok) => vrai(ok, 60));
+      await fini;
+    } finally {
+      espion.mockRestore();
     }
   });
 

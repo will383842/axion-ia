@@ -220,7 +220,8 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // RELEVÉ À 118 : `questionnaire-cadrage-recu` (L5c) ; champs tous facultatifs.
     // RELEVÉ À 119 : `session-changement` (L5d, deux gabarits dans un fichier, sans émetteur) ; champs
     // facultatifs, mais `cas` et `changements` ont leur valeur d'exemple (le rendu échoue sans eux).
-    expect(tous.length).toBe(119);
+    // RELEVÉ À 120 : `email-manuel` (message écrit à la main) ; tous ses champs sont facultatifs.
+    expect(tous.length).toBe(120);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {

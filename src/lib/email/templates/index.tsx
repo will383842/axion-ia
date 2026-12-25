@@ -55,6 +55,7 @@ import {
 } from "./cancellation-confirmed-by-user";
 import { SubmissionReplyEmail, submissionReplySubject } from "./submission-reply";
 import { CandidatureReponseEmail, candidatureReponseSubject } from "./candidature-reponse";
+import { EmailManuelEmail, emailManuelSubject } from "./email-manuel";
 import {
   CandidatureEntretienRappelEmail,
   candidatureEntretienRappelSubject,
@@ -581,6 +582,11 @@ const TEMPLATES: TemplateMap = {
   "candidature-reponse": {
     subject: candidatureReponseSubject,
     component: CandidatureReponseEmail,
+  },
+  // Message écrit à la main depuis la console (gabarit prêt, aucun émetteur).
+  "email-manuel": {
+    subject: emailManuelSubject,
+    component: EmailManuelEmail,
   },
   "candidature-entretien-rappel": {
     subject: candidatureEntretienRappelSubject,

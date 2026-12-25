@@ -135,19 +135,26 @@ const CODES_PERMIS_PAGE_LEGALE: ReadonlySet<CodeInterdit> = new Set<CodeInterdit
   "reservation-paiement",
   "frais-deplacement",
   "frais-venue",
-  "promesse-garantie",
 ]);
 
+/**
+ * Formules juridiques des pages légales que la règle « promesse de résultat » prend pour une promesse :
+ * l'absence de garantie, et la garantie de droit due au client. Le reste de la règle y reste actif.
+ */
+const GARANTIES_JURIDIQUES =
+  /aucun (?:résultat|gain|succès) (?:n['’]est )?garanti|axion-?ia(?:\.com)? garantit (?=qu['’]elle détient|le client contre )/gi;
+
 /** Outil d'affichage des offres de `/fr/carrieres` : gratuit pour de vrai, sans lien avec un financement. */
+const PAGE_CARRIERES = "/fr/carrieres";
 const OUTIL_GRATUIT = /100\s?% gratuit, sans compte/gi;
 
 /** Mots interdits de la doctrine (source unique : `interdits-publication.ts`) dans un texte. */
 export function detecterInterditsDoctrine(texte: string, chemin?: string): InterditTrouve[] {
   const legale = chemin !== undefined && PAGES_LEGALES.has(chemin);
-  return detecterInterditsSurface(
-    { page: texte.replace(OUTIL_GRATUIT, " ") },
-    { actualite: false, financementPublicAutorise: false },
-  )
+  let page = texte;
+  if (chemin === PAGE_CARRIERES) page = page.replace(OUTIL_GRATUIT, " ");
+  if (legale) page = page.replace(GARANTIES_JURIDIQUES, " ");
+  return detecterInterditsSurface({ page }, { actualite: false, financementPublicAutorise: false })
     .filter((i) => !CODES_REDACTION_ARTICLE.has(i.code))
     .filter((i) => !legale || !CODES_PERMIS_PAGE_LEGALE.has(i.code))
     .map((i) => ({ code: i.code, extrait: i.extrait }));

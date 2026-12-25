@@ -9,6 +9,9 @@
  * signalées à Sentry sans texte de message : méthode et code seulement.
  */
 
+import { signalerTexteChiffre } from "@/lib/signaler-texte-chiffre";
+import { masquerTexteChiffre } from "@/lib/texte-chiffre";
+
 const API = "https://api.telegram.org";
 const DELAI_MS = 3000;
 const TEXTE_MAX = 4096;
@@ -34,6 +37,13 @@ async function signaler(methode: string, detail: string): Promise<void> {
   } catch {
     // Sentry absent : rien d'autre à faire
   }
+}
+
+/** Garde sur le texte des envois : appliquée avant toute coupe de longueur. */
+async function lisible(texte: string): Promise<string> {
+  const propre = masquerTexteChiffre(texte);
+  if (propre !== texte) await signalerTexteChiffre({ canal: "telegram", champs: ["text"] });
+  return propre;
 }
 
 async function appeler(
@@ -78,7 +88,7 @@ export async function envoyerMessageForceReply(opts: {
   if (!jeton || !salon || jetonDuBotPrincipal(jeton)) return { ok: false, raison: "non_configure" };
   const corps: Record<string, unknown> = {
     chat_id: salon,
-    text: opts.texte.slice(0, TEXTE_MAX),
+    text: (await lisible(opts.texte)).slice(0, TEXTE_MAX),
     reply_markup: {
       force_reply: true,
       selective: true,

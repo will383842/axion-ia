@@ -40,6 +40,8 @@ export const GROUPE_G2 = {
     `questionnaire-avant-audit-confirmation`,
     "recueil-besoin",
     "questionnaire-cadrage-recu",
+    // Texte écrit à la main : la salutation est celle de la personne qui écrit.
+    "email-manuel",
   ] as const,
   dettes: {
     nonMigre: [
@@ -70,6 +72,8 @@ export const GROUPE_G2 = {
       `questionnaire-avant-audit-confirmation`,
       "recueil-besoin",
       "questionnaire-cadrage-recu",
+      // Le châssis n'émet pas `data-destinataire`, comme les autres.
+      "email-manuel",
     ],
     salutationHorsOuverture: [
       "roi-report",
@@ -92,6 +96,8 @@ export const GROUPE_G2 = {
       "questionnaire-relance-equipe",
       `questionnaire-avant-audit-confirmation`,
       "recueil-besoin",
+      // Texte libre : la salutation fait partie du corps saisi, comme `submission-reply`.
+      "email-manuel",
     ],
     salutationNomComplet: [],
     signatureDansLeCorps: [

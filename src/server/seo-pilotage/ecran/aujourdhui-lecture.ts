@@ -93,7 +93,12 @@ export function passagesDepuisTravaux(
   echoues: ReadonlyArray<TravailFile>,
 ): TacheLue[] {
   const meilleur = new Map<string, PassageLu & { t: number }>();
-  const noter = (j: TravailFile, issue: "fait" | "saute" | "echec", motif: string | null) => {
+  const noter = (
+    j: TravailFile,
+    issue: "fait" | "saute" | "echec",
+    motif: string | null,
+    interrompuApres?: number,
+  ) => {
     if (typeof j.finishedOn !== "number") return;
     const actuel = meilleur.get(j.name);
     if (actuel && actuel.t >= j.finishedOn) return;
@@ -102,19 +107,33 @@ export function passagesDepuisTravaux(
       quand: new Date(j.finishedOn).toISOString(),
       issue,
       motif,
+      ...(interrompuApres === undefined ? {} : { interrompuApres }),
     });
   };
   for (const j of reussis) {
-    const r = j.returnvalue as { issue?: unknown; motif?: unknown } | null | undefined;
+    const r = j.returnvalue as
+      { issue?: unknown; motif?: unknown; interrompuApres?: unknown } | null | undefined;
     // `ignoree` (tâche inconnue de ce worker) et toute autre forme : pas un passage.
     if (r?.issue !== "fait" && r?.issue !== "saute") continue;
-    noter(j, r.issue, typeof r.motif === "string" ? r.motif : null);
+    const n = r.interrompuApres;
+    const pages = typeof n === "number" && Number.isInteger(n) && n >= 0 ? n : undefined;
+    noter(
+      j,
+      r.issue,
+      typeof r.motif === "string" ? r.motif : null,
+      r.issue === "fait" ? pages : undefined,
+    );
   }
   // Un CODE de cause seulement : l'erreur brute ne sort jamais d'ici.
   for (const j of echoues) noter(j, "echec", codeCauseEchec(j.failedReason));
   return [...meilleur].map(([cle, p]) => ({
     cle,
-    dernier: { quand: p.quand, issue: p.issue, motif: p.motif },
+    dernier: {
+      quand: p.quand,
+      issue: p.issue,
+      motif: p.motif,
+      ...(p.interrompuApres === undefined ? {} : { interrompuApres: p.interrompuApres }),
+    },
   }));
 }
 

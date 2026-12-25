@@ -6,12 +6,14 @@
  * vers la fiche dans la console. Ni nom complet, ni e-mail, ni téléphone, ni
  * texte saisi par la personne : le détail se lit dans la console.
  *
- * Module sans dépendance lourde (`SITE_URL` et `adminPath` seulement) : il est
+ * Module sans dépendance lourde (`SITE_URL`, `adminPath` et la détection pure de texte
+ * illisible) : il est
  * importé par le formateur du hub, que chaque worker charge.
  */
 
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/site-url";
+import { contientTexteChiffre } from "@/lib/texte-chiffre";
 
 /** Rendu quand aucun nom exploitable n'a été fourni. */
 export const PERSONNE_NON_NOMMEE = "(non communiqué)";
@@ -92,6 +94,8 @@ function initialeDuNom(nom: string | null | undefined): string {
  * - nom vide → le prénom seul ;
  * - prénom vide → l'initiale seule ;
  * - les deux vides → `PERSONNE_NON_NOMMEE` ;
+ * - l'un des deux illisible (resté chiffré, texte de remplacement) →
+ *   `PERSONNE_NON_NOMMEE`, avant tout reformatage qui le rendrait méconnaissable ;
  * - noms composés (« Martin-Durand » → M.) et particules (« de la Fontaine »
  *   → F., « d'Alembert » → A.) ;
  * - casse normalisée quand elle est uniforme (« MARIE » → « Marie »).
@@ -100,6 +104,9 @@ export function prenomEtInitiale(
   prenom: string | null | undefined,
   nom: string | null | undefined,
 ): string {
+  if (contientTexteChiffre(prenom ?? "") || contientTexteChiffre(nom ?? "")) {
+    return PERSONNE_NON_NOMMEE;
+  }
   const p = mots(prenom).map(casseDuPrenom).join(" ");
   const i = initialeDuNom(nom);
   const rendu = [p, i].filter(Boolean).join(" ");
@@ -114,6 +121,7 @@ export function prenomEtInitiale(
 export function prenomEtInitialeDepuisNomComplet(nomComplet: string | null | undefined): string {
   const brut = (nomComplet ?? "").trim();
   if (brut === "" || /^\(.*\)$/.test(brut)) return PERSONNE_NON_NOMMEE;
+  if (contientTexteChiffre(brut)) return PERSONNE_NON_NOMMEE;
   const parties = mots(brut);
   if (parties.length === 0) return PERSONNE_NON_NOMMEE;
   const [prenom, ...reste] = parties;

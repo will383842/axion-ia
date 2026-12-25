@@ -9,7 +9,29 @@ import { z } from "zod";
 
 const TEXTE_MAX = 500;
 const ADRESSE_MAX = 2_000;
-const PARAMETRES_INTERDITS = new Set(["token", "password", "secret", "otp", "magic"]);
+// Noms ENTIERS, en minuscules : un chemin qui contient « code » ou « verifier » reste accepté.
+const PARAMETRES_INTERDITS = new Set([
+  "token",
+  "password",
+  "secret",
+  "otp",
+  "magic",
+  "access_token",
+  "refresh_token",
+  "id_token",
+  "reset_token",
+  "api_key",
+  "apikey",
+  "key",
+  "code",
+  "signature",
+  "sig",
+  "session",
+  "sessionid",
+  "email",
+  "pwd",
+  "pass",
+]);
 
 function adresseSure(valeur: string, protocoles: RegExp): boolean {
   if (!protocoles.test(valeur)) return false;
@@ -20,19 +42,30 @@ function adresseSure(valeur: string, protocoles: RegExp): boolean {
     return false;
   }
   if (url.username || url.password) return false;
-  return ![...url.searchParams.keys()].some((k) => PARAMETRES_INTERDITS.has(k.toLowerCase()));
+  // Dans le fragment, seul un « nom=valeur » est un paramètre : « #signature » est une ancre.
+  const fragment = url.hash
+    .slice(1)
+    .split(/[?&]/)
+    .filter((morceau) => morceau.includes("="))
+    .join("&");
+  return ![...url.searchParams.keys(), ...new URLSearchParams(fragment).keys()].some((k) =>
+    PARAMETRES_INTERDITS.has(k.toLowerCase()),
+  );
 }
 
-const texte = z.string().max(TEXTE_MAX);
+// jsonb refuse le caractère NUL et les surrogates isolés (emoji coupé) : sans ce filtre, 500.
+const chaine = (max: number) =>
+  z
+    .string()
+    .max(max)
+    .refine((v) => !v.includes("\u0000") && v.isWellFormed(), "caractère refusé");
+
+const texte = chaine(TEXTE_MAX);
 const texteOuNul = texte.nullable();
-const adresse = z
-  .string()
-  .max(ADRESSE_MAX)
+const adresse = chaine(ADRESSE_MAX)
   .refine((v) => adresseSure(v, /^https?:\/\//i), "adresse refusée")
   .nullable();
-const adresseImage = z
-  .string()
-  .max(ADRESSE_MAX)
+const adresseImage = chaine(ADRESSE_MAX)
   .refine((v) => adresseSure(v, /^https:\/\//i), "adresse refusée")
   .nullable();
 const compteur = z.number().int().nonnegative();
@@ -95,7 +128,11 @@ const article = z
 export const vueBacklinksSchema = z
   .object({
     version: z.literal(1),
-    genereLe: z.string().max(TEXTE_MAX).datetime({ offset: true }),
+    genereLe: z
+      .string()
+      .max(TEXTE_MAX)
+      .datetime({ offset: true })
+      .refine((v) => Number.isFinite(Date.parse(v)), "date illisible"),
     sites: z.array(site).max(2_000),
     articles: z.array(article),
   })
