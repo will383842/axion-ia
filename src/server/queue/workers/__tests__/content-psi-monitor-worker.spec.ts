@@ -41,6 +41,16 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+// Défaut 537 : l'avance d'un travail coupé, gardée dans Redis.
+const avance = vi.hoisted(() => new Map<string, string>());
+vi.mock("@/lib/redis", () => ({
+  redis: {
+    hget: async (c: string, f: string) => avance.get(`${c}|${f}`) ?? null,
+    hset: async (c: string, f: string, v: string) => avance.set(`${c}|${f}`, v),
+    expire: async () => 1,
+  },
+}));
+
 vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
   alertWebVitalsBulk: alertBulkMock,
 }));
@@ -254,6 +264,50 @@ describe("content-psi-monitor-worker — Sub-agent D Sprint S+5 P2-10", () => {
     };
     expect(ecrit.create.key).toBe("seo:psi-bureau");
     expect(ecrit.create.value.mesures).toHaveLength(15);
+    vi.unstubAllEnvs();
+  });
+
+  it("défaut 537 : coupé à la 9e page puis repris, il ne mesure que le reste, sans doublon", async () => {
+    process.env.GOOGLE_PSI_API_KEY = "test-psi-key";
+    vi.stubEnv("PSI_BUREAU_ENABLED", "true");
+    avance.clear();
+    const mesurees: string[] = [];
+    let mourirA = 9;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (u: string) => {
+        // Processus tué : la promesse ne revient jamais.
+        if (mesurees.length + 1 === mourirA) await new Promise(() => {});
+        mesurees.push(u);
+        return { ok: true, json: async () => makePsiResponse({ lcp: 1500 }) };
+      }),
+    );
+    const vider = async () => {
+      for (let i = 0; i < 2_000; i++) await Promise.resolve();
+      await vi.dynamicImportSettled();
+      for (let i = 0; i < 2_000; i++) await Promise.resolve();
+    };
+
+    void runPsiTickForTest("repeat:lundi");
+    await vi.waitUntil(async () => (await vider(), mesurees.length === 8));
+    expect(webVitalCreateMock).not.toHaveBeenCalled();
+
+    // Repris, puis coupé de nouveau pendant le relevé « bureau ».
+    mourirA = 20;
+    void runPsiTickForTest("repeat:lundi");
+    await vi.waitUntil(async () => (await vider(), mesurees.length === 19));
+    expect(webVitalCreateMock).toHaveBeenCalledTimes(15);
+
+    mourirA = 0;
+    await runPsiTickForTest("repeat:lundi");
+    expect(mesurees).toHaveLength(30);
+    expect(new Set(mesurees).size).toBe(30);
+    expect(webVitalCreateMock).toHaveBeenCalledTimes(15);
+    expect(configUpsertMock).toHaveBeenCalledTimes(1);
+
+    // La semaine suivante porte un autre numéro : tout est mesuré de nouveau.
+    await runPsiTickForTest("repeat:lundi-suivant");
+    expect(mesurees).toHaveLength(60);
     vi.unstubAllEnvs();
   });
 });

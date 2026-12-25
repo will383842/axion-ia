@@ -68,7 +68,7 @@ export const STACK_CATEGORIES: ReadonlyArray<StackCategory> = [
       title: "Le moteur",
       titleEm: "qui réfléchit pour vous",
       description:
-        "Une IA-pivot qu'on confie aux tâches qui demandent de la nuance : analyse longue, conception, arbitrages, code orchestré. Pas un assistant — un coéquipier.",
+        "Une IA-pivot qu'on confie aux tâches qui demandent de la nuance : analyse longue, conception, arbitrages, code orchestré. Pas un assistant, un coéquipier.",
     },
     en: {
       eyebrow: "01 · Think & reason",
@@ -108,7 +108,7 @@ export const STACK_CATEGORIES: ReadonlyArray<StackCategory> = [
       title: "Capturer la matière",
       titleEm: "avant qu'elle s'évapore",
       description:
-        "Les outils qui ramassent ce que disent vos clients, ce que fait le marché, ce que produisent vos réunions — pour le transformer ensuite en livrable.",
+        "Les outils qui ramassent ce que disent vos clients, ce que fait le marché, ce que produisent vos réunions, pour le transformer ensuite en livrable.",
     },
     en: {
       eyebrow: "03 · Capture the field",
@@ -187,7 +187,7 @@ export const STACK_TOOLS: ReadonlyArray<StackTool> = [
         "Agents autonomes via Agent SDK",
       ],
       whenToAvoid: [
-        "Recherche web temps réel — préférer Perplexity",
+        "Recherche web temps réel : préférer Perplexity",
         "Interactions vocales en direct",
       ],
       combo: "Claude + Granola : du verbatim client à la note stratégique en deux prompts.",
@@ -227,7 +227,7 @@ export const STACK_TOOLS: ReadonlyArray<StackTool> = [
         "Voice mode pour brainstorming verbal",
       ],
       whenToAvoid: [
-        "Documents très longs — Claude tient mieux le contexte",
+        "Documents très longs : Claude tient mieux le contexte",
         "Sorties critiques en production sans relecture humaine",
       ],
       combo: "ChatGPT pour le 1ᵉʳ jet, Claude pour la version finale qui passe en prod.",
@@ -268,7 +268,7 @@ export const STACK_TOOLS: ReadonlyArray<StackTool> = [
         "Rédaction d'emails Outlook contextualisés",
       ],
       whenToAvoid: [
-        "Stack Google Workspace — basculer sur Gemini",
+        "Stack Google Workspace : basculer sur Gemini",
         "Tâches qui demandent du raisonnement profond",
       ],
       combo: "Copilot 365 capte la matière brute, Claude la transforme en livrable client.",
@@ -346,7 +346,7 @@ export const STACK_TOOLS: ReadonlyArray<StackTool> = [
         "Faits vérifiables avec sources citables",
       ],
       whenToAvoid: [
-        "Raisonnement long sans recherche externe — Claude",
+        "Raisonnement long sans recherche externe : Claude",
         "Génération créative pure",
       ],
       combo: "Perplexity sourçe les faits, Claude les transforme en mémo stratégique.",
@@ -413,7 +413,7 @@ export const STACK_TOOLS: ReadonlyArray<StackTool> = [
     fr: {
       tagline: "L'agent CLI qui fait le sale boulot dev en autonomie.",
       useCase:
-        "CLI Anthropic qui pilote votre repo : il lit, écrit, teste, débugge, ouvre des PR. On l'utilise pour les tâches longues — audit sécurité, migration, gros chantier d'archi. Pas un autocomplete : un coéquipier autonome supervisé.",
+        "CLI Anthropic qui pilote votre repo : il lit, écrit, teste, débugge, ouvre des PR. On l'utilise pour les tâches longues : audit sécurité, migration, gros chantier d'archi. Pas un autocomplete : un coéquipier autonome supervisé.",
       whenToUse: [
         "Migrations longues (framework, base de données)",
         "Audits sécurité ou dette technique",
@@ -421,7 +421,7 @@ export const STACK_TOOLS: ReadonlyArray<StackTool> = [
       ],
       whenToAvoid: [
         "Code critique sans review humaine systématique",
-        "Tâches < 10 min — Cursor reste plus rapide",
+        "Tâches < 10 min : Cursor reste plus rapide",
       ],
       combo: "Cursor + Claude Code : l'un pour la micro-itération, l'autre pour les marathons.",
     },
@@ -500,7 +500,7 @@ export const STACK_TOOLS: ReadonlyArray<StackTool> = [
         "Tout flux qui doit rester sur vos serveurs",
       ],
       whenToAvoid: [
-        "Entreprise sans IT pour héberger — basculer sur Make ou Zapier",
+        "Entreprise sans IT pour héberger : basculer sur Make ou Zapier",
         "Workflow ultra-simple (1-2 étapes)",
       ],
       combo: "n8n appelle Claude par API, la donnée enrichie revient dans le CRM.",
@@ -539,8 +539,8 @@ export const STACK_TOOLS: ReadonlyArray<StackTool> = [
         "Streaming de réponses dans une UI produit",
       ],
       whenToAvoid: [
-        "Pas une app Next.js — préférer LangChain ou LlamaIndex",
-        "Workflow batch — scripts directs plus simples",
+        "Pas une app Next.js : préférer LangChain ou LlamaIndex",
+        "Workflow batch : scripts directs plus simples",
       ],
       combo: "Vercel AI SDK + n8n : l'un pour le front, l'autre pour les jobs de fond.",
     },
@@ -578,8 +578,8 @@ export const STACK_TOOLS: ReadonlyArray<StackTool> = [
         "Illustrations éditoriales (blog, livre blanc, presse)",
       ],
       whenToAvoid: [
-        "Génération in-app produit — préférer Flux ou DALL-E via API",
-        "Photos de personnes réalistes — limites éthiques + risques juridiques",
+        "Génération in-app produit : préférer Flux ou DALL-E via API",
+        "Photos de personnes réalistes : limites éthiques + risques juridiques",
       ],
       combo: "Midjourney pour le visuel, Claude pour le copywriting → carrousel social complet.",
     },
@@ -619,7 +619,7 @@ export const STACK_FAQS: ReadonlyArray<StackFaqItem> = [
     fr: {
       question: "Sur quels critères cette sélection a-t-elle été faite ?",
       answer:
-        "Sur trois critères, dans cet ordre : usage terrain quotidien dans le cabinet, complémentarité avec les autres outils déjà retenus, et maturité d'adoption B2B en 2026. La page expose une sélection — pas un classement, pas un palmarès. D'autres outils excellents existent et seront ajoutés s'ils gagnent leur place dans nos déploiements clients aux prochaines revues trimestrielles.",
+        "Sur trois critères, dans cet ordre : usage terrain quotidien dans le cabinet, complémentarité avec les autres outils déjà retenus, et maturité d'adoption B2B en 2026. La page expose une sélection, pas un classement, pas un palmarès. D'autres outils excellents existent et seront ajoutés s'ils gagnent leur place dans nos déploiements clients aux prochaines revues trimestrielles.",
     },
     en: {
       question: "What criteria drove this selection?",
@@ -645,7 +645,7 @@ export const STACK_FAQS: ReadonlyArray<StackFaqItem> = [
     fr: {
       question: "Faut-il choisir entre Claude et ChatGPT ?",
       answer:
-        "Non, on déploie les deux. ChatGPT pour la culture interne et la production quotidienne (interface familière, adoption massive). Claude pour les tâches qui demandent du raisonnement profond — analyse de documents longs, conception, code. Chez nos clients, les deux abonnements sont systématiquement présents dans la stack 2026.",
+        "Non, on déploie les deux. ChatGPT pour la culture interne et la production quotidienne (interface familière, adoption massive). Claude pour les tâches qui demandent du raisonnement profond : analyse de documents longs, conception, code. Chez nos clients, les deux abonnements sont systématiquement présents dans la stack 2026.",
     },
     en: {
       question: "Do you have to choose between Claude and ChatGPT?",
@@ -658,7 +658,7 @@ export const STACK_FAQS: ReadonlyArray<StackFaqItem> = [
     fr: {
       question: "Granola est-il indispensable si on a déjà Claude ?",
       answer:
-        "Oui, dès qu'on dépasse trois calls clients par semaine. Claude n'écoute pas vos réunions. Granola tourne en fond, transcrit, structure et livre le compte-rendu trente secondes après le call. La friction d'un call sans Granola — enregistrer, transcrire, copier-coller — fait perdre 20 minutes par réunion.",
+        "Oui, dès qu'on dépasse trois calls clients par semaine. Claude n'écoute pas vos réunions. Granola tourne en fond, transcrit, structure et livre le compte-rendu trente secondes après le call. La friction d'un call sans Granola (enregistrer, transcrire, copier-coller) fait perdre 20 minutes par réunion.",
     },
     en: {
       question: "Is Granola essential if you already have Claude?",
@@ -671,7 +671,7 @@ export const STACK_FAQS: ReadonlyArray<StackFaqItem> = [
     fr: {
       question: "À quelle fréquence cette stack est-elle mise à jour ?",
       answer:
-        "Tous les trimestres au minimum, et à chaque sortie majeure d'un éditeur cité. La stack reflète l'usage terrain réel : si un outil sort de notre quotidien, il sort de la page. Si un nouveau s'impose, il y entre — quitte à en faire descendre un autre. La promesse est la cohérence, pas l'exhaustivité.",
+        "Tous les trimestres au minimum, et à chaque sortie majeure d'un éditeur cité. La stack reflète l'usage terrain réel : si un outil sort de notre quotidien, il sort de la page. Si un nouveau s'impose, il y entre, quitte à en faire descendre un autre. La promesse est la cohérence, pas l'exhaustivité.",
     },
     en: {
       question: "How often is this stack updated?",

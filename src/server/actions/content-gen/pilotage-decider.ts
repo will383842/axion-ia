@@ -87,6 +87,12 @@ const MOTIFS_DOUBLE_ENVOI: ReadonlyArray<string> = [
   "slug_modifie",
 ];
 
+/** Une panne se dit à l'écran, elle ne remplace pas la page par une erreur. Le détail va au journal. */
+function panne(geste: string, e: unknown): "decision_indisponible" {
+  console.error(`[seo-pilotage] ${geste} : stockage en erreur`, e);
+  return "decision_indisponible";
+}
+
 /** Les mêmes chemins pour Valider et Annuler : la page publique (ISR 1 h) ne garde pas l'ancien texte. */
 function revaliderChemins(chemins: ReadonlyArray<string>): void {
   for (const chemin of chemins) {
@@ -117,8 +123,7 @@ export async function validerPropositionSeo(formData: FormData): Promise<void> {
       resultat = r.motif;
     }
   } catch (e) {
-    if (!(e instanceof SlugModifieError)) throw e;
-    resultat = "slug_modifie";
+    resultat = e instanceof SlugModifieError ? "slug_modifie" : panne("valider", e);
   }
   if (
     MOTIFS_DOUBLE_ENVOI.includes(resultat) &&
@@ -133,16 +138,18 @@ export async function refuserPropositionSeo(formData: FormData): Promise<void> {
   const session = await requireAdminWriteRateLimited("seo-decider");
   const id = lireId(formData);
   if (!id) return retour("propositions", "introuvable");
-  const r = await prisma.$transaction((tx) =>
-    refuserProposition(
-      tx as unknown as Pick<TxApplication, "seoModification">,
-      id,
-      session.userId.slice(0, 80),
-    ),
-  );
-  const refusee =
-    r.ok || (await dejaFaitParMoi(id, "decidePar", ["refusee"], session.userId.slice(0, 80)));
-  return retour("propositions", refusee ? "refuse" : "deja_traitee");
+  const moi = session.userId.slice(0, 80);
+  let resultat: string;
+  try {
+    const r = await prisma.$transaction((tx) =>
+      refuserProposition(tx as unknown as Pick<TxApplication, "seoModification">, id, moi),
+    );
+    const refusee = r.ok || (await dejaFaitParMoi(id, "decidePar", ["refusee"], moi));
+    resultat = refusee ? "refuse" : "deja_traitee";
+  } catch (e) {
+    resultat = panne("refuser", e);
+  }
+  return retour("propositions", resultat);
 }
 
 export async function annulerEnMesureSeo(formData: FormData): Promise<void> {
@@ -151,7 +158,12 @@ export async function annulerEnMesureSeo(formData: FormData): Promise<void> {
   if (!id) return retour("en_mesure", "introuvable");
   // Comme Valider : pilotage éteint = aucune écriture sur le site, même pour un retour arrière.
   if (!pilotageSeoActif()) return retour("en_mesure", "eteint");
-  const r = await annulerModificationSeo(id);
+  let r: Awaited<ReturnType<typeof annulerModificationSeo>>;
+  try {
+    r = await annulerModificationSeo(id);
+  } catch (e) {
+    return retour("en_mesure", panne("annuler", e));
+  }
   if (r.ok) revaliderChemins(r.cheminsARevalider);
   if (r.ok) return retour("en_mesure", "annule");
   const moi = session.userId.slice(0, 80);
