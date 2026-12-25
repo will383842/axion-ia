@@ -523,17 +523,27 @@ async function lireEmailManuelVise(
   });
   if (manuel === null || manuel.envoyeLe === null) return null;
   // `bounced` compris : un webhook répété ne doit pas se reporter sur l'autre table.
-  const envoi = await prisma.emailLog.findFirst({
-    where: {
-      recipient: destinataire,
-      createdAt: { gte: depuis, lte: survenuLe },
-      status: { in: ["sent", "bounced"] },
-      template: { not: GABARIT_REBOND_CONSIGNE },
-    },
-    orderBy: { createdAt: "desc" },
-    select: { createdAt: true, sentAt: true },
-  });
-  if (envoi !== null && (envoi.sentAt ?? envoi.createdAt) >= manuel.envoyeLe) return null;
+  const filtre = {
+    recipient: destinataire,
+    status: { in: ["sent", "bounced"] as Array<"sent" | "bounced"> },
+    template: { not: GABARIT_REBOND_CONSIGNE },
+  };
+  // On compare des DÉPARTS : un rappel est créé bien avant de partir. Une ligne sans `sentAt`
+  // retombe sur sa date de création.
+  const [parti, sansDate] = await Promise.all([
+    prisma.emailLog.findFirst({
+      where: { ...filtre, sentAt: { gte: depuis, lte: survenuLe } },
+      orderBy: { sentAt: "desc" },
+      select: { sentAt: true },
+    }),
+    prisma.emailLog.findFirst({
+      where: { ...filtre, sentAt: null, createdAt: { gte: depuis, lte: survenuLe } },
+      orderBy: { createdAt: "desc" },
+      select: { createdAt: true },
+    }),
+  ]);
+  const dernier = Math.max(parti?.sentAt?.getTime() ?? 0, sansDate?.createdAt.getTime() ?? 0);
+  if (dernier >= manuel.envoyeLe.getTime()) return null;
   return manuel;
 }
 

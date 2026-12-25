@@ -14,6 +14,11 @@
  *   · adresse liée illisible, ou trop de fiches à rapprocher : refus ;
  *   · ni les refus ni les erreurs ne portent d'adresse.
  *
+ * 🔴 Les liens se suivent dans UN SEUL sens : d'un rendez-vous vers la demande ou la candidature
+ * liée, jamais l'inverse. L'adresse de réservation d'un rendez-vous relié à la demande ou à la
+ * candidature d'une fiche n'est donc PAS lue : une opposition posée sur cette seule adresse n'est pas
+ * vue depuis la fiche.
+ *
  * Limites : d'un formateur, seule la DERNIÈRE adresse remplacée est gardée en base ; l'ancienne
  * adresse d'un stagiaire est écrasée sans trace, et vider l'adresse d'un contact de facturation
  * supprime sa ligne, empreinte comprise ; les adresses propres aux autres fiches d'une personne
@@ -64,6 +69,9 @@ export type ResultatDestinataires =
   | { readonly ok: false; readonly motif: MotifRefusDestinataire; readonly message: string };
 
 export const AVERTISSEMENT_CONTACT_PARTI = "Cette personne a quitté l'entreprise.";
+
+export const AVERTISSEMENT_ADRESSE_RDV =
+  "Adresse saisie au rendez-vous, non confirmée par Calendly : vérifiez-la.";
 
 export const ORIGINE_MENTION =
   "Votre adresse a été citée lors d'un rendez-vous auquel vous ne participiez pas.";
@@ -191,6 +199,7 @@ async function choixUnique(f: {
   readonly prenom?: string;
   readonly clientId?: string | null;
   readonly tutoiement?: boolean;
+  readonly avertissement?: string | null;
 }): Promise<ResultatDestinataires> {
   const adresse = adresseUtilisable(f.adresse);
   const empreinte = hashEmailForLookup(adresse);
@@ -210,11 +219,29 @@ async function choixUnique(f: {
         contactId: null,
         tutoiement: f.tutoiement ?? false,
         salutation: salutation({ prenom: f.prenom }, "fr"),
-        avertissement: null,
+        avertissement: f.avertissement ?? null,
         origineInformation: null,
       },
     ],
   };
+}
+
+/**
+ * La fiche qui a absorbé celle-ci (fusions non défaites), de proche en proche. `null` si la chaîne
+ * ne se termine pas : on ne désigne pas de fiche au hasard.
+ */
+async function ficheApresFusions(clientId: string): Promise<string | null> {
+  let courant = clientId;
+  for (let pas = 0; pas < PAS_MAX; pas += 1) {
+    const fusion = await prisma.clientFusion.findFirst({
+      where: { absorbeId: courant, defaiteLe: null },
+      orderBy: { le: "desc" },
+      select: { absorbantId: true },
+    });
+    if (!fusion) return courant;
+    courant = fusion.absorbantId;
+  }
+  return null;
 }
 
 const SELECTION_CONTACT = {
@@ -322,6 +349,7 @@ export async function resoudreDestinataires(entree: {
         select: {
           inviteeEmail: true,
           inviteeName: true,
+          source: true,
           rencontre: { select: { clientId: true } },
           linkedSubmission: {
             select: { ficheClientId: true, contactEmail: true, contactEmailHash: true },
@@ -341,12 +369,20 @@ export async function resoudreDestinataires(entree: {
         },
       );
       if (liees === null) return refus("a_verifier");
+      // `ficheClientId` ne suit pas les fusions : on le confronte à leur journal.
+      let clientId = rdv.rencontre?.clientId ?? null;
+      if (clientId === null && rdv.linkedSubmission?.ficheClientId) {
+        clientId = await ficheApresFusions(rdv.linkedSubmission.ficheClientId);
+        if (clientId === null) return refus("a_verifier");
+      }
       // Le nom tient en un seul champ : il s'affiche, il ne sert jamais à saluer.
       return choixUnique({
         adresse: rdv.inviteeEmail,
         autresEmpreintes: liees,
         nomAffiche: rdv.inviteeName?.trim() ?? "",
-        clientId: rdv.rencontre?.clientId ?? rdv.linkedSubmission?.ficheClientId ?? null,
+        clientId,
+        // Seul le widget du site écrit une adresse que Calendly n'a pas confirmée.
+        avertissement: rdv.source === "embed_js" ? AVERTISSEMENT_ADRESSE_RDV : null,
       });
     }
     case "ApporteurReseau": {

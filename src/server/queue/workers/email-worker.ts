@@ -1208,6 +1208,11 @@ async function sondeDetenteur(
   return "vivant";
 }
 
+/** Ce verrou a-t-il été posé par un démarrage du job `jobId` ? */
+function estJetonDuJob(valeurVerrou: string, jobId: string | undefined): boolean {
+  return jobId !== undefined && RE_JETON.exec(valeurVerrou)?.[1] === jobId;
+}
+
 /** Reporte le job SANS consommer d'essai (`skipAttempt`) ni émettre `failed`. */
 async function reporter(ctx: ContexteEssai, delaiMs: number): Promise<never> {
   await ctx.job.moveToDelayed(Date.now() + delaiMs, ctx.token);
@@ -1276,6 +1281,24 @@ async function dejaParti<L extends LigneReponse>(
     }
     jobsEtatRepare.add(ctx.job as object);
     return true;
+  }
+  // Ligne close par le site pendant un envoi, sans marqueur : si le verrou porte un AUTRE
+  // démarrage de ce même job, celui-ci a été tué en cours d'envoi. La trace doit le dire, sinon un
+  // rejeu après l'expiration du verrou renverrait l'e-mail.
+  if (
+    horsCircuit &&
+    a.noterIssueInconnue &&
+    !(l.errorMsg ?? "").startsWith(PREFIXE_ISSUE_INCONNUE)
+  ) {
+    const valeur = await redisAvantEnvoi(a, l.id, ctx, () =>
+      redis.get(cleVerrou(a.gabarit, replyId)),
+    );
+    const courant = `${ctx.jobId ?? "sans-id"}-${ctx.essai}-${ctx.demarrage}`;
+    if (valeur !== null && valeur !== courant && estJetonDuJob(valeur, ctx.jobId)) {
+      await a.noterIssueInconnue(l.id);
+      jobsIssueInconnue.add(ctx.job as object);
+      return true;
+    }
   }
   // Issue inconnue : seul un humain la débloque (« Réessayer » remet `errorMsg: null`).
   if (issueInconnue) jobsIssueInconnue.add(ctx.job as object);
@@ -1642,8 +1665,17 @@ async function cloreEchecFinal(job: {
   if (!a) return;
   const ar = a as unknown as AdaptateurReponse<LigneReponse>;
   const ligne = await ar.lire(replyId);
-  if (!ligne || ligne.deliveryStatus !== "pending") return;
+  if (!ligne) return;
   if (ligne.sentAt !== null || ligne.providerMessageId !== null) return;
+  if (ligne.deliveryStatus !== "pending") {
+    // Ligne close par le site pendant que ce job envoyait : un verrou de CE job encore posé dit que
+    // l'issue est inconnue (`cloreIssueInconnue` écrit aussi « envoyé » si le marqueur est là).
+    if (!ar.marqueurAussiSur?.includes(ligne.deliveryStatus)) return;
+    const pose = await redis.get(cleVerrou(ar.gabarit, replyId));
+    if (pose === null || !estJetonDuJob(pose, job.id)) return;
+    await cloreIssueInconnue(ar, replyId, job, undefined, pose, () => false);
+    return;
+  }
 
   let marqueur: string | null;
   let valeur: string | null;

@@ -1,0 +1,194 @@
+"use server";
+
+/**
+ * Actions du composeur d'e-mails écrits à la main. Chaque action :
+ *   1. identifie l'administrateur (session) ; sans session, refus ;
+ *   2. valide l'entrée par un schéma STRICT : une action serveur reçoit un objet non vérifié, un
+ *      champ en trop (`acteur`, par exemple) est refusé ;
+ *   3. passe les champs un par un à `server/email-manuel/*`, `acteur` posé en dernier. C'est là que
+ *      sont tenus l'acte, l'interrupteur, l'auteur et les règles d'opposition.
+ *
+ * ⚠️ Fichier « use server » : seules des fonctions asynchrones y sont exportées. Les types vivent
+ * dans `./types.ts`, jamais ici.
+ */
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+
+import { auth } from "@/auth";
+import { adminPath } from "@/lib/admin-path";
+import { CORPS_MAX } from "@/lib/email-manuel/composeur";
+import { prisma } from "@/lib/prisma";
+import { ouvrirBrouillon, modifierBrouillon } from "@/server/email-manuel/brouillon";
+import { journaliserGeste, type ActeurBrouillon } from "@/server/email-manuel/commun";
+import { envoyerEmailManuel, rejouerEmailManuel } from "@/server/email-manuel/envoyer";
+import { gelerBrouillon } from "@/server/email-manuel/geler";
+import { piecesJoignables } from "@/server/email-manuel/pieces-envoi";
+import {
+  finaliserPiecesJointesEmail,
+  ouvrirEnvoisPiecesJointesEmail,
+} from "@/server/email-manuel/pieces-jointes";
+import { retirerPieceJointe } from "@/server/email-manuel/retirer-piece";
+
+import type { ApercuFige, ErreurAction, OuvertureComposeur } from "./types";
+
+const REFUS_SESSION: ErreurAction = { ok: false, message: "Session expirée : reconnectez-vous." };
+const REFUS_ENTREE: ErreurAction = { ok: false, message: "Demande invalide : rechargez la page." };
+
+const id = z.string().uuid();
+
+const schemas = {
+  ouvrir: z.strictObject({
+    entiteType: z.string().max(30),
+    entiteId: z.string().max(64),
+    cleIdempotence: z.string().max(64),
+  }),
+  apercu: z.strictObject({
+    emailManuelId: id,
+    adresseId: id,
+    objet: z.string().max(1_000),
+    corpsSource: z.string().max(CORPS_MAX),
+  }),
+  envoyer: z.strictObject({ emailManuelId: id, empreinte: z.string().max(64) }),
+  rejouer: z.strictObject({ emailManuelId: id }),
+  annoncer: z.strictObject({
+    emailManuelId: id,
+    pieces: z.array(z.strictObject({ nom: z.string().max(255), taille: z.number() })).max(10),
+  }),
+  finaliser: z.strictObject({ emailManuelId: id, jeton: z.string().max(64) }),
+  retirer: z.strictObject({ emailManuelId: id, pieceId: id }),
+};
+
+async function acteurCourant(): Promise<ActeurBrouillon | null> {
+  const session = await auth();
+  if (!session?.user?.id) return null;
+  const u = session.user as { id: string; role?: string; name?: string | null };
+  // Jamais l'adresse de l'administrateur : ce nom s'affiche dans l'historique.
+  return { id: u.id, role: u.role, nom: u.name?.trim() || "Administrateur" };
+}
+
+/** Session puis entrée ; rend l'acteur et les champs validés, ou le refus à renvoyer. */
+async function preparer<T>(
+  schema: z.ZodType<T>,
+  entree: unknown,
+): Promise<{ acteur: ActeurBrouillon; donnees: T } | ErreurAction> {
+  const acteur = await acteurCourant();
+  if (!acteur) return REFUS_SESSION;
+  const lu = schema.safeParse(entree);
+  return lu.success ? { acteur, donnees: lu.data } : REFUS_ENTREE;
+}
+
+export async function ouvrirComposeurAction(
+  entree: unknown,
+): Promise<OuvertureComposeur | ErreurAction> {
+  const p = await preparer(schemas.ouvrir, entree);
+  if (!("acteur" in p)) return p;
+  const r = await ouvrirBrouillon({
+    entiteType: p.donnees.entiteType,
+    entiteId: p.donnees.entiteId,
+    cleIdempotence: p.donnees.cleIdempotence,
+    acteur: p.acteur,
+  });
+  if (!r.ok) return { ok: false, message: r.message };
+  return {
+    ok: true,
+    brouillon: r.brouillon,
+    destinataires: r.destinataires,
+    pieces: await piecesJoignables(r.brouillon.id),
+  };
+}
+
+/** Enregistre ce qui est saisi, puis fige et rend l'aperçu EXACT de ce qui partira. */
+export async function apercuAction(entree: unknown): Promise<ApercuFige | ErreurAction> {
+  const p = await preparer(schemas.apercu, entree);
+  if (!("acteur" in p)) return p;
+  const m = await modifierBrouillon({
+    emailManuelId: p.donnees.emailManuelId,
+    adresseId: p.donnees.adresseId,
+    objet: p.donnees.objet,
+    corpsSource: p.donnees.corpsSource,
+    acteur: p.acteur,
+  });
+  if (!m.ok) return { ok: false, message: m.message };
+  const g = await gelerBrouillon({ emailManuelId: p.donnees.emailManuelId, acteur: p.acteur });
+  return g.ok ? g : { ok: false, message: g.message };
+}
+
+async function rafraichirFiche(emailManuelId: string): Promise<void> {
+  const l = await prisma.emailManuel.findUnique({
+    where: { id: emailManuelId },
+    select: { clientId: true },
+  });
+  if (l?.clientId) revalidatePath(adminPath("fr", `qualiopi/clients/${l.clientId}`));
+}
+
+export async function envoyerAction(
+  entree: unknown,
+): Promise<{ ok: true; dejaParti: boolean } | ErreurAction> {
+  const p = await preparer(schemas.envoyer, entree);
+  if (!("acteur" in p)) return p;
+  const r = await envoyerEmailManuel({
+    emailManuelId: p.donnees.emailManuelId,
+    empreinte: p.donnees.empreinte,
+    acteur: p.acteur,
+  });
+  if (!r.ok) return { ok: false, message: r.message };
+  await rafraichirFiche(p.donnees.emailManuelId);
+  return { ok: true, dejaParti: r.dejaParti };
+}
+
+export async function rejouerAction(
+  entree: unknown,
+): Promise<{ ok: true; dejaParti: boolean } | ErreurAction> {
+  const p = await preparer(schemas.rejouer, entree);
+  if (!("acteur" in p)) return p;
+  const r = await rejouerEmailManuel({
+    emailManuelId: p.donnees.emailManuelId,
+    acteur: p.acteur,
+  });
+  if (!r.ok) return { ok: false, message: r.message };
+  await rafraichirFiche(p.donnees.emailManuelId);
+  return { ok: true, dejaParti: r.dejaParti };
+}
+
+export async function annoncerPiecesAction(entree: unknown) {
+  const p = await preparer(schemas.annoncer, entree);
+  if (!("acteur" in p)) return p;
+  const r = await ouvrirEnvoisPiecesJointesEmail({
+    emailManuelId: p.donnees.emailManuelId,
+    pieces: p.donnees.pieces,
+    acteur: { id: p.acteur.id, role: p.acteur.role },
+  });
+  if (!r.ok) return { ok: false as const, message: r.message };
+  await journaliserGeste(prisma, "piece_annoncee", p.acteur.id, p.donnees.emailManuelId);
+  return r;
+}
+
+export async function finaliserPiecesAction(entree: unknown) {
+  const p = await preparer(schemas.finaliser, entree);
+  if (!("acteur" in p)) return p;
+  const r = await finaliserPiecesJointesEmail({
+    emailManuelId: p.donnees.emailManuelId,
+    jeton: p.donnees.jeton,
+    acteur: { id: p.acteur.id, role: p.acteur.role },
+  });
+  if (!r.ok) return { ok: false as const, message: r.message };
+  await journaliserGeste(prisma, "piece_finalisee", p.acteur.id, p.donnees.emailManuelId);
+  return {
+    ok: true as const,
+    pieces: r.pieces,
+    joignables: await piecesJoignables(p.donnees.emailManuelId),
+  };
+}
+
+export async function retirerPieceAction(entree: unknown) {
+  const p = await preparer(schemas.retirer, entree);
+  if (!("acteur" in p)) return p;
+  const r = await retirerPieceJointe({
+    emailManuelId: p.donnees.emailManuelId,
+    pieceId: p.donnees.pieceId,
+    acteur: p.acteur,
+  });
+  if (!r.ok) return { ok: false as const, message: r.message };
+  return { ok: true as const, joignables: await piecesJoignables(p.donnees.emailManuelId) };
+}
