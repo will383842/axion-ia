@@ -508,7 +508,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       notificationItems.push({
         id: "failed_jobs",
         title: `${failedJobsCount} job${failedJobsCount > 1 ? "s" : ""} en échec`,
-        href: `${adminBase}/content-gen/jobs`,
+        href: `${adminBase}/content-gen/jobs?echecs=recents`,
         severity: "destructive",
         createdAt: new Date().toISOString(),
       });
