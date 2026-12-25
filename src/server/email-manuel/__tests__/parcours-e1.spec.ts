@@ -7,7 +7,7 @@
  * Verrouillé : acte et interrupteur refusent avant toute lecture ; un double clic ne crée qu'une
  * ligne et qu'un job ; le destinataire ne se choisit que parmi les adresses de la fiche ; une ligne
  * d'un autre auteur ou d'un autre client est « introuvable » ; ce qui part est l'aperçu (empreinte) ;
- * un premier contact opposé est bloqué, un échange en cours n'est qu'un bandeau ; une pièce retirée
+ * une personne opposée est toujours bloquée, échange en cours ou non ; une pièce retirée
  * ne compte plus ; un échec de mise en file rend le brouillon.
  */
 
@@ -395,13 +395,12 @@ describe("opposition à la prospection", () => {
     const g = await saisirEtGeler(b.id);
     expect(g.premierContact).toBe(true);
     expect(g.blocage).toMatch(/opposée/);
-    expect(g.avertissement).toBeNull();
     const r = await envoyerEmailManuel({ acteur, emailManuelId: b.id, empreinte: g.empreinte });
     expect(r).toMatchObject({ ok: false, refus: "oppose" });
     expect(h.enqueue).not.toHaveBeenCalled();
     expect(h.emails[0]?.["statut"]).toBe("brouillon");
   });
-  it("échange déjà en cours avec une personne opposée : bandeau d'avertissement, envoi permis", async () => {
+  it("échange déjà en cours avec une personne opposée : bloqué aussi (règle QD2)", async () => {
     h.opposee.mockResolvedValue(true);
     h.emails.push({
       id: "00000000-0000-4000-8000-0000000000f9",
@@ -411,11 +410,11 @@ describe("opposition à la prospection", () => {
     const b = await ouvrir();
     const g = await saisirEtGeler(b.id);
     expect(g.premierContact).toBe(false);
-    expect(g.blocage).toBeNull();
-    expect(g.avertissement).toMatch(/échange déjà en cours/);
+    expect(g.blocage).toMatch(/opposée/);
     expect(
       await envoyerEmailManuel({ acteur, emailManuelId: b.id, empreinte: g.empreinte }),
-    ).toMatchObject({ ok: true });
+    ).toMatchObject({ ok: false, refus: "oppose" });
+    expect(h.enqueue).not.toHaveBeenCalled();
   });
   it("un échange antérieur lu dans le journal des envois compte aussi", async () => {
     h.logs.push({ recipient: MAIL, status: "sent" });

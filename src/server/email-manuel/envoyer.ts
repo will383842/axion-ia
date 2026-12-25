@@ -7,13 +7,13 @@
  *   · acte + interrupteur ; ligne de CET auteur, encore brouillon ;
  *   · l'empreinte de l'aperçu renvoyée par l'écran doit être celle du rendu figé ET des pièces
  *     actuelles : ce qui part est ce qui a été vu ;
- *   · opposition relue ICI (premier contact opposé : refus) et mise à l'écart / rebond dur ;
+ *   · opposition relue ICI (personne opposée : toujours refus, règle QD2) et mise à l'écart / rebond dur ;
  *   · une ligne déjà en file ou partie rend « déjà envoyé » sans rien refaire : un double clic
  *     ne produit qu'un job (identifiant de job tiré de la ligne).
  * Le worker relit tout AU DÉPART : ceci ne dispense de rien.
  */
 
-import { MESSAGE_PREMIER_CONTACT_OPPOSE } from "@/lib/email-manuel/composeur";
+import { MESSAGE_PERSONNE_OPPOSEE } from "@/lib/email-manuel/composeur";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { estOpposee } from "@/server/email/opposition";
@@ -40,7 +40,7 @@ export type ResultatEnvoi =
 const MESSAGES_ENVOI: Readonly<Record<RefusEnvoi, string>> = {
   apercu_perime:
     "Le message a changé depuis l'aperçu. Regardez l'aperçu à nouveau avant d'envoyer.",
-  oppose: MESSAGE_PREMIER_CONTACT_OPPOSE,
+  oppose: MESSAGE_PERSONNE_OPPOSEE,
   retenu:
     "Cette adresse ne peut pas recevoir de message (effacement demandé ou adresse en rebond).",
   file: "L'envoi n'a pas pu être lancé. Rien n'est parti : réessayez dans un instant.",
@@ -88,15 +88,15 @@ export async function envoyerEmailManuel(entree: {
   const adresse = decryptPii(ligne.destinataireChiffre);
   if (!isDecryptedEmailUsable(adresse)) return echecBrouillon("inconnu");
 
-  // Opposition : un PREMIER contact opposé est bloqué. Lecture qui LÈVE si la base ne répond pas :
-  // dans le doute, rien ne part. (Échange en cours : pas de blocage, le bandeau de l'aperçu informe.)
-  if (ligne.premierContact && (await estOpposee(adresse))) return refuser("oppose");
+  // Règle QD2 : une personne opposée est refusée, échange en cours ou non. Lecture qui LÈVE si la
+  // base ne répond pas : dans le doute, rien ne part.
+  if (await estOpposee(adresse)) return refuser("oppose");
   const verdict = await verdictAvantEnvoi(adresse, {
     template: "email-manuel",
     marketing: false,
-    sollicitation: false,
+    sollicitation: true,
   });
-  if (verdict.retenu) return refuser("retenu");
+  if (verdict.retenu) return refuser(verdict.motif === "oppose" ? "oppose" : "retenu");
 
   // Le premier à passer en « en_file » gagne : la condition du statut rend le double clic inoffensif.
   const pris = await prisma.emailManuel.updateMany({

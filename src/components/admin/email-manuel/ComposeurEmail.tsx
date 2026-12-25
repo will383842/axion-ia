@@ -314,14 +314,6 @@ export default function ComposeurEmail({ clientId, projetId, onFermer }: Props) 
 
             {apercu ? (
               <section aria-label="Aperçu exact" className="flex flex-col gap-3">
-                {apercu.avertissement ? (
-                  <p
-                    role="note"
-                    className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-warning)] p-3 text-[length:var(--text-admin-sm)]"
-                  >
-                    {apercu.avertissement}
-                  </p>
-                ) : null}
                 {apercu.blocage ? (
                   <p role="alert" className="text-[color:var(--color-admin-danger)]">
                     {apercu.blocage}

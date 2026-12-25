@@ -7,7 +7,7 @@
  *
  * À CHAQUE départ, dans cet ordre :
  *   1. la ligne est relue : seule une ligne « en_file » part (un job rejoué après coup ne fait rien) ;
- *   2. mise à l'écart (effacement demandé), rebond dur, et — pour un PREMIER contact — opposition,
+ *   2. mise à l'écart (effacement demandé), rebond dur et opposition (toujours, règle QD2),
  *      relus ICI : une panne de lecture relance le job, rien ne part dans le doute ;
  *   3. pièces : seules celles listées dans le job, encore acceptées et saines (une pièce retirée
  *      entre-temps ne part pas), résolues en mode STRICT (introuvable : le job réessaie, jamais un
@@ -92,12 +92,12 @@ export async function traiterEmailManuel(
     return;
   }
 
-  // Mise à l'écart, rebond dur et — pour un PREMIER contact seulement — opposition : relus AU DÉPART.
+  // Mise à l'écart, rebond dur et opposition (échange en cours ou non, règle QD2) : relus AU DÉPART.
   // `auDepart` : une panne de lecture LÈVE (le job réessaie), rien ne part dans le doute.
   const verdict = await verdictAvantEnvoi(adresse, {
     template: "email-manuel",
     marketing: false,
-    sollicitation: ligne.premierContact,
+    sollicitation: true,
     auDepart: true,
   });
   if (verdict.retenu) {

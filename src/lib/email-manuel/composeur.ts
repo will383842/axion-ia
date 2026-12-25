@@ -10,13 +10,9 @@ export const FORME_CLE_IDEMPOTENCE = /^[A-Za-z0-9_-]{16,64}$/;
 export const OBJET_MAX = 200;
 export const CORPS_MAX = 20_000;
 
-/** Phrase de blocage : un PREMIER message à une personne opposée à la prospection ne part pas. */
-export const MESSAGE_PREMIER_CONTACT_OPPOSE =
-  "Cette personne s'est opposée à la prospection. Un premier message ne peut pas lui être envoyé.";
-
-/** Bandeau d'avertissement : un échange est déjà en cours avec une personne opposée. */
-export const MESSAGE_ECHANGE_EN_COURS_OPPOSE =
-  "Attention : cette personne s'est opposée à la prospection. Vous répondez à un échange déjà en cours : n'écrivez que ce qui s'y rapporte, sans rien proposer de commercial.";
+/** Phrase de blocage : une personne opposée ne reçoit JAMAIS d'e-mail écrit à la main (règle QD2). */
+export const MESSAGE_PERSONNE_OPPOSEE =
+  "Cette personne s'est opposée à nos messages. Aucun e-mail ne peut lui être envoyé.";
 
 /** Salutation de départ, selon le tutoiement et le prénom connu. */
 export function salutationDepart(prenom: string | null | undefined, tutoiement: boolean): string {

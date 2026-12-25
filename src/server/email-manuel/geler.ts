@@ -3,15 +3,12 @@
  *
  * Le HTML et le texte sont écrits sur la ligne (`corps_html`, `corps_texte`) avec le
  * `Message-ID` ; le worker les envoie tels quels. Tant que la ligne est un brouillon, un nouvel
- * aperçu réécrit simplement le rendu. L'opposition est LUE ici pour informer (bandeau ou blocage) ;
- * elle est relue à l'enfilage et AU DÉPART : l'aperçu ne décide de rien.
+ * aperçu réécrit simplement le rendu. Une personne opposée est BLOQUÉE ici, échange en cours ou non
+ * (règle QD2) ; l'opposition est relue à l'enfilage et AU DÉPART : l'aperçu ne décide de rien.
  */
 
 import { env } from "@/env";
-import {
-  MESSAGE_ECHANGE_EN_COURS_OPPOSE,
-  MESSAGE_PREMIER_CONTACT_OPPOSE,
-} from "@/lib/email-manuel/composeur";
+import { MESSAGE_PERSONNE_OPPOSEE } from "@/lib/email-manuel/composeur";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { estOpposee } from "@/server/email/opposition";
@@ -72,10 +69,8 @@ export interface ApercuFige {
   /** À renvoyer tel quel à « Envoyer » : prouve que l'envoi porte sur CET aperçu. */
   readonly empreinte: string;
   readonly premierContact: boolean;
-  /** Non nul : l'envoi est impossible (premier contact opposé). */
+  /** Non nul : l'envoi est impossible (personne opposée). */
   readonly blocage: string | null;
-  /** Non nul : bandeau (échange en cours avec une personne opposée). */
-  readonly avertissement: string | null;
 }
 
 export type ResultatGel = ApercuFige | EchecBrouillon;
@@ -136,7 +131,6 @@ export async function gelerBrouillon(entree: {
       pieces.map((p) => p.id),
     ),
     premierContact,
-    blocage: opposee && premierContact ? MESSAGE_PREMIER_CONTACT_OPPOSE : null,
-    avertissement: opposee && !premierContact ? MESSAGE_ECHANGE_EN_COURS_OPPOSE : null,
+    blocage: opposee ? MESSAGE_PERSONNE_OPPOSEE : null,
   };
 }

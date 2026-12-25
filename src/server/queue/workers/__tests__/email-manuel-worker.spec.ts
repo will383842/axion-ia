@@ -4,7 +4,7 @@
  * Parcours E1 — le worker de l'e-mail écrit à la main. Base, relais et Redis SIMULÉS.
  *
  * Verrouillé : seul un e-mail « en_file » part ; le HTML envoyé est le rendu FIGÉ de l'aperçu ;
- * jamais `marketing: true` ; l'opposition d'un premier contact est relue AU DÉPART (verdict appelé
+ * jamais `marketing: true` ; l'opposition est relue AU DÉPART, échange en cours ou non (verdict appelé
  * avec `sollicitation`, `auDepart`) et retient sans envoyer ; une pièce retirée avant l'envoi ne
  * part pas ; une issue incertaine n'est jamais rejouée ; un job rejoué après l'envoi ne renvoie pas.
  */
@@ -155,16 +155,17 @@ describe("opposition relue AU DÉPART", () => {
     expect(r).toEqual({ retenu: "retenu au départ : oppose" });
     expect(h.ligne!["statut"]).toBe("retenu");
   });
-  it("échange en cours : l'opposition n'est pas une sollicitation (bandeau seulement), mais écart et rebond restent relus", async () => {
-    await traiterEmailManuel(charge, ctx());
+  it("échange en cours avec une personne opposée : retenu aussi (règle QD2)", async () => {
+    h.ligne!["premierContact"] = false;
+    h.verdict.mockResolvedValue({ retenu: true, motif: "oppose", depuis: null });
+    const r = await traiterEmailManuel(charge, ctx());
     expect(h.verdict).toHaveBeenCalledWith(
       MAIL,
-      expect.objectContaining({ sollicitation: false, auDepart: true }),
+      expect.objectContaining({ sollicitation: true, auDepart: true }),
     );
-    h.ligne!["statut"] = "en_file";
-    h.verdict.mockResolvedValue({ retenu: true, motif: "ecarte_effacement", depuis: new Date() });
-    await traiterEmailManuel(charge, ctx());
-    expect(h.envoyer).toHaveBeenCalledTimes(1);
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(r).toEqual({ retenu: "retenu au départ : oppose" });
+    expect(h.ligne!["statut"]).toBe("retenu");
   });
   it("lecture impossible au départ : l'erreur remonte (le job réessaie), rien ne part", async () => {
     h.verdict.mockRejectedValue(new Error("base muette"));
