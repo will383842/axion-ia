@@ -12,14 +12,6 @@ import { describe, expect, it } from "vitest";
 
 const RACINE = resolve(__dirname, "../../..");
 
-/** Fautes connues, laissées en place : dossier `equipe`, hors du périmètre de ce lot. À retirer une fois corrigées. */
-const FAUTES_LAISSEES: readonly string[] = [
-  // `etapes` + `etapes-n` : grille des étapes au-delà de trois.
-  "src/components/equipe/MethodeCollaborateur.tsx",
-  // `vif` + `v2` : la feuille attend `.vif.v2`, la page rend « vifv2 ».
-  "src/components/equipe/SectionPersonne.tsx",
-];
-
 /** Contenu entre l'accolade ouvrante placée en `debut` et sa fermante. */
 function entreAccolades(texte: string, debut: number): string {
   let profondeur = 0;
@@ -55,11 +47,9 @@ const fichiers = ["src/app", "src/components"].flatMap((dossier) =>
 describe("classes collées sans espace", () => {
   it("aucun className ne colle deux classes", () => {
     expect(fichiers.length).toBeGreaterThan(500);
-    const fautes = fichiers
-      .filter((f) => !FAUTES_LAISSEES.includes(f))
-      .flatMap((f) =>
-        classesCollees(readFileSync(join(RACINE, f), "utf8")).map((ligne) => `${f}:${ligne}`),
-      );
+    const fautes = fichiers.flatMap((f) =>
+      classesCollees(readFileSync(join(RACINE, f), "utf8")).map((ligne) => `${f}:${ligne}`),
+    );
     expect(fautes).toEqual([]);
   });
 

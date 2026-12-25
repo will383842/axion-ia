@@ -60,7 +60,7 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "questionnaire-avant-audit": "rendez-vous",
   "questionnaire-relance-equipe": "rendez-vous",
   "questionnaire-cadrage-recu": "rendez-vous",
-  // formation : 17 noms
+  // formation : 19 noms
   "qualiopi-convocation": "formation",
   "qualiopi-rappel-j7": "formation",
   "qualiopi-rappel-j1": "formation",
@@ -76,6 +76,8 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "qualiopi-emargement-lien": "formation",
   "qualiopi-presence-confirmation": "formation",
   "qualiopi-presence-entreprise": "formation",
+  "session-changement-stagiaire": "formation",
+  "session-changement-entreprise": "formation",
   "documents-nouvelle-version": "formation",
   "recueil-besoin": "formation",
   // facturation : 11 noms

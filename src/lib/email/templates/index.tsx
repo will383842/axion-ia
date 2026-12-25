@@ -405,6 +405,11 @@ import {
   questionnaireCadrageRecuSubject,
 } from "./questionnaire-cadrage-recu";
 import {
+  SessionChangementEntrepriseEmail,
+  SessionChangementStagiaireEmail,
+  sessionChangementSubject,
+} from "./session-changement";
+import {
   QuestionnaireAvantAuditEmail,
   questionnaireAvantAuditSubject,
 } from "./questionnaire-avant-audit";
@@ -1166,6 +1171,15 @@ const TEMPLATES: TemplateMap = {
   "questionnaire-cadrage-recu": {
     subject: questionnaireCadrageRecuSubject,
     component: QuestionnaireCadrageRecuEmail,
+  },
+  // L5d, temps 1 — connus du worker, émis par personne pour l'instant.
+  "session-changement-stagiaire": {
+    subject: sessionChangementSubject,
+    component: SessionChangementStagiaireEmail,
+  },
+  "session-changement-entreprise": {
+    subject: sessionChangementSubject,
+    component: SessionChangementEntrepriseEmail,
   },
   // Questionnaire de pré-audit (2026-10-24) — envoyé UNIQUEMENT par clic de Will, avec aperçu.
   "questionnaire-avant-audit": {

@@ -40,8 +40,9 @@ export const MESSAGE_RELANCE_GAREE_SANS_LIEN =
   "Relance préparée sans bouton de signature (devis sans pièce signable) : le PDF sera joint. Elle attend votre relecture dans les e-mails à valider. Rien n'est envoyé.";
 
 /**
- * Clé du marqueur « le lien naît à l'envoi » (copie de `CLE_MARQUEUR` de `lien-a-l-envoi.ts`, qui
- * tire prisma : ce module reste pur ; l'égalité est verrouillée par un test).
+ * Clé du marqueur « le lien naît à l'envoi » : copie de `CLE_MARQUEUR`
+ * (`server/qualiopi/documents/signature/cle-marqueur.ts`), pour ne pas importer le domaine ici
+ * (cloisonnement) ; l'égalité est verrouillée par `__tests__/relance-devis.spec.ts`.
  */
 export const CLE_MARQUEUR_LIEN = "lienSignatureALEnvoi";
 

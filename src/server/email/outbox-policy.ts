@@ -65,6 +65,9 @@ export const EMAILS_A_VALIDER_PAR_DEFAUT: readonly string[] = [
   // Lot B10 — brouillon au dirigeant, toujours relu par Will. L'approbation passe par
   // `bypassValidation` (email-outbox.ts) : elle ne re-gare pas.
   "questionnaire-relance-equipe",
+  // L5d — « la session a changé » : préparé par un clic, et toujours relu avant de partir.
+  "session-changement-stagiaire",
+  "session-changement-entreprise",
 ] as const;
 
 /**
@@ -335,6 +338,8 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "qualiopi-emargement-lien": "Lien de signature de présence",
   "qualiopi-presence-confirmation": "Demande de confirmation de présence (stagiaire)",
   "qualiopi-presence-entreprise": "Information de l'entreprise : présence non confirmée",
+  "session-changement-stagiaire": "Changement de session : information du stagiaire",
+  "session-changement-entreprise": "Changement de session : information de l'entreprise",
   "formateur-contresignature": "Demande de contresignature de l'émargement au formateur",
   "qualiopi-alerte-interne": "Alerte interne",
   "qualiopi-relance-impayee": "Relance d'impayé",

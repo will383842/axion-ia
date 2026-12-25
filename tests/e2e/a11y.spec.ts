@@ -16,7 +16,7 @@ const STRATEGIC_PATHS = [
   // Tier 1 — conversion + landings
   { path: "/fr", label: "home FR" },
   { path: "/fr/audit", label: "audit" },
-  { path: "/fr/interventions", label: "interventions" },
+  { path: "/fr/formations", label: "formations" },
   { path: "/fr/implementation", label: "implementation" },
   { path: "/fr/appel", label: "appel" },
   // Tier 2 — content marketing + AEO/GEO (P1-19 extension 2026-05-15)

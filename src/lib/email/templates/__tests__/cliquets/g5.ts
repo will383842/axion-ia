@@ -25,6 +25,8 @@ export const GROUPE_G5 = {
     "qualiopi-presence-confirmation",
     "qualiopi-presence-entreprise",
     "documents-nouvelle-version",
+    "session-changement-stagiaire",
+    "session-changement-entreprise",
   ] as const,
   dettes: {
     nonMigre: [
@@ -44,6 +46,9 @@ export const GROUPE_G5 = {
       "qualiopi-presence-confirmation",
       "qualiopi-presence-entreprise",
       "documents-nouvelle-version",
+      // L5d : aucun gabarit ne porte encore la marque de migration (comme l'accusé L5c en G2).
+      "session-changement-stagiaire",
+      "session-changement-entreprise",
     ],
     salutationHorsOuverture: [
       "qualiopi-convocation",

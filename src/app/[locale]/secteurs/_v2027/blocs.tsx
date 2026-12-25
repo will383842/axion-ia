@@ -222,11 +222,7 @@ export function Prod({ statut = false }: { statut?: boolean }) {
       Rédigé par l’équipe <span className="nw">Axion-IA.com</span> avec l’aide d’une IA, sous la
       responsabilité de Williams Jullin, fondateur. Mis à jour le{" "}
       <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>.{" "}
-      <Link
-        href="/fr/equipe/williams"
-        prefetch={false}
-        style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}
-      >
+      <Link href="/fr/equipe/williams" prefetch={false}>
         Qui est derrière
       </Link>
       {statut ? (
