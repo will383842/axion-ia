@@ -21,7 +21,7 @@ export interface Etiquette {
 
 export interface ArticleAvecEtiquettes {
   id: string;
-  translations: { locale: string; slug: string }[];
+  translations: { id: string; locale: string; slug: string }[];
   /** Étiquettes actuellement liées à l'article. */
   etiquettes: Etiquette[];
 }
@@ -30,6 +30,8 @@ export interface EtatEtiquette {
   slug: string;
   /** `null` : aucun article n'a ce slug français. */
   articleId: string | null;
+  /** Id de la traduction française (celle qui porte le slug). `null` : article introuvable. */
+  traductionFrId: string | null;
   /** Nom tel qu'écrit dans la liste. */
   nom: string;
   etat: "a-detacher" | "deja-detachee" | "etiquette-introuvable" | "article-introuvable";
@@ -44,6 +46,10 @@ const normaliser = (nom: string): string => nom.normalize("NFC").trim().toLowerC
 
 export const estChampEtiquette = (champ: string): boolean => champ.startsWith(PREFIXE);
 
+/**
+ * `only` retient un article s'il contient son id ou l'id de sa traduction française. Un article
+ * introuvable ne peut pas être visé par un id : il n'est signalé que sans `only`.
+ */
 export function etatDesEtiquettes(
   liste: ListeEtiquettes,
   articles: readonly ArticleAvecEtiquettes[],
@@ -58,12 +64,21 @@ export function etatDesEtiquettes(
       a.translations.some((t) => t.locale === "fr" && t.slug === slug),
     );
     if (trouves.length === 0) {
+      if (only) continue;
       for (const nom of noms)
-        etats.push({ slug, articleId: null, nom, etat: "article-introuvable", liens: [] });
+        etats.push({
+          slug,
+          articleId: null,
+          traductionFrId: null,
+          nom,
+          etat: "article-introuvable",
+          liens: [],
+        });
       continue;
     }
     for (const a of trouves) {
-      if (only && !only.has(a.id)) continue;
+      const traductionFrId = a.translations.find((t) => t.locale === "fr" && t.slug === slug)!.id;
+      if (only && !only.has(a.id) && !only.has(traductionFrId)) continue;
       for (const nom of noms) {
         const liens = a.etiquettes
           .filter((e) => normaliser(e.nom) === normaliser(nom))
@@ -75,7 +90,7 @@ export function etatDesEtiquettes(
             : existants.has(normaliser(nom))
               ? "deja-detachee"
               : "etiquette-introuvable";
-        etats.push({ slug, articleId: a.id, nom, etat, liens });
+        etats.push({ slug, articleId: a.id, traductionFrId, nom, etat, liens });
       }
     }
   }
@@ -154,7 +169,7 @@ const LIBELLES: Record<EtatEtiquette["etat"], string> = {
 };
 
 export const ligneEtiquette = (e: EtatEtiquette): string =>
-  `${e.slug} · « ${e.nom} » : ${LIBELLES[e.etat]}`;
+  `${e.slug} · article ${e.articleId ?? "(aucun)"} · traduction FR ${e.traductionFrId ?? "(aucune)"} · « ${e.nom} » : ${LIBELLES[e.etat]}`;
 
 /** Section du rapport. Vide sans liste. */
 export function sectionEtiquettes(etats: readonly EtatEtiquette[]): string[] {

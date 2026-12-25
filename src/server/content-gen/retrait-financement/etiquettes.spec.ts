@@ -4,7 +4,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { type Depot, type LigneJournal, appliquer, restaurer } from "./ecriture";
+import {
+  type Depot,
+  type LigneJournal,
+  appliquer,
+  refusEcritureSansOnly,
+  restaurer,
+} from "./ecriture";
 import {
   type ArticleAvecEtiquettes,
   type ListeEtiquettes,
@@ -16,7 +22,13 @@ import {
   separerEtiquettes,
 } from "./etiquettes";
 import liste from "./etiquettes.json";
-import { type Champs, type Proposition, ACTION_RETRAIT, empreintePlan } from "./plan";
+import {
+  type Champs,
+  type Proposition,
+  ACTION_OVERRIDE,
+  ACTION_RETRAIT,
+  empreintePlan,
+} from "./plan";
 import { construireRapport } from "./rapport";
 
 const NOM = "financement formation";
@@ -25,7 +37,7 @@ const tag = { id: "t1", nom: NOM };
 const autre = { id: "t2", nom: "financement formation IA" };
 const article = (id: string, slug: string, etiquettes = [tag]): ArticleAvecEtiquettes => ({
   id,
-  translations: [{ locale: "fr", slug }],
+  translations: [{ id: `tr-${id}`, locale: "fr", slug }],
   etiquettes,
 });
 const une: ListeEtiquettes = { [SLUG]: [NOM] };
@@ -118,6 +130,74 @@ describe("étiquettes à détacher", () => {
     expect(etats([a], une, new Set(["a"]))[0]!.etat).toBe("a-detacher");
   });
 
+  it.each([
+    ["retenu par l'id de la traduction française", ["tr-a"], 1],
+    ["retenu par l'id de l'article", ["a"], 1],
+    ["écarté si aucun des deux n'est dans only", ["x", "tr-x", "tr-en"], 0],
+  ])("only : %s", (_cas, ids, attendu) => {
+    const a = article("a", SLUG);
+    a.translations.push({ id: "tr-en", locale: "en", slug: "ai-training-gonesse" });
+    expect(etats([a], une, new Set(ids))).toHaveLength(attendu);
+  });
+
+  it("only null : inchangé", () => {
+    expect(etats([article("a", SLUG)], une, null)[0]!.etat).toBe("a-detacher");
+  });
+
+  it("détachement retenu par la traduction : sauvegarde d'override, restauré par elle", async () => {
+    const liens = new Set(["t1"]);
+    const m = memoire(liens);
+    const p = plan(article("a", SLUG));
+    expect((await appliquer(m.depot, p, new Set(["article:a"]))).ecrits).toBe(1);
+    expect(m.journal[0]!.action).toBe(ACTION_OVERRIDE);
+    const only = new Set(["tr-a"]);
+    expect((await restaurer(m.depot, only, async () => [])).restaures).toBe(0);
+    expect((await restaurer(m.depot, only, async () => [], new Set(["a"]))).restaures).toBe(1);
+    expect([...liens]).toEqual(["t1"]);
+  });
+
+  it("restore par la traduction : jamais les textes de l'article, et il le dit", async () => {
+    const m = memoire(new Set());
+    m.journal.push({
+      action: ACTION_RETRAIT,
+      settingKey: "article:a",
+      oldValue: { keyTakeaway: "Avant", "etiquette:t1": tag },
+      newValue: { keyTakeaway: "Texte", "etiquette:t1": null },
+      createdAt: new Date(0),
+    });
+    const r = await restaurer(m.depot, new Set(["tr-a"]), async () => [], new Set(["a"]));
+    expect(r.restaures).toBe(0);
+    expect(r.divergences[0]).toContain("id de l'article");
+  });
+
+  it.each(["apply", "restore"] as const)(
+    "garde : %s sans only ou avec only vide refusé",
+    (mode) => {
+      expect(refusEcritureSansOnly(mode, null)).toContain(`--${mode} exige --only`);
+      expect(refusEcritureSansOnly(mode, new Set())).toContain(`--${mode} exige --only`);
+      expect(refusEcritureSansOnly(mode, new Set(["a"]))).toBeNull();
+    },
+  );
+
+  it("garde : dry-run sans only permis", () => {
+    expect(refusEcritureSansOnly("dry-run", null)).toBeNull();
+    expect(refusEcritureSansOnly("dry-run", new Set())).toBeNull();
+  });
+
+  it("restore par la traduction : une autre table portant l'id de l'article n'est pas touchée", async () => {
+    const m = memoire(new Set());
+    m.journal.push({
+      action: ACTION_RETRAIT,
+      settingKey: "faq:a",
+      oldValue: { "etiquette:t1": tag },
+      newValue: { "etiquette:t1": null },
+      createdAt: new Date(0),
+    });
+    const r = await restaurer(m.depot, new Set(["tr-a"]), async () => [], new Set(["a"]));
+    expect(r).toMatchObject({ restaures: 0, divergences: [] });
+    expect(m.ecritures()).toBe(0);
+  });
+
   it("PLAN_SHA change quand la liste change ; inchangé sans liste", () => {
     const a = [article("a", SLUG), article("b", "autre-article")];
     expect(sha(a, une)).not.toBe(sha(a, { ...une, "autre-article": [NOM] }));
@@ -164,7 +244,7 @@ describe("étiquettes à détacher", () => {
   it("le rapport montre article, étiquette et état", () => {
     const a = article("a", SLUG);
     expect(sectionEtiquettes(etats([a])).join("\n")).toContain(
-      `- ${SLUG} · « ${NOM} » : à détacher`,
+      `- ${SLUG} · article a · traduction FR tr-a · « ${NOM} » : à détacher`,
     );
     expect(construireRapport("dry-run", plan(a), [], "x")).not.toContain("etiquette:t1");
   });
