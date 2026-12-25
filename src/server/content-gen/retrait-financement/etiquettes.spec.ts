@@ -87,11 +87,12 @@ function memoire(liens: Set<string>) {
 }
 
 describe("étiquettes à détacher", () => {
-  it("la liste versionnée porte exactement les trois articles", () => {
+  it("la liste versionnée porte exactement les quatre articles", () => {
     expect(liste).toEqual({
       "formation-ia-clichy-sous-bois-optimisez-competences": [NOM],
       "formation-ia-gonesse": [NOM],
       "formation-ia-fontenay-aux-roses": [NOM],
+      "formation-intelligence-artificielle-entreprise-grenoble": ["financement formation IA"],
     });
   });
 

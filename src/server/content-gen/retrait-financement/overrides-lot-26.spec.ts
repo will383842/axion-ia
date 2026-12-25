@@ -30,6 +30,9 @@ const origines = lire<Record<string, Champs>>(
 const dammarie = lire<Record<string, Champs>>(
   "scripts/content-gen/retrait-financement-origines/formation-ia-dammarie-les-lys.json",
 );
+const passage2 = lire<Record<string, Champs>>(
+  "scripts/content-gen/retrait-financement-origines/passage-2.json",
+);
 
 const cles = Object.keys(origines);
 
@@ -68,7 +71,10 @@ describe("overrides du lot de 26 articles", () => {
       Object.entries(x)
         .flatMap(([cle, v]) => Object.keys(v).map((c) => `${cle}.${c}`))
         .sort();
-    const lot = Object.fromEntries(Object.entries(overrides).filter(([cle]) => !(cle in dammarie)));
+    // Les clés du 2e passage sont couvertes par `overrides-passage-2.spec.ts`.
+    const lot = Object.fromEntries(
+      Object.entries(overrides).filter(([cle]) => !(cle in dammarie) && !(cle in passage2)),
+    );
     expect(cles).toHaveLength(40);
     expect(champs(lot)).toEqual(champs(origines));
   });
@@ -158,10 +164,10 @@ describe("overrides du lot de 26 articles", () => {
       const suite = second.proposition ? [second.proposition] : [];
       expect(resume(suite)).toMatchObject({ a_reecrire: 0, ambigus: 0 });
     }
+    // Le corps de grenoble, reporté au 1er passage, est réécrit au 2e.
     const g = integrerOverrides(proposer(grenoble), grenoble, origines[grenoble]!, overrides);
-    expect(g.proposition!.reportes!["body"]!.length).toBeGreaterThan(0);
-    expect(g.proposition!.apres).not.toHaveProperty("body");
-    expect(g.proposition!.apres).not.toHaveProperty("bodyText");
+    expect(g.proposition!.reportes).toBeUndefined();
+    expect(g.proposition!.apres["body"]).toBe(overrides[grenoble]!["body"]!.valeur);
     const m = integrerOverrides(
       proposer(montmorency),
       montmorency,
