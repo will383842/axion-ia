@@ -309,6 +309,20 @@ describe("ouvrir", () => {
     expect(await ouvrir(g.clientId)).toMatchObject({ message: BLOCAGES.rebond });
   });
 
+  it("journal des rebonds illisible : refus, jamais « on laisse passer »", async () => {
+    const f = await fiche();
+    const delegue = prisma.emailLog;
+    const origine = delegue.findFirst;
+    delegue.findFirst = (async () => {
+      throw new Error("base indisponible");
+    }) as never;
+    try {
+      expect(await ouvrir(f.clientId)).toMatchObject({ message: BLOCAGES.verification });
+    } finally {
+      delegue.findFirst = origine;
+    }
+  });
+
   it("apporteur opposé au réseau, ou en opposition sans retour : bloqué", async () => {
     for (const cas of ["reseau", "sans_retour"] as const) {
       const a = adresseNeuve();
@@ -449,7 +463,7 @@ describe("effacement en cours", () => {
     const b = await brouillon();
     await modifier(b);
     const r = await pendantUnEffacement(b.id, () => geler(b.id));
-    expect(r.ok).toBe(false);
+    expect(r).toMatchObject({ refus: "neutralise" });
     expect((await ligne(b.id)).corpsHtml).toBeNull();
   });
 
@@ -515,6 +529,15 @@ describe("envoyer", () => {
     expect(r.every((x) => x.ok)).toBe(true);
     expect(jobsDe(p.id)).toHaveLength(1);
     expect((await ligne(p.id)).tentatives).toBe(1);
+  });
+
+  it("e-mail d'un autre auteur déjà en file : introuvable, rien n'est révélé", async () => {
+    const p = await pret();
+    await envoyer(p);
+    expect(await envoyer(p, B)).toMatchObject({ refus: "inconnu" });
+    expect(await rejouerEmailManuel({ acteur: B, emailManuelId: p.id })).toMatchObject({
+      refus: "inconnu",
+    });
   });
 
   it("aperçu refait pendant l'envoi : « aperçu périmé », rien en file", async () => {
@@ -638,6 +661,26 @@ describe("file en panne et « Réessayer »", () => {
     const { PREFIXE_ISSUE_INCONNUE } = await import("../../../src/lib/email/reponse-manuelle-etat");
     const p = await enEchec(`${PREFIXE_ISSUE_INCONNUE} on ne sait pas`);
     expect(await rejouer(p.id)).toMatchObject({ refus: "issue_inconnue" });
+    expect(jobsDe(p.id)).toHaveLength(1);
+  });
+
+  it("« issue inconnue » notée pendant les vérifications du rejeu : refus sous le verrou", async () => {
+    const { PREFIXE_ISSUE_INCONNUE } = await import("../../../src/lib/email/reponse-manuelle-etat");
+    const p = await enEchec();
+    const delegue = prisma.emailOpposition;
+    const origine = delegue.findMany;
+    delegue.findMany = (async (q: never) => {
+      await db.emailManuel.update({
+        where: { id: p.id },
+        data: { motif: `${PREFIXE_ISSUE_INCONNUE} notée par le worker` },
+      });
+      return origine(q);
+    }) as never;
+    try {
+      expect(await rejouer(p.id)).toMatchObject({ refus: "issue_inconnue" });
+    } finally {
+      delegue.findMany = origine;
+    }
     expect(jobsDe(p.id)).toHaveLength(1);
   });
 
