@@ -292,7 +292,7 @@ export async function CorpsKitMedia2027() {
         <Titre niveau={2} id="t-contact" texte={TITRE_CONTACT} />
         <div className="pr-contact">
           <div>
-            <a className="pr-mail" href={mailto("Demande presse — Axion-IA.com")}>
+            <a className="pr-mail" href={mailto("Demande presse : Axion-IA.com")}>
               <Mail aria-hidden="true" focusable="false" />
               {EMAIL_PRESSE}
             </a>
