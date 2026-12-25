@@ -265,6 +265,12 @@ export async function verifierFaits(
       ),
     );
 
+  /** Texte où une phrase citée doit figurer en entier : la page relue, à défaut les extraits du dossier. */
+  const textesDe = (url: string): string[] =>
+    pages.get(url)?.trim()
+      ? [pages.get(url)!]
+      : e.faits.filter((f) => f.url === url).map((f) => f.extrait);
+
   const { hypotheses } = lirePhrases(e);
   const estHypothese = (affirmation: string) => hypotheses.some((h) => correspond(h, affirmation));
   const tableau: LigneVerification[] = lu.valeur.affirmations
@@ -287,7 +293,9 @@ export async function verifierFaits(
         } else {
           // Chaque chiffre et chaque année de l'affirmation doit figurer dans l'extrait confirmé.
           const anneePub = anneesDePublication([url]);
-          if (nombresSansEquivalent(a.affirmation, [a.extrait], anneePub).length > 0) {
+          if (
+            nombresSansEquivalent(a.affirmation, [a.extrait], anneePub, textesDe(url)).length > 0
+          ) {
             verdict = "a_retirer";
             motif = "extrait_introuvable";
           }
@@ -323,10 +331,9 @@ export async function verifierFaits(
     const extraits = couvrantes.flatMap(
       (l) => lu.valeur.affirmations.find((x) => x.affirmation === l.affirmation)?.extrait ?? [],
     );
-    const anneesPub = anneesDePublication(
-      couvrantes.map((l) => l.sourceUrl).filter((u): u is string => u !== null),
-    );
-    if (nombresSansEquivalent(p.texte, extraits, anneesPub).length > 0) {
+    const urls = couvrantes.map((l) => l.sourceUrl).filter((u): u is string => u !== null);
+    const anneesPub = anneesDePublication(urls);
+    if (nombresSansEquivalent(p.texte, extraits, anneesPub, urls.flatMap(textesDe)).length > 0) {
       tableau.push({
         affirmation: p.texte,
         section: p.section,

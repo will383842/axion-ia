@@ -526,3 +526,50 @@ describe("les 3 $ de l'essai ne sont jamais dépassés (relecture 5)", () => {
     expect(b.totalUsd).toBeCloseTo(2 * pire);
   });
 });
+
+describe("un titre arrêté par le budget n'est pas un titre traité", () => {
+  const lancer: Lanceur = async (besoin, sujet, reste) =>
+    sujet.id === catalogue[0]
+      ? creerLanceurSec(2.41)(besoin, sujet, reste)
+      : {
+          issue: issueAbandon("autre", "Plafond de l'essai atteint"),
+          jetonsEntree: 0,
+          jetonsSortie: 0,
+          arretEssai: true,
+          depenseUsd: 0.1,
+        };
+
+  it("il figure sous « Reste à faire », jamais sous « Publiés », et le code de sortie vaut 1", async () => {
+    const ids = catalogue.slice(0, 3);
+    const b = await executerEssai({ mode: "vrai", ids, lancer });
+    expect(b.restants.map((r) => r.id)).toEqual(ids.slice(1));
+    const md = resumeMarkdown(b, "2026-12-25");
+    const [avant, reste] = md.split("## Reste à faire");
+    const publies = avant!.split("## Publiés avec avertissements")[1]!;
+    expect(md.split("\n").slice(0, 6).join("\n")).toContain("2 titre(s) demandé(s) non traité(s)");
+    for (const id of ids.slice(1)) {
+      expect(publies).not.toContain(`| ${id} |`);
+      expect(reste).toContain(`- ${id} : `);
+    }
+    expect(reste).toContain("arrêté en cours, 0.10 $ dépensés");
+    expect(publies).toContain(`| ${ids[0]} |`);
+    expect(afficherBilan(b)).toContain("Reste à faire (2)");
+    expect(codeSortie(b)).toBe(1);
+  });
+
+  it("titres jamais lancés, faute de budget : code de sortie 1 aussi", async () => {
+    const b = await executerEssai({
+      mode: "sec",
+      ids: catalogue.slice(0, 3),
+      lancer: creerLanceurSec(1.5),
+    });
+    expect(b.restants).toHaveLength(1);
+    expect(codeSortie(b)).toBe(1);
+  });
+
+  it("le workflow garde son rapport avec un code non nul", () => {
+    const yml = readFileSync(".github/workflows/essai-chaine-souple.yml", "utf8");
+    for (const etape of ["Résumé", "Artefact du rapport"])
+      expect(yml).toMatch(new RegExp(`- name: ${etape}\\n\\s+if: always\\(\\)`));
+  });
+});

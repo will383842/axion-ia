@@ -447,12 +447,13 @@ function motifDEcart(
   if (
     f.valeur &&
     !normaliser(f.extrait).includes(normaliser(f.valeur)) &&
-    !valeurDansExtrait(f.valeur, f.extrait)
+    !valeurDansExtrait(f.valeur, f.extrait, f.enonce, page.texte)
   ) {
     return "valeur_absente_de_l_extrait";
   }
   // Un chiffre de l'énoncé doit figurer dans l'extrait exact (l'énoncé est écrit par le modèle).
-  if (nombresSansEquivalent(f.enonce, [f.extrait], new Set([date.getUTCFullYear()])).length > 0) {
+  const anneeAdmise = new Set([date.getUTCFullYear()]);
+  if (nombresSansEquivalent(f.enonce, [f.extrait], anneeAdmise, [page.texte]).length > 0) {
     return "enonce_hors_extrait";
   }
   return null;

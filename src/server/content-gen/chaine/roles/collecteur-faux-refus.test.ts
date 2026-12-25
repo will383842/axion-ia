@@ -12,6 +12,9 @@ import {
 } from "../branchement/appel-modele-io";
 import { collecterFaits } from "./collecteur-faits";
 import { CompteurCout } from "./commun";
+import { dateCompleteDansPage } from "./comparaison-souple";
+import { nombresAbsentsDeLExtrait } from "./nombres";
+import { nombresSansEquivalent, valeurDansExtrait } from "./nombres-equivalents";
 
 const MAINTENANT = new Date("2026-12-25T10:00:00Z");
 
@@ -177,24 +180,46 @@ describe("faux refus corrigés : nombre écrit autrement", () => {
     ).toBe("retenu");
   });
 
-  it("même comparateur, touchant le nombre des deux côtés", async () => {
+  it.each([
+    [
+      "Le délai de paiement est de soixante jours.",
+      "Le délai de paiement est de 60 jours.",
+      "60 jours",
+    ],
+    [
+      "Le budget du service s'élève à 1 200 euros.",
+      "Le budget du service est de 1 200 €.",
+      "1200 €",
+    ],
+    [
+      "Le secteur du bâtiment représente 12 pour cent des ventes.",
+      "Le secteur du bâtiment représente 12 % des ventes.",
+      "12 % des ventes",
+    ],
+    [
+      "Le coût du projet est de 1,5 million d'euros.",
+      "Le coût du projet est de 1 500 000 €.",
+      "1 500 000 €",
+    ],
+    [
+      "L'enquête porte sur deux mille entreprises.",
+      "L'enquête porte sur 2000 entreprises.",
+      "2 000 entreprises",
+    ],
+  ])("phrase simple : %s", async (phrase, enonce, valeur) => {
+    expect(await avecPhrase(phrase, { enonce, valeur })).toBe("retenu");
+  });
+
+  it("nombre écrit pareil : la tournure ne compte pas, comme avant", async () => {
     for (const [phrase, valeur] of [
-      ["Il faut au moins soixante jours pour conclure.", "au moins 60 jours"],
-      ["Le coût atteint 1 200 euros par an en moyenne.", "1200 € par an"],
-      ["La marge évolue de \u221212 pour cent en moyenne.", "-12 %"],
+      ["Il faut au moins 60 jours pour conclure.", "60 jours"],
+      ["La marge évolue de -12 % en moyenne.", "-12 %"],
+      ["Le délai est ramené de 60 jours à 30 jours.", "30 jours"],
+      ["La durée est de un à trois ans selon la branche.", "trois ans"],
     ] as const)
       expect(await avecPhrase(phrase, { enonce: "Une mesure est donnée.", valeur }), phrase).toBe(
         "retenu",
       );
-  });
-
-  it.each([
-    ["Le panier moyen baisse de 12 pour cent en août.", "Le panier baisse de 12 %.", "12 %"],
-    ["Le panier moyen atteint 1 200 euros en juin.", "Le panier atteint 1 200 €.", "1 200 €"],
-    ["Le secteur pèse 1,5 million d'euros en 2025.", "Le secteur pèse 1 500 000 €.", "1 500 000 €"],
-    ["La marge recule de 3.5 % en basse saison.", "La marge recule de 3,5 %.", "3,5 %"],
-  ])("%s", async (phrase, enonce, valeur) => {
-    expect(await avecPhrase(phrase, { enonce, valeur })).toBe("retenu");
   });
 
   it("une quantité n'est pas une année : « 2 000 entreprises », « 2000 euros »", async () => {
@@ -319,11 +344,12 @@ describe("protections gardées", () => {
   });
 });
 
-/** Phrase seule sur une page datée ; énoncé neutre pour ne juger que la valeur. */
+/** Phrase seule sur une page datée. */
 const juger = (phrase: string, fait: Record<string, unknown>) =>
   verdict(
     { texte: `Publié le 12 septembre 2025. ${phrase}` },
-    { extrait: phrase, enonce: "Une mesure est donnée.", valeur: null, ...fait },
+    // L'énoncé reprend la phrase : seule la valeur est jugée.
+    { extrait: phrase, enonce: phrase, valeur: null, ...fait },
   );
 
 describe("relecture 1 : une valeur au sens différent de l'extrait est refusée", () => {
@@ -395,6 +421,9 @@ describe("relecture 2 : dans le doute, une année reste une année", () => {
     "En 2017 euros constants, le budget des sociétés baisse.",
     "Budget 2017 € consommé par les sociétés du secteur.",
     "Au 31 décembre 2017 € et dollars circulaient ensemble.",
+    "Ce vin (millésime 2 019) se vend bien chez les cavistes.",
+    "Selon le millésime 2 019 entreprises et salons ont suivi.",
+    "Le rapport de 2 019 décrit les ventes par catégorie.",
   ])("%s", async (phrase) => {
     expect(await juger(phrase, {})).toBe("source_trop_ancienne");
   });
@@ -403,6 +432,7 @@ describe("relecture 2 : dans le doute, une année reste une année", () => {
     "Le budget moyen est de 2000 euros selon les sociétés.",
     "Chaque société dépense 2000 € pour ce projet.",
     "L'enquête porte sur 2 019 entreprises de tous secteurs.",
+    "Budget moyen des sociétés : 2 000 € par campagne.",
   ])("vraie quantité : %s", async (phrase) => {
     expect(await juger(phrase, {})).toBe("retenu");
   });
@@ -563,4 +593,280 @@ it("relecture 11 : service-public.fr et service-public.gouv.fr ne font qu'une so
   );
   expect(r.faits).toHaveLength(4);
   expect(r.raison).toContain("2 source(s) distincte(s)");
+});
+
+// ── Seconde relecture : une règle générale, plus de liste de tournures ──────────────────────────
+
+/** Énoncé qui reprend la phrase en changeant l'écriture du nombre : le nombre de l'énoncé est jugé. */
+const jugerEnonce = (phrase: string, enonce: string) => juger(phrase, { enonce });
+
+describe("fourchettes avec « un » et durées composées", () => {
+  it.each([
+    ["3 ans", "La durée du contrat est de un à trois ans selon la branche."],
+    ["2 mois", "Le délai de traitement est d'un à deux mois en pratique."],
+    ["2 ans", "La formation dure un ou deux ans selon le diplôme visé."],
+    ["6 mois", "La durée du contrat est de six mois à un an dans ce cadre."],
+    ["2 M€", "Le projet coûte d'un à deux millions d'euros au total."],
+    ["2 ans", "La durée de l'accord est de deux ans et six mois."],
+    ["2 mois", "Le préavis est de deux mois et quinze jours ici."],
+    ["3 heures", "Le module dure trois heures trente en salle de cours."],
+    ["3 heures", "Le module dure trois heures trente."],
+    ["2 ans", "Le contrat dure deux ans, six mois en cas de rupture."],
+    ["3 ans", "Le contrat dure une à trois années."],
+  ])("%s / %s", async (valeur, phrase) => {
+    expect(await juger(phrase, { valeur })).toBe("valeur_absente_de_l_extrait");
+    expect(
+      await jugerEnonce(phrase, `La durée est de ${valeur.replace("M€", "millions d'euros")}.`),
+    ).toBe("enonce_hors_extrait");
+  });
+});
+
+describe("évolution, approximation, négation, hypothèse, période : refusées", () => {
+  it.each([
+    ["30 jours", "Le délai de soixante jours est ramené à trente jours."],
+    ["60 jours", "Le délai de soixante jours est ramené à trente jours."],
+    ["60 jours", "Le délai, auparavant de soixante jours, est désormais de trente jours."],
+    ["60 jours", "Le délai était de soixante jours, il est aujourd'hui de trente."],
+    ["60 jours", "Le délai était de soixante jours."],
+    ["60 jours", "L'ancien délai est de soixante jours."],
+    ["12 %", "Le taux est de quelque 12 pour cent."],
+    ["12 %", "Le taux est au mieux de 12 pour cent."],
+    ["12 %", "Le taux est, au bas mot, de 12 pour cent."],
+    ["12 %", "Le taux franchit la barre des 12 pour cent."],
+    ["12 %", "Il est inexact que le taux est de 12 pour cent."],
+    ["12 %", "Contrairement à l'idée reçue de 12 pour cent, le taux est faible."],
+    ["12 %", "Le taux aurait été de 12 pour cent."],
+    ["12 %", "L'objectif fixé est de 12 pour cent."],
+    ["1200 €", "Le loyer s'élève tous les mois à 1200 euros."],
+    ["1200 €", "Le loyer s'élève au trimestre à 1200 euros."],
+    ["12 %", "La marge recule de 12 pour cent."],
+    ["12 %", "Vrai ou faux ? Le taux est de 12 pour cent."],
+    ["12 %", "Le taux est de 12 pour cent ?"],
+    ["60 jours", "Le délai est de soixante jours francs."],
+    ["60 jours", "Le délai est de soixante jours"],
+    ["12 %", "Le taux est de 12 pour cent des ventes."],
+  ])("%s / %s", async (valeur, phrase) => {
+    expect(await juger(phrase, { valeur })).toBe("valeur_absente_de_l_extrait");
+  });
+
+  it("l'énoncé doit dire la même phrase : « coût moyen » n'est pas « coût médian »", async () => {
+    const phrase = "Le coût médian est de 1 200 euros.";
+    expect(await jugerEnonce(phrase, "Le coût moyen est de 1 200 €.")).toBe("enonce_hors_extrait");
+    expect(await jugerEnonce(phrase, "Le coût est de 1 200 €.")).toBe("enonce_hors_extrait");
+    // Le sujet tu par l'énoncé, ou remplacé, fait aussi refuser la valeur.
+    const p = "Le coût du stage est de 1 200 euros.";
+    expect(await juger(p, { valeur: "1200 €", enonce: "Le coût du permis est connu." })).toBe(
+      "valeur_absente_de_l_extrait",
+    );
+    expect(await jugerEnonce(p, "Le coût du permis est de 1 200 €.")).toBe("enonce_hors_extrait");
+  });
+
+  it.each([
+    ["Il est inexact que le délai est de soixante jours.", "le délai est de soixante jours."],
+    ["On lit parfois :\nLe délai est de soixante jours.", "Le délai est de soixante jours."],
+    ["Le délai est de soixante jours et six mois.", "Le délai est de soixante jours"],
+  ])("extrait coupé qui cache le reste de la phrase : %s", async (page, extrait) => {
+    const f = { extrait, enonce: extrait, valeur: "60 jours" };
+    expect(await verdict({ texte: `Publié le 12 septembre 2025.\n${page}` }, f)).toBe(
+      "valeur_absente_de_l_extrait",
+    );
+  });
+});
+
+it("tirage aléatoire : aucune équivalence admise dans une phrase à plusieurs nombres", () => {
+  let graine = 44;
+  const alea = (n: number) => {
+    graine = (Math.imul(graine, 1103515245) + 12345) >>> 0;
+    return (graine >>> 8) % n;
+  };
+  const parmi = <T>(l: ReadonlyArray<T>): T => l[alea(l.length)]!;
+  const NOMBRES = [
+    ["deux", "2"],
+    ["trois", "3"],
+    ["six", "6"],
+    ["douze", "12"],
+    ["trente", "30"],
+    ["soixante", "60"],
+    ["quatre-vingt-dix", "90"],
+    ["deux cents", "200"],
+  ] as const;
+  const UNITES = [
+    "jours",
+    "mois",
+    "ans",
+    "heures",
+    "salariés",
+    "pour cent",
+    "euros",
+    "entreprises",
+  ];
+  const SUJETS = ["Le délai", "La durée du contrat", "L'effectif", "Le taux", "Le coût du stage"];
+  const VERBES = ["est de", "est fixé à", "atteint", "s'élève à", "dure", "représente", "coûte"];
+  const LIENS = [
+    " à ",
+    " ou ",
+    " et ",
+    ", ",
+    " puis ",
+    " contre ",
+    " après ",
+    " de ",
+    " sur ",
+    " ",
+    " des ",
+  ];
+  let [admis, simples, enonces] = [0, 0, 0];
+  for (let i = 0; i < 30000; i++) {
+    const [lettres, chiffres] = parmi(NOMBRES);
+    const [unite, sujet, verbe] = [parmi(UNITES), parmi(SUJETS), parmi(VERBES)];
+    const autre = parmi([
+      ...NOMBRES.map(([l]) => l),
+      "un",
+      "une",
+      "10",
+      "1 500",
+      "2019",
+      "une dizaine",
+      "la moitié",
+    ]);
+    const second = `${autre}${parmi(["", ` ${unite}`, ` ${parmi(UNITES)}`])}`;
+    const cible = `${lettres} ${unite}`;
+    const lien = parmi(LIENS);
+    const phrase = parmi([
+      `${sujet} ${verbe} ${second}${lien}${cible}.`,
+      `${sujet} ${verbe} ${cible}${lien}${second}.`,
+      `${sujet} de ${second} ${verbe} ${cible}.`,
+      `Pour ${second}, ${sujet.toLowerCase()} ${verbe} ${cible}.`,
+    ]);
+    const autrement = phrase.replace(cible, `${chiffres} ${unite === "pour cent" ? "%" : unite}`);
+    const valeur = `${chiffres} ${unite === "pour cent" ? "%" : unite}`;
+    if (valeurDansExtrait(valeur, phrase, phrase, phrase)) admis += 1;
+    // Un petit nombre sans unité statistique (« 3 euros ») n'est pas contrôlé, ici comme sur main.
+    if (nombresAbsentsDeLExtrait(autrement, phrase, new Set([2019])).length === 0) continue;
+    enonces += 1;
+    if (nombresSansEquivalent(autrement, [phrase], new Set([2019]), [phrase]).length === 0)
+      admis += 1;
+    // Témoin : la même phrase sans second nombre est admise, donc le tirage mesure bien quelque chose.
+    const seule = `${sujet} ${verbe} ${cible}.`;
+    if (valeurDansExtrait(valeur, seule, seule, seule)) simples += 1;
+  }
+  expect(simples).toBeGreaterThan(20000);
+  expect(enonces).toBeGreaterThan(20000);
+  expect(admis).toBe(0);
+});
+
+describe("texte barré par un style en ligne", () => {
+  it.each([
+    '<span style="text-decoration:line-through">60 jours</span> 30 jours',
+    "<span class='a' style='color:red; text-decoration: line-through'>60 <span>gros</span> jours</span> 30 jours",
+    '<FONT STYLE="TEXT-DECORATION-LINE:LINE-THROUGH">60 jours</FONT> 30 jours',
+    '<span style="text-decoration:line-through">60 jours',
+  ])("%s", async (barre) => {
+    const texte = `Publié le 12 septembre 2025. Le délai maximal est de ${barre}.`;
+    const f = { enonce: "Le délai est donné.", valeur: null };
+    expect(await verdict({ texte }, { ...f, extrait: "Le délai maximal est de 60" })).toBe(
+      "extrait_introuvable",
+    );
+    if (barre.endsWith("30 jours"))
+      expect(await verdict({ texte }, { ...f, extrait: "Le délai maximal est de 30 jours." })).toBe(
+        "retenu",
+      );
+  });
+
+  it("un autre style ne retire rien", async () => {
+    const texte = `Publié le 12 septembre 2025. <span style="color:red">${PHRASE}</span>`;
+    expect(await verdict({ texte })).toBe("retenu");
+  });
+});
+
+describe("refus trop stricts assouplis sans laisser passer un chiffre faux", () => {
+  const ligne = (tableau: string, extrait: string, valeur: string) =>
+    verdict(
+      { texte: `Publié le 12 septembre 2025.\n\n${tableau}` },
+      { extrait, valeur, enonce: "Un taux est donné." },
+    );
+
+  it("ligne entière de tableau citée avec ses barres, un seul nombre", async () => {
+    const t =
+      "| Secteur | Part |\n| --- | --- |\n| Commerce de détail | 28 % |\n| Bâtiment | 30 % |";
+    expect(await ligne(t, "| Commerce de détail | 28 % |", "28 %")).toBe("retenu");
+    expect(await ligne(t, "Commerce de détail | 28 %", "28 %")).toBe("retenu");
+  });
+
+  it.each([
+    ["autre chiffre", "| Commerce de détail | 28 % |", "| Commerce de détail | 30 % |", "30 %"],
+    [
+      "deux colonnes de nombres",
+      "| Commerce de détail | 28 % | 45 % |",
+      "| Commerce de détail | 28 % | 45 % |",
+      "45 %",
+    ],
+    [
+      "colonne tue",
+      "| Commerce de détail | prévision | 28 % |",
+      "| Commerce de détail | 28 % |",
+      "28 %",
+    ],
+    [
+      "deux lignes",
+      "| Commerce de détail | \n| Bâtiment | 30 % |",
+      "| Commerce de détail | | Bâtiment | 30 % |",
+      "30 %",
+    ],
+    [
+      "cellule barrée",
+      "| Commerce de détail | <s>28 %</s> |",
+      "| Commerce de détail | 28 % |",
+      "28 %",
+    ],
+  ])("refusé : %s", async (_nom, tableau, extrait, valeur) => {
+    expect(await ligne(tableau, extrait, valeur)).toBe("extrait_introuvable");
+  });
+
+  it("tabulation au milieu d'une phrase, jamais entre deux cellules", async () => {
+    const p = PHRASE.replace("fin de saison", "fin\tde saison");
+    expect(await verdict({ texte: `Publié le 12 septembre 2025.\n${p}` })).toBe("retenu");
+    for (const [tableau, extrait] of [
+      ["Taux des commerces en hiver\t12 %.", "Taux des commerces en hiver 12 %."],
+      ["remise en hiver\ten été\tremise de 12 %.", "en été remise de 12 %."],
+      ["Taux de marge en hiver\tremise de 12 %", "Taux de marge en hiver remise de 12 %"],
+    ] as const)
+      expect(await ligne(tableau, extrait, "12 %"), tableau).toBe("extrait_introuvable");
+  });
+
+  it("« validé le » date un document, « valide le » une offre", async () => {
+    const page = (t: string) => verdict({ texte: `${t}\n${PHRASE}` });
+    expect(await page("Recommandation validée par le collège le 12 septembre 2025")).toBe("retenu");
+    for (const t of [
+      "Billet valide le 12 septembre 2025",
+      "Validité : le 12 septembre 2025",
+      "Offre validée, à saisir avant le 12 septembre 2025",
+    ])
+      expect(await page(t), t).toBe("annee_absente_de_la_page");
+  });
+
+  it("mot de menu : refus gardé, rien ne le distingue du titre d'un événement", async () => {
+    for (const t of [
+      "Consultez notre offre de services\nLe 12 septembre 2025",
+      "Accueil > Inscription > Lyon, le 12 septembre 2025",
+      "Offre de rentrée\nLe 12 septembre 2025",
+    ])
+      expect(await verdict({ texte: `${t}\n${PHRASE}` }), t).toBe("annee_absente_de_la_page");
+  });
+});
+
+describe("date complète : zone relue bornée", () => {
+  it("16 000 dates sur une seule ligne : jugées vite", () => {
+    const page = "salon du 12/09/2025 à Lyon ".repeat(16000);
+    const debut = performance.now();
+    expect(dateCompleteDansPage("2025-09-12", page)).toBe(false);
+    expect(performance.now() - debut).toBeLessThan(5000);
+  });
+
+  it("le contexte coupé par la borne fait refuser, jamais accepter", () => {
+    const long = "mot ".repeat(200);
+    expect(dateCompleteDansPage("2025-09-12", `Offre ${long}12/09/2025`)).toBe(false);
+    expect(dateCompleteDansPage("2025-09-12", `12/09/2025 ${long}date limite`)).toBe(false);
+    expect(dateCompleteDansPage("2025-09-12", `${long}. Publié le 12/09/2025 ${long}`)).toBe(true);
+  });
 });

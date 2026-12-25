@@ -5,6 +5,7 @@
  */
 
 import { MOIS_ANGLAIS, MOIS_FRANCAIS } from "./mois";
+import { nombresSitues } from "./nombres";
 
 const ENTITES: Readonly<Record<string, string>> = {
   nbsp: " ",
@@ -44,9 +45,40 @@ const BARRE_OUVERT = new RegExp(
   "gi",
 );
 
-/** Retire le texte BARRÉ (`<del>`, `<s>`, `<strike>`, « ~~ ») : la page ne l'affirme plus. */
+const SANS_CONTENU = /^(?:br|hr|img|input|wbr|col|meta|link)$/;
+
+/** Retire tout élément barré par un style en ligne (`line-through`) ; jamais refermé : jusqu'à la fin. */
+function retirerBarreParStyle(texte: string): string {
+  if (!/line-through/i.test(texte)) return texte;
+  let sortie = "";
+  let garde = 0;
+  let barre: { readonly balise: string; readonly debut: number; profondeur: number } | null = null;
+  const couper = (debut: number, fin: number) => {
+    sortie += texte.slice(garde, debut);
+    if (/\d$/.test(sortie) && /\d/.test(texte[fin] ?? "")) sortie += " ";
+    garde = fin;
+  };
+  for (const m of texte.matchAll(/<(\/?)([a-z][a-z0-9]*)(?![\w-])([^<>]*)>/gi)) {
+    const balise = m[2]!.toLowerCase();
+    if (SANS_CONTENU.test(balise) || m[3]!.endsWith("/")) continue;
+    if (barre === null) {
+      if (m[1] === "" && /\sstyle\s*=[^<>]*line-through/i.test(m[3]!))
+        barre = { balise, debut: m.index, profondeur: 1 };
+    } else if (balise === barre.balise) {
+      barre.profondeur += m[1] === "" ? 1 : -1;
+      if (barre.profondeur === 0) {
+        couper(barre.debut, m.index + m[0].length);
+        barre = null;
+      }
+    }
+  }
+  if (barre !== null) couper(barre.debut, texte.length);
+  return sortie + texte.slice(garde);
+}
+
+/** Retire le texte BARRÉ (`<del>`, `<s>`, `<strike>`, style en ligne, « ~~ ») : la page ne l'affirme plus. */
 export function retirerTexteBarre(texte: string): string {
-  let t = retirer(texte, /~~(?=\S)[^~]*~~/g);
+  let t = retirer(retirerBarreParStyle(texte), /~~(?=\S)[^~]*~~/g);
   for (let avant = ""; avant !== t;) {
     avant = t;
     t = retirer(t, BARRE_FERME);
@@ -54,11 +86,18 @@ export function retirerTexteBarre(texte: string): string {
   return retirer(t, BARRE_OUVERT);
 }
 
+/**
+ * Tabulation au milieu d'une phrase (texte tiré d'un PDF), pas entre deux cellules : une seule sur la
+ * ligne, entre deux mots en minuscules, et la ligne finit comme une phrase. Dans le doute : cellule.
+ */
+const TABULATION_DE_PHRASE = /^([^\t|]*\p{Ll},?)\t+(\p{Ll}[^\t|]*[.!?])\s*$/u;
+
 /** Pose `FRONTIERE` aux bords des blocs HTML, des cellules et des lignes de tableau (« | », tabulation). */
 function marquerFrontieres(texte: string): string {
   return texte
     .replace(new RegExp(`</?(?:${BLOCS})(?:[\\s/][^<>]*)?>`, "gi"), FRONTIERE)
     .split("\n")
+    .map((ligne) => ligne.replace(TABULATION_DE_PHRASE, "$1 $2"))
     .map((ligne) =>
       /\||\S\t+\S/.test(ligne)
         ? `${FRONTIERE}${ligne.replace(/\||\t+/g, FRONTIERE)}${FRONTIERE}`
@@ -160,8 +199,43 @@ function extraitLisibleDansPage(extrait: string, page: string, minimum: number):
 }
 
 /**
+ * `phrase` (déjà lisible) figure-t-elle dans la page depuis le DÉBUT d'une phrase ? Une ligne qui commence
+ * par une majuscule ouvre une phrase, sauf après une ligne laissée ouverte (« : » ou « , »).
+ */
+export function phraseEntiereDansPage(phrase: string, page: string): boolean {
+  let ouverte = false;
+  for (const bloc of retirerTexteBarre(page).split(/\n(?=[^\p{L}\d\n]*\p{Lu})/u)) {
+    const t = texteVisible(bloc);
+    for (let i = t.indexOf(phrase); i >= 0; i = t.indexOf(phrase, i + 1)) {
+      const avant = t.slice(Math.max(0, i - 40), i).trimEnd();
+      if (
+        avant === "" ? !ouverte : /[.\uE000]$/.test(avant) && debutDePhrase(avant) === avant.length
+      )
+        return true;
+    }
+    if (t !== "") ouverte = /[:,]$/.test(t);
+  }
+  return false;
+}
+
+/**
+ * L'extrait est-il UNE ligne entière d'un tableau, citée avec ses barres ? Admise seulement si la ligne ne
+ * porte qu'un nombre : avec deux, rien ne dit de quelle colonne vient le chiffre.
+ */
+function estLigneDeTableau(extrait: string, page: string, minimum: number): boolean {
+  if (!/\S\s*\|\s*\S/.test(extrait) || /\n/.test(extrait.trim())) return false;
+  const cellules = (t: string) => texteVisible(t).replace(/\s*\uE000\s*/g, FRONTIERE);
+  const e = cellules(extrait);
+  if (e.length < minimum || new Set(nombresSitues(e).map((n) => n.position)).size !== 1)
+    return false;
+  return retirerTexteBarre(page)
+    .split("\n")
+    .some((ligne) => ligne.includes("|") && cellules(ligne) === e);
+}
+
+/**
  * L'extrait figure-t-il dans la page, tel quel (`normaliser`) ou à la mise en forme près ? Le texte barré
- * n'est plus dans la page, et un extrait ne traverse jamais le bord d'une cellule ou d'une ligne.
+ * n'est plus dans la page, et un extrait ne traverse le bord d'une cellule que s'il cite la ligne entière.
  */
 export function extraitDansPage(
   extrait: string,
@@ -173,7 +247,8 @@ export function extraitDansPage(
   const nette = marquerFrontieres(retirerTexteBarre(page));
   return (
     normaliser(nette).includes(normaliser(extrait)) ||
-    extraitLisibleDansPage(extrait, page, minimum)
+    extraitLisibleDansPage(extrait, page, minimum) ||
+    estLigneDeTableau(extrait, page, minimum)
   );
 }
 
@@ -194,7 +269,8 @@ const RE_AUTRE_DATE =
 
 /** Le texte qui précède la date (même phrase) la donne-t-il pour autre chose qu'une publication ? */
 function dateDAutreChose(avant: string): boolean {
-  const t = sansAccents(avant);
+  // « validé le » date un document ; « valide » et « validité », une offre.
+  const t = sansAccents(avant.normalize("NFC").replace(/validée?s?(?!\p{L})/gu, ""));
   const publication = [...t.matchAll(RE_PUBLICATION)].at(-1);
   return RE_AUTRE_DATE.test(publication ? t.slice(publication.index) : t);
 }
@@ -202,7 +278,7 @@ function dateDAutreChose(avant: string): boolean {
 /** L'année de publication figure-t-elle près d'un mot de date ? `page` est déjà normalisée. */
 export function anneeDePublicationDansPage(an: string, page: string): boolean {
   const pres = new RegExp(
-    `(?:publi\\w*|mis[e]? à jour|actualis\\w*|date|le \\d{1,2}(?:er)?|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)[^.\\n]{0,25}${an}`,
+    `(?:publi\\w{0,12}|mis[e]? à jour|actualis\\w{0,12}|date|le \\d{1,2}(?:er)?|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)[^.\\n]{0,25}${an}`,
     "g",
   );
   for (let m = pres.exec(page); m; m = pres.exec(page)) {
@@ -219,6 +295,9 @@ const AVANT_DATE_SEULE = new RegExp(
   `^[^\\p{L}\\d]*(?:(?:par|by|date|article)(?!\\p{L})[^\\d]{0,60})?(?:(?:${JOURS})[^\\p{L}\\d]*)*$`,
   "u",
 );
+
+/** Caractères relus de chaque côté d'une date : au-delà, le contexte est tenu pour inconnu. */
+const ZONE_DATE = 300;
 
 /**
  * La date COMPLÈTE annoncée (AAAA-MM-JJ) figure-t-elle sur la page comme date de publication, sous une
@@ -249,16 +328,22 @@ export function dateCompleteDansPage(iso: string, page: string): boolean {
     .filter((l) => l !== "");
   return lignes.some((ligne, n) =>
     [...ligne.matchAll(motif)].some((trouve) => {
-      const tout = ligne.slice(0, trouve.index);
-      const avant = tout.slice(debutDePhrase(tout));
+      const tout = ligne.slice(Math.max(0, trouve.index - ZONE_DATE), trouve.index);
+      const debut = debutDePhrase(tout);
+      const avant = tout.slice(debut);
       if (dateDAutreChose(avant)) return false;
       if (sansAccents(avant).search(RE_PUBLICATION) >= 0) return true;
       // Date seule : rien autour ne doit la rattacher à autre chose, ligne précédente comprise.
-      const suite = ligne.slice(trouve.index + trouve[0].length);
-      const precedente = avant === tout ? (lignes[n - 1] ?? "") : "";
+      const apres = trouve.index + trouve[0].length;
+      const suite = ligne.slice(apres, apres + ZONE_DATE);
+      const reste = resteDePhrase(suite);
+      // Phrase plus longue que la zone relue, d'un côté ou de l'autre : dans le doute, refus.
+      if (debut === 0 && trouve.index > ZONE_DATE) return false;
+      if (reste === suite.length && ligne.length > apres + ZONE_DATE) return false;
+      const precedente = debut === 0 ? (lignes[n - 1] ?? "").slice(-ZONE_DATE) : "";
       return (
         AVANT_DATE_SEULE.test(avant) &&
-        !RE_AUTRE_DATE.test(sansAccents(suite.slice(0, resteDePhrase(suite)))) &&
+        !RE_AUTRE_DATE.test(sansAccents(suite.slice(0, reste))) &&
         !dateDAutreChose(precedente.slice(debutDePhrase(precedente)).slice(-60))
       );
     }),

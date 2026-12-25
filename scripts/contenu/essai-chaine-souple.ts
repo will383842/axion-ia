@@ -73,6 +73,7 @@ export type VerdictEssai =
   | "incident technique"
   | "non jugé";
 
+const ARRET_BUDGET: VerdictEssai = "arrêté par le plafond de l'essai";
 export const DRAPEAU_FOND_PUBLIE = "FOND publié sans relecture";
 export const PLAFOND_REEL_TEXTE =
   "3 $ ; aucun appel ne part si son pire coût calculé dépasse le reste du budget";
@@ -186,14 +187,21 @@ export interface LigneEssai {
   readonly diagnosticCollecte?: string;
 }
 
+/** Titre demandé mais non traité : jamais lancé, ou arrêté en cours par le plafond (`coutUsd`). */
+export interface TitreRestant {
+  readonly id: string;
+  readonly titre: string;
+  readonly coutUsd?: number;
+}
+
 export interface BilanEssai {
   readonly mode: "sec" | "vrai";
   readonly lignes: readonly LigneEssai[];
   readonly totalUsd: number;
   readonly plafondUsd: number;
   readonly arretPlafond: boolean;
-  /** Titres choisis mais non traités (plafond atteint). */
-  readonly restants: readonly { readonly id: string; readonly titre: string }[];
+  /** Titres choisis mais non traités (plafond atteint), y compris ceux arrêtés en cours. */
+  readonly restants: readonly TitreRestant[];
   /** Interrupteurs posés dans le processus de l'essai (mode vrai). */
   readonly interrupteursPoses: readonly string[];
 }
@@ -360,7 +368,7 @@ export async function executerEssai(args: {
   const plafond = Math.min(args.plafondUsd ?? PLAFOND_ESSAI_USD, PLAFOND_ESSAI_USD);
   const plan = args.plan ?? PLAN_COMPLET;
   const lignes: LigneEssai[] = [];
-  const restants: { id: string; titre: string }[] = [];
+  const restants: TitreRestant[] = [];
   let total = 0;
   let arret = false;
   for (const id of args.ids) {
@@ -382,14 +390,17 @@ export async function executerEssai(args: {
     };
     lignes.push(ligne);
     // Un appel payé puis perdu n'est pas dans le coût de l'article, mais il est bien dépensé.
-    total += Math.max(ligne.coutUsd, mesure.depenseUsd ?? 0);
+    const depense = Math.max(ligne.coutUsd, mesure.depenseUsd ?? 0);
+    total += depense;
+    if (ligne.verdict === ARRET_BUDGET)
+      restants.push({ id, titre: sujet.question, coutUsd: depense });
   }
   return {
     mode: args.mode,
     lignes,
     totalUsd: total,
     plafondUsd: plafond,
-    arretPlafond: arret,
+    arretPlafond: restants.length > 0,
     restants,
     interrupteursPoses: args.interrupteursPoses ?? [],
   };
@@ -398,6 +409,10 @@ export async function executerEssai(args: {
 // ── Affichage et résumé ─────────────────────────────────────────────────────────────────────────
 
 const usd = (v: number): string => `${v.toFixed(2)} $`;
+const ligneRestante = (r: TitreRestant): string =>
+  r.coutUsd === undefined
+    ? `${r.titre} (jamais lancé)`
+    : `${r.titre} (arrêté en cours, ${usd(r.coutUsd)} dépensés)`;
 
 /** Détail d'un titre : coût par rôle, puis par appel, puis diagnostic de la collecte. */
 export function detailLigne(x: LigneEssai): string[] {
@@ -443,7 +458,7 @@ export function afficherBilan(b: BilanEssai): string {
   l.push(`TOTAL : ${usd(b.totalUsd)} sur un plafond de ${usd(b.plafondUsd)}`);
   if (b.arretPlafond) {
     l.push(`ARRÊT : plafond atteint. Reste à faire (${b.restants.length}) :`);
-    for (const r of b.restants) l.push(`  - ${r.id} ${r.titre}`);
+    for (const r of b.restants) l.push(`  - ${r.id} ${ligneRestante(r)}`);
   }
   return l.join("\n");
 }
@@ -458,16 +473,22 @@ export function resumeMarkdown(b: BilanEssai, date: string): string {
     `Mode : ${b.mode === "sec" ? "SEC (appels simulés, aucun coût réel)" : "VRAI (appels payants)"} · date : ${date}`,
     "",
   );
+  if (b.restants.length > 0)
+    l.push(
+      `**${b.restants.length} titre(s) demandé(s) non traité(s) (plafond atteint)** : voir « Reste à faire ».`,
+      "",
+    );
   l.push("## Ce que l'essai ne reproduit pas", "");
   for (const n of NON_REPRODUIT) l.push(`- ${n}`);
   l.push(`- Plafond réel : ${PLAFOND_REEL_TEXTE}.`);
   if (b.interrupteursPoses.length > 0)
     l.push(`- Interrupteurs posés dans ce processus : ${b.interrupteursPoses.join(", ")}.`);
   l.push("");
+  const traites = b.lignes.filter((x) => x.verdict !== ARRET_BUDGET);
   l.push("## Publiés avec avertissements", "");
   l.push("| Identifiant | Titre | Coût | Avertissements de FORME | Verdict |");
   l.push("| --- | --- | --- | --- | --- |");
-  for (const x of b.lignes) {
+  for (const x of traites) {
     const av =
       x.avertissementsForme.length > 0 ? x.avertissementsForme.map(echapper).join(" ; ") : "aucun";
     const verdict = x.fondPublieSansRelecture ? `${x.verdict} ⚠ ${DRAPEAU_FOND_PUBLIE}` : x.verdict;
@@ -483,8 +504,8 @@ export function resumeMarkdown(b: BilanEssai, date: string): string {
   l.push(
     `Total : ${usd(b.totalUsd)} sur un plafond de ${usd(b.plafondUsd)} (${PLAFOND_REEL_TEXTE}).`,
   );
-  if (b.lignes.length > 0) {
-    const tries = b.lignes.map((x) => x.coutUsd).sort((a, c) => a - c);
+  if (traites.length > 0) {
+    const tries = traites.map((x) => x.coutUsd).sort((a, c) => a - c);
     l.push(`Médiane par article : ${usd(tries[Math.floor(tries.length / 2)]!)}.`);
   }
   const details = b.lignes.filter((x) => detailLigne(x).length > 0);
@@ -497,24 +518,25 @@ export function resumeMarkdown(b: BilanEssai, date: string): string {
   }
   if (b.arretPlafond) {
     l.push("", "## Reste à faire (plafond atteint)", "");
-    for (const r of b.restants) l.push(`- ${r.id} : ${echapper(r.titre)}`);
+    for (const r of b.restants) l.push(`- ${r.id} : ${echapper(ligneRestante(r))}`);
   }
   l.push("");
   return l.join("\n");
 }
 
 /**
- * Code de sortie : 1 si une ligne est bloquée pour la FORME, publiable avec du FOND (drapeau), en
- * incident technique, ou « non jugé » en mode vrai.
+ * Code de sortie : 1 si un titre demandé n'est pas traité (plafond), ou si une ligne est bloquée pour la
+ * FORME, publiable avec du FOND (drapeau), en incident technique, ou « non jugé » en mode vrai.
  */
 export function codeSortie(b: BilanEssai): 0 | 1 {
-  return b.lignes.some(
-    (x) =>
-      x.verdict === "bloqué pour la FORME" ||
-      x.verdict === "incident technique" ||
-      x.fondPublieSansRelecture ||
-      (b.mode === "vrai" && x.verdict === "non jugé"),
-  )
+  return b.restants.length > 0 ||
+    b.lignes.some(
+      (x) =>
+        x.verdict === "bloqué pour la FORME" ||
+        x.verdict === "incident technique" ||
+        x.fondPublieSansRelecture ||
+        (b.mode === "vrai" && x.verdict === "non jugé"),
+    )
     ? 1
     : 0;
 }
