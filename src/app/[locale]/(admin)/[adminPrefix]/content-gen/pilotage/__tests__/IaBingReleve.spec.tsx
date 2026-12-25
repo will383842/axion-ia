@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/server/actions/content-gen/pilotage", () => ({}));
 
 import {
+  ActualitesAnciennesBloc,
   EnvoisBingBloc,
   ReleveBingBlocs,
   SourcesTraficBloc,
@@ -68,6 +69,17 @@ describe("EnvoisBingBloc", () => {
     rerender(<EnvoisBingBloc donnees={[]} />);
     expect(screen.getByText("Aucun envoi compté")).toBeDefined();
     expect(screen.queryByText("En règle")).toBeNull();
+  });
+});
+
+describe("ActualitesAnciennesBloc", () => {
+  it("un nombre, zéro compris ; illisible : « pas un zéro »", () => {
+    const { rerender } = render(<ActualitesAnciennesBloc nombre={40} />);
+    expect(screen.getByText("40")).toBeDefined();
+    rerender(<ActualitesAnciennesBloc nombre={0} />);
+    expect(screen.getByText("0")).toBeDefined();
+    rerender(<ActualitesAnciennesBloc nombre={null} />);
+    expect(screen.getByText(/pas un zéro/)).toBeDefined();
   });
 });
 

@@ -30,6 +30,11 @@ import {
   estEcartAlertable,
   estUrlControlable,
 } from "@/server/content-gen/shared/controle-page-servie";
+import {
+  lireSignal,
+  noterReponses,
+  reponseBing,
+} from "@/server/content-gen/indexing/rattrapage-actualites";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 
 const QUEUE_NAME = "content-indexnow";
@@ -112,6 +117,12 @@ async function processJob(job: Job<IndexNowJobPayload>): Promise<void> {
     return;
   }
 
+  // Actualité archivée : on n'envoie qu'aux moteurs qui n'ont pas encore accepté. Aucune autre origine n'est
+  // suivie : une publication ne lit rien ici.
+  const url = validUrls[0]!;
+  const suivi = origin === "cron" && validUrls.length === 1 ? await lireSignal(url) : null;
+  const indexnowDejaFait = suivi?.indexnow === null;
+
   try {
     // Cascade d'endpoints (SSOT `src/lib/indexnow.ts`) : `api.indexnow.org`
     // refuse ce domaine (403 `UserForbiddedToAccessSite`). Sans bascule, chaque
@@ -123,7 +134,7 @@ async function processJob(job: Job<IndexNowJobPayload>): Promise<void> {
     // Si IndexNow échoue entièrement, `recordIndexNowFail` ci-dessous alerte
     // aussi (3, 10, 30 échecs) : deux alertes pour un même incident, la
     // première signale l'événement, la seconde suit la série.
-    const { indexnow: result } = await signalerAuxMoteurs(
+    const { indexnow: result, bing } = await signalerAuxMoteurs(
       host,
       key,
       validUrls,
@@ -132,10 +143,21 @@ async function processJob(job: Job<IndexNowJobPayload>): Promise<void> {
       {
         // M11 : « toujours ». Microsoft répond 403 à IndexNow et Yandex accepte : en « repli »,
         // Bing direct n'était jamais appelé.
-        bing: "toujours",
+        bing: suivi?.bing === null ? "jamais" : "toujours",
         timeoutMs: 20_000,
+        indexnowDejaFait,
       },
     );
+    if (suivi) {
+      const accepte = indexnowDejaFait || Boolean(result?.accepted);
+      await noterReponses(
+        url,
+        suivi,
+        { bing: reponseBing(bing), indexnow: accepte ? "acceptee" : "refusee" },
+        accepte || estDernierEssai(job),
+      );
+    }
+    if (indexnowDejaFait) return;
     if (!result?.accepted) {
       const reason = `aucun endpoint accepté sur ${validUrls.length} urls — ${(result?.attempts ?? []).join(" | ")}`;
       console.warn(`[indexnow-worker] ${reason}`);

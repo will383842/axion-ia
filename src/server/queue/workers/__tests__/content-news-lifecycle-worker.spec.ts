@@ -23,6 +23,7 @@ const {
   findManyMock,
   articleUpdateMock,
   articleFindManyMock,
+  fauxRedis,
   countMock,
   readConfigMock,
   enqueueIndexingMock,
@@ -35,6 +36,10 @@ const {
     findManyMock: vi.fn(),
     articleUpdateMock: vi.fn(),
     articleFindManyMock: vi.fn(),
+    fauxRedis: {
+      valeurs: new Map<string, string>(),
+      listes: new Map<string, Map<string, string>>(),
+    },
     countMock: vi.fn(),
     readConfigMock: vi.fn(),
     enqueueIndexingMock: vi.fn().mockResolvedValue(undefined),
@@ -64,9 +69,31 @@ vi.mock("@/lib/prisma", () => ({
     article: {
       update: articleUpdateMock,
       findMany: articleFindManyMock,
+      findFirst: vi.fn().mockResolvedValue(null),
     },
   },
 }));
+
+vi.mock("@/lib/redis", () => {
+  const liste = (cle: string) => {
+    if (!fauxRedis.listes.has(cle)) fauxRedis.listes.set(cle, new Map());
+    return fauxRedis.listes.get(cle)!;
+  };
+  return {
+    redis: {
+      get: async (c: string) => fauxRedis.valeurs.get(c) ?? null,
+      set: async (c: string, v: string) => void fauxRedis.valeurs.set(c, v),
+      expire: async () => 1,
+      hgetall: async (c: string) => Object.fromEntries(liste(c)),
+      hget: async (c: string, k: string) => liste(c).get(k) ?? null,
+      hset: async (c: string, k: string, v: string) => void liste(c).set(k, v),
+      hsetnx: async (c: string, k: string, v: string) =>
+        liste(c).has(k) ? 0 : (liste(c).set(k, v), 1),
+      hdel: async (c: string, ...ks: string[]) =>
+        void fauxRedis.listes.set(c, new Map([...liste(c)].filter(([k]) => !ks.includes(k)))),
+    },
+  };
+});
 
 vi.mock("@/server/actions/content-gen/_settings", () => ({
   readContentGenConfig: readConfigMock,
@@ -104,6 +131,10 @@ describe(
   { timeout: 15_000 },
   () => {
     beforeEach(() => {
+      fauxRedis.valeurs.clear();
+      fauxRedis.listes.clear();
+      process.env.INDEXNOW_KEY = "k".repeat(32);
+      delete process.env.BING_WMT_API_KEY;
       findManyMock.mockReset();
       articleUpdateMock.mockReset();
       articleFindManyMock.mockReset();
@@ -211,8 +242,9 @@ describe(
       countMock.mockResolvedValue(0);
       const archives = new Set<string>();
       articleFindManyMock.mockImplementation(
-        async (q: { where: { id: { in: string[] }; status: string } }) => {
+        async (q: { where: { id?: { in: string[] }; status: string } }) => {
           expect(q.where.status).toBe("archived");
+          if (!q.where.id) return []; // relecture depuis le repère : couverte plus bas
           return q.where.id.in.filter((id) => archives.has(id)).map((id) => ({ id }));
         },
       );
@@ -224,10 +256,60 @@ describe(
       const processor = await getProcessor();
       await processor(fakeJob()); // jour 1 : le vrai archivage
       expect(enqueueIndexingMock).toHaveBeenCalledTimes(120);
+      // Cloudflare ne purge que 30 adresses par appel : 120 pages en 5 lots, index compris.
+      const lots = revalidateContentMock.mock.calls.map((c) => (c[0] as { paths: string[] }).paths);
+      expect(lots.map((l) => l.length)).toEqual([30, 30, 30, 30, 15]);
+      fauxRedis.listes.get("actualites:rattrapage:signaux")!.clear(); // acceptés par les deux moteurs
       await processor(fakeJob()); // jour 2 : rien de neuf
       expect(enqueueIndexingMock).toHaveBeenCalledTimes(120);
       expect(articleUpdateMock).toHaveBeenCalledTimes(120);
+      expect(revalidateContentMock).toHaveBeenCalledTimes(5);
+    });
+
+    it("purge en échec : reprise au passage suivant, cinq fois au plus", async () => {
+      readConfigMock.mockImplementation(async (_cle: string, defaut: unknown) => defaut);
+      findManyMock
+        .mockResolvedValueOnce([{ id: "j", outputBlogPostId: "a" }])
+        .mockResolvedValue([]);
+      articleUpdateMock.mockResolvedValue({ id: "a", translations: [{ slug: "s" }] });
+      revalidateContentMock.mockResolvedValue({ ok: false, reason: "http_500" });
+      const processor = await getProcessor();
+      for (let jour = 1; jour <= 8; jour += 1) await processor(fakeJob());
+      expect(revalidateContentMock).toHaveBeenCalledTimes(5);
+    });
+
+    it("signalement non confirmé : remis en file au passage suivant, avec sa purge déjà faite", async () => {
+      readConfigMock.mockImplementation(async (_cle: string, defaut: unknown) => defaut);
+      findManyMock
+        .mockResolvedValueOnce([{ id: "j", outputBlogPostId: "a" }])
+        .mockResolvedValue([]);
+      articleUpdateMock.mockResolvedValue({ id: "a", translations: [{ slug: "s" }] });
+      const processor = await getProcessor();
+      await processor(fakeJob());
+      await processor(fakeJob());
+      expect(enqueueIndexingMock).toHaveBeenCalledTimes(2);
       expect(revalidateContentMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("processus tué après l'archivage : retrouvé en base depuis le repère", async () => {
+      readConfigMock.mockImplementation(async (_cle: string, defaut: unknown) => defaut);
+      fauxRedis.valeurs.set("actualites:rattrapage:repere", "2026-12-24T05:00:00.000Z");
+      findManyMock.mockImplementation(async (q: { where: { outputBlogPostId?: unknown } }) =>
+        q.where.outputBlogPostId ? [{ outputBlogPostId: "perdu" }] : [],
+      );
+      const updatedAt = new Date("2026-12-24T05:00:09.000Z");
+      articleFindManyMock.mockResolvedValue([
+        { id: "perdu", updatedAt, translations: [{ slug: "perdu" }] },
+        { id: "archive-a-la-main", updatedAt, translations: [{ slug: "autre" }] },
+      ]);
+      const processor = await getProcessor();
+      await processor(fakeJob());
+      expect(enqueueIndexingMock.mock.calls.map((c) => (c[0] as { slug: string }).slug)).toEqual([
+        "perdu",
+      ]);
+      expect(fauxRedis.valeurs.get("actualites:rattrapage:repere")).toBe(
+        "2026-12-24T05:00:09.001Z",
+      );
     });
 
     it("kill switch actif → early-return, 0 Prisma call, 0 indexing", async () => {
