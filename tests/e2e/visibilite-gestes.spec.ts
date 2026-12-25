@@ -18,6 +18,7 @@ import {
   panneEcriture,
   poserCorrection,
   poserExplorees,
+  poserJamaisAffichee,
   poserProposition,
   poserTheme,
   regler,
@@ -985,5 +986,22 @@ test.describe("Visibilité, les gestes @visibilite", () => {
         "Vue",
       ].sort((a, b) => a.localeCompare(b, "fr")),
     );
+  });
+
+  // ── Pistes « Jamais affichée » ───────────────────────────────────────────────────────────────
+
+  test("une page « noindex » voulue n'est plus une piste, à l'Équipe ni à la Santé", async () => {
+    const dijon = "/fr/implantations/bourgogne-franche-comte/dijon";
+    const langueux = "/fr/implantations/bretagne/langueux";
+    await poserJamaisAffichee(banc.prisma, dijon, true);
+    await poserJamaisAffichee(banc.prisma, langueux, false);
+    await ouvrir(page, "equipe");
+    await expect(fiche(dijon)).toContainText("Jamais affichée");
+    await expect(principal(page)).not.toContainText(langueux);
+    await ouvrir(page, "sante");
+    await expect(principal(page)).toContainText(`Piste : ${dijon}`);
+    await expect(principal(page)).not.toContainText(langueux);
+    // Rien n'est supprimé : la ligne reste en base.
+    expect(await banc.prisma.seoOpportunite.count({ where: { cible: langueux } })).toBe(1);
   });
 });

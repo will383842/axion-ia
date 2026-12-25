@@ -106,10 +106,14 @@ describe("lireOpportunitesParValeur", () => {
   function db(over: Record<string, unknown> = {}) {
     return {
       seoOpportunite: {
-        findMany: async () => [
-          { cible: "/fr/p", detecteur: "a", priorite: 2, details: { motif: "x" } },
-          { cible: "/fr/q", detecteur: "d", priorite: 9, details: { kind: "fusion" } },
-        ],
+        // La lecture des « jamais affichées » (détecteur `f`) ne trouve rien ici.
+        findMany: async (a: { where: { detecteur: { in?: string[] } } }) =>
+          a.where.detecteur.in
+            ? []
+            : [
+                { cible: "/fr/p", detecteur: "a", priorite: 2, details: { motif: "x" } },
+                { cible: "/fr/q", detecteur: "d", priorite: 9, details: { kind: "fusion" } },
+              ],
       },
       gscPageRequeteJour: {
         groupBy: async () => [
