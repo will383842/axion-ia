@@ -181,6 +181,9 @@ export const EMAILS_AUTOMATIQUES_PAR_DEFAUT: readonly string[] = [
   "apporteur-email-deja-utilisee",
   "apporteur-email-change",
   "apporteur-email-demande-bloquee",
+  // E-mail écrit à la main depuis la console : sa validation est l'aperçu relu par son auteur, le
+  // garer une seconde fois en corbeille serait un double contrôle. Gabarit prêt, aucun émetteur.
+  "email-manuel",
 ] as const;
 
 /**
@@ -217,6 +220,7 @@ export function gabaritLitLeMessage(template: string): boolean {
  * que de passer pour un nom de code assumé.
  */
 export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
+  "email-manuel": "E-mail écrit à la main depuis la console",
   // Formateurs indépendants (lot L-ENV) : dérivés du texte, jamais recopiés.
   ...Object.fromEntries(
     (Object.keys(TEXTES_FORMATEUR) as GabaritFormateurIndependant[]).map((g) => [
