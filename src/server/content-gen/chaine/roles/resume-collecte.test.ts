@@ -1,7 +1,7 @@
 /** Diagnostic de la collecte (essai C44) : ce que l'abandon dit quand le dossier est insuffisant. */
 import { describe, expect, it } from "vitest";
 import { collecterFaits } from "./collecteur-faits";
-import { CompteurCout, type AppelModele, type ReponseModele } from "./commun";
+import { CompteurCout, extraitBorne, type AppelModele, type ReponseModele } from "./commun";
 import { RESUME_COLLECTE_MAX, resumerCollecte } from "./resume-collecte";
 
 const entree = {
@@ -127,4 +127,40 @@ it("le résumé est borné et montre chaque motif avant d'en répéter un", () =
   expect(detail.length).toBeLessThanOrEqual(RESUME_COLLECTE_MAX);
   expect(detail).toContain("- date_future");
   expect(detail.split("\n").filter((l) => l.startsWith("- "))).toHaveLength(6);
+});
+
+describe("coupe par caractère entier (relecture 3)", () => {
+  const FAMILLE = "👨‍👩‍👧";
+  it("aucune coupe ne casse un emoji, simple ou composé", () => {
+    for (let n = 100; n <= 125; n++) {
+      const ecartes = ["😀", FAMILLE].map((e) => ({
+        enonce: "x".repeat(n) + e + "fin".repeat(20),
+        raison: "date_absente",
+      }));
+      const { detail } = resumerCollecte({ retenus: 0, ecartes, reponses: [], relance: "lue" });
+      expect(detail.isWellFormed()).toBe(true);
+      expect(detail.replaceAll(FAMILLE, "")).not.toMatch(/\u200d/);
+    }
+  });
+
+  it("extrait brut : borne tenue, texte bien formé, sans caractère nul", () => {
+    for (let max = 0; max < 24; max++) {
+      const t = extraitBorne(`ab${FAMILLE}cd😀${FAMILLE}`, max);
+      expect(t.length).toBeLessThanOrEqual(max);
+      expect(t.isWellFormed()).toBe(true);
+      expect(t).not.toMatch(/\u200d$/);
+    }
+    expect(extraitBorne("a\ud83d b\u0000c")).toBe("a\ufffd b\ufffdc");
+  });
+});
+
+it("relance payée mais encore illisible : annoncée comme telle (relecture 7)", async () => {
+  const mauvais = { texte: '{"faits": "non"}' };
+  const r = await collecterFaits(
+    entree,
+    suite(reponse([], mauvais), reponse([], mauvais)),
+    new CompteurCout(),
+  );
+  expect(r.verdict).toBe("dossier_insuffisant");
+  expect(r.diagnostic).toContain("relance : faite mais illisible");
 });

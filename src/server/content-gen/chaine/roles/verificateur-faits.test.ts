@@ -326,3 +326,40 @@ describe("verifierFaits : urlsAutorisees (C34)", () => {
     expect(requete.urlsAutorisees).toEqual(faits.map((f) => f.url));
   });
 });
+
+describe("même règle stricte que le collecteur pour un nombre écrit autrement (relecture 10)", () => {
+  const url = faits[0]!.url;
+  const verifier = async (phrase: string, extrait: string, affirmation = phrase) => {
+    const r = await verifierFaits(
+      entree({ bodyHtml: `<h2>Quel délai ?</h2><p>${phrase}</p>` }),
+      appelant(
+        [ligne({ affirmation, extrait, sourceUrl: url })],
+        [{ url, titre: "Insee", texte: extrait }],
+      ),
+      new CompteurCout(),
+    );
+    return r.verdict;
+  };
+
+  it.each([
+    ["Le délai de paiement est de 60 jours.", "Le délai de paiement est fixé à soixante jours."],
+    ["La marge recule de 12 % en août.", "La marge recule de 12 pour cent en août."],
+    ["Il faut au moins 60 jours pour cela.", "Il faut au moins soixante jours pour cela."],
+  ])("admis : %s", async (phrase, extrait) => {
+    expect(await verifier(phrase, extrait)).toBe("verifie");
+  });
+
+  it.each([
+    ["La marge progresse de 12 % en août.", "La marge recule de 12 pour cent en août."],
+    [
+      "Le délai de paiement est de 60 jours.",
+      "Le délai de paiement est de soixante jours au plus.",
+    ],
+    ["Il faut plus de 60 jours pour cela.", "Il faut moins de soixante jours pour cela."],
+    ["Le coût atteint 1 200 € par mois.", "Le coût atteint 1 200 euros par an."],
+    ["Le délai de paiement est de 60 jours.", "Le délai de paiement est de soixante mois."],
+    ["En 2019, le délai est de 60 jours.", "Le délai de paiement est de soixante jours."],
+  ])("retiré : %s", async (phrase, extrait) => {
+    expect(await verifier(phrase, extrait)).toBe("a_corriger");
+  });
+});

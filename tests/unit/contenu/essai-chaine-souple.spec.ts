@@ -18,11 +18,19 @@ import {
   lireIdentifiantsCatalogue,
   lireOptions,
   resumeMarkdown,
+  pireCoutAppelUsd,
+  TARIFS_ESSAI,
   type Lanceur,
 } from "../../../scripts/contenu/essai-chaine-souple";
 import { readFileSync } from "node:fs";
 import { ChaineEteinteError } from "@/server/content-gen/chaine/roles/interrupteur";
-import { MODELES_ROLES } from "@/server/content-gen/chaine/roles/commun";
+import {
+  MODELES_ROLES,
+  estimerCoutMaxRole,
+  type AppelModele,
+} from "@/server/content-gen/chaine/roles/commun";
+import { creerAppelModeleChaine } from "@/server/content-gen/chaine/branchement/appel-modele-io";
+import { computeCost } from "@/server/content-gen/providers/anthropic";
 import type { Besoin, IssueContenu } from "@/server/content-gen/chaine/orchestrateur";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
 
@@ -330,7 +338,7 @@ describe("verdict aligné sur la production", () => {
     const md = resumeMarkdown(b, "2026-12-22");
     expect(md).toContain("Ce que l'essai ne reproduit pas");
     expect(md).toContain("CostLedger");
-    expect(md).toContain("dépassement borné par le contrôle avant appel");
+    expect(md).toContain("aucun appel ne part si son pire coût calculé dépasse le reste");
     expect(md.indexOf("ne reproduit pas")).toBeLessThan(md.indexOf("## Publiés"));
   });
 });
@@ -404,5 +412,117 @@ describe("détail du coût et de la collecte", () => {
       lancer: creerLanceurSec(),
     });
     expect(resumeMarkdown(b, "2026-12-25")).not.toContain("Détail par titre");
+  });
+});
+
+describe("les 3 $ de l'essai ne sont jamais dépassés (relecture 5)", () => {
+  const COLLECTE = {
+    role: "collecteur",
+    modele: MODELES_ROLES.collecteur,
+    system: "s".repeat(3000),
+    user: "u".repeat(1000),
+    maxTokens: 12000,
+    outils: ["web_search", "web_fetch"],
+    maxRecherches: 8,
+    maxLectures: 10,
+    schemaJson: { type: "object" },
+  } as unknown as Parameters<AppelModele>[0];
+
+  it("tarifs de l'essai, cache compris : ceux du calcul de coût réel", () => {
+    for (const [modele, t] of Object.entries(TARIFS_ESSAI)) {
+      expect(computeCost(modele, 1e6, 0, 0, 0)).toBeCloseTo(t.entree);
+      expect(computeCost(modele, 0, 1e6, 0, 0)).toBeCloseTo(t.sortie);
+      expect(computeCost(modele, 0, 0, 1e6, 0)).toBeCloseTo(t.relecture);
+      expect(computeCost(modele, 0, 0, 0, 1e6)).toBeCloseTo(t.ecriture);
+    }
+    for (const m of Object.values(MODELES_ROLES)) expect(TARIFS_ESSAI[m]).toBeDefined();
+  });
+
+  it("le pire coût couvre 8 recherches de 10 000 jetons et 10 lectures successives, cache compris", () => {
+    // Boucle du serveur rejouée tour par tour, dans plusieurs ordres.
+    const simuler = (tours: number[]) => {
+      let contexte = 1000 + 12000;
+      let [ecrits, relus] = [contexte, 0];
+      for (const r of tours) {
+        relus += contexte;
+        ecrits += r;
+        contexte += r;
+      }
+      return computeCost(COLLECTE.modele, 0, 12000, relus, ecrits) + 8 * 0.01;
+    };
+    const [r, l] = [Array<number>(8).fill(10000), Array<number>(10).fill(8000)];
+    const pire = pireCoutAppelUsd(COLLECTE.modele, COLLECTE);
+    for (const ordre of [
+      [...r, ...l],
+      [...l, ...r],
+    ])
+      expect(pire).toBeGreaterThan(simuler(ordre));
+    expect(pire).toBeGreaterThan(estimerCoutMaxRole(COLLECTE.modele, COLLECTE));
+    expect(pire).toBeLessThan(1.5);
+  });
+
+  /** Le VRAI `creerAppelModeleChaine`, avec une API simulée : réservation et solde de l'essai. */
+  const lancerCollectes = (appeler: () => Promise<unknown>, nombre: number, budget: number) =>
+    creerLanceurAvecDependances({
+      creerAppel: (f) =>
+        creerAppelModeleChaine("essai", "blog_article", {
+          env: { DATABASE_URL: "essai-sans-base" },
+          reserver: f.reserver as never,
+          solder: f.solder as never,
+          appeler: appeler as never,
+        }),
+      portsLecture: {} as never,
+      lancerContenu: async (_b, ports) => {
+        for (let i = 0; i < nombre; i++) await ports.appel(COLLECTE).catch(() => undefined);
+        return issueAbandon("dossier_insuffisant", "fin");
+      },
+    })(besoinBidon, {} as never, budget);
+  /** Une passe au pire : tout en cache, sortie pleine. */
+  const passe = (stop_reason: string) => ({
+    content: [{ type: "text", text: "notes" }],
+    stop_reason,
+    usage: {
+      input_tokens: 0,
+      output_tokens: 12000,
+      cache_creation_input_tokens: 173000,
+      cache_read_input_tokens: 1_700_000,
+      server_tool_use: { web_search_requests: 8 },
+    },
+  });
+
+  it.each(["end_turn", "pause_turn"])("appels au pire coût en série (%s)", async (arret) => {
+    for (const budget of [0.5, 0.9, 1.2, 1.9, 2.4, 3]) {
+      const appeler = vi.fn(async () => passe(arret));
+      const m = await lancerCollectes(appeler, 8, budget);
+      const paye = appeler.mock.calls.length * 0.8025;
+      expect(paye, `budget ${budget}`).toBeLessThanOrEqual(budget);
+      expect(m.depenseUsd).toBeGreaterThanOrEqual(paye - 1e-9);
+      expect(m.arretEssai).toBe(true);
+    }
+  });
+
+  it("reste inférieur au pire coût : l'appel ne part pas, alors que l'ancienne estimation l'admettait", async () => {
+    const ancienne = estimerCoutMaxRole(COLLECTE.modele, COLLECTE);
+    const appeler = vi.fn(async () => passe("end_turn"));
+    await lancerCollectes(appeler, 1, ancienne + 0.05);
+    expect(appeler).not.toHaveBeenCalled();
+  });
+
+  it("appel payé puis perdu : sa réservation est retirée du budget des titres suivants", async () => {
+    const vus: number[] = [];
+    const lancer: Lanceur = async (_b, _s, reste) => {
+      vus.push(reste);
+      return lancerCollectes(
+        async () => {
+          throw new Error("coupure réseau");
+        },
+        1,
+        reste,
+      );
+    };
+    const b = await executerEssai({ mode: "vrai", ids: catalogue.slice(0, 2), lancer });
+    const pire = pireCoutAppelUsd(COLLECTE.modele, COLLECTE);
+    expect(vus[1]).toBeCloseTo(3 - pire);
+    expect(b.totalUsd).toBeCloseTo(2 * pire);
   });
 });

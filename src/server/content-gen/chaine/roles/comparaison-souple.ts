@@ -8,13 +8,23 @@ import { MOIS_ANGLAIS, MOIS_FRANCAIS } from "./mois";
 
 const ENTITES: Readonly<Record<string, string>> = {
   nbsp: " ",
-  amp: "&",
   quot: '"',
   apos: "'",
   lt: "<",
   gt: ">",
   euro: "€",
+  minus: "-",
+  plusmn: "±",
+  le: "≤",
+  ge: "≥",
 };
+
+/** Bord d'une cellule, d'une ligne de tableau ou d'un bloc : aucun extrait ne le traverse. */
+export const FRONTIERE = "\uE000";
+const BLOCS =
+  "td|th|tr|table|thead|tbody|tfoot|caption|p|div|li|ul|ol|dl|dt|dd|h[1-6]|section|article|header|footer|blockquote|hr";
+
+const sansAccents = (t: string): string => t.normalize("NFD").replace(/\p{M}/gu, "");
 
 /** Une marque retirée entre deux chiffres laisse une espace : deux nombres ne se recollent jamais. */
 function retirer(texte: string, motif: RegExp): string {
@@ -26,19 +36,59 @@ function retirer(texte: string, motif: RegExp): string {
   });
 }
 
+const BARRE_FERME =
+  /<(del|strike|s)(?=[\s>])[^<>]*>(?:(?!<\/?(?:del|strike|s)(?=[\s>]))[\s\S])*<\/\1\s*>/gi;
+// Jamais refermé : barré jusqu'à la fin du bloc ou de la ligne.
+const BARRE_OUVERT = new RegExp(
+  `<(?:del|strike|s)(?=[\\s>])[^<>]*>[\\s\\S]*?(?=</?(?:${BLOCS})(?=[\\s>/])|\\n|$)`,
+  "gi",
+);
+
+/** Retire le texte BARRÉ (`<del>`, `<s>`, `<strike>`, « ~~ ») : la page ne l'affirme plus. */
+export function retirerTexteBarre(texte: string): string {
+  let t = retirer(texte, /~~(?=\S)[^~]*~~/g);
+  for (let avant = ""; avant !== t;) {
+    avant = t;
+    t = retirer(t, BARRE_FERME);
+  }
+  return retirer(t, BARRE_OUVERT);
+}
+
+/** Pose `FRONTIERE` aux bords des blocs HTML, des cellules et des lignes de tableau (« | », tabulation). */
+function marquerFrontieres(texte: string): string {
+  return texte
+    .replace(new RegExp(`</?(?:${BLOCS})(?:[\\s/][^<>]*)?>`, "gi"), FRONTIERE)
+    .split("\n")
+    .map((ligne) =>
+      /\||\S\t+\S/.test(ligne)
+        ? `${FRONTIERE}${ligne.replace(/\||\t+/g, FRONTIERE)}${FRONTIERE}`
+        : ligne,
+    )
+    .join("\n");
+}
+
+const decoderPoint = (n: number, brut: string): string =>
+  n > 31 && n <= 0x10ffff ? String.fromCodePoint(n) : brut;
+
 /** Texte tel qu'il se lit : sans balise, lien, gras ni guillemet ; espaces et tirets unifiés, minuscules. */
 export function texteVisible(brut: string): string {
-  let t = brut.normalize("NFC");
+  let t = marquerFrontieres(retirerTexteBarre(brut.normalize("NFC")));
   t = retirer(t, /[\u00AD\u200B-\u200D\u2060\uFEFF]/g);
-  t = t
-    .replace(/&(nbsp|amp|quot|apos|lt|gt|euro);/gi, (_m, n: string) => ENTITES[n.toLowerCase()]!)
-    .replace(/&#(?:39|x27);/gi, "'");
   // Lien ou image markdown : seul le libellé se lit.
   t = t.replace(/!?\[([^[\]]*)\]\([^()\s]*(?:\s+"[^"]*")?\)/g, "$1");
   t = retirer(t, /<\/?(?:a|abbr|b|em|i|mark|small|span|strong|sub|sup|u)(?:\s[^<>]*)?>/gi);
   t = t.replace(/<\/?[a-z][^<>]*>/gi, " ");
+  // Après les balises : un « &lt; » écrit dans la page est un signe, jamais le début d'une balise.
+  t = t
+    .replace(
+      /&(nbsp|quot|apos|lt|gt|euro|minus|plusmn|le|ge);/gi,
+      (_m, n: string) => ENTITES[n.toLowerCase()]!,
+    )
+    .replace(/&#x([0-9a-f]{1,6});/gi, (m, n: string) => decoderPoint(parseInt(n, 16), m))
+    .replace(/&#(\d{1,7});/g, (m, n: string) => decoderPoint(Number(n), m))
+    .replace(/&amp;/gi, "&");
   t = retirer(t, /\*+|__+|`+/g);
-  t = t.replace(/^[ \t]*#{1,6}[ \t]+/gm, " ").replace(/\|/g, " ");
+  t = t.replace(/^[ \t]*#{1,6}[ \t]+/gm, " ").replace(/\|/g, FRONTIERE);
   t = t
     .replace(/[\u2018\u2019\u201B\u02BC\u2032´]/g, "'")
     .replace(/[\u201C\u201D\u201E\u00AB\u00BB"]/g, " ")
@@ -48,49 +98,142 @@ export function texteVisible(brut: string): string {
     .replace(/ (?=[,.;:!?](?!\d))/g, "")
     .replace(/ (?=[%€)])/g, "")
     .replace(/\( /g, "(");
-  return t.trim().toLowerCase();
+  return t.replace(/^[\s\uE000]+|[\s\uE000]+$/g, "").toLowerCase();
 }
 
-/** `fragment` figure dans `texte` sans couper un nombre à l'un de ses bords. */
-export function contientSansCouperNombre(texte: string, fragment: string): boolean {
-  if (fragment === "") return false;
+/**
+ * Début de la phrase qui se termine en fin de `avant`. Un point après un mot court ou abrégé (« env. »,
+ * « max. ») ne termine rien : dans le doute, la phrase est plus longue.
+ */
+const FIN_DE_PHRASE = /(?:(?<=\p{L}{4}|[\d%€)'])(?<!approx)\.|[!?;])(?=\s|$)|\uE000/gu;
+export function debutDePhrase(avant: string): number {
+  let debut = 0;
+  for (const m of avant.matchAll(FIN_DE_PHRASE)) debut = m.index + m[0].length;
+  return debut;
+}
+
+/** Longueur du reste de la phrase au début de `apres`. */
+export function resteDePhrase(apres: string): number {
+  FIN_DE_PHRASE.lastIndex = 0;
+  const m = apres.matchAll(FIN_DE_PHRASE).next();
+  return m.done ? apres.length : m.value.index;
+}
+
+/** Positions où `fragment` figure dans `texte` sans couper un nombre à l'un de ses bords. */
+function* positionsSansCouperNombre(texte: string, fragment: string): Generator<number> {
+  if (fragment === "") return;
   for (let i = texte.indexOf(fragment); i >= 0; i = texte.indexOf(fragment, i + 1)) {
     const debut = texte.slice(Math.max(0, i - 2), i);
     const fin = texte.slice(i + fragment.length, i + fragment.length + 2);
     const coupeAvant = /^\d/.test(fragment) && /\d[ .,]?$/.test(debut);
     const coupeApres = /\d$/.test(fragment) && /^[ .,]?\d/.test(fin);
-    if (!coupeAvant && !coupeApres) return true;
+    if (!coupeAvant && !coupeApres) yield i;
+  }
+}
+
+const SUSPENSION_DEBUT = /^(?:\[?\.{3}\]?\s*)+/;
+const SUSPENSION_FIN = /(?:\s*\[?\.{3}\]?)+$/;
+
+/**
+ * L'extrait se lit-il mot pour mot, d'un seul tenant, dans la page (mise en forme ignorée) ? Des points
+ * de suspension ne sont admis qu'aux BORDS, et seulement si rien n'est caché : la phrase de la page
+ * commence, ou finit, exactement là.
+ */
+function extraitLisibleDansPage(extrait: string, page: string, minimum: number): boolean {
+  const lu = texteVisible(extrait);
+  const e = lu.replace(SUSPENSION_DEBUT, "").replace(SUSPENSION_FIN, "");
+  if (e.length < minimum || e.includes(FRONTIERE)) return false;
+  const texte = texteVisible(page);
+  for (const i of positionsSansCouperNombre(texte, e)) {
+    const avant = texte.slice(0, i);
+    const apres = texte.slice(i + e.length);
+    const debutEntier =
+      !SUSPENSION_DEBUT.test(lu) ||
+      (avant.slice(debutDePhrase(avant)).trim() === "" && !/\.{3}\s*$/.test(avant));
+    const finEntiere =
+      !SUSPENSION_FIN.test(lu) ||
+      /[!?;]$|[^.]\.$/.test(e) ||
+      /^\s*(?:$|\uE000|[!?;]|\.(?!\.))/.test(apres);
+    if (debutEntier && finEntiere) return true;
   }
   return false;
 }
 
 /**
- * L'extrait se lit-il mot pour mot, d'un seul tenant, dans la page ? Seuls les points de suspension
- * placés aux BORDS (phrase abrégée par le modèle) sont retirés ; au milieu, ils font échouer.
+ * L'extrait figure-t-il dans la page, tel quel (`normaliser`) ou à la mise en forme près ? Le texte barré
+ * n'est plus dans la page, et un extrait ne traverse jamais le bord d'une cellule ou d'une ligne.
  */
-export function extraitLisibleDansPage(extrait: string, page: string, minimum: number): boolean {
-  const e = texteVisible(extrait)
-    .replace(/^(?:\[?\.{3}\]?\s*)+/, "")
-    .replace(/(?:\s*\[?\.{3}\]?)+$/, "");
-  return e.length >= minimum && contientSansCouperNombre(texteVisible(page), e);
+export function extraitDansPage(
+  extrait: string,
+  page: string,
+  minimum: number,
+  normaliser: (t: string) => string,
+): boolean {
+  if (retirerTexteBarre(extrait) !== extrait) return false;
+  const nette = marquerFrontieres(retirerTexteBarre(page));
+  return (
+    normaliser(nette).includes(normaliser(extrait)) ||
+    extraitLisibleDansPage(extrait, page, minimum)
+  );
 }
 
+// ── Date de publication ─────────────────────────────────────────────────────────────────────────
+
+/** AAAA-MM-JJ qui existe au calendrier (le 31 février n'existe pas ; `Date` le reporte en mars). */
+export function estDateReelle(iso: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const d = new Date(`${iso}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === iso;
+}
+
+const RE_PUBLICATION =
+  /publi|mise? a jour|actualis|modifi|paru(?!\p{L})|parution|redige|poste le|posted|updated/gu;
+/** Une date précédée ou suivie d'un de ces mots date une offre, un délai ou un événement, pas la page. */
+const RE_AUTRE_DATE =
+  /valable|valid|jusqu|expir|echeance|limite|avant le|au plus tard|offre|promo|inscri|cloture|a (?:partir|compter) d|des le|rendez-vous|evenement|salon|webinaire|conference|vigueur|applicable|naissance|(?<!\p{L})nee? le|until|before|deadline|valid/u;
+
+/** Le texte qui précède la date (même phrase) la donne-t-il pour autre chose qu'une publication ? */
+function dateDAutreChose(avant: string): boolean {
+  const t = sansAccents(avant);
+  const publication = [...t.matchAll(RE_PUBLICATION)].at(-1);
+  return RE_AUTRE_DATE.test(publication ? t.slice(publication.index) : t);
+}
+
+/** L'année de publication figure-t-elle près d'un mot de date ? `page` est déjà normalisée. */
+export function anneeDePublicationDansPage(an: string, page: string): boolean {
+  const pres = new RegExp(
+    `(?:publi\\w*|mis[e]? à jour|actualis\\w*|date|le \\d{1,2}(?:er)?|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)[^.\\n]{0,25}${an}`,
+    "g",
+  );
+  for (let m = pres.exec(page); m; m = pres.exec(page)) {
+    const avant = page.slice(Math.max(0, m.index - 80), m.index);
+    if (!dateDAutreChose(avant.slice(debutDePhrase(avant)) + m[0])) return true;
+    pres.lastIndex = m.index + 1;
+  }
+  return false;
+}
+
+const JOURS = "lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|le";
+/** Ce qui peut précéder une date seule : rien, un jour, « par Untel, le ». */
+const AVANT_DATE_SEULE = new RegExp(
+  `^[^\\p{L}\\d]*(?:(?:par|by|date|article)(?!\\p{L})[^\\d]{0,60})?(?:(?:${JOURS})[^\\p{L}\\d]*)*$`,
+  "u",
+);
+
 /**
- * La date COMPLÈTE annoncée (AAAA-MM-JJ) figure-t-elle sur la page, sous une forme écrite courante ?
- * Jour, mois et année doivent tous correspondre : preuve plus forte que l'année seule.
+ * La date COMPLÈTE annoncée (AAAA-MM-JJ) figure-t-elle sur la page comme date de publication, sous une
+ * forme écrite courante ? Elle suit un mot de publication, ou se tient seule en tête de sa ligne ; la
+ * date d'une offre, d'un délai ou d'un événement ne compte pas.
  */
 export function dateCompleteDansPage(iso: string, page: string): boolean {
-  const [an, mm, jj] = iso.split("-");
-  if (!an || !mm || !jj) return false;
+  if (!estDateReelle(iso)) return false;
+  const [an, mm, jj] = iso.split("-") as [string, string, string];
   const [m, j] = [Number(mm), Number(jj)];
-  const fr = MOIS_FRANCAIS[m - 1];
-  const en = MOIS_ANGLAIS[m - 1];
-  if (!fr || !en) return false;
+  const nomFr = `(?:${MOIS_FRANCAIS[m - 1]!.join("|")})\\.?`;
+  const nomEn = `(?:${MOIS_ANGLAIS[m - 1]!.join("|")})\\.?`;
   const J = `0?${j}`;
   const M = `0?${m}`;
-  const nomFr = `(?:${fr.join("|")})\\.?`;
-  const nomEn = `(?:${en.join("|")})\\.?`;
-  return new RegExp(
+  const motif = new RegExp(
     `(?<![\\p{L}\\d])(?:${[
       `${an}(?<s1>[-/.])${mm}\\k<s1>${jj}`,
       `${J}(?<s2>[-/.])${M}\\k<s2>${an}`,
@@ -98,6 +241,26 @@ export function dateCompleteDansPage(iso: string, page: string): boolean {
       `${J}(?:st|nd|rd|th)? ${nomEn},? ${an}`,
       `${nomEn} ${J}(?:st|nd|rd|th)?,? ${an}`,
     ].join("|")})(?!\\d)`,
-    "u",
-  ).test(texteVisible(page));
+    "gu",
+  );
+  const lignes = marquerFrontieres(retirerTexteBarre(page))
+    .split(/[\n\uE000]+/)
+    .map(texteVisible)
+    .filter((l) => l !== "");
+  return lignes.some((ligne, n) =>
+    [...ligne.matchAll(motif)].some((trouve) => {
+      const tout = ligne.slice(0, trouve.index);
+      const avant = tout.slice(debutDePhrase(tout));
+      if (dateDAutreChose(avant)) return false;
+      if (sansAccents(avant).search(RE_PUBLICATION) >= 0) return true;
+      // Date seule : rien autour ne doit la rattacher à autre chose, ligne précédente comprise.
+      const suite = ligne.slice(trouve.index + trouve[0].length);
+      const precedente = avant === tout ? (lignes[n - 1] ?? "") : "";
+      return (
+        AVANT_DATE_SEULE.test(avant) &&
+        !RE_AUTRE_DATE.test(sansAccents(suite.slice(0, resteDePhrase(suite)))) &&
+        !dateDAutreChose(precedente.slice(debutDePhrase(precedente)).slice(-60))
+      );
+    }),
+  );
 }

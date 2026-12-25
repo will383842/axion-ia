@@ -42,6 +42,7 @@ import {
   PlafondAtteintError,
   peutSeReecrire,
   trierCorrections,
+  couperTexte,
   ctaSeulementDansIntroduction,
   estCorrectionGrave,
   type AppelModele,
@@ -568,7 +569,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         code,
         raison,
         ...(critere !== undefined && critere !== "" ? { critere: critere.slice(0, 120) } : {}),
-        ...(preuve !== undefined && preuve !== "" ? { preuve: preuve.slice(0, PREUVE_MAX) } : {}),
+        ...(preuve !== undefined && preuve !== ""
+          ? { preuve: couperTexte(preuve, PREUVE_MAX) }
+          : {}),
         tentative: reecritures + reecrituresForme + 1,
         coutUsd: total(),
       }),
@@ -1754,7 +1757,9 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         role,
         code,
         raison,
-        ...(preuve !== undefined && preuve !== "" ? { preuve: preuve.slice(0, PREUVE_MAX) } : {}),
+        ...(preuve !== undefined && preuve !== ""
+          ? { preuve: couperTexte(preuve, PREUVE_MAX) }
+          : {}),
         tentative: reecritures + reecrituresForme + 1,
         coutUsd: total(),
       }),

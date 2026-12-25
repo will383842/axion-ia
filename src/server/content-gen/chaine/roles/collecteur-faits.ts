@@ -20,6 +20,7 @@ import { z } from "zod";
 import {
   CONSIGNE_DONNEES,
   appelerRole,
+  couperTexte,
   encadrerDonnees,
   diagnosticDe,
   lireJson,
@@ -31,11 +32,16 @@ import {
   type ReponseModele,
 } from "./commun";
 import { schemaJsonDe } from "./schema-json";
-import { DOMAINES_TEXTE_REFERENCE } from "./domaines-reference";
+import { DOMAINES_TEXTE_REFERENCE, hoteDeSource } from "./domaines-reference";
 import { cleUrl } from "./sortie-structuree";
 import type { ChiffreVerifie } from "../../kb/chiffres-verifies";
-import { dateCompleteDansPage, extraitLisibleDansPage } from "./comparaison-souple";
-import { anneesCitees, nombresHorsExtrait, valeurDansExtrait } from "./nombres-equivalents";
+import {
+  anneeDePublicationDansPage,
+  dateCompleteDansPage,
+  estDateReelle,
+  extraitDansPage,
+} from "./comparaison-souple";
+import { anneesCitees, nombresSansEquivalent, valeurDansExtrait } from "./nombres-equivalents";
 import { resumerCollecte, type EcartFait, type EtatRelance } from "./resume-collecte";
 import { MARQUE_DESACCORD } from "../desaccord";
 
@@ -54,6 +60,7 @@ export { MARQUE_DESACCORD };
 
 export const RAISONS_ECART_FAIT = [
   "url_non_lue",
+  "page_non_ouverte",
   "page_sans_texte",
   "extrait_introuvable",
   "extrait_trop_court",
@@ -146,7 +153,7 @@ export const SYSTEM_COLLECTEUR = [
   `Valeurs admises de confiance (copie-les exactement) : ${CONFIANCES_FAIT.join(", ")}.`,
   CONSIGNE_DONNEES,
   `Longueurs : enonce 1000 caractères au plus, valeur 100, url 1000, editeur 200 ; ${MAX_FAITS} faits au plus.`,
-  'Réponds uniquement par un objet JSON : {"faits":[...]}. Exemple : {"faits":[{"enonce":"Le délai maximal de paiement est de 60 jours.","valeur":"60 jours","extrait":"Le délai convenu entre les parties ne peut dépasser soixante jours.","url":"https://exemple.gouv.fr/page","editeur":"Administration","datePublication":"2026-03-01","confiance":"haute","texteReference":false}]}.',
+  'Réponds uniquement par un objet JSON : {"faits":[...]}. Exemple : {"faits":[{"enonce":"Le délai maximal de paiement est de 60 jours.","valeur":"60 jours","extrait":"Le délai maximal de paiement est de 60 jours.","url":"https://exemple.gouv.fr/page","editeur":"Administration","datePublication":"2026-03-01","confiance":"haute","texteReference":false}]}.',
 ].join("\n");
 
 function construireUser(e: EntreeCollecte): string {
@@ -188,6 +195,9 @@ function hoteDe(url: string): string {
   }
 }
 
+/** Site qui compte comme une source distincte. */
+const sourceDe = (url: string): string => hoteDeSource(hoteDe(url));
+
 export async function collecterFaits(
   entree: EntreeCollecte,
   appelBrut: AppelModele,
@@ -222,7 +232,8 @@ export async function collecterFaits(
       retenus: 0,
       ecartes: [],
       reponses: [reponse],
-      relance: "sans_objet",
+      // Un second appel a eu lieu : la correction du JSON a été payée et reste illisible.
+      relance: appelsFaits > 1 ? "illisible" : "sans_objet",
     });
     const brut = diagnosticDe(lu).diagnostic;
     return {
@@ -239,11 +250,12 @@ export async function collecterFaits(
   const pagesLues = new Map<string, PageLue>();
   const noterPages = (r: ReponseModele) => {
     for (const src of r.sources ?? []) {
-      const page: PageLue = { url: src.url, texte: src.texte ?? "" };
+      const page: PageLue = { url: src.url, texte: src.texte };
       for (const adresse of [src.url, ...(src.adressesDemandees ?? [])]) {
         const cle = cleUrl(adresse);
-        // Un résultat de recherche sans texte n'efface jamais une page lue.
-        if (page.texte !== "" || !pagesLues.has(cle)) pagesLues.set(cle, page);
+        // Un résultat de recherche n'efface jamais une page ouverte, ni une page vide une page lue.
+        const deja = pagesLues.get(cle);
+        if (page.texte || deja === undefined || deja.texte === undefined) pagesLues.set(cle, page);
       }
     }
   };
@@ -369,14 +381,18 @@ function marquerDesaccords(
   const sansPaire: string[] = [];
   for (const { fait, url } of contradictions) {
     const cible = cleDe(url);
-    const autre = faits.find((f) => cleDe(f.url) === cible && hoteDe(f.url) !== hoteDe(fait.url));
+    const autre = faits.find(
+      (f) => cleDe(f.url) === cible && sourceDe(f.url) !== sourceDe(fait.url),
+    );
     marques.add(fait);
     if (autre) marques.add(autre);
     else sansPaire.push(url);
   }
   return {
     faits: faits.map((f) =>
-      marques.has(f) ? { ...f, enonce: `${MARQUE_DESACCORD}${f.enonce}`.slice(0, ENONCE_MAX) } : f,
+      marques.has(f)
+        ? { ...f, enonce: couperTexte(`${MARQUE_DESACCORD}${f.enonce}`, ENONCE_MAX) }
+        : f,
     ),
     sansPaire,
   };
@@ -385,7 +401,8 @@ function marquerDesaccords(
 interface PageLue {
   /** Adresse rendue par l'outil (l'adresse finale après redirection). */
   readonly url: string;
-  readonly texte: string;
+  /** Absent : adresse trouvée par la recherche, jamais ouverte. Vide : page ouverte sans texte. */
+  readonly texte: string | undefined;
 }
 
 type FaitBrut = z.infer<typeof faitBrutSchema>;
@@ -410,24 +427,21 @@ function motifDEcart(
 ): RaisonEcartFait | null {
   if (!page) return "url_non_lue";
   if (f.extrait.length < EXTRAIT_MIN_CARACTERES) return "extrait_trop_court";
+  if (page.texte === undefined) return "page_non_ouverte";
   if (page.texte.trim() === "") return "page_sans_texte";
-  const texte = normaliser(page.texte);
-  if (
-    !texte.includes(normaliser(f.extrait)) &&
-    !extraitLisibleDansPage(f.extrait, page.texte, EXTRAIT_MIN_CARACTERES)
-  ) {
+  if (!extraitDansPage(f.extrait, page.texte, EXTRAIT_MIN_CARACTERES, normaliser)) {
     return "extrait_introuvable";
   }
   if (f.confiance === "basse") return "confiance_basse";
   if (!f.datePublication) return "date_absente";
   const date = new Date(f.datePublication);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.datePublication) || Number.isNaN(date.getTime())) {
+  if (!estDateReelle(f.datePublication)) {
     return "date_invalide";
   }
   if (date.getTime() > maintenant.getTime()) return "date_future";
   if (!estReferenceAdmise(f, page)) {
     // Hors liste, la case « texte de référence » n'exempte de rien : la source suit la règle ordinaire.
-    const raison = motifDEcartDate(f.datePublication, f.extrait, page.texte, texte, maintenant);
+    const raison = motifDEcartDate(f.datePublication, f.extrait, page.texte, maintenant);
     if (raison) return f.texteReference === true ? "reference_non_admise" : raison;
   }
   if (
@@ -438,7 +452,7 @@ function motifDEcart(
     return "valeur_absente_de_l_extrait";
   }
   // Un chiffre de l'énoncé doit figurer dans l'extrait exact (l'énoncé est écrit par le modèle).
-  if (nombresHorsExtrait(f.enonce, f.extrait, Number(f.datePublication.slice(0, 4))) > 0) {
+  if (nombresSansEquivalent(f.enonce, [f.extrait], new Set([date.getUTCFullYear()])).length > 0) {
     return "enonce_hors_extrait";
   }
   return null;
@@ -448,7 +462,6 @@ function motifDEcart(
 function motifDEcartDate(
   datePublication: string,
   extrait: string,
-  pageBrute: string,
   page: string,
   maintenant: Date,
 ): RaisonEcartFait | null {
@@ -457,11 +470,10 @@ function motifDEcartDate(
   }
   // La page lue doit porter l'année de publication annoncée (date contrôlée, pas seulement formée),
   // ou la date complète sous une autre écriture (« 12/09/2025 », « 12 sept. 2025 »).
-  const an = datePublication.slice(0, 4);
-  const pres = new RegExp(
-    `(?:publi\\w*|mis[e]? à jour|actualis\\w*|date|le \\d{1,2}(?:er)?|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)[^.\\n]{0,25}${an}`,
-  );
-  if (!pres.test(page) && !dateCompleteDansPage(datePublication, pageBrute)) {
+  if (
+    !anneeDePublicationDansPage(datePublication.slice(0, 4), normaliser(page)) &&
+    !dateCompleteDansPage(datePublication, page)
+  ) {
     return "annee_absente_de_la_page";
   }
   // L'extrait lui-même ne doit pas porter d'année plus vieille que la limite d'âge.
@@ -470,7 +482,7 @@ function motifDEcartDate(
 }
 
 function verifierDossier(faits: ReadonlyArray<FaitSource>, e: EntreeCollecte): string | null {
-  const hotes = new Set(faits.map((f) => hoteDe(f.url)));
+  const hotes = new Set(faits.map((f) => sourceDe(f.url)));
   if (hotes.size < SOURCES_DISTINCTES_MIN) {
     return `Pas assez de faits sourcés pour ce sujet : ${hotes.size} source(s) distincte(s), ${SOURCES_DISTINCTES_MIN} sources distinctes exigées.`;
   }

@@ -3,7 +3,7 @@
  * Module pur. Il n'explique que ce que le code a constaté : aucun motif n'est déduit.
  */
 
-import { extraitBorne, type ReponseModele } from "./commun";
+import { couperTexte, extraitBorne, type ReponseModele } from "./commun";
 
 export interface EcartFait<R extends string = string> {
   readonly enonce: string;
@@ -38,7 +38,7 @@ export const RESUME_COLLECTE_MAX = 2200;
 
 const couper = (t: string, max: number): string => {
   const net = t.replace(/\s+/g, " ").trim();
-  return net.length <= max ? net : `${net.slice(0, max - 1)}…`;
+  return net.length <= max ? couperTexte(net, max) : `${couperTexte(net, max - 1)}…`;
 };
 
 /** Adresse lisible : sans protocole ni paramètres (un paramètre peut porter un jeton). */

@@ -32,7 +32,8 @@ import {
   hrefsDe,
 } from "./commun";
 import { schemaJsonDe } from "./schema-json";
-import { marquerBlocsHypotheses, nombresAbsentsDeLExtrait, nombresDe } from "./nombres";
+import { marquerBlocsHypotheses, nombresDe } from "./nombres";
+import { nombresSansEquivalent } from "./nombres-equivalents";
 import { decouperSections } from "./redacteur";
 import { normaliserTitre } from "./structure-hn";
 
@@ -286,7 +287,7 @@ export async function verifierFaits(
         } else {
           // Chaque chiffre et chaque année de l'affirmation doit figurer dans l'extrait confirmé.
           const anneePub = anneesDePublication([url]);
-          if (nombresAbsentsDeLExtrait(a.affirmation, a.extrait, anneePub).length > 0) {
+          if (nombresSansEquivalent(a.affirmation, [a.extrait], anneePub).length > 0) {
             verdict = "a_retirer";
             motif = "extrait_introuvable";
           }
@@ -319,25 +320,13 @@ export async function verifierFaits(
   for (const p of phrasesVerifiables(e)) {
     const couvrantes = tableau.filter((l) => correspond(p.texte, l.affirmation));
     if (couvrantes.length === 0 || couvrantes.some((l) => l.verdict !== "confirme")) continue;
-    const cles = new Set(
-      couvrantes
-        .flatMap((l) =>
-          lu.valeur.affirmations.find((x) => x.affirmation === l.affirmation)?.extrait
-            ? nombresDe(
-                lu.valeur.affirmations.find((x) => x.affirmation === l.affirmation)!.extrait!,
-              )
-            : [],
-        )
-        .map((n) => n.cle),
+    const extraits = couvrantes.flatMap(
+      (l) => lu.valeur.affirmations.find((x) => x.affirmation === l.affirmation)?.extrait ?? [],
     );
     const anneesPub = anneesDePublication(
       couvrantes.map((l) => l.sourceUrl).filter((u): u is string => u !== null),
     );
-    if (
-      nombresDe(p.texte).some(
-        (n) => (n.notable || n.annee) && !cles.has(n.cle) && !(n.annee && anneesPub.has(n.valeur)),
-      )
-    ) {
+    if (nombresSansEquivalent(p.texte, extraits, anneesPub).length > 0) {
       tableau.push({
         affirmation: p.texte,
         section: p.section,

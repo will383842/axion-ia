@@ -9,3 +9,11 @@ export const DOMAINES_TEXTE_REFERENCE = [
   // Adresse de service-public.fr depuis le 1er octobre 2025 (l'ancienne redirige vers celle-ci).
   "service-public.gouv.fr",
 ];
+
+/**
+ * Hôte qui compte comme UNE source : service-public.fr, sa nouvelle adresse et leurs sous-domaines sont
+ * un seul et même site. Tout autre hôte est rendu tel quel.
+ */
+export function hoteDeSource(hote: string): string {
+  return /(?:^|\.)service-public\.(?:gouv\.)?fr$/.test(hote) ? "service-public.fr" : hote;
+}

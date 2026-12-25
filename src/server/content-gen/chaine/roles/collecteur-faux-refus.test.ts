@@ -145,10 +145,9 @@ describe("faux refus corrigés : extrait coupé par la mise en forme", () => {
     expect(await verdict({ texte: `Publié le 12 septembre 2025. ${phrase}` })).toBe("retenu");
   });
 
-  it("extrait terminé par des points de suspension : la partie copiée est exacte", async () => {
-    expect(
-      await verdict({}, { extrait: "Une remise de fin de saison réduit la marge de 12 %…" }),
-    ).toBe("retenu");
+  it("points de suspension après une phrase copiée en entier", async () => {
+    expect(await verdict({}, { extrait: `${PHRASE.slice(0, -1)}…` })).toBe("retenu");
+    expect(await verdict({}, { extrait: `… ${PHRASE} […]` })).toBe("retenu");
   });
 });
 
@@ -169,19 +168,30 @@ describe("faux refus corrigés : nombre écrit autrement", () => {
   const avecPhrase = (phrase: string, fait: Record<string, unknown>) =>
     verdict({ texte: `Publié le 12 septembre 2025. ${phrase}` }, { extrait: phrase, ...fait });
 
-  it("l'exemple donné au modèle dans sa propre consigne (60 jours / soixante jours)", async () => {
+  it("nombre en lettres, sans autre mot qui le qualifie", async () => {
     expect(
-      await avecPhrase("Le délai convenu entre les parties ne peut dépasser soixante jours.", {
-        enonce: "Le délai maximal de paiement est de 60 jours.",
+      await avecPhrase("Le délai de paiement est fixé à soixante jours.", {
+        enonce: "Le délai de paiement est de 60 jours.",
         valeur: "60 jours",
       }),
     ).toBe("retenu");
   });
 
+  it("même comparateur, touchant le nombre des deux côtés", async () => {
+    for (const [phrase, valeur] of [
+      ["Il faut au moins soixante jours pour conclure.", "au moins 60 jours"],
+      ["Le coût atteint 1 200 euros par an en moyenne.", "1200 € par an"],
+      ["La marge évolue de \u221212 pour cent en moyenne.", "-12 %"],
+    ] as const)
+      expect(await avecPhrase(phrase, { enonce: "Une mesure est donnée.", valeur }), phrase).toBe(
+        "retenu",
+      );
+  });
+
   it.each([
     ["Le panier moyen baisse de 12 pour cent en août.", "Le panier baisse de 12 %.", "12 %"],
     ["Le panier moyen atteint 1 200 euros en juin.", "Le panier atteint 1 200 €.", "1 200 €"],
-    ["Le secteur pèse 1,5 million d'euros par an.", "Le secteur pèse 1 500 000 €.", "1 500 000 €"],
+    ["Le secteur pèse 1,5 million d'euros en 2025.", "Le secteur pèse 1 500 000 €.", "1 500 000 €"],
     ["La marge recule de 3.5 % en basse saison.", "La marge recule de 3,5 %.", "3,5 %"],
   ])("%s", async (phrase, enonce, valeur) => {
     expect(await avecPhrase(phrase, { enonce, valeur })).toBe("retenu");
@@ -307,4 +317,250 @@ describe("protections gardées", () => {
     expect(r.verdict).toBe("dossier_insuffisant");
     expect(r.raison).toContain("1 source(s) distincte(s)");
   });
+});
+
+/** Phrase seule sur une page datée ; énoncé neutre pour ne juger que la valeur. */
+const juger = (phrase: string, fait: Record<string, unknown>) =>
+  verdict(
+    { texte: `Publié le 12 septembre 2025. ${phrase}` },
+    { extrait: phrase, enonce: "Une mesure est donnée.", valeur: null, ...fait },
+  );
+
+describe("relecture 1 : une valeur au sens différent de l'extrait est refusée", () => {
+  it.each([
+    // Les six cas de la relecture.
+    ["-12 %", "La marge progresse de 12 pour cent en moyenne."],
+    ["+12 %", "La marge évolue de -12 pour cent en moyenne."],
+    ["< 60 %", "Au moins 60 pour cent des sociétés sont concernées."],
+    ["> 60 jours", "Le délai est de soixante jours au plus ici."],
+    ["moins de 60 jours", "Plus de soixante jours, et rarement moins de trente."],
+    ["1200 € par mois", "1 200 euros par an et par salarié, payé chaque mois."],
+    // Autres contournements : qualificatif présent dans l'extrait, tu par la valeur.
+    ["12 %", "La marge évolue de -12 pour cent en moyenne."],
+    ["12 %", "La marge évolue de \u2212 12 pour cent en moyenne."],
+    ["12 %", "La marge évolue de &minus;12 pour cent en moyenne."],
+    ["60 jours", "Le délai est de soixante jours, au maximum."],
+    ["60 jours", "Jusqu'à soixante jours sont accordés aux clients."],
+    ["60 jours", "Le délai n'est pas de soixante jours pour tous."],
+    ["60 jours", "Le délai ne peut dépasser soixante jours."],
+    ["60 jours", "Environ soixante jours passent avant le paiement."],
+    ["60 jours", "Il faut payer sous un délai de soixante jours."],
+    ["60 jours", "Le paiement intervient de trente à soixante jours après."],
+    ["60 jours", "Le paiement intervient à soixante jours ou quatre-vingt-dix jours."],
+    ["60 jours", "Le délai est de soixante jours ouvrés après la vente."],
+    ["1200 €", "Le coût est de 1 200 euros par salarié dans le secteur."],
+    ["1200 €", "Le coût est de 1 200 euros / mois dans le secteur."],
+    ["1200 €", "Le coût mensuel est de 1 200 euros dans le secteur."],
+    ["1200 €", "Le coût est de 1 200 euros hors taxes ce jour."],
+    ["12 %", "Presque 12 pour cent des sociétés sont concernées."],
+    ["12 %", "Less than 12% of companies are concerned here."],
+    ["12 %", "Près de **12**% des sociétés sont concernées."],
+    ["60 jours", "Le délai est de soixante jours fin de mois."],
+    ["60 jours", "Le délai est de soixante jours maxi."],
+    ["12 %", "La marge est de trois virgule douze pour cent."],
+    ["200 €", "Le coût est d'un million deux cents euros ce jour."],
+    ["200 €", "Le coût est de 1'200 euros dans le secteur."],
+    ["60 jours", "Le délai est-il de soixante jours ? La loi le dit."],
+    ["12 %", "La marge se situe entre 10 et 12 pour cent des ventes."],
+    // Mots de la valeur présents, mais ailleurs ou dans un autre ordre.
+    ["12 % des PME", "Les PME citent 12 pour cent des produits."],
+    ["remise de 12 %", "Le taux de 12 pour cent concerne la remise."],
+    ["≈ 12 %", "La marge progresse de 12 pour cent en moyenne."],
+    ["12 % par an", "La marge progresse de 12 pour cent en moyenne."],
+  ])("%s / %s", async (valeur, phrase) => {
+    expect(await juger(phrase, { valeur })).toBe("valeur_absente_de_l_extrait");
+  });
+
+  it.each([
+    ["La marge progresse de 12 pour cent.", "La marge baisse de 12 %."],
+    ["La marge progresse de 12 pour cent.", "La marge évolue de -12 %."],
+    ["Le délai est de soixante jours au plus.", "Le délai est de plus de 60 jours."],
+    ["Le coût est de 1 200 euros par an.", "Le coût est de 1 200 euros par mois, soit 1,2 k€."],
+  ])("énoncé : %s / %s", async (phrase, enonce) => {
+    expect(await juger(phrase, { enonce })).toBe("enonce_hors_extrait");
+  });
+});
+
+describe("relecture 2 : dans le doute, une année reste une année", () => {
+  it.each([
+    "Enquête 2019 entreprises : la moitié des sociétés utilisent un outil.",
+    "Selon le baromètre 2018 PME, la moitié des sociétés utilisent un outil.",
+    "Au mois de mars 2017 entreprises et commerces ont été sondés.",
+    "Selon la loi de 2016 points clés, les sociétés sont concernées.",
+    "Rapport 2017 % des ventes selon la catégorie de produits.",
+    "Rapport 2017 pour cent des ventes selon la catégorie.",
+    "Le bilan de 2017 % des ventes par catégorie de produits.",
+    "Rapport 2017 euros dépensés par les sociétés.",
+    "Selon la loi n° 2016 euros et centimes, les sociétés paient.",
+    "En 2017 euros constants, le budget des sociétés baisse.",
+    "Budget 2017 € consommé par les sociétés du secteur.",
+    "Au 31 décembre 2017 € et dollars circulaient ensemble.",
+  ])("%s", async (phrase) => {
+    expect(await juger(phrase, {})).toBe("source_trop_ancienne");
+  });
+
+  it.each([
+    "Le budget moyen est de 2000 euros selon les sociétés.",
+    "Chaque société dépense 2000 € pour ce projet.",
+    "L'enquête porte sur 2 019 entreprises de tous secteurs.",
+  ])("vraie quantité : %s", async (phrase) => {
+    expect(await juger(phrase, {})).toBe("retenu");
+  });
+});
+
+describe("relecture 4 : texte barré et cellules de tableau", () => {
+  it.each(["del", "s", "strike", "DEL class='x'"])("<%s> : contenu retiré", async (balise) => {
+    const fin = balise.split(" ")[0];
+    const page = `Publié le 12 septembre 2025. Le délai maximal est de <${balise}>60 jours</${fin}> 30 jours.`;
+    const f = { enonce: "Le délai est donné.", valeur: "60 jours" };
+    for (const extrait of [
+      "Le délai maximal est de 60 jours 30 jours.",
+      "Le délai maximal est de 60 jours",
+      `Le délai maximal est de <${balise}>60 jours</${fin}> 30 jours.`,
+    ])
+      expect(await verdict({ texte: page }, { ...f, extrait }), extrait).toBe(
+        "extrait_introuvable",
+      );
+    expect(
+      await verdict(
+        { texte: page },
+        { ...f, extrait: "Le délai maximal est de 30 jours.", valeur: "30 jours" },
+      ),
+    ).toBe("retenu");
+  });
+
+  it("texte barré en markdown, imbriqué ou jamais refermé", async () => {
+    for (const barre of [
+      "~~60 jours~~ 30 jours",
+      "<del>60 <del>gros</del> jours</del> 30 jours",
+      "<del>60 jours",
+    ])
+      expect(
+        await verdict(
+          { texte: `Publié le 12 septembre 2025. Le délai maximal est de ${barre}.` },
+          { enonce: "Le délai est donné.", valeur: null, extrait: "Le délai maximal est de 60" },
+        ),
+        barre,
+      ).toBe("extrait_introuvable");
+  });
+
+  it.each([
+    [
+      "cellules markdown",
+      "Taux de marge moyen des commerces | 12 % | 45 %",
+      "Taux de marge moyen des commerces 12 %",
+    ],
+    [
+      "cellules recopiées avec leur trait",
+      "| Taux de marge moyen des commerces | 12 % | 45 % |",
+      "Taux de marge moyen des commerces | 12 %",
+    ],
+    [
+      "deux lignes",
+      "| Hiver, soldes | 12 % |\n| Été, soldes | 30 % |",
+      "Hiver, soldes 12 % Été, soldes 30 %",
+    ],
+    [
+      "lignes sans trait au bord",
+      "Hiver | remise de 12 %\nÉté, soldes | 30 %",
+      "remise de 12 % Été, soldes",
+    ],
+    [
+      "tableau HTML",
+      "<table><tr><td>Taux de marge des commerces</td><td>12 %</td></tr></table>",
+      "Taux de marge des commerces 12 %",
+    ],
+    ["tabulations", "Taux de marge des commerces\t12 %\t45 %", "Taux de marge des commerces 12 %"],
+  ])("%s : un extrait ne traverse pas", async (_nom, tableau, extrait) => {
+    expect(
+      await verdict(
+        { texte: `Publié le 12 septembre 2025.\n\n${tableau}` },
+        { enonce: "Un taux est donné.", valeur: null, extrait },
+      ),
+    ).toBe("extrait_introuvable");
+  });
+
+  it("une phrase entière dans UNE cellule reste lisible", async () => {
+    expect(await verdict({ texte: `Publié le 12 septembre 2025.\n\n| Note | ${PHRASE} |` })).toBe(
+      "retenu",
+    );
+  });
+});
+
+describe("relecture 8 : dates impossibles et dates de validité", () => {
+  it.each(["2025-02-31", "2025-13-01", "2025-04-31", "2025-02-29"])("%s", async (d) => {
+    const [a, m, j] = d.split("-");
+    expect(
+      await verdict({ texte: `Publié le ${j}/${m}/${a}. ${PHRASE}` }, { datePublication: d }),
+    ).toBe("date_invalide");
+  });
+
+  it.each([
+    "Offre valable jusqu'au 12/09/2025.",
+    "Offre valable jusqu'au 12 septembre 2025.",
+    "Inscriptions avant le 12/09/2025.",
+    "12/09/2025 : date limite des inscriptions.",
+    "Offre valable jusqu'au\n12/09/2025",
+    "Publié par la rédaction, offre valable jusqu'au 12/09/2025.",
+    "Le salon ouvre ses portes à Lyon 12/09/2025.",
+  ])("%s", async (texte) => {
+    expect(await verdict({ texte: `${texte}\n${PHRASE}` })).toBe("annee_absente_de_la_page");
+  });
+
+  it.each([
+    "Publié le 12/09/2025. Offre valable jusqu'au 30/11/2025.",
+    "Mis à jour : 12/09/2025",
+    "Accueil\n12/09/2025\nOffres",
+    "Par la rédaction, le 12/09/2025",
+    "Publié le 12 septembre 2025, offre valable jusqu'au 30 novembre 2025.",
+  ])("vraie date de publication : %s", async (texte) => {
+    expect(await verdict({ texte: `${texte}\n${PHRASE}` })).toBe("retenu");
+  });
+});
+
+describe("relecture 9 : points de suspension qui cachent la suite", () => {
+  it.each([
+    ["La remise réduit la marge...", "La remise réduit la marge seulement si elle dure."],
+    ["La remise réduit la marge […]", "La remise réduit la marge, sauf en fin de saison."],
+    ["… 60 pour cent des sociétés paient.", "Moins de 60 pour cent des sociétés paient."],
+  ])("%s", async (extrait, phrase) => {
+    expect(
+      await verdict(
+        { texte: `Publié le 12 septembre 2025. ${phrase}` },
+        { enonce: "La remise compte.", valeur: null, extrait },
+      ),
+    ).toBe("extrait_introuvable");
+  });
+});
+
+it("relecture 6 : adresse trouvée par la recherche mais jamais ouverte, motif distinct", async () => {
+  const { url } = FAIT;
+  const r = await collecterFaits(
+    { sujet: "s", questionsFactuelles: ["q"], sujetSensible: false, maintenant: MAINTENANT },
+    async () => ({
+      texte: JSON.stringify({ faits: [FAIT, { ...FAIT, url: "https://vide.example/p" }] }),
+      coutUsd: 0.1,
+      sources: [
+        { url, titre: "" },
+        { url: "https://vide.example/p", titre: "", texte: "" },
+      ],
+    }),
+    new CompteurCout(),
+  );
+  expect(r.ecartes.map((e) => e.raison)).toEqual(["page_non_ouverte", "page_sans_texte"]);
+});
+
+it("relecture 11 : service-public.fr et service-public.gouv.fr ne font qu'une source", async () => {
+  const pages = [
+    "https://www.service-public.fr/a",
+    "https://www.service-public.gouv.fr/a",
+    "https://entreprendre.service-public.gouv.fr/b",
+    FAIT.url,
+  ].map((url) => ({ url, texte: PAGE.texte }));
+  const r = await collecter(
+    pages,
+    pages.map((p) => ({ ...FAIT, url: p.url })),
+  );
+  expect(r.faits).toHaveLength(4);
+  expect(r.raison).toContain("2 source(s) distincte(s)");
 });
