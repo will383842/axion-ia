@@ -63,7 +63,10 @@ vi.mock("@/features/apporteurs-reseau/avenant-page/information", () => ({
 }));
 vi.mock("@/lib/pii-crypto", async (orig) => ({
   ...(await orig<typeof import("@/lib/pii-crypto")>()),
-  decryptPii: (v: string) => v.replace(/^enc:/, ""),
+  decryptPii: (v: string) => {
+    if (v === "corrompu") throw new Error("[pii-crypto] tag length mismatch");
+    return v.replace(/^enc:/, "");
+  },
 }));
 vi.mock("@/server/equipe/examen/dossier", () => ({
   construireDossierPage: async () => ({
@@ -836,6 +839,20 @@ describe("publier : e-mail « Votre page est en ligne » (PUB-1b)", () => {
     const data = m.tm.updateMany.mock.calls[0]![0].data as { validatedAt: Date };
     expect(arg.validatedAt).toEqual(data.validatedAt);
     expect(m.sendEmail).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["chiffré", "enc:Camille", "Camille"],
+    ["illisible", "corrompu", ""],
+  ])("prénom %s : la charge ne porte jamais le chiffré", async (_cas, prenom, attendu) => {
+    m.maPageV2.mockResolvedValue(true);
+    m.tm.findUnique.mockResolvedValue(apporteur());
+    m.dossier.findUnique.mockResolvedValue({ prenom, email: "enc:camille@exemple.invalid" });
+    expect(await publierCollaborateur(ID)).toMatchObject({
+      ok: true,
+      lienRetrait: "email_page_en_ligne",
+    });
+    expect(m.envoyerPageEnLigne.mock.calls[0]![0].prenom).toBe(attendu);
   });
 
   it("equipe.ma_page_v2 éteint : l'ancien e-mail par remettreLienRetrait, aucun envoi du gabarit v2", async () => {
