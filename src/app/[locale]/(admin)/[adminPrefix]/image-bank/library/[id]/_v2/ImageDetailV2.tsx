@@ -81,13 +81,7 @@ export function ImageDetailV2({ base, image, titleDisplay }: Props): React.React
 
       <section className="grid grid-cols-1 gap-[var(--space-admin-6)] lg:grid-cols-2">
         <AdminCard>
-          <AdminImageThumb
-            src={image.thumbSrc}
-            lqip={image.lqipDataUri}
-            alt={titleDisplay}
-            large
-            priority
-          />
+          <AdminImageThumb src={image.thumbSrc} alt={titleDisplay} large priority />
           <dl className="mt-[var(--space-admin-5)] flex flex-col gap-[var(--space-admin-3)]">
             <Row label="ID" value={image.id} />
             <Row label="Slug" value={image.slug} />

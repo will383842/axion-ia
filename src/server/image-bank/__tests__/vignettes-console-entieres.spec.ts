@@ -16,9 +16,11 @@ describe("console, banque d'images : les vignettes montrent l'image entière", (
     expect(regle(".admin-image-thumb img")).toContain("object-fit: contain;");
   });
 
-  it("cadre le fond flou de chargement comme l'image", () => {
-    const cadre = regle(".admin-image-thumb");
-    expect(cadre).toContain("background-size: contain;");
-    expect(cadre).toContain("background-repeat: no-repeat;");
+  it("ne pose aucun aperçu flou derrière l'image (liseré, noir sous les logos transparents)", () => {
+    const composant = readFileSync(
+      path.join(process.cwd(), "src/components/admin/image-bank/AdminImageThumb.tsx"),
+      "utf8",
+    );
+    expect(composant).not.toContain("backgroundImage");
   });
 });
