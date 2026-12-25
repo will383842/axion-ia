@@ -70,6 +70,8 @@ vi.mock("@/lib/redis", () => ({
 }));
 vi.mock("@/lib/r2-storage", () => ({ isR2Configured: () => false, getObjectBufferR2: vi.fn() }));
 vi.mock("@/server/email/rebond-dur", () => ({ rebondDurDepuis: async () => null }));
+// La relecture au départ (autre garde) n'est pas l'objet de ce fichier.
+vi.mock("@/server/email/relecture-au-depart", () => ({ RELECTURES_AU_DEPART: new Map() }));
 vi.mock("@/server/email/copie-envoi", () => ({ enregistrerCopieEnvoi: vi.fn() }));
 vi.mock("@/server/email/email-log", () => ({
   cloturerJournal: (...a: unknown[]) => d.cloturer(...a),
@@ -113,6 +115,7 @@ let chiffre = "";
 beforeEach(() => {
   vi.clearAllMocks();
   d.redis.clear();
+  d.render.mockReset();
   vi.stubEnv("PII_ENCRYPTION_KEY", "b".repeat(64));
   vi.stubEnv("AUTH_SECRET", "secret-de-test-suffisamment-long-0123456789");
   chiffre = encryptPii("Camille");
