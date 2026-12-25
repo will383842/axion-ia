@@ -4,14 +4,23 @@
  * Idée visuelle : l'annonce à trou. Une petite annonce dont l'intitulé est laissé en blanc, à écrire par le candidat.
  * Page `noindex` (inchangé). CSS : `candidature-formulaire.css` + `candidature-spontanee.css`.
  */
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
+import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
+import { SITE_URL, buildWebPageJsonLd } from "@/lib/seo";
 
 import { CLE_SPONTANEE, FEUILLE_FORMULAIRE } from "../../_v2027/cles";
 import { ZoneFormulaire } from "../../_v2027/ZoneFormulaire";
+
+const CHEMIN = "/carrieres/candidature-spontanee";
+/** Dernière modification du texte de la page. */
+const DATE_MAJ_ISO = "2026-12-25";
+const APPUI =
+  "Dites-nous ce que vous cherchez. Nous gardons votre dossier et revenons vers vous dès qu’un poste s’ouvre.";
 
 /** L'annonce dont le poste reste à écrire, et son crayon. */
 function AnnonceATrou() {
@@ -55,6 +64,20 @@ export function CorpsCandidatureSpontanee2027({ children }: { children: ReactNod
     <CadrePage2027 cle={CLE_SPONTANEE}>
       <FeuillePage2027 cle={FEUILLE_FORMULAIRE} />
       <FeuillePage2027 cle="candidature-spontanee" />
+      <JsonLd
+        graphe={[
+          buildWebPageJsonLd({
+            locale: "fr",
+            path: CHEMIN,
+            name: "Candidature spontanée",
+            description: APPUI,
+            inLanguage: "fr-FR",
+            dateModified: DATE_MAJ_ISO,
+            breadcrumb: { "@id": `${SITE_URL}/fr${CHEMIN}#breadcrumb` },
+            speakable: { selectors: ["#cfo-h1", "[data-en-bref]"] },
+          }),
+        ]}
+      />
       <ZoneFormulaire
         classe="csp"
         ariane={
@@ -62,17 +85,21 @@ export function CorpsCandidatureSpontanee2027({ children }: { children: ReactNod
             items={[
               { nom: "Accueil", href: "/" },
               { nom: "Carrières", href: "/carrieres" },
-              { nom: "Candidature spontanée", href: "/carrieres/candidature-spontanee" },
+              { nom: "Candidature spontanée", href: CHEMIN },
             ]}
           />
         }
         surtitre="Nous lisons tout"
         h1={{ avant: "Aucune offre ne ", accent: "correspond", apres: " ?" }}
         appui={
-          <p>
-            Dites-nous ce que vous cherchez. Nous gardons votre dossier et revenons vers vous dès
-            qu’un poste s’ouvre.
-          </p>
+          <>
+            <p data-en-bref>{APPUI}</p>
+            <p>
+              <Link href="/fr/carrieres" prefetch={false}>
+                Voir les offres ouvertes
+              </Link>
+            </p>
+          </>
         }
         visuel={<AnnonceATrou />}
         reperes={[

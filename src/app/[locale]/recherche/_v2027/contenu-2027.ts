@@ -7,7 +7,7 @@ import type { NomIcone } from "../../contact/_v2027/icones";
 export const CHEMIN = "/recherche";
 export const TITRE_META = "Recherche : articles, villes, services IA · Axion-IA.com";
 export const DESCRIPTION_META =
-  "Cherchez sur Axion-IA.com : articles, villes, services et base de connaissances. Un mot, une ville ou un métier.";
+  "Cherchez sur Axion-IA.com : articles, villes, services et base de connaissances. Tapez un mot, une ville ou un métier, ou partez de nos pages principales.";
 /** Longueur maximale d'une requête prise en compte (le reste est ignoré, jamais stocké). */
 export const LONGUEUR_MAX_REQUETE = 100;
 

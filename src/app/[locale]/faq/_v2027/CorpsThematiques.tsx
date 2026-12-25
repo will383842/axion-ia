@@ -55,7 +55,8 @@ export function jsonLdThematiques() {
         })),
       },
     }),
-    buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN }),
+    // Les nœuds de l'image, à plat : un `@graph` dans un `@graph` n'est pas lu.
+    ...(buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN })?.["@graph"] ?? []),
   ];
 }
 

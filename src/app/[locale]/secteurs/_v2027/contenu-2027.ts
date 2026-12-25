@@ -205,7 +205,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
     teinte: "mocha",
     exemple: "Planning du personnel",
     h1: "L’IA pour hôtels et restaurants : planning sans dimanche soir",
-    titreMeta: "IA pour hôtels et restaurants · Axion-IA.com",
+    titreMeta: "L’IA pour hôtels et restaurants · Axion-IA.com",
     descriptionMeta:
       "Planning, avis clients, demandes de groupes : vous validez ce que l’IA prépare. Journée IA dans vos locaux, partout en France, pour hôtels et restaurants.",
     reponse:
@@ -651,7 +651,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
     h1: "RH : plus de temps pour les candidats avec l’IA",
     titreMeta: "IA pour le recrutement et les RH · Axion-IA.com",
     descriptionMeta:
-      "Annonces, comptes rendus, réponses aux candidats : l’IA prépare, le recruteur décide. Journée IA dans vos locaux, partout en France, pour les RH et le recrutement.",
+      "Annonces, comptes rendus, réponses aux candidats : l’IA prépare, le recruteur décide. Journée IA dans vos locaux, partout en France, pour les recruteurs.",
     reponse:
       "Axion-IA.com forme les cabinets de recrutement et les directions RH à l’IA, dans vos locaux, partout en France. Annonces, comptes rendus d’entretien : l’IA prépare, le recruteur décide toujours. Rien ne part sans vous.",
     audience: "cabinets de recrutement, directions RH et acteurs de l’emploi",
@@ -835,7 +835,7 @@ export const ACTIVITES_2027 = [
 export const HUB_2027 = {
   titreMeta: "L’IA par secteur : ce qu’elle change · Axion-IA.com",
   descriptionMeta:
-    "Comptabilité, BTP, santé, commerce, RH… Pour chaque métier, ce que vous y gagnez, et ce que l’IA prépare pour vous. Choisissez votre secteur et voyez par où commencer.",
+    "Comptabilité, BTP, santé, commerce, RH… Pour chaque métier, ce que vous y gagnez, et ce que l’IA prépare pour vous. Choisissez votre secteur.",
 } as const;
 
 /** Date de mise à jour affichée (maquettes) : une date fixe, relue à chaque révision du contenu. */

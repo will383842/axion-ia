@@ -57,7 +57,7 @@ export const THEMES_FAQ: ThemeFaq2027[] = [
     titre: "FAQ mise en place de l’IA : outils, étapes · Axion-IA.com",
     meta: "Comment une automatisation est mise en place, à quels outils elle se relie, quelles étapes suivre ? Les réponses sur la mise en place de l’IA.",
     h1: "Questions sur la mise en place de l’IA en entreprise",
-    bref: "Axion-IA.com répond aux questions sur la mise en place de l’IA : comment on automatise une tâche, comment l’IA se relie à vos outils existants, quelles étapes suivre et ce qui se passe après la livraison.",
+    bref: "Axion-IA.com répond aux questions sur la mise en place de l’IA : comment on automatise une tâche, comment l’IA se relie à vos outils existants. Vous y lisez aussi les étapes à suivre et ce qui se passe après la livraison.",
   },
   {
     slug: "audit",
