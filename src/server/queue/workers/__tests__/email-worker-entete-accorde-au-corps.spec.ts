@@ -95,6 +95,7 @@ import { famille2027 } from "@/lib/email/v2027/familles";
 import { FAMILLES_EMAIL_2027 } from "@/lib/email/v2027/interrupteur";
 import { EMAIL_SIGNATURE } from "@/lib/email/legal-footer";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
+import { rendreEmailManuel } from "@/server/email-manuel/rendu";
 
 type Processeur = (job: Record<string, unknown>) => Promise<unknown>;
 let traiter: Processeur;
@@ -113,6 +114,8 @@ const ARRET_RAPPELS = "https://axion-ia.com/questionnaire/rappels/1/jeton-factic
 const REPONSES_A_LA_MAIN: ReadonlySet<string> = new Set([
   "submission-reply",
   "candidature-reponse",
+  // HTML figé à l'aperçu, envoyé par son propre worker : le lien est vérifié plus bas, sur ce rendu.
+  "email-manuel",
 ]);
 
 /** Liens d'opposition ou de désabonnement réellement cliquables dans le HTML. */
@@ -172,6 +175,17 @@ describe.each(["ancienne", "v2027"] as const)("châssis %s", (chassis) => {
     }
     expect(ecarts).toEqual([]);
   }, 180_000);
+
+  it("e-mail écrit à la main : le HTML figé porte le lien d'opposition (l'en-tête est toujours posé)", async () => {
+    const { html } = await rendreEmailManuel({
+      objet: "Suite à notre échange",
+      corpsSource: "Bonjour,\n\nVoici la suite.",
+      signature: "L'équipe",
+      destinataire: "personne@client-test.fr",
+    });
+    expect(html.includes("data-famille-2027=")).toBe(chassis === "v2027");
+    expect(liensDeSortie(html).length).toBeGreaterThan(0);
+  });
 
   it("témoin de prospection : le lien et l'en-tête restent", async () => {
     for (const nom of ["roi-report", "lead-apporteur-relance", "apporteur-invitation-appel"]) {
