@@ -145,6 +145,13 @@
   text-underline-offset: 4px;
 }
 
+/* Téléphone : le libellé du bouton principal passe sur deux lignes, il se centre. */
+@media (max-width: 639.98px) {
+  .p27 a.bg-terracotta {
+    justify-content: center;
+    text-align: center;
+  }
+}
 @media (min-width: 640px) {
   .p27 .rj-grille--2,
   .p27 .rj-grille--3,
