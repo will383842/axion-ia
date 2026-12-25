@@ -33,6 +33,7 @@ describe("cause d'une tâche échouée", () => {
     ],
     ["Connection is closed.", "memoire"],
     ["Quota exceeded for quota metric", "quota"],
+    ["HTTP 429", "quota"],
     ["The operation was aborted due to timeout", "delai"],
     ["connect ECONNREFUSED 10.0.0.4:443", "reseau"],
     ["Cannot read properties of undefined (reading 'x')", "inconnue"],
@@ -51,6 +52,10 @@ describe("cause d'une tâche échouée", () => {
     expect(v.problemes.find((p) => p.id === "echec-inspection")?.titre).toContain(attendu);
     const feux = construireFeuxSante(v, "2026-12-25T07:00:00.000Z");
     expect(feux.some((f) => f.constat.includes(attendu))).toBe(true);
+  });
+
+  it("un quota dépassé ne désigne pas Google : la règle vaut pour tous les services", () => {
+    expect(phraseCause("quota")).toBe("le quota du service interrogé était atteint");
   });
 
   it("jamais de message brut, d'adresse interne ni de secret", () => {

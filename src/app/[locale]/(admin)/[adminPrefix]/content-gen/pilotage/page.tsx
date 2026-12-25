@@ -55,6 +55,7 @@ import {
   CLE_CONFIG_SOUS_DOMAINES,
   lireReleveSousDomaines,
 } from "@/server/seo-pilotage/hote/sous-domaines";
+import { chargerEnvoisBing } from "@/server/seo-pilotage/lecture-unique/envois-bing";
 import { lireVueRobots } from "@/server/seo-pilotage/lecture-unique/exploration-robots";
 import { lireNotesParPage } from "@/server/seo-pilotage/citabilite/tache";
 import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
@@ -295,6 +296,11 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
   const notesIa =
     ouvert === "google" && modele.etat === "actif" ? await lireNotesParPage(prisma) : null;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
+  // Qui consomme le quota Bing : administrateurs seulement ; `null` = illisible.
+  const envoisBing =
+    ouvert === "ia-bing" && (acces.role === "super_admin" || acces.role === "admin")
+      ? await chargerEnvoisBing()
+      : undefined;
   const prospectsObjectifs =
     ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
   const verifications = ouvert === "sante" ? await lireVerifications() : undefined;
@@ -353,6 +359,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       prospectsAutorise={prospectsAutorise}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
+      envoisBing={envoisBing}
       prospectsObjectifs={prospectsObjectifs}
       calendrier={calendrier}
       apparences={apparences}
