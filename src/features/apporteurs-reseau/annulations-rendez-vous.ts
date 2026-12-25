@@ -15,7 +15,7 @@ import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
 import { alerterAnnulationAQualifier } from "./alerte-telegram-annulation";
-import { clesSansRetenue, echeanceQualification } from "./annulation-rendez-vous-regles";
+import { echeanceQualification } from "./annulation-rendez-vous-regles";
 import { lireAvenantsEnregistres } from "./avenant/depot";
 import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
 import { modeDeValidation } from "./regle-attribution";
@@ -358,27 +358,5 @@ export async function validerAnnulationsAxion(maintenant: Date): Promise<number>
   return validees;
 }
 
-/** Les clés de rendez-vous qui ne retiennent PLUS la réservation (entreprise, sans report, 15 jours passés). */
-export async function clesQuiNeRetiennentPlus(
-  presentationId: string,
-  maintenant: Date,
-): Promise<Set<string>> {
-  try {
-    const lignes = await prisma.annulationRendezVousPresentation.findMany({
-      where: { presentationId },
-      select: { rendezVousCle: true, auteur: true, constateeAt: true, reportCle: true },
-    });
-    return clesSansRetenue(
-      lignes.map((l) => ({
-        rendezVousCle: l.rendezVousCle,
-        auteur: l.auteur === "axion" || l.auteur === "entreprise" ? l.auteur : null,
-        constateeAt: l.constateeAt,
-        reportCle: l.reportCle,
-      })),
-      maintenant,
-    );
-  } catch (err) {
-    if (!tableAbsente(err)) throw err;
-    return new Set();
-  }
-}
+// Déplacée dans un module léger (lu aussi par le worker d'e-mails) ; les appelants gardent ce chemin.
+export { clesQuiNeRetiennentPlus } from "./propositions-ouvertes";
