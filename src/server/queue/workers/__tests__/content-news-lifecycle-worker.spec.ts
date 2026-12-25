@@ -39,6 +39,8 @@ const {
     fauxRedis: {
       valeurs: new Map<string, string>(),
       listes: new Map<string, Map<string, string>>(),
+      /** Inscriptions refusées avant que Redis revienne. */
+      refus: 0,
     },
     countMock: vi.fn(),
     readConfigMock: vi.fn(),
@@ -87,8 +89,13 @@ vi.mock("@/lib/redis", () => {
       hgetall: async (c: string) => Object.fromEntries(liste(c)),
       hget: async (c: string, k: string) => liste(c).get(k) ?? null,
       hset: async (c: string, k: string, v: string) => void liste(c).set(k, v),
-      hsetnx: async (c: string, k: string, v: string) =>
-        liste(c).has(k) ? 0 : (liste(c).set(k, v), 1),
+      hsetnx: async (c: string, k: string, v: string) => {
+        if (fauxRedis.refus > 0) {
+          fauxRedis.refus -= 1;
+          throw new Error("MISCONF");
+        }
+        return liste(c).has(k) ? 0 : (liste(c).set(k, v), 1);
+      },
       hdel: async (c: string, ...ks: string[]) =>
         void fauxRedis.listes.set(c, new Map([...liste(c)].filter(([k]) => !ks.includes(k)))),
     },
@@ -133,6 +140,7 @@ describe(
     beforeEach(() => {
       fauxRedis.valeurs.clear();
       fauxRedis.listes.clear();
+      fauxRedis.refus = 0;
       process.env.INDEXNOW_KEY = "k".repeat(32);
       delete process.env.BING_WMT_API_KEY;
       findManyMock.mockReset();
@@ -289,6 +297,32 @@ describe(
       await processor(fakeJob());
       expect(enqueueIndexingMock).toHaveBeenCalledTimes(2);
       expect(revalidateContentMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("rien n'est signalé sans être inscrit : Redis refuse l'écriture, la page est purgée seulement", async () => {
+      readConfigMock.mockImplementation(async (_cle: string, defaut: unknown) => defaut);
+      findManyMock.mockResolvedValue([{ id: "j", outputBlogPostId: "a" }]);
+      articleUpdateMock.mockResolvedValue({ id: "a", translations: [{ slug: "s" }] });
+      const erreur = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      fauxRedis.refus = Number.POSITIVE_INFINITY;
+      const processor = await getProcessor();
+      await processor(fakeJob());
+      expect(revalidateContentMock).toHaveBeenCalledTimes(1);
+      expect(enqueueIndexingMock).not.toHaveBeenCalled();
+      expect(erreur).toHaveBeenCalledWith(expect.stringContaining("signalements repris"));
+      erreur.mockRestore();
+    });
+
+    it("Redis revenu après la purge : inscrit au second essai, donc signalé", async () => {
+      readConfigMock.mockImplementation(async (_cle: string, defaut: unknown) => defaut);
+      findManyMock.mockResolvedValue([{ id: "j", outputBlogPostId: "a" }]);
+      articleUpdateMock.mockResolvedValue({ id: "a", translations: [{ slug: "s" }] });
+      // Une ligne de signalement et une de purge : la première inscription échoue en entier.
+      fauxRedis.refus = 2;
+      const processor = await getProcessor();
+      await processor(fakeJob());
+      expect(fauxRedis.listes.get("actualites:rattrapage:signaux")!.size).toBe(1);
+      expect(enqueueIndexingMock).toHaveBeenCalledTimes(1);
     });
 
     it("processus tué après l'archivage : retrouvé en base depuis le repère", async () => {

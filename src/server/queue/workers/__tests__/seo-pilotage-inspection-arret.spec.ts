@@ -73,6 +73,19 @@ vi.mock("@/server/seo-pilotage/coherence-plan", () => ({
   coherencePlanActif: () => true,
   tacheCoherencePlan: passe("controlees"),
 }));
+// La vraie rotation est jouée dans `arret-des-taches-longues.spec.ts` ; ici, ce que le worker en fait.
+vi.mock("@/server/seo-pilotage/liens/rotation", () => ({
+  passagesNecessaires: () => 1,
+  passageLiens: async (d: Record<string, unknown>) => ({
+    ...(await passe("traitees")(d)),
+    illisibles: 0,
+    curseurAvance: true,
+    cycleBoucle: false,
+    couverture: { plan: 7 },
+    alerte: null,
+    resume: { lues: 7, orphelines: 0, profondeurSup3: 0, versRedirection: 0, versErreur: 0 },
+  }),
+}));
 vi.mock("@/server/notifications", () => ({ notify: vi.fn() }));
 vi.mock("@/server/seo-pilotage/inspection/hors-liste", () => ({
   inspectionHorsListeActive: () => true,
@@ -106,6 +119,7 @@ const poids = vi.fn(parPause("attendre"));
 vi.mock("@/server/seo-pilotage/images/poids", () => ({ tacheControlePoids: poids }));
 vi.mock("@/server/seo-pilotage/apercus/tache", () => ({ tacheApercus: parPause("attendre") }));
 
+const { ArretTache } = await import("@/server/seo-pilotage/arret");
 const { startSeoPilotageWorker } = await import("../seo-pilotage-worker");
 const { travauxDepuisPassages } = await import("@/server/seo-pilotage/derniers-passages");
 const { passagesDepuisTravaux } = await import("@/server/seo-pilotage/ecran/aujourdhui-lecture");
@@ -117,7 +131,7 @@ describe("inspection et arrêt du worker", () => {
     process.env.CONTENT_PILOTAGE_SEO = "true";
     process.env.REDIS_URL = "redis://exemple:6379";
     process.env.DATABASE_URL = "postgresql://u:p@db:5432/x";
-    startSeoPilotageWorker();
+    startSeoPilotageWorker(undefined, undefined, { liensRotation: {} as never });
     delete crees[0]!.closing;
     finInspection = null;
   });
@@ -206,6 +220,7 @@ describe("inspection et arrêt du worker", () => {
 
   const LONGUES = [
     ["coherence-plan", 7],
+    ["liens", 7],
     ["inspection-hors-liste", 7],
     ["echantillon-familles", 7],
     // N'écrivent qu'à la fin : rien n'est gardé, elles repartent du début.
@@ -228,6 +243,29 @@ describe("inspection et arrêt du worker", () => {
     const issue = await crees[0]!.traiter({ data: { tache, tick: "x" } });
     expect(issue).toEqual({ issue: "fait", tache });
     expect(add).not.toHaveBeenCalled();
+  });
+
+  // L'arrêt tombe pendant UN contrôle précis : les suivants ne doivent pas être seuls à le voir.
+  it.each([
+    ["des plans d'images", plansImages],
+    ["du poids des images", poids],
+  ])("arrêt reçu pendant le contrôle %s : la tâche s'arrête là et pose sa suite", async (_n, c) => {
+    c.mockRejectedValueOnce(new ArretTache());
+    const issue = await crees[0]!.traiter({ data: { tache: "controle-images", tick: "x" } });
+    expect(issue).toEqual({ issue: "fait", tache: "controle-images", interrompuApres: 0 });
+    expect(add).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["des plans d'images", plansImages],
+    ["du poids des images", poids],
+  ])("panne pendant le contrôle %s : le reste continue, sans suite", async (_n, c) => {
+    const erreur = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    c.mockRejectedValueOnce(new Error("panne"));
+    const issue = await crees[0]!.traiter({ data: { tache: "controle-images", tick: "x" } });
+    expect(issue).toEqual({ issue: "fait", tache: "controle-images" });
+    expect(add).not.toHaveBeenCalled();
+    erreur.mockRestore();
   });
 
   it("le dernier passage est gardé hors de la file, avec son issue", async () => {
