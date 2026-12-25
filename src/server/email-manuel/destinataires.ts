@@ -7,9 +7,14 @@
  *     aucune salutation ne vient du navigateur ;
  *   · adresse effacée, neutralisée ou illisible : jamais proposée ;
  *   · stagiaire supprimé et apporteur effacé : refus ; contact parti : proposé avec un avertissement ;
- *   · chaque choix porte les empreintes de TOUTES les adresses connues de la personne, pour que
- *     l'opposition ne se contourne pas en écrivant à une autre de ses adresses ;
+ *   · chaque choix porte les empreintes des adresses connues de la personne, pour que l'opposition
+ *     ne se contourne pas en écrivant à une autre de ses adresses : celles de sa fiche, des contacts
+ *     clients qui partagent une adresse (de proche en proche), de la demande liée, et les adresses
+ *     quittées par un apporteur ;
  *   · ni les refus ni les erreurs ne portent d'adresse.
+ *
+ * Limites : d'un formateur, seule la DERNIÈRE adresse remplacée est gardée en base ; les adresses
+ * propres à ses autres fiches (apporteur, stagiaire, formateur) ne sont pas rapprochées.
  *
  * Ce module ne contrôle NI le droit d'écrire NI l'interrupteur, et ne lit pas l'opposition : c'est à
  * l'appelant (préparer, voir, envoyer) de le faire avant de rendre quoi que ce soit à l'écran.
@@ -49,7 +54,7 @@ export interface ChoixDestinataire {
   readonly origineInformation: string | null;
 }
 
-export type MotifRefusDestinataire = "inconnu" | "supprime" | "aucune_adresse";
+export type MotifRefusDestinataire = "inconnu" | "supprime" | "aucune_adresse" | "a_verifier";
 
 export type ResultatDestinataires =
   | { readonly ok: true; readonly choix: ReadonlyArray<ChoixDestinataire> }
@@ -64,6 +69,7 @@ const MESSAGES: Readonly<Record<MotifRefusDestinataire, string>> = {
   inconnu: "Fiche introuvable.",
   supprime: "Cette fiche a été effacée : on ne peut plus lui écrire.",
   aucune_adresse: "Cette fiche n'a aucune adresse e-mail utilisable.",
+  a_verifier: "Trop de fiches partagent cette adresse : à vérifier avant d'écrire.",
 };
 
 function refus(motif: MotifRefusDestinataire): ResultatDestinataires {
@@ -105,16 +111,43 @@ function empreintes(...valeurs: ReadonlyArray<string | null | undefined>): strin
   return [...new Set(valeurs.filter((v): v is string => !!v && !v.startsWith("erased:")))];
 }
 
+const PAS_MAX = 5;
+const CONTACTS_MAX = 200;
+
 /**
- * Hors fiche contact : si l'adresse est aussi celle d'un contact client, la personne est la même et
- * ses autres adresses comptent pour l'opposition.
+ * Pour chaque personne (ses empreintes connues), ajoute les autres adresses des contacts clients
+ * qui en partagent une, de proche en proche. `null` si la liste ne peut pas être dite complète
+ * (trop de fiches ou de pas) : l'appelant refuse, il ne tronque jamais.
  */
-async function empreintesAvecContacts(connues: string[]): Promise<string[]> {
-  const contacts = await prisma.clientContact.findMany({
-    where: { adresses: { some: { emailHash: { in: connues } } } },
-    select: { adresses: { select: { emailHash: true } } },
+async function elargirAuxContacts(
+  personnes: ReadonlyArray<ReadonlyArray<string>>,
+): Promise<string[][] | null> {
+  let union = empreintes(...personnes.flat());
+  let groupes: string[][] = [];
+  for (let pas = 0; ; pas += 1) {
+    if (pas === PAS_MAX) return null;
+    const contacts = await prisma.clientContact.findMany({
+      where: { adresses: { some: { emailHash: { in: union } } } },
+      select: { adresses: { select: { emailHash: true } } },
+      take: CONTACTS_MAX,
+    });
+    if (contacts.length >= CONTACTS_MAX) return null;
+    groupes = contacts.map((c) => empreintes(...c.adresses.map((a) => a.emailHash)));
+    const suivante = empreintes(...union, ...groupes.flat());
+    if (suivante.length === union.length) break;
+    union = suivante;
+  }
+  return personnes.map((connues) => {
+    const siennes = new Set(connues);
+    let taille = -1;
+    while (siennes.size !== taille) {
+      taille = siennes.size;
+      for (const g of groupes) {
+        if (g.some((e) => siennes.has(e))) g.forEach((e) => siennes.add(e));
+      }
+    }
+    return [...siennes];
   });
-  return empreintes(...connues, ...contacts.flatMap((c) => c.adresses.map((a) => a.emailHash)));
 }
 
 /** La fiche qui ne porte qu'une adresse (rendez-vous, apporteur, formateur, stagiaire). */
@@ -129,6 +162,8 @@ async function choixUnique(f: {
   const adresse = adresseUtilisable(f.adresse);
   const empreinte = hashEmailForLookup(adresse);
   if (adresse === null || empreinte === null) return refus("aucune_adresse");
+  const elargies = await elargirAuxContacts([empreintes(empreinte, ...(f.autresEmpreintes ?? []))]);
+  if (elargies === null) return refus("a_verifier");
   return {
     ok: true,
     choix: [
@@ -136,9 +171,7 @@ async function choixUnique(f: {
         adresseId: null,
         adresse,
         empreinte,
-        empreintesDeLaPersonne: await empreintesAvecContacts(
-          empreintes(empreinte, ...(f.autresEmpreintes ?? [])),
-        ),
+        empreintesDeLaPersonne: elargies[0] ?? [empreinte],
         nomAffiche: f.nomAffiche,
         clientId: f.clientId ?? null,
         contactId: null,
@@ -185,8 +218,10 @@ interface ContactLu {
   }>;
 }
 
-function choixDesContacts(contacts: ReadonlyArray<ContactLu>): ResultatDestinataires {
-  const choix = contacts.flatMap((c) => {
+async function choixDesContacts(
+  contacts: ReadonlyArray<ContactLu>,
+): Promise<ResultatDestinataires> {
+  const lus = contacts.map((c) => {
     const lisibles = c.adresses.flatMap((a) => {
       const adresse = a.effaceLe === null ? adresseUtilisable(a.email) : null;
       const empreinte = hashEmailForLookup(adresse);
@@ -195,7 +230,12 @@ function choixDesContacts(contacts: ReadonlyArray<ContactLu>): ResultatDestinata
     // Les adresses effacées gardent leur empreinte : elle compte toujours pour l'opposition.
     const dEnBase = c.adresses.map((a) => a.emailHash);
     const recalculees = lisibles.map((l) => l.empreinte);
-    const deLaPersonne = empreintes(...recalculees, ...dEnBase);
+    return { c, lisibles, connues: empreintes(...recalculees, ...dEnBase) };
+  });
+  const elargies = await elargirAuxContacts(lus.map((l) => l.connues));
+  if (elargies === null) return refus("a_verifier");
+  const choix = lus.flatMap(({ c, lisibles, connues }, rang) => {
+    const deLaPersonne = elargies[rang] ?? connues;
     const parti = c.statut === "parti" || c.partiLe !== null;
     return lisibles.map(({ a, adresse, empreinte }): ChoixDestinataire => ({
       adresseId: a.id,
@@ -250,13 +290,14 @@ export async function resoudreDestinataires(entree: {
           inviteeEmail: true,
           inviteeName: true,
           rencontre: { select: { clientId: true } },
-          linkedSubmission: { select: { ficheClientId: true } },
+          linkedSubmission: { select: { ficheClientId: true, contactEmailHash: true } },
         },
       });
       if (!rdv) return refus("inconnu");
       // Le nom tient en un seul champ : il s'affiche, il ne sert jamais à saluer.
       return choixUnique({
         adresse: rdv.inviteeEmail,
+        autresEmpreintes: [rdv.linkedSubmission?.contactEmailHash],
         nomAffiche: rdv.inviteeName?.trim() ?? "",
         clientId: rdv.rencontre?.clientId ?? rdv.linkedSubmission?.ficheClientId ?? null,
       });
@@ -264,14 +305,37 @@ export async function resoudreDestinataires(entree: {
     case "ApporteurReseau": {
       const apporteur = await prisma.apporteurReseau.findUnique({
         where,
-        select: { prenom: true, nom: true, email: true, emailHash: true, effaceLe: true },
+        select: {
+          prenom: true,
+          nom: true,
+          email: true,
+          emailHash: true,
+          effaceLe: true,
+          submissionId: true,
+        },
       });
       if (!apporteur) return refus("inconnu");
       if (apporteur.effaceLe !== null) return refus("supprime");
+      // Les adresses QUITTÉES (changement confirmé) et celle de la candidature : jamais les nouvelles
+      // adresses demandées, qui peuvent être celles d'un tiers. Une lecture en panne lève.
+      const quittees = await prisma.apporteurChangementEmail.findMany({
+        where: { apporteurId: entiteId, statut: "confirmee" },
+        select: { ancienEmailHash: true },
+      });
+      const candidature = apporteur.submissionId
+        ? await prisma.submission.findUnique({
+            where: { id: apporteur.submissionId },
+            select: { contactEmailHash: true },
+          })
+        : null;
       const prenom = nomLisible(apporteur.prenom);
       return choixUnique({
         adresse: apporteur.email,
-        autresEmpreintes: [apporteur.emailHash],
+        autresEmpreintes: [
+          apporteur.emailHash,
+          ...quittees.map((q) => q.ancienEmailHash),
+          candidature?.contactEmailHash,
+        ],
         nomAffiche: `${prenom} ${nomLisible(apporteur.nom)}`.trim(),
         prenom,
         tutoiement: true,

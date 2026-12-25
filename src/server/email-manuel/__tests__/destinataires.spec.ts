@@ -9,6 +9,8 @@ const base = vi.hoisted(() => ({
   clientContact: { findUnique: vi.fn(), findMany: vi.fn() },
   calendlyEvent: { findUnique: vi.fn() },
   apporteurReseau: { findUnique: vi.fn() },
+  apporteurChangementEmail: { findMany: vi.fn() },
+  submission: { findUnique: vi.fn() },
   trainer: { findUnique: vi.fn() },
   trainee: { findUnique: vi.fn() },
 }));
@@ -40,6 +42,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   base.client.findUnique.mockResolvedValue({ id: CLIENT_ID });
   base.clientContact.findMany.mockResolvedValue([]);
+  base.apporteurChangementEmail.findMany.mockResolvedValue([]);
 });
 
 function adresse(email: string, extra: Record<string, unknown> = {}) {
@@ -68,7 +71,20 @@ const apporteur = () => ({
   email: encryptPii("apporteur@exemple.test"),
   emailHash: h("apporteur@exemple.test"),
   effaceLe: null,
+  submissionId: null as string | null,
 });
+
+/** La base simulée FILTRE vraiment sur les empreintes demandées. */
+function fichesContacts(...fiches: string[][]) {
+  base.clientContact.findMany.mockImplementation(
+    async (q: { where: { adresses: { some: { emailHash: { in: string[] } } } } }) =>
+      fiches
+        .map((f) => ({ adresses: f.map((e) => ({ emailHash: h(e) })) }))
+        .filter((c) =>
+          c.adresses.some((a) => q.where.adresses.some.emailHash.in.includes(a.emailHash)),
+        ),
+  );
+}
 
 function choixDe(r: ResultatDestinataires): ReadonlyArray<ChoixDestinataire> {
   if (!r.ok) throw new Error(`refus inattendu : ${r.motif}`);
@@ -309,5 +325,139 @@ describe("toutes les empreintes de la personne", () => {
       h("stagiaire@exemple.test"),
       h("bureau@exemple.test"),
     ]);
+  });
+});
+
+describe("opposition : aucune adresse connue de la personne n'est oubliée", () => {
+  const [a, b, c, z] = ["a@exemple.test", "b@exemple.test", "c@exemple.test", "z@exemple.test"];
+  const rendezVous = (extra: Record<string, unknown> = {}) => ({
+    inviteeEmail: a,
+    inviteeName: null,
+    rencontre: null,
+    linkedSubmission: null,
+    ...extra,
+  });
+  const lire = async (type: EntiteDestinataire, id = ID) =>
+    [...(choixDe(await resoudre(type, id))[0]?.empreintesDeLaPersonne ?? [])].sort();
+  const attendu = (...adresses: string[]) => adresses.map(h).sort();
+
+  it("contact : la même adresse sur une autre fiche contact, depuis ClientContact", async () => {
+    base.clientContact.findUnique.mockResolvedValue(contact({ adresses: [adresse(a)] }));
+    fichesContacts([a], [a, b], [z]);
+    expect(await lire("ClientContact")).toEqual(attendu(a, b));
+  });
+
+  it("contact : pareil depuis Client, sans mélanger les personnes du client", async () => {
+    const siens = [
+      contact({ adresses: [adresse(a)] }),
+      contact({ id: CLIENT_ID, adresses: [adresse(z)] }),
+    ];
+    fichesContacts([a], [a, b], [z]);
+    const filtre = base.clientContact.findMany.getMockImplementation()!;
+    base.clientContact.findMany.mockImplementation(async (q: { where: { clientId?: string } }) =>
+      q.where.clientId ? siens : filtre(q),
+    );
+    const choix = choixDe(await resoudre("Client", CLIENT_ID));
+    expect(choix.map((x) => [...x.empreintesDeLaPersonne].sort())).toEqual([
+      attendu(a, b),
+      attendu(z),
+    ]);
+  });
+
+  it("de proche en proche", async () => {
+    base.calendlyEvent.findUnique.mockResolvedValue(rendezVous());
+    fichesContacts([a, b], [b, c], [z]);
+    expect(await lire("CalendlyEvent", RDV_ID)).toEqual(attendu(a, b, c));
+  });
+
+  it("chaîne trop longue : refus, jamais une liste tronquée", async () => {
+    base.calendlyEvent.findUnique.mockResolvedValue(rendezVous());
+    const n = (i: number) => `n${i}@exemple.test`;
+    const chaine = [[a, n(0)], ...Array.from({ length: 8 }, (_, i) => [n(i), n(i + 1)])];
+    // La base simulée ne rend qu'un maillon de plus par pas.
+    let pas = 0;
+    base.clientContact.findMany.mockImplementation(async () =>
+      chaine.slice(0, ++pas).map((f) => ({ adresses: f.map((e) => ({ emailHash: h(e) })) })),
+    );
+    expect(await resoudre("CalendlyEvent", RDV_ID)).toMatchObject({ motif: "a_verifier" });
+  });
+
+  it("rendez-vous : adresse de la demande liée, et son client à défaut de rencontre", async () => {
+    base.calendlyEvent.findUnique.mockResolvedValue(
+      rendezVous({ linkedSubmission: { ficheClientId: CLIENT_ID, contactEmailHash: h(b) } }),
+    );
+    const [x] = choixDe(await resoudre("CalendlyEvent", RDV_ID));
+    expect(x?.clientId).toBe(CLIENT_ID);
+    expect(x?.empreintesDeLaPersonne).toEqual([h(a), h(b)]);
+  });
+
+  it("apporteur : adresses quittées (changement confirmé) et candidature", async () => {
+    base.apporteurReseau.findUnique.mockResolvedValue({
+      ...apporteur(),
+      email: encryptPii(a),
+      emailHash: h(z),
+      submissionId: CLIENT_ID,
+    });
+    base.apporteurChangementEmail.findMany.mockResolvedValue([{ ancienEmailHash: h(b) }]);
+    base.submission.findUnique.mockResolvedValue({ contactEmailHash: h(c) });
+    expect(await lire("ApporteurReseau")).toEqual(attendu(a, b, c, z));
+    expect(base.apporteurChangementEmail.findMany.mock.calls[0]?.[0]).toMatchObject({
+      where: { apporteurId: ID, statut: "confirmee" },
+    });
+  });
+
+  it("apporteur : lecture des adresses quittées en panne, on lève", async () => {
+    base.apporteurReseau.findUnique.mockResolvedValue(apporteur());
+    base.apporteurChangementEmail.findMany.mockRejectedValue(new Error("base"));
+    await expect(resoudre("ApporteurReseau")).rejects.toThrow("base");
+  });
+
+  it("empreinte en base différente de l'adresse, formateur, lignes neutralisées", async () => {
+    base.clientContact.findUnique.mockResolvedValue(
+      contact({
+        adresses: [adresse(a, { emailHash: h(z) }), adresse(b, { emailHash: "erased:1" })],
+      }),
+    );
+    expect(await lire("ClientContact")).toEqual(attendu(a, b, z));
+    base.trainer.findUnique.mockResolvedValue({
+      prenom: "Camille",
+      nom: "Dupont",
+      email: a,
+      emailHash: h(c),
+      emailRemplace: null,
+    });
+    expect(await lire("Trainer")).toEqual(attendu(a, c));
+  });
+});
+
+describe("contacts : parti, ordre, introuvables, nom illisible", () => {
+  it.each([{ statut: "parti" }, { partiLe: new Date() }])("parti si %o", async (champs) => {
+    base.clientContact.findUnique.mockResolvedValue(contact(champs));
+    const [x] = choixDe(await resoudre("ClientContact"));
+    expect(x?.avertissement).toBe(AVERTISSEMENT_CONTACT_PARTI);
+  });
+
+  it("présents d'abord, facturation en tête", async () => {
+    await resoudre("Client", CLIENT_ID);
+    expect(base.clientContact.findMany.mock.calls[0]?.[0]).toMatchObject({
+      orderBy: [{ statut: "asc" }, { estContactFacturation: "desc" }, { createdAt: "asc" }],
+    });
+  });
+
+  it("client et rendez-vous introuvables", async () => {
+    base.client.findUnique.mockResolvedValue(null);
+    base.calendlyEvent.findUnique.mockResolvedValue(null);
+    expect(await resoudre("Client", CLIENT_ID)).toMatchObject({ motif: "inconnu" });
+    expect(await resoudre("CalendlyEvent", RDV_ID)).toMatchObject({ motif: "inconnu" });
+  });
+
+  it("nom entre crochets : ni affiché ni salué", async () => {
+    base.apporteurReseau.findUnique.mockResolvedValue({
+      ...apporteur(),
+      prenom: "[encrypted — key missing]",
+      nom: "[supprime]",
+    });
+    const [x] = choixDe(await resoudre("ApporteurReseau"));
+    expect(x).toMatchObject({ nomAffiche: "", salutation: "Bonjour," });
   });
 });
