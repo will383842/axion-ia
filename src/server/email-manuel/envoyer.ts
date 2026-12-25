@@ -168,7 +168,7 @@ export async function envoyerEmailManuel(entree: {
     const pieces = await piecesAEnvoyer(l.id, tx);
     if (pieces === null) return echec("pieces");
     const piecesIds = pieces.map((p) => p.id);
-    if (empreinteApercu(l.objet, l.corpsHtml, piecesIds) !== entree.empreinte) {
+    if (empreinteApercu(l.objet, l.corpsHtml, l.destinataireHash, piecesIds) !== entree.empreinte) {
       return echec("apercu_perime");
     }
     const n = l.tentatives + 1;

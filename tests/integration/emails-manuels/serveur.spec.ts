@@ -309,6 +309,68 @@ describe("ouvrir", () => {
     expect(await ouvrir(g.clientId)).toMatchObject({ message: BLOCAGES.rebond });
   });
 
+  it("demande d'effacement : ni nom ni adresse, même par le brouillon repris", async () => {
+    const [libre, efface] = [adresseNeuve(), adresseNeuve()];
+    const f = await fiche(efface, libre);
+    const cle = randomUUID();
+    const premier = await ouvrir(f.clientId, A, cle);
+    if (!premier.ok) throw new Error(premier.message);
+    const id = premier.brouillon.id;
+    const adresseId = premier.destinataires.find((d) => d.email === efface)!.adresseId;
+    await modifier({ id, adresseId });
+    await geler(id);
+    await opposer(efface, { effacementDemandeLe: new Date() });
+
+    const r = await ouvrir(f.clientId, A, cle);
+    if (!r.ok) throw new Error(r.message);
+    expect(r.destinataires.find((d) => d.adresseId === adresseId)).toStrictEqual({
+      adresseId,
+      blocage: BLOCAGES.effacement,
+    });
+    expect(r.brouillon).toMatchObject({ objet: "", corpsSource: "", apercuHtml: null });
+    expect(JSON.stringify(r)).not.toContain(efface);
+    // Vue seulement : la ligne n'est pas touchée.
+    expect((await ligne(id)).corpsSource).toContain("Merci");
+  });
+
+  it("demande d'effacement : le brouillon vierge à son nom n'est pas repris", async () => {
+    const [efface, libre] = [adresseNeuve(), adresseNeuve()];
+    const f = await fiche(efface);
+    const avant = await ouvrir(f.clientId);
+    if (!avant.ok) throw new Error(avant.message);
+    await db.clientContact.create({
+      data: {
+        clientId: f.clientId,
+        nom: "Dominique Fictif",
+        prenom: "Dominique",
+        origine: "saisie",
+        adresses: { create: { email: libre, emailHash: hash(libre), nature: "pro" } },
+      },
+    });
+    await opposer(efface, { effacementDemandeLe: new Date() });
+    const r = await ouvrir(f.clientId);
+    if (!r.ok) throw new Error(r.message);
+    expect(r.brouillon.id).not.toBe(avant.brouillon.id);
+    expect(r.brouillon.corpsSource).toBe("Bonjour Dominique,\n\n");
+    expect(JSON.stringify(r)).not.toMatch(new RegExp(`Camille|${efface}`));
+  });
+
+  it("opposition : le nom et l'adresse restent, avec la phrase de blocage", async () => {
+    const [opposee, libre] = [adresseNeuve(), adresseNeuve()];
+    const f = await fiche(opposee, libre);
+    await opposer(opposee);
+    const r = await ouvrir(f.clientId);
+    expect(r.ok && r.destinataires).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          email: opposee,
+          nom: expect.stringContaining("Camille"),
+          blocage: BLOCAGES.oppose,
+        }),
+      ]),
+    );
+  });
+
   it("journal des rebonds illisible : refus, jamais « on laisse passer »", async () => {
     const f = await fiche();
     const delegue = prisma.emailLog;
@@ -423,6 +485,28 @@ describe("modifier et voir", () => {
     await opposer(a);
     expect(await geler(p.id)).toMatchObject({ refus: "bloque" });
   });
+
+  it.each([
+    ["opposition", {}, BLOCAGES.oppose],
+    ["demande d'effacement", { effacementDemandeLe: new Date() }, BLOCAGES.effacement],
+  ])(
+    "%s posée après l'ouverture : rien de la personne n'est écrit",
+    async (_cas, extra, message) => {
+      const [libre, bloquee] = [adresseNeuve(), adresseNeuve()];
+      const f = await fiche(libre, bloquee);
+      const r = await ouvrir(f.clientId);
+      if (!r.ok) throw new Error(r.message);
+      const cible = r.destinataires.find((d) => d.email === bloquee)!;
+      const avant = await ligne(r.brouillon.id);
+      await opposer(bloquee, extra);
+      expect(await modifier({ id: avant.id, adresseId: cible.adresseId })).toMatchObject({
+        refus: "bloque",
+        message,
+      });
+      const { destinataireHash, objet, corpsSource } = avant;
+      expect(await ligne(avant.id)).toMatchObject({ destinataireHash, objet, corpsSource });
+    },
+  );
 
   it("autre auteur : introuvable partout", async () => {
     const p = await pret();
@@ -555,6 +639,24 @@ describe("envoyer", () => {
       expect(await envoyer(p)).toMatchObject({ refus: "pieces" });
       expect(jobsDe(p.id)).toEqual([]);
     }
+  });
+
+  it("destinataire changé après l'aperçu, rendu identique : aperçu périmé", async () => {
+    const [a, b] = [adresseNeuve(), adresseNeuve()];
+    const p = await pret([a, b]);
+    const l = await ligne(p.id);
+    const autre = p.contacts.find((c) => c.id !== l.contactId)!;
+    const adresse = autre.adresses[0]!.email;
+    await db.emailManuel.update({
+      where: { id: p.id },
+      data: {
+        contactId: autre.id,
+        destinataireChiffre: encryptPii(adresse),
+        destinataireHash: hash(adresse),
+      },
+    });
+    expect(await envoyer(p)).toMatchObject({ refus: "apercu_perime" });
+    expect(jobsDe(p.id)).toEqual([]);
   });
 
   it("opposition posée après l'aperçu, même sur une autre adresse : refus sans mise en file", async () => {

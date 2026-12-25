@@ -91,6 +91,21 @@ export interface DestinatairePossible {
   readonly blocage: string | null;
 }
 
+/** Personne dont l'effacement est demandé : ni nom ni adresse ne sortent du serveur. */
+export interface DestinataireMasque {
+  readonly adresseId: string;
+  readonly blocage: string;
+  readonly contactId?: never;
+  readonly nom?: never;
+  readonly email?: never;
+  readonly salutation?: never;
+  readonly avertissement?: never;
+  readonly origineInformation?: never;
+}
+
+/** Ce que l'ouverture rend au composeur, une entrée par adresse de la fiche. */
+export type DestinataireDuComposeur = DestinatairePossible | DestinataireMasque;
+
 export type EtatBrouillon = "brouillon" | "en_file" | "envoye" | "echec" | "retenu" | "rebondi";
 
 export const LIBELLE_STATUT_EMAIL: Readonly<Record<EtatBrouillon, string>> = {

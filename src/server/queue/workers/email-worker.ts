@@ -1671,7 +1671,15 @@ async function cloreEchecFinal(job: {
     // Ligne close par le site pendant que ce job envoyait : un verrou de CE job encore posé dit que
     // l'issue est inconnue (`cloreIssueInconnue` écrit aussi « envoyé » si le marqueur est là).
     if (!ar.marqueurAussiSur?.includes(ligne.deliveryStatus)) return;
-    const pose = await redis.get(cleVerrou(ar.gabarit, replyId));
+    let pose: string | null;
+    try {
+      pose = await redis.get(cleVerrou(ar.gabarit, replyId));
+    } catch (e) {
+      // Verrou illisible : on ne sait pas si l'e-mail est parti, « Réessayer » doit être refusé.
+      captureWorkerError("email", "emails", job as Job, e);
+      await ar.noterIssueInconnue?.(ligne.id);
+      return;
+    }
     if (pose === null || !estJetonDuJob(pose, job.id)) return;
     await cloreIssueInconnue(ar, replyId, job, undefined, pose, () => false);
     return;
