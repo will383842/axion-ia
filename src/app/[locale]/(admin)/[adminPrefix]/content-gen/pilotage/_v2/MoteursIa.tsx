@@ -3,6 +3,7 @@
 
 import { AdminCard, AdminEmptyState, AdminTable } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
+import type { CodeInterdit } from "@/lib/contenu/interdits-publication";
 import { prisma } from "@/lib/prisma";
 import {
   FENETRE_JOURS,
@@ -17,6 +18,53 @@ const PENALITES: Readonly<Record<string, string>> = {
   "fait-canon": "Prix ou délai différent du site",
   interdit: "Formulation interdite",
 };
+/** La règle touchée, en clair (codes de `interdits-publication.ts` ; le type exige qu'aucun ne manque). */
+const REGLES_INTERDITES: Readonly<Record<CodeInterdit, string>> = {
+  "mention-ia": "« généré par IA »",
+  "depuis-2023": "« depuis 2023 »",
+  "siren-espace": "numéro SIREN",
+  qualiopi: "Qualiopi",
+  cpf: "CPF",
+  "financement-100": "financement à 100 % ou gratuit",
+  "financement-public": "OPCO ou France Travail",
+  "numero-legal": "numéro légal",
+  partenariat: "partenariat ou label",
+  "temoignage-axion": "cas client ou témoignage",
+  "citation-temoin": "citation d'un témoin",
+  "stat-axion": "statistique maison",
+  "ancrage-local": "adresse ou ancrage local",
+  "promesse-garantie": "promesse ou garantie de résultat",
+  "faites-le-vous-meme": "« faites-le vous-même »",
+  "etiquette-tpe-pme": "étiquette « TPE/PME »",
+  "slogan-recopie": "slogan recopié",
+  "reservation-paiement": "réservation ou paiement en ligne",
+  "tva-non-facturee": "exonération de TVA",
+  "texte-admin": "texte de remplissage",
+  "frais-deplacement": "frais de déplacement",
+  "prix-barre": "prix barré",
+  "frais-venue": "frais de venue",
+  "multiple-garantie": "multiple du prix garanti",
+  "seuil-garantie-euros": "seuil de remboursement",
+  "preuve-sociale-vague": "preuve invérifiable",
+  "faux-client": "client nommé avec un résultat",
+  "promesse-conformite": "promesse de conformité",
+  "fausse-equipe-locale": "équipe locale",
+  "superlatif-marche": "superlatif de marché",
+  "ancienne-offre": "ancien nom d'offre",
+  "suppression-postes": "suppression de postes",
+};
+const libelleRegle = (code: string): string =>
+  Object.hasOwn(REGLES_INTERDITES, code)
+    ? REGLES_INTERDITES[code as CodeInterdit]
+    : "règle sans libellé";
+
+/** « Formulation interdite (frais de déplacement) » ; sans détail sur les notes anciennes. */
+function libellePenalite(code: string, interdits: readonly string[] | undefined): string {
+  const nom = PENALITES[code] ?? code;
+  return code === "interdit" && interdits?.length
+    ? `${nom} (${[...new Set(interdits.map(libelleRegle))].join(", ")})`
+    : nom;
+}
 const CRITERES: Readonly<Record<string, string>> = {
   structureTitres: "Titres en questions",
   reponseDirecte: "Réponse directe en tête",
@@ -119,7 +167,9 @@ export function TableauCitabilite({ notes }: { readonly notes: NotesCitabilite |
       key: "pen",
       header: "À corriger en priorité",
       cell: (l) =>
-        l.penalites.length ? l.penalites.map((p) => PENALITES[p] ?? p).join(", ") : "—",
+        l.penalites.length
+          ? l.penalites.map((p) => libellePenalite(p, l.interdits)).join(", ")
+          : "—",
     },
   ];
   return (

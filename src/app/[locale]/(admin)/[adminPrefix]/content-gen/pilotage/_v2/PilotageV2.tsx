@@ -44,6 +44,9 @@ import { CorrectionsIndexationVue } from "./CorrectionsIndexation";
 import { Aujourdhui } from "./Aujourdhui";
 import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
 import { Exploration } from "./Exploration";
+import { PassagesRobots } from "./PassagesRobots";
+import type { VueRobots } from "@/server/seo-pilotage/lecture-unique/exploration-robots";
+import type { NotesParPage } from "@/server/seo-pilotage/citabilite/tache";
 import { AnalytiqueHoraire } from "./AnalytiqueHoraire";
 import { PlansDuSite } from "./PlansDuSite";
 import type { VuePlans } from "@/server/seo-pilotage/lecture-unique/plans-du-site";
@@ -263,11 +266,30 @@ function VueEnsemble({ modele }: { readonly modele: ModeleActif }) {
   );
 }
 
+/** Note de la page ; « pas encore mesurée » seulement si elle manque vraiment. */
+function NoteIa({
+  chemin,
+  notes,
+}: {
+  readonly chemin: string;
+  readonly notes: NotesParPage | "illisible" | null;
+}) {
+  if (notes === "illisible") return <span className="admin-meta-block">indisponible</span>;
+  const note = notes?.notes.get(chemin);
+  return note === undefined ? (
+    <span className="admin-meta-block">pas encore mesurée</span>
+  ) : (
+    <>{note} sur 100</>
+  );
+}
+
 function Pages({
   lignes,
   base,
   type,
+  notes,
 }: {
+  readonly notes: NotesParPage | "illisible" | null;
   readonly lignes: LignePageEcran[] | null;
   readonly base: string;
   readonly type?: string | undefined;
@@ -288,7 +310,7 @@ function Pages({
     {
       key: "cit",
       header: "Facilité à être citée par une IA",
-      cell: () => <span className="admin-meta-block">pas encore mesurée</span>,
+      cell: (l) => <NoteIa chemin={l.chemin} notes={notes} />,
     },
   ];
   return (
@@ -319,6 +341,12 @@ function Pages({
         caption="Pages les plus affichées sur 28 jours"
         emptyState={<AdminEmptyState title="Aucune page" description="Rien à afficher ici." />}
       />
+      {notes !== null && notes !== "illisible" && notes.calculeLe !== null ? (
+        <p className="admin-meta-block">
+          Facilité à être citée par une IA : calcul du {notes.calculeLe.slice(8, 10)}/
+          {notes.calculeLe.slice(5, 7)}/{notes.calculeLe.slice(0, 4)}.
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -680,6 +708,10 @@ interface Props {
   readonly objectifs?: VueObjectifs | null | undefined;
   /** Onglets « Exploration » et « Santé » : inventaire des adresses (`null` = illisible, absent = non chargé). */
   readonly inventaire?: VueInventaire | null | undefined;
+  /** Onglet « Exploration », administrateurs : passages des robots (`null` = pas encore de relevé). */
+  readonly passagesRobots?: VueRobots | "illisible" | null | undefined;
+  /** Onglet « Google » : notes « citable par une IA », lues une fois (`null` = jamais calculées). */
+  readonly notesIa?: NotesParPage | "illisible" | null | undefined;
   /** Onglet « Exploration », administrateurs : sous-domaines relevés (`null` = pas encore). */
   readonly sousDomaines?: ReleveSousDomaines | null | undefined;
   /** Onglet « Exploration » : liste « Sorties du plan » (`null` = illisible, absent = non chargée). */
@@ -761,6 +793,8 @@ export function PilotageV2({
   depensesEquipeSante,
   indexNowConfigure = false,
   iaBing = null,
+  passagesRobots,
+  notesIa = null,
   prospectsObjectifs,
   calendrier = null,
   apparences,
@@ -930,7 +964,7 @@ export function PilotageV2({
             </Section>
           ) : null}
           <Section id="sec-pages" titre="Pages du site">
-            <Pages lignes={m.pages} base={base} type={type} />
+            <Pages lignes={m.pages} base={base} type={type} notes={notesIa} />
           </Section>
           {articlesVille !== undefined ? (
             <Section id="sec-articles-ville" titre="Articles « mot-clé + ville »">
@@ -966,6 +1000,7 @@ export function PilotageV2({
       {actif === "exploration" ? (
         <div className="space-y-6">
           <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
+          {passagesRobots !== undefined ? <PassagesRobots vue={passagesRobots} /> : null}
           {releveSondes !== undefined ? <RedirectionsEtRendu releve={releveSondes} /> : null}
           <ControlesCi lignes={controlesCi} />
           <AnalytiqueHoraire vue={horaire} />

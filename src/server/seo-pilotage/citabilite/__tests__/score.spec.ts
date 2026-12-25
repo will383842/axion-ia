@@ -6,7 +6,7 @@ import {
   type EntreePage,
   type IdCritere,
 } from "../score";
-import { detecterFaitsDivergents, faitsCanon } from "../faits";
+import { detecterFaitsDivergents, detecterInterditsDoctrine, faitsCanon } from "../faits";
 import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { DELAI_RAPPORT_JOURS_OUVRES, DEDUCTION_JOURNEE_IA } from "@/content/journee-ia-commun";
 
@@ -573,5 +573,45 @@ describe("page réelle — rendu complet (gabarit Next : layout, JSON-LD global,
     // Le <time> n'est que dans le pied de page : la date visible n'est pas créditée.
     expect(ok("dateVisible")).toBe(false);
     expect(r.score).toBeGreaterThan(50);
+  });
+});
+
+describe("« Formulation interdite » : fausses alertes (défaut 531)", () => {
+  const codes = (texte: string, chemin?: string) =>
+    detecterInterditsDoctrine(texte, chemin).map((i) => i.code);
+  const LEGAL = [
+    "Axion-IA, société située à Grenoble.",
+    "Immatriculée au RCS sous le numéro SIREN 123 456 789.",
+    "L'agenda est hébergé par Calendly.",
+    "Les frais de déplacement figurent au devis.",
+    "Axion-IA garantit qu'elle détient les droits.",
+  ];
+
+  it.each(LEGAL)("page légale : « %s » est permis là, et seulement là", (texte) => {
+    for (const p of ["mentions-legales", "politique-confidentialite", "conditions-generales"]) {
+      expect(codes(texte, `/fr/${p}`)).toEqual([]);
+    }
+    expect(codes(texte, "/fr/blog/a").length).toBeGreaterThan(0);
+    expect(codes(texte).length).toBeGreaterThan(0);
+  });
+
+  it("page légale : les autres règles restent actives", () => {
+    expect(codes("Formation certifiée Qualiopi.", "/fr/mentions-legales")).toContain("qualiopi");
+    expect(codes("Nos partenaires officiels.", "/fr/conditions-generales")).toContain(
+      "partenariat",
+    );
+  });
+
+  it("carrières : l'outil d'affichage gratuit n'est pas un financement ; une formation gratuite, si", () => {
+    expect(codes("100 % gratuit, sans compte")).toEqual([]);
+    expect(codes("Formation 100 % gratuite")).toContain("financement-100");
+  });
+
+  it("le chemin de la page est bien transmis par le calcul de la note", () => {
+    const html = `<html><body><main><p>${LEGAL.join(" ")}</p></main></body></html>`;
+    const note = (url: string) =>
+      calculerCitabilite({ html, url, dansSitemap: true, pagesFortes: [], maintenant: MAINTENANT });
+    expect(note("https://axion-ia.com/fr/mentions-legales").interdits).toEqual([]);
+    expect(note("https://axion-ia.com/fr/blog/a").interdits.length).toBeGreaterThan(0);
   });
 });

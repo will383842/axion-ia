@@ -67,11 +67,14 @@ export async function tacheInspection(deps: {
   readonly prisma: Prisma;
   readonly redis: RedisComplet;
   readonly maintenant?: () => Date;
+  /** Vrai dès que le worker s'arrête (mise en ligne). */
+  readonly arretDemande?: (() => boolean) | undefined;
 }): Promise<BilanRotation> {
   const maintenant = deps.maintenant ?? (() => new Date());
   return executerRotation({
     magasinQuota: magasinQuotaRedis(deps.redis),
     maintenant,
+    arretDemande: deps.arretDemande,
     // K4 : hors liste allumée ⇒ la rotation ne dispose plus que de 1 000 par jour (400 cédées).
     horsListeActif: inspectionHorsListeActive(),
     // P-dc-7 : échantillon par famille allumé ⇒ la rotation cède 50 de plus.

@@ -3,6 +3,7 @@
  * Entrée = ce que les lectures ont rendu ; `null` = source illisible. Une source illisible produit
  * une phrase qui le dit, JAMAIS un zéro ni un « tout va bien ».
  */
+import { phraseCause } from "./cause-echec";
 import { libelleChampModifie } from "./libelles-champs";
 import { typePageDepuisChemin } from "../donnees/types-page";
 import type { IndexationEcran } from "./indexation";
@@ -346,7 +347,7 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
 export interface PassageLu {
   readonly quand: string;
   readonly issue: "fait" | "saute" | "echec";
-  /** Motif du saut (« interrupteur_eteint », « non_branche »…). */
+  /** Motif du saut (« interrupteur_eteint », « non_branche »…) ou code de cause d'un échec (`cause-echec.ts`). */
   readonly motif: string | null;
 }
 export interface TacheLue {
@@ -434,6 +435,8 @@ export interface LigneTache {
   readonly etat: EtatTache;
   readonly quand: string | null;
   readonly phrase: string;
+  /** Échec seulement : la cause, en une phrase simple. */
+  readonly cause?: string;
 }
 export type Section<T> =
   | { readonly etat: "ok"; readonly lignes: ReadonlyArray<T> }
@@ -477,13 +480,13 @@ function etatDeTache(dernier: PassageLu | null): EtatTache {
   return "saute";
 }
 
-function phraseTache(etat: EtatTache, quand: string | null): string {
+function phraseTache(etat: EtatTache, quand: string | null, cause?: string): string {
   const le = quand === null ? "" : ` le ${jourFr(quand)}`;
   switch (etat) {
     case "fait":
       return `Dernier passage${le}.`;
     case "echec":
-      return `A échoué${le}.`;
+      return `A échoué${le}${cause ? ` : ${cause}` : ""}.`;
     case "eteinte":
       return "Éteinte : elle ne tourne pas.";
     case "non_branchee":
@@ -597,13 +600,15 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
     const lignes = catalogue.map<LigneTache>((t) => {
       const dernier = parCle.get(t.cle) ?? null;
       const etat = etatDeTache(dernier);
+      const cause = etat === "echec" ? phraseCause(dernier?.motif ?? null) : undefined;
       return {
         cle: t.cle,
         libelle: t.libelle,
         cadence: t.cadence,
         etat,
         quand: dernier?.quand ?? null,
-        phrase: phraseTache(etat, dernier?.quand ?? null),
+        phrase: phraseTache(etat, dernier?.quand ?? null, cause),
+        ...(cause ? { cause } : {}),
       };
     });
     lignesTaches = { etat: "ok", lignes };
@@ -616,7 +621,7 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
       ) {
         problemes.push({
           id: `echec-${t.cle}`,
-          titre: `La tâche « ${t.libelle} » a échoué le ${jourFr(l.quand)}.`,
+          titre: `La tâche « ${t.libelle} » a échoué le ${jourFr(l.quand)}${l.cause ? ` : ${l.cause}` : ""}.`,
           quoiFaire:
             "Elle repart d'elle-même à son prochain passage. Si elle échoue encore, prévenez votre développeur en citant son nom.",
           lien: null,

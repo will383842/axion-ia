@@ -312,6 +312,30 @@ describe("série par type : dernier état connu de chaque chemin", () => {
     expect(s[0]!.types["FAQ"]).toMatchObject({ pages: 2, valides: 4 });
     expect(s[1]!.types).toEqual({});
   });
+  it("libellés avec entités : décodés, regroupés avec la forme lisible, sans doublon", () => {
+    const [jour] = cumulerDeltas(
+      [
+        delta("2026-12-01", TYPE_AUCUN, 3),
+        delta("2026-12-01", "Fils d&#39;Ariane", 2),
+        delta("2026-12-01", "Fils d'Ariane", 1),
+        delta("2026-12-01", "Métadonnées d&#x27;image", 1),
+      ],
+      "2026-12-01",
+    );
+    expect(Object.keys(jour!.types).sort()).toEqual(["Fils d'Ariane", "Métadonnées d'image"]);
+    expect(jour!.types["Fils d'Ariane"]).toMatchObject({ pages: 3 });
+  });
+  it("une page passée de la clé encodée à la clé lisible n'est comptée qu'une fois", () => {
+    const s = cumulerDeltas(
+      [
+        delta("2026-12-01", "Fils d&#39;Ariane", 1),
+        delta("2026-12-02", "Fils d&#39;Ariane", -1),
+        delta("2026-12-02", "Fils d'Ariane", 1),
+      ],
+      "2026-12-01",
+    );
+    expect(s[1]!.types).toEqual({ "Fils d'Ariane": expect.objectContaining({ pages: 1 }) });
+  });
   it("lit environ 31 jours d'amorce avant J-60 et agrège en base", async () => {
     const $queryRaw = vi.fn().mockResolvedValue(deltas);
     const serie = await serieEnrichisParType({ $queryRaw } as never, J2);

@@ -113,6 +113,11 @@ export function poserReleves(): void {
     leJour: "2026-12-21",
     mesures: [{ url: `${CHEMIN}/accueil`, metrique: "LCP", valeur: 1430 }],
   });
+  poserConfig("seo_citabilite", {
+    semaine: "2026-12-21",
+    calculeLe: le,
+    pages: [{ chemin: `${CHEMIN}/article-a`, score: 65, penalites: [] }],
+  });
   poserConfig("seo:images", {
     calculeLe: le,
     curseur: 0,
@@ -160,6 +165,6 @@ export function poserEssaiExplorees(): void {
 export function retirerReleves(): void {
   sql(`
     DELETE FROM content_gen_config
-    WHERE key IN ('seo_sondes_dernier', 'seo:psi-bureau', 'seo:images', 'seo:o8-essai');
+    WHERE key IN ('seo_sondes_dernier', 'seo:psi-bureau', 'seo:images', 'seo:o8-essai', 'seo_citabilite');
   `);
 }

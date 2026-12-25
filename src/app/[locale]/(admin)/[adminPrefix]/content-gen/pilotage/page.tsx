@@ -55,6 +55,8 @@ import {
   CLE_CONFIG_SOUS_DOMAINES,
   lireReleveSousDomaines,
 } from "@/server/seo-pilotage/hote/sous-domaines";
+import { lireVueRobots } from "@/server/seo-pilotage/lecture-unique/exploration-robots";
+import { lireNotesParPage } from "@/server/seo-pilotage/citabilite/tache";
 import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import { lireControlesCi } from "@/server/seo-pilotage/ci-releve/lecture";
 import { lireAnalytiqueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
@@ -283,6 +285,14 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
           .then((l) => lireReleveSousDomaines(l?.value))
           .catch(() => null)
       : undefined;
+  // Passages des robots : administrateurs seulement ; `null` = pas encore de relevé.
+  const passagesRobots =
+    ouvert === "exploration" && (acces.role === "super_admin" || acces.role === "admin")
+      ? await lireVueRobots(prisma, new Date())
+      : undefined;
+  // Une seule lecture pour toute la liste des pages.
+  const notesIa =
+    ouvert === "google" && modele.etat === "actif" ? await lireNotesParPage(prisma) : null;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const prospectsObjectifs =
     ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
@@ -355,6 +365,8 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       plansDuSite={plansDuSite}
       imagesVideos={imagesVideos}
       sousDomaines={sousDomaines}
+      passagesRobots={passagesRobots}
+      notesIa={notesIa}
       voitLArgent={voitLArgent}
       alertesSeo={alertesSeo}
       articlesVille={articlesVille}
