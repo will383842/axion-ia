@@ -4,7 +4,7 @@
 export const STRATEGIC_PATHS = [
   "/",
   "/audit",
-  "/interventions",
+  "/formations",
   "/implementation",
   "/methodologie",
   "/comparaisons",

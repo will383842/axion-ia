@@ -260,7 +260,7 @@
 }
 .p27 .avm-bouton .p27-btn {
   width: 100%;
-  min-height: 64px;
+  min-height: var(--btn-min-h);
   font-size: 1.1875rem;
 }
 .p27 .avm-bouton-m {
