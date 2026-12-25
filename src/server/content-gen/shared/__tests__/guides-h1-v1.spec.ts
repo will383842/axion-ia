@@ -71,3 +71,48 @@ describe("traiterH1DuModele", () => {
     expect(sanitizeContentGenHtml(h2)).toContain(MARQUEUR_ETAPE_GUIDE);
   });
 });
+
+describe("traiterH1DuModele — entités", () => {
+  it.each([
+    ["Cadrer &ndash; tester", "Cadrer – tester"],
+    ["Cadrer &mdash; tester", "Cadrer — tester"],
+    ["L&rsquo;IA &lsquo;utile&rsquo;", "L'IA 'utile'"],
+    ["&laquo;&nbsp;Agir&nbsp;&raquo; &hellip;", "« Agir » …"],
+    [
+      "&Eacute;quipe d&eacute;j&agrave; pr&ecirc;te &agrave; Orl&eacute;ans",
+      "Équipe déjà prête à Orléans",
+    ],
+    [
+      "Fa&ccedil;on na&iuml;ve, o&ugrave; l&rsquo;&oelig;uvre co&ucirc;te",
+      "Façon naïve, où l'œuvre coûte",
+    ],
+    ["&ldquo;Ma&icirc;triser&rdquo; 5&nbsp;&euro; &times; 2", "“Maîtriser” 5 € × 2"],
+    ["L&#8217;IA &#x2013; &#X00E9;tape", "L'IA – étape"],
+  ])("H1 « %s » répète le titre : retiré", (h1, titre) => {
+    expect(traiterH1DuModele(`<h1>${h1}</h1><p>b</p>`, [titre])).toBe("<p>b</p>");
+  });
+  it("entité inconnue ou nom d'objet : laissée telle quelle, sans erreur", () => {
+    expect(traiterH1DuModele("<h1>A &constructor; B</h1>", ["A B"])).toBe(
+      "<h2>A &constructor; B</h2>",
+    );
+  });
+});
+
+describe("traiterH1DuModele — temps sur HTML hostile (400 000 caractères)", () => {
+  const rempli = (motif: string) => motif.repeat(Math.ceil(400_000 / motif.length));
+  it.each([
+    ["`<h1 ` jamais fermés", rempli("<h1 ")],
+    ["`<h1>` jamais fermés", rempli("<h1>")],
+    ["`<h1 a=` au guillemet ouvert", `<h1 a="${rempli("<h1 ")}`],
+    ["guillemets alternés", rempli(`<h1 a="'`)],
+    ["`</h1` sans chevron", `<h1>${rempli("</h1 ")}`],
+    ["H1 rempli de `<`", `<h1>${rempli("<")}</h1>`],
+    ["H1 rempli de `<p `", `<h1>${rempli("<p ")}</h1>`],
+    ["H1 rempli de `<script`", `<h1>${rempli("<script")}</h1>`],
+    ["H1 rempli de `<style>`", `<h1>${rempli("<style>")}</h1>`],
+  ])("%s : moins de 500 ms", (_cas, html) => {
+    const debut = performance.now();
+    traiterH1DuModele(html, ["Un titre"]);
+    expect(performance.now() - debut).toBeLessThan(500);
+  });
+});

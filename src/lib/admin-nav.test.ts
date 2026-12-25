@@ -1156,6 +1156,7 @@ describe("menu rangé par fréquence d'usage (2026-09-28)", () => {
     const epinglees = items.filter((it) => it.epingle === true);
     // Contre-témoin : sans entrée épinglée, la boucle ne vérifierait rien.
     expect(epinglees.map((it) => it.href)).toEqual([
+      `${BASE}/backlinks`,
       `${BASE}/contacts/a-traiter`,
       ADMIN_LIENS_STUDIO.studio,
       ADMIN_LIENS_STUDIO.usine,
