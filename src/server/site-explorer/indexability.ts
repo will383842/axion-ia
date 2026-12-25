@@ -51,6 +51,7 @@ export const NOINDEX_STATIC_PATHS: ReadonlySet<string> = new Set([
   "/design",
   "/components",
   "/desabonnement",
+  "/robot",
   "/mes-donnees",
   "/mes-donnees/export",
   "/confirmation",

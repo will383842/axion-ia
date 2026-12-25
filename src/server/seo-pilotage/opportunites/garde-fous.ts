@@ -43,6 +43,7 @@ export const CHEMINS_PROTEGES: readonly string[] = [
   "/accessibilite",
   "/mes-donnees",
   "/desabonnement",
+  "/robot",
   "/confirmation",
   "/sous-processeurs",
 ];
