@@ -371,8 +371,9 @@ export function ActualitesAnciennesBloc({ nombre: n }: { readonly nombre: number
       <h3 className="text-base font-semibold">{titre}</h3>
       <p className="text-2xl font-semibold">{nombre(n)}</p>
       <p className="admin-meta-block">
-        Une tâche les retire du site chaque jour à 05:00 UTC et en examine 200 au plus. Si ce nombre
-        ne baisse pas d&apos;un jour à l&apos;autre, certaines ne passent jamais.
+        Une tâche les retire du site chaque jour à 05:00 UTC et en examine 200 au plus.
+        Quelques-unes en attente, c&apos;est normal. Un nombre qui reste haut plusieurs jours :
+        certaines peuvent ne jamais être retirées.
       </p>
     </AdminCard>
   );
