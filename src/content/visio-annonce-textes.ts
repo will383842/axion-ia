@@ -204,11 +204,11 @@ const PAGES = {
       spEnBrefIa:
         "Pour les contenus éditoriaux, aucune donnée personnelle client n'est transmise aux modèles d'IA.",
       trSousProcesseurs:
-        "OpenAI, Anthropic, Perplexity sont listés exhaustivement sur la page sous-processeurs, avec leur finalité, la catégorie de données traitées (jamais de PII visiteur — helper `pii-safe` + hard gate code), la localisation des serveurs, le statut du DPA et le cadre de transfert international (Clauses Contractuelles Types + Data Privacy Framework le cas échéant).",
+        "OpenAI, Anthropic, Perplexity sont listés exhaustivement sur la page sous-processeurs, avec leur finalité, la catégorie de données traitées (jamais de PII visiteur : helper `pii-safe` + hard gate code), la localisation des serveurs, le statut du DPA et le cadre de transfert international (Clauses Contractuelles Types + Data Privacy Framework le cas échéant).",
       trDroitsIa:
         "Les prompts envoyés aux modèles ne contiennent aucune donnée personnelle de visiteur.",
       trFaqLlm:
-        "Non. Les prompts envoyés aux modèles d'IA ne contiennent aucune donnée personnelle de visiteur — un helper « pii-safe » et un hard gate au niveau du code l'interdisent. Aucune saisie de formulaire n'est utilisée pour entraîner un modèle.",
+        "Non. Les prompts envoyés aux modèles d'IA ne contiennent aucune donnée personnelle de visiteur : un helper « pii-safe » et un hard gate au niveau du code l'interdisent. Aucune saisie de formulaire n'est utilisée pour entraîner un modèle.",
     },
     en: {
       spHorsUe:
