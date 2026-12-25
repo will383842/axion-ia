@@ -1,0 +1,137 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`overrides du 2e passage > article:720266b0-c47c-4da6-a1aa-822ccb50591e : liste exacte des passages retirés par champ 1`] = `
+{
+  "directAnswer": [
+    [
+      "mobilisez les financements disponibles (OPCO, CPF),",
+      "",
+    ],
+  ],
+  "faqJson": [
+    [
+      "La formation IA est-elle finançable par le CPF à Ajaccio ? Le financement CPF est possible pour les formations IA adossées à une certification inscrite au Répertoire National des Certifications Professionnelles (RNCP). Vous pouvez vérifier l'éligibilité d'une formation sur le site France Compétences. Les formations pratiques courtes d'Axion-IA peuvent également être prises en charge par les OPCO dans le cadre du plan de développement des compétences — renseignez-vous auprès de votre OPCO sectoriel.",
+      "",
+    ],
+    [
+      "Anticiper les démarches de financement OPCO allonge le délai global.",
+      "",
+    ],
+  ],
+  "keyTakeaway": [
+    [
+      "sept étapes concrètes : audit des besoins, choix du format, désignation d'un référent interne, mobilisation des financements",
+      "six étapes concrètes : audit des besoins, choix du format, désignation d'un référent interne",
+    ],
+  ],
+}
+`;
+
+exports[`overrides du 2e passage > article_translation:3c8b1e86-4407-4edd-8718-709e3754127e : liste exacte des passages retirés par champ 1`] = `
+{
+  "body": [
+    [
+      "et aux dispositifs de financement disponibles",
+      "",
+    ],
+    [
+      "Comment financer une formation IA à Grenoble ? Les formations IA en entreprise à Grenoble peuvent être financées via plusieurs dispositifs : les OPCO (Opérateurs de Compétences), le plan de développement des compétences de l'entreprise, et pour certaines structures, les aides régionales Auvergne-Rhône-Alpes dédiées à la montée en compétences numériques. Les OPCO : le levier principal pour les PME Chaque entreprise cotise à un OPCO selon sa branche professionnelle. Ces organismes peuvent prendre en charge tout ou partie des coûts pédagogiques et des frais annexes (déplacement, hébergement). La CCI de Grenoble (Isère) peut vous orienter vers les dispositifs adaptés à votre secteur. Nos formations peuvent être montées en dossier de prise en charge avec votre OPCO. le dispositif de financement et le plan de formation le dispositif de financement est mobilisable pour les formations certifiantes. Pour les parcours intra-entreprise sur mesure, le plan de développement des compétences reste le vecteur le plus souple. Consultez France Compétences pour vérifier l'éligibilité de votre projet. Attention Toutes les formations IA ne sont pas éligibles. Seules les formations débouchant sur une certification enregistrée au RNCP ou au Répertoire Spécifique sont finançables via ce dispositif. Vérifiez l'éligibilité avant de constituer votre dossier.",
+      "",
+    ],
+    [
+      "La certification qualité : un repère utile La certification qualité est obligatoire pour accéder aux financements publics (OPCO). Elle garantit un cadre qualité sur les processus pédagogiques. Vérifiez systématiquement ce point avant de choisir un prestataire. Pour les normes et référentiels, l'AFNOR publie les standards applicables à la formation professionnelle.",
+      "",
+    ],
+  ],
+}
+`;
+
+exports[`overrides du 2e passage > article_translation:6c7fe662-6b78-499c-8077-e24c298b6e55 : liste exacte des passages retirés par champ 1`] = `
+{
+  "body": [
+    [
+      "La France Compétences, autorité nationale de régulation de la formation professionnelle, encadre la certification qualité des organismes de formation. Ce label est un prérequis pour mobiliser le les fonds OPCO — un critère de sélection à vérifier systématiquement.",
+      "",
+    ],
+    [
+      "Attention Avant de signer un contrat de formation, vérifiez si l'organisme dispose de la certification qualité requise (obligatoire pour mobiliser fonds OPCO). Un organisme non certifié peut proposer une formation de qualité, mais le financement public sera impossible. Renseignez-vous auprès de la CCI Seine-Saint-Denis (CCI Paris Île-de-France) pour connaître les dispositifs d'aide disponibles localement.",
+      "",
+    ],
+    [
+      "Certification qualité des organismes de formation Vérifier sur page Tarifs Souvent oui (vérifier au cas par cas)",
+      "",
+    ],
+  ],
+}
+`;
+
+exports[`overrides du 2e passage > article_translation:87096cc0-ae92-48bd-8cd9-8725f9f3dae2 : liste exacte des passages retirés par champ 1`] = `
+{
+  "body": [
+    [
+      "Options de financement Les entreprises peuvent bénéficier d'options de financement via les OPCO ou le plan de développement des compétences, facilitant l'accès à nos services.",
+      "",
+    ],
+    [
+      "France Travail (ex Pôle Emploi)",
+      "",
+    ],
+  ],
+}
+`;
+
+exports[`overrides du 2e passage > article_translation:a597865b-4afe-49de-a33c-8eb14c00c158 : liste exacte des passages retirés par champ 1`] = `
+{
+  "body": [
+    [
+      ", finançable",
+      "",
+    ],
+    [
+      "À noter Le programme Bpifrance « IA pour les PME » propose des ressources et cofinancements spécifiquement destinés aux petites et moyennes entreprises souhaitant accélérer leur adoption de l'IA. Vérifiez votre éligibilité avant de lancer votre projet de formation.",
+      "",
+    ],
+    [
+      "Mobiliser les financements disponibles Les formations IA pour les PME peuvent être financées via les OPCO (Opérateurs de Compétences), le Compte Personnel de Formation ou des dispositifs régionaux, à condition que la formation s'appuie sur une certification reconnue ou un prestataire disposant de la certification qualité requise — vérifiez ces conditions avant de vous engager. Comprendre les voies de financement OPCO Les OPCO financent les formations des salariés selon le secteur d'activité de l'entreprise. Pour une PME ajaccienne, l'OPCO compétent dépend de la convention collective applicable. Les formations Axion-IA peuvent être prises en charge dans ce cadre — consultez votre OPCO pour connaître les plafonds et les démarches applicables à votre situation. Le répertoire national des certifications professionnelles (France Compétences) vous permet de vérifier si une certification IA est éligible au financement. Tip pratique : Anticipez les démarches de financement au moins 4 à 6 semaines avant la date de formation — les délais d'instruction des OPCO peuvent être longs. Explorer les dispositifs complémentaires Au-delà des OPCO, le plan de développement des compétences de l'entreprise permet de financer des formations sur fonds propres avec déductibilité fiscale. Bpifrance propose également des accompagnements spécifiques pour les PME engagées dans une démarche IA — renseignez-vous sur les appels à projets en cours. Le CNAM propose par ailleurs des formations certifiantes en intelligence artificielle qui peuvent compléter un parcours pratique. Tip pratique : Combinez une formation pratique courte (Axion-IA) avec une certification longue (CNAM) pour allier opérationnalité immédiate et reconnaissance des compétences acquises. Étape 5 —",
+      "",
+    ],
+    [
+      "6",
+      "5",
+    ],
+    [
+      "7",
+      "6",
+    ],
+    [
+      ", la gestion des financements",
+      "",
+    ],
+  ],
+  "metaDescription": [
+    [
+      "7 étapes concrètes : audit des besoins, choix des outils, financement",
+      "6 étapes concrètes : audit des besoins, choix des outils",
+    ],
+  ],
+}
+`;
+
+exports[`overrides du 2e passage > article_translation:f4129072-4119-46b6-b93e-81b73942d97f : liste exacte des passages retirés par champ 1`] = `
+{
+  "body": [
+    [
+      "développement des compétences Axion-IA propose un plan de développement des",
+      "montée en compétences Axion-IA propose un plan de montée en",
+    ],
+    [
+      "Plan de développement des compétences",
+      "Plan de montée en compétences",
+    ],
+    [
+      "Note Les formations IA peuvent être financées par les OPCO et le plan de développement des compétences de l'entreprise.",
+      "",
+    ],
+  ],
+}
+`;

@@ -197,8 +197,9 @@ export function reporterDansTexteBrut(
       const gaucheTexte = (gauche0 ? gauche0 + " " : "") + avant.slice(0, p);
       const reste = [wa.slice(x1).join(" "), hors.droite].filter(Boolean).join(" ");
       let droiteTexte = avant.slice(avant.length - s) + (reste ? " " + reste : "");
-      // Un mot retiré emporte une espace voisine, sinon il laisse une double espace.
-      if (ajoute === "" && droiteTexte.startsWith(" ")) {
+      // Un mot retiré emporte une espace voisine, sinon il laisse une double espace. Seulement si une
+      // espace (ou le début du texte) précède : sinon « concret, finançable et » collait en « concretet ».
+      if (ajoute === "" && droiteTexte.startsWith(" ") && /(^|\s)$/.test(gaucheTexte)) {
         retire += " ";
         droiteTexte = droiteTexte.slice(1);
       }
