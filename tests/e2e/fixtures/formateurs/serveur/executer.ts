@@ -97,7 +97,8 @@ async function executer(entree: EntreeBanc): Promise<unknown> {
       entree.gabarit as EmailJobName,
       entree.destinataire,
       "fr",
-      { ...PAYLOAD_EXEMPLE },
+      // Le lien de signature de l'exemple est inconnu en base : le worker le refuse, à raison.
+      { ...PAYLOAD_EXEMPLE, signatureUrl: undefined },
       entree.delaiMs ? { delayMs: entree.delaiMs } : undefined,
     );
   }
