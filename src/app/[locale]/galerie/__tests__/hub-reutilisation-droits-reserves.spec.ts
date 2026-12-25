@@ -118,6 +118,10 @@ describe("la galerie ne dit plus « libres de droits » (décision du 22/12/2026
 describe("IMAGES-171 : aucun texte général ne donne toutes les images pour réutilisables", () => {
   const SUR_SA_PAGE =
     /licence[^.]*(indiquée|affichée) sur (sa page|la page de l['’]image|la page de chaque image)/i;
+  /** La page d'une image faite par IA n'annonce aucune licence : la promesse serait fausse. */
+  const PROMESSE_FAUSSE = /licence de chaque image est (indiquée|affichée)/i;
+  const IMAGES_IA =
+    /(images|celles) faites par IA( n['’]annoncent aucune licence|, sans licence annoncée| : (aucune|sans) licence annoncée)/i;
   const region = contenuRegion("bretagne")!;
   const vues = Object.entries({
     général: HUB_GENERAL_FR,
@@ -126,20 +130,42 @@ describe("IMAGES-171 : aucun texte général ne donne toutes les images pour ré
     région: region,
   }).filter(([nom]) => nom !== "logo");
 
-  it.each(vues)("%s : l'introduction renvoie à la licence de chaque image", (_nom, vue) => {
-    expect(vue.intro).toMatch(SUR_SA_PAGE);
+  it.each(vues)("%s : l'introduction met à part les images faites par IA", (_nom, vue) => {
+    expect(vue.intro).toMatch(IMAGES_IA);
+    expect(vue.intro).toMatch(EXCLUSION_FR);
+    expect(`${vue.intro} ${vue.meta}`).not.toMatch(PROMESSE_FAUSSE);
     expect(vue.intro).not.toMatch(/Chaque image est réutilisable|Les images sont proposées/);
     // Les images faites par IA n'annoncent aucune licence : la description ne promet pas la CC BY.
     expect(vue.meta).not.toMatch(/CC BY/);
   });
 
   it("les réponses et les gestes du hub ne valent que pour les images CC BY", () => {
-    expect(DESCRIPTION_GALERIE_2027).toMatch(SUR_SA_PAGE);
+    for (const t of [DESCRIPTION_GALERIE_2027, HUB_GENERAL_FR.meta]) {
+      expect(t).toMatch(IMAGES_IA);
+      expect(t).not.toMatch(PROMESSE_FAUSSE);
+      expect(t.length).toBeLessThanOrEqual(160);
+    }
     expect(HUB_GENERAL_FR.faq[0]!.answer).toMatch(SUR_SA_PAGE);
     expect(HUB_PAR_MODULE_FR.graphique.faq[0]!.answer).toMatch(SUR_SA_PAGE);
+    expect(HUB_PAR_MODULE_FR.graphique.faq[1]!.answer).toMatch(SUR_SA_PAGE);
     expect(FAQ_GALERIE_2027[0].r).toMatch(SUR_SA_PAGE);
     expect(FAQ_GALERIE_2027[1].r).toMatch(SUR_SA_PAGE);
     for (const geste of [LICENCE_2027[0], LICENCE_2027[2]])
       expect(geste.texte).toContain("CC BY 4.0");
+  });
+
+  // IMAGES-172 : « ces images » n'a pas de « sa page ».
+  it("la question sur « ces images » nomme la page de l'image", () => {
+    for (const r of [HUB_GENERAL_FR.faq[0]!.answer, FAQ_GALERIE_2027[0].r])
+      expect(r).toMatch(/licence indiquée sur la page de l['’]image est CC BY/);
+  });
+
+  it("le crédit vaut aussi pour les images réservées ; seule la reprise est limitée", () => {
+    expect(HUB_GENERAL_FR.meta).toContain(
+      "À reprendre avec leur crédit, hors logos Axion-IA.com et images à droits réservés.",
+    );
+    expect(HUB_PAR_MODULE_FR.graphique.intro).toContain(
+      "Vous pouvez adapter celles qui sont sous licence Creative Commons CC BY",
+    );
   });
 });

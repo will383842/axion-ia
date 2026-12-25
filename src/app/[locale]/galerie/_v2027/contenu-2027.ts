@@ -6,7 +6,7 @@
 export const TITRE_GALERIE_2027 = "Banque d’images IA, CC BY 4.0 sauf réservées · Axion-IA.com";
 
 export const DESCRIPTION_GALERIE_2027 =
-  "Illustrations sur l’IA en entreprise, réutilisables sous licence CC BY 4.0, hors logos et images réservées. La licence de chaque image est indiquée sur sa page.";
+  "Illustrations sur l’IA en entreprise, réutilisables sous licence CC BY 4.0, hors logos et images réservées. Images faites par IA : aucune licence annoncée.";
 
 export const BREF_GALERIE_2027 =
   "La banque d’images d’Axion-IA.com propose des illustrations pour parler de l’IA en entreprise. Elles sont réutilisables sous licence CC BY 4.0, hors logos et images réservées, à condition de citer le crédit affiché sur la page de chaque image. Les images faites par IA n’annoncent aucune licence.";
@@ -46,7 +46,7 @@ export const LICENCE_2027 = [
 export const FAQ_GALERIE_2027 = [
   {
     q: "Puis-je utiliser ces images pour mon entreprise ?",
-    r: "Oui, y compris pour un usage commercial, si la licence indiquée sur sa page est CC BY 4.0. Citez alors l’auteur : reprenez le crédit affiché, avec un lien vers la page. Les logos d’Axion-IA.com et les images à droits réservés sont exclus.",
+    r: "Oui, y compris pour un usage commercial, si la licence indiquée sur la page de l’image est CC BY 4.0. Citez alors l’auteur : reprenez le crédit affiché, avec un lien vers la page. Les logos d’Axion-IA.com et les images à droits réservés sont exclus.",
   },
   {
     q: "Puis-je modifier une image ?",
