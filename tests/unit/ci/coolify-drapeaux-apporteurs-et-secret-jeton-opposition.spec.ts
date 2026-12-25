@@ -1,7 +1,7 @@
 /**
- * Trois drapeaux d'apporteurs posables et lisibles (OPPOSITION_JETON_V2,
- * APPORTEURS_DECLARATION_EMAILS_ENABLED, APPORTEURS_LIEN_RESERVATION_ENABLED) et création unique du
- * secret OPPOSITION_JETON_SECRET. Les étapes `run:` sont EXÉCUTÉES sous bash, `curl` remplacé par un faux
+ * Drapeaux posables et lisibles (OPPOSITION_JETON_V2, APPORTEURS_DECLARATION_EMAILS_ENABLED,
+ * APPORTEURS_LIEN_RESERVATION_ENABLED, CONTENU_STAT_AXION_ELARGI) et création unique du secret
+ * OPPOSITION_JETON_SECRET. Les étapes `run:` sont EXÉCUTÉES sous bash, `curl` remplacé par un faux
  * qui tient l'état des variables d'environnement du site et du worker.
  */
 import { spawnSync } from "node:child_process";
@@ -17,6 +17,7 @@ const CLES = [
   "OPPOSITION_JETON_V2",
   "APPORTEURS_DECLARATION_EMAILS_ENABLED",
   "APPORTEURS_LIEN_RESERVATION_ENABLED",
+  "CONTENU_STAT_AXION_ELARGI",
 ];
 const CLE = "OPPOSITION_JETON_SECRET";
 
@@ -40,8 +41,15 @@ type Env = { key: string; value: string; uuid: string; is_preview: boolean };
 type Options = {
   site?: Env[] | string;
   worker?: Env[] | string;
-  /** Code HTTP des POST du worker. */
-  postWorker?: number;
+  /** Code HTTP des POST (défaut 201) ; « 000 » : curl échoue (délai dépassé). */
+  postSite?: string;
+  postWorker?: string;
+  /** La clé est créée même quand le POST ne répond ni 200 ni 201. */
+  creeQuandMeme?: boolean;
+  /** Les POST qui portent `is_buildtime` répondent 422. */
+  refuseLesChamps?: boolean;
+  /** Après le POST `apres`, le GET de `get` rend `corps` (« ECHEC » : curl échoue). */
+  casse?: { apres: "site" | "worker"; get: "site" | "worker"; corps: string };
   /** Les GET échouent. */
   getEnEchec?: boolean;
 };
@@ -63,6 +71,7 @@ function lancer(code: string, env: Record<string, string>, o: Options = {}) {
     path.join(dir, "curl"),
     `#!/bin/bash
 methode=GET; sortie=""; avec_code=""; url=""
+echo "$*" >> "${dir}/arguments"
 while [ $# -gt 0 ]; do
   case "$1" in
     -X) methode="$2"; shift ;;
@@ -77,14 +86,22 @@ case "$url" in *uuid-worker*) nom=worker ;; *) nom=site ;; esac
 f="${dir}/$nom.json"
 echo "$methode $nom" >> "${dir}/appels"
 case "$methode" in
-  GET) [ -n "\${FAUX_GET_ECHEC:-}" ] && exit 22; cat "$f" ;;
+  GET) [ -n "\${FAUX_GET_ECHEC:-}" ] && exit 22
+    if [ "\${FAUX_CASSE_GET:-}" = "$nom" ] && [ -e "${dir}/post-\$FAUX_CASSE_APRES" ]; then
+      [ "$FAUX_CASSE_CORPS" = ECHEC ] && exit 22
+      printf '%s' "$FAUX_CASSE_CORPS"; exit 0
+    fi
+    cat "$f" ;;
   POST)
     charge=$(cat)
-    code=201
-    [ "$nom" = worker ] && code=\${FAUX_POST_WORKER:-201}
-    if [ "$code" = 201 ]; then
+    touch "${dir}/post-$nom"
+    printf '%s\\n' "$charge" >> "${dir}/charges"
+    if [ "$nom" = worker ]; then code=\${FAUX_POST_WORKER:-201}; else code=\${FAUX_POST_SITE:-201}; fi
+    if [ -n "\${FAUX_422:-}" ] && [[ "$charge" == *is_buildtime* ]]; then printf 422; exit 0; fi
+    if [ "$code" = 201 ] || [ -n "\${FAUX_CREE:-}" ]; then
       printf '%s' "$charge" | jq -c --slurpfile a "$f" '$a[0] + [. + {uuid: "nouveau"}]' > "$f.n" && mv "$f.n" "$f"
     fi
+    [ "$code" = 000 ] && { printf 000; exit 28; }
     printf '%s' "$code" ;;
   DELETE) jq -c --arg u "\${url##*/}" 'map(select(.uuid != $u))' "$f" > "$f.n" && mv "$f.n" "$f"; printf 200 ;;
   PATCH) printf 200 ;;
@@ -108,7 +125,17 @@ esac
       COOLIFY_APP_UUID: "uuid-site",
       COOLIFY_WORKER_APP_UUID: "uuid-worker",
       CONFIRMER_EXTINCTION: "false",
-      ...(o.postWorker ? { FAUX_POST_WORKER: String(o.postWorker) } : {}),
+      ...(o.postSite ? { FAUX_POST_SITE: o.postSite } : {}),
+      ...(o.postWorker ? { FAUX_POST_WORKER: o.postWorker } : {}),
+      ...(o.creeQuandMeme ? { FAUX_CREE: "1" } : {}),
+      ...(o.refuseLesChamps ? { FAUX_422: "1" } : {}),
+      ...(o.casse
+        ? {
+            FAUX_CASSE_APRES: o.casse.apres,
+            FAUX_CASSE_GET: o.casse.get,
+            FAUX_CASSE_CORPS: o.casse.corps,
+          }
+        : {}),
       ...(o.getEnEchec ? { FAUX_GET_ECHEC: "1" } : {}),
       ...reste,
     },
@@ -118,7 +145,9 @@ esac
   const appels = existsSync(path.join(dir, "appels"))
     ? readFileSync(path.join(dir, "appels"), "utf8").trim().split("\n")
     : [];
-  return { code: r.status, sortie: `${r.stdout}${r.stderr}`, lire, appels };
+  const texte = (nom: string) =>
+    existsSync(path.join(dir, nom)) ? readFileSync(path.join(dir, nom), "utf8") : "";
+  return { code: r.status, sortie: `${r.stdout}${r.stderr}`, lire, appels, texte };
 }
 
 const valider = (cle: string, valeur: string, cible: string) =>
@@ -226,12 +255,83 @@ describe("création unique du secret", () => {
     expect(r.sortie).not.toContain("SENTINELLE");
     expect(r.appels.filter((a) => !a.startsWith("GET"))).toEqual([]);
   });
-  it("retire la clé du site si le worker échoue", () => {
-    const r = poser({ postWorker: 500 });
-    expect(r.code).toBe(1);
-    expect(r.appels).toContain("DELETE site");
-    expect(valeurs(r, "site")).toEqual([]);
-    expect(valeurs(r, "worker")).toEqual([]);
+  /** La valeur générée n'est ni dans un argument de curl, ni en sortie hors de son masquage. */
+  const jamaisAffichee = (r: ReturnType<typeof lancer>) => {
+    const { value } = JSON.parse(r.texte("charges").split("\n")[0]!) as Env;
+    expect(value).toMatch(/^[0-9a-f]{64}$/);
+    expect(r.texte("arguments")).not.toContain(value);
+    expect(r.sortie.split("\n").filter((l) => l.includes(value))).toEqual([`::add-mask::${value}`]);
+  };
+  const posts = (r: ReturnType<typeof lancer>) => r.appels.filter((a) => a.startsWith("POST"));
+
+  describe.each(["502", "000"])("POST → %s", (code) => {
+    it.each(["site", "worker"] as const)("%s : clé créée quand même → succès", (nom) => {
+      const o = nom === "site" ? { postSite: code } : { postWorker: code };
+      const r = poser({ ...o, creeQuandMeme: true });
+      expect(r.code).toBe(0);
+      expect(r.sortie).toContain(`${nom} : POST → ${code} mais clé bien créée`);
+      expect(r.appels).not.toContain("DELETE site");
+      expect(valeurs(r, "worker")).toEqual(valeurs(r, "site"));
+      expect(valeurs(r, "site")).toHaveLength(1);
+      jamaisAffichee(r);
+    });
+    it("site : clé absente → échec, rien sur le worker", () => {
+      const r = poser({ postSite: code });
+      expect(r.code).toBe(1);
+      expect(posts(r)).toEqual(["POST site"]);
+      expect(valeurs(r, "site")).toEqual([]);
+      jamaisAffichee(r);
+    });
+    it("worker : clé absente → échec et retour arrière du site", () => {
+      const r = poser({ postWorker: code });
+      expect(r.code).toBe(1);
+      expect(r.appels).toContain("DELETE site");
+      expect(valeurs(r, "site")).toEqual([]);
+      expect(valeurs(r, "worker")).toEqual([]);
+      jamaisAffichee(r);
+    });
+  });
+
+  describe.each(["ECHEC", "{}", "", "[] []"])("lecture « %s »", (corps) => {
+    it.each(["site", "worker"] as const)(
+      "après un POST raté (%s) : arrêt, ne rien redéployer, rien retiré",
+      (nom) => {
+        const o = nom === "site" ? { postSite: "502" } : { postWorker: "502" };
+        const r = poser({ ...o, casse: { apres: nom, get: nom, corps } });
+        expect(r.code).toBe(1);
+        expect(r.sortie).toContain("NE RIEN REDÉPLOYER : vérifier à la main les deux côtés");
+        expect(r.appels.filter((a) => a.startsWith("DELETE"))).toEqual([]);
+        if (nom === "site") expect(posts(r)).toEqual(["POST site"]);
+        jamaisAffichee(r);
+      },
+    );
+    it("au retour arrière : déclaré impossible, jamais « rien à retirer »", () => {
+      const r = poser({ postWorker: "502", casse: { apres: "worker", get: "site", corps } });
+      expect(r.code).toBe(1);
+      expect(r.sortie).toContain("Retour arrière site : lecture impossible");
+      expect(r.sortie).not.toContain("rien à retirer");
+      jamaisAffichee(r);
+    });
+  });
+
+  it.each(["{}", "", '{"message":"SENTINELLE-CORPS"}'])(
+    "lecture préalable « %s » : refus, aucune écriture",
+    (corps) => {
+      const r = poser({ worker: corps });
+      expect(r.code).toBe(1);
+      expect(r.sortie).toContain("REFUS");
+      expect(r.sortie).not.toContain("SENTINELLE");
+      expect(posts(r)).toEqual([]);
+    },
+  );
+
+  it("422 : nouvel essai sans les champs build/exécution, des deux côtés", () => {
+    const r = poser({ refuseLesChamps: true });
+    expect(r.code).toBe(0);
+    expect(posts(r)).toEqual(["POST site", "POST site", "POST worker"]);
+    expect(r.lire("site.json")[0]).not.toHaveProperty("is_buildtime");
+    expect(valeurs(r, "worker")).toEqual(valeurs(r, "site"));
+    jamaisAffichee(r);
   });
   it("aucune valeur en argument, et un groupe de concurrence propre", () => {
     const texte = readFileSync(SECRET, "utf8");
