@@ -74,7 +74,7 @@ export function CorpsCandidatureSpontanee2027({ children }: { children: ReactNod
             inLanguage: "fr-FR",
             dateModified: DATE_MAJ_ISO,
             breadcrumb: { "@id": `${SITE_URL}/fr${CHEMIN}#breadcrumb` },
-            speakable: { selectors: ["#cfo-h1", "[data-en-bref]"] },
+            speakable: { selectors: ["#cfo-h1"] },
           }),
         ]}
       />
@@ -93,7 +93,7 @@ export function CorpsCandidatureSpontanee2027({ children }: { children: ReactNod
         h1={{ avant: "Aucune offre ne ", accent: "correspond", apres: " ?" }}
         appui={
           <>
-            <p data-en-bref>{APPUI}</p>
+            <p>{APPUI}</p>
             <p>
               <Link href="/fr/carrieres" prefetch={false}>
                 Voir les offres ouvertes
