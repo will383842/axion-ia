@@ -18,14 +18,16 @@
  */
 
 import { appelerAvecCles, computeCost } from "../providers/anthropic";
-import { listerCles, type EnvCles } from "../providers/anthropic-keys";
+import { estRefusFacturation, listerCles, type EnvCles } from "../providers/anthropic-keys";
 import { assertPlafondsClaude, MODELES, type AccordBlogClaude } from "../providers/blog-claude";
 import { solderReservation } from "../providers/blog-claude-ledger";
+import { plafondVerificationActif } from "../providers/blog-claude-plafonds";
 import type { GenerationRequest } from "../providers/IProvider";
 
 const URL_API = "https://api.anthropic.com/v1/messages";
 const VERSION_API = "2023-06-01";
-const DELAI_MS = 300_000;
+/** Durée maximale d'un appel HTTP (par clé). */
+export const DELAI_MS = 300_000;
 
 /** Tarif public de l'outil `web_search` : 10 $ pour 1 000 recherches. */
 export const PRIX_RECHERCHE_USD = 10 / 1000;
@@ -97,6 +99,69 @@ export class FactCheckClaudeError extends Error {
     super(message);
     this.name = "FactCheckClaudeError";
   }
+}
+
+/**
+ * Refus HTTP rendus AVANT tout traitement : authentification, facturation, droits, ressource
+ * absente, requête trop grosse, limite de débit. Ni 400 (il peut suivre une recherche déjà faite),
+ * ni 408, 409, 5xx, 529 : le modèle a pu travailler, donc la facturation reste possible.
+ */
+const STATUTS_AVANT_TRAITEMENT: ReadonlySet<number> = new Set([401, 402, 403, 404, 413, 429]);
+
+/** Vrai seulement si l'API n'a sûrement rien facturé. Au moindre doute : faux. */
+export function rienDeFacture(err: unknown): boolean {
+  // Rotation des clés : posé quand TOUTES les clés ont été refusées (crédit ou authentification).
+  if ((err as { toutesEpuisees?: unknown } | null)?.toutesEpuisees === true) return true;
+  if (!(err instanceof FactCheckClaudeError) || err.code !== "appel") return false;
+  if (err.status === undefined) return false;
+  // Crédit épuisé : l'API répond 400 avec un motif de facturation explicite.
+  return (
+    STATUTS_AVANT_TRAITEMENT.has(err.status) || (err.status === 400 && estRefusFacturation(err))
+  );
+}
+
+/**
+ * Appel en échec : décide de ce qui reste compté, puis rend l'erreur à lever.
+ *  - clé absente : aucune requête partie, solde à zéro (comme avant) ;
+ *  - refus avant traitement, `CONTENU_PLAFOND_VERIFICATION_V1` allumé : solde à zéro ;
+ *  - tout le reste (coupure, délai, 5xx…) : la réservation maximale est GARDÉE, et c'est écrit au
+ *    journal et dans l'erreur.
+ */
+export async function solderAppelEchoue(
+  err: unknown,
+  accord: AccordBlogClaude,
+  solder: typeof solderReservation,
+  contexte: { readonly jobId: string; readonly role: string },
+): Promise<FactCheckClaudeError> {
+  const erreur =
+    err instanceof FactCheckClaudeError
+      ? err
+      : new FactCheckClaudeError(
+          `Appel Claude impossible : ${err instanceof Error ? err.message : String(err)}`,
+          "appel",
+        );
+  if (erreur.code === "cle_absente" || (plafondVerificationActif() && rienDeFacture(err))) {
+    await solder(accord.reservation.id, 0, { input: 0, output: 0 });
+    return erreur;
+  }
+  const garde = accord.coutReserveUsd;
+  console.warn(
+    JSON.stringify({
+      event: "reservation_conservee",
+      ...contexte,
+      reservationId: accord.reservation.id,
+      reserveUsd: garde ?? null,
+      statut: erreur.status ?? null,
+      raison: "coût réel inconnu",
+    }),
+  );
+  return new FactCheckClaudeError(
+    `${erreur.message} (coût réel inconnu, ${garde === undefined ? "réservation maximale gardée" : `${garde.toFixed(2)} $ gardés`} au registre)`,
+    erreur.code,
+    erreur.status,
+    erreur.coutUsd ?? garde,
+    erreur.detail,
+  );
 }
 
 // ── Forme minimale de la réponse Messages (non-streaming) ────────────────────
@@ -372,7 +437,7 @@ export async function verifierAffirmationsAvecClaude(
   }
 
   // 2. Appel. Sur erreur, la réservation reste au MAXIMUM (on compte trop, jamais trop peu),
-  //    sauf si aucune requête n'a pu partir (clé absente) : rien de facturé, solde à zéro.
+  //    sauf si rien n'a pu être facturé (voir `solderAppelEchoue`).
   let reponse: ReponseMessages;
   try {
     reponse = await appeler({
@@ -383,15 +448,7 @@ export async function verifierAffirmationsAvecClaude(
       tools: [{ type: "web_search_20250305", name: "web_search", max_uses: MAX_RECHERCHES }],
     });
   } catch (err) {
-    if (err instanceof FactCheckClaudeError && err.code === "cle_absente") {
-      await solder(accord.reservation.id, 0, { input: 0, output: 0 });
-    }
-    throw err instanceof FactCheckClaudeError
-      ? err
-      : new FactCheckClaudeError(
-          `Appel Claude impossible : ${err instanceof Error ? err.message : String(err)}`,
-          "appel",
-        );
+    throw await solderAppelEchoue(err, accord, solder, { jobId: args.jobId, role: "fact-check" });
   }
 
   // 3. Solde au coût RÉEL (jetons + recherches). Usage absent = réservation maximale gardée.

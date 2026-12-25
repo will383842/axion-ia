@@ -283,6 +283,7 @@ vi.mock("@/server/content-gen/shared/ensure-direct-answer", () => ({
 import { addQualityLoopSpend } from "../content-quality-improver-worker";
 import { startContentGenWorker } from "../content-gen-worker";
 import { decisionFactCheckClaude } from "@/server/content-gen/fact-check/fact-check-claude";
+import { verifierSortie } from "@/server/content-gen/fact-check/verification-web-elargie";
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
 import { decider } from "@/server/content-gen/equipe/gardien";
 import { chargerCarteRequetes } from "@/server/content-gen/strategie/carte-requetes-source";
@@ -821,6 +822,36 @@ describe("worker content-gen : équipe et vérification web (AUD-L5b-6)", () => 
     expect(h.ordre.filter((r) => r === "verification-web")).toHaveLength(1);
     expect(sortieFinale()["outputJsonRaw"]).toMatchObject({
       verificationWeb: { statut: "complete", texteReecrit: true },
+    });
+  });
+
+  it("renvoi : une vérification impossible reste dite sur le texte régénéré", async () => {
+    vi.mocked(verifierSortie).mockImplementationOnce(async (sortie) => {
+      h.ordre.push("verification-web");
+      return {
+        ...sortie,
+        verificationWeb: {
+          statut: "impossible",
+          raison: "Plafond du jour",
+          verdicts: [],
+          sources: [],
+        },
+      };
+    });
+    vi.mocked(enChefSortie).mockImplementationOnce(async () => {
+      h.ordre.push("redacteur-en-chef");
+      return {
+        decision: {
+          type: "renvoi",
+          renvois: [{ role: "redacteur", suite: [], criteres: ["Q1"], passages: ["p"] }],
+        },
+        coutJugeUsd: 0.1,
+      } as never;
+    });
+    await lancer("guide_pilier");
+    expect(h.ordre.filter((r) => r === "generateur")).toHaveLength(2);
+    expect(sortieFinale()["outputJsonRaw"]).toMatchObject({
+      verificationWeb: { statut: "impossible", raison: "Plafond du jour", texteReecrit: true },
     });
   });
 });

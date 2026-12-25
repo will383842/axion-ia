@@ -28,6 +28,7 @@ import {
   appelerMessagesApi,
   fraisFixesMaxUsd,
   recherchesFacturees,
+  solderAppelEchoue,
   sourcesDeLaRecherche,
   urlValide,
   type AppelMessages,
@@ -180,16 +181,8 @@ async function appelUnique(
       tools,
     });
   } catch (err) {
-    // Réservation laissée au maximum (on compte trop, jamais trop peu), sauf clé absente.
-    if (err instanceof FactCheckClaudeError && err.code === "cle_absente") {
-      await solder(accord.reservation.id, 0, { input: 0, output: 0 });
-    }
-    throw err instanceof FactCheckClaudeError
-      ? err
-      : new FactCheckClaudeError(
-          `Appel Claude impossible : ${err instanceof Error ? err.message : String(err)}`,
-          "appel",
-        );
+    // Réservation laissée au maximum (on compte trop, jamais trop peu), sauf refus non facturé.
+    throw await solderAppelEchoue(err, accord, solder, { jobId: a.jobId, role: a.roleLedger });
   }
 
   const usage = reponse.usage;

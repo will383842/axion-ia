@@ -9,7 +9,11 @@ vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/lib/redis", () => ({ redis: {} }));
 vi.mock("@/server/notifications", () => ({ notify: vi.fn() }));
 
-import { fraisFixesMaxUsd, type ReponseMessages } from "../../clients/claude-search";
+import {
+  FactCheckClaudeError,
+  fraisFixesMaxUsd,
+  type ReponseMessages,
+} from "../../clients/claude-search";
 import { equipeEditorialeActive } from "../equipe-editoriale-drapeau";
 import { decisionFactCheckClaude } from "../fact-check-claude";
 import {
@@ -541,5 +545,68 @@ describe("interrupteur CONTENT_EQUIPE_EDITORIALE", () => {
     expect(verifier).not.toHaveBeenCalled();
     expect(d.barriere?.code).toBe("fact-check-claude");
     expect(d.phrasesARetirer).toEqual(["Le taux est de 12 % en 2025."]);
+  });
+
+  describe("plusieurs lots, un lot refusé ou en panne", () => {
+    const TEXTE = Array.from({ length: 30 }, (_, i) => `Le secteur ${i + 1} gagne ${i + 11} %.`);
+    const lancer = async (echec: unknown) => {
+      let n = 0;
+      const verifierFinal = vi.fn(async (a: { phrases: ReadonlyArray<string> }) => {
+        if (++n === 2) throw echec;
+        const [premiere = "", ...reste] = a.phrases;
+        return {
+          phrases: [
+            { phrase: premiere, statut: "a_retirer" as const, url: null, via: null, note: "faux" },
+            ...reste.map((phrase) => ({
+              phrase,
+              statut: "confirmee" as const,
+              url: "https://a.fr/x",
+              via: "dossier" as const,
+              note: "",
+            })),
+          ],
+          aRetirer: [premiere],
+          recherches: 2,
+          lectures: 0,
+          coutUsd: 1.5,
+          sources: [{ url: "https://a.fr/x", title: "A" }],
+        };
+      });
+      const d = await decisionFactCheckClaude(
+        { jobId: "j", contentType: "blog_article", texte: TEXTE.join(" ") },
+        vi.fn(),
+        { env: { CONTENT_EQUIPE_EDITORIALE: "true" }, dossier, verifierFinal },
+      );
+      expect(verifierFinal).toHaveBeenCalledTimes(2);
+      return d;
+    };
+
+    it("lot 2 refusé : barrière, et le lot 1 payé reste compté et montré", async () => {
+      const d = await lancer(
+        new FactCheckClaudeError("Réservation de coût refusée", "plafond_ou_config"),
+      );
+      expect(d.barriere?.libelle).toContain("article NON vérifié");
+      expect(d.barriere?.libelle).toContain("25 phrase(s) sur 30 déjà vérifiée(s)");
+      expect(d.coutUsd).toBeCloseTo(dossier.coutUsd + 1.5, 6);
+      expect(d.recherches).toBe(dossier.recherches + 2);
+      expect(d.sources.map((s) => s.url)).toContain("https://a.fr/x");
+      expect(d.barriere?.detail).toMatchObject({
+        erreur: true,
+        affirmations: 30,
+        deja_verifiees: 25,
+        a_retirer: 1,
+        constats: [{ phrase: TEXTE[0], note: "faux" }],
+      });
+      // Jamais de preuve ni de retrait automatique sur une vérification incomplète.
+      expect(d.affirmationsCouvertes).toBeUndefined();
+      expect(d.phrasesARetirer).toBeUndefined();
+    });
+
+    it("lot 2 en échec après paiement : son coût s'ajoute", async () => {
+      const d = await lancer(
+        new FactCheckClaudeError("coupée", "reponse_invalide", undefined, 0.7, "max_tokens"),
+      );
+      expect(d.coutUsd).toBeCloseTo(dossier.coutUsd + 2.2, 6);
+    });
   });
 });

@@ -30,6 +30,16 @@ export const PLAFOND_APPEL_USD = 3;
  * La marge (environ 0,09 $) couvre quelque 70 000 caractères de prompt.
  */
 export const PLAFOND_APPEL_VERIFICATION_FAITS_USD = 5;
+/** Interrupteur du plafond propre à la vérification finale. Posé sur le worker seulement. */
+export const ENV_PLAFOND_VERIFICATION = "CONTENU_PLAFOND_VERIFICATION_V1";
+
+/** Éteint par défaut : seule la valeur exacte « true » l'allume. Relu à chaque réservation. */
+export function plafondVerificationActif(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env[ENV_PLAFOND_VERIFICATION] === "true";
+}
+
 /** Borne de garde du nombre de relectures par jour. */
 export const BORNE_JUGE_MAX_JOUR = 500;
 

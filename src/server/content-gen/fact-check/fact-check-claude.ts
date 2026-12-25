@@ -203,9 +203,9 @@ async function decisionDeuxPhases(
   const verifierFinal = options.verifierFinal ?? verifierTexteFinal;
   const phrases = lots.flat();
   let r: ResultatVerificationFinale;
+  const parties: ResultatVerificationFinale[] = [];
+  let recherchesFaites = 0;
   try {
-    const parties: ResultatVerificationFinale[] = [];
-    let recherchesFaites = 0;
     for (const lot of lots) {
       // Les recherches déjà faites par les lots précédents entament le plafond de l'article.
       const p = await verifierFinal({
@@ -226,16 +226,38 @@ async function decisionDeuxPhases(
       sources: [...new Map(parties.flatMap((p) => p.sources).map((x) => [x.url, x])).values()],
     };
   } catch (err) {
+    // Lots déjà payés avant l'échec : leur coût est compté et leurs constats sont montrés au
+    // relecteur. L'article reste NON vérifié (ni preuve, ni retrait automatique de phrase).
+    const faites = parties.flatMap((p) => p.phrases);
+    const aRetirer = faites.filter((p) => p.statut === "a_retirer");
+    const coutEchec = (err as { coutUsd?: unknown } | null)?.coutUsd;
     return {
       barriere: {
         code: "fact-check-claude",
-        libelle: `Vérification finale par Claude indisponible : article NON vérifié, relecture humaine requise (${err instanceof Error ? err.message : String(err)})`,
-        detail: { erreur: true, affirmations: phrases.length },
+        libelle: `Vérification finale par Claude indisponible : article NON vérifié, relecture humaine requise (${err instanceof Error ? err.message : String(err)})${faites.length > 0 ? ` ; ${faites.length} phrase(s) sur ${phrases.length} déjà vérifiée(s), dont ${aRetirer.length} non confirmée(s)` : ""}`,
+        detail: {
+          erreur: true,
+          affirmations: phrases.length,
+          ...(faites.length > 0
+            ? {
+                deja_verifiees: faites.length,
+                a_retirer: aRetirer.length,
+                constats: aRetirer.slice(0, 20).map((p) => ({ phrase: p.phrase, note: p.note })),
+              }
+            : {}),
+        },
       },
-      sources: dossier.sources,
+      sources: [
+        ...new Map(
+          [...dossier.sources, ...parties.flatMap((p) => p.sources)].map((x) => [x.url, x]),
+        ).values(),
+      ],
       affirmations: phrases.length,
-      coutUsd: dossier.coutUsd,
-      recherches: dossier.recherches,
+      coutUsd:
+        dossier.coutUsd +
+        parties.reduce((n, p) => n + p.coutUsd, 0) +
+        (typeof coutEchec === "number" && Number.isFinite(coutEchec) ? coutEchec : 0),
+      recherches: dossier.recherches + recherchesFaites,
     };
   }
   const base = {

@@ -1,6 +1,6 @@
 # C20 : 5 articles par jour sur le plan 365, prêt ou manque
 
-- **Relevé le 22 décembre 2026, mis à jour le 23** (plafonds, § 6 et § 7), sur la branche `blog/c20-preparation` fusionnée avec `main`. Les numéros de ligne sont ceux de cette branche.
+- **Relevé le 22 décembre 2026, mis à jour le 23** (plafonds, § 6 et § 7) **et le 25** (sécurités d'argent, § 7 et § 8), sur la branche `blog/c20-preparation` fusionnée avec `main`. Les numéros de ligne sont ceux de cette branche.
 - **Rien n'est allumé.** Aucune valeur de drapeau ni de plafond existante n'a changé.
 - **Non vérifié** : les valeurs réelles en production (variables du worker, réglages en base). Ce document dit ce que fait le code, pas ce qui est réglé sur le serveur.
 - Abréviations : `plan-365/` = `src/server/content-gen/plan-365/`, `providers/` = `src/server/content-gen/providers/`, `workers/` = `src/server/queue/workers/`.
@@ -147,19 +147,34 @@ Ces deux rôles apparaissent aussi dans le coût par rôle de la console et dans
 **Est-ce que 300 $ suffisent pour 5 par jour ?**
 
 - Au coût moyen estimé de 1,6 $ (`BRANCHEMENT-CHAINE-2026-12.md`, § 5.3, non mesuré) : 5 × 30 × 1,6 = **240 $ par mois**. Oui, avec 60 $ de marge partagée avec les autres textes Claude.
-- Au pire, à 3 $ par article : 450 $. Les 300 $ s'arrêtent après 100 articles, soit 20 jours.
-- Les 30 $ par jour suffisent dans tous les cas : (30 − 2) / 3 = 9 articles.
+- Au pire, cela dépend de `CONTENU_PLAFOND_VERIFICATION_V1` (§ 8), qui porte le maximum d'un article de 3 $ à 8 $ :
+
+| Pire cas                                   | Réglage éteint (3 $ par article) | Réglage allumé (8 $ par article) |
+| ------------------------------------------ | -------------------------------- | -------------------------------- |
+| 30 $ par jour, dont 2 $ pour le pilotage   | (30 − 2) / 3 = 9 articles        | (30 − 2) / 8 = **3 articles**    |
+| 300 $ par mois                             | 100 articles, soit 20 jours      | 37 articles, soit 7 jours        |
+| Ce que coûteraient 5 par jour sur 30 jours | 450 $                            | 1 200 $                          |
+
+- **Réglage allumé, 30 $ par jour garantissent donc 3 articles, pas 5.** Pour en garantir 5 au pire, il faudrait 42 $ par jour. La chaîne et l'écran du plan comptent ce pire cas : ils s'arrêtent à 3 sujets sur un budget neuf, et en laissent partir d'autres dans la journée si le coût réel est plus bas.
+- Le maximum de 3 $ ne vaut que pour un job qui porte `plafondJobUsd`. Un job lancé à la main, régénéré ou issu du RSS ne l'a pas forcément : seuls le plafond par appel, le jour et le mois le bornent.
 
 ## 8. Vérification finale sur un job plafonné : PRÊT, livré éteint
 
 La réservation d'un job qui porte `plafondJobUsd` (3 $) est refusée si le cumul du job, réservation comprise, dépasse ce plafond (`providers/blog-claude-ledger.ts`, `reserverCout`). La vérification finale réserve jusqu'à 4,92 $ :
 
 - **sans recherche déjà faite** (chaîne éditoriale, textes déposés relus), elle est toujours refusée, même sur un job qui n'a rien dépensé ;
-- **après les 4 recherches du dossier de preuves**, elle réserve 2,05 $ et passe si le job a engagé 0,95 $ au plus.
+- **après les 4 recherches du dossier de preuves**, elle réserve jusqu'à 2,05 $ (25 phrases ; 1,60 $ pour une seule) et passe alors si le job a engagé 0,95 $ au plus.
 
 **Réglage `CONTENU_PLAFOND_VERIFICATION_V1`**, éteint par défaut (seule la valeur `true` l'allume), à poser sur le **worker**. Allumé, et pour la seule `verification_finale`, le plafond du job est comparé à ce qui est engagé **avant** la réservation : refus à partir de 3,00 $ engagés. Les autres rôles, les plafonds par appel, du jour, du mois et la réserve Qualiopi ne changent pas.
 
-**Pire cas par job, réglage allumé** : 2,9999 $ engagés + 5,00 $ (plafond par appel), soit **moins de 8,00 $** réservés (7,92 $ avec 25 phrases de longueur normale). L'affichage « 3 $ maximum par contenu » devient alors faux : à corriger avant d'allumer.
+**Pire cas par job, réglage allumé** : 2,9999 $ engagés + 5,00 $ (plafond par appel), soit **moins de 8,00 $** réservés (7,92 $ avec 25 phrases de longueur normale). Le nombre de sujets par jour de la chaîne (`chaine/journee.ts`), l'écran du plan et l'écran « Nouvelle campagne » lisent la même source, `coutMaxParContenuUsd` : 3 $ éteint, 8 $ allumé. La console lit l'état du réglage dans l'instantané du worker ; si cet instantané manque ou a plus de 45 minutes, l'écran de campagne affiche 3 $.
+
+**Sécurités du même réglage** (éteintes avec lui) :
+
+- **Pas de double paiement.** Une vérification finale est refusée tant qu'une autre, pour le même job, n'est pas soldée (lecture sous le verrou). Après un arrêt brutal, la reprise est possible **20 minutes** après la réservation, plus longtemps que tout appel (5 minutes par clé, 3 clés). Une reprise plus rapide envoie l'article en relecture humaine. La somme abandonnée reste comptée au maximum : deux vérifications au plus après arrêts, toujours sous 8 $.
+- **Appel en échec.** Le montant réservé est ramené à zéro seulement si l'API a refusé avant tout traitement : HTTP 401, 402, 403, 404, 413, 429, ou 400 pour crédit épuisé. Pour une coupure, un délai dépassé, un autre 400, un 5xx ou un 529, le coût réel est inconnu : **le maximum est gardé**. Le journal l'écrit (`reservation_conservee`), le message d'erreur aussi.
+
+**Plusieurs lots** (plus de 25 phrases, actif sans réglage) : si un lot échoue, l'article part en relecture humaine, mais les lots déjà payés sont comptés dans son coût et leurs constats sont montrés au relecteur.
 
 Jobs concernés, si `CONTENT_EQUIPE_EDITORIALE` et la vérification par Claude sont allumés :
 
@@ -172,10 +187,10 @@ Réglage éteint, l'article part alors en relecture humaine, ou la mise à jour 
 ## Avant d'allumer : décisions à prendre
 
 1. **Relecture** : relire 5 articles par jour, ou allumer la publication automatique du plan (elle exige `CONTENT_PORTE_QUALITE` et la vérification des faits par Claude).
-2. **Budgets** : 30 $ par jour (générateur **et** Claude), 300 $ par mois.
+2. **Budgets** : 30 $ par jour (générateur **et** Claude), 300 $ par mois. Si le plafond du job est allumé (point 8), 30 $ ne garantissent que 3 articles au pire.
 3. **Brides** : voie API à 5 et plafond de sécurité de la porte à 5.
 4. **Porte de complétude** : allumer `CONTENT_QUALITY_GATE_ENABLED` d'abord.
 5. **Étalement** : allumer `CONTENT_PLAN_365_ETALEMENT` en même temps que le plan.
 6. **Sujets** : en ajouter avant fin février 2027.
 7. **Écart entre publications** : décider s'il en faut un.
-8. **Plafond du job** : décider d'allumer `CONTENU_PLAFOND_VERIFICATION_V1` (jusqu'à 8 $ par job au pire, § 8).
+8. **Plafond du job** : décider d'allumer `CONTENU_PLAFOND_VERIFICATION_V1` (jusqu'à 8 $ par job au pire, donc 3 articles garantis pour 30 $ par jour, § 7 et § 8). La clé n'est pas encore dans `.github/workflows/coolify-drapeau.yml`.

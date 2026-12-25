@@ -2052,14 +2052,18 @@ async function processJobInterne(
       sortieEcrite = output;
     }
 
-    // AUD-L5b-4 — vérification web élargie (ÉTEINTE par défaut). Lancée ICI, après la sauvegarde
-    // du brouillon payé ; elle note, elle ne retient rien. Un brouillon déjà noté n'est pas repayé.
-    if (
-      verificationWebActive(contentType) &&
-      !parChaine &&
-      output.verificationWeb === undefined &&
-      output.verificationWebAbandonnee === undefined
-    ) {
+    // AUD-L5b-4 — vérification web élargie (ÉTEINTE par défaut), toujours APRÈS la sauvegarde du
+    // brouillon payé ; elle note, elle ne retient rien. Un brouillon déjà noté n'est pas repayé.
+    const contexteSauvegarde = contexteBrouillon;
+    const verifierWeb = async (): Promise<void> => {
+      if (
+        !verificationWebActive(contentType) ||
+        parChaine ||
+        output.verificationWeb !== undefined ||
+        output.verificationWebAbandonnee !== undefined
+      ) {
+        return;
+      }
       await leverSiAnnule(contentGenJobId, jeton);
       try {
         const { verifierSortie } =
@@ -2079,7 +2083,7 @@ async function processJobInterne(
         sortieEcrite = output;
         // Note et coût (déjà ajouté au total) gardés avec le brouillon : une reprise ne repaie pas.
         if (improvementFeedback === undefined) {
-          await sauvegarderBrouillon(prisma, contentGenJobId, output, contexteBrouillon, jeton);
+          await sauvegarderBrouillon(prisma, contentGenJobId, output, contexteSauvegarde, jeton);
         }
       } catch (err) {
         const raison = err instanceof Error ? err.message : String(err);
@@ -2093,7 +2097,11 @@ async function processJobInterne(
           {},
         );
       }
-    }
+    };
+    // Briques complétées plus bas (`retoucherSortie`) : on vérifie APRÈS, sur le texte complet. Sinon
+    // la FAQ, l'avis ou la réponse directe ajoutés échapperaient à une note dite « complète ».
+    const verifierApresBriques = completionBriquesAllumee();
+    if (!verifierApresBriques) await verifierWeb();
 
     // B.5 — Validation keyword dans le titre (warning si absent, pas de blocage).
     if (resolvedKeyword && output.title) {
@@ -2398,6 +2406,7 @@ async function processJobInterne(
       return output;
     };
     output = await retoucherSortie(output);
+    if (verifierApresBriques) await verifierWeb();
 
     // PR 12 — suite de l'équipe éditoriale : vérificateur (phase B) → mailleur → éditeur SEO →
     // conformité (sur le texte final) → rédacteur en chef (publier / renvoyer / abandonner).
@@ -2525,7 +2534,9 @@ async function processJobInterne(
           const nouveau = await retoucherSortie(await genererArticle(consigneRenvoi(renvois)));
           return {
             // AUD-L5b-6 — la note déjà payée suit le texte régénéré, sans nouvel appel.
-            output: verificationWebActive(contentType) ? reporterNote(o, nouveau) : nouveau,
+            output: verificationWebActive(contentType)
+              ? reporterNote(o, nouveau, { sansVerdict: true })
+              : nouveau,
             decision: "réécrit",
             coutUsd: nouveau.totalCostUsd,
             detail: renvois.map((r) => `${r.role}:${r.criteres.join("+")}`).join(" ; "),

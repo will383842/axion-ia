@@ -7,7 +7,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const reg = vi.hoisted(() => ({
-  lignes: [] as Array<{ id: string; jobId: string; costUsd: number; role: string | null }>,
+  lignes: [] as Array<{
+    id: string;
+    jobId: string;
+    costUsd: number;
+    role: string | null;
+    tokensOutput: number;
+    timestamp: number;
+  }>,
+  ordre: [] as string[],
   compteur: 0,
   plafondJob: null as string | null,
   extra: {} as Record<string, number>,
@@ -30,7 +38,10 @@ vi.mock("@/lib/prisma", () => {
       .filter((l) => jobId === undefined || l.jobId === jobId)
       .reduce((t, l) => t + l.costUsd, 0);
   const tx = {
-    $executeRaw: vi.fn(async () => 1),
+    $executeRaw: vi.fn(async () => {
+      reg.ordre.push("verrou");
+      return 1;
+    }),
     $queryRaw: vi.fn(async (q: { sql: string; values: unknown[] }) => {
       if (q.sql.includes("FROM content_gen_jobs WHERE id")) {
         return [{ plafondJobUsd: reg.plafondJob }];
@@ -40,7 +51,34 @@ vi.mock("@/lib/prisma", () => {
       return [{ total: Math.round(somme(jobId) * 1e4) / 1e4 }];
     }),
     costLedger: {
-      aggregate: vi.fn(async () => ({ _count: { _all: 0 }, _sum: { costUsd: null } })),
+      groupBy: vi.fn(async () => []),
+      findFirst: vi.fn(
+        async ({
+          where: w,
+        }: {
+          where: {
+            jobId: string;
+            role: string;
+            id: { not: string };
+            costUsd: { gt: number };
+            tokensOutput: number;
+            timestamp: { gt: Date };
+          };
+        }) => {
+          reg.ordre.push("lecture");
+          return (
+            reg.lignes.find(
+              (l) =>
+                l.jobId === w.jobId &&
+                l.role === w.role &&
+                l.id !== w.id.not &&
+                l.costUsd > w.costUsd.gt &&
+                l.tokensOutput === w.tokensOutput &&
+                l.timestamp > w.timestamp.gt.getTime(),
+            ) ?? null
+          );
+        },
+      ),
       create: vi.fn(
         async ({ data }: { data: { jobId: string; costUsd: number; role?: string } }) => {
           const id = `L${reg.lignes.length + 1}`;
@@ -49,6 +87,8 @@ vi.mock("@/lib/prisma", () => {
             jobId: data.jobId,
             costUsd: data.costUsd,
             role: data.role ?? null,
+            tokensOutput: 0,
+            timestamp: Date.now(),
           });
           return { id };
         },
@@ -58,8 +98,16 @@ vi.mock("@/lib/prisma", () => {
         return l ? { costUsd: l.costUsd } : null;
       }),
       update: vi.fn(
-        async ({ where, data }: { where: { id: string }; data: { costUsd: number } }) => {
-          reg.lignes.find((x) => x.id === where.id)!.costUsd = data.costUsd;
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: { costUsd: number; tokensOutput?: number };
+        }) => {
+          const l = reg.lignes.find((x) => x.id === where.id)!;
+          l.costUsd = data.costUsd;
+          if (data.tokensOutput !== undefined) l.tokensOutput = data.tokensOutput;
         },
       ),
     },
@@ -101,6 +149,7 @@ vi.mock("@/lib/prisma", () => {
 });
 
 import {
+  DELAI_RESERVATION_ABANDONNEE_MS,
   ROLES_PLAFOND_AVANT_RESERVATION,
   ROLE_VERIFICATION_WEB,
   plafondVerificationActif,
@@ -113,7 +162,8 @@ import {
   verifierTexteFinal,
   type DossierPreuves,
 } from "../../fact-check/verificateur-deux-phases";
-import type { ReponseMessages } from "../../clients/claude-search";
+import { DELAI_MS, FactCheckClaudeError, type ReponseMessages } from "../../clients/claude-search";
+import { ProviderError } from "../IProvider";
 
 const DRAPEAU = "CONTENU_PLAFOND_VERIFICATION_V1";
 const PHRASES = Array.from({ length: 25 }, (_, i) =>
@@ -146,7 +196,14 @@ function verifier(appeler = appelOk(), recherches = 0) {
 
 /** Ligne déjà inscrite au registre pour l'article. */
 function engager(costUsd: number) {
-  reg.lignes.push({ id: `E${reg.lignes.length + 1}`, jobId: "job1", costUsd, role: "redacteur" });
+  reg.lignes.push({
+    id: `E${reg.lignes.length + 1}`,
+    jobId: "job1",
+    costUsd,
+    role: "redacteur",
+    tokensOutput: 100,
+    timestamp: Date.now(),
+  });
 }
 
 const total = () => reg.lignes.reduce((t, l) => t + l.costUsd, 0);
@@ -164,6 +221,7 @@ const base = {
 
 beforeEach(() => {
   reg.lignes = [];
+  reg.ordre = [];
   reg.compteur = 10;
   reg.plafondJob = "3";
   reg.moisGlobal = 2000;
@@ -374,5 +432,163 @@ describe("réglage allumé : la vérification finale est jugée sur l'engagé av
 
   it("le rôle de la liste est bien ROLE_LEDGER_VERIFICATION", () => {
     expect([...ROLES_PLAFOND_AVANT_RESERVATION]).toEqual([ROLE_LEDGER_VERIFICATION]);
+  });
+});
+
+describe("réglage allumé : jamais deux paiements pour la même vérification", () => {
+  const enCours = {
+    code: "plafond_ou_config",
+    message: expect.stringContaining("déjà réservée"),
+  };
+  const panne = () =>
+    vi.fn(async (): Promise<ReponseMessages> => {
+      throw new Error("réseau coupé");
+    });
+  const vieillir = (ms: number) => {
+    for (const l of reg.lignes) l.timestamp -= ms;
+  };
+
+  beforeEach(() => {
+    vi.stubEnv(DRAPEAU, "true");
+    engager(0.4);
+  });
+
+  it("dossier fait, panne puis relance du même job : un seul appel payé", async () => {
+    const appeler = appelOk();
+    await expect(verifier(panne(), 4)).rejects.toThrow("réseau coupé");
+    await expect(verifier(appeler, 4)).rejects.toMatchObject(enCours);
+    expect(appeler).not.toHaveBeenCalled();
+    expect(total()).toBeCloseTo(2.45, 4);
+    expect(reg.compteur).toBeCloseTo(12.05, 4);
+  });
+
+  it("dossier fait, deux exécutions en même temps : un seul appel payé", async () => {
+    const appeler = vi.fn(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+      return reponse();
+    });
+    const issues = await Promise.allSettled([verifier(appeler, 4), verifier(appeler, 4)]);
+    expect(issues.map((i) => i.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect(appeler).toHaveBeenCalledTimes(1);
+  });
+
+  it("arrêt brutal : reprise refusée avant le délai, admise après, l'ancienne somme reste comptée", async () => {
+    await expect(verifier(panne(), 4)).rejects.toThrow();
+    vieillir(DELAI_RESERVATION_ABANDONNEE_MS - 5_000);
+    await expect(verifier(appelOk(), 4)).rejects.toMatchObject(enCours);
+    vieillir(10_000);
+    await verifier(appelOk(), 4);
+    const verifs = reg.lignes.filter((l) => l.role === ROLE_LEDGER_VERIFICATION);
+    expect(verifs).toHaveLength(2);
+    expect(verifs[0]!.costUsd).toBe(2.05);
+  });
+
+  it("arrêts répétés : la dépense s'arrête au plafond du job", async () => {
+    let admis = 0;
+    for (let i = 0; i < 5; i++) {
+      const p = panne();
+      await verifier(p, 4).catch(() => undefined);
+      admis += p.mock.calls.length;
+      vieillir(DELAI_RESERVATION_ABANDONNEE_MS + 1_000);
+    }
+    expect(admis).toBe(2);
+    expect(total()).toBeLessThan(8);
+  });
+
+  it("le délai dépasse la durée possible d'un appel, trois clés comprises", () => {
+    expect(DELAI_RESERVATION_ABANDONNEE_MS).toBeGreaterThan(3 * DELAI_MS);
+  });
+
+  it("vérification terminée, autre job ou autre rôle : rien n'est bloqué", async () => {
+    await verifier(appelOk(), 4);
+    await verifier(appelOk(), 4);
+    const p = { ...base, coutMaxUsd: 0.5 };
+    await reserverCout({ ...p, jobId: "job2", role: ROLE_LEDGER_VERIFICATION });
+    await reserverCout({ ...p, role: ROLE_LEDGER_DOSSIER });
+    await expect(reserverCout({ ...p, role: ROLE_LEDGER_VERIFICATION })).resolves.toBeDefined();
+  });
+
+  it("dossier fait, réponse coupée : la seconde tentative du même passage reste admise", async () => {
+    let n = 0;
+    const appeler = vi.fn(async () => reponse(++n === 1 ? "max_tokens" : "end_turn"));
+    await verifier(appeler, 4);
+    expect(appeler).toHaveBeenCalledTimes(2);
+  });
+
+  it("article sans plafond de job : refusé aussi", async () => {
+    reg.plafondJob = null;
+    await expect(verifier(panne(), 4)).rejects.toThrow();
+    await expect(verifier(appelOk(), 4)).rejects.toMatchObject(enCours);
+  });
+
+  it("lecture faite après la prise du verrou", async () => {
+    await verifier(appelOk(), 4);
+    expect(reg.ordre).toEqual(["verrou", "lecture"]);
+  });
+
+  it("éteint : aucune lecture en plus", async () => {
+    vi.stubEnv(DRAPEAU, undefined);
+    await verifier(appelOk(), 4);
+    expect(reg.ordre).toEqual(["verrou"]);
+  });
+
+  describe("appel en échec : ce qui reste compté", () => {
+    const http = (statut: number, texte = "refus") =>
+      new FactCheckClaudeError(`API Anthropic : HTTP ${statut} : ${texte}`, "appel", statut);
+    const echouer = async (err: Error) => {
+      const avant = total();
+      const e = await verifier(
+        vi.fn(async () => {
+          throw err;
+        }) as never,
+        4,
+      ).catch((x: unknown) => x as FactCheckClaudeError);
+      return { compte: total() - avant, erreur: e as FactCheckClaudeError };
+    };
+    const toutesClesRefusees = () =>
+      Object.assign(new ProviderError("toutes refusées", "quota_exhausted", "anthropic", false), {
+        toutesEpuisees: true,
+      });
+
+    it.each([401, 402, 403, 404, 413, 429])(
+      "HTTP %i : refus avant traitement, rien de compté, relance admise",
+      async (statut) => {
+        const r = await echouer(http(statut));
+        expect(r.compte).toBeCloseTo(0, 4);
+        expect(reg.compteur).toBeCloseTo(10, 4);
+        await expect(verifier(appelOk(), 4)).resolves.toBeDefined();
+      },
+    );
+
+    it("crédit épuisé (400) et toutes les clés refusées : rien de compté", async () => {
+      expect((await echouer(http(400, "Your credit balance is too low"))).compte).toBeCloseTo(0, 4);
+      expect((await echouer(toutesClesRefusees())).compte).toBeCloseTo(0, 4);
+    });
+
+    it.each([400, 408, 409, 500, 502, 503, 504, 529])(
+      "HTTP %i : facturation possible, maximum gardé et écrit",
+      async (statut) => {
+        const r = await echouer(http(statut));
+        expect(r.compte).toBeCloseTo(2.05, 4);
+        expect(r.erreur.coutUsd).toBe(2.05);
+        expect(r.erreur.message).toContain("coût réel inconnu, 2.05 $ gardés");
+        const journal = vi.mocked(console.warn).mock.calls.map((c) => c.join(" "));
+        expect(journal.join("\n")).toContain("reservation_conservee");
+      },
+    );
+
+    it("coupure réseau et délai dépassé : maximum gardé", async () => {
+      expect((await echouer(new Error("réseau coupé"))).compte).toBeCloseTo(2.05, 4);
+      vieillir(DELAI_RESERVATION_ABANDONNEE_MS + 1_000);
+      expect((await echouer(new DOMException("délai", "TimeoutError"))).compte).toBeCloseTo(
+        2.05,
+        4,
+      );
+    });
+
+    it("éteint : même un 429 garde le maximum, comme avant", async () => {
+      vi.stubEnv(DRAPEAU, undefined);
+      expect((await echouer(http(429))).compte).toBeCloseTo(2.05, 4);
+    });
   });
 });
