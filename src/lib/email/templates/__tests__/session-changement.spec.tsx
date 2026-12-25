@@ -1,6 +1,6 @@
 /**
  * L5d, temps 1 : les deux e-mails « la session a changé » sont connus du worker, rangés, soumis à
- * validation, et rien ne les émet. L'émetteur (le bouton) est un second lot.
+ * validation. Seul le bouton « Prévenir les inscrits » les émet.
  */
 import { describe, expect, it } from "vitest";
 
@@ -36,11 +36,11 @@ const rendre = async (nom: (typeof NOMS)[number], charge: Record<string, unknown
 };
 
 describe("changement de session : les registres", () => {
-  it.each(NOMS)("%s : connu, toujours à valider, encore sans émetteur", (nom) => {
+  it.each(NOMS)("%s : connu, toujours à valider, émis par le bouton (plus dormant)", (nom) => {
     expect(EMAIL_TEMPLATE_NAMES).toContain(nom);
     expect(EMAILS_A_VALIDER_PAR_DEFAUT).toContain(nom);
     expect(modeParDefaut(nom)).toBe("validation");
-    expect(DORMANTS).toContain(nom);
+    expect(DORMANTS).not.toContain(nom);
   });
 
   it("chacun se range chez son destinataire", () => {
