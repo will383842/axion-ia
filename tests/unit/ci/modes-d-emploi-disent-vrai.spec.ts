@@ -24,6 +24,10 @@ function ligne(cle: string): string[] {
 const cadence = (cle: string) => ligne(cle)[6]!;
 
 describe("R37 et R40 : pose des interrupteurs", () => {
+  it("un interrupteur que rien ne lit n'annonce aucun horaire", () => {
+    expect(cadence("SEO_DEPLOIEMENTS_RELEVE_ENABLED")).toMatch(/^Jamais/);
+  });
+
   it("aucun passage ne dit « pas posable » ou « à la main » pour un interrupteur posable", () => {
     const fautifs: string[] = [];
     for (const [nom, texte] of [

@@ -119,14 +119,17 @@ function Site({ site }: { site: SiteBacklinks }) {
   return (
     <AdminCard variant="compact">
       <details>
-        <summary className="flex cursor-pointer flex-wrap items-center gap-[var(--space-admin-4)] text-[length:var(--text-admin-base)]">
-          <span className="font-semibold">{site.nom}</span>
-          {site.famille ? (
-            <span className="text-[color:var(--color-admin-fg-soft)]">{site.famille}</span>
-          ) : null}
-          <AdminBadge {...PASTILLE_CASE[caseSite]}>{LIBELLE_CASE[caseSite]}</AdminBadge>
-          <span className="text-[color:var(--color-admin-fg-soft)] tabular-nums">
-            {`${site.nb.publies} publiés · ${site.nb.programmes} programmés · ${site.nb.attente} en attente`}
+        <summary className="cursor-pointer text-[length:var(--text-admin-base)]">
+          {/* La mise en page est sur cet enfant : `flex` sur <summary> supprime le triangle. */}
+          <span className="inline-flex max-w-[calc(100%-1.5em)] flex-wrap items-center gap-[var(--space-admin-4)] align-top">
+            <span className="font-semibold">{site.nom}</span>
+            {site.famille ? (
+              <span className="text-[color:var(--color-admin-fg-soft)]">{site.famille}</span>
+            ) : null}
+            <AdminBadge {...PASTILLE_CASE[caseSite]}>{LIBELLE_CASE[caseSite]}</AdminBadge>
+            <span className="text-[color:var(--color-admin-fg-soft)] tabular-nums">
+              {`${site.nb.publies} publiés · ${site.nb.programmes} programmés · ${site.nb.attente} en attente`}
+            </span>
           </span>
         </summary>
         <div className="mt-[var(--space-admin-5)] flex flex-col gap-[var(--space-admin-4)] text-[length:var(--text-admin-base)]">

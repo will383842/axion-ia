@@ -17,6 +17,7 @@ const ETATS: Readonly<
   Record<EtatTache, { tone: "success" | "warning" | "destructive" | "neutral"; texte: string }>
 > = {
   fait: { tone: "success", texte: "En marche" },
+  interrompu: { tone: "warning", texte: "Interrompue" },
   echec: { tone: "destructive", texte: "En échec" },
   eteinte: { tone: "neutral", texte: "Éteinte" },
   non_branchee: { tone: "neutral", texte: "Pas encore branchée" },

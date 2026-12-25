@@ -36,6 +36,7 @@ import {
   planifierEnvoiBing,
   type QuotaRestant,
 } from "./bing-wmt-quota";
+import { noterEnvoiBing } from "./bing-envois-compteur";
 import { memoriserDebutQuota } from "./bing-wmt-quota-memoire";
 
 const BING_WMT_API = "https://ssl.bing.com/webmaster/api.svc/json";
@@ -184,6 +185,7 @@ export async function submitUrlsToBingDetaille(
     }
   }
 
+  await noterEnvoiBing(context, submitted, failed);
   return { configured: true, submitted, failed, echecs };
 }
 

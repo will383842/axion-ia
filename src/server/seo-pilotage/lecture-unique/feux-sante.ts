@@ -139,6 +139,8 @@ function lireTache(t: LigneTache, maintenant: number): Lecture {
         etat: "alerte",
         constat: `« ${t.libelle} » a échoué${t.quand ? ` le ${jourFr(t.quand)}` : ""}${t.cause ? ` : ${t.cause}` : ""}.`,
       };
+    case "interrompu":
+      return { etat: "attention", constat: `« ${t.libelle} » : ${t.phrase}` };
     case "saute":
       return { etat: "attention", constat: `« ${t.libelle} » est passée sans rien faire.` };
     case "eteinte":
