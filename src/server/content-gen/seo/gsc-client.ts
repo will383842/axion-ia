@@ -54,6 +54,12 @@ class GscOauthError extends Error {
 }
 
 /**
+ * Délai maximal d'un appel d'inspection (et du jeton qui le précède). Sans lui, un Google muet bloque la
+ * file du pilotage et empêche l'arrêt propre du worker, qui dispose de 30 s.
+ */
+const DELAI_APPEL_GOOGLE_MS = 20_000;
+
+/**
  * Refresh access_token via OAuth refresh_token flow.
  * Cache 55 min (sous 1h Google TTL) pour mutualiser entre les ~500 articles
  * d'un même run du worker keyword-sync.
@@ -85,6 +91,7 @@ async function getAccessToken(fetchImpl: typeof fetch = fetch): Promise<string> 
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: body.toString(),
+    signal: AbortSignal.timeout(DELAI_APPEL_GOOGLE_MS),
   });
 
   if (!res.ok) {
@@ -881,6 +888,7 @@ export async function gscInspecterUrlDetaille(
         siteUrl: resoudreSiteUrl(deps.propriete),
         languageCode: "fr-FR",
       }),
+      signal: AbortSignal.timeout(DELAI_APPEL_GOOGLE_MS),
     });
   } catch {
     return { etat: "erreur" };
