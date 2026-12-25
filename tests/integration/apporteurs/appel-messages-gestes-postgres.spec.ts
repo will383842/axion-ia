@@ -282,6 +282,11 @@ describe.skipIf(!jetable)("messages des gestes d'appel sur Postgres réel", () =
     await prisma.presentationEtablissement.deleteMany({ where: { presentationId: { in: pids } } });
     await prisma.presentationEntreprise.deleteMany({ where: { id: { in: pids } } });
     await prisma.teamMemberEvent.deleteMany({ where: { memberId: { in: ids.membres } } });
+    // Sans fiche en base, la trace d'un e-mail non parti est gardée sans rattachement : on la retrouve par la demande.
+    for (const id of ids.demandes)
+      await prisma.teamMemberEvent.deleteMany({
+        where: { memberId: null, details: { path: ["demandeId"], equals: id } },
+      });
     await prisma.teamMemberDemande.deleteMany({ where: { id: { in: ids.demandes } } });
     await prisma.submission.deleteMany({ where: { id: { in: ids.submissions } } });
     await prisma.apporteurReseauRetrait.deleteMany({
@@ -345,14 +350,32 @@ describe.skipIf(!jetable)("messages des gestes d'appel sur Postgres réel", () =
       expect(infos).toHaveLength(1);
     });
 
-    it("file d'e-mails REFUSÉE : la prise reste réussie, l'information interne part quand même", async () => {
+    it("file d'e-mails REFUSÉE : la prise reste réussie, l'échec est tracé et signalé à l'équipe, l'information interne part quand même", async () => {
       const a = await apporteur();
       const id = await demande({ apporteurId: a });
       file.mode = "refuse";
       expect((await moteur().prendre({ demandeId: id, apporteurId: a })).ok).toBe(true);
       expect((await lire(id)).appelEtat).toBe("option");
       expect(mises).toHaveLength(0);
-      expect(infos).toHaveLength(1);
+      // Deux messages internes, et deux seulement : l'e-mail non parti, puis l'information de prise.
+      expect(infos.map((i) => i.cle)).toEqual([
+        `appel-email-non-parti-${id}-demande-appel-coordonnees`,
+        `appel-info-prise-${id}`,
+      ]);
+      expect(infos.every((i) => i.silencieux === true)).toBe(true);
+      expect(infos[0]!.texte).toContain("n'est pas parti");
+      expect(infos[0]!.texte).toMatch(lien(id));
+      expect(tout()).not.toContain(CLIENT_EMAIL);
+      const echecs = await prisma.teamMemberEvent.findMany({
+        where: {
+          action: "demande.email_non_parti",
+          details: { path: ["demandeId"], equals: id },
+        },
+        select: { details: true },
+      });
+      expect(echecs.map((e) => e.details)).toEqual([
+        { demandeId: id, gabarit: "demande-appel-coordonnees", resultat: "indisponible" },
+      ]);
     });
 
     it("prise REFUSÉE (trop tard) : aucun envoi", async () => {

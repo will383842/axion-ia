@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { buildCollectionPageJsonLd } from "@/lib/seo";
+import { datePublicationAffichee } from "@/lib/reviews/dates";
 import { reviewAuthorName } from "@/lib/reviews/display";
 import type { PublicReview } from "@/server/reviews/queries";
 import {
@@ -64,6 +65,8 @@ export function CorpsFacette2027({
             path: chemin,
             name: `${titre.avant}${titre.accent}`,
             description: intro,
+            speakable: { selectors: ["#av-h1", "[data-en-bref]"] },
+            ...(avis[0] ? { dateModified: datePublicationAffichee(avis[0]).toISOString() } : {}),
           }),
         ]}
       />

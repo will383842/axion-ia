@@ -4,6 +4,7 @@
  */
 import { JOURS_FAITS, type ChangementLu, type DepenseLue, type TacheLue } from "./aujourdhui";
 import type { PassageLu } from "./aujourdhui";
+import { codeCauseEchec } from "./cause-echec";
 
 const MS_JOUR = 86_400_000;
 
@@ -109,7 +110,8 @@ export function passagesDepuisTravaux(
     if (r?.issue !== "fait" && r?.issue !== "saute") continue;
     noter(j, r.issue, typeof r.motif === "string" ? r.motif : null);
   }
-  for (const j of echoues) noter(j, "echec", null);
+  // Un CODE de cause seulement : l'erreur brute ne sort jamais d'ici.
+  for (const j of echoues) noter(j, "echec", codeCauseEchec(j.failedReason));
   return [...meilleur].map(([cle, p]) => ({
     cle,
     dernier: { quand: p.quand, issue: p.issue, motif: p.motif },

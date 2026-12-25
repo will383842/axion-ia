@@ -474,7 +474,10 @@ export function calculerCitabilite(entree: EntreePage): ResultatCitabilite {
   // ne doit pas relancer le retrait de balises, quadratique, du contrôle de doctrine.
   const aAnalyser = texteVisible.replace(/[<>]/g, " ");
   const divergences = detecterFaitsDivergents(aAnalyser, canon);
-  const interdits = detecterInterditsDoctrine(aAnalyser);
+  const interdits = detecterInterditsDoctrine(
+    aAnalyser,
+    cheminDe(entree.url, entree.url) ?? undefined,
+  );
   const penalites: PenaliteScore[] = [];
   if (divergences.length > 0) {
     penalites.push({

@@ -128,7 +128,7 @@ export async function CorpsOffre2027({ d }: { d: DonneesOffre2027 }) {
               <h1 id="cof-h1" className="p27-h p27-h--1">
                 {typo(marqueComplete(d.titre))}
               </h1>
-              <p className="cof-lead" data-speakable>
+              <p className="cof-lead" data-speakable data-en-bref>
                 {marqueComplete(d.resume)}
               </p>
               {d.paysEligibles.length > 1 ? (

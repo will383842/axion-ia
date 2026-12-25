@@ -8,7 +8,9 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+import { buildToc } from "@/lib/knowledge/article-enrich";
 import { prisma } from "@/lib/prisma";
+import { unSeulBlocSources } from "../../shared/sources-et-chapo";
 import { loadGuideForView } from "../loader";
 
 const findFirst = vi.mocked(prisma.articleTranslation.findFirst);
@@ -91,5 +93,42 @@ describe("loadGuideForView — étapes affichées", () => {
     const vue = await loadGuideForView("guide-x", "fr");
     expect(vue?.hasStructuredSteps).toBe(true);
     expect(vue).not.toHaveProperty("etapesAffichees");
+  });
+
+  describe("bloc « Sources »", () => {
+    const bloc = (contenu: string) =>
+      `<section id="sources-axion"><h2>Sources</h2>${contenu}</section>`;
+    const enBase = () =>
+      vi
+        .mocked(prisma.contentCitation.findMany)
+        .mockResolvedValueOnce([
+          { externalReference: { title: "Insee", url: "https://www.insee.fr/a" } },
+        ] as never);
+
+    it("2 étapes, bloc Sources et sources en base : ancres égales aux titres affichés", async () => {
+      const corps = `${MARQUE}\n${bloc("<p>Liste</p>")}`;
+      servir(corps);
+      enBase();
+      const vue = await loadGuideForView("guide-x", "fr");
+      // Ce que la page rend : bloc retiré du corps avant le sommaire (ici 2 titres, ids gardés).
+      const affiche = buildToc(unSeulBlocSources(corps, true)).html;
+      expect(vue?.etapesAffichees?.map((e) => e.ancreSommaire)).toEqual(["etape-1", "etape-2"]);
+      for (const e of vue!.etapesAffichees!) expect(affiche).toContain(`id="${e.ancreSommaire}"`);
+    });
+
+    it.each([true, false])(
+      "un titre marqué dans le bloc Sources n'est jamais une étape (sources en base : %s)",
+      async (avec) => {
+        servir(
+          `${MARQUE}\n${bloc('<h2 id="etape-3" data-section="etape-guide">Cachée</h2><p>c</p>')}`,
+        );
+        if (avec) enBase();
+        const vue = await loadGuideForView("guide-x", "fr");
+        expect(vue?.etapesAffichees?.map((e) => e.nom)).toEqual([
+          "Étape 1 : Cadrer",
+          "Étape 2 : Tester",
+        ]);
+      },
+    );
   });
 });

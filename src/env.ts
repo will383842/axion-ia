@@ -261,6 +261,8 @@ export const env = createEnv({
     METHODE_STUDIO_OUVERT: z.enum(["true", "false"]).optional(),
     // Secret partagé de cette porte (en-tête dédié, jamais le secret MCP). Absent = porte close.
     METHODE_STUDIO_SECRET: z.string().min(32).optional(),
+    // Secret de la réception de la copie backlinks (`/api/internal/backlinks`). Absent = route close.
+    BACKLINKS_SYNC_SECRET: z.string().min(32).optional(),
     // Exclusions PERSISTANTES du flux lettre et guide (lot L4-S, décision D4) :
     // empreintes SHA-256 de l'adresse normalisée (trim + minuscules), séparées
     // par des virgules. Jamais une adresse en clair. Voir `crm-sync/exclusions.ts`.
@@ -953,6 +955,7 @@ export const env = createEnv({
     METHODE_ACTIVE: process.env.METHODE_ACTIVE,
     METHODE_STUDIO_OUVERT: process.env.METHODE_STUDIO_OUVERT,
     METHODE_STUDIO_SECRET: process.env.METHODE_STUDIO_SECRET,
+    BACKLINKS_SYNC_SECRET: process.env.BACKLINKS_SYNC_SECRET,
     VILLES_GENERATEURS_ANNEXES_ACTIFS: process.env.VILLES_GENERATEURS_ANNEXES_ACTIFS,
     DOSSIER_FICHE_AUTO: process.env.DOSSIER_FICHE_AUTO,
     DOSSIER_FICHE_AUTO_DEPUIS: process.env.DOSSIER_FICHE_AUTO_DEPUIS,

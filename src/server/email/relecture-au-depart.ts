@@ -35,6 +35,11 @@ import {
   offreDejaPosee,
 } from "@/server/equipe/demandes/reception-en-service";
 import { declarationTranchee } from "@/server/equipe/demandes/declaration-tranchee";
+import {
+  dateEnClairParis,
+  emailsReservationActifs,
+} from "@/features/apporteurs-reseau/emails-reservation-regles";
+import { lirePropositionsOuvertes } from "@/features/apporteurs-reseau/propositions-ouvertes";
 import { motifRetenueRelanceInvitation } from "@/features/commercial-application/relance-invitation-etat";
 import { GABARIT_RELANCE_INVITATION } from "@/lib/commercial-application/relance-invitation";
 import {
@@ -888,8 +893,8 @@ async function motifCommunAppelApporteur(
  * Apporteur actif : contrat signé, ni résilié ni effacé, ni retrait. Rend le motif, ou `null`.
  * Le PRÉAVIS de résiliation ne retient PAS un e-mail d'appel : l'avenant d'appel continue de s'appliquer pendant le
  * préavis (article 15.5 de l'avenant) et une offre peut être posée ; la fin effective du contrat (`resilieAt`,
- * `statut`) retient toujours. Cette fonction ne sert qu'aux e-mails d'appel : le motif « préavis » reste en vigueur
- * pour tous les autres e-mails, qui ne passent pas ici.
+ * `statut`) retient toujours. Sert aux e-mails d'appel et aux trois e-mails de réservation (pendant le préavis, la
+ * réservation court toujours : la résiliation ne ramène son terme qu'à son exécution).
  */
 async function motifApporteurInactif(apporteurId: string): Promise<string | null> {
   const a = await prisma.apporteurReseau.findUnique({
@@ -1160,6 +1165,65 @@ function memesNoms(annonces: readonly string[], lus: readonly string[]): boolean
   return trier(annonces) === trier(lus);
 }
 
+/**
+ * Les trois e-mails de RÉSERVATION à l'apporteur (accusé, point des 10 jours, fin) : l'émetteur
+ * (`emails-reservation.ts`) a lu l'état À LA MISE EN FILE ; il est relu ici, avec ses règles. Retenu :
+ * interrupteur `APPORTEURS_DECLARATION_EMAILS_ENABLED` éteint ; présentation disparue, ou dans un autre
+ * statut que celui qu'annonce l'e-mail (écartée, validée, terminée) ; apporteur inactif (le préavis ne
+ * retient pas : la réservation court toujours) ; réservation disparue ; rendez-vous pris (point et fin) ;
+ * fin non écrite (fin) ; date annoncée différente de celle de la base. Le point des 10 jours l'est aussi
+ * quand un rendez-vous est proposé (même lecture que l'émetteur) ou que le terme est passé ; en retard
+ * mais avant le terme, il part : son texte annonce la date, aucun nombre de jours.
+ *
+ * L'identifiant de la présentation et la date sont déjà dans la charge des jobs en file : un champ
+ * absent ne prouve rien, le contrôle qui le lit est sauté. Une lecture qui échoue LÈVE (nouvel essai).
+ */
+function lecteurReservation(o: {
+  statut: "reservee" | "terminee";
+  champDate: "dateFin" | "dateTerme";
+  sansRendezVous: boolean;
+  /** Point des 10 jours seul : propositions de rendez-vous et terme passé. */
+  rappel?: boolean;
+}): LecteurAuDepart {
+  return async (job) => {
+    if (!emailsReservationActifs()) {
+      return "e-mails de réservation éteints (APPORTEURS_DECLARATION_EMAILS_ENABLED)";
+    }
+    if (job.entityType !== "PresentationEntreprise" || !job.entityId) return null;
+    const p = await prisma.presentationEntreprise.findUnique({
+      where: { id: job.entityId },
+      select: { statut: true, apporteurId: true },
+    });
+    if (p === null) return "la présentation n'existe plus";
+    if (p.statut !== o.statut) {
+      return `la présentation a changé d'état (${p.statut})`;
+    }
+    const inactif = await motifApporteurInactif(p.apporteurId);
+    if (inactif !== null) return inactif;
+    const r = await prisma.presentationReservation.findUnique({
+      where: { presentationId: job.entityId },
+      select: { reserveeJusquAt: true, rendezVousPrisAt: true, echueAt: true },
+    });
+    if (r === null) return "la réservation n'existe plus";
+    if (o.sansRendezVous && r.rendezVousPrisAt) return "un rendez-vous a été pris";
+    if (o.statut === "terminee" && !r.echueAt) return "la réservation n'est plus terminée";
+    const annoncee = (job.payload as Record<string, unknown> | null | undefined)?.[o.champDate];
+    if (typeof annoncee === "string" && annoncee !== dateEnClairParis(r.reserveeJusquAt)) {
+      return "le terme de la réservation a changé";
+    }
+    if (o.rappel) {
+      const maintenant = new Date();
+      if (r.reserveeJusquAt.getTime() <= maintenant.getTime()) {
+        return "le terme de la réservation est passé";
+      }
+      if ((await lirePropositionsOuvertes(job.entityId, maintenant)).length > 0) {
+        return "un rendez-vous est proposé";
+      }
+    }
+    return null;
+  };
+}
+
 /** Le registre : gabarit → lecteur d'état. */
 export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Map<
   string,
@@ -1212,4 +1276,22 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   [NOM_APPEL_CLIENT_ESSAI, relireClientEssai],
   ["apporteur-demande-via-page", lecteurReprise({ annonce: true })],
   ["garde-collaborateur-rappel", lecteurReprise({ annonce: false })],
+  // Réservation d'une entreprise présentée : accusé, point des 10 jours, fin.
+  [
+    "apporteur-declaration-accuse",
+    lecteurReservation({ statut: "reservee", champDate: "dateFin", sansRendezVous: false }),
+  ],
+  [
+    "apporteur-reservation-j10",
+    lecteurReservation({
+      statut: "reservee",
+      champDate: "dateFin",
+      sansRendezVous: true,
+      rappel: true,
+    }),
+  ],
+  [
+    "apporteur-reservation-terminee",
+    lecteurReservation({ statut: "terminee", champDate: "dateTerme", sansRendezVous: true }),
+  ],
 ]);

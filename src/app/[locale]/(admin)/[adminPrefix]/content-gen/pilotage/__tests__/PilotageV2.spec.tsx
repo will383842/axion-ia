@@ -185,6 +185,24 @@ describe("PilotageV2", () => {
     }
   });
 
+  it("liste des pages : vraie note « citable par une IA », « pas encore mesurée » si elle manque", () => {
+    const html = (notesIa: Parameters<typeof PilotageV2>[0]["notesIa"]) =>
+      renderToStaticMarkup(
+        <PilotageV2 modele={base} adminPrefix="admin" onglet="google" notesIa={notesIa} />,
+      );
+    const avec = html({ calculeLe: "2026-12-21", notes: new Map([["/fr/blog/x", 65]]) });
+    expect(avec).toContain("65 sur 100");
+    expect(avec).toContain("calcul du 21/12/2026");
+    expect(avec).not.toContain("pas encore mesurée");
+    // Note réelle de 0 : affichée, jamais prise pour une absence.
+    expect(html({ calculeLe: null, notes: new Map([["/fr/blog/x", 0]]) })).toContain("0 sur 100");
+    // Cette page n'a pas de note, ou aucun calcul n'a eu lieu.
+    expect(html({ calculeLe: "2026-12-21", notes: new Map() })).toContain("pas encore mesurée");
+    expect(html(null)).toContain("pas encore mesurée");
+    // Panne de lecture : dite, pas confondue avec « pas encore mesurée ».
+    expect(html("illisible")).not.toContain("pas encore mesurée");
+  });
+
   it("requêtes : intention en français et cannibalisation signalée", () => {
     const html = rendre(base, "google");
     expect(html).toContain("formation ia lyon");

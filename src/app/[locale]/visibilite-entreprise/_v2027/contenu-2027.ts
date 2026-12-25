@@ -11,7 +11,7 @@ export const CHEMIN = "/visibilite-entreprise";
 export const DATE_MAJ_ISO = "2026-12-19";
 export const DATE_MAJ_LISIBLE = "19 décembre 2026";
 
-export const TITRE_META = "Votre entreprise présentée sur Axion-IA.com";
+export const TITRE_META = "Votre entreprise présentée sur Axion-IA.com, avec un lien";
 export const DESCRIPTION_META =
   "Avec la Journée IA, votre entreprise est présentée sur Axion-IA.com, avec un lien vers votre site. Sur accord écrit de votre part.";
 

@@ -28,6 +28,7 @@ const CLES = [
   "seo:plans-du-site",
   "seo:pages-temoins",
   "seo:pages-temoins-verif",
+  "exploration_maison",
 ];
 const LISTE = CLES.map((c) => `'${c}'`).join(",");
 
@@ -59,6 +60,17 @@ function poser(): void {
     "seo:plans-du-site": {
       leJour: jour,
       plans: { "/sitemaps/e2e.xml": { releves: [{ jour, part: 0.5 }] } },
+    },
+    exploration_maison: {
+      mesureLe: maintenant,
+      jours: [jour],
+      joursIncomplets: 1,
+      cloudflareDeclare: [200, 301, 304, 308, 403, 404, 410, 500].map((code) => ({
+        date: jour,
+        robot: "googlebot",
+        code,
+        nombre: 1234,
+      })),
     },
     "seo:pages-temoins-verif": { verifieLe: maintenant, sha: "e2e", motif: "releve_fait" },
     "seo:pages-temoins": {
@@ -194,6 +206,20 @@ test.describe.serial("Visibilité, essai 1 : Santé et Exploration @visibilite",
     }
   });
 
+  test("interrupteurs : carte repliée, ouverte au clavier, sans bouton, « inconnu » sans relevé", async () => {
+    await ouvrir(page, "sante");
+    const carte = principal(page).locator("details", { hasText: "CONTENT_PILOTAGE_SEO" });
+    const tableau = carte.getByRole("table");
+    await expect(tableau).toBeHidden();
+    await carte.locator("summary").press("Enter");
+    await expect(tableau).toBeVisible();
+    // Aucun worker ne tourne pendant l'essai : le site se connaît, le worker reste « inconnu ».
+    const ligne = tableau.getByRole("row", { name: /CONTENT_PILOTAGE_SEO/ });
+    await expect(ligne.getByRole("cell").nth(1)).toHaveText("allumé");
+    await expect(ligne.getByRole("cell").nth(2)).toHaveText("inconnu");
+    await expect(carte.locator("button, form, input, a")).toHaveCount(0);
+  });
+
   test("390 px : Santé et Exploration ne débordent pas ; dates des plans en français", async () => {
     await page.setViewportSize({ width: 390, height: 844 });
     try {
@@ -206,6 +232,11 @@ test.describe.serial("Visibilité, essai 1 : Santé et Exploration @visibilite",
       }
       await expect(principal(page)).toContainText(/Dernier relevé : \d\d\/\d\d\/\d{4}\./);
       await expect(principal(page)).toContainText("Contrôles automatiques et accessibilité");
+      // Passages des robots : huit codes de réponse tiennent (le tableau défile, pas la page).
+      const robots = principal(page).locator("section[aria-labelledby='expl-robots']");
+      await expect(robots.getByRole("row", { name: /Googlebot/ })).toBeVisible();
+      await expect(robots).toContainText("1 jour incomplet, non compté");
+      await expect(robots).toContainText("non vérifié");
     } finally {
       await page.setViewportSize({ width: 1280, height: 720 });
     }

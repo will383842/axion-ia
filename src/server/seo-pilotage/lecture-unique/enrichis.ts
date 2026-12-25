@@ -12,6 +12,7 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
+import { decoderEntites } from "../coherence-plan/analyser";
 import { ajouterJours, enJour } from "../ingestion/dates";
 import { TYPE_AUCUN } from "../inspection/enrichis";
 import { estTableAbsente } from "../interrupteur";
@@ -65,7 +66,10 @@ export function cumulerDeltas(
         chemins += d.pages;
         continue;
       }
-      const t = totaux.get(d.type) ?? {
+      // Google rend des libellés avec entités (« Fils d&#39;Ariane ») : décodés ICI, à la lecture. Les
+      // variations s'additionnent, donc une clé encodée et sa forme lisible font un seul type.
+      const type = decoderEntites(d.type);
+      const t = totaux.get(type) ?? {
         pages: 0,
         elements: 0,
         valides: 0,
@@ -77,7 +81,7 @@ export function cumulerDeltas(
       t.valides += d.valides;
       t.erreurs += d.erreurs;
       t.avertissements += d.avertissements;
-      totaux.set(d.type, t);
+      totaux.set(type, t);
     }
     if (jour < premierJour) continue;
     sortie.push({

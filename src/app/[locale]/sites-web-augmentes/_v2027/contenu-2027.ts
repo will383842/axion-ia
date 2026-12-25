@@ -12,8 +12,8 @@ export const CLE_GABARIT = "sites-web-gabarit" as const;
 export const CLE_FEUILLE = "sites-web" as const;
 
 export const CHEMIN_HUB = "/sites-web-augmentes";
-export const DATE_MAJ_ISO = "2026-12-16";
-export const DATE_MAJ_LISIBLE = "16 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-25";
+export const DATE_MAJ_LISIBLE = "25 décembre 2026";
 
 export interface QuestionSw {
   q: string;
@@ -35,7 +35,7 @@ export const HUB_H1 = {
   apres: " à vos clients, même le soir et le week-end",
 };
 export const HUB_BREF =
-  "Un chatbot IA répond à vos visiteurs avec vos contenus, cite sa source et passe la main.";
+  "Un chatbot IA répond à vos visiteurs avec vos contenus et cite sa source. Au besoin, il passe la main.";
 
 /** Exemple d'échange de la fenêtre de chat du héros (une illustration, jamais un vrai client). */
 export const HUB_CHAT = {
@@ -300,7 +300,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       accent: "WordPress",
       apres: " répond à vos visiteurs, même le soir",
     },
-    bref: "Un assistant IA répond avec vos articles WordPress, cite sa source et passe la main.",
+    bref: "Un assistant IA répond avec vos articles WordPress et cite sa source. Au besoin, il passe la main.",
     chat: {
       q1: "Avez-vous un article sur les retours\u202f?",
       a1: "Oui, voici l’article sur le sujet.",
@@ -382,7 +382,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       accent: "WooCommerce",
       apres: " répond à vos clients, même le soir",
     },
-    bref: "Un assistant IA répond avec vos fiches produit WooCommerce, cite sa source et passe la main.",
+    bref: "Un assistant IA répond avec vos fiches produit WooCommerce et cite sa source. Au besoin, il passe la main.",
     chat: {
       q1: "Ce modèle existe en bleu\u202f?",
       a1: "Oui, voici la fiche produit.",
@@ -467,7 +467,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       accent: "Shopify",
       apres: " répond à vos clients, même le soir",
     },
-    bref: "Un assistant IA répond avec vos fiches produit Shopify, cite sa source et passe la main.",
+    bref: "Un assistant IA répond avec vos fiches produit Shopify et cite sa source. Au besoin, il passe la main.",
     chat: {
       q1: "Livrez-vous en point relais\u202f?",
       a1: "Oui, voici la page Livraison.",
@@ -548,7 +548,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       accent: "PrestaShop",
       apres: " répond à vos clients, même le soir",
     },
-    bref: "Un assistant IA répond avec vos fiches produit PrestaShop, cite sa source et passe la main.",
+    bref: "Un assistant IA répond avec vos fiches produit PrestaShop et cite sa source. Au besoin, il passe la main.",
     chat: {
       q1: "Avez-vous cette taille en stock\u202f?",
       a1: "Voici la fiche du produit.",
@@ -625,7 +625,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       accent: "Magento",
       apres: " répond à vos clients, même le soir",
     },
-    bref: "Un assistant IA répond avec votre catalogue Magento, cite sa source et passe la main.",
+    bref: "Un assistant IA répond avec votre catalogue Magento et cite sa source. Au besoin, il passe la main.",
     chat: {
       q1: "Je cherche une pièce compatible.",
       a1: "Voici les fiches qui correspondent.",
@@ -696,7 +696,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "+",
     variante: "plateforme",
     h1: { avant: "Ajouter l’IA à son site ", accent: "sans refonte", apres: ", quel qu’il soit" },
-    bref: "Un assistant IA s’ajoute à votre site actuel, répond avec vos contenus et passe la main.",
+    bref: "Un assistant IA s’ajoute à votre site actuel et répond avec vos contenus. Au besoin, il passe la main.",
     chat: {
       ...CHAT_STANDARD,
       q1: "Où trouver vos tarifs de livraison\u202f?",
@@ -764,7 +764,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "IA",
     variante: "brique",
     h1: { avant: "Un assistant IA qui ", accent: "répond", apres: " avec vos documents" },
-    bref: "Un assistant IA répond avec vos documents, cite sa source et passe la main à une personne.",
+    bref: "Un assistant IA répond avec vos documents et cite sa source. Au besoin, une personne prend le relais.",
     chat: {
       q1: "Quelle est votre politique de retour\u202f?",
       a1: "Voici ce que dit votre page Retours.",
@@ -846,7 +846,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       accent: "comprend",
       apres: " ce que vos clients cherchent",
     },
-    bref: "Une recherche qui comprend la demande du client et retrouve la bonne page ou le bon produit.",
+    bref: "La recherche comprend la demande du client. Elle retrouve la bonne page ou le bon produit.",
     chat: {
       q1: "Une idée pour un enfant de dix ans",
       a1: "Voici trois idées de votre catalogue.",
@@ -927,7 +927,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "+1",
     variante: "brique",
     h1: { avant: "Recommander le ", accent: "bon produit", apres: " suivant à chaque visiteur" },
-    bref: "Un module de recommandation propose à chaque visiteur le produit suivant le plus pertinent.",
+    bref: "Votre site recommande des produits à chaque visiteur. Il propose le suivant le plus pertinent.",
     chat: {
       q1: "J’ai pris cette perceuse.",
       a1: "Voici des forets qui vont avec.",
@@ -1003,7 +1003,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       accent: "chaque visiteur",
       apres: " voit le bon message",
     },
-    bref: "Votre site adapte son message à qui le visite : un visiteur, un parcours, un message pertinent.",
+    bref: "Votre site adapte son message à qui le visite. Chaque visiteur voit un message pertinent pour son parcours.",
     chat: {
       q1: "Je viens pour la première fois.",
       a1: "Voici un parcours pour bien démarrer.",
@@ -1078,7 +1078,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       accent: "sur mesure",
       apres: " avec l’IA pensée dès le départ",
     },
-    bref: "Une plateforme sur mesure, avec l’IA pensée dès la conception et construite sur vos données.",
+    bref: "Une plateforme sur mesure est construite sur vos données. L’IA y est pensée dès la conception.",
     chat: {
       q1: "Où en est mon dossier\u202f?",
       a1: "Voici son état, d’après vos données.",
@@ -1142,7 +1142,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "□",
     variante: "page-blanche",
     h1: { avant: "Créer une plateforme en ligne avec l’IA, ", accent: "sur mesure", apres: "" },
-    bref: "Votre idée de produit en ligne devient une plateforme avec l’IA, construite par étapes que vous testez.",
+    bref: "Votre idée de produit en ligne devient une plateforme avec l’IA. Elle est construite par étapes, que vous testez.",
     chat: {
       q1: "Peux-tu résumer ce dossier\u202f?",
       a1: "Voici le résumé de votre dossier.",
@@ -1211,7 +1211,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
     lettre: "✎",
     variante: "page-blanche",
     h1: { avant: "Le design UX/UI ", accent: "pensé pour vos visiteurs", apres: ", avant le code" },
-    bref: "Des maquettes et un prototype testable avant le code, pour que votre site soit pensé pour ses visiteurs.",
+    bref: "Vous testez des maquettes et un prototype avant le code. Votre site est pensé pour ses visiteurs.",
     chat: {
       q1: "Peut-on tester ce parcours\u202f?",
       a1: "Oui, sur le prototype cliquable.",

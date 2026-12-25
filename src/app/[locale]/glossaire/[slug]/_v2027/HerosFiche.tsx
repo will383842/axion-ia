@@ -77,14 +77,15 @@ export function HerosFiche2027({
               <Picto2027 nom={picto} /> {famille}
             </Link>
             <b className="gf-q">Qu’est-ce que « {terme} » ?</b>
-            <p className="gf-def" data-en-bref>
-              {definition}
-            </p>
-            {alias.length > 0 ? (
-              <p className="gf-alias">
-                <span>Aussi appelé</span> {alias.slice(0, 2).join(", ")}
-              </p>
-            ) : null}
+            {/* « En bref » : la définition et ses autres noms, deux phrases citables ensemble. */}
+            <div data-en-bref>
+              <p className="gf-def">{definition}</p>
+              {alias.length > 0 ? (
+                <p className="gf-alias">
+                  <span>Aussi appelé</span> {alias.slice(0, 2).join(", ")}.
+                </p>
+              ) : null}
+            </div>
             <span className="gf-rang">
               Mot {rang} sur {total} · {famille}
             </span>

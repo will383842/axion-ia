@@ -271,6 +271,11 @@ const SOURCE_TYPE_LABELS_FR: Record<string, string> = {
   ai_generated: "Générée par IA",
   logo: "Logo",
   local: "Fichier local",
+  upload: "Téléversée depuis la console",
+  imported: "Importée",
+  original: "Création originale",
+  schema: "Schéma",
+  epingle: "Épingle",
 };
 
 export function libelleTypeSource(type: string | null | undefined): string {

@@ -1,10 +1,12 @@
-// Page « Backlinks » : un simple lien vers la console locale du PC 1.
-// Aucune donnée : la console tourne sur le PC 1, pas sur le serveur.
+// Page « Backlinks » : la copie reçue de la console du PC 1, en lecture seule.
+// Les modifications se font dans la console locale, pas ici.
 
 import type { Metadata } from "next";
-import { AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { gardePage } from "@/server/auth/garde-page";
+import { lireVueBacklinks } from "@/server/backlinks/vue";
+import { BacklinksV2 } from "./_v2/BacklinksV2";
+import { lireParametres } from "./_v2/filtrer";
 
 export const dynamic = "force-dynamic";
 
@@ -15,27 +17,18 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ adminPrefix: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function BacklinksPage({ params }: PageProps) {
+export default async function BacklinksPage({ params, searchParams }: PageProps) {
   const { adminPrefix } = await params;
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) {
     return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   }
 
+  const [vue, sp] = await Promise.all([lireVueBacklinks(), searchParams]);
   return (
-    <AdminPageShell>
-      <AdminPageHeader title="Backlinks" description="La console Backlinks du PC 1." />
-      <p>
-        <a href="http://localhost:4747" target="_blank" rel="noopener noreferrer">
-          Ouvrir la console Backlinks
-        </a>
-      </p>
-      <p>
-        Marche seulement sur le PC 1, quand la console est lancée (double-clic sur « Ouvrir la
-        console.cmd »).
-      </p>
-    </AdminPageShell>
+    <BacklinksV2 vue={vue} base={`/fr/${adminPrefix}/backlinks`} parametres={lireParametres(sp)} />
   );
 }

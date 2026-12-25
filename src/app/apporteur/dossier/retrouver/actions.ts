@@ -30,6 +30,7 @@ import { urlDossier } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { getClientIp } from "@/lib/client-ip";
 import { decryptPii } from "@/lib/pii-crypto";
+import { lirePii } from "@/lib/pii-lisible";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -138,7 +139,7 @@ export async function demanderLienEspace(
       const resultat = await envoyer({
         gabarit: "apporteur-lien-espace",
         destinataire: enregistree,
-        payload: { prenom: fiche.prenom, lien },
+        payload: { prenom: lirePii(fiche.prenom) ?? "", lien },
         entityType: "ApporteurReseau",
         entityId: fiche.id,
       });

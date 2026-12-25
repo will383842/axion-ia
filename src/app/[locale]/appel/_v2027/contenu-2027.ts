@@ -114,7 +114,7 @@ export const TITRE_META = "Appel gratuit : par où commencer avec l’IA";
 export const DESCRIPTION_META =
   "Réserver un appel avec Axion-IA.com : un échange gratuit et sans engagement, en visio ou par téléphone. Choisissez un créneau, c’est réservé.";
 export const EN_BREF =
-  "Un échange, en visio ou par téléphone, gratuit et sans engagement, pour voir où votre entreprise peut gagner du temps et de la marge.";
+  "Un échange, en visio ou par téléphone, gratuit et sans engagement, pour voir où votre entreprise peut gagner du temps et de la marge. Vous choisissez votre créneau en ligne.";
 
 export const INDISPONIBLE = {
   titre: "Les créneaux ne s’affichent pas pour le moment.",

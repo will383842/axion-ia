@@ -19,6 +19,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
 import { dejaEnvoye } from "./commissions";
+import { dateEnClairParis, emailsReservationActifs } from "./emails-reservation-regles";
 import { estDossierEssai } from "./dossier-essai";
 import { envoyer } from "./envois";
 import { urlDossier } from "./jeton";
@@ -27,8 +28,7 @@ import { signalerErreurReseau } from "./signaler";
 export type GabaritReservation =
   "apporteur-declaration-accuse" | "apporteur-reservation-j10" | "apporteur-reservation-terminee";
 
-export const emailsReservationActifs = (): boolean =>
-  process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED === "true";
+export { dateEnClairParis, emailsReservationActifs };
 
 /** Le point « 10 jours » part le jour où le terme passe à 10 jours ; rattrapage de 2 jours au plus (passage manqué). */
 export const POINT_DIX_JOURS = 10;
@@ -43,16 +43,6 @@ export const jobIdReservationJ10 = (presentationId: string, terme: Date): string
   `apporteur-reservation-j10-${presentationId}-${terme.getTime()}`;
 export const jobIdReservationTerminee = (presentationId: string): string =>
   `apporteur-reservation-terminee-${presentationId}`;
-
-/** « 24 janvier 2027 », heure de Paris. */
-export function dateEnClairParis(d: Date): string {
-  return d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
-}
 
 async function emettre(
   gabarit: GabaritReservation,

@@ -41,7 +41,7 @@ import { PREFIXE_CLE_PLAN_365 } from "@/server/content-gen/plan-365/plan-365";
 // tant que le job n'a pas fini de générer, cf. docblock `extractJobTitle`).
 import { CONTENT_TYPE_LABELS_FR, extractJobTitle } from "@/server/content-gen/shared/admin-labels";
 import type { ResultatAction } from "./_roles";
-import { debutFenetreEchecsRecents } from "@/server/content-gen/shared/fenetre-echecs-recents";
+import { filtreEchecsRecents } from "@/server/content-gen/shared/fenetre-echecs-recents";
 import { requireAdmin, requireSuperAdmin } from "./_auth";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
@@ -88,6 +88,7 @@ const JobsListFiltersSchema = z
     search: z.string().max(500).optional(),
     dateDebut: z.string().max(10).optional(),
     dateFin: z.string().max(10).optional(),
+    echecsRecents: z.boolean().optional(),
     page: z.number().int().min(1).max(100_000).optional(),
   })
   .strict();
@@ -149,6 +150,8 @@ export interface JobsListFilters {
   /** Période (AAAA-MM-JJ, bornes incluses) sur la date de création. */
   readonly dateDebut?: string;
   readonly dateFin?: string;
+  /** Vue de la notification « jobs en échec » : même règle que le compteur. */
+  readonly echecsRecents?: boolean;
   readonly page?: number;
 }
 
@@ -193,6 +196,8 @@ export async function listJobs(filters: JobsListFilters = {}): Promise<JobsListR
   const periode = periodeVersBornes(filters.dateDebut, filters.dateFin);
   const where = {
     ...(periode.gte || periode.lt ? { createdAt: periode } : {}),
+    // Sous `AND` : ne pas écraser le `status` ni le `OR` de la recherche.
+    ...(filters.echecsRecents ? { AND: [filtreEchecsRecents()] } : {}),
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.contentType ? { contentType: filters.contentType } : {}),
     ...(filters.templateId ? { templateId: filters.templateId } : {}),
@@ -421,12 +426,8 @@ export async function getFailedJobsCount(): Promise<number> {
   // FENETRE_ECHECS_RECENTS_JOURS derniers jours. RIEN n'est supprimé ni annulé :
   // annuler un job creuse un trou définitif dans le plan (plan-order.spec.ts),
   // et la liste complète des échecs reste consultable dans Génération de contenu.
-  return prisma.contentGenJob.count({
-    where: {
-      status: { in: ["failed", "quarantined_critical", "quarantined_factcheck"] },
-      updatedAt: { gte: debutFenetreEchecsRecents() },
-    },
-  });
+  // La date retenue et ses limites : voir `filtreEchecsRecents` (partagé avec `listJobs`).
+  return prisma.contentGenJob.count({ where: filtreEchecsRecents() });
 }
 
 /** Résultat d'un geste « en lot » : le nombre traité, ou un refus lisible (jamais une erreur levée). */

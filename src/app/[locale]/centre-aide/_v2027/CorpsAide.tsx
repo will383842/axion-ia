@@ -18,6 +18,7 @@ import {
   SITE_URL,
   buildCollectionPageJsonLd,
   buildQAPageJsonLd,
+  buildWebPageJsonLd,
 } from "@/lib/seo";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
@@ -151,7 +152,7 @@ export function CorpsHubAide2027({ articles }: { articles: ReadonlyArray<Article
     locale: "fr",
     path: "/centre-aide",
     name: "Centre d'aide · Axion-IA.com",
-    speakable: { selectors: ["[data-aeo='help-intro']"] },
+    speakable: { selectors: ["#ai-h1", "[data-en-bref]"] },
   });
   const liste = {
     "@context": "https://schema.org",
@@ -288,7 +289,8 @@ export function CorpsThemeAide2027({
     name: `${nom} — Aide Axion-IA.com`,
     inLanguage: "fr",
     isPartOf: { "@type": "WebSite", name: "Axion-IA.com", url: SITE_URL },
-    speakable: { selectors: ["[data-aeo='category-desc']"] },
+    dateModified: MAJ_AIDE.iso,
+    speakable: { selectors: ["#ai-h1", "[data-en-bref]"] },
     hasPart: articles.map((a) => ({
       "@type": "Article",
       headline: a.titre,
@@ -397,18 +399,32 @@ export function CorpsArticleAide2027({
     slug: a.slug,
     locale: "fr",
     publishedAt: SITE_EDITORIAL_DATE,
-    updatedAt: SITE_EDITORIAL_DATE,
+    // La date affichée sur la page.
+    updatedAt: MAJ_AIDE.iso,
     urlSegment: "centre-aide",
     section: a.categorie,
   });
   // Même fabrique que l'ancienne page : WebPage + Question (texte, URL, auteur, date), sans perte de champ.
-  const page_ld = buildQAPageJsonLd({
-    locale: "fr",
-    path: url(a.slug),
-    question: a.titre,
-    acceptedAnswer: { text: a.extrait || a.corps.slice(0, 300) },
-    datePublished: SITE_EDITORIAL_DATE,
-  });
+  const page_ld = {
+    ...buildWebPageJsonLd({
+      locale: "fr",
+      path: url(a.slug),
+      // Même @id que le `mainEntityOfPage` de l'article : une seule identité de page.
+      id: `${SITE_URL}/fr${url(a.slug)}`,
+      name: a.titre,
+      description: a.extrait,
+      datePublished: SITE_EDITORIAL_DATE,
+      dateModified: MAJ_AIDE.iso,
+      speakable: { selectors: ["#ai-h1", "[data-en-bref]"] },
+    }),
+    ...buildQAPageJsonLd({
+      locale: "fr",
+      path: url(a.slug),
+      question: a.titre,
+      acceptedAnswer: { text: a.extrait || a.corps.slice(0, 300) },
+      datePublished: SITE_EDITORIAL_DATE,
+    }),
+  };
   const personne = buildPersonWilliamsJsonLd("fr");
   const bref = s?.bref ?? a.extrait;
   return (

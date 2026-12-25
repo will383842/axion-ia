@@ -69,6 +69,7 @@ export function jsonLdKit2027() {
     description: DESCRIPTION_META_KIT,
     dateModified: DATE_MAJ_ISO,
     breadcrumb: { "@id": `${SITE_URL}/fr${CHEMIN_KIT}#breadcrumb` },
+    speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
     about: { "@id": `${SITE_URL}/#organization` },
   });
   const logo = {

@@ -15,8 +15,8 @@ import { getFormationsV2ByCategorie } from "@/content/formations/catalog-v2";
 /** « Parlons-en. » + la phrase officielle du premier contact (`offre.ts`), jamais retapée. */
 export const APPUI_FIN = `Parlons-en. ${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}.`;
 
-export const DATE_MAJ_2027 = "2026-12-19";
-export const DATE_MAJ_2027_LISIBLE = "19 décembre 2026";
+export const DATE_MAJ_2027 = "2026-12-25";
+export const DATE_MAJ_2027_LISIBLE = "25 décembre 2026";
 
 export const NB_GENERALES = getFormationsV2ByCategorie("generale").length;
 export const NB_METIERS = getFormationsV2ByCategorie("metier").length;
@@ -35,8 +35,8 @@ export const HUB = {
   h1Texte: "Formation IA en entreprise : des équipes plus productives.",
   appui: "Sur leurs propres dossiers, par métier ou par secteur.",
   titreMeta: "Formation IA en entreprise, sur vos dossiers · Axion-IA.com",
-  description: `Formation IA en entreprise : ${NB_GENERALES} formations générales, ${NB_METIERS} par métier, ${NB_SECTEURS} par secteur. Sur site ou à distance, par groupe, sur devis.`,
-  enBref: `Axion-IA.com forme vos équipes à l’IA sur leurs propres dossiers : ${NB_FORMATIONS} formations, générales, par métier ou par secteur, pour ${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes, sur site partout en France ou à distance, sur devis.`,
+  description: `Formation IA en entreprise : ${NB_GENERALES} formations générales, ${NB_METIERS} par métier, ${NB_SECTEURS} par secteur, sur vos dossiers. Sur site ou à distance, par groupe, sur devis.`,
+  enBref: `Axion-IA.com forme vos équipes à l’IA sur leurs propres dossiers : ${NB_FORMATIONS} formations, générales, par métier ou par secteur. Par groupe de ${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes, sur site partout en France ou à distance, sur devis.`,
   nom: "Formations IA",
 } as const;
 
@@ -159,6 +159,55 @@ export const FICHE = {
 } as const;
 
 /**
+ * « En bref » de chaque fiche (audit GEO et SEO du 25/12/2026) : ce que l'équipe apprend à faire, tiré des situations
+ * visibles de SA fiche. Le format et le prix (`EN_BREF_FORMAT`) sont ajoutés à la suite par `preparerFiche`.
+ * Les fiches « RH » et « séminaire » gardent leur texte propre (`SURCOUCHE_FICHES`).
+ */
+export const EN_BREF_FICHES: Readonly<Record<string, string>> = {
+  "ia-pour-bien-commencer":
+    "Axion-IA.com fait faire à vos équipes leurs premiers pas avec l’IA : choisir le bon outil et l’utiliser sur une tâche réelle de leur quotidien, comme un e-mail à écrire ou un document à résumer.",
+  "ia-pour-bien-commencer-journee":
+    "Après la Journée IA, Axion-IA.com fait pratiquer davantage vos équipes sur leurs propres tâches, en atelier guidé : synthèse d’un rapport, e-mail délicat, note technique à rendre lisible.",
+  "ia-pour-les-equipes":
+    "Axion-IA.com transforme des usages dispersés de l’IA en une pratique commune à l’équipe : des demandes partagées que chacun peut rejouer, des documents produits en série et contrôlés par échantillon.",
+  "ia-pour-l-automatisation":
+    "Axion-IA.com apprend à vos équipes à repérer les tâches répétitives et à bâtir une première automatisation sur un cas réel, avec un point de relecture humaine.",
+  "ia-pour-le-marketing":
+    "Axion-IA.com forme vos équipes marketing à l’IA : écrire dans le ton de l’entreprise, décliner une idée en plusieurs formats, tenir un calendrier éditorial, analyser les campagnes.",
+  "ia-pour-les-commerciaux":
+    "Axion-IA.com forme vos commerciaux à l’IA : préparer un rendez-vous, rédiger une proposition, trier un portefeuille et relancer les prospects.",
+  "ia-pour-la-finance":
+    "Axion-IA.com forme vos équipes finance à l’IA : tirer l’essentiel d’un rapport, obtenir et tester une formule de tableur, rédiger le commentaire du reporting.",
+  "ia-pour-le-juridique":
+    "Axion-IA.com forme vos équipes juridiques à l’IA : repérer les clauses à risque d’un contrat, comparer un accord de confidentialité à ce que vous acceptez d’ordinaire, préparer un courrier type.",
+  "ia-pour-la-production":
+    "Axion-IA.com forme vos équipes de production à l’IA : passage de consigne de fin de poste, mode opératoire, causerie sécurité, commentaire du mois.",
+  "ia-pour-les-achats":
+    "Axion-IA.com forme vos équipes achats à l’IA : aligner des offres ligne à ligne, structurer une consultation, suivre une commande en retard, préparer une renégociation.",
+  "ia-pour-la-relation-client":
+    "Axion-IA.com forme votre relation client à l’IA : neutraliser une demande avant de la confier à un outil, répondre à une réclamation, reprendre un long dossier, tenir des réponses types homogènes.",
+  "ia-pour-l-it":
+    "Axion-IA.com forme vos équipes IT à l’IA : générer des tests, passer un changement en revue, écrire une procédure d’astreinte, transformer un besoin flou en spécification.",
+  "ia-pour-la-sante":
+    "Axion-IA.com forme vos équipes de santé à l’IA sur leurs écrits : un courrier produit à partir d’un cas rendu non identifiant, un protocole interrogé avec renvoi à la page, une trame de projet personnalisé.",
+  "ia-pour-le-btp":
+    "Axion-IA.com forme vos équipes du BTP à l’IA : dicter un compte rendu de chantier, interroger un CCTP, dégrossir la trame d’un mémoire technique, préparer une causerie sécurité.",
+  "ia-pour-l-immobilier":
+    "Axion-IA.com forme vos équipes immobilières à l’IA : rédiger une annonce à partir des pièces du dossier, la décliner sur plusieurs supports, répondre aux prospects, mettre au propre des notes d’assemblée générale.",
+  "ia-pour-le-commerce":
+    "Axion-IA.com forme vos équipes du commerce à l’IA : produire des fiches produits en série, en barrer ce qui n’est pas prouvé, répondre à un avis client, analyser les ventes.",
+  "ia-pour-l-hotellerie-restauration":
+    "Axion-IA.com forme vos équipes d’hôtel et de restaurant à l’IA : répondre à un avis négatif, préparer les messages de réservation, décrire et traduire la carte, avec les mentions réglementées recopiées depuis la fiche technique.",
+  "ia-pour-l-industrie":
+    "Axion-IA.com forme vos équipes de l’industrie à l’IA : rédiger une fiche de non-conformité, répondre à un questionnaire client avec les preuves, préparer une revue d’écart, clarifier un mode opératoire.",
+  "ia-pour-le-transport-logistique":
+    "Axion-IA.com forme vos équipes de transport et de logistique à l’IA : dicter une consigne de livraison, écrire un courrier de réserve, préparer une demande d’affrètement et une synthèse d’exploitation.",
+  "ia-pour-la-banque-assurance":
+    "Axion-IA.com forme vos équipes de banque et d’assurance à l’IA : rédiger un courrier motivé, tenir des réponses types homogènes, trier les pièces d’un dossier. La décision reste la vôtre.",
+};
+export const EN_BREF_FORMAT = `Par groupe de ${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes, sur site partout en France ou à distance. Sur devis.`;
+
+/**
  * Surcouche de la fiche exemple (maquette `ia-pour-les-rh`). Les autres fiches lisent le catalogue, nettoyé de toute durée.
  */
 export const SURCOUCHE_FICHES: Readonly<
@@ -197,13 +246,14 @@ export const SURCOUCHE_FICHES: Readonly<
   "ia-pour-les-equipes": {
     h1Court: "Formation IA pour les équipes : gagner du temps",
     titreAccent: "gagner du temps",
+    metaTitre: "Formation IA des équipes : gagner du temps · Axion-IA.com",
   },
   "ia-pour-bien-commencer-journee": {
     h1Court: "IA pour bien commencer : pratiquer davantage",
     titreAccent: "pratiquer davantage",
     metaTitre: "Formation IA en pratique, après la Journée IA · Axion-IA.com",
     metaDescription:
-      "Formation IA pour pratiquer davantage sur ses tâches, après La Journée IA. Sur site ou à distance, par groupe, sur devis.",
+      "Formation IA pour pratiquer davantage sur ses propres tâches, après la Journée IA, en atelier guidé. Sur site ou à distance, par groupe, sur devis.",
   },
   [SEMINAIRE_SLUG]: {
     h1Court: "Séminaire IA : fédérer toutes vos équipes",
@@ -216,6 +266,7 @@ export const SURCOUCHE_FICHES: Readonly<
   "ia-pour-l-automatisation": {
     h1Court: "Formation IA pour l'automatisation",
     titreAccent: "automatisation",
+    metaTitre: "Formation IA pour l’automatisation des tâches · Axion-IA.com",
     metaDescription:
       "Formation IA pour l’automatisation : repérer les tâches répétitives et bâtir une première automatisation sur un cas réel. Sur devis, par groupe.",
   },

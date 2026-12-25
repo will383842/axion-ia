@@ -40,9 +40,9 @@ const SECTION = "font-serif text-xl font-semibold border-l-4 border-terracotta p
 // de navigateur, essaie l'ordinateur d'un proche, et échoue partout, parce que
 // Cloudflare juge la CONNEXION, pas le navigateur.
 const CAPTCHA_HELP_FR =
-  "La vérification anti-spam (Cloudflare) n'a pas abouti. Si une case « Vérifiez que vous êtes humain » s'affiche au-dessus du bouton, cochez-la puis renvoyez. Si elle n'apparaît pas, autorisez « challenges.cloudflare.com » (bloqueur de pub, VPN, navigateur intégré à une appli mail) — ou envoyez-nous votre candidature à contact@axion-ia.com.";
+  "La vérification anti-spam (Cloudflare) n'a pas abouti. Si une case « Vérifiez que vous êtes humain » s'affiche au-dessus du bouton, cochez-la puis renvoyez. Si elle n'apparaît pas, autorisez « challenges.cloudflare.com » (bloqueur de pub, VPN, navigateur intégré à une appli mail), ou envoyez-nous votre candidature à contact@axion-ia.com.";
 const CAPTCHA_HELP_EN =
-  "The anti-spam check (Cloudflare) did not complete. If a « Verify you are human » box appears above the button, tick it and send again. If it never appears, allow « challenges.cloudflare.com » (ad blocker, VPN, in-app browser) — or email your application to contact@axion-ia.com.";
+  "The anti-spam check (Cloudflare) did not complete. If a « Verify you are human » box appears above the button, tick it and send again. If it never appears, allow « challenges.cloudflare.com » (ad blocker, VPN, in-app browser), or email your application to contact@axion-ia.com.";
 const STALE_FR =
   "Cette page a expiré à la suite d'une mise à jour du site. Rechargez-la (Ctrl+R / ⌘+R), puis renvoyez votre candidature.";
 const STALE_EN =
@@ -253,7 +253,7 @@ export function JobApplicationForm({
         <div className="bg-halo-warm border-terracotta/30 mb-5 inline-flex items-center gap-2 rounded-full border px-4 py-1.5">
           <Check aria-hidden="true" strokeWidth={3} className="text-terracotta-deep h-4 w-4" />
           <span className="text-terracotta-deep text-sm font-semibold">
-            {isFr ? "Candidature envoyée 🎉" : "Application sent 🎉"}
+            {isFr ? "Candidature envoyée" : "Application sent"}
           </span>
         </div>
         <p className="text-fg text-lg">
@@ -278,7 +278,7 @@ export function JobApplicationForm({
           « pour quel poste » sans jamais consulter la table des offres. */}
       {offerId ? null : (
         <fieldset className={FIELDSET}>
-          <legend className={SECTION}>{isFr ? "🎯 Le poste visé" : "🎯 Target role"}</legend>
+          <legend className={SECTION}>{isFr ? "Le poste visé" : "Target role"}</legend>
           <div>
             <label htmlFor="posteVise" className={LABEL}>
               {isFr ? "Quel poste vous intéresse ?" : "Which role are you after?"}{" "}
@@ -295,8 +295,8 @@ export function JobApplicationForm({
             />
             <p className="text-fg-muted mt-1.5 text-xs">
               {isFr
-                ? "Aucune offre ouverte ne correspond ? Dites-nous ce que vous cherchez — on garde votre dossier."
-                : "No open role matches? Tell us what you're looking for — we keep your file."}
+                ? "Aucune offre ouverte ne correspond ? Dites-nous ce que vous cherchez, on garde votre dossier."
+                : "No open role matches? Tell us what you're looking for, we keep your file."}
             </p>
           </div>
         </fieldset>
@@ -304,7 +304,7 @@ export function JobApplicationForm({
 
       {/* 1. Toi & contact */}
       <fieldset className={FIELDSET}>
-        <legend className={SECTION}>{isFr ? "👋 Vous & contact" : "👋 You & contact"}</legend>
+        <legend className={SECTION}>{isFr ? "Vous & contact" : "You & contact"}</legend>
         <div className="grid gap-4 sm:grid-cols-3">
           {compact ? null : (
             <div>
@@ -321,7 +321,7 @@ export function JobApplicationForm({
                   rendrait les anciennes lignes incohérentes avec les nouvelles.
                   Seuls les libellés affichés sont en toutes lettres. */}
               <select id="civility" name="civility" className={FIELD} disabled={submitting}>
-                <option value="">{isFr ? "— non précisé" : "— not specified"}</option>
+                <option value="">{isFr ? "Non précisé" : "Not specified"}</option>
                 <option value="Mme">{isFr ? "Madame" : "Ms"}</option>
                 <option value="M.">{isFr ? "Monsieur" : "Mr"}</option>
               </select>
@@ -425,7 +425,7 @@ export function JobApplicationForm({
       {/* 2. Mobilité (conditionnel) */}
       {showMobility ? (
         <fieldset className={FIELDSET}>
-          <legend className={SECTION}>{isFr ? "🚗 Mobilité" : "🚗 Mobility"}</legend>
+          <legend className={SECTION}>{isFr ? "Mobilité" : "Mobility"}</legend>
           <div className="grid gap-4 sm:grid-cols-2">
             {requiresDriverLicense ? (
               <div>
@@ -438,7 +438,7 @@ export function JobApplicationForm({
                   className={FIELD}
                   disabled={submitting}
                 >
-                  <option value="">—</option>
+                  <option value="">{isFr ? "Non précisé" : "Not specified"}</option>
                   <option value="true">{isFr ? "Oui" : "Yes"}</option>
                   <option value="false">{isFr ? "Non" : "No"}</option>
                 </select>
@@ -450,7 +450,7 @@ export function JobApplicationForm({
                   {isFr ? "Véhicule personnel" : "Personal vehicle"}
                 </label>
                 <select id="hasVehicle" name="hasVehicle" className={FIELD} disabled={submitting}>
-                  <option value="">—</option>
+                  <option value="">{isFr ? "Non précisé" : "Not specified"}</option>
                   <option value="true">{isFr ? "Oui" : "Yes"}</option>
                   <option value="false">{isFr ? "Non" : "No"}</option>
                 </select>
@@ -465,11 +465,11 @@ export function JobApplicationForm({
         <legend className={SECTION}>
           {compact
             ? isFr
-              ? "💶 Vos prix et ce que vous avez déjà fait"
-              : "💶 Your rates and past work"
+              ? "Vos prix et ce que vous avez déjà fait"
+              : "Your rates and past work"
             : isFr
-              ? "💼 Votre profil"
-              : "💼 Your profile"}
+              ? "Votre profil"
+              : "Your profile"}
         </legend>
         {compact ? null : (
           <div className="grid gap-4 sm:grid-cols-2">
@@ -496,7 +496,7 @@ export function JobApplicationForm({
                 className={FIELD}
                 disabled={submitting}
               >
-                <option value="">—</option>
+                <option value="">{isFr ? "Non précisé" : "Not specified"}</option>
                 <option value="0-2">0–2</option>
                 <option value="2-5">2–5</option>
                 <option value="5-10">5–10</option>
@@ -534,7 +534,7 @@ export function JobApplicationForm({
             {sansPretention ? null : (
               <div>
                 <label htmlFor="salaryExpectation" className={LABEL}>
-                  {isFr ? "Prétention de revenus — optionnel" : "Salary expectation — optional"}
+                  {isFr ? "Prétention de revenus (optionnel)" : "Salary expectation (optional)"}
                 </label>
                 <input
                   id="salaryExpectation"
@@ -635,7 +635,7 @@ export function JobApplicationForm({
 
       {/* 4. Pour finir */}
       <fieldset className={FIELDSET}>
-        <legend className={SECTION}>{isFr ? "🚀 Pour finir" : "🚀 Finishing up"}</legend>
+        <legend className={SECTION}>{isFr ? "Pour finir" : "Finishing up"}</legend>
         {/* Formulaire court (offres vidéo freelance) : ni CV, ni photo, ni mot de
             motivation — les liens vers ce que le candidat a déjà fait les
             remplacent, dans les questions de l'offre. */}
@@ -646,7 +646,7 @@ export function JobApplicationForm({
                   voler le `for` au déclencheur ci-dessous, sinon un clic dessus
                   ouvrirait le sélecteur de fichiers sans qu'on l'ait demandé. */}
               <span className={LABEL}>
-                {isFr ? "CV (PDF, DOC, DOCX) — optionnel" : "CV (PDF, DOC, DOCX) — optional"}
+                {isFr ? "CV (PDF, DOC, DOCX), optionnel" : "CV (PDF, DOC, DOCX), optional"}
               </span>
               <label
                 htmlFor="cv"
@@ -699,8 +699,8 @@ export function JobApplicationForm({
             <div>
               <span className={LABEL}>
                 {isFr
-                  ? "Photo (JPG, PNG, WebP, HEIC) — facultative"
-                  : "Photo (JPG, PNG, WebP, HEIC) — optional"}
+                  ? "Photo (JPG, PNG, WebP, HEIC), facultative"
+                  : "Photo (JPG, PNG, WebP, HEIC), optional"}
               </span>
               {/* `accept` aligné sur ce que le serveur valide réellement
                   (`validatePhoto`). Avec `image/*`, le sélecteur laissait choisir
@@ -734,8 +734,8 @@ export function JobApplicationForm({
               />
               <p className="text-fg-muted mt-2 text-xs">
                 {isFr
-                  ? "Totalement facultative — ne pas en mettre ne vous pénalise pas."
-                  : "Entirely optional — leaving it out won't penalise you."}
+                  ? "Totalement facultative : ne pas en mettre ne vous pénalise pas."
+                  : "Entirely optional: leaving it out won't penalise you."}
               </p>
               {photoName ? (
                 <p className="text-fg-soft mt-2 flex items-center gap-1.5 text-xs">
@@ -761,7 +761,7 @@ export function JobApplicationForm({
             </div>
             <div>
               <label htmlFor="motivation" className={LABEL}>
-                {isFr ? "Dites-nous un petit mot sur vous 👋" : "Tell us a bit about you 👋"}
+                {isFr ? "Dites-nous un petit mot sur vous" : "Tell us a bit about you"}
               </label>
               <textarea
                 id="motivation"
