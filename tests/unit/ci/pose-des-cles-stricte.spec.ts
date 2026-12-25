@@ -1,4 +1,4 @@
-// Relectures 521 et 522 : la pose des clés dans Coolify. On joue TOUTES les étapes du workflow dans
+// Relectures 521, 522 et 524 : la pose des clés dans Coolify. On joue TOUTES les étapes du workflow dans
 // l'ordre, avec le vrai shell et le vrai jq, contre un faux Coolify à mémoire. Valeurs inventées.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -81,9 +81,19 @@ while [ $# -gt 0 ]; do
   shift
 done
 case "$url" in *worker-uuid*) f="$BAC/worker.json" ;; *site-uuid*) f="$BAC/site.json" ;; *) f="" ;; esac
+# Panne demandée : « appel=effet », où appel vaut par exemple PATCH-worker ou GET-site-2 (deuxième lecture).
+appel="$methode-$(basename "$f" .json)"
+if [ "$methode" = GET ]; then echo "$appel" >> "$BAC/lectures"; appel="$appel-$(grep -cx "$appel" "$BAC/lectures")"; fi
+effet=""; if [ "\${PANNE%%=*}" = "$appel" ]; then effet="\${PANNE#*=}"; fi
+case "$effet" in
+  coupure) echo "curl: (7) panne inventée" >&2; exit 7 ;;
+  illisible) echo "<html>"; exit 0 ;;
+  5*) if [ -n "$format" ]; then printf "\${format/'%{http_code}'/$effet}"; fi; exit 0 ;;
+esac
 if [ "$methode" != GET ]; then
   echo "$methode $url" >> "$BAC/ecritures"
   "$VRAI_JQ" --slurpfile n "$corps" 'map(select(.key != $n[0].key)) + $n' "$f" > "$f.neuf" && mv "$f.neuf" "$f"
+  if [ "$effet" = delai ]; then echo "curl: (28) panne inventée" >&2; exit 28; fi
 elif [ -n "$f" ] && [ -z "$sortie" ]; then cat "$f"; fi
 if [ -n "$format" ]; then printf "\${format/'%{http_code}'/200}"; fi
 `,
@@ -108,8 +118,10 @@ function jouer(
   secrets: Record<string, string>,
   etat: Etat = absente(),
   brut: { site?: string; worker?: string } = {},
+  panne = "",
 ) {
-  for (const f of ["arguments", "entetes", "ecritures"]) writeFileSync(join(dossier, f), "");
+  for (const f of ["arguments", "entetes", "ecritures", "lectures"])
+    writeFileSync(join(dossier, f), "");
   writeFileSync(join(dossier, "site.json"), brut.site ?? JSON.stringify(etat.site));
   writeFileSync(join(dossier, "worker.json"), brut.worker ?? JSON.stringify(etat.worker));
   const entrees: Record<string, string> = { variable, confirmer };
@@ -135,6 +147,7 @@ function jouer(
         BAC: dossier,
         VRAI_JQ: lireBac("vrai-jq"),
         GITHUB_REPOSITORY: "exemple/depot",
+        PANNE: panne,
         ...env,
       } as never,
       encoding: "utf8",
@@ -222,6 +235,12 @@ describe("secret mal collé : refusé, jamais coupé", () => {
     ["ligne vide en tête", "\nSENTINELLE1"],
     ["vide", ""],
     ["retours seuls", "\r\n\n"],
+    ["espace au début", " SENTINELLE1"],
+    ["espace à la fin", "SENTINELLE1 "],
+    ["tabulation au début", "\tSENTINELLE1"],
+    ["tabulation à la fin", "SENTINELLE1\t"],
+    ["espace puis retour final", "SENTINELLE1 \r\n"],
+    ["marque d'encodage puis espace", "\uFEFF SENTINELLE1"],
   ];
   it.each(mauvais)("🔴 %s : aucune écriture, l'ancienne valeur reste", (_nom, secret) => {
     for (const cle of [...EXEMPLES, "GSC_SA_JSON"]) {
@@ -245,6 +264,29 @@ describe("secret mal collé : refusé, jamais coupé", () => {
       expect(r.stdout + r.stderr, cle).not.toContain("SENTINELLE");
       expect(lireBac("ecritures"), cle).toBe("");
     }
+  });
+
+  it.each([
+    ["Contrôler le secret", "CLARITY_EXPORT_TOKEN"],
+    ["Poser la variable", "AUTH_SECRET"],
+    ["Poser sur le worker", "AUTH_SECRET"],
+  ])("🔴 « %s » nomme l'espace au bord, sans citer la valeur", (nom, cle) => {
+    const e = etapes(poser).find((x) => x.nom.startsWith(nom))!;
+    writeFileSync(join(dossier, "envs.json"), JSON.stringify(deja(cle).site));
+    writeFileSync(join(dossier, "worker.json"), JSON.stringify(deja(cle).worker));
+    for (const secret of [" SENTINELLE1", "SENTINELLE1 ", "\tSENTINELLE1", "SENTINELLE1\t"]) {
+      writeFileSync(join(dossier, "ecritures"), "");
+      const r = seule(e, { CIBLE: cle, CONFIRMER: "OUI", [cle]: secret });
+      expect(r.status, secret).not.toBe(0);
+      expect(r.stdout + r.stderr).toContain("sans espace ni tabulation au bord");
+      expect(r.stdout + r.stderr).not.toContain("SENTINELLE");
+      expect(lireBac("ecritures"), secret).toBe("");
+    }
+  });
+
+  it("une espace au milieu reste acceptée : la valeur est posée telle quelle", () => {
+    const r = jouer("AUTH_SECRET", "OUI", { AUTH_SECRET: "un deux" }, deja("AUTH_SECRET"));
+    expect([r.code, r.site, r.worker]).toEqual([0, "un deux", "un deux"]);
   });
 
   it("🔴 base64 coupé à 76 caractères pour GSC_SA_JSON : refusé", () => {
@@ -443,5 +485,114 @@ describe("clés du site ET du worker (relecture 522)", () => {
     const r = jouer("AUTH_SECRET", "OUI", { AUTH_SECRET: VALEUR });
     expect([r.site, r.worker]).toEqual([VALEUR, undefined]);
     expect(r.sortie).toContain("Absente du worker : rien à faire.");
+  });
+});
+
+describe("pose interrompue (relecture 524)", () => {
+  const cle = "AUTH_SECRET";
+  const CONSIGNE = `pose interrompue pour « ${cle} »`;
+
+  it.each(["COOLIFY_API_TOKEN", "COOLIFY_URL", "COOLIFY_APP_UUID", "COOLIFY_WORKER_APP_UUID"])(
+    "🔴 secret %s absent : aucun appel, aucune écriture, même en simulation",
+    (nom) => {
+      for (const confirmer of ["OUI", "non"]) {
+        const r = jouer(cle, confirmer, { [cle]: VALEUR, [nom]: "" }, deja(cle));
+        expect(r.code, confirmer).not.toBe(0);
+        expect(r.sortie, confirmer).toContain(`::error::secret ${nom} absent`);
+        expect(r.sortie, confirmer).not.toContain("pose interrompue");
+        expect([r.arguments, r.ecritures], confirmer).toEqual(["", ""]);
+      }
+    },
+  );
+
+  // Les pannes jouées par la relecture 524 : le site est déjà écrit, le worker garde l'ancienne valeur.
+  it.each([
+    ["le worker refuse", "PATCH-worker=500"],
+    ["liste du worker illisible", "GET-worker-1=illisible"],
+    ["réseau coupé à la lecture du worker", "GET-worker-1=coupure"],
+    ["réseau coupé à l'écriture du worker", "PATCH-worker=coupure"],
+    ["relecture du site illisible", "GET-site-2=illisible"],
+    ["réseau coupé à la relecture du site", "GET-site-2=coupure"],
+    ["délai dépassé, valeur prise par le site", "PATCH-site=delai"],
+  ])("🔴 %s : le journal dit que les deux côtés peuvent différer et de relancer", (_nom, panne) => {
+    const r = jouer(cle, "OUI", { [cle]: VALEUR }, deja(cle), {}, panne);
+    expect(r.code).not.toBe(0);
+    expect([r.site, r.worker]).toEqual([VALEUR, "ancienne"]);
+    expect(r.sortie.split(CONSIGNE)).toHaveLength(2);
+    expect(r.sortie).toContain("le site et le worker peuvent garder deux valeurs différentes");
+    expect(r.sortie).toContain("Relancer la même pose");
+    expect(r.sortie).not.toContain("SENTINELLE");
+    // La consigne dit vrai : relancer remet les deux côtés d'accord.
+    const etat: Etat = {
+      site: [{ key: cle, value: r.site!, is_preview: false }],
+      worker: [{ key: cle, value: r.worker!, is_preview: false }],
+    };
+    const encore = jouer(cle, "OUI", { [cle]: VALEUR }, etat);
+    expect([encore.code, encore.site, encore.worker]).toEqual([0, VALEUR, VALEUR]);
+  });
+
+  it("🔴 étape arrêtée par un signal : la consigne sort aussi", () => {
+    for (const nom of ["Poser la variable", "Vérifier que la variable", "Poser sur le worker"]) {
+      const e = etapes(poser).find((x) => x.nom.startsWith(nom))!;
+      for (const signal of ["INT", "TERM"]) {
+        writeFileSync(join(dossier, "envs.json"), JSON.stringify(deja(cle).site));
+        for (const f of ["site", "worker"])
+          writeFileSync(join(dossier, `${f}.json`), JSON.stringify(deja(cle).site));
+        // Le signal arrive au premier appel réseau de l'étape.
+        const code = `curl() { kill -${signal} $$; sleep 0.05; command curl "$@"; }\n${e.code}`;
+        const r = seule({ ...e, code }, { CIBLE: cle, CONFIRMER: "OUI", [cle]: VALEUR });
+        expect(r.status, `${nom} ${signal}`).not.toBe(0);
+        expect(r.stdout, `${nom} ${signal}`).toContain(CONSIGNE);
+      }
+    }
+  });
+
+  it("aucune consigne quand la pose va au bout, est simulée ou est refusée avant l'écriture", () => {
+    for (const [confirmer, secret] of [
+      ["OUI", VALEUR],
+      ["non", VALEUR],
+      ["OUI", ""],
+      ["OUI", ` ${VALEUR}`],
+    ] as const)
+      expect(jouer(cle, confirmer, { [cle]: secret }, deja(cle)).sortie).not.toContain(
+        "pose interrompue",
+      );
+  });
+
+  it("🔴 une seule pose à la fois : les suivantes attendent, aucune n'est annulée", () => {
+    const bloc = /^concurrency:\n((?: {2}.*\n)+)/m.exec(poser)?.[1] ?? "";
+    const lignes = bloc.split("\n").filter((l) => l !== "" && !l.trim().startsWith("#"));
+    // Groupe fixe : ni la clé ni la branche n'y entrent, sinon deux poses tourneraient ensemble.
+    expect(lignes).toEqual([
+      "  group: coolify-poser-variable",
+      "  cancel-in-progress: false",
+      "  queue: max",
+    ]);
+  });
+});
+
+describe("clé du site déjà présente sur le worker (relecture 524)", () => {
+  const worker = etapes(poser).find((x) => x.nom.startsWith("Poser sur le worker"))!;
+  const duSite = cles.filter((c) => !(c in worker.env));
+
+  it("🔴 le site est écrit, le worker garde sa valeur, et le journal dit vrai", () => {
+    expect(duSite.length).toBeGreaterThan(10);
+    for (const cle of duSite) {
+      const ancienne = [{ key: cle, value: "ancienne", is_preview: false }];
+      const etat = { site: ancienne, worker: ancienne };
+      const r = jouer(cle, "OUI", { [nomDuSecret(cle)]: VALEUR }, etat);
+      expect([r.code, r.site, r.worker], cle).toEqual([0, VALEUR, "ancienne"]);
+      expect(r.sortie, cle).toContain(`::warning::« ${cle} » n'est posée ici que sur le site`);
+      expect(r.sortie, cle).not.toMatch(/» vide|pose interrompue|SENTINELLE/);
+    }
+  }, 60_000);
+
+  it("une clé partagée dont le secret GitHub manque est toujours dite vide", () => {
+    writeFileSync(join(dossier, "worker.json"), JSON.stringify(deja("AUTH_SECRET").worker));
+    writeFileSync(join(dossier, "ecritures"), "");
+    const r = seule(worker, { CIBLE: "AUTH_SECRET", CONFIRMER: "OUI", AUTH_SECRET: "" });
+    expect(r.status).not.toBe(0);
+    expect(r.stdout).toContain("secret GitHub « AUTH_SECRET » vide");
+    expect(lireBac("ecritures")).toBe("");
   });
 });
