@@ -647,10 +647,15 @@ export async function constaterChallengesAvecEtat(
       }));
       await rattraperPaliers(aPaliers);
       paliersDe = await lirePaliers(aPaliers);
-      // Plusieurs niveaux : ils doivent être ceux de l'empreinte posée à la publication.
-      const aPlusieurs = [...paliersDe].filter(([, p]) => (p?.length ?? 0) > 1).map(([id]) => id);
-      const figes = aPlusieurs.length
-        ? await prisma.challengeApporteur.findMany({ where: { id: { in: aPlusieurs } } })
+      // Les niveaux doivent être ceux de l'empreinte posée à la publication. Le NOMBRE de lignes restantes ne
+      // décide pas : il n'en reste qu'une si les autres ont été effacées. D'avant les niveaux : rien ne change.
+      const aVerifier = aPaliers
+        .filter(
+          (c) => c.version !== null || c.niveau !== null || (paliersDe.get(c.id)?.length ?? 0) > 1,
+        )
+        .map((c) => c.id);
+      const figes = aVerifier.length
+        ? await prisma.challengeApporteur.findMany({ where: { id: { in: aVerifier } } })
         : [];
       for (const f of figes)
         if (

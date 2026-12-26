@@ -193,6 +193,32 @@ export function ecartsAvecLaSaisie(
   const limite = `au plus tard le ${jourEnLettres(s.paiementJusquAu, true)}`;
   if (!s.periodeDeChacun && !texte.includes(`payées en entier ${limite}`))
     erreurs.push(`Le règlement ne porte pas la date limite de paiement saisie (« ${limite} »).`);
+  // Aucune AUTRE période ni date limite : le calcul ne connaît que celles de la saisie.
+  const jourEcrit = String.raw`(?:1er|\d{1,2}) [a-zéû]+ \d{4}`;
+  const autre = (avant: string, attendu: string) =>
+    [...texte.matchAll(new RegExp(`${avant}(${jourEcrit})`, "g"))].some((m) => m[1] !== attendu);
+  const periodes = texte.match(
+    new RegExp(
+      String.raw`entre le (?:1er|\d{1,2})(?: [a-zéû]+)?(?: \d{4})? et le ${jourEcrit}`,
+      "g",
+    ),
+  );
+  if (periodes?.some((p) => p !== periode && p !== courte))
+    erreurs.push("Le règlement cite une autre période que celle saisie.");
+  if (autre("payées en entier au plus tard le ", jourEnLettres(s.paiementJusquAu, true)))
+    erreurs.push("Le règlement cite une autre date limite de paiement que celle saisie.");
+  if (autre("vous l[’']acceptez, au plus tard le ", jourEnLettres(s.finLe, true)))
+    erreurs.push("La date limite pour accepter l'avenant n'est pas le dernier jour saisi.");
+  const versement = jourEnLettres(plusJours(s.paiementJusquAu, JOURS_AVANT_VERSEMENT), true);
+  if (autre("niveau atteint est versé au plus tard le ", versement))
+    erreurs.push(`La date de versement écrite n'est pas la bonne (attendu : « ${versement} »).`);
+  const apresRapport = (s.carenceJours ?? 0) + JOURS_AVANT_VERSEMENT;
+  if (
+    [...texte.matchAll(/, ou (\d{1,3}) jours après la remise du dernier rapport/g)].some(
+      (m) => Number(m[1]) !== apresRapport,
+    )
+  )
+    erreurs.push(`Le versement après le dernier rapport doit être à ${apresRapport} jours.`);
   const prix = lireConditionDePrix(reglement);
   const lu = prix.etat === "minimum" ? prix.cents : null;
   if (prix.etat === "douteuse" || lu !== s.prixNetMinimumCents)

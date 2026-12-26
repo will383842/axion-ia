@@ -32,6 +32,7 @@ import {
   type ProduitChallenge,
   type SaisieChallenge,
   type StatutChallenge,
+  PRODUITS_CHALLENGE,
 } from "./challenge-regles";
 import { formulesInterdites } from "./challenge-textes-interdits";
 
@@ -524,6 +525,12 @@ export async function publierChallenge(
       if (!NIVEAUX_PUBLIABLES.has(niveauDe(c))) return refus("niveau_pas_pret");
       // Sans date limite, le constat ne crée aucune prime : on ne publie pas une règle sans issue.
       if (c.paiementJusquAu === null) return refus("sans_date_limite");
+      // Une formation ne se publie pas : aucun règlement n'écrit encore son attente, son prix minimum ni
+      // son poids, et le constat ne sait pas la compter. Liste illisible : refus aussi.
+      const produits: unknown = c.produitsEligibles ?? [c.produit];
+      const journee = (p: unknown) => (PRODUITS_CHALLENGE as readonly unknown[]).includes(p);
+      if (!journee(c.produit) || !Array.isArray(produits) || !produits.every(journee))
+        return refus("formation");
       // Cartes de l'affiche : rejouées ICI (le règlement a pu changer depuis l'enregistrement) et
       // confirmées par la case, qui n'est exigée que s'il y a des cartes.
       const cartes = validerAffiche(c.affiche, c.reglement);
