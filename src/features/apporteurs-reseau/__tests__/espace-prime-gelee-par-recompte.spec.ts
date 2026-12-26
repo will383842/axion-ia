@@ -20,13 +20,15 @@ vi.mock("@/lib/prisma", () => ({
       findMany: async ({
         where,
       }: {
-        where: { id?: { in: string[] }; litigeMotif?: { startsWith: string } };
+        where: { id?: { in: string[] }; OR?: Array<{ litigeMotif: { startsWith: string } }> };
       }) =>
         h.commissions.filter(
           (c) =>
             (!where.id || where.id.in.includes(c["id"] as string)) &&
-            (!where.litigeMotif ||
-              String(c["litigeMotif"] ?? "").startsWith(where.litigeMotif.startsWith)),
+            (!where.OR ||
+              where.OR.some((o) =>
+                String(c["litigeMotif"] ?? "").startsWith(o.litigeMotif.startsWith),
+              )),
         ),
     },
   },
@@ -85,6 +87,12 @@ describe("prime gelée", () => {
     expect(JSON.stringify(r.vue)).not.toContain(PREFIXE_MOTIF_PRIME_A_REPRENDRE);
   });
 
+  it("niveau à vérifier : jamais « le client conteste »", async () => {
+    h.commissions = [prime("0001", "[niveau à vérifier] déjà sur autofacture")];
+    expect((await phrase()).texte).toBe(
+      "Suspendue : nous vérifions le nombre de Journées IA comptées.",
+    );
+  });
   it("par un vrai litige : le texte ne change pas", async () => {
     h.commissions = [prime("0001", "Contestation reçue par courrier")];
     expect((await phrase()).texte).toBe(

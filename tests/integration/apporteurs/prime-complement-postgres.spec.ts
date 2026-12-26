@@ -228,6 +228,10 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
       await tx.challengePrime.deleteMany({ where: { challengeId: { in: challenges } } });
       await tx.challengePalier.deleteMany({ where: { challengeId: { in: challenges } } });
       await tx.challengeApporteur.deleteMany({ where: { id: { in: challenges } } });
+      // Les numéros d'avoir pris par « ramener » sont réservés à leur apporteur : sans ce ménage, un second
+      // passage sur la même base les reprendrait pour un autre et la base refuserait.
+      await tx.$executeRaw`DELETE FROM apporteur_numeros_reserves WHERE apporteur_id = ANY(${apporteurs}::uuid[])`;
+      await tx.$executeRaw`DELETE FROM pieces_autofacture_apporteur WHERE apporteur_id = ANY(${apporteurs}::uuid[])`;
     });
     await prisma.commissionApporteur.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.factureFormation.deleteMany({ where: { clientId } });
@@ -360,5 +364,100 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     expect(h.alertes).toContain("challenge_prime_non_recomptee");
     expect((await constater()).interrompu).toBeNull();
     expect(await valider(a1)).toEqual({ ok: true });
+  });
+
+  describe("ramener au niveau atteint", () => {
+    const vives = async () =>
+      (await sommes())
+        .filter((c) => !["annulee", "retenue", "reprise"].includes(c.statut))
+        .map((c) => c.montantCents);
+    const facturer = (montantCents: number) =>
+      prisma.commissionApporteur.updateMany({
+        where: { apporteurId: a1, montantCents, statut: "due" },
+        data: {
+          autofactureNumero: `ESSAI-AF-${randomUUID().slice(0, 12)}`,
+          autofactureEmiseAt: new Date("2020-02-05T10:00:00Z"),
+        },
+      });
+    const annuler = (id: string) =>
+      prisma.commissionApporteur.update({ where: { id }, data: { statut: "annulee" } });
+    const ramener = async () =>
+      actions.ramenerAuNiveau((await primeDe(a1)).id, "autofacture trop haute");
+
+    /** 333 d'un coup, facturés, puis retour à 2 Journées. */
+    const premiereFacturee = async () => {
+      await commande(a1, 2);
+      const c = await commande(a1, 4);
+      await constater();
+      await valider();
+      await facturer(33_300);
+      await annuler(c);
+      await constater();
+    };
+
+    it("première ligne facturée : une seule ligne neuve, malgré deux clics et un constat", async () => {
+      await premiereFacturee();
+      expect((await sommes())[0]!.litigeMotif).toContain("[niveau à vérifier]");
+      const r = await Promise.all([ramener(), ramener(), constater()]);
+      expect(r.filter((x) => "ok" in x && x.ok)).toHaveLength(1);
+      await constater();
+      expect(await vives()).toEqual([11_100]);
+      const p = await primeDe(a1);
+      expect(p).toMatchObject({ statut: "validee", montantHtCents: 11_100, palierRang: 1 });
+      expect((await sommes()).find((c) => c.id === p.commissionId)!.montantCents).toBe(11_100);
+      expect((await versements()).filter((v) => v.statut === "validee")).toHaveLength(1);
+      // Le compte remonte : jamais plus que le niveau atteint.
+      await commande(a1, 4);
+      await constater();
+      expect(await valider()).toEqual({ ok: true });
+      expect(await vives()).toEqual([11_100, 22_200]);
+    });
+
+    it("complément facturé après une somme virée : la somme virée reste, le manque seul repart", async () => {
+      await commande(a1, 2);
+      await constater();
+      await valider();
+      await prisma.commissionApporteur.updateMany({
+        where: { apporteurId: a1, montantCents: 11_100 },
+        data: { statut: "versee" },
+      });
+      await commande(a1, 4);
+      const c3 = await commande(a1, 4);
+      await constater();
+      await valider();
+      await facturer(66_600);
+      await annuler(c3);
+      await constater();
+      expect(await ramener()).toEqual({ ok: true });
+      await constater();
+      expect(await vives()).toEqual([11_100, 22_200]);
+      expect(await primeDe(a1)).toMatchObject({ montantHtCents: 33_300, palierRang: 2 });
+    });
+
+    it("échec après l'avoir : le second clic termine, un seul avoir", async () => {
+      await premiereFacturee();
+      const { id } = await primeDe(a1);
+      await prisma.$executeRawUnsafe(
+        `CREATE OR REPLACE FUNCTION essai_refus() RETURNS trigger AS $$ BEGIN IF NEW."id" = '${id}' THEN RAISE EXCEPTION 'refus d''essai'; END IF; RETURN NEW; END; $$ LANGUAGE plpgsql`,
+      );
+      await prisma.$executeRawUnsafe(
+        `CREATE TRIGGER essai_refus_trg BEFORE UPDATE ON "challenges_primes" FOR EACH ROW EXECUTE FUNCTION essai_refus()`,
+      );
+      try {
+        expect(await ramener()).toMatchObject({ ok: false, code: "technique" });
+      } finally {
+        await prisma.$executeRawUnsafe(`DROP TRIGGER essai_refus_trg ON "challenges_primes"`);
+        await prisma.$executeRawUnsafe(`DROP FUNCTION essai_refus()`);
+      }
+      expect(await vives()).toEqual([]);
+      await constater();
+      expect(await ramener()).toEqual({ ok: true });
+      expect(await vives()).toEqual([11_100]);
+      expect(
+        await prisma.commissionApporteur.count({
+          where: { apporteurId: a1, statut: "reprise", avoirNumero: { not: null } },
+        }),
+      ).toBe(1);
+    });
   });
 });
