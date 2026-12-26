@@ -607,7 +607,9 @@ export function PageCharte({
         </View>
         <View style={s.enteteDroite}>
           {eyebrow ? <Text style={s.enteteSurTitre}>{eyebrow}</Text> : null}
-          <Text style={s.enteteDoc}>{`${docTitle} N° ${docNumber}`}</Text>
+          <Text style={s.enteteDoc}>
+            {docNumber === "" ? docTitle : `${docTitle} N° ${docNumber}`}
+          </Text>
         </View>
       </View>
       <Avis estSpecimen={estSpecimen} specimenMotif={specimenMotif} estEssai={estEssai} />
