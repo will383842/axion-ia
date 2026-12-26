@@ -40,7 +40,7 @@ export function ReviewQrCta({ context = "hub", className }: ReviewQrCtaProps) {
         </p>
         <p className="text-fg-soft text-sm">
           {context === "form"
-            ? "Vous préférez sur mobile ? Scannez ce code — ou partagez-le autour de vous pour inviter d'autres clients à témoigner."
+            ? "Vous préférez sur mobile ? Scannez ce code, ou partagez-le autour de vous pour inviter d'autres clients à témoigner."
             : "Depuis votre téléphone, scannez ce code pour partager votre expérience en une minute. Imprimable et partageable pour recueillir d'autres avis."}
         </p>
         <p className="text-fg-muted mt-2 text-xs">{FALLBACK_URL}</p>

@@ -6,6 +6,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+import { SceneUsage, type NomSceneUsage } from "@/components/pages-2027/usage/ScenesUsage";
+
 import { ChassisJeton, EnTete, Etat, Ico, LienEcrire } from "./pieces";
 
 /* ───────────── Accès ───────────── */
@@ -38,7 +40,7 @@ export function DemanderAcces2027({ children }: { children: ReactNode }) {
         phrase="Saisissez l’adresse e-mail utilisée pour votre formation. Vous recevez un lien personnel."
       />
       <div className="centre">
-        <div className="card">{children}</div>
+        <div className="card reprise">{children}</div>
         <p className="micro">Vos attestations et vos questionnaires vous y attendent.</p>
       </div>
     </ChassisJeton>
@@ -78,11 +80,21 @@ export function LienEmargement2027({
   );
 }
 
+/** Carte des formulaires longs (émargement, signature) : la scène de la page en vignette, le formulaire dessous. */
+function Feuille({ scene, children }: { scene: NomSceneUsage; children: ReactNode }) {
+  return (
+    <div className="card reprise feuille">
+      <SceneUsage nom={scene} classe="us-scene feuille-vis" />
+      {children}
+    </div>
+  );
+}
+
 /** Feuille d'émargement : le formulaire existant (`EmargementForm`, signature tracée) est posé tel quel. */
 export function FeuilleEmargement2027({ children }: { children: ReactNode }) {
   return (
     <ChassisJeton>
-      <div className="reprise">{children}</div>
+      <Feuille scene="emargement">{children}</Feuille>
     </ChassisJeton>
   );
 }
@@ -181,7 +193,7 @@ export function Enquete2027({
       <EnTete
         surt="Démarche qualité · Axion-IA.com"
         titre={{ avant: "Votre avis d’", accent: "entreprise cliente" }}
-        phrase={`Formation ${titreSession}${client ? ` — pour ${client}` : ""}, achevée le ${dateFin}.`}
+        phrase={`Formation ${titreSession}${client ? `, pour ${client}` : ""}, achevée le ${dateFin}.`}
       />
       {dejaRepondu ? (
         <Etat
@@ -194,7 +206,12 @@ export function Enquete2027({
           <LienEcrire />
         </Etat>
       ) : (
-        <div className="card reprise">{children}</div>
+        <div className="card reprise">
+          {children}
+          <p className="micro manque manque-note">
+            Pour envoyer votre avis, choisissez d’abord une note de 1 à 5.
+          </p>
+        </div>
       )}
     </ChassisJeton>
   );
@@ -230,7 +247,7 @@ export function MessageSigner2027({
 export function PieceASigner2027({ children }: { children: ReactNode }) {
   return (
     <ChassisJeton>
-      <div className="reprise">{children}</div>
+      <Feuille scene="devis">{children}</Feuille>
     </ChassisJeton>
   );
 }

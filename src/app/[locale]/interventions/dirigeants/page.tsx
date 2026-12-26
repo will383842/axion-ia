@@ -61,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Executive sessions · strategic 1-on-1 · Axion-IA.com",
     description:
       loc === "fr"
-        ? "Une journée 1-to-1 dédiée au dirigeant : Vision IA stratégique — panorama de votre secteur, leviers hiérarchisés, note de cadrage. Pour un seul dirigeant, pas un comité."
+        ? "Une journée 1-to-1 dédiée au dirigeant : Vision IA stratégique, panorama de votre secteur, leviers hiérarchisés, note de cadrage. Pour un seul dirigeant, pas un comité."
         : "A 1-on-1 day dedicated to the executive: strategic AI vision — sector landscape, prioritised levers, framing note. For one executive, not a committee.",
     alternates: { fr: "/interventions/dirigeants", en: "/interventions/executives" },
   });
