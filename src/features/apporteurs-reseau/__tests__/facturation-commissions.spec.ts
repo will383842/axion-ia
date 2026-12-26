@@ -198,6 +198,8 @@ vi.mock("@/lib/prisma", () => {
         // Mandat d'autofacturation (annexe 2) : contrat signé par les deux parties (#2464, point 34).
         signeParApporteurAt: new Date("2026-09-01T10:00:00Z"),
         signeParSocieteAt: new Date("2026-09-01T11:00:00Z"),
+        signatureApporteur: { version: "2.6" },
+        contratSigneCle: "contrat-signe.pdf",
         denomination: null,
         siren: "123456782",
         adresse: "1 rue des Lilas, 69000 Lyon",
@@ -523,6 +525,24 @@ describe("autofacture dès que la commission est due", () => {
     expect(etat.alertes.map((a) => a.payload["code"])).toContain(
       "apporteur_mandat_autofacture_non_signe",
     );
+  });
+
+  it("dates posées mais aucune signature : aucune autofacture, une alerte", async () => {
+    etat.lignes = [ligne("c1", "due", 40_000)];
+    etat.apporteurs["APP1"] = { signatureApporteur: null, contratSigneCle: null };
+    const r = await facturerCommissionsDues(MARDI);
+    expect(r.autofactures).toBe(0);
+    expect(lignes()[0]!.autofactureNumero).toBeNull();
+    expect(
+      etat.alertes.filter((a) => a.payload["code"] === "apporteur_mandat_autofacture_non_signe"),
+    ).toHaveLength(1);
+  });
+
+  it("signature d'avant les numéros de version : autofacture comme avant", async () => {
+    etat.lignes = [ligne("c1", "due", 40_000)];
+    etat.apporteurs["APP1"] = { signatureApporteur: { nom: "x" }, contratSigneCle: null };
+    const r = await facturerCommissionsDues(MARDI);
+    expect(r.autofactures).toBe(1);
   });
 
   it("attestation périmée et cumul au-delà de 5 000 € : rien n'est facturé, les commissions repassent en attente", async () => {

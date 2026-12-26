@@ -14,6 +14,9 @@ import { ListeATraiter } from "@/components/admin/apporteurs/v10/ListeATraiter";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { cleDeFile, compteursATraiter } from "@/server/admin/apporteurs-compteurs-a-traiter";
 import { gardePage } from "@/server/auth/garde-page";
+import { peutAgirSurLesApporteurs } from "@/server/auth/habilitations";
+
+import { lireComplementATraiter } from "@/server/admin/apporteurs-complement-a-traiter";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -32,16 +35,23 @@ export default async function ATraiterPage({ params, searchParams }: PageProps) 
   const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const sp = await searchParams;
-  const compteurs = await compteursATraiter();
+  const base = `/fr/${adminPrefix}`;
+  const [compteurs, complement] = await Promise.all([
+    compteursATraiter(),
+    lireComplementATraiter(base, new Date(), {
+      contrats: peutAgirSurLesApporteurs(acces.role),
+    }),
+  ]);
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       <AdminPageHeader
         title="À traiter"
-        description="Ce qui attend un geste. Chaque ligne ouvre la liste déjà filtrée ; le nombre est celui de cette liste."
+        description="Ce qui attend un geste, rangé par famille. « En retard » : le délai prévu pour ce geste est dépassé."
       />
       <ListeATraiter
-        base={`/fr/${adminPrefix}`}
+        base={base}
         compteurs={compteurs}
+        {...complement}
         active={cleDeFile(sp["file"])}
       />
     </div>

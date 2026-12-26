@@ -32,7 +32,14 @@ const { store, setting, activityLog } = vi.hoisted(() => {
   const activityLog = { create: vi.fn(async (_a: unknown) => ({})) };
   return { store, setting, activityLog };
 });
-vi.mock("@/lib/prisma", () => ({ prisma: { setting, activityLog } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    setting,
+    activityLog,
+    $transaction: async (f: (tx: unknown) => unknown) =>
+      f({ setting, activityLog, $executeRaw: async () => 0 }),
+  },
+}));
 
 import {
   GABARITS_MODELES,
@@ -46,6 +53,10 @@ import {
 } from "../modeles-emails";
 
 const ADMIN = "22222222-2222-4222-8222-222222222222";
+
+/** Une ligne enregistrée avant les règles de L7-0 (ici : sans `{motif}`). */
+const ligneAncienne = (gabarit: string, texte: string) =>
+  store.set(`apporteurs.modele-email.${gabarit}`, { value: { objet: "Objet", texte } });
 
 beforeEach(() => {
   store.clear();
@@ -281,11 +292,7 @@ describe("variables : entreprise, date, motif, personne, apporteur", () => {
   });
 
   it("le mot personnel saisi à l'envoi est ajouté APRÈS le texte du modèle", async () => {
-    await enregistrerModele(
-      "apporteur-presentation-refusee",
-      { objet: "Objet", texte: "Merci pour {entreprise}." },
-      ADMIN,
-    );
+    ligneAncienne("apporteur-presentation-refusee", "Merci pour {entreprise}.");
     const p = await appliquerModele(
       refusee({ entreprise: "ACME", motPersonnel: "Je vous appelle demain.", motif: "hors-champ" }),
     );
@@ -293,11 +300,7 @@ describe("variables : entreprise, date, motif, personne, apporteur", () => {
   });
 
   it("les valeurs sont insérées en une passe, accolades retirées", async () => {
-    await enregistrerModele(
-      "apporteur-presentation-refusee",
-      { objet: "Objet", texte: "Pour {entreprise}, {date}." },
-      ADMIN,
-    );
+    ligneAncienne("apporteur-presentation-refusee", "Pour {entreprise}, {date}.");
     const p = await appliquerModele(
       refusee({ entreprise: "{prenom}{lien}", datePresentation: "lundi", contactName: "Léa" }),
     );
@@ -417,11 +420,7 @@ describe("relecture Opus (PR 5)", () => {
     }
   });
   it("les accolades du mot personnel sont retirées", async () => {
-    await enregistrerModele(
-      "apporteur-presentation-refusee",
-      { objet: "Objet", texte: "Merci." },
-      ADMIN,
-    );
+    ligneAncienne("apporteur-presentation-refusee", "Merci.");
     const p = await appliquerModele({
       gabarit: "apporteur-presentation-refusee",
       payload: { motPersonnel: "Voir {lien} et {prenom}", motif: "hors-champ" },

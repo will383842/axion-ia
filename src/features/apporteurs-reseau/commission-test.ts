@@ -24,6 +24,7 @@ import { prisma } from "@/lib/prisma";
 
 import { erreurNeutre } from "./nom-erreur-neutre";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
+import { preuveContrat } from "./preuve-contrat";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 import { versionContratSignee } from "./regles";
 
@@ -90,6 +91,7 @@ export async function creerCommissionTest(
       signeParApporteurAt: true,
       resilieAt: true,
       signatureApporteur: true,
+      contratSigneCle: true,
     },
   });
   if (!apporteur) return refus("inconnu");
@@ -97,6 +99,7 @@ export async function creerCommissionTest(
     apporteur.statut !== "signe" ||
     !apporteur.signeParApporteurAt ||
     !apporteur.signeParSocieteAt ||
+    preuveContrat(apporteur) === "signature_absente" ||
     apporteur.resilieAt
   )
     return refus("non_signe");

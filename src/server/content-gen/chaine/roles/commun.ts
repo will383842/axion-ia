@@ -930,18 +930,35 @@ const PHRASE_DE_RELECTURE =
 const FIN_DE_PHRASE =
   /(?<!(?<![\p{L}])(?:\p{Lu}|Me|MM|Mme|Dr|Pr|St|art|cf|p)\.)(?<=[.!?…])\s+(?=[\p{Lu}«"\uE000])|(?<![:\s])\s*<\/(?:p|li|h[1-6]|td|th|tr|div|ul|ol|table|blockquote)>/u;
 const MARQUE_LIEN = "\uE000";
+/** Dans un texte de lien : parler D'UN avocat (ou y envoyer) n'est pas nommer une source. */
+const CONSEIL_DANS_LIEN =
+  /(?<![\p{L}])(?:(?:un|une|votre|vos|notre|nos|mon|ton|son|leur|leurs|cet|chaque|quel|aucun)\s+avocats?(?![\p{L}])|consult|contact|demandez|appelez|faites\s+appel|saisissez)/iu;
+
+/**
+ * Le texte d'un lien vers une source peut-il être son nom ou son intitulé ? Non s'il n'est que le mot
+ * « avocat », ni s'il conseille d'en voir un : le refus reste alors.
+ */
+function texteDeLienEstUnNom(ancre: string): boolean {
+  const t = texteLu(ancre)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "");
+  return !/^\W*avocats?\W*$/i.test(t) && !CONSEIL_DANS_LIEN.test(t);
+}
 
 /**
  * Texte lu par le seul code « avocat » : l'adresse et le texte d'un lien vers une source du dossier
  * (adresse EXACTE, comme au contrôle des liens) sont neutralisés, sauf si la phrase du lien parle de
- * relecture ou de validation.
+ * relecture ou de validation, ou si le texte du lien n'est pas un nom (`texteDeLienEstUnNom`). Un nom
+ * écrit SANS lien n'est pas neutralisé : le code ne connaît que les adresses du dossier.
  */
 function sansNomsDeSources(texte: string, adresses: ReadonlyArray<string>): string {
   const sources = new Set(adresses.filter((u) => /^https?:\/\//i.test(u)));
   const liens: Array<{ entier: string; neutre: string; lu: string }> = [];
   const marque = texte.replace(LIEN_ENTIER, (entier, ouvrante: string, ancre: string) => {
     const hrefs = hrefsDe(ouvrante);
-    if (hrefs.length !== 1 || !sources.has(hrefs[0]!)) return entier;
+    if (hrefs.length !== 1 || !sources.has(hrefs[0]!) || !texteDeLienEstUnNom(ancre)) return entier;
     const neutre = `${ouvrante.split(hrefs[0]!).join("")}source</a>`;
     liens.push({ entier, neutre, lu: ancre });
     return `${MARQUE_LIEN}${liens.length - 1}${MARQUE_LIEN}`;

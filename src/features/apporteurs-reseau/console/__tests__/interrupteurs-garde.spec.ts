@@ -20,6 +20,8 @@ const EXCEPTIONS: Readonly<Record<string, string>> = {
   APPORTEUR_ESPACE_V10_PILOTES:
     "liste d'identifiants d'apporteurs ; l'écran n'en affiche que le nombre",
   APPORTEUR_PAIEMENT_TELEGRAM_ADMINS: "liste de comptes Telegram autorisés, pas un interrupteur",
+  APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS:
+    "montant lu par le calcul des primes, pas un interrupteur",
 };
 
 /** Le registre cite les clés pour les classer : ce ne sont pas des lectures. */
@@ -70,7 +72,10 @@ function lecturesDe(fichier: string, code: string): Lectures {
 }
 
 /** Problèmes trouvés dans un ensemble de sources (chemin → code). */
-function controler(sources: ReadonlyMap<string, string>): string[] {
+function controler(
+  sources: ReadonlyMap<string, string>,
+  nonBranches: ReadonlySet<string> = NON_BRANCHES,
+): string[] {
   const clesLues = new Map<string, string>();
   const variablesLues = new Map<string, string>();
   for (const [fichier, code] of sources) {
@@ -81,7 +86,7 @@ function controler(sources: ReadonlyMap<string, string>): string[] {
   }
   const problemes: string[] = [];
   for (const [prop, cle] of Object.entries(CLES_EQUIPE)) {
-    if (!NON_BRANCHES.has(cle)) continue;
+    if (!nonBranches.has(cle)) continue;
     const ou = clesLues.get(prop) ?? clesLues.get(cle);
     if (ou) problemes.push(`${cle} est annoncée « sans effet » mais lue dans ${ou}`);
   }
@@ -134,13 +139,15 @@ describe("garde de l'écran « Interrupteurs »", () => {
   }, 60_000);
 
   it("rougit : une clé « sans effet » lue, directement ou par un alias ou par sa chaîne", () => {
+    // Aucune clé n'est « sans effet » aujourd'hui : on en déclare une pour éprouver la garde.
+    const annoncees = new Set<string>([CLES_EQUIPE.consoleAppels]);
     for (const code of [
-      "interrupteurEquipeActif(CLES_EQUIPE.accordV3);",
-      "const C = CLES_EQUIPE; lire([C.accordV3]);",
-      'interrupteurEquipeActif("equipe.accord_v3");',
+      "interrupteurEquipeActif(CLES_EQUIPE.consoleAppels);",
+      "const C = CLES_EQUIPE; lire([C.consoleAppels]);",
+      'interrupteurEquipeActif("equipe.console_appels");',
     ]) {
-      expect(controler(new Map([["src/x.ts", code]]))).toEqual([
-        "equipe.accord_v3 est annoncée « sans effet » mais lue dans src/x.ts",
+      expect(controler(new Map([["src/x.ts", code]]), annoncees)).toEqual([
+        "equipe.console_appels est annoncée « sans effet » mais lue dans src/x.ts",
       ]);
     }
   });
@@ -163,9 +170,10 @@ describe("garde de l'écran « Interrupteurs »", () => {
 
   it("ne compte ni un commentaire ni un libellé rangé sous la clé", () => {
     const code = `
-      // process.env.APPORTEURS_NOUVEAU et CLES_EQUIPE.accordV3
-      const libelles = { [CLES_EQUIPE.accordV3]: "x" };
+      // process.env.APPORTEURS_NOUVEAU et CLES_EQUIPE.consoleAppels
+      const libelles = { [CLES_EQUIPE.consoleAppels]: "x" };
     `;
-    expect(controler(new Map([["src/x.ts", code]]))).toEqual([]);
+    const annoncees = new Set<string>([CLES_EQUIPE.consoleAppels]);
+    expect(controler(new Map([["src/x.ts", code]]), annoncees)).toEqual([]);
   });
 });

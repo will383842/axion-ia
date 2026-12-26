@@ -37,7 +37,7 @@ import {
 import { annoncerAttribution } from "./attribution-annonce";
 import { annoncerPropositionEcarte } from "./ecart-annonce";
 import { lireAvenantEnregistre } from "./avenant/depot";
-import { finDuNiemeJourParis } from "./regles";
+import { finDuNiemeJourParis, versionContratSignee } from "./regles";
 import { lireAttributionsMaintenues } from "./resiliation";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
@@ -292,7 +292,9 @@ export async function validerParRendezVous(
         // (Lu AVANT la transaction : voir plus haut, P2021 / 25P02.)
         if (!versionAuMoins(p.apporteur.signatureApporteur, "2.8", avenant))
           throw new Refus(
-            "Le contrat signé de cet apporteur est antérieur à la version 2.8 : il suit la confirmation habituelle.",
+            versionContratSignee(p.apporteur.signatureApporteur) === null
+              ? "La version du contrat signé n'est pas enregistrée : la validation attend. Prévenez l'équipe technique."
+              : "Le contrat signé de cet apporteur est antérieur à la version 2.8 : il suit la confirmation habituelle.",
           );
         // Retiré du réseau : permis (le retrait ne résilie rien), mais le dirigeant le sait.
         try {

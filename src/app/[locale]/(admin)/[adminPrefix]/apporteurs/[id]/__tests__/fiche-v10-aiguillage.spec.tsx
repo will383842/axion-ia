@@ -329,6 +329,10 @@ async function rendre(onglet?: string): Promise<string> {
 // de relecture des soumissions en fin de page. Il n'est pas du contenu de l'onglet.
 const contenuOnglet = (h: string): string =>
   h.slice(h.indexOf("<div data-bloc-decision")).replace(/<script>[\s\S]*?<\/script>/g, "");
+const sansAvisDePreuve = (h: string): string =>
+  h
+    .replace(/<p role="status" data-preuve-contrat="true"[^>]*>.*?<\/p>/g, "")
+    .replace(/(Version signée<\/span><span[^>]*>)non enregistrée/g, "$1—");
 const hrefsOnglets = (h: string): string[] => [
   ...new Set([...h.matchAll(/href="([^"]*\?onglet=[a-z]+)"/g)].map((m) => m[1] as string)),
 ];
@@ -345,7 +349,9 @@ describe("interrupteur éteint : la fiche est identique à main", () => {
           writeFileSync(fichier, html);
           return;
         }
-        expect(html).toBe(readFileSync(fichier, "utf8"));
+        // Seul écart voulu (lot 4-G) : ce jeu n'a aucune signature, la fiche le dit. La
+        // référence figée n'est pas régénérée : l'écart est retiré avant comparaison.
+        expect(sansAvisDePreuve(html)).toBe(readFileSync(fichier, "utf8"));
       });
     }
   }

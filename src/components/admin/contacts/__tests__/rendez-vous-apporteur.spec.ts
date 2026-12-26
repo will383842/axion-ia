@@ -140,4 +140,10 @@ describe("RendezVousApporteur", () => {
     const rendu = await RendezVousApporteur({ submissionId: "sub_42", role: "admin" });
     expect(trouver(rendu, IssueEchangeApporteurForm)).toHaveLength(0);
   });
+
+  it("un rédacteur voit le bloc, sans formulaire d'issue", async () => {
+    const rendu = await RendezVousApporteur({ submissionId: "sub_42", role: "editor" });
+    expect(rendreEnTexte(rendu)).toContain("Échange apporteur");
+    expect(trouver(rendu, IssueEchangeApporteurForm)).toHaveLength(0);
+  });
 });

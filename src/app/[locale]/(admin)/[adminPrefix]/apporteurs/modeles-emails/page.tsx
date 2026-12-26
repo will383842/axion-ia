@@ -14,7 +14,7 @@ import {
 } from "@/lib/email/templates/apporteur-demarrage";
 import {
   GABARITS_MODELES,
-  lireModele,
+  lireModeleEnregistre,
   objetParDefaut,
 } from "@/features/apporteurs-reseau/modeles-emails";
 import { ModelesChangementAdresse } from "@/components/admin/apporteurs/modeles/ModelesChangementAdresse";
@@ -40,14 +40,16 @@ export default async function ModelesEmailsPage({
   }
   const modeles: ModeleAffiche[] = await Promise.all(
     GABARITS_MODELES.map(async (gabarit) => {
-      const enregistre = await lireModele(gabarit);
+      const enregistre = await lireModeleEnregistre(gabarit);
       return {
         gabarit,
         libelle: libelleTemplateEmail(gabarit),
         objetDefaut: await objetParDefaut(gabarit),
         texteDefaut: texteParDefautEnVariables(gabarit) ?? "",
-        objet: enregistre?.objet ?? null,
-        texte: enregistre?.texte ?? null,
+        objet: enregistre?.modele.objet ?? null,
+        texte: enregistre?.modele.texte ?? null,
+        aRelire: enregistre?.aRelire ?? false,
+        signalements: enregistre?.signalements ?? [],
         variables: [...VARIABLES_DU_GABARIT[gabarit]],
       };
     }),

@@ -39,6 +39,7 @@ import * as Sentry from "@sentry/nextjs";
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { preuveContrat } from "./preuve-contrat";
 import { enqueueEmail } from "@/server/queue/queues";
 
 import {
@@ -276,12 +277,16 @@ export async function facturerApporteur(
       email: true,
       signeParApporteurAt: true,
       signeParSocieteAt: true,
+      signatureApporteur: true,
+      contratSigneCle: true,
     },
   });
   if (!apporteur) return { ok: false, message: "Apporteur introuvable." };
   // #2464 point 34 : le mandat d'autofacturation (annexe 2) fait partie du contrat signé par les
   // DEUX parties. Pas de signature complète = aucune autofacture, une alerte console à la place.
-  if (!apporteur.signeParApporteurAt || !apporteur.signeParSocieteAt) {
+  // Des dates sans signature ne prouvent rien (une signature sans numéro de version, elle, suffit).
+  const sansSignature = preuveContrat(apporteur) === "signature_absente";
+  if (!apporteur.signeParApporteurAt || !apporteur.signeParSocieteAt || sansSignature) {
     await signalerMandatNonSigne(apporteurId, apporteur, maintenant);
     return {
       ok: false,
