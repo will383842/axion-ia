@@ -86,7 +86,8 @@ beforeEach(() => {
     [id(2)]: dossier("signe", { signeParSocieteAt: new Date() }),
     [id(3)]: dossier("a_completer", { signeParApporteurAt: new Date() }),
     [id(4)]: dossier("resilie"),
-    [id(5)]: dossier("refuse"),
+    [id(5)]: dossier("dossier_en_cours"),
+    [id(6)]: dossier("dossier_en_cours", { effaceLe: new Date() }),
   };
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -97,21 +98,22 @@ describe("actions groupées", () => {
     for (const g of GESTES_EN_MASSE)
       expect(ACTIONS_MASSE_INTERDITES as readonly string[]).not.toContain(g);
     const offerts = ["actifs", "a_verifier", "en_cours", "retires", "fermes"].map(gesteDeLOnglet);
-    expect(offerts).toEqual([null, null, "classer", "remettre", "classer"]);
+    expect(offerts).toEqual([null, null, "classer", "remettre", null]);
   });
 
   it("classe les seuls dossiers jamais signés, et dit lesquels sont refusés et pourquoi", async () => {
     h.classes.add(id(5));
-    const r = await jouer({}, [1, 2, 3, 4, 5, 9].map(id));
+    const r = await jouer({}, [1, 2, 3, 4, 5, 6, 9].map(id));
     expect(h.classer.mock.calls.map((c) => c[0])).toEqual([
       { apporteurId: id(1), motif: "Essai fictif" },
     ]);
-    expect(r!.get("message")).toBe("1 faite, 5 refusées sur 6.");
+    expect(r!.get("message")).toBe("1 faite, 6 refusées sur 7.");
     expect(lireRefus(r!.get("refus")!)).toEqual([
       { id: id(2), code: "engage" },
       { id: id(3), code: "engage" },
       { id: id(4), code: "engage" },
       { id: id(5), code: "deja" },
+      { id: id(6), code: "efface" },
       { id: id(9), code: "introuvable" },
     ]);
   });
@@ -129,6 +131,10 @@ describe("actions groupées", () => {
     const r = await jouer({}, [id(1)]);
     expect(r!.get("groupe")).toBe("erreur");
     expect(lireRefus(r!.get("refus")!)).toEqual([{ id: id(1), code: "echec" }]);
+  });
+
+  it("un « refus » écrit deux fois dans l'adresse ne fait pas tomber la page", () => {
+    expect(lireRefus([`${id(1)}.deja`, `${id(2)}.deja`])).toEqual([]);
   });
 
   it("sans motif, sans confirmation ou sans ligne : rien n'est fait", async () => {
