@@ -182,7 +182,7 @@ export async function executerRotation(deps: DepsRotation): Promise<BilanRotatio
     candidats.length,
   ).map((page) => ({ page, essais: 0 }));
 
-  const enVol = new Set<Promise<void>>();
+  let enVol: ReadonlyArray<Promise<void>> = [];
   /** Fin décidée : plus aucun départ, les pages en vol se terminent. */
   let fin: ArretRotation | null = null;
   let fatale: { readonly err: unknown } | null = null;
@@ -346,12 +346,12 @@ export async function executerRotation(deps: DepsRotation): Promise<BilanRotatio
       break;
     }
     if (file.length === 0) {
-      if (enVol.size === 0) break;
+      if (enVol.length === 0) break;
       await Promise.race(enVol);
       continue;
     }
     // Jamais plus d'appels en vol qu'il ne reste d'erreurs permises : 5 erreurs de suite = 5 appels, pas 9.
-    if (enVol.size >= Math.min(largeur, ERREURS_DE_SUITE_MAX - deSuite)) {
+    if (enVol.length >= Math.min(largeur, ERREURS_DE_SUITE_MAX - deSuite)) {
       await Promise.race(enVol);
       continue;
     }
@@ -387,8 +387,10 @@ export async function executerRotation(deps: DepsRotation): Promise<BilanRotatio
     appels++;
     espacer = true;
     await ignorerPanne(deps.noterAppel);
-    const vol: Promise<void> = controler(e, vagueDepart).finally(() => enVol.delete(vol));
-    enVol.add(vol);
+    const vol: Promise<void> = controler(e, vagueDepart).finally(() => {
+      enVol = enVol.filter((v) => v !== vol);
+    });
+    enVol = [...enVol, vol];
   }
   await Promise.all(enVol);
   if (fatale) throw (fatale as { readonly err: unknown }).err;
