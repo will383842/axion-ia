@@ -260,6 +260,14 @@ export function VueActiviteV10({
                 {...(precedent ? { precedent } : {})}
                 colonne={T.colonneVerse}
               />
+              {/* Un mois négatif est dessiné au ras de la courbe : il s'écrit aussi en toutes lettres. */}
+              {vue.mois
+                .filter((m) => m.verseCents < 0)
+                .map((m) => (
+                  <p key={m.cle} className="text-fg mt-2 text-[18px]">
+                    {`${m.libelle} : ${eurosHT(m.verseCents)}`}
+                  </p>
+                ))}
             </Carte>
           </section>
 
@@ -298,6 +306,9 @@ export function VueActiviteV10({
                 <h2 id="act-type" className="text-fg text-[24px] leading-tight font-extrabold">
                   {T.parType}
                 </h2>
+                {vue.reprisesCentsPeriode > 0 ? (
+                  <p className="text-fg-soft mt-2 text-[18px]">{T.parTypeAvantDeductions}</p>
+                ) : null}
                 <div className="mt-4">
                   <Anneau
                     id="act-type-g"
@@ -309,9 +320,7 @@ export function VueActiviteV10({
                       couleur: i + 1,
                     }))}
                     centre={euros(vue.verseBrutCentsPeriode)}
-                    centreLibelle={
-                      vue.reprisesCentsPeriode > 0 ? "HT avant déductions" : T.parTypeCentre
-                    }
+                    centreLibelle={T.parTypeCentre}
                   />
                 </div>
               </Carte>

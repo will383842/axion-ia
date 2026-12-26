@@ -74,16 +74,21 @@ export function BarresMois({
                 />
               )}
               <span className="text-[12px]">{m.libelle}</span>
-              {n < 0 ? (
-                <span className="text-center text-[12px] font-bold" aria-hidden="true">
-                  {texte}
-                </span>
-              ) : null}
               <span className="sr-only">{`${m.libelle} : ${texte}`}</span>
             </li>
           );
         })}
       </ol>
+      {/* Mois négatif : écrit sous les barres, sur toute la largeur (illisible dans une colonne). */}
+      {valeur === "verseCents" && mois.some((m) => m.verseCents < 0) ? (
+        <ul className="mt-2 text-[14px] font-semibold" aria-hidden="true">
+          {mois
+            .filter((m) => m.verseCents < 0)
+            .map((m) => (
+              <li key={m.cle}>{`${m.libelle} : ${texteDuMois(m, valeur)}`}</li>
+            ))}
+        </ul>
+      ) : null}
 
       <table className="sr-only">
         <caption>{TITRE[valeur]}</caption>

@@ -59,6 +59,8 @@ describe("« Versé » après reprises", () => {
       comm({}),
       reprise({ releveMois: null, verseeAt: null }),
       reprise({ verseeAt: null }),
+      // Datée mais pas imputée : la condition « imputée » à elle seule.
+      reprise({ releveMois: null }),
       reprise({ activite: "neutralisation" }),
     ]);
     expect(v.verseCentsPeriode).toBe(10_000);
@@ -75,6 +77,6 @@ describe("« Versé » après reprises", () => {
     const dire = (c: number) => `${c / 100} €`;
     expect(montantSigne(-3_000, dire)).toBe("moins 30 €");
     expect(montantSigne(3_000, dire)).toBe("30 €");
-    expect(detailReprises(10_000, 3_000, dire)).toBe("100 € avant déductions, moins 30 € déduits");
+    expect(detailReprises(10_000, 3_000, dire)).toBe("100 € avant déductions, 30 € déduits");
   });
 });

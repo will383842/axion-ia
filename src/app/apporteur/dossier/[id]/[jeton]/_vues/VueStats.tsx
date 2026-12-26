@@ -122,16 +122,21 @@ function Graphique({
                 />
               )}
               <span className="text-[12px]">{m.libelle}</span>
-              {n < 0 ? (
-                <span className="text-center text-[12px] font-bold" aria-hidden="true">
-                  {texte(m)}
-                </span>
-              ) : null}
               <span className="sr-only">{`${m.libelle} : ${texte(m)}`}</span>
             </li>
           );
         })}
       </ol>
+      {/* Mois négatif : écrit sous les barres, sur toute la largeur (illisible dans une colonne). */}
+      {versements && mois.some((m) => m.verseCents < 0) ? (
+        <ul className="mt-2 text-[14px] font-semibold" aria-hidden="true">
+          {mois
+            .filter((m) => m.verseCents < 0)
+            .map((m) => (
+              <li key={m.cle}>{`${m.libelle} : ${texte(m)}`}</li>
+            ))}
+        </ul>
+      ) : null}
       <table className="sr-only">
         <caption>{titre}</caption>
         <thead>

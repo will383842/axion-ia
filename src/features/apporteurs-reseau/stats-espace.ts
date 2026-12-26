@@ -172,7 +172,7 @@ export const detailReprises = (
   brutCents: number,
   reprisesCents: number,
   dire: (abs: number) => string,
-): string => `${dire(brutCents)} avant déductions, moins ${dire(reprisesCents)} déduits`;
+): string => `${dire(brutCents)} avant déductions, ${dire(reprisesCents)} déduits`;
 
 /**
  * Une reprise est DÉDUITE quand elle est imputée sur une autofacture et soldée par son virement ou
