@@ -173,10 +173,12 @@ export function assemblerStats(
   const ordre = moisDeLaPeriode(maintenant, periode);
   const cles = new Set(ordre);
 
-  // Garde de cloisonnement (défense en profondeur, comme `espace-commissions-assemblage.ts`) :
-  // une commission rattachée à la présentation d'un AUTRE apporteur est jetée.
+  // Garde de cloisonnement (défense en profondeur, comme `espace-commissions-assemblage.ts` ; la
+  // requête filtre déjà les commissions par apporteur) : une commission rattachée à la présentation
+  // d'un AUTRE apporteur est jetée, SAUF la part de parrainage, qui porte par construction la
+  // présentation du filleul et appartient au parrain.
   const commissions = c.filter(
-    (x) => x.presentationId === null || x.presentationApporteurId === apporteurId,
+    (x) => x.parrainage || x.presentationId === null || x.presentationApporteurId === apporteurId,
   );
 
   const verseParMois = new Map<string, number>();

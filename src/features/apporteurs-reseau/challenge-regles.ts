@@ -539,3 +539,6 @@ export function challengeConstatable(c: {
 export function seuilAtteint(n: number, seuil: number): boolean {
   return n >= seuil;
 }
+
+/** Motif du refus posé PAR LE CONSTAT seul : le seul refus qu'un recompte peut rouvrir. */
+export const MOTIF_REFUS_RECOMPTE = "recompte sous le seuil";
