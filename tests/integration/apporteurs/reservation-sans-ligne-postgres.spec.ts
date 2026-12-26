@@ -409,26 +409,37 @@ describe.skipIf(!jetable)("réservation d'une entreprise sans ligne, sur Postgre
     }
   }
 
-  it("rendez-vous écrit juste avant la confirmation par le silence : le passage relit et alerte", async () => {
-    const a = await dossier("601000157", true, { grandPublic: true });
-    let glisse = 0;
-    // L'arrivée tombe après la lecture « à trancher » du passage et avant son écriture.
-    await pendantQue(
-      prisma.presentationEntreprise,
-      "updateMany",
-      async (args) => {
-        if (args.where?.id !== a.presentation) return;
-        glisse += await proposer({ calendlyEventId: a.evenement });
-      },
-      async () => void (await passer(dans(10))),
-    );
-    expect(glisse).toBe(1);
-    expect(await lireDossier(a.presentation)).toMatchObject({
-      statut: "confirmee",
-      confirmationTacite: true,
-    });
-    expect(tardifs(a.presentation)).toHaveLength(1);
-  });
+  it.each([
+    ["contactée", "601000157", true],
+    ["jamais contactée", "601000181", false],
+  ])(
+    "rendez-vous écrit juste avant le silence (%s) : le passage relit et alerte",
+    async (_, siren, contactee) => {
+      const a = await dossier(siren, true, { grandPublic: true, declaree: contactee ? 26 : 55 });
+      if (!contactee)
+        await prisma.presentationEntreprise.update({
+          where: { id: a.presentation },
+          data: { contactEnvoyeAt: null },
+        });
+      let glisse = 0;
+      // L'arrivée tombe après la lecture « à trancher » du passage et avant son écriture.
+      await pendantQue(
+        prisma.presentationEntreprise,
+        "updateMany",
+        async (args) => {
+          if (args.where?.id !== a.presentation) return;
+          glisse += await proposer({ calendlyEventId: a.evenement });
+        },
+        async () => void (await passer(dans(10))),
+      );
+      expect(glisse).toBe(1);
+      expect(await lireDossier(a.presentation)).toMatchObject({
+        statut: "confirmee",
+        confirmationTacite: true,
+      });
+      expect(tardifs(a.presentation)).toHaveLength(1);
+    },
+  );
 
   it("confirmation par le silence pendant l'examen d'un rendez-vous : signalée après l'écriture", async () => {
     const a = await dossier("601000165", true, { grandPublic: true });
@@ -490,5 +501,133 @@ describe.skipIf(!jetable)("réservation d'une entreprise sans ligne, sur Postgre
     expect(await executerResiliation(avant.apporteurId, fin, fin)).toMatchObject({ ok: true });
     expect(await ligne()).toEqual({ ...avant, statut: "terminee" });
     await prisma.apporteurResiliation.deleteMany({ where: { apporteurId: avant.apporteurId } });
+  });
+
+  /** Fin du contrat à l'initiative de l'apporteur, puis la ligne telle qu'elle reste. */
+  async function finir(
+    presentationId: string,
+    fin: Date,
+    pendant?: () => Promise<unknown>,
+    retard = 0,
+  ) {
+    const { executerResiliation } = await import("@/features/apporteurs-reseau/resiliation");
+    const { apporteurId } = await prisma.presentationEntreprise.findUniqueOrThrow({
+      where: { id: presentationId },
+    });
+    await prisma.apporteurResiliation.create({
+      data: {
+        apporteurId,
+        initiative: "apporteur",
+        fondement: "11.1",
+        notifieeLe: dans(-18),
+        effetLe: fin,
+        parId: ACTEUR,
+      },
+    });
+    const [autre, r] = await Promise.all([
+      pendant?.(),
+      new Promise((suite) => setTimeout(suite, retard)).then(() =>
+        executerResiliation(apporteurId, fin, fin),
+      ),
+    ]);
+    expect(r).toMatchObject({ ok: true });
+    await prisma.apporteurResiliation.deleteMany({ where: { apporteurId } });
+    const ligne = await prisma.presentationEntreprise.findUniqueOrThrow({
+      where: { id: presentationId },
+      select: { statut: true, confirmeeAt: true, confirmationTacite: true, protegeeJusquAt: true },
+    });
+    return { ligne, autre };
+  }
+  const SANS_DROIT = {
+    statut: "terminee",
+    confirmeeAt: null,
+    confirmationTacite: false,
+    protegeeJusquAt: null,
+  };
+  const finSansDecision = (id: string) =>
+    alertes.filter((x) => x.code === "apporteur_rdv_fin_contrat" && x.cibleId === id);
+
+  it("le contrat finit avant la date du silence, rendez-vous sans décision : aucun droit inventé, l'équipe est alertée", async () => {
+    const a = await dossier("601000199", true, { grandPublic: true });
+    await proposer({ calendlyEventId: a.evenement });
+    expect((await finir(a.presentation, dans(3))).ligne).toEqual(SANS_DROIT);
+    expect(finSansDecision(a.presentation)).toHaveLength(1);
+  });
+
+  it("prise de contact revenue en erreur : la fin du contrat ne donne pas le droit du silence", async () => {
+    const a = await dossier("601000207", true, { grandPublic: true });
+    await proposer({ calendlyEventId: a.evenement });
+    const rebond = await prisma.emailLog.create({
+      data: {
+        template: "entreprise-prise-de-contact-apporteur",
+        recipient: "essai@reseau.example",
+        status: "bounced",
+        bounceType: "hard",
+        entityType: "PresentationEntreprise",
+        entityId: a.presentation,
+      },
+    });
+    expect((await finir(a.presentation, dans(12))).ligne).toEqual(SANS_DROIT);
+    expect(finSansDecision(a.presentation)).toHaveLength(1);
+    await prisma.emailLog.delete({ where: { id: rebond.id } });
+  });
+
+  it("attente de plus de six mois : droit du silence gardé, terme plus court signalé ; sans rendez-vous, aucune alerte", async () => {
+    const a = await dossier("601000215", true, { grandPublic: true });
+    const sans = await dossier("601000223", true, { grandPublic: true });
+    await proposer({ calendlyEventId: a.evenement });
+    const { recueAt } = await lireDossier(a.presentation);
+    expect((await finir(a.presentation, dans(170))).ligne).toMatchObject({
+      statut: "terminee",
+      confirmationTacite: true,
+      protegeeJusquAt: regles.ajouterMois(recueAt, 6),
+    });
+    expect(finSansDecision(a.presentation)).toHaveLength(1);
+    expect((await finir(sans.presentation, dans(3))).ligne).toEqual(SANS_DROIT);
+    expect(finSansDecision(sans.presentation)).toHaveLength(0);
+  });
+
+  it("validation passée entre la lecture et la transaction de la fin : sa date et son origine restent", async () => {
+    const a = await dossier("601000231", true, { grandPublic: true });
+    await proposer({ calendlyEventId: a.evenement });
+    const base = prisma as unknown as { $transaction: (...x: unknown[]) => Promise<unknown> };
+    const original = base.$transaction;
+    let validee: unknown;
+    base.$transaction = async (...x: unknown[]) => {
+      base.$transaction = original;
+      validee = await valider(a.presentation, dans(12));
+      return original.apply(prisma, x);
+    };
+    const { ligne } = await finir(a.presentation, dans(12));
+    expect(validee).toMatchObject({ ok: true });
+    expect(ligne).toEqual({
+      statut: "terminee",
+      confirmeeAt: PRISE,
+      confirmationTacite: false,
+      protegeeJusquAt: dans(12),
+    });
+  });
+
+  it("validation et fin du contrat au même instant : une validation acceptée garde sa date et son terme", async () => {
+    for (let i = 0; i < 20; i++) {
+      const a = await dossier(String(601_100_000 + i), true, { grandPublic: true });
+      await proposer({ calendlyEventId: a.evenement });
+      // Fin avant puis après la date du silence.
+      const fin = dans(i % 2 ? 12 : 3);
+      const { ligne, autre } = await finir(
+        a.presentation,
+        fin,
+        () => valider(a.presentation, fin),
+        i * 2,
+      );
+      if ((autre as { ok: boolean }).ok)
+        expect(ligne).toEqual({
+          statut: "terminee",
+          confirmeeAt: PRISE,
+          confirmationTacite: false,
+          protegeeJusquAt: fin,
+        });
+      else expect(ligne).toMatchObject({ statut: "terminee", confirmationTacite: i % 2 === 1 });
+    }
   });
 });
