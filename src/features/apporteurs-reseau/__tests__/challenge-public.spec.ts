@@ -107,6 +107,29 @@ describe("lireChallengesPublics", () => {
     expect(await titres("2027-03-10T12:00:00Z")).toEqual([]);
   });
 
+  it("ne renvoie pas le visiteur vers un espace qu'il n'a pas", async () => {
+    base.lignes = [ligne("x", "2027-03-01", "2027-03-31")];
+    const [c] = await lireChallengesPublics(new Date("2027-03-10T12:00:00Z"));
+    expect(c!.conditions).toContain(
+      "Montant hors taxes. La prime est versée si toutes les conditions du règlement sont remplies. Chaque apporteur peut lire le règlement dans son espace : lui seul fait foi.",
+    );
+  });
+
+  it("un challenge publié écarté laisse une trace au journal, sans son titre", async () => {
+    const journal = vi.spyOn(console, "warn").mockImplementation(() => {});
+    base.lignes = [
+      ligne("Secret 1", "2027-03-01", "2027-03-31", { produit: "autre" }),
+      ligne("Secret 2", "2027-03-01", "2027-03-31", { critere: "autre" }),
+      ligne("Secret 3", "2027-03-01", "2027-03-31", { primeHtCents: 0 }),
+      ligne("Secret 4", "2027-03-01", "2027-03-31", { reglement: "Derniers jours." }),
+    ];
+    expect(await titres("2027-03-10T12:00:00Z")).toEqual([]);
+    expect(journal.mock.calls).toEqual(
+      Array(4).fill(["[challenge] challenge publié non affiché au public : règle ou texte refusé"]),
+    );
+    journal.mockRestore();
+  });
+
   it.each([
     ["sans règlement", { reglement: "  " }],
     ["formule de pression au règlement", { reglement: "Derniers jours." }],

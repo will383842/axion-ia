@@ -50,12 +50,18 @@ function conditionsDe(c: {
     ...(c.paiementJusquAu
       ? [`Le paiement doit être reçu au plus tard le ${jourEnLettres(c.paiementJusquAu, true)}.`]
       : []),
-    // Mêmes mots que l'encart de l'espace (`challenge-encart.ts`).
-    "Montant hors taxes. La prime est versée si toutes les conditions du règlement sont remplies. Lisez-le, dans l'espace apporteur : lui seul fait foi.",
+    // Le visiteur n'a pas d'espace : la phrase de l'encart (`challenge-encart.ts`) est adaptée.
+    "Montant hors taxes. La prime est versée si toutes les conditions du règlement sont remplies. Chaque apporteur peut lire le règlement dans son espace : lui seul fait foi.",
     ...(reglementDitNonCumul(c.reglement)
       ? ["Cette prime ne se cumule pas avec une autre prime de challenge sur la même période."]
       : []),
   ];
+}
+
+/** Écarte un challenge publié en le disant au journal, sans son titre. */
+function ecarter(): [] {
+  console.warn("[challenge] challenge publié non affiché au public : règle ou texte refusé");
+  return [];
 }
 
 /** Les challenges publiés dont la période couvre le jour de Paris de `maintenant`, ordre fixe. */
@@ -82,10 +88,11 @@ export async function lireChallengesPublics(
     });
     return lignes.flatMap((c) => {
       // Une règle que ce code ne sait pas dire en entier ne s'affiche pas.
-      if (!(PRODUITS_CHALLENGE as readonly string[]).includes(c.produit)) return [];
-      if (!(CRITERES_CHALLENGE as readonly string[]).includes(c.critere)) return [];
-      if (!c.reglement.trim() || c.seuil < 1 || c.primeHtCents <= 0) return [];
-      if (formulesInterdites(c.titre).length || formulesInterdites(c.reglement).length) return [];
+      if (!(PRODUITS_CHALLENGE as readonly string[]).includes(c.produit)) return ecarter();
+      if (!(CRITERES_CHALLENGE as readonly string[]).includes(c.critere)) return ecarter();
+      if (!c.reglement.trim() || c.seuil < 1 || c.primeHtCents <= 0) return ecarter();
+      if (formulesInterdites(c.titre).length || formulesInterdites(c.reglement).length)
+        return ecarter();
       const premierJour = enJour(c.debutLe);
       const dernierJour = enJour(c.finLe);
       return [
