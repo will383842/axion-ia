@@ -18,7 +18,13 @@ import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
 import { paiementIntegralLe } from "./paiement-integral";
 import { facturesClientDesLignes } from "./prime-challenge";
-import { regimesDesPieces } from "./tva-pieces";
+import {
+  dateEmissionDeLaPiece,
+  lectureGroupeeDesRegimes,
+  piecesFigeesDisponible,
+  regimeAuJourDEmission,
+  regimesDesPieces,
+} from "./tva-pieces";
 
 import {
   assemblerEspaceCommissions,
@@ -137,6 +143,26 @@ export async function lireEspaceCommissions(
       .filter((n): n is string => !!n),
     apporteurId,
   );
+
+  // Pièce à virer SANS ligne figée : le régime du jour d'émission, comme la console (affichage seul).
+  // Une lecture d'historique pour toutes les pièces ; sans régime lu, la fiche (repli de l'assemblage).
+  const sansRegime = new Set(
+    mesCommissions.flatMap((c) =>
+      c.statut === "due" && c.autofactureNumero && !regimes.has(c.autofactureNumero)
+        ? [c.autofactureNumero]
+        : [],
+    ),
+  );
+  if (sansRegime.size > 0 && (await piecesFigeesDisponible())) {
+    const lecture = lectureGroupeeDesRegimes(apporteurId, dossier.regimeTva);
+    for (const numero of sansRegime) {
+      const emiseLe = dateEmissionDeLaPiece(
+        mesCommissions.filter((c) => c.autofactureNumero === numero || c.avoirNumero === numero),
+      );
+      const regime = await regimeAuJourDEmission(apporteurId, emiseLe, lecture);
+      if (regime) regimes.set(numero, regime);
+    }
+  }
 
   // Appel d'origine en examen ou non retenu : le virement à venir ne compte pas ces lignes (jamais dit pourquoi).
   // Même lecture, même traitement de la panne que `examen-commission.ts` : table ou colonne absente = rien en examen,
