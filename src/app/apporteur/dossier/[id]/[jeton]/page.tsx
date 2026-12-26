@@ -90,7 +90,7 @@ export default async function DossierApporteurPage({ params, searchParams }: Pag
     base: `/apporteur/dossier/${dossier.id}/${jeton}`,
   };
   if (espaceV10Pour(dossier.id) && !dossier.restreint && etatDeLaPage(dossier.statut) === "signe")
-    return await VueAccueilV10({ dossier, contexte }); // V10 : interrupteur éteint = ce fichier tel quel
+    return await VueAccueilV10({ dossier, contexte, ...(codeEmail ? { codeEmail } : {}) }); // V10 : interrupteur éteint = ce fichier tel quel
   return await VueAccueil({
     dossier,
     ...(codeEmail !== undefined ? { codeEmail } : {}),
