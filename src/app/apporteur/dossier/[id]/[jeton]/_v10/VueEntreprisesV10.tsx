@@ -5,12 +5,17 @@
 // cartes ; les commissions de « Terminées » sont lues telles qu'enregistrées, jamais recalculées.
 // Vue administrateur : même rendu, sans feuille ni formulaire.
 
-import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
+import {
+  lireDeclarationsDe,
+  type DeclarationVue,
+} from "@/features/apporteurs-reseau/declaration-entreprise";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { lireCommissionsDesPresentations } from "@/features/apporteurs-reseau/prestation-presentation";
+import { reservationSuffitActive } from "@/features/apporteurs-reseau/interrupteur-reservation-suffit";
 import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
 import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
 
+import { existeDemandeAppel } from "../demandes/garde-lecture";
 import { fenetreRappelAllumee } from "../demandes/lecture";
 import { EspaceCadre } from "../EspaceCadre";
 import { lignesComment } from "../textes-comment";
@@ -27,6 +32,7 @@ export async function VueEntreprisesV10({
   contexte,
   declaration,
   etat,
+  liensReservation,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
@@ -34,17 +40,29 @@ export async function VueEntreprisesV10({
   declaration?: (lignes: ReturnType<typeof lignesComment>) => React.ReactNode;
   /** `?etat=` brut : « suivre », « protegees », « terminees » ; toute autre valeur ne filtre rien. */
   etat?: string | undefined;
+  /** Lien personnel de réservation par déclaration, calculé par la page (interrupteur allumé seulement). */
+  liensReservation?: (
+    declarations: readonly DeclarationVue[],
+  ) => Promise<ReadonlyMap<string, string>>;
 }): Promise<React.JSX.Element> {
   const declarations = await lireDeclarationsDe(dossier.id);
-  const avecDemandes = await fenetreRappelAllumee();
+  // Une demande d'appel déjà reçue ouvre l'onglet, même fenêtre de rappel éteinte : la page l'ouvre aussi.
+  const avecDemandes = (await fenetreRappelAllumee()) || (await existeDemandeAppel(dossier.id));
+  const liens = liensReservation ? await liensReservation(declarations) : undefined;
   const groupes = grouperDeclarations(declarations);
   const filtre = filtreDepuis(etat);
   const indisponibles = declarations.filter((d) => d.etat === "non_disponible");
   const affichees = filtre ? groupes[filtre] : declarations;
+  // Même calcul que l'espace actuel (`VueEntreprises`) : contrat signé en 2.11 ET « la réservation suffit ».
+  const reservation2_11 =
+    dossier.contratSigne2_11 === true &&
+    dossier.regleAttribution != null &&
+    reservationSuffitActive();
   const lignes = lignesComment(
     dossier.regleAttribution ?? null,
     PROTECTION_MOIS,
     RESERVATION_PROVISOIRE_JOURS,
+    reservation2_11,
   );
   // Les montants de « Terminées » : lus du figé, pour les seules déclarations de CET apporteur (celles
   // qu'on vient de lire), et seulement si le groupe est affiché.
@@ -103,6 +121,8 @@ export async function VueEntreprisesV10({
             filtre={filtre}
             commissions={commissions}
             contratDepuis2_8={dossier.contratDepuis2_8 ?? false}
+            {...(liens ? { liens } : {})}
+            prenomApporteur={dossier.prenom}
           />
         )}
       </div>

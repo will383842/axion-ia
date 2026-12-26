@@ -1,0 +1,216 @@
+// Lot 2-A : « Mes entreprises » V10 dit ce que dit l'espace actuel (lien de réservation, jours restants,
+// texte du contrat signé, « réservée », onglet Demandes, ouverture de la feuille). Données FICTIVES.
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+const h = vi.hoisted(() => ({
+  dossier: null as Record<string, unknown> | null,
+  declarations: new Map<string, Array<Record<string, unknown>>>(),
+  fenetre: false,
+  demandesAppel: new Set<string>(),
+  existe: vi.fn(),
+  codes: vi.fn(async (_ids: readonly string[]) => new Map<string, string>()),
+  assurer: vi.fn(async (id: string) => `code-${id}`),
+}));
+vi.mock("next/navigation", () => ({
+  useParams: () => ({}),
+  useRouter: () => ({ refresh: () => {} }),
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+}));
+vi.mock("@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil", () => ({
+  lireDossierOuAccueil: vi.fn(async () => h.dossier),
+}));
+vi.mock("@/features/apporteurs-reseau/declaration-entreprise", () => ({
+  lireDeclarationsDe: vi.fn(async (id: string) => h.declarations.get(id) ?? []),
+}));
+vi.mock("@/features/apporteurs-reseau/prestation-presentation", () => ({
+  lireCommissionsDesPresentations: vi.fn(async () => new Map()),
+}));
+vi.mock("@/features/apporteurs-reseau/code-reservation-base", () => ({
+  assurerCodeReservation: h.assurer,
+  lireCodesReservation: h.codes,
+}));
+vi.mock("../../demandes/lecture", () => ({ fenetreRappelAllumee: vi.fn(async () => h.fenetre) }));
+vi.mock("../../demandes/garde-lecture", () => ({
+  existeDemandeAppel: (id: string) => h.existe(id),
+}));
+vi.mock("../../actions-deconnexion", () => ({
+  seDeconnecterAction: Object.assign(
+    vi.fn(async () => {}),
+    { $$FORM_ACTION: () => ({ action: "/__se-deconnecter" }) },
+  ),
+}));
+vi.mock("../../DeclarationEntreprise", () => ({
+  DeclarationEntreprise: (p: { lignesComment: readonly string[] }) => (
+    <div id="declaration-mock">{p.lignesComment.join(" | ")}</div>
+  ),
+}));
+
+import { etatPourApporteur } from "@/features/apporteurs-reseau/declaration-regles";
+
+import EntreprisesPage from "../../entreprises/page";
+import { ListeDeclarations } from "../../ListeDeclarations";
+
+const A = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
+const B = "0a0a0a0a-1111-4222-8333-444444444444";
+const dossierDe = (id: string, sur: Record<string, unknown> = {}) => ({
+  id,
+  statut: "signe",
+  prenom: "Camille",
+  restreint: false,
+  regleAttribution: "rendez_vous",
+  contratDepuis2_8: true,
+  contratSigne2_11: false,
+  ...sur,
+});
+const decl = (id: string, etat: string, sur: Record<string, unknown> = {}) => ({
+  id,
+  denomination: `Société ${id}`,
+  recueAt: new Date("2026-12-01T10:00:00Z"),
+  etat,
+  jusquAu: null,
+  prestation: null,
+  horsGrille: false,
+  ...sur,
+});
+
+const texte = (x: string) =>
+  x
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/\s+/g, " ");
+const rendre = async () =>
+  renderToStaticMarkup(await EntreprisesPage({ params: Promise.resolve({ id: A, jeton: "j" }) }));
+const carte = (html: string, id: string) =>
+  new RegExp(`data-carte="${id}"[\\s\\S]*?</details>`).exec(html)?.[0] ?? "";
+
+beforeEach(() => {
+  vi.unstubAllEnvs();
+  vi.clearAllMocks();
+  vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+  h.dossier = dossierDe(A);
+  h.declarations = new Map([
+    [A, [decl("a", "reservee", { jusquAu: new Date("2027-02-01T10:00:00Z") })]],
+    [B, [decl("b", "reservee", { jusquAu: new Date("2027-02-01T10:00:00Z") })]],
+  ]);
+  h.fenetre = false;
+  h.demandesAppel = new Set();
+  h.existe.mockImplementation(async (id: string) => h.demandesAppel.has(id));
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe("lien personnel de réservation", () => {
+  it("allumé : le lien et les trois messages dans la carte « Réservée » de A, rien de B", async () => {
+    vi.stubEnv("APPORTEURS_LIEN_RESERVATION_ENABLED", "true");
+    const html = await rendre();
+    const c = carte(html, "a");
+    expect(c).toContain("/rdv/code-a");
+    for (const titre of ["Par e-mail", "Message court", "Sur LinkedIn"])
+      expect(texte(c)).toContain(titre);
+    expect(html).not.toContain("/rdv/code-b");
+    expect(h.codes).toHaveBeenCalledWith(["a"]);
+  });
+
+  it("éteint : aucun code lu ni écrit, aucun lien", async () => {
+    const html = await rendre();
+    expect(html).not.toContain("/rdv/");
+    expect(h.codes).not.toHaveBeenCalled();
+    expect(h.assurer).not.toHaveBeenCalled();
+  });
+});
+
+describe("jours restants : les mêmes que dans l'espace actuel", () => {
+  const TERME = new Date("2027-02-10T11:00:00Z");
+  const lue = (maintenant: string) =>
+    etatPourApporteur(
+      {
+        statut: "reservee",
+        contactEnvoyeAt: null,
+        recueAt: new Date("2026-12-12T11:00:00Z"),
+        protegeeJusquAt: null,
+      },
+      new Date(maintenant),
+      { reserveeJusquAt: TERME, rendezVousPrisAt: null, rendezVousAt: null } as never,
+    )!;
+  const phrase = (t: string) =>
+    /(Il reste \d+ jours? pour un rendez-vous|Dernier jour : [^.]+\.|Expirée le)/.exec(t)?.[1];
+
+  it.each([
+    ["J-1", "2027-02-09T09:00:00Z", "Il reste 1 jour pour un rendez-vous", true],
+    [
+      "J-0",
+      "2027-02-10T09:00:00Z",
+      "Dernier jour : un rendez-vous réservé avant minuit compte.",
+      true,
+    ],
+    ["dépassée", "2027-02-11T09:00:00Z", "Expirée le", false],
+    ["J-10", "2027-01-31T09:00:00Z", "Il reste 10 jours pour un rendez-vous", true],
+    ["J-11", "2027-01-30T09:00:00Z", "Il reste 11 jours pour un rendez-vous", false],
+  ])("%s", async (_nom, maintenant, attendu, orange) => {
+    const d = decl("a", "reservee", lue(maintenant));
+    h.declarations.set(A, [d]);
+    const v10 = carte(await rendre(), "a");
+    const actuel = renderToStaticMarkup(<ListeDeclarations declarations={[d as never]} />);
+    expect(phrase(texte(actuel))).toBe(attendu);
+    expect(phrase(texte(v10))).toBe(attendu);
+    expect(v10.includes('data-pastille="orange"')).toBe(orange);
+  });
+});
+
+describe("texte « Comment ça se passe » selon le contrat signé", () => {
+  const RESERVE = "est réservé pendant ces 60 jours";
+  beforeEach(() => {
+    vi.stubEnv("APPORTEURS_VALIDATION_RDV", "true");
+    vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "true");
+  });
+  it("signataire 2.11 : le texte 2.11", async () => {
+    h.dossier = dossierDe(A, { contratSigne2_11: true });
+    expect(texte(await rendre())).toContain(RESERVE);
+  });
+  it("signataire 2.9 : le sien, jamais celui de la 2.11", async () => {
+    const t = texte(await rendre());
+    expect(t).not.toContain(RESERVE);
+    expect(t).toContain("a eu lieu");
+  });
+  it("signataire 2.11, « la réservation suffit » éteint : le texte « rendez-vous »", async () => {
+    vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "false");
+    h.dossier = dossierDe(A, { contratSigne2_11: true });
+    expect(texte(await rendre())).not.toContain(RESERVE);
+  });
+});
+
+describe("le mot « réservée »", () => {
+  it("tuile, intertitre et carte ne disent jamais « protégée »", async () => {
+    h.declarations.set(A, [decl("e", "confirmee", { jusquAu: new Date("2027-04-14T10:00:00Z") })]);
+    const t = texte(await rendre());
+    expect(t).toContain("Réservées");
+    expect(t).toContain("Confirmée jusqu'au 14 avril 2027");
+    expect(t).not.toMatch(/protégée/i);
+  });
+});
+
+describe("onglet « Demandes reçues »", () => {
+  it("fenêtre éteinte, A a une demande d'appel : l'onglet est là", async () => {
+    h.demandesAppel = new Set([A]);
+    expect(texte(await rendre())).toContain("Demandes reçues");
+    expect(h.existe).toHaveBeenCalledWith(A);
+  });
+  it("fenêtre éteinte, seule B a une demande d'appel : pas d'onglet chez A", async () => {
+    h.demandesAppel = new Set([B]);
+    expect(texte(await rendre())).not.toContain("Demandes reçues");
+    expect(h.existe).not.toHaveBeenCalledWith(B);
+  });
+});
+
+describe("« Déclarer » : l'ancre ouvre la feuille", () => {
+  it("la cible #declarer existe, porte la feuille, et la montre ouverte sans JavaScript", async () => {
+    const html = await rendre();
+    expect(html).toMatch(
+      /id="declarer"[^>]*:target_\[popover\]\]:block[^>]*>[\s\S]*?popover="auto"/,
+    );
+    expect(html).not.toContain("<script");
+  });
+});

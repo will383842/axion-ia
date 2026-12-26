@@ -19,6 +19,8 @@ export function ListeGroupee({
   filtre,
   commissions,
   contratDepuis2_8,
+  liens,
+  prenomApporteur,
 }: {
   groupes: Record<FiltreEntreprises, DeclarationVue[]>;
   indisponibles: DeclarationVue[];
@@ -26,6 +28,9 @@ export function ListeGroupee({
   filtre: FiltreEntreprises | null;
   commissions: Commissions;
   contratDepuis2_8: boolean;
+  /** Lien personnel de réservation par déclaration (id → adresse). */
+  liens?: ReadonlyMap<string, string>;
+  prenomApporteur: string;
 }) {
   const tous: Array<{
     cle: FiltreEntreprises | "indisponibles";
@@ -57,6 +62,8 @@ export function ListeGroupee({
                 key={d.id}
                 declaration={d}
                 contratDepuis2_8={contratDepuis2_8}
+                lienReservation={liens?.get(d.id)}
+                prenomApporteur={prenomApporteur}
                 {...(g.cle === "terminees" ? { commissions: commissions.get(d.id) ?? [] } : {})}
               />
             ))}

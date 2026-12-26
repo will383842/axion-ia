@@ -1,6 +1,7 @@
 /**
  * Textes visibles de « Mes entreprises » et de « Demandes reçues » dans le nouveau design (V10).
- * Un seul endroit. Aucun décompte (« encore », « plus que »), aucun point d'exclamation. Les textes
+ * Un seul endroit. Aucune formule de pression (« encore », « plus que »), aucun point d'exclamation (les jours restants,
+ * promis par le contrat, viennent de `textes-declaration.ts`). Les textes
  * de fond des demandes (ce que fait Axion-IA.com, à quelle heure) restent ceux de
  * `demandes/textes-demandes.ts`, réemployés tels quels.
  */
@@ -13,7 +14,7 @@ export const TEXTES_ENTREPRISES = {
   declarer: "Déclarer une entreprise",
   etiquetteResume: "Résumé de mes entreprises",
   tuileSuivre: "À suivre en ce moment",
-  tuileProtegees: "Protégées",
+  tuileProtegees: "Réservées",
   tuileTerminees: "Terminées",
   voirToutes: "Voir toutes mes entreprises",
   filtreVide: "Aucune entreprise dans cette liste pour l'instant.",
@@ -22,14 +23,12 @@ export const TEXTES_ENTREPRISES = {
 
   /** Intertitres des groupes de cartes (les trois premiers sont aussi les tuiles de la bande de résumé). */
   groupeSuivre: "À suivre en ce moment",
-  groupeProtegees: "Protégées",
+  groupeProtegees: "Réservées",
   groupeTerminees: "Terminées",
   groupeIndisponibles: "Pas disponible",
 
   voirDetail: "Voir le détail",
   declareeLe: (date: string) => `Déclarée le ${date}`,
-  reserveeJusquau: (date: string) => `Réservée jusqu'au ${date}`,
-  protegeeJusquau: (date: string) => `Protégée jusqu'au ${date}`,
   commission: "Commission",
   commissionDue: (montant: string) => `Commission due ${montant}`,
   commissionVersee: (montant: string) => `Commission versée ${montant}`,
