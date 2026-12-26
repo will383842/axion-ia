@@ -535,6 +535,31 @@ export function challengeConstatable(c: {
   return c.archiveJour !== null && c.archiveJour >= c.debutLe;
 }
 
+/**
+ * Le règlement DU challenge porte-t-il la condition de prix minimum par Journée ? Sinon, le challenge
+ * garde sa règle d'origine : on ne durcit pas une promesse publiée.
+ */
+export function reglementPorteUnPrixMinimum(reglement: string): boolean {
+  const t = reglement.replace(/’/g, "'").replace(/\s+/g, " ").toLowerCase();
+  return (
+    /prix (minimum|minimal|plancher)/.test(t) ||
+    /prix net[^.€]{0,80}(au moins|au minimum|supérieur ou égal à) [\d .,]+€/.test(t)
+  );
+}
+
+/**
+ * Avec la condition de prix : le prix net restant de la commande, divisé par le nombre de Journées du
+ * devis, atteint le minimum (pile compris) → toutes les Journées comptent ; sinon aucune.
+ */
+export function journeesAuPrixMinimum(
+  journeesDevis: number,
+  netCents: number,
+  minimumCents: number,
+): number {
+  if (journeesDevis < 1 || netCents < minimumCents * journeesDevis) return 0;
+  return journeesDevis;
+}
+
 /** Chaque apporteur qui atteint le seuil gagne : aucun palier, aucun classement. */
 export function seuilAtteint(n: number, seuil: number): boolean {
   return n >= seuil;

@@ -20,6 +20,8 @@ const EXCEPTIONS: Readonly<Record<string, string>> = {
   APPORTEUR_ESPACE_V10_PILOTES:
     "liste d'identifiants d'apporteurs ; l'écran n'en affiche que le nombre",
   APPORTEUR_PAIEMENT_TELEGRAM_ADMINS: "liste de comptes Telegram autorisés, pas un interrupteur",
+  APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS:
+    "montant lu par le calcul des primes, pas un interrupteur",
 };
 
 /** Le registre cite les clés pour les classer : ce ne sont pas des lectures. */
