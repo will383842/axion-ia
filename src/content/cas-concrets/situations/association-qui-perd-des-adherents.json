@@ -27,6 +27,11 @@
           "id": "OR-02",
           "slug": "cotisations-rentrees-plus-tot-relances-graduees",
           "phrase": "Les appels de cotisation sont préparés et les relances adaptées, sans déranger les membres à jour ; le trésorier décide des remises."
+        },
+        {
+          "id": "ME-30",
+          "slug": "cotisations-dons-et-bilan-de-subvention",
+          "phrase": "Dans votre association, la trésorerie voit les cotisations suivies, prépare les rappels et relit chaque message avant de l'envoyer."
         }
       ]
     },
@@ -58,6 +63,11 @@
           "id": "OR-11",
           "slug": "formations-membres-inscriptions-et-bilan-suivis",
           "phrase": "Vos formations et rencontres sont annoncées, les inscriptions suivies, et un bilan montre lesquelles rapportent et lesquelles coûtent."
+        },
+        {
+          "id": "NV-66",
+          "slug": "faites-renouveler-adhesions-montrant-ce-elles-ont",
+          "phrase": "Avant le renouvellement, votre club d'entreprises remet à chaque adhérent un relevé relu des formations, réunions et documents de l'année."
         }
       ]
     },
@@ -90,6 +100,11 @@
           "id": "NV-59",
           "slug": "renouvelez-partenaires-temps-quel-que-soit-benevole",
           "phrase": "Chaque partenaire a sa fiche et voit ce qu'il reçoit ; sa proposition de renouvellement est préparée à temps, puis signée par vous."
+        },
+        {
+          "id": "NV-40",
+          "slug": "diversifiez-vos-ressources-connaissant-cout-chaque-action",
+          "phrase": "Votre association compare le coût complet de chaque action à ses ressources, pour que le bureau décide avec des montants relus."
         }
       ]
     }

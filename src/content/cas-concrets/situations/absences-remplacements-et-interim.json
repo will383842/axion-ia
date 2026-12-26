@@ -44,6 +44,21 @@
           "id": "MC-22",
           "slug": "planning-agents-securite-habilitations-controlees",
           "phrase": "En sécurité privée, votre planning signale les cartes qui arrivent à échéance et propose des agents compatibles pour couvrir un poste."
+        },
+        {
+          "id": "G-23",
+          "slug": "renforts-entre-sites-avant-interim",
+          "phrase": "Entre ateliers d'une même société, le responsable voit qui a le savoir-faire, la disponibilité et le trajet, puis appelle un volontaire."
+        },
+        {
+          "id": "PI-28",
+          "slug": "planning-d-equipe-avec-remplacements-proposes",
+          "phrase": "Devant un créneau vide, la responsable voit les personnes disponibles ayant la compétence voulue, choisit qui solliciter et attend leur accord."
+        },
+        {
+          "id": "SP-46",
+          "slug": "absences-remplacees-dans-la-journee",
+          "phrase": "Dans l'aide ménagère à domicile, la coordinatrice voit qui peut reprendre le créneau d'après les disponibilités déclarées, puis choisit qui solliciter."
         }
       ]
     },

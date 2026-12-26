@@ -28,6 +28,11 @@
           "id": "MC-45",
           "slug": "contrats-entretien-visites-planifiees-renouveles",
           "phrase": "Pour un métier d'entretien, les visites sont proposées au client, regroupées par secteur, et le compte rendu part après chaque passage."
+        },
+        {
+          "id": "CV-29",
+          "slug": "rappelez-le-client-mecontent-a-temps",
+          "phrase": "Après une intervention, chaque client reçoit un message pour savoir si tout va bien, et votre équipe rappelle ceux qui signalent un problème."
         }
       ]
     },
@@ -44,6 +49,11 @@
           "id": "SP-54",
           "slug": "renouvellements-de-contrats-anticipes",
           "phrase": "Avec des contrats renouvelables, vous abordez le renouvellement en connaissant l'usage du client, ses demandes d'assistance et les risques de départ."
+        },
+        {
+          "id": "NV-47",
+          "slug": "facturez-images-encore-utilisees-apres-fin-droits",
+          "phrase": "Photographe, vous voyez venir la fin de chaque cession d'après vos devis et relisez la proposition de renouvellement avant envoi."
         }
       ]
     },

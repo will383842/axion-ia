@@ -23,6 +23,16 @@
           "id": "NV-05",
           "slug": "faites-accepter-factures-premier-coup-encaissez-echeance",
           "phrase": "Vous obtenez un contrôle de chaque facture d'après la fiche du client, la pièce manquante demandée et les blocages classés par motif."
+        },
+        {
+          "id": "AA-12",
+          "slug": "facture-electronique-mise-en-route",
+          "phrase": "Vos fiches clients sont relues avant le premier envoi électronique, et vous choisissez les corrections à apporter aux informations vides ou contradictoires."
+        },
+        {
+          "id": "NV-24",
+          "slug": "deposez-vos-factures-publiques-bonnes-premier-coup",
+          "phrase": "Avant le dépôt, votre assistante contrôle la facture destinée à une mairie ou un bailleur selon les attentes de chaque acheteur."
         }
       ]
     },
@@ -34,6 +44,11 @@
           "id": "SP-64",
           "slug": "dossiers-d-aides-et-de-raccordement-prepares",
           "phrase": "Pour vos chantiers d'énergie ou de rénovation, les dossiers d'aides et de raccordement sont préparés avec les pièces à réclamer au client."
+        },
+        {
+          "id": "MC-44",
+          "slug": "dossiers-aides-chantiers-mise-en-service",
+          "phrase": "Pour chaque chantier solaire, le responsable voit les pièces absentes ou illisibles de la liste de l'entreprise avant d'envoyer le dossier."
         }
       ]
     },
@@ -45,6 +60,11 @@
           "id": "ME-03",
           "slug": "reserves-de-chantier-suivies-jusqu-levee",
           "phrase": "Chaque réserve du client est suivie jusqu'à sa levée, avec photo, responsable et date, et une confirmation qui lui est envoyée."
+        },
+        {
+          "id": "NV-25",
+          "slug": "recuperez-vos-retenues-garantie-leur-date-liberation",
+          "phrase": "Chantier par chantier, vous suivez les sommes retenues, la date notée au marché et les réserves restantes avant de signer votre demande."
         }
       ]
     },
@@ -56,6 +76,11 @@
           "id": "SP-24",
           "slug": "colis-perdus-reclames-aux-transporteurs",
           "phrase": "Pour un colis perdu ou abîmé, les preuves sont réunies et la demande au transporteur préparée, puis ses réponses restent suivies."
+        },
+        {
+          "id": "ME-26",
+          "slug": "livraison-prouvee-et-tournee-preparee",
+          "phrase": "En transport, chaque photo de livraison est classée avec son bon et l'heure de remise, prête à montrer en cas de contestation."
         }
       ]
     },

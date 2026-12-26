@@ -36,6 +36,7 @@ import type {
   LigneRefusChaine,
   EvenementJournal,
   RepriseApresEcriture,
+  CorrectionARelire,
 } from "../orchestrateur";
 import type { EntreePorte, ResultatAppelPorte, SortiePorte } from "../contrat-porte";
 import type { ArticleRedige } from "../roles/redacteur";
@@ -301,14 +302,31 @@ async function memoriserArticle(
   jobId: string,
   article: ArticleRedige,
   reecritures: number,
+  avis?: ReadonlyArray<CorrectionARelire>,
 ): Promise<void> {
   // Un nouvel article invalide le verdict d'avant : on repart d'une reprise sans verdict.
-  await fusionnerReprise(jobId, () => ({ version: 1, article, reecritures }));
+  await fusionnerReprise(jobId, () => ({
+    version: 1,
+    article,
+    reecritures,
+    ...(avis && avis.length > 0 ? { avis } : {}),
+  }));
 }
 
 async function memoriserVerdict(jobId: string, sortie: SortiePorte): Promise<void> {
   await fusionnerReprise(jobId, (r) => ({ ...r, verdict: sortie }));
 }
+
+const estAvisRelu = (x: unknown): boolean => {
+  if (typeof x !== "object" || x === null) return false;
+  const a = x as Record<string, unknown>;
+  return (
+    typeof a["probleme"] === "string" &&
+    typeof a["attendu"] === "string" &&
+    typeof a["demandeePar"] === "string" &&
+    (typeof a["section"] === "number" || typeof a["section"] === "string")
+  );
+};
 
 /** Reprise relue : forme vérifiée, sinon `null` (on repaie plutôt que de rejouer à moitié). */
 export function repriseDepuisJson(brief: unknown): RepriseApresEcriture | null {
@@ -338,7 +356,11 @@ export function repriseDepuisJson(brief: unknown): RepriseApresEcriture | null {
     typeof v["verdict"] === "string" &&
     typeof v["note"] === "number" &&
     Array.isArray(v["criteres"]);
+  // Avis mémorisés : une forme abîmée invalide la reprise (on repaie, l'avis n'est pas perdu).
+  const avis = r["avis"];
+  if (avis !== undefined && !(Array.isArray(avis) && avis.every(estAvisRelu))) return null;
   return {
+    ...(avis !== undefined ? { avis: avis as ReadonlyArray<CorrectionARelire> } : {}),
     article: a as unknown as ArticleRedige,
     reecritures: r["reecritures"],
     ...(verdictValide ? { verdict: v as unknown as SortiePorte } : {}),
@@ -640,7 +662,8 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     relireFaits: () => relireFaits(jobId),
     memoriserBrief: (_id, brief) => memoriserBrief(jobId, brief),
     memoriserFaits: (_id, faits) => memoriserFaits(jobId, faits),
-    memoriserArticle: (_id, article, reecritures) => memoriserArticle(jobId, article, reecritures),
+    memoriserArticle: (_id, article, reecritures, avis) =>
+      memoriserArticle(jobId, article, reecritures, avis),
     memoriserVerdict: (_id, sortie) => memoriserVerdict(jobId, sortie),
     relireReprise: () => relireReprise(jobId),
     verifierAvantEcriture: () => verifierAvantEcriture(),

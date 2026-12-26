@@ -183,6 +183,14 @@ describe("entreprises présentées : e-mails envoyés à l'entreprise", () => {
     expect(html).not.toContain(AUTRE_PERSONNE);
   });
 
+  it("un compte lecteur est refusé : ni entreprise, ni objet, ni adresse du contact", async () => {
+    const html = await rendre("reader");
+    expect(html).toContain("n&#x27;est pas ouverte à votre rôle");
+    expect(html).not.toContain("Entreprise Test");
+    expect(html).not.toContain("Prise de contact");
+    expect(html).not.toContain(CONTACT);
+  });
+
   it("un compte secrétaire ne voit ni le bloc, ni l'objet", async () => {
     const html = await rendre("secretaire");
     expect(html).not.toContain("E-mails envoyés");

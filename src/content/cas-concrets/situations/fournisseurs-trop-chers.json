@@ -100,6 +100,11 @@
           "id": "NV-01",
           "slug": "encaissez-remises-fin-annee-que-fournisseurs-doivent",
           "phrase": "Vous suivez chaque remise de fin d'année palier par palier, et recevez la lettre prête avec le détail des factures."
+        },
+        {
+          "id": "NV-50",
+          "slug": "preservez-marge-presse-retours-temps-avoirs-controles",
+          "phrase": "En tabac-presse, les avoirs sont comparés aux invendus retournés, puis les gérants relisent et envoient eux-mêmes chaque réclamation."
         }
       ]
     },

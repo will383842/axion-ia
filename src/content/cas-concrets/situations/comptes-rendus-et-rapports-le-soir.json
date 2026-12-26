@@ -55,6 +55,11 @@
           "id": "SP-51",
           "slug": "rapports-clients-prepares-avec-leurs-chiffres",
           "phrase": "Si vous dirigez une agence, les chiffres de chaque client sont réunis avec un commentaire préparé, auquel vous ajoutez votre lecture."
+        },
+        {
+          "id": "OR-21",
+          "slug": "subventions-defendues-avec-des-preuves",
+          "phrase": "L'association d'un jardin partagé additionne ses accueils, ateliers et heures d'ouverture de l'année, puis sa direction relit les conclusions du rapport."
         }
       ]
     }

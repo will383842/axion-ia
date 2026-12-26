@@ -28,6 +28,16 @@
           "id": "AO-15",
           "slug": "suivi-marches-en-cours-echeances",
           "phrase": "Vous suivez vos marchés en cours avec leurs livrables et reconductions possibles, et un rappel arrive avant chaque date à tenir."
+        },
+        {
+          "id": "MV-07",
+          "slug": "loyers-negocies-avant-les-echeances-du-bail",
+          "phrase": "Pour vos boutiques, les dates des baux sont relevées dans les contrats scannés, avec la page d'origine à relire et un rappel."
+        },
+        {
+          "id": "OR-28",
+          "slug": "marches-remis-en-concurrence-a-temps",
+          "phrase": "Votre commune réunit les échéances de ses contrats dans un tableau qui alerte à l'avance choisie, et l'agent vérifie chaque date dans l'original."
         }
       ]
     },
@@ -44,6 +54,11 @@
           "id": "JC-21",
           "slug": "formalites-de-societe-et-assemblees-suivies",
           "phrase": "Vous tenez le calendrier des formalités de chaque société, avec des documents préremplis que la juriste ou votre conseil relit avant signature."
+        },
+        {
+          "id": "MV-03",
+          "slug": "demarches-premiers-mois-sans-date-oubliee",
+          "phrase": "Dans une jeune entreprise, chaque démarche transmise par l'expert-comptable a son rappel et sa preuve de dépôt classée au même endroit."
         }
       ]
     },
@@ -65,6 +80,16 @@
           "id": "JC-15",
           "slug": "procedure-collective-suivie-sur-une-page",
           "phrase": "Pour une étude judiciaire, chaque procédure tient sur une page avec ses dates, et un projet de compte rendu est préparé avant l'audience."
+        },
+        {
+          "id": "JC-10",
+          "slug": "formalites-apres-signature-suivies-jusqu-au-bout",
+          "phrase": "Dans une étude de notaire, chaque formalité rejetée est rattachée à son dossier avec un état proposé, et le clerc tient le tableau."
+        },
+        {
+          "id": "OC-19",
+          "slug": "rappel-des-promesses-faites-aux-clients",
+          "phrase": "Vos promesses aux clients, relevées dans votre boîte professionnelle, deviennent des tâches que vous confirmez ou rejetez avant tout rappel."
         }
       ]
     },
@@ -86,6 +111,26 @@
           "id": "JC-31",
           "slug": "echeances-de-marques-et-brevets-suivies",
           "phrase": "En propriété industrielle, vous suivez les marques, brevets et dessins de vos clients, avec un message préparé avant chaque renouvellement."
+        },
+        {
+          "id": "AA-37",
+          "slug": "echeances-fiscales-et-sociales-avec-rappels",
+          "phrase": "Chaque échéance de l'entreprise reçoit un responsable, un remplaçant et un rappel, et la personne chargée confirme elle-même ce qui est fait."
+        },
+        {
+          "id": "MV-15",
+          "slug": "inspection-du-travail-papiers-prets-sur-chantier",
+          "phrase": "Sur vos chantiers, les formations de sécurité et les contrôles figurent sur une liste datée qui prépare les rappels au chef de chantier."
+        },
+        {
+          "id": "OR-19",
+          "slug": "mandats-renouveles-a-temps-sans-blocage",
+          "phrase": "Dans une association ou une fédération, les fins de mandat déclenchent des alertes calculées d'avance, à partir de saisies que le secrétaire général vérifie."
+        },
+        {
+          "id": "TR-09",
+          "slug": "equipes-en-regle-echeances-securite",
+          "phrase": "Les rappels de formations et de contrôles du matériel partent à une personne désignée et à un remplaçant, avec la liste des stages à réserver."
         }
       ]
     }

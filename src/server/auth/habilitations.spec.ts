@@ -342,7 +342,8 @@ describe("🔴 la liste d'écriture dit ce qu'elle doit dire", () => {
 });
 
 /**
- * ── Console des apporteurs : lecteur et rédacteur n'y entrent pas ──────────
+ * ── Console des apporteurs : lecteur et rédacteur ───────────────────────
+ * Ils n'y consultent que les challenges (liste fermée `CHALLENGES_EN_CONSULTATION`).
  *
  * Les pages, routes, actions et exports sont LUS SUR LE DISQUE : un fichier ajouté demain sans
  * garde fait rougir cette suite sans qu'on ait à l'inscrire nulle part.
@@ -365,6 +366,21 @@ function fichiers(dossier: string): string[] {
 const PAGES = fichiers(CONSOLE).filter((f) => f.endsWith("/page.tsx"));
 const ROUTES = fichiers(CONSOLE).filter((f) => /\/route\.tsx?$/.test(f));
 
+/**
+ * Décision du 09/12 (« Pilotage et Challenges seulement, aucun nom ») : les SEULS fichiers de la
+ * rubrique que le rédacteur et le lecteur consultent. Liste fermée : en ajouter un se décide.
+ */
+const CHALLENGES_EN_CONSULTATION = [
+  `${CONSOLE}/challenges/page.tsx`,
+  `${CONSOLE}/challenges/[id]/page.tsx`,
+  `${CONSOLE}/challenges/[id]/affiche/route.ts`,
+  `${CONSOLE}/challenges/[id]/affiche/pdf/route.ts`,
+];
+const PAGES_FERMEES = PAGES.filter((f) => !CHALLENGES_EN_CONSULTATION.includes(f));
+const ROUTES_FERMEES = ROUTES.filter((f) => !CHALLENGES_EN_CONSULTATION.includes(f));
+const PAGES_CHALLENGES = PAGES.filter((f) => CHALLENGES_EN_CONSULTATION.includes(f));
+const ROUTES_CHALLENGES = ROUTES.filter((f) => CHALLENGES_EN_CONSULTATION.includes(f));
+
 /** Module serveur de l'ESPACE de l'apporteur (lien personnel), sans session de console. */
 const HORS_CONSOLE = new Set(["src/features/apporteurs-reseau/demande-aide.ts"]);
 /** Gestes d'une consultation déjà ouverte : ils relisent son témoin, pas le rôle. */
@@ -375,9 +391,15 @@ const SUITE_D_EMPRUNT = new Set([
   "quitterEmpruntAction",
 ]);
 
+/** Actions de cette console dont le chemin ne dit pas « apporteur ». */
+const AUSSI_DE_LA_CONSOLE = new Set([
+  "src/server/actions/equipe/page-equipe-invitation.ts",
+  "src/server/actions/equipe/page-equipe-invitation-groupee.ts",
+]);
+
 const ACTIONS = [...fichiers("src/features"), ...fichiers("src/server/actions")].filter(
   (f) =>
-    /apporteur/i.test(f) &&
+    (/apporteur/i.test(f) || AUSSI_DE_LA_CONSOLE.has(f)) &&
     // Issue d'un rendez-vous : geste de la rubrique Contacts, hors de celle-ci.
     !f.startsWith("src/features/admin-rendezvous/") &&
     /\.tsx?$/.test(f) &&
@@ -437,6 +459,7 @@ async function appeler(action: (...a: unknown[]) => unknown, role: string): Prom
   // Assez de champs pour qu'une action ouverte aille plus loin que son refus de rôle.
   fd.set("id", UUID_FICTIF);
   fd.set("apporteurId", UUID_FICTIF);
+  fd.set("adminPrefix", "console");
   fd.set("compris", "oui");
   fd.set("motif", "demission");
   fd.set("retour", "/fr/console/apporteurs/documents");
@@ -479,6 +502,10 @@ describe("console des apporteurs — droits par rôle", () => {
     expect(PAGES.length).toBeGreaterThan(20);
     expect(ROUTES.length).toBeGreaterThan(8);
     expect(ACTIONS.length).toBeGreaterThan(20);
+    expect(ACTIONS.filter((f) => AUSSI_DE_LA_CONSOLE.has(f))).toHaveLength(2);
+    expect([...PAGES_CHALLENGES, ...ROUTES_CHALLENGES].sort()).toEqual(
+      [...CHALLENGES_EN_CONSULTATION].sort(),
+    );
   });
 
   describe.each(ROLES_LIMITES)("rôle « %s »", (role) => {
@@ -486,7 +513,7 @@ describe("console des apporteurs — droits par rôle", () => {
       h.role = role;
     });
 
-    it.each(PAGES)(
+    it.each(PAGES_FERMEES)(
       "page refusée, sans lire la base : %s",
       async (f) => {
         expect(estRefus(await rendrePage(f))).toBe(true);
@@ -495,7 +522,7 @@ describe("console des apporteurs — droits par rôle", () => {
       60_000,
     );
 
-    it.each(ROUTES)(
+    it.each(ROUTES_FERMEES)(
       "route et export refusés, sans lire la base : %s",
       async (f) => {
         expect(await statutRoute(f)).toBe(403);
@@ -517,13 +544,44 @@ describe("console des apporteurs — droits par rôle", () => {
     );
   });
 
+  describe.each(ROLES_LIMITES)("challenges consultés par le rôle « %s »", (role) => {
+    beforeEach(() => {
+      h.role = role;
+    });
+
+    // La base est piégée : l'atteindre prouve que la garde a laissé passer.
+    it.each(PAGES_CHALLENGES)(
+      "page ouverte : %s",
+      async (f) => {
+        expect(estRefus(await rendrePage(f))).toBe(false);
+        expect(h.base.length).toBeGreaterThan(0);
+        // Rien n'y est lu d'un apporteur.
+        expect(h.base.filter((lecture) => !/^prisma\.challenge/.test(lecture))).toEqual([]);
+      },
+      60_000,
+    );
+
+    it.each(ROUTES_CHALLENGES)(
+      "affiche ouverte : %s",
+      async (f) => {
+        expect(await statutRoute(f)).not.toBe(403);
+        expect(h.base.length).toBeGreaterThan(0);
+      },
+      60_000,
+    );
+  });
+
   describe("droits des administrateurs inchangés", () => {
     it.each(PAGES)(
       "page ouverte au super-administrateur et à l'administrateur : %s",
       async (f) => {
         for (const role of ["super_admin", "admin"]) {
           h.role = role;
-          expect(estRefus(await rendrePage(f)), role).toBe(false);
+          const rendu = await rendrePage(f);
+          expect(estRefus(rendu), role).toBe(false);
+          // Une page qui plante n'est pas « ouverte » : seules les issues des doublures passent.
+          if (rendu instanceof Error)
+            expect(rendu.message, role).toMatch(/^(BASE_TOUCHEE|INTROUVABLE|REDIRECTION )/);
         }
       },
       60_000,
