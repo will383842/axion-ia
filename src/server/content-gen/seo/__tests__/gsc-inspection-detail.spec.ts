@@ -75,6 +75,24 @@ describe("gscInspecterUrlDetaille", () => {
     ).toBe("erreur");
   });
 
+  it("558 : dit ce qui se réessaie (5xx, réseau, réponse coupée), et l'attente demandée par Google", async () => {
+    const avec = (status: number, attente: string) => ({
+      ...rep(status),
+      headers: new Headers({ "retry-after": attente }),
+    });
+    expect(await appel([JETON, avec(429, "30")])).toEqual({ etat: "quota", attendreMs: 30_000 });
+    expect(await appel([JETON, avec(503, "7")])).toEqual({
+      etat: "erreur",
+      passager: true,
+      attendreMs: 7_000,
+    });
+    expect(await appel([JETON, avec(429, "bientôt")])).toEqual({ etat: "quota" });
+    expect(await appel([JETON, rep(500)])).toEqual({ etat: "erreur", passager: true });
+    // La page elle-même est refusée : rien à réessayer.
+    expect(await appel([JETON, rep(400)])).toEqual({ etat: "erreur" });
+    expect(await appel([JETON, rep(200, {})])).toEqual({ etat: "erreur" });
+  });
+
   it("jeton très lent PUIS inspection muette : un seul délai pour les deux, pas deux", async () => {
     const vrai = AbortSignal.timeout.bind(AbortSignal);
     // 20 s deviennent 200 ms ; le jeton en prend 150.
@@ -94,7 +112,7 @@ describe("gscInspecterUrlDetaille", () => {
       const debut = performance.now();
       expect(
         await gscInspecterUrlDetaille("https://axion-ia.com/fr", { fetchImpl: f as never }),
-      ).toEqual({ etat: "erreur" });
+      ).toEqual({ etat: "erreur", passager: true });
       expect(f).toHaveBeenCalledTimes(2);
       // Deux délais séparés donnaient 350 ms, soit 35 s en vrai. 300 ms = les 30 s du worker.
       expect(performance.now() - debut).toBeLessThan(300);
@@ -113,7 +131,7 @@ describe("gscInspecterUrlDetaille", () => {
       const appelLent = gscInspecterUrlDetaille("https://axion-ia.com/fr", {
         fetchImpl: f as never,
       });
-      expect(await appelLent).toEqual({ etat: "erreur" });
+      expect(await appelLent).toEqual({ etat: "erreur", passager: true });
       expect(getGscCachedToken()).toBeNull();
       await vi.waitFor(() => expect(getGscCachedToken()?.token).toBe("AT"));
     } finally {
@@ -136,7 +154,7 @@ describe("gscInspecterUrlDetaille", () => {
       if (quoi === "l'inspection") f.mockResolvedValueOnce(JETON);
       const r = gscInspecterUrlDetaille("https://axion-ia.com/fr", { fetchImpl: f as never });
       expect(await Promise.race([r, new Promise((ok) => setTimeout(ok, 1_000, "bloqué"))])).toEqual(
-        { etat: "erreur" },
+        { etat: "erreur", passager: true },
       );
       // Sous les 30 s laissées au worker pour s'arrêter.
       expect(Math.max(...delai.mock.calls.map(([ms]) => ms))).toBeLessThan(25_000);

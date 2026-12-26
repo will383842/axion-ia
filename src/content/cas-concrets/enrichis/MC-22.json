@@ -1,9 +1,9 @@
 {
   "id": "MC-22",
-  "requete_principale": "cartes professionnelles au planning",
-  "titre_question": "L'IA peut-elle suivre les cartes professionnelles au planning ?",
-  "meta_description": "Suivre les cartes professionnelles au planning avec l'IA : dates de fin, qualifications et agents à vérifier. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à suivre les cartes professionnelles au planning en comparant leur date de fin à chaque vacation, avec les qualifications demandées. Axion-IA.com met en place ce suivi avec les TPE et les PME de sécurité privée ; la responsable valide chaque affectation.",
+  "requete_principale": "cartes professionnelles",
+  "titre_question": "Peut-on suivre les cartes professionnelles avec l'IA ?",
+  "meta_description": "Les cartes professionnelles au planning contrôlées par l'IA : dates de fin, qualifications, agents à vérifier. Exemple : une nuit et quatre agents.",
+  "reponse_directe": "Oui, en sécurité privée, l'IA peut suivre les cartes professionnelles des agents : elle compare leur date de fin à chaque vacation prévue. Axion-IA.com règle ce contrôle avec les TPE et les PME, et chaque affectation attend la validation de la responsable d'exploitation.",
   "definition": "Suivre les cartes professionnelles au planning consiste à rapprocher la date de fin de la carte de chaque agent des vacations prévues, avant de confirmer son affectation.",
   "intertitres": {
     "gain": "Voir la carte périmée avant la vacation",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Quatre agents fictifs pour une nuit ; la carte de Karim, finie avant, est en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le planning des agents rapproché des cartes et des qualifications",
     "resume_court": "Le planning signale les cartes proches de leur fin et propose des agents selon les qualifications et vos règles.",

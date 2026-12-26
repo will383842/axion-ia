@@ -1,11 +1,11 @@
 {
   "slug": "faire-revenir-ses-clients",
   "requete_principale": "fidéliser ses clients",
-  "titre_question": "Comment fidéliser ses clients déjà venus une fois ?",
+  "titre_question": "Comment fidéliser ses clients et les faire revenir ?",
   "meta_description": "Comment fidéliser ses clients : notez le prochain passage utile, rappelez-le au bon moment, suivez contrats et cartes, et soignez chaque accueil.",
-  "reponse_directe": "Pour fidéliser ses clients, commencez par noter à chaque passage ce que la personne a acheté et quand elle pourrait en avoir de nouveau besoin, puis recontactez-la à ce moment. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA ; vous validez chaque message.",
+  "reponse_directe": "Pour fidéliser ses clients, commencez par noter à chaque passage ce que la personne a acheté et quand elle pourrait en avoir de nouveau besoin, puis recontactez-la à ce moment. Un suivi simple suffit pour commencer : qui est venu, pour quoi, et quand lui reparler.",
   "definition": "Fidéliser ses clients, c'est leur donner une raison de revenir et les recontacter au bon moment, pour qu'ils pensent à vous quand un nouveau besoin se présente.",
-  "intro": "Le client est reparti content. Il a dit qu'il reviendrait. Puis les semaines passent, personne ne lui écrit, et une autre adresse se présente à lui au moment du besoin.\n\nLa satisfaction ne suffit pas toujours. Il faut aussi une raison de revenir et un rappel au bon moment. Cette information se perd souvent dans un agenda, une caisse ou la mémoire d'un salarié.\n\nUn suivi simple répond à trois questions : qui est venu, pour quoi, et quand lui reparler. Vous pouvez commencer avec les clients de cette semaine.",
+  "intro": "Le client est reparti content. Il a dit qu'il reviendrait. Puis les semaines passent, personne ne lui écrit, et une autre adresse se présente à lui au moment du besoin.\n\nLa satisfaction ne suffit pas toujours. Il faut aussi une raison de revenir et un rappel au bon moment. Cette information se perd souvent dans un agenda, une caisse ou la mémoire d'un salarié.\n\nUn suivi simple répond à trois questions : qui est venu, pour quoi, et quand lui reparler. Vous pouvez commencer avec les clients de cette semaine.\n\nAvec l'IA, Axion-IA.com aide les TPE et les PME à tenir ce suivi des clients, et chaque message attend votre accord.",
   "signaux": [
     "Vous servez des clients satisfaits que vous ne revoyez jamais.",
     "Vous comptez sur chacun pour penser seul à reprendre rendez-vous.",
@@ -16,7 +16,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Noter la prochaine raison de revenir",
+      "intertitre": "Que faut-il noter quand un client repart ?",
       "texte": "Au moment de l'encaissement, écrivez ce que le client a pris et ce dont il aura besoin ensuite. Un entretien revient, un stock se vide, une saison recommence.\n\nDemandez-lui s'il souhaite être prévenu, et par quel moyen. Respectez sa réponse.\n\nInscrivez une date de rappel plutôt qu'une simple intention. Une personne doit être chargée de regarder cette liste chaque semaine.",
       "cas": [
         {
@@ -28,6 +28,11 @@
           "id": "MC-45",
           "slug": "contrats-entretien-visites-planifiees-renouveles",
           "phrase": "Pour un métier d'entretien, les visites sont proposées au client, regroupées par secteur, et le compte rendu part après chaque passage."
+        },
+        {
+          "id": "CV-29",
+          "slug": "rappelez-le-client-mecontent-a-temps",
+          "phrase": "Après une intervention, chaque client reçoit un message pour savoir si tout va bien, et votre équipe rappelle ceux qui signalent un problème."
         }
       ]
     },
@@ -44,6 +49,11 @@
           "id": "SP-54",
           "slug": "renouvellements-de-contrats-anticipes",
           "phrase": "Avec des contrats renouvelables, vous abordez le renouvellement en connaissant l'usage du client, ses demandes d'assistance et les risques de départ."
+        },
+        {
+          "id": "NV-47",
+          "slug": "facturez-images-encore-utilisees-apres-fin-droits",
+          "phrase": "Photographe, vous voyez venir la fin de chaque cession d'après vos devis et relisez la proposition de renouvellement avant envoi."
         }
       ]
     },
@@ -125,7 +135,7 @@
     },
     {
       "question": "Comment ne pas ennuyer ses clients avec des messages ?",
-      "reponse": "Écrivez peu, et seulement quand le message sert le client. Demandez son accord et le moyen qu'il préfère. Parlez de ce qu'il a acheté plutôt que d'envoyer la même annonce à tous. Offrez une façon claire d'arrêter les messages. Une personne doit relire les envois sensibles ou inhabituels."
+      "reponse": "Écrivez peu, et seulement quand le message sert le client. Demandez son accord et le moyen qu'il préfère. Parlez de ce qu'il a acheté plutôt que d'envoyer la même annonce à tous. Donnez une façon claire d'arrêter les messages. Une personne doit relire les envois sensibles ou inhabituels."
     },
     {
       "question": "L'IA peut-elle écrire les messages à mes clients ?",

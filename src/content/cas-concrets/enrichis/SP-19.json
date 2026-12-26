@@ -1,9 +1,9 @@
 {
   "id": "SP-19",
   "requete_principale": "planning d'un magasin",
-  "titre_question": "Comment caler le planning d'un magasin avec l'IA ?",
-  "meta_description": "Caler le planning d'un magasin sur l'affluence avec l'IA : nombre de personnes proposé par créneau, sans nom. Exemple sur données fictives.",
-  "reponse_directe": "L'IA aide à préparer le planning d'un magasin en proposant, créneau par créneau, un nombre de personnes selon l'affluence passée, puis en le comparant aux souhaits recueillis. Axion-IA.com met en place cette proposition avec les TPE et les PME ; le directeur affecte et valide.",
+  "titre_question": "Peut-on préparer le planning d'un magasin avec l'IA ?",
+  "meta_description": "Préparer le planning d'un magasin avec l'IA selon l'affluence : un nombre de personnes par créneau, sans nom, sur un samedi fictif trois semaines avant.",
+  "reponse_directe": "Oui, l'IA aide à préparer le planning d'un magasin en proposant, créneau par créneau, un nombre de personnes selon l'affluence passée et les souhaits recueillis. Le directeur affecte et valide ; dans les TPE et PME, Axion-IA.com règle la proposition avec lui.",
   "definition": "Le planning d'un magasin calé sur l'affluence prévoit, pour chaque créneau, le nombre de personnes utile au regard des passages observés les semaines précédentes.",
   "intertitres": {
     "gain": "Préparer la semaine avant d'être pressé",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Proposition fictive pour un samedi en quatre créneaux ; celui de 11 h à 14 h est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le planning des vendeurs préparé d'après l'affluence du magasin",
     "resume_court": "Un nombre de personnes est proposé par créneau d'après l'affluence passée, puis le directeur affecte lui-même l'équipe.",

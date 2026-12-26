@@ -1,9 +1,9 @@
 {
   "id": "AO-10",
   "requete_principale": "remplir un questionnaire fournisseur",
-  "titre_question": "Comment remplir un questionnaire fournisseur avec l'IA ?",
-  "meta_description": "Remplir un questionnaire fournisseur avec l'IA : réponses déjà relues reprises, anciennes à revoir, questions nouvelles à part. Exemple fictif.",
-  "reponse_directe": "L'IA peut vous aider à remplir un questionnaire fournisseur à partir de réponses que vous avez déjà relues. Axion-IA.com met en place cette bibliothèque avec les TPE et les PME ; vous relisez les reprises et rédigez les nouveautés avant l'envoi.",
+  "titre_question": "L'IA peut-elle remplir un questionnaire fournisseur ?",
+  "meta_description": "Remplir un questionnaire fournisseur avec l'IA : les réponses relues sont reprises, les anciennes signalées, les questions nouvelles mises à part.",
+  "reponse_directe": "L'IA peut remplir un questionnaire fournisseur en reprenant les réponses déjà relues, et laisse à part les questions nouvelles. La bibliothèque de réponses d'une TPE ou d'une PME est construite avec Axion-IA.com, puis relue par vos soins avant chaque envoi.",
   "definition": "Remplir un questionnaire fournisseur, c'est répondre aux questions d'un client sur vos pratiques, par exemple qualité, sécurité ou environnement, avec des informations exactes et datées.",
   "intertitres": {
     "gain": "Ne rédiger que ce qui est nouveau",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Questionnaire fictif à quatre sujets et leur état ; la réponse sur les locaux, à revoir, est en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des réponses relues qui servent d'un questionnaire client à l'autre",
     "resume_court": "Les réponses enregistrées préremplissent chaque nouveau questionnaire, tandis que les réponses anciennes et les questions nouvelles ressortent.",

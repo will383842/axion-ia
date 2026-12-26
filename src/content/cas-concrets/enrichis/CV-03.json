@@ -2,8 +2,8 @@
   "id": "CV-03",
   "requete_principale": "questions répétées des clients",
   "titre_question": "L'IA peut-elle traiter les questions répétées des clients ?",
-  "meta_description": "Traiter les questions répétées des clients avec l'IA : réponses validées sur le site et brouillons à relire. Exemple sur données fictives et limites.",
-  "reponse_directe": "Les questions répétées des clients peuvent être traitées avec l'IA : réponses validées sur votre site, brouillons dans votre messagerie. Axion-IA.com met en place cette base avec les TPE et PME ; vous validez chaque réponse type et relisez chaque brouillon avant envoi.",
+  "meta_description": "Traiter les questions répétées des clients avec l'IA : réponses validées sur le site, brouillons à relire et cas inconnus laissés à une personne.",
+  "reponse_directe": "L'IA peut traiter les questions répétées des clients avec des réponses validées sur votre site et des brouillons dans votre messagerie. La base de réponses se construit avec Axion-IA.com, pour les TPE et PME, et chaque réponse type attend votre accord.",
   "definition": "Une question répétée est une demande que vos clients posent souvent avec des mots différents, comme le suivi d'une commande, les horaires ou la zone de livraison.",
   "intertitres": {
     "gain": "Garder la ligne libre pour les vraies demandes",
@@ -57,7 +57,7 @@
     },
     {
       "question": "Ma secrétaire doit-elle changer de messagerie ?",
-      "reponse": "Non, on part de la messagerie que votre secrétaire utilise déjà. On vérifie si les brouillons peuvent y apparaître directement. Elle les relit, les ajuste et les envoie elle-même. Si la connexion n'est pas possible, les réponses validées restent consultables dans une liste partagée."
+      "reponse": "Non, votre secrétaire n'a pas à changer de messagerie : on part de celle qu'elle utilise déjà. On vérifie si les brouillons peuvent y apparaître directement. Elle les relit, les ajuste et les envoie elle-même. Si la connexion n'est pas possible, les réponses validées restent consultables dans une liste partagée."
     },
     {
       "question": "Que se passe-t-il pour une question jamais vue ?",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre officiel retenu ne porte sur les questions répétées à l'accueil d'une petite entreprise.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois questions fictives de clients ; la livraison en Belgique revient à une personne.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des réponses validées pour les questions qui reviennent à l'accueil",
     "resume_court": "Des réponses validées traitent les questions fréquentes sur le site et préparent des brouillons dans la messagerie.",

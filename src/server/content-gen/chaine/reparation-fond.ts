@@ -426,7 +426,11 @@ function sansIntertitre(a: string, article: ArticleRedige, section: Correction["
   return a;
 }
 
-/** La phrase visée, retrouvée de façon UNIQUE dans sa section (« global » : dans tout l'article). */
+/**
+ * La phrase visée, retrouvée de façon UNIQUE dans sa section (« global » : dans tout l'article).
+ * Absente de la section annoncée (le vérificateur se trompe parfois d'un rang) : cherchée dans tout
+ * l'article, acceptée seulement si UNE unité correspond. L'unité rendue porte la section réelle.
+ */
 function localiser(
   article: ArticleRedige,
   unites: ReadonlyArray<Unite>,
@@ -454,6 +458,11 @@ function localiser(
     essayer(normaliserTitre(sansParenthese));
   }
   if (trouvees.length === 0) {
+    const ailleurs = chercherPartout(article, unites, affirmation, sansParenthese, lisible);
+    trouvees = ailleurs.trouvees;
+    cherche = ailleurs.cherche ?? cherche;
+  }
+  if (trouvees.length === 0) {
     throw new Renoncer(`affirmation introuvable dans la section ${String(section)}`);
   }
   if (trouvees.length > 1) {
@@ -464,6 +473,37 @@ function localiser(
     throw new Renoncer("affirmation dans un intertitre, un tableau ou un bloc d'hypothèses");
   }
   return { unite, cherche };
+}
+
+/** Mêmes textes, sur tout l'article ; l'intertitre retiré ne désigne que sa propre section. */
+function chercherPartout(
+  article: ArticleRedige,
+  unites: ReadonlyArray<Unite>,
+  affirmation: string,
+  sansParenthese: string,
+  lisible: (a: string) => boolean,
+): { trouvees: Unite[]; cherche: string | null } {
+  const nombreDeSections = decouperSections(article.bodyHtml).sections.length;
+  for (const texte of new Set([affirmation, sansParenthese].map(normaliserTitre))) {
+    const trouvees = new Set<Unite>();
+    let cherche: string | null = null;
+    const chercher = (a: string, section: number | null) => {
+      if (!lisible(a)) return;
+      for (const u of unites) {
+        if ((section === null || u.section === section) && contient(u.texte, a)) {
+          trouvees.add(u);
+          cherche = a;
+        }
+      }
+    };
+    chercher(texte, null);
+    for (let i = 0; i < nombreDeSections; i++) {
+      const sans = sansIntertitre(texte, article, i);
+      if (sans !== texte) chercher(sans, i);
+    }
+    if (trouvees.size > 0) return { trouvees: [...trouvees], cherche };
+  }
+  return { trouvees: [], cherche: null };
 }
 
 const tousLesLiens = (a: ArticleRedige): string[] =>

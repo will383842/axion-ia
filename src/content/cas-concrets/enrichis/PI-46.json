@@ -2,8 +2,8 @@
   "id": "PI-46",
   "requete_principale": "comparer les transporteurs par colis",
   "titre_question": "Comment comparer les transporteurs par colis avec l'IA ?",
-  "meta_description": "Comparer les transporteurs par colis avec l'IA : poids, destination, délai et tarifs convenus. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut comparer les transporteurs par colis selon le poids, la destination, le délai voulu et vos tarifs. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; le responsable expédition valide le transporteur avant la préparation de l'étiquette.",
+  "meta_description": "Comparer les transporteurs par colis avec l'IA : poids, destination, délai voulu et tarifs convenus, puis validation avant de préparer l'étiquette.",
+  "reponse_directe": "L'IA peut comparer les transporteurs par colis selon le poids, la destination, le délai voulu et vos tarifs négociés. Les expéditeurs en TPE ou PME préparent cette comparaison avec Axion-IA.com, et un responsable valide le transporteur retenu avant de créer l'étiquette.",
   "definition": "Comparer les transporteurs par colis consiste à rapprocher, pour chaque envoi, les prix et les délais proposés afin de retenir l'offre adaptée à ce colis.",
   "intertitres": {
     "gain": "Choisir le service selon chaque envoi",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois colis fictifs et le transporteur proposé avec son prix HT ; le colis 3 est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un transporteur choisi pour chaque colis selon son délai",
     "resume_court": "Les offres sont comparées selon le poids, la destination et le délai, puis le choix proposé vous est expliqué.",

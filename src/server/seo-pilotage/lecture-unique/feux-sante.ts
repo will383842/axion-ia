@@ -159,6 +159,12 @@ function lireTache(t: LigneTache, maintenant: number): Lecture {
         etat: "alerte",
         constat: `« ${t.libelle} » a échoué${t.quand ? ` le ${jourFr(t.quand)}` : ""}${t.cause ? ` : ${t.cause}` : ""}.`,
       };
+    // Une tâche courte tourne plusieurs fois par heure : le relevé précédent, s'il est bon, vaut encore.
+    // Sinon ni vert (on ne sait pas si ce passage ira au bout), ni alerte.
+    case "en_cours":
+      return t.precedent?.etat === "fait"
+        ? lireTache({ ...t, etat: "fait", quand: t.precedent.quand }, maintenant)
+        : { etat: "attention", constat: `« ${t.libelle} » : ${t.phrase}` };
     case "interrompu":
       return { etat: "attention", constat: `« ${t.libelle} » : ${t.phrase}` };
     case "saute":

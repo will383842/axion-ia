@@ -86,6 +86,12 @@ vi.mock("@/server/qualiopi/crm/entrees", () => ({
 vi.mock("@/features/personne/fiche-personne", () => ({
   lireFichePersonne: () => Promise.resolve({ traces: [{}] }),
 }));
+vi.mock("@/features/admin-submissions/reads", () => ({
+  lireStatutDernierEnvoi: () => Promise.resolve(null),
+}));
+vi.mock("../GestesClassement", () => ({
+  GestesClassement: () => <div>gestes-classement</div>,
+}));
 vi.mock("@/features/admin-submissions/accuse-reception", () => ({
   lireAccuseMessage: () => Promise.resolve(null),
 }));

@@ -2,8 +2,8 @@
   "id": "CV-33",
   "requete_principale": "clients qui commandent moins",
   "titre_question": "Comment repérer les clients qui commandent moins avec l'IA ?",
-  "meta_description": "Repérer les clients qui commandent moins avec l'IA : rythme, montants et réclamations croisés, fiche d'alerte. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut repérer les clients qui commandent moins en suivant leur rythme d'achat, leurs montants et les réclamations restées sans réponse. Axion-IA.com met en place cette alerte avec les TPE et les PME ; le responsable décide qui rappelle chaque client.",
+  "meta_description": "Repérer les clients qui commandent moins avec l'IA : délai dépassé, montant en baisse et réclamation ouverte sur une même fiche.",
+  "reponse_directe": "Pour repérer les clients qui commandent moins, l'IA suit leur rythme d'achat, leurs montants et les réclamations restées sans réponse de votre part. Une TPE ou une PME choisit ses seuils avec Axion-IA.com, et un responsable organise ensuite les rappels.",
   "definition": "Les clients qui commandent moins sont ceux dont les achats s'espacent ou diminuent par rapport à leurs habitudes, ce qui peut être le premier signe d'un départ.",
   "intertitres": {
     "gain": "Rappeler avant que les commandes s'arrêtent",
@@ -71,11 +71,20 @@
       "reponse": "Non, les clients en alerte se rappellent selon ce qui presse et ce qu'ils représentent pour vous. Une réclamation sans réponse passe avant une simple baisse de montant. Le responsable fixe l'ordre, confie chaque appel à une personne et vérifie ensuite que la fiche a reçu une suite."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, 53 TPE et PME sur 100 exploitent leurs données clients et ventes pour piloter leur activité.",
+    "valeur": "53%",
+    "periode": "2026",
+    "source": "France Num (DGE)",
+    "titre": "Baromètre France Num — Résultats de l'enquête 2026",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Les données issues de la comptabilité/finances (65%, +1 point) et celles provenant des clients/ventes (53%, stable) figurent parmi les données plus exploitées pour le pilotage stratégique et opérationnel de l'entreprise."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Signaux fictifs de trois clients au 5 octobre ; la fiche de Rivet est mise en couleur.",
@@ -89,7 +98,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les baisses de commandes repérées client par client",
     "resume_court": "Commandes plus espacées, montant en baisse, réclamation sans réponse : quand deux signes se croisent, le responsable reçoit une fiche.",

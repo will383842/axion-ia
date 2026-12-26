@@ -1,9 +1,9 @@
 {
   "id": "CV-25",
   "requete_principale": "réserver une coupe en ligne",
-  "titre_question": "Comment faire réserver une coupe en ligne avec l'IA ?",
-  "meta_description": "Laisser réserver une coupe en ligne avec l'IA quand le salon est fermé : créneaux libres, confirmation, agenda. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut aider vos clientes à réserver une coupe en ligne, salon fermé : elle propose les créneaux assez longs, confirme le choix et vous prévient, sans attendre votre accord. Axion-IA.com met en place ce service avec les salons ; vous réglez horaires et durées.",
+  "titre_question": "L'IA peut-elle faire réserver une coupe en ligne ?",
+  "meta_description": "Faire réserver une coupe en ligne avec l'IA, salon fermé : créneaux assez longs proposés, confirmation envoyée et agenda rempli.",
+  "reponse_directe": "L'IA peut faire réserver une coupe en ligne par vos clientes, salon fermé : elle propose les créneaux assez longs et confirme le choix. Dans les salons, Axion-IA.com relie le service à l'agenda, et vous réglez les horaires et les durées.",
   "definition": "Réserver une coupe en ligne, c'est choisir soi-même sur internet un horaire libre dans l'agenda du salon, puis recevoir la confirmation du rendez-vous.",
   "intertitres": {
     "gain": "Une demande du soir prise en compte",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois créneaux fictifs du samedi ; celui de 11 h, réservé, est mis en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos clientes réservent leur coupe quand le salon est fermé",
     "resume_court": "La cliente choisit un horaire assez long pour sa coupe, reçoit sa confirmation et vous êtes prévenu.",

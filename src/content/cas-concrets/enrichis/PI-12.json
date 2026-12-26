@@ -2,8 +2,8 @@
   "id": "PI-12",
   "requete_principale": "marge réelle par produit",
   "titre_question": "Comment calculer la marge réelle par produit avec l'IA ?",
-  "meta_description": "Calculer la marge réelle par produit avec l'IA : matière, heures, pertes et retours réunis. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut calculer la marge réelle par produit en réunissant prix de vente, matière, heures de travail, pertes et retours. Axion-IA.com met en place ce tableau avec les TPE et les PME ; la direction valide les règles de calcul et décide.",
+  "meta_description": "Calculer la marge réelle par produit avec l'IA : matière, heures, pertes et retours réunis, pour voir quelle référence vendue ne laisse rien.",
+  "reponse_directe": "L'IA peut calculer la marge réelle par produit en réunissant prix de vente, matière, heures de travail, pertes et retours. La direction d'une TPE ou d'une PME valide les règles de calcul du tableau qu'Axion-IA.com construit avec toute son équipe.",
   "definition": "La marge réelle par produit est ce qui reste du prix de vente hors taxes après les coûts réellement engagés pour le produire, pertes et retours compris.",
   "intertitres": {
     "gain": "Savoir quel produit rapporte",
@@ -72,7 +72,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Marge fictive de trois produits ; la table basse, à zéro euro, est mise en couleur.",
@@ -86,7 +86,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Voyez ce que rapporte vraiment chaque produit avant de revoir un prix",
     "resume_court": "Ventes et coûts réels sont réunis, et la marge de chaque produit est colorée quand elle commence à fondre.",

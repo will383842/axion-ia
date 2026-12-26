@@ -108,7 +108,7 @@ describe("liste des messages : filtres repliés", () => {
     expect(repli.open).toBe(false);
     expect(repli.contains(screen.getByLabelText(/^Recherche/))).toBe(false);
     expect(repli.contains(screen.getByLabelText("Statut"))).toBe(false);
-    for (const nom of ["Catégorie", "Langue", "Date début", "Date fin", "Statut réponse"]) {
+    for (const nom of ["Catégorie", "Langue", "Date début", "Date fin"]) {
       expect(repli.contains(screen.getByLabelText(nom)), nom).toBe(true);
     }
   });
@@ -118,7 +118,6 @@ describe("liste des messages : filtres repliés", () => {
     ["locale", "en"],
     ["dateFrom", "2026-12-01"],
     ["dateTo", "2026-12-31"],
-    ["replyStatus", "unanswered"],
   ])("filtre replié actif (%s) : ouvert d'office", async (cle, valeur) => {
     expect((await afficher({ [cle]: valeur })).open).toBe(true);
   });
@@ -127,6 +126,12 @@ describe("liste des messages : filtres repliés", () => {
     expect((await afficher({ locale: "all" })).open).toBe(false);
     cleanup();
     expect((await afficher({ unifiedType: "presse" }, ["presse"])).open).toBe(false);
+  });
+
+  it("le statut de réponse vit dans « Statut », hors du repli : il ne l'ouvre pas", async () => {
+    const repli = await afficher({ replyStatus: "unanswered" });
+    expect(repli.open).toBe(false);
+    expect((screen.getByLabelText("Statut") as HTMLSelectElement).value).toBe("unanswered");
   });
 
   it("« À traiter » : le filtre posé par la route n'ouvre pas le repli, un filtre choisi oui", async () => {

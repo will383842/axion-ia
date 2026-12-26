@@ -1,9 +1,9 @@
 {
   "id": "SP-56",
   "requete_principale": "notes de version d'un logiciel",
-  "titre_question": "Comment écrire les notes de version d'un logiciel avec l'IA ?",
-  "meta_description": "Rédiger les notes de version d'un logiciel avec l'IA : changements expliqués et pages d'aide à relire. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut rédiger les notes de version d'un logiciel à partir de la liste des changements et repérer les pages d'aide à reprendre. Axion-IA.com met en place cette rédaction avec les TPE et les PME ; le responsable produit relit avant publication.",
+  "titre_question": "L'IA peut-elle écrire les notes de version d'un logiciel ?",
+  "meta_description": "Écrire les notes de version d'un logiciel avec l'IA : changements expliqués en clair et pages d'aide à relire, sur une version 4.2 fictive.",
+  "reponse_directe": "L'IA peut écrire les notes de version d'un logiciel à partir de la liste des changements et repérer les pages d'aide à reprendre. Le responsable produit relit avant publication, dans une chaîne de rédaction qu'Axion-IA.com installe chez les éditeurs, TPE ou PME.",
   "definition": "Les notes de version d'un logiciel sont le court texte qui explique aux utilisateurs ce qui change dans une nouvelle version et ce qu'ils doivent faire autrement.",
   "intertitres": {
     "gain": "Dire au client ce qui a changé",
@@ -79,7 +79,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois changements fictifs de la version 4.2 ; la correction du serveur, écartée, est mise en couleur.",
@@ -93,7 +93,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Notes de version et pages d'aide préparées pour relecture",
     "resume_court": "À partir des changements livrés, les notes de version sont rédigées et les pages d'aide concernées sont proposées à la relecture.",

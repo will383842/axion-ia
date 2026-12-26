@@ -1,9 +1,9 @@
 {
   "id": "SP-33",
   "requete_principale": "coût d'une ligne de transport",
-  "titre_question": "Comment chiffrer le coût d'une ligne de transport avec l'IA ?",
-  "meta_description": "Chiffrer le coût d'une ligne de transport avec l'IA : kilomètres, attente et retour à vide face au prix envisagé. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à chiffrer le coût d'une ligne de transport à partir des kilomètres, du temps de conduite, de l'attente et du retour à vide. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous choisissez le prix proposé.",
+  "titre_question": "L'IA peut-elle chiffrer le coût d'une ligne de transport ?",
+  "meta_description": "Chiffrer le coût d'une ligne de transport avec l'IA : kilomètres, attente et retour à vide face au prix envisagé, sur trois trajets fictifs.",
+  "reponse_directe": "L'IA peut chiffrer le coût d'une ligne de transport à partir des kilomètres, du temps de conduite, de l'attente et du retour à vide. Le prix proposé reste votre choix, éclairé par un calcul qu'Axion-IA.com construit avec les transporteurs en TPE ou PME.",
   "definition": "Le coût d'une ligne de transport réunit les dépenses liées à un trajet régulier, notamment les kilomètres parcourus, le temps passé, l'attente et le retour à vide.",
   "intertitres": {
     "gain": "Voir le retour à vide dans le prix",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Écarts fictifs entre prix et coût de trois trajets ; le trajet B, négatif, est mis en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le prix d'un transport préparé à partir de son coût réel",
     "resume_court": "Kilomètres, attente, retour à vide et carburant sont réunis pour montrer l'écart avec le prix envisagé avant de le proposer.",

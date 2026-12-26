@@ -4,7 +4,8 @@
  * Claude n'est pas importé par le fichier du worker). ÉTEINTE par défaut.
  *
  * - mode `observation` (défaut) : « saute », AUCUNE lecture d'opportunité, AUCUN appel ;
- * - mode `proposition` : lit les opportunités ouvertes `titre_meta` des articles du blog, appelle
+ * - mode `proposition` : lit les opportunités ouvertes `titre_meta` des articles du blog (dernier
+ *   calcul seulement), écarte les pages refusées ou expirées depuis peu, puis appelle
  *   `proposerModifications` (plafond 10 ouvertes, chiffre inventé refusé, verrou 28 jours) avec le
  *   générateur réel ; le coût est réservé avant chaque appel (porte P0) ; panne : aucune écriture ;
  * - mode `auto_borne` : propose aussi (metaDescription seulement, même chemin et même porte de
@@ -28,7 +29,9 @@ import { CLE_CONFIG_PILOTAGE, modeDepuisValeur, pilotageSeoActif } from "../inte
 import { lireDisjoncteur } from "../equipe/disjoncteur";
 import { tacheAutoBornee } from "./auto-borne-tache";
 import type { BilanAutoBorne } from "./auto-borne";
+import { semaineDuDernierCalcul } from "../opportunites/pistes-ouvertes";
 import {
+  articlesEnPause,
   expirerPropositions,
   proposerModifications,
   type DependancesProposer,
@@ -87,9 +90,17 @@ export function slugArticleDeCible(cible: string): string | null {
   return seg.length === 2 && seg[0] === "blog" && seg[1] ? seg[1] : null;
 }
 
-async function lireCandidats(prisma: BasePropositions): Promise<OpportuniteEntree[]> {
+interface Candidats {
+  readonly candidats: OpportuniteEntree[];
+  /** Articles écartés : refusés ou expirés depuis trop peu de temps. */
+  readonly enPause: number;
+}
+
+async function lireCandidats(prisma: BasePropositions, maintenant: Date): Promise<Candidats> {
+  const semaine = await semaineDuDernierCalcul(prisma);
+  if (!semaine) return { candidats: [], enPause: 0 };
   const lignes = await prisma.seoOpportunite.findMany({
-    where: { etat: "ouverte" },
+    where: { etat: "ouverte", semaine },
     orderBy: { priorite: "desc" },
     take: OPPORTUNITES_LUES,
     select: { id: true, cible: true, typePage: true, details: true },
@@ -100,7 +111,7 @@ async function lireCandidats(prisma: BasePropositions): Promise<OpportuniteEntre
       return { l, slug: det.action === "titre_meta" ? slugArticleDeCible(l.cible) : null, det };
     })
     .filter((x): x is typeof x & { slug: string } => x.slug !== null);
-  if (retenues.length === 0) return [];
+  if (retenues.length === 0) return { candidats: [], enPause: 0 };
   const traductions = await prisma.articleTranslation.findMany({
     where: {
       locale: "fr",
@@ -110,11 +121,17 @@ async function lireCandidats(prisma: BasePropositions): Promise<OpportuniteEntre
     select: { articleId: true, slug: true },
   });
   const idParSlug = new Map(traductions.map((t) => [t.slug, t.articleId]));
+  const enPause = await articlesEnPause(
+    prisma as never,
+    [...new Set(idParSlug.values())],
+    CHAMP_PROPOSE,
+    maintenant,
+  );
   const sortie: OpportuniteEntree[] = [];
   const vus = new Set<string>();
   for (const r of retenues) {
     const articleId = idParSlug.get(r.slug);
-    if (!articleId || vus.has(articleId)) continue;
+    if (!articleId || enPause.has(articleId) || vus.has(articleId)) continue;
     vus.add(articleId);
     sortie.push({
       id: r.l.id,
@@ -130,7 +147,7 @@ async function lireCandidats(prisma: BasePropositions): Promise<OpportuniteEntre
     });
     if (sortie.length >= CANDIDATS_PAR_PASSAGE) break;
   }
-  return sortie;
+  return { candidats: sortie, enPause: enPause.size };
 }
 
 export async function tachePropositions(d: DepsTachePropositions): Promise<IssuePropositions> {
@@ -171,7 +188,12 @@ async function proposer(
   maintenant: Date,
 ): Promise<IssuePropositions> {
   const { prisma } = d;
-  const candidats = await lireCandidats(prisma);
+  const { candidats, enPause } = await lireCandidats(prisma, maintenant);
+  if (enPause > 0) {
+    console.warn(
+      `[seo-pilotage-worker] propositions : ${enPause} page(s) écartée(s), refusée(s) ou expirée(s) depuis peu`,
+    );
+  }
   if (candidats.length === 0) {
     await expirerPropositions(prisma as never, maintenant);
     console.warn("[seo-pilotage-worker] propositions : aucune opportunité exploitable");

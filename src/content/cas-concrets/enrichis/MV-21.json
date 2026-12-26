@@ -2,8 +2,8 @@
   "id": "MV-21",
   "requete_principale": "transmettre le savoir-faire du dirigeant",
   "titre_question": "Comment transmettre le savoir-faire du dirigeant avec l'IA ?",
-  "meta_description": "Transmettre le savoir-faire du dirigeant avec l'IA : entretiens guidés, fiches à relire, questions du successeur. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à transmettre le savoir-faire du dirigeant en transformant des entretiens enregistrés en fiches que le successeur interroge. Axion-IA.com conduit ce travail avec les TPE et les PME ; le dirigeant relit chaque fiche et choisit ce qui est partagé.",
+  "meta_description": "Transmettre le savoir-faire du dirigeant avec l'IA : livraisons, contacts d'urgence et collage en fiches, tarif réservé non partagé.",
+  "reponse_directe": "L'IA peut vous aider à transmettre le savoir-faire du dirigeant en transformant des entretiens enregistrés en fiches que le successeur peut ensuite interroger. Avant un départ, Axion-IA.com mène les entretiens dans les TPE et PME, et le dirigeant relit tout.",
   "definition": "Transmettre le savoir-faire du dirigeant consiste à mettre par écrit ce qu'il sait des clients, des fournisseurs et des façons de faire, pour son successeur.",
   "intertitres": {
     "gain": "Ce qui est dit reste consultable",
@@ -72,11 +72,20 @@
       "reponse": "Les salariés de l'atelier peuvent compléter les fiches si vous le prévoyez, car ils connaissent souvent des détails que le dirigeant a oubliés. Leur ajout est marqué comme tel et discuté avant d'être retenu. Les sujets réservés restent hors de leur accès."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon la Direction générale des Entreprises, environ 500 000 dirigeants seraient susceptibles de partir à la retraite au cours de la décennie 2020.",
+    "valeur": "environ 500 000",
+    "periode": "2020-2030",
+    "source": "Direction générale des Entreprises",
+    "titre": "Les transmissions d'entreprises : tendances, défis et enjeux pour l'économie française",
+    "url": "https://www.entreprises.gouv.fr/la-dge/publications/les-transmissions-dentreprises-tendances-defis-et-enjeux-pour-leconomie",
+    "publie_le": "2025-06-04",
+    "consulte_le": "2026-12-26",
+    "extrait": "Sur la décennie 2020, environ 500 000 dirigeants seraient susceptibles de prendre leur retraite."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : deux fiches à relire, tarif Martel en couleur.",
@@ -90,7 +99,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le savoir du dirigeant mis en fiches pour la relève",
     "resume_court": "Des entretiens guidés deviennent des fiches sur les clients, les fournisseurs et les façons de faire, que le successeur interroge.",

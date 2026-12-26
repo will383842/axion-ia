@@ -2,8 +2,8 @@
   "id": "SP-24",
   "requete_principale": "réclamation pour colis abîmé",
   "titre_question": "Comment faire une réclamation pour colis abîmé avec l'IA ?",
-  "meta_description": "Préparer une réclamation pour colis abîmé ou perdu avec l'IA : preuves réunies et dossier par transporteur. Exemple fictif, conditions et limites.",
-  "reponse_directe": "L'IA peut préparer une réclamation pour colis abîmé ou perdu, en réunissant les preuves disponibles et en signalant les pièces manquantes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre logistique relit chaque dossier avant envoi.",
+  "meta_description": "Faire une réclamation pour colis abîmé avec l'IA : preuves réunies et dossier prêt par transporteur, à relire avant envoi. Trois colis fictifs.",
+  "reponse_directe": "Pour faire une réclamation pour colis abîmé ou perdu, l'IA réunit les preuves disponibles, signale les pièces manquantes et rédige la demande. Votre logistique relit puis envoie, avec un suivi des dossiers qu'Axion-IA.com installe chez les TPE et les PME.",
   "definition": "Une réclamation pour colis abîmé est un dossier adressé au transporteur, avec les preuves de l'envoi et du dommage, pour demander une indemnisation.",
   "intertitres": {
     "gain": "Ne plus laisser les litiges de côté",
@@ -52,7 +52,7 @@
   "questions_longues": [
     {
       "question": "Le transporteur indemnise-t-il toujours un colis cassé ?",
-      "reponse": "Non, une demande pour un colis cassé peut être refusée, et une photo absente ou illisible complique son examen. Le dossier préparé rend la demande plus lisible, sans décider de son issue. Notez chaque réponse sur la ligne du colis, pour repérer les motifs de refus fréquents. Regardez aussi le délai de réclamation dans ses conditions."
+      "reponse": "Non, une demande pour un colis cassé peut être refusée, et une photo absente ou illisible complique son examen. Le dossier préparé rend la demande plus lisible, sans décider de son issue. Notez chaque réponse sur la ligne du colis, pour repérer les refus fréquents. Regardez aussi le délai de réclamation dans les conditions du transporteur."
     },
     {
       "question": "Quelles preuves demander au client dès son appel ?",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Les trois colis fictifs du tableau ; le colis 1060, à compléter, est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les colis perdus ou abîmés suivis jusqu'à la demande au transporteur",
     "resume_court": "Les colis signalés sont listés, les preuves rassemblées et la demande préparée pour chaque transporteur.",

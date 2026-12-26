@@ -1,11 +1,11 @@
 {
   "slug": "preparer-un-rendez-vous-avec-la-banque",
   "requete_principale": "chiffres demandés par la banque",
-  "titre_question": "Chiffres demandés par la banque : que faire ?",
+  "titre_question": "Quels chiffres demandés par la banque faut-il préparer ?",
   "meta_description": "Chiffres demandés par la banque : dressez la liste, datez chaque montant, vérifiez leur cohérence et préparez vos réponses avant le rendez-vous.",
-  "reponse_directe": "Face aux chiffres demandés par la banque, commencez par en écrire la liste, puis notez pour chacun sa source et sa date. Axion-IA.com aide les TPE et les PME à les rassembler et les vérifier avec l'IA ; vous relisez avant tout envoi.",
+  "reponse_directe": "Pour réunir les chiffres demandés par la banque, commencez par en dresser la liste, puis notez pour chacun sa source et sa date. Vérifiez qu'ils concordent entre eux et préparez une explication courte pour chaque montant inhabituel avant le rendez-vous.",
   "definition": "Les chiffres demandés par la banque sont les montants et les pièces qu'une entreprise présente pour expliquer sa situation et appuyer sa demande, par exemple un prêt ou un découvert.",
-  "intro": "Un courriel de la banque arrive, avec une liste de documents et une date de rendez-vous. Les chiffres existent, mais ils dorment dans la comptabilité, la facturation, les relevés et vos fichiers personnels.\n\nLe risque est d'assembler le tout la veille, sans pouvoir expliquer un écart. Mieux vaut avancer dans l'ordre : lister, rassembler, vérifier, puis préparer ce que vous direz.\n\nCette méthode sert pour un prêt, un découvert, une rencontre avec des investisseurs ou un point avec vos associés.",
+  "intro": "Un courriel de la banque arrive, avec une liste de documents et une date de rendez-vous. Les chiffres existent, mais ils dorment dans la comptabilité, la facturation, les relevés et vos fichiers personnels.\n\nLe risque est d'assembler le tout la veille, sans pouvoir expliquer un écart. Mieux vaut avancer dans l'ordre : lister, rassembler, vérifier, puis préparer ce que vous direz.\n\nCette méthode sert pour un prêt, un découvert, une rencontre avec des investisseurs ou un point avec vos associés.\n\nRassembler et recouper ces chiffres avec l'IA fait partie de ce qu'Axion-IA.com propose aux TPE et aux PME. Vous relisez avant tout envoi.",
   "signaux": [
     "Vous apprenez la veille d'un rendez-vous qu'il manque une pièce au dossier.",
     "Vous trouvez deux montants différents pour la même chose dans deux fichiers.",
@@ -31,7 +31,7 @@
       ]
     },
     {
-      "intertitre": "Anticiper les questions du banquier",
+      "intertitre": "Quelles questions le banquier peut-il vous poser ?",
       "texte": "Un chiffre seul ne dit pas tout. Préparez pour chaque montant inhabituel une explication courte : ce qui s'est passé, ce que vous avez fait, ce que vous prévoyez.\n\nDites aussi ce que vous ne savez pas encore. Vous pourrez répondre après la rencontre, avec la pièce qui le montre.",
       "cas": [
         {
@@ -132,7 +132,7 @@
     },
     "lecture": "La présentation dépasse la facturation de 30 000 €. Le dirigeant la corrige avant l'envoi, ou montre la pièce qui justifie l'écart. Les commandes signées ne sont pas des ventes facturées : elles restent sur leur propre ligne."
   },
-  "premier_pas": "Lundi, prenez la demande de la banque et recopiez chaque chiffre ou pièce sur une ligne. Ajoutez trois colonnes : où le trouver, à quelle date il est arrêté, qui le vérifie.\n\nCochez ce que vous avez déjà. Puis écrivez à votre expert-comptable pour les éléments qui manquent, avec la date de votre rendez-vous.\n\nTerminez en notant votre demande en une phrase : le montant, l'usage prévu et la façon dont vous comptez rembourser.",
+  "premier_pas": "Dès que le rendez-vous est fixé, prenez la demande de la banque et recopiez chaque chiffre ou pièce sur une ligne. Ajoutez trois colonnes : où le trouver, à quelle date il est arrêté, qui le vérifie.\n\nCochez ce que vous avez déjà. Puis écrivez à votre expert-comptable pour les éléments qui manquent, avec la date de votre rendez-vous.\n\nTerminez en notant votre demande en une phrase : le montant, l'usage prévu et la façon dont vous comptez rembourser.",
   "limites": [
     "L'IA ne décide pas du prêt ni du découvert : la décision appartient à la banque.",
     "L'IA rassemble ce qu'on lui donne : une comptabilité en retard produit des chiffres faux, même bien présentés.",

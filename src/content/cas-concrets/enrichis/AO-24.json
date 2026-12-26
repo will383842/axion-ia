@@ -1,9 +1,9 @@
 {
   "id": "AO-24",
-  "requete_principale": "liste des prestataires informatiques",
-  "titre_question": "Comment faire la liste des prestataires informatiques avec l'IA ?",
-  "meta_description": "Dresser la liste des prestataires informatiques avec l'IA : service, informations vues, fin de contrat. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut dresser la liste des prestataires informatiques avec leur service, les informations vues, la date de fin du contrat et un responsable. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous relisez la réponse préparée quand un client vous interroge.",
+  "requete_principale": "prestataires informatiques",
+  "titre_question": "Comment lister ses prestataires informatiques avec l'IA ?",
+  "meta_description": "La liste des prestataires informatiques dressée avec l'IA depuis vos factures : deux contrats de sauvegarde semblables repérés dans l'exemple fictif.",
+  "reponse_directe": "Pour lister vos prestataires informatiques, l'IA réunit chaque fournisseur avec son service, les informations qu'il voit, la date de fin du contrat et un responsable désigné. Les factures des TPE et des PME servent de point de départ à Axion-IA.com.",
   "definition": "La liste des prestataires informatiques réunit les entreprises qui fournissent vos outils et services numériques, avec leur service, les informations qu'elles voient et leur fin de contrat.",
   "intertitres": {
     "gain": "Savoir qui fournit quoi chez vous",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Liste fictive de trois prestataires ; la seconde sauvegarde est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos prestataires informatiques réunis dans une seule liste",
     "resume_court": "Prestataires, services, informations vues, fins de contrat et responsables réunis, avec une réponse client à relire.",

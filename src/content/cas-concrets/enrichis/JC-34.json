@@ -2,8 +2,8 @@
   "id": "JC-34",
   "requete_principale": "suivre le temps par mission",
   "titre_question": "Comment suivre le temps par mission de conseil avec l'IA ?",
-  "meta_description": "Suivre le temps par mission en cabinet de conseil avec l'IA : budget de jours, livrables et honoraires. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre le temps par mission en le rapprochant du budget de jours, des livrables et des honoraires, avec une alerte avant la limite. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez de la suite.",
+  "meta_description": "Suivre le temps par mission de conseil avec l'IA : jours, livrables et honoraires. Exemple : trois missions au 16 octobre, dont une en dépassement.",
+  "reponse_directe": "Pour suivre le temps par mission, l'IA le rapproche du budget de jours, des livrables et des honoraires, puis alerte avant la limite. Le dirigeant du cabinet garde la décision, et Axion-IA.com règle les seuils avec les TPE et les PME de conseil.",
   "definition": "Suivre le temps par mission consiste à noter les journées passées sur chaque dossier et à les comparer au budget prévu, avec l'avancement des livrables et les honoraires.",
   "intertitres": {
     "gain": "Voir le dépassement avant la facture finale",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Jours passés et prévus de trois missions fictives ; l'audit, au-delà du budget, est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Temps, livrables et honoraires suivis mission par mission",
     "resume_court": "Le temps de chaque mission est rapproché de son budget, avec une alerte pendant que le travail est en cours.",

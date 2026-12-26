@@ -76,7 +76,7 @@ vi.mock("@/lib/pii-crypto", () => ({
   },
 }));
 
-import { phrasesDeLEncart } from "../challenge-regles";
+import { phrasesDeLEncart } from "../challenge-encart";
 import { compterDestinataires, etapeAnnonceChallenge } from "../etape-annonce-challenge";
 
 const C = "c0000000-0000-4000-8000-000000000001";
@@ -136,6 +136,20 @@ beforeEach(() => {
 });
 afterEach(() => {
   delete process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED;
+});
+
+describe("clause de non-cumul dans l'e-mail", () => {
+  it.each([
+    ["Texte du règlement.", false],
+    ["Cette prime ne se cumule pas avec une autre prime de challenge sur la même période.", true],
+  ])("règlement %j : clause envoyée = %s", async (reglement, attendu) => {
+    challenge({ reglement });
+    h.apporteurs.push(apporteur(1));
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois).toHaveLength(1);
+    // Le texte du règlement n'est pas dans la charge : seule la phrase de l'encart l'est.
+    expect(JSON.stringify(h.envois[0]).includes("ne se cumule pas")).toBe(attendu);
+  });
 });
 
 describe("opposition « réseau »", () => {

@@ -1,9 +1,9 @@
 {
   "id": "MV-27",
   "requete_principale": "calculer les commissions des agents",
-  "titre_question": "L'IA peut-elle calculer les commissions des agents commerciaux ?",
-  "meta_description": "Calculer les commissions des agents commerciaux avec l'IA : affaires déclarées, règles convenues et désaccords. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à calculer les commissions des agents à partir des affaires déclarées et de vos règles, en isolant les affaires réclamées deux fois. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez des paiements.",
+  "titre_question": "L'IA peut-elle calculer les commissions des agents ?",
+  "meta_description": "Calculer les commissions des agents commerciaux avec l'IA. Exemple : 960 € HT prêts à relire, une affaire réclamée deux fois à trancher.",
+  "reponse_directe": "L'IA peut calculer les commissions des agents à partir des affaires déclarées et de vos règles, en isolant les affaires réclamées deux fois. Les paiements restent votre décision, sur les montants préparés par la méthode d'Axion-IA.com pour les PME commerçantes.",
   "definition": "Calculer les commissions des agents consiste à appliquer les conditions convenues avec chaque partenaire commercial aux ventes retenues, pour obtenir la somme à examiner avant paiement.",
   "intertitres": {
     "gain": "Une même base de chiffres pour discuter",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois commissions fictives du tableau ; celle du client Gallet, à trancher, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Affaires et commissions suivies partenaire par partenaire",
     "resume_court": "Les affaires déclarées et les règles convenues sont réunies pour préparer les commissions et isoler les désaccords.",

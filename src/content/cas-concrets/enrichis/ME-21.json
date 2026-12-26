@@ -1,9 +1,9 @@
 {
   "id": "ME-21",
   "requete_principale": "classer les documents d'une session",
-  "titre_question": "L'IA peut-elle classer les documents d'une session de formation ?",
-  "meta_description": "Classer les documents d'une session de formation avec l'IA : dates réelles et pièces manquantes visibles. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à classer les documents d'une session de formation, avec leur date réelle et la liste des manques. Axion-IA.com met en place ce classement avec les TPE et les PME ; vous fournissez la liste attendue et votre responsable qualité contrôle le dossier.",
+  "titre_question": "L'IA peut-elle classer les documents d'une session ?",
+  "meta_description": "Classer les documents d'une session de formation avec l'IA : présences et attestations rangées, avis à froid encore absents du dossier.",
+  "reponse_directe": "L'IA peut vous aider à classer les documents d'une session de formation, avec leur date réelle et la liste des manques. Organismes en TPE ou PME fournissent leur liste attendue, et Axion-IA.com règle le classement ; la qualité contrôle le dossier.",
   "definition": "Classer les documents d'une session consiste à ranger dans un même dossier les pièces recueillies pour cette formation, en repérant celles qui sont encore absentes.",
   "intertitres": {
     "gain": "Voir les manques pendant l'année",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau d'une session fictive ; les avis à froid manquants sont mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les documents de chaque session rangés au fil de l'eau",
     "resume_court": "Présences, évaluations et attestations sont classées par session avec leur date réelle, et les pièces absentes sont listées.",

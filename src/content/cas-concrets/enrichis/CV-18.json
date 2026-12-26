@@ -1,9 +1,9 @@
 {
   "id": "CV-18",
   "requete_principale": "liste d'entreprises à prospecter",
-  "titre_question": "Comment trouver une liste d'entreprises à prospecter avec l'IA ?",
-  "meta_description": "Dresser une liste d'entreprises à prospecter avec l'IA : activité, raison du choix, source et message à relire. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à dresser une liste d'entreprises à prospecter, avec activité, raison du choix, source et message à relire. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous retenez la liste et envoyez chaque message.",
+  "titre_question": "L'IA peut-elle faire une liste d'entreprises à prospecter ?",
+  "meta_description": "Dresser une liste d'entreprises à prospecter avec l'IA : activité, raison du choix, source de l'information et brouillon à relire.",
+  "reponse_directe": "Oui, l'IA peut faire une liste d'entreprises à prospecter depuis les annuaires et les sources publiques, en notant la raison de chaque choix. Une TPE ou une PME définit sa cible avec Axion-IA.com, puis retient les noms et envoie chaque message.",
   "definition": "Une liste d'entreprises à prospecter réunit des sociétés choisies pour une raison précise, avec leur activité, leur adresse générale de contact et l'origine de l'information.",
   "intertitres": {
     "gain": "Chercher des clients avant le creux",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois entreprises fictives et la raison de leur choix ; le recrutement du Cabinet Orme est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une liste d'entreprises ciblées et un message à relire pour chacune",
     "resume_court": "Des entreprises choisies pour une raison précise, leur source notée et un brouillon de message que vous relisez.",

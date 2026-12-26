@@ -2,8 +2,8 @@
   "id": "OR-12",
   "requete_principale": "annuaire des adhérents à jour",
   "titre_question": "Comment tenir un annuaire des adhérents à jour avec l'IA ?",
-  "meta_description": "Tenir un annuaire des adhérents à jour avec l'IA : écarts repérés, fiches à confirmer, retraits demandés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à tenir un annuaire des adhérents à jour en comparant le fichier aux fiches publiées et en préparant les demandes de vérification. Axion-IA.com met en place ce suivi avec les fédérations ; chaque membre confirme sa fiche, le secrétariat relit avant publication.",
+  "meta_description": "Tenir un annuaire des adhérents à jour avec l'IA : écarts repérés, fiches confirmées par les membres et retraits suivis.",
+  "reponse_directe": "Pour tenir un annuaire des adhérents à jour, l'IA compare le fichier aux fiches publiées et prépare les demandes de vérification à envoyer. Axion-IA.com relie ces deux sources avec des fédérations, où chaque membre confirme sa propre fiche avant toute publication.",
   "definition": "Un annuaire des adhérents à jour est une liste publiée des membres dont les coordonnées et les informations affichées correspondent à ce que chacun d'eux a confirmé.",
   "intertitres": {
     "gain": "Des fiches confirmées par chaque membre",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois des quatre fiches fictives ; celle du Garage Colin, à confirmer, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un annuaire des membres comparé au fichier des adhérents",
     "resume_court": "Les écarts entre le fichier et l'annuaire sont listés, les membres sont sollicités et les fiches douteuses restent signalées au secrétariat.",

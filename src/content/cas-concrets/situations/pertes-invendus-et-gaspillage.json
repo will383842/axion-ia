@@ -1,11 +1,11 @@
 {
   "slug": "pertes-invendus-et-gaspillage",
   "requete_principale": "réduire les invendus",
-  "titre_question": "Réduire les invendus : que faire ?",
-  "meta_description": "Réduire les invendus : notez ce qui reste, chiffrez chaque produit, ajustez vos quantités et vos commandes, puis remontez aux causes.",
-  "reponse_directe": "Pour réduire les invendus, notez chaque soir ce qui reste, produit par produit, et comparez avec ce que vous aviez préparé ou commandé. Corrigez d'abord le produit dont la perte vous coûte le plus. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA.",
+  "titre_question": "Comment réduire les invendus ?",
+  "meta_description": "Réduire les invendus : notez ce qui reste chaque soir, chiffrez chaque produit, ajustez vos quantités et vos commandes, puis remontez aux causes.",
+  "reponse_directe": "Pour réduire les invendus, notez chaque soir ce qui reste, produit par produit, et comparez avec ce que vous aviez préparé ou commandé. Corrigez d'abord la quantité du produit dont la perte vous coûte le plus, puis observez la semaine suivante.",
   "definition": "Un invendu est un produit fabriqué ou acheté pour être vendu qui ne trouve pas preneur à temps, puis finit bradé, donné, transformé ou jeté.",
-  "intro": "À la fermeture, les bacs, les cagettes ou les fonds de rayon racontent la journée. Vous voyez bien ce qui reste, mais vous n'avez ni le temps ni l'envie de le compter.\n\nLe lendemain, les quantités se décident donc de mémoire. Pourtant, les ventes, les commandes et les restes permettent de décider plus juste, à condition de les noter au même endroit et de les relire avant de préparer.",
+  "intro": "À la fermeture, les bacs, les cagettes ou les fonds de rayon racontent la journée. Vous voyez bien ce qui reste, mais vous n'avez ni le temps ni l'envie de le compter.\n\nLe lendemain, les quantités se décident donc de mémoire. Pourtant, les ventes, les commandes et les restes permettent de décider plus juste, à condition de les noter au même endroit et de les relire avant de préparer.\n\nAxion-IA.com aide à organiser ce relevé avec l'IA dans les TPE et les PME, à partir de vos ventes et de vos notes.",
   "signaux": [
     "Vous jetez ou bradez des produits en fin de journée sans noter lesquels ni combien.",
     "Vous commandez comme la semaine dernière, même quand la météo ou le calendrier changent.",
@@ -32,11 +32,16 @@
           "id": "ME-34",
           "slug": "cout-des-arrets-et-des-pieces-jetees",
           "phrase": "En atelier, chaque pièce ratée ou arrêt reçoit une cause, puis les causes sont classées selon leur coût chaque semaine."
+        },
+        {
+          "id": "NV-72",
+          "slug": "repartissez-dons-matin-avant-ils-se-perdent",
+          "phrase": "Votre association liste ses arrivages, repère les surplus et prépare le message aux associations voisines, puis le responsable décide seul des répartitions."
         }
       ]
     },
     {
-      "intertitre": "Ajuster les quantités avant de préparer",
+      "intertitre": "Quelle quantité préparer pour jeter moins ?",
       "texte": "Regardez les mêmes jours entre eux : un samedi de marché ne ressemble pas à un mardi. Notez aussi les ruptures, car un produit épuisé tôt cache une demande plus forte que les ventes.\n\nModifiez les quantités par petites touches, puis observez. Gardez votre jugement pour la fête locale, le temps annoncé ou l'habitué qui prévient.",
       "cas": [
         {
@@ -74,6 +79,11 @@
           "id": "ME-24",
           "slug": "ruptures-et-peremptions-signalees-a-temps",
           "phrase": "En magasin, les lots proches de leur date et les risques de rupture sont signalés, avec un réassort que vous validez."
+        },
+        {
+          "id": "PI-27",
+          "slug": "peremptions-et-lots-suivis-a-la-trace",
+          "phrase": "Traiteur, vous voyez avant de recommander les lots à utiliser en premier, d'après les dates saisies à la réception, et vous décidez de leur sort."
         }
       ]
     },
@@ -114,7 +124,7 @@
     },
     "lecture": "Le sandwich laisse le plus d'unités, mais la salade coûte davantage : 24 € sur les 62 € de restes du mardi. La gérante essaie 16 salades mardi prochain, puis note si elle en manque et à quelle heure."
   },
-  "premier_pas": "Lundi, choisissez cinq produits que vous jetez souvent. Affichez près de la poubelle une feuille avec trois colonnes : préparé, resté, motif. Demandez à la personne qui ferme de la remplir.\n\nÀ la fin de la semaine, calculez ce que chaque reste vous a coûté à l'achat ou à la fabrication. Entourez le montant le plus élevé et modifiez seulement la quantité de ce produit la semaine suivante.",
+  "premier_pas": "Dès ce soir, choisissez cinq produits que vous jetez souvent. Affichez près de la poubelle une feuille avec trois colonnes : préparé, resté, motif. Demandez à la personne qui ferme de la remplir.\n\nÀ la fin de la semaine, calculez ce que chaque reste vous a coûté à l'achat ou à la fabrication. Entourez le montant le plus élevé et modifiez seulement la quantité de ce produit la semaine suivante.",
   "limites": [
     "L'IA ne devine pas un imprévu : une rue fermée ou un car de visiteurs peut démentir la quantité qu'elle propose.",
     "L'IA ne juge pas si un produit peut encore être vendu : vous décidez, avec l'avis d'un professionnel de l'hygiène en cas de doute.",
@@ -124,7 +134,7 @@
   "chiffres_publics": [],
   "questions": [
     {
-      "question": "Comment savoir quelle quantité préparer demain ?",
+      "question": "De quoi tenir compte pour les quantités de demain ?",
       "reponse": "Pour fixer la quantité de demain, partez des ventes des mêmes jours passés, puis corrigez avec ce que vous savez de demain : réservations, commandes, temps annoncé, événement local. Notez l'heure à laquelle un produit vient à manquer. La quantité retenue reste un essai, à comparer le soir avec ce qui s'est réellement vendu."
     },
     {
@@ -132,8 +142,8 @@
       "reponse": "Une baisse de prix en fin de journée peut écouler des produits, si elle suit une règle décidée à l'avance. Fixez l'heure, les produits concernés et le nouveau prix. Observez ensuite si des clients attendent ce moment pour acheter. Dans ce cas, changez la règle ou préparez moins."
     },
     {
-      "question": "Faut-il un logiciel de caisse pour suivre ses restes ?",
-      "reponse": "Un logiciel de caisse n'est pas indispensable pour commencer à suivre ses restes. Une feuille remplie à la fermeture montre déjà les produits qui posent problème. La caisse aide ensuite à comparer avec les ventes par jour. Vérifiez qu'elle permet de sortir ces informations avant de compter dessus."
+      "question": "Peut-on suivre ses restes avec une simple feuille ?",
+      "reponse": "Une feuille remplie à la fermeture suffit pour commencer à suivre ses restes : elle montre déjà les produits qui posent problème. Votre caisse aide ensuite à comparer avec les ventes par jour. Vérifiez qu'elle permet de sortir ces informations avant de compter dessus."
     },
     {
       "question": "Comment obtenir que l'équipe note les pertes chaque soir ?",
