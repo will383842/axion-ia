@@ -140,16 +140,14 @@ describe("source du texte (sans commentaires)", () => {
 const html0 = (t: string) => !t.includes("en " + contenu.NB_MOTS_PITCH + " mots");
 
 describe("salle de presse : maquette (19/12)", () => {
-  it("parutions FormaVerse de la maquette, final et communiqué de lancement, sans section pitch", async () => {
+  it("aucune parution FormaVerse, final et communiqué de lancement, sans section pitch", async () => {
     const html = await salle();
     const t = texteDe(html).replace(/\s+/g, " ");
-    expect(t).toContain("Ce que la presse a publié sur Axion-IA.com");
-    expect(html).toContain(
-      "https://formaverse.fr/article/domaines/data-ia-cybersecurite/ia-et-masse-salariale",
-    );
-    expect(html).toContain(
-      "https://formaverse.fr/article/domaines/data-ia-cybersecurite/ia-et-resultat-des-entreprises",
-    );
+    expect(html).not.toMatch(/formaverse/i);
+    expect(html).not.toContain('id="parutions"');
+    expect(html).not.toContain("#parutions");
+    expect(html).not.toMatch(/parutions/i);
+    expect(t).not.toContain("Ce que la presse a publié");
     expect(t).toContain("Le communiqué de lancement");
     expect(t).toContain("Voir le kit média");
     expect(t).toMatch(/Une question\s\? Nous écrire \./);
@@ -157,6 +155,26 @@ describe("salle de presse : maquette (19/12)", () => {
     expect(t).toContain("Écrire au porte-parole");
     expect(html).not.toContain('id="pitch"');
     expect(t).not.toMatch(/Grenoble/);
+  });
+
+  it("section parutions : absente quand la liste est vide, rendue dès la première entrée", async () => {
+    const { Parutions } = await import("../Corps");
+    expect(contenu.PARUTIONS).toEqual([]);
+    expect(renderToStaticMarkup(<Parutions />)).toBe("");
+    // Entrée fictive, pour ce test seulement.
+    const fictive = {
+      sujet: "Sujet fictif",
+      href: "https://exemple.invalid/article",
+      libelle: "Lire l’article",
+      aria: "Lire l’article fictif",
+    };
+    const html = renderToStaticMarkup(<Parutions liste={[fictive]} />);
+    expect(html).toContain('id="parutions"');
+    expect(texteDe(html).replace(/\s+/g, " ")).toContain(
+      "Ce que la presse a publié sur Axion-IA.com",
+    );
+    expect(html).toContain(`href="${fictive.href}"`);
+    expect(html).toContain(fictive.sujet);
   });
 });
 
@@ -430,14 +448,12 @@ describe("finitions vues à l'écran (23/12)", () => {
 
   it("tuiles du premier écran : étiquette et titre séparés, empilés, titre sur deux lignes au plus", async () => {
     const html = await salle();
-    for (const p of [contenu.PREUVES.communique, contenu.PREUVES.parutions])
-      expect(html).toContain(`<span class="pv-k">${p.cle}</span> <b>${p.valeur}</b>`);
+    const p = contenu.PREUVES.communique;
+    expect(html).toContain(`<span class="pv-k">${p.cle}</span> <b>${p.valeur}</b>`);
     const css = feuille("pages/presse.css");
     // Doit peser autant que `.pr-preuves .pv { display: block }`, sinon les deux textes se recollent.
-    expect(css).toMatch(
-      /\.p27 \.pr-preuves \.pv-com, \.p27 \.pr-preuves \.pv-parus \{ display: flex; flex-direction: column;/,
-    );
-    expect(css).toMatch(/\.pv-parus b \{[^}]*-webkit-line-clamp: 2/);
+    expect(css).toMatch(/\.p27 \.pr-preuves \.pv-com \{ display: flex; flex-direction: column;/);
+    expect(css).toMatch(/\.pv-com b \{[^}]*-webkit-line-clamp: 2/);
   });
 
   it("banque d'images : la mention de licence n'est jamais sous 12 px", async () => {

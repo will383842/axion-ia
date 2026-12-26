@@ -1,9 +1,9 @@
 {
   "id": "NV-09",
-  "requete_principale": "révision de prix d'un contrat",
-  "titre_question": "Comment calculer la révision de prix d'un contrat avec l'IA ?",
-  "meta_description": "Calculer la révision de prix d'un contrat avec l'IA : indice, nouveau montant et lettre à relire. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut calculer la révision de prix d'un contrat entre professionnels à partir d'une clause déjà validée par vous et votre conseil. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous validez chaque lettre et pouvez réduire une hausse.",
+  "requete_principale": "révision de prix",
+  "titre_question": "Peut-on calculer une révision de prix avec l'IA ?",
+  "meta_description": "Calculer la révision de prix d'un contrat avec l'IA : formule de la clause, indice à la bonne date, nouveau montant et lettre au client à relire.",
+  "reponse_directe": "Oui, l'IA peut calculer la révision de prix d'un contrat entre professionnels à partir d'une clause déjà validée par vous et votre conseil. Aux TPE et aux PME, Axion-IA.com apporte le calcul des révisions ; chaque lettre reste à valider par vous.",
   "definition": "La révision de prix d'un contrat est le calcul d'un nouveau montant à partir de l'ancien et d'un indice, selon la formule inscrite dans l'accord.",
   "intertitres": {
     "gain": "Préparer la hausse au bon mois",
@@ -71,11 +71,20 @@
       "reponse": "Chaque contrat porte sa date anniversaire dans le tableau, et les contrats concernés sont listés à l'avance, mois par mois. Vous choisissez ce délai. La liste reste à relire : une date mal recopiée décalerait le rappel, d'où l'intérêt de contrôler la page d'origine."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon l'Insee, l'index bâtiment BT01, tous corps d'état, s'établit à 139,3 en octobre 2026 (base 100 en 2010, valeur provisoire).",
+    "valeur": "139,3",
+    "periode": "octobre 2026",
+    "source": "Insee",
+    "titre": "Les index Bâtiment, Travaux publics et divers de la construction en octobre 2026",
+    "url": "https://www.insee.fr/fr/statistiques/9197314",
+    "publie_le": "2026-12-15",
+    "consulte_le": "2026-12-26",
+    "extrait": "BT01 Tous corps d’état 139,4 139,1 139,3 (colonnes : août, septembre, octobre 2026 ; référence 100 en 2010)"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois montants fictifs retenus ; celui de Bureau Arc, réduit par vous, est mis en couleur.",
@@ -89,7 +98,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le nouveau prix de chaque contrat calculé et la lettre préparée",
     "resume_court": "À partir des clauses validées, le montant révisé est calculé et la lettre au client professionnel est prête à relire.",

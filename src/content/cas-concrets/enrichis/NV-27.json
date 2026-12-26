@@ -1,9 +1,9 @@
 {
   "id": "NV-27",
-  "requete_principale": "devis et avancement de chantier",
-  "titre_question": "Comment préparer devis et avancement de chantier avec l'IA ?",
-  "meta_description": "Préparer devis et avancement de chantier avec l'IA : devis, situations et attestations de l'entreprise. Exemple fictif inclus.",
-  "reponse_directe": "L'IA peut préparer devis et avancement de chantier en brouillons chiffrés, à partir du métré dicté et des quantités saisies sur place. Axion-IA.com met en place cette préparation avec les TPE et les PME ; votre assistante relit et envoie chaque document.",
+  "requete_principale": "dicter un métré",
+  "titre_question": "Peut-on dicter un métré pour faire un devis avec l'IA ?",
+  "meta_description": "Dicter un métré pour préparer devis et avancement de chantier avec l'IA : brouillons chiffrés à relire, attestations suivies avant expiration.",
+  "reponse_directe": "Oui, vous pouvez dicter un métré : l'IA en tire des brouillons chiffrés de devis et d'avancement de chantier, avec les quantités saisies sur place. Axion-IA.com met cette préparation à la portée des TPE et PME ; votre assistante relit et envoie chaque document.",
   "definition": "Préparer devis et avancement de chantier consiste à chiffrer les travaux proposés, puis à facturer par étapes ce qui est déjà exécuté sur un chantier en cours.",
   "intertitres": {
     "gain": "Alléger le bureau quand les chantiers s'ajoutent",
@@ -50,7 +50,7 @@
   "questions_longues": [
     {
       "question": "La préparation des documents par l'IA remplace-t-elle votre assistante de bureau ?",
-      "reponse": "La préparation des documents ne remplace pas votre assistante : c'est votre assistante qui relit, corrige et envoie chaque pièce. Elle connaît les clients, repère une remise convenue ou un travail en plus. L'IA recopie les chiffres du chantier dans le brouillon ; votre assistante garde ces vérifications et le contact avec le client."
+      "reponse": "La préparation des documents ne remplace pas votre assistante : c'est elle qui relit, corrige et envoie chaque pièce. Elle connaît les clients, repère une remise convenue ou un travail en plus. L'IA recopie les chiffres du chantier dans le brouillon ; elle garde ces vérifications et le contact avec le client."
     },
     {
       "question": "Que faire quand le métré dicté est incomplet ?",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois préparations fictives du bureau ; le devis Rivoli à relire est mis en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Devis, situations et attestations préparés depuis le chantier",
     "resume_court": "Les devis, les situations de travaux et le dossier d'attestations sont préparés à partir des saisies du chantier.",

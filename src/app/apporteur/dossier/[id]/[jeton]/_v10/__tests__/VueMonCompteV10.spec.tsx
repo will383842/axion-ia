@@ -17,6 +17,13 @@ vi.mock("@/features/apporteurs-reseau/changement-iban-espace-lecture", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/avenant/depot", () => ({
   avenantActif: (...a: unknown[]) => h.avenantActif(...a),
+  // Les lignes acceptées ou enregistrées : ici, celle de `avenantActif` quand elle l'est.
+  avenantsAcceptes: async (id: string) => {
+    const l = await h.avenantActif(id);
+    return l && l.statut !== "propose"
+      ? [{ id: "l1", texteContratSha256: "c".repeat(64), ...l }]
+      : [];
+  },
 }));
 vi.mock("../../changement-email-lecture", () => ({ lireVueEmail: async () => h.vueEmail }));
 vi.mock("../../actions-email", () => ({
@@ -146,9 +153,10 @@ describe("Mon compte V10 : les cartes", () => {
     expect(html).not.toContain("/fr/politique-confidentialite");
   });
 
-  it("Ma photo et Ma page mènent à Ma page (DS-18 pas livré)", async () => {
+  it("V-18 : « Ma photo » mène à l'écran photo, « Ma page » reste à Ma page", async () => {
     const html = await rendre();
-    expect(html.match(new RegExp(`href="${BASE}/ma-page"`, "g"))?.length).toBeGreaterThanOrEqual(2);
+    expect(html).toContain(`href="${BASE}/photo"`);
+    expect(html).toContain(`href="${BASE}/ma-page"`);
   });
 
   it("le contrat se télécharge par la route existante", async () => {

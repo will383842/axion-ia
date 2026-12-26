@@ -1,0 +1,28 @@
+<header class="bg-terracotta text-white">
+<div class="mx-auto w-full max-w-xl px-4 pt-4 pb-5 sm:px-6">
+<p class="text-[13px] font-bold tracking-[0.08em] uppercase">Axion-IA.com · Votre espace apporteur</p>
+<p class="mt-1 font-serif text-[26px] leading-tight font-medium">Bonjour Camille</p>
+</div>
+</header>
+<main class="mx-auto w-full max-w-xl px-4 pt-5 pb-16 sm:px-6">
+<section aria-labelledby="etat-titre" class="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 sm:p-8">
+<span class="bg-sage grid h-16 w-16 place-items-center rounded-full text-white">
+<svg class="h-8 w-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 12.5l4.5 4.5L19 7.5">
+</path>
+</svg>
+</span>
+<h1 id="etat-titre" class="mt-4 font-serif text-[30px] leading-tight font-medium tracking-tight sm:text-[36px]">Votre acceptation est bien reçue</h1>
+<p class="text-fg-soft mt-3 text-[18px] leading-relaxed">Vous l&#x27;avez accepté le 8 janvier 2027 à 11 h 00 (heure de Paris). Merci. La version 9.9 de votre contrat s&#x27;appliquera à partir de la date d&#x27;effet qu&#x27;Axion-IA.com vous indiquera par e-mail.</p>
+</section>
+<div data-liens-legaux="" class="text-fg-soft flex flex-wrap gap-x-5 text-[18px] border-border mt-8 border-t pt-4">
+<span class="sr-only">Informations légales</span>
+<a href="/fr/mentions-legales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Mentions légales<span class="sr-only"> (nouvel onglet)</span>
+</a>
+<a href="/fr/conditions-generales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">CGV<span class="sr-only"> (nouvel onglet)</span>
+</a>
+<a href="/fr/politique-confidentialite" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Confidentialité<span class="sr-only"> (nouvel onglet)</span>
+</a>
+</div>
+<p class="text-fg-muted border-border mt-10 border-t pt-4 text-[14px]">Astuce : ajoutez cette page à vos favoris, ou à l&#x27;écran d&#x27;accueil de votre téléphone, pour retrouver votre espace en un geste.</p>
+</main>

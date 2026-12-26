@@ -1,9 +1,9 @@
 {
   "id": "SP-37",
   "requete_principale": "relancer les cavistes",
-  "titre_question": "Comment relancer les cavistes avec l'IA ?",
-  "meta_description": "Relancer les cavistes avec l'IA : rythme de commande, date attendue et message préparé, à relire. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider un vigneron à relancer les cavistes et les restaurateurs : elle repère qui atteint sa date habituelle de commande et prépare un message pour chacun. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez avant d'envoyer.",
+  "titre_question": "Peut-on savoir quand relancer les cavistes avec l'IA ?",
+  "meta_description": "Quand relancer les cavistes avec l'IA : rythme de commande, date attendue et message à relire, pour quatre clients fictifs d'un domaine viticole.",
+  "reponse_directe": "Oui, l'IA indique quand relancer les cavistes, d'après la date habituelle de commande de chacun, avec un message préparé pour chaque client. Le vigneron relit avant d'envoyer ; Axion-IA.com construit ce rappel à partir du carnet de commandes des TPE et PME.",
   "definition": "Relancer les cavistes consiste à recontacter un client professionnel au moment où il passe habituellement commande, avec un message qui tient compte de ses précédents achats.",
   "intertitres": {
     "gain": "Reprendre contact au rythme de chaque caviste",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : dates attendues de commande, celle de la Cave du Port en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos cavistes et restaurateurs suivis selon leur rythme de commande",
     "resume_court": "L'historique de chaque client professionnel est réuni et un message est préparé quand sa date habituelle de commande arrive.",

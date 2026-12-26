@@ -1,7 +1,7 @@
 {
   "slug": "association-ou-commune-avec-peu-de-bras",
   "requete_principale": "manque de bénévoles",
-  "titre_question": "Manque de bénévoles : que faire ?",
+  "titre_question": "Manque de bénévoles en association ou commune : que faire ?",
   "meta_description": "Manque de bénévoles : listez les tâches à tenir, placez les personnes selon leurs disponibilités, gardez le lien et allégez la préparation des réunions.",
   "reponse_directe": "En cas de manque de bénévoles, commencez par lister les postes à tenir et les personnes disponibles, puis repérez les trous avant de recruter. Axion-IA.com aide les petites structures à organiser ce travail avec l'IA, et vos responsables gardent chaque décision.",
   "definition": "Le manque de bénévoles est une situation où les personnes disponibles ne suffisent pas, au bon moment et au bon endroit, pour mener les activités prévues.",
@@ -15,13 +15,18 @@
   ],
   "parties": [
     {
-      "intertitre": "Placer chacun selon ses disponibilités",
+      "intertitre": "Comment placer chacun selon ses disponibilités ?",
       "texte": "Partez des postes, pas des noms. Écrivez pour chaque créneau le nombre de personnes utiles et ce qu'elles doivent savoir faire.\n\nDemandez ensuite les disponibilités à l'avance. Prévoyez une liste de remplaçants volontaires, pour ne pas solliciter toujours les mêmes en dernière minute.\n\nAffichez les postes encore libres à tous. Une personne hésitante s'engage plus volontiers sur une tâche claire, avec une heure de début et une heure de fin.",
       "cas": [
         {
           "id": "OR-15",
           "slug": "planning-des-benevoles-sans-casse-tete",
           "phrase": "Vous recevez des propositions d'affectation selon les disponibilités, des rappels avant chaque mission et un remplaçant suggéré en cas de désistement."
+        },
+        {
+          "id": "OR-16",
+          "slug": "depenses-evitees-talents-des-benevoles",
+          "phrase": "Votre association retrouve des bénévoles par compétence dans un annuaire sans classement, et chacun reste libre d'accepter ou de refuser la demande."
         }
       ]
     },
@@ -44,6 +49,26 @@
           "id": "OC-20",
           "slug": "dossier-du-conseil-pret-la-veille",
           "phrase": "Vous trouvez la veille les chiffres, les points ouverts et les projets de décision dans un dossier que le trésorier ou la direction relit."
+        },
+        {
+          "id": "AA-56",
+          "slug": "assemblee-annuelle-prete-a-la-bonne-date",
+          "phrase": "Bureau et bénévoles préparent l'assemblée avec une liste partagée qui suit la salle, les documents, les relectures et les réponses de présence."
+        },
+        {
+          "id": "ME-43",
+          "slug": "assemblee-convoquee-et-compte-rendu-pret",
+          "phrase": "Le secrétaire de votre club part d'un projet tiré des notes de séance pour rédiger le compte rendu d'assemblée."
+        },
+        {
+          "id": "OR-07",
+          "slug": "assemblee-conseil-decisions-suivies",
+          "phrase": "Pour l'assemblée de votre association, le secrétaire dispose des pièces classées, des versions divergentes repérées et de la liste des décisions."
+        },
+        {
+          "id": "OR-22",
+          "slug": "conseil-municipal-petite-commune-prepare",
+          "phrase": "Votre petite commune rassemble les pièces du conseil municipal et les actions classées par date, puis rédige et valide elle-même ses délibérations."
         }
       ]
     },
@@ -55,6 +80,11 @@
           "id": "OR-27",
           "slug": "signalements-regroupes-ordres-de-travail-prepares",
           "phrase": "Les signalements identiques sont rapprochés, une priorité est proposée et un ordre de travail préparé, pour organiser une tournée plutôt que plusieurs déplacements."
+        },
+        {
+          "id": "ME-31",
+          "slug": "demandes-des-habitants-suivies-jusqu-au-bout",
+          "phrase": "En mairie, l'agent reçoit pour chaque demande de voirie un service proposé et un brouillon de réponse qu'il relit."
         }
       ]
     },

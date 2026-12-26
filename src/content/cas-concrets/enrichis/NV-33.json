@@ -1,9 +1,9 @@
 {
   "id": "NV-33",
   "requete_principale": "référence de pièce sur photo",
-  "titre_question": "Comment trouver une référence de pièce sur photo avec l'IA ?",
-  "meta_description": "Trouver une référence de pièce sur photo avec l'IA : numéro de série, plans et commandes, prix confirmé par un technicien. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut proposer une référence de pièce sur photo et numéro de série, avec prix et délai, à partir de vos plans et commandes passées. Axion-IA.com met en place cette recherche avec les PME ; votre technicien confirme chaque référence avant envoi.",
+  "titre_question": "L'IA peut-elle trouver une référence de pièce sur photo ?",
+  "meta_description": "Trouver une référence de pièce sur photo avec l'IA : numéro de série, nomenclatures et commandes passées, prix confirmé par un technicien.",
+  "reponse_directe": "L'IA peut trouver une référence de pièce sur photo et numéro de série, en cherchant dans vos plans et vos commandes passées. Les PME qui fabriquent des machines organisent la recherche de pièces avec Axion-IA.com ; le technicien confirme chaque référence avant envoi.",
   "definition": "Trouver une référence de pièce sur photo, c'est identifier la bonne pièce de rechange à partir d'une image envoyée par le client et du numéro de sa machine.",
   "intertitres": {
     "gain": "Un prix de pièce envoyé plus vite",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur le temps de recherche d'une référence de pièce.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois références fictives de pièces ; le capteur de sécurité, à contrôler, est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "a_verifier_droit": null,
   "textes_reecrits": {
     "titre": "Numéro de série et photo mènent à la référence à confirmer",

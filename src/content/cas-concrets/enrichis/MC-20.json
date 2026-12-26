@@ -1,9 +1,9 @@
 {
   "id": "MC-20",
   "requete_principale": "suivre les démarches d'obsèques",
-  "titre_question": "Comment suivre les démarches d'obsèques avec l'IA ?",
-  "meta_description": "Suivre les démarches d'obsèques avec l'IA : mairie, cimetière, fleurs et faire-part dans un dossier par famille. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre les démarches d'obsèques en tenant un dossier par famille et en préparant les courriers. Axion-IA.com met en place ce dossier avec les TPE et les PME ; le conseiller vérifie chaque document et valide tout envoi.",
+  "titre_question": "L'IA peut-elle aider à suivre les démarches d'obsèques ?",
+  "meta_description": "Suivre les démarches d'obsèques avec l'IA : mairie, cimetière, fleurs et faire-part réunis par famille. Exemple : trois points ouverts avant le 11 mars.",
+  "reponse_directe": "L'IA peut aider à suivre les démarches d'obsèques en tenant un dossier par famille et en préparant les courriers à partir des informations saisies. Le conseiller vérifie chaque document et mène les échanges ; Axion-IA.com met en place le dossier avec les TPE et PME.",
   "definition": "Suivre les démarches d'obsèques consiste à noter, pour chaque famille, ce qui reste à demander, à réserver ou à confirmer jusqu'à la cérémonie, et qui s'en charge.",
   "intertitres": {
     "gain": "Une information donnée une seule fois",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du dossier fictif : mairie à relire, fleurs confirmées, accord sur le faire-part attendu.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un dossier par famille, des souhaits jusqu'aux démarches",
     "resume_court": "Souhaits, démarches et réservations de chaque famille sont réunis dans un dossier que votre conseiller vérifie.",

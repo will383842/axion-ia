@@ -1,9 +1,9 @@
 {
   "id": "OC-37",
   "requete_principale": "rapport d'intervention",
-  "titre_question": "Comment rédiger un rapport d'intervention avec l'IA ?",
-  "meta_description": "Rédiger un rapport d'intervention avec l'IA à partir de notes dictées, mesures et photos. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut préparer un rapport d'intervention à partir de vos notes dictées, mesures et photos, et signaler ce qui manque. Axion-IA.com met en place cet outil avec les TPE et les PME ; vous relisez, complétez, puis envoyez vous-même le rapport.",
+  "titre_question": "Peut-on rédiger un rapport d'intervention avec l'IA ?",
+  "meta_description": "Rédiger un rapport d'intervention avec l'IA : constat, travail fait, mesures et photos rangés avant que la visite soit oubliée.",
+  "reponse_directe": "Oui, le technicien peut rédiger un rapport d'intervention avec l'IA, qui range ses notes dictées, mesures et photos et signale ce qui manque. Sur le terrain, artisans et PME utilisent l'outil réglé par Axion-IA.com, puis complètent et envoient eux-mêmes le document.",
   "definition": "Un rapport d'intervention est le compte rendu remis après un dépannage ou une visite : ce qui a été constaté, ce qui a été fait et ce qui reste à prévoir.",
   "intertitres": {
     "gain": "Écrire tant que la visite est fraîche",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : constat rédigé, photos jointes et durée sur place à compléter, mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des notes dictées au rapport d'intervention à relire",
     "resume_court": "Notes, mesures et photos sont rangées dans votre modèle, avec les informations manquantes signalées avant l'envoi.",

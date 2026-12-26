@@ -1,9 +1,9 @@
 {
   "id": "AO-35",
   "requete_principale": "pièces du nouveau salarié",
-  "titre_question": "Comment réunir les pièces du nouveau salarié avec l'IA ?",
-  "meta_description": "Réunir les pièces du nouveau salarié avec l'IA : liste envoyée, dépôts suivis, manques visibles avant l'arrivée. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à réunir les pièces du nouveau salarié avant son arrivée : elle compare les dépôts à votre liste, signale les manques et prépare le rappel. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez avant envoi.",
+  "titre_question": "L'IA peut-elle pointer les pièces du nouveau salarié ?",
+  "meta_description": "Les pièces du nouveau salarié pointées par l'IA avant son arrivée : RIB flou à refaire, carte vitale et mutuelle à réclamer en un message.",
+  "reponse_directe": "Oui, l'IA peut pointer les pièces du nouveau salarié : en comparant les dépôts à votre liste, elle voit celles qui manquent ou restent illisibles. Le responsable d'une TPE ou d'une PME relit le rappel, préparé avant l'arrivée dans l'espace de dépôt réglé avec Axion-IA.com.",
   "definition": "Les pièces du nouveau salarié sont les documents que l'entreprise lui demande avant son arrivée pour préparer son dossier et sa première paie, selon sa propre liste.",
   "intertitres": {
     "gain": "Savoir ce qui manque avant le premier jour",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Quatre pièces fictives et leur état ; le RIB à refaire est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les pièces d'arrivée réunies dans un seul dossier, manques visibles",
     "resume_court": "La personne reçoit la liste des pièces, les dépose au même endroit, et ce qui manque reste visible jusqu'à la clôture du dossier.",

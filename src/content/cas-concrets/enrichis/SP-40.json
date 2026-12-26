@@ -1,9 +1,9 @@
 {
   "id": "SP-40",
   "requete_principale": "anciens saisonniers",
-  "titre_question": "Comment rappeler ses anciens saisonniers avec l'IA ?",
-  "meta_description": "Rappeler ses anciens saisonniers avant la récolte avec l'IA : besoins par semaine, réponses et planning par parcelle. Exemple sur données fictives.",
-  "reponse_directe": "L'IA vous aide à rappeler vos anciens saisonniers qui ont demandé à revenir, avec le même message pour tous, puis à ranger leurs réponses par semaine. Axion-IA.com met en place cette organisation avec les TPE et les PME ; l'exploitant relit et choisit son équipe.",
+  "titre_question": "Peut-on rappeler ses anciens saisonniers avec l'IA ?",
+  "meta_description": "Rappeler ses anciens saisonniers avant la récolte avec l'IA : besoins par semaine, réponses reçues et places encore à pourvoir par parcelle.",
+  "reponse_directe": "Oui, l'IA aide à rappeler ses anciens saisonniers quelques semaines avant la récolte, puis à ranger leurs réponses face aux besoins. L'exploitant choisit son équipe ; Axion-IA.com organise le message commun et le planning des exploitations en TPE ou en PME.",
   "definition": "Rappeler ses anciens saisonniers consiste à écrire aux personnes qui ont demandé à revenir, pour connaître leurs disponibilités avant de préparer le planning de récolte.",
   "intertitres": {
     "gain": "Connaître les réponses avant le lundi",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Besoins fictifs sur deux parcelles et leur total ; les pommiers, à compléter, sont en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les anciens saisonniers recontactés pour préparer le planning de récolte",
     "resume_court": "Les anciens qui ont demandé à revenir reçoivent le même message, et leurs réponses sont rangées par semaine.",

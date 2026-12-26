@@ -1,5 +1,6 @@
 /**
- * Lecture des opportunités de contenu pour la source « maj-articles » (lot 22). Lecture seule.
+ * Lecture des opportunités de contenu pour la source « maj-articles » (lot 22). Lecture seule,
+ * dernier calcul seulement.
  * - détecteur « e » (déclin), action `mise_a_jour` → `declin` ;
  * - détecteur « a » (bien classée), action `mise_a_jour`, ET page absente des URL citées par le
  *   panel GEO des 60 derniers jours → `bien_classee_jamais_citee`. Sans aucune ligne de panel on ne
@@ -9,6 +10,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import type { OpportuniteContenu } from "../adaptateur/axion-server-content-gen-quality-source-opportunites";
 import { slugArticleDeCible } from "../actions/proposer-tache";
+import { semaineDuDernierCalcul } from "../opportunites/pistes-ouvertes";
 
 type Base = Pick<PrismaClient, "seoOpportunite" | "geoPanelReponse">;
 
@@ -21,8 +23,10 @@ export async function lireOpportunitesContenu(
   prisma: Base,
   maintenant: Date = new Date(),
 ): Promise<OpportuniteContenu[]> {
+  const semaine = await semaineDuDernierCalcul(prisma);
+  if (!semaine) return [];
   const lignes = await prisma.seoOpportunite.findMany({
-    where: { etat: "ouverte", detecteur: { in: ["e", "a"] } },
+    where: { etat: "ouverte", semaine, detecteur: { in: ["e", "a"] } },
     orderBy: { priorite: "desc" },
     take: LIGNES_LUES,
   });

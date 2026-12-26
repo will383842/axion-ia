@@ -1,11 +1,11 @@
 {
   "slug": "comptes-rendus-et-rapports-le-soir",
   "requete_principale": "compte rendu d'intervention",
-  "titre_question": "Compte rendu d'intervention : comment finir avant le soir ?",
+  "titre_question": "Comment boucler un compte rendu d'intervention sur place ?",
   "meta_description": "Compte rendu d'intervention : notez sur place avec une trame courte, laissez l'IA préparer le texte, puis relisez avant l'envoi au client.",
-  "reponse_directe": "Pour ne plus rédiger un compte rendu d'intervention le soir, commencez par dicter sur place quelques points toujours identiques, avant de quitter le client. Axion-IA.com aide les TPE et les PME à transformer ces notes avec l'IA ; l'auteur relit et signe.",
+  "reponse_directe": "Pour ne plus rédiger un compte rendu d'intervention le soir, commencez par dicter sur place quelques points toujours identiques, avant de quitter le client. L'auteur relit et signe avant tout envoi au client ou au bureau.",
   "definition": "Un compte rendu d'intervention est un document court qui dit ce qui a été fait chez un client, ce qui a été constaté et ce qui reste à faire.",
-  "intro": "La journée est finie, le véhicule est garé, et il reste les notes à mettre au propre. Quelques mots sur un carnet, des photos dans le téléphone, une mesure retenue de tête : tout doit devenir un document lisible.\n\nÉcrit tard, le texte perd des détails. Le client attend, le bureau ne sait pas quoi facturer et la question revient au téléphone. La solution commence sur place, avant de repartir, avec peu de mots.\n\nIl ne s'agit pas d'écrire davantage. Il s'agit de noter une seule fois, au bon moment, ce que le client, le bureau et vos collègues auront besoin de retrouver.",
+  "intro": "La journée est finie, le véhicule est garé, et il reste les notes à mettre au propre. Quelques mots sur un carnet, des photos dans le téléphone, une mesure retenue de tête : tout doit devenir un document lisible.\n\nÉcrit tard, le texte perd des détails. Le client attend, le bureau ne sait pas quoi facturer et la question revient au téléphone. La solution commence sur place, avant de repartir, avec peu de mots.\n\nIl ne s'agit pas d'écrire davantage. Il s'agit de noter une seule fois, au bon moment, ce que le client, le bureau et vos collègues auront besoin de retrouver.\n\nChez Axion-IA.com, nous aidons les TPE et les PME à transformer ces notes avec l'IA ; l'auteur garde la relecture et la signature.",
   "signaux": [
     "Vous rédigez vos comptes rendus après le dîner, de mémoire.",
     "Vous cherchez dans votre téléphone quelle photo correspond à quel client.",
@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Saisir les faits avant de repartir",
+      "intertitre": "Comment saisir les faits avant de repartir ?",
       "texte": "La mémoire est la plus fraîche devant le client. Gardez une trame courte : lieu, demande, constat, travail fait, pièces, résultat, reste à faire, heures. Dictez-les dans cet ordre, à l'arrêt, avec vos mots.\n\nPrenez une photo utile par point important et dites à voix haute ce qu'elle montre. Ce qui n'a pas été vérifié se dit aussi.\n\nAu début, la trame paraît contraignante. Après quelques interventions, vous saurez quelles rubriques servent vraiment et lesquelles retirer. Une trame courte et suivie vaut mieux qu'un long formulaire laissé vide.",
       "cas": [
         {
@@ -55,6 +55,11 @@
           "id": "SP-51",
           "slug": "rapports-clients-prepares-avec-leurs-chiffres",
           "phrase": "Si vous dirigez une agence, les chiffres de chaque client sont réunis avec un commentaire préparé, auquel vous ajoutez votre lecture."
+        },
+        {
+          "id": "OR-21",
+          "slug": "subventions-defendues-avec-des-preuves",
+          "phrase": "L'association d'un jardin partagé additionne ses accueils, ateliers et heures d'ouverture de l'année, puis sa direction relit les conclusions du rapport."
         }
       ]
     }
@@ -76,7 +81,7 @@
     },
     "lecture": "La durée se vérifie : de 9 h à 11 h, il y a 2 h. La dictée ne donne ni nom ni référence : le document les laisse à compléter. La demande de prix devient une action à confier."
   },
-  "premier_pas": "Lundi, écrivez sur une petite carte huit rubriques : lieu, demande, constat, travail fait, pièces, résultat, reste à faire, heures. Gardez-la dans le véhicule ou dans votre téléphone.\n\nAprès chaque intervention, dictez dans cet ordre avec la dictée déjà présente sur votre téléphone. Relisez les premiers textes avant de repartir et notez ce qui manque souvent. Ajustez ensuite la carte.\n\nVendredi, demandez au bureau quelle information lui a fait défaut pour facturer ou répondre. Ajoutez-la à la carte seulement si elle revient souvent.",
+  "premier_pas": "Avant la prochaine intervention, écrivez sur une petite carte huit rubriques : lieu, demande, constat, travail fait, pièces, résultat, reste à faire, heures. Gardez-la dans le véhicule ou dans votre téléphone.\n\nAprès chaque intervention, dictez les rubriques dans cet ordre, avec la fonction vocale de votre téléphone. Relisez les premiers textes avant de repartir et notez ce qui manque souvent. Ajustez ensuite la carte.\n\nVendredi, demandez au bureau quelle information lui a fait défaut pour facturer ou répondre. Ajoutez-la à la carte seulement si elle revient souvent.",
   "limites": [
     "L'IA ne sait pas ce qu'elle n'a pas reçu : un essai non dicté ou une mesure absente doit rester vide.",
     "L'IA peut mal entendre un nom, un chiffre ou une référence : l'auteur relit tout avant de signer.",
@@ -107,7 +112,7 @@
     },
     {
       "question": "Quand envoyer le compte rendu au client ?",
-      "reponse": "Envoyez le compte rendu dès qu'il est relu par la personne intervenue, pendant que le client se souvient de la visite. Réglez en interne les points douteux avant l'envoi. Transmettez en même temps au bureau les heures et les pièces, pour que la facture se prépare sur les mêmes informations."
+      "reponse": "Envoyez le compte rendu dès qu'il est relu par la personne qui est intervenue, pendant que le client se souvient de la visite. Réglez en interne les points douteux avant l'envoi. Transmettez en même temps au bureau les heures et les pièces, pour que la facture se prépare sur les mêmes informations."
     }
   ],
   "image": {

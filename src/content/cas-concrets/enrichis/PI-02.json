@@ -1,9 +1,9 @@
 {
   "id": "PI-02",
   "requete_principale": "fusionner des fichiers clients",
-  "titre_question": "Comment fusionner des fichiers clients avec l'IA ?",
-  "meta_description": "Comment fusionner des fichiers clients avec l'IA : écarts de prix et d'adresse à confirmer. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à fusionner des fichiers clients en repérant les fiches répétées et les valeurs qui se contredisent. Axion-IA.com met en place cette remise au propre avec les TPE et les PME ; chaque responsable confirme sa version avant l'abandon des anciens fichiers.",
+  "titre_question": "Peut-on fusionner des fichiers clients avec l'IA ?",
+  "meta_description": "Fusionner des fichiers clients avec l'IA : fiches répétées repérées, écarts de prix et d'adresse confirmés par un responsable avant archivage.",
+  "reponse_directe": "L'IA peut aider à fusionner des fichiers clients en repérant les fiches répétées et les valeurs qui se contredisent. Pour les TPE et les PME, Axion-IA.com organise cette remise au propre, où chaque responsable confirme sa version avant l'abandon des anciens fichiers.",
   "definition": "Fusionner des fichiers clients consiste à réunir plusieurs tableaux en une seule version, en regroupant les fiches répétées et en tranchant les informations qui se contredisent.",
   "intertitres": {
     "gain": "Ouvrir le bon fichier sans hésiter",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif d'une fiche client ; le prix de pose est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos anciens tableaux clients réunis dans une version unique",
     "resume_court": "Les fiches répétées et les écarts sont repérés, confirmés par les responsables, puis réunis dans une version commune.",

@@ -1,9 +1,9 @@
 {
   "id": "NV-59",
-  "requete_principale": "renouveler les partenaires d'un club",
-  "titre_question": "Comment renouveler les partenaires d'un club avec l'IA ?",
-  "meta_description": "Renouveler les partenaires d'un club avec l'IA : échéances, contreparties et propositions à relire. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à renouveler les partenaires d'un club : elle suit chaque échéance et prépare les propositions et les messages d'après match. Axion-IA.com met en place ce suivi avec les clubs, les TPE et les PME ; un responsable relit avant tout envoi.",
+  "requete_principale": "partenariats d'un club",
+  "titre_question": "Comment renouveler les partenariats d'un club avec l'IA ?",
+  "meta_description": "Renouveler les partenariats d'un club avec l'IA : fin de chaque engagement, contreparties promises et proposition prête deux mois avant.",
+  "reponse_directe": "L'IA peut aider à renouveler les partenariats d'un club : elle suit chaque échéance, prépare les propositions et les messages d'après match. Les clubs suivent leurs partenaires, TPE ou PME, dans des fiches créées avec Axion-IA.com, qu'un responsable relit avant tout envoi.",
   "definition": "Renouveler les partenaires d'un club consiste à proposer à chaque entreprise qui le soutient de continuer, avant la fin de son engagement, en rappelant ce qu'elle a reçu.",
   "intertitres": {
     "gain": "Demander avant que l'engagement s'arrête",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois partenaires fictifs sur quatre : la proposition pour l'Agence Lenoir est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque partenaire du club suivi jusqu'au renouvellement",
     "resume_court": "Fiches, contreparties et échéances sont réunies, et une proposition est préparée deux mois avant la fin de chaque engagement.",

@@ -7,6 +7,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { SORTIS_DE_V10 } from "../../../../../../../../tests/helpers/sortis-de-v10";
+
 const RACINE = join(__dirname, "..");
 
 function sources(dossier: string): string[] {
@@ -17,14 +19,8 @@ function sources(dossier: string): string[] {
   });
 }
 
-// Écrans d'accès sortis de `_v10` (lot 0-C1) : toujours soumis à la même règle.
-const SORTIS_DE_V10 = [
-  "LienDiscret.tsx",
-  "LienEnvoye.tsx",
-  "PasDeMessage.tsx",
-  "textes-acces.ts",
-].map((f) => join(RACINE, "..", "_communs", f));
-const FICHIERS = [...sources(RACINE), ...SORTIS_DE_V10];
+// Fichiers sortis de `_v10` : toujours soumis à la même règle.
+const FICHIERS = [...sources(RACINE), ...SORTIS_DE_V10.map((f) => join(process.cwd(), f))];
 
 describe("espace apporteur v10 : corps 18 px minimum (sources)", () => {
   it("lit bien des fichiers", () => {

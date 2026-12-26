@@ -1,9 +1,9 @@
 {
   "id": "PI-45",
   "requete_principale": "noter ses fournisseurs",
-  "titre_question": "Comment noter ses fournisseurs sur des faits avec l'IA ?",
-  "meta_description": "Noter ses fournisseurs avec l'IA : retards, quantités, factures et prix réunis avant de négocier. Exemple sur données fictives et ses limites.",
-  "reponse_directe": "L'IA peut aider une TPE ou une PME à noter ses fournisseurs sur des faits : dates de livraison, quantités reçues, factures et évolution des prix. Axion-IA.com met en place ce relevé avec vous ; ensuite, l'acheteur décide de garder le fournisseur, de renégocier ou d'en changer.",
+  "titre_question": "Peut-on noter ses fournisseurs sur des faits avec l'IA ?",
+  "meta_description": "Noter ses fournisseurs avec l'IA à partir de faits : retards, quantités manquantes, factures fausses et hausses de prix, avant de négocier.",
+  "reponse_directe": "L'IA peut aider à noter ses fournisseurs sur des faits : dates de livraison, quantités reçues, factures et évolution des prix. Une TPE ou une PME bâtit ce relevé avec Axion-IA.com, puis son propre acheteur décide de garder, renégocier ou changer.",
   "definition": "Noter ses fournisseurs consiste à relever, pour chacun, des faits comparables et datés sur les livraisons, les quantités, les factures et les prix, avant de juger.",
   "intertitres": {
     "gain": "Négocier avec des dates sous les yeux",
@@ -68,11 +68,20 @@
       "reponse": "Commencez le relevé par les fournisseurs qui pèsent le plus dans vos achats ou dont un retard vous bloque. Quelques fiches bien tenues valent mieux qu'une liste entière mal remplie. Ajoutez les autres quand la saisie des réceptions est devenue une habitude dans l'équipe."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, 40 TPE et PME sur 100 exploitent leurs données fournisseurs et achats pour piloter leur activité.",
+    "valeur": "40%",
+    "periode": "2026",
+    "source": "Direction générale des Entreprises (France Num)",
+    "titre": "Baromètre France Num — Résultats de l'enquête 2026",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Exploitez-vous les données suivantes de votre entreprise pour piloter l'activité ? (Réponse Oui) [...] Fournisseurs/Achats 40%"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Retards de livraison fictifs de trois fournisseurs ; la ligne de Morin est mise en couleur.",
@@ -86,7 +95,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos fournisseurs jugés sur des faits datés",
     "resume_court": "Livraisons, quantités, factures et prix sont relevés par fournisseur et réunis sur une page avant de négocier.",

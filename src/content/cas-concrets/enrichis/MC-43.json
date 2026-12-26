@@ -2,8 +2,8 @@
   "id": "MC-43",
   "requete_principale": "qualifier une demande solaire",
   "titre_question": "Comment qualifier une demande solaire avec l'IA ?",
-  "meta_description": "Qualifier une demande solaire avec l'IA : toit, consommation, chauffage et points à vérifier avant la visite. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à qualifier une demande solaire : elle envoie un questionnaire, signale les points douteux et prépare un brouillon de devis. Axion-IA.com met en place ce tri avec les TPE et les PME ; votre technicien juge la faisabilité et relit le devis avant envoi.",
+  "meta_description": "Qualifier une demande solaire avec l'IA : toit, consommation et chauffage avant la visite. Exemple : trois demandes, un seul brouillon de devis.",
+  "reponse_directe": "Pour qualifier une demande solaire, l'IA envoie un questionnaire au prospect, signale les points douteux et prépare un brouillon de devis. Le technicien juge la faisabilité et relit le devis, avec un tri qu'Axion-IA.com met en place chez les installateurs, TPE et PME.",
   "definition": "Qualifier une demande solaire consiste à réunir les informations sur le toit, la consommation et le chauffage pour préparer la visite d'un projet de panneaux solaires.",
   "intertitres": {
     "gain": "Visiter en sachant quoi regarder",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Deux lignes du tableau fictif des demandes solaires ; l'ombre à vérifier est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des demandes solaires complétées avant de planifier la visite",
     "resume_court": "Un questionnaire réunit toit, consommation et chauffage, signale les points à vérifier et prépare un brouillon de devis.",

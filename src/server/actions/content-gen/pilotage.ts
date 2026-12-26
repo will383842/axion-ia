@@ -24,7 +24,11 @@ import {
   sourceOpportunitesActive,
   type PropositionMaj,
 } from "@/server/content-gen/quality/source-opportunites";
-import { lireAValider, semainesRecentes } from "@/server/seo-pilotage/maj-propositions/stockage";
+import {
+  lireAValider,
+  SEMAINES_A_L_ECRAN,
+  semainesRecentes,
+} from "@/server/seo-pilotage/maj-propositions/stockage";
 import type { ModelePilotage } from "@/server/seo-pilotage/ecran/modele";
 import { lireModelePilotage } from "@/server/seo-pilotage/ecran/lecture";
 import {
@@ -117,6 +121,7 @@ import {
   CLE_DERNIERS_PASSAGES,
   travauxDepuisPassages,
 } from "@/server/seo-pilotage/derniers-passages";
+import { CLE_PASSAGE_INSPECTION } from "@/server/seo-pilotage/inspection/passage";
 import { lireHoraire } from "@/server/seo-pilotage/ecran/horaire";
 import { lireDernieresDonnees } from "@/server/seo-pilotage/lecture-unique/dernieres-donnees";
 
@@ -148,7 +153,7 @@ export async function chargerMajArticlesAValider(): Promise<{
     const { redis } = await import("@/lib/redis");
     return {
       actif: true,
-      lignes: await lireAValider(redis, semainesRecentes(new Date(), 4)),
+      lignes: await lireAValider(redis, semainesRecentes(new Date(), SEMAINES_A_L_ECRAN)),
     };
   } catch {
     return null;
@@ -221,14 +226,21 @@ export async function chargerAujourdhui(
       if (!connexion) throw new Error("file indisponible");
       const file = new Queue("seo-pilotage", { connection: connexion });
       try {
-        const [reussis, echoues] = await Promise.all([
+        const [reussis, echoues, actifs, enAttente] = await Promise.all([
           file.getJobs(["completed"], 0, 199, false),
           file.getJobs(["failed"], 0, 199, false),
+          file.getJobs(["active"], 0, 19, false),
+          file.getJobs(["delayed", "waiting"], 0, 199, false),
         ]);
         // La file oublie une réussite en quelques heures : le dernier passage de chaque tâche est gardé à part.
         const client = await file.client;
         const gardes = travauxDepuisPassages(await client.hgetall(CLE_DERNIERS_PASSAGES));
-        return { reussis: [...reussis, ...gardes], echoues };
+        const passageInspection = await client.hgetall(CLE_PASSAGE_INSPECTION);
+        return {
+          reussis: [...reussis, ...gardes],
+          echoues,
+          ouverts: { actifs, enAttente, passageInspection },
+        };
       } finally {
         await file.close().catch(() => undefined);
       }

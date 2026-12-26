@@ -6,6 +6,7 @@ import { Carte } from "../blocs/Carte";
 import { Icone } from "../icones";
 import { TEXTES_SUPPORTS as T } from "../textes-v10/supports";
 import { ApercuFiche } from "./ApercuFiche";
+import { LiensImprimeur } from "./LiensImprimeur";
 
 /** La fiche la plus remise (Journée IA), en tête : aperçu, « Imprimer » direct vers le PDF, avis dessous. */
 export function CarteFicheVedette({
@@ -44,6 +45,7 @@ export function CarteFicheVedette({
             </p>
           )}
           <p className="text-fg-soft mt-2 text-[18px]">{T.vedette.avis}</p>
+          <LiensImprimeur fiche={fiche} ctx={ctx} />
         </div>
       </Carte>
     </section>

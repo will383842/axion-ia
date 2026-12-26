@@ -67,12 +67,12 @@ export function EncartAvenantAppel({
       <h2 id="encart-avenant-appel" className="text-[19px] font-bold break-words">
         {TEXTES_ENCART_AVENANT_APPEL.titre}
       </h2>
-      <p className={`text-fg-soft mt-1 leading-relaxed ${corps}`}>
+      <p className={`text-fg-soft mt-1 ${corps} leading-relaxed`}>
         {TEXTES_ENCART_AVENANT_APPEL.ligne}
       </p>
       <a
         href={href}
-        className={`bg-terracotta text-paper focus-visible:outline-terracotta mt-3 inline-flex min-h-[48px] items-center rounded-full px-6 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 ${corps}`}
+        className={`bg-terracotta text-paper focus-visible:outline-terracotta mt-3 inline-flex min-h-[48px] items-center rounded-full px-6 ${corps} font-bold focus-visible:outline-2 focus-visible:outline-offset-2`}
       >
         {TEXTES_ENCART_AVENANT_APPEL.bouton}
       </a>

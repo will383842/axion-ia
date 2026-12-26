@@ -1,11 +1,11 @@
 {
   "slug": "charges-de-personnel-trop-lourdes",
   "requete_principale": "réduire les charges de personnel",
-  "titre_question": "Réduire les charges de personnel : que faire ?",
+  "titre_question": "Comment réduire les charges de personnel ?",
   "meta_description": "Réduire les charges de personnel commence par les heures : repérez renforts, tâches répétées et erreurs de paie avant de toucher à l'équipe.",
-  "reponse_directe": "Pour réduire les charges de personnel, commencez par noter pendant une semaine où partent les heures payées : heures supplémentaires, renforts, réunions, tâches répétées. Traitez d'abord la dépense la plus lourde. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA.",
+  "reponse_directe": "Pour réduire les charges de personnel, commencez par noter pendant une semaine où partent les heures payées : heures supplémentaires, renforts, réunions, tâches répétées. Traitez d'abord la dépense la plus lourde. Vous saurez alors quoi corriger avant de décider d'un recrutement ou d'un renfort.",
   "definition": "Les charges de personnel regroupent ce qu'une entreprise dépense pour son équipe, salaires, primes et cotisations ; le coût des renforts extérieurs se regarde en même temps.",
-  "intro": "Les salaires tombent chaque mois, que la semaine soit pleine ou creuse. Vous voyez le total sur le compte, mais rarement ce que chaque heure a permis de livrer, de vendre ou de facturer.\n\nAvant de parler de l'équipe, regardez l'organisation. Des heures partent souvent en appels répétés, en réunions longues, en renforts décidés dans l'urgence ou en corrections. Ces points peuvent être observés, puis discutés avec les personnes concernées.\n\nL'objectif n'est pas de presser chacun. Il est de savoir quelles heures servent vos clients et lesquelles compensent un défaut d'organisation.",
+  "intro": "Les salaires tombent chaque mois, que la semaine soit pleine ou creuse. Vous voyez le total sur le compte, mais rarement ce que chaque heure a permis de livrer, de vendre ou de facturer.\n\nAvant de parler de l'équipe, regardez l'organisation. Des heures partent souvent en appels répétés, en réunions longues, en renforts décidés dans l'urgence ou en corrections. Ces points peuvent être observés, puis discutés avec les personnes concernées.\n\nL'objectif n'est pas de presser chacun. Il est de savoir quelles heures servent vos clients et lesquelles compensent un défaut d'organisation.\n\nC'est sur ce suivi des heures qu'Axion-IA.com intervient auprès des TPE et des PME, avec l'IA comme outil de travail.",
   "signaux": [
     "Vous payez des heures supplémentaires sans savoir quelle tâche les a provoquées.",
     "Vous appelez un renfort parce que la journée paraît chargée, sans chiffre pour le confirmer.",
@@ -16,13 +16,23 @@
   ],
   "parties": [
     {
-      "intertitre": "Mesurer la charge avant de recruter",
+      "intertitre": "Avant de recruter, où partent vos heures ?",
       "texte": "Une impression de débordement ne dit pas à quel moment il manque quelqu'un. Comptez pendant quelques semaines les demandes reçues, traitées et restées sans réponse, heure par heure.\n\nComparez ensuite ces pics avec les présences prévues. Vous verrez s'il faut répartir autrement une tâche ou étudier un recrutement. Avant de modifier un horaire, interrogez votre expert-comptable.",
       "cas": [
         {
           "id": "CV-54",
           "slug": "sachez-quand-renforcer-l-accueil",
           "phrase": "Vous lisez chaque lundi les pics, les creux et les demandes restées sans réponse, puis vous décidez avec votre équipe où les présences sont utiles."
+        },
+        {
+          "id": "SP-19",
+          "slug": "planning-des-vendeurs-selon-l-affluence",
+          "phrase": "En magasin, un nombre de personnes est proposé par créneau selon l'affluence passée et les souhaits recueillis, puis le directeur affecte et valide."
+        },
+        {
+          "id": "SP-27",
+          "slug": "plannings-salle-et-cuisine-selon-les-reservations",
+          "phrase": "Le restaurateur rapproche couverts réservés et événements en ville, reçoit un effectif proposé pour chaque service et compose lui-même son équipe."
         }
       ]
     },
@@ -122,8 +132,8 @@
       "reponse": "L'intérim ne coûte pas forcément plus cher qu'une embauche : tout dépend de la durée du besoin et de sa fréquence. Comparez sur une période complète les factures d'agence et le coût d'un poste, avec les creux d'activité. Demandez à votre expert-comptable de vérifier le calcul, et à votre avocat si l'intérim convient à un besoin qui dure."
     },
     {
-      "question": "Faut-il un logiciel de planning pour commencer ?",
-      "reponse": "Aucun logiciel nouveau n'est nécessaire pour les premiers relevés. Une feuille partagée, vos factures d'agence et les éléments envoyés à la paie montrent déjà beaucoup. Un outil devient utile quand la saisie se répète chaque semaine et que plusieurs personnes doivent consulter les mêmes informations. Choisissez-le après avoir fixé votre méthode."
+      "question": "Comment tenir un relevé des heures sans alourdir la journée ?",
+      "reponse": "Tenez le relevé sur une feuille partagée avec peu de rubriques : la tâche, la durée approximative et la raison. Chacun la remplit en fin de journée, sur une période courte annoncée d'avance. Vos factures d'agence et les éléments envoyés à la paie complètent le tableau."
     }
   ],
   "image": {

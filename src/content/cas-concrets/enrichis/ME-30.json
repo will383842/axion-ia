@@ -2,8 +2,8 @@
   "id": "ME-30",
   "requete_principale": "suivre les cotisations d'une association",
   "titre_question": "Comment suivre les cotisations d'une association avec l'IA ?",
-  "meta_description": "Suivre les cotisations d'une association avec l'IA : rappels préparés, dépenses saisies et bilan des actions. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre les cotisations d'une association, à préparer les rappels et à composer le bilan des actions. Axion-IA.com met en place ce suivi avec les associations ; le trésorier relit chaque rappel et chaque bilan avant envoi.",
+  "meta_description": "Suivre les cotisations d'une association avec l'IA : 30 adhérents à jour sur 40, dix rappels à relire, fête au-dessus du budget.",
+  "reponse_directe": "L'IA peut vous aider à suivre les cotisations d'une association, à préparer les rappels et à composer le bilan des actions de l'année. Trésorières et trésoriers bénévoles gardent la relecture de chaque message quand Axion-IA.com équipe leur association d'un tel suivi.",
   "definition": "Suivre les cotisations d'une association consiste à savoir, pour chaque adhérent, ce qui est réglé, ce qui reste attendu et quel rappel a déjà été envoyé.",
   "intertitres": {
     "gain": "Voir qui n'a pas encore réglé",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois lignes fictives : cotisations, atelier musique et fête de quartier, cette dernière en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Cotisations suivies et bilan des actions préparé",
     "resume_court": "Cotisations, rappels et dépenses sont suivis, puis repris dans un bilan des actions relu par le trésorier.",

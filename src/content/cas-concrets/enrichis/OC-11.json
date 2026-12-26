@@ -1,9 +1,9 @@
 {
   "id": "OC-11",
-  "requete_principale": "procédure d'atelier dictée",
-  "titre_question": "Comment rédiger une procédure d'atelier dictée avec l'IA ?",
-  "meta_description": "Rédiger une procédure d'atelier dictée avec l'IA : le texte de l'expert devient des étapes claires, relues avant usage. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut mettre en forme une procédure d'atelier dictée par l'expert, au moment qu'il choisit, en étapes numérotées et points à préciser. Axion-IA.com met en place cette méthode ; l'expert relit la procédure et le responsable valide les consignes de sécurité.",
+  "requete_principale": "dicter une procédure d'atelier",
+  "titre_question": "Peut-on dicter une procédure d'atelier avec l'IA ?",
+  "meta_description": "Dicter une procédure d'atelier avec l'IA : le récit de l'expert devient des étapes claires, et la sécurité est validée avant usage.",
+  "reponse_directe": "Oui, une personne expérimentée peut dicter une procédure d'atelier, que l'IA met en étapes numérotées, avec les points qui restent à préciser. Artisans et PME industrielles peuvent confier la mise en place à Axion-IA.com ; l'expert relit et le responsable valide la sécurité.",
   "definition": "Une procédure d'atelier dictée est un mode d'emploi interne tiré du récit d'une personne expérimentée, réécrit en étapes courtes que les collègues peuvent suivre au poste.",
   "intertitres": {
     "gain": "Garder le tour de main par écrit",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois étapes fictives sur cinq ; la fermeture au ruban, à préciser, est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le savoir-faire dicté par l'expert devient une procédure pas à pas",
     "resume_court": "L'expert dicte sa façon de faire quand il le veut ; le texte devient des étapes claires, relues avant d'être mises au poste.",

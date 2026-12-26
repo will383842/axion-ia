@@ -1,7 +1,7 @@
 // « Factures et relevés » (E-05b) du nouveau design : un seul écran, deux sections (« Mes factures », « Mes relevés
 // mensuels »), une carte par pièce. Composant SERVEUR, sans lecture ni écriture : la vue arrive DÉJÀ assemblée par
-// les mêmes fonctions que l'ancienne page. Aucun montant n'est calculé ici : il est recopié de la vue (virement à
-// venir ou commission unique de la facture) ou absent, jamais un zéro par défaut.
+// les mêmes fonctions que l'ancienne page. Les montants arrivent des totaux FIGÉS de chaque pièce
+// (`design-v10/montants-pieces.ts`) ; inconnus, ils sont absents, jamais un zéro par défaut.
 // Interrupteur éteint, cette vue n'est jamais appelée (une ligne dans la page). Mode console : lecture seule,
 // les PDF deviennent du texte non cliquable.
 
@@ -19,6 +19,11 @@ import { Carte } from "./blocs/Carte";
 import { EnTeteSection } from "./blocs/EnTeteSection";
 import { EtatVide } from "./blocs/EtatVide";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
+import { TEXTES_MONTANTS_PIECES as M } from "./factures/textes";
+import type {
+  MontantPiece,
+  MontantsPieces,
+} from "@/features/apporteurs-reseau/design-v10/montants-pieces";
 import { Icone } from "./icones";
 import {
   dateLongue,
@@ -32,18 +37,24 @@ const LIEN =
 const PASTILLE = "inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[18px] font-bold";
 
 /**
- * Le montant hors taxes que la vue porte DÉJÀ pour cette facture : celui de son virement à venir, sinon celui de
- * l'unique commission qui la porte. Rien n'est additionné : plusieurs commissions sous un même numéro, ou un
- * montant non lisible, ne donnent aucun chiffre.
+ * Les montants d'une carte : ceux des totaux figés de la pièce (`design-v10/montants-pieces.ts`). Facture avec avoir : le
+ * montant de la facture, l'avoir à part, puis le net. Aucun montant connu : rien.
  */
-function montantDeLaPiece(vue: EspaceCommissionsVue, p: PieceVue): number | null {
-  if (p.genre !== "facture") return null;
-  const virement = vue.virements.find((v) => v.numero === p.numero);
-  if (virement) return virement.montants?.htCents ?? null;
-  const portees = [...vue.entreprises.flatMap((e) => e.commissions), ...vue.horsEntreprise].filter(
-    (c) => c.numeroFacture === p.numero,
+function Montants({ m }: { m: MontantPiece }) {
+  const avecAvoir = m.genre === "facture" && m.avoirsHtCents > 0;
+  return (
+    <>
+      <p className="text-fg mt-1 text-[22px] font-extrabold">{T.montantHt(euros(m.htCents))}</p>
+      {m.genre === "facture" && avecAvoir ? (
+        <>
+          <p className="text-fg text-[18px]">{M.avoirsDeduits(euros(m.avoirsHtCents))}</p>
+          <p className="text-fg text-[22px] font-extrabold">
+            {M.netApresAvoirs(euros(m.netHtCents))}
+          </p>
+        </>
+      ) : null}
+    </>
   );
-  return portees.length === 1 ? (portees[0]?.montantCents ?? null) : null;
 }
 
 function Telecharger({ href, aria, texte }: { href: string | null; aria: string; texte: string }) {
@@ -58,14 +69,13 @@ function Telecharger({ href, aria, texte }: { href: string | null; aria: string;
 
 function CartePiece({
   contexte,
-  vue,
+  montant,
   p,
 }: {
   contexte: ContexteEspace;
-  vue: EspaceCommissionsVue;
+  montant: MontantPiece | undefined;
   p: PieceVue;
 }) {
-  const montant = montantDeLaPiece(vue, p);
   return (
     <li>
       <Carte className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -78,14 +88,7 @@ function CartePiece({
           <p className="mt-2 text-[20px] font-extrabold break-words">{p.numero}</p>
           {/* Un avoir peut ne pas porter de date : seul son numéro paraît alors. */}
           {p.le ? <p className="text-fg-soft text-[18px]">{dateLongue(p.le)}</p> : null}
-          {montant !== null ? (
-            <>
-              <p className="text-fg mt-1 text-[22px] font-extrabold">
-                {T.montantHt(euros(montant))}
-              </p>
-              <p className="text-fg-soft text-[18px]">{A.netApresAvoirs}</p>
-            </>
-          ) : null}
+          {montant ? <Montants m={montant} /> : null}
         </div>
         <Telecharger
           href={lienDocument(contexte, `/factures/${p.numero}`)}
@@ -123,11 +126,14 @@ export function VueFacturesV10({
   contexte,
   vue,
   releves,
+  montants,
 }: {
   dossier: { id: string; prenom: string };
   contexte: ContexteEspace;
   vue: EspaceCommissionsVue;
   releves: readonly ReleveDeLEspace[];
+  /** Montants par numéro de pièce, lus dans les totaux figés. Absent d'un numéro : rien. */
+  montants: MontantsPieces;
 }): React.JSX.Element {
   const rien = vue.pieces.length === 0 && releves.length === 0;
   return (
@@ -156,7 +162,12 @@ export function VueFacturesV10({
           <EnTeteSection titre={T.facturesTitre} />
           <ul className="mt-3 grid gap-3">
             {vue.pieces.map((p) => (
-              <CartePiece key={p.numero} contexte={contexte} vue={vue} p={p} />
+              <CartePiece
+                key={p.numero}
+                contexte={contexte}
+                montant={montants.get(p.numero)}
+                p={p}
+              />
             ))}
           </ul>
           {vue.tronque ? <p className="text-fg-soft mt-3 text-[18px]">{A.borne}</p> : null}

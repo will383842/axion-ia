@@ -2,8 +2,8 @@
   "id": "SP-01",
   "requete_principale": "répartir le matériel entre chantiers",
   "titre_question": "Comment répartir le matériel entre chantiers avec l'IA ?",
-  "meta_description": "Répartir le matériel entre chantiers avec l'IA : équipes, engins et conflits signalés avant le jour prévu. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à répartir le matériel entre chantiers en rapprochant les besoins saisis et en signalant les matériels réservés deux fois le même jour. Axion-IA.com met en place ce planning avec les TPE et les PME ; le directeur des travaux valide chaque arbitrage.",
+  "meta_description": "Répartir le matériel entre chantiers avec l'IA : équipes, engins et conflits visibles avant le jour prévu. Cas fictif d'un échafaudage demandé deux fois.",
+  "reponse_directe": "L'IA peut aider à répartir le matériel entre chantiers en rapprochant les besoins saisis et en signalant les matériels réservés deux fois le même jour. Axion-IA.com prépare ce planning commun pour les TPE et les PME, où le directeur des travaux arbitre.",
   "definition": "Répartir le matériel entre chantiers consiste à décider quel échafaudage, engin ou camion va sur quel site et quel jour, avec l'équipe qui doit s'en servir.",
   "intertitres": {
     "gain": "Voir le conflit avant le jour prévu",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Quatre lignes du planning fictif ; celle de Jaurès, en conflit jeudi, est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Équipes et matériel de vos chantiers sur un planning commun",
     "resume_court": "Un planning commun réunit équipes et matériel par chantier et signale les demandes qui se croisent.",

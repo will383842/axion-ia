@@ -1,9 +1,9 @@
 {
   "id": "IS-14",
   "requete_principale": "téléphone de chantier volé",
-  "titre_question": "Téléphone de chantier volé : que peut faire l'IA ?",
-  "meta_description": "Téléphone de chantier volé : réagir avec l'IA grâce à une fiche prête, un verrouillage à distance et une copie. Exemple sur données fictives et limites.",
-  "reponse_directe": "Face à un téléphone de chantier volé, l'IA vous aide à préparer la liste des appareils de l'entreprise et la fiche à suivre. Axion-IA.com met en place verrouillage, copie et effacement à distance ; votre responsable déclenche lui-même chaque action sur l'appareil.",
+  "titre_question": "Téléphone de chantier volé : que faire avec l'IA ?",
+  "meta_description": "Téléphone de chantier volé : avec l'IA, la fiche est prête, le verrouillage passe d'abord et le planning se rouvre sur une tablette.",
+  "reponse_directe": "Pour un téléphone de chantier volé, l'IA aide à faire la liste des appareils de l'entreprise et la fiche des gestes à suivre. Le verrouillage, la copie et l'effacement à distance sont réglés par Axion-IA.com pour les artisans et les PME.",
   "definition": "Un téléphone de chantier volé est un appareil fourni par l'entreprise et dérobé, qu'il faut verrouiller, effacer à distance et remplacer pour poursuivre le travail.",
   "intertitres": {
     "gain": "Reprendre le chantier sur un autre appareil",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Quatre gestes fictifs après un vol ; le forfait mobile, à faire couper, est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un téléphone de chantier disparaît, le planning reste disponible",
     "resume_court": "Appareils de l'entreprise verrouillés et copiés, fiche de vol prête : le responsable déclenche les actions à distance.",

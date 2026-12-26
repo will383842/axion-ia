@@ -1,10 +1,10 @@
 {
   "id": "NV-20",
   "requete_principale": "carnet de commandes en semaines",
-  "titre_question": "Comment convertir un carnet de commandes en semaines avec l'IA ?",
-  "meta_description": "Lire un carnet de commandes en semaines d'atelier avec l'IA : seuil d'alerte et clients professionnels à relancer. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut traduire votre carnet de commandes en semaines de travail d'atelier et préparer les relances quand il passe sous votre seuil. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous choisissez les clients professionnels et relisez les messages.",
-  "definition": "Lire un carnet de commandes en semaines consiste à comparer le temps d'atelier des commandes signées avec ce que l'équipe peut produire, pour voir venir le creux.",
+  "titre_question": "Comment lire son carnet de commandes en semaines avec l'IA ?",
+  "meta_description": "Carnet de commandes en semaines avec l'IA : temps d'atelier signé, seuil d'alerte et clients professionnels à relancer avant le creux.",
+  "reponse_directe": "L'IA convertit votre carnet de commandes en semaines de travail d'atelier et prépare les relances quand il passe sous votre seuil. Dans les ateliers en TPE ou PME, Axion-IA.com pose le repère en semaines ; vous choisissez les clients professionnels à contacter et relisez les messages.",
+  "definition": "Convertir un carnet de commandes en semaines consiste à comparer le temps d'atelier des commandes signées avec ce que l'équipe peut produire, pour voir venir le creux.",
   "intertitres": {
     "gain": "Voir le creux avant l'arrêt des machines",
     "demonstration": "Dix jours signés, sous le seuil",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois lignes du suivi fictif ; le carnet signé, limité à deux semaines, est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le carnet traduit en semaines d'atelier pour relancer à temps",
     "resume_court": "Le carnet signé devient un nombre de semaines ; sous le seuil, des clients professionnels sont proposés à la relance.",

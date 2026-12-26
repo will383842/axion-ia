@@ -1,9 +1,9 @@
 {
   "id": "OC-27",
   "requete_principale": "questions clients en pages web",
-  "titre_question": "L'IA peut-elle transformer les questions clients en pages web ?",
-  "meta_description": "Transformer les questions clients en pages web avec l'IA : vos réponses dictées deviennent des pages à relire. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à transformer les questions clients en pages web : elle propose un plan, vous dictez la réponse, puis elle rédige un brouillon avec vos mots. Axion-IA.com met en place cette méthode avec les TPE et les PME ; vous relisez avant publication.",
+  "titre_question": "L'IA peut-elle mettre les questions clients en pages web ?",
+  "meta_description": "Mettre les questions clients en pages web avec l'IA : vos réponses dictées deviennent des brouillons à relire, sans promesse de classement.",
+  "reponse_directe": "L'IA peut aider à mettre les questions clients en pages web : elle propose un plan, vous dictez la réponse, puis elle rédige un brouillon avec vos mots. Artisans, TPE et PME apprennent cette méthode avec Axion-IA.com et relisent chaque page avant sa mise en ligne.",
   "definition": "Transformer des questions clients en pages web consiste à publier sur votre site, pour chaque interrogation fréquente, une réponse claire tirée de votre pratique.",
   "intertitres": {
     "gain": "Répondre aussi à ceux qui n'appellent pas",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois lignes du brouillon fictif : réponse courte et photo à relire, prix mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos réponses au téléphone deviennent des pages sur votre site",
     "resume_court": "Vos réponses dites à voix haute sont mises en forme en brouillons de pages, que vous relisez avant publication.",

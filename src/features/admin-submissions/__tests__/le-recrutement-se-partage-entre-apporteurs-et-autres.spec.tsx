@@ -192,7 +192,9 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/auth", () => ({
   auth: () => Promise.resolve({ user: { id: "admin-1", role: "super_admin" } }),
 }));
-vi.mock("@/server/auth/garde-page", () => ({ gardePage: () => Promise.resolve({ ok: true }) }));
+vi.mock("@/server/auth/garde-page", () => ({
+  gardePage: () => Promise.resolve({ autorise: true, role: "super_admin", peutEcrire: true }),
+}));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: () => Promise.resolve("127.0.0.1") }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));

@@ -1,9 +1,9 @@
 {
   "id": "AA-10",
   "requete_principale": "facturer les contrats récurrents",
-  "titre_question": "Comment facturer les contrats récurrents avec l'IA ?",
-  "meta_description": "Facturer les contrats récurrents avec l'IA : factures préparées à échéance, prix revus et suspensions visibles. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à facturer les contrats récurrents : elle prépare les factures à la date convenue et signale un prix à revoir ou une quantité manquante. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; vous validez avant envoi.",
+  "titre_question": "L'IA peut-elle facturer les contrats récurrents ?",
+  "meta_description": "Facturer les contrats récurrents avec l'IA : échéances, nouveaux prix et suspensions visibles. Exemple fictif : quatre contrats au 1er mars 2027.",
+  "reponse_directe": "L'IA peut aider à facturer les contrats récurrents : elle prépare les factures à la date convenue et signale un prix à revoir ou une quantité manquante. Dans les TPE et PME suivies par Axion-IA.com, aucune facture ne part sans validation.",
   "definition": "Facturer les contrats récurrents consiste à établir, aux dates convenues avec chaque client, les factures de forfaits, de maintenance ou de loyers qui reviennent d'une période à l'autre.",
   "intertitres": {
     "gain": "Chaque échéance apparaît dans une liste",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Quatre contrats fictifs à échéance ; le nouveau prix de Brière, à valider, est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos factures récurrentes préparées à la date prévue au contrat",
     "resume_court": "Chaque contrat apparaît à son échéance, avec la facture proposée et les points à vérifier avant envoi.",

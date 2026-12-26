@@ -1,9 +1,9 @@
 {
   "id": "ME-28",
   "requete_principale": "préparer l'attestation annuelle",
-  "titre_question": "Comment préparer l'attestation annuelle des clients avec l'IA ?",
-  "meta_description": "Préparer l'attestation annuelle avec l'IA : factures et paiements rapprochés, brouillon contrôlé puis envoyé. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut préparer l'attestation annuelle de chaque client en rapprochant ses factures et ses paiements, puis en remplissant votre modèle. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous contrôlez chaque brouillon avant qu'il ne soit envoyé.",
+  "titre_question": "Peut-on préparer l'attestation annuelle avec l'IA ?",
+  "meta_description": "Préparer l'attestation annuelle avec l'IA. Exemple : trois clients rapprochés, deux brouillons à contrôler, 80 € à retrouver avant l'envoi.",
+  "reponse_directe": "L'IA peut préparer l'attestation annuelle de chaque client en rapprochant ses factures et ses paiements de l'année, puis en remplissant votre propre modèle. Les TPE et PME de services contrôlent chaque brouillon, issu d'une chaîne qu'Axion-IA.com règle sur leurs fichiers.",
   "definition": "Préparer l'attestation annuelle consiste à réunir, pour un client, les paiements enregistrés pendant l'année et à les reporter sur le document que votre entreprise lui remet.",
   "intertitres": {
     "gain": "Aborder janvier avec des brouillons prêts",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Écarts fictifs de trois clients ; les 80 € à retrouver chez le client B sont en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "L'attestation de fin d'année préparée pour chaque client",
     "resume_court": "Factures et paiements de l'année sont rapprochés, un brouillon est préparé par client, puis contrôlé avant l'envoi.",

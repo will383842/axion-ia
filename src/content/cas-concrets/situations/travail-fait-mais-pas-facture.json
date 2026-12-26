@@ -2,7 +2,7 @@
   "slug": "travail-fait-mais-pas-facture",
   "requete_principale": "travail non facturé",
   "titre_question": "Travail non facturé : que faire ?",
-  "meta_description": "Travail non facturé : retrouvez heures, pièces et demandes en plus, décidez quoi facturer, puis notez chaque ajout le jour même.",
+  "meta_description": "Travail non facturé : retrouvez heures, pièces et demandes en plus, décidez ligne par ligne quoi facturer, puis notez chaque ajout le jour même.",
   "reponse_directe": "Pour retrouver un travail non facturé, commencez par comparer vos factures avec les traces de la semaine passée : messages, photos, agenda et bons. Décidez ensuite ligne par ligne quoi facturer. Axion-IA.com aide les TPE et les PME à organiser ce contrôle avec l'IA.",
   "definition": "Un travail non facturé est une prestation, des heures ou des fournitures réellement apportées à un client, qui n'apparaissent sur aucune de vos factures.",
   "intro": "Une retouche demandée au passage, une pièce posée en plus, une heure d'attente : chacune paraît petite. Au bureau, personne n'en entend parler, et la facture reprend seulement le devis.\n\nLe travail a pourtant coûté du temps et des achats. Pour le retrouver, il faut relier ce qui s'est passé sur place à ce qui est parti au client, puis choisir ce que vous demandez.",
@@ -22,11 +22,16 @@
           "id": "AA-11",
           "slug": "retrouvez-les-travaux-jamais-factures",
           "phrase": "Vous recevez chaque semaine la liste des travaux, livraisons et heures notés qui manquent sur les factures, avec le client concerné."
+        },
+        {
+          "id": "MC-35",
+          "slug": "comptes-rendus-veterinaires-dictes-actes-factures",
+          "phrase": "Au cabinet vétérinaire, la facture préparée est comparée aux notes dictées et aux actes cochés, puis le vétérinaire relit avant envoi."
         }
       ]
     },
     {
-      "intertitre": "Noter les ajouts sur place",
+      "intertitre": "Noter chaque ajout là où il se fait",
       "texte": "Le bon moment pour écrire est celui où le travail se fait. Demandez à l'équipe de noter l'ajout, la pièce et le temps avant de quitter le client, avec une photo si elle est utile.\n\nLa personne au bureau reçoit alors l'information sans attendre la fin de semaine.",
       "cas": [
         {
@@ -47,7 +52,7 @@
       ]
     },
     {
-      "intertitre": "Annoncer le supplément avant de le faire",
+      "intertitre": "Quand annoncer un supplément au client ?",
       "texte": "Un supplément annoncé à la fin se discute mal. Dès que la demande sort de ce qui était prévu, écrivez ce qui change, le prix et l'effet sur la date.\n\nAttendez l'accord du client. Si le désaccord porte sur vos engagements, demandez conseil à votre avocat.",
       "cas": [
         {
@@ -80,6 +85,11 @@
           "id": "MC-19",
           "slug": "honoraires-suivis-phase-par-phase",
           "phrase": "Vos heures sont comparées au budget de chaque phase, une alerte signale les dérives et la facture se prépare dès qu'une phase finit."
+        },
+        {
+          "id": "NV-19",
+          "slug": "facturez-plus-heures-meme-equipe-allegez-charges",
+          "phrase": "En bureau d'études, le temps dicté est classé par affaire et un brouillon d'avenant attend la décision du chef de projet."
         }
       ]
     },
@@ -115,7 +125,7 @@
     },
     "lecture": "Les quatre traces valent 600 €. Seuls 220 € sont prêts à facturer. Les 300 € du portail attendent une confirmation du client, et les 80 € restent un geste choisi."
   },
-  "premier_pas": "Lundi, prenez l'agenda et les messages de la semaine passée. Listez chaque intervention, puis posez la facture ou le devis à côté.\n\nEntourez tout ce qui n'y figure pas. Demandez à la personne présente ce qui s'est passé. Choisissez ensuite : facturer, confirmer avec le client ou offrir. Gardez cette liste : elle montre quels oublis reviennent et à quel endroit ils naissent.",
+  "premier_pas": "Avant la prochaine facture, prenez l'agenda et les messages de la semaine passée. Listez chaque intervention, puis posez la facture ou le devis à côté.\n\nEntourez tout ce qui n'y figure pas. Demandez à la personne présente ce qui s'est passé. Choisissez ensuite : facturer, confirmer avec le client ou offrir. Gardez cette liste : elle montre quels oublis reviennent et à quel endroit ils naissent.",
   "limites": [
     "L'IA ne peut pas retrouver un travail que personne n'a noté, photographié ni mentionné.",
     "L'IA ne sait pas seule ce que vous aviez promis d'offrir ni ce que le client a accepté de vive voix.",

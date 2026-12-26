@@ -13,7 +13,10 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   etatLienDossier: vi.fn(async () => "invalide"),
   lireDossierParLien: vi.fn(async () => h.dossier),
 }));
-vi.mock("@/features/apporteurs-reseau/avenant/depot", () => ({ avenantActif: async () => null }));
+vi.mock("@/features/apporteurs-reseau/avenant/depot", () => ({
+  avenantActif: async () => null,
+  avenantsAcceptes: async () => [],
+}));
 vi.mock("@/features/apporteurs-reseau/changement-iban-espace-lecture", () => ({
   lireSectionCompte: async () => ({
     fin4: "1234",

@@ -1,9 +1,9 @@
 {
   "id": "OC-52",
   "requete_principale": "fiches de formation au poste",
-  "titre_question": "Comment créer des fiches de formation au poste avec l'IA ?",
-  "meta_description": "Créer des fiches de formation au poste avec l'IA : vos procédures écrites deviennent fiches et questions. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut préparer des fiches de formation au poste à partir de vos procédures écrites, avec de courtes questions pour le nouvel arrivant. Axion-IA.com met en place cette préparation avec les TPE et les PME ; un expert du sujet relit avant diffusion.",
+  "titre_question": "Peut-on créer des fiches de formation au poste avec l'IA ?",
+  "meta_description": "Créer des fiches de formation au poste avec l'IA : une consigne et une question par geste, et les oublis du texte signalés.",
+  "reponse_directe": "L'IA peut créer des fiches de formation au poste à partir de vos procédures écrites, avec de courtes questions pour le nouvel arrivant. Dans les TPE et les PME accompagnées par Axion-IA.com, la personne experte du sujet relit chaque fiche avant sa diffusion.",
   "definition": "Les fiches de formation au poste sont des supports courts qui présentent, étape par étape, les gestes attendus d'une personne qui découvre une tâche.",
   "intertitres": {
     "gain": "Un même point de départ pour tous",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : terminal et espèces à relire, alerte à compléter en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des fiches et des questions tirées de vos procédures internes",
     "resume_court": "Vos procédures écrites deviennent des fiches étape par étape et de courtes questions, relues avant d'être proposées à l'équipe.",

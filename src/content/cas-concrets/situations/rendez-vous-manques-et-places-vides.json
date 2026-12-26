@@ -1,7 +1,7 @@
 {
   "slug": "rendez-vous-manques-et-places-vides",
   "requete_principale": "rendez-vous non honorés",
-  "titre_question": "Rendez-vous non honorés : que faire ?",
+  "titre_question": "Comment limiter les rendez-vous non honorés ?",
   "meta_description": "Rendez-vous non honorés : comptez-les, rappelez chaque client avec un moyen simple d'annuler, puis proposez la place libérée à ceux qui attendent.",
   "reponse_directe": "Face aux rendez-vous non honorés, notez d'abord quels jours et quels créneaux sont touchés, puis envoyez un rappel qui permet de confirmer, déplacer ou annuler. Axion-IA.com aide les TPE et les PME à organiser ces rappels avec l'IA.",
   "definition": "Un rendez-vous non honoré est un créneau réservé où la personne attendue ne vient pas, sans avoir prévenu assez tôt pour que la place soit reprise.",
@@ -36,7 +36,7 @@
       ]
     },
     {
-      "intertitre": "Redonner vite la place qui se libère",
+      "intertitre": "Que faire d'une place qui se libère ?",
       "texte": "Une annulation n'est utile que si quelqu'un l'apprend à temps. Tenez la liste des personnes qui souhaitent venir plus tôt, avec leurs disponibilités.\n\nFixez la règle avant : qui est prévenu en premier, combien de temps la proposition reste ouverte, qui tranche.",
       "cas": [
         {
@@ -153,8 +153,8 @@
       "reponse": "Quand un client manque souvent ses rendez-vous, appelez-le pour comprendre ce qui l'empêche de venir, sans reproche. Proposez-lui une autre heure, un rappel de vive voix ou une place de dernière minute. Notez ses absences dans l'agenda pour garder les faits. Avant de demander un acompte ou des frais, faites vérifier vos conditions par votre avocat."
     },
     {
-      "question": "Que faire quand un client annule au dernier moment ?",
-      "reponse": "Quand un client annule au dernier moment, proposez aussitôt sa place aux personnes qui ont demandé à venir plus tôt et qui peuvent se libérer vite. Contactez-les dans l'ordre que vous avez fixé. Si personne ne répond, utilisez ce temps pour une tâche en attente. Notez l'annulation pour repérer les habitudes."
+      "question": "Comment tenir une liste d'attente pour les annulations ?",
+      "reponse": "Tenez la liste des personnes qui ont demandé à venir plus tôt, avec leurs disponibilités et leur numéro. Quand un créneau se libère, contactez-les dans l'ordre que vous avez fixé. Si personne ne répond, utilisez ce temps pour une tâche en attente. Notez l'annulation pour repérer les habitudes."
     },
     {
       "question": "Un rappel par l'IA remplace-t-il mon accueil ?",

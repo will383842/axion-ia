@@ -34,6 +34,7 @@ import { libelleMotif } from "@/features/apporteurs-reseau/signature";
 import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalogue";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
+import { detailReprises, montantSigne } from "@/features/apporteurs-reseau/stats-espace";
 import { lireStatsEspace } from "@/features/apporteurs-reseau/stats-espace-lecture";
 import { prisma } from "@/lib/prisma";
 
@@ -448,7 +449,18 @@ export async function VueAccueilV10({
               <Carte>
                 <dt className="text-[18px] font-semibold">{T.verseDouzeMois}</dt>
                 <dd className="text-[24px] font-extrabold">
-                  {stats.verseCentsPeriode > 0 ? euros(stats.verseCentsPeriode) : "—"}
+                  {stats.verseCentsPeriode === 0 && !stats.reprisesCentsPeriode
+                    ? "—"
+                    : montantSigne(stats.verseCentsPeriode, euros)}
+                  {stats.reprisesCentsPeriode > 0 ? (
+                    <span className="block text-[18px] font-semibold">
+                      {detailReprises(
+                        stats.verseBrutCentsPeriode,
+                        stats.reprisesCentsPeriode,
+                        euros,
+                      )}
+                    </span>
+                  ) : null}
                 </dd>
               </Carte>
             ) : null}

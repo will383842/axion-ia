@@ -91,6 +91,7 @@ import {
   TITRE_PORTE_PAROLE,
   mailto,
   type IconeFait,
+  type Parution,
 } from "./contenu-2027";
 import { jsonLdPorteParole2027, jsonLdPresse2027 } from "./jsonld-2027";
 import { Morceaux, typo } from "./Morceaux";
@@ -112,6 +113,26 @@ const FORMATS: ReactNode[] = [
   <Mic key="m" aria-hidden="true" focusable="false" />,
   <Video key="v" aria-hidden="true" focusable="false" />,
 ];
+
+/** Parutions presse, liens externes. Liste vide : ni titre, ni ancre `#parutions`. */
+export function Parutions({ liste = PARUTIONS }: { liste?: ReadonlyArray<Parution> }) {
+  if (liste.length === 0) return null;
+  return (
+    <Section id="parutions" etiquette="t-ip">
+      <Titre niveau={2} id="t-ip" texte={TITRE_PARUTIONS} />
+      <ul className="pr-parus" role="list">
+        {liste.map((x) => (
+          <li key={x.href} className="pr-paru">
+            <h3 className="pr-sujet">{x.sujet}</h3>
+            <a className="pr-dl sec" href={x.href} rel="noopener" aria-label={x.aria}>
+              {x.libelle} <ExternalLink aria-hidden="true" focusable="false" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
 
 export async function CorpsPresse2027({
   filtres = SANS_FILTRE,
@@ -139,7 +160,7 @@ export async function CorpsPresse2027({
         ]}
       />
 
-      {/* 1. Héros (maquette) : texte de reprise, « Voir le kit média », note, puis les quatre preuves réelles.
+      {/* 1. Héros (maquette) : texte de reprise, « Voir le kit média », note, puis les preuves réelles.
           Le bouton « Copier ce texte » de la maquette exige du JavaScript client : non repris, le texte est sélectionnable. */}
       <Section etiquette="hero-heading">
         <div className="pr-hero">
@@ -194,10 +215,6 @@ export async function CorpsPresse2027({
                 <b>{PREUVES.communique.valeur}</b>
               </a>
             )}
-            <a className="pv pv-parus" href="#parutions">
-              <span className="pv-k">{PREUVES.parutions.cle}</span>{" "}
-              <b>{PREUVES.parutions.valeur}</b>
-            </a>
           </figure>
         </div>
       </Section>
@@ -335,20 +352,8 @@ export async function CorpsPresse2027({
         </div>
       </Section>
 
-      {/* 5b. Ce que la presse a publié : les deux parutions de la maquette, liens externes */}
-      <Section id="parutions" etiquette="t-ip">
-        <Titre niveau={2} id="t-ip" texte={TITRE_PARUTIONS} />
-        <ul className="pr-parus" role="list">
-          {PARUTIONS.map((x) => (
-            <li key={x.href} className="pr-paru">
-              <h3 className="pr-sujet">{x.sujet}</h3>
-              <a className="pr-dl sec" href={x.href} rel="noopener" aria-label={x.aria}>
-                {x.libelle} <ExternalLink aria-hidden="true" focusable="false" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {/* 5b. Ce que la presse a publié : absente tant que la liste est vide */}
+      <Parutions />
 
       {await Retombees()}
 

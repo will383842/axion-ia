@@ -1,9 +1,9 @@
 {
   "id": "CV-47",
-  "requete_principale": "coût d'un client par publicité",
-  "titre_question": "Comment calculer le coût d'un client par publicité avec l'IA ?",
-  "meta_description": "Calculer le coût d'un client par publicité avec l'IA : origine des demandes, dépenses et clients gagnés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à calculer le coût d'un client par publicité en rattachant chaque demande à son origine et chaque origine à sa dépense. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez ensuite où placer votre budget.",
+  "requete_principale": "coût d'un client",
+  "titre_question": "Comment calculer le coût d'un client avec l'IA ?",
+  "meta_description": "Calculer le coût d'un client par publicité avec l'IA : annonces, salon, prospectus et bouche-à-oreille comparés sur une même période.",
+  "reponse_directe": "L'IA aide à calculer le coût d'un client par publicité pour chaque source, en rattachant les demandes à leur origine et à la dépense engagée. Les TPE et les PME arbitrent ensuite leur budget avec le rapport qu'Axion-IA.com met au point.",
   "definition": "Le coût d'un client par publicité est la somme dépensée pour une source, divisée par le nombre de clients gagnés grâce à elle sur une même période.",
   "intertitres": {
     "gain": "Regarder chaque dépense face à ses clients",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Quatre sources fictives et leur coût par client ; le salon, le plus cher, est en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Voir ce que chaque source de clients vous coûte",
     "resume_court": "Chaque demande est reliée à son origine, et un rapport montre les demandes, les clients gagnés et le coût de chaque source.",

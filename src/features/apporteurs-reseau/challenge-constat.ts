@@ -651,12 +651,17 @@ export async function constaterChallengesAvecEtat(
         // L'argent est gelé AVANT le changement de statut : si le gel échoue, la prime reste validée et le
         // prochain passage recommence.
         await geler(p, maintenant);
-        await prisma.challengePrime.update({
-          where: { id: p.id },
+        // Conditionnelle : de deux passages croisés, un seul écrit et alerte. Aucun gel à défaire au
+        // `continue` : une prime qui n'est plus « validée » est déjà « à reprendre » (gel attendu), ou
+        // reprise, et sa commission n'est alors plus gelable.
+        const reprise = await prisma.challengePrime.updateMany({
+          where: { id: p.id, statut: "validee" },
           data: { statut: "a_reprendre" },
         });
+        if (reprise.count !== 1) continue;
         await alerteInterne({
-          jobId: `challenge-prime-a-reprendre-${p.id}`,
+          // Daté : remontée puis de nouveau sous le seuil, l'alerte repart.
+          jobId: `challenge-prime-a-reprendre-${p.id}-${maintenant.getTime()}`,
           code: "challenge_prime_a_reprendre",
           titre: "Prime de challenge à reprendre",
           message:

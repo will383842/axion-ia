@@ -1,9 +1,9 @@
 {
   "id": "SP-27",
   "requete_principale": "effectif de chaque service",
-  "titre_question": "Comment prévoir l'effectif de chaque service avec l'IA ?",
-  "meta_description": "Prévoir l'effectif de chaque service du restaurant avec l'IA : couverts réservés, événements en ville, sans nom. Exemple sur données fictives.",
-  "reponse_directe": "L'IA aide à prévoir l'effectif de chaque service en rapprochant les couverts réservés et les événements en ville, puis en proposant un nombre de personnes. Axion-IA.com met en place cette proposition avec les TPE et les PME ; le gérant compose l'équipe.",
+  "titre_question": "L'IA peut-elle prévoir l'effectif de chaque service ?",
+  "meta_description": "Prévoir l'effectif de chaque service au restaurant avec l'IA : couverts réservés et événements en ville, sans aucun nom, avant un soir de concert.",
+  "reponse_directe": "Oui, l'IA aide à prévoir l'effectif de chaque service en rapprochant les couverts réservés des événements en ville, puis en proposant un nombre de personnes. Le gérant compose lui-même l'équipe ; Axion-IA.com règle le calcul avec les restaurants en TPE ou en PME.",
   "definition": "L'effectif de chaque service est le nombre de personnes prévu, en salle ou en cuisine, pour un repas donné, au regard des couverts attendus ce jour-là.",
   "intertitres": {
     "gain": "Préparer la semaine à partir des réservations",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Effectif fictif proposé pour quatre services ; la soirée de concert est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un nombre de personnes proposé pour chaque service, d'après les réservations",
     "resume_court": "Les réservations et les événements en ville servent à proposer un nombre de personnes par service, que le gérant ajuste.",

@@ -1,9 +1,9 @@
 {
   "id": "MC-25",
   "requete_principale": "état du matériel au retour",
-  "titre_question": "Comment comparer l'état du matériel au retour avec l'IA ?",
-  "meta_description": "Comparer l'état du matériel au retour avec l'IA : photos du départ et du retour côte à côte. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA aide à comparer l'état du matériel au retour avec les notes et photos du départ, et signale les différences. Axion-IA.com met en place cet état des lieux avec les loueurs, TPE et PME ; le responsable décide de ce qui est refacturé.",
+  "titre_question": "L'IA peut-elle comparer l'état du matériel au retour ?",
+  "meta_description": "Comparer l'état du matériel au retour avec l'IA : photos du départ et du retour côte à côte. Exemple d'un nettoyeur : deux différences à examiner.",
+  "reponse_directe": "L'IA aide à comparer l'état du matériel au retour avec les notes et photos du départ, puis signale les différences à vérifier. Le responsable décide seul de la refacturation, avec un état des lieux qu'Axion-IA.com installe chez les loueurs TPE et PME.",
   "definition": "L'état du matériel au retour est la description, photos à l'appui, de ce qu'un loueur constate quand le client rapporte une machine ou un outil.",
   "intertitres": {
     "gain": "Des différences visibles au comptoir",
@@ -74,7 +74,7 @@
   "motif": "Recherche du 22/12/2026 (DGCCRF, SignalConso, INSEE) : aucun chiffre officiel trouvé sur les différends d'état du matériel au retour.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Comparaison fictive de quatre points ; la lance, tordue au retour, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Photos au départ et au retour pour repérer les différences",
     "resume_court": "Le matériel est photographié au départ et au retour, les différences sont mises côte à côte et le responsable tranche.",

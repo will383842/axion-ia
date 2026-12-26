@@ -32,6 +32,7 @@ const h = vi.hoisted(() => ({
   avenantAppel: null as "attend" | "accepte" | null,
   email: null as { adresseMasquee: string; enAttente: null } | null,
   lecturesDe: [] as string[],
+  verse: { net: 120000, brut: 120000, reprises: 0 },
 }));
 vi.mock("@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees", () => ({
   afficheJourneeIaActive: async () => h.affiche,
@@ -170,7 +171,9 @@ vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
     })),
     entonnoir: { declarees: 4, validees: 3, reglees: 2, versees: 2 },
     parType: [],
-    verseCentsPeriode: 120000,
+    verseCentsPeriode: h.verse.net,
+    verseBrutCentsPeriode: h.verse.brut,
+    reprisesCentsPeriode: h.verse.reprises,
     maxVerseCents: 50000,
     maxDeclarees: 2,
     tronque: false,
@@ -306,6 +309,7 @@ beforeEach(() => {
   h.avenantAppel = null;
   h.email = null;
   h.lecturesDe = [];
+  h.verse = { net: 120000, brut: 120000, reprises: 0 };
   process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "true";
   process.env.APPORTEUR_CARTE_VISITE_ENABLED = "true";
   delete process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED;
@@ -657,7 +661,8 @@ describe("Accueil V10 : « Prime du mois » derrière son interrupteur (IMP-11)"
     expect(html).toContain("data-prime-du-mois");
     const t = texte(html);
     expect(t).toContain("Prime du mois");
-    expect(t).toMatch(/Une prime de .* HT est versée/);
+    expect(t).toMatch(/Une prime de .* HT est proposée/);
+    expect(t).toContain("si toutes les conditions du règlement sont remplies");
     expect(t).toContain("Rien n'est attendu de vous");
     expect(html).toContain(`href="${BASE}/challenge/reglement/ch-1"`);
   });
@@ -1002,6 +1007,25 @@ describe("Accueil V10 : demandes et informations reliées (lot 2-B)", () => {
     expect(nouveau).toContain("Versé sur 12 mois");
     expect(nouveau).not.toContain("Commander");
   });
+
+  it.each([
+    [5_000, 8_000, "moins 30,00 €"],
+    [8_000, 8_000, "0,00 €"],
+    [10_000, 3_000, "70,00 €"],
+  ])(
+    "fiches éteintes, versé %i, déduit %i : « Versé sur 12 mois » comme l'accueil actuel",
+    async (brut, reprises, attendu) => {
+      process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "false";
+      h.verse = { net: brut - reprises, brut, reprises };
+      const chiffre = (t: string) =>
+        /Versé sur 12 mois (.*? avant déductions, .*? déduits)/.exec(t)?.[1];
+      const nouveau = chiffre(texte(await rendre()));
+      delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
+      const ancien = chiffre(texte(await rendre()));
+      expect(ancien).toMatch(new RegExp(`^${attendu}`.replace(/\s/g, "\\s")));
+      expect(nouveau).toBe(ancien);
+    },
+  );
 
   it("fiches allumées : ni vignettes, ni préavis complet", async () => {
     const t = texte(await rendre());

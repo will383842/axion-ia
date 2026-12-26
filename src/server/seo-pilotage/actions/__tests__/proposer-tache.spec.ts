@@ -12,6 +12,7 @@ const ACTUEL = "Description actuelle de 3 étapes.";
 
 const opp = (id: string, over: Record<string, unknown> = {}) => ({
   id,
+  semaine: new Date("2026-12-07"),
   cible: `/fr/blog/${id}`,
   typePage: "article",
   priorite: 10,

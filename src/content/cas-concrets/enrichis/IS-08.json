@@ -1,9 +1,9 @@
 {
   "id": "IS-08",
   "requete_principale": "fermer les accès d'un salarié",
-  "titre_question": "Comment fermer les accès d'un salarié avec l'IA ?",
-  "meta_description": "Fermer les accès d'un salarié avec l'IA, à son départ : comptes, licences, matériel, clients à transmettre. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à fermer les accès d'un salarié qui part, en préparant la liste des comptes, licences et clients à traiter. Axion-IA.com met en place cette liste avec les TPE et les PME ; un responsable confirme chaque retrait avant de clore la ligne.",
+  "titre_question": "Peut-on fermer les accès d'un salarié avec l'IA ?",
+  "meta_description": "Fermer les accès d'un salarié avec l'IA : banque la veille du départ, messagerie, licences et mobile le jour même, clients confiés avant.",
+  "reponse_directe": "L'IA peut aider à fermer les accès d'un salarié qui part en listant les comptes, les licences et les clients à traiter. Aucune ligne n'est close sans confirmation, règle qu'Axion-IA.com met en place avec les TPE et les PME au départ.",
   "definition": "Fermer les accès d'un salarié consiste à retirer, à la date de son départ, ses droits sur la messagerie, les logiciels, la banque en ligne et les outils partagés.",
   "intertitres": {
     "gain": "Repérer ce qui reste ouvert au départ",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Liste fictive de départ, trois lignes du tableau ; les clients à préparer en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Au départ d'un salarié, les accès, les licences et les clients suivis",
     "resume_court": "Une liste réunit les accès à fermer, les licences à arrêter, le matériel à rendre et les clients à confier.",
