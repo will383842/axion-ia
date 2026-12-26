@@ -18,6 +18,8 @@ import cgv20261211 from "./cgv-2026-12-11.json";
 import cgv20261213 from "./cgv-2026-12-13.json";
 import cgv20261214 from "./cgv-2026-12-14.json";
 import cgv20261215 from "./cgv-2026-12-15.json";
+import cgv20261217 from "./cgv-2026-12-17.json";
+import cgv20261217f from "./cgv-2026-12-17-f.json";
 
 export interface TexteCgvFr {
   readonly title: string;
@@ -45,7 +47,9 @@ export const CGV_ARCHIVES: Readonly<
     | "2026-12-11"
     | "2026-12-13"
     | "2026-12-14"
-    | "2026-12-15",
+    | "2026-12-15"
+    | "2026-12-17"
+    | "2026-12-17-f",
     CgvArchivee
   >
 > = {
@@ -62,6 +66,9 @@ export const CGV_ARCHIVES: Readonly<
   "2026-12-13": { libelle: "13 décembre 2026", fr: cgv20261213 as TexteCgvFr },
   "2026-12-14": { libelle: "14 décembre 2026", fr: cgv20261214 as TexteCgvFr },
   "2026-12-15": { libelle: "15 décembre 2026", fr: cgv20261215 as TexteCgvFr },
+  "2026-12-17": { libelle: "17 décembre 2026", fr: cgv20261217 as TexteCgvFr },
+  // Variante certifiée (`QUALIOPI_CERTIFICATION_OBTENUE=true`), suffixe « -f ».
+  "2026-12-17-f": { libelle: "17 décembre 2026", fr: cgv20261217f as TexteCgvFr },
 };
 
 /** Texte archivé de la version demandée, `null` si cette version n'est pas archivée. */
