@@ -1,9 +1,9 @@
 {
   "id": "IS-17",
   "requete_principale": "faux e-mail de virement",
-  "titre_question": "Comment repérer un faux e-mail de virement avec l'IA ?",
-  "meta_description": "Repérer un faux e-mail de virement avec l'IA : exercices sans danger, indices expliqués et réflexe de rappel. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut entraîner votre équipe à repérer un faux e-mail de virement grâce à des exercices sans danger, suivis d'explications. Axion-IA.com met en place ces exercices avec les PME ; la direction choisit les messages et le rythme avant tout envoi.",
+  "titre_question": "L'IA peut-elle aider à repérer un faux e-mail de virement ?",
+  "meta_description": "Repérer un faux e-mail de virement avec l'IA : des exercices expliqués, où le virement urgent trompe cinq personnes sur douze dans l'exemple.",
+  "reponse_directe": "L'IA peut aider à repérer un faux e-mail de virement en entraînant l'équipe sur des messages sans danger, suivis chacun d'une explication. Comptabilité ou accueil, les TPE et les PME choisissent le rythme des exercices préparés avec Axion-IA.com avant chaque envoi.",
   "definition": "Un faux e-mail de virement est un message qui imite un dirigeant ou un fournisseur pour pousser quelqu'un à envoyer de l'argent sur un compte qui n'est pas le bon.",
   "intertitres": {
     "gain": "S'exercer à rappeler avant de payer",
@@ -83,7 +83,7 @@
   },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Deux lignes du bilan fictif d'exercice ; le virement urgent est en couleur.",
@@ -96,7 +96,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Entraîner l'équipe à reconnaître les messages qui réclament un paiement",
     "resume_court": "L'équipe reçoit de courts exercices sans danger, lit aussitôt l'explication et retient une règle : rappeler avant tout virement.",

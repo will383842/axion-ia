@@ -1,9 +1,9 @@
 {
   "id": "CV-55",
   "requete_principale": "horaires en ligne du magasin",
-  "titre_question": "Comment corriger les horaires en ligne du magasin avec l'IA ?",
-  "meta_description": "Corriger les horaires en ligne du magasin avec l'IA : comparer cartes et annuaires, repérer les écarts. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut comparer les horaires en ligne du magasin avec vos informations exactes, puis préparer les corrections des cartes et annuaires. Axion-IA.com met en place ce suivi avec les TPE et les PME ; aucun changement n'est publié sans votre accord.",
+  "titre_question": "Horaires en ligne du magasin : que peut corriger l'IA ?",
+  "meta_description": "Corriger les horaires en ligne du magasin avec l'IA : carte en avance sur la fermeture et mauvais numéro d'annuaire repérés.",
+  "reponse_directe": "Pour corriger les horaires en ligne du magasin, l'IA compare les cartes, les annuaires et votre site à une référence unique et vérifiée par vous. Les TPE et les PME approuvent chaque changement ; Axion-IA.com recense pour elles les fiches à comparer.",
   "definition": "Les horaires en ligne du magasin sont les jours et heures d'ouverture que les cartes, les annuaires et votre site montrent aux clients avant leur visite.",
   "intertitres": {
     "gain": "Montrer la bonne heure avant la visite",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : carte, annuaire A et site, l'écart de la carte en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les informations du magasin comparées sur les cartes et les annuaires",
     "resume_court": "Vos horaires, votre adresse et vos services sont tenus à un seul endroit, puis comparés aux fiches en ligne ; les écarts sont signalés.",

@@ -1,9 +1,9 @@
 {
   "id": "AA-46",
   "requete_principale": "saisir les bons de commande",
-  "titre_question": "Comment saisir les bons de commande avec l'IA ?",
-  "meta_description": "Saisir les bons de commande reçus par e-mail avec l'IA : lignes préparées, écarts de prix et de quantité surlignés. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut saisir les bons de commande reçus en pièce jointe dans votre logiciel et surligner les références, prix ou quantités inhabituels. Axion-IA.com met en place cette lecture pour les TPE et les PME ; chaque commande attend ensuite votre accord.",
+  "titre_question": "Peut-on saisir les bons de commande avec l'IA ?",
+  "meta_description": "Saisir les bons de commande reçus par e-mail avec l'IA : écarts de prix surlignés. Exemple fictif : une quantité de 90 à confirmer au client.",
+  "reponse_directe": "Oui, l'IA peut saisir les bons de commande reçus en pièce jointe dans votre logiciel et surligner les références, prix ou quantités inhabituels. Pour les TPE et les PME, le réglage d'Axion-IA.com garde chaque commande en attente jusqu'à votre accord.",
   "definition": "Saisir les bons de commande consiste à reporter dans votre logiciel les références, quantités, prix et date demandés par le client, avant toute préparation.",
   "intertitres": {
     "gain": "Regarder les écarts, pas tout retaper",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif de commande ; la quantité de R22 est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos commandes reçues préparées dans le logiciel, écarts surlignés",
     "resume_court": "La commande jointe est lue et placée en attente dans votre logiciel ; les références, prix et quantités inhabituels sont surlignés.",

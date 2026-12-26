@@ -1,9 +1,9 @@
 {
   "id": "ME-04",
   "requete_principale": "pièces des sous-traitants",
-  "titre_question": "Comment suivre les pièces des sous-traitants avec l'IA ?",
-  "meta_description": "Bâtiment : suivre les pièces des sous-traitants avec l'IA, date de fin, état et rappel avant l'arrivée. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider une entreprise du bâtiment à suivre les pièces des sous-traitants et les dates écrites dessus, à partir de votre liste. Axion-IA.com met en place ce suivi avec vous ; le responsable des achats vérifie et décide seul de l'admission sur chantier.",
+  "titre_question": "Peut-on suivre les pièces des sous-traitants avec l'IA ?",
+  "meta_description": "Les pièces des sous-traitants suivies avec l'IA : assurance à fin proche, attestation périmée, fiche contacts manquante, admission décidée par vous.",
+  "reponse_directe": "Oui, dans le bâtiment, l'IA peut suivre les pièces des sous-traitants : elle relève les dates écrites, repère les manques et prépare les rappels à relire. La liste des documents attendus reste la vôtre : Axion-IA.com l'intègre au dossier partagé de votre PME.",
   "definition": "Suivre les pièces des sous-traitants consiste à réunir les documents que vous leur demandez, à relever leurs dates de fin et à préparer les rappels.",
   "intertitres": {
     "gain": "Retrouver la pièce avant lundi",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Deux lignes du suivi fictif des sous-traitants ; l'assurance de Pons, à date passée, est en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les pièces de vos sous-traitants et leurs dates suivies",
     "resume_court": "Les documents de chaque sous-traitant sont réunis, leurs dates de fin repérées et les rappels préparés à temps.",

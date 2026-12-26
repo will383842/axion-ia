@@ -2,8 +2,8 @@
   "id": "TR-06",
   "requete_principale": "registre du matériel",
   "titre_question": "Peut-on tenir un registre du matériel avec l'IA ?",
-  "meta_description": "Tenir un registre du matériel avec l'IA : factures, lieux, prise en charge du vendeur et valeurs préparées. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut tenir un registre du matériel à partir de vos factures : achat, lieu, fin de prise en charge du vendeur et calculs préparés pour le comptable. Axion-IA.com met en place ce registre avec les TPE et les PME ; vous le vérifiez avec votre comptable.",
+  "meta_description": "Tenir un registre du matériel avec l'IA : appareil encore couvert, prise en charge du vendeur terminée ou matériel introuvable à confirmer.",
+  "reponse_directe": "On peut tenir un registre du matériel avec l'IA à partir des factures : date d'achat, lieu et fin de prise en charge par le vendeur. Les TPE et les PME vérifient avec leur comptable la liste qu'Axion-IA.com aide à constituer.",
   "definition": "Un registre du matériel est une liste unique des biens d'une entreprise : pour chacun, son achat, sa facture, son lieu, son responsable et la prise en charge du vendeur.",
   "intertitres": {
     "gain": "Vérifier avant de payer une réparation",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Registre fictif de trois appareils ; le four, encore pris en charge par le vendeur, est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le matériel de l'entreprise réuni dans un registre suivi",
     "resume_court": "Chaque bien est suivi avec sa facture, son lieu et la prise en charge du vendeur, pour vérifier avant de payer.",

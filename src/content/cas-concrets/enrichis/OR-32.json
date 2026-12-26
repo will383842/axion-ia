@@ -1,9 +1,9 @@
 {
   "id": "OR-32",
   "requete_principale": "grille de visite de magasin",
-  "titre_question": "Comment remplir une grille de visite de magasin avec l'IA ?",
-  "meta_description": "Remplir une grille de visite de magasin avec l'IA : vitrine, signalétique et présentation des produits, puis écarts à discuter. Exemple fictif.",
-  "reponse_directe": "L'IA peut transformer les notes de l'animateur en grille de visite de magasin, sur la vitrine, la signalétique et la présentation des produits. Axion-IA.com met en place cette grille ; l'animateur discute chaque écart avec le point de vente et choisit l'aide.",
+  "titre_question": "Grille de visite de magasin : comment la remplir avec l'IA ?",
+  "meta_description": "Une grille de visite de magasin remplie avec l'IA : points conformes, écarts, points non vus et une aide à proposer au point de vente.",
+  "reponse_directe": "Pour remplir une grille de visite de magasin, l'animateur note, avec l'IA, la vitrine, la signalétique, la présentation des produits et les écarts. Les réseaux de TPE et de PME préparent cette grille avec Axion-IA.com, et chaque écart se discute sur place.",
   "definition": "Une grille de visite de magasin est la liste des points de vitrine, de signalétique et de présentation que l'animateur regarde sur place pour noter les écarts.",
   "intertitres": {
     "gain": "Une visite qui débouche sur une aide",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Visite fictive d'un magasin, quatre points sur les cinq du tableau ; l'affiche est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des visites de magasin notées et des écarts discutés",
     "resume_court": "Les notes de visite remplissent une grille sur la vitrine, la signalétique et la présentation, et l'animateur choisit l'aide avec le point de vente.",

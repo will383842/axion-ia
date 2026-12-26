@@ -1,9 +1,9 @@
 {
   "id": "CV-50",
   "requete_principale": "estimation de prix en ligne",
-  "titre_question": "Comment proposer une estimation de prix en ligne avec l'IA ?",
-  "meta_description": "Proposer une estimation de prix en ligne avec l'IA : une fourchette tirée de votre grille et une demande précise. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut aider à proposer une estimation de prix en ligne : le visiteur répond à quelques questions et reçoit une fourchette tirée de votre grille. Axion-IA.com construit ce simulateur avec les TPE et les PME ; vous confirmez ensuite le devis définitif.",
+  "titre_question": "Faut-il proposer une estimation de prix en ligne avec l'IA ?",
+  "meta_description": "Proposer une estimation de prix en ligne avec l'IA : fourchette indicative, point incertain signalé et demande transmise complète.",
+  "reponse_directe": "Proposer une estimation de prix en ligne avec l'IA convient aux prestations pour lesquelles quelques réponses du visiteur suffisent à calculer une fourchette fiable. Axion-IA.com construit le simulateur sur la grille des TPE et PME, qui confirment ensuite chaque devis.",
   "definition": "Une estimation de prix en ligne est une fourchette indicative, calculée sur votre site à partir des réponses du visiteur et de votre grille de tarifs, avant tout devis.",
   "intertitres": {
     "gain": "Recevoir des demandes déjà précisées",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre public vérifié n'explique les demandes floues reçues depuis un site.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Fourchette fictive d'un déménagement ; le supplément d'étage reste à confirmer.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos visiteurs obtiennent une fourchette et précisent leur demande",
     "resume_court": "Le visiteur répond à quelques questions, voit une fourchette tirée de vos prix et laisse sa demande.",

@@ -1,9 +1,9 @@
 {
   "id": "AA-37",
-  "requete_principale": "calendrier d'échéances de l'entreprise",
-  "titre_question": "L'IA peut-elle tenir le calendrier d'échéances de l'entreprise ?",
-  "meta_description": "Tenir un calendrier d'échéances de l'entreprise avec l'IA : responsable, remplaçant et état visibles. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut tenir un calendrier d'échéances de l'entreprise à partir des dates que vous saisissez et préparer les rappels de chacun. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; chaque responsable confirme ce qui est fait.",
+  "requete_principale": "calendrier d'échéances",
+  "titre_question": "Comment tenir un calendrier d'échéances avec l'IA ?",
+  "meta_description": "Calendrier d'échéances de l'entreprise avec l'IA : responsable, remplaçant et état visibles. Exemple fictif : une personne absente, rappels transférés.",
+  "reponse_directe": "Pour tenir le calendrier d'échéances de l'entreprise, l'IA y place les dates que vous saisissez, avec un responsable, un remplaçant et un rappel pour chacune. Les TPE et PME qui le construisent avec Axion-IA.com laissent chaque responsable confirmer lui-même ce qui est fait.",
   "definition": "Un calendrier d'échéances de l'entreprise réunit les démarches datées à suivre, avec pour chacune la date saisie, la personne responsable, son remplaçant et l'état.",
   "intertitres": {
     "gain": "Les dates sorties d'une seule tête",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois des quatre échéances fictives ; celle du 28 mai, en retard, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos échéances réunies, avec un nom en face de chacune",
     "resume_court": "Les dates que vous saisissez sont réunies, avec responsable, remplaçant, rappel et état de chaque démarche.",

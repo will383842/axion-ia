@@ -1,10 +1,10 @@
 {
   "id": "AA-40",
   "requete_principale": "primes avant la paie",
-  "titre_question": "Comment réunir heures et primes avant la paie avec l'IA ?",
-  "meta_description": "Réunir heures et primes avant la paie avec l'IA : éléments rassemblés, incohérences signalées, validation humaine. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut réunir heures et primes avant la paie, avec absences et frais, puis signaler ce qui ne concorde pas. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous envoyez les questions et validez le récapitulatif avant calcul.",
-  "definition": "Les éléments variables de paie sont les informations qui changent d'un mois à l'autre, comme les heures de nuit, les primes, les absences et les frais à rembourser.",
+  "titre_question": "L'IA peut-elle réunir heures et primes avant la paie ?",
+  "meta_description": "Réunir heures et primes avant la paie avec l'IA : écarts signalés avant le calcul. Exemple fictif : des heures de nuit qui diffèrent à expliquer.",
+  "reponse_directe": "L'IA peut réunir heures et primes avant la paie, avec absences et frais, puis signaler ce qui ne concorde pas. Les questions partent et le récapitulatif est validé par vous, dans la préparation qu'Axion-IA.com organise avec les TPE et les PME.",
+  "definition": "Réunir les primes avant la paie consiste à les rassembler avec les heures, les absences et les frais, qui changent eux aussi d'un mois à l'autre.",
   "intertitres": {
     "gain": "Poser les questions avant la clôture",
     "demonstration": "Quatre éléments, deux à éclaircir",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune donnée officielle vérifiée ne porte sur les erreurs de préparation des éléments de paie.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Tableau fictif d'éléments de paie ; les heures de nuit de Nadia, discordantes, sont en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les éléments du mois réunis et vérifiés avant le calcul de la paie",
     "resume_court": "Absences, heures, primes et frais sont rassemblés avant la clôture, et chaque différence devient une question à la bonne personne.",

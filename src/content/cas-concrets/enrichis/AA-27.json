@@ -1,9 +1,9 @@
 {
   "id": "AA-27",
   "requete_principale": "réclamer les justificatifs manquants",
-  "titre_question": "Comment réclamer les justificatifs manquants avec l'IA ?",
-  "meta_description": "Réclamer les justificatifs manquants avec l'IA : débits sans pièce, relance de la bonne personne et arrêt à réception. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut réclamer les justificatifs manquants en repérant les débits sans pièce et en relançant la bonne personne. Axion-IA.com met en place ces relances avec les TPE et les PME ; vous fixez leur rythme et tranchez les cas sans pièce.",
+  "titre_question": "L'IA peut-elle réclamer les justificatifs manquants ?",
+  "meta_description": "Réclamer les justificatifs manquants avec l'IA : relance ciblée et arrêt à réception. Exemple fictif : un ticket de parking introuvable à trancher.",
+  "reponse_directe": "L'IA peut réclamer les justificatifs manquants en repérant les débits sans pièce et en relançant la bonne personne. Le rythme des relances et les cas sans pièce restent entre vos mains, dans les TPE et PME où Axion-IA.com installe ces messages.",
   "definition": "Réclamer les justificatifs manquants consiste à demander, pour chaque dépense du relevé sans ticket ni facture, la pièce à la personne qui a payé, jusqu'à réponse.",
   "intertitres": {
     "gain": "Demander la pièce tant qu'on s'en souvient",
@@ -46,7 +46,8 @@
   ],
   "limites": [
     "Une dépense payée en espèces n'apparaît pas au relevé et demande un autre suivi.",
-    "Un ticket illisible peut être classé à tort : regardez les pièces signalées comme douteuses."
+    "Un ticket illisible peut être classé à tort : regardez les pièces signalées comme douteuses.",
+    "Une relance envoyée n'apporte pas la pièce : la personne concernée doit encore la retrouver et la déposer."
   ],
   "questions_longues": [
     {
@@ -74,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Quatre dépenses fictives et l'état de leur pièce ; la station, relancée, est mise en couleur.",
@@ -89,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque dépense sans pièce réclamée à la bonne personne",
     "resume_court": "Les débits sans justificatif sont listés et la personne qui a payé est relancée avec un message précis.",

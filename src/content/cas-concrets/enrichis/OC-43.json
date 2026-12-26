@@ -2,8 +2,8 @@
   "id": "OC-43",
   "requete_principale": "chiffrer une idée d'atelier",
   "titre_question": "Comment chiffrer une idée d'atelier avec l'IA ?",
-  "meta_description": "Chiffrer une idée d'atelier avec l'IA : dépense visée, coût d'un essai et réponse à son auteur. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut aider à chiffrer une idée d'atelier en estimant la dépense visée et le coût d'un essai, puis en signalant les données manquantes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la direction choisit la suite.",
+  "meta_description": "Chiffrer une idée d'atelier avec l'IA : dépense visée sur quatre semaines, coût d'un essai et réponse préparée pour son auteur.",
+  "reponse_directe": "Pour chiffrer une idée d'atelier, l'IA calcule la dépense visée et le coût d'un essai, puis signale les quantités qui manquent encore. Une direction de TPE ou de PME choisit la suite, avec le recueil d'idées qu'Axion-IA.com installe auprès d'elle.",
   "definition": "Chiffrer une idée d'atelier, c'est estimer la dépense qu'elle vise et ce que coûterait son essai, à partir de quantités et de prix que l'on peut vérifier.",
   "intertitres": {
     "gain": "Donner une suite à ce qui se dit",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Les trois idées fictives du tableau ; la découpe, à 240 € HT, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les idées de l'atelier recueillies, chiffrées et suivies d'une réponse",
     "resume_court": "Chaque idée est notée, rapprochée d'une dépense quand les données existent, puis reçoit une réponse.",

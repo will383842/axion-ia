@@ -1,9 +1,9 @@
 {
   "id": "CV-37",
-  "requete_principale": "lettre aux clients professionnels",
-  "titre_question": "Comment écrire une lettre aux clients professionnels avec l'IA ?",
-  "meta_description": "Préparer une lettre aux clients professionnels avec l'IA : trois actualités, trois courts paragraphes à relire. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut préparer une lettre aux clients professionnels qui ont demandé à la recevoir, en transformant vos actualités en courts paragraphes clairs. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous relisez la lettre et l'envoyez.",
+  "requete_principale": "clients professionnels",
+  "titre_question": "Comment écrire aux clients professionnels avec l'IA ?",
+  "meta_description": "Préparer une lettre aux clients professionnels avec l'IA : nouveau service, fermeture et conseil, avec la date manquante signalée.",
+  "reponse_directe": "L'IA peut écrire une lettre aux clients professionnels qui l'ont demandée, faite de courts paragraphes tirés des actualités que vous avez notées. Les TPE et les PME relisent leur lettre puis l'envoient, après avoir réglé au préalable sa préparation avec Axion-IA.com.",
   "definition": "Une lettre aux clients professionnels est un message régulier envoyé aux entreprises qui l'ont demandé, pour leur présenter vos nouveautés, vos services et vos conseils utiles.",
   "intertitres": {
     "gain": "Rappeler tout ce que vous proposez",
@@ -78,7 +78,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois paragraphes fictifs d'une lettre ; celui de l'inventaire, à préciser, est en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une lettre régulière préparée pour vos clients professionnels",
     "resume_court": "Vos actualités deviennent de courts paragraphes, que vous relisez avant d'envoyer la lettre aux entreprises qui la demandent.",

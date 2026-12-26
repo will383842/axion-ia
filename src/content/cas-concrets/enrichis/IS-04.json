@@ -1,10 +1,10 @@
 {
   "id": "IS-04",
-  "requete_principale": "qui ouvre les dossiers partagés",
-  "titre_question": "Comment vérifier qui ouvre les dossiers partagés avec l'IA ?",
-  "meta_description": "Vérifier qui ouvre les dossiers partagés avec l'IA : accès par poste, liens ouverts et retraits à décider. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à savoir qui ouvre les dossiers partagés ou peut encore y accéder : salariés, anciens, prestataires et liens ouverts à tous. Axion-IA.com met en place cette revue des accès avec les TPE et PME ; la direction valide chaque retrait avant son application.",
-  "definition": "Savoir qui ouvre les dossiers partagés, c'est tenir la liste des personnes autorisées et des liens qui donnent accès à chaque dossier de l'entreprise.",
+  "requete_principale": "accès aux dossiers partagés",
+  "titre_question": "Comment vérifier les accès aux dossiers partagés avec l'IA ?",
+  "meta_description": "Vérifier les accès aux dossiers partagés avec l'IA : un commercial sur les salaires et un lien ouvert à tous, à retirer après accord.",
+  "reponse_directe": "L'IA peut aider à vérifier les accès aux dossiers partagés : salariés, anciens, prestataires et liens ouverts à tous. Salaires, marges et fichiers clients des TPE et des PME sont passés en revue avec Axion-IA.com ; puis la direction valide chaque retrait.",
+  "definition": "Vérifier les accès aux dossiers partagés, c'est tenir la liste des personnes autorisées et des liens qui ouvrent chaque dossier de l'entreprise.",
   "intertitres": {
     "gain": "Réserver vos prix aux bons postes",
     "demonstration": "Quatre dossiers, trois retraits proposés",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois lignes de la revue fictive des dossiers partagés ; les salaires sont en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Qui peut ouvrir vos salaires, vos marges et vos fichiers clients ?",
     "resume_court": "Une liste montre qui ouvre chaque dossier partagé, et chaque retrait attend l'accord de la direction.",

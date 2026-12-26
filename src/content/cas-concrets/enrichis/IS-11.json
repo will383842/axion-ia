@@ -1,9 +1,9 @@
 {
   "id": "IS-11",
   "requete_principale": "licences de personnes parties",
-  "titre_question": "Comment repérer les licences de personnes parties avec l'IA ?",
-  "meta_description": "Repérer les licences de personnes parties avec l'IA : contrats rapprochés des utilisateurs et des prélèvements. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à repérer les licences de personnes parties en rapprochant chaque contrat de son utilisateur et de son prélèvement. Axion-IA.com met en place cette revue avec les TPE et les PME ; le dirigeant décide de garder, remplacer ou résilier.",
+  "titre_question": "L'IA peut-elle repérer les licences de personnes parties ?",
+  "meta_description": "Les licences de personnes parties repérées avec l'IA : dans l'exemple, 50 € HT par mois sans utilisateur et deux outils de visio à comparer.",
+  "reponse_directe": "Oui, l'IA peut repérer les licences de personnes parties qui restent prélevées, en rapprochant chaque contrat de son utilisateur et du prélèvement. Agences, cabinets et autres TPE ou PME font la revue avec Axion-IA.com, puis choisissent quoi garder ou résilier.",
   "definition": "Les licences de personnes parties sont des accès logiciels ou des lignes encore attribués à quelqu'un qui a quitté l'entreprise, et parfois encore prélevés chaque mois.",
   "intertitres": {
     "gain": "Choisir ce que vous continuez de payer",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois lignes d'une revue fictive de contrats ; la licence de David, parti, est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "ligne_des_comptes": "Contrats et locations de logiciels et de lignes",
     "tache": "Rapprocher chaque contrat, licence et ligne de la personne qui s'en sert.",

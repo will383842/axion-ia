@@ -1,11 +1,11 @@
 {
   "slug": "trop-de-temps-administratif",
   "requete_principale": "réduire les tâches administratives",
-  "titre_question": "Réduire les tâches administratives : que faire ?",
-  "meta_description": "Comment réduire les tâches administratives : listez vos papiers, rangez les pièces, faites préparer les documents répétés et gardez la décision.",
-  "reponse_directe": "Pour réduire les tâches administratives, commencez par noter pendant une semaine chaque papier traité et les minutes passées, puis choisissez celui qui pèse le plus. Axion-IA.com aide les TPE et les PME à le faire préparer avec l'IA ; une personne relit et décide.",
+  "titre_question": "Comment réduire les tâches administratives du soir ?",
+  "meta_description": "Réduire les tâches administratives du soir et du week-end : repérez les papiers qui débordent, faites préparer les répétés et gardez la décision.",
+  "reponse_directe": "Pour réduire les tâches administratives qui prennent vos soirs et vos week-ends, notez pendant une semaine chaque papier traité à ces moments-là, avec les minutes passées. Choisissez celui qui pèse le plus et faites-le préparer par l'IA ; vous gardez la relecture.",
   "definition": "Une tâche administrative est un travail de papiers, de saisie ou de suivi qui fait tourner l'entreprise sans être le métier que vos clients achètent.",
-  "intro": "La journée commence par un devis ou un chantier. Elle finit souvent par une facture introuvable, une attestation à refaire et un message auquel personne n'a répondu.\n\nPris un par un, ces papiers semblent petits. Ensemble, ils repoussent le métier au soir. Le but n'est pas de tout changer d'un coup.\n\nIl faut repérer ce qui revient, décider qui s'en occupe, puis faire préparer ce qui peut l'être. Vous gardez la relecture et les choix.",
+  "intro": "La journée commence par un devis ou un chantier. Elle finit souvent par une facture introuvable, une attestation à refaire et un message auquel personne n'a répondu.\n\nPris un par un, ces papiers semblent petits. Ensemble, ils mangent les soirées et les week-ends du dirigeant. Le but n'est pas de tout changer d'un coup.\n\nIl faut repérer ce qui revient, décider qui s'en occupe, puis faire préparer ce qui peut l'être. Vous gardez la relecture et les choix.\n\nPour faire préparer ces papiers par l'IA, les TPE et les PME peuvent compter sur Axion-IA.com, avec une personne qui relit et décide.",
   "signaux": [
     "Vous cherchez une facture dans les courriels, la voiture et les piles du bureau.",
     "Vous recopiez l'adresse et le numéro de l'entreprise dans chaque nouveau dossier.",
@@ -47,8 +47,8 @@
       ]
     },
     {
-      "intertitre": "Préparer les documents qui se répètent",
-      "texte": "Avenant, attestation, inscription, formalité : ces documents redemandent les mêmes informations. Tenez une fiche à jour de votre entreprise, de vos clients et de vos salariés.\n\nLe document part de cette fiche, déjà rempli. Vous le relisez, puis vous le signez ou l'envoyez. Pour tout point de droit, demandez à votre conseil.",
+      "intertitre": "Comment préparer les documents qui se répètent ?",
+      "texte": "Avenant, attestation, inscription, formalité : ces documents redemandent les mêmes informations. Tenez une fiche à jour de votre entreprise, de vos clients et de vos salariés.\n\nLe document part de cette fiche, déjà rempli. Vous le relisez, puis vous le signez ou l'envoyez. Pour tout point de droit, demandez à votre avocat ou à votre expert-comptable.",
       "cas": [
         {
           "id": "OC-38",
@@ -90,7 +90,7 @@
     },
     {
       "intertitre": "Préparer le bilan mois après mois",
-      "texte": "Le bilan devient lourd quand tout se cherche en une fois. Chaque mois, listez les dépenses sans pièce, les factures sans règlement et les montants inhabituels.\n\nPréparez aussi les écritures qui reviennent. Votre comptable fixe les règles ; vous validez et posez vos questions tant que les faits sont frais.",
+      "texte": "Le bilan devient lourd quand tout se cherche en une fois. Chaque mois, listez les dépenses sans pièce, les factures sans règlement et les montants inhabituels.\n\nPréparez aussi les écritures qui reviennent. Votre expert-comptable fixe les règles ; vous validez et posez vos questions tant que les faits sont frais.",
       "cas": [
         {
           "id": "AA-06",
@@ -120,7 +120,7 @@
     },
     "lecture": "Le total fait 230 minutes. Les factures à retrouver pèsent le plus, avec 100 minutes, alors que les tickets reviennent plus souvent. La menuiserie commence donc par le rangement des pièces reçues."
   },
-  "premier_pas": "Lundi, posez une feuille sur le bureau. À chaque papier traité, notez son nom, la personne qui s'en occupe et les minutes passées. Demandez à votre équipe de faire pareil toute la semaine.\n\nVendredi, additionnez par type de papier. Choisissez celui qui pèse le plus. Écrivez en quelques lignes d'où il arrive, qui le traite, où il finit et ce qui bloque.\n\nTestez une règle simple sur ce seul papier avant d'acheter quoi que ce soit.",
+  "premier_pas": "Lundi, posez une feuille sur le bureau. À chaque papier traité, notez son nom, la personne qui s'en occupe et les minutes passées. Faites une croix quand c'est le soir ou le week-end. Demandez à votre équipe de noter aussi.\n\nVendredi, additionnez par type de papier. Choisissez celui qui prend le plus de vos soirées. Écrivez en quelques lignes d'où il arrive, qui le traite, où il finit et ce qui bloque.\n\nTestez une règle simple sur ce seul papier avant d'acheter quoi que ce soit.",
   "limites": [
     "L'IA prépare et classe, mais une personne relit, signe, paie et décide.",
     "L'IA ne dit pas ce que le droit vous impose : votre expert-comptable ou votre avocat répond à ces questions.",
@@ -134,8 +134,8 @@
       "reponse": "Commencez par le papier qui vous prend le plus de temps sur une semaine entière. La fréquence seule trompe, car une tâche rare peut être longue. Choisissez aussi un papier simple, avec une règle que vous savez expliquer. Un premier essai réussi aide l'équipe à accepter la suite."
     },
     {
-      "question": "Faut-il changer de logiciel pour avoir moins de paperasse ?",
-      "reponse": "Changer de logiciel n'est pas la première chose à faire contre la paperasse. Regardez d'abord ce que vos outils actuels savent déjà ranger, préparer ou rappeler. Notez ensuite ce qui manque vraiment. Vous pourrez alors juger un nouvel outil sur un besoin précis, et non sur une démonstration."
+      "question": "Mes outils actuels peuvent-ils déjà réduire la paperasse ?",
+      "reponse": "Faites d'abord le tour complet de ce que vos outils actuels savent déjà ranger, préparer ou rappeler. Notez ensuite ce qui manque vraiment. Vous pourrez alors juger un nouvel outil sur un besoin précis, et non sur une démonstration commerciale."
     },
     {
       "question": "Peut-on confier ses factures à l'IA sans risque d'erreur ?",

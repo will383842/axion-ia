@@ -1,9 +1,9 @@
 {
   "id": "TR-11",
   "requete_principale": "contrôler une facture d'intérim",
-  "titre_question": "Comment contrôler une facture d'intérim avec l'IA ?",
-  "meta_description": "Contrôler une facture d'intérim avec l'IA : relevés d'heures validés, tarifs convenus et écarts à vérifier. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à contrôler une facture d'intérim en la comparant, ligne par ligne, aux relevés d'heures validés. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous validez les relevés, puis acceptez ou contestez la facture.",
+  "titre_question": "Peut-on contrôler une facture d'intérim avec l'IA ?",
+  "meta_description": "Contrôler une facture d'intérim avec l'IA : heures en trop chez un intérimaire et tarif différent chez un autre, à vérifier.",
+  "reponse_directe": "Oui, l'IA peut contrôler une facture d'intérim ligne par ligne et signaler les heures ou les tarifs qui diffèrent des relevés d'heures validés. Une TPE ou une PME accepte ou conteste ensuite la facture ; Axion-IA.com prépare la comparaison avec elle.",
   "definition": "Contrôler une facture d'intérim consiste à vérifier que les heures et les tarifs facturés par l'agence correspondent aux relevés validés et aux conditions convenues avec elle.",
   "intertitres": {
     "gain": "Payer en sachant qui a travaillé",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune donnée officielle vérifiée ne porte sur les écarts entre relevés d'heures et factures d'agence.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Contrôle fictif d'une facture d'intérim sur quatre lignes ; l'écart de Petit est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La facture de l'agence d'intérim comparée aux heures validées",
     "resume_court": "Missions notées, relevés d'heures validés et factures d'agence comparées ligne par ligne, avec les écarts à vérifier.",

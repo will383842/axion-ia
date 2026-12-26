@@ -1,9 +1,9 @@
 {
   "slug": "absences-remplacements-et-interim",
   "requete_principale": "gérer les absences du personnel",
-  "titre_question": "Gérer les absences du personnel : que faire ?",
+  "titre_question": "Comment gérer les absences du personnel au quotidien ?",
   "meta_description": "Gérer les absences du personnel : listez les postes à couvrir, les remplaçants formés et l'ordre d'appel, avant le matin où quelqu'un manque.",
-  "reponse_directe": "Pour gérer les absences du personnel, commencez par lister les postes qui ne peuvent pas attendre et, pour chacun, les personnes capables de les tenir. Fixez ensuite qui prévenir et dans quel ordre. Axion-IA.com aide les TPE et les PME à organiser ces remplacements avec l'IA.",
+  "reponse_directe": "Pour gérer les absences du personnel, commencez par lister les postes qui ne peuvent pas attendre et, pour chacun, les personnes capables de les tenir. Fixez ensuite qui prévenir et dans quel ordre, intérim compris. Axion-IA.com aide les TPE et les PME à organiser ces remplacements avec l'IA.",
   "definition": "Une absence du personnel est une période où une personne attendue n'est pas à son poste, qu'il s'agisse d'un congé prévu ou d'un empêchement signalé le jour même.",
   "intro": "Le message arrive tôt le matin : une personne ne viendra pas. Les rendez-vous sont pris, le client attend, et vous commencez à appeler les collègues un par un.\n\nUne absence ne se prévoit pas toujours. La réponse, elle, se prépare : qui sait faire quoi, qui peut être sollicité, quel travail peut attendre et qui prévient le client.\n\nLes congés prévus demandent une autre attention. Ils se voient à l'avance, à condition que les demandes arrivent au même endroit et soient comparées à la présence nécessaire.",
   "signaux": [
@@ -27,7 +27,7 @@
       ]
     },
     {
-      "intertitre": "Solliciter les bonnes personnes le matin même",
+      "intertitre": "Qui appeler quand un salarié manque le matin même ?",
       "texte": "Une liste de noms ne suffit pas. Pour chaque poste, notez les compétences demandées, les autorisations utiles, le lieu et les repos déjà prévus.\n\nÉcrivez aussi l'ordre d'appel avec l'équipe. Le responsable confirme toujours le remplaçant avant qu'il se déplace, et vérifie que les règles sont respectées.",
       "cas": [
         {
@@ -64,7 +64,7 @@
       ]
     },
     {
-      "intertitre": "Réorganiser salles et consultations de santé",
+      "intertitre": "Réaffecter les salles et les rendez-vous des patients",
       "texte": "Une absence déplace aussi des salles et des rendez-vous. Un planning commun montre les plages libérées, les chevauchements et les personnes à prévenir.\n\nNe diffusez que les informations utiles à l'organisation. Aucun motif d'absence ni détail sur un patient n'a besoin d'y figurer.",
       "cas": [
         {
@@ -138,7 +138,7 @@
   "chiffres_publics": [],
   "questions": [
     {
-      "question": "Que faire quand une personne prévient le matin même ?",
+      "question": "Que deviennent les rendez-vous quand une personne manque ?",
       "reponse": "Quand une absence s'annonce le matin, commencez par les engagements de la journée qui ne peuvent pas être déplacés. Cherchez ensuite, dans votre liste, qui sait les tenir et qui est présent. Reportez le reste et prévenez les clients concernés sans attendre. Notez le soir ce qui a manqué, pour préparer la prochaine fois."
     },
     {

@@ -1,9 +1,9 @@
 {
   "id": "NV-46",
   "requete_principale": "quantités au camion-restaurant",
-  "titre_question": "Comment prévoir les quantités au camion-restaurant avec l'IA ?",
-  "meta_description": "Prévoir les quantités au camion-restaurant avec l'IA : emplacement, jour, météo et ventes de la caisse. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut proposer les quantités au camion-restaurant d'après les ventes par emplacement, le jour, la saison et la météo annoncée pour le lendemain. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous ajustez chaque quantité avant les courses.",
+  "titre_question": "Quantités au camion-restaurant : comment prévoir avec l'IA ?",
+  "meta_description": "Prévoir les quantités au camion-restaurant avec l'IA : journées comparables, portions par plat et liste de courses envoyée chaque soir.",
+  "reponse_directe": "Pour prévoir les quantités au camion-restaurant du lendemain, l'IA part des ventes par emplacement, du jour, de la saison et de la météo annoncée. Restaurateurs ambulants en TPE ou PME règlent le message du soir avec Axion-IA.com, puis ajustent leurs courses.",
   "definition": "Prévoir les quantités au camion-restaurant consiste à estimer les portions de chaque plat pour le lendemain, d'après les ventes passées au même endroit et dans des conditions proches.",
   "intertitres": {
     "gain": "Cuisiner pour l'emplacement de demain",
@@ -69,11 +69,20 @@
       "reponse": "Le message du soir arrive à l'heure que vous choisissez, après la saisie des ventes de la journée et avant vos courses. Si la caisse n'a pas transmis ses chiffres, le message le signale. Vous gardez alors votre propre estimation ou vous complétez les ventes à la main."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le SDES, les restaurants et cantines ont gaspillé 8 kg de nourriture par habitant en 2023, soit près de la moitié de leurs déchets alimentaires.",
+    "valeur": "8 kg par habitant",
+    "periode": "2023",
+    "source": "SDES (ministère de la Transition écologique)",
+    "titre": "Déchets alimentaires en France et dans l’Union européenne en 2023",
+    "url": "https://www.statistiques.developpement-durable.gouv.fr/dechets-alimentaires-en-france-et-dans-lunion-europeenne-en-2023",
+    "publie_le": "2025-10-30",
+    "consulte_le": "2026-12-26",
+    "extrait": "Consommation hors domicile (restaurants et cantines) : 8 kg par habitant de gaspillage alimentaire (49 % des déchets alimentaires)"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Portions fictives à préparer : 32 plats du jour mis en couleur, 20 wraps et 25 soupes.",
@@ -87,7 +96,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos quantités du lendemain proposées selon l'emplacement et le temps",
     "resume_court": "Chaque soir, les portions et les courses sont proposées d'après les ventes comparables, la saison et la météo.",

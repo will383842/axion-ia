@@ -1,9 +1,9 @@
 {
   "id": "G-13",
   "requete_principale": "accord avant un achat",
-  "titre_question": "Comment demander un accord avant un achat avec l'IA ?",
-  "meta_description": "Demander un accord avant un achat avec l'IA : montant, durée, personne à prévenir et remplaçant. Exemple fictif, conditions et limites.",
-  "reponse_directe": "L'IA peut préparer une demande d'accord avant un achat, avec le coût total, la durée, la date de sortie et la personne à prévenir. Axion-IA.com met en place ce circuit interne avec les TPE et les PME ; vous fixez les montants.",
+  "titre_question": "L'IA peut-elle demander l'accord avant un achat ?",
+  "meta_description": "Accord avant un achat avec l'IA : coût total, durée, remplaçant prévu. Exemple fictif : un photocopieur à 3 204 € HT soumis avant commande.",
+  "reponse_directe": "Oui, l'IA peut demander l'accord avant un achat à la personne désignée par le dirigeant, avec le coût total, la durée et la date de sortie. Axion-IA.com traduit la règle d'accord interne en circuit pour les TPE et les PME, qui fixent les montants.",
   "definition": "Demander un accord avant un achat consiste à transmettre la dépense envisagée à la personne désignée, avec son montant et sa durée, avant de commander.",
   "intertitres": {
     "gain": "Voir le coût total avant de commander",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois éléments d'une demande d'accord fictive ; le coût total de 3 204 € HT est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un accord demandé avant les achats lourds ou de longue durée",
     "resume_court": "Une règle interne dit quand demander un accord, à qui, et qui remplace la personne absente.",

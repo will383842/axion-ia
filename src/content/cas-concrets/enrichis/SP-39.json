@@ -1,9 +1,9 @@
 {
   "id": "SP-39",
-  "requete_principale": "coût de production par parcelle",
-  "titre_question": "Comment calculer le coût de production par parcelle avec l'IA ?",
-  "meta_description": "Calculer le coût de production par parcelle avec l'IA : intrants, carburant, heures et ventes rapprochés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA aide à calculer le coût de production par parcelle en rattachant intrants, carburant et heures à chaque terrain, puis en comparant le total aux ventes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous interprétez et décidez.",
+  "requete_principale": "coût par parcelle",
+  "titre_question": "Peut-on calculer le coût par parcelle avec l'IA ?",
+  "meta_description": "Calculer le coût par parcelle avec l'IA : intrants, carburant, heures et ventes rapprochés, et une parcelle d'orge fictive dans le rouge.",
+  "reponse_directe": "Oui, l'IA calcule le coût par parcelle en rattachant intrants, carburant et heures à chaque terrain, puis compare le total aux ventes. L'exploitant interprète et choisit ses cultures, à l'aide d'un tableau qu'Axion-IA.com ouvre aux fermes en TPE ou PME.",
   "definition": "Le coût de production par parcelle est la somme des dépenses rattachées à une surface, comme les intrants, le carburant et les heures de travail.",
   "intertitres": {
     "gain": "Choisir ses cultures avec des repères",
@@ -51,7 +51,7 @@
   "questions_longues": [
     {
       "question": "Comment partager le carburant entre plusieurs parcelles ?",
-      "reponse": "Le carburant peut être partagé d'après les heures de machine passées sur chaque parcelle. Notez les passages au fil de l'eau, puis appliquez la même règle toute la saison. Une répartition à la surface est plus simple, mais elle efface les différences entre cultures."
+      "reponse": "Le carburant commun à plusieurs parcelles peut être partagé d'après les heures de machine passées sur chacune. Notez les passages au fil de l'eau, puis appliquez la même règle toute la saison. Une répartition à la surface est plus simple, mais elle efface les différences entre cultures."
     },
     {
       "question": "Une mauvaise année suffit-elle pour arrêter une culture ?",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Reste fictif de trois parcelles ; la parcelle Sud, à −400 € HT, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Ce que coûte et rapporte chaque parcelle ou atelier",
     "resume_court": "Vous voyez ce que coûte et rapporte chaque parcelle ou atelier, avec les postes qui pèsent le plus.",

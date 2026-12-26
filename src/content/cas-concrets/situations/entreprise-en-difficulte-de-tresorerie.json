@@ -2,9 +2,9 @@
   "slug": "entreprise-en-difficulte-de-tresorerie",
   "requete_principale": "entreprise en difficulté de trésorerie",
   "titre_question": "Entreprise en difficulté de trésorerie : que faire ?",
-  "meta_description": "Entreprise en difficulté de trésorerie : voyez l'argent venir, encaissez plus tôt, ordonnez vos paiements et préparez votre rendez-vous à la banque.",
-  "reponse_directe": "Une entreprise en difficulté de trésorerie commence par écrire ce qui doit entrer et sortir, semaine après semaine, puis relance ses factures en retard. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA ; le dirigeant garde chaque décision.",
-  "intro": "Le carnet de commandes peut être plein et le compte presque vide. Vous consultez la banque le matin, repoussez un achat, attendez un virement client et gardez les salaires en tête.\n\nSouvent, l'information sur votre trésorerie existe, mais elle est éparpillée entre relevés, factures, devis et messages. La première étape consiste à la rassembler, pour voir quelle semaine sera difficile et ce que vous pouvez encore faire.",
+  "meta_description": "Entreprise en difficulté de trésorerie : prévoyez entrées et sorties, encaissez plus tôt, ordonnez vos paiements et préparez votre rendez-vous à la banque.",
+  "reponse_directe": "Une entreprise en difficulté de trésorerie doit d'abord écrire les sommes attendues et les dépenses à venir, semaine après semaine, puis relancer ses factures en retard. Elle peut ainsi repérer la semaine difficile assez tôt pour agir et, au besoin, en parler à sa banque.",
+  "intro": "Le carnet de commandes peut être plein et le compte presque vide. Vous consultez la banque le matin, repoussez un achat, attendez un virement client et gardez les salaires en tête.\n\nSouvent, l'information sur votre trésorerie existe, mais elle est éparpillée entre relevés, factures, devis et messages. La première étape consiste à la rassembler, pour voir quelle semaine sera difficile et ce que vous pouvez encore faire.\n\nSur ce suivi de trésorerie, les TPE et les PME peuvent compter sur l'aide d'Axion-IA.com et de l'IA ; le dirigeant garde chaque décision.",
   "signaux": [
     "Vous consultez le solde bancaire plusieurs fois par jour avant de valider un achat.",
     "Vous choisissez quel fournisseur payer en premier au lieu de suivre un calendrier.",
@@ -14,7 +14,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Repérer la première semaine sous zéro",
+      "intertitre": "Quand votre compte risque-t-il de passer sous zéro ?",
       "texte": "Le solde du jour ne dit rien des semaines suivantes. Réunissez dans un même tableau les encaissements attendus, les dépenses connues et leurs dates. Relisez-le chaque lundi et corrigez les dates incertaines.\n\nAvec ce suivi, vous repérez la semaine qui passe sous zéro pendant qu'il reste du temps pour appeler un client, décaler un achat ou prévenir la banque.",
       "cas": [
         {
@@ -134,7 +134,7 @@
     },
     "lecture": "Relancer C puis A vise d'abord 8 000 € sur les 10 100 € échus. La facture D, la plus en retard, passe en troisième : à vous de dire si ce retard doit la faire remonter."
   },
-  "premier_pas": "Lundi, prenez une feuille et tracez quatre colonnes, une par semaine. En haut, écrivez le solde disponible sur vos comptes. Notez ensuite ce que les clients devraient payer et tout ce qui doit sortir : salaires, loyer, impôts, fournisseurs, emprunts.\n\nCalculez le solde de fin de chaque semaine. Entourez la première qui devient négative. Puis appelez les trois clients qui vous doivent le plus parmi les factures échues.",
+  "premier_pas": "Dès ce soir, prenez une feuille et tracez quatre colonnes, une par semaine.\n\nEn haut, écrivez le solde disponible sur vos comptes. Notez ensuite ce que les clients devraient payer et tout ce qui doit sortir : salaires, loyer, impôts, fournisseurs, emprunts.\n\nCalculez le solde de fin de chaque semaine. Entourez la première qui devient négative. Puis appelez les trois clients qui vous doivent le plus parmi les factures échues.",
   "limites": [
     "L'IA ne crée pas d'argent : si vos ventes ne couvrent pas vos charges, un meilleur suivi le montre sans régler le fond du problème.",
     "L'IA ne décide ni qui payer en premier ni quoi demander à la banque : ces choix restent les vôtres, avec votre expert-comptable.",
@@ -187,8 +187,8 @@
       "reponse": "Pour relancer un bon client, écrivez un message court et courtois, avec le numéro de la facture, son montant et sa date d'échéance. Demandez s'il manque un document et proposez d'échanger au téléphone. Vérifiez d'abord qu'aucun litige n'est en cours. Pour vos clients importants, relisez le message avant son envoi."
     },
     {
-      "question": "Faut-il changer de logiciel pour suivre sa trésorerie ?",
-      "reponse": "Non, changer de logiciel n'est pas toujours nécessaire pour suivre sa trésorerie. Un tableur, vos relevés exportés et votre outil de facturation suffisent souvent pour démarrer. L'important est de savoir où se trouve chaque information et qui la met à jour. Testez la méthode pendant quelques semaines, puis voyez si une connexion entre vos outils vaut la peine."
+      "question": "Qui doit mettre à jour le suivi de trésorerie ?",
+      "reponse": "Confiez la mise à jour à une personne précise, avec un jour fixe dans la semaine. Elle reporte le solde, les encaissements reçus et les dépenses à venir, à partir des relevés et des factures. Le dirigeant relit le résultat et décide des actions à engager."
     },
     {
       "question": "Que préparer avant d'appeler votre banque ?",

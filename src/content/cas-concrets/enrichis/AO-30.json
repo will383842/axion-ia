@@ -1,9 +1,9 @@
 {
   "id": "AO-30",
   "requete_principale": "retirer une annonce d'emploi",
-  "titre_question": "Comment publier puis retirer une annonce d'emploi avec l'IA ?",
-  "meta_description": "Publier puis retirer une annonce d'emploi avec l'IA : une rédaction, plusieurs sites et un suivi des retraits. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut rédiger à partir de votre fiche de poste, puis aider à publier et retirer une annonce d'emploi sur les sites compatibles. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez avant publication et signalez l'embauche.",
+  "titre_question": "Comment retirer une annonce d'emploi partout avec l'IA ?",
+  "meta_description": "Retirer une annonce d'emploi avec l'IA une fois le poste pourvu : retraits demandés aux sites reliés, les autres listés à fermer à la main.",
+  "reponse_directe": "L'IA peut aider à retirer une annonce d'emploi : elle tient la liste des sites où elle figure et demande le retrait aux sites reliés. Les TPE et les PME relient leurs sites avec Axion-IA.com et ferment les autres à la main.",
   "definition": "Retirer une annonce d'emploi consiste à la faire disparaître de chaque site où elle figure, une fois le poste pourvu, pour ne plus recevoir de candidatures inutiles.",
   "intertitres": {
     "gain": "Une seule rédaction, une liste des sites",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif des retraits ; le site C, à faire, est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une annonce d'emploi rédigée une fois, puis suivie sur chaque site",
     "resume_court": "L'annonce part de la fiche de poste et une liste montre où la publier, la corriger puis la retirer.",

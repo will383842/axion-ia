@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Voir ce que laisse chaque canal",
+      "intertitre": "Que vous laisse vraiment chaque canal de vente ?",
       "texte": "Prenez chaque canal séparément. Additionnez les ventes, puis retirez commissions, frais d'envoi, publicité et remboursements. Comparez le résultat à la somme arrivée à la banque.\n\nUn écart n'est pas forcément une erreur : un versement peut tomber plus tard. Il mérite pourtant d'être expliqué.",
       "cas": [
         {
@@ -164,7 +164,7 @@
     }
   ],
   "image": {
-    "alt": "Tableau fictif de la vente d'une lampe : la plateforme laisse 14 € et le site 12 € malgré une commission plus faible.",
+    "alt": "Tableau fictif de la vente d'une lampe : le site, à la commission plus faible, ne laisse que 12 € contre 14 € pour la plateforme.",
     "legende": "Exemple type : la commission seule ne dit pas la marge.",
     "lignes": [
       ["Reste : votre site", "12 €"],

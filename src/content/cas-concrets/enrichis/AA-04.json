@@ -2,8 +2,8 @@
   "id": "AA-04",
   "requete_principale": "bon compte pour chaque dépense",
   "titre_question": "L'IA peut-elle trouver le bon compte pour chaque dépense ?",
-  "meta_description": "Trouver le bon compte pour chaque dépense avec l'IA : classement d'après vos habitudes, cas nouveaux à valider. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut proposer le bon compte pour chaque dépense d'après votre historique et appliquer les cas déjà validés. Axion-IA.com met en place ce classement avec les TPE et les PME ; vous ou votre comptable validez les cas nouveaux et précisez les douteux.",
+  "meta_description": "Trouver le bon compte pour chaque dépense avec l'IA : classement d'après vos habitudes. Exemple fictif : deux dépenses classées, deux à vérifier.",
+  "reponse_directe": "L'IA peut trouver le bon compte pour chaque dépense d'après votre historique, en appliquant les cas déjà validés. Chez les TPE et les PME, Axion-IA.com construit le classement des dépenses sur les habitudes existantes ; les cas nouveaux attendent vous ou votre comptable.",
   "definition": "Choisir le bon compte pour chaque dépense consiste à la ranger dans la catégorie comptable qui décrit sa nature, de la même façon d'un mois à l'autre.",
   "intertitres": {
     "gain": "Lire des charges qui parlent",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois lignes du tableau : Lumen classée, Atelier Brun à valider en couleur, Maison Roy à préciser.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque dépense proposée dans un compte d'après vos habitudes",
     "resume_court": "Chaque dépense reçoit un compte d'après votre historique, et les cas nouveaux attendent votre validation ou celle du comptable.",

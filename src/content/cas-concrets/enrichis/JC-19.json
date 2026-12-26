@@ -1,9 +1,9 @@
 {
   "id": "JC-19",
   "requete_principale": "tableau des litiges en cours",
-  "titre_question": "Comment tenir un tableau des litiges en cours avec l'IA ?",
-  "meta_description": "Tenir un tableau des litiges en cours avec l'IA : montants, honoraires, prochaines dates. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut préparer un tableau des litiges en cours avec montants en jeu, honoraires et prochaines dates, à partir des informations notées. Axion-IA.com le met en place avec les TPE et les PME ; vos avocats confirment chaque ligne et vous décidez.",
+  "titre_question": "Peut-on tenir un tableau des litiges en cours avec l'IA ?",
+  "meta_description": "Le tableau des litiges en cours avec l'IA : montants, honoraires et prochaines dates. Exemple : trois affaires, dont une expertise dans quatre jours.",
+  "reponse_directe": "Oui, l'IA peut tenir un tableau des litiges en cours : montants en jeu, honoraires payés et prochaines dates, relevés dans vos notes et messages. Avec les TPE et les PME, Axion-IA.com construit le tableau, vos avocats confirment chaque ligne et vous décidez.",
   "definition": "Un tableau des litiges en cours est une liste unique des désaccords ouverts de l'entreprise, avec pour chacun le montant en jeu, les honoraires payés et la prochaine date.",
   "intertitres": {
     "gain": "Voir chaque affaire avant de répondre",
@@ -79,7 +79,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois litiges fictifs et leur prochaine date ; le chantier contesté, le plus proche, est mis en couleur.",
@@ -93,7 +93,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les contentieux en cours suivis dans un seul tableau de bord",
     "resume_court": "Chaque litige montre sa prochaine date, son montant en jeu et les honoraires déjà payés, sur une seule page.",

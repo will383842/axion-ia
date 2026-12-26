@@ -2,8 +2,8 @@
   "id": "ME-34",
   "requete_principale": "coût des arrêts machine",
   "titre_question": "Comment chiffrer le coût des arrêts machine avec l'IA ?",
-  "meta_description": "Chiffrer le coût des arrêts machine avec l'IA : minutes perdues et pièces jetées classées par cause. Exemple d'atelier fictif et limites.",
-  "reponse_directe": "L'IA peut estimer le coût des arrêts machine et des pièces jetées à partir des causes notées par les opérateurs. Axion-IA.com met en place ce relevé pour les TPE et les PME ; vous vérifiez les causes et choisissez l'action avec l'équipe.",
+  "meta_description": "Chiffrer le coût des arrêts machine avec l'IA. Exemple : l'outil usé pèse 148 € HT, alors que son arrêt est le plus court de la semaine.",
+  "reponse_directe": "Pour chiffrer le coût des arrêts machine, l'IA additionne les minutes perdues et la matière des pièces mises au rebut, cause par cause. Ateliers en TPE et PME choisissent leurs causes avec Axion-IA.com, puis décident quelle réparation passe en premier.",
   "definition": "Le coût des arrêts machine est l'estimation en euros du temps d'atelier immobilisé, à laquelle s'ajoute la matière des pièces jetées pour la même cause.",
   "intertitres": {
     "gain": "Réparer d'abord ce qui pèse le plus",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif des coûts ; l'outil usé, à 148 euros, est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos arrêts et pièces jetées classés selon leur coût",
     "resume_court": "Chaque arrêt ou pièce ratée est noté à l'atelier, puis les causes sont classées chaque semaine selon leur coût estimé.",

@@ -1,10 +1,10 @@
 {
   "id": "ME-24",
-  "requete_principale": "produits proches de la péremption",
-  "titre_question": "Comment voir les produits proches de la péremption avec l'IA ?",
-  "meta_description": "Repérer les produits proches de la péremption avec l'IA, voir les ruptures à venir et le réassort proposé. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut signaler les produits proches de la péremption et les ruptures à venir, puis proposer un réassort d'après vos ventes. Axion-IA.com met en place ce suivi avec les commerces ; le responsable valide chaque commande et chaque retrait de produit.",
-  "definition": "Un produit proche de la péremption est un article dont la date limite arrive bientôt, au point qu'il risque de rester en rayon au rythme actuel des ventes.",
+  "requete_principale": "produits bientôt périmés",
+  "titre_question": "L'IA peut-elle repérer les produits bientôt périmés ?",
+  "meta_description": "Repérer les produits bientôt périmés avec l'IA : quatorze yaourts en trop, trois houmous, un carton de lait d'avoine à commander.",
+  "reponse_directe": "Oui, l'IA peut repérer les produits bientôt périmés : elle signale à temps au responsable du rayon ceux qui resteraient à leur date au rythme des ventes. Commerçants et pharmaciens valident chaque retrait dans les alertes qu'Axion-IA.com branche sur leurs propres stocks.",
+  "definition": "Les produits proches de la péremption sont les articles dont la date limite arrive bientôt, au point de risquer de rester en rayon au rythme actuel des ventes.",
   "intertitres": {
     "gain": "Agir avant la date, pas après",
     "demonstration": "Trois produits, trois alertes, un réassort",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre public retenu : les données générales sur le gaspillage n'expliquent pas ce suivi en magasin.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois alertes fictives : quatorze yaourts restants, en couleur, puis trois houmous et le lait d'avoine en rupture.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Ruptures, dates proches et réassort proposé au même endroit",
     "resume_court": "Les risques de rupture et les lots proches de leur date sont signalés, avec une proposition de réassort.",

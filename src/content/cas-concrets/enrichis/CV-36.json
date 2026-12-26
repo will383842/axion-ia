@@ -1,9 +1,9 @@
 {
   "id": "CV-36",
   "requete_principale": "suivre ses meilleurs clients",
-  "titre_question": "Comment suivre ses meilleurs clients avec l'IA ?",
-  "meta_description": "Suivre ses meilleurs clients avec l'IA : marge, dernier échange et prochaine date de contact par client. Exemple sur données fictives et limites.",
-  "reponse_directe": "Suivre ses meilleurs clients avec l'IA, c'est les classer par marge, garder la date du dernier échange et voir quel contact est en retard. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous corrigez la liste et appelez vos clients.",
+  "titre_question": "Pourquoi suivre ses meilleurs clients avec l'IA ?",
+  "meta_description": "Suivre ses meilleurs clients avec l'IA : classement par marge, contact en retard signalé et sujet à aborder pendant l'appel.",
+  "reponse_directe": "Suivre ses meilleurs clients avec l'IA évite qu'un acheteur important reste sans contact, grâce à un classement par marge et à des dates de rappel. Axion-IA.com part des ventes des TPE et des PME, qui corrigent la liste et appellent elles-mêmes.",
   "definition": "Suivre ses meilleurs clients consiste à repérer ceux qui comptent le plus dans la marge, puis à garder avec chacun un contact régulier, même lorsqu'ils ne demandent rien.",
   "intertitres": {
     "gain": "Penser aussi au client qui se tait",
@@ -69,11 +69,20 @@
       "reponse": "Une baisse d'achats n'annonce pas forcément un départ : stock encore plein, saison, changement de produit ou budget reporté peuvent l'expliquer. Le signalement indique un sujet à aborder, rien de plus. Posez la question simplement lors de l'échange et notez la réponse sur la fiche du client."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, 53 TPE et PME sur 100 exploitent leurs données clients et ventes pour piloter leur activité.",
+    "valeur": "53%",
+    "periode": "2026",
+    "source": "France Num (DGE)",
+    "titre": "Baromètre France Num — Résultats de l'enquête 2026",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Les données issues de la comptabilité/finances (65%, +1 point) et celles provenant des clients/ventes (53%, stable) figurent parmi les données plus exploitées pour le pilotage stratégique et opérationnel de l'entreprise."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois clients fictifs et leur prochain contact ; Ollier, en retard, est mis en couleur.",
@@ -87,7 +96,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos clients les plus importants suivis avec une date de contact",
     "resume_court": "Vos clients clés sont classés selon leur marge, avec le dernier échange, la prochaine date de contact et un sujet à aborder.",

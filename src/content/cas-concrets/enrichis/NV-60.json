@@ -1,9 +1,9 @@
 {
   "id": "NV-60",
   "requete_principale": "ménages de location saisonnière",
-  "titre_question": "Comment planifier les ménages de location saisonnière avec l'IA ?",
-  "meta_description": "Planifier les ménages de location saisonnière avec l'IA : départs, tâches et frais par logement. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut aider une conciergerie à planifier les ménages de location saisonnière, à partir des départs, et à rattacher chaque frais au logement. Axion-IA.com met en place ce planning avec les TPE et les PME ; la gérante relit chaque relevé.",
+  "titre_question": "L'IA peut-elle gérer les ménages de location saisonnière ?",
+  "meta_description": "Planifier les ménages de location saisonnière avec l'IA : une tâche à chaque départ, photo de contrôle et frais rangés par logement.",
+  "reponse_directe": "Oui, l'IA peut gérer les ménages de location saisonnière : elle les planifie à partir des départs et rattache chaque frais au bon logement. Axion-IA.com dresse le planning des ménages avec les TPE et les PME du secteur ; la gérante relit chaque relevé avant envoi.",
   "definition": "Planifier les ménages de location saisonnière consiste à prévoir, pour chaque départ de voyageurs, qui nettoie quel logement et quand il doit être prêt.",
   "intertitres": {
     "gain": "Chaque départ crée sa tâche",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois logements fictifs du samedi ; le gîte, à confirmer, est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos ménages planifiés et vos frais rattachés à chaque logement",
     "resume_court": "Chaque départ crée sa tâche de ménage et chaque achat est rattaché au logement concerné.",

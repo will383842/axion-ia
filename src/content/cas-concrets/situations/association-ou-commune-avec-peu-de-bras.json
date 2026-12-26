@@ -1,7 +1,7 @@
 {
   "slug": "association-ou-commune-avec-peu-de-bras",
   "requete_principale": "manque de bénévoles",
-  "titre_question": "Manque de bénévoles : que faire ?",
+  "titre_question": "Manque de bénévoles en association ou commune : que faire ?",
   "meta_description": "Manque de bénévoles : listez les tâches à tenir, placez les personnes selon leurs disponibilités, gardez le lien et allégez la préparation des réunions.",
   "reponse_directe": "En cas de manque de bénévoles, commencez par lister les postes à tenir et les personnes disponibles, puis repérez les trous avant de recruter. Axion-IA.com aide les petites structures à organiser ce travail avec l'IA, et vos responsables gardent chaque décision.",
   "definition": "Le manque de bénévoles est une situation où les personnes disponibles ne suffisent pas, au bon moment et au bon endroit, pour mener les activités prévues.",
@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Placer chacun selon ses disponibilités",
+      "intertitre": "Comment placer chacun selon ses disponibilités ?",
       "texte": "Partez des postes, pas des noms. Écrivez pour chaque créneau le nombre de personnes utiles et ce qu'elles doivent savoir faire.\n\nDemandez ensuite les disponibilités à l'avance. Prévoyez une liste de remplaçants volontaires, pour ne pas solliciter toujours les mêmes en dernière minute.\n\nAffichez les postes encore libres à tous. Une personne hésitante s'engage plus volontiers sur une tâche claire, avec une heure de début et une heure de fin.",
       "cas": [
         {

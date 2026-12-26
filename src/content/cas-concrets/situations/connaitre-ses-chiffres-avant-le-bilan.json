@@ -1,7 +1,7 @@
 {
   "slug": "connaitre-ses-chiffres-avant-le-bilan",
   "requete_principale": "connaître son résultat avant le bilan",
-  "titre_question": "Connaître son résultat avant le bilan : que faire ?",
+  "titre_question": "Comment connaître son résultat avant le bilan ?",
   "meta_description": "Connaître son résultat avant le bilan : réunissez chaque mois ventes et dépenses, estimez les pièces manquantes et décidez tant qu'il reste du temps.",
   "reponse_directe": "Pour connaître son résultat avant le bilan, on réunit chaque mois les ventes et les dépenses, puis on estime les montants manquants en les signalant comme tels. Axion-IA.com aide les TPE et les PME à préparer ce point avec l'IA ; le dirigeant décide.",
   "definition": "Un résultat provisoire est une estimation de ce qu'un mois a rapporté ou coûté, calculée avec les pièces connues et les montants encore attendus, avant les comptes officiels.",
@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Faire le point du mois sans attendre",
+      "intertitre": "Comment faire le point du mois sans attendre ?",
       "texte": "Un résultat provisoire se prépare avec une liste courte : ventes facturées, achats reçus, factures de sous-traitants attendues, salaires, loyer. Fixez une date chaque mois et désignez qui fournit chaque pièce.\n\nUne charge annuelle payée en une fois brouille la lecture du mois où elle tombe. Demandez à votre expert-comptable comment en tenir compte.",
       "cas": [
         {
@@ -162,8 +162,8 @@
       "reponse": "Regardez les ventes, l'argent encaissé, les commandes signées et le solde disponible. Ces repères existent souvent déjà dans votre caisse, votre facturation et votre banque. Gardez une liste courte, lue le même jour à la même heure. Ajoutez un chiffre seulement s'il peut vous faire changer une décision."
     },
     {
-      "question": "Faut-il un logiciel de gestion pour connaître ses chiffres ?",
-      "reponse": "Un logiciel de gestion n'est pas indispensable pour commencer à suivre ses chiffres. Une feuille de calcul, vos relevés et vos factures permettent un premier résultat provisoire. Observez pendant quelques mois ce qui manque ou prend le plus d'effort. Vous saurez alors quelles sources méritent d'être reliées entre elles."
+      "question": "Où trouver les chiffres avant les comptes officiels ?",
+      "reponse": "Vos ventes facturées, vos relevés bancaires, les factures des fournisseurs et les éléments de paie donnent l'essentiel. Rassemblez-les à date fixe dans une même feuille de calcul. Marquez chaque montant estimé, puis demandez à votre expert-comptable quelles dépenses manquent souvent à ce stade."
     },
     {
       "question": "Que peut faire l'IA dans le suivi des chiffres ?",

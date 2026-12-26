@@ -32,7 +32,7 @@
       ]
     },
     {
-      "intertitre": "Prévenir le client avant sa relance",
+      "intertitre": "Comment prévenir le client avant sa relance ?",
       "texte": "Une mauvaise nouvelle annoncée tôt laisse au client le temps de s'organiser. Dites ce qui se passe, ce que vous faites et quand vous reviendrez vers lui. N'annoncez pas une date que vous n'avez pas vérifiée.\n\nMême sans solution, tenez le rendez-vous promis. Un court message vaut mieux qu'une attente sans explication.",
       "cas": [
         {
@@ -105,7 +105,7 @@
     },
     "lecture": "Les quatre commandes totalisent 7 000 €. Le client B passe en premier parce qu'il attend depuis neuf jours, même si sa commande est la plus petite.\n\nLe client D représente 4 000 €, soit plus de la moitié du total. Si sa pose bloque d'autres travaux chez lui, vous pouvez le faire remonter. La liste propose un ordre ; vous décidez."
   },
-  "premier_pas": "Lundi, ouvrez vos courriels, votre téléphone et le carnet de l'accueil. Recopiez sur une feuille chaque réclamation encore ouverte, avec la date de la première alerte.\n\nEn face, écrivez un nom et la date de la prochaine nouvelle. Appelez ensuite le client qui attend depuis le plus longtemps. Écoutez-le, reformulez sa demande et annoncez la suite, sans promettre ce que vous n'avez pas vérifié.\n\nLe vendredi, barrez les dossiers clos et notez leur cause.",
+  "premier_pas": "Dès aujourd'hui, ouvrez vos courriels, votre téléphone et le carnet de l'accueil. Recopiez sur une feuille chaque réclamation encore ouverte, avec la date de la première alerte.\n\nEn face, écrivez un nom et la date de la prochaine nouvelle. Appelez ensuite le client qui attend depuis le plus longtemps. Écoutez-le, reformulez sa demande et annoncez la suite, sans promettre ce que vous n'avez pas vérifié.\n\nLe vendredi, barrez les dossiers clos et notez leur cause.",
   "limites": [
     "L'IA ne répare pas un produit et ne pose pas une fenêtre : elle aide à voir les dossiers, les dates et les oublis.",
     "L'IA ne décide ni d'un remboursement ni d'un geste commercial ; une personne de votre équipe tranche et valide chaque réponse sensible.",
@@ -126,7 +126,7 @@
       "reponse": "Annoncez le retard dès que vous le connaissez, sans attendre la date prévue. Donnez la raison en une phrase, la nouvelle date si elle est confirmée, et ce que vous proposez en attendant. Si la date reste inconnue, dites-le et indiquez quand vous reviendrez avec une réponse. Tenez ensuite ce rendez-vous."
     },
     {
-      "question": "Faut-il offrir un geste commercial à chaque réclamation ?",
+      "question": "Faut-il accorder un geste commercial à chaque réclamation ?",
       "reponse": "Un geste commercial n'est pas utile à chaque réclamation. Beaucoup de dossiers demandent d'abord une explication, une réparation ou une date fiable. Fixez à l'avance qui peut accorder un geste et dans quelles situations. Vous évitez ainsi des décisions prises dans l'urgence, différentes d'un collègue à l'autre pour un même problème."
     },
     {
@@ -139,7 +139,7 @@
     }
   ],
   "image": {
-    "alt": "Tableau fictif des trois réclamations ouvertes depuis le plus longtemps ; le client B, avec neuf jours d'attente, vient en premier.",
+    "alt": "Extrait d'un tableau fictif : trois réclamations ouvertes depuis le plus longtemps ; le client B, avec neuf jours d'attente, vient en premier.",
     "legende": "Exemple type : rappeler d'abord le client qui attend le plus.",
     "lignes": [
       ["Client B", "9 jours"],

@@ -1,9 +1,9 @@
 {
   "id": "SA-02",
   "requete_principale": "reproposer un créneau annulé",
-  "titre_question": "Comment reproposer un créneau annulé au cabinet avec l'IA ?",
-  "meta_description": "Reproposer un créneau annulé avec l'IA : rappels sans détail médical et liste d'attente triée. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à reproposer un créneau annulé en repérant, dans la liste d'attente, les patients disponibles et en préparant le message. Axion-IA.com met en place rappels et propositions avec les petits cabinets ; la secrétaire valide chaque proposition avant envoi.",
+  "titre_question": "Comment reproposer un créneau annulé avec l'IA ?",
+  "meta_description": "Reproposer un créneau annulé avec l'IA : rappels sans détail médical, liste d'attente triée. Exemple : une place libérée et trois patients en attente.",
+  "reponse_directe": "Pour reproposer un créneau annulé, l'IA repère dans la liste d'attente les patients disponibles et prépare le message que la secrétaire relira. Les petits cabinets règlent avec Axion-IA.com les rappels et l'ordre de priorité ; aucune proposition ne part sans validation.",
   "definition": "Reproposer un créneau annulé consiste à offrir une consultation devenue libre à une personne qui attendait une date plus proche et peut venir à cette heure.",
   "intertitres": {
     "gain": "Une place libre proposée à temps",
@@ -58,8 +58,8 @@
       "reponse": "La règle de priorité de la liste se choisit avec le praticien et la secrétaire : ordre d'inscription, disponibilité ou situation signalée par le cabinet. Écrivez-la simplement. Le praticien peut toujours décider de faire passer une personne avant les autres, quel que soit son rang."
     },
     {
-      "question": "Que se passe-t-il si personne ne répond ?",
-      "reponse": "Si personne ne répond, le créneau reste libre et la secrétaire voit les propositions restées sans suite. Elle peut appeler la personne suivante ou laisser la place disponible. Fixez un délai de réponse court et clair, pour éviter que deux patients acceptent la même heure."
+      "question": "Que se passe-t-il si aucun patient ne répond ?",
+      "reponse": "Si aucun patient ne répond, le créneau reste libre et la secrétaire voit les propositions restées sans suite. Elle peut appeler la personne suivante ou laisser la place disponible. Fixez un délai de réponse court et clair, pour éviter que deux patients acceptent la même heure."
     },
     {
       "question": "La prise de rendez-vous en ligne est-elle remplacée ?",
@@ -83,7 +83,7 @@
   },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois patients fictifs en liste d'attente pour un créneau libéré ; la ligne Caron, à valider, est en couleur.",
@@ -97,7 +97,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les créneaux annulés reproposés aux patients qui attendent",
     "resume_court": "Un rappel sans détail médical, une réponse simple, et la place libérée proposée à une personne de la liste d'attente.",
