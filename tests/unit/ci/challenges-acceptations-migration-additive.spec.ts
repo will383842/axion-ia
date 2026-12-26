@@ -126,6 +126,29 @@ describe("migration M-CH2 (acceptations, présentation, lots) : additive", () =>
     expect(sansPresentation).toBe(fonction(lire("migration.sql", M_CH1)));
   });
 
+  it("le total versé ne dépasse pas la prime ; le rollback neutralise la garde sans la retirer", () => {
+    const corps = (sql: string) =>
+      plat(
+        sql
+          .split('FUNCTION "challenges_primes_versements_total"()')[1]
+          ?.split("$$ LANGUAGE")[0]
+          ?.split("$$")[1] ?? "",
+      ).trim();
+    const pose = corps(lire("migration.sql"));
+    expect(pose).toContain(
+      `SELECT COALESCE(p."montant_corrige_ht_cents", p."montant_ht_cents") INTO plafond FROM "challenges_primes" p WHERE p."id" = NEW."prime_id" FOR UPDATE;`,
+    );
+    expect(pose).toContain(`v."id" <> NEW."id" AND v."statut" NOT IN ('refusee', 'reprise')`);
+    expect(pose).toMatch(
+      /IF plafond IS NULL OR deja \+ NEW\."montant_ht_cents" > plafond THEN RAISE EXCEPTION/,
+    );
+    // `OR REPLACE` : le déclencheur survit au rollback, la migration doit pouvoir être rejouée.
+    expect(plat(lire("migration.sql"))).toContain(
+      'CREATE OR REPLACE TRIGGER "challenges_primes_versements_total_trg" BEFORE INSERT OR UPDATE ON "challenges_primes_versements"',
+    );
+    expect(corps(lire("rollback.sql"))).toBe("BEGIN RETURN NEW; END;");
+  });
+
   it("le rollback remet l'ancien index et l'ancienne fonction, et met tout le reste de côté", () => {
     const brut = lire("rollback.sql");
     const ins = instructions(brut);

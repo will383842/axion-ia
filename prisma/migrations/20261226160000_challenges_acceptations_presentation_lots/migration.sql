@@ -1,5 +1,5 @@
 -- M-CH2, challenges 2027 : règlement accepté, « présenté par », clé des primes de présentation, lots remis,
--- enveloppes du budget, correction d'une prime et décision à la main sur une Journée.
+-- enveloppes du budget, correction d'une prime, décision à la main sur une Journée, plafond du total versé.
 -- À mettre en ligne SEULE, après M-CH1 (20261226150000) vérifiée en production.
 --
 -- AJOUT SEUL : colonnes nullables SANS valeur par défaut sur les deux tables existantes, cinq tables neuves,
@@ -214,3 +214,27 @@ CREATE TRIGGER "challenges_remises_lots_pas_de_delete_trg"
 CREATE TRIGGER "challenges_decisions_journees_pas_de_delete_trg"
   BEFORE DELETE ON "challenges_decisions_journees"
   FOR EACH ROW EXECUTE FUNCTION "challenges_mch2_pas_de_delete"();
+
+-- Une prime se verse palier par palier, chaque palier donnant la DIFFÉRENCE avec le précédent : la somme des
+-- versements ni refusés ni repris ne dépasse jamais le montant de la prime (le montant corrigé s'il existe).
+-- Le montant de la prime s'écrit donc AVANT le versement, dans la même transaction. Le verrou sur la prime met
+-- en file deux écritures simultanées. Limite : baisser ensuite la prime n'est pas contrôlé (baisser d'abord le
+-- versement).
+-- `OR REPLACE` sur le déclencheur : après `rollback.sql`, il est resté en place (sans effet) sur cette table.
+CREATE OR REPLACE FUNCTION "challenges_primes_versements_total"() RETURNS trigger AS $$
+DECLARE plafond INTEGER; deja BIGINT;
+BEGIN
+  IF NEW."statut" IN ('refusee', 'reprise') THEN RETURN NEW; END IF;
+  SELECT COALESCE(p."montant_corrige_ht_cents", p."montant_ht_cents") INTO plafond
+    FROM "challenges_primes" p WHERE p."id" = NEW."prime_id" FOR UPDATE;
+  SELECT COALESCE(SUM(v."montant_ht_cents"), 0) INTO deja FROM "challenges_primes_versements" v
+   WHERE v."prime_id" = NEW."prime_id" AND v."id" <> NEW."id" AND v."statut" NOT IN ('refusee', 'reprise');
+  IF plafond IS NULL OR deja + NEW."montant_ht_cents" > plafond THEN
+    RAISE EXCEPTION 'challenges_primes_versements : le total versé dépasse le montant de la prime';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+CREATE OR REPLACE TRIGGER "challenges_primes_versements_total_trg"
+  BEFORE INSERT OR UPDATE ON "challenges_primes_versements"
+  FOR EACH ROW EXECUTE FUNCTION "challenges_primes_versements_total"();

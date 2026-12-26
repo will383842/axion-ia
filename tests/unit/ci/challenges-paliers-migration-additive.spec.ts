@@ -72,6 +72,18 @@ describe("migration challenges_paliers_origine_reglages : additive", () => {
     for (const c of colonnes) expect(sql).toContain(`RENAME COLUMN "${c}" TO`);
   });
 
+  it("les gardes de la base : par niveau, et l'ancienne règle remise au retour arrière", () => {
+    const fonction = (sql: string) =>
+      sql.split('FUNCTION "challenges_primes_une_par_periode"()')[1]?.split("$$ LANGUAGE")[0] ?? "";
+    const pose = fonction(lire("migration.sql"));
+    const niveau =
+      /^\s*AND COALESCE\(ce\."niveau", 'mensuel'\) = COALESCE\(autre\."niveau", 'mensuel'\)\n/m;
+    expect(pose).toMatch(niveau);
+    expect(fonction(lire("rollback.sql"))).toBe(pose.replace(niveau, ""));
+    expect(lire("migration.sql")).toMatch(/BEFORE UPDATE OR DELETE ON "challenges_historique"/);
+    expect(lire("migration.sql")).toMatch(/BEFORE DELETE ON "challenges_primes_versements"/);
+  });
+
   it("chaque colonne M-CH1 du schéma est dans la migration", () => {
     const schema = readFileSync(join(process.cwd(), "prisma", "schema.prisma"), "utf8");
     const bloc = (m: string) => schema.split(`model ${m} {`)[1]!.split("\n}")[0]!;

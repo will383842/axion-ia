@@ -34,6 +34,12 @@ BEGIN
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
+-- Le contrôle du total versé reste posé mais ne vérifie plus rien (rien n'est supprimé).
+CREATE OR REPLACE FUNCTION "challenges_primes_versements_total"() RETURNS trigger AS $$
+BEGIN
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
 ALTER INDEX "challenges_primes_une_ordinaire_uniq" RENAME TO "challenges_primes_une_ordinaire_uniq_r1226b";
 ALTER INDEX "challenges_primes_une_par_presente_uniq" RENAME TO "challenges_primes_une_par_presente_uniq_r1226b";
 ALTER INDEX "challenges_primes_presente_une_fois_uniq" RENAME TO "challenges_primes_presente_une_fois_uniq_r1226b";
