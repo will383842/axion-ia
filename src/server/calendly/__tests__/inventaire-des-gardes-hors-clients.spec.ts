@@ -86,6 +86,8 @@ const SELECTION_APPORTEUR = [
   "src/features/admin-calendly/actions.ts",
   "src/features/admin-rendezvous/apercu-contrat-apporteur.ts",
   "src/features/admin-rendezvous/issue-apporteur-actions.ts",
+  // Droit d'écriture propre aux échanges apporteurs (pas une exclusion client).
+  "src/features/admin-rendezvous/suivi-actions.ts",
   "src/features/commercial-application/retenus-sans-fiche.ts",
   "src/server/calendly/assurer-fiche-apporteur.ts",
   "src/server/calendly/enrich.ts",

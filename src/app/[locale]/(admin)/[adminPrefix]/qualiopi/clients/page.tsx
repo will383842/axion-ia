@@ -26,6 +26,9 @@ import { AdminEmptyState } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { gardePage } from "@/server/auth/garde-page";
 import { prisma } from "@/lib/prisma";
+import { env } from "@/env";
+import { peutEngager } from "@/server/auth/habilitations";
+import { FormulaireAdresseLibre } from "@/components/admin/email-manuel/FormulaireAdresseLibre";
 import { separerLesArchivees } from "@/features/dossier-client/fiche/archivage-liste";
 import { TEXTE_LECTURE_IMPOSSIBLE } from "@/features/dossier-client/bandeau-ou-en-est";
 import {
@@ -146,6 +149,12 @@ export default async function QualiopiClientsPage({ params, searchParams }: Page
           + Nouveau client
         </AdminButton>
       </div>
+
+      {env.EMAIL_MANUEL_ACTIF === "true" && peutEngager(acces.role, "ecrire_email_manuel") ? (
+        <div className="mb-[var(--space-admin-6)]">
+          <FormulaireAdresseLibre base={hrefListe} />
+        </div>
+      ) : null}
 
       {/*
         Recherche en <form method="get"> : aucun JavaScript client.
