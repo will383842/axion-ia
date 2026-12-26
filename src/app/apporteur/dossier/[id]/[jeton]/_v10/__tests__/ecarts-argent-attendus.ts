@@ -86,20 +86,4 @@ export const ECARTS_ARGENT_ATTENDUS: readonly EcartAttendu[] = [
     "3-E",
     "La liste coupée n'est pas annoncée.",
   ),
-  e(
-    "reprise_apres_versement",
-    "console",
-    "verse",
-    "A-10",
-    "6-G",
-    "« Versé (HT) » de la fiche ne déduit pas la reprise.",
-  ),
-  e(
-    "avoir_verse",
-    "console",
-    "verse",
-    "A-10",
-    "6-G",
-    "« Versé (HT) » de la fiche ne déduit pas la reprise.",
-  ),
 ];
