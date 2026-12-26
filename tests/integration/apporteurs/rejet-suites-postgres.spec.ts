@@ -28,6 +28,7 @@ const h = vi.hoisted(() => ({
   registre: "ok",
   alertes: [] as Array<{ code: string; jobId: string }>,
   envoyes: new Set<string>(),
+  courriels: [] as string[],
 }));
 
 vi.mock("@/server/queue/queues", () => ({
@@ -55,7 +56,10 @@ vi.mock("@/features/apporteurs-reseau/envois", async (importOriginal) => ({
 }));
 vi.mock("@/features/apporteurs-reseau/envoi-argent", async (o) => ({
   ...(await o<Record<string, unknown>>()),
-  envoyerEmailArgent: async () => "envoye",
+  envoyerEmailArgent: async (m: { gabarit: string }) => {
+    h.courriels.push(m.gabarit);
+    return "envoye";
+  },
   signalerSiNonParti: async () => undefined,
 }));
 vi.mock("@/features/apporteurs-reseau/annuaire", async (importOriginal) => ({
@@ -83,6 +87,7 @@ import {
 } from "../../../src/features/apporteurs-reseau/challenge-constat";
 import { lireEspaceCommissions } from "../../../src/features/apporteurs-reseau/espace-commissions";
 import { leverSuspension } from "../../../src/features/apporteurs-reseau/litige";
+import { lireVirementsSortants } from "../../../src/server/paiements-sortants/virements";
 import { enregistrerPaiementFacture } from "../../../src/server/qualiopi/financements/facture-libre";
 
 const PREFIXE = "Rejet-suites-";
@@ -197,6 +202,7 @@ beforeEach(() => {
   h.registre = "ok";
   h.alertes.length = 0;
   h.envoyes.clear();
+  h.courriels.length = 0;
   oublierCacheRegistre();
   process.env["APPORTEUR_ENCAISSEMENT_REJETE_ENABLED"] = "true";
 });
@@ -390,6 +396,23 @@ describe("suites d'un encaissement rejeté", () => {
     expect(await marquerVerse(a)).toMatchObject({ ok: true, totalCents: 10_000 });
   });
 
+  it("acompte remboursé par avoir, solde rejeté : la commission attend, puis est versée", async () => {
+    const d = await devisJ(1);
+    const a = await semerApporteur();
+    const f1 = await semerFacture([48_000]);
+    await dater(f1, d, "2026-11-03", "2026-11-05", 40_000, 48_000);
+    const f2 = await semerFacture([72_000]);
+    await dater(f2, d, "2026-11-10", "2026-11-20", 60_000, 72_000);
+    const c = await semerCommission(a, f2, false);
+    await rej(f2);
+    await avoir(f1, 40_000, 48_000);
+    await reprendreApresAvoirsClients();
+    expect(await ligne(c)).toMatchObject({ statut: "due", montantCents: 10_000 });
+    expect((await ligne(c)).litigeDepuis).not.toBeNull();
+    await encaisser(f2, 72_000);
+    expect((await leverSuspension(c)).ok).toBe(true);
+  });
+
   it("acompte payé, solde rejeté : la Journée ne compte plus", async () => {
     const d = await devisJ(2);
     const a = await semerApporteur();
@@ -479,7 +502,125 @@ describe("suites d'un encaissement rejeté", () => {
     expect((await leverSuspension(c)).ok).toBe(false);
     await encaisser(f, 120_000);
     expect((await leverSuspension(c)).ok).toBe(true);
+    // L'e-mail de levée parle d'une contestation close : jamais après un rejet.
+    expect(h.courriels).not.toContain("apporteur-commission-suspension");
     expect(await marquerVerse(a)).toMatchObject({ ok: true, totalCents: 10_000 });
+  });
+
+  it("contestation en cours, puis rejet : la levée attend quand même le paiement", async () => {
+    const a = await semerApporteur();
+    const f = await semerFacture([120_000]);
+    const c = await semerCommission(a, f, false);
+    await prisma.commissionApporteur.update({
+      where: { id: c },
+      data: { litigeDepuis: new Date(), litigeMotif: "contestation écrite" },
+    });
+    await rej(f);
+    expect((await leverSuspension(c)).ok).toBe(false);
+    await encaisser(f, 120_000);
+    expect((await leverSuspension(c)).ok).toBe(true);
+    expect(h.courriels).toContain("apporteur-commission-suspension");
+  });
+
+  it("prime : jamais libérée ni dite contestée avant le nouveau paiement", async () => {
+    const d = await devisJ(2);
+    const a = await semerApporteur();
+    const f = await semerFacture([240_000]);
+    await dater(f, d, "2026-11-10", "2026-11-20", 200_000, 240_000);
+    await semerCommission(a, f, false);
+    const ch = await prisma.challengeApporteur.create({
+      data: {
+        ...CH,
+        titre: "Essai",
+        produit: "journee-ia",
+        critere: "facturees_dans_la_periode",
+        primeHtCents: 5_000,
+        reglementSha256: "a".repeat(64),
+        statut: "publie",
+        publieAt: new Date("2026-11-01"),
+      },
+    });
+    const prime = randomUUID();
+    const pc = await semerCommission(a, prime);
+    await prisma.commissionApporteur.update({
+      where: { id: pc },
+      data: { activite: "prime_challenge", palier: `challenge:${ch.id}`, montantCents: 5_000 },
+    });
+    await prisma.challengePrime.create({
+      data: {
+        id: prime,
+        challengeId: ch.id,
+        apporteurId: a,
+        statut: "validee",
+        atteintLe: new Date("2026-11-10"),
+        nbJournees: 2,
+        preuves: [{ factureId: f, factureCleId: f }],
+        commissionId: pc,
+      },
+    });
+    try {
+      await rej(f);
+      const vue = await lireEspaceCommissions({ id: a, regimeTva: "franchise_293b" });
+      expect(vue.horsEntreprise.map((x) => x.etat)).toEqual(["suspendue_paiement"]);
+      // Avant tout constat, client toujours impayé : refusé.
+      expect((await leverSuspension(pc)).ok).toBe(false);
+      // Et « Virement fait » aussi : rien n'est versé.
+      expect((await marquerVerse(a)).ok).toBe(false);
+      expect((await ligne(pc)).verseeAt).toBeNull();
+      await encaisser(f, 240_000, new Date("2026-12-10"));
+      expect((await leverSuspension(pc)).ok).toBe(true);
+      expect(await marquerVerse(a)).toMatchObject({ ok: true, totalCents: 5_000 });
+    } finally {
+      await prisma.challengeApporteur.update({
+        where: { id: ch.id },
+        data: { statut: "archive", archiveAt: new Date() },
+      });
+    }
+  });
+
+  it("prime gardée par le dirigeant : elle se libère même sous le seuil", async () => {
+    const a = await semerApporteur();
+    const ch = await prisma.challengeApporteur.create({
+      data: {
+        ...CH,
+        titre: "Essai",
+        produit: "journee-ia",
+        critere: "facturees_dans_la_periode",
+        primeHtCents: 5_000,
+        reglementSha256: "a".repeat(64),
+        statut: "archive",
+        archiveAt: new Date(),
+      },
+    });
+    const prime = randomUUID();
+    const pc = await semerCommission(a, prime);
+    await prisma.commissionApporteur.update({
+      where: { id: pc },
+      data: {
+        activite: "prime_challenge",
+        palier: `challenge:${ch.id}`,
+        litigeDepuis: new Date(),
+        litigeMotif: "[encaissement rejeté] essai",
+      },
+    });
+    const semee = await prisma.challengePrime.create({
+      data: {
+        id: prime,
+        challengeId: ch.id,
+        apporteurId: a,
+        statut: "validee",
+        atteintLe: new Date("2026-11-10"),
+        nbJournees: 2,
+        preuves: [],
+        commissionId: pc,
+      },
+    });
+    expect((await leverSuspension(pc)).ok).toBe(false);
+    await prisma.challengePrime.update({
+      where: { id: semee.id },
+      data: { motif: "[reprise abandonnée] geste du dirigeant" },
+    });
+    expect((await leverSuspension(pc)).ok).toBe(true);
   });
 
   it("entreprise fermée : une ligne suspendue n'attend pas de virement, aucune alerte", async () => {
@@ -497,10 +638,14 @@ describe("suites d'un encaissement rejeté", () => {
     await semerCommission(a, f);
     const v = (await lireVirementsAFaire()).find((x) => x.apporteurId === a);
     expect(v?.facturesNonCouvertes).toEqual([(await facture(f)).numero]);
+    const sortants = async () =>
+      (await lireVirementsSortants(new Date(), () => null)).filter((x) => x.beneficiaireId === a);
+    expect(await sortants()).toEqual([]);
     delete process.env["APPORTEUR_ENCAISSEMENT_REJETE_ENABLED"];
     const eteint = (await lireVirementsAFaire()).find((x) => x.apporteurId === a);
     expect(eteint).toBeDefined();
     expect(eteint).not.toHaveProperty("facturesNonCouvertes");
+    expect(await sortants()).toHaveLength(1);
   });
 
   it("virement refusé après un rejet : le message parle du paiement, pas d'une contestation", async () => {

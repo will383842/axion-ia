@@ -13,6 +13,7 @@
  *
  * ⚠️ Atteignable par le worker : aucun `server-only`.
  */
+import { suspenduePourRejet } from "./encaissement-rejete";
 import { libellePalierFormation, PARRAINAGE_BPS, PALIER_JOURNEE_IA, TAUX_BPS } from "./regles";
 
 /** Ce que la lecture enregistrée rend pour UNE commission (colonnes déjà posées, rien de recalculé). */
@@ -160,6 +161,10 @@ function motifDe(c: CommissionFigee, espace: boolean): string | null {
     return espace
       ? "Vous animez vous-même cette formation : aucune commission n'est due."
       : "L'apporteur anime lui-même la formation : aucune commission n'est due.";
+  if (c.litigeDepuis && suspenduePourRejet(c))
+    return espace
+      ? "Le paiement du client n'a pas abouti : rien n'est facturé ni versé tant qu'il n'est pas reçu."
+      : `Paiement du client rejeté : ni facturée ni versée (${c.litigeMotif}).`;
   if (c.litigeDepuis)
     return espace
       ? "Le client conteste la facture par écrit : rien n'est facturé ni versé tant que la contestation dure."

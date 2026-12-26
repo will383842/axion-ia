@@ -11,7 +11,10 @@
 // colonnes est vérifiée, et sans elles le filtre ne s'applique pas (aucune commission ne peut
 // alors être suspendue). Aucun `server-only`.
 
-import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "./challenge-regles";
+import {
+  PREFIXE_MOTIF_PRIME_A_REPRENDRE,
+  PREFIXE_MOTIF_REPRISE_ABANDONNEE,
+} from "./challenge-regles";
 import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { suspenduePourRejet } from "./encaissement-rejete";
 import { paiementIntegralLe } from "./paiement-integral";
@@ -169,6 +172,47 @@ async function factureDerriere(l: { factureId: string; palier: string | null }):
   return origine?.factureId ?? l.factureId;
 }
 
+/** Un encaissement de cette commande a été rejeté (aucun autre geste n'écrit « en échec »). */
+async function encaissementRejete(factureId: string): Promise<boolean> {
+  // Réglage éteint : aucune lecture de plus.
+  if (process.env.APPORTEUR_ENCAISSEMENT_REJETE_ENABLED !== "true") return false;
+  const f = await prisma.factureFormation.findUnique({
+    where: { id: factureId },
+    select: { devisId: true },
+  });
+  if (!f) return false;
+  const facture = f.devisId ? { devisId: f.devisId } : { id: factureId };
+  return (
+    (await prisma.payment.count({ where: { status: "failed", factureFormation: facture } })) > 0
+  );
+}
+
+/**
+ * Une prime suspendue par un rejet ne se libère que si le compte, refait maintenant, tient encore,
+ * ou si le dirigeant a choisi de la garder. `null` : libre ; sinon la raison du refus.
+ */
+async function refusDeLiberer(commissionId: string): Promise<string | null> {
+  const prime = await prisma.challengePrime.findFirst({ where: { commissionId } });
+  if (!prime) return null;
+  if (prime.statut === "a_reprendre")
+    return "Cette prime est à reprendre : décidez d'abord sur la page des primes du challenge.";
+  if ((prime.motif ?? "").startsWith(PREFIXE_MOTIF_REPRISE_ABANDONNEE)) return null;
+  try {
+    // Import à la demande : le constat est un gros module, et ce cas est rare.
+    const { recompterPrime } = await import("./challenge-constat");
+    const challenge = await prisma.challengeApporteur.findUniqueOrThrow({
+      where: { id: prime.challengeId },
+    });
+    const { nbJournees } = await recompterPrime(challenge, prime.apporteurId);
+    return nbJournees >= challenge.seuil
+      ? null
+      : "Le client n'a pas encore repayé : sans ce paiement, le compte du challenge n'est plus atteint. Enregistrez d'abord le nouvel encaissement, puis levez la suspension.";
+  } catch (err) {
+    signalerErreurReseau("litige : compte du challenge non refait", err);
+    return "Le compte du challenge n'a pas pu être refait : réessayez dans un moment.";
+  }
+}
+
 export async function leverSuspension(
   id: string,
   acteurId: string | null = null,
@@ -196,27 +240,24 @@ export async function leverSuspension(
       message:
         "Cette commission attend la décision sur la reprise de la prime : décidez sur la page des primes du challenge.",
     };
-  // Encaissement rejeté : sans nouveau paiement, l'autofacture partirait sur une vente impayée.
-  if (
-    suspenduePourRejet(avant) &&
-    !estPrimeChallenge(avant) &&
-    (await paiementIntegralLe([await factureDerriere(avant)])) === null
-  )
-    return {
-      ok: false,
-      message:
-        "Le client n'a pas encore repayé : enregistrez d'abord le nouvel encaissement, puis levez la suspension.",
-    };
-  // Prime suspendue par un rejet, puis passée « à reprendre » par le constat : la décision d'abord.
-  if (
-    suspenduePourRejet(avant) &&
-    estPrimeChallenge(avant) &&
-    (await prisma.challengePrime.count({ where: { commissionId: id, statut: "a_reprendre" } })) > 0
-  )
-    return {
-      ok: false,
-      message: "Cette prime est à reprendre : décidez d'abord sur la page des primes du challenge.",
-    };
+  const parRejet = suspenduePourRejet(avant);
+  if (!estPrimeChallenge(avant)) {
+    // Encaissement rejeté : sans nouveau paiement, l'autofacture partirait sur une vente impayée.
+    // Vaut aussi quand le client contestait déjà avant le rejet (le motif d'origine est gardé).
+    const factureId = await factureDerriere(avant);
+    if (
+      (parRejet || (await encaissementRejete(factureId))) &&
+      (await paiementIntegralLe([factureId])) === null
+    )
+      return {
+        ok: false,
+        message:
+          "Le client n'a pas encore repayé : enregistrez d'abord le nouvel encaissement, puis levez la suspension.",
+      };
+  } else if (parRejet) {
+    const refus = await refusDeLiberer(id);
+    if (refus) return { ok: false, message: refus };
+  }
   const depuis = new Date(avant.litigeDepuis.getTime());
   const motif = avant.litigeMotif;
   const r = await prisma.commissionApporteur.updateMany({
@@ -235,10 +276,12 @@ export async function leverSuspension(
         where: { id: p.id, litigeDepuis: depuis },
         data: { litigeDepuis: null, litigeMotif: null },
       });
-      if (rp.count === 1) await prevenir(p.apporteurId, p.id, "levee");
+      if (rp.count === 1 && !parRejet) await prevenir(p.apporteurId, p.id, "levee");
     }
   }
-  await prevenir(avant.apporteurId, id, "levee");
+  // L'e-mail de levée dit « la contestation du client est close » : faux après un rejet, qui n'a
+  // d'ailleurs été annoncé à personne. L'espace, lui, est à jour.
+  if (!parRejet) await prevenir(avant.apporteurId, id, "levee");
   await tracer("commission_apporteur.suspension_levee", id, acteurId, {
     suspendueDepuis: depuis.toISOString(),
     leveeLe: maintenant.toISOString(),

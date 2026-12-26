@@ -372,7 +372,13 @@ export function assemblerEspaceCommissions(e: {
         hors.push({
           ...vueLigne(
             c,
-            etat === "suspendue" && c.geleeParRecompte ? "suspendue_recompte" : etat,
+            etat !== "suspendue"
+              ? etat
+              : c.geleeParRecompte
+                ? "suspendue_recompte"
+                : c.rejetBancaire
+                  ? "suspendue_paiement"
+                  : etat,
             `h${hors.length}`,
             e.paiementsIntegraux,
           ),

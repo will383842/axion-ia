@@ -129,7 +129,8 @@ node scripts/telegram-paiements-webhook.ts --purger   # s'ajoute à la pose du w
 À savoir avant d'allumer :
 
 - Après un rejet, la suspension se lève à la main, une fois le nouveau paiement enregistré. Ne reprenez pas à la main une commission déjà versée tant que le client peut repayer : s'il ne paie pas, l'avoir de la facture déclenche la reprise.
-- Mauvais encaissement choisi : ressaisissez-le à sa vraie date, puis levez la suspension. Restent la ligne en échec, le journal et l'e-mail « suspension levée ».
+- Mauvais encaissement choisi : ressaisissez-le à sa vraie date, puis levez la suspension. Restent la ligne en échec et le journal. Aucun e-mail n'est envoyé à la levée d'une suspension venue d'un rejet.
+- Un paiement reçu mais non enregistré bloque le virement : enregistrer l'encaissement sans attendre.
 - Un client qui repaie après la date limite de paiement d'un challenge : la Journée ne compte plus (conforme au règlement).
 - Éteindre le réglage après un rejet : la suspension reste, mais le contrôle des encaissements avant virement s'arrête.
 - Un rejet sur une commande qui n'a pas encore de commission est refusé. La liste montre les 100 derniers encaissements, tirés des 500 dernières lignes de commission.
