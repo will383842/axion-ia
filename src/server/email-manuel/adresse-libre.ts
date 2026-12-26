@@ -252,7 +252,8 @@ async function traiter(e: EntreeAdresseLibre): Promise<ResultatAdresseLibre> {
     entiteId: "",
     rendu: AVANT_APERCU,
   });
-  if (blocage !== null) return refuser(blocage);
+  // « Origine inconnue » est jugée en dernier : c'est ce que la saisie apporte (reprise).
+  if (blocage !== null && blocage !== BLOCAGES.origineInconnue) return refuser(blocage);
 
   const connue = await chercher(adresse, empreinte);
   if (connue.effacee) return refuser(BLOCAGES.effacee);

@@ -21,6 +21,8 @@ const h = vi.hoisted(() => {
     jobs: new Map<string, { data: Record<string, unknown> }>(),
     /** Lectures détournées par l'intergiciel Prisma, une fois chacune. */
     panne: null as string | null,
+    /** Nombre de lectures laissées passer avant la panne. */
+    passer: 0,
     aveugle: null as string | null,
   };
 });
@@ -70,6 +72,7 @@ import {
 } from "../../../src/server/email-manuel/adresse-libre";
 import { modifierBrouillon, ouvrirBrouillon } from "../../../src/server/email-manuel/brouillon";
 import { BLOCAGES } from "../../../src/server/email-manuel/eligibilite";
+import { informationDue } from "../../../src/server/email-manuel/information";
 import { envoyerEmailManuel } from "../../../src/server/email-manuel/envoyer";
 import { gelerBrouillon } from "../../../src/server/email-manuel/geler";
 import { adaptateurEmailManuel } from "../../../src/server/queue/workers/email-manuel-worker";
@@ -82,7 +85,8 @@ if (!["localhost", "127.0.0.1"].includes(hote.hostname)) {
 // Jamais `vi.spyOn` sur un délégué Prisma : il resterait cassé pour les tests suivants.
 prisma.$use(async (params, suite) => {
   const lecture = `${params.model}.${params.action}`;
-  if (h.panne === lecture) {
+  if (h.panne === lecture && h.passer-- <= 0) {
+    h.passer = 0;
     h.panne = null;
     throw new Error("base injoignable");
   }
@@ -179,6 +183,15 @@ afterAll(async () => {
   });
   const clientId = { in: [...nees.map((c) => c.clientId), ...autres.clients] };
   const messages = { OR: [{ clientId }, { destinataireHash: { in: empreintes } }] };
+  // Journal des fusions en ajout seul (déclencheur) : levé pour les seules lignes créées ici.
+  const fusions = (
+    await db.clientFusion.findMany({ where: { absorbantId: clientId }, select: { id: true } })
+  ).map((f) => f.id);
+  await db.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL session_replication_role = replica");
+    await tx.clientFusionElement.deleteMany({ where: { fusionId: { in: fusions } } });
+    await tx.clientFusion.deleteMany({ where: { id: { in: fusions } } });
+  });
   await db.emailManuel.deleteMany({ where: messages });
   await db.clientContact.deleteMany({ where: { clientId } });
   await db.client.deleteMany({ where: { id: clientId } });
@@ -588,5 +601,233 @@ describe("7. sans origine : refus", () => {
     const a = adresse();
     expect((await ecrireAAdresseLibre(entree(a, { precision }))).ok).toBe(false);
     expect(await fiches(a)).toEqual([]);
+  });
+});
+
+const BLOC = "Pourquoi vous recevez ce message";
+
+/** Un contact de plus sur la fiche, ajouté à la main. */
+async function ajouterContact(
+  clientId: string,
+  extra: { origine?: "saisie" | "mention"; estContactFacturation?: boolean } = {},
+) {
+  const a = adresse();
+  const c = await db.clientContact.create({
+    data: {
+      clientId,
+      nom: "Autre Personne",
+      origine: "saisie",
+      ...extra,
+      adresses: { create: { email: a, emailHash: hash(a), nature: "pro" } },
+    },
+    include: { adresses: true },
+  });
+  return { a, id: c.id, adresseId: c.adresses[0]!.id };
+}
+
+const ouvrirSur = (entiteType: string, entiteId: string) =>
+  ouvrirBrouillon({ acteur, entiteType, entiteId, cleIdempotence: randomUUID() });
+
+/** La fiche naît, le brouillon échoue : ce que laisse une panne entre les deux. */
+async function neeSansBrouillon(a: string) {
+  h.panne = "EmailManuel.create";
+  const r = await ecrireAAdresseLibre(entree(a));
+  expect(h.panne).toBeNull();
+  expect(r.ok).toBe(false);
+  const [f] = await fiches(a);
+  const contact = await db.clientContact.findFirstOrThrow({
+    where: { clientId: f!.id },
+    include: { adresses: true },
+  });
+  return { clientId: f!.id, contactId: contact.id, adresseId: contact.adresses[0]!.id };
+}
+
+const due = (a: string, contactId: string | null, clientId: string) =>
+  informationDue({ empreinte: hash(a), contactId, clientId, origineInformation: null });
+
+describe("9. rebond et adresse corrigée", () => {
+  const partir = (id: string, extra: { rebondiLe?: Date } = {}) =>
+    db.emailManuel.update({
+      where: { id },
+      data: { statut: "envoye", envoyeLe: new Date(), ...extra },
+    });
+
+  it("un message rebondi n'informe pas, et l'adresse corrigée reçoit le bloc", async () => {
+    const a = adresse();
+    const b = await creer(a);
+    await apercu(b);
+    await partir(b.id, { rebondiLe: new Date() });
+    const contactId = b.ligne.contactId!;
+    expect(await due(a, contactId, b.clientId)).toMatchObject({ due: true });
+
+    const corrigee = adresse();
+    await db.clientContactAdresse.update({
+      where: { id: b.adresseId },
+      data: { email: corrigee, emailHash: hash(corrigee) },
+    });
+    const o = await ouvrirSur("Client", b.clientId);
+    if (!o.ok) throw new Error(o.message);
+    expect((await apercu({ id: o.brouillon.id, adresseId: b.adresseId })).html).toContain(BLOC);
+  });
+
+  it("parti sans rebond vers une AUTRE adresse : le bloc est répété", async () => {
+    const a = adresse();
+    const b = await creer(a);
+    await apercu(b);
+    await partir(b.id);
+    expect(await due(a, b.ligne.contactId, b.clientId)).toEqual({ due: false });
+    expect(await due(adresse(), b.ligne.contactId, b.clientId)).toMatchObject({ due: true });
+  });
+});
+
+describe("10. la trace est celle de la personne, pas de la fiche", () => {
+  it("a. la ligne d'un contact « mention » ne lève rien pour la personne d'origine", async () => {
+    const a = adresse();
+    const f = await neeSansBrouillon(a);
+    const b = await ajouterContact(f.clientId, { origine: "mention" });
+    const o = await ouvrirSur("ClientContact", b.id);
+    if (!o.ok) throw new Error(o.message);
+    await apercu({ id: o.brouillon.id, adresseId: b.adresseId });
+
+    expect(await ouvrirSur("ClientContact", f.contactId)).toMatchObject({
+      ok: false,
+      message: BLOCAGES.origineInconnue,
+    });
+    expect(await due(a, null, f.clientId)).toEqual({ due: true, origine: null });
+  });
+
+  it("un contact ajouté ensuite à la main reste joignable", async () => {
+    const f = await neeSansBrouillon(adresse());
+    const b = await ajouterContact(f.clientId);
+    expect((await ouvrirSur("ClientContact", b.id)).ok).toBe(true);
+  });
+
+  it("b. la reprise vise le contact de l'adresse saisie, pas le premier de la fiche", async () => {
+    const a = adresse();
+    const f = await neeSansBrouillon(a);
+    await db.clientContact.update({
+      where: { id: f.contactId },
+      data: { estContactFacturation: false },
+    });
+    const b = await ajouterContact(f.clientId, { estContactFacturation: true });
+    expect(await ecrireAAdresseLibre(entree(a))).toMatchObject({ ok: true, statut: "cree" });
+    expect((await lignes(a))[0]).toMatchObject({ contactId: f.contactId, premierContact: true });
+    expect(await lignes(b.a)).toEqual([]);
+  });
+
+  it("c. fiche absorbée par une fusion : l'information reste due", async () => {
+    const a = adresse();
+    const f = await neeSansBrouillon(a);
+    const autre = await db.client.create({
+      data: { numero: `T-${randomUUID().slice(0, 30)}`, raisonSociale: "Entreprise absorbante" },
+    });
+    await db.clientFusion.create({
+      data: {
+        absorbeId: f.clientId,
+        absorbantId: autre.id,
+        parAdminId: acteur.id,
+        motif: "doublon fictif de test",
+        elements: { create: { type: "contact", elementId: f.contactId } },
+      },
+    });
+    await db.clientContact.update({
+      where: { id: f.contactId },
+      data: { clientId: autre.id, estContactFacturation: false },
+    });
+    autres.clients.push(autre.id, f.clientId);
+    expect(await due(a, f.contactId, autre.id)).toEqual({ due: true, origine: null });
+    expect(await ouvrirSur("Client", autre.id)).toMatchObject({
+      ok: false,
+      message: BLOCAGES.origineInconnue,
+    });
+  });
+});
+
+describe("11. adresse personnelle : la reprise repasse la case, le motif et le journal", () => {
+  it("panne du journal, puis sans motif (refus), puis avec (une ligne)", async () => {
+    const a = adresse("gmail.com");
+    const bon = { demandeExplicite: true, motif: "demande de devis reçue au salon" };
+    h.panne = "ActivityLog.create";
+    expect((await ecrireAAdresseLibre(entree(a, bon))).ok).toBe(false);
+    expect(h.panne).toBeNull();
+    const [f] = await fiches(a);
+
+    expect((await ecrireAAdresseLibre(entree(a))).ok).toBe(false);
+    expect(await lignes(a)).toEqual([]);
+    expect(await ecrireAAdresseLibre(entree(a, bon))).toMatchObject({ ok: true, statut: "cree" });
+    expect(
+      await db.activityLog.count({
+        where: { targetId: f!.id, action: "email-manuel.adresse_personnelle" },
+      }),
+    ).toBe(1);
+  });
+});
+
+describe("12. mineurs", () => {
+  it("un second brouillon déjà vu se revoit une fois le premier parti", async () => {
+    const a = adresse();
+    const b = await creer(a);
+    await apercu(b);
+    const o = await ouvrirSur("Client", b.clientId);
+    if (!o.ok) throw new Error(o.message);
+    const second = { id: o.brouillon.id, adresseId: b.adresseId };
+    await apercu(second);
+    await db.emailManuel.update({
+      where: { id: b.id },
+      data: { statut: "envoye", envoyeLe: new Date() },
+    });
+    expect((await apercu(second)).html).not.toContain(BLOC);
+  });
+
+  it("un brouillon plus récent au corps vide ne masque pas l'origine connue", async () => {
+    const a = adresse();
+    const b = await creer(a);
+    const o = await ouvrirSur("Client", b.clientId);
+    if (!o.ok) throw new Error(o.message);
+    await apercu({ id: b.id, adresseId: b.adresseId });
+    const second = await ouvrirSur("Client", b.clientId);
+    if (!second.ok) throw new Error(second.message);
+    await db.emailManuel.update({
+      where: { id: second.brouillon.id },
+      data: { premierContact: true, corpsSource: "" },
+    });
+    expect(await due(a, b.ligne.contactId, b.clientId)).toEqual({
+      due: true,
+      origine: b.ligne.origineAdresse,
+    });
+  });
+
+  it.each(["raisonSociale", "prenom", "nomFamille", "precision", "motif"] as const)(
+    "caractère nul dans %s : refus avant toute création",
+    async (champ) => {
+      const a = adresse();
+      const r = await ecrireAAdresseLibre(entree(a, { [champ]: "salon\u0000 fictif" }));
+      expect(r).toMatchObject({ ok: false });
+      expect(!r.ok && r.message).toContain("caractère invisible");
+      expect(await fiches(a)).toEqual([]);
+    },
+  );
+
+  it("adresse d'un stagiaire effacé, sans autre trace : refus, rien n'est créé", async () => {
+    const a = adresse();
+    const x = await db.trainee.create({
+      data: { prenom: "Camille", nom: "Fictive", email: a, deletedAt: new Date() },
+    });
+    autres.trainee.push(x.id);
+    expect(await ecrireAAdresseLibre(entree(a))).toEqual({ ok: false, message: BLOCAGES.effacee });
+    expect(await fiches(a)).toEqual([]);
+  });
+
+  it("vérification en panne APRÈS le rendu : l'aperçu n'est pas figé", async () => {
+    const a = adresse();
+    const b = await creer(a);
+    await apercu(b);
+    await db.emailManuel.update({ where: { id: b.id }, data: { corpsHtml: null } });
+    h.passer = 1;
+    h.panne = "EmailOpposition.findMany";
+    const g = await gelerBrouillon({ acteur, emailManuelId: b.id });
+    expect(h.panne).toBeNull();
+    expect(g).toMatchObject({ ok: false, refus: "bloque" });
+    expect((await lignes(a))[0]!.corpsHtml).toBeNull();
   });
 });

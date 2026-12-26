@@ -629,12 +629,12 @@ describe("modifier et voir", () => {
     expect(await geler(b.id)).toMatchObject({ refus: "liens" });
   });
 
-  it("un premier message sans origine connue n'est pas figé", async () => {
+  it("un brouillon marqué premier contact, sans origine ni information due, se revoit sans bloc", async () => {
     const b = await brouillon();
     await modifier(b);
     await db.emailManuel.update({ where: { id: b.id }, data: { premierContact: true } });
-    expect(await geler(b.id)).toMatchObject({ ok: false, refus: "invalide" });
-    expect((await ligne(b.id)).corpsHtml).toBeNull();
+    expect(await geler(b.id)).toMatchObject({ ok: true, premierContact: false });
+    expect((await ligne(b.id)).corpsHtml).not.toContain("Pourquoi vous recevez ce message");
   });
 
   it("fige le rendu, et relit l'opposition à l'aperçu", async () => {
