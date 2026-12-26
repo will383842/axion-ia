@@ -249,6 +249,7 @@
 .esp .reprise fieldset .flex-wrap>label{display:inline-flex;align-items:center;gap:8px;margin-right:8px}
 .esp .reprise a.underline{display:inline-flex;align-items:center;min-height:44px}
 .esp .reprise summary{min-height:44px;padding-block:12px}
+.esp .reprise fieldset .flex-wrap>button{min-height:44px}
 .esp .reprise .text-xs{font-size:.875rem;line-height:1.5}
 /* Boutons et choix retenus des anciens formulaires : orange brique, jamais le noir bleuté. */
 .esp .reprise .bg-gray-900{background:var(--tc);border-color:var(--tc)}
