@@ -92,6 +92,7 @@ import {
   texteDuCorps,
   unSeulBlocSources,
 } from "@/server/content-gen/shared/sources-et-chapo";
+import { nettoyerCitations } from "@/lib/blog/citations-affichees";
 // H3 (audit grounding 2026-06-05) — résout les tokens prix {{price:...}} au
 // rendu (no-op si aucun) : filet anti-fuite de token brut + cohérence SSOT.
 import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
@@ -337,7 +338,8 @@ export default async function BlogArticle({ params }: Props) {
   // Audit Qualiopi du 16/10/2026 — des articles EN BASE affirment ou nient la
   // certification d'Axion-IA.com (corps, tableau, FAQ). Neutralisés au rendu selon
   // l'interrupteur, sans toucher la base : cf. `affirmations-en-base.ts`.
-  const view = neutraliserSelonInterrupteur(await loadBlogArticleForView(slug, loc));
+  const viewLue = neutraliserSelonInterrupteur(await loadBlogArticleForView(slug, loc));
+  const view = viewLue && { ...viewLue, citations: nettoyerCitations(viewLue.citations) };
   if (!view) {
     // Audit indexation 2026-05-15 P0-5 — redirect permanent via ArticleSlugHistory
     // si rename slug. Préserve SEO accumulé (avant patch : 404 immédiat = perte
