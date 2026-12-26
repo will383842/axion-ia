@@ -14,6 +14,8 @@ import "server-only";
 import React from "react";
 import { Document, Page, StyleSheet, Text, View, pdf } from "@react-pdf/renderer";
 
+import { alineasDuBloc } from "@/lib/alineas-contrat";
+
 import { dateHeureParis } from "../signature-regles";
 import { empreinte, pourPdf } from "../contrat-pdf";
 import { CASES_AVENANT, type PreuveAvenant } from "./acceptation-regles";
@@ -48,6 +50,7 @@ const s = StyleSheet.create({
     borderBottomColor: C.trait,
   },
   p: { marginBottom: 5 },
+  puce: { marginLeft: 10 },
   quote: { marginBottom: 5, padding: 6, backgroundColor: "#f6f1e8", color: "#3a3025" },
   gras: { fontFamily: "Helvetica-Bold" },
   italique: { fontFamily: "Helvetica-Oblique" },
@@ -98,7 +101,7 @@ function enLigne(texte: string): React.ReactNode[] {
 }
 
 /** Même découpage que `ContratLisible` (l'écran) : ce que l'apporteur lit est ce qu'il accepte. */
-function blocs(markdown: string): React.ReactNode[] {
+function blocs(markdown: string, alineasSepares = false): React.ReactNode[] {
   const out: React.ReactNode[] = [];
   let n = 0;
   for (const brut of markdown.split(/\n{2,}/)) {
@@ -141,6 +144,17 @@ function blocs(markdown: string): React.ReactNode[] {
           ))}
         </View>,
       );
+    } else if (alineasSepares) {
+      // Contrat 2.13 : chaque puce et chaque alinéa à part, dans une citation comme hors d'elle.
+      const style = b.startsWith(">") ? s.quote : s.p;
+      for (const a of alineasDuBloc(b)) {
+        out.push(
+          <Text key={n++} style={a.puce ? [style, s.puce] : style}>
+            {a.puce ? "• " : ""}
+            {enLigne(a.texte)}
+          </Text>,
+        );
+      }
     } else if (b.startsWith(">")) {
       out.push(
         <Text key={n++} style={s.quote}>
@@ -270,7 +284,7 @@ export async function rendreContratAvenantPdf(e: {
       language="fr"
     >
       <Page size="A4" style={s.page} wrap>
-        {blocs(pourPdf(e.texte))}
+        {blocs(pourPdf(e.texte), e.version === "2.13")}
         <View style={s.pied} fixed>
           {e.empreinteModele ? (
             <Text>
@@ -328,7 +342,7 @@ export async function rendreAvenantPdf(e: {
   const doc = (
     <Document title="Avenant au contrat d'apporteur d'affaires" author="AXION IA SAS" language="fr">
       <Page size="A4" style={s.page} wrap>
-        {blocs(texte)}
+        {blocs(texte, e.versionCible === "2.13")}
         <Certificat
           sha={sha}
           versionDepart={e.versionDepart}

@@ -969,7 +969,8 @@ async function OngletContrat({
                   pdfHref: avenant.ligne.pdfCle ? `${base}/${d.id}/avenant/pdf` : null,
                   ...(avenant.aProposer !== undefined ||
                   avenant.ligne.versionCible === "2.11" ||
-                  avenant.ligne.versionCible === "2.12"
+                  avenant.ligne.versionCible === "2.12" ||
+                  avenant.ligne.versionCible === "2.13"
                     ? { versionCible: avenant.ligne.versionCible }
                     : {}),
                 }

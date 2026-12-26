@@ -394,6 +394,19 @@ export async function lirePdfAvenant(
   return getObjectBufferR2(clePreuveAvenant(apporteurId, ligne.id, sha));
 }
 
+/** La version que met en place la ligne lue par `lirePdfAvenant` (nom du fichier servi), ou `null`. */
+export async function versionCibleDeLaPiece(
+  apporteurId: string,
+  ligneId?: string,
+): Promise<string | null> {
+  const ligne = ligneId
+    ? await prisma.apporteurAvenant.findFirst({
+        where: { id: ligneId, apporteurId, statut: { in: [...STATUTS_ACTIFS] } },
+      })
+    : await avenantActif(apporteurId);
+  return ligne?.versionCible ?? null;
+}
+
 /** `lireEligiblesAvenant`, contrat 2.11 allumé. `versionSignee` porte ici la version EN VIGUEUR (départ). */
 async function lireEligiblesAllume(
   numero: 1 | 2 | 3 | 4 | undefined,

@@ -11,6 +11,7 @@ const d = vi.hoisted(() => ({
   pdf: null as Buffer | null,
   horsConsole: null as unknown,
   idLue: "",
+  version: null as string | null,
   peutEngager: vi.fn(),
 }));
 
@@ -34,6 +35,7 @@ vi.mock("@/server/auth/habilitations", async (importOriginal) => {
   };
 });
 vi.mock("@/features/apporteurs-reseau/avenant/console", () => ({
+  versionCibleDeLaPiece: async () => d.version,
   lirePdfAvenant: async (id: string) => {
     d.idLue = id;
     return d.pdf;
@@ -52,6 +54,7 @@ beforeEach(() => {
   d.pdf = Buffer.from("%PDF-1.7 test");
   d.horsConsole = null;
   d.idLue = "";
+  d.version = null;
   d.peutEngager.mockClear();
 });
 
@@ -101,5 +104,17 @@ describe("GET avenant/[id]/pdf", () => {
     const refus = new Response("not found", { status: 404 });
     d.horsConsole = refus;
     expect(await GET(new Request("https://exemple.test"), ctx())).toBe(refus);
+  });
+});
+
+describe("nom du fichier servi", () => {
+  const nom = async (quel: string) =>
+    (await GET(new Request(`http://x/pdf?quel=${quel}`), ctx())).headers.get("Content-Disposition");
+
+  it("avenant n° 4 : la version 2.13 est dite ; sinon les noms d'avant", async () => {
+    d.version = "2.13";
+    expect(await nom("contrat")).toContain("contrat-apporteur-2-13.pdf");
+    d.version = "2.8";
+    expect(await nom("contrat")).toContain("contrat-apporteur-2-8.pdf");
   });
 });

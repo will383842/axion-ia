@@ -7,7 +7,10 @@ import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
 import type { PieceAvenant } from "@/features/apporteurs-reseau/avenant/noms-pieces";
-import { lirePdfAvenant } from "@/features/apporteurs-reseau/avenant/console";
+import {
+  lirePdfAvenant,
+  versionCibleDeLaPiece,
+} from "@/features/apporteurs-reseau/avenant/console";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 import { peutEngager } from "@/server/auth/habilitations";
 
@@ -18,6 +21,13 @@ const NOMS_FICHIER: Record<PieceAvenant, string> = {
   avenant: "avenant-apporteur-2-8.pdf",
   contrat: "contrat-apporteur-2-8.pdf",
   preuve: "preuve-acceptation-avenant.pdf",
+};
+
+/** Avenant n° 4 : des noms qui disent la bonne version. Les autres avenants gardent les noms d'avant. */
+const NOMS_FICHIER_2_13: Record<PieceAvenant, string> = {
+  avenant: "avenant-4-apporteur-2-13.pdf",
+  contrat: "contrat-apporteur-2-13.pdf",
+  preuve: "preuve-acceptation-avenant-4.pdf",
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -51,11 +61,16 @@ export async function GET(
     ? await lirePdfAvenant(id.toLowerCase(), quel, ligneId)
     : await lirePdfAvenant(id.toLowerCase(), quel);
   if (!pdf) return refus(404, "Avenant introuvable.");
+  // Le nom du fichier seulement : une lecture en panne ne prive pas du document.
+  const version = await versionCibleDeLaPiece(id.toLowerCase(), ligneId ?? undefined).catch(
+    () => null,
+  );
+  const noms = version === "2.13" ? NOMS_FICHIER_2_13 : NOMS_FICHIER;
   return new NextResponse(pdf as unknown as BodyInit, {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="${NOMS_FICHIER[quel]}"`,
+      "Content-Disposition": `inline; filename="${noms[quel]}"`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
       "X-Robots-Tag": "noindex",

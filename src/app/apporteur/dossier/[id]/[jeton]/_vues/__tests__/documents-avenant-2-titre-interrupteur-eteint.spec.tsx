@@ -56,6 +56,11 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-espace", () => ({
   challengesEspaceActifs: () => true,
 }));
 
+vi.mock("@/features/apporteurs-reseau/avenant/fiche-acceptee", () => ({
+  NOM_FICHE_JOINTE: "Fiche.pdf",
+  cleFicheAcceptee: vi.fn(async () => "cle/fiche-acceptee.pdf"),
+}));
+
 import type { ContexteEspace } from "../contexte";
 import { VueDocuments } from "../VueDocuments";
 
@@ -107,5 +112,33 @@ describe("avenant n° 2 accepté, interrupteur éteint depuis", () => {
     // « Contrat en vigueur » : sur la seconde ligne seulement.
     expect(texte.match(/Votre contrat en vigueur est la version/g)).toHaveLength(1);
     expect(texte).toContain("Votre contrat en vigueur est la version 2.11");
+  });
+});
+
+describe("avenant n° 4 accepté : ses pièces et la fiche jointe", () => {
+  const rendre = async (ctx: ContexteEspace) =>
+    renderToStaticMarkup(
+      (await VueDocuments({
+        ctx,
+        dossierId: ID,
+        sousContrat: true,
+        aContratSigne: true,
+      })) as React.ReactElement,
+    );
+
+  it("apporteur : titre n° 4, contrat 2.13, et la fiche acceptée", async () => {
+    delete process.env["APPORTEURS_CONTRAT_2_11"];
+    const quatre = { ...h.seconde, id: "L4", versionDepart: "2.9", versionCible: "2.13" };
+    h.lignes = [quatre];
+    const page = await rendre(CTX);
+    expect(page).toContain("Avenant n° 4, version 2.13");
+    expect(page).toContain("Ouvrir le contrat 2.13 (PDF)");
+    expect(page).toContain("Ouvrir la fiche des commissions jointe (PDF)");
+    expect(JSON.stringify(h.signer.mock.calls)).toContain("cle/fiche-acceptee.pdf");
+  });
+
+  it("un avenant n° 2 n'a pas de fiche jointe", async () => {
+    h.lignes = [h.seconde];
+    expect(await rendre(CTX)).not.toContain("fiche des commissions jointe");
   });
 });
