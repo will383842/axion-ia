@@ -52,7 +52,7 @@ describe("E-08 : les fiches", () => {
     expect(vedette).toContain(`href="${apporteur.base}/supports/fiche/journee-ia/pdf"`);
     expect(texte(vedette)).toContain("Imprimer");
     expect(texte(vedette)).toContain("Ouverture du PDF pour impression");
-    expect(t).toContain("Ce que vous imprimez ou envoyez à un client.");
+    expect(t).toContain("Ce que vous remettez à vos clients, et ce qui est pour vous.");
   });
 
   it("S11 et S17 sont sous « Pour moi », jamais parmi les fiches à remettre ni chez l'imprimeur", async () => {

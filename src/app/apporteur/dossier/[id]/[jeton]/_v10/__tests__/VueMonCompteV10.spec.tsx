@@ -122,10 +122,10 @@ describe("Mon compte V10 : les cartes", () => {
       "Mes pièces",
       "Mon compte bancaire",
       "Ma photo",
-      "Ma page sur le site",
+      "Ma page web",
       "Affichage",
       "Sécurité",
-      "Mes documents",
+      "Documents remis",
     ];
     const pos = ordre.map((m) => t.indexOf(m));
     expect(pos.every((p) => p >= 0)).toBe(true);
@@ -140,10 +140,10 @@ describe("Mon compte V10 : les cartes", () => {
     expect(t).toContain("Suppression");
     expect(t).toContain("10 ans après la clôture");
     expect(t).toContain("le temps de notre relation et des obligations légales");
-    const rgpd = t.slice(t.indexOf("Mes données personnelles"), t.indexOf("Mes documents"));
+    const rgpd = t.slice(t.indexOf("Mes données personnelles"), t.indexOf("Documents remis"));
     expect(rgpd).not.toMatch(/6 mois|24 mois|5 ans/);
     expect(html).toContain(`${BASE}/aide?sujet=autre`);
-    expect(t.indexOf("Mes données personnelles")).toBeLessThan(t.indexOf("Mes documents"));
+    expect(t.indexOf("Mes données personnelles")).toBeLessThan(t.indexOf("Documents remis"));
   });
 
   it("IMP-16 : en console, la rubrique RGPD est lisible mais sans lien actif", async () => {
