@@ -222,3 +222,46 @@ describe("allumer un réglage apporteur exige une confirmation écrite", () => {
     expect(jouerConfirmation("EN_LOCALE_ENABLED", { valeur: "true" }).code).toBe(0);
   });
 });
+
+describe("outil d'allumage : masquage et écriture des pilotes", () => {
+  const cle = "APPORTEUR_ESPACE_V10_PILOTES";
+  const valeur = `${PILOTE_1},${PILOTE_2}`;
+
+  it("la valeur et chaque identifiant sont masqués dès la première étape", () => {
+    const r = jouer(script(poser, "Masquer la valeur"), { cle, valeur }, {});
+    expect(r.code).toBe(0);
+    for (const v of [valeur, PILOTE_1, PILOTE_2]) expect(r.sortie).toContain(`::add-mask::${v}\n`);
+  });
+
+  it("l'écriture n'affiche que le nombre", () => {
+    const r = jouer(
+      script(poser, "Écrire le drapeau (Production seulement)"),
+      { valeur },
+      { CLE: cle, CIBLE: "site" },
+      200,
+    );
+    expect(r.code).toBe(0);
+    expect(r.sortie).toContain(`${cle}=2 pilote(s)`);
+    expect(r.sortie).not.toContain(PILOTE_1);
+    expect(r.sortie).not.toContain(PILOTE_2);
+  });
+
+  it("pilotes retirés (valeur vide) : la lecture dit 0, pas « non lisible »", () => {
+    const r = jouer(script(lire, "Lire les drapeaux"), {}, {}, [
+      { key: cle, value: "", is_preview: false },
+    ]);
+    expect(r.sortie).toContain(`${cle} = 0 pilote(s)`);
+  });
+
+  it("un identifiant en majuscules est refusé, sans être repris", () => {
+    const majuscules = "ABCDEF12-1111-4111-8111-111111111111";
+    const r = jouer(
+      script(poser, "Valider la valeur"),
+      { valeur: majuscules },
+      { CLE: cle, CIBLE: "site" },
+    );
+    expect(r.code).toBe(1);
+    expect(r.sortie).toContain("en minuscules");
+    expect(r.sortie).not.toContain(majuscules);
+  });
+});

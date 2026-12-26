@@ -173,7 +173,7 @@ on:
           - "APPORTEUR_KIT_RESEAUX_ENABLED"
           # Nouvel espace (V10), ses pilotes, nouvelle console (V10) et changement d'adresse e-mail. Cible : site
           # seulement. ÉTEINTS par défaut. PILOTES : identifiants de dossiers séparés par des virgules (vide =
-          # retirer), jamais imprimés. Tout allumage d'un réglage APPORTEUR_* exige `confirmation_allumage`.
+          # retirer), jamais imprimés. Tout allumage d'un réglage APPORTEUR_* ou APPORTEURS_* exige `confirmation_allumage`.
           - "APPORTEUR_ESPACE_V10_ENABLED"
           - "APPORTEUR_ESPACE_V10_PILOTES"
           - "APPORTEUR_CONSOLE_V10_ENABLED"
@@ -407,7 +407,7 @@ on:
         default: "true"
         type: string
       confirmation_allumage:
-        description: "Réglages APPORTEUR_* seulement : pour allumer, écrire ALLUMER puis un espace puis le nom du réglage"
+        description: "Réglages APPORTEUR_* et APPORTEURS_* : pour allumer, écrire ALLUMER puis un espace puis le nom du réglage"
         required: false
         default: ""
         type: string
@@ -714,10 +714,10 @@ jobs:
             fi
           elif [ "$CLE" = "APPORTEUR_ESPACE_V10_PILOTES" ]; then
             # Identifiants de dossiers (UUID), 20 au plus : ni nom ni adresse. Vide = retirer. Jamais repris dans un message.
-            id='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
+            id='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
             motif_pilotes="^${id}(,${id}){0,19}$"
             if [ -n "$VALEUR" ] && ! [[ "$VALEUR" =~ $motif_pilotes ]]; then
-              echo "::error::Refus : 1 à 20 identifiants de dossiers séparés par des virgules, sans espace (ou vide pour retirer)"; exit 1
+              echo "::error::Refus : 1 à 20 identifiants de dossiers en minuscules, séparés par des virgules, sans espace (ou vide pour retirer)"; exit 1
             fi
           elif [ "$CLE" = "MAJ_ARTICLES_PAR_JOUR" ] || [ "$CLE" = "CAS_REECRITURES_PAR_JOUR" ]; then
             [[ "$VALEUR" =~ ^([1-9][0-9]?|100)$ ]] || { echo "::error::Entier de 1 à 100 attendu"; exit 1; }

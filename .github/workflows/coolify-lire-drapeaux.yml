@@ -55,6 +55,7 @@ jobs:
               | [$envs[] | select(.key == $k and (.is_preview | not))] as $m
               | ($m | first | .value) as $v
               | if ($m | length) == 0 then "\($k) = absent"
+                elif $k == "APPORTEUR_ESPACE_V10_PILOTES" and $v == "" then "\($k) = 0 pilote(s)"
                 elif ($secrets | index($k)) != null or $v == null or $v == "" then "\($k) = présent (valeur non lisible)"
                 elif $k == "GUIDES_RESEAU_ESSAI_ADRESSES" and ($v | type == "string") then "\($k) = \(if $v == "" then 0 else ($v | split(",") | length) end) adresse(s)"
                 elif $k == "APPORTEUR_ESPACE_V10_PILOTES" and ($v | type == "string") then "\($k) = \([$v | split(",")[] | gsub("^\\s+|\\s+$"; "") | select(. != "")] | length) pilote(s)"
