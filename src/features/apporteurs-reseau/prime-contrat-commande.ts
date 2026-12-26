@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { jourParis } from "./autofacture-donnees";
 import type { PreuveJournee, RecomptePrime } from "./challenge-constat";
 import { seuilAtteint } from "./challenge-regles";
+import { reglementRegardeLaCommande } from "./contrat-primes-reglement";
 
 /** Conclu (contresigné) au plus tard ce jour, et pas résilié au plus tard ce même jour. */
 export function contratEnCoursAuJour(
@@ -55,4 +56,23 @@ export async function recompteSousContrat(
     },
     seuil,
   );
+}
+
+/**
+ * Le compte d'une prime DÉJÀ validée, pour la garder ou la reprendre : si le règlement regarde le contrat
+ * à la commande, une Journée commandée hors contrat ne compte pas plus ici qu'à la validation.
+ */
+export async function recompteDeLaPrimeValidee(
+  recompte: RecomptePrime,
+  apporteurId: string,
+  reglement: string,
+  seuil: number,
+): Promise<RecomptePrime> {
+  if (recompte.preuves.length === 0 || !reglementRegardeLaCommande(reglement)) return recompte;
+  const contrat = await prisma.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { signeParSocieteAt: true, resilieAt: true },
+  });
+  if (!contrat) throw new Error("prime : apporteur introuvable");
+  return recompteSousContrat(recompte, contrat, seuil);
 }

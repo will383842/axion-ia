@@ -224,11 +224,16 @@ describe("prime due sans avenant", () => {
     h.avenants = [enregistre("2026-12-20T00:00:00Z")];
     await accepteeSurAutofacture();
   });
-  it("signature illisible : refus", async () => {
-    h.reglement = MUET;
-    h.version = "deux";
-    await refusee("contrat_primes");
-  });
+  it.each([MUET, EXIGE])(
+    "version du contrat non enregistrée : refus, sans parler d'avenant",
+    async (texte) => {
+      h.reglement = texte;
+      h.version = "deux";
+      await refusee("contrat_illisible");
+      const r = await validerPrime(PRIME, true);
+      expect(!r.ok && r.message).not.toMatch(/avenant|mandat/i);
+    },
+  );
 });
 
 // Challenge publié le 01/01/2027 à 9 h (Paris), dernier jour le 31/01/2027.

@@ -34,6 +34,7 @@ import {
 } from "./challenge-regles";
 import { PrixMinimumNonRegle, prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { sousVerrouPrime } from "./challenge-verrou";
+import { recompteDeLaPrimeValidee } from "./prime-contrat-commande";
 import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 
 import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
@@ -800,7 +801,20 @@ export async function constaterChallengesAvecEtat(
         if (p.statut !== "validee" && p.statut !== "a_valider" && p.statut !== "a_reprendre")
           continue;
         if (illisible && p.statut !== "validee") continue;
-        const r = comptes.get(p.apporteurId);
+        const brut = comptes.get(p.apporteurId);
+        let compte = brut;
+        if (brut && p.statut !== "a_valider") {
+          // Prime validée : le même compte qu'à la validation (contrat au jour de la commande).
+          try {
+            compte = await recompteDeLaPrimeValidee(brut, p.apporteurId, c.reglement, c.seuil);
+          } catch (err) {
+            // Une commande illisible n'arrête pas les primes suivantes ; celle-ci ne change pas.
+            interrompu = "technique";
+            signalerErreurReseau("constat challenge : contrat à la commande illisible", err);
+            continue;
+          }
+        }
+        const r = compte;
         const auDessus = !!r && seuilAtteint(r.nbJournees, c.seuil);
         if (p.statut === "a_reprendre") {
           // Le compte est remonté avant toute décision : la prime est de nouveau due, le gel automatique
