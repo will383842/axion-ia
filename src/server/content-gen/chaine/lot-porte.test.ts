@@ -246,7 +246,7 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     expect(refus).toEqual([]);
   });
 
-  it("C37c : un défaut grave d'origine garde le refus même si la réécriture est illisible", async () => {
+  it("C37c : défaut grave d'origine et réécriture illisible : jet gardé, à relire", async () => {
     vi.mocked(redigerArticle).mockResolvedValue({
       verdict: "redige",
       article,
@@ -260,7 +260,10 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
       raison: "Réécriture illisible",
     } as never);
     const { p } = ports();
-    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne", code: "autre" });
+    expect(await lancerContenu(besoin, p)).toMatchObject({
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
+    });
     // C37d : seul le défaut grave est envoyé en réécriture ; la longueur n'y est pas.
     const envoyees = vi.mocked(reecrireSections).mock.calls[0]![2];
     expect(envoyees.map((c) => c.probleme)).toEqual(["chiffre_sans_source"]);
@@ -317,7 +320,7 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     expect(refus).toEqual([]);
   });
 
-  it("C37b : une règle de marque GRAVE (autre que cta_multiple) reste un défaut grave, jamais relâché", async () => {
+  it("C37b : une règle de marque GRAVE (autre que cta_multiple) reste un doute, relecture obligatoire", async () => {
     vi.mocked(redigerArticle).mockResolvedValue({
       verdict: "redige",
       article,
@@ -326,20 +329,26 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
       ],
     } as never);
     const { p } = ports();
-    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne" });
+    expect(await lancerContenu(besoin, p)).toMatchObject({
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
+    });
   });
 
-  it("défaut GRAVE du rédacteur (HTML interdit) dans l'intro : le refus reste", async () => {
+  it("défaut GRAVE du rédacteur (HTML interdit) dans l'intro : à relire, jamais publiable seul", async () => {
     vi.mocked(redigerArticle).mockResolvedValue({
       verdict: "redige",
       article,
       problemes: [{ section: "global", probleme: "html_interdit", attendu: "x" }],
     } as never);
     const { p } = ports();
-    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne", code: "autre" });
+    expect(await lancerContenu(besoin, p)).toMatchObject({
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
+    });
   });
 
-  it("chiffre non sourcé relevé par le vérificateur : réécritures puis abandon, jamais a_relire", async () => {
+  it("chiffre non sourcé relevé par le vérificateur : une réécriture puis relecture obligatoire", async () => {
     vi.mocked(verifierFaits).mockResolvedValue({
       verdict: "a_corriger",
       tableau: [],
@@ -354,12 +363,12 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     } as never);
     const { p } = ports();
     expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "plafond_atteint",
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
     });
   });
 
-  it("texte payé conservé à l'abandon", async () => {
+  it("texte payé déposé malgré le verdict de l'expert", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       verdict: "abandonner",
       notes: {},
@@ -368,7 +377,7 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     } as never);
     const { p } = ports();
     const r = await lancerContenu(besoin, p);
-    expect(r).toMatchObject({ issue: "abandonne" });
-    expect(r.issue === "abandonne" && r.texteConserve).toEqual(article);
+    expect(r).toMatchObject({ issue: "a_relire", contenu: { relectureObligatoire: true } });
+    expect(r.issue === "a_relire" && r.contenu.article.bodyHtml).toBe(article.bodyHtml);
   });
 });

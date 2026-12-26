@@ -17,9 +17,11 @@ import type { ResultatAppelPorte, ResultatCritere, SortiePorte } from "./contrat
 import type { AppelModele } from "./roles/commun";
 import { CRITERES_BLOQUANTS } from "./codes-refus";
 
+// Corps assez long : un article de quelques mots est désormais signalé « texte incomplet ».
+const REMPLISSAGE = `<p>${"Un conseil simple à suivre pas à pas. ".repeat(40)}</p>`;
 const article = {
   directAnswer: "Réponse sur kw.",
-  bodyHtml: "<h2>kw ?</h2><p>x</p><ul><li>a</li></ul>",
+  bodyHtml: `<h2>kw ?</h2><p>x</p>${REMPLISSAGE}<ul><li>a</li></ul>`,
   faq: [],
   h1DansSortieBrute: false,
 };
@@ -174,14 +176,11 @@ const porteReecrire: ResultatAppelPorte = {
 };
 
 describe("désaccord : phrase hors section réécrivable (avant le premier intertitre)", () => {
-  it("témoin sans marque : la phrase hors section finit en abandon", async () => {
+  it("témoin sans marque : la phrase hors section est déposée à relire", async () => {
     const { p, contenus } = montage("");
     const r = await lancerContenu(besoin, p);
-    expect(r).toMatchObject({
-      issue: "abandonne",
-      raison: "Correction globale : non réécrivable par section",
-    });
-    expect(contenus).toHaveLength(0);
+    expect(r).toMatchObject({ issue: "a_relire", contenu: { relectureObligatoire: true } });
+    expect(contenus).toHaveLength(1);
   });
 
   it("désaccord marqué : dépôt en relecture, correction du vérificateur listée une fois", async () => {

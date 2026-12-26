@@ -6,6 +6,12 @@
 
 import { nombresDe } from "./nombres";
 
+/** Note sur une phrase vérifiable que le modèle n'a pas examinée : jamais bloquante, toujours relue. */
+export const CODE_NON_EXAMINEE = "phrase_non_examinee";
+
+/** Avis « à nuancer » sur une phrase qui n'est pas anodine : un doute, pas une simple note. */
+export const MOTIF_NUANCE_SENSIBLE = "a_nuancer_sensible";
+
 export type NatureSensible =
   "chiffre" | "date" | "loi" | "organisme" | "financement" | "resultat" | "promesse" | "sante";
 

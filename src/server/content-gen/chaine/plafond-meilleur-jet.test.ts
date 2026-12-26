@@ -17,9 +17,11 @@ import { editerForme } from "./roles/editeur-forme";
 import type { ResultatAppelPorte, ResultatCritere, SortiePorte } from "./contrat-porte";
 import { CRITERES_BLOQUANTS } from "./codes-refus";
 
+// Corps assez long : un article de quelques mots est désormais signalé « texte incomplet ».
+const REMPLISSAGE = `<p>${"Un conseil simple à suivre pas à pas. ".repeat(40)}</p>`;
 const article = {
   directAnswer: "Réponse sur kw.",
-  bodyHtml: "<h2>kw ?</h2><p>x</p><ul><li>a</li></ul>",
+  bodyHtml: `<h2>kw ?</h2><p>x</p>${REMPLISSAGE}<ul><li>a</li></ul>`,
   faq: [],
   h1DansSortieBrute: false,
 };
@@ -169,21 +171,21 @@ describe("C48 : plafond de réécritures, meilleur jet et refus motivés", () =>
     expect(plafond?.preuve).toBeTruthy();
   });
 
-  it("plafond atteint avec un défaut de fond : abandon, critère et preuve non vides", async () => {
+  it("plafond atteint avec un défaut de fond : à relire, critère et preuve non vides", async () => {
     vi.mocked(reecrireSections).mockResolvedValue(avecProblemes([]));
     vi.mocked(verifierFaits).mockResolvedValue(verif([fondV]));
     const { p, deposes, refus } = ports(async () => porteOk);
     expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "plafond_atteint",
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
     });
-    expect(deposes).toHaveLength(0);
+    expect(deposes).toHaveLength(1);
     const plafond = refus.find((x) => x.code === "plafond_atteint");
     expect(plafond?.critere).toBe("chiffre_sans_source");
     expect(plafond?.preuve).toContain("Retirer ou sourcer");
   });
 
-  it("vraie correction du vérificateur (texte libre) au plafond : FOND, abandon avec critère et preuve", async () => {
+  it("vraie correction du vérificateur (texte libre) au plafond : FOND, à relire avec critère et preuve", async () => {
     const libre = {
       section: 0,
       probleme: "affirmation non confirmée : « 80 % des PME »",
@@ -193,10 +195,10 @@ describe("C48 : plafond de réécritures, meilleur jet et refus motivés", () =>
     vi.mocked(verifierFaits).mockResolvedValue(verif([libre]));
     const { p, deposes, refus } = ports(async () => porteOk);
     expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "plafond_atteint",
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
     });
-    expect(deposes).toHaveLength(0);
+    expect(deposes).toHaveLength(1);
     const plafond = refus.find((x) => x.code === "plafond_atteint");
     expect(plafond?.critere).toBe("fait_non_source");
     expect(plafond?.preuve).toContain("Retirer");

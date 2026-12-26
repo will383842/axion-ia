@@ -6,7 +6,18 @@
 
 import { phrasesDe } from "./reparation-fond";
 import type { Correction } from "./roles/commun";
-import { decouperSections, sansBalises, segmenter, type ArticleRedige } from "./roles/redacteur";
+import type { ArticleRedige } from "./roles/redacteur";
+
+// Utilitaires HTML recopiés : ce module sert aussi au dépôt de secours et ne dépend d'aucun rôle.
+const sansBalises = (html: string) =>
+  html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+const segmenter = (html: string): string[] => html.split(/(?=<(?:p|li|td|h2|h3)[\s>])/i);
+const sectionsDe = (html: string): string[] =>
+  html.split(/(?=<h2[\s>])/i).filter((s) => /^<h2/i.test(s));
 
 /** Sous ce nombre de mots (réponse directe, corps et FAQ), un article est dit incomplet. */
 export const MOTS_MIN_COMPLET = 250;
@@ -73,7 +84,7 @@ function htmlDeSection(a: ArticleRedige, section: Correction["section"]): string
   const faq = a.faq.map((f) => `<p>${f.question}</p><p>${f.answer}</p>`);
   if (section === "directAnswer") return [`<p>${a.directAnswer}</p>`];
   if (section === "faq") return faq;
-  if (typeof section === "number") return [decouperSections(a.bodyHtml).sections[section] ?? ""];
+  if (typeof section === "number") return [sectionsDe(a.bodyHtml)[section] ?? ""];
   return [`<p>${a.directAnswer}</p>`, a.bodyHtml, ...faq];
 }
 

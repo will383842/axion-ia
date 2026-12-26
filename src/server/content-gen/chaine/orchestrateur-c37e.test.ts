@@ -23,9 +23,11 @@ import { editerForme } from "./roles/editeur-forme";
 import type { ResultatAppelPorte, ResultatCritere, SortiePorte } from "./contrat-porte";
 import { CRITERES_BLOQUANTS } from "./codes-refus";
 
+// Corps assez long : un article de quelques mots est désormais signalé « texte incomplet ».
+const REMPLISSAGE = `<p>${"Un conseil simple à suivre pas à pas. ".repeat(40)}</p>`;
 const article = {
   directAnswer: "Réponse sur kw.",
-  bodyHtml: "<h2>kw ?</h2><p>x</p><ul><li>a</li></ul>",
+  bodyHtml: `<h2>kw ?</h2><p>x</p>${REMPLISSAGE}<ul><li>a</li></ul>`,
   faq: [],
   h1DansSortieBrute: false,
 };
@@ -130,8 +132,7 @@ const depose: ArticleDepose = {
   motCle: "kw",
   article: {
     directAnswer: "Choisir un outil d'IA se fait selon votre besoin réel.",
-    bodyHtml:
-      "<h2>Comment choisir un outil d'IA ?</h2><p>Environ 60 % des PME testent un outil. Voyez le budget.</p><ul><li>Budget</li></ul>",
+    bodyHtml: `<h2>Comment choisir un outil d'IA ?</h2><p>Environ 60 % des PME testent un outil. Voyez le budget.</p>${REMPLISSAGE}<ul><li>Budget</li></ul>`,
     faq: [{ question: "Combien ?", answer: "Entre 20 et 50 euros par mois." }],
     h1DansSortieBrute: false,
   },
@@ -200,17 +201,17 @@ describe("C37e : porte de la voie de reprise (tolérables, comme la voie princip
     });
   });
 
-  it("un défaut GRAVE (critère dur) au plafond reste un abandon", async () => {
+  it("un défaut GRAVE (critère dur) au plafond : à relire, jamais publiable seul", async () => {
     vi.mocked(reecrireSections).mockResolvedValue(redigeSansProbleme);
     const { p, deposes } = ports(async () => ({
       etat: "ok",
       sortie: sortie("a_corriger", 90, [echecDur]),
     }));
     expect(await lancerRelecture(depose, p)).toMatchObject({
-      issue: "abandonne",
-      code: "plafond_atteint",
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
     });
-    expect(deposes).toHaveLength(0);
+    expect(deposes).toHaveLength(1);
   });
 });
 
@@ -368,13 +369,17 @@ describe("C37e : éditeur et vérificateur illisibles", () => {
     expect(await lancerRelecture(depose, p)).toMatchObject({ issue: "a_relire" });
   });
 
-  it("voie de reprise : vérificateur illisible → abandon « autre » avec son motif", async () => {
+  it("voie de reprise : vérificateur illisible → à relire, faits dits non vérifiés", async () => {
     vi.mocked(verifierFaits).mockResolvedValue(illisibleVerif);
     const { p } = ports(async () => porteOk);
     expect(await lancerRelecture(depose, p)).toMatchObject({
-      issue: "abandonne",
-      code: "autre",
-      raison: "Vérificateur illisible (JSON)",
+      issue: "a_relire",
+      contenu: {
+        relectureObligatoire: true,
+        correctionsARelire: expect.arrayContaining([
+          expect.objectContaining({ motif: "Faits non vérifiés : Vérificateur illisible (JSON)" }),
+        ]),
+      },
     });
   });
 
@@ -384,13 +389,17 @@ describe("C37e : éditeur et vérificateur illisibles", () => {
     expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "a_relire" });
   });
 
-  it("voie principale : vérificateur illisible → abandon « autre » avec son motif", async () => {
+  it("voie principale : vérificateur illisible → à relire, faits dits non vérifiés", async () => {
     vi.mocked(verifierFaits).mockResolvedValue(illisibleVerif);
     const { p } = ports(async () => porteOk);
     expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "autre",
-      raison: "Vérificateur illisible (JSON)",
+      issue: "a_relire",
+      contenu: {
+        relectureObligatoire: true,
+        correctionsARelire: expect.arrayContaining([
+          expect.objectContaining({ motif: "Faits non vérifiés : Vérificateur illisible (JSON)" }),
+        ]),
+      },
     });
   });
 });

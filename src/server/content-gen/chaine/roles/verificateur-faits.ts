@@ -38,7 +38,15 @@ import {
 import { LONGUEUR_MIN_AFFIRMATION, correspond } from "./correspondance-phrases";
 import { schemaJsonDe } from "./schema-json";
 import { marquerBlocsHypotheses, nombresDe } from "./nombres";
-import { LIBELLE_NATURE, naturesSensibles, porteUnPrixMaison } from "./natures-sensibles";
+import {
+  CODE_NON_EXAMINEE,
+  LIBELLE_NATURE,
+  MOTIF_NUANCE_SENSIBLE,
+  naturesSensibles,
+  porteUnPrixMaison,
+} from "./natures-sensibles";
+
+export { CODE_NON_EXAMINEE };
 import { CODE_A_NUANCER, nuanceToleree } from "./nuance-sans-risque";
 import { nombresSansEquivalent } from "./nombres-equivalents";
 import { decouperSections } from "./redacteur";
@@ -75,9 +83,6 @@ export interface EntreeVerification {
   /** C44 : absent ou faux, un lien non testable reste un lien mort (voie dépôt inchangée). */
   readonly accepterLiensNonTestables?: boolean;
 }
-
-/** Note sur une phrase vérifiable que le modèle n'a pas examinée : jamais bloquante, toujours relue. */
-export const CODE_NON_EXAMINEE = "phrase_non_examinee";
 
 export type MotifLien =
   | "statut_http"
@@ -260,9 +265,9 @@ function phrasesSensiblesNonVerifiables(e: EntreeVerification): Phrase[] {
     });
   };
   ajouter(e.directAnswer, "directAnswer");
-  const { avant, sections } = decouperSections(e.bodyHtml);
-  ajouterHtml(avant, "global");
-  sections.forEach(ajouterHtml);
+  const debuts = [...e.bodyHtml.matchAll(/<h2[\s>]/gi)].map((m) => m.index ?? 0);
+  ajouterHtml(e.bodyHtml.slice(0, debuts[0] ?? e.bodyHtml.length), "global");
+  debuts.forEach((d, i) => ajouterHtml(e.bodyHtml.slice(d, debuts[i + 1] ?? e.bodyHtml.length), i));
   for (const f of e.faq) ajouter(f.answer, "faq");
   return sortie;
 }
@@ -548,12 +553,20 @@ export async function verifierFaits(
     });
   }
   const aNuancer = tableau.filter((l) => l.verdict === "a_nuancer");
-  const nuances: Correction[] = aNuancer.map((l) => ({
-    section: l.section,
-    probleme: `${CODE_A_NUANCER} : affirmation à nuancer « ${l.affirmation} »`,
-    attendu: `Non bloquant, à nuancer à la relecture : « ${l.affirmation} »`,
-    verification: { affirmation: l.affirmation, motif: CODE_A_NUANCER },
-  }));
+  const nuances: Correction[] = aNuancer.map((l) => {
+    const anodine = tolerees.has(l);
+    return {
+      section: l.section,
+      probleme: `${CODE_A_NUANCER} : affirmation à nuancer « ${l.affirmation} »`,
+      attendu: anodine
+        ? `Non bloquant, à nuancer à la relecture : « ${l.affirmation} »`
+        : `Phrase sensible à nuancer avant publication : « ${l.affirmation} »`,
+      verification: {
+        affirmation: l.affirmation,
+        motif: anodine ? CODE_A_NUANCER : MOTIF_NUANCE_SENSIBLE,
+      },
+    };
+  });
   const liens: Correction[] = [...nonTestables].map(([url, statut]) => ({
     section: sectionDuLien(url),
     probleme: "lien_non_testable",

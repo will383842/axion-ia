@@ -85,7 +85,8 @@ import {
   type CumulRetraits,
 } from "./reparation-fond";
 import { ChaineEteinteError, exigerChaineAllumee, roleAllume } from "./roles/interrupteur";
-import { CODE_NON_EXAMINEE, verifierFaits, type ResultatLien } from "./roles/verificateur-faits";
+import { verifierFaits, type ResultatLien } from "./roles/verificateur-faits";
+import { CODE_NON_EXAMINEE, MOTIF_NUANCE_SENSIBLE } from "./roles/natures-sensibles";
 import { CODE_A_NUANCER } from "./roles/nuance-sans-risque";
 import { critereDe, motifDe, motifIncomplet, phraseDe } from "./doutes";
 import { normaliserTitre } from "./roles/structure-hn";
@@ -450,7 +451,10 @@ function noter(
 
 /** Un avis du vérificateur : une phrase non examinée est un doute, « à nuancer » une note. */
 function noterAvis(liste: CorrectionARelire[], c: Correction): void {
-  noter(liste, c, "verificateur", c.probleme.startsWith(`${CODE_NON_EXAMINEE} :`));
+  const doute =
+    c.probleme.startsWith(`${CODE_NON_EXAMINEE} :`) ||
+    c.verification?.motif === MOTIF_NUANCE_SENSIBLE;
+  noter(liste, c, "verificateur", doute);
 }
 
 /** Motif, phrase exacte et code de critère sur tout doute et tout avis, au moment du dépôt. */
@@ -461,7 +465,13 @@ function completer(
 ): CorrectionARelire {
   if (!estDoute(c) && !estAvisANuancer(c)) return c;
   const vise = c.probleme.startsWith("chiffre_") ? chiffres : undefined;
-  const phrase = c.phrase ?? phraseDe(c, article, vise);
+  // Chercher la phrase ne doit jamais faire perdre le dépôt : à défaut, le doute porte sur la section.
+  let phrase = c.phrase;
+  try {
+    phrase ??= phraseDe(c, article, vise);
+  } catch {
+    phrase = undefined;
+  }
   return {
     ...c,
     motif: c.motif ?? motifDe(c),
@@ -711,7 +721,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     readonly metaTitre?: string;
     readonly motCle: string;
     readonly faits: ReadonlyArray<FaitSource>;
-    readonly chiffres: ReturnType<typeof creerControleChiffres>;
+    readonly chiffres: (texte: string) => boolean;
   } | null = null;
   const retirerNuances = (perime: (phrase: string) => boolean) => {
     for (let i = avertissements.length - 1; i >= 0; i--) {
@@ -859,8 +869,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         { motif: incomplet },
       );
     }
-    const chiffres = (texte: string) => c.chiffres(texte, null, "").length > 0;
-    const corrections = avertissements.map((a) => completer(a, article, chiffres));
+    const corrections = avertissements.map((a) => completer(a, article, c.chiffres));
     // C44 : un doute ou un avis n'arrête rien mais impose qu'une personne relise.
     const autreMotif = d.autreMotif || corrections.some(estDoute);
     const avis = corrections.some(estAvisANuancer);
@@ -1097,7 +1106,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       ...(structure.metaTitre ? { metaTitre: structure.metaTitre } : {}),
       motCle: brief.brief.motCle,
       faits,
-      chiffres: creerControleChiffres(entreeRedaction),
+      chiffres: (texte) => creerControleChiffres(entreeRedaction)(texte, null, "").length > 0,
     };
 
     // ── reprise après écriture (R4) : relue seulement avec le brief ET les faits relus ──
@@ -1631,7 +1640,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             // Avis recalculés à chaque passage : un lien parti n'est plus signalé.
             retirerAvisDeLiens(() => true);
             retirerNuances(() => true);
-            liensMortsVus = verif.liensMorts;
+            liensMortsVus = verif.liensMorts ?? [];
             for (const c of verif.avertissements ?? []) {
               noterAvis(avertissements, c);
               await journal("verifie", `avertissement : ${c.attendu}`);
@@ -2607,7 +2616,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
             { motif: raison },
           );
         } else {
-          liensMortsVus = verif.liensMorts;
+          liensMortsVus = verif.liensMorts ?? [];
           nuancesSignalees = [];
           for (const c of verif.avertissements ?? []) noterAvis(nuancesSignalees, c);
           for (const c of nuancesSignalees)
@@ -2904,7 +2913,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
     // Annulé ou relancé : ni abandon, ni refus écrit (le brief reste valide, aucune dépense refaite).
     if (e instanceof PanneEcriture || estAnnulationJob(e)) throw e;
     // Texte de l'auteur jamais réécrit et chaîne éteinte : il reste tel quel, à rejouer plus tard.
-    if (e instanceof ChaineEteinteError && reecritures + reecrituresForme === 0) {
+    if (e instanceof ChaineEteinteError && articleCourant === d.article) {
       await journal(etat, `chaîne éteinte en cours de route : ${e.message}`);
       return { issue: "reporte", coutUsd: total(), detail: e.message };
     }

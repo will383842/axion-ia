@@ -692,6 +692,14 @@ export function reparerDefautsDuVerificateur(
   corrections: ReadonlyArray<Correction>,
   cumul?: CumulRetraits,
 ): ResultatReparationFond {
+  if (corrections.every((c) => !c.verification?.url && !c.verification?.affirmation)) {
+    const motif = "défaut du vérificateur sans cible précise";
+    return {
+      ok: false,
+      raison: motif,
+      gardes: corrections.map((c) => ({ section: c.section, probleme: c.probleme, motif })),
+    };
+  }
   try {
     const unites = unitesDe(article);
     const vises = new Map<string, string>();

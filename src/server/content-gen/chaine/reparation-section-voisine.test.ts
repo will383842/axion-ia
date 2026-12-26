@@ -69,6 +69,7 @@ describe("phrase annoncée dans la mauvaise section", () => {
     expect(reparer(a, FAUX, 5)).toEqual({
       ok: false,
       raison: "affirmation ambiguë dans la section 5",
+      gardes: expect.any(Array),
     });
   });
 
@@ -76,6 +77,7 @@ describe("phrase annoncée dans la mauvaise section", () => {
     expect(reparer(article(FAUX), "Une phrase jamais écrite ici.", 1)).toEqual({
       ok: false,
       raison: "affirmation introuvable dans la section 1",
+      gardes: expect.any(Array),
     });
   });
 
@@ -91,6 +93,10 @@ describe("phrase annoncée dans la mauvaise section", () => {
   it("la section annoncée garde la priorité", () => {
     const r = reparer(article(FAUX, FAUX), FAUX, 1);
     // La copie de la section 0 survit : le garde-fou d'avant renonce, sans « ambiguë ».
-    expect(r).toEqual({ ok: false, raison: "affirmation encore présente ailleurs dans l'article" });
+    expect(r).toEqual({
+      ok: false,
+      raison: "affirmation encore présente ailleurs dans l'article",
+      gardes: expect.any(Array),
+    });
   });
 });

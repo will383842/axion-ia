@@ -50,9 +50,11 @@ import { critiquerArticle } from "./roles/expert-critique";
 import { editerForme } from "./roles/editeur-forme";
 
 const PHRASE = "Il est utile de relire le texte avant de l'envoyer.";
+// Corps assez long : un article de quelques mots est désormais signalé « texte incomplet ».
+const REMPLISSAGE = `<p>${"Un conseil simple à suivre pas à pas. ".repeat(40)}</p>`;
 const article = {
   directAnswer: "Une réponse courte et simple.",
-  bodyHtml: `<h2>Ranger ses dossiers</h2><p>${PHRASE}</p>`,
+  bodyHtml: `<h2>Ranger ses dossiers</h2><p>${PHRASE}</p>${REMPLISSAGE}`,
   faq: [],
   h1DansSortieBrute: false,
 };

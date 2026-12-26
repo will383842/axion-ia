@@ -159,7 +159,13 @@ describe("tournures admises", () => {
   });
 });
 
-describe("tout le reste est bloquant", () => {
+/** Avis qui sont des DOUTES : phrase sensible « à nuancer » ou phrase non examinée. */
+const doutes = (r: { avertissements?: ReadonlyArray<{ verification?: { motif: string } }> }) =>
+  (r.avertissements ?? []).filter((a) =>
+    ["a_nuancer_sensible", "non_examinee"].includes(a.verification?.motif ?? ""),
+  );
+
+describe("tout le reste est un doute", () => {
   it("au moins 25 pièges inédits, deux par famille au moins", () => {
     expect(Object.values(PIEGES_INEDITS).flat().length).toBeGreaterThanOrEqual(25);
     for (const f of Object.values(PIEGES_INEDITS)) expect(f.length).toBeGreaterThanOrEqual(2);
@@ -170,8 +176,7 @@ describe("tout le reste est bloquant", () => {
     async (p) => {
       expect(nuanceSansRisque(p)).toBe(false);
       const r = await verifier(p);
-      expect(r.verdict).toBe("a_corriger");
-      expect(r.corrections.length).toBeGreaterThan(0);
+      expect(doutes(r).length).toBeGreaterThan(0);
     },
   );
 });

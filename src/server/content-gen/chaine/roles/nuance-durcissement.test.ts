@@ -44,10 +44,15 @@ async function verifier(o: {
   return r;
 }
 
+/** Avis qui sont des DOUTES : phrase sensible « à nuancer » ou phrase non examinée. */
+const doutes = (r: { avertissements?: ReadonlyArray<{ verification?: { motif: string } }> }) =>
+  (r.avertissements ?? []).filter((a) =>
+    ["a_nuancer_sensible", "non_examinee"].includes(a.verification?.motif ?? ""),
+  );
+
 const bloque = async (o: Parameters<typeof verifier>[0]) => {
   const r = await verifier(o);
-  expect(r.verdict).toBe("a_corriger");
-  expect(r.corrections.length).toBeGreaterThan(0);
+  expect(doutes(r).length).toBeGreaterThan(0);
 };
 
 describe("familles exclues", () => {
