@@ -43,7 +43,12 @@ import {
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
   seuilAtteint,
 } from "./challenge-regles";
-import { marquerLotCommande, marquerLotRemis, refuserLot } from "./challenge-recompenses";
+import {
+  annulerRemiseLot,
+  marquerLotCommande,
+  marquerLotRemis,
+  refuserLot,
+} from "./challenge-recompenses";
 import type { ResultatLot } from "./challenge-recompenses";
 import { sousVerrouPrime } from "./challenge-verrou";
 import { PrixMinimumNonRegle } from "./challenge-reglages-defaut";
@@ -111,6 +116,7 @@ export type CodeErreurPrime =
   | "origine_non_controlee"
   | "prime_acquise"
   | "pas_versee"
+  | "lot_commande"
   | "technique";
 
 export type ResultatPrime = { ok: true } | { ok: false; code: CodeErreurPrime; message: string };
@@ -157,6 +163,7 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   prime_acquise:
     "Le virement de cette prime est fait : elle est acquise. Dans l'outil, seule une fraude la fait reprendre. Erreur de calcul ou double versement : à traiter avec la direction.",
   pas_versee: "La reprise pour fraude ne concerne qu'une prime dont le virement est fait.",
+  lot_commande: "Un lot est commandé : annulez d'abord la commande.",
   technique: "Validation impossible. Réessayez.",
 };
 
@@ -217,13 +224,14 @@ async function tracer(
   id: string,
   adminId: string,
   changes: Record<string, unknown>,
+  targetType: "challenge_prime" | "challenge_lot" = "challenge_prime",
 ): Promise<void> {
   try {
     await prisma.activityLog.create({
       data: {
         adminUserId: adminId,
         action,
-        targetType: "challenge_prime",
+        targetType,
         targetId: id,
         changes: changes as object,
       },
@@ -953,6 +961,13 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
         (acquise ? acquises : aReprendre).push(l);
       }
       if (acquises.length > 0 && aReprendre.length === 0) return { fin: refus("prime_acquise") };
+      // Un lot commandé et pas encore réglé serait donné sans rien reprendre : la commande d'abord.
+      const lotCommande = await tx.challengeRemiseLot.findFirst({
+        where: { primeId: id, statut: "commande" },
+        select: { id: true },
+      });
+      if (lotCommande && aReprendre.some((l) => l.commission.id === relue.commissionId))
+        return { fin: refus("lot_commande") };
       const argents: Argent[] = [];
       for (const l of aReprendre) {
         const r = await reprendreCommission(tx, l.commission, {
@@ -994,6 +1009,11 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
         },
       });
       if (maj.count !== 1) return { fin: refus("deja_decidee") };
+      // Un lot pas encore commandé ne se commandera plus : il est refusé avec le motif de la reprise.
+      await tx.challengeRemiseLot.updateMany({
+        where: { primeId: id, statut: "lot_a_commander" },
+        data: { statut: "refuse", motif: m, modifiePar: s.adminId },
+      });
       return {
         commissionId: relue.commissionId,
         argent: argents[0] ?? ("rien" as Argent),
@@ -1186,7 +1206,7 @@ async function gesteSurLot(
     });
   }
   if (!r?.ok) return redirect(`${primesListe(challengeId)}?erreur=technique`);
-  await tracer(action, id, s.adminId, {});
+  await tracer(action, id, s.adminId, r.avant ? { avant: r.avant } : {}, "challenge_lot");
   revalidatePath(primesListe(challengeId));
   return redirect(`${primesListe(challengeId)}?retour=lot`);
 }
@@ -1196,6 +1216,7 @@ export async function marquerLotCommandeAction(fd: FormData): Promise<void> {
     marquerLotCommande(id, adminId, {
       fournisseur: texte(fd, "fournisseur"),
       commandeLe: texte(fd, "commandeLe"),
+      montantTtcCents: Number(texte(fd, "montantTtcCents")),
     }),
   );
 }
@@ -1212,8 +1233,14 @@ export async function marquerLotRemisAction(fd: FormData): Promise<void> {
   );
 }
 
+export async function annulerRemiseLotAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.remise_annulee", (id, adminId) =>
+    annulerRemiseLot(id, adminId, texte(fd, "motif")),
+  );
+}
+
 export async function refuserLotAction(fd: FormData): Promise<void> {
   await gesteSurLot(fd, "challenge_lot.refuse", (id, adminId) =>
-    refuserLot(id, adminId, texte(fd, "motif")),
+    refuserLot(id, adminId, texte(fd, "motif"), texte(fd, "commandeRemboursee") === "on"),
   );
 }

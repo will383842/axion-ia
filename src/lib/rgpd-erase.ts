@@ -2956,7 +2956,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeRemiseLot",
     motif:
-      "lot remis à la place d'une prime : pièce comptable à conserver (art. L.123-22 du code de commerce) ; l'adresse de livraison est vidée et datée, un lot pas encore commandé est refusé.",
+      "lot remis à la place d'une prime : pièce comptable à conserver (art. L.123-22 du code de commerce) ; l'adresse de livraison est vidée et datée, un lot pas encore commandé est refusé ; la preuve de remise, chiffrée, est gardée avec la pièce.",
   },
   {
     modele: "ChallengeDecisionJournee",

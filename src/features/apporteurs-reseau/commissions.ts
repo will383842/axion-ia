@@ -13,7 +13,6 @@
 
 // ⚠️ Atteint par le WORKER (passage quotidien, tsx hors Next) : aucun `server-only` ici.
 
-import { lotsPourDas2 } from "./challenge-recompenses";
 import { paiementsIntegrauxParFacture } from "./paiement-integral";
 import {
   ACTIVITE_PRIME_CHALLENGE,
@@ -1351,17 +1350,12 @@ export async function exportDas2(annee: number): Promise<string> {
  * sortants (`server/paiements-sortants`, FAC-9) les relit telles quelles.
  */
 export async function lignesDas2Apporteurs(annee: number): Promise<LigneDas2[]> {
-  // Lot remis à la place d'un virement : déclaré à sa remise, jamais une seconde fois au virement.
-  const lots = await lotsPourDas2(annee);
   const ou: Prisma.CommissionApporteurWhereInput = {
     // Les reprises imputées à un relevé viennent en déduction du versé de l'année. L'avoir qui
     // NEUTRALISE une ligne retenue (art. 4.5 bis) n'en est pas une : la ligne n'a jamais été
     // versée, il n'y a rien à déduire.
     OR: [
-      {
-        statut: "versee",
-        ...(lots.commissionIds.length ? { id: { notIn: lots.commissionIds } } : {}),
-      },
+      { statut: "versee" },
       {
         statut: "reprise",
         releveMois: { not: null },
@@ -1383,12 +1377,8 @@ export async function lignesDas2Apporteurs(annee: number): Promise<LigneDas2[]> 
     ou,
     g.map((x) => x.apporteurId),
   );
-  // Un apporteur sans virement dans l'année mais avec un lot remis est déclaré aussi.
-  const beneficiaires = [
-    ...new Set([...g.map((x) => x.apporteurId), ...lots.remis.map((l) => l.apporteurId)]),
-  ];
   const apporteurs = await prisma.apporteurReseau.findMany({
-    where: { id: { in: beneficiaires } },
+    where: { id: { in: g.map((x) => x.apporteurId) } },
     select: {
       id: true,
       prenom: true,
@@ -1401,13 +1391,8 @@ export async function lignesDas2Apporteurs(annee: number): Promise<LigneDas2[]> 
   });
   const parId = new Map(apporteurs.map((a) => [a.id, a]));
   const sirets = await siretsDe(apporteurs.map((a) => a.id)).catch(() => new Map<string, string>());
-  const verses = new Map(g.map((x) => [x.apporteurId, x]));
-  const lignes: LigneDas2[] = beneficiaires.map((apporteurId) => {
-    const x = verses.get(apporteurId);
-    const a = parId.get(apporteurId);
-    const regime = (a?.regimeTva ?? null) as RegimeApporteur;
-    const remis = lots.remis.filter((l) => l.apporteurId === apporteurId);
-    const lotsTtc = remis.reduce((s, l) => s + totalTtcPieceCents(regime, [l.montantHtCents]), 0);
+  const lignes: LigneDas2[] = g.map((x) => {
+    const a = parId.get(x.apporteurId);
     return {
       denomination: a?.denomination ?? null,
       siren: a?.siren ?? null,
@@ -1419,10 +1404,9 @@ export async function lignesDas2Apporteurs(annee: number): Promise<LigneDas2[]> 
       // dans la déclaration, même si l'apporteur est passé à la TVA depuis. Sans pièce d'un autre
       // régime que la fiche, le calcul d'avant (un seul TTC sur le total), à l'identique.
       totalCents:
-        (x
-          ? (parPiece.get(x.apporteurId) ?? totalTtcPieceCents(regime, [x._sum.montantCents ?? 0]))
-          : 0) + lotsTtc,
-      lignes: (x?._count._all ?? 0) + remis.length,
+        parPiece.get(x.apporteurId) ??
+        totalTtcPieceCents((a?.regimeTva ?? null) as RegimeApporteur, [x._sum.montantCents ?? 0]),
+      lignes: x._count._all,
     };
   });
   lignes.sort((a, b) => a.nom.localeCompare(b.nom, "fr"));

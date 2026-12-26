@@ -1,6 +1,6 @@
 // Lot 5-G1 : récompenses en nature, prêtes et éteintes (R30, R30 bis, R31, R32), export DAS2,
 // droit d'accès et effacement. Montants et personnes INVENTÉS.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Ligne = Record<string, unknown>;
 
@@ -17,6 +17,10 @@ const h = vi.hoisted(() => ({
 vi.mock("@/lib/pii-crypto", () => ({
   encryptPii: (t: string) => `enc:${t}`,
   decryptPii: (t: string | null) => (t ?? "").replace(/^enc:/, ""),
+}));
+// Le circuit de paiement n'est pas prêt : l'interrupteur est simulé ici (le vrai a son propre test).
+vi.mock("../interrupteur-challenges-nature", () => ({
+  challengesNatureActifs: () => process.env["APPORTEUR_CHALLENGES_NATURE_ENABLED"] === "true",
 }));
 vi.mock("../siret-apporteur", () => ({ siretsDe: async () => new Map<string, string>() }));
 
@@ -51,50 +55,50 @@ vi.mock("@/lib/prisma", () => {
       return { count: touchees.length };
     },
   });
-  return {
-    prisma: {
-      challengePrime: table(() => h.primes),
-      challengePrimeVersement: table(() => h.versements),
-      challengePalier: table(() => h.paliers),
-      apporteurReseau: table(() => h.apporteurs),
-      challengeRemiseLot: {
-        ...table(() => h.lots),
-        create: async (a: { data: Ligne }) => {
-          if (h.lots.some((l) => l["primeId"] === a.data["primeId"] && l["statut"] !== "refuse"))
-            throw Object.assign(new Error("unique"), { code: "P2002" });
-          const l = {
-            id: `L${h.lots.length + 1}`,
-            statut: "lot_a_commander",
-            adresseVideeLe: null,
-            ...a.data,
-          };
-          h.lots.push(l);
-          h.ecritures += 1;
-          return l;
-        },
+  const prisma: Record<string, unknown> = {
+    $executeRaw: async () => 0,
+    $transaction: async (f: (tx: unknown) => unknown) => f(prisma),
+    challengePrime: table(() => h.primes),
+    challengePrimeVersement: table(() => h.versements),
+    challengePalier: table(() => h.paliers),
+    apporteurReseau: table(() => h.apporteurs),
+    challengeRemiseLot: {
+      ...table(() => h.lots),
+      create: async (a: { data: Ligne }) => {
+        if (h.lots.some((l) => l["primeId"] === a.data["primeId"] && l["statut"] !== "refuse"))
+          throw Object.assign(new Error("unique"), { code: "P2002" });
+        const l = {
+          id: `L${h.lots.length + 1}`,
+          statut: "lot_a_commander",
+          adresseVideeLe: null,
+          choisiLe: new Date(),
+          ...a.data,
+        };
+        h.lots.push(l);
+        h.ecritures += 1;
+        return l;
       },
-      commissionApporteur: {
-        ...table(() => h.commissions),
-        groupBy: async (a: { where: Ligne }) => {
-          const par = new Map<string, Ligne[]>();
-          for (const c of h.commissions.filter((l) => convient(l, a.where)))
-            par.set(c["apporteurId"] as string, [
-              ...(par.get(c["apporteurId"] as string) ?? []),
-              c,
-            ]);
-          return [...par].map(([apporteurId, l]) => ({
-            apporteurId,
-            _sum: { montantCents: l.reduce((s, c) => s + (c["montantCents"] as number), 0) },
-            _count: { _all: l.length },
-          }));
-        },
+    },
+    commissionApporteur: {
+      ...table(() => h.commissions),
+      groupBy: async (a: { where: Ligne }) => {
+        const par = new Map<string, Ligne[]>();
+        for (const c of h.commissions.filter((l) => convient(l, a.where)))
+          par.set(c["apporteurId"] as string, [...(par.get(c["apporteurId"] as string) ?? []), c]);
+        return [...par].map(([apporteurId, l]) => ({
+          apporteurId,
+          _sum: { montantCents: l.reduce((s, c) => s + (c["montantCents"] as number), 0) },
+          _count: { _all: l.length },
+        }));
       },
     },
   };
+  return { prisma };
 });
 
 import {
   choisirLot,
+  annulerRemiseLot,
   lireLotsDe,
   lotsDuPalier,
   marquerLotCommande,
@@ -114,15 +118,17 @@ const REMIS = {
   preuve: "bon signé",
   factureNumero: "F-77",
   factureAuNomDeLApporteur: true,
-  coutReelTtcCents: 36_000,
+  coutReelTtcCents: 30_000,
 };
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-03-05T10:00:00Z") });
   process.env[NATURE] = "true";
   process.env[PALIERS] = "true";
   h.ecritures = 0;
   h.lots = [];
-  h.versements = [];
+  // Le premier versement, tel que `validerPrime` l'écrit : il porte la commission de la prime.
+  h.versements = [{ id: "V0", primeId: "P1", commissionId: "K1", statut: "validee" }];
   h.primes = [
     {
       id: "P1",
@@ -154,12 +160,26 @@ beforeEach(() => {
   ];
 });
 
+afterEach(() => void vi.useRealTimers());
+
 const choisir = (apporteurId = A) =>
   choisirLot({ primeId: "P1", apporteurId, index: 0, adresseLivraison: "1 rue d'Essai" });
 
-const jusquARemis = async () => {
+const COMMANDE = { fournisseur: "Maison", commandeLe: "2027-03-10", montantTtcCents: 30_000 };
+
+/** Choisi le 05/03, commandé le 10, remise notée le 01/04. */
+const commander = async () => {
   await choisir();
-  await marquerLotCommande("L1", "adm", { fournisseur: "Maison", commandeLe: "2027-03-10" });
+  vi.setSystemTime(new Date("2027-04-01T10:00:00Z"));
+  return marquerLotCommande("L1", "adm", COMMANDE);
+};
+/** Ce que fera le circuit de paiement : fournisseur payé et TVA virée, la commission est `versee`. */
+const regler = (le = "2027-03-15") =>
+  Object.assign(h.commissions[0]!, { statut: "versee", verseeAt: new Date(`${le}T00:00:00Z`) });
+
+const jusquARemis = async () => {
+  await commander();
+  regler();
   return marquerLotRemis("L1", "adm", REMIS);
 };
 
@@ -173,7 +193,7 @@ describe("éteint", () => {
   it("aucun geste de console n'écrit", async () => {
     delete process.env[NATURE];
     h.lots = [{ id: "L1", primeId: "P1", statut: "lot_a_commander" }];
-    await marquerLotCommande("L1", "adm", { fournisseur: "M", commandeLe: "2027-03-10" });
+    await marquerLotCommande("L1", "adm", COMMANDE);
     await marquerLotRemis("L1", "adm", REMIS);
     await refuserLot("L1", "adm", "motif");
     expect(h.ecritures).toBe(0);
@@ -198,7 +218,11 @@ describe("choix", () => {
   it.each([
     ["commission déjà virée", () => (h.commissions[0]!["statut"] = "versee"), "commission"],
     ["prime à valider", () => (h.primes[0]!["statut"] = "a_valider"), "prime_non_validee"],
-    ["complément", () => (h.versements = [{ id: "V", primeId: "P1" }]), "complement"],
+    [
+      "complément",
+      () => h.versements.push({ id: "V", primeId: "P1", commissionId: null, statut: "a_valider" }),
+      "complement",
+    ],
     ["valeur différente", () => (h.commissions[0]!["montantCents"] = 31_000), "valeur"],
     ["marche en argent", () => (h.paliers[0]!["typeRecompense"] = "argent"), "lot_inconnu"],
   ])("refuse : %s", async (_nom, casser, code) => {
@@ -246,20 +270,72 @@ describe("R32 : statuts", () => {
     { factureAuNomDeLApporteur: false },
     { coutReelTtcCents: 0 },
     { remisLe: "2027-02-31" },
+    { remisLe: "2027-04-02" },
+    { coutReelTtcCents: 30_001 },
+    { coutReelTtcCents: 29_999 },
   ])("remise refusée sans %o", async (manque) => {
-    await choisir();
-    await marquerLotCommande("L1", "adm", { fournisseur: "Maison", commandeLe: "2027-03-10" });
+    await commander();
+    regler();
     expect((await marquerLotRemis("L1", "adm", { ...REMIS, ...manque })).ok).toBe(false);
     expect(h.lots[0]!["statut"]).toBe("commande");
   });
 
+  it.each([
+    [{ montantTtcCents: 30_001 }, "valeur"],
+    [{ montantTtcCents: 29_999 }, "valeur"],
+    [{ commandeLe: "2027-04-02" }, "saisie"],
+    [{ commandeLe: "2027-03-04" }, "saisie"],
+  ])("commande refusée : %o", async (faux, code) => {
+    await choisir();
+    vi.setSystemTime(new Date("2027-04-01T10:00:00Z"));
+    expect(await marquerLotCommande("L1", "adm", { ...COMMANDE, ...faux })).toEqual({
+      ok: false,
+      code,
+    });
+    expect(h.lots[0]!["statut"]).toBe("lot_a_commander");
+  });
+
   it("pas de remise sans commande, pas de commande après un virement", async () => {
     await choisir();
-    expect(await marquerLotRemis("L1", "adm", REMIS)).toEqual({ ok: false, code: "statut" });
+    vi.setSystemTime(new Date("2027-04-01T10:00:00Z"));
+    expect(await marquerLotRemis("L1", "adm", REMIS)).toEqual({ ok: false, code: "commission" });
     h.commissions[0]!["statut"] = "versee";
-    expect(
-      await marquerLotCommande("L1", "adm", { fournisseur: "M", commandeLe: "2027-03-10" }),
-    ).toEqual({ ok: false, code: "commission" });
+    expect(await marquerLotRemis("L1", "adm", REMIS)).toEqual({ ok: false, code: "statut" });
+    expect(await marquerLotCommande("L1", "adm", COMMANDE)).toEqual({
+      ok: false,
+      code: "commission",
+    });
+  });
+
+  it("pas de remise tant que la prime n'est pas réglée, ni si elle n'est plus validée", async () => {
+    await commander();
+    expect(await marquerLotRemis("L1", "adm", REMIS)).toEqual({ ok: false, code: "commission" });
+    regler();
+    h.primes[0]!["statut"] = "a_reprendre";
+    expect(await marquerLotRemis("L1", "adm", REMIS)).toEqual({
+      ok: false,
+      code: "prime_non_validee",
+    });
+  });
+
+  it("un lot commandé ne se refuse que commande annulée et remboursée", async () => {
+    await commander();
+    expect(await refuserLot("L1", "adm", "rupture")).toEqual({
+      ok: false,
+      code: "commande_a_annuler",
+    });
+    expect((await refuserLot("L1", "adm", "rupture", true)).ok).toBe(true);
+  });
+
+  it("une remise notée par erreur redevient « commandé », motif obligatoire, puis se renote", async () => {
+    await jusquARemis();
+    expect((await annulerRemiseLot("L1", "adm", " ")).ok).toBe(false);
+    expect(await annulerRemiseLot("L1", "adm", "mauvaise date")).toMatchObject({
+      ok: true,
+      avant: { remisLe: "2027-03-20", factureFournisseurNumero: "F-77" },
+    });
+    expect(h.lots[0]).toMatchObject({ statut: "commande", remisLe: null, preuveRemise: null });
+    expect((await marquerLotRemis("L1", "adm", { ...REMIS, remisLe: "2027-03-21" })).ok).toBe(true);
   });
 
   it("refus : motif obligatoire ; un lot remis ne se refuse plus", async () => {
@@ -272,32 +348,23 @@ describe("R32 : statuts", () => {
   });
 });
 
-describe("DAS2", () => {
-  it("sans lot, l'export est inchangé", async () => {
-    h.commissions[0] = {
-      id: "K1",
-      apporteurId: A,
-      statut: "versee",
-      montantCents: 30_000,
-      verseeAt: new Date("2027-04-01T00:00:00Z"),
-    };
-    const [l] = await lignesDas2Apporteurs(2027);
-    expect(l).toMatchObject({ totalCents: 36_000, lignes: 1 });
-  });
-
-  it("un lot remis apparaît, une seule fois, même interrupteur éteint", async () => {
-    await jusquARemis();
-    delete process.env[NATURE];
-    const [avant] = await lignesDas2Apporteurs(2027);
-    expect(avant).toMatchObject({ nom: "A Essai", totalCents: 36_000, lignes: 1 });
-    // La commission marquée versée ensuite (TVA virée) n'est pas déclarée deux fois.
-    Object.assign(h.commissions[0]!, { statut: "versee", verseeAt: new Date("2028-01-10") });
-    expect((await lignesDas2Apporteurs(2027))[0]).toMatchObject({ totalCents: 36_000, lignes: 1 });
+describe("DAS2 : la commission réglée suffit, aucun calcul propre aux lots", () => {
+  it("lot remis l'année suivante : déclaré une fois, à l'année du paiement, TVA comprise", async () => {
+    await commander();
+    regler("2027-12-28");
+    vi.setSystemTime(new Date("2028-01-20T10:00:00Z"));
+    expect(await marquerLotRemis("L1", "adm", { ...REMIS, remisLe: "2028-01-15" })).toEqual({
+      ok: true,
+      id: "L1",
+    });
+    expect(await lignesDas2Apporteurs(2027)).toEqual([
+      expect.objectContaining({ nom: "A Essai", totalCents: 36_000, lignes: 1 }),
+    ]);
     expect(await lignesDas2Apporteurs(2028)).toEqual([]);
   });
 
   it("un lot seulement commandé n'est pas déclaré", async () => {
-    await choisir();
+    await commander();
     expect(await lignesDas2Apporteurs(2027)).toEqual([]);
   });
 });
@@ -317,6 +384,12 @@ describe("droit d'accès et effacement", () => {
     expect(h.lots[0]).toMatchObject({ statut: "remis", adresseLivraison: null });
     expect(h.lots[0]!["adresseVideeLe"]).toBeInstanceOf(Date);
     expect(h.lots[0]!["factureFournisseurNumero"]).toBe("F-77");
+  });
+
+  it("après une demande d'effacement, plus aucun lot ni adresse ne s'enregistre", async () => {
+    h.primes[0]!["motif"] = "effacement RGPD";
+    expect(await choisir()).toEqual({ ok: false, code: "prime_non_validee" });
+    expect(h.lots).toEqual([]);
   });
 
   it("refuse le lot pas encore commandé, et ne touche pas celui d'un autre", async () => {
