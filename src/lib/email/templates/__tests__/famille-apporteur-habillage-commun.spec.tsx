@@ -185,7 +185,10 @@ describe("famille apporteur : les liens personnels", () => {
         .replaceAll(`href="${LIEN_ESPACE}/ma-page"`, "")
         // « Votre page est en ligne » (F1a) : « Signaler une correction » et « Retirer ma page » visent l'espace.
         .replaceAll(`href="${LIEN_ESPACE}/aide?sujet=page"`, "")
-        .replaceAll(`href="${LIEN_ESPACE}/ma-page/retirer"`, "");
+        .replaceAll(`href="${LIEN_ESPACE}/ma-page/retirer"`, "")
+        // « Ouvrir la demande » : la page « Demandes reçues », ancrée ou non sur la demande.
+        .replaceAll(`href="${LIEN_ESPACE}/demandes"`, "")
+        .replace(new RegExp(`href="${LIEN_ESPACE}/demandes#demande-[0-9a-f-]{36}"`, "g"), "");
       expect(hors.includes("jeton-secret-demo"), `${nom} : lien de l'espace recopié`).toBe(false);
     });
   }
