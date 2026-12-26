@@ -12,8 +12,18 @@ export const TEXTES_ACTIVITE = {
   chiffresCles: "Chiffres clés",
   declarees: "Entreprises déclarées",
   rendezVous: "Rendez-vous tenus",
-  ventes: "Ventes",
+  ventes: "Entreprises ayant acheté",
   commissions: "Commissions versées",
+  // Une définition sous chaque chiffre : elle dit ce que le calcul de `stats-espace` compte vraiment.
+  definitions: {
+    declarees: "Toutes celles que vous avez déclarées sur la période, quelle que soit la suite.",
+    rendezVous:
+      "Parmi celles déclarées sur la période, dont la déclaration est validée, le plus souvent par un premier rendez-vous.",
+    ventes:
+      "Parmi celles déclarées sur la période, dont un achat réglé a ouvert une commission. Un achat remboursé plus tard peut rester compté.",
+    commissions:
+      "Ce qui vous a été versé sur la période (commissions, parrainages, primes), hors taxes, déductions faites.",
+  },
   commissionsParMois: "Commissions versées par mois",
   declareesParMois: "Entreprises déclarées par mois",
   colonneVerse: "Montant versé",

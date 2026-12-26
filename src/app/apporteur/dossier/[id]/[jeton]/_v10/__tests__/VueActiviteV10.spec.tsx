@@ -86,10 +86,27 @@ describe("mêmes totaux que l'ancienne page", () => {
     for (const [libelle, valeur] of [
       ["Entreprises déclarées", e.declarees],
       ["Rendez-vous tenus", e.validees],
-      ["Ventes", e.reglees],
+      ["Entreprises ayant acheté", e.reglees],
     ] as const) {
       expect(nouveau, libelle).toMatch(new RegExp(`${valeur} ${libelle}`));
     }
+  });
+});
+
+describe("chaque chiffre a sa définition", () => {
+  it.each(["3", "6", "12", "tout"] as const)(
+    "période %s : quatre cartes, quatre phrases",
+    (periode) => {
+      const h = rendre({ periode });
+      const cartes = [...h.matchAll(/<li data-chiffre-cle[\s\S]*?<\/li>/g)].map((m) => texte(m[0]));
+      const d = TEXTES_ACTIVITE.definitions;
+      const attendues = [d.declarees, d.rendezVous, d.ventes, d.commissions];
+      expect(cartes).toHaveLength(attendues.length);
+      attendues.forEach((phrase, i) => expect(cartes[i]).toContain(phrase));
+    },
+  );
+  it("« Ventes » seul n'est plus un libellé", () => {
+    expect(texte(rendre())).not.toMatch(/\bVentes\b/);
   });
 });
 
