@@ -18,12 +18,17 @@ const h = vi.hoisted(() => ({
   findManyAvenant: vi.fn(),
   updateMany: vi.fn(),
   lireR2: vi.fn(),
+  fiche: null as { cle: string; sha256: string } | null,
 }));
 
 vi.mock("../pieces", () => ({ piecesDeLAvenantEnregistre: vi.fn() }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 vi.mock("@/lib/r2-storage", () => ({
   getObjectBufferR2: (...a: unknown[]) => h.lireR2(...a),
+}));
+vi.mock("../fiche-acceptee", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  ficheEnService: async () => h.fiche,
 }));
 vi.mock("../../interrupteur-contrat-2-11", () => ({ contrat2_11Actif: () => h.allume }));
 vi.mock("../../interrupteur-contrat-2-13", () => ({ contrat2_13Actif: () => h.allume13 }));
@@ -103,6 +108,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.allume = true;
   h.allume13 = true;
+  h.fiche = { cle: "k", sha256: "s" };
   h.apporteurs = [
     apporteur(ID_26, "2.6"),
     apporteur(ID_26_N1, "2.6"),
@@ -185,6 +191,23 @@ describe("allumé : avenant n° 4", () => {
     expect((await lireEligiblesAvenant(4)).map((e) => e.id)).not.toContain(ID_211);
     const appel = h.findManyAvenant.mock.calls.find(([a]) => a?.where?.statut === "decline");
     expect(appel?.[0].where.versionCible).toBe("2.13");
+  });
+});
+
+describe("aucune fiche des commissions enregistrée : l'avenant n° 4 ne part pas", () => {
+  it("proposer, à tous, aperçu, relancer : refus, ni ligne ni e-mail", async () => {
+    h.fiche = null;
+    const refus = { ok: false, message: expect.stringContaining("fiche des commissions") };
+    expect(await proposerAvenant(ID_29)).toMatchObject(refus);
+    expect(await proposerAvenantATous(4)).toMatchObject(refus);
+    expect(await apercuAvenant(ID_29, "proposer")).toMatchObject(refus);
+    h.avenantActif.mockResolvedValue(ligne213);
+    const plusTard = new Date("2027-02-01T00:00:00Z");
+    expect(await relancerAvenant(ID_211, plusTard)).toMatchObject(refus);
+    expect(await apercuAvenant(ID_211, "relancer", plusTard)).toMatchObject(refus);
+    expect(h.creerProposition).not.toHaveBeenCalled();
+    expect(h.updateMany).not.toHaveBeenCalled();
+    expect(h.envoyer).not.toHaveBeenCalled();
   });
 });
 

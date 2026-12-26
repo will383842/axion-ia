@@ -247,8 +247,11 @@ export function AcceptationAvenant({
       {confirmeRefus ? (
         <div className="mt-5 grid gap-3">
           <p className="text-fg-soft text-[15px]" role="status">
-            Vous garderez alors votre version actuelle, sans changement. Confirmez-vous votre refus
-            ?
+            Vous garderez alors votre version actuelle, sans changement.
+            {version === "2.13"
+              ? " Les challenges publiés après votre refus ne s'appliqueront pas à vous."
+              : null}{" "}
+            Confirmez-vous votre refus ?
           </p>
           <button
             type="button"

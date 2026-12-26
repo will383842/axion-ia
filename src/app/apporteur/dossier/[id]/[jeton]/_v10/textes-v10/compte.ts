@@ -13,6 +13,8 @@ export const TEXTES_COMPTE_V10 = {
     aucun: "Aucun avenant en attente.",
     propose: "Un avenant vous attend. Vous pouvez l'accepter ou le décliner.",
     repondre: "Lire l'avenant et répondre",
+    ouvrirContrat: (v: string) => `Ouvrir le contrat ${v} (PDF)`,
+    ouvrirFiche: "Ouvrir la fiche des commissions jointe (PDF)",
   },
   pieces: {
     titre: "Mes pièces",

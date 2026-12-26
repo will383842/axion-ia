@@ -76,8 +76,11 @@ describe("AcceptationAvenant", () => {
     h.decliner.mockResolvedValue({ ok: true });
     render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version={version} />);
     fireEvent.click(screen.getByRole("button", { name: "Je préfère garder ma version actuelle" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Oui, je refuse" }));
-    expect(await screen.findByText(dit)).toBeInTheDocument();
+    const oui = await screen.findByRole("button", { name: "Oui, je refuse" });
+    expect(screen.queryByText(/ne s'appliqueront pas à vous/) !== null).toBe(version === "2.13");
+    fireEvent.click(oui);
+    await screen.findByText(/C'est noté/);
+    expect(screen.getByText(dit)).toBeInTheDocument();
     expect(screen.queryByText(taire)).toBeNull();
   });
 
