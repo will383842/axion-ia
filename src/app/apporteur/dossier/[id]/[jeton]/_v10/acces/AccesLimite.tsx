@@ -1,7 +1,8 @@
 import { BoutonPrincipal } from "../blocs/BoutonPrincipal";
-import { TEXTES_ACCES } from "../textes-v10/acces";
+import { LienDiscret } from "../../_communs/LienDiscret";
+import { TEXTES_ACCES } from "../../_communs/textes-acces";
 
-import { EcranAcces, LienDiscret } from "./EcranAcces";
+import { EcranAcces } from "./EcranAcces";
 
 /** « Votre accès est limité. » : mode restreint (retiré ou résilié, argent en jeu). Serveur. */
 export function AccesLimite({

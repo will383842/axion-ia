@@ -1,6 +1,5 @@
-import { TEXTES_ACCES } from "../textes-v10/acces";
-
-import { LienDiscret, MAILTO_CONTACT } from "./EcranAcces";
+import { LienDiscret, MAILTO_CONTACT } from "./LienDiscret";
+import { TEXTES_ACCES } from "./textes-acces";
 
 /** « Pas de message ? » : un <details> (aucun JavaScript). Le même pour toute adresse. Serveur. */
 export function PasDeMessage() {
