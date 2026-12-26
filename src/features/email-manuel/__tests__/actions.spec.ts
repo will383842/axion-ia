@@ -99,6 +99,16 @@ describe("actions des e-mails écrits à la main", () => {
     expect(d.appels).toEqual([]);
   });
 
+  it("ouvrir : la prestation transmise au service est celle de l'entrée, identifiant exigé", async () => {
+    const entree = { entiteType: "Client", entiteId: ID, cleIdempotence: ID };
+    await jouer("ouvrirComposeurAction", { ...entree, projetId: ID });
+    await jouer("ouvrirComposeurAction", entree);
+    expect(d.appels.map((x) => x["projetId"])).toEqual([ID, null]);
+    d.appels.length = 0;
+    expect((await jouer("ouvrirComposeurAction", { ...entree, projetId: "p1" })).ok).toBe(false);
+    expect(d.appels).toEqual([]);
+  });
+
   it("un texte trop long va jusqu'au service, qui dit « trop longues »", async () => {
     const r = await jouer("apercuAction", {
       emailManuelId: ID,

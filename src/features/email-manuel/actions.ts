@@ -50,6 +50,7 @@ const schemas = {
     entiteType: z.string().max(30),
     entiteId: z.string().max(64),
     cleIdempotence: z.string().max(64),
+    projetId: id.optional(),
   }),
   apercu: z.strictObject({
     emailManuelId: id,
@@ -95,6 +96,7 @@ export async function ouvrirComposeurAction(
     entiteType: p.donnees.entiteType,
     entiteId: p.donnees.entiteId,
     cleIdempotence: p.donnees.cleIdempotence,
+    projetId: p.donnees.projetId ?? null,
     acteur: p.acteur,
   });
   if (!r.ok) return { ok: false, message: r.message };
@@ -140,10 +142,13 @@ async function rafraichirFiche(emailManuelId: string): Promise<void> {
   try {
     const l = await prisma.emailManuel.findUnique({
       where: { id: emailManuelId },
-      select: { clientId: true, entiteType: true, entiteId: true },
+      select: { clientId: true, projetId: true, entiteType: true, entiteId: true },
     });
     if (!l) return;
     if (l.clientId) revalidatePath(adminPath("fr", `qualiopi/clients/${l.clientId}`));
+    if (l.clientId && l.projetId) {
+      revalidatePath(adminPath("fr", `qualiopi/clients/${l.clientId}/projets/${l.projetId}`));
+    }
     const page = PAGE_DE_LA_FICHE[l.entiteType];
     if (page) revalidatePath(adminPath("fr", `${page}/${l.entiteId}`));
   } catch (e) {

@@ -33,6 +33,7 @@ import {
   resoudreDestinataires,
   type EntiteDestinataire,
 } from "@/server/email-manuel/destinataires";
+import { prestationRefusee } from "@/server/email-manuel/projet";
 import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
 import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { resoudrePiecesJointes } from "@/server/email/pieces-jointes";
@@ -54,12 +55,13 @@ export const estIdentifiantEmailManuel = (v: unknown): v is string =>
   typeof v === "string" && UUID.test(v);
 
 // `select` explicite : aucune colonne qu'une migration future ajouterait n'est lue (le worker
-// peut être en ligne avant elle).
+// peut être en ligne avant elle). `projetId` vient d'une migration déjà fusionnée (lot 7).
 const SELECTION = {
   id: true,
   entiteType: true,
   entiteId: true,
   contactId: true,
+  projetId: true,
   destinataireChiffre: true,
   destinataireHash: true,
   expediteurNom: true,
@@ -321,6 +323,11 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       if (choix.length === 0) {
         return echec(ligne.id, "cette adresse n'est plus sur la fiche : rien n'est parti");
       }
+      const clientId = (choix.find((c) => c.contactId === ligne.contactId) ?? choix[0])?.clientId;
+      // E-mail d'une prestation : toujours celle du client du destinataire.
+      if (await prestationRefusee(ligne.projetId, clientId)) {
+        return echec(ligne.id, "la prestation n'est pas celle de ce client : rien n'est parti");
+      }
       // Information due (art. 14) et pas encore donnée : rien ne part.
       // Jugé sur CE contact, comme à l'envoi.
       if (choix.some((c) => c.contactId === ligne.contactId && c.origineInformation !== null)) {
@@ -359,7 +366,6 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       }
       // Fiche d'essai : seule la liste blanche reçoit. Lue ici SANS repli (`lireAdressesDEssai`
       // rend une liste vide sur une panne) : lecture impossible = le job réessaie.
-      const clientId = (choix.find((c) => c.contactId === ligne.contactId) ?? choix[0])?.clientId;
       const essai = await ficheDEssai({
         entiteType: ligne.entiteType,
         entiteId: ligne.entiteId,

@@ -181,6 +181,17 @@ async function defaireDansUneTransaction(
       if (rolesDuProjet.some((r) => resteeSiPresente(r.contactId))) {
         liens.push("une personne de la fiche restée a un rôle dans une prestation à rendre");
       }
+      // (g) un e-mail écrit à la main d'un projet rendu vise une personne de la fiche restée :
+      // sinon la clé (projet, client) l'emmènerait dans l'autre fiche.
+      const emailsDuProjet = await tx.emailManuel.findMany({
+        where: { projetId: { in: projets }, contactId: { not: null } },
+        select: { contactId: true },
+      });
+      if (emailsDuProjet.some((m) => resteeSiPresente(m.contactId))) {
+        liens.push(
+          "un e-mail d'une prestation à rendre est adressé à une personne de la fiche restée",
+        );
+      }
       // (d) un fait d'un rendez-vous resté, rangé dans un projet rendu (AXV03).
       const faitsRanges = await tx.fait.findMany({
         where: { projetId: { in: projets }, rencontreId: { not: null } },
