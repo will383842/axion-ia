@@ -55,6 +55,7 @@ vi.mock("@/lib/prisma", () => ({
     teamPageRefus: { findUnique: async () => null },
     challengePrime: table(() => h.primes),
     challengePrimeVersement: table(() => h.versements),
+    challengeRemiseLot: table(() => []),
     apporteurReseauOpposition: { findUnique: async () => null },
     apporteurAvenant: { findMany: async () => [] },
     teamPageAvenant: { findMany: async () => [] },
