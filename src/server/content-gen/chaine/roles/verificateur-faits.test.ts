@@ -395,3 +395,103 @@ describe("même règle stricte que le collecteur pour un nombre écrit autrement
     );
   });
 });
+
+describe("C44 : lien non testable ou mort", () => {
+  const SITE = "https://www.economie.gouv.fr/facturation-electronique";
+  const fait = { ...faits[0]!, url: SITE, editeur: "Ministère" };
+  const verifier = (o: {
+    statut?: number;
+    urlFinale?: string;
+    url?: string;
+    dossier?: FaitSource[];
+    lues?: SourceLue[];
+    accepter?: boolean;
+    panne?: boolean;
+  }) => {
+    const url = o.url ?? SITE;
+    return verifierFaits(
+      entree({
+        bodyHtml: `<h2>Combien ?</h2><p>Une page <a href="${url}">à lire</a> existe.</p>`,
+        faits: o.dossier ?? [fait],
+        testerLien: async () => {
+          if (o.panne) throw new Error("ENOTFOUND");
+          return { statut: o.statut ?? 403, urlFinale: o.urlFinale ?? url };
+        },
+        accepterLiensNonTestables: o.accepter ?? true,
+      }),
+      appelant([], o.lues ?? []),
+      new CompteurCout(),
+    );
+  };
+
+  it.each([401, 403, 429, 500, 503])(
+    "%i, même domaine, adresse au dossier avec extrait : accepté avec un avertissement",
+    async (statut) => {
+      const r = await verifier({ statut });
+      expect(r).toMatchObject({ verdict: "verifie", corrections: [], liensMorts: [] });
+      expect(r.verdict !== "illisible" && r.avertissements).toEqual([
+        {
+          section: 0,
+          probleme: "lien_non_testable",
+          attendu: expect.stringContaining(SITE),
+          verification: { url: SITE, statut, motif: "lien_non_testable" },
+        },
+      ]);
+    },
+  );
+
+  it("403 hors dossier mais page lue avec texte pendant ce passage : accepté", async () => {
+    const lues = [{ url: SITE, titre: "Page", texte: "Le texte de la page." }];
+    expect(await verifier({ dossier: faits, lues })).toMatchObject({ verdict: "verifie" });
+  });
+
+  it.each<[string, Parameters<typeof verifier>[0], string, number | null]>([
+    ["403 hors dossier", { dossier: faits }, "non_testable_hors_dossier", 403],
+    [
+      "403, extrait vide au dossier",
+      { dossier: [{ ...fait, extrait: " " }] },
+      "non_testable_hors_dossier",
+      403,
+    ],
+    [
+      "403, page trouvée mais sans texte",
+      { dossier: faits, lues: [{ url: SITE, titre: "Page", texte: "" }] },
+      "non_testable_hors_dossier",
+      403,
+    ],
+    ["403, adresse voisine au dossier", { url: `${SITE}/autre` }, "non_testable_hors_dossier", 403],
+    ["404 dans le dossier", { statut: 404 }, "statut_http", 404],
+    ["410 dans le dossier", { statut: 410 }, "statut_http", 410],
+    ["400 dans le dossier", { statut: 400 }, "statut_http", 400],
+    [
+      "403 après redirection vers un autre domaine",
+      { urlFinale: "https://autre-site.com/x" },
+      "redirection_autre_domaine",
+      403,
+    ],
+    ["erreur DNS", { panne: true }, "aucune_reponse", null],
+    [
+      "hôte non public au dossier",
+      { url: "http://127.0.0.1/x", dossier: [{ ...fait, url: "http://127.0.0.1/x" }] },
+      "hote_non_public",
+      null,
+    ],
+    ["option absente (voie dépôt)", { accepter: false }, "statut_http", 403],
+  ])("%s : lien mort", async (_n, o, motif, statut) => {
+    const r = await verifier(o);
+    expect(r).toMatchObject({
+      verdict: "a_corriger",
+      codeRefus: "lien_mort",
+      corrections: [{ section: 0, verification: { url: o.url ?? SITE, motif, statut } }],
+    });
+    expect(r.verdict !== "illisible" && r.avertissements).toBeUndefined();
+  });
+
+  it("chaque affirmation refusée porte sa cible exacte et son motif", async () => {
+    const r = await verifierFaits(entree(), appelant([]), new CompteurCout());
+    expect(r.verdict !== "illisible" && r.corrections[0]!.verification).toEqual({
+      affirmation: PHRASE,
+      motif: "non_examinee",
+    });
+  });
+});

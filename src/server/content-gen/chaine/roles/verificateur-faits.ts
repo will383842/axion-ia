@@ -9,7 +9,10 @@
  *  - rétrograde tout « confirme » dont la source n'est ni au dossier ni lue par l'outil, ou dont
  *    l'extrait est introuvable dans la source ;
  *  - teste les liens sortants (réponse 200, pas de redirection vers un autre domaine) ; une erreur
- *    de test = lien mort. Les liens internes ne sont pas testés.
+ *    de test = lien mort. Les liens internes ne sont pas testés ;
+ *  - distingue le lien NON TESTABLE (site vivant qui refuse les robots : 401, 403, 429, ou 5xx, même
+ *    domaine) : accepté, avec un avertissement, seulement si l'appelant le permet ET si l'adresse exacte
+ *    a été lue (extrait au dossier, ou source lue avec texte pendant ce passage). Sinon : lien mort.
  * Toute affirmation non confirmée retourne en réécriture ciblée (corrections localisées).
  * L'appel au modèle et le test de lien sont injectés : aucune entrée-sortie ici.
  */
@@ -31,6 +34,7 @@ import {
   type Correction,
   hrefsDe,
 } from "./commun";
+import { correspond } from "./correspondance-phrases";
 import { schemaJsonDe } from "./schema-json";
 import { marquerBlocsHypotheses, nombresDe } from "./nombres";
 import { nombresSansEquivalent } from "./nombres-equivalents";
@@ -65,6 +69,20 @@ export interface EntreeVerification {
    * `hotePublic` faux ou une adresse résolue privée (127/8, 10/8, 172.16/12, 192.168/16, 169.254/16).
    */
   readonly testerLien: (url: string) => Promise<ResultatLien>;
+  /** C44 : absent ou faux, un lien non testable reste un lien mort (voie dépôt inchangée). */
+  readonly accepterLiensNonTestables?: boolean;
+}
+
+export type MotifLien =
+  | "statut_http"
+  | "redirection_autre_domaine"
+  | "hote_non_public"
+  | "aucune_reponse"
+  | "non_testable_hors_dossier";
+
+/** Refus d'un robot ou panne passagère : dit que le site répond, pas que la page est morte. */
+export function statutNonTestable(statut: number): boolean {
+  return statut === 401 || statut === 403 || statut === 429 || (statut >= 500 && statut <= 599);
 }
 
 export type VerdictAffirmation = "confirme" | "a_retirer" | "a_nuancer";
@@ -85,6 +103,8 @@ export type ResultatVerification =
       readonly tableau: ReadonlyArray<LigneVerification>;
       readonly corrections: ReadonlyArray<Correction>;
       readonly liensMorts: ReadonlyArray<string>;
+      /** C44 : liens non testables acceptés, à ouvrir par la personne qui relit (forme, jamais bloquant). */
+      readonly avertissements?: ReadonlyArray<Correction>;
       readonly codeRefus: CodeRefusVerif | null;
     }
   | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
@@ -193,15 +213,6 @@ function lirePhrases(e: EntreeVerification): { verifiables: Phrase[]; hypotheses
 }
 
 const phrasesVerifiables = (e: EntreeVerification): Phrase[] => lirePhrases(e).verifiables;
-
-const correspond = (phrase: string, affirmation: string) => {
-  const a = normaliserTitre(phrase);
-  const b = normaliserTitre(affirmation);
-  if (b.length < 15) return false;
-  // Pas de sur-ensemble : une affirmation géante ne « couvre » pas toutes les phrases.
-  const [court, long] = a.length <= b.length ? [a, b] : [b, a];
-  return long.includes(court) && long.length <= court.length * 1.6 + 20;
-};
 
 export async function verifierFaits(
   e: EntreeVerification,
@@ -353,39 +364,65 @@ export async function verifierFaits(
         l.verdict === "a_nuancer"
           ? "Nuancer selon la source"
           : "Retirer l'affirmation, ou la réécrire avec une source du dossier",
+      verification: { affirmation: l.affirmation, motif: l.motif ?? "jugement_modele" },
     }));
 
   // Liens sortants.
   const liensMorts: string[] = [];
+  const mort = new Map<string, { motif: MotifLien; statut: number | null }>();
+  const nonTestables = new Map<string, number>();
+  const signalerMort = (url: string, motif: MotifLien, statut: number | null) => {
+    liensMorts.push(url);
+    mort.set(url, { motif, statut });
+  };
+  /** Adresse EXACTE lue : au dossier avec un extrait, ou par l'outil avec du texte pendant ce passage. */
+  const pageLue = (url: string) =>
+    e.faits.some((f) => f.url === url && f.extrait.trim() !== "") ||
+    (reponse.sources ?? []).some((s) => s.url === url && (s.texte ?? "").trim() !== "");
   const tout = `${e.directAnswer}\n${e.bodyHtml}\n${e.faq.map((f) => `${f.question} ${f.answer}`).join("\n")}`;
   const hrefs = [...new Set(hrefsDe(tout).filter((h) => /^https?:\/\//i.test(h)))];
   for (const url of hrefs) {
     if (!hotePublic(url)) {
-      liensMorts.push(url);
+      signalerMort(url, "hote_non_public", null);
       continue;
     }
     try {
       const r = await e.testerLien(url);
-      if (r.statut !== 200 || hote(r.urlFinale) !== hote(url)) liensMorts.push(url);
+      if (hote(r.urlFinale) !== hote(url)) signalerMort(url, "redirection_autre_domaine", r.statut);
+      else if (r.statut === 200) continue;
+      else if (e.accepterLiensNonTestables !== true || !statutNonTestable(r.statut))
+        signalerMort(url, "statut_http", r.statut);
+      else if (pageLue(url)) nonTestables.set(url, r.statut);
+      else signalerMort(url, "non_testable_hors_dossier", r.statut);
     } catch {
-      liensMorts.push(url);
+      signalerMort(url, "aucune_reponse", null);
     }
   }
-  for (const url of liensMorts) {
+  const sectionDuLien = (url: string): Correction["section"] => {
     const { sections } = decouperSections(e.bodyHtml);
     const idx = sections.findIndex((s) => s.includes(url));
+    return e.directAnswer.includes(url)
+      ? "directAnswer"
+      : idx >= 0
+        ? idx
+        : e.faq.some((f) => f.answer.includes(url))
+          ? "faq"
+          : "global";
+  };
+  for (const url of liensMorts) {
     corrections.push({
-      section: e.directAnswer.includes(url)
-        ? "directAnswer"
-        : idx >= 0
-          ? idx
-          : e.faq.some((f) => f.answer.includes(url))
-            ? "faq"
-            : "global",
+      section: sectionDuLien(url),
       probleme: `lien mort ou détourné : ${url}`,
       attendu: "Remplacer par une source valide du dossier ou retirer le lien",
+      verification: { url, ...mort.get(url)! },
     });
   }
+  const avertissements: Correction[] = [...nonTestables].map(([url, statut]) => ({
+    section: sectionDuLien(url),
+    probleme: "lien_non_testable",
+    attendu: `Le site refuse les robots (HTTP ${statut}) ; page lue pendant la collecte. À ouvrir à la main : ${url}`,
+    verification: { url, statut, motif: "lien_non_testable" },
+  }));
 
   const chiffreRetire = tableau.some(
     (l) =>
@@ -406,6 +443,7 @@ export async function verifierFaits(
     tableau,
     corrections,
     liensMorts,
+    ...(avertissements.length > 0 ? { avertissements } : {}),
     codeRefus,
   };
 }

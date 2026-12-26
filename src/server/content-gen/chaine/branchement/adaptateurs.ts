@@ -301,6 +301,10 @@ export function sortieDepuisContenu(
   const assaini = sanitizeContentGenHtmlSansH1(contenu.article.bodyHtml);
   const sansInterdits = retirerLiensInterdits(assaini);
   if (sansInterdits.retires > 0) journal.push(`liens_interdits_retires:${sansInterdits.retires}`);
+  const nonTestables = (contenu.correctionsARelire ?? []).filter(
+    (c) => c.probleme === "lien_non_testable",
+  ).length;
+  if (nonTestables > 0) journal.push(`lien_non_testable:${nonTestables}`);
 
   const vus = new Set<string>();
   const sources: Array<{ url: string; title: string }> = [];

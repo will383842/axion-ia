@@ -31,6 +31,7 @@ async function main(): Promise<void> {
   console.log(`Cibles revenues (restaurées) : ${r.reappliquees}`);
   console.log(`E-mails manuels illisibles   : ${r.emailsManuelsIllisibles}`);
   console.log(`Personnes d'essai gardées    : ${r.personnesPiloteGardees}`);
+  console.log(`Projets d'essai gardés       : ${r.projetsPiloteGardes}`);
   if (!appliquer && r.reappliquees > 0) {
     console.log("\nÀ blanc : rien n'a été écrit. Relancer avec --appliquer pour ré-effacer.");
   }

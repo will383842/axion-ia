@@ -57,6 +57,7 @@ import {
 } from "@/server/content-gen/chaine/roles/interrupteur";
 import type {
   Besoin,
+  DefautVerificateur,
   IssueContenu,
   LigneRefusChaine,
   PortsChaine,
@@ -125,6 +126,19 @@ export function refusDepuisLigne(l: LigneRefusChaine): RefusEssai {
     ...(l.preuve ? { preuve: surUneLigne(l.preuve, PREUVE_RAPPORT_MAX) } : {}),
   };
 }
+
+/** Un défaut du vérificateur : phrase visée (200 caractères au plus) et motif, ou url morte et statut. */
+export function ligneDefautVerificateur(d: DefautVerificateur): string {
+  const cible =
+    d.url !== undefined
+      ? `url : ${surUneLigne(d.url, 300)} · statut : ${d.statut ?? "aucune réponse"}`
+      : `phrase : « ${surUneLigne((d.phrase ?? "").slice(0, 200), 200)} »`;
+  return `vérificateur, section ${String(d.section)} · motif : ${d.motif} · ${cible}`;
+}
+
+/** Détails du journal repris tels quels dans le rapport, en plus des réparations. */
+const DETAILS_REPRIS =
+  /^(?:FAQ vide|réécriture coupée refusée|avertissement : Le site refuse les robots)/;
 
 const ARRET_BUDGET: VerdictEssai = "arrêté par le plafond de l'essai";
 export const DRAPEAU_FOND_PUBLIE = "FOND publié sans relecture";
@@ -244,6 +258,8 @@ export interface LigneEssai {
   readonly refus?: readonly RefusEssai[];
   /** Gestes de la réparation mécanique, tels qu'écrits au journal de la chaîne. */
   readonly reparations?: readonly string[];
+  /** Défauts du vérificateur, FAQ vide et sa cause, réécritures refusées, liens non testables. */
+  readonly traces?: readonly string[];
   /** Texte payé gardé à l'abandon (écrit dans un fichier à côté du rapport). */
   readonly texteConserve?: string;
   /** Texte d'un article déposé en relecture (écrit dans un fichier à côté du rapport). */
@@ -282,6 +298,7 @@ export interface MesureTitre {
   readonly diagnosticCollecte?: string;
   readonly refus?: readonly RefusEssai[];
   readonly reparations?: readonly string[];
+  readonly traces?: readonly string[];
   /** Dépense à retenir sur le budget : soldes réels, plus la réservation des appels jamais soldés. */
   readonly depenseUsd?: number;
 }
@@ -522,6 +539,7 @@ export async function executerEssai(args: {
       ...(mesure.diagnosticCollecte ? { diagnosticCollecte: mesure.diagnosticCollecte } : {}),
       ...(mesure.refus?.length ? { refus: mesure.refus } : {}),
       ...(mesure.reparations?.length ? { reparations: mesure.reparations } : {}),
+      ...(mesure.traces?.length ? { traces: mesure.traces } : {}),
       ...(mesure.issue.issue === "abandonne" && mesure.issue.texteConserve
         ? { texteConserve: texteDArticle(mesure.issue.texteConserve) }
         : {}),
@@ -582,6 +600,7 @@ export function detailLigne(x: LigneEssai): string[] {
         `critère : ${r.critere ?? "aucun"} · preuve : ${r.preuve ?? "aucune"}`,
     );
   });
+  l.push(...(x.traces ?? []));
   l.push(...(x.reparations ?? []));
   if (x.texteConserve !== undefined) l.push(`texte conservé : fichier ${nomTexteConserve(x.id)}`);
   if (x.texteARelire !== undefined) l.push(`texte à relire : fichier ${nomTexteARelire(x.id)}`);
@@ -834,6 +853,7 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
     let diagnosticCollecte: string | undefined;
     const refus: RefusEssai[] = [];
     const reparations: string[] = [];
+    const traces: string[] = [];
     /** Réservations prises et pas encore soldées. */
     const enCours = new Map<string, number>();
     let reservations = 0;
@@ -910,6 +930,8 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
         if (e.detail?.startsWith("collecte :")) diagnosticCollecte = e.detail;
         if (e.detail?.startsWith("réparation sans appel"))
           reparations.push(surUneLigne(e.detail, 600));
+        if (e.detail && DETAILS_REPRIS.test(e.detail)) traces.push(surUneLigne(e.detail, 600));
+        traces.push(...(e.defauts ?? []).map(ligneDefautVerificateur));
       },
       deposerEnRelecture: async () => undefined,
     };
@@ -932,6 +954,7 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
       ...(diagnosticCollecte !== undefined ? { diagnosticCollecte } : {}),
       ...(refus.length > 0 ? { refus } : {}),
       ...(reparations.length > 0 ? { reparations } : {}),
+      ...(traces.length > 0 ? { traces } : {}),
     };
   };
 }

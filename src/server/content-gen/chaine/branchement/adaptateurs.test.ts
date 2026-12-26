@@ -332,6 +332,19 @@ describe("sortieDepuisContenu", () => {
     expect(r.chaine.journal.some((l) => l.startsWith("liens_interdits_retires:"))).toBe(true);
   });
 
+  it("C44 : un lien non testable accepté laisse un code au journal de la sortie", () => {
+    const avis = {
+      section: 0,
+      probleme: "lien_non_testable",
+      attendu: "À ouvrir à la main",
+      demandeePar: "verificateur",
+    } as const;
+    const avec = sortieDepuisContenu(contenu({ correctionsARelire: [avis] }), sujet());
+    expect(avec.chaine.journal).toContain("lien_non_testable:1");
+    const sans = sortieDepuisContenu(contenu(), sujet());
+    expect(sans.chaine.journal.some((l) => l.startsWith("lien_non_testable"))).toBe(false);
+  });
+
   it("pose la section Sources d'après les faits, sans doublon d'URL, titres échappés", () => {
     const r = sortieDepuisContenu(contenu(), sujet());
     expect(r.bodyHtml).toContain('id="sources-axion"');

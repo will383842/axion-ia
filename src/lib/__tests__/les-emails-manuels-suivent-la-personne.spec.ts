@@ -46,6 +46,7 @@ import {
   NOM_PIECE_JOINTE_EFFACE,
   OBJET_EMAIL_MANUEL_EFFACE,
   purgerPilote,
+  rejouerEffacements,
 } from "../rgpd-erase";
 import { hashEmailForLookup } from "../security/email-hash";
 import { prefixesStockageEmail } from "../email-manuel/pieces-jointes";
@@ -660,6 +661,49 @@ describe("purge du pilote : une personne d'essai visée par un e-mail manuel est
     expect(r).toMatchObject({ personnes: 2, personnesGardees: 0, projets: 1 });
     expect(b.tables["clientContact"] ?? []).toHaveLength(0);
     expect(b.tables["emailManuel"]).toHaveLength(1);
+  });
+
+  it("un projet d'essai visé par un e-mail est gardé, signalé et absent du journal ; l'autre part", async () => {
+    const PROJET = "00000000-0000-4000-8000-0000000000d8";
+    const { b } = pilote([email({ clientId: "FICHE", projetId: PROJET })]);
+    (b.tables["projet"]?.[0] as Record<string, unknown>)["id"] = PROJET;
+    const autreProjet = id(5);
+    b.tables["projet"]?.push({ id: autreProjet, clientId: b.tables["client"]?.[0]?.["id"] });
+    const r = await purgerPilote();
+    expect(r).toMatchObject({ projets: 1, projetsGardes: 1 });
+    expect((b.tables["projet"] ?? []).map((p) => p["id"])).toEqual([PROJET]);
+    const journalProjets = (b.tables["effacementJournal"] ?? []).filter(
+      (j) => j["tableCible"] === "projets",
+    );
+    expect(journalProjets.map((j) => j["ligneId"])).toEqual([autreProjet]);
+    expect(b.tables["emailManuel"]?.[0]?.["projetId"]).toBe(PROJET);
+  });
+
+  it("rejeu : un projet du journal visé par un e-mail est gardé et signalé, sans erreur", async () => {
+    const PROJET = "00000000-0000-4000-8000-0000000000d8";
+    const { b } = pilote([email({ clientId: "FICHE", projetId: PROJET })]);
+    (b.tables["projet"]?.[0] as Record<string, unknown>)["id"] = PROJET;
+    b.tables["effacementJournal"] = [
+      { tableCible: "projets", ligneId: PROJET, motif: "pilote", le: new Date() },
+    ];
+    const aBlanc = await rejouerEffacements();
+    expect(aBlanc).toMatchObject({ projetsPiloteGardes: 1, reappliquees: 0 });
+    const applique = await rejouerEffacements({ appliquer: true });
+    expect(applique).toMatchObject({ projetsPiloteGardes: 1 });
+    expect((b.tables["projet"] ?? []).map((p) => p["id"])).toEqual([PROJET]);
+    expect(b.tables["emailManuel"]).toHaveLength(1);
+  });
+
+  it("un e-mail lié à un projet est neutralisé comme les autres : ligne et lien gardés", async () => {
+    const PROJET = "00000000-0000-4000-8000-0000000000d8";
+    const { b } = pilote([email({ clientId: "FICHE", projetId: PROJET })]);
+    (b.tables["projet"]?.[0] as Record<string, unknown>)["id"] = PROJET;
+    const l = (): Record<string, unknown> => b.tables["emailManuel"]?.[0] ?? {};
+    const adresse = decryptPii(l()["destinataireChiffre"] as string);
+    const r = await neutraliserEmailsManuelsPour(adresse);
+    expect(r.emailsNeutralises).toBe(1);
+    expect(l()).toMatchObject({ projetId: PROJET, corpsSource: "" });
+    expect(decryptPii(l()["destinataireChiffre"] as string).startsWith("erased:")).toBe(true);
   });
 
   it("un e-mail manuel d'une VRAIE fiche ne bloque pas : la purge se comporte comme avant", async () => {
