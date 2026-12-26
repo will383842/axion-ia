@@ -11,11 +11,13 @@
 import { redirect } from "next/navigation";
 
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { ecrireTexte } from "@/server/equipe/textes/ecrire";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 
@@ -44,6 +46,18 @@ export async function corrigerTextesAction(fd: FormData): Promise<void> {
     select: { id: true, status: true },
   });
   if (!fiche || fiche.status !== "en_apercu") redirect(base);
+
+  // « Voir en tant que » un apporteur réel : corriger ses textes reste son geste.
+  if (await refusActeEnEmprunt(dossier.id, jeton, "correction_ma_page")) {
+    redirect(`${base}?e=emprunt`);
+  }
+  // Même choix que le brouillon : une panne du compteur laisse passer (jamais de saisie perdue).
+  const debit = await checkRateLimit(`apporteur-page-corriger:id:${dossier.id}`, {
+    limit: 30,
+    windowSec: 3600,
+    surPanne: "laisser-passer",
+  });
+  if (!debit.allowed) redirect(`${base}/corriger?corriger=limite`);
 
   const enVigueur = await lireTextesEnVigueur(fiche.id);
   let refus = false;

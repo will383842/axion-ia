@@ -444,6 +444,45 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       )
     : [];
 
+  // Les invitations au questionnaire de page : par SES fiches ou SON adresse (invitation sans fiche). Dates et état
+  // seulement : ni le jeton, ni les empreintes, ni l'adresse chiffrée, ni l'administrateur.
+  const invitationsQuestionnaire = lookupHash
+    ? await ouAvertir(
+        "invitationsQuestionnaire",
+        (async () => {
+          const dossiers = (
+            await prisma.apporteurReseau.findMany({
+              where: { emailHash: lookupHash },
+              select: { id: true },
+            })
+          ).map((d) => d.id);
+          const fiches = (
+            await prisma.teamMember.findMany({
+              where: {
+                OR: [{ contactEmailHash: lookupHash }, { apporteurReseauId: { in: dossiers } }],
+              },
+              select: { id: true },
+            })
+          ).map((f) => f.id);
+          return prisma.teamQuestionnaireInvite.findMany({
+            where: { OR: [{ emailHash: lookupHash }, { memberId: { in: fiches } }] },
+            orderBy: { createdAt: "desc" },
+            select: {
+              category: true,
+              questionnaireVersion: true,
+              source: true,
+              createdAt: true,
+              sentAt: true,
+              expiresAt: true,
+              firstOpenedAt: true,
+              usedAt: true,
+              revokedAt: true,
+            },
+          });
+        })(),
+      )
+    : [];
+
   // Lot L16a — formateur indépendant : sa fiche, IBAN MASQUÉ, pièces sans
   // octets. `null` tant que `formateurs.dossier_en_ligne` est éteint.
   const formateurIndependant = await exporterFormateurIndependantPour(email);
@@ -748,6 +787,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     fichesEquipe,
     /** L'historique de vos photos (états, motifs, dates), sans les fichiers. */
     photosEquipe,
+    /** Vos invitations à remplir le questionnaire de page (dates et état), sans le lien. */
+    invitationsQuestionnaire,
     ...(formateurIndependant ? { formateurIndependant } : {}),
     /** Vos avis clients, vos avis collaborateurs (séparés) et les invitations à donner un avis. */
     avis: {

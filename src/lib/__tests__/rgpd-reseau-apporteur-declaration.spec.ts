@@ -22,6 +22,9 @@ vi.mock("@/lib/prisma", () => ({
     presentationCoordonnees: { findMany: (...a: unknown[]) => coordFindMany(...a) },
     presentationEntreprise: { findMany: (...a: unknown[]) => presFindMany(...a) },
     crmReseauDementi: { findMany: (...a: unknown[]) => dementiFindMany(...a) },
+    apporteurAvenant: { findMany: async () => [] },
+    teamPageAvenant: { findMany: async () => [] },
+    apporteurPageProvisoireAccord: { findUnique: async () => null },
     pieceApporteur: { findMany: vi.fn().mockResolvedValue([]) },
   },
 }));
