@@ -123,9 +123,9 @@ export async function VueMonCompteV10({
                 <h3 className="text-fg text-[18px] font-bold">{vue.titre}</h3>
                 <p className="text-fg-soft text-[18px] leading-relaxed">{vue.description}</p>
                 {vue.href ? (
-                  lien(vue.href, T.avenants.ouvrir, true)
+                  lien(vue.href, T.avenants.ouvrir(version), true)
                 ) : enConsole ? (
-                  <LienInerte texte={T.avenants.ouvrir} />
+                  <LienInerte texte={T.avenants.ouvrir(version)} />
                 ) : (
                   <p className="text-fg-soft text-[18px]">{T.avenants.indisponible}</p>
                 )}

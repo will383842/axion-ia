@@ -7,7 +7,7 @@ export const TEXTES_COMPTE_V10 = {
     signe: "Votre contrat est signé, de votre côté comme du nôtre.",
     absent: "Votre contrat signé sera disponible ici dès qu'il aura été signé.",
     telecharger: "Télécharger le contrat",
-    version: (v: string) => `Contrat signé, version ${v}.`,
+    version: (v: string) => `Version signée : ${v}.`,
   },
   avenants: {
     titre: "Mes avenants",
@@ -15,7 +15,7 @@ export const TEXTES_COMPTE_V10 = {
     propose: "Un avenant vous attend. Vous pouvez l'accepter ou le décliner.",
     repondre: "Lire l'avenant et répondre",
     liste: "Vos avenants acceptés, chacun avec son document.",
-    ouvrir: "Ouvrir l'avenant (PDF)",
+    ouvrir: (v: string) => `Ouvrir l'avenant ${v} (PDF)`,
     ouvrirContrat: (v: string) => `Ouvrir le contrat ${v} (PDF)`,
     indisponible: "Le document est momentanément indisponible. Réessayez dans quelques minutes.",
     titreAutre: (v: string, date: string) => `Avenant, version ${v} (accepté le ${date})`,

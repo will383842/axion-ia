@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   lignes: [] as Array<Record<string, unknown>>,
   stockageEnPanne: false,
   contrat211: true,
+  liensSignes: 0,
 }));
 type Where = { apporteurId: string; statut: string | { in: string[] } };
 const filtrer = (w: Where) =>
@@ -45,6 +46,7 @@ vi.mock("../../actions-email", () => ({
 vi.mock("@/lib/r2-storage", () => ({
   isR2Configured: () => true,
   getSignedUrlR2: async (cle: string) => {
+    h.liensSignes += 1;
     if (h.stockageEnPanne) throw new Error("stockage");
     return `https://stockage.test/${cle}`;
   },
@@ -102,6 +104,7 @@ const rendre = async (dossierId: string, ctx?: ContexteEspace) =>
 beforeEach(() => {
   h.stockageEnPanne = false;
   h.contrat211 = true;
+  h.liensSignes = 0;
   h.lignes = [
     ligne(A, 1, "2.8", "2026-10-01"),
     ligne(A, 2, "2.11", "2026-10-02"),
@@ -132,7 +135,7 @@ describe("Mon compte V10 : tous les avenants acceptés (V-11)", () => {
     ] as const)
       expect(html).toContain(`contrat-${v}-${n.repeat(16)}.pdf`);
     expect(html.match(/Votre contrat en vigueur est la version/g)).toHaveLength(1);
-    expect(html).toContain("Contrat signé, version 2.6.");
+    expect(html).toContain("Version signée : 2.6.");
   });
 
   it("contrat 2.11 éteint : le n° 1 seul garde son PDF, sans lien de contrat (comme l'espace actuel)", async () => {
@@ -168,5 +171,12 @@ describe("Mon compte V10 : tous les avenants acceptés (V-11)", () => {
     const html = await rendre(A, { mode: "console", id: A, base: "/fr/console/x/espace" });
     expect(html).not.toContain("stockage.test");
     expect(html.match(/data-avenant=/g)).toHaveLength(4);
+    expect(h.liensSignes).toBe(0);
+  });
+
+  it("chaque lien d'avenant dit sa version", async () => {
+    const html = await rendre(A);
+    for (const v of ["2.8", "2.11", "2.12", "9.9"])
+      expect(html.split(`Ouvrir l'avenant ${v} (PDF)`)).toHaveLength(2);
   });
 });
