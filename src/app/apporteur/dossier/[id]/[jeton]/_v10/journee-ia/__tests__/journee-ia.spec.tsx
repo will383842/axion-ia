@@ -19,9 +19,18 @@ vi.mock("../../../lire-dossier-ou-accueil", () => ({
 vi.mock("@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees", () => ({
   afficheJourneeIaActive: async () => false,
 }));
-const kit = vi.fn(async (_id: string): Promise<unknown> => ({ etat: "page-hors-ligne" }));
-vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => ({
-  lirePersonneKit: (id: string) => kit(id),
+const pageWeb = vi.fn(async (_d: { id: string }): Promise<{ slug: string | null }> => ({
+  slug: null,
+}));
+vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
+  lireVuePageEquipe: (d: { id: string }) => pageWeb(d),
+}));
+const copier = vi.fn();
+vi.mock("../../../ma-page/BoutonCopier", () => ({
+  BoutonCopier: (p: { texte: string; libelle: string }) => {
+    copier(p.texte);
+    return <button type="button">{p.libelle}</button>;
+  },
 }));
 vi.mock("@/features/apporteurs-reseau/signature-regles", () => ({
   etatDeLaPage: (s: string) => (s === "signe" ? "signe" : "a-signer"),
@@ -85,15 +94,20 @@ describe("onglet « La Journée IA »", () => {
 
   it("page en ligne : le message mène à la page de l'apporteur ; sinon à la page publique", async () => {
     expect(await rendre("a-1", "jeton-a")).toMatch(/La page de la Journée IA : [^<]*journee-ia/);
-    kit.mockResolvedValueOnce({
-      etat: "pret",
-      personne: { url: "https://exemple.invalid/fr/equipe/camille" },
-    });
+    pageWeb.mockResolvedValueOnce({ slug: "camille-essai" });
     const html = (await rendre("a-1", "jeton-a"))!;
-    expect(html).toContain(
-      "Ma page, avec mes coordonnées : https://exemple.invalid/fr/equipe/camille",
-    );
-    expect(kit).toHaveBeenLastCalledWith("a-1");
+    expect(html).toMatch(/Ma page web : https?:\/\/[^\s<]+\/fr\/equipe\/camille-essai/);
+    expect(html).not.toContain("coordonnées");
+    expect(pageWeb).toHaveBeenLastCalledWith(expect.objectContaining({ id: "a-1" }));
+    pageWeb.mockRejectedValueOnce(new Error("lecture"));
+    expect(await rendre("a-1", "jeton-a")).toContain("La page de la Journée IA : ");
+  });
+
+  it("le bouton copie exactement le message affiché", async () => {
+    const html = (await rendre("a-1", "jeton-a"))!;
+    expect(html).toContain("Copier le message");
+    const affiche = html.match(/<p data-message-journee-ia=""[^>]*>([^<]*)<\/p>/)![1];
+    expect(copier).toHaveBeenLastCalledWith(affiche);
   });
 
   it("carte et fiches éteintes : aucun lien vers « Mes supports »", async () => {

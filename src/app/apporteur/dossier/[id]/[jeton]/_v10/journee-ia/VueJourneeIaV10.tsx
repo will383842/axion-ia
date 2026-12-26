@@ -7,11 +7,11 @@ import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupt
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { ongletJourneeIaActif } from "@/features/apporteurs-reseau/interrupteur-onglet-journee-ia";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { lireVuePageEquipe } from "@/features/apporteurs-reseau/page-equipe-lecture";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
 import { CLE_AFFICHE_JOURNEE_IA } from "@/features/apporteurs-reseau/supports/catalogue";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
-import { lirePersonneKit } from "@/features/apporteurs-reseau/supports/reseaux";
 import { SITE_URL } from "@/lib/site-url";
 
 import { lireDossierOuAccueil } from "../../lire-dossier-ou-accueil";
@@ -39,13 +39,18 @@ export async function VueJourneeIaV10(
   if (!dossier || casReserveSupports({ active: true, exemple, dossier })) return null;
 
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
-  const page = `${SITE_URL.replace(/\/+$/, "")}/fr${CHEMIN_JOURNEE_IA}`;
+  const site = `${SITE_URL.replace(/\/+$/, "")}/fr`;
+  const page = `${site}${CHEMIN_JOURNEE_IA}`;
   const fiches = supportsFichesActifs();
   // Un support remis à un client mène à la page de l'apporteur, quand elle est en ligne.
-  const kit = await lirePersonneKit(dossier.id);
+  // Une erreur de lecture ne casse pas l'écran : page publique.
+  const slug = await lireVuePageEquipe(dossier).then(
+    (vue) => vue.slug,
+    () => null,
+  );
   const message = T.message.texte(
     dossier.prenom,
-    kit.etat === "pret" ? T.message.maPage(kit.personne.url) : T.message.pagePublique(page),
+    slug === null ? T.message.pagePublique(page) : T.message.maPage(`${site}/equipe/${slug}`),
   );
   const affiche = fiches && (await afficheJourneeIaActive());
 

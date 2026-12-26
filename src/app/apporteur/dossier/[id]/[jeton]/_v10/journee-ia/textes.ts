@@ -48,7 +48,7 @@ export const TEXTES_JOURNEE_IA = {
     aide: "Copiez le texte, puis adaptez-le à la personne.",
     copier: "Copier le message",
     copie: "Message copié",
-    maPage: (lien: string) => `Ma page, avec mes coordonnées : ${lien}`,
+    maPage: (lien: string) => `Ma page web : ${lien}`,
     pagePublique: (lien: string) => `La page de la Journée IA : ${lien}`,
     texte: (prenom: string, ligneLien: string) =>
       `Bonjour,\n\nJe travaille avec Axion-IA.com, sous mon propre statut professionnel. Axion-IA.com propose la Journée IA : une journée dans vos locaux, à partir des tâches de vos équipes.\n\n${ligneLien}\n\nBien à vous,\n${prenom}`,
