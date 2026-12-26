@@ -114,10 +114,11 @@ describe("challenges : invitation libre", () => {
     for (const f of challenge) {
       const code = lire(f).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
       // Le filtre de formules NOMME les classements qu'il interdit : seul « classement » y est permis.
-      // `challenge-paliers.ts` lit la colonne `rang` : la marche d'UN challenge, jamais le rang d'une personne.
+      // `challenge-paliers.ts` et `challenge-recompenses.ts` lisent la colonne `rang` : la marche d'UN
+      // challenge, jamais le rang d'une personne.
       const motif = f.endsWith("challenge-textes-interdits.ts")
         ? /\brang\b|\bparticipants?\b|exporter|\/export\b/i
-        : f === "challenge-paliers.ts"
+        : f === "challenge-paliers.ts" || f === "challenge-recompenses.ts"
           ? /\bparticipants?\b|\bclassement\b|exporter|\/export\b/i
           : /\brang\b|\bparticipants?\b|\bclassement\b|exporter|\/export\b/i;
       expect(code, f).not.toMatch(motif);

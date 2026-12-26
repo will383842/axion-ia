@@ -20,6 +20,10 @@ import {
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
+import {
+  commissionsDeLaPrime,
+  STATUTS_COMMISSION_ETEINTE,
+} from "@/features/apporteurs-reseau/prime-challenge";
 import { apporteursCouvertsParLesPrimes } from "@/features/apporteurs-reseau/primes-contrat-en-vigueur";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -54,7 +58,8 @@ const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
   reprise: "Reprise confirmée : la commission de la prime est reprise, l'apporteur est prévenu.",
   gardee: "Prime gardée : la commission reprend son cours.",
   constat: "Constat relancé.",
-  fraude: "Prime reprise pour fraude : elle sera déduite, l'apporteur est prévenu.",
+  fraude:
+    "Prime reprise pour fraude : elle sera déduite. L'apporteur n'est PAS prévenu par l'outil : écrivez-lui.",
 };
 
 const CONTRAT_SANS_PRIMES =
@@ -81,21 +86,27 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   constat_source:
     "Le constat n'a pas pu être relancé : une source de données est indisponible. Aucune prime n'a été modifiée. Réessayez plus tard.",
   constat_technique: "Le constat n'a pas pu être relancé. Réessayez plus tard.",
+  constat_prix_minimum:
+    "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
+  constat_paliers:
+    "Les niveaux de ce challenge ne se lisent pas. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
   prix_minimum:
     "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
   rapport_non_date:
-    "La remise du rapport d'une Journée comptée n'est pas datée : à vérifier avant de valider.",
+    "Il manque un rapport daté pour une Journée comptée : dossier de garantie absent, non daté, ou non rattaché à la commande. Vérifiez les dossiers du client et indiquez le devis.",
   attente_rapport:
-    "Trop tôt : la prime se valide 30 jours après la remise du rapport de chaque Journée comptée.",
+    "Trop tôt : la prime attend le nombre de jours écrit au règlement, après la remise du rapport de chaque Journée comptée.",
+  demande_en_cours:
+    "Un client a demandé un remboursement et attend la réponse : la prime attend aussi.",
   lien_client:
-    "Une entreprise cliente partage une adresse ou un domaine d'e-mail avec l'apporteur : à vérifier avant de valider.",
+    "Une entreprise cliente partage une adresse ou un domaine d'e-mail avec l'apporteur. Vérifiez : SIREN différents, dirigeants différents, commande non passée par l'apporteur. Écrivez ce que vous avez vérifié, puis validez ; si le lien est réel, refusez la prime.",
   origine_non_controlee:
     "Cochez la case : l'origine de chaque Journée doit être contrôlée à la main avant de valider.",
   prime_acquise:
-    "Le virement de cette prime est fait : elle est acquise. Seule une fraude la fait reprendre.",
+    "Le virement de cette prime est fait : elle est acquise. Dans l'outil, seule une fraude la fait reprendre. Erreur de calcul ou double versement : à traiter avec la direction.",
   pas_versee: "La reprise pour fraude ne concerne qu'une prime dont le virement est fait.",
   technique: "Validation impossible. Réessayez.",
 };
@@ -113,6 +124,10 @@ interface LignePrime {
   contratSansPrimes: boolean;
   /** Le virement est fait : la prime est acquise (fraude exceptée). */
   versee: boolean;
+  /** À reprendre, et une de ses commissions n'est pas encore virée. */
+  resteAReprendre: boolean;
+  /** Le dernier essai a buté sur une adresse ou un domaine d'e-mail en commun avec un client. */
+  lienAVerifier: boolean;
 }
 
 const colonnes: ReadonlyArray<AdminTableColumn<LignePrime>> = [
@@ -134,7 +149,7 @@ function FormulaireFraude({ id, challengeId }: { id: string; challengeId: string
   return (
     <form
       action={reprendrePrimePourFraudeAction}
-      className="flex flex-wrap items-center justify-end gap-[var(--space-admin-2)]"
+      className="relative flex flex-wrap items-center justify-end gap-[var(--space-admin-2)]"
     >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="challengeId" value={challengeId} />
@@ -201,6 +216,20 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           })
         ).map((c) => c.id),
   );
+  // Une prime versée en plusieurs fois : sa première somme peut être virée, et une autre rester à reprendre.
+  const resteAReprendre = new Set<string>();
+  for (const p of primes) {
+    if (p.statut !== "a_reprendre" || p.palierRang == null) continue;
+    if (!p.commissionId || !versees.has(p.commissionId)) continue;
+    const sommes = await commissionsDeLaPrime(prisma, p);
+    if (
+      sommes.some(
+        ({ commission: c }) =>
+          c.statut !== "versee" && !STATUTS_COMMISSION_ETEINTE.includes(c.statut),
+      )
+    )
+      resteAReprendre.add(p.id);
+  }
   const lignes: LignePrime[] = primes
     .map((p) => ({
       id: p.id,
@@ -210,6 +239,8 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       statut: p.statut,
       contratSansPrimes: !couverts?.has(p.apporteurId),
       versee: !!p.commissionId && versees.has(p.commissionId),
+      resteAReprendre: resteAReprendre.has(p.id),
+      lienAVerifier: (p.motif ?? "").startsWith("[contrôle] lien_client"),
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.id.localeCompare(b.id));
 
@@ -243,9 +274,8 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
         </p>
       ) : null}
       <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-        Une prime « à reprendre » a sa commission gelée. Confirmer la reprise l&apos;annule, la
-        retient ou la déduit de la prochaine autofacture, selon qu&apos;elle a été facturée ou
-        virée.
+        Une prime « à reprendre » a sa commission gelée. Confirmer la reprise l&apos;annule, ou la
+        retient si elle est déjà facturée. Une somme déjà virée est acquise.
       </p>
       {lignes.some((l) => l.statut === "a_valider" && l.contratSansPrimes) ? (
         <p id="blocage-contrat" className="admin-alert admin-alert-error">
@@ -271,8 +301,23 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                         <input type="hidden" name="challengeId" value={id} />
                         <label className="mr-[var(--space-admin-2)] inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
                           <input type="checkbox" name="origine" required />
-                          Origine de chaque Journée contrôlée à la main
+                          Origine de chaque Journée contrôlée à la main, selon le règlement de ce
+                          challenge
                         </label>
+                        {l.lienAVerifier ? (
+                          <label className="flex flex-col gap-1 text-left text-[length:var(--text-admin-sm)]">
+                            Adresse ou domaine d&apos;e-mail en commun avec un client : ce que vous
+                            avez vérifié
+                            <input
+                              type="text"
+                              name="lien"
+                              required
+                              minLength={3}
+                              maxLength={300}
+                              className="admin-input"
+                            />
+                          </label>
+                        ) : null}
                         <button
                           type="submit"
                           className="admin-button"
@@ -313,38 +358,44 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                           action: confirmerReprisePrimeAction,
                           bouton: "Confirmer la reprise",
                           classe: "admin-button-danger",
+                          // Tout est déjà viré : elle est acquise, le serveur refuserait.
+                          cache: l.versee && !l.resteAReprendre,
                         },
                         {
                           action: garderPrimeAction,
                           bouton: "Garder la prime",
                           classe: "admin-button",
+                          cache: false,
                         },
-                      ].map((f) => (
-                        <form
-                          key={f.bouton}
-                          action={f.action}
-                          className="flex items-center gap-[var(--space-admin-2)]"
-                        >
-                          <input type="hidden" name="id" value={l.id} />
-                          <input type="hidden" name="challengeId" value={id} />
-                          <label className="sr-only" htmlFor={`motif-${f.bouton}-${l.id}`}>
-                            Motif : {f.bouton}
-                          </label>
-                          <input
-                            id={`motif-${f.bouton}-${l.id}`}
-                            type="text"
-                            name="motif"
-                            required
-                            minLength={3}
-                            maxLength={300}
-                            placeholder="Motif"
-                            className="admin-input"
-                          />
-                          <button type="submit" className={f.classe}>
-                            {f.bouton}
-                          </button>
-                        </form>
-                      ))}
+                      ]
+                        .filter((f) => !f.cache)
+                        .map((f) => (
+                          <form
+                            key={f.bouton}
+                            action={f.action}
+                            className="flex items-center gap-[var(--space-admin-2)]"
+                          >
+                            <input type="hidden" name="id" value={l.id} />
+                            <input type="hidden" name="challengeId" value={id} />
+                            <label className="sr-only" htmlFor={`motif-${f.bouton}-${l.id}`}>
+                              Motif : {f.bouton}
+                            </label>
+                            <input
+                              id={`motif-${f.bouton}-${l.id}`}
+                              type="text"
+                              name="motif"
+                              required
+                              minLength={3}
+                              maxLength={300}
+                              placeholder="Motif"
+                              className="admin-input"
+                            />
+                            <button type="submit" className={f.classe}>
+                              {f.bouton}
+                            </button>
+                          </form>
+                        ))}
+                      {l.versee ? <FormulaireFraude id={l.id} challengeId={id} /> : null}
                     </div>
                   ) : l.statut === "validee" && l.versee ? (
                     <FormulaireFraude id={l.id} challengeId={id} />

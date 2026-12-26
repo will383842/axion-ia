@@ -63,6 +63,15 @@ export const COLONNES_CHIFFREES: readonly ColonneChiffree[] = [
   // Lot 39 : adresse de l'apporteur qui demande sa page « Équipe » (écrite par features/apporteurs-reseau/page-equipe.ts).
   { modele: "teamMember", cle: "id", champ: "contactEmailEnc", format: "v1", majAt: "updatedAt" },
   { modele: "pieceApporteurContenu", cle: "pieceId", champ: "octets", format: "octets" },
+  // Lots remis à la place d'une prime (5-G1) : adresse de livraison et preuve de remise.
+  {
+    modele: "challengeRemiseLot",
+    cle: "id",
+    champ: "adresseLivraison",
+    format: "v1",
+    majAt: "majAt",
+  },
+  { modele: "challengeRemiseLot", cle: "id", champ: "preuveRemise", format: "v1", majAt: "majAt" },
   {
     modele: "apporteurChangementIban",
     cle: "id",

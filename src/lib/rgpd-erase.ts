@@ -44,6 +44,7 @@ import { prisma } from "@/lib/prisma";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
 import { neutraliserLotsDe } from "@/features/apporteurs-reseau/challenge-recompenses";
+import { MOTIF_EFFACEMENT_RGPD } from "@/features/apporteurs-reseau/prime-challenge";
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
@@ -3886,12 +3887,27 @@ export async function eraseReseauApporteurForEmail(
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
-  // Compléments encore à valider : mis à l'écart de même (versés ou engagés : pièces d'argent, gardés).
+  // Compléments encore à valider : mis à l'écart de même (versés ou engagés : pièces d'argent, gardés). Une prime
+  // déjà validée reste due telle quelle, et porte la marque de l'effacement : le constat ne crée ensuite plus aucun
+  // complément de lui-même, il alerte l'équipe une fois et une personne décide.
   try {
     const primes = await prisma.challengePrime.findMany({
       where: { apporteurId: a.id },
-      select: { id: true },
+      select: { id: true, statut: true, motif: true },
     });
+    for (const p of primes) {
+      if (p.statut !== "validee" && p.statut !== "a_reprendre") continue;
+      if ((p.motif ?? "").includes(MOTIF_EFFACEMENT_RGPD)) continue;
+      await prisma.challengePrime.updateMany({
+        where: { id: p.id },
+        // Ajoutée à la fin : le début du motif dit au constat si la prime a été gardée.
+        data: {
+          motif: p.motif
+            ? `${p.motif.slice(0, 280)} (${MOTIF_EFFACEMENT_RGPD})`
+            : MOTIF_EFFACEMENT_RGPD,
+        },
+      });
+    }
     if (primes.length > 0)
       await prisma.challengePrimeVersement.updateMany({
         where: {
@@ -3899,7 +3915,7 @@ export async function eraseReseauApporteurForEmail(
           statut: "a_valider",
           commissionId: null,
         },
-        data: { statut: "refusee", motif: "effacement RGPD", decideeAt: new Date() },
+        data: { statut: "refusee", motif: MOTIF_EFFACEMENT_RGPD, decideeAt: new Date() },
       });
   } catch (err) {
     const code = (err as { code?: unknown } | null)?.code;
