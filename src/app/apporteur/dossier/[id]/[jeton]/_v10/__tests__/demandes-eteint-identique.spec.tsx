@@ -1,8 +1,8 @@
 // LOT 0-D : « Demandes reçues », interrupteur V10 éteint : vide, ancien régime, appel, offre de priorité.
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ demandes: [] as unknown[], garde: false }));
+const h = vi.hoisted(() => ({ demandes: [] as DemandeEspace[], garde: false }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: () => {} }),
@@ -56,38 +56,40 @@ vi.mock("../../demandes/garde-actions", () => ({
 vi.mock("../../actions-deconnexion", () => ({ seDeconnecterAction: vi.fn() }));
 
 import { construireAppel } from "../../demandes/appel/construire-appel";
+import type { DemandeEspace } from "../../demandes/types";
 import DemandesPage from "../../demandes/page";
-import { DOSSIER_SIGNE, figer, PARAMS, poserDecor } from "./figer";
+import { DOSSIER_SIGNE, exigerCompares, figer, PARAMS, poserDecor } from "./figer";
 
-const base = (avecCoordonnees: boolean) => ({
-  id: "11111111-1111-4111-8111-111111111111",
-  creeAt: new Date("2027-01-12T08:00:00Z"),
-  avecCoordonnees,
-  ligne: {
-    informe: "avec_coordonnees",
+const base = () =>
+  ({
+    id: "11111111-1111-4111-8111-111111111111",
     creeAt: new Date("2027-01-12T08:00:00Z"),
-    transmiseAt: new Date("2027-01-12T08:00:00Z"),
-    fenetreRappelFinAt: new Date("2027-01-12T12:00:00Z"),
-    rappelPersonneAt: null,
-    repriseAt: null,
-    repriseMotif: null,
-    rappelAxionAt: null,
-    rappelAxionIssue: null,
-    relance1At: null,
-    relance2At: null,
-    relancesMotif: null,
-    calendlyEventId: null,
-    issue: "en_cours",
-  },
-  emailNonRemis: false,
-  entreprise: "Entreprise Fictive",
-  contactNom: "Personne Fictive",
-  telephone: "0100000000",
-  email: null,
-  ville: "Ville Fictive",
-  message: "Message inventé.",
-  rappelSouhaite: false,
-});
+    avecCoordonnees: true,
+    ligne: {
+      informe: "avec_coordonnees",
+      creeAt: new Date("2027-01-12T08:00:00Z"),
+      transmiseAt: new Date("2027-01-12T08:00:00Z"),
+      fenetreRappelFinAt: new Date("2027-01-12T12:00:00Z"),
+      rappelPersonneAt: null,
+      repriseAt: null,
+      repriseMotif: null,
+      rappelAxionAt: null,
+      rappelAxionIssue: null,
+      relance1At: null,
+      relance2At: null,
+      relancesMotif: null,
+      calendlyEventId: null,
+      issue: "en_cours",
+    },
+    emailNonRemis: false,
+    entreprise: "Entreprise Fictive",
+    contactNom: "Personne Fictive",
+    telephone: "0100000000",
+    email: null,
+    ville: "Ville Fictive",
+    message: "Message inventé.",
+    rappelSouhaite: false,
+  }) satisfies DemandeEspace;
 
 const appel = () =>
   construireAppel(
@@ -121,23 +123,36 @@ beforeEach(() => {
   h.garde = false;
 });
 
+exigerCompares(afterAll, [
+  "demandes-vide",
+  "demandes-ancien-regime",
+  "demandes-appel",
+  "demandes-offre",
+]);
+
 describe("Demandes reçues, V10 éteint", () => {
   it("vide", async () => {
     figer("demandes-vide", await rendre());
   });
   it("ancien régime", async () => {
-    h.demandes = [base(true)];
+    h.demandes = [base()];
     figer("demandes-ancien-regime", await rendre());
   });
   it("appel", async () => {
-    h.demandes = [{ ...base(true), appel: appel() }];
+    h.demandes = [{ ...base(), appel: appel() ?? undefined }];
     figer("demandes-appel", await rendre());
   });
   it("offre de priorité", async () => {
     h.garde = true;
     h.demandes = [
       {
-        ...base(false),
+        ...base(),
+        ligne: { ...base().ligne, regime: "garde_v3", fenetreRappelFinAt: null },
+        entreprise: null,
+        contactNom: null,
+        telephone: null,
+        ville: null,
+        message: null,
         regimeOffre: true,
         garde: {
           id: "11111111-1111-4111-8111-111111111111",
@@ -152,8 +167,10 @@ describe("Demandes reçues, V10 éteint", () => {
           presentationId: null,
           siren: null,
         },
-      },
+      } satisfies DemandeEspace,
     ];
-    figer("demandes-offre", await rendre());
+    const html = await rendre();
+    expect(html).toContain("Une entreprise");
+    figer("demandes-offre", html);
   });
 });

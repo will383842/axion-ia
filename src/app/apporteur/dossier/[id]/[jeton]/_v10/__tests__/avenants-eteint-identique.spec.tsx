@@ -1,7 +1,7 @@
 // LOT 0-D : les trois avenants (`avenant`, `avenant-appel`, `avenant-page`), interrupteur V10 éteint.
 // Les textes de contrat sont REMPLACÉS par des textes inventés : on fige la page, pas le contrat.
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   avenant: null as Record<string, unknown> | null,
@@ -52,7 +52,10 @@ vi.mock("@/features/apporteurs-reseau/avenant-page/notification-appel", () => ({
   lireNotifieAt: () => null,
 }));
 vi.mock("../../avenant/AcceptationAvenant", () => ({
-  AcceptationAvenant: () => <div id="acceptation" />,
+  // Les propriétés reçues sont écrites : les cases et la version sont figées avec la page.
+  AcceptationAvenant: (props: Record<string, unknown>) => (
+    <div id="acceptation">{JSON.stringify(props)}</div>
+  ),
 }));
 vi.mock("../../avenant-appel/actions", () => ({
   accepterAvenantAppelAction: vi.fn(),
@@ -66,7 +69,7 @@ vi.mock("../../avenant-page/actions", () => ({
 import AppelPage from "../../avenant-appel/page";
 import PageWeb from "../../avenant-page/page";
 import AvenantPage from "../../avenant/page";
-import { DOSSIER_SIGNE, figer, PARAMS, poserDecor } from "./figer";
+import { DOSSIER_SIGNE, exigerCompares, figer, PARAMS, poserDecor } from "./figer";
 
 const PAGES = {
   avenant: async () => AvenantPage({ params: PARAMS() }),
@@ -91,6 +94,19 @@ const PROPOSE = {
   preuve: null,
 };
 
+exigerCompares(afterAll, [
+  "avenant-propose",
+  "avenant-accepte",
+  "avenant-decline",
+  "avenant-appel-propose",
+  "avenant-appel-accepte",
+  "avenant-appel-decline",
+  "avenant-page-propose",
+  "avenant-page-accepte",
+  "avenant-page-decline",
+  "avenant-propose-2-11",
+]);
+
 beforeEach(() => {
   poserDecor();
   h.avenant = null;
@@ -107,5 +123,15 @@ describe.each(Object.entries(PAGES))("%s, V10 éteint", (nom, page) => {
     h.avenant = l;
     h.ligne = l;
     figer(`${nom}-${statut}`, renderToStaticMarkup(await page()));
+  });
+});
+
+describe("avenant 2.11 (celui de la production), V10 éteint", () => {
+  it("proposé", async () => {
+    vi.stubEnv("APPORTEURS_CONTRAT_2_11", "true");
+    h.avenant = { ...PROPOSE, numero: 2, versionDepart: "2.8", versionCible: "2.11" };
+    const html = renderToStaticMarkup(await PAGES.avenant());
+    expect(html).toContain("Code qui identifie ce texte");
+    figer("avenant-propose-2-11", html);
   });
 });

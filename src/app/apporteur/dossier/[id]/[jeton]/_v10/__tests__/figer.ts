@@ -21,6 +21,19 @@ export function poserDecor(): void {
   vi.setSystemTime(new Date("2027-01-12T09:00:00Z"));
 }
 
+const compares = new Set<string>();
+
+/**
+ * À la fin du fichier de test, exige que CHAQUE référence attendue ait été comparée : un cas retiré ou
+ * sauté fait rougir, même si son fichier de référence existe toujours.
+ */
+export function exigerCompares(
+  afterAll: (fin: () => void) => void,
+  attendues: readonly string[],
+): void {
+  afterAll(() => expect([...compares].sort()).toEqual([...attendues].sort()));
+}
+
 /** Compare un rendu à sa référence : une balise par ligne, pour que la différence se relise. */
 export function figer(nom: string, html: string): void {
   // Seule valeur tirée au hasard à chaque rendu : la clé d'envoi (anti double-clic).
@@ -33,6 +46,7 @@ export function figer(nom: string, html: string): void {
     writeFileSync(chemin, rendu, { flag: "wx" });
   }
   expect(rendu).toBe(readFileSync(chemin, "utf8"));
+  compares.add(nom);
 }
 
 export const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";

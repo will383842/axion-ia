@@ -1,7 +1,7 @@
 // LOT 0-D : « Mes supports », V10 éteint, avec l'affiche de la Journée IA allumée. Les références d'avant
 // (`supports-*-avant-ds11.html`) ne sont pas touchées. Données inventées.
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ affiche: false }));
 vi.mock("server-only", () => ({}));
@@ -38,10 +38,12 @@ vi.mock("@/features/apporteurs-reseau/pour-demarrer/etat", () => ({
 vi.mock("../../actions-deconnexion", () => ({ seDeconnecterAction: vi.fn() }));
 
 import Page from "../../supports/page";
-import { DOSSIER_SIGNE, figer, PARAMS, poserDecor } from "./figer";
+import { DOSSIER_SIGNE, exigerCompares, figer, PARAMS, poserDecor } from "./figer";
 
 const rendre = async () =>
   renderToStaticMarkup(await Page({ params: PARAMS(), searchParams: Promise.resolve({}) }));
+
+exigerCompares(afterAll, ["supports-affiche"]);
 
 beforeEach(() => {
   poserDecor();

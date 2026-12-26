@@ -1,7 +1,7 @@
 // LOT 0-D : « Mes entreprises », V10 éteint : avec le lien de réservation et avec le texte du contrat 2.11.
 // La référence d'avant (`entreprises-avant-ds6.html`) n'est pas touchée. Données inventées.
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ lien: false, contrat2_11: false }));
 vi.mock("server-only", () => ({}));
@@ -61,7 +61,9 @@ vi.mock("../../DeclarationEntreprise", () => ({
 }));
 
 import Page from "../../entreprises/page";
-import { DOSSIER_SIGNE, figer, PARAMS, poserDecor } from "./figer";
+import { DOSSIER_SIGNE, exigerCompares, figer, PARAMS, poserDecor } from "./figer";
+
+exigerCompares(afterAll, ["entreprises-lien-reservation", "entreprises-contrat-2-11"]);
 
 beforeEach(() => {
   poserDecor();

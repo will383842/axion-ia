@@ -121,7 +121,11 @@
 <p class="mt-2 text-[17px]">C&#x27;est une possibilité, pas une obligation : rien ne vous est demandé.</p>
 <ul class="mt-6 space-y-4">
 <li id="demande-11111111-1111-4111-8111-111111111111" class="bg-paper border-border rounded-2xl border p-4">
-<p class="text-[17px]">Une demande est arrivée le 12/01. Axion-IA.com s&#x27;en occupe.</p>
+<h2 class="font-serif text-[22px] font-medium">Une entreprise</h2>
+<p class="text-fg-soft mt-1 text-[16px]">Message reçu le mardi 12 janvier à 09 h 00</p>
+<p class="mt-3 text-[17px]">Axion-IA.com rappelle ce client. Vous pouvez toujours le joindre si vous le souhaitez : indiquez-le ici pour éviter un double appel.</p>
+<div class="mt-4 space-y-1 text-[17px]">
+</div>
 </li>
 </ul>
 </div>

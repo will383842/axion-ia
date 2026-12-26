@@ -118,7 +118,7 @@
 <section class="bg-paper border-border mt-5 rounded-2xl border p-4" aria-labelledby="page-en-ligne">
 <h2 id="page-en-ligne" class="font-serif text-[20px] font-medium">Ma page web</h2>
 <p class="mt-1 text-[16px]">Un texte prêt à publier, si vous le souhaitez. Vous pouvez le modifier librement.</p>
-<textarea readOnly="" rows="4" aria-label="Texte prêt à publier" class="border-border bg-sand mt-3 w-full rounded-xl border p-3 text-[16px]">Ma page de présentation est en ligne sur le site d&#x27;Axion-IA.com : http://localhost:3000/fr/equipe/camille-fictif
+<textarea readOnly="" rows="4" aria-label="Texte prêt à publier" class="border-border bg-sand mt-3 w-full rounded-xl border p-3 text-[16px]">Ma page de présentation est en ligne sur le site d&#x27;Axion-IA.com : https://exemple.test/fr/equipe/camille-fictif
 Collaboratrice Axion-IA.com</textarea>
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page" class="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4">Mon QR code et ma page web</a>
 </section>

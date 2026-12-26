@@ -2,7 +2,7 @@
 // changement d'e-mail, challenge. Les références d'avant (`accueil-avant-ds3.html`) ne sont pas touchées.
 // Chaque cas est figé avec le menu simplifié et avec l'ancien accueil. Données inventées.
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   appel: false,
@@ -75,7 +75,7 @@ vi.mock("../../DepotPiece", () => ({ DepotPiece: () => <div id="depot" /> }));
 vi.mock("../../MonCompteBancaire", () => ({ MonCompteBancaire: () => <div id="compte" /> }));
 
 import Page from "../../page";
-import { DOSSIER_SIGNE, figer, PARAMS, poserDecor } from "./figer";
+import { DOSSIER_SIGNE, exigerCompares, figer, PARAMS, poserDecor } from "./figer";
 
 const CAS = [
   ["encart-appel", () => (h.appel = true), "avenant-appel"],
@@ -103,6 +103,19 @@ const CAS = [
     "Challenge inventé",
   ],
 ] as const;
+
+exigerCompares(afterAll, [
+  "accueil-encart-appel-simple",
+  "accueil-encart-appel-ancien",
+  "accueil-sur-le-site-simple",
+  "accueil-sur-le-site-ancien",
+  "accueil-page-provisoire-simple",
+  "accueil-page-provisoire-ancien",
+  "accueil-changement-email-simple",
+  "accueil-changement-email-ancien",
+  "accueil-challenge-simple",
+  "accueil-challenge-ancien",
+]);
 
 beforeEach(() => {
   poserDecor();

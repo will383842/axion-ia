@@ -61,7 +61,7 @@ const REFERENCES: Record<string, { spec: string; refs: string[] }[]> = {
   [`${J}/demandes/page.tsx`]: [
     lot("demandes", "demandes-vide", "demandes-ancien-regime", "demandes-appel", "demandes-offre"),
   ],
-  [`${J}/documents/page.tsx`]: [compte("documents")],
+  [`${J}/documents/page.tsx`]: [compte("documents", "documents-avenant-accepte")],
   [`${J}/entreprises/page.tsx`]: [
     {
       spec: `${T}/entreprises-eteint-ds6.spec.tsx`,
@@ -69,7 +69,18 @@ const REFERENCES: Record<string, { spec: string; refs: string[] }[]> = {
     },
     lot("entreprises-complements", "entreprises-lien-reservation", "entreprises-contrat-2-11"),
   ],
-  [`${J}/factures/page.tsx`]: [activite("factures-vide", "factures-mixte")],
+  [`${J}/factures/page.tsx`]: [
+    activite(
+      "factures-vide",
+      "factures-D-APP-03",
+      "factures-D-APP-04",
+      "factures-D-APP-05",
+      "factures-D-APP-06",
+      "factures-D-APP-07",
+      "factures-D-APP-08",
+      "factures-mixte",
+    ),
+  ],
   [`${J}/mes-commissions/page.tsx`]: [
     {
       spec: `${J}/mes-commissions/page-eteint-identique.spec.tsx`,
@@ -95,7 +106,7 @@ const SANS_AIGUILLAGE: Record<string, { spec: string; refs: string[] }[]> = {
   [`${J}/ma-page/page.tsx`]: [
     compte("ma-page-vide", "ma-page-en-ligne", "ma-page-indisponible", "ma-page-v2-vide"),
   ],
-  [`${J}/avenant/page.tsx`]: [avenant("avenant")],
+  [`${J}/avenant/page.tsx`]: [avenant("avenant"), lot("avenants", "avenant-propose-2-11")],
   [`${J}/avenant-appel/page.tsx`]: [avenant("avenant-appel")],
   [`${J}/avenant-page/page.tsx`]: [avenant("avenant-page")],
   [`${J}/outils/page.tsx`]: [compte("outils-sans-page", "outils-avec-page")],
@@ -148,5 +159,14 @@ describe("chaque page de l'espace actuel a sa référence figée", () => {
         spec,
       ).toEqual([]);
     }
+  });
+
+  it("les références de lot-0d sont exactement celles de la table", () => {
+    const table = Object.values({ ...REFERENCES, ...SANS_AIGUILLAGE })
+      .flat()
+      .flatMap((f) => f.refs)
+      .filter((r) => r.startsWith(`${D}/`));
+    const fichiers = readdirSync(D).map((nom) => `${D}/${nom}`);
+    expect(fichiers.sort()).toEqual([...new Set(table)].sort());
   });
 });

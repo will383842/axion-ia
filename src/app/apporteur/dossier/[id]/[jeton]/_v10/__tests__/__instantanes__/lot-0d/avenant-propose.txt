@@ -47,8 +47,7 @@
 </div>
 </section>
 <div class="mt-6">
-<div id="acceptation">
-</div>
+<div id="acceptation">{&quot;id&quot;:&quot;6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b&quot;,&quot;jeton&quot;:&quot;jeton-valide&quot;,&quot;empreinteLue&quot;:&quot;0000000000000000000000000000000000000000000000000000000000000000&quot;,&quot;version&quot;:&quot;9.9&quot;}</div>
 </div>
 <div data-liens-legaux="" class="text-fg-soft flex flex-wrap gap-x-5 text-[18px] border-border mt-8 border-t pt-4">
 <span class="sr-only">Informations légales</span>

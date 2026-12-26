@@ -1,7 +1,7 @@
 // LOT 0-D : factures, statistiques, challenge, photo, photos récentes et kit réseaux, V10 éteint.
 // Montants INVENTÉS. « Ma photo » n'existe que dans le nouvel espace : éteint, c'est un 404, et on le fige.
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   vue: null as unknown,
@@ -60,7 +60,7 @@ import PhotoPage from "../../photo/page";
 import StatsPage from "../../stats/page";
 import KitPage from "../../supports/kit-reseaux/page";
 import { JEUX, VIDE } from "./commissions-jeux";
-import { DOSSIER_SIGNE, figer, PARAMS, poserDecor } from "./figer";
+import { DOSSIER_SIGNE, exigerCompares, figer, PARAMS, poserDecor } from "./figer";
 
 const html = renderToStaticMarkup;
 const mois = (cle: string, libelle: string, verseCents: number, declarees: number) => ({
@@ -100,6 +100,26 @@ const AFFICHE = {
   paiementJusquAu: "2027-03-31",
   affiche: null,
 };
+
+exigerCompares(afterAll, [
+  "factures-vide",
+  "factures-D-APP-03",
+  "factures-D-APP-04",
+  "factures-D-APP-05",
+  "factures-D-APP-06",
+  "factures-D-APP-07",
+  "factures-D-APP-08",
+  "factures-mixte",
+  "stats-vide",
+  "stats",
+  "challenge-vide",
+  "challenge",
+  "photo",
+  "photo-recentes",
+  "kit-indisponible",
+  "kit-sans-accord",
+  "kit-sans-page",
+]);
 
 beforeEach(() => {
   poserDecor();

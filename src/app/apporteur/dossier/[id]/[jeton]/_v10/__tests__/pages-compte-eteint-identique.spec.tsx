@@ -1,9 +1,13 @@
 // LOT 0-D : Ma page web, outils, documents, aide et grille des commissions, interrupteur V10 éteint.
 // Montants de la grille INVENTÉS : on fige la page, pas le barème.
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ v2: false, vue: {} as Record<string, unknown> }));
+const h = vi.hoisted(() => ({
+  v2: false,
+  vue: {} as Record<string, unknown>,
+  avenant: null as Record<string, unknown> | null,
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: () => {} }),
@@ -13,6 +17,10 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/site-url", async (orig) => ({
+  ...(await orig<typeof import("@/lib/site-url")>()),
+  SITE_URL: "https://exemple.test",
+}));
 vi.mock("@/lib/redis", () => ({ redis: {} }));
 vi.mock("@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil", () => ({
   lireDossierOuAccueil: async () => DOSSIER_SIGNE,
@@ -43,14 +51,18 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
 }));
 vi.mock("@/server/equipe/page-exemple-serveur", () => ({ lecteurPagesExemple: () => ({}) }));
 vi.mock("@/lib/equipe/page-exemple", () => ({ lienPageExemple: async () => "/fr/exemple" }));
-vi.mock("@/lib/r2-storage", () => ({ isR2Configured: () => false, getSignedUrlR2: vi.fn() }));
+vi.mock("@/lib/r2-storage", () => ({
+  // Stockage « configuré » pour le seul cas de l'avenant accepté : ses liens de PDF sont alors figés.
+  isR2Configured: () => h.avenant !== null,
+  getSignedUrlR2: async (cle: string) => `https://exemple.test/${cle}`,
+}));
 vi.mock("@/features/apporteurs-reseau/documents-prives", async (orig) => ({
   ...(await orig<typeof import("@/features/apporteurs-reseau/documents-prives")>()),
   lireLivret: async () => Buffer.from("%PDF"),
 }));
 vi.mock("@/features/apporteurs-reseau/avenant/depot", () => ({
-  avenantActif: async () => null,
-  avenantsAcceptes: async () => [],
+  avenantActif: async () => h.avenant,
+  avenantsAcceptes: async () => (h.avenant ? [h.avenant] : []),
 }));
 vi.mock("@/features/apporteurs-reseau/demande-aide", () => ({ envoyerDemandeAide: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/grille-reference", () => ({
@@ -82,7 +94,7 @@ import GrillePage from "../../commissions/page";
 import DocumentsPage from "../../documents/page";
 import MaPage from "../../ma-page/page";
 import OutilsPage from "../../outils/page";
-import { DOSSIER_SIGNE, figer, PARAMS, poserDecor } from "./figer";
+import { DOSSIER_SIGNE, exigerCompares, figer, PARAMS, poserDecor } from "./figer";
 
 const html = renderToStaticMarkup;
 const VUE = {
@@ -95,10 +107,37 @@ const VUE = {
 };
 const EN_LIGNE = { ...VUE, etat: "en_ligne", slug: "camille-fictif" };
 
+exigerCompares(afterAll, [
+  "ma-page-vide",
+  "ma-page-en-ligne",
+  "ma-page-indisponible",
+  "ma-page-v2-vide",
+  "outils-sans-page",
+  "outils-avec-page",
+  "documents",
+  "documents-avenant-accepte",
+  "aide",
+  "grille",
+]);
+
+const AVENANT_ENREGISTRE = {
+  id: "a1",
+  numero: 2,
+  statut: "enregistre",
+  versionDepart: "2.8",
+  versionCible: "2.11",
+  accepteAt: new Date("2027-01-08T10:00:00Z"),
+  enregistreAt: new Date("2027-01-10T10:00:00Z"),
+  pdfCle: "avenant-invente.pdf",
+  texteContratSha256: "3".repeat(64),
+  preuve: { texteRempliSha256: "4".repeat(64) },
+};
+
 beforeEach(() => {
   poserDecor();
   h.v2 = false;
   h.vue = VUE;
+  h.avenant = null;
 });
 
 describe("Ma page web, V10 éteint", () => {
@@ -124,6 +163,13 @@ describe("outils, documents, aide, grille, V10 éteint", () => {
   });
   it("documents", async () => {
     figer("documents", html(await DocumentsPage({ params: PARAMS() })));
+  });
+  it("documents avec un avenant accepté puis enregistré", async () => {
+    h.avenant = AVENANT_ENREGISTRE;
+    const page = html(await DocumentsPage({ params: PARAMS() }));
+    expect(page).toContain("Preuve d&#x27;acceptation");
+    expect(page).toContain("Votre contrat en vigueur est la version 2.11");
+    figer("documents-avenant-accepte", page);
   });
   it("aide", async () => {
     const page = await AidePage({ params: PARAMS(), searchParams: Promise.resolve({}) });
