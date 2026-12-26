@@ -328,6 +328,24 @@ describe("origine des ventes", () => {
   });
 });
 
+describe("produits qui comptent", () => {
+  it("une formation comptée est dite telle quelle au relevé, jamais comme une Journée IA", async () => {
+    h.e.challenges = [janvier({ produitsEligibles: ["journee-ia", "formation"] })];
+    journees(A1, 1);
+    const id = commande(h.e, {
+      apporteurId: A1,
+      journees: 1,
+      journeeIa: false,
+      emiseAt: "2027-01-20T10:00:00Z",
+      payeLe: "2027-02-03T10:00:00Z",
+    });
+    h.e.devis.at(-1)!["lignes"] = [{ offreCode: "formation-x", designation: "F", quantite: 1 }];
+    (h.e.origines ??= []).push({ factureId: id, origine: "trouvee_par_apporteur" });
+    const l = await ligne();
+    expect(l.releve.lignes.map((x) => x.produit)).toEqual(["journee-ia", "formation"]);
+  });
+});
+
 describe("absent", () => {
   it.each([
     { niveau: "cooptation" },

@@ -61,6 +61,8 @@ export interface MarcheAvancement {
 }
 
 export interface LigneJourneeComptee {
+  /** Ce qui est compté : « formation » ne s'appelle jamais « Journée IA » à l'écran (lot 5-C2). */
+  produit: "journee-ia" | "formation";
   /** Nom du client ; vide s'il ne se lit pas. */
   clientNom: string;
   jourFacture: string;
@@ -211,6 +213,7 @@ async function lignesDuReleve(preuves: readonly PreuveJournee[]): Promise<LigneJ
   const clientDe = new Map(devis.map((d) => [d.id, d.clientId]));
   const nomDe = new Map(clients.map((c) => [c.id, c.raisonSociale]));
   return preuves.map((p) => ({
+    produit: p.produit ?? "journee-ia",
     clientNom: nomDe.get(clientDe.get(devisDe.get(p.factureId) ?? "") ?? "") ?? "",
     jourFacture: p.jourFacture,
     journees: p.journees,
@@ -336,6 +339,7 @@ export async function avancementChallenge(
       typeLigne: true,
       cumulMention: true,
       periodeLibelle: true,
+      produit: true,
       produitsEligibles: true,
     },
   });
