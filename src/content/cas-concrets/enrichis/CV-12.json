@@ -1,10 +1,10 @@
 {
   "id": "CV-12",
   "requete_principale": "devis avant expiration",
-  "titre_question": "Comment suivre un devis avant expiration avec l'IA ?",
-  "meta_description": "Suivre un devis avant expiration avec l'IA : consultation, signature, rappel et alerte, puis votre décision. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut suivre la signature d'un devis avant expiration, envoyer un rappel et vous alerter avant la date limite. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous validez le texte, choisissez les devis rappelés et décidez la suite.",
-  "definition": "La date d'expiration d'un devis est le jour jusqu'auquel le prix et les conditions proposés restent valables, tels que l'entreprise les a indiqués sur le document.",
+  "titre_question": "Peut-on suivre un devis avant expiration avec l'IA ?",
+  "meta_description": "Suivre un devis avant expiration avec l'IA : lien consulté, signature ou silence, rappel choisi et alerte avant la date limite.",
+  "reponse_directe": "On peut suivre un devis avant expiration avec l'IA, qui observe la signature, envoie un rappel et vous alerte avant la date limite. Avec Axion-IA.com, les TPE et les PME choisissent les devis rappelés et valident le texte du rappel.",
+  "definition": "Un devis avant expiration est une proposition encore valable, dont le prix et les conditions tiennent jusqu'au jour indiqué par l'entreprise sur le document.",
   "intertitres": {
     "gain": "Voir l'échéance avant qu'elle passe",
     "demonstration": "Quatre devis envoyés, quatre situations différentes",
@@ -78,7 +78,7 @@
   "motif": "Aucun chiffre retenu : aucune donnée vérifiée ne porte sur les devis expirés sans réponse.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Suivi fictif de quatre devis ; Garnier, en couleur, expire le 14 septembre, Faure a signé.",
@@ -93,7 +93,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Suivez chaque devis envoyé jusqu'à sa date limite",
     "resume_court": "Un seul écran montre les devis consultés, signés ou en attente, et vous prévient avant la fin de leur validité.",

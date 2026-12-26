@@ -1,9 +1,9 @@
 {
   "id": "MC-45",
-  "requete_principale": "tournée d'entretien de chaudières",
-  "titre_question": "L'IA peut-elle organiser la tournée d'entretien de chaudières ?",
-  "meta_description": "Préparer la tournée d'entretien de chaudières avec l'IA : visites groupées par secteur, contrats à renouveler. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut préparer une tournée d'entretien de chaudières en regroupant les visites par secteur et en signalant les contrats proches de leur fin. Axion-IA.com met en place un calendrier de visites avec les TPE et les PME ; le chef d'agence confirme la tournée avant l'envoi.",
+  "requete_principale": "entretien des chaudières",
+  "titre_question": "Peut-on planifier l'entretien des chaudières avec l'IA ?",
+  "meta_description": "L'entretien des chaudières planifié avec l'IA : visites par secteur, contrats à renouveler. Exemple : quatre clients sur deux dates.",
+  "reponse_directe": "Oui, l'IA peut planifier l'entretien des chaudières en regroupant les visites par secteur et en signalant les fins de contrat ; le chef d'agence valide. Axion-IA.com met en place le calendrier de visites avec les TPE et les PME du chauffage.",
   "definition": "Une tournée d'entretien de chaudières est la suite des visites prévues chez les clients sous contrat, ordonnée par secteur et par horaire pour un technicien.",
   "intertitres": {
     "gain": "Des journées construites secteur par secteur",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois fins de contrat du tableau fictif : Faure, Roy et Blanc ; celle de Faure est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des visites d'entretien groupées et des renouvellements préparés",
     "resume_court": "Les visites sont groupées par secteur et proposées aux clients, les renouvellements sont préparés et le compte rendu part après relecture.",

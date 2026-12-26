@@ -2,8 +2,8 @@
   "id": "G-05",
   "requete_principale": "budget de deux restaurants",
   "titre_question": "Comment suivre le budget de deux restaurants avec l'IA ?",
-  "meta_description": "Suivre le budget de deux restaurants avec l'IA : prévu et réel de chaque adresse, écarts signalés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut suivre le budget de deux restaurants en plaçant chaque mois le réel face au prévu, adresse par adresse, et en signalant le plus gros écart. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez des corrections.",
+  "meta_description": "Suivre le budget de deux restaurants avec l'IA : prévu et réel par adresse. Exemple fictif : des achats dépassés de 2 400 € HT sur un site.",
+  "reponse_directe": "Pour suivre le budget de deux restaurants, l'IA place chaque mois le réel face au prévu, adresse par adresse, et signale le plus gros écart. Les corrections se décident chez vous, avec un tableau qu'Axion-IA.com construit pour les TPE et PME.",
   "definition": "Le budget de deux restaurants est le prévisionnel des ventes et des dépenses fixé pour chaque adresse, que l'on compare ensuite au réel pour voir où l'argent s'écarte.",
   "intertitres": {
     "gain": "Repérer la dérive pendant l'année",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Achats fictifs de mars pour deux restaurants ; le réel de l'adresse B est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Comparer chaque mois le budget et le réel de chaque adresse",
     "resume_court": "Chaque mois, le prévu et le réel de chaque restaurant sont placés côte à côte, avec le plus gros écart à expliquer.",

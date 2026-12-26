@@ -183,6 +183,19 @@ const SELECT_LISTE = {
   },
 } satisfies Prisma.SubmissionSelect;
 
+/**
+ * L'état d'envoi de la DERNIÈRE réponse d'une fiche (`null` si aucune) : la même ligne que
+ * `lastReplyStatus` dans la liste. Aucun droit décidé ici : l'appelant a déjà vérifié la session.
+ */
+export async function lireStatutDernierEnvoi(submissionId: string): Promise<string | null> {
+  const derniere = await prisma.submissionReply.findFirst({
+    where: { submissionId },
+    orderBy: { repliedAt: "desc" },
+    select: { deliveryStatus: true },
+  });
+  return derniere?.deliveryStatus ?? null;
+}
+
 /** `details.contratDemande.le` s'il est une date lisible (ISO), sinon `null`. */
 function contratDemandeDe(details: Record<string, unknown> | null): string | null {
   const d = details?.["contratDemande"];

@@ -2,8 +2,8 @@
   "id": "PI-24",
   "requete_principale": "calculer sa commande fournisseur",
   "titre_question": "Comment calculer sa commande fournisseur avec l'IA ?",
-  "meta_description": "Calculer sa commande fournisseur avec l'IA : ventes, stock et délais réunis, quantités à corriger avant envoi. Exemple sur données fictives et limites.",
-  "reponse_directe": "Pour calculer sa commande fournisseur, on peut partir des ventes, du stock et des délais : l'IA propose alors une quantité par produit. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous corrigez les jours particuliers, validez et envoyez.",
+  "meta_description": "Calculer sa commande fournisseur avec l'IA : ventes, stock, délais et jour férié réunis en quantités proposées, que vous corrigez avant de les envoyer.",
+  "reponse_directe": "Pour calculer sa commande fournisseur, on peut partir des ventes, du stock et des délais, et l'IA propose alors une quantité par produit. Les TPE et les PME mettent ce calcul en place avec Axion-IA.com, puis corrigent les jours particuliers avant envoi.",
   "definition": "Calculer une commande fournisseur consiste à estimer la quantité à acheter en partant des ventes attendues, du stock encore disponible et de la prochaine date de livraison.",
   "intertitres": {
     "gain": "Des quantités justifiées avant l'heure limite",
@@ -71,11 +71,20 @@
       "reponse": "Un produit très périssable demande des commandes rapprochées et un stock compté juste avant le calcul. Indiquez la prochaine date de livraison, pour ne couvrir que les jours nécessaires. Gardez aussi la main sur la quantité : une réservation annulée ou un menu modifié changent le besoin."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre public retenu : les données générales sur les produits jetés n'expliquent pas le calcul d'une commande.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, seules 22 TPE et PME sur 100 ont une solution d'achat, d'approvisionnement ou de gestion des stocks.",
+    "valeur": "22%",
+    "periode": "2026",
+    "source": "France Num (DGE)",
+    "titre": "Baromètre France Num — Résultats de l'enquête 2026",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Solution d'achat, d'approvisionnement et/ou de gestion des stocks 16% 18% 28% 33% 41% 42% 22%"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Deux des trois quantités fictives corrigées ; le poisson, en couleur, passe de 15 à 10 kg.",
@@ -88,7 +97,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des commandes fournisseurs préparées, que vous relisez avant envoi",
     "resume_court": "Ventes, stock et délais donnent une proposition par fournisseur, que vous corrigez puis envoyez.",

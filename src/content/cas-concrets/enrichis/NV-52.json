@@ -2,8 +2,8 @@
   "id": "NV-52",
   "requete_principale": "appels après une tempête",
   "titre_question": "Comment trier les appels après une tempête avec l'IA ?",
-  "meta_description": "Trier les appels après une tempête avec l'IA : photos, urgence, secteur et devis préparés le soir. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider un couvreur à trier les appels après une tempête, selon les critères d'urgence qu'il fixe et le secteur. Axion-IA.com met en place ce tri avec les TPE et les PME ; le couvreur ordonne les tournées et relit chaque devis de réparation.",
+  "meta_description": "Trier les appels après une tempête avec l'IA : eau dans la maison en tête, secteur pour les tournées et brouillons de devis le soir.",
+  "reponse_directe": "L'IA peut aider un couvreur à trier les appels après une tempête, selon les critères d'urgence qu'il fixe et le secteur. Chez les couvreurs en TPE ou PME, Axion-IA.com met en route le tri des appels, et chaque devis de réparation est relu.",
   "definition": "Trier les appels après une tempête consiste à classer les demandes de dépannage selon l'urgence décrite et le secteur, pour organiser les passages de l'équipe.",
   "intertitres": {
     "gain": "Les toits qui fuient en tête",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Quatre lignes du tableau fictif des appels ; Martin, urgence 1, est en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Après la tempête, voyez d'abord les toits qui fuient",
     "resume_court": "Les appels sont rangés par urgence et secteur, et les constats dictés deviennent des brouillons de devis.",

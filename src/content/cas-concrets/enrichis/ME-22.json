@@ -1,9 +1,9 @@
 {
   "id": "ME-22",
   "requete_principale": "dossier de formation à financer",
-  "titre_question": "Comment faire un dossier de formation à financer avec l'IA ?",
-  "meta_description": "Préparer un dossier de formation à financer avec l'IA : informations reportées dans vos modèles et manques listés. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut préparer un dossier de formation à financer en reportant vos fiches dans vos modèles et en listant ce qui manque. Axion-IA.com met en place cette préparation avec les TPE et les PME ; votre responsable relit chaque document avant l'envoi.",
+  "titre_question": "Peut-on faire un dossier de formation à financer avec l'IA ?",
+  "meta_description": "Préparer un dossier de formation à financer avec l'IA : trois inscrits, devis rempli, adresse et numéro client encore à demander.",
+  "reponse_directe": "On peut faire un dossier de formation à financer avec l'IA, qui reporte vos fiches dans vos modèles et liste ce qui manque. Votre responsable relit chaque document avant l'envoi, avec la préparation qu'Axion-IA.com adapte aux TPE et PME de la formation.",
   "definition": "Un dossier de formation à financer rassemble les documents qu'un organisme de formation envoie pour demander la prise en charge d'une inscription par un financeur.",
   "intertitres": {
     "gain": "Deux fiches saisies, plusieurs documents remplis",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois des quatre documents fictifs et ce qui leur manque ; la convention, sans adresse, est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les documents de financement préparés depuis vos fiches",
     "resume_court": "Vos modèles sont remplis depuis les fiches de la formation et de l'entreprise, avec la liste des informations qui manquent encore.",

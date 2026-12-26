@@ -1,9 +1,9 @@
 {
   "id": "CV-39",
   "requete_principale": "clôturer une réclamation",
-  "titre_question": "Comment suivre et clôturer une réclamation avec l'IA ?",
-  "meta_description": "Suivre et clôturer une réclamation avec l'IA : responsable, échéance, rappels et message au client. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à clôturer une réclamation : elle tient la liste des dossiers ouverts, rappelle les échéances et prépare le message au client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable choisit la réponse.",
+  "titre_question": "L'IA peut-elle suivre et clôturer une réclamation ?",
+  "meta_description": "Suivre et clôturer une réclamation avec l'IA : retard affiché en tête, responsable désigné et message au client à relire.",
+  "reponse_directe": "L'IA peut aider à suivre et clôturer une réclamation : elle liste les dossiers ouverts, rappelle les échéances et prépare le message pour le client. La réponse reste le choix du responsable, dans les TPE et PME où Axion-IA.com organise le suivi.",
   "definition": "Clôturer une réclamation consiste à apporter au client une réponse, à noter la solution retenue et à vérifier qu'aucune action promise ne reste à faire.",
   "intertitres": {
     "gain": "Savoir qui répond et pour quand",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif des réclamations ; le dossier Garnier, en retard, est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque réclamation suivie avec son responsable jusqu'à la clôture",
     "resume_court": "Chaque réclamation a un responsable, une échéance, des rappels et des messages de suivi préparés pour le client.",

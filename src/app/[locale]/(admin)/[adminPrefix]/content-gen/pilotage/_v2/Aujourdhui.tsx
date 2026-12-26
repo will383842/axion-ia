@@ -16,6 +16,7 @@ import { CourbeHoraire } from "./CourbeHoraire";
 const ETATS: Readonly<
   Record<EtatTache, { tone: "success" | "warning" | "destructive" | "neutral"; texte: string }>
 > = {
+  en_cours: { tone: "neutral", texte: "En cours" },
   fait: { tone: "success", texte: "En marche" },
   interrompu: { tone: "warning", texte: "Interrompue" },
   echec: { tone: "destructive", texte: "En échec" },

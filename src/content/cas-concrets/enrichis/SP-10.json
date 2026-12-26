@@ -1,9 +1,9 @@
 {
   "id": "SP-10",
   "requete_principale": "lot d'ingrédient",
-  "titre_question": "Comment savoir où est parti un lot d'ingrédient avec l'IA ?",
-  "meta_description": "Retrouver où est parti un lot d'ingrédient avec l'IA : recettes, fabrications et livraisons reliées, lors d'un exercice interne. Exemple fictif.",
-  "reponse_directe": "L'IA aide à retrouver où est parti un lot d'ingrédient en reliant les recettes, les fabrications et les livraisons aux clients professionnels. Axion-IA.com met en place ce suivi pour vos exercices internes, en TPE et en PME ; la direction qualité contrôle la liste.",
+  "titre_question": "Peut-on retrouver la trace d'un lot d'ingrédient avec l'IA ?",
+  "meta_description": "Retrouver la trace d'un lot d'ingrédient avec l'IA : recettes, fabrications et livraisons reliées, lors d'un exercice interne sur une farine fictive.",
+  "reponse_directe": "Oui, l'IA aide à retrouver la trace d'un lot d'ingrédient dans les recettes, les fabrications et les livraisons aux clients professionnels. Vos exercices internes s'appuient sur un suivi qu'Axion-IA.com prépare en TPE et PME, et la direction qualité contrôle la liste.",
   "definition": "Retrouver un lot d'ingrédient consiste à suivre son numéro, depuis la réception, jusqu'aux fabrications qui l'ont utilisé et aux clients professionnels livrés.",
   "intertitres": {
     "gain": "Suivre le fil sans ouvrir quatre fichiers",
@@ -60,8 +60,8 @@
       "reponse": "Deux lots utilisés dans une même fabrication se notent tous les deux, avec, si possible, l'heure du changement de sac. La fabrication apparaît alors dans le parcours de chacun. Sans ce détail, gardez la fabrication entière rattachée aux deux numéros plutôt que de trancher."
     },
     {
-      "question": "Faut-il changer le logiciel de gestion actuel ?",
-      "reponse": "Non, le logiciel actuel peut rester en place s'il permet d'exporter les fabrications et les livraisons. Le rapprochement se fait à partir de ces fichiers et des réceptions notées. Une reprise à la main est à prévoir pour les fiches encore tenues sur papier."
+      "question": "Faut-il changer de logiciel pour retrouver un lot ?",
+      "reponse": "Non, retrouver un lot ne demande pas de changer de logiciel si l'actuel permet d'exporter les fabrications et les livraisons. Le rapprochement se fait à partir de ces fichiers et des réceptions notées. Une reprise à la main est à prévoir pour les fiches encore tenues sur papier."
     },
     {
       "question": "L'IA décide-t-elle de retirer un produit ?",
@@ -72,7 +72,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Parcours fictif d'un lot de farine sur trois fabrications ; le cake à vérifier est mis en couleur.",
@@ -86,7 +86,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un lot d'ingrédient suivi jusqu'aux clients livrés",
     "resume_court": "Lors d'un exercice interne, recettes, fabrications et livraisons sont reliées pour retrouver où est parti un lot.",

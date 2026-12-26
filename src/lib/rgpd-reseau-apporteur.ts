@@ -37,6 +37,12 @@ export interface PreuveChoixExport {
   readonly navigateur: string | null;
   readonly empreinteTexte?: string;
   readonly empreinteTexteRempli?: string;
+  readonly fin?: {
+    readonly initiative: string;
+    readonly demandeeLe: string;
+    /** Toujours la mention fixe `MOTIF_FIN_SUR_DEMANDE`, jamais le texte saisi. */
+    readonly motif: string;
+  };
 }
 
 export interface FicheCrmProExport {
@@ -290,6 +296,9 @@ async function ficheCrmProDe(apporteurId: string): Promise<FicheCrmProExport | n
   };
 }
 
+const MOTIF_FIN_SUR_DEMANDE =
+  "motif disponible sur demande écrite sous un mois (contact@axion-ia.com)";
+
 /** La preuve de signature, SANS le texte du contrat ni les valeurs d'identité qu'il contient. */
 function preuveDeSignature(json: unknown): PreuveSignatureExport | null {
   if (!json || typeof json !== "object") return null;
@@ -314,7 +323,14 @@ function preuveDeChoix(json: unknown): PreuveChoixExport | null {
   // `cases` : liste de clés (avenants) ; `case` : clé unique, ou `true` (accord de page provisoire).
   const unique = j.case === true ? "accord" : j.case;
   const cases = Array.isArray(j.cases) ? j.cases : typeof unique === "string" ? [unique] : [];
-  if (cases.length === 0 && typeof j.navigateur !== "string") return null;
+  // Fin demandée (avenant de page). Le motif, texte saisi en console, n'est pas exporté : l'export dit
+  // seulement qu'il est disponible sur demande écrite.
+  const f = (j.fin && typeof j.fin === "object" ? j.fin : {}) as Record<string, unknown>;
+  const fin =
+    typeof f.initiative === "string" && typeof f.demandeeAt === "string"
+      ? { initiative: f.initiative, demandeeLe: f.demandeeAt, motif: MOTIF_FIN_SUR_DEMANDE }
+      : null;
+  if (cases.length === 0 && typeof j.navigateur !== "string" && !fin) return null;
   return {
     cases: cases.map(String),
     navigateur: typeof j.navigateur === "string" ? j.navigateur : null,
@@ -322,6 +338,7 @@ function preuveDeChoix(json: unknown): PreuveChoixExport | null {
     ...(typeof j.texteRempliSha256 === "string"
       ? { empreinteTexteRempli: j.texteRempliSha256 }
       : {}),
+    ...(fin ? { fin } : {}),
   };
 }
 

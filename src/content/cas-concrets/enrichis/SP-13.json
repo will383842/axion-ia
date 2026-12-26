@@ -2,8 +2,8 @@
   "id": "SP-13",
   "requete_principale": "mandats de vente à échéance",
   "titre_question": "Comment suivre les mandats de vente à échéance avec l'IA ?",
-  "meta_description": "Suivre les mandats de vente à échéance avec l'IA : jours restants, visites et point vendeur préparé. Exemple d'agence sur données fictives.",
-  "reponse_directe": "L'IA peut aider une agence immobilière à suivre les mandats de vente à échéance, en réunissant date de fin, visites et avis des visiteurs. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le négociateur relit le point et appelle le vendeur.",
+  "meta_description": "Suivre les mandats de vente à échéance avec l'IA : jours restants, visites et point vendeur préparé. Trois biens fictifs d'une agence en exemple.",
+  "reponse_directe": "L'IA peut aider une agence immobilière à suivre les mandats de vente à échéance, en réunissant date de fin, visites et avis des visiteurs. Le négociateur appelle le vendeur après relecture du point, qu'Axion-IA.com met en forme pour les agences, TPE ou PME.",
   "definition": "Suivre les mandats de vente à échéance consiste à repérer assez tôt ceux qui se terminent bientôt, pour faire le point avec chaque vendeur avant cette date.",
   "intertitres": {
     "gain": "Parler au vendeur avant la dernière semaine",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois mandats fictifs avec les jours restants ; celui des Lilas, neuf jours, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les mandats de vente suivis avant leur date de fin",
     "resume_court": "Chaque échéance proche est signalée avec les visites et les avis à partager avec le vendeur.",

@@ -2,8 +2,8 @@
   "id": "MC-37",
   "requete_principale": "ajuster ses fournées",
   "titre_question": "Comment ajuster ses fournées en boulangerie avec l'IA ?",
-  "meta_description": "Comment ajuster ses fournées en boulangerie avec l'IA : ventes, invendus et ruptures notés par produit. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider une boulangerie à ajuster ses fournées en rapprochant ventes, invendus et ruptures pour proposer une quantité par produit. Axion-IA.com met en place ce suivi avec les TPE et les PME ; l'artisan relit chaque proposition et décide de la production.",
+  "meta_description": "Ajuster ses fournées en boulangerie avec l'IA : ventes, invendus et ruptures par produit. Exemple : trois produits du samedi, trois quantités.",
+  "reponse_directe": "Pour ajuster ses fournées, une boulangerie utilise l'IA qui rapproche ventes, invendus et ruptures, puis propose une quantité pour chaque produit. L'artisan relit et décide seul de la production, et Axion-IA.com règle le comptage du soir avec les TPE et PME.",
   "definition": "Ajuster ses fournées consiste à revoir la quantité de chaque produit à fabriquer d'après ce qui s'est vendu, ce qui est resté et ce qui a manqué.",
   "intertitres": {
     "gain": "Décider la fournée avec des repères",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Quantités fictives proposées pour trois produits d'une boulangerie ; la ligne du pain complet est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des fournées réglées d'après les ventes et les invendus",
     "resume_court": "Ventes, invendus et ruptures sont réunis par produit pour proposer les prochaines quantités, que l'artisan relit et corrige.",

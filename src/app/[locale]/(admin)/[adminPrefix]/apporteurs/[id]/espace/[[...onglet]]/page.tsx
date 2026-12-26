@@ -51,7 +51,7 @@ interface PageProps {
 
 export default async function VoirEspaceApporteurPage({ params }: PageProps) {
   const { adminPrefix, id, onglet: segments } = await params;
-  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   // Rien n'est lu avant ce contrôle : « voir en tant que » est réservé aux administrateurs. L'espace
   // ouvert montre les échanges de l'apporteur (demandes reçues, clients) : la liste A2 du dossier

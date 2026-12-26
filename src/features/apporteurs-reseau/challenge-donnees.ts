@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 
 import { verifierAjoutCartes } from "./challenge-affiche-ajout";
 import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-affiche-cartes";
+import { reglementDitNonCumul } from "./challenge-encart";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 
@@ -50,6 +51,8 @@ export interface VueEncartChallenge {
   debutLe: string;
   finLe: string;
   paiementJusquAu: string | null;
+  /** Vrai seulement si le règlement de CE challenge porte la clause de non-cumul. */
+  nonCumulAuReglement?: boolean;
   /** Cartes de l'affiche figées à la publication ; null si aucune. */
   affiche: Affiche | null;
 }
@@ -89,6 +92,7 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
       primeHtCents: true,
       paiementJusquAu: true,
       affiche: true,
+      reglement: true,
       debutLe: true,
       finLe: true,
     },
@@ -103,6 +107,7 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
     debutLe: enJour(c.debutLe),
     finLe: enJour(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+    nonCumulAuReglement: reglementDitNonCumul(c.reglement),
     affiche: afficheDepuisBase(c.affiche),
   };
 }
@@ -129,6 +134,7 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
       primeHtCents: true,
       paiementJusquAu: true,
       affiche: true,
+      reglement: true,
       debutLe: true,
       finLe: true,
     },
@@ -143,6 +149,7 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
     debutLe: enJour(c.debutLe),
     finLe: enJour(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+    nonCumulAuReglement: reglementDitNonCumul(c.reglement),
     affiche: afficheDepuisBase(c.affiche),
   };
 }
@@ -276,6 +283,7 @@ export async function lireAfficheChallenge(
       primeHtCents: true,
       paiementJusquAu: true,
       affiche: true,
+      reglement: true,
       debutLe: true,
       finLe: true,
       statut: true,
@@ -299,6 +307,7 @@ export async function lireAfficheChallenge(
     debutLe,
     finLe: enJour(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+    nonCumulAuReglement: reglementDitNonCumul(c.reglement),
     affiche: afficheDepuisBase(c.affiche),
   };
 }

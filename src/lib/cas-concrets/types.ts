@@ -138,6 +138,8 @@ export const FORMES_DEMONSTRATION = [
 ] as const;
 
 const dateIso = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+/** Date de parution d'une source : le jour n'est pas toujours connu (« 2026-09 », « 2026 »). Jamais de jour inventé. */
+const dateSource = z.string().regex(/^\d{4}(-(0[1-9]|1[0-2])(-\d{2})?)?$/);
 
 /** Chiffre public sourcé. `null` dans le fichier = AUCUN bloc chiffre sur la page (ni vide, ni zéro). */
 export const schemaChiffrePublic = z
@@ -149,7 +151,7 @@ export const schemaChiffrePublic = z
     source: texte,
     titre: texte,
     url: z.string().url().startsWith("https://"),
-    publie_le: dateIso,
+    publie_le: dateSource,
     consulte_le: dateIso,
     /** Passage de la source, mot pour mot (preuve ; non affiché). */
     extrait: texte,

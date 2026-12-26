@@ -42,6 +42,15 @@ const AUTRE_UNIFIED_TYPES = [
   "autre",
 ] as const;
 
+/**
+ * Statuts retirés des choix, encore portés par d'anciens liens (`?status=new`). La liste reste
+ * filtrée : le menu le dit, sans les proposer, au lieu d'afficher « Tous » à tort.
+ */
+const ANCIENS_STATUTS: Readonly<Record<string, string>> = {
+  new: "Nouveau (ancien lien)",
+  in_progress: "En cours (ancien lien)",
+};
+
 interface FiltersProps {
   initial: Record<string, string | undefined>;
   /**
@@ -51,6 +60,8 @@ interface FiltersProps {
    * contrôle sans effet est pire que ne pas l'afficher.
    */
   hideCategory?: boolean;
+  /** Même règle pour « Statut » : masqué sur la vue « À traiter », qui l'impose. */
+  hideStatut?: boolean;
   /** « Plus de filtres » déplié d'office : calculé par le serveur (un filtre replié agit). */
   plusOuvert?: boolean;
 }
@@ -58,6 +69,7 @@ interface FiltersProps {
 export function SubmissionFilters({
   initial,
   hideCategory = false,
+  hideStatut = false,
   plusOuvert = false,
 }: FiltersProps) {
   const router = useRouter();
@@ -69,8 +81,6 @@ export function SubmissionFilters({
     search: initial.search ?? "",
     dateFrom: initial.dateFrom ?? "",
     dateTo: initial.dateTo ?? "",
-    // Sprint Notif Infra 2026-05-26 / fix P0-2 + P1-2 audit 2026-05-27.
-    replyStatus: initial.replyStatus ?? "all",
     includeArchived: initial.includeArchived ?? "false",
     // Corbeille (2026-07-10) — passthrough caché : conserve l'onglet Corbeille
     // (deleted=true) quand on applique un filtre depuis cette vue.
@@ -78,6 +88,8 @@ export function SubmissionFilters({
     // Liste apporteurs : conserve l'onglet « Étape » quand on applique un filtre.
     etape: initial.etape ?? "",
   });
+
+  const ancienStatut = ANCIENS_STATUTS[initial.status ?? ""];
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -113,23 +125,32 @@ export function SubmissionFilters({
           />
         </div>
 
-        <div className="admin-field">
-          <label htmlFor="status" className="admin-label">
-            Statut
-          </label>
-          <select
-            id="status"
-            value={state.status}
-            onChange={(e) => setState({ ...state, status: e.target.value })}
-            className="admin-input"
-          >
-            <option value="all">Tous</option>
-            <option value="new">Nouveau</option>
-            <option value="in_progress">En cours</option>
-            <option value="processed">Traité</option>
-            <option value="archived">Archivé</option>
-          </select>
-        </div>
+        {hideStatut ? null : (
+          <div className="admin-field">
+            <label htmlFor="status" className="admin-label">
+              Statut
+            </label>
+            {/* Valeurs lues par `lireFiltreStatut` (serveur), qui les traduit. */}
+            <select
+              id="status"
+              value={state.status}
+              onChange={(e) => setState({ ...state, status: e.target.value })}
+              className="admin-input"
+            >
+              <option value="all">Tous</option>
+              <option value="unanswered">À traiter</option>
+              <option value="answered">Répondu</option>
+              <option value="failed">Échec d&apos;envoi</option>
+              <option value="processed">Traité</option>
+              <option value="archived">Archivé</option>
+              {ancienStatut ? (
+                <option value={initial.status} hidden>
+                  {ancienStatut}
+                </option>
+              ) : null}
+            </select>
+          </div>
+        )}
       </div>
       <details open={plusOuvert}>
         <summary className="admin-label cursor-pointer">Plus de filtres</summary>
@@ -204,24 +225,6 @@ export function SubmissionFilters({
               onChange={(e) => setState({ ...state, dateTo: e.target.value })}
               className="admin-input"
             />
-          </div>
-
-          {/* Sprint Notif Infra 2026-05-26 / fix P1-2 — filtre statut réponse */}
-          <div className="admin-field">
-            <label htmlFor="replyStatus" className="admin-label">
-              Statut réponse
-            </label>
-            <select
-              id="replyStatus"
-              value={state.replyStatus}
-              onChange={(e) => setState({ ...state, replyStatus: e.target.value })}
-              className="admin-input"
-            >
-              <option value="all">Tous</option>
-              <option value="unanswered">Sans réponse</option>
-              <option value="answered">Répondus</option>
-              <option value="failed">Échec d&apos;envoi</option>
-            </select>
           </div>
 
           {/* Toggle archivés retiré 2026-07-10 : remplacé par les onglets

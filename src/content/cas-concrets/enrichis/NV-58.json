@@ -2,8 +2,8 @@
   "id": "NV-58",
   "requete_principale": "solder une date de tournée",
   "titre_question": "Comment solder une date de tournée de spectacle avec l'IA ?",
-  "meta_description": "Solder une date de tournée de spectacle avec l'IA : prix, acompte et frais de route réunis pour préparer la facture. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider une compagnie à solder une date de tournée en réunissant prix convenu, acompte reçu et frais de route dans une facture préparée. Axion-IA.com met en place ce suivi avec les TPE et les PME ; l'administratrice la relit puis l'envoie.",
+  "meta_description": "Solder une date de tournée de spectacle avec l'IA : acompte déduit, frais de route ajoutés et tickets manquants signalés avant la facture.",
+  "reponse_directe": "L'IA peut aider une compagnie à solder une date de tournée en réunissant prix convenu, acompte reçu et frais de route dans une facture préparée. Les compagnies, TPE ou PME, tiennent leurs fiches avec Axion-IA.com ; l'administratrice relit puis envoie la facture.",
   "definition": "Solder une date de tournée, c'est facturer à l'organisateur la somme restant due après une représentation, acompte déduit et frais prévus ajoutés, puis suivre son paiement.",
   "intertitres": {
     "gain": "Ne pas laisser dormir une facture de solde",
@@ -80,7 +80,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois dates fictives à solder : deux montants prêts à relire, Valmont en attente de tickets, mis en couleur.",
@@ -94,7 +94,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque date de tournée suivie jusqu'à son paiement",
     "resume_court": "Prix, acompte, frais de route et solde tiennent sur une fiche par date de tournée, avec la facture préparée.",

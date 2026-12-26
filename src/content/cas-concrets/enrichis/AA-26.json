@@ -1,9 +1,9 @@
 {
   "id": "AA-26",
   "requete_principale": "justificatif de frais en photo",
-  "titre_question": "Comment saisir un justificatif de frais en photo avec l'IA ?",
-  "meta_description": "Saisir un justificatif de frais en photo avec l'IA : montant relevé, affaire rattachée, plafond signalé. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut lire un justificatif de frais en photo et préparer la ligne de note de frais, rattachée à la bonne affaire. Axion-IA.com met en place cette saisie avec les TPE et les PME ; le responsable approuve la note et regarde les dépassements.",
+  "titre_question": "Peut-on saisir un justificatif de frais en photo avec l'IA ?",
+  "meta_description": "Saisir un justificatif de frais en photo avec l'IA : montant relevé, affaire rattachée. Exemple fictif : un repas dépasse le plafond de 2 €.",
+  "reponse_directe": "Oui, vous pouvez saisir un justificatif de frais en photo : l'IA le lit et prépare la ligne de note de frais, rattachée à la bonne affaire. Axion-IA.com paramètre les plafonds des TPE et PME, et le responsable approuve chaque note.",
   "definition": "Un justificatif de frais en photo est l'image d'un ticket ou d'un reçu, prise au moment de la dépense, qui sert à préparer la ligne de note de frais.",
   "intertitres": {
     "gain": "Le ticket saisi le jour même",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Note fictive de trois dépenses ; le repas au-dessus du plafond est mis en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque ticket photographié devient une ligne de note de frais",
     "resume_court": "La photo d'un reçu prépare la ligne de frais, rattachée à l'affaire, avec les plafonds signalés.",

@@ -1,9 +1,9 @@
 {
   "id": "ME-25",
   "requete_principale": "tarifs des chambres par date",
-  "titre_question": "Comment ajuster les tarifs des chambres par date avec l'IA ?",
-  "meta_description": "Ajuster les tarifs des chambres par date avec l'IA : remplissage, événements et bornes de prix. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut proposer des tarifs des chambres par date en croisant le remplissage, les événements locaux et vos bornes de prix. Axion-IA.com met en place ce tableau avec les TPE et les PME ; vous acceptez, modifiez ou refusez chaque changement avant application.",
+  "titre_question": "Peut-on ajuster les tarifs des chambres par date avec l'IA ?",
+  "meta_description": "Ajuster les tarifs des chambres par date avec l'IA. Exemple : quatre nuits de juin, un salon en ville, hausse à 125 € HT sous votre plafond.",
+  "reponse_directe": "Oui, l'IA peut ajuster les tarifs des chambres par date quand la demande varie, avec des prix proposés entre les bornes que vous fixez. Les hôtels en TPE ou PME préparent ce tableau avec Axion-IA.com, puis acceptent ou refusent chaque changement proposé.",
   "definition": "Fixer les tarifs des chambres par date consiste à choisir pour chaque nuit un prix qui tient compte du remplissage, de la demande locale et de vos limites.",
   "intertitres": {
     "gain": "Des repères avant chaque changement de prix",
@@ -71,11 +71,20 @@
       "reponse": "Oui, un calendrier local aide à expliquer les pointes de demande : salons, fêtes, concerts, vacances. Il peut se remplir à partir d'informations que vous choisissez, puis se compléter à la main. Vérifiez les dates, car un événement déplacé fausse la proposition."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon l'Insee, les hôtels en France ont rempli 62,3 chambres sur 100 en 2025, pour 220,2 millions de nuitées.",
+    "valeur": "62,3",
+    "periode": "2025",
+    "source": "Insee",
+    "titre": "Parc et fréquentation des hôtels",
+    "url": "https://www.insee.fr/fr/statistiques/2015412",
+    "publie_le": "2026-07-23",
+    "consulte_le": "2026-12-26",
+    "extrait": "Parc et fréquentation des hôtels en 2025 : par classement — Ensemble | 14 886 | 618,2 | 62,3 | 220,2 | 83,5 (colonnes : établissements, chambres en milliers, taux d'occupation en %, nuitées en millions)"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Tarifs fictifs proposés pour quatre nuits ; le 16 juin, pendant le salon, est mis en couleur.",
@@ -90,7 +99,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des tarifs proposés selon les dates et le remplissage",
     "resume_court": "Des prix par nuit sont proposés d'après le remplissage et les événements, et vous décidez de chacun avant de l'appliquer.",

@@ -1,9 +1,9 @@
 {
   "id": "SP-26",
   "requete_principale": "repas d'entreprise",
-  "titre_question": "Comment gérer les demandes de repas d'entreprise avec l'IA ?",
-  "meta_description": "Suivre les demandes de repas d'entreprise avec l'IA : menu, convives, acompte et prochain rappel sur une fiche. Exemple sur données fictives.",
-  "reponse_directe": "L'IA aide à suivre chaque demande de repas d'entreprise sur une fiche : menu choisi, nombre de convives, acompte reçu ou non et prochain rappel. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable valide chaque envoi.",
+  "titre_question": "L'IA peut-elle suivre les demandes de repas d'entreprise ?",
+  "meta_description": "Suivre les demandes de repas d'entreprise avec l'IA : menu, convives, acompte et prochain rappel sur une fiche, pour trois groupes fictifs.",
+  "reponse_directe": "Oui, l'IA peut suivre chaque demande de repas d'entreprise sur une fiche : menu, convives, acompte et prochain rappel. Cette fiche, qu'Axion-IA.com prépare pour les restaurants en TPE ou en PME, attend la validation du responsable avant tout envoi au client.",
   "definition": "Une demande de repas d'entreprise est le message d'une société qui souhaite réserver pour un groupe, suivi depuis la proposition jusqu'à la fiche remise à la cuisine.",
   "intertitres": {
     "gain": "Chaque groupe garde sa place dans la liste",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Suivi fictif de trois repas ; la demande Vidal, à rappeler, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les repas d'entreprise suivis de la demande à la fiche cuisine",
     "resume_court": "Chaque demande de repas d'entreprise a sa fiche avec menu, convives, acompte et prochain rappel.",

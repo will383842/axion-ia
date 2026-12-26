@@ -2,8 +2,8 @@
   "id": "ME-29",
   "requete_principale": "dicter ses interventions au champ",
   "titre_question": "Comment dicter ses interventions au champ avec l'IA ?",
-  "meta_description": "Dicter ses interventions au champ avec l'IA : date, parcelle, produit, puis relecture et factures rangées. Exemple sur données fictives et limites.",
-  "reponse_directe": "Avec l'IA, un exploitant peut dicter ses interventions au champ : date, parcelle et produit sont notés dans un carnet, puis il relit. Axion-IA.com met en place ce carnet avec les TPE et les PME ; l'exploitant décide seul de chaque traitement.",
+  "meta_description": "Dicter ses interventions au champ avec l'IA : trois passages notés à la voix, un produit à compléter, une facture attendue.",
+  "reponse_directe": "Pour dicter ses interventions au champ, un exploitant donne à l'IA la date, la parcelle et le produit, puis relit son carnet. Axion-IA.com prépare avec les exploitations en TPE ou PME la liste des parcelles et la saisie à la voix.",
   "definition": "Dicter ses interventions au champ consiste à noter à la voix, sur son téléphone, la date, la parcelle et le produit utilisé, pour les relire ensuite au calme.",
   "intertitres": {
     "gain": "Une note prise avant d'oublier",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois interventions fictives ; la ligne du 15 mai, produit à compléter, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des interventions dictées et des factures rangées",
     "resume_court": "Les interventions sont dictées avec date, parcelle et produit, et les factures rangées au fil de l'année.",

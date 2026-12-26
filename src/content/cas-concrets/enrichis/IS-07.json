@@ -2,8 +2,8 @@
   "id": "IS-07",
   "requete_principale": "accès d'un nouveau salarié",
   "titre_question": "Comment préparer les accès d'un nouveau salarié avec l'IA ?",
-  "meta_description": "Préparer les accès d'un nouveau salarié avec l'IA : matériel, comptes, droits à valider et rappels. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut suivre la préparation des accès d'un nouveau salarié : matériel demandé, comptes à créer, droits selon le poste et rappels aux responsables. Axion-IA.com met en place ce suivi avec les TPE et les PME ; un responsable valide les droits.",
+  "meta_description": "Préparer les accès d'un nouveau salarié avec l'IA : droits validés d'abord, puis comptes, ordinateur et mots de passe, chacun avec son responsable.",
+  "reponse_directe": "L'IA peut aider à préparer les accès d'un nouveau salarié en suivant le matériel, les comptes, les droits du poste et les rappels. Qu'une TPE ou une PME ait un informaticien ou non, Axion-IA.com règle la liste ; puis un responsable valide les droits.",
   "definition": "Les accès d'un nouveau salarié sont les comptes, mots de passe et droits sur les dossiers et logiciels dont il a besoin pour travailler à son poste.",
   "intertitres": {
     "gain": "Une arrivée préparée, tâche par tâche",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : droits à valider, en couleur, comptes en attente, ordinateur demandé.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Matériel et accès à préparer avant l'arrivée d'un nouveau salarié",
     "resume_court": "Ordinateur, comptes et droits sont listés dès l'arrivée annoncée, avec un responsable par tâche et les points encore ouverts.",

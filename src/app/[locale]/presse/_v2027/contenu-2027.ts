@@ -201,16 +201,15 @@ export const HERO_NOTE = {
     "Texte libre de reprise, avec la mention «\u00a0Axion-IA.com\u00a0». Ce prix est celui de la Journée IA ; les autres prestations sont sur devis.",
 } as const;
 export const ALT_LOGO_PREUVE = "Logos Axion-IA.com, à télécharger dans le kit média";
-export const LEGENDE_PREUVES = "Portrait du porte-parole, logo, communiqué et parutions";
-export const LEGENDE_PREUVES_SANS_COMMUNIQUE = "Portrait du porte-parole, logo et parutions";
+export const LEGENDE_PREUVES = "Portrait du porte-parole, logo et communiqué";
+export const LEGENDE_PREUVES_SANS_COMMUNIQUE = "Portrait du porte-parole et logo";
 export const PREUVES = {
   communique: { cle: "Communiqué", valeur: "Lancement" },
-  parutions: { cle: "Parutions", valeur: "FormaVerse" },
 } as const;
 
 /**
- * « Ce que la presse a publié » : les deux parutions de la maquette `34-presse` (titres et adresses repris tels quels).
- * Aucune date, aucun chapeau : la maquette n'en porte pas. Les adresses ne sont vérifiables nulle part dans le dépôt.
+ * « Ce que la presse a publié » : liste vide tant qu'aucun vrai article de presse n'existe (décision du dirigeant).
+ * La section d'ancre `parutions` ne se rend que si la liste contient au moins une entrée.
  */
 export const TITRE_PARUTIONS = {
   avant: "Ce que la presse a ",
@@ -223,20 +222,7 @@ export interface Parution {
   libelle: string;
   aria: string;
 }
-export const PARUTIONS: ReadonlyArray<Parution> = [
-  {
-    sujet: "L’IA et le résultat des entreprises",
-    href: "https://formaverse.fr/article/domaines/data-ia-cybersecurite/ia-et-resultat-des-entreprises",
-    libelle: "Lire sur FormaVerse",
-    aria: "Lire sur FormaVerse, l’article sur le résultat des entreprises",
-  },
-  {
-    sujet: "L’IA et la masse salariale",
-    href: "https://formaverse.fr/article/domaines/data-ia-cybersecurite/ia-et-masse-salariale",
-    libelle: "Lire sur FormaVerse",
-    aria: "Lire sur FormaVerse, l’article sur la masse salariale",
-  },
-];
+export const PARUTIONS: ReadonlyArray<Parution> = [];
 export const ACTIONS_PORTE_PAROLE = {
   interview: "Demander une interview",
   fiche: "Voir sa fiche",

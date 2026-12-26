@@ -1,10 +1,10 @@
 {
   "id": "AO-03",
-  "requete_principale": "répondre ou non au marché",
-  "titre_question": "Comment décider de répondre ou non au marché avec l'IA ?",
-  "meta_description": "Répondre ou non au marché avec l'IA : métier, planning, références et marge sur une page avant d'écrire. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à choisir de répondre ou non au marché en comparant le métier, le planning, les références et la marge attendue. Axion-IA.com met en place cette page avec les TPE et les PME ; votre équipe complète la charge, vous tranchez.",
-  "definition": "Choisir de répondre ou non au marché consiste à vérifier, avant de rédiger, que l'entreprise sait faire le travail, peut le placer au planning et y garde une marge.",
+  "requete_principale": "répondre à un appel d'offres",
+  "titre_question": "Comment décider de répondre à un appel d'offres avec l'IA ?",
+  "meta_description": "Avant de répondre à un appel d'offres, l'IA rapproche métier, planning, références et marge. L'exemple fictif montre 25 jours manquants au planning.",
+  "reponse_directe": "L'IA peut vous aider à décider de répondre à un appel d'offres en comparant le métier, le planning, les références et la marge attendue. Chez une TPE ou une PME, Axion-IA.com prépare la page de décision ; la direction tranche ensuite.",
+  "definition": "Décider de répondre à un appel d'offres consiste à vérifier, avant de rédiger, que l'entreprise sait faire le travail, peut le placer au planning et y garde une marge.",
   "intertitres": {
     "gain": "Choisir avant d'écrire le mémoire",
     "demonstration": "Cinq critères, deux alertes sur la page",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Quatre lignes de la page fictive de décision ; le manque de jours au planning est mis en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une page pour choisir avant de rédiger la réponse",
     "resume_court": "Une page compare métier, planning, références et marge envisagée, avant que la rédaction ne commence.",

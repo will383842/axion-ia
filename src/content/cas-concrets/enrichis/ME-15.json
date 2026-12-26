@@ -2,8 +2,8 @@
   "id": "ME-15",
   "requete_principale": "suivre un retour client",
   "titre_question": "Comment suivre un retour client avec l'IA ?",
-  "meta_description": "Suivre un retour client avec l'IA : étiquette, colis, remboursement préparé et client prévenu. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre un retour client : envoi de l'étiquette, arrivée du colis, remboursement préparé et messages au client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; une personne valide chaque remboursement et cas particulier.",
+  "meta_description": "Suivre un retour client avec l'IA : deux vestes renvoyées pour la taille, une lampe arrivée dont le remboursement attend un accord.",
+  "reponse_directe": "L'IA peut vous aider à suivre un retour client : envoi de l'étiquette, arrivée du colis, remboursement préparé et messages à la personne. Axion-IA.com bâtit la liste de suivi avec les boutiques et les PME, où chaque remboursement attend votre accord.",
   "definition": "Suivre un retour client consiste à connaître, pour chaque article renvoyé, où en sont l'étiquette, le colis, le remboursement et l'information donnée à la personne.",
   "intertitres": {
     "gain": "Savoir où en est chaque colis",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois retours fictifs et leur état ; le remboursement de la commande 1043, à valider, est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les retours suivis de l'étiquette au remboursement",
     "resume_court": "Étiquette, colis, remboursement préparé et messages au client sont suivis sur une liste, avec les motifs regroupés par article.",

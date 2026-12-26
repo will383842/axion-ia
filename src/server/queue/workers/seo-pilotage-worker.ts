@@ -26,9 +26,10 @@
  * Des NOMBRES seulement dans les journaux : jamais une requête de recherche,
  * jamais un nom.
  *
- * ⚠️ `inspection` est longue (jusqu'à 1 400 appels espacés d'au moins 200 ms, soit 30 à 40 min) ; avec
+ * ⚠️ `inspection` est longue (jusqu'à 1 000 appels d'environ 7 s, cinq à la fois : 16 à 25 min) ; avec
  * `concurrency: 1`, les rattrapages de :07, :27 et :47 attendent derrière elle. Sans conséquence :
- * le rattrapage reprend au passage suivant.
+ * le rattrapage reprend au passage suivant. Une coupure brutale ne lui coûte un départ que si le passage
+ * n'avançait pas (`oublierLesDeparts`).
  *
  * Marqueur de déploiement (`grep` dans le conteneur du worker) : `seo-pilotage-worker`.
  */
@@ -410,6 +411,8 @@ export async function runSeoPilotageJob(
   autres?: TachesInjectees,
   /** Vrai dès que ce worker s'arrête : les tâches longues s'arrêtent alors entre deux pages. */
   arretDemande?: () => boolean,
+  /** Reprise de l'inspection : quel job tourne, et que faire quand il a prouvé qu'il avance. */
+  reprise?: { readonly jobId?: string | undefined; readonly surProgres?: () => Promise<unknown> },
 ): Promise<IssueJob> {
   const tache: unknown = job.data?.tache;
   if (!estTacheConnue(tache)) {
@@ -478,15 +481,16 @@ export async function runSeoPilotageJob(
         import("@/lib/redis"),
         import("@/server/seo-pilotage/inspection/tache"),
       ]);
-      const b = await tacheInspection({ prisma, redis, arretDemande });
+      const b = await tacheInspection({ prisma, redis, arretDemande, ...reprise });
       // Des nombres seulement : jamais un chemin, jamais une URL.
       const journal = b.arret === "fini" ? console.log : console.warn;
       journal(
         `[seo-pilotage-worker] inspection (${mode}) : ${b.inspectees} page(s) inspectée(s), ` +
           `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), ${b.enrichisEchecs} archive(s) enrichie(s) en échec, arrêt ${b.arret}`,
       );
-      // La suite, si elle va au bout, remplacera ce passage à l'écran ; sinon l'interruption se voit.
-      return finControleGoogle(tache, b);
+      // La suite, si elle va au bout, remplacera ce passage à l'écran ; sinon l'interruption se voit, avec
+      // les pages de TOUT le passage.
+      return finControleGoogle(tache, { arret: b.arret, inspectees: b.pagesDuPassage });
     }
     if (tache === "purge") {
       const b = await ingestion.tachePurge({ prisma });
@@ -1403,6 +1407,22 @@ export async function runSeoPilotageJob(
 
 let workerInstance: Worker<SeoPilotageJobData> | null = null;
 
+/**
+ * BullMQ compte les départs d'un job (`ats`) et ses coupures brutales (`stc`), jamais ses progrès : un
+ * passage coupé quatre fois échouait, même presque fini. Quand ce départ a contrôlé assez de pages,
+ * les deux compteurs repartent de zéro. Un worker qui plante sans avancer n'arrive jamais ici : il échoue
+ * toujours au 4e départ. Noms de champs vérifiés sur le vrai BullMQ (`inspection-coupures.spec.ts`).
+ */
+async function oublierLesDeparts(jobId: string | undefined): Promise<void> {
+  const [{ redis }, { seoPilotageQueue }] = await Promise.all([
+    import("@/lib/redis"),
+    import("@/server/queue/queues"),
+  ]);
+  if (jobId && seoPilotageQueue) {
+    await redis.hset(seoPilotageQueue.toKey(jobId), { ats: "0", stc: "0" });
+  }
+}
+
 export function startSeoPilotageWorker(
   panelGeo?: TachePanelGeoInjectee,
   lirePagesBing?: LirePagesBingInjectee,
@@ -1425,6 +1445,7 @@ export function startSeoPilotageWorker(
             lirePagesBing,
             autres,
             () => workerInstance?.closing !== undefined,
+            { jobId: j.id, surProgres: () => oublierLesDeparts(j.id) },
           ),
         );
       } finally {

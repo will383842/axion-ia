@@ -2,8 +2,8 @@
   "id": "CV-09",
   "requete_principale": "retrouver un ancien devis",
   "titre_question": "Comment retrouver un ancien devis avec l'IA ?",
-  "meta_description": "Retrouver un ancien devis avec l'IA : posez votre question, comparez les chantiers proches et ouvrez l'original. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à retrouver un ancien devis à partir d'une question posée avec vos mots, avec son montant HT et son résultat. Axion-IA.com met en place cette recherche avec les TPE et les PME ; vous ouvrez l'original avant de fixer votre prix.",
+  "meta_description": "Retrouver un ancien devis avec l'IA : posez votre question, comparez les chantiers proches et ouvrez le document d'origine.",
+  "reponse_directe": "Pour retrouver un ancien devis, vous posez une question avec vos mots, et l'IA affiche les documents proches, avec leur montant HT et leur résultat. Les TPE et les PME la construisent avec Axion-IA.com et ouvrent l'original avant de chiffrer.",
   "definition": "Retrouver un ancien devis, c'est remettre la main sur un chiffrage passé comparable, avec son détail, son montant et la réponse du client, avant de préparer un nouveau prix.",
   "intertitres": {
     "gain": "Repartir d'un chantier déjà chiffré",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Montants HT de trois devis fictifs ; celui des Tilleuls, 18 900 €, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Retrouvez vos anciens devis en posant une question",
     "resume_court": "Vos anciens devis sont réunis ; une question suffit pour chercher un travail semblable, son montant et la réponse du client.",

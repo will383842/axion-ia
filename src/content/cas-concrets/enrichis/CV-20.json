@@ -1,9 +1,9 @@
 {
   "id": "CV-20",
-  "requete_principale": "compte rendu de visite dicté",
-  "titre_question": "Comment classer un compte rendu de visite dicté avec l'IA ?",
-  "meta_description": "Classer un compte rendu de visite dicté avec l'IA : texte mis au propre, rangé en fiche client et actions créées. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA permet qu'un compte rendu de visite dicté soit mis au propre, rangé dans la fiche client et accompagné des actions à mener. Axion-IA.com met en place ce circuit avec les TPE et les PME ; le commercial relit le texte puis le corrige.",
+  "requete_principale": "compte rendu de visite",
+  "titre_question": "Peut-on dicter un compte rendu de visite avec l'IA ?",
+  "meta_description": "Dicter un compte rendu de visite commerciale avec l'IA : message vocal mis au propre, rangé dans la fiche client, actions datées.",
+  "reponse_directe": "Oui, vous pouvez dicter votre compte rendu de visite : l'IA le met au propre, le range dans la fiche client et liste les actions. Les commerciaux des TPE et PME relisent le texte produit par le circuit qu'Axion-IA.com relie à leurs outils.",
   "definition": "Dicter un compte rendu de visite consiste à raconter à voix haute, juste après un rendez-vous, ce qui a été dit, décidé et promis, pour en garder une trace.",
   "intertitres": {
     "gain": "Garder la visite avant qu'elle s'efface",
@@ -51,7 +51,7 @@
   "questions_longues": [
     {
       "question": "Faut-il dicter d'une manière précise après la visite ?",
-      "reponse": "Il n'est pas nécessaire de dicter d'une manière précise : parlez avec vos mots, en nommant le client dès la première phrase. Citez ensuite le besoin, ce que vous avez promis et pour quand. Ces quelques repères, appris au départ, évitent de devoir compléter le texte plus tard."
+      "reponse": "Dicter après la visite ne demande aucune manière précise : parlez avec vos mots, en nommant le client dès la première phrase. Citez ensuite le besoin, ce que vous avez promis et pour quand. Ces quelques repères, appris au départ, évitent de devoir compléter le texte plus tard."
     },
     {
       "question": "La dictée peut-elle déformer un nom ou un montant ?",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois actions fictives après une visite ; le devis de douze postes en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La visite dictée à l'arrêt, mise au propre et rangée dans la fiche client",
     "resume_court": "Le commercial dicte après sa visite : le texte est mis au propre, rangé dans la fiche client et les actions à mener sont créées.",

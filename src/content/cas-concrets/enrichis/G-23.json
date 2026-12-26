@@ -1,10 +1,10 @@
 {
   "id": "G-23",
   "requete_principale": "renfort volontaire entre ateliers",
-  "titre_question": "Comment trouver un renfort volontaire entre ateliers avec l'IA ?",
-  "meta_description": "Trouver un renfort volontaire entre ateliers avec l'IA : poste, savoir-faire, volontaire et trajet. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut proposer un renfort volontaire entre ateliers d'une seule et même société, avec le savoir-faire demandé, la disponibilité et le trajet à prévoir. Axion-IA.com met en place ce planning avec les TPE et les PME ; le responsable appelle et décide.",
-  "definition": "Un renfort volontaire entre deux ateliers est une personne d'une même société qui accepte de venir aider sur l'autre site pour un poste précis.",
+  "titre_question": "Renfort volontaire entre ateliers : que peut faire l'IA ?",
+  "meta_description": "Trouver un renfort volontaire entre ateliers avec l'IA avant l'intérim. Exemple fictif : une repasseuse disponible à vingt minutes de trajet.",
+  "reponse_directe": "Pour trouver un renfort volontaire entre ateliers d'une même société, l'IA affiche le savoir-faire demandé, la disponibilité de chacun et le trajet à prévoir. Le responsable appelle et décide, à partir du planning qu'Axion-IA.com construit avec les TPE et les PME.",
+  "definition": "Un renfort volontaire entre ateliers est une personne d'une même société qui accepte de venir aider sur un autre site pour un poste précis.",
   "intertitres": {
     "gain": "Regarder chez soi avant l'intérim",
     "demonstration": "Un poste vide, une volontaire proche",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Renfort fictif pour un atelier : poste, volontaire et trajet ; Sonia est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un renfort volontaire cherché dans votre autre atelier avant l'intérim",
     "resume_court": "Poste à couvrir, savoir-faire, volontaires disponibles et trajet s'affichent avant l'appel à l'agence.",

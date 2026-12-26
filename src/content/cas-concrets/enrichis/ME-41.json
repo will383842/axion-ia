@@ -2,8 +2,8 @@
   "id": "ME-41",
   "requete_principale": "prévenir d'un retard de livraison",
   "titre_question": "Comment prévenir d'un retard de livraison avec l'IA ?",
-  "meta_description": "Prévenir d'un retard de livraison avec l'IA : signalement du chauffeur, nouvelle heure estimée et appel si besoin. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à prévenir d'un retard de livraison dès que le chauffeur le signale, avec une heure estimée. Axion-IA.com met en place ces messages avec les TPE et les PME ; en cas de retard important, le responsable appelle le client.",
+  "meta_description": "Prévenir d'un retard de livraison avec l'IA : message pour 20 minutes, appel du responsable quand le camion annonce 90 minutes.",
+  "reponse_directe": "L'IA peut aider à prévenir d'un retard de livraison dès que le chauffeur le signale, avec une nouvelle heure estimée pour le client. Pour un gros retard, le responsable appelle : Axion-IA.com fixe le seuil et les messages avec chaque TPE ou PME.",
   "definition": "Prévenir d'un retard de livraison consiste à annoncer au client, avant qu'il n'appelle, que l'heure prévue change et quelle nouvelle heure est estimée.",
   "intertitres": {
     "gain": "Le client averti avant d'appeler",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois clients fictifs ; l'appel à passer chez Est, en gros retard, est mis en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les clients avertis quand la tournée prend du retard",
     "resume_court": "Quand le chauffeur signale un retard, le client reçoit une heure estimée, ou un appel si ce retard est important.",

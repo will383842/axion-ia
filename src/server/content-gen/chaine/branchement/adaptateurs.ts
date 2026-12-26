@@ -305,6 +305,9 @@ export function sortieDepuisContenu(
     (c) => c.probleme === "lien_non_testable",
   ).length;
   if (nonTestables > 0) journal.push(`lien_non_testable:${nonTestables}`);
+  const nuances = (contenu.correctionsARelire ?? [])
+    .filter((c) => c.probleme.startsWith("affirmation_a_nuancer :"))
+    .map((c) => ({ section: c.section, probleme: c.probleme, demandeePar: c.demandeePar }));
 
   const vus = new Set<string>();
   const sources: Array<{ url: string; title: string }> = [];
@@ -376,6 +379,8 @@ export function sortieDepuisContenu(
       note: contenu.note,
       versionPorte: contenu.versionPorte,
       ...(contenu.relectureObligatoire ? { relectureObligatoire: true as const } : {}),
+      // C44 : les avis « à nuancer » se lisent sur la fiche du job (panneau « Chaîne »).
+      ...(nuances.length > 0 ? { corrections: nuances } : {}),
       journal,
     },
   };

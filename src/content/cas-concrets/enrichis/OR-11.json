@@ -1,9 +1,9 @@
 {
   "id": "OR-11",
   "requete_principale": "bilan d'une formation",
-  "titre_question": "Comment faire le bilan d'une formation avec l'IA ?",
-  "meta_description": "Faire le bilan d'une formation avec l'IA : inscrits, recettes et coûts réunis action par action. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut préparer le bilan d'une formation en réunissant les inscrits ayant réglé, les recettes et les coûts saisis. Axion-IA.com met en place ce suivi avec les TPE, les PME et les associations ; la direction vérifie puis valide chaque bilan.",
+  "titre_question": "Peut-on faire le bilan d'une formation avec l'IA ?",
+  "meta_description": "Faire le bilan d'une formation avec l'IA : recettes encaissées face aux coûts de salle, d'intervenant et de supports, action par action.",
+  "reponse_directe": "L'IA permet de faire le bilan d'une formation en réunissant les inscrits ayant réglé, les recettes encaissées et les coûts saisis pour elle. TPE, PME et associations suivent ainsi leurs actions avec Axion-IA.com, et la direction vérifie puis valide chaque bilan.",
   "definition": "Le bilan d'une formation est le récapitulatif qui met face à face les inscrits, les recettes et les coûts d'une action, pour décider de la reconduire ou non.",
   "intertitres": {
     "gain": "Voir ce que chaque action rapporte",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Bilan fictif de trois formations ; le résultat négatif de la formation accueil est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le résultat de chaque formation proposée à vos adhérents",
     "resume_court": "Inscriptions, règlements et coûts sont réunis pour chaque action, avec un bilan à vérifier par la direction.",

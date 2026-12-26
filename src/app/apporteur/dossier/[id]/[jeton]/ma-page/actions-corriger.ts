@@ -51,7 +51,8 @@ export async function corrigerTextesAction(fd: FormData): Promise<void> {
   if (await refusActeEnEmprunt(dossier.id, jeton, "correction_ma_page")) {
     redirect(`${base}?e=emprunt`);
   }
-  // Même choix que le brouillon : une panne du compteur laisse passer (jamais de saisie perdue).
+  // Même choix que le brouillon : une panne du compteur laisse passer, la saisie n'est pas perdue.
+  // Au-delà de la limite horaire, en revanche, la saisie est refusée et perdue.
   const debit = await checkRateLimit(`apporteur-page-corriger:id:${dossier.id}`, {
     limit: 30,
     windowSec: 3600,

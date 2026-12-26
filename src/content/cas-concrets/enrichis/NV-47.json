@@ -2,8 +2,8 @@
   "id": "NV-47",
   "requete_principale": "fin de cession photo",
   "titre_question": "Comment suivre une fin de cession photo avec l'IA ?",
-  "meta_description": "Suivre une fin de cession photo avec l'IA : dates recopiées des devis et proposition préparée à l'avance. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider un photographe à voir venir chaque fin de cession photo, en recopiant dates et supports depuis ses devis. Axion-IA.com met en place ce suivi avec les TPE ; vous relisez chaque proposition de renouvellement, puis décidez de l'envoyer.",
+  "meta_description": "Suivre une fin de cession photo avec l'IA : dates et supports recopiés des devis, proposition de renouvellement prête avant l'échéance.",
+  "reponse_directe": "L'IA peut aider un photographe à suivre chaque fin de cession photo, en recopiant dates et supports depuis ses devis. Le suivi des cessions est réglé par Axion-IA.com avec les photographes en TPE, qui relisent chaque proposition de renouvellement avant de l'envoyer.",
   "definition": "Une fin de cession photo est la date de fin inscrite au devis pour les images et les supports prévus ; le photographe la suit pour préparer une proposition de renouvellement.",
   "intertitres": {
     "gain": "Une date qui revient à temps",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Suivi fictif de trois clients ; la proposition de l'Hôtel Aubin est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Préparez le renouvellement avant la fin de vos cessions photo",
     "resume_court": "Les dates et les supports sont recopiés des devis, et une proposition de renouvellement est préparée avant l'échéance.",

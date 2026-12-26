@@ -22,9 +22,7 @@
  */
 
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
-import { auth } from "@/auth";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { AdminEmptyState } from "@/components/admin/ui/AdminEmptyState";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
@@ -45,6 +43,7 @@ import {
 } from "@/components/admin/contacts/EtatCommercialFiche";
 import { lireFilPersonne } from "@/features/echanges/fil-personne";
 import { fichesDeLAdresse, findClientById } from "@/server/qualiopi/crm/entrees";
+import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 
@@ -66,8 +65,11 @@ const LIBELLE_MONDE: Record<MondeTrace, string> = {
 
 export default async function FichePersonnePage({ params }: PageProps) {
   const { adminPrefix, empreinte } = await params;
-  const session = await auth();
-  if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
+  // Même garde que les pages sœurs : sans session, elle redirige vers la connexion.
+  // Rôle non reconnu : rien n'est lu ni rendu ici, le refus est déjà affiché par le
+  // layout admin (pas de `<AccesRefuse>` : il alourdirait le bundle, cf. `contacts/page.tsx`).
+  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  if (!acces.autorise) return null;
 
   const fiche = await lireFichePersonne(empreinte);
   const base = `/fr/${adminPrefix}`;
@@ -80,7 +82,7 @@ export default async function FichePersonnePage({ params }: PageProps) {
   // Réservé aux administrateurs : les objets citent des montants et des noms de
   // tiers (`peutVoirEmailsDesFiches`, le prédicat partagé — jamais une liste de
   // rôles réécrite ici).
-  const voitEmails = peutVoirEmailsDesFiches(session.user.role);
+  const voitEmails = peutVoirEmailsDesFiches(acces.role);
   // 🔴 Une panne de lecture du journal se DIT, elle ne fait pas tomber la fiche :
   // les traces ci-dessus sont déjà lues et restent affichables. `null` = panne.
   const historique = voitEmails

@@ -1,9 +1,9 @@
 {
   "id": "AA-39",
-  "requete_principale": "attestation de sous-traitant qui expire",
-  "titre_question": "Attestation de sous-traitant qui expire : que peut faire l'IA ?",
-  "meta_description": "Repérer une attestation de sous-traitant qui expire pendant le chantier avec l'IA : dates comparées, demande prête. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut repérer une attestation de sous-traitant qui expire pendant un chantier, en comparant sa date de fin au calendrier des travaux. Axion-IA.com met en place cette alerte avec les TPE et les PME ; vous relisez et envoyez chaque demande.",
+  "requete_principale": "attestation d'un sous-traitant",
+  "titre_question": "Peut-on suivre l'attestation d'un sous-traitant avec l'IA ?",
+  "meta_description": "Attestation d'un sous-traitant qui expire pendant le chantier : l'IA compare les dates. Exemple fictif : la demande prête 14 jours avant le début.",
+  "reponse_directe": "Oui, l'IA peut signaler que l'attestation d'un sous-traitant expire pendant le chantier, d'après le calendrier des travaux que vous tenez à jour. Chaque demande d'attestation est relue puis envoyée par vous, avec l'alerte qu'Axion-IA.com configure pour les TPE et les PME.",
   "definition": "Une attestation de sous-traitant qui expire est un document dont la date de fin tombe avant la fin prévue du chantier où ce partenaire intervient.",
   "intertitres": {
     "gain": "La date de fin comparée au calendrier",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Deux des trois partenaires fictifs ; Toit Martin, à redemander, est mis en couleur.",
@@ -86,7 +86,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les attestations qui prennent fin pendant vos chantiers",
     "resume_court": "Chaque date de fin est comparée au calendrier du chantier ; la demande est préparée avant le premier jour des travaux.",
