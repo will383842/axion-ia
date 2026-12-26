@@ -113,12 +113,15 @@ describe.each(TYPES)("fiche %s", (entiteType) => {
     expect(vue!.container.textContent).not.toContain("Camille");
   });
 
-  it.each(["supprime", "a_verifier", "inconnu"])("fiche « %s » : tout masqué", async (motif) => {
-    b.resoudre.mockResolvedValue({ ok: false, motif, message: "x" });
-    const vue = await monter(entiteType);
-    expect(vue!.container.textContent).toContain("Personne bloquée");
-    expect(vue!.container.textContent).not.toContain("Devis");
-  });
+  it.each(["supprime", "a_verifier", "inconnu", "aucune_adresse"])(
+    "fiche « %s » : tout masqué",
+    async (motif) => {
+      b.resoudre.mockResolvedValue({ ok: false, motif, message: "x" });
+      const vue = await monter(entiteType);
+      expect(vue!.container.textContent).toContain("Personne bloquée");
+      expect(vue!.container.textContent).not.toContain("Devis");
+    },
+  );
 });
 
 describe("les quatre pages montent la section avec leur type", () => {

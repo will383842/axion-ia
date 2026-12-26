@@ -58,6 +58,8 @@ async function lire(fiche: Fiche) {
       envoyeLe: true,
       motif: true,
       contactId: true,
+      entiteType: true,
+      entiteId: true,
       destinataireHash: true,
       destinataireChiffre: true,
     },
@@ -75,24 +77,41 @@ function adresseEffacee(l: Ligne): boolean {
   }
 }
 
+const cleOrigine = (l: { readonly entiteType: string; readonly entiteId: string }): string =>
+  `${l.entiteType}:${l.entiteId}`;
+
 /**
- * Hors fiche client : les autres adresses de la personne, lues sur sa fiche. `null` = fiche effacée
- * ou vérification incomplète : tout masquer.
+ * Lignes sans contact : les adresses de la personne sont relues sur la fiche d'origine de l'e-mail,
+ * qu'il soit montré là ou sur la fiche client. Une lecture par fiche, pas par ligne. `null` = fiche
+ * effacée, introuvable, sans adresse ou vérification incomplète : masquer.
  */
-async function empreintesDeLaFiche(fiche: Fiche): Promise<ReadonlyArray<string> | null> {
-  if ("clientId" in fiche) return [];
-  const r = await resoudreDestinataires(fiche);
-  if (r.ok) return r.choix.flatMap((c) => c.empreintesDeLaPersonne);
-  return r.motif === "aucune_adresse" ? [] : null;
+async function empreintesDesOrigines(
+  lignes: ReadonlyArray<Ligne>,
+): Promise<ReadonlyMap<string, ReadonlyArray<string> | null>> {
+  const origines = new Map(
+    lignes.filter((l) => l.contactId === null).map((l) => [cleOrigine(l), l]),
+  );
+  return new Map(
+    await Promise.all(
+      [...origines].map(async ([cle, l]) => {
+        const r = await resoudreDestinataires({
+          entiteType: l.entiteType as EntiteDestinataire,
+          entiteId: l.entiteId,
+        });
+        const empreintes = r.ok ? r.choix.flatMap((c) => c.empreintesDeLaPersonne) : null;
+        return [cle, empreintes] as const;
+      }),
+    ),
+  );
 }
 
 /** Les lignes à masquer. Ne lève jamais : lecture impossible ou incomplète = toutes. */
-async function aMasquer(fiche: Fiche, lignes: ReadonlyArray<Ligne>): Promise<ReadonlySet<string>> {
+async function aMasquer(lignes: ReadonlyArray<Ligne>): Promise<ReadonlySet<string>> {
   const toutes = new Set(lignes.map((l) => l.id));
   if (lignes.length === 0) return toutes;
   try {
-    const deLaFiche = await empreintesDeLaFiche(fiche);
-    if (deLaFiche === null) return toutes;
+    const origines = await empreintesDesOrigines(lignes);
+    const deLOrigine = (l: Ligne) => (l.contactId === null ? origines.get(cleOrigine(l)) : []);
     const contactIds = [...new Set(lignes.flatMap((l) => (l.contactId ? [l.contactId] : [])))];
     const [adresses, ecrits] = await Promise.all([
       prisma.clientContactAdresse.findMany({
@@ -110,7 +129,7 @@ async function aMasquer(fiche: Fiche, lignes: ReadonlyArray<Ligne>): Promise<Rea
     const connues = lignes.map((l) => [
       ...new Set([
         l.destinataireHash,
-        ...deLaFiche,
+        ...(deLOrigine(l) ?? []),
         ...adresses.filter((a) => a.contactId === l.contactId).map((a) => a.emailHash),
         ...ecrits
           .filter((e) => l.contactId !== null && e.contactId === l.contactId)
@@ -134,7 +153,12 @@ async function aMasquer(fiche: Fiche, lignes: ReadonlyArray<Ligne>): Promise<Rea
     const effacement = new Set([...demandes, ...effacees].map((d) => d.emailHash));
     return new Set(
       lignes
-        .filter((l, i) => adresseEffacee(l) || (elargies[i] ?? []).some((e) => effacement.has(e)))
+        .filter(
+          (l, i) =>
+            deLOrigine(l) === null ||
+            adresseEffacee(l) ||
+            (elargies[i] ?? []).some((e) => effacement.has(e)),
+        )
         .map((l) => l.id),
     );
   } catch (err) {
@@ -154,7 +178,7 @@ export async function HistoriqueEmailsManuels({
   readonly acteurId: string | null;
 }) {
   const lignes = await lire(fiche);
-  const masquees = lignes.length > 0 ? await aMasquer(fiche, lignes) : new Set<string>();
+  const masquees = lignes.length > 0 ? await aMasquer(lignes) : new Set<string>();
   return (
     <section aria-labelledby="historique-emails-manuels" className="admin-carte">
       <h2 id="historique-emails-manuels" className="admin-carte-titre">
