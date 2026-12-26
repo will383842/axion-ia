@@ -37,8 +37,6 @@ export interface PropsLegal2027 {
   lastUpdatedIso?: string;
   relatedLinks?: ReadonlyArray<{ href: string; label: string }>;
   canonicalPath?: string;
-  /** Chemin du fil d'Ariane quand `canonicalPath` est absent (pas de nœud WebPage, comme l'ancien gabarit). */
-  cheminFil?: string;
   locale?: Locale;
   preserveLineBreaks?: boolean;
   /** Bloc posé juste sous le fil d'Ariane (bandeau de dépôt de réclamation). */
@@ -152,7 +150,6 @@ export function CorpsLegal2027({
   lastUpdatedIso,
   relatedLinks,
   canonicalPath,
-  cheminFil,
   locale,
   preserveLineBreaks = false,
   avant,
@@ -167,6 +164,8 @@ export function CorpsLegal2027({
           path: canonicalPath,
           id: `${SITE_URL}/${locale}${canonicalPath}`,
           name: nomPage,
+          // Réponse courte de la page : son titre et son introduction (déjà visibles).
+          speakable: { selectors: ["#l-h1", "[data-en-bref]"] },
           ...(lastUpdatedIso ? { dateModified: lastUpdatedIso } : {}),
         })
       : null;
@@ -181,7 +180,7 @@ export function CorpsLegal2027({
             <FilAriane
               items={[
                 { nom: "Accueil", href: "/" },
-                { nom: nomPage, href: canonicalPath ?? cheminFil ?? "/" },
+                { nom: nomPage, href: canonicalPath ?? "/" },
               ]}
             />
             <p className="l-chip">{isFr ? "Légal" : "Legal"}</p>
