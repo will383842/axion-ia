@@ -71,7 +71,9 @@ function pastilleDe(c: CommissionVue): { mot: string; fini: boolean } {
 /** Le texte d'état d'une ligne : celui de l'ancienne page, mot pour mot. `null` : ligne masquée. */
 export function texteDeLaLigne(c: CommissionVue): string | null {
   // Aucune date sur une ligne en examen ou sans date : la carte dit la même chose que son tiroir.
-  const sansDate = c.versementSansDate === true || c.verification?.phase === "en_cours";
+  // Une prime tient sa date du règlement du challenge : jamais celle de la facture à côté.
+  const sansDate =
+    Boolean(c.prime) || c.versementSansDate === true || c.verification?.phase === "en_cours";
   const echeance = sansDate ? null : dateAffichable(c.echeanceLe, c.factureLe);
   return texteEtat(c.etat, {
     facture: c.numeroFacture,
@@ -144,7 +146,8 @@ export function LigneCommission({
         </p>
       </div>
       <div className="mt-2 text-[18px] md:mt-0">
-        <p>{texte}</p>
+        {/* La phrase n'est pas rendue quand elle ne fait que répéter la pastille. */}
+        {texte.replace(/\.$/, "") === pastille.mot ? null : <p>{texte}</p>}
         {c.verification ? (
           <p className="mt-1">{texteVerification(c.verification, dateLongue)}</p>
         ) : null}

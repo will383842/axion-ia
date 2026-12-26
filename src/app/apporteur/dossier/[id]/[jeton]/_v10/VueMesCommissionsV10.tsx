@@ -97,8 +97,8 @@ export function VueMesCommissionsV10({
 
       {rien && !vue.tronque && sansCommission.length === 0 ? (
         <section className="mt-6">
-          <EtatVide icone="commissions" phrase={T.videPhrase} />
           <h2 className="sr-only">{T.videTitre}</h2>
+          <EtatVide icone="commissions" phrase={T.videPhrase} />
         </section>
       ) : null}
 

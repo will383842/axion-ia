@@ -23,6 +23,8 @@ const h = vi.hoisted(() => ({
   virementsEnPanne: false,
   virementsCoupes: false,
   htCents: 100000 as number | null,
+  factureLe: new Date("2026-12-20T10:00:00Z"),
+  prime: false,
   verses: [0, 20000, 0, 50000, 50000, 0] as number[],
   pageEnLigne: false,
   carte: null as string | null,
@@ -148,7 +150,9 @@ vi.mock("@/features/apporteurs-reseau/espace-commissions", () => ({
         : [
             {
               numero: "V1",
+              factureLe: h.factureLe,
               echeanceLe: new Date("2027-01-15T10:00:00Z"),
+              ...(h.prime ? { prime: true } : {}),
               montants:
                 h.htCents === null
                   ? null
@@ -291,6 +295,8 @@ beforeEach(() => {
   h.fin = null;
   h.encart = null;
   h.htCents = 100000;
+  h.factureLe = new Date("2026-12-20T10:00:00Z");
+  h.prime = false;
   h.verses = [0, 20000, 0, 50000, 50000, 0];
   h.pageEnLigne = false;
   h.annonce = null;
@@ -402,9 +408,24 @@ describe("Accueil V10 : le contenu", () => {
     const t = texte(principal(html));
     expect(t).toContain("Mon activité en bref");
     expect(t).toContain(montant![1]!.replace(/ HT$/, ""));
-    expect(t).toContain(montant![2]!);
+    // Jamais un jour ferme : « au plus tard », comme « Mes commissions ».
+    expect(t).toContain(`au plus tard le ${montant![2]!}`);
     expect(principal(html)).toContain(`href="${BASE}/stats"`);
     expect(t).toContain("Voir mon activité");
+  });
+
+  it("échéance au-delà de la limite : aucune date, le libellé neutre", async () => {
+    h.factureLe = new Date("2026-10-01T10:00:00Z");
+    const t = texte(principal(await rendre()));
+    expect(t).not.toContain("15 janvier 2027");
+    expect(t).toContain("au plus tard 30 jours après l'encaissement");
+  });
+
+  it("prime : sa date vient du règlement, aucun jour écrit", async () => {
+    h.prime = true;
+    const t = texte(principal(await rendre()));
+    expect(t).not.toContain("15 janvier 2027");
+    expect(t).toContain("sa date est fixée par le règlement du challenge");
   });
 
   it("virement en vérification : le mot, aucun montant", async () => {
@@ -992,7 +1013,7 @@ describe("Accueil V10 : demandes et informations reliées (lot 2-B)", () => {
       h.declarations = declarations;
       const html = await rendre();
       expect(html).not.toContain("/supports/fiche/journee-ia/pdf");
-      expect(html).toContain(`href="${BASE}/supports#remettre"`);
+      expect(html).toContain(`href="${BASE}/supports#fiches"`);
     }
   });
 

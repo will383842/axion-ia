@@ -43,7 +43,8 @@ export function VuePhotoV10({
             dossier={{ id: dossier.id, jeton }}
             className="size-28 text-[36px]"
           />
-          <p className="text-fg-soft text-[18px]">{vue.aPhoto ? T.photoActuelle : T.sansPhoto}</p>
+          {/* Sans photo, c'est la carte d'état qui le dit : la phrase n'est écrite qu'une fois. */}
+          {vue.aPhoto ? <p className="text-fg-soft text-[18px]">{T.photoActuelle}</p> : null}
         </Carte>
 
         {vue.retireeParAxionRemise && resultat.etat === null ? (
@@ -59,6 +60,7 @@ export function VuePhotoV10({
           motif={resultat.motif}
           note={resultat.note}
           pagePubliee={vue.pagePubliee}
+          aPhoto={vue.aPhoto}
         />
 
         {vue.aFiche ? (

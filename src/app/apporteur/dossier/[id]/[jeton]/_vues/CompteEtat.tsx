@@ -7,11 +7,17 @@ import { TEXTES_COMPTE as T } from "../textes-compte";
 import { ActionReservee } from "./ActionReservee";
 import { TEXTES_VUES_CONSOLE as TC } from "./textes-vues-console";
 
-export function CompteEtat({ vue }: { vue: VueCompte }): React.JSX.Element {
+export function CompteEtat({
+  vue,
+  aConfirmer,
+}: {
+  vue: VueCompte;
+  aConfirmer?: { titre: string; ligne: string };
+}): React.JSX.Element {
   const actuel = vue.fin4 ? <p className="mt-2 text-[17px]">{T.compteActuel(vue.fin4)}</p> : null;
   const titre =
     vue.etat === "a-confirmer"
-      ? T.regardezTitre
+      ? (aConfirmer?.titre ?? T.regardezTitre)
       : vue.etat === "confirmee"
         ? T.enCoursTitre
         : vue.etat === "refusee"
@@ -31,7 +37,7 @@ export function CompteEtat({ vue }: { vue: VueCompte }): React.JSX.Element {
       {vue.etat === "sans-telephone" ? <p className="mt-2 text-[17px]">{T.sansTelLigne}</p> : null}
       {vue.etat === "a-confirmer" ? (
         <>
-          <p className="mt-2 text-[17px]">{T.regardezLigne}</p>
+          <p className="mt-2 text-[17px]">{aConfirmer?.ligne ?? T.regardezLigne}</p>
           <ActionReservee libelle={TC.annulerDemande} />
         </>
       ) : null}

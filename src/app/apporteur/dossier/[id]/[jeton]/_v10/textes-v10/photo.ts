@@ -18,8 +18,9 @@ export const TEXTES_PHOTO_V10 = {
   apercuCercle: "Elle sera affichée en cercle.",
   prendre: "Prendre une photo",
   verificationTitre: "Vérification en cours",
-  verification:
-    "Nous regardons si la photo convient. Cela prend quelques secondes. Votre photo actuelle reste en place.",
+  verification: "Nous regardons si la photo convient. Cela prend quelques secondes.",
+  /** Ajoutée aux messages d'attente ou de refus, seulement à qui a déjà une photo. */
+  resteEnPlace: "Votre photo actuelle reste en place.",
   actualiser: "Voir le résultat",
   endroitsTitre: "Où elle apparaît",
   endroits: {
@@ -39,10 +40,10 @@ export const TEXTES_PHOTO_V10 = {
   retireeParAxionRemise:
     "L'équipe d'Axion-IA.com a retiré votre dernière photo. Votre photo précédente est de nouveau en place. Vous pouvez en choisir une autre quand vous voulez.",
   refusGenerique:
-    "Cette photo n'a pas pu être lue. Choisissez un fichier JPEG, PNG ou WebP, plus net. Votre photo actuelle reste en place.",
+    "Cette photo n'a pas pu être lue. Choisissez un fichier JPEG, PNG ou WebP, plus net.",
   limite:
     "Vous avez déjà changé votre photo 3 fois aujourd'hui. Vous pourrez la changer de nouveau demain.",
-  reessayerPlusTard: "Réessayez dans quelques minutes. Votre photo actuelle reste en place.",
+  reessayerPlusTard: "Réessayez dans quelques minutes.",
   aucunePrecedente: "Aucune photo précédente n'est disponible.",
   partoutAvecPage:
     "Elle apparaît dans votre espace, sur votre page publique et dans vos images pour les réseaux.",
@@ -72,8 +73,7 @@ export const TITRE_ETAT: Readonly<Record<EtatPhotoEspace, string>> = {
 /** Textes de l'écran « Photos récentes » (DS-25) : l'historique de SES photos, sans image, sans nom ni chemin. */
 export const TEXTES_PHOTOS_RECENTES_V10 = {
   titre: "Photos récentes",
-  intro:
-    "Voici vos dernières photos et ce qu'il en est devenu. Seules les métadonnées s'affichent.",
+  intro: "Voici vos derniers envois et leur résultat. Les images ne sont pas affichées ici.",
   vide: "Vous n'avez pas encore envoyé de photo. Quand ce sera fait, elle apparaîtra ici.",
   lienMaPhoto: "Retour à Ma photo",
   listeLibelle: "Vos dernières photos",

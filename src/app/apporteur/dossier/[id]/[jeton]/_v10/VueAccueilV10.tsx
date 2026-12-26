@@ -64,6 +64,8 @@ import { PieceEtat } from "../_vues/PieceEtat";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { TEXTES } from "../textes";
 import { texteEtatAvecReste } from "../textes-declaration";
+import { dateAffichable, TEXTES_COMMISSIONS_V10 } from "./textes-v10/commissions";
+import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
 import { AccueilPremierJour } from "./accueil/AccueilPremierJour";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
 import { EtatPageWeb } from "./accueil/EtatPageWeb";
@@ -269,6 +271,13 @@ export async function VueAccueilV10({
       : ([...espaceCommissions.virements].sort(
           (a, b) => a.echeanceLe.getTime() - b.echeanceLe.getTime(),
         )[0] ?? null);
+  // La date suit la règle de « Mes commissions » (`ChiffreProchainVersement`) : une prime tient sa date du
+  // règlement ; sinon « au plus tard », et rien de daté au-delà de la limite.
+  const quandVirement = (v: NonNullable<typeof prochain>): string => {
+    if (v.prime) return TEXTES_COMMISSIONS_V10.virementPrime;
+    const max = dateAffichable(v.echeanceLe, v.factureLe);
+    return max ? T.versementAuPlusTardLe(jourParis(max)) : TEXTES_COMMISSIONS_V10.virementGroupe;
+  };
   const chiffre: ChiffreVersement | null = !commissions
     ? null
     : prochain === null
@@ -277,11 +286,11 @@ export async function VueAccueilV10({
           phrase: virementIndisponible ? ACCUEIL.virementIndisponible : ACCUEIL.aucunVirement,
         }
       : prochain.montants === null
-        ? { genre: "verification", date: jourParis(prochain.echeanceLe) }
+        ? { genre: "verification", quand: quandVirement(prochain) }
         : {
             genre: "montant",
             montant: `${euros(prochain.montants.htCents)} HT`,
-            date: jourParis(prochain.echeanceLe),
+            quand: quandVirement(prochain),
           };
 
   const fiche = fichesActives
@@ -319,7 +328,7 @@ export async function VueAccueilV10({
       cle: "fiche",
       libelle: T.imprimerFiche,
       icone: "imprimer",
-      href: lienOnglet(contexte, "/supports#remettre"),
+      href: lienOnglet(contexte, "/supports#fiches"),
     });
   if (carteVisiteActive())
     raccourcis.push({
@@ -549,9 +558,17 @@ export async function VueAccueilV10({
         <div id="compte" className="mt-8 scroll-mt-20">
           {sectionCompte ? (
             contexte.mode === "apporteur" ? (
-              <MonCompteBancaire id={dossier.id} jeton={contexte.jeton} vue={sectionCompte} />
+              <MonCompteBancaire
+                id={dossier.id}
+                jeton={contexte.jeton}
+                vue={sectionCompte}
+                aConfirmer={TEXTES_COMPTE_V10.compteBancaire.aConfirmer}
+              />
             ) : (
-              <CompteEtat vue={sectionCompte} />
+              <CompteEtat
+                vue={sectionCompte}
+                aConfirmer={TEXTES_COMPTE_V10.compteBancaire.aConfirmer}
+              />
             )
           ) : null}
         </div>

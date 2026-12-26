@@ -11,4 +11,16 @@ export const INTERDITS_V10_TEXTES: ReadonlyArray<[string, RegExp]> = [
   ["« indépendant »", /ind[ée]pendant/i],
   ["« palier débloqué »", /palier débloqué/i],
   ["« bravo »", /bravo/i],
+  ["« Diagnostic IA »", /diagnostic\s+ia/i],
+  ["« abonnement »", /abonnement/i],
+  ["outre-mer", /outre[-\s]?mer/i],
+  [
+    "validation demandée à l'apporteur",
+    /(validez|confirmez) (votre|vos|la|cette) (commission|prime|facture|versement)/i,
+  ],
+  [
+    "virement à la demande",
+    /virement (à la|sur) demande|demandez (votre|le) (virement|versement)/i,
+  ],
+  ["jour de versement ferme", /vous serez (payé|viré)e? le \d/i],
 ];

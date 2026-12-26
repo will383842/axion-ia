@@ -157,6 +157,17 @@ describe("D2 — mode restreint d'un contrat résilié", () => {
     expect(html).not.toContain('data-piece="immatriculation"');
   });
 
+  it("lot 2-F2 : le lien vers ses pièces, au résilié et nouvel espace allumé seulement", async () => {
+    h.dossier = { ...h.dossier, statut: "resilie", restreint: true };
+    const lien = "Voir mes commissions, factures et relevés";
+    expect(await rendre()).not.toContain(lien);
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    expect(await rendre()).toContain(lien);
+    h.dossier = { ...h.dossier, statut: "signe", restreint: true };
+    expect(await rendre()).not.toContain(lien);
+    vi.unstubAllEnvs();
+  });
+
   it("contre-témoin : retiré du réseau (dossier signé), les deux pièces restent proposées", async () => {
     h.dossier = { ...h.dossier, statut: "signe", restreint: true };
     const html = await rendre();

@@ -1,5 +1,5 @@
 import { MESSAGE_ACTE_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/message-signature";
-import { texteRefus } from "@/server/equipe/photo-auto/textes";
+import { PHOTO_ACTUELLE_RESTE, texteRefus } from "@/server/equipe/photo-auto/textes";
 import type { EtatPhotoEspace, MotifRefusAuto } from "@/server/equipe/photo-auto/etats";
 
 import { Carte } from "../blocs/Carte";
@@ -12,7 +12,10 @@ export function messageEtat(e: {
   motif: MotifRefusAuto | null;
   note: Note | null;
   pagePubliee: boolean;
+  /** Faux : la personne n'a aucune photo, aucune phrase ne parle d'une « photo actuelle ». */
+  aPhoto?: boolean;
 }): string {
+  const avecReste = (t: string) => (e.aPhoto === false ? t : `${t} ${T.resteEnPlace}`);
   if (e.note === "retour") return T.retourFait;
   if (e.note === "trop_lourde") return T.tropLourde;
   if (e.note === "aucune_precedente") return T.aucunePrecedente;
@@ -24,15 +27,19 @@ export function messageEtat(e: {
     case "photo_en_place":
       return T.intro;
     case "verification_en_cours":
-      return T.verification;
+      return avecReste(T.verification);
     case "mise_a_jour_partout":
       return e.pagePubliee ? T.partoutAvecPage : T.partoutSansPage;
     case "a_refaire":
-      return e.motif ? texteRefus(e.motif) : T.refusGenerique;
+      if (!e.motif) return avecReste(T.refusGenerique);
+      // Le texte du motif (partagé) finit par la phrase « reste en place » : retirée sans photo.
+      return e.aPhoto === false
+        ? texteRefus(e.motif).replace(` ${PHOTO_ACTUELLE_RESTE}`, "")
+        : texteRefus(e.motif);
     case "limite_du_jour":
       return T.limite;
     case "verification_indisponible":
-      return T.reessayerPlusTard;
+      return avecReste(T.reessayerPlusTard);
     case "retiree_par_moi":
       return T.retraitFait;
     case "retiree_par_axion":
@@ -46,11 +53,13 @@ export function CarteEtat({
   motif,
   note,
   pagePubliee,
+  aPhoto = true,
 }: {
   etat: EtatPhotoEspace;
   motif: MotifRefusAuto | null;
   note: Note | null;
   pagePubliee: boolean;
+  aPhoto?: boolean;
 }) {
   const alerte =
     etat === "a_refaire" || etat === "limite_du_jour" || etat === "verification_indisponible";
@@ -63,7 +72,9 @@ export function CarteEtat({
       >
         {TITRE_ETAT[etat]}
       </p>
-      <p className="text-fg mt-2 text-[18px]">{messageEtat({ etat, motif, note, pagePubliee })}</p>
+      <p className="text-fg mt-2 text-[18px]">
+        {messageEtat({ etat, motif, note, pagePubliee, aPhoto })}
+      </p>
       {etat === "verification_en_cours" ? (
         <a
           href="photo"

@@ -32,11 +32,13 @@ export async function PageActiviteV10({
   const periode = periodeActiviteDepuis(recherche.periode);
   const arriveeLe = dossier.signeParSocieteAt ?? dossier.signeParApporteurAt ?? null;
   const n = periode === "tout" ? moisDepuisLeDebut(maintenant, arriveeLe) : Number(periode);
-  const vue = await lireStatsEspace(dossier.id, maintenant, n);
+  // Une entreprise que « Mes entreprises » ne montre pas n'est pas comptée ici non plus.
+  const options = { sansNonMontrees: true };
+  const vue = await lireStatsEspace(dossier.id, maintenant, n, options);
   const vueAvant =
     periode === "tout"
       ? null
-      : await lireStatsEspace(dossier.id, maintenantDecale(maintenant, n), n);
+      : await lireStatsEspace(dossier.id, maintenantDecale(maintenant, n), n, options);
   return (
     <VueActiviteV10
       dossier={dossier}

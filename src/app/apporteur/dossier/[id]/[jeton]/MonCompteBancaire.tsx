@@ -33,10 +33,13 @@ export function MonCompteBancaire({
   id,
   jeton,
   vue,
+  aConfirmer,
 }: {
   id: string;
   jeton: string;
   vue: VueCompte;
+  /** Nouvel espace seulement : titre et phrase qui disent quoi confirmer. Absent : textes d'origine. */
+  aConfirmer?: { titre: string; ligne: string };
 }) {
   const uid = useId();
   const routeur = useRouter();
@@ -70,7 +73,7 @@ export function MonCompteBancaire({
     <section aria-labelledby={`${uid}-t`} className="mt-8">
       <h2 id={`${uid}-t`} className="font-display text-[24px]">
         {vue.etat === "a-confirmer"
-          ? T.regardezTitre
+          ? (aConfirmer?.titre ?? T.regardezTitre)
           : vue.etat === "confirmee"
             ? T.enCoursTitre
             : vue.etat === "refusee"
@@ -88,7 +91,7 @@ export function MonCompteBancaire({
       {vue.etat === "sans-telephone" ? <p className="mt-2 text-[17px]">{T.sansTelLigne}</p> : null}
       {vue.etat === "a-confirmer" ? (
         <>
-          <p className="mt-2 text-[17px]">{T.regardezLigne}</p>
+          <p className="mt-2 text-[17px]">{aConfirmer?.ligne ?? T.regardezLigne}</p>
           {annuler(vue.demandeId)}
         </>
       ) : null}

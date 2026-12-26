@@ -1,7 +1,7 @@
 /** Textes de « Aide » V10 (E-06). Tous les textes visibles de l'écran vivent ici. */
 export const TEXTES_AIDE_V10 = {
   titre: "Une question ?",
-  intro: "Nous répondons ici et par e-mail.",
+  intro: "Nous vous répondons par e-mail.",
   poser: { titre: "Poser une question", phrase: "Un doute sur un document, une règle, un outil." },
   tutoriels: { titre: "Tous les tutoriels", phrase: "Les guides remis avec votre contrat." },
   faq: { titre: "Questions fréquentes" },
@@ -9,7 +9,7 @@ export const TEXTES_AIDE_V10 = {
   questions: [
     {
       q: "Comment déclarer une entreprise ?",
-      r: "Depuis « Mes entreprises », choisissez « Déclarer une entreprise », puis renseignez son nom et la personne à contacter. Nous prenons contact avec l'entreprise de votre part.",
+      r: "Depuis « Mes entreprises », choisissez « Déclarer une entreprise ». Préparez le numéro SIRET de l'entreprise, le nom et l'e-mail de la personne rencontrée. Nous prenons contact avec l'entreprise de votre part.",
     },
     {
       q: "Où voir mes commissions ?",
@@ -21,11 +21,11 @@ export const TEXTES_AIDE_V10 = {
     },
     {
       q: "J'ai perdu mon lien d'accès. Que faire ?",
-      r: "Allez sur « Retrouver mon espace » (page /apporteur/dossier/retrouver) : nous vous renvoyons un nouveau lien par e-mail.",
+      r: "Ouvrez la page « Retrouver mon espace » : nous vous renvoyons un nouveau lien par e-mail.",
     },
     {
       q: "Comment modifier ma photo ou ma page publique ?",
-      r: "Dans « Ma page web » : la photo et les informations montrées sur votre page se changent au même endroit.",
+      r: "Votre photo : dans « Mes documents », carte « Ma photo ». Votre page : dans « Ma page web ».",
     },
   ],
 } as const;

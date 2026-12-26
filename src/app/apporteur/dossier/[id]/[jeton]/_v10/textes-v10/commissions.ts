@@ -123,7 +123,8 @@ export const TEXTES_COMMISSIONS_V10 = {
   /** Une date n'est montrée que si elle ne dépasse pas l'encaissement + 30 jours (voir `dateAffichable`). */
   auPlusTardLe: (le: string) => `Au plus tard le ${le}.`,
   videTitre: "Vos commissions apparaîtront ici",
-  videPhrase: "Dès qu'une entreprise que vous avez présentée aura réglé sa facture.",
+  videPhrase:
+    "Vos commissions apparaîtront ici dès qu'une entreprise que vous avez présentée aura réglé sa facture.",
   commentTitre: "Comment lire cette page",
 } as const;
 
@@ -155,7 +156,7 @@ export const euros = (cents: number): string =>
 export const TEXTES_FACTURES_V10 = {
   titre: "Factures et relevés",
   intro:
-    "Vos autofactures sont émises automatiquement dès que le client a réglé la prestation en totalité. Vous les recevez aussi par e-mail.",
+    "Vos factures sont établies par nous, à votre nom, dès que le client a tout réglé. Vous les recevez aussi par e-mail.",
   facturesTitre: "Mes factures",
   relevesTitre: "Mes relevés mensuels",
   relevesPhrase: "Chaque mois, un relevé récapitulatif du mois précédent vous est envoyé.",
@@ -186,8 +187,10 @@ export const TEXTES_GRILLE_V10 = {
     `Au-delà de ${PIECES_DEMANDEES_LIBELLE} TTC cumulés, nous vous demandons votre attestation de vigilance ; le versement attend à partir de ${VERSEMENT_BLOQUE_LIBELLE} TTC tant qu'elle manque.`,
   ],
   sousContrat:
-    "Produits créés après la signature de votre contrat : annexe 1, A1.7. Les produits de votre contrat gardent la commission qui y figure.",
+    "Pour un produit créé après la signature de votre contrat, la commission est celle que la grille publiée lui donne à la date de la vente (annexe 1 de votre contrat). Les produits de votre contrat gardent la commission qui y figure.",
   parPrestation: "Commission par prestation",
+  /** La règle commune cite « contrat 2.8 » seul, même à qui a signé une version plus récente. */
+  conferences: "Aucune commission sur les conférences à partir du contrat 2.8.",
   hors: "Montants hors taxes. Une commission est due dans les conditions de votre contrat.",
   publiee: (le: string) =>
     `Grille publiée le ${le} ; chaque ligne indique depuis quand son montant s'applique.`,

@@ -246,7 +246,9 @@ describe("états", () => {
     const h = v10(VIDE);
     const t = texte(h);
     expect(t).toContain("Vos commissions apparaîtront ici");
-    expect(t).toContain("Dès qu'une entreprise que vous avez présentée aura réglé sa facture.");
+    expect(t).toContain(
+      "Vos commissions apparaîtront ici dès qu'une entreprise que vous avez présentée aura réglé sa facture.",
+    );
     expect(t).not.toMatch(/0,00 €|\b0 €/);
     expect(t).not.toContain("Pourquoi ce montant ?");
   });

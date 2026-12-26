@@ -5,7 +5,8 @@ export const TEXTES_COMPTE_V10 = {
   contrat: {
     titre: "Mon contrat",
     signe: "Votre contrat est signé, de votre côté comme du nôtre.",
-    absent: "Votre contrat signé sera disponible ici dès qu'il aura été signé.",
+    absent:
+      "Votre contrat est signé. Son fichier n'est pas encore dans votre espace : écrivez-nous pour le recevoir.",
     telecharger: "Télécharger le contrat",
     version: (v: string) => `Version signée : ${v}.`,
   },
@@ -30,6 +31,11 @@ export const TEXTES_COMPTE_V10 = {
   compteBancaire: {
     titre: "Mon compte bancaire",
     absent: "Aucun compte bancaire n'est enregistré pour le moment.",
+    /** Le bloc partagé dit « Regardez vos e-mails » sans dire quoi confirmer : ici, on le dit. */
+    aConfirmer: {
+      titre: "Confirmez votre nouveau compte bancaire",
+      ligne: "Nous vous avons écrit. Cliquez sur le bouton de l'e-mail dans les 24 heures.",
+    },
   },
   photo: {
     titre: "Ma photo",

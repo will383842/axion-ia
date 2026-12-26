@@ -14,7 +14,7 @@ export const TEXTES_ENTREPRISES = {
   declarer: "Déclarer une entreprise",
   etiquetteResume: "Résumé de mes entreprises",
   tuileSuivre: "À suivre en ce moment",
-  tuileProtegees: "Réservées",
+  tuileProtegees: "Réservées et confirmées",
   tuileTerminees: "Terminées",
   voirToutes: "Voir toutes mes entreprises",
   filtreVide: "Aucune entreprise dans cette liste pour l'instant.",
@@ -23,7 +23,7 @@ export const TEXTES_ENTREPRISES = {
 
   /** Intertitres des groupes de cartes (les trois premiers sont aussi les tuiles de la bande de résumé). */
   groupeSuivre: "À suivre en ce moment",
-  groupeProtegees: "Réservées",
+  groupeProtegees: "Réservées et confirmées",
   groupeTerminees: "Terminées",
   groupeIndisponibles: "Pas disponible",
 
@@ -43,6 +43,8 @@ export const TEXTES_ENTREPRISES = {
   } as Readonly<Record<string, string>>,
 
   feuilleTitre: "Déclarer une entreprise",
+  /** Dans la feuille, la liste est cachée derrière : on nomme la rubrique, pas « ci-dessous ». */
+  confirmationDeclaration: "Merci. Elle apparaît dans « Mes entreprises ».",
   commentTitre: "Comment bien déclarer",
   commentAide: "Ouvrir l'aide",
 

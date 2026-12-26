@@ -82,7 +82,10 @@ export function DeclarationEntreprise({
   lignesComment,
   prerempli,
   replie = false,
+  confirmation,
 }: {
+  /** Nouvel espace (feuille) : la liste est cachée, la phrase de confirmation est la sienne. */
+  confirmation?: string;
   /** Liste des déclarations au-dessus : « Comment ça se passe » passe sous le formulaire, repliée (<details>). */
   replie?: boolean;
   id: string;
@@ -241,7 +244,7 @@ export function DeclarationEntreprise({
       <section className="bg-paper shadow-card mt-5 rounded-2xl p-4 sm:p-5" aria-live="polite">
         <p className="font-serif text-[22px] font-medium">{T.confirmationTitre}</p>
         <p className="text-fg-soft mt-1 text-[18px]">
-          {replie ? T.confirmationLigneListeDessus : T.confirmationLigne}
+          {confirmation ?? (replie ? T.confirmationLigneListeDessus : T.confirmationLigne)}
         </p>
         {prenomContact ? (
           <p className="text-fg-soft mt-1 text-[18px]">{T.contactAuto(prenomContact)}</p>
