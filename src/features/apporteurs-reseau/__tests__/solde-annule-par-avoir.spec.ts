@@ -52,7 +52,7 @@ const devis = (...factures: unknown[]) => [
   },
 ];
 const signalements = () => lireSignalements("649690104", MAINT);
-const NON_FACTURE = [{ type: "devis_signe_non_facture", nombre: 1 }];
+const NON_FACTURE = [{ type: "devis_signe_non_facture", nombre: 1, soldeAnnule: true }];
 
 beforeEach(() => devisFindMany.mockReset());
 
@@ -62,7 +62,8 @@ describe("devis signé et solde annulé par avoir", () => {
     devisFindMany.mockResolvedValue(devis(ACOMPTE, facture(70_000, "emise", [avoir(-70_000)])));
     const s = await signalements();
     expect(s).toEqual(NON_FACTURE);
-    expect(s.some(signalementDejaConnue)).toBe(true);
+    // L'équipe juge : jamais « déjà connue » d'office.
+    expect(s.some(signalementDejaConnue)).toBe(false);
   });
 
   it("les avoirs et les encaissements de chaque facture sont lus", async () => {
@@ -71,6 +72,7 @@ describe("devis signé et solde annulé par avoir", () => {
     expect(devisFindMany.mock.calls[0]![0]).toMatchObject({
       select: {
         facturesFormation: {
+          where: { avoirDeId: null, statut: { notIn: ["brouillon", "annulee"] } },
           select: {
             statut: true,
             montantHtCents: true,
@@ -80,6 +82,16 @@ describe("devis signé et solde annulé par avoir", () => {
         },
       },
     });
+  });
+
+  it("un devis à l'acompte seul, un autre au solde annulé : deux signalements, le premier fait foi", async () => {
+    devisFindMany.mockResolvedValue([
+      ...devis(ACOMPTE),
+      ...devis(ACOMPTE, facture(70_000, "emise", [avoir(-70_000)])),
+    ]);
+    const s = await signalements();
+    expect(s).toEqual([{ type: "devis_signe_non_facture", nombre: 1 }, ...NON_FACTURE]);
+    expect(s.some(signalementDejaConnue)).toBe(true);
   });
 
   it("deux avoirs qui couvrent le solde à eux deux : même résultat", async () => {

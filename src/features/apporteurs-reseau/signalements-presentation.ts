@@ -32,7 +32,13 @@ export type Signalement =
     }
   | { type: "facture_recente"; nombre: number; posterieureA?: Date; demandeRecueLe?: Date }
   | { type: "devis_recent"; nombre: number; posterieurA?: Date; demandeRecueLe?: Date }
-  | { type: "devis_signe_non_facture"; nombre: number; demandeRecueLe?: Date }
+  /** `soldeAnnule` : non facturé SEULEMENT parce qu'une facture non payée a été annulée par avoir. */
+  | {
+      type: "devis_signe_non_facture";
+      nombre: number;
+      demandeRecueLe?: Date;
+      soldeAnnule?: true;
+    }
   /** Fiche client ACTIVE de même SIREN (établissement compris), sans facture récente : indication console seule. */
   | { type: "deja_cliente" };
 
@@ -49,7 +55,8 @@ export function signalementDejaConnue(s: Signalement): boolean {
     case "devis_recent":
       return s.posterieurA === undefined && s.demandeRecueLe === undefined;
     case "devis_signe_non_facture":
-      return s.demandeRecueLe === undefined;
+      // Solde annulé par avoir : à refaire (connue) ou vente annulée (libre, contrat 3.3) ? L'équipe juge.
+      return s.demandeRecueLe === undefined && s.soldeAnnule !== true;
     case "deja_cliente":
       // Indication pour l'équipe (recette lot 2, D2) : le contrat 3.3 ne fait pas d'un client actif sans facture,
       // devis récent ni devis signé une entreprise « connue » ; la règle d'attribution ne change donc pas.
@@ -239,9 +246,19 @@ export async function lireSignalements(
     d.acceptedAt instanceof Date &&
     Number.isFinite(d.acceptedAt.getTime()) &&
     d.acceptedAt.getTime() > recueAt.getTime();
-  const signesAvant = nonFactures.filter((d) => !signeeApres(d)).length;
-  const signesApres = nonFactures.length - signesAvant;
+  // Entièrement facturé au brut : seul un avoir le rend « non facturé ».
+  const parAvoir = (d: (typeof nonFactures)[number]) =>
+    !devisSigneNonFacture({
+      montantTotalHtCents: d.montantTotalHtCents,
+      facturesHtCents: d.facturesFormation.map((f) => f.montantHtCents),
+    });
+  const avant = nonFactures.filter((d) => !signeeApres(d));
+  const signesApres = nonFactures.length - avant.length;
+  const annules = avant.filter(parAvoir).length;
+  const signesAvant = avant.length - annules;
   if (signesAvant > 0) out.push({ type: "devis_signe_non_facture", nombre: signesAvant });
+  if (annules > 0)
+    out.push({ type: "devis_signe_non_facture", nombre: annules, soldeAnnule: true });
   if (recueAt && signesApres > 0)
     out.push({ type: "devis_signe_non_facture", nombre: signesApres, demandeRecueLe: recueAt });
   // Recette lot 2, D2 : un client actif sans facture récente est signalé à part (une facture récente porte déjà

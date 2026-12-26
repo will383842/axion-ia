@@ -134,7 +134,7 @@ describe.skipIf(!jetable)("solde annulé par avoir sur Postgres réel", () => {
 
     await facture(c.id, null, -70_000, "emise", { avoirDeId: solde });
     expect(await sig.lireSignalements(c.siren, MAINTENANT)).toEqual([
-      { type: "devis_signe_non_facture", nombre: 1 },
+      { type: "devis_signe_non_facture", nombre: 1, soldeAnnule: true },
     ]);
 
     await facture(c.id, d, 70_000, "emise");
