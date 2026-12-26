@@ -227,8 +227,9 @@ function devisDeFormation(
   for (const c of commissions) {
     if (c.activite !== "formation" || c.palier === PALIER_CONFERENCE) continue;
     const d = devisDeLaFacture.get(c.factureId);
-    if (d && nonCochees.has(d) && analyserLignesJourneeIa(nonCochees.get(d)).journees < 1)
-      out.add(d);
+    if (!d || !nonCochees.has(d)) continue;
+    const l = analyserLignesJourneeIa(nonCochees.get(d));
+    if (l.journees < 1 && !l.ambigue) out.add(d);
   }
   return out;
 }
