@@ -16,7 +16,7 @@ import { adminPath } from "@/lib/admin-path";
 import { fromParisLocalInput } from "@/lib/calendar-grid";
 import { validerTexteLibre } from "@/lib/email/templates/texte-libre-reseau";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
-import { peutEngager } from "@/server/auth/habilitations";
+import { peutEngager, peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 
 import { prisma } from "@/lib/prisma";
 
@@ -59,7 +59,8 @@ async function sessionEcriture(): Promise<string | null> {
   const session = await auth();
   if (!session?.user?.id) return "Session expirée : reconnectez-vous.";
   const role = (session.user as { role?: string }).role;
-  if (!peutVoirLesAppels(role)) return "Votre rôle ne permet pas de gérer les apporteurs.";
+  if (!peutVoirLesAppels(role) || !peutOuvrirRubriqueApporteurs(role))
+    return "Votre rôle ne permet pas de gérer les apporteurs.";
   return null;
 }
 

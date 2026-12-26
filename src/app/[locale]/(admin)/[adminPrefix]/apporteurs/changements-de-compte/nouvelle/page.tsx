@@ -22,7 +22,7 @@ export default async function NouvelleDemandePage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const { adminPrefix } = await params;
-  const acces = await gardePage("ecriture", `/fr/${adminPrefix}/login`);
+  const acces = await gardePage("apporteurs_ecriture", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const sp = await searchParams;
   const apporteurId = sp.apporteur && UUID.test(sp.apporteur) ? sp.apporteur.toLowerCase() : "";
