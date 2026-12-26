@@ -308,7 +308,7 @@ export default async function PressReleaseDetailPage({ params }: Props) {
           {isThin ? (
             <>
               <span aria-hidden="true">·</span>
-              <span className="italic">{isFr ? "Brève, non indexée" : "Brief — not indexed"}</span>
+              <span className="italic">{isFr ? "Brève, non indexée" : "Brief, not indexed"}</span>
             </>
           ) : null}
         </Container>
@@ -339,7 +339,7 @@ export default async function PressReleaseDetailPage({ params }: Props) {
             <object
               data={`${release.pdfUrl}#view=FitH&toolbar=1`}
               type="application/pdf"
-              aria-label={isFr ? `Communiqué — ${copy.title}` : `Press release — ${copy.title}`}
+              aria-label={isFr ? `Communiqué : ${copy.title}` : `Press release: ${copy.title}`}
               className="border-border bg-sand h-[85vh] max-h-[1180px] min-h-[560px] w-full rounded-xl border"
             >
               {/* Fallback : mobiles / navigateurs sans lecteur PDF intégré. */}
@@ -347,7 +347,7 @@ export default async function PressReleaseDetailPage({ params }: Props) {
                 <p className="text-fg-soft text-base leading-relaxed">
                   {isFr
                     ? "Votre navigateur ne peut pas afficher le communiqué ici : ouvrez-le ou téléchargez-le ci-dessous."
-                    : "Your browser can’t display the release inline — open or download it below."}
+                    : "Your browser can’t display the release inline: open or download it below."}
                 </p>
               </div>
             </object>
@@ -399,7 +399,7 @@ export default async function PressReleaseDetailPage({ params }: Props) {
                 title: isFr ? "IA opérationnelle B2B" : "Operational B2B AI",
                 description: isFr
                   ? "Visuels métier : workflows, audits, séances de travail."
-                  : "Business visuals — workflows, audits, working sessions.",
+                  : "Business visuals: workflows, audits, working sessions.",
               },
               {
                 id: "equipe",
@@ -442,7 +442,7 @@ export default async function PressReleaseDetailPage({ params }: Props) {
               <Button asChild size="lg" shape="pill">
                 <a
                   href={`mailto:presse@axion-ia.com?subject=${encodeURIComponent(
-                    `${isFr ? "Demande presse" : "Press request"} — ${copy.title}`,
+                    `${isFr ? "Demande presse :" : "Press request:"} ${copy.title}`,
                   )}`}
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" />

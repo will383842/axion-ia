@@ -12,6 +12,7 @@ import {
   AdminPagination,
 } from "@/components/admin/ui";
 import { AdminImageThumb } from "@/components/admin/image-bank/AdminImageThumb";
+import { libelleNote } from "@/components/admin/image-bank/note-image";
 import { libelleModule } from "@/server/image-bank/taxonomy";
 import type { TranchePage } from "@/server/image-bank/utils/pagination-bibliotheque";
 
@@ -21,6 +22,8 @@ interface ImageRow {
   module: string | null;
   seoScore: number | null;
   publishedAt: Date | null;
+  width: number;
+  height: number;
   thumbSrc: string | null;
   lqipDataUri: string | null;
   translations: ReadonlyArray<{ title: string }>;
@@ -97,11 +100,16 @@ export function LibraryV2({
               return (
                 <li key={img.id}>
                   <Link href={`${base}/library/${img.id}`} className="admin-card admin-card-inline">
-                    <AdminImageThumb src={img.thumbSrc} alt={tr?.title ?? img.slug} />
+                    <AdminImageThumb
+                      src={img.thumbSrc}
+                      alt={tr?.title ?? img.slug}
+                      width={img.width}
+                      height={img.height}
+                    />
                     <p className="admin-meta-strong">{tr?.title ?? img.slug}</p>
                     <p className="admin-meta-small">
-                      {libelleModule(img.module)} · score {img.seoScore ?? 0} ·{" "}
-                      {img.publishedAt ? "publié" : "brouillon"}
+                      {libelleModule(img.module)} · {libelleNote(img.seoScore, (n) => `score ${n}`)}{" "}
+                      · {img.publishedAt ? "publié" : "brouillon"}
                     </p>
                   </Link>
                 </li>

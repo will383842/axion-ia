@@ -82,7 +82,7 @@ export function CorpsCommunique2027({ release }: { release: PressReleaseFull }) 
   const type = ETIQUETTE_TYPE[release.tag];
   const paragraphes = paragraphesDuCommunique(release.body);
   const date = fmtDate(release.publishedAt, "fr");
-  const sujet = encodeURIComponent(`Demande presse — ${release.title}`);
+  const sujet = encodeURIComponent(`Demande presse : ${release.title}`);
   const logo = LOGOS[0]!;
   return (
     <CadrePage2027 cle="presse-communique">

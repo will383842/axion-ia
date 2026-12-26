@@ -70,7 +70,7 @@ describe("fiche Williams rendue — plan des titres", () => {
       "H3 Zéro technique pour vous",
     ]);
     // Méthode (3), Journée IA (5), puis les services, la transformation, mise en avant, en premier.
-    expect(h3.slice(16, 19)).toEqual(["H3 Chiffrer", "H3 Essayer", "H3 Trancher"]);
+    expect(h3.slice(16, 19)).toEqual(["H3 Repérer", "H3 Mettre en place", "H3 Faire durer"]);
     expect(h3.slice(24, 29)).toEqual([
       "H3 Transformation de l'entreprise avec l'IA",
       "H3 Mise en place et solutions IA sur mesure",

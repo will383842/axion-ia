@@ -260,6 +260,19 @@ describe("durée de vie d'un lot : 90 jours, comme les preuves du dossier", () =
   });
 
   it.each([
+    ["à 5 minutes dans le futur : tolérée", 5 * 60_000, 1],
+    ["au-delà de 5 minutes dans le futur : refusée, repayé", 5 * 60_000 + 1, 2],
+  ])("date %s", async (_nom, avance, appels) => {
+    const job = creerJob();
+    await job.passer();
+    const m = JSON.parse(JSON.stringify(job.lire()));
+    m[CLE_VERIFICATION_PAYEE].lots[0].verifieLe = new Date(DEBUT + avance).toISOString();
+    job.ecrire(m);
+    await job.passer();
+    expect(job.appeler).toHaveBeenCalledTimes(appels);
+  });
+
+  it.each([
     ["absente", undefined],
     ["illisible", "hier"],
     ["pas un texte", 5],

@@ -2,7 +2,12 @@
  * Pagination de la bibliothèque de la console (banque d'images). Fonctions pures.
  */
 
+import { isValidModule } from "@/server/image-bank/taxonomy";
+
 export const IMAGES_PAR_PAGE = 60;
+
+/** Module des portraits du fondateur (`docs/image-bank/williams/portraits.json`) : hors rubriques publiques. */
+const MODULE_PORTRAITS = "portraits";
 
 /** Ordre total : `id` départage les images créées au même instant (import en lot). */
 export const ORDRE_BIBLIOTHEQUE = [{ createdAt: "desc" }, { id: "desc" }] satisfies Array<
@@ -13,6 +18,24 @@ export const ORDRE_BIBLIOTHEQUE = [{ createdAt: "desc" }, { id: "desc" }] satisf
 export function lirePageDemandee(brut: string | string[] | undefined): number {
   if (typeof brut !== "string" || !/^[0-9]+$/.test(brut)) return 1;
   return Math.max(1, Number(brut));
+}
+
+/**
+ * Filtres de l'adresse. Un filtre répété, vide ou illisible est ignoré, jamais transmis à la base : un `module`
+ * répété ou avec un octet nul y levait une erreur, un module inconnu enfermait sur une liste vide, un statut
+ * inconnu laissait la liste sans onglet actif.
+ */
+export function lireFiltres(sp: {
+  status?: string | string[] | undefined;
+  module?: string | string[] | undefined;
+}): { status: "published" | "draft" | undefined; module: string | undefined } {
+  return {
+    status: sp.status === "published" || sp.status === "draft" ? sp.status : undefined,
+    module:
+      typeof sp.module === "string" && (isValidModule(sp.module) || sp.module === MODULE_PORTRAITS)
+        ? sp.module
+        : undefined,
+  };
 }
 
 export interface TranchePage {

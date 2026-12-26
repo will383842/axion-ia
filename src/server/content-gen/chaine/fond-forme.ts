@@ -41,6 +41,7 @@
  * conseil_faire_seul     : FOND  (d) promesse fausse (« faites-le vous-même »), contraire à la doctrine
  * part-recopiee          : FOND  (d) actualité qui recopie sa source
  * ancien-slogan          : FOND  (b) ancien slogan de marque retiré, repris dans un contenu neuf
+ * phrase_retiree         : FORME avis de la réparation mécanique, à lire par la personne qui relit
  * Le reste des codes (refus C4, barrières, SEO, titres) : voir CODES_FOND et CODES_FORME ci-dessous.
  *
  * -- Critères de la porte (B01-B17, `porte-qualite/criteres/`)
@@ -137,6 +138,8 @@ export const CODES_FOND: ReadonlySet<string> = new Set([
 /** Liste fermée des codes de FORME connus (ne bloquent jamais). */
 export const CODES_FORME: ReadonlySet<string> = new Set([
   "cta_multiple",
+  // Avis laissé par la réparation mécanique (`reparation-fond.ts`) : le défaut n'est plus dans le texte.
+  "phrase_retiree",
   "longueur_hors_fourchette",
   "h2",
   "h2_trop_peu",

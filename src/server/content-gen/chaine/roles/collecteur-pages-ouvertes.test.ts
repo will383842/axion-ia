@@ -305,6 +305,55 @@ describe("titre 3 : arrêt tool_use sans texte", () => {
   });
 });
 
+describe("une seule relance pour tout le rôle", () => {
+  it("JSON coupé, correction payée, dossier maigre : 2 appels, jamais 3", async () => {
+    const coupe = api({ lectures: ["a"], fin: [{ type: "text", text: '{"faits": [' }] });
+    const maigre = () => api({ lectures: ["a"], faits: [fait("a")] });
+    // Une 3e réponse est disponible : seule la garde du rôle empêche de la payer.
+    const { resultat, corps } = await collecter(
+      { ...coupe, stop_reason: "max_tokens" },
+      maigre(),
+      maigre(),
+    );
+    expect(corps).toHaveLength(2);
+    expect(nomsOutils(corps[1])).toBeUndefined();
+    expect(resultat.verdict).toBe("dossier_insuffisant");
+    expect(resultat.faits).toHaveLength(1);
+  });
+});
+
+describe("bilan du journal", () => {
+  it("fait retiré en url_non_lue, redonné puis retenu : compté une fois", async () => {
+    const appel = vi
+      .fn()
+      .mockResolvedValueOnce({
+        texte: JSON.stringify({ faits: [] }),
+        coutUsd: 0.1,
+        sources: [],
+        retiresUrlNonLue: [{ enonce: phrase("a"), url: adresse("a") }],
+      })
+      .mockResolvedValueOnce({
+        texte: JSON.stringify({ faits: [fait("a")] }),
+        coutUsd: 0.1,
+        sources: [{ url: adresse("a"), titre: "T", texte: `Publié en 2026. ${phrase("a")}` }],
+      });
+    const r = await collecterFaits(
+      {
+        sujet: "s",
+        questionsFactuelles: ["q"],
+        sujetSensible: false,
+        maintenant: new Date("2026-12-25T10:00:00Z"),
+      },
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.bilan).toContain("1 fait(s) proposé(s), 1 retenu(s), 0 écarté(s)");
+    // Le dossier rendu, lui, ne change pas : l'écart de la 1re passe y reste.
+    expect(r.faits).toHaveLength(1);
+    expect(r.ecartes).toEqual([{ enonce: phrase("a"), url: adresse("a"), raison: "url_non_lue" }]);
+  });
+});
+
 describe("consigne du rôle", () => {
   it.each([
     ["page ouverte exigée", /RECEVABLE QUE SI web_fetch L'A OUVERTE AVEC SUCCÈS/],
@@ -361,6 +410,28 @@ describe("listes de la relance", () => {
     const listees = bloc(m, "pages-inaccessibles").split("\n");
     expect(listees).toHaveLength(MAX_ADRESSES_INACCESSIBLES);
     expect(listees).not.toContain(`- ${saturee}`);
+  });
+
+  it("une page déjà ouverte n'est jamais proposée à ouvrir", () => {
+    const ouverte = "https://ouverte.example/p";
+    const vide = "https://vide.example/p";
+    const autre = "https://autre.example/p";
+    const m = etat({
+      pages: [page(ouverte, "texte lu"), page(vide, ""), page(autre)],
+      ecartes: [ouverte, vide].map(nonOuverte),
+    });
+    expect(bloc(m, "pages-citees-mais-non-ouvertes")).toBe("");
+    expect(bloc(m, "pages-trouvees-non-ouvertes")).toBe(`- ${autre}`);
+  });
+
+  it("une page lue n'est jamais listée inaccessible, même après une lecture ratée", () => {
+    const lue = "https://lue.example/p";
+    const morte = "https://morte.example/p";
+    const m = etat({
+      pages: [page(lue, "texte lu"), page(morte)],
+      ratees: [lue, morte].map((url) => ({ code: "url_not_accessible", url })),
+    });
+    expect(bloc(m, "pages-inaccessibles")).toBe(`- ${morte}`);
   });
 
   it("écarte une adresse trop longue pour l'outil, sur deux lignes, ou portant un secret", () => {
