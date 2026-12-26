@@ -158,6 +158,12 @@
       "lot": null
     },
     {
+      "surface": "dossier/[id]/[jeton]/challenge/actions.ts#accepterReglementAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
       "surface": "dossier/[id]/[jeton]/challenge/affiche/[challengeId]/pdf/route.ts",
       "ecranV10": [],
       "etat": "present",
