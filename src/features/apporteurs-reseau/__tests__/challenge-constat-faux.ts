@@ -9,6 +9,8 @@ export interface Etat {
   alertes: string[];
   traces?: Array<Record<string, unknown>>;
   refuserCreation: boolean;
+  /** Fiches apporteur ; un identifiant absent de la liste est une fiche ordinaire. */
+  apporteurs?: Array<Record<string, unknown>>;
   /** Code d'erreur Prisma de la création refusée (défaut : erreur sans code). */
   codeRefus?: string;
 }
@@ -124,6 +126,19 @@ const filtre = (rows: Array<Record<string, unknown>>, w: Record<string, unknown>
 
 export function creerPrisma(e: Etat) {
   return {
+    apporteurReseau: {
+      findMany: async (a: { where: { id: { in: string[] } } }) =>
+        a.where.id.in.map(
+          (id) =>
+            e.apporteurs?.find((d) => d["id"] === id) ?? {
+              id,
+              siren: "123456789",
+              nom: "Fictif",
+              email: "fictif@exemple.test",
+              noteInterne: null,
+            },
+        ),
+    },
     challengeApporteur: {
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.challenges, a.where),
     },

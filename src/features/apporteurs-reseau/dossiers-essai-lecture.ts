@@ -42,3 +42,35 @@ export async function idsApporteursHorsEssai(
   }
   return admis;
 }
+
+/**
+ * Parmi `ids`, les dossiers d'essai RECONNUS (même critère que l'annonce d'un challenge). Une fiche
+ * illisible n'est jugée que sur ses valeurs en clair (SIREN, note) : elle n'est pas écartée faute de
+ * pouvoir la lire.
+ */
+export async function idsDossiersEssai(ids: readonly string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const dossiers = await prisma.apporteurReseau.findMany({
+    where: { id: { in: [...ids] } },
+    select: { id: true, siren: true, nom: true, email: true, noteInterne: true },
+  });
+  const lu = (valeur: string): string | null => {
+    try {
+      return clair(valeur);
+    } catch {
+      return null;
+    }
+  };
+  return new Set(
+    dossiers
+      .filter((d) =>
+        estDossierEssaiParIdentite({
+          siren: d.siren,
+          nomClair: lu(d.nom),
+          emailClair: lu(d.email),
+          noteInterne: d.noteInterne,
+        }),
+      )
+      .map((d) => d.id),
+  );
+}
