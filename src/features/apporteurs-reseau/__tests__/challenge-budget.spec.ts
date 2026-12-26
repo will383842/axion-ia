@@ -12,6 +12,8 @@ const h = vi.hoisted(() => ({
   alerte: vi.fn(async () => true),
   deja: vi.fn(async () => false),
   primes: [] as unknown[],
+  versements: [] as unknown[],
+  essais: new Set<string>(),
 }));
 
 vi.mock("@/lib/prisma", () => {
@@ -27,6 +29,7 @@ vi.mock("@/lib/prisma", () => {
         findMany: async () => [{ id: "c1", niveau: null, primeHtCents: 8_000 }],
       },
       challengeRemiseLot: { findMany: async () => [] },
+      challengePrimeVersement: { findMany: async () => h.versements },
       challengeReglage: {
         findMany: async () => [
           { cle: "alerte_enveloppe_pourcent", valeur: 60, modifieLe: null, modifiePar: null },
@@ -37,7 +40,11 @@ vi.mock("@/lib/prisma", () => {
   };
 });
 vi.mock("../alerte-interne", () => ({ alerteInterne: h.alerte }));
-vi.mock("../commissions", () => ({ dejaEnvoye: h.deja }));
+vi.mock("../commissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../commissions")>()),
+  dejaEnvoye: h.deja,
+}));
+vi.mock("../dossiers-essai-lecture", () => ({ idsDossiersEssai: async () => h.essais }));
 
 import {
   auDessus,
@@ -45,60 +52,80 @@ import {
   consommationParBloc,
   ecrireEnveloppe,
   etapeEnveloppes,
+  lireConsommation,
   palierAlerte,
   part,
   type LigneArgent,
+  type Vente,
 } from "../challenge-budget";
 
+let n = 0;
 const ligne = (p: Partial<LigneArgent>): LigneArgent => ({
+  id: `l${(n += 1)}`,
   factureId: "f1",
   activite: "formation",
   palier: null,
   statut: "due",
   parrainage: false,
-  factureHtCents: 100_000,
   montantCents: 20_000,
-  verseeAt: null,
   creeAt: new Date("2027-03-10T10:00:00Z"),
   ...p,
 });
-const payee = new Date("2027-03-05T10:00:00Z");
-
-const chiffres = (lignes: LigneArgent[], cout: number | null = 30_000) =>
+const vente = (p: Partial<Vente>): Vente => ({
+  commande: "d1",
+  payeLe: new Date("2027-03-05T10:00:00Z"),
+  netHtCents: 100_000,
+  netJourneesHtCents: 100_000,
+  journees: 2,
+  ...p,
+});
+const VENTES = {
+  f1: vente({}),
+  f2: vente({ commande: "d2", netHtCents: 40_000, netJourneesHtCents: 0, journees: 0 }),
+  vieille: vente({ commande: "d3", payeLe: new Date("2026-02-01T10:00:00Z") }),
+};
+const chiffres = (
+  lignes: LigneArgent[],
+  cout: number | null = 30_000,
+  ventes: Record<string, Vente> = VENTES,
+) =>
   calculerChiffres({
     annee: 2027,
     lignes,
-    payees: new Map([
-      ["f1", payee],
-      ["f2", payee],
-      ["vieille", new Date("2026-02-01T10:00:00Z")],
-    ]),
-    natures: new Map([
-      ["f1", { journees: 2 }],
-      ["f2", { journees: 0 }],
-    ]),
+    ventes: new Map(Object.entries(ventes)),
     coutJourneeCents: cout,
+  });
+// Les formes EXACTES écrites par `enregistrerReprise`, `completer` et `retenir`.
+const reprise = (de: LigneArgent, montantCents: number, p: Partial<LigneArgent> = {}) =>
+  ligne({
+    factureId: `r-${de.id}`,
+    activite: "reprise",
+    palier: `reprise-de:${de.id}`,
+    statut: "reprise",
+    montantCents,
+    ...p,
+  });
+const prime = (montantCents: number, p: Partial<LigneArgent> = {}) =>
+  ligne({
+    factureId: `p${n}`,
+    activite: "prime_challenge",
+    palier: "challenge:x",
+    montantCents,
+    ...p,
   });
 
 describe("les trois chiffres", () => {
+  const p1 = prime(6_000, { statut: "versee" });
   const lignes = [
     ligne({}),
     // Deux commissions sur la même vente : l'encaissé ne compte qu'une fois.
     ligne({ parrainage: true, montantCents: 2_000 }),
-    ligne({ factureId: "f2", activite: "audit", factureHtCents: 40_000, montantCents: 4_000 }),
-    // Année précédente, annulée, reprise avant versement : hors compte.
-    ligne({ factureId: "vieille", factureHtCents: 999_999, montantCents: 999 }),
+    ligne({ factureId: "f2", activite: "audit", montantCents: 4_000 }),
+    // Année précédente, annulée : hors compte.
+    ligne({ factureId: "vieille", montantCents: 999 }),
     ligne({ factureId: "f2", statut: "annulee", montantCents: 7_777 }),
-    ligne({ factureId: "p0", activite: "prime_challenge", factureHtCents: 0, statut: "reprise" }),
-    // Une prime, puis sa reprise partielle après versement.
-    ligne({ factureId: "p1", activite: "prime_challenge", factureHtCents: 0, montantCents: 6_000 }),
-    ligne({
-      factureId: "r1",
-      activite: "prime_challenge",
-      palier: "reprise-de:x",
-      factureHtCents: 0,
-      montantCents: -1_000,
-    }),
+    p1,
+    reprise(p1, -1_000),
   ];
 
   it("encaissé, primes, total dû ou versé, ventes complémentaires, marge", () => {
@@ -110,7 +137,68 @@ describe("les trois chiffres", () => {
       nbJournees: 2,
       // (100 000 - 22 000 - 5 000) / 2 - 30 000
       margeParJourneeCents: 6_500,
+      nbAQualifier: 0,
     });
+  });
+
+  it("une reprise compte dès sa création, l'année et la nature de sa ligne d'origine", () => {
+    const c = ligne({ statut: "versee" });
+    const r = reprise(c, -8_000, { creeAt: new Date("2028-02-01T10:00:00Z") });
+    expect(chiffres([c, r])).toMatchObject({
+      apporteursCents: 12_000,
+      margeParJourneeCents: 14_000,
+    });
+    // Un complément, puis la reprise de ce complément : deux pas jusqu'à l'origine.
+    const plus = ligne({ factureId: "x", palier: `complement-de:${c.id}`, montantCents: 8_000 });
+    expect(chiffres([c, r, plus, reprise(plus, -3_000)]).apporteursCents).toBe(17_000);
+  });
+
+  it("une prime entièrement reprise ne pèse plus sur rien", () => {
+    const p = prime(6_000, { statut: "versee" });
+    expect(chiffres([ligne({}), p, reprise(p, -6_000)])).toMatchObject({
+      primesCents: 0,
+      apporteursCents: 20_000,
+      margeParJourneeCents: 10_000,
+    });
+  });
+
+  it("une commission retenue et l'avoir qui la neutralise s'effacent ensemble", () => {
+    const r = ligne({ factureId: "f2", statut: "retenue" });
+    expect(
+      chiffres([ligne({}), r, reprise(r, -20_000, { activite: "neutralisation" })]).apporteursCents,
+    ).toBe(20_000);
+  });
+
+  it("facture refaite sous le même devis : une seule vente, une seule fois ses Journées", () => {
+    const a = ligne({ statut: "versee" });
+    expect(
+      chiffres([a, reprise(a, -20_000), ligne({ factureId: "f1b" })], 30_000, {
+        f1: vente({}),
+        f1b: vente({}),
+      }),
+    ).toMatchObject({ encaisseHtCents: 100_000, nbJournees: 2, apporteursCents: 20_000 });
+  });
+
+  it("commande mixte : le prix et la commission se partagent", () => {
+    expect(
+      chiffres([ligne({ montantCents: 30_000 })], 30_000, {
+        f1: vente({ netHtCents: 150_000, journees: 1 }),
+      }),
+    ).toMatchObject({ complementairesHtCents: 50_000, margeParJourneeCents: 50_000 });
+  });
+
+  it("à cheval sur deux années : l'année de Paris du paiement, sinon celle de la commission", () => {
+    const le = (payeLe: Date | null) =>
+      chiffres([ligne({})], null, { f1: vente({ payeLe }) }).encaisseHtCents;
+    expect(le(new Date("2026-12-31T23:30:00Z"))).toBe(100_000);
+    expect(le(new Date("2026-12-31T22:30:00Z"))).toBe(0);
+    expect(le(null)).toBe(100_000);
+  });
+
+  it("commission de test ignorée ; commission sans montant signalée", () => {
+    expect(
+      chiffres([prime(100, { palier: "TEST 1 €" }), ligne({ montantCents: null })]),
+    ).toMatchObject({ primesCents: 0, apporteursCents: 0, nbAQualifier: 1 });
   });
 
   it("sans coût de production réglé ou sans Journée : pas de marge", () => {
@@ -138,6 +226,16 @@ describe("les enveloppes", () => {
       [{ primeId: "a", valeurHtCents: 5_000 }],
     );
     expect(c).toMatchObject({ mensuel: 3_000, nature: 5_000, cooptation: 3_000, reserve: 0 });
+  });
+
+  it("un complément à valider est déjà promis ; un dossier d'essai ne pèse rien", async () => {
+    const p = (id: string) => ({ id, apporteurId: id, challengeId: "c1", montantHtCents: 8_000 });
+    h.primes = [p("a"), p("essai")];
+    h.versements = [{ primeId: "a", montantHtCents: 16_000 }];
+    h.essais = new Set(["essai"]);
+    expect((await lireConsommation(2027)).mensuel).toBe(24_000);
+    h.versements = [];
+    h.essais = new Set();
   });
 
   it("paliers d'alerte : seuil réglé puis 100 %", () => {
@@ -206,7 +304,7 @@ describe("l'étape « enveloppes » du passage", () => {
     await etapeEnveloppes(maintenant);
     expect(h.alerte).toHaveBeenCalledTimes(1);
     expect(h.updateMany).toHaveBeenCalledWith({
-      where: { id: "env-1", alertePct: null },
+      where: { id: "env-1", alertePct: null, montantHtCents: 10_000 },
       data: { alertePct: 60, alerteLe: maintenant },
     });
   });

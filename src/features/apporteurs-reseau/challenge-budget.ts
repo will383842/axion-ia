@@ -13,10 +13,12 @@ import { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
+import { netDesJournees } from "./challenge-constat";
 import { lireReglagesChallenges } from "./challenge-reglages";
-import { jourParisDe, montantEnLettres } from "./challenge-regles";
-import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
-import { dejaEnvoye } from "./commissions";
+import { journeesAuProrata, jourParisDe, montantEnLettres } from "./challenge-regles";
+import { netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
+import { PALIER_COMMISSION_TEST } from "./commission-test";
+import { ACTIVITE_NEUTRALISATION, dejaEnvoye } from "./commissions";
 import { idsDossiersEssai } from "./dossiers-essai-lecture";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
@@ -56,20 +58,26 @@ const annee = (d: Date): number => Number(jourParisDe(d).slice(0, 4));
 // ── Les trois chiffres ────────────────────────────────────────────────────
 
 export interface LigneArgent {
+  id: string;
   factureId: string;
   activite: string;
   palier: string | null;
   statut: string;
   parrainage: boolean;
-  factureHtCents: number;
   montantCents: number | null;
-  verseeAt: Date | null;
   creeAt: Date;
 }
 
-/** Ce qu'une facture encaissée contient, d'après son devis. */
-export interface NatureVente {
-  /** Journées IA de la vente ; 0 = vente complémentaire. */
+/** La commande derrière une facture commissionnée : ce que le client a payé et que nous gardons. */
+export interface Vente {
+  /** Une commande = un devis, sinon la facture seule : comptée une fois, facture refaite comprise. */
+  commande: string;
+  /** Paiement intégral ; `null` : date inconnue. */
+  payeLe: Date | null;
+  /** HT des factures payées, avoirs déduits. */
+  netHtCents: number;
+  /** Part des Journées IA dans ce net ; 0 = vente complémentaire. */
+  netJourneesHtCents: number;
   journees: number;
 }
 
@@ -82,65 +90,82 @@ export interface Chiffres {
   nbJournees: number;
   /** `null` : aucune Journée, ou coût de production non réglé. */
   margeParJourneeCents: number | null;
+  /** Commissions sans montant arrêté : elles manquent au total dû et à la marge. */
+  nbAQualifier: number;
 }
-
-/** Une ligne qui ne compte plus : annulée, retenue, ou reprise avant d'avoir été versée. */
-function sansEffet(l: LigneArgent): boolean {
-  return (
-    l.statut === "annulee" || l.statut === "retenue" || (l.statut === "reprise" && !l.verseeAt)
-  );
-}
-
-const estAjustement = (l: LigneArgent): boolean =>
-  (l.palier ?? "").startsWith(PREFIXE_PALIER_COMPLEMENT) ||
-  (l.palier ?? "").startsWith(PREFIXE_PALIER_REPRISE);
-
-const estVente = (l: LigneArgent): boolean =>
-  l.activite !== ACTIVITE_PRIME_CHALLENGE && !estAjustement(l) && l.factureHtCents > 0;
 
 /**
- * Pur. Une vente compte l'année de son paiement intégral ; les commissions qu'elle porte la suivent.
- * Les primes, compléments et reprises (sans facture cliente) comptent l'année de leur création.
+ * Une ligne qui ne coûte rien : annulée ; retenue ET l'avoir qui la neutralise (les deux ensemble, sinon
+ * la somme serait déduite deux fois) ; commission de test. Une reprise, elle, compte dès sa création.
+ */
+const sansEffet = (l: LigneArgent): boolean =>
+  l.statut === "annulee" ||
+  l.statut === "retenue" ||
+  l.activite === ACTIVITE_NEUTRALISATION ||
+  l.palier === PALIER_COMMISSION_TEST;
+
+/** L'identifiant de la ligne que cette reprise ou ce complément corrige ; `null` = ligne d'origine. */
+function idOrigine(l: LigneArgent): string | null {
+  for (const p of [PREFIXE_PALIER_REPRISE, PREFIXE_PALIER_COMPLEMENT])
+    if (l.palier?.startsWith(p)) return l.palier.slice(p.length);
+  return null;
+}
+
+/**
+ * Pur. Une vente compte l'année de son paiement intégral, une prime l'année de sa validation. Une reprise
+ * ou un complément suit TOUJOURS sa ligne d'origine : même année, même nature (une reprise de prime a
+ * l'activité « reprise », jamais « prime_challenge »).
  */
 export function calculerChiffres(e: {
   annee: number;
   lignes: readonly LigneArgent[];
-  payees: ReadonlyMap<string, Date | null>;
-  natures: ReadonlyMap<string, NatureVente>;
+  /** Par `factureId` d'une ligne de vente. */
+  ventes: ReadonlyMap<string, Vente>;
   coutJourneeCents: number | null;
 }): Chiffres {
+  const parId = new Map(e.lignes.map((l) => [l.id, l]));
+  const racine = (l: LigneArgent): LigneArgent => {
+    let r = l;
+    // Reprise d'un complément d'une ligne : deux pas au plus ; la borne évite toute boucle.
+    for (let i = 0; i < 4; i += 1) {
+      const o = parId.get(idOrigine(r) ?? "");
+      if (!o) break;
+      r = o;
+    }
+    return r;
+  };
   const vives = e.lignes.filter((l) => !sansEffet(l));
-  const encaissees = new Map<string, number>();
+  const commandes = new Map<string, Vente>();
   for (const l of vives) {
-    if (!estVente(l) || l.parrainage) continue;
-    const payee = e.payees.get(l.factureId);
-    if (payee && annee(payee) === e.annee) encaissees.set(l.factureId, l.factureHtCents);
+    const v = e.ventes.get(l.factureId);
+    if (!v || l.parrainage) continue;
+    if (annee(v.payeLe ?? l.creeAt) === e.annee) commandes.set(v.commande, v);
   }
   let encaisse = 0;
-  let complementaires = 0;
   let htJournees = 0;
   let nbJournees = 0;
-  for (const [factureId, ht] of encaissees) {
-    encaisse += ht;
-    const journees = e.natures.get(factureId)?.journees ?? 0;
-    if (journees > 0) {
-      htJournees += ht;
-      nbJournees += journees;
-    } else complementaires += ht;
+  for (const v of commandes.values()) {
+    encaisse += v.netHtCents;
+    htJournees += v.netJourneesHtCents;
+    nbJournees += v.journees;
   }
   let primes = 0;
   let apporteurs = 0;
   let surJournees = 0;
+  let nbAQualifier = 0;
   for (const l of vives) {
     const montant = l.montantCents ?? 0;
-    if (estVente(l)) {
-      if (!encaissees.has(l.factureId)) continue;
+    const o = racine(l);
+    const v = e.ventes.get(o.factureId);
+    if (v) {
+      if (!commandes.has(v.commande)) continue;
       apporteurs += montant;
-      if ((e.natures.get(l.factureId)?.journees ?? 0) > 0) surJournees += montant;
-    } else {
-      if (annee(l.creeAt) !== e.annee) continue;
+      if (l.montantCents === null && !l.parrainage) nbAQualifier += 1;
+      // Commande mixte : la commission se partage comme le prix.
+      if (v.netHtCents > 0) surJournees += (montant * v.netJourneesHtCents) / v.netHtCents;
+    } else if (annee(o.creeAt) === e.annee) {
       apporteurs += montant;
-      if (l.activite === ACTIVITE_PRIME_CHALLENGE) primes += montant;
+      if (o.activite === ACTIVITE_PRIME_CHALLENGE) primes += montant;
     }
   }
   const marge =
@@ -151,9 +176,10 @@ export function calculerChiffres(e: {
     encaisseHtCents: encaisse,
     primesCents: primes,
     apporteursCents: apporteurs,
-    complementairesHtCents: complementaires,
+    complementairesHtCents: encaisse - htJournees,
     nbJournees,
     margeParJourneeCents: marge,
+    nbAQualifier,
   };
 }
 
@@ -167,48 +193,91 @@ export function auDessus(partPct: number | null, seuilPct: number | null): boole
   return partPct !== null && seuilPct !== null && partPct > seuilPct;
 }
 
+const FACTURE = {
+  id: true,
+  devisId: true,
+  statut: true,
+  avoirDeId: true,
+  montantHtCents: true,
+  emiseAt: true,
+} as const;
+
 /** Lecture stricte : une source en échec lève, jamais un chiffre faux. */
-async function lireArgent(): Promise<{
-  lignes: LigneArgent[];
-  payees: Map<string, Date | null>;
-  natures: Map<string, NatureVente>;
-}> {
+async function lireArgent(): Promise<{ lignes: LigneArgent[]; ventes: Map<string, Vente> }> {
   const lues = await prisma.commissionApporteur.findMany({
     select: {
+      id: true,
       apporteurId: true,
       factureId: true,
       activite: true,
       palier: true,
       statut: true,
       parrainage: true,
-      factureHtCents: true,
       montantCents: true,
-      verseeAt: true,
       creeAt: true,
     },
   });
   const essais = await idsDossiersEssai([...new Set(lues.map((l) => l.apporteurId))]);
   const lignes: LigneArgent[] = lues.filter((l) => !essais.has(l.apporteurId));
-  const ids = [...new Set(lignes.filter(estVente).map((l) => l.factureId))];
+  // Le `factureId` d'une prime, d'un complément ou d'une reprise ne désigne aucune facture.
+  const ids = [
+    ...new Set(
+      lignes
+        .filter((l) => l.activite !== ACTIVITE_PRIME_CHALLENGE && idOrigine(l) === null)
+        .map((l) => l.factureId),
+    ),
+  ];
+  const ventes = new Map<string, Vente>();
+  if (ids.length === 0) return { lignes, ventes };
   const payees = await lirePaiementsIntegrauxParFacture(ids);
-  const factures = ids.length
-    ? await prisma.factureFormation.findMany({
-        where: { id: { in: ids } },
-        select: { id: true, devisId: true },
-      })
-    : [];
-  const devisIds = [...new Set(factures.map((f) => f.devisId).filter((d): d is string => !!d))];
-  const devis = devisIds.length
-    ? await prisma.devis.findMany({
-        where: { id: { in: devisIds }, journeeIa: true },
-        select: { id: true, lignes: true },
-      })
-    : [];
-  const journees = new Map(devis.map((d) => [d.id, analyserLignesJourneeIa(d.lignes).journees]));
-  const natures = new Map(
-    factures.map((f) => [f.id, { journees: (f.devisId && journees.get(f.devisId)) || 0 }]),
-  );
-  return { lignes, payees, natures };
+  const cles = await prisma.factureFormation.findMany({
+    where: { id: { in: ids } },
+    select: FACTURE,
+  });
+  const devisIds = [...new Set(cles.map((f) => f.devisId).filter((d): d is string => !!d))];
+  const membres = [
+    ...cles.filter((f) => !f.devisId),
+    ...(await prisma.factureFormation.findMany({
+      where: { devisId: { in: devisIds }, avoirDeId: null },
+      select: FACTURE,
+    })),
+  ];
+  // Un avoir ne porte pas le devis : il se lit par la facture qu'il rectifie. Geste commercial compris :
+  // l'argent rendu n'est plus encaissé, même quand la commission, elle, ne baisse pas.
+  const avoirs = await prisma.factureFormation.findMany({
+    where: { avoirDeId: { in: membres.map((m) => m.id) } },
+    select: FACTURE,
+  });
+  const devis = await prisma.devis.findMany({
+    where: { id: { in: devisIds }, journeeIa: true },
+    select: { id: true, lignes: true, montantTotalHtCents: true },
+  });
+  const devisDe = new Map(devis.map((d) => [d.id, d]));
+  for (const f of cles) {
+    const deLaCommande = membres.filter((m) =>
+      f.devisId ? m.devisId === f.devisId : m.id === f.id,
+    );
+    const { brutCents, netCents } = netDeLaCommande(
+      deLaCommande.filter((m) => m.statut === "payee"),
+      avoirs,
+    );
+    const net = Math.max(0, netCents);
+    const duDevis = f.devisId ? devisDe.get(f.devisId) : undefined;
+    const prevues = duDevis ? analyserLignesJourneeIa(duDevis.lignes).journees : 0;
+    ventes.set(f.id, {
+      commande: f.devisId ?? f.id,
+      payeLe: payees.get(f.id) ?? null,
+      netHtCents: net,
+      // Un prix de ligne manque : la commande compte entière en Journées.
+      netJourneesHtCents: prevues > 0 ? (netDesJournees(duDevis!.lignes, net) ?? net) : 0,
+      // Rapporté au prix du devis : une facture remboursée puis refaite ne double pas le brut.
+      journees:
+        duDevis === undefined
+          ? 0
+          : journeesAuProrata(prevues, net, Math.min(brutCents, duDevis.montantTotalHtCents)),
+    });
+  }
+  return { lignes, ventes };
 }
 
 // ── Les enveloppes ────────────────────────────────────────────────────────
@@ -253,19 +322,30 @@ const PRIMES_ENGAGEES = ["a_valider", "validee", "a_reprendre"];
 
 /** Primes engagées (promises comprises) de l'année du jour où le seuil a été atteint. */
 export async function lireConsommation(an: number): Promise<Record<BlocEnveloppe, number>> {
-  const primes = await prisma.challengePrime.findMany({
+  const lues = await prisma.challengePrime.findMany({
     where: {
       statut: { in: PRIMES_ENGAGEES },
       atteintLe: { gte: new Date(`${an}-01-01`), lte: new Date(`${an}-12-31`) },
     },
     select: {
       id: true,
+      apporteurId: true,
       challengeId: true,
       montantHtCents: true,
       montantCorrigeHtCents: true,
     },
   });
+  const essais = await idsDossiersEssai([...new Set(lues.map((p) => p.apporteurId))]);
+  const primes = lues.filter((p) => !essais.has(p.apporteurId));
   if (primes.length === 0) return consommationParBloc([], []);
+  // Un niveau plus haut atteint après la validation : le montant de la prime ne monte qu'à la validation du
+  // complément, mais la somme est déjà promise.
+  const attendus = await prisma.challengePrimeVersement.findMany({
+    where: { primeId: { in: primes.map((p) => p.id) }, statut: "a_valider" },
+    select: { primeId: true, montantHtCents: true },
+  });
+  const enPlus = new Map<string, number>();
+  for (const v of attendus) enPlus.set(v.primeId, (enPlus.get(v.primeId) ?? 0) + v.montantHtCents);
   const challenges = await prisma.challengeApporteur.findMany({
     where: { id: { in: [...new Set(primes.map((p) => p.challengeId))] } },
     select: { id: true, niveau: true, primeHtCents: true },
@@ -281,7 +361,9 @@ export async function lireConsommation(an: number): Promise<Record<BlocEnveloppe
       return {
         id: p.id,
         niveau: c?.niveau ?? null,
-        montantCents: p.montantCorrigeHtCents ?? p.montantHtCents ?? c?.primeHtCents ?? 0,
+        montantCents:
+          (p.montantCorrigeHtCents ?? p.montantHtCents ?? c?.primeHtCents ?? 0) +
+          (enPlus.get(p.id) ?? 0),
       };
     }),
     lots,
@@ -398,7 +480,7 @@ export async function etapeEnveloppes(maintenant: Date): Promise<void> {
     // Envoi en échec : rien n'est noté, le passage suivant réessaie.
     if (!partie && !(await dejaEnvoye(jobId))) continue;
     await prisma.challengeEnveloppe.updateMany({
-      where: { id: env.id, alertePct: env.alertePct },
+      where: { id: env.id, alertePct: env.alertePct, montantHtCents: env.montantHtCents },
       data: { alertePct: palier, alerteLe: maintenant },
     });
   }

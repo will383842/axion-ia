@@ -48,6 +48,7 @@ const budget = {
     complementairesHtCents: 20_000,
     nbJournees: 3,
     margeParJourneeCents: 1_200,
+    nbAQualifier: 0,
   },
   primesSurEncaissePct: 5,
   verseSurEncaissePct: 30,
@@ -138,5 +139,41 @@ describe("page du budget des primes", () => {
     expect(h.ecrire).toHaveBeenCalledWith(
       expect.objectContaining({ bloc: "mensuel", annee: 2027, montantHtCents: 25_000 }),
     );
+  });
+
+  it("« 0 » remet une enveloppe à zéro ; un texte illisible ou au-delà du plafond est refusé", async () => {
+    const action = actionDe(await rendre())!;
+    const avec = (montant: string) => {
+      const fd = saisie();
+      fd.set("montant", montant);
+      return fd;
+    };
+    await expect(action(avec("0"))).rejects.toThrow("retour=enregistre");
+    expect(h.ecrire).toHaveBeenCalledWith(expect.objectContaining({ montantHtCents: 0 }));
+    h.ecrire.mockClear();
+    for (const brut of ["-1", "abc", "", "10000000,01"])
+      await expect(action(avec(brut))).rejects.toThrow("erreur=valeur");
+    expect(h.ecrire).not.toHaveBeenCalled();
+    await expect(action(avec("2 000 000 €"))).rejects.toThrow("retour=enregistre");
+  });
+
+  it("pas de lien vers une année antérieure à la première", async () => {
+    const lire = async (annee: string) =>
+      renderToStaticMarkup(
+        await Page({
+          params: Promise.resolve({ adminPrefix: "x" }),
+          searchParams: Promise.resolve({ annee }),
+        }),
+      );
+    expect(await lire("2026")).not.toContain("Année 2025");
+    expect(await lire("2027")).toContain("Année 2026");
+  });
+
+  it("chaque formulaire d'enveloppe porte le nom de son bloc ; la règle d'année est écrite", async () => {
+    const html = renderToStaticMarkup(await rendre());
+    const noms = [...html.matchAll(/<form[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
+    expect(noms).toHaveLength(8);
+    expect(new Set(noms).size).toBe(8);
+    expect(html).toContain("l&#x27;année où le seuil a été atteint");
   });
 });

@@ -20,11 +20,7 @@ import {
   lireBudgetChallenges,
   MOTIF_ENVELOPPE_MAX,
 } from "@/features/apporteurs-reseau/challenge-budget";
-import {
-  eurosVersCentimes,
-  jourParisDe,
-  montantEnLettres,
-} from "@/features/apporteurs-reseau/challenge-regles";
+import { jourParisDe, montantEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
@@ -52,6 +48,12 @@ const ERREURS: Record<string, string> = {
 };
 const MONTANT_MAX_CENTS = 1_000_000_000;
 
+/** Montant d'enveloppe en centimes : 0 accepté ; `null` si illisible. */
+function montantEnveloppe(brut: string): number | null {
+  const s = brut.replace(/\s/g, "").replace(/€$/, "").replace(",", ".");
+  return /^\d+(\.\d{1,2})?$/.test(s) ? Math.round(Number(s) * 100) : null;
+}
+
 const chemin = () => adminPath("fr", "apporteurs/challenges/budget");
 
 /** Une année lisible, sinon l'année en cours à Paris. */
@@ -73,8 +75,8 @@ async function enregistrerEnveloppeAction(fd: FormData): Promise<void> {
   const retour = (q: string): never => redirect(`${chemin()}?annee=${an}&${q}`);
   if (!session?.user?.id || !peutEngager(role, "publier_challenge")) retour("erreur=role");
   const bloc = texte("bloc");
-  const cents = eurosVersCentimes(texte("montant"));
-  if (!estBlocEnveloppe(bloc) || cents === null || cents < 0 || cents > MONTANT_MAX_CENTS)
+  const cents = montantEnveloppe(texte("montant"));
+  if (!estBlocEnveloppe(bloc) || cents === null || cents > MONTANT_MAX_CENTS)
     return retour("erreur=valeur");
   const motif = texte("motif").trim();
   if (!motif || motif.length > MOTIF_ENVELOPPE_MAX) retour("erreur=motif");
@@ -146,9 +148,11 @@ export default async function BudgetChallengesPage({ params, searchParams }: Pag
         description="Tout le réseau, aucun nom. Le budget avertit, il ne bloque aucune prime."
       />
       <nav className="flex flex-wrap gap-4" aria-label="Année">
-        <Link href={`${base}/budget?annee=${an - 1}`} className="underline">
-          Année {an - 1}
-        </Link>
+        {an > 2026 ? (
+          <Link href={`${base}/budget?annee=${an - 1}`} className="underline">
+            Année {an - 1}
+          </Link>
+        ) : null}
         <Link href={`${base}/budget?annee=${an + 1}`} className="underline">
           Année {an + 1}
         </Link>
@@ -178,11 +182,16 @@ export default async function BudgetChallengesPage({ params, searchParams }: Pag
       </AdminCard>
 
       <AdminCard as="section">
-        <h2 className="font-semibold">Total versé sur chiffre d&apos;affaires encaissé</h2>
+        <h2 className="font-semibold">Total dû ou versé sur chiffre d&apos;affaires encaissé</h2>
         <p className="text-2xl">{pct(budget.verseSurEncaissePct)}</p>
         <p>
           Commissions et primes dues ou versées, reprises déduites : {euros(c.apporteursCents)}.
         </p>
+        {c.nbAQualifier > 0 ? (
+          <p>
+            Montant provisoire : {c.nbAQualifier} commission(s) encore sans montant, à qualifier.
+          </p>
+        ) : null}
         <Seuil valeur={budget.verseSurEncaissePct} seuil={budget.seuilVersePct} />
       </AdminCard>
 
@@ -190,8 +199,9 @@ export default async function BudgetChallengesPage({ params, searchParams }: Pag
         <h2 className="font-semibold">Ventes complémentaires des clients apportés</h2>
         <p className="text-2xl">{euros(c.complementairesHtCents)}</p>
         <p>
-          Ventes encaissées sans Journée IA, soit {pct(budget.complementairesSurEncaissePct)} de
-          l&apos;encaissé.
+          Prestations encaissées hors Journée IA, soit {pct(budget.complementairesSurEncaissePct)}{" "}
+          de l&apos;encaissé. Une vente sans commission (conférence, accompagnement individuel,
+          vente hors délai) n&apos;est pas comptée.
         </p>
       </AdminCard>
 
@@ -219,7 +229,10 @@ export default async function BudgetChallengesPage({ params, searchParams }: Pag
 
       <AdminCard as="section">
         <h2 className="font-semibold">Enveloppes</h2>
-        <p>Primes engagées, promises comprises.</p>
+        <p>
+          Primes engagées, promises comprises, l&apos;année où le seuil a été atteint. Plus haut,
+          une prime compte l&apos;année de sa validation.
+        </p>
         {sansEnveloppe ? <p>Aucune enveloppe posée pour {an}.</p> : null}
         <ul className="flex flex-col gap-[var(--space-admin-3)]">
           {BLOCS_ENVELOPPE.map((bloc) => {
@@ -238,6 +251,7 @@ export default async function BudgetChallengesPage({ params, searchParams }: Pag
                 ) : null}
                 {peutModifier ? (
                   <form
+                    aria-label={`Enveloppe « ${LIBELLES_BLOCS[bloc]} »`}
                     action={enregistrerEnveloppeAction}
                     className="flex flex-wrap items-end gap-[var(--space-admin-3)]"
                   >
