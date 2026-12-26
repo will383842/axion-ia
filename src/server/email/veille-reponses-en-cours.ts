@@ -403,7 +403,9 @@ async function traiter(
  *  - tâche vivante : rien (le worker s'en charge) ;
  *  - marqueur « parti » (ou `envoyeLe` rempli) : réparée en `envoye` ;
  *  - verrou sans marqueur : issue inconnue, jamais rejouée ;
- *  - ni verrou ni marqueur, tâche absente, échouée, finie ou d'état inconnu : `echec` rejouable.
+ *  - tâche d'état inconnu sans marqueur : issue inconnue (« Réessayer » la tient pour vivante) ;
+ *  - ni verrou ni marqueur, tâche absente, échouée ou finie : `echec` rejouable, seulement sous
+ *    `PREUVE_ABSENCE_VERROU_MS` ; au-delà, le verrou a pu expirer : issue inconnue.
  * Une seule lecture impossible (file ou Redis) : AUCUNE écriture de tout le passage.
  *
  * Interrupteur non relu ici : des lignes déjà en file restent à surveiller après son extinction.
@@ -412,6 +414,12 @@ async function traiter(
 
 /** Âge de mise en file à partir duquel un e-mail manuel encore `en_file` est anormal. */
 export const SEUIL_MANUEL_EN_FILE_MIN = 30;
+
+/**
+ * Le verrou (24 h) est toujours posé APRÈS la mise en file : sous 23 h (une heure de marge), son
+ * absence prouve que rien n'est parti. Au-delà, elle ne prouve plus rien.
+ */
+export const PREUVE_ABSENCE_VERROU_MS = 23 * 3600_000;
 
 export const MOTIF_MANUEL_JAMAIS_PARTI =
   "Envoi non abouti : plus aucune tâche ne s'en occupe et rien n'est parti. Vous pouvez réessayer.";
@@ -488,7 +496,8 @@ type ConstatManuel =
 async function constater(l: LigneManuelle, maintenant: Date): Promise<ConstatManuel | null> {
   if (!emailsQueue) throw new Error("file absente");
   const tache = await avecDelai(emailsQueue.getJob(idTacheEmailManuel(l.id, l.tentatives)));
-  if (tache && ETATS_VIVANTS.has(await avecDelai(tache.getState()))) return null;
+  const etat = tache ? await avecDelai(tache.getState()) : null;
+  if (etat !== null && ETATS_VIVANTS.has(etat)) return null;
   // Verrou AVANT marqueur : le worker pose le marqueur puis libère le verrou, jamais l'inverse.
   const verrou = await avecDelai(redis.get(cleVerrouEnvoiReponse("email-manuel", l.id)));
   const cle = cleMarqueurEnvoiReponse("email-manuel", l.id);
@@ -503,7 +512,9 @@ async function constater(l: LigneManuelle, maintenant: Date): Promise<ConstatMan
     return { l, suite: "envoye", messageId: marqueur, envoyeLe };
   }
   if (l.envoyeLe) return { l, suite: "envoye", messageId: null, envoyeLe: l.envoyeLe };
-  return { l, suite: verrou === null ? "rejouable" : "issue_inconnue" };
+  const age = maintenant.getTime() - (l.misEnFileLe ?? l.modifieLe).getTime();
+  const rienParti = verrou === null && etat !== "unknown" && age < PREUVE_ABSENCE_VERROU_MS;
+  return { l, suite: rienParti ? "rejouable" : "issue_inconnue" };
 }
 
 /** La ligne telle qu'elle a été lue : changée entre-temps, rien ne s'écrit. */

@@ -1022,16 +1022,7 @@ async function veillerSurLesEmailsManuels(maintenant: Date, resultat: SanteEmail
     }
     if (veille.closes.length > 0) resultat.alertesLevees.push("emails_manuels_interrompus");
     // La ligne a bougé entre la trace et l'écriture : son alerte n'a plus d'objet.
-    for (const r of veille.tracesSansCloture) {
-      await prisma.alerteSysteme.updateMany({
-        where: {
-          code: "emails_manuels_interrompus",
-          cibleId: normaliserCibleId(cibleEmailManuel(r)),
-          resolue: false,
-        },
-        data: { resolue: true, resolueAt: maintenant },
-      });
-    }
+    for (const r of veille.tracesSansCloture) await refermerAlerteSansObjet(r, maintenant);
   } catch (e) {
     console.error(
       "[email-sante] veille des e-mails manuels impossible :",
@@ -1074,6 +1065,65 @@ async function tracerEmailsManuels(lot: EmailManuelSignale[]): Promise<EmailManu
     }
   }
   return faites;
+}
+
+type EtatEmailManuel = "issue_inconnue" | "autre" | "illisible";
+
+async function etatEmailManuel(r: EmailManuelSignale): Promise<EtatEmailManuel> {
+  try {
+    const ligne = await prisma.emailManuel.findUnique({
+      where: { id: r.emailManuelId },
+      select: { statut: true, motif: true },
+    });
+    return ligne?.statut === "echec" && estIssueInconnue(ligne.motif) ? "issue_inconnue" : "autre";
+  } catch {
+    return "illisible";
+  }
+}
+
+/** L'alerte reste : son texte ne doit pas dire « jamais parti » d'un e-mail peut-être parti. */
+async function garderAlerte(r: EmailManuelSignale, etat: EtatEmailManuel): Promise<void> {
+  if (etat === "issue_inconnue" && r.issue === "rejouable") {
+    await tracerEmailsManuels([{ ...r, issue: "issue_inconnue" }]);
+  }
+}
+
+/**
+ * La ligne a bougé entre la trace et l'écriture : son alerte n'a plus d'objet, sauf si elle a
+ * bougé vers une issue inconnue (écrite par le worker), ou si on ne peut pas la relire.
+ */
+async function refermerAlerteSansObjet(r: EmailManuelSignale, maintenant: Date): Promise<void> {
+  const avant = await etatEmailManuel(r);
+  if (avant !== "autre") return garderAlerte(r, avant);
+  const ouvertes = await prisma.alerteSysteme.findMany({
+    where: {
+      code: "emails_manuels_interrompus",
+      cibleId: normaliserCibleId(cibleEmailManuel(r)),
+      resolue: false,
+    },
+    select: { id: true, message: true },
+  });
+  for (const a of ouvertes) {
+    // Message daté : sans cela, `creerOuDedup` tiendrait la même alerte pour « déjà traitée » au
+    // passage suivant et la ligne serait close sans alerte ouverte.
+    const fermeture = await prisma.alerteSysteme.updateMany({
+      where: { id: a.id, resolue: false },
+      data: {
+        message: `${a.message} Écartée le ${dateParis(maintenant)} : la ligne avait changé.`,
+        resolue: true,
+        resolueAt: maintenant,
+      },
+    });
+    if (fermeture.count === 0) continue;
+    // Relue APRÈS la fermeture : une issue inconnue écrite entre-temps resterait sans alerte.
+    const apres = await etatEmailManuel(r);
+    if (apres === "autre") continue;
+    await prisma.alerteSysteme.updateMany({
+      where: { id: a.id, resolue: true, resolueAt: maintenant },
+      data: { message: a.message, resolue: false, resolueAt: null },
+    });
+    await garderAlerte(r, apres);
+  }
 }
 
 /** Au-delà, une perte est « ancienne » : au rattrapage, les anciennes se regroupent. */

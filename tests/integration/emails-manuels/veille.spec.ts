@@ -18,6 +18,7 @@ const h = vi.hoisted(() => {
     pannes: { file: "ok" as "ok" | "panne" | "muet", redis: "ok" as "ok" | "get" | "pttl" },
     ajouts: vi.fn(),
     lectures: vi.fn(),
+    apresAlerte: null as null | (() => Promise<unknown>),
     notify: vi.fn(async (_n: unknown) => ({ ok: true, channels: { telegram: "sent" } })),
   };
 });
@@ -32,6 +33,23 @@ vi.mock("next-auth", () => ({
 vi.mock("next-auth/providers/credentials", () => ({ default: () => ({}) }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 vi.mock("@/env", () => ({ env: h.env }));
+// Vrai service d'alertes ; `apresAlerte` (une fois) fait bouger la ligne entre trace et écriture.
+vi.mock("@/server/qualiopi/alertes/alertes-service", async (vraiModule) => {
+  const vrai =
+    await vraiModule<typeof import("../../../src/server/qualiopi/alertes/alertes-service")>();
+  return {
+    ...vrai,
+    creerOuActualiser: async (e: Parameters<typeof vrai.creerOuActualiser>[0]) => {
+      const r = await vrai.creerOuActualiser(e);
+      const suite = h.apresAlerte;
+      if (e.code === "emails_manuels_interrompus" && suite) {
+        h.apresAlerte = null;
+        await suite();
+      }
+      return r;
+    },
+  };
+});
 vi.mock("@/server/notifications", () => ({ notify: (n: unknown) => h.notify(n) }));
 vi.mock("@/lib/redis", () => ({
   redis: {
@@ -116,6 +134,11 @@ async function enFile(age = 120) {
 }
 
 const ligne = (id: string) => db.emailManuel.findUniqueOrThrow({ where: { id } });
+const reessayer = (id: string) =>
+  rejouerEmailManuel({
+    acteur: { id: auteur, role: "admin", nom: "Test lot 6" },
+    emailManuelId: id,
+  });
 const job = (id: string, etat: string) => h.jobs.set(idJobEmailManuel(id, 1), etat);
 const verrou = (id: string) =>
   h.cles.set(cleVerrouEnvoiReponse("email-manuel", id), { valeur: "j-1-1", pttl: 3_600_000 });
@@ -151,6 +174,7 @@ beforeEach(() => {
   h.env.EMAIL_MANUEL_ACTIF = "true";
   h.pannes.file = "ok";
   h.pannes.redis = "ok";
+  h.apresAlerte = null;
   h.ajouts.mockClear();
   h.lectures.mockClear();
   h.notify.mockClear();
@@ -209,10 +233,7 @@ describe("lot 6 — veille des e-mails manuels en file", () => {
     await verifierSanteEmails();
     expect(await ligne(e.id)).toMatchObject({ statut: "echec", motif: MOTIF_ISSUE_INCONNUE });
     expect(await alertesDe(e.id)).toHaveLength(1);
-    const r = await rejouerEmailManuel({
-      acteur: { id: auteur, role: "admin", nom: "Test lot 6" },
-      emailManuelId: e.id,
-    });
+    const r = await reessayer(e.id);
     expect(r).toMatchObject({ ok: false, refus: "issue_inconnue" });
     expect(h.ajouts).not.toHaveBeenCalled();
   });
@@ -252,15 +273,56 @@ describe("lot 6 — veille des e-mails manuels en file", () => {
       verrou(sous.id);
       marqueur(parti.id);
       await verifierSanteEmails();
+      // État inconnu : « Réessayer » tient la tâche pour vivante, on ne promet donc rien.
       expect(await ligne(rien.id)).toMatchObject({
         statut: "echec",
-        motif: MOTIF_MANUEL_JAMAIS_PARTI,
+        motif: etat === "unknown" ? MOTIF_ISSUE_INCONNUE : MOTIF_MANUEL_JAMAIS_PARTI,
       });
+      if (etat === "unknown") {
+        expect(await reessayer(rien.id)).toMatchObject({ ok: false, refus: "issue_inconnue" });
+      }
+      expect(await reessayer(sous.id)).toMatchObject({ ok: false, refus: "issue_inconnue" });
       expect(await ligne(sous.id)).toMatchObject({ statut: "echec", motif: MOTIF_ISSUE_INCONNUE });
       expect((await ligne(parti.id)).statut).toBe("envoye");
       expect(h.ajouts).not.toHaveBeenCalled();
     },
   );
+
+  it("plus de 23 h, ni verrou ni marqueur : issue inconnue, « Réessayer » refusé", async () => {
+    const e = await enFile(25 * 60);
+    job(e.id, "failed");
+    await verifierSanteEmails();
+    expect(await ligne(e.id)).toMatchObject({ statut: "echec", motif: MOTIF_ISSUE_INCONNUE });
+    expect(await reessayer(e.id)).toMatchObject({ ok: false, refus: "issue_inconnue" });
+    expect(h.ajouts).not.toHaveBeenCalled();
+  });
+
+  it("issue inconnue écrite pendant le passage : l'alerte reste ouverte et le dit", async () => {
+    const e = await enFile();
+    h.apresAlerte = () =>
+      db.emailManuel.update({
+        where: { id: e.id },
+        data: { statut: "echec", motif: MOTIF_ISSUE_INCONNUE, modifieLe: new Date() },
+      });
+    await verifierSanteEmails();
+    const alertes = await alertesDe(e.id);
+    expect(alertes).toHaveLength(1);
+    expect(alertes[0]).toMatchObject({ resolue: false });
+    expect(alertes[0]!.titre).toContain("à vérifier dans ZeptoMail");
+    expect(alertes[0]!.message).not.toContain("Rien n'est parti");
+  });
+
+  it("ligne bougée mais restée en file : close au passage suivant avec une alerte ouverte", async () => {
+    const e = await enFile();
+    h.apresAlerte = () =>
+      db.emailManuel.update({ where: { id: e.id }, data: { modifieLe: ilYa(90) } });
+    await verifierSanteEmails();
+    expect((await ligne(e.id)).statut).toBe("en_file");
+    expect((await alertesDe(e.id)).filter((a) => !a.resolue)).toHaveLength(0);
+    await verifierSanteEmails();
+    expect((await ligne(e.id)).statut).toBe("echec");
+    expect((await alertesDe(e.id)).filter((a) => !a.resolue)).toHaveLength(1);
+  });
 
   it("moins de 30 min : ni lue ni touchée", async () => {
     const e = await enFile(29);
