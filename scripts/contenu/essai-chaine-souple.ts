@@ -34,10 +34,10 @@
  * l'URL stub.
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { isAbsolute, join } from "node:path";
+import { dirname, isAbsolute, join } from "node:path";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
 import { besoinDepuisSujetPlan365 } from "@/server/content-gen/chaine/branchement/adaptateurs";
-import { classerFondForme } from "@/server/content-gen/chaine/fond-forme";
+import { CODES_FOND, CODES_FORME } from "@/server/content-gen/chaine/fond-forme";
 import {
   PlafondAtteintError,
   MODELE_OPUS,
@@ -55,7 +55,12 @@ import {
   chaineAllumee,
   roleAllume,
 } from "@/server/content-gen/chaine/roles/interrupteur";
-import type { Besoin, IssueContenu, PortsChaine } from "@/server/content-gen/chaine/orchestrateur";
+import type {
+  Besoin,
+  IssueContenu,
+  LigneRefusChaine,
+  PortsChaine,
+} from "@/server/content-gen/chaine/orchestrateur";
 import type { SujetPlan365 } from "@/server/content-gen/plan-365/types";
 
 /** Plafond GLOBAL de l'essai, en dur : jamais lu dans l'environnement, jamais relevé sans décision. */
@@ -71,7 +76,50 @@ export type VerdictEssai =
   | "bloqué pour la FORME"
   | "arrêté par le plafond de l'essai"
   | "incident technique"
+  | "cause non déterminée"
   | "non jugé";
+
+/** Une ligne passée à `enregistrerRefus`, secrets masqués et textes bornés. */
+export interface RefusEssai {
+  readonly role: string;
+  readonly code: string;
+  readonly motif: string;
+  readonly critere?: string;
+  readonly preuve?: string;
+}
+
+/** Borne de la preuve recopiée dans le rapport et le journal. */
+export const PREUVE_RAPPORT_MAX = 1500;
+
+/** Retire tout ce qui ressemble à un secret, et les valeurs des variables sensibles de l'environnement. */
+export function masquerSecrets(texte: string, env: EnvEssai = process.env): string {
+  let t = texte;
+  for (const [nom, valeur] of Object.entries(env)) {
+    if (valeur && valeur.length >= 8 && /KEY|TOKEN|SECRET|PASSWORD|_URL$/i.test(nom)) {
+      t = t.split(valeur).join("[masqué]");
+    }
+  }
+  return t
+    .replace(/\bsk-[A-Za-z0-9_-]{8,}/g, "[masqué]")
+    .replace(/\b(?:ghp|gho|ghs|github_pat)_[A-Za-z0-9_]{8,}/g, "[masqué]")
+    .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, "Bearer [masqué]")
+    .replace(/\b((?:postgres(?:ql)?|redis|https?):\/\/)[^\s/@:]+:[^\s/@]+@/gi, "$1[masqué]@");
+}
+
+const surUneLigne = (s: string, max: number): string => {
+  const t = masquerSecrets(s).replace(/\s+/g, " ").trim();
+  return t.length > max ? `${t.slice(0, max)}…` : t;
+};
+
+export function refusDepuisLigne(l: LigneRefusChaine): RefusEssai {
+  return {
+    role: l.role,
+    code: l.code,
+    motif: surUneLigne(l.raison ?? "", 600),
+    ...(l.critere ? { critere: surUneLigne(l.critere, 120) } : {}),
+    ...(l.preuve ? { preuve: surUneLigne(l.preuve, PREUVE_RAPPORT_MAX) } : {}),
+  };
+}
 
 const ARRET_BUDGET: VerdictEssai = "arrêté par le plafond de l'essai";
 export const DRAPEAU_FOND_PUBLIE = "FOND publié sans relecture";
@@ -185,6 +233,14 @@ export interface LigneEssai {
   readonly appels?: readonly AppelEssai[];
   /** Diagnostic de la collecte de faits (faits écartés par motif, pages lues, relance). */
   readonly diagnosticCollecte?: string;
+  /** Abandon dont le critère réel est inconnu : ni FOND ni FORME. */
+  readonly causesNonDeterminees?: readonly string[];
+  /** Toutes les lignes passées à `enregistrerRefus`, dans l'ordre. */
+  readonly refus?: readonly RefusEssai[];
+  /** Gestes de la réparation mécanique, tels qu'écrits au journal de la chaîne. */
+  readonly reparations?: readonly string[];
+  /** Texte payé gardé à l'abandon (écrit dans un fichier à côté du rapport). */
+  readonly texteConserve?: string;
 }
 
 /** Titre demandé mais non traité : jamais lancé, ou arrêté en cours par le plafond (`coutUsd`). */
@@ -217,6 +273,8 @@ export interface MesureTitre {
   readonly arretEssai?: boolean;
   readonly appels?: readonly AppelEssai[];
   readonly diagnosticCollecte?: string;
+  readonly refus?: readonly RefusEssai[];
+  readonly reparations?: readonly string[];
   /** Dépense à retenir sur le budget : soldes réels, plus la réservation des appels jamais soldés. */
   readonly depenseUsd?: number;
 }
@@ -275,8 +333,37 @@ function jeton(probleme: string): string {
   return probleme.trim().split(/[\s:]/)[0] ?? "";
 }
 
-function classerProbleme(probleme: string): "fond" | "forme" {
-  return classerFondForme(jeton(probleme));
+function classerProbleme(probleme: string): "fond" | "forme" | null {
+  const code = jeton(probleme);
+  if (CODES_FOND.has(code)) return "fond";
+  return CODES_FORME.has(code) ? "forme" : null;
+}
+
+/** Codes qui disent COMMENT l'article s'est arrêté, pas quel contrôle il a raté. */
+const CODES_SANS_CAUSE: ReadonlySet<string> = new Set(["plafond_atteint", "plafond", "autre"]);
+/** Raisons d'un `plafond_atteint` dont le critère joint est bien le contrôle raté (pas un plafond de coût). */
+const RAISONS_AVEC_CRITERE: ReadonlySet<string> = new Set([
+  "Plafond de réécritures atteint",
+  "Abandon décidé après le verdict de la porte",
+]);
+
+/** Cause réelle d'un abandon : le critère du dernier refus, sinon le code s'il nomme un contrôle. */
+function causeAbandon(
+  code: string,
+  raison: string,
+  refus: readonly RefusEssai[],
+): { classe: "fond" | "forme" | null; texte: string } {
+  const ligne = [...refus].reverse().find((r) => r.code === code && r.critere !== undefined);
+  const critereFiable =
+    ligne !== undefined && (code !== "plafond_atteint" || RAISONS_AVEC_CRITERE.has(raison));
+  const critere = critereFiable ? ligne.critere! : CODES_SANS_CAUSE.has(code) ? null : code;
+  const classe =
+    critere === null || CODES_SANS_CAUSE.has(critere) ? null : classerProbleme(critere);
+  let texte = `${code} : ${raison}`;
+  if (critereFiable) {
+    texte += ` · critère ${ligne.critere} · preuve : ${ligne.preuve ?? "aucune"}`;
+  }
+  return { classe, texte };
 }
 
 export function analyserIssue(
@@ -292,10 +379,15 @@ export function analyserIssue(
     const forme: string[] = [];
     for (const corr of c.correctionsARelire ?? []) {
       const texte = `${corr.demandeePar} : ${corr.probleme}`;
+      // Code inconnu d'une correction d'un article DÉPOSÉ : classé comme avant (la chaîne : forme).
       (classerProbleme(corr.probleme) === "fond" ? fond : forme).push(texte);
     }
     if (c.relectureObligatoire && fond.length === 0)
-      fond.push("fond non corrigé (relecture obligatoire)");
+      fond.push(
+        (c.correctionsARelire ?? []).some((x) => x.probleme === "phrase_retiree")
+          ? "phrases retirées par la réparation mécanique (relecture obligatoire)"
+          : "fond non corrigé (relecture obligatoire)",
+      );
     // Même règle que content-publish-worker.ts : seul `relectureObligatoire` retient pour le FOND.
     const retenu = c.relectureObligatoire === true;
     return {
@@ -311,7 +403,6 @@ export function analyserIssue(
   }
   if (issue.issue === "abandonne") {
     const reecritures = mesure.reecritures ?? 0;
-    const texte = `${issue.code} : ${issue.raison}`;
     const abandon = { ...base, etat: "abandonne" as const, coutUsd: issue.coutUsd, reecritures };
     if (mesure.arretEssai === true) {
       return {
@@ -331,12 +422,18 @@ export function analyserIssue(
         fondPublieSansRelecture: false,
       };
     }
-    const fond = classerProbleme(issue.code) === "fond";
+    const { classe, texte } = causeAbandon(issue.code, issue.raison, mesure.refus ?? []);
     return {
       ...abandon,
-      problemesFond: fond ? [texte] : [],
-      avertissementsForme: fond ? [] : [texte],
-      verdict: fond ? "retenu pour le FOND" : "bloqué pour la FORME",
+      problemesFond: classe === "fond" ? [texte] : [],
+      avertissementsForme: classe === "forme" ? [texte] : [],
+      ...(classe === null ? { causesNonDeterminees: [texte] } : {}),
+      verdict:
+        classe === "fond"
+          ? "retenu pour le FOND"
+          : classe === "forme"
+            ? "bloqué pour la FORME"
+            : "cause non déterminée",
       fondPublieSansRelecture: false,
     };
   }
@@ -352,6 +449,30 @@ export function analyserIssue(
     verdict: "non jugé",
     fondPublieSansRelecture: false,
   };
+}
+
+function texteDArticle(a: {
+  readonly directAnswer: string;
+  readonly bodyHtml: string;
+  readonly faq: ReadonlyArray<{ readonly question: string; readonly answer: string }>;
+}): string {
+  const faq = a.faq.map((f) => `Q : ${f.question}\nR : ${f.answer}`).join("\n\n");
+  return masquerSecrets(
+    `RÉPONSE DIRECTE\n${a.directAnswer}\n\nCORPS\n${a.bodyHtml}\n\nFAQ\n${faq || "(aucune)"}\n`,
+  );
+}
+
+export const nomTexteConserve = (id: string): string => `C44-TEXTE-CONSERVE-${id}.txt`;
+
+/** Écrit les textes gardés à côté du rapport (le workflow envoie tout ce dossier en artefact). */
+export function ecrireTextesConserves(b: BilanEssai, dossier: string): string[] {
+  return b.lignes
+    .filter((x) => x.texteConserve !== undefined)
+    .map((x) => {
+      const nom = nomTexteConserve(x.id);
+      writeFileSync(join(dossier, nom), x.texteConserve!);
+      return nom;
+    });
 }
 
 // ── Exécution ───────────────────────────────────────────────────────────────────────────────────
@@ -387,6 +508,11 @@ export async function executerEssai(args: {
       ...analyserIssue(id, sujet.question, mesure),
       ...(mesure.appels ? { appels: mesure.appels } : {}),
       ...(mesure.diagnosticCollecte ? { diagnosticCollecte: mesure.diagnosticCollecte } : {}),
+      ...(mesure.refus?.length ? { refus: mesure.refus } : {}),
+      ...(mesure.reparations?.length ? { reparations: mesure.reparations } : {}),
+      ...(mesure.issue.issue === "abandonne" && mesure.issue.texteConserve
+        ? { texteConserve: texteDArticle(mesure.issue.texteConserve) }
+        : {}),
     };
     lignes.push(ligne);
     // Un appel payé puis perdu n'est pas dans le coût de l'article, mais il est bien dépensé.
@@ -434,7 +560,15 @@ export function detailLigne(x: LigneEssai): string[] {
       : `entrée ${a.jetonsEntree}, sortie ${a.jetonsSortie} ; appel en échec, compté à sa réservation s'il n'a pas été soldé`;
     l.push(`appel ${i + 1}, ${a.role} : ${usd(a.coutUsd)} ; ${detail}`);
   });
-  if (x.diagnosticCollecte) l.push(...x.diagnosticCollecte.split("\n"));
+  (x.refus ?? []).forEach((r, i) => {
+    l.push(
+      `refus ${i + 1} : rôle ${r.role} · code ${r.code} · motif : ${r.motif} · ` +
+        `critère : ${r.critere ?? "aucun"} · preuve : ${r.preuve ?? "aucune"}`,
+    );
+  });
+  l.push(...(x.reparations ?? []));
+  if (x.texteConserve !== undefined) l.push(`texte conservé : fichier ${nomTexteConserve(x.id)}`);
+  if (x.diagnosticCollecte) l.push(...masquerSecrets(x.diagnosticCollecte).split("\n"));
   return l;
 }
 
@@ -453,6 +587,7 @@ export function afficherBilan(b: BilanEssai): string {
     );
     for (const p of x.problemesFond) l.push(`    FOND   ${p}`);
     for (const p of x.avertissementsForme) l.push(`    FORME  ${p}`);
+    for (const p of x.causesNonDeterminees ?? []) l.push(`    CAUSE NON DÉTERMINÉE  ${p}`);
     for (const d of detailLigne(x)) l.push(`    ${d}`);
   }
   l.push(`TOTAL : ${usd(b.totalUsd)} sur un plafond de ${usd(b.plafondUsd)}`);
@@ -488,18 +623,35 @@ export function resumeMarkdown(b: BilanEssai, date: string): string {
   l.push("## Publiés avec avertissements", "");
   l.push("| Identifiant | Titre | Coût | Avertissements de FORME | Verdict |");
   l.push("| --- | --- | --- | --- | --- |");
-  for (const x of traites) {
+  for (const x of traites.filter((t) => t.etat === "a_relire")) {
     const av =
       x.avertissementsForme.length > 0 ? x.avertissementsForme.map(echapper).join(" ; ") : "aucun";
     const verdict = x.fondPublieSansRelecture ? `${x.verdict} ⚠ ${DRAPEAU_FOND_PUBLIE}` : x.verdict;
     l.push(`| ${x.id} | ${echapper(x.titre)} | ${usd(x.coutUsd)} | ${av} | ${verdict} |`);
   }
   l.push("");
+  const autres = traites.filter((t) => t.etat !== "a_relire");
+  if (autres.length > 0) {
+    l.push("## Abandonnés ou non jugés (rien n'est déposé)", "");
+    l.push("| Identifiant | Titre | Coût | État | Verdict |");
+    l.push("| --- | --- | --- | --- | --- |");
+    for (const x of autres) {
+      l.push(`| ${x.id} | ${echapper(x.titre)} | ${usd(x.coutUsd)} | ${x.etat} | ${x.verdict} |`);
+    }
+    l.push("");
+  }
   const fonds = b.lignes.filter((x) => x.problemesFond.length > 0);
   l.push("## Retenus pour le FOND", "");
   if (fonds.length === 0) l.push("Aucun.");
   for (const x of fonds) l.push(`- ${x.id} : ${x.problemesFond.map(echapper).join(" ; ")}`);
   l.push("");
+  const inconnues = b.lignes.filter((x) => (x.causesNonDeterminees?.length ?? 0) > 0);
+  if (inconnues.length > 0) {
+    l.push("## Cause non déterminée", "");
+    for (const x of inconnues)
+      l.push(`- ${x.id} : ${x.causesNonDeterminees!.map(echapper).join(" ; ")}`);
+    l.push("");
+  }
   l.push("## Coût", "");
   l.push(
     `Total : ${usd(b.totalUsd)} sur un plafond de ${usd(b.plafondUsd)} (${PLAFOND_REEL_TEXTE}).`,
@@ -534,6 +686,7 @@ export function codeSortie(b: BilanEssai): 0 | 1 {
       (x) =>
         x.verdict === "bloqué pour la FORME" ||
         x.verdict === "incident technique" ||
+        x.verdict === "cause non déterminée" ||
         x.fondPublieSansRelecture ||
         (b.mode === "vrai" && x.verdict === "non jugé"),
     )
@@ -662,6 +815,8 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
     let arretEssai = false;
     const appels: AppelEssai[] = [];
     let diagnosticCollecte: string | undefined;
+    const refus: RefusEssai[] = [];
+    const reparations: string[] = [];
     /** Réservations prises et pas encore soldées. */
     const enCours = new Map<string, number>();
     let reservations = 0;
@@ -729,12 +884,15 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
       pageProprietaire: () => null,
       ...deps.portsLecture,
       enregistrerRefus: async (ligne) => {
+        refus.push(refusDepuisLigne(ligne));
         if (ligne.role === "collecteur" && ligne.preuve) diagnosticCollecte = ligne.preuve;
       },
       journaliser: async (e) => {
         const m = /^réécriture (\d+)/.exec(e.detail ?? "");
         if (m) reecritures = Math.max(reecritures, Number(m[1]));
         if (e.detail?.startsWith("collecte :")) diagnosticCollecte = e.detail;
+        if (e.detail?.startsWith("réparation sans appel"))
+          reparations.push(surUneLigne(e.detail, 600));
       },
       deposerEnRelecture: async () => undefined,
     };
@@ -755,6 +913,8 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
       depenseUsd: engage(),
       appels,
       ...(diagnosticCollecte !== undefined ? { diagnosticCollecte } : {}),
+      ...(refus.length > 0 ? { refus } : {}),
+      ...(reparations.length > 0 ? { reparations } : {}),
     };
   };
 }
@@ -844,10 +1004,10 @@ async function main(): Promise<void> {
   const lancer = o.mode === "vrai" ? await creerLanceurVrai() : creerLanceurSec();
   const bilan = await executerEssai({ mode: o.mode, ids, lancer, interrupteursPoses });
   console.log(afficherBilan(bilan));
-  writeFileSync(
-    isAbsolute(o.sortie) ? o.sortie : join(process.cwd(), o.sortie),
-    resumeMarkdown(bilan, new Date().toISOString().slice(0, 10)),
-  );
+  const sortie = isAbsolute(o.sortie) ? o.sortie : join(process.cwd(), o.sortie);
+  writeFileSync(sortie, resumeMarkdown(bilan, new Date().toISOString().slice(0, 10)));
+  for (const nom of ecrireTextesConserves(bilan, dirname(sortie)))
+    console.log(`Texte conservé écrit : ${nom}`);
   console.log(`Résumé écrit : ${o.sortie}`);
   process.exitCode = codeSortie(bilan);
 }

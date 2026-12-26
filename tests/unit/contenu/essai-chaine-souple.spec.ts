@@ -18,11 +18,17 @@ import {
   lireIdentifiantsCatalogue,
   lireOptions,
   resumeMarkdown,
+  detailLigne,
+  ecrireTextesConserves,
+  masquerSecrets,
+  nomTexteConserve,
   pireCoutAppelUsd,
   TARIFS_ESSAI,
   type Lanceur,
 } from "../../../scripts/contenu/essai-chaine-souple";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { ChaineEteinteError } from "@/server/content-gen/chaine/roles/interrupteur";
 import {
   MODELES_ROLES,
@@ -571,5 +577,115 @@ describe("un titre arrêté par le budget n'est pas un titre traité", () => {
     const yml = readFileSync(".github/workflows/essai-chaine-souple.yml", "utf8");
     for (const etape of ["Résumé", "Artefact du rapport"])
       expect(yml).toMatch(new RegExp(`- name: ${etape}\\n\\s+if: always\\(\\)`));
+  });
+});
+
+describe("abandon : cause réelle, trace et texte conservé", () => {
+  const CLE = "sk-ant-api03-ABCDEFGHIJKLMNOP";
+  const texteConserve = {
+    directAnswer: "Réponse gardée.",
+    bodyHtml: "<p>Corps gardé.</p>",
+    faq: [],
+    h1DansSortieBrute: false,
+  };
+  const lanceur = (critere: string | undefined, raison = "Plafond de réécritures atteint") =>
+    creerLanceurAvecDependances({
+      creerAppel: () => (async () => ({ texte: "", coutUsd: 0 })) as never,
+      portsLecture: {} as never,
+      lancerContenu: async (_b, ports) => {
+        await ports.enregistrerRefus({
+          contenuId: "c",
+          role: "redacteur",
+          code: "autre",
+          raison: "Renvoi en réécriture (fond)",
+          critere: "chiffre_sans_source",
+          preuve: "première",
+          tentative: 1,
+          coutUsd: 0,
+        });
+        await ports.journaliser({
+          contenuId: "c",
+          etat: "redige",
+          coutUsd: 0,
+          parRole: {},
+          detail: "réparation sans appel impossible : plus de 20 % des mots à retirer",
+        });
+        await ports.enregistrerRefus({
+          contenuId: "c",
+          role: "redacteur",
+          code: "plafond_atteint",
+          raison,
+          ...(critere ? { critere, preuve: `preuve ${critere} ${CLE}` } : {}),
+          tentative: 2,
+          coutUsd: 0,
+        });
+        return { ...issueAbandon("plafond_atteint", raison), texteConserve } as never;
+      },
+    });
+  const essai = (l: Lanceur) =>
+    executerEssai({ mode: "vrai", ids: catalogue.slice(0, 1), lancer: l });
+
+  it("verdict FOND affiché avec critère et preuve, refus listés dans l'ordre, sans secret", async () => {
+    const b = await essai(lanceur("chiffre_hors_dossier"));
+    expect(b.lignes[0]!.verdict).toBe("retenu pour le FOND");
+    for (const sortie of [afficherBilan(b), resumeMarkdown(b, "2026-12-26")]) {
+      expect(sortie).toContain(
+        "critère chiffre_hors_dossier · preuve : preuve chiffre_hors_dossier",
+      );
+      expect(sortie.indexOf("refus 1 : rôle redacteur · code autre")).toBeGreaterThan(-1);
+      expect(sortie.indexOf("refus 2 : rôle redacteur · code plafond_atteint")).toBeGreaterThan(
+        sortie.indexOf("refus 1 :"),
+      );
+      expect(sortie).toContain("réparation sans appel impossible");
+      expect(sortie).not.toContain(CLE);
+    }
+  });
+
+  it("critère de forme : bloqué pour la FORME", async () => {
+    const b = await essai(lanceur("meta_longueur"));
+    expect(b.lignes[0]!.verdict).toBe("bloqué pour la FORME");
+  });
+
+  it.each([
+    [undefined, "Plafond de réécritures atteint"],
+    ["inconnu", "Plafond de réécritures atteint"],
+    ["chiffre_hors_dossier", "Plafond de coût atteint"],
+  ])("critère %s (%s) : cause non déterminée, jamais forme", async (critere, raison) => {
+    const b = await essai(lanceur(critere, raison));
+    const l = b.lignes[0]!;
+    expect(l.verdict).toBe("cause non déterminée");
+    expect(l.avertissementsForme).toEqual([]);
+    expect(l.problemesFond).toEqual([]);
+    expect(afficherBilan(b)).toContain("CAUSE NON DÉTERMINÉE");
+    expect(resumeMarkdown(b, "2026-12-26")).toContain("## Cause non déterminée");
+    expect(codeSortie(b)).toBe(1);
+  });
+
+  it("un sujet abandonné n'est jamais sous « Publiés », et son texte est écrit à côté du rapport", async () => {
+    const b = await essai(lanceur("chiffre_hors_dossier"));
+    const id = catalogue[0]!;
+    const publies = resumeMarkdown(b, "2026-12-26")
+      .split("## Publiés avec avertissements")[1]!
+      .split("\n## ")[0]!;
+    expect(publies).not.toContain(`| ${id} |`);
+    expect(resumeMarkdown(b, "2026-12-26")).toContain("## Abandonnés ou non jugés");
+    expect(detailLigne(b.lignes[0]!).join("\n")).toContain(nomTexteConserve(id));
+    const dossier = mkdtempSync(join(tmpdir(), "c44-"));
+    try {
+      expect(ecrireTextesConserves(b, dossier)).toEqual([nomTexteConserve(id)]);
+      expect(readFileSync(join(dossier, nomTexteConserve(id)), "utf8")).toContain("Corps gardé.");
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  });
+
+  it("masque les clés et les mots de passe d'URL", () => {
+    const t = masquerSecrets(
+      `x ${CLE} Bearer abcdefghij123 postgresql://u:motdepasse@h/db valeur123456`,
+      {
+        MA_CLE_API_KEY: "valeur123456",
+      },
+    );
+    expect(t).not.toMatch(/ABCDEFGH|abcdefghij123|motdepasse|valeur123456/);
   });
 });
