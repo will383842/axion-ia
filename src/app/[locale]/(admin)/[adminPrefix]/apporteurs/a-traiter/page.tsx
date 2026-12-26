@@ -15,7 +15,7 @@ import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interr
 import { cleDeFile, compteursATraiter } from "@/server/admin/apporteurs-compteurs-a-traiter";
 import { gardePage } from "@/server/auth/garde-page";
 
-import { lireComplementATraiter } from "./familles";
+import { lireComplementATraiter } from "@/server/admin/apporteurs-complement-a-traiter";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -43,7 +43,7 @@ export default async function ATraiterPage({ params, searchParams }: PageProps) 
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       <AdminPageHeader
         title="À traiter"
-        description="Ce qui attend un geste, rangé par famille. « En retard » : le plus ancien attend depuis plus de 3 jours."
+        description="Ce qui attend un geste, rangé par famille. « En retard » : le délai prévu pour ce geste est dépassé."
       />
       <ListeATraiter
         base={base}

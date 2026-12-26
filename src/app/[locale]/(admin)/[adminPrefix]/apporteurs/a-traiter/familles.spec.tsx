@@ -7,6 +7,9 @@ const h = vi.hoisted(() => ({
   panne: false,
   dossiers: vi.fn(),
   pieces: vi.fn(),
+  presentations: vi.fn(),
+  propositions: vi.fn(),
+  primes: vi.fn(),
 }));
 
 const JOUR = 86_400_000;
@@ -18,8 +21,9 @@ vi.mock("@/lib/prisma", () => ({
     commissionApporteur: { findFirst: async () => ({ creeAt: ilYA(1) }) },
     apporteurReseau: { findMany: (a: unknown) => h.dossiers(a) },
     pieceApporteur: { findMany: (a: unknown) => h.pieces(a) },
-    presentationEntreprise: { findMany: async () => [] },
-    challengePrime: { findMany: async () => [{ creeAt: ilYA(2) }] },
+    presentationEntreprise: { findMany: (a: unknown) => h.presentations(a) },
+    propositionRendezVousPresentation: { findMany: (a: unknown) => h.propositions(a) },
+    challengePrime: { findMany: (a: unknown) => h.primes(a) },
   },
 }));
 vi.mock("@/features/apporteurs-reseau/retrait", () => ({
@@ -30,7 +34,7 @@ vi.mock("@/features/apporteurs-reseau/annulations-console", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/requetes-changements-iban", () => ({
   listerDemandesConsole: async () => [
-    { decidable: true, demandeeAt: ilYA(9) },
+    { decidable: true, demandeeAt: ilYA(13), confirmeeAt: ilYA(12) },
     { decidable: false, demandeeAt: ilYA(30) },
   ],
 }));
@@ -45,7 +49,7 @@ import {
   type CompteursATraiter,
 } from "@/server/admin/apporteurs-compteurs-a-traiter";
 
-import { lireComplementATraiter } from "./familles";
+import { lireComplementATraiter } from "@/server/admin/apporteurs-complement-a-traiter";
 
 const compteurs = Object.fromEntries(
   CLES_FILES_A_TRAITER.map((cle) => [cle, { cle, compte: 0, filtre: "" }]),
@@ -73,6 +77,10 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue([{ signeParApporteurAt: ilYA(6) }, { signeParApporteurAt: ilYA(1) }]);
   h.pieces.mockReset().mockResolvedValue([]);
+  h.presentations.mockReset().mockResolvedValue([]);
+  h.propositions.mockReset().mockResolvedValue([{ creeAt: ilYA(1) }]);
+  h.primes.mockReset().mockResolvedValue([{ creeAt: ilYA(2) }]);
+  delete process.env["APPORTEURS_VALIDATION_RDV"];
 });
 
 describe("À traiter : sept familles", () => {
@@ -99,6 +107,37 @@ describe("À traiter : sept familles", () => {
     expect(h.pieces.mock.calls[0]![0]).toMatchObject({
       where: { apporteurId: { notIn: ["retire-1"] } },
     });
+  });
+
+  it("ne compte que ce qui attend un geste : ni effacé, ni déjà traité", async () => {
+    h.challenges = true;
+    await rendre();
+    expect(h.dossiers.mock.calls[0]![0]).toMatchObject({
+      where: { statut: "a_verifier", effaceLe: null },
+    });
+    expect(h.pieces.mock.calls[0]![0]).toMatchObject({
+      where: { statut: "deposee", apporteur: { effaceLe: null, statut: "signe" } },
+    });
+    expect(h.presentations.mock.calls[0]![0]).toMatchObject({
+      where: { statut: "reservee", contactEnvoyeAt: null },
+    });
+    expect(h.primes.mock.calls[0]![0]).toMatchObject({ where: { statut: "a_valider" } });
+  });
+
+  it("rendez-vous proposés : une ligne réglage allumé, aucune éteint", async () => {
+    expect(await rendre()).not.toContain("rendez-vous-proposes");
+    process.env["APPORTEURS_VALIDATION_RDV"] = "true";
+    const html = await rendre();
+    delete process.env["APPORTEURS_VALIDATION_RDV"];
+    expect(ligne(html, "rendez-vous-proposes")).toContain('aria-label="1 à traiter"');
+    expect(h.propositions.mock.calls[0]![0]).toMatchObject({
+      where: { ecarteeAt: null, retenueAt: null },
+    });
+  });
+
+  it("chaque lien « Ouvrir » dit où il mène", async () => {
+    const html = await rendre();
+    expect(ligne(html, "pieces-a-juger")).toContain('aria-label="Ouvrir : Pièces à juger"');
   });
 
   it("challenges allumés : les primes à valider ont leur ligne", async () => {

@@ -7,24 +7,18 @@
 import Link from "next/link";
 
 import {
+  FAMILLES_A_TRAITER,
+  type AjoutATraiter,
+  type FamilleATraiter,
+} from "@/server/admin/apporteurs-complement-a-traiter";
+
+import {
   CLES_FILES_A_TRAITER,
   FICHES_FILES_A_TRAITER,
   hrefDeFile,
   type CleFileATraiter,
   type CompteursATraiter,
 } from "@/server/admin/apporteurs-compteurs-a-traiter";
-
-export const FAMILLES_A_TRAITER = [
-  "Dossiers",
-  "Entreprises",
-  "Argent",
-  "Pages",
-  "Messages",
-  "Système",
-  "Challenges",
-] as const;
-
-export type FamilleATraiter = (typeof FAMILLES_A_TRAITER)[number];
 
 const FAMILLE_DE_FILE: Readonly<Record<CleFileATraiter, FamilleATraiter>> = {
   "a-qualifier": "Argent",
@@ -35,31 +29,29 @@ const FAMILLE_DE_FILE: Readonly<Record<CleFileATraiter, FamilleATraiter>> = {
   "passage-quotidien-en-erreur": "Système",
 };
 
+export { FAMILLES_A_TRAITER, type AjoutATraiter, type FamilleATraiter };
+
 const FAMILLE_SANS_LIGNE: Partial<Record<FamilleATraiter, string>> = {
   Messages: "Les retours des apporteurs n'ont pas encore d'écran : rien n'est compté ici.",
   Challenges: "Les challenges sont éteints : rien n'est compté ici.",
 };
 
-/** Au-delà de ce nombre de jours, le plus ancien est dit « en retard ». */
+/** Délai par défaut : au-delà de ce nombre de jours, le plus ancien est dit « en retard ». */
 export const JOURS_AVANT_RETARD = 3;
 
-export interface AjoutATraiter {
-  cle: string;
-  famille: FamilleATraiter;
-  libelle: string;
-  aide: string;
-  href: string;
-  /** `null` : la lecture a échoué. */
-  nombre: number | null;
-  plusAncien: Date | null;
-}
+/** Le virement est dû au plus tard 30 jours après l'encaissement (contrat). */
+const DELAI_DE_FILE: Partial<Record<CleFileATraiter, number>> = { "a-verser": 30 };
 
 type Ligne = Omit<AjoutATraiter, "href"> & { href: string | null };
 
-export function anciennete(depuis: Date, maintenant: Date): string {
+export function anciennete(
+  depuis: Date,
+  maintenant: Date,
+  delaiJours: number = JOURS_AVANT_RETARD,
+): string {
   const jours = Math.max(0, Math.floor((maintenant.getTime() - depuis.getTime()) / 86_400_000));
   if (jours === 0) return "Le plus ancien : aujourd'hui";
-  return `Le plus ancien : ${jours} j${jours > JOURS_AVANT_RETARD ? " · en retard" : ""}`;
+  return `Le plus ancien : ${jours} j${jours > delaiJours ? " · en retard" : ""}`;
 }
 
 export function ListeATraiter({
@@ -87,6 +79,7 @@ export function ListeATraiter({
     href: cle === "passage-quotidien-en-erreur" ? null : hrefDeFile(base, cle),
     nombre: compteurs[cle].compte,
     plusAncien: ages[cle] ?? null,
+    delaiJours: DELAI_DE_FILE[cle] ?? JOURS_AVANT_RETARD,
   }));
   const lignes: Ligne[] = [...files, ...ajouts];
   return (
@@ -120,7 +113,7 @@ export function ListeATraiter({
                       </p>
                       {l.nombre && l.plusAncien ? (
                         <p className="text-[length:var(--text-admin-md)] font-medium">
-                          {anciennete(l.plusAncien, maintenant)}
+                          {anciennete(l.plusAncien, maintenant, l.delaiJours)}
                         </p>
                       ) : null}
                     </div>
@@ -134,6 +127,7 @@ export function ListeATraiter({
                       {l.href ? (
                         <Link
                           href={l.href}
+                          aria-label={`Ouvrir : ${l.libelle}`}
                           className="inline-flex min-h-[44px] items-center underline focus-visible:ring-2 focus-visible:ring-[color:var(--color-admin-ring)] focus-visible:outline-none"
                         >
                           Ouvrir
