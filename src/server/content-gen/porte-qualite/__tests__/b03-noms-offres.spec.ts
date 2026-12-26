@@ -94,3 +94,103 @@ describe("anciens prix retirés", () => {
     },
   );
 });
+
+describe("nom d'offre générique dans le paragraphe qui suit l'exemple", () => {
+  const TITRE = "Comment adapter son offre commerciale sans toucher au prix affiché ?";
+  const AVANT =
+    "Pour adapter son offre sans toucher au prix affiché, ajoutez de la valeur au lieu de retirer de l'argent.";
+  const CALCUL_REEL =
+    "Hypothèses de calcul : une prestation vendue 100 € HT coûte 60 € HT à produire, soit 40 € de marge par vente.";
+  const APRES =
+    "Les bonus qui marchent le mieux coûtent peu à produire et ont une vraie valeur pour le client : un contrôle offert, un délai garanti, un accès prioritaire, un accompagnement après la vente. Les pistes pour les présenter à vos clients figurent sur la page ventes et prospection.";
+  const reel = ({ titre = TITRE, avant = AVANT, calcul = CALCUL_REEL, apres = APRES } = {}) =>
+    `<h2>${titre}</h2><p>${avant}</p><!--apport:A--><p><em>Exemple type, non tiré d'un client réel.</em></p><p>${calcul}</p><!--/apport--><p>${apres}</p>`;
+  const suivi = (apres: string) => statut(reel({ apres }));
+
+  it("le texte réel passe", () => expect(statut(reel())).toBe("ok"));
+
+  it.each([
+    ["dans le bloc", { calcul: `${CALCUL_REEL} Avec un accompagnement.` }],
+    ["dans le titre", { titre: "Proposer un accompagnement sans toucher au prix affiché ?" }],
+    ["dans le paragraphe avant", { avant: `${AVANT} Par exemple un accompagnement.` }],
+  ])("le mot « accompagnement » %s : refusé", (_ou, partie) =>
+    expect(statut(reel(partie))).toBe("echec"),
+  );
+
+  // Base admise, puis un seul ajout à la fois : chaque cas ne ferme que par sa condition.
+  const BASE = "Proposez un accompagnement après la vente.";
+
+  it.each([
+    BASE,
+    "Proposez une formation, un audit ou UNE mise en place.",
+    "Proposez une mise\u00a0en\u2011place.",
+  ])("admis : %s", (apres) => expect(suivi(apres)).toBe("ok"));
+
+  it.each([
+    "Cette formation se déroule dans vos locaux.",
+    "La formation coûte 70 €.",
+    "Une formation de ce type se réserve en ligne.",
+    "Notre accompagnement dure un mois.",
+  ])("refusé : %s", (apres) => expect(suivi(apres)).toBe("echec"));
+
+  it.each([
+    // (a) mot maison
+    "Nous le faisons.",
+    "Voici nos idées.",
+    "C'est notre idée.",
+    "Voyez Axion.",
+    "Voyez la Journee IA.",
+    "Voyez le diagnostic\u00a0IA.",
+    // (c) montant
+    "Il vaut 70 €.",
+    "Il vaut 70EUR.",
+    "Il vaut 70 euros.",
+    "Comptez en euros.",
+    "Le prix est HT.",
+    "Le prix est TTC.",
+    // (d) renvoi
+    "Elle est de ce type.",
+    "Elle est de ce genre.",
+    "Choisissez-en une comme celle-ci.",
+    "Choisissez-en un comme CELUI\u2011CI.",
+    "Choisissez-les comme celles-ci.",
+    "Choisissez-les comme ceux-ci.",
+    "Un service similaire existe.",
+    "Des services identiques existent.",
+    // (e) appel à agir
+    "À réserver tôt.",
+    "Les réservations ouvrent.",
+    "L'inscription est ouverte.",
+    "Demandez un devis.",
+    "Prenez rendez-vous.",
+    "Prenez rendez\u2011vous.",
+    "Contactez le vendeur.",
+    "Tout se passe en ligne.",
+  ])("un seul ajout ferme l'exception : %s", (ajout) =>
+    expect(suivi(`${BASE} ${ajout}`)).toBe("echec"),
+  );
+
+  // (b) chaque nom d'offre est précédé immédiatement de « un » ou « une »
+  it.each([
+    "le accompagnement",
+    "la formation",
+    "les formations",
+    "l'accompagnement",
+    "l’accompagnement",
+    "ce coaching",
+    "cet accompagnement",
+    "cette formation",
+    "ces ateliers",
+    "du coaching",
+    "au coaching",
+    "aux ateliers",
+    "des audits",
+    "votre accompagnement",
+    "vos formations",
+    "accompagnement",
+    "un petit accompagnement",
+    "aucun accompagnement",
+    "la mise\u2011en\u2011place",
+    "un atelier et la formation",
+  ])("« %s » : refusé", (groupe) => expect(suivi(`Proposez ${groupe}.`)).toBe("echec"));
+});

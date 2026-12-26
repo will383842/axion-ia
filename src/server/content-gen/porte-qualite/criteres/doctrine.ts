@@ -61,6 +61,52 @@ const PHRASE_OFFRE = /axion|journ[ée]e ia|diagnostic ia|\bnotre\b|\bnos\b|\bnou
 const PHRASE_OFFRE_HORS_TAXE =
   /axion|journ[ée]e ia|diagnostic ia|\bnotre\b|\bnos\b|\bnous\b|(?<!\p{L})(?:audits?|formations?|coachings?|accompagnements?|automatisations?|mises? en place|ateliers?|interventions?)(?!\p{L})/iu;
 
+/*
+ * Paragraphe qui SUIT un exemple étiqueté : un nom d'offre peut y désigner le service de
+ * l'entreprise du lecteur. Motifs appliqués au texte sans accents, en minuscules.
+ */
+/** (a) Mots de la maison. */
+const MOTS_MAISON = /axion|journee[ -]ia|diagnostic[ -]ia|\b(?:nous|notre|nos)\b/;
+/** (b) Noms d'offre, et les seuls mots admis juste devant chacun d'eux. */
+const NOMS_OFFRE =
+  /(?<!\p{L})(?:audits?|formations?|coachings?|accompagnements?|automatisations?|mises?[ -]en[ -]place|ateliers?|interventions?)(?!\p{L})/gu;
+const ARTICLE_INDEFINI_DEVANT = /(?<![\p{L}'’-])(?:un|une) $/u;
+/** (c) Devise ou taxe écrite. */
+const DEVISE_OU_TAXE = /€|(?<!\p{L})(?:eur|euros?|ht|ttc)(?!\p{L})/u;
+/** (d) Renvoi à une offre dont on vient de parler. */
+const RENVOIS = /de ce (?:type|genre)|comme (?:celle|celui|celles|ceux)[ -]ci|similaire|identique/;
+/** (e) Appel à agir. */
+const APPELS_A_AGIR =
+  /(?<!\p{L})(?:reserv|inscri|contact|(?:devis|rendez[ -]vous|en[ -]ligne)(?!\p{L}))/u;
+
+/** Sans accents, en minuscules, traits d'union ramenés au trait simple (espaces : `texteDe`). */
+const comparable = (texte: string): string =>
+  texte
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[\u2010\u2011]/g, "-");
+
+/**
+ * Vrai si le paragraphe suivant laisse l'exception ouverte : aucun mot d'offre, ou seulement des
+ * noms d'offre tous introduits par « un » ou « une », sans mot maison, montant, renvoi ni appel à
+ * agir. Au moindre doute : faux.
+ */
+function paragrapheSuivantTolere(texte: string): boolean {
+  const lu = comparable(texte);
+  const maison = MOTS_MAISON.test(lu);
+  const noms = [...lu.matchAll(NOMS_OFFRE)];
+  if (!maison && noms.length === 0) return true;
+  return (
+    !maison &&
+    noms.every((nom) => ARTICLE_INDEFINI_DEVANT.test(lu.slice(0, nom.index))) &&
+    lireMontants(texte)?.length === 0 &&
+    !DEVISE_OU_TAXE.test(lu) &&
+    !RENVOIS.test(lu) &&
+    !APPELS_A_AGIR.test(lu)
+  );
+}
+
 const BLOC_EXEMPLE = /<!--apport:A-->([\s\S]*?)<!--\/apport-->/g;
 const ETIQUETTE_EXEMPLE = /exemple type, non tiré d['’]un client réel/i;
 /** Repères internes du début et de la fin d'un exemple étiqueté (absents de tout texte). */
@@ -159,10 +205,14 @@ function texteLu(html: string): string | null {
 /**
  * Ce qui entoure un bloc dans son champ : le titre de sa section et ses titres parents (à défaut
  * de tout titre avant lui, le titre de l'article), tout le texte de la section qui le précède, et
- * le premier paragraphe, item ou cellule non vide qui le suit avant le titre suivant. `null` si la
- * structure est illisible.
+ * à part (`suivant`, vide s'il n'y en a pas), le premier paragraphe, item ou cellule non vide qui
+ * le suit avant le titre suivant. `null` si la structure est illisible.
  */
-function contexteDuBloc(avant: string, apres: string, titreArticle: string): string[] | null {
+function contexteDuBloc(
+  avant: string,
+  apres: string,
+  titreArticle: string,
+): { readonly avant: string[]; readonly suivant: string } | null {
   const html = nettoyer(avant);
   if (/<!--|<script\b|<style\b/i.test(html)) return null;
   const liste = titres(html);
@@ -184,18 +234,19 @@ function contexteDuBloc(avant: string, apres: string, titreArticle: string): str
   );
   const suite = nettoyer(apres.split(/<h[1-6](?![0-9a-z])/i)[0] ?? "");
   if (/<!--|<script\b|<style\b/i.test(suite)) return null;
-  const suivant = suite
+  const premier = suite
     .split(BALISE_DE_BLOC)
     .map(texteLu)
     .find((t) => t !== "");
-  if (suivant !== undefined) lus.push(suivant);
-  return lus.every((t): t is string => t !== null) ? lus : null;
+  const suivant = premier === undefined ? "" : premier;
+  if (suivant === null || !lus.every((t): t is string => t !== null)) return null;
+  return { avant: lus, suivant };
 }
 
 /**
  * Entoure de repères les blocs `apport:A` qui portent l'étiquette en texte VISIBLE et aucun mot
  * d'offre : ni dans le bloc, ni dans les titres de sa section, ni dans le texte de la section qui
- * le précède, ni dans le paragraphe qui le suit. Un bloc
+ * le précède. Le paragraphe qui le suit est jugé par `paragrapheSuivantTolere`. Un bloc
  * jamais fermé, imbriqué, fautif ou au contexte illisible n'est pas repéré.
  */
 function repererExemples(html: string, titreArticle: string): string {
@@ -211,8 +262,9 @@ function repererExemples(html: string, titreArticle: string): string {
         titreArticle,
       );
       if (contexte === null) return entier;
-      const lus = [visible, interieur, texteLu(nettoyer(interieur)), ...contexte];
+      const lus = [visible, interieur, texteLu(nettoyer(interieur)), ...contexte.avant];
       if (lus.some((t) => t === null || PHRASE_OFFRE_HORS_TAXE.test(t))) return entier;
+      if (!paragrapheSuivantTolere(contexte.suivant)) return entier;
       return `${DEBUT_EXEMPLE}${entier}${FIN_EXEMPLE}`;
     });
 }
@@ -317,7 +369,9 @@ function prixFautifs({ texte, exemple }: Phrase): string[] {
  * Exception bornée : dans un bloc `<!--apport:A-->` étiqueté « Exemple type, non tiré d'un client
  * réel », « HT » ou « TTC » seul ne fait pas une offre maison, si TOUT ceci est vrai : bloc bien
  * ouvert et fermé ; aucun mot d'offre (nous, notre, nom d'offre) dans le bloc, les titres de sa
- * section, le texte de la section qui le précède ni le paragraphe qui le suit ; montant qui n'est aucun tarif actuel ou ancien. Au moindre doute, pas d'exception.
+ * section ni le texte de la section qui le précède ; dans le paragraphe qui le suit, rien de
+ * plus que des noms d'offre génériques (« un accompagnement », cf. `paragrapheSuivantTolere`) ;
+ * montant qui n'est aucun tarif actuel ou ancien. Au moindre doute, pas d'exception.
  * Au point final de publication (`point-final.ts`), le HTML a perdu ses marqueurs : l'exception ne
  * s'y applique pas, et c'est VOULU. Un exemple étiqueté y est retenu pour relecture humaine.
  */
