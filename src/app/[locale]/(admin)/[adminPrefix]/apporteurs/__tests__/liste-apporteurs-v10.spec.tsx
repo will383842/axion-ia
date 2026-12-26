@@ -203,6 +203,20 @@ describe("liste des apporteurs : interrupteur ALLUMÉ", () => {
     expect(await rendre()).toContain("Aucun apporteur ici pour l&#x27;instant");
   });
 
+  it("la page suivante garde le tri et les filtres", async () => {
+    const html = await rendre({ tri: "nom", ville: "Bourg" });
+    const suivant = /<a[^>]*href="([^"]*page=2[^"]*)"/.exec(html)?.[1] ?? "";
+    expect(suivant).toContain("tri=nom");
+    expect(suivant).toContain("ville=Bourg");
+  });
+
+  it("en-têtes de tri : cible de 24 px au moins ; le nom de vue prévient", async () => {
+    const html = await rendre();
+    const entete = /<th\b[^>]*><a\b[^>]*>/.exec(html)?.[0] ?? "";
+    expect(entete).toContain("min-h-[24px]");
+    expect(html).toContain("N&#x27;y mettez pas le nom d&#x27;une personne.");
+  });
+
   it("aucun texte interdit, aucun bleu, aucun décompte", async () => {
     h.groupe = true;
     const html = await rendre();
