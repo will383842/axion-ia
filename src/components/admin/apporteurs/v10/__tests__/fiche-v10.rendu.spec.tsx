@@ -25,7 +25,6 @@ vi.mock("@/features/apporteurs-reseau/suivi-envoi-contrat", () => ({
   lireSuiviEnvoiContrat: async () => ({ envoiDossier: null, envoiEspace: null, relances: [] }),
 }));
 
-import { BienDemarrerLecture } from "../fiche/BienDemarrerLecture";
 import { douzeDerniersMois } from "@/features/apporteurs-reseau/design-v10/douze-derniers-mois";
 import { CourbeDouzeMois } from "../fiche/CourbeDouzeMois";
 import { EnTeteFicheApporteur } from "../fiche/EnTeteFicheApporteur";
@@ -134,31 +133,6 @@ describe("CourbeDouzeMois", () => {
     );
     expect(vide).not.toContain("<svg");
     expect(texte(vide)).toContain("Aucune commission versée sur ces douze mois");
-  });
-});
-
-describe("BienDemarrerLecture", () => {
-  const etapes = [
-    { cle: "photo", libelle: "Photo et profil", etat: "fait" as const },
-    { cle: "google", libelle: "Fiche Google Business Profile", etat: "deja" as const },
-    { cle: "linkedin", libelle: "Page LinkedIn", etat: "pas_encore" as const },
-    { cle: "tiktok", libelle: "Compte TikTok", etat: "pas_pour_moi" as const },
-  ];
-
-  it("sans étape lue, ne rend rien", () => {
-    expect(renderToStaticMarkup(<BienDemarrerLecture etapes={[]} />)).toBe("");
-  });
-
-  it("dit l'état de chaque étape en mots, sans chiffre, sans relance ni jugement", () => {
-    const t = texte(renderToStaticMarkup(<BienDemarrerLecture etapes={etapes} />));
-    expect(t).toContain("Photo et profil");
-    expect(t).toContain("Fait");
-    expect(t).toContain("Déjà en place");
-    expect(t).toContain("Pas encore");
-    expect(t).toContain("Mis de côté");
-    expect(t).toContain("Aucun message n'en part");
-    expect(t).not.toMatch(/\d/);
-    expect(t).not.toMatch(/relanc|retard|en avance|bravo/i);
   });
 });
 
@@ -340,23 +314,13 @@ describe("OngletActiviteV10", () => {
     expect(t).not.toMatch(/prime|challenge|palier|présenter un contact/i);
   });
 
-  it("Bien démarrer n'apparaît que si des étapes sont données", () => {
-    const sans = renderToStaticMarkup(
+  it("« Bien démarrer » est retiré : aucun bloc sans donnée dans l'onglet", () => {
+    const h = renderToStaticMarkup(
       <OngletActiviteV10 fiche={fiche()} maintenant={MAINTENANT}>
         <p>x</p>
       </OngletActiviteV10>,
     );
-    expect(sans).not.toContain("Bien démarrer");
-    const avec = renderToStaticMarkup(
-      <OngletActiviteV10
-        fiche={fiche()}
-        maintenant={MAINTENANT}
-        bienDemarrer={[{ cle: "photo", libelle: "Photo et profil", etat: "fait" }]}
-      >
-        <p>x</p>
-      </OngletActiviteV10>,
-    );
-    expect(avec).toContain("Bien démarrer");
+    expect(h).not.toContain("Bien démarrer");
   });
 });
 
@@ -364,9 +328,8 @@ describe("garde : dossier admin/apporteurs/v10/fiche", () => {
   const dossier = path.join(__dirname, "..", "fiche");
   const fichiers = readdirSync(dossier).filter((f) => f.endsWith(".tsx"));
 
-  it("contient les cinq blocs du lot DS-22 et les deux du lot DS-24", () => {
+  it("contient les quatre blocs du lot DS-22 et les deux du lot DS-24", () => {
     expect(fichiers.sort()).toEqual([
-      "BienDemarrerLecture.tsx",
       "CourbeDouzeMois.tsx",
       "EnTeteFicheApporteur.tsx",
       "OngletActiviteV10.tsx",

@@ -31,7 +31,7 @@ describe("sections de la barre (liste fermée, § 1.2 de la maquette)", () => {
       "Retirés",
       "Refusés ou terminés",
     ]);
-    expect(libelles(s.autres)).toEqual(["Documents du contrat", "Modèles d'e-mails"]);
+    expect(libelles(s.autres)).toEqual(["Documents du contrat", "Modèles d'e-mails", "Réglages"]);
   });
 
   it("Entreprises présentées", () => {
@@ -105,6 +105,7 @@ describe("aucune adresse inventée ni changée", () => {
         "/fr/x/apporteurs?onglet=fermes",
         "/fr/x/apporteurs/documents",
         "/fr/x/apporteurs/modeles-emails",
+        "/fr/x/apporteurs/interrupteurs",
         "/fr/x/apporteurs/registre",
         "/fr/x/apporteurs/entreprises",
         "/fr/x/apporteurs/entreprises/file-attente",
