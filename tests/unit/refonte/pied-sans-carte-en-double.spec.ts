@@ -50,7 +50,6 @@ describe("encadré de fin marqué sur les pages 2027", () => {
   });
 
   it.each([
-    ["contact", "contact/_v2027/Corps.tsx", "t-faq"],
     ["méthode", "methodologie/_v2027/Corps.tsx", "t-final"],
     ["transparence", "transparence/_v2027/Corps.tsx", "t-final"],
   ])("%s : la dernière section, et elle seule", (_page, fichier, etiquette) => {
@@ -86,13 +85,7 @@ describe("encadré de fin marqué sur les pages 2027", () => {
     expect(finales[0]).toContain('className="nuit"');
   });
 
-  it("contact : la section marquée contient bien un lien vers /appel", () => {
-    expect(lire(`${PAGES}/contact/_v2027/Corps.tsx`).split('etiquette="t-faq"')[1]).toContain(
-      "c.LIENS_FAQ.map",
-    );
-    const liens = /LIENS_FAQ[^=]*=\s*\[([\s\S]*?)\];/.exec(
-      lire(`${PAGES}/contact/_v2027/contenu-2027.ts`),
-    )?.[1];
-    expect(liens).toContain('href: "/fr/appel"');
+  it("contact : pas d'encadré d'appel en fin de page, la carte du pied reste", () => {
+    expect(lire(`${PAGES}/contact/_v2027/Corps.tsx`)).not.toMatch(/appelFinal|data-appel-final/);
   });
 });
