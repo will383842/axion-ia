@@ -157,7 +157,7 @@ export function FormulaireAdresseLibre({ base }: { base: string }) {
                   />
                   Cette personne m&apos;a demandé de lui écrire
                 </label>
-                {texte("motif", "Motif, sans nom ni adresse", {
+                {texte("motif", "Motif, sans nom, ni téléphone, ni adresse", {
                   required: true,
                   minLength: MOTIF_PERSONNELLE_MIN,
                   maxLength: 500,

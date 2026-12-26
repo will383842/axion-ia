@@ -76,7 +76,8 @@ export async function gelerBrouillon(entree: {
   // Relu à CHAQUE aperçu : le bloc suit le destinataire et ce qui est déjà parti.
   const information = await informationDue({ ...choix, clientId: choix.clientId });
   const origine = information.due ? information.origine : ligne.origineAdresse;
-  const premierContact = information.due || ligne.premierContact;
+  // Une ligne sans origine ne garde pas un bloc qui n'est plus dû : elle ne pourrait plus le rendre.
+  const premierContact = information.due || (ligne.premierContact && ligne.origineAdresse !== null);
 
   let rendu: RenduFige;
   try {

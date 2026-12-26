@@ -187,8 +187,11 @@ export interface EntreeOuverture {
   readonly cleIdempotence: string;
   /** Depuis la page d'une prestation du client, et seulement là. */
   readonly projetId?: string | null;
-  /** Adresse saisie sans fiche (F8) : posé par le serveur seulement, jamais lu du navigateur. */
-  readonly origineAdresse?: string;
+  /**
+   * Adresse saisie sans fiche (F8) : posé par le serveur seulement, jamais lu du navigateur. Le
+   * brouillon vise le contact qui porte CETTE adresse, ou rien.
+   */
+  readonly saisie?: { readonly empreinte: string; readonly origine: string };
 }
 
 export type ResultatOuvertureBrouillon =
@@ -205,6 +208,7 @@ async function brouillonVierge(
   entiteType: string,
   entiteId: string,
   projetId: string | null,
+  saisie: EntreeOuverture["saisie"],
 ) {
   const candidats = await prisma.emailManuel.findMany({
     where: {
@@ -212,6 +216,8 @@ async function brouillonVierge(
       entiteType,
       entiteId,
       projetId,
+      // Une adresse saisie ne reprend qu'un brouillon portant déjà cette adresse et cette origine.
+      ...(saisie ? { destinataireHash: saisie.empreinte, origineAdresse: saisie.origine } : {}),
       statut: "brouillon",
       objet: "",
       piecesJointes: { none: {} },
@@ -242,7 +248,8 @@ export async function ouvrirBrouillon(
   // Toutes les adresses d'une fiche client sont celles du même client.
   if (await prestationRefusee(projetId, fiche.choix[0]?.clientId)) return echec("projet");
 
-  const { origineAdresse } = entree;
+  const { saisie } = entree;
+  const visee = (c: ChoixFiche) => !saisie || c.empreinte === saisie.empreinte;
   const blocages = await Promise.all(
     fiche.choix.map(async (c) => {
       const b = await blocageEnvoi({
@@ -253,7 +260,7 @@ export async function ouvrirBrouillon(
         rendu: AVANT_APERCU,
       });
       // L'origine que l'on apporte est celle qui manquait.
-      return b === BLOCAGES.origineInconnue && origineAdresse ? null : b;
+      return b === BLOCAGES.origineInconnue && saisie && visee(c) ? null : b;
     }),
   );
   const masques = new Set<string>();
@@ -287,10 +294,14 @@ export async function ouvrirBrouillon(
   if (existant) return reprise(existant);
 
   // Présent d'abord (l'ordre vient de `resoudreDestinataires`), et jamais une personne bloquée.
-  const premier = fiche.choix.find((_c, i) => blocages[i] === null);
-  if (!premier) return echec("bloque", blocages[0] ?? undefined);
+  const premier = fiche.choix.find((c, i) => visee(c) && blocages[i] === null);
+  if (!premier) {
+    const rang = fiche.choix.findIndex(visee);
+    if (rang >= 0) return echec("bloque", blocages[rang] ?? undefined);
+    return echec("bloque", "Cette adresse n'est pas disponible sur la fiche : rien n'est préparé.");
+  }
 
-  const vierge = await brouillonVierge(acteur.id, entiteType, entiteId, projetId);
+  const vierge = await brouillonVierge(acteur.id, entiteType, entiteId, projetId, saisie);
   // Repris seulement si sa personne est encore sur la fiche et qu'on peut lui écrire.
   const choixVierge = vierge ? choixDeLaLigne(vierge, fiche.choix) : undefined;
   if (vierge && choixVierge && blocages[fiche.choix.indexOf(choixVierge)] === null) {
@@ -314,7 +325,7 @@ export async function ouvrirBrouillon(
         objet: "",
         corpsSource: `${premier.salutation}\n\n`,
         tutoiement: premier.tutoiement,
-        ...(origineAdresse ? { premierContact: true, origineAdresse } : {}),
+        ...(saisie ? { premierContact: true, origineAdresse: saisie.origine } : {}),
         ecritParId: acteur.id,
         ecritParNom: acteur.nom.slice(0, 255),
       },

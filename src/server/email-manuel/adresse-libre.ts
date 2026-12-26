@@ -31,7 +31,7 @@ import { ouvrirBrouillon } from "./brouillon";
 import { garde, type ActeurBrouillon } from "./commun";
 import { elargirAuxContacts } from "./destinataires";
 import { AVANT_APERCU, BLOCAGES, blocageEnvoi } from "./eligibilite";
-import { SOURCE_ADRESSE_LIBRE, origineEnregistree } from "./information";
+import { SOURCE_ADRESSE_LIBRE, informationDue } from "./information";
 
 export interface EntreeAdresseLibre {
   readonly acteur: ActeurBrouillon;
@@ -179,19 +179,45 @@ async function chercher(adresse: string, empreinte: string): Promise<Connue> {
   };
 }
 
-/** Une fiche née ici dont le premier brouillon n'a jamais été écrit : on le reprend. */
-async function ficheRestee(connue: Connue): Promise<string | null> {
+/**
+ * Une fiche née ici dont le premier brouillon n'a jamais été écrit : on le reprend, seulement pour
+ * le contact qui porte l'adresse saisie et qui n'a aucune origine enregistrée.
+ */
+async function ficheRestee(connue: Connue, empreinte: string): Promise<string | null> {
   if (connue.clients.length !== 1 || connue.propositions.length !== 1) return null;
   const clientId = connue.clients[0]!;
-  const nee = await prisma.client.findFirst({
-    where: { id: clientId, source: SOURCE_ADRESSE_LIBRE },
+  const contacts = await prisma.clientContact.findMany({
+    where: { clientId, adresses: { some: { emailHash: empreinte } } },
     select: { id: true },
   });
-  if (!nee) return null;
-  return (await origineEnregistree(clientId)) ? null : clientId;
+  for (const { id: contactId } of contacts) {
+    const information = await informationDue({
+      empreinte,
+      contactId,
+      clientId,
+      origineInformation: null,
+    });
+    if (!information.due || information.origine !== null) continue;
+    const ecrite = await prisma.emailManuel.findFirst({
+      where: { OR: [{ destinataireHash: empreinte }, { contactId }], premierContact: true },
+      select: { id: true },
+    });
+    if (ecrite === null) return clientId;
+  }
+  return null;
 }
 
+/** Caractère de contrôle (nul compris) ; le motif, saisi en texte libre, garde tabulations et retours. */
+const porteUnControle = (texte: string): boolean => /\p{Cc}/u.test(texte);
+
 async function traiter(e: EntreeAdresseLibre): Promise<ResultatAdresseLibre> {
+  // Refusé AVANT toute création : la base rejette ces caractères après la naissance de la fiche.
+  if (
+    [e.raisonSociale, e.prenom, e.nomFamille, e.precision].some((v) => porteUnControle(v.trim())) ||
+    porteUnControle(e.motif.replace(/[\t\n\r]/g, " "))
+  ) {
+    return refuser("Un champ contient un caractère invisible : ressaisissez-le à la main.");
+  }
   const adresse = normalizeEmail(e.adresse);
   const empreinte = hashEmailForLookup(adresse);
   if (!z.string().email().max(254).safeParse(adresse).success || empreinte === null) {
@@ -230,9 +256,8 @@ async function traiter(e: EntreeAdresseLibre): Promise<ResultatAdresseLibre> {
 
   const connue = await chercher(adresse, empreinte);
   if (connue.effacee) return refuser(BLOCAGES.effacee);
-  const restee = await ficheRestee(connue);
-  if (restee) return brouillonDe(restee, e, origine);
-  if (connue.propositions.length > 0) {
+  const restee = await ficheRestee(connue, empreinte);
+  if (restee === null && connue.propositions.length > 0) {
     return { ok: true, statut: "connue", propositions: connue.propositions };
   }
 
@@ -249,6 +274,43 @@ async function traiter(e: EntreeAdresseLibre): Promise<ResultatAdresseLibre> {
     }
   }
 
+  // La reprise passe par les mêmes contrôles (case, motif, ci-dessus) et le même journal.
+  let clientId = restee;
+  if (clientId === null) {
+    const cree = await creerLaFiche(e, adresse, raisonSociale);
+    if (typeof cree !== "string") return cree;
+    clientId = cree;
+  }
+
+  try {
+    if (personnelle) {
+      await journaliser(
+        prisma,
+        {
+          action: "email-manuel.adresse_personnelle",
+          targetType: "Client",
+          targetId: clientId,
+          changes: { motif },
+          session: { userId: e.acteur.id },
+        },
+        { exiger: true },
+      );
+    }
+    return await brouillonDe(clientId, e, { empreinte, origine });
+  } catch (err) {
+    console.error("[email-manuel] brouillon impossible :", err instanceof Error ? err.name : "err");
+    return refuser("La fiche est créée, mais pas le brouillon. Recommencez avec la même adresse.", [
+      ficheClient(clientId),
+    ]);
+  }
+}
+
+/** La fiche prospect, par la porte unique : son identifiant, ou le refus à montrer. */
+async function creerLaFiche(
+  e: EntreeAdresseLibre,
+  adresse: string,
+  raisonSociale: string,
+): Promise<string | ResultatAdresseLibre> {
   const prenom = e.prenom.trim();
   const nomFamille = e.nomFamille.trim();
   const nom = [prenom, nomFamille].filter(Boolean).join(" ");
@@ -275,41 +337,20 @@ async function traiter(e: EntreeAdresseLibre): Promise<ResultatAdresseLibre> {
       fiches.map((f) => ficheClient(f.ficheId, `Ouvrir la fiche ${f.numero}`)),
     );
   }
-
-  try {
-    if (personnelle) {
-      await journaliser(
-        prisma,
-        {
-          action: "email-manuel.adresse_personnelle",
-          targetType: "Client",
-          targetId: creation.id,
-          changes: { motif },
-          session: { userId: e.acteur.id },
-        },
-        { exiger: true },
-      );
-    }
-    return await brouillonDe(creation.id, e, origine);
-  } catch (err) {
-    console.error("[email-manuel] brouillon impossible :", err instanceof Error ? err.name : "err");
-    return refuser("La fiche est créée, mais pas le brouillon. Recommencez avec la même adresse.", [
-      ficheClient(creation.id),
-    ]);
-  }
+  return creation.id;
 }
 
 async function brouillonDe(
   clientId: string,
   e: EntreeAdresseLibre,
-  origineAdresse: string,
+  saisie: { readonly empreinte: string; readonly origine: string },
 ): Promise<ResultatAdresseLibre> {
   const r = await ouvrirBrouillon({
     acteur: e.acteur,
     entiteType: "Client",
     entiteId: clientId,
     cleIdempotence: e.cleIdempotence,
-    origineAdresse,
+    saisie,
   });
   if (r.ok) return { ok: true, statut: "cree", clientId };
   return refuser(r.message, [ficheClient(clientId)]);
