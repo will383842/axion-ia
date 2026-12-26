@@ -1,9 +1,9 @@
 {
   "id": "PI-42",
   "requete_principale": "travaux ajoutés sur place",
-  "titre_question": "Comment noter les travaux ajoutés sur place avec l'IA ?",
-  "meta_description": "Noter les travaux ajoutés sur place avec l'IA : heures, pièces et photos envoyées au bureau, puis contrôlées. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut transformer les travaux ajoutés sur place en lignes à facturer, heures et pièces comprises, à partir d'une saisie au téléphone. Axion-IA.com met en place ce formulaire avec les TPE et les PME ; votre responsable de terrain contrôle avant facturation.",
+  "titre_question": "Peut-on noter les travaux ajoutés sur place avec l'IA ?",
+  "meta_description": "Noter les travaux ajoutés sur place avec l'IA : heures, pièces et photos saisies par l'intervenant, puis contrôlées avant d'établir la facture.",
+  "reponse_directe": "Oui, chaque intervenant peut noter les travaux ajoutés sur place depuis son téléphone, et l'IA en tire des lignes à facturer. Pour les TPE et les PME qui interviennent chez leurs clients, Axion-IA.com prépare ce formulaire, contrôlé ensuite par le responsable de terrain.",
   "definition": "Les travaux ajoutés sur place sont les heures, les pièces ou les tâches demandées par le client pendant l'intervention, en plus de ce qui était prévu au départ.",
   "intertitres": {
     "gain": "Des ajouts transmis avec leurs photos",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur les travaux ajoutés que la facture ne reprend pas.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Quatre lignes fictives d'un bon de dépannage ; les heures ajoutées, 110 €, sont en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les travaux ajoutés sur place remontent au bureau pour être facturés",
     "resume_court": "Votre équipe note sur son téléphone les travaux, les pièces et les photos, pour que le bureau prépare la facture.",

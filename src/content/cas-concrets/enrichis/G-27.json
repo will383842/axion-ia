@@ -2,8 +2,8 @@
   "id": "G-27",
   "requete_principale": "prévoir ses commandes saisonnières",
   "titre_question": "Comment prévoir ses commandes saisonnières avec l'IA ?",
-  "meta_description": "Prévoir ses commandes saisonnières avec l'IA : ventes passées, devis en cours et stock par famille de produits. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à prévoir ses commandes saisonnières, famille par famille, à partir des ventes passées, des devis en cours et du stock. Axion-IA.com met en place cette prévision avec les PME ; le dirigeant ajuste les quantités et valide chaque commande.",
+  "meta_description": "Prévoir ses commandes saisonnières avec l'IA : ventes passées, devis et stock. Exemple fictif : 32 tondeuses à commander avant le 18 janvier.",
+  "reponse_directe": "Pour prévoir ses commandes saisonnières, l'IA estime les quantités par famille avant la saison, à partir des ventes passées, des devis et du stock. Une PME accompagnée par Axion-IA.com garde la validation de chaque commande entre les mains du dirigeant.",
   "definition": "Prévoir ses commandes saisonnières consiste à estimer, avant la saison, les quantités de chaque famille de produits à acheter et la date à laquelle les commander.",
   "intertitres": {
     "gain": "Acheter selon la saison qui vient",
@@ -73,11 +73,20 @@
       "reponse": "Un écart entre les ventes réelles et les ventes prévues se regarde chaque mois, famille par famille. Cherchez d'abord la cause : rupture, météo, promotion ou erreur de stock. Corrigez ensuite les quantités restant à commander, et notez l'explication pour la saison suivante, où elle servira."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, seules 22 TPE et PME sur 100 ont une solution d'achat, d'approvisionnement ou de gestion des stocks.",
+    "valeur": "22%",
+    "periode": "2026",
+    "source": "France Num (DGE)",
+    "titre": "Baromètre France Num — Résultats de l'enquête 2026",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Solution d'achat, d'approvisionnement et/ou de gestion des stocks 16% 18% 28% 33% 41% 42% 22%"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Commandes fictives de trois familles ; les tondeuses, 32 à commander, sont mises en couleur.",
@@ -91,7 +100,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des commandes et des renforts préparés avant la saison",
     "resume_court": "Une prévision par famille de produits aide à fixer quoi commander, quand, et quels renforts envisager.",

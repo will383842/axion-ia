@@ -11,15 +11,20 @@ import { prisma } from "@/lib/prisma";
 
 import { verifierAjoutCartes } from "./challenge-affiche-ajout";
 import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-affiche-cartes";
+import { reglementDitNonCumul } from "./challenge-encart";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
+import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 
 import {
   annonceVisible,
+  clauseNonLue,
   empreinteChallenge,
   fenetreAnnonce,
+  lireConditionDePrix,
   periodeEnLettres,
   periodesSeChevauchent,
+  prixCiteSansEtreLu,
   reglementVisible,
   type CritereChallenge,
   type ProduitChallenge,
@@ -50,6 +55,8 @@ export interface VueEncartChallenge {
   debutLe: string;
   finLe: string;
   paiementJusquAu: string | null;
+  /** Vrai seulement si le règlement de CE challenge porte la clause de non-cumul. */
+  nonCumulAuReglement?: boolean;
   /** Cartes de l'affiche figées à la publication ; null si aucune. */
   affiche: Affiche | null;
 }
@@ -89,6 +96,7 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
       primeHtCents: true,
       paiementJusquAu: true,
       affiche: true,
+      reglement: true,
       debutLe: true,
       finLe: true,
     },
@@ -103,6 +111,7 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
     debutLe: enJour(c.debutLe),
     finLe: enJour(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+    nonCumulAuReglement: reglementDitNonCumul(c.reglement),
     affiche: afficheDepuisBase(c.affiche),
   };
 }
@@ -129,6 +138,7 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
       primeHtCents: true,
       paiementJusquAu: true,
       affiche: true,
+      reglement: true,
       debutLe: true,
       finLe: true,
     },
@@ -143,6 +153,7 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
     debutLe: enJour(c.debutLe),
     finLe: enJour(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+    nonCumulAuReglement: reglementDitNonCumul(c.reglement),
     affiche: afficheDepuisBase(c.affiche),
   };
 }
@@ -276,6 +287,7 @@ export async function lireAfficheChallenge(
       primeHtCents: true,
       paiementJusquAu: true,
       affiche: true,
+      reglement: true,
       debutLe: true,
       finLe: true,
       statut: true,
@@ -299,6 +311,7 @@ export async function lireAfficheChallenge(
     debutLe,
     finLe: enJour(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+    nonCumulAuReglement: reglementDitNonCumul(c.reglement),
     affiche: afficheDepuisBase(c.affiche),
   };
 }
@@ -489,6 +502,13 @@ export async function publierChallenge(
       const cartes = validerAffiche(c.affiche, c.reglement);
       if (!cartes.ok) return refus("affiche");
       if (cartes.valeur && !options.confirmeAffiche) return refus("cases");
+      // Prix : un règlement publié ne se modifie plus. Ce contrôle ne porte que sur un brouillon.
+      if (prixCiteSansEtreLu(c.reglement, [c.primeHtCents])) return refus("prix_non_lu");
+      const prix = lireConditionDePrix(c.reglement);
+      if (prix.etat === "minimum" && prixMinimumJourneeCents() !== prix.cents)
+        return refus("prix_minimum_non_regle");
+      const clause = clauseNonLue(c.reglement);
+      if (clause) return refus(clause === "rapport" ? "rapport_non_lu" : "auto_achat_non_lu");
       const moi = { debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) };
       if (moi.finLe < options.aujourdhui) return refus("termine");
       if (moi.debutLe < options.aujourdhui && !options.confirmeDejaCommence)

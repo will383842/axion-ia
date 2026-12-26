@@ -629,12 +629,12 @@ describe("modifier et voir", () => {
     expect(await geler(b.id)).toMatchObject({ refus: "liens" });
   });
 
-  it("un premier message sans origine connue n'est pas figé", async () => {
+  it("un brouillon marqué premier contact, sans origine ni information due, se revoit sans bloc", async () => {
     const b = await brouillon();
     await modifier(b);
     await db.emailManuel.update({ where: { id: b.id }, data: { premierContact: true } });
-    expect(await geler(b.id)).toMatchObject({ ok: false, refus: "invalide" });
-    expect((await ligne(b.id)).corpsHtml).toBeNull();
+    expect(await geler(b.id)).toMatchObject({ ok: true, premierContact: false });
+    expect((await ligne(b.id)).corpsHtml).not.toContain("Pourquoi vous recevez ce message");
   });
 
   it("fige le rendu, et relit l'opposition à l'aperçu", async () => {
@@ -1234,30 +1234,38 @@ describe("texte trop long, brouillon vierge, fiches fusionnées", () => {
   });
 });
 
-describe("contact « mention » : information due, rien ne part", () => {
-  it("ouverture : bloqué avec le motif ; les autres origines sont acceptées", async () => {
+describe("contact « mention » : information due, levée par le bloc du rendu", () => {
+  it("ouverture permise ; l'aperçu porte le bloc et l'origine, les autres origines non", async () => {
     const f = await fiche();
     await mentionner(f.contacts[0]!.id);
-    expect(await ouvrir(f.clientId)).toMatchObject({
-      refus: "bloque",
-      message: BLOCAGES.information,
-    });
-    expect(BLOCAGES.information).toBe(
-      "Cette personne doit d'abord être informée de l'origine de ses coordonnées. L'envoi depuis la console n'est pas encore possible.",
-    );
+    const o = await ouvrir(f.clientId);
+    if (!o.ok) throw new Error(o.message);
+    const b = { id: o.brouillon.id, adresseId: o.destinataires[0]!.adresseId };
+    await modifier(b);
+    const g = await geler(b.id);
+    if (!g.ok) throw new Error(g.message);
+    expect(g.premierContact).toBe(true);
+    expect(g.html).toContain("Pourquoi vous recevez ce message");
+    expect(g.html).toContain("rendez-vous auquel vous ne participiez pas");
+    expect(await envoyer({ id: b.id, empreinte: g.empreinte })).toMatchObject({ ok: true });
     for (const origine of ORIGINES_ACCEPTEES) {
-      const g = await fiche();
-      await db.clientContact.update({ where: { id: g.contacts[0]!.id }, data: { origine } });
-      expect((await ouvrir(g.clientId)).ok).toBe(true);
+      const autre = await brouillon();
+      await db.clientContact.update({ where: { id: autre.contacts[0]!.id }, data: { origine } });
+      await modifier(autre);
+      const r = await geler(autre.id);
+      if (!r.ok) throw new Error(r.message);
+      expect(r.html).not.toContain("Pourquoi vous recevez ce message");
     }
   });
 
-  it("devenu « mention » après l'aperçu : ni aperçu ni envoi, ni départ", async () => {
+  it("devenu « mention » après l'aperçu : l'ancien aperçu ne part pas, le nouveau porte le bloc", async () => {
     const p = await pret();
     await mentionner(p.contacts[0]!.id);
-    expect(await geler(p.id)).toMatchObject({ message: BLOCAGES.information });
     expect(await envoyer(p)).toMatchObject({ message: BLOCAGES.information });
     expect(jobsDe(p.id)).toEqual([]);
+    const g = await geler(p.id);
+    if (!g.ok) throw new Error(g.message);
+    expect(await envoyer({ id: p.id, empreinte: g.empreinte })).toMatchObject({ ok: true });
   });
 
   it("devenu « mention » après la mise en file : ni rejeu ni départ", async () => {
@@ -1522,11 +1530,11 @@ describe.each(Object.keys(FICHES) as Array<keyof typeof FICHES>)("fiche %s", (en
     expect((await ligne(p.id)).statut).toBe("retenu");
   });
 
-  it("adresse d'un contact « mention » : refus à l'ouverture, à l'envoi et au départ", async () => {
+  it("adresse d'un contact « mention » : sans le bloc, ni envoi ni départ", async () => {
     const f = await creer();
     const c = await fiche(f.a);
     await mentionner(c.contacts[0]!.id);
-    expect(await ouvrirFiche(f.entiteId)).toMatchObject({ message: BLOCAGES.information });
+    expect((await ouvrirFiche(f.entiteId)).ok).toBe(true);
 
     const p = await pretFiche();
     const d = await fiche(p.a);

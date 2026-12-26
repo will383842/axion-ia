@@ -2,8 +2,8 @@
   "id": "AA-30",
   "requete_principale": "pointer un relevé bancaire",
   "titre_question": "Comment pointer un relevé bancaire avec l'IA ?",
-  "meta_description": "Pointer un relevé bancaire avec l'IA : les lignes claires sont associées, les douteuses vous sont proposées. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut pointer un relevé bancaire en associant les mouvements évidents aux factures et en proposant une réponse pour les lignes douteuses. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; la comptable confirme chaque suggestion incertaine.",
+  "meta_description": "Pointer un relevé bancaire avec l'IA : lignes claires associées, douteuses proposées. Exemple fictif : un virement de 600 € reçu à nouveau.",
+  "reponse_directe": "Pour pointer un relevé bancaire, l'IA associe les mouvements évidents aux factures et propose une réponse pour les lignes douteuses. Chaque suggestion incertaine est confirmée par la comptable, avec le rapprochement qu'Axion-IA.com ajuste aux habitudes des TPE et des PME.",
   "definition": "Pointer un relevé bancaire consiste à associer chaque mouvement du compte à la facture ou à la pièce qui l'explique, puis à isoler ce qui reste sans explication.",
   "intertitres": {
     "gain": "Repérer les écarts et les impayés",
@@ -78,7 +78,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur le temps ou les erreurs du pointage bancaire.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Quatre mouvements bancaires fictifs ; le second virement de 600 € de Lenoir, à confirmer, est coloré.",
@@ -93,7 +93,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un relevé bancaire pointé où seules les lignes douteuses attendent",
     "resume_court": "Les mouvements évidents sont associés aux factures ; les lignes douteuses vous sont proposées à confirmer.",

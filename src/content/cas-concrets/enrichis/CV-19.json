@@ -1,9 +1,9 @@
 {
   "id": "CV-19",
-  "requete_principale": "fiche client avant un rendez-vous",
-  "titre_question": "Comment préparer la fiche client avant un rendez-vous avec l'IA ?",
-  "meta_description": "Fiche client avant un rendez-vous : l'IA réunit devis en attente, factures et points sensibles sur une page. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut préparer la veille une fiche client avant un rendez-vous : historique, devis en attente, factures, points sensibles et actualité publique. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous relisez la fiche et choisissez quoi aborder.",
+  "requete_principale": "fiche client",
+  "titre_question": "Peut-on préparer une fiche client avec l'IA ?",
+  "meta_description": "Fiche client avant un rendez-vous avec l'IA : devis sans réponse, livraison prévue, ancien retard et nom du contact à compléter.",
+  "reponse_directe": "Oui, l'IA peut préparer une fiche client avant un rendez-vous : elle y réunit les devis, les factures, les commandes et les points sensibles. Les commerciaux des TPE et PME la lisent la veille, depuis les outils qu'Axion-IA.com relie pour eux.",
   "definition": "Une fiche client avant un rendez-vous est une page qui rassemble ce que l'entreprise sait déjà d'un client, pour préparer l'échange et ne pas oublier un sujet en cours.",
   "intertitres": {
     "gain": "Arriver en sachant où vous en êtes",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune donnée vérifiée ne porte sur la préparation d'un rendez-vous commercial.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Fiche fictive : devis 27 sans réponse en couleur, puis livraison, facture réglée et retard.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Arrivez au rendez-vous avec le dossier du client en une page",
     "resume_court": "La veille, une page réunit les commandes, les devis, les factures et les points sensibles du client que vous allez voir.",

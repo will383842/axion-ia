@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
+import { LienDiscret, MAILTO_CONTACT } from "../../_communs/LienDiscret";
+import { TEXTES_ACCES } from "../../_communs/textes-acces";
 import { Coquille } from "../../Coquille";
-import { ADRESSE_CONTACT } from "../../textes";
 import { BoutonPrincipal } from "../blocs/BoutonPrincipal";
 import { Carte } from "../blocs/Carte";
-import { TEXTES_ACCES } from "../textes-v10/acces";
 
 /** Coquille d'un écran d'accès : un titre, une phrase de 18 px, puis les actions. Serveur. */
 export function EcranAcces({
@@ -40,20 +40,6 @@ export function BoutonSecondaire({ href, children }: { href: string; children: R
     </a>
   );
 }
-
-/** Lien discret « Besoin d'aide ? » ou « Nous écrire » : 48 px de haut. */
-export function LienDiscret({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a
-      href={href}
-      className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
-    >
-      {children}
-    </a>
-  );
-}
-
-export const MAILTO_CONTACT = `mailto:${ADRESSE_CONTACT}`;
 
 /** « Ce lien ne fonctionne pas. » : lien mal formé ou inconnu, la même page neutre. */
 export function LienMalForme() {

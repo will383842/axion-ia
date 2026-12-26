@@ -11,8 +11,8 @@ import { pageNouvelle } from "@/lib/refonte/choix";
 import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 
 import { EcranAcces } from "../[id]/[jeton]/_v10/acces/EcranAcces";
-import { LienEnvoye } from "../[id]/[jeton]/_v10/acces/LienEnvoye";
-import { TEXTES_ACCES } from "../[id]/[jeton]/_v10/textes-v10/acces";
+import { LienEnvoye } from "../[id]/[jeton]/_communs/LienEnvoye";
+import { TEXTES_ACCES } from "../[id]/[jeton]/_communs/textes-acces";
 import { Coquille } from "../[id]/[jeton]/Coquille";
 
 import { FormulaireRetrouver } from "./FormulaireRetrouver";

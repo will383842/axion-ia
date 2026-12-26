@@ -1,9 +1,9 @@
 {
   "id": "PI-27",
-  "requete_principale": "lots par date",
-  "titre_question": "Traiteur : comment ranger les lots par date avec l'IA ?",
-  "meta_description": "Ranger les lots par date avec l'IA : saisie à la réception, alerte choisie et produits à utiliser en premier. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à ranger les lots par date saisie, et à signaler ceux à utiliser en premier avant que vous commandiez à nouveau. Axion-IA.com met en place cette alerte ; le responsable décide, et l'outil ne juge jamais si un produit est consommable.",
+  "requete_principale": "lots d'un traiteur",
+  "titre_question": "Peut-on suivre les lots d'un traiteur avec l'IA ?",
+  "meta_description": "Suivre les lots d'un traiteur avec l'IA : date saisie à la réception, alerte à l'avance choisie et coulis à sortir avant de recommander.",
+  "reponse_directe": "Oui, l'IA peut suivre les lots d'un traiteur grâce à la date saisie à la réception, et signaler ceux à utiliser en premier avant la commande suivante. Réglée par Axion-IA.com pour les TPE et PME, l'alerte ne juge jamais si un produit est consommable.",
   "definition": "Ranger les lots par date, c'est classer chaque arrivage selon la date saisie à la réception, pour utiliser en premier celui dont la date est la plus proche.",
   "intertitres": {
     "gain": "Utiliser d'abord la date la plus proche",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Classement fictif de quatre lots ; le coulis de tomate, à utiliser en premier, est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les lots rangés par date saisie, pour moins jeter",
     "resume_court": "Chaque lot est saisi à la réception avec sa date, puis classé de la date la plus proche à la plus lointaine, avec une alerte réglée par vous.",

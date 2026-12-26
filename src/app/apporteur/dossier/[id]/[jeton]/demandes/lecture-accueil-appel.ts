@@ -2,8 +2,9 @@
  * Ce que l'accueil dit des demandes d'une personne : « une demande attend un geste » et « la rubrique a du contenu ».
  * Aucune règle propre : la carte d'appel est construite par `construireAppel` et jugée par `vueCarteAppel`, comme sur
  * « Demandes reçues ». Une seule requête sur les demandes, bornée ; la pause et la fin d'avenant ne sont lues que si
- * seules des offres non prises restent en jeu. Lecture en échec : rien n'est affirmé.
+ * seules des offres non prises restent en jeu. Lecture en échec : rien n'est affirmé, l'erreur est tracée.
  */
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { REGIME_APPEL_LECTURE, REGIME_OFFRE_LECTURE } from "@/lib/equipe/masque-coordonnees";
 import { prisma } from "@/lib/prisma";
 
@@ -82,7 +83,9 @@ export async function lireAccueilAppel(
       (await fenetreRappelAllumee()) ||
       (await gardeAllumee());
     return { attendUnGeste: etats.length > 0, rubrique };
-  } catch {
+  } catch (err) {
+    // Le NOM de l'erreur seulement (aucune donnée personnelle) ; l'accueil s'affiche sans rien affirmer.
+    signalerErreurReseau("accueil apporteur : lecture des demandes d'appel", err);
     return rien;
   }
 }

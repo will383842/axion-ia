@@ -74,7 +74,8 @@ for (const largeur of [360, 390] as const) {
     expect(marque).toBeLessThanOrEqual(1.5);
     // La barre du bas : quatre cases, libellés dans leur case, sans recouvrement.
     const barre = page.locator("nav.fixed");
-    const cases = barre.locator("a");
+    // Les cases VISIBLES : le cadre V10 range d'autres liens dans la feuille « Plus », fermée.
+    const cases = barre.locator("a:visible");
     expect(await cases.count()).toBeLessThanOrEqual(5);
     const sorties = await cases.evaluateAll((els) =>
       els.map((a) => {

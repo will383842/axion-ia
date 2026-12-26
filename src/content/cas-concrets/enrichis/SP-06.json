@@ -1,9 +1,9 @@
 {
   "id": "SP-06",
   "requete_principale": "comparer deux ateliers",
-  "titre_question": "Comment comparer deux ateliers chaque semaine avec l'IA ?",
-  "meta_description": "Comparer deux ateliers avec l'IA : rebuts, arrêts et heures comptés pareil, écarts en euros chaque lundi. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à comparer deux ateliers chaque semaine sur les rebuts, les arrêts et les heures comptés de la même façon. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; les chefs d'atelier valident, puis vous décidez.",
+  "titre_question": "L'IA peut-elle comparer deux ateliers chaque semaine ?",
+  "meta_description": "Comparer deux ateliers avec l'IA : rebuts, arrêts et heures comptés pareil, écarts chiffrés en euros chaque lundi, illustrés sur une semaine fictive.",
+  "reponse_directe": "L'IA peut comparer deux ateliers chaque semaine sur les rebuts, les arrêts et les heures, à condition de les compter de la même façon. Aux chefs d'atelier de valider les saisies, à vous de décider ; Axion-IA.com bâtit la page des PME.",
   "definition": "Comparer deux ateliers consiste à relever les mêmes mesures, avec les mêmes règles, sur la même période, pour voir où les coûts diffèrent et chercher pourquoi.",
   "intertitres": {
     "gain": "Voir où les coûts s'écartent",
@@ -72,7 +72,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Écarts hors taxes entre deux ateliers fictifs ; les heures de travail sont mises en couleur.",
@@ -86,7 +86,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Deux ateliers, une seule façon de compter ce qui coûte",
     "resume_court": "Rebuts, arrêts et heures relevés de la même façon dans les deux ateliers, puis comparés en euros chaque lundi.",

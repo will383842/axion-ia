@@ -64,11 +64,14 @@ describe("lireAnnonceChallenge : la fenêtre d'annonce commande la requête", ()
       "paiementJusquAu",
       "primeHtCents",
       "produit",
+      // Texte publié : dit seulement si la clause de non-cumul y figure, jamais rendu à l'écran.
+      "reglement",
       "seuil",
       "titre",
     ]);
     // Conversion identique à `lireEncartChallenge` : des jours « AAAA-MM-JJ », rien d'autre.
     expect(v).toEqual({
+      nonCumulAuReglement: false,
       id: ID,
       titre: "Challenge de test",
       produit: "journee-ia",

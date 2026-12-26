@@ -27,6 +27,11 @@
  * Les charges des groupes DÉPLACÉS sont ESTIMÉES (le détail par fichier n'est pas dans les journaux),
  * à confirmer au premier run.
  *
+ * RECALAGE (2026-12-26) sur les runs 51931058447 et 51932214742 (étape « Playwright suite », moyenne) :
+ * T1 536 s, T2 584 s, T3 547 s, T4 554 s, T5 543 s ; les groupes de chaque tranche sont remis à l'échelle
+ * sur ce total. L'étape des parcours V10 s'ajoute à la T3 : `visibilite*` passe en T1 pour lui faire place.
+ * Sa part (~106 s sur ~139 s avec score-ia-pme, smoke, sprint-a) vient d'une mesure locale par fichier.
+ *
  * Sources PLUS ANCIENNES des durées (net = durée du job − ~150 s de mise en place, soit services, checkout,
  * install, Playwright, build restauré) :
  *  - durée des anciens jobs « Gate B · tranche N (6 en tout) » : `gh run view` / API jobs, runs de
@@ -53,7 +58,7 @@ const RACINE = "/home/runner/work/axion-ia/axion-ia/tests/e2e/";
  * garde vérifie le filtre et la charge estimée du groupe, pas chaque spec. Durées ESTIMÉES.
  */
 const GROUPES: { nom: string; fichier: string; secondes: number }[] = [
-  { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 230 },
+  { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 236 },
   {
     nom: "apporteurs-ui/12-, 15-, 16-, 17- hors console, 18-",
     fichier: "apporteurs-ui/15-console-commissions.spec.ts",
@@ -62,47 +67,50 @@ const GROUPES: { nom: string; fichier: string; secondes: number }[] = [
   {
     nom: "apporteurs-ui/17-console-*",
     fichier: "apporteurs-ui/17-console-toutes-les-pages.spec.ts",
-    secondes: 95,
+    secondes: 103,
   },
   {
     nom: "refonte/[a-g] hors glossaire et guide-ia",
     fichier: "refonte/audit.spec.ts",
-    secondes: 295,
+    secondes: 400,
   },
   { nom: "refonte/guide-ia", fichier: "refonte/guide-ia.spec.ts", secondes: 20 },
-  { nom: "refonte/glossaire", fichier: "refonte/glossaire-ressources.spec.ts", secondes: 40 },
-  { nom: "refonte/ hors [a-g]", fichier: "refonte/presse.spec.ts", secondes: 230 },
+  { nom: "refonte/glossaire", fichier: "refonte/glossaire-ressources.spec.ts", secondes: 43 },
+  { nom: "refonte/ hors [a-g]", fichier: "refonte/presse.spec.ts", secondes: 250 },
   {
     nom: "flows/, equipe-*, qualiopi/ sauf public-routes",
     fichier: "flows/admin-auth.spec.ts",
-    secondes: 240,
+    secondes: 272,
   },
-  { nom: "qualiopi/public-routes", fichier: "qualiopi/public-routes.spec.ts", secondes: 145 },
+  { nom: "qualiopi/public-routes", fichier: "qualiopi/public-routes.spec.ts", secondes: 158 },
   {
     nom: "apporteurs-ui/ 00 à 14 (hors 12) et 19",
     fichier: "apporteurs-ui/03-rdv-validation.spec.ts",
-    secondes: 120,
+    secondes: 136,
   },
   {
     nom: "apporteurs-ui/27- et 31- (même verrou)",
     fichier: "apporteurs-ui/27-demandes-depuis-page.spec.ts",
-    secondes: 135,
+    secondes: 184,
   },
   {
     nom: "apporteurs-ui/20- à 39- sauf 27 et 31",
-    fichier: "apporteurs-ui/29-parcours-appel-complets.spec.ts",
-    secondes: 480,
+    fichier: "apporteurs-ui/29-parcours-appel-offre.spec.ts",
+    secondes: 492,
   },
-  { nom: "score-ia-pme, smoke, sprint-a, visibilite", fichier: "smoke.spec.ts", secondes: 120 },
+  { nom: "score-ia-pme, smoke, sprint-a", fichier: "smoke.spec.ts", secondes: 33 },
+  { nom: "visibilite*", fichier: "visibilite-console.spec.ts", secondes: 106 },
   {
     nom: "visite-ui (en parallèle des parcours sous verrou)",
     fichier: "visite-ui-console-apporteurs.spec.ts",
-    secondes: 30,
+    secondes: 31,
   },
 ];
 
 /** Étapes réservées à une tranche (`matrix.tranche == N`) : parcours 19, second serveur (~2 à 4 min). */
-const ETAPES_PROPRES: Record<number, number> = { 2: 46 }; // parcours 19 (39 s) + garde JSON-LD (7 s), mesurés au run 51157527351
+// 2 : parcours 19 (60 et 75 s) + garde JSON-LD (8 et 10 s), runs 51931058447 et 51932214742. 3 : parcours V10
+// (second serveur), ESTIMÉ à 110 s d'après un passage local (91 s, serveur compris) ; à relever au premier run.
+const ETAPES_PROPRES: Record<number, number> = { 2: 77, 3: 110 };
 
 const tranchesDe = (fichier: string) =>
   MATRICE.complet

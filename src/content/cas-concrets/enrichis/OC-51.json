@@ -1,9 +1,9 @@
 {
   "id": "OC-51",
-  "requete_principale": "publicités qui amènent des clients",
-  "titre_question": "Comment voir les publicités qui amènent des clients avec l'IA ?",
-  "meta_description": "Repérer les publicités qui amènent des clients avec l'IA : dépenses, contacts et appels notés chaque semaine. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à repérer les publicités qui amènent des clients en rapprochant dépenses, contacts et origines des appels notées par l'équipe. Axion-IA.com met en place une page hebdomadaire avec les TPE et les PME ; vous choisissez les publicités à garder, changer ou arrêter.",
+  "requete_principale": "quelles publicités amènent des clients",
+  "titre_question": "L'IA peut-elle dire quelles publicités amènent des clients ?",
+  "meta_description": "Savoir quelles publicités amènent des clients avec l'IA : dépenses, contacts et clients côte à côte, avec un avis à discuter.",
+  "reponse_directe": "Oui, l'IA peut aider à dire quelles publicités amènent des clients, en rapprochant dépenses, contacts et origines des appels notées par l'équipe. Restaurants, commerces, TPE et PME reçoivent avec Axion-IA.com une page hebdomadaire, puis gardent, changent ou arrêtent chaque publicité.",
   "definition": "Les publicités qui amènent des clients sont celles que des acheteurs citent, ou que vos outils repèrent, comme l'origine de leur premier contact avec votre entreprise.",
   "intertitres": {
     "gain": "Décider avec une page lisible",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif ; le changement proposé pour les réseaux sociaux est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une page hebdomadaire sur les clients venus de vos publicités",
     "resume_court": "Dépenses, contacts et clients notés sont réunis sur une page, avec pour chaque publicité un avis à discuter.",

@@ -1,9 +1,9 @@
 {
   "id": "OR-31",
-  "requete_principale": "confirmation de consigne en magasin",
-  "titre_question": "L'IA peut-elle obtenir la confirmation de consigne en magasin ?",
-  "meta_description": "Obtenir la confirmation de consigne en magasin avec l'IA : message court, réponses et questions au même endroit, appels à passer. Exemple fictif.",
-  "reponse_directe": "L'IA peut rédiger un message court, l'envoyer aux points de vente et réunir chaque confirmation de consigne en magasin, avec les questions posées. Axion-IA.com met en place ce suivi avec vous ; vous relisez le message avant envoi, et l'animateur appelle les magasins sans réponse.",
+  "requete_principale": "consignes envoyées aux magasins",
+  "titre_question": "L'IA peut-elle suivre les consignes envoyées aux magasins ?",
+  "meta_description": "Les consignes envoyées aux magasins suivies avec l'IA : qui est prêt, qui pose une question et qui reste à appeler avant la date.",
+  "reponse_directe": "Oui, l'IA peut suivre les consignes envoyées aux magasins sur une seule liste, qui réunit les réponses, les questions et les silences. Un réseau de TPE et de PME peut régler cet envoi avec Axion-IA.com, puis appeler les magasins sans réponse.",
   "definition": "Une confirmation de consigne en magasin est la réponse par laquelle un point de vente indique qu'il a lu une demande, qu'il est prêt ou qu'il a une question.",
   "intertitres": {
     "gain": "Savoir à temps qui n'a pas répondu",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Réponses fictives de quatre magasins à une consigne de vitrine ; la ligne de Metz est mise en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une consigne courte au réseau, et les réponses réunies",
     "resume_court": "Chaque magasin reçoit une consigne courte et répond au même endroit ; l'animateur voit les questions et les points de vente à appeler.",

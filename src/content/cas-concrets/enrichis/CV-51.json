@@ -1,9 +1,9 @@
 {
   "id": "CV-51",
-  "requete_principale": "commandes à emporter en boulangerie",
-  "titre_question": "Comment gérer les commandes à emporter en boulangerie avec l'IA ?",
-  "meta_description": "Gérer les commandes à emporter en boulangerie avec l'IA : créneaux de retrait et message quand c'est prêt. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à gérer les commandes à emporter en boulangerie par créneau de retrait, avec confirmation puis message quand c'est prêt. Axion-IA.com met en place ce service avec les TPE et les PME ; votre équipe fixe les créneaux et les quantités.",
+  "requete_principale": "commandes à emporter",
+  "titre_question": "Comment gérer les commandes à emporter avec l'IA ?",
+  "meta_description": "Gérer les commandes à emporter en boulangerie avec l'IA : retraits classés par quart d'heure, créneau plein fermé, client prévenu.",
+  "reponse_directe": "Pour gérer les commandes à emporter en boulangerie, l'IA les reçoit, les range par créneau, ferme le créneau plein et annonce la commande prête. Axion-IA.com adapte ce service aux boulangeries, TPE ou PME, où chacun garde la main sur les quantités.",
   "definition": "Les commandes à emporter en boulangerie sont les produits demandés à l'avance par les clients, préparés par l'équipe puis retirés au comptoir à l'heure choisie.",
   "intertitres": {
     "gain": "Préparer avant que la file arrive",
@@ -43,7 +43,7 @@
     "Une carte à emporter courte, avec prix et quantités disponibles.",
     "Un écran visible depuis le poste de préparation.",
     "Une personne chargée de cocher chaque commande terminée.",
-    "Un numéro ou une adresse e-mail pour prévenir chaque client."
+    "Une coordonnée par client pour annoncer que la commande est prête."
   ],
   "limites": [
     "Une limite de trois commandes ignore leur taille : une grosse commande peut saturer le créneau.",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois des quatre commandes fictives de midi ; celle de Nadia, prête, est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le retrait à heure choisie aux heures de pointe",
     "resume_court": "Le client commande et choisit son heure de retrait ; l'équipe voit sur un écran ce qu'il faut préparer et pour quand.",

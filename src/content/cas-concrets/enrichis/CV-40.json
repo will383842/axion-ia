@@ -1,9 +1,9 @@
 {
   "id": "CV-40",
   "requete_principale": "suivi de commande par message",
-  "titre_question": "Comment envoyer le suivi de commande par message avec l'IA ?",
-  "meta_description": "Envoyer le suivi de commande par message avec l'IA : commande, expédition, passage et travaux annoncés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut prendre en charge le suivi de commande par message : elle prépare et envoie au client une annonce à chaque étape marquée par l'équipe. Axion-IA.com met en place cet envoi avec les TPE et les PME ; vous validez les textes et traitez les exceptions.",
+  "titre_question": "Peut-on envoyer le suivi de commande par message avec l'IA ?",
+  "meta_description": "Envoyer le suivi de commande par message avec l'IA : expédition et passage annoncés, livraison repoussée traitée par téléphone.",
+  "reponse_directe": "On peut envoyer le suivi de commande par message avec l'IA, à chaque étape que l'équipe marque comme franchie. Pour les TPE et les PME, Axion-IA.com relie ces étapes à des textes validés et laisse les exceptions à une personne.",
   "definition": "Le suivi de commande par message consiste à prévenir le client, par SMS ou e-mail, quand sa commande franchit une étape comme l'expédition ou le passage d'un technicien.",
   "intertitres": {
     "gain": "Répondre avant que le client n'appelle",
@@ -84,7 +84,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Quatre clients fictifs ; Diaz, dont la livraison repoussée reste à traiter, est mis en couleur.",
@@ -99,7 +99,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le client prévenu par message à chaque étape de sa commande",
     "resume_court": "Commande, expédition, passage ou fin de travaux : un message part quand l'étape est marquée, et les cas particuliers restent à votre équipe.",

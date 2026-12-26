@@ -1,9 +1,9 @@
 {
   "id": "OR-07",
   "requete_principale": "dossier d'assemblée d'association",
-  "titre_question": "Comment réunir le dossier d'assemblée d'association avec l'IA ?",
-  "meta_description": "Préparer un dossier d'assemblée d'association avec l'IA : pièces et versions réunies, liste des décisions suivie. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut aider à préparer un dossier d'assemblée d'association : elle réunit les pièces reçues, repère les versions différentes et tient la liste des décisions. Axion-IA.com met en place ce dossier ; le secrétaire rédige et envoie lui-même la convocation aux membres.",
+  "titre_question": "L'IA peut-elle réunir un dossier d'assemblée d'association ?",
+  "meta_description": "Réunir un dossier d'assemblée d'association avec l'IA : rapports et comptes à jour, versions à trancher et décisions suivies.",
+  "reponse_directe": "L'IA peut aider à réunir un dossier d'assemblée d'association : elle classe les pièces reçues, repère les versions différentes et tient la liste des décisions. Avec Axion-IA.com, les associations ouvrent ce dossier commun ; le secrétaire rédige et envoie lui-même la convocation.",
   "definition": "Un dossier d'assemblée d'association rassemble au même endroit l'ordre du jour, les rapports, les comptes et les autres pièces utiles à la réunion et à sa suite.",
   "intertitres": {
     "gain": "Une seule version de chaque pièce",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois pièces fictives sur quatre ; le rapport d'activité, à choisir, est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les pièces de la réunion réunies et les décisions suivies",
     "resume_court": "Pièces, versions et décisions sont tenues dans un dossier unique pour l'assemblée et le conseil d'administration.",

@@ -1,9 +1,9 @@
 {
   "id": "AO-15",
-  "requete_principale": "échéances des marchés en cours",
-  "titre_question": "Comment suivre les échéances des marchés en cours avec l'IA ?",
-  "meta_description": "Suivre les échéances des marchés en cours avec l'IA : livrables, retards et renouvellements à préparer. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut suivre les échéances des marchés en cours : elle réunit les dates des livrables et des renouvellements à préparer, puis signale ce qui presse. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez des suites.",
+  "requete_principale": "échéances des marchés",
+  "titre_question": "L'IA peut-elle suivre les échéances des marchés ?",
+  "meta_description": "Les échéances des marchés en cours suivies avec l'IA : retards, envois à préparer et renouvellements à lancer, classés par urgence sur une liste.",
+  "reponse_directe": "Oui, l'IA peut suivre les échéances des marchés en cours : livrables à remettre, points prévus avec le client et renouvellements à préparer. Pour une TPE ou une PME de services, Axion-IA.com met en place la liste des tâches et ses rappels.",
   "definition": "Les échéances des marchés en cours sont les dates à tenir pendant leur exécution : livrables à remettre, points prévus avec le client et préparation des renouvellements.",
   "intertitres": {
     "gain": "Voir la date avant qu'elle soit passée",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois des quatre échéances fictives ; le compte rendu en retard est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos marchés en cours suivis, date par date",
     "resume_court": "Chaque marché a ses livrables, ses dates de renouvellement à préparer, un responsable et des rappels.",

@@ -2,8 +2,8 @@
   "id": "OC-41",
   "requete_principale": "passation avant des congés",
   "titre_question": "Comment préparer la passation avant des congés avec l'IA ?",
-  "meta_description": "Préparer la passation avant des congés avec l'IA : dossiers partagés, prochaines étapes et contacts réunis pour le remplaçant. Exemple fictif.",
-  "reponse_directe": "L'IA peut préparer la passation avant des congés à partir des documents de travail déjà partagés : dossiers ouverts, engagements, contacts utiles et prochaines étapes. Axion-IA.com met en place ce dossier de passation ; la personne qui part le relit elle-même avant son départ.",
+  "meta_description": "La passation avant des congés avec l'IA : pour chaque dossier ouvert, une date, un contact et la prochaine action à mener.",
+  "reponse_directe": "Pour préparer la passation avant des congés, l'IA réunit depuis les documents partagés les dossiers ouverts, les engagements, les contacts et les prochaines étapes. Axion-IA.com met ce dossier au point avec des TPE et des PME, et la personne qui part le relit.",
   "definition": "Une passation avant des congés est la transmission au remplaçant des dossiers ouverts, des dates à tenir, des contacts utiles et de la prochaine action pour chaque dossier.",
   "intertitres": {
     "gain": "Partir sans laisser le client attendre",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois dossiers fictifs sur quatre ; le dossier Lopez, à compléter, est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Avant les congés, les dossiers ouverts réunis pour le remplaçant",
     "resume_court": "Dossiers ouverts, engagements, contacts et prochaines étapes sont réunis depuis les documents partagés, puis relus avant le départ.",

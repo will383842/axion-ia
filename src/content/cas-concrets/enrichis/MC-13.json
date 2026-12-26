@@ -1,9 +1,9 @@
 {
   "id": "MC-13",
   "requete_principale": "suivre les échéances entre agences",
-  "titre_question": "L'IA peut-elle suivre les échéances entre agences de courtage ?",
-  "meta_description": "Courtage : suivre les échéances entre agences avec l'IA, sur une liste commune des clients à appeler. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider un cabinet de courtage à suivre les échéances entre agences en réunissant les contrats arrivant à leur terme et les devis sans réponse. Axion-IA.com met en place cette liste commune ; chaque collaborateur choisit qui appeler et mène l'échange.",
+  "titre_question": "Peut-on suivre les échéances entre agences avec l'IA ?",
+  "meta_description": "Courtage : suivre les échéances entre agences avec l'IA, sur une liste commune. Exemple : quatre clients de trois bureaux, dont trois à appeler.",
+  "reponse_directe": "Un cabinet de courtage peut suivre les échéances entre agences avec une liste où l'IA réunit les contrats à terme et les devis sans réponse. Axion-IA.com construit cette liste commune avec les TPE et les PME, et chaque collaborateur mène ses propres appels.",
   "definition": "Suivre les échéances entre agences, c'est réunir sur une même liste les dates des clients de chaque bureau, avec la personne chargée d'appeler et l'état.",
   "intertitres": {
     "gain": "Une même liste pour trois bureaux",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes d'une liste fictive de courtage ; le devis de Transports Alba est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les échéances de vos agences sur une seule liste",
     "resume_court": "Échéances et devis sans réponse de chaque agence sont réunis, avec la personne chargée d'appeler et l'état.",

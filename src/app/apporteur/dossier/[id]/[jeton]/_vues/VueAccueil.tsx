@@ -32,6 +32,7 @@ import {
   piecesDeposables,
   valeursDuContrat,
 } from "@/features/apporteurs-reseau/signature";
+import { detailReprises, montantSigne } from "@/features/apporteurs-reseau/stats-espace";
 import { lireStatsEspace } from "@/features/apporteurs-reseau/stats-espace-lecture";
 
 import { BarresMois } from "../BarresMois";
@@ -603,7 +604,7 @@ export async function VueAccueil({
     ).length;
     // Les six derniers mois de la période lue (12 mois), du plus ancien au plus récent.
     const mois6 = stats ? stats.mois.slice(-6) : [];
-    const maxVerse = Math.max(0, ...mois6.map((m) => m.verseCents));
+    const maxVerse = Math.max(0, ...mois6.map((m) => Math.abs(m.verseCents)));
 
     // MENU SIMPLIFIÉ (interrupteur des fiches) : l'accueil « Que voulez-vous faire ? ». Éteint : l'accueil d'avant.
     if (supportsFichesActifs()) {
@@ -882,7 +883,14 @@ export async function VueAccueil({
           </Vignette>
           {stats ? (
             <Vignette libelle="Versé sur 12 mois" fond="bg-sage-soft text-fg">
-              {stats.verseCentsPeriode > 0 ? euros(stats.verseCentsPeriode) : "—"}
+              {stats.verseCentsPeriode === 0 && !stats.reprisesCentsPeriode
+                ? "—"
+                : montantSigne(stats.verseCentsPeriode, euros)}
+              {stats.reprisesCentsPeriode > 0 ? (
+                <span className="block text-[14px] font-semibold">
+                  {detailReprises(stats.verseBrutCentsPeriode, stats.reprisesCentsPeriode, euros)}
+                </span>
+              ) : null}
             </Vignette>
           ) : null}
         </section>

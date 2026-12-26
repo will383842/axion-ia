@@ -1,9 +1,9 @@
 {
   "id": "SP-48",
   "requete_principale": "heures de ménage non réalisées",
-  "titre_question": "Comment suivre les heures de ménage non réalisées avec l'IA ?",
-  "meta_description": "Suivre les heures de ménage non réalisées avec l'IA : prévues, faites, annulées et à reporter, par agence. Exemple sur données fictives.",
-  "reponse_directe": "L'IA aide à suivre les heures de ménage non réalisées en comparant, agence par agence, les heures prévues, faites, annulées, non pourvues et à reporter. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la responsable d'agence propose chaque reprise.",
+  "titre_question": "L'IA peut-elle suivre les heures de ménage non réalisées ?",
+  "meta_description": "Suivre les heures de ménage non réalisées avec l'IA : prévues, faites, annulées, non pourvues et à reporter, sur une semaine fictive de trois agences.",
+  "reponse_directe": "L'IA peut suivre les heures de ménage non réalisées en comparant, agence par agence, les heures prévues, faites, annulées et à reporter. La responsable d'agence propose chaque reprise ; Axion-IA.com rassemble les plannings des entreprises de propreté en TPE ou en PME.",
   "definition": "Les heures de ménage non réalisées sont les heures prévues chez des clients qui n'ont pas été faites, parce qu'annulées, non pourvues ou repoussées à une autre date.",
   "intertitres": {
     "gain": "Retrouver les heures qui manquent",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Heures fictives non faites dans trois agences ; l'agence Nord, avec 16 heures, est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les heures de ménage prévues mais non faites, suivies agence par agence",
     "resume_court": "Chaque heure prévue est classée faite, annulée, non pourvue ou à reporter, avec des totaux par agence.",

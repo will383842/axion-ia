@@ -1,9 +1,9 @@
 {
   "id": "OR-14",
   "requete_principale": "bilan pour chaque financeur",
-  "titre_question": "Comment préparer le bilan pour chaque financeur avec l'IA ?",
-  "meta_description": "Préparer le bilan pour chaque financeur avec l'IA : présences, dépenses et récit repris dans chaque trame. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer le bilan pour chaque financeur à partir des mêmes présences, dépenses et notes de projet. Axion-IA.com met en place cette préparation avec les TPE, les PME et les associations ; votre équipe relit les chiffres, complète le récit, puis envoie.",
+  "titre_question": "Peut-on préparer le bilan pour chaque financeur avec l'IA ?",
+  "meta_description": "Le bilan pour chaque financeur avec l'IA : une seule saisie des présences et dépenses, reportée dans la trame de chacun.",
+  "reponse_directe": "On peut préparer le bilan pour chaque financeur avec l'IA à partir des mêmes présences, dépenses et notes de projet, reprises dans chaque trame. Associations, TPE et PME gardent la relecture : Axion-IA.com règle la collecte, l'équipe complète le récit et envoie.",
   "definition": "Un bilan pour chaque financeur est le compte rendu d'un projet, présenté dans la trame de celui qui l'a soutenu, avec les activités, les chiffres et les justificatifs.",
   "intertitres": {
     "gain": "Repérer tôt ce qui manque au bilan",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Préparation fictive de bilans sur quatre rubriques ; la feuille de présence manquante est en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un bilan de projet préparé dans la trame de chaque financeur",
     "resume_court": "Présences, dépenses et justificatifs sont réunis au fil du projet, puis repris dans le bilan attendu par chaque financeur.",

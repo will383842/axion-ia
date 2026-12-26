@@ -28,7 +28,7 @@ import * as contenu from "../contenu";
 import { CorpsPrestationVille2027 } from "../CorpsPrestationVille";
 import { metaPrestationVille } from "../meta";
 import { FAMILLES, type FamillePrestation } from "../contenu";
-import { copieDeLaFamille } from "../donnees";
+import { copieDeLaFamille, localReel } from "../donnees";
 
 const DOSSIER = resolve(__dirname, "..");
 const RACINE = resolve(DOSSIER, "../../..");
@@ -169,6 +169,39 @@ describe("prestation × ville v2027 : rendu", () => {
   });
 });
 
+describe("prestation × ville v2027 : faits locaux sourcés", () => {
+  it("chaque fait local affiché a une source https, et la page la rend en lien", () => {
+    let vus = 0;
+    for (const { ville, famille, html } of pages) {
+      for (const f of localReel(ville, famille).raisons) {
+        vus++;
+        expect(f.source).toMatch(/^https:\/\//);
+        expect(html).toContain(`href="${f.source.replaceAll("&", "&amp;")}"`);
+      }
+    }
+    expect(vus).toBeGreaterThan(0);
+  });
+
+  it("aucun tiret long ni nombre de personnes dans les textes locaux, sur toutes les villes", () => {
+    const textes = VILLES.flatMap((ville) => {
+      const l = localReel(ville, "audit");
+      return [...l.raisons.map((f) => f.texte), ...l.faq.flatMap((x) => [x.q, x.r])];
+    });
+    expect(textes.length).toBeGreaterThan(50);
+    for (const t of textes) {
+      expect(t).not.toMatch(/[—–]/);
+      expect(t).not.toMatch(/\d\s*(?:étudiants|élèves|salariés|personnes|employés|emplois)/i);
+    }
+  });
+
+  it("la copie écrite à la main (entreprises, sites, promesses sans source) n'est jamais rendue", () => {
+    for (const { ville, famille, html } of pages) {
+      const c = copieDeLaFamille(ville, famille);
+      for (const r of c?.whyHere ?? []) expect(texteDe(html)).not.toContain(r.slice(0, 40));
+    }
+  });
+});
+
 describe("prestation × ville v2027 : indexation", () => {
   it("jamais plus ouverte qu'avant : ancien noindex => noindex", async () => {
     const ville = triees[0]!;
@@ -181,7 +214,7 @@ describe("prestation × ville v2027 : indexation", () => {
   });
 
   it("ancien index mais aucun contenu local réel => noindex", async () => {
-    const sansCopie = triees.find((v) => !copieDeLaFamille(v, "audit"))!;
+    const sansCopie = triees.find((v) => !v.economicData)!;
     const m = await metaPrestationVille(sansCopie, "audit", {
       robots: { index: true, follow: true },
     });

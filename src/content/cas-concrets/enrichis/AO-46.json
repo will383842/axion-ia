@@ -1,9 +1,9 @@
 {
   "id": "AO-46",
-  "requete_principale": "liste de départ d'un salarié",
-  "titre_question": "Comment suivre la liste de départ d'un salarié avec l'IA ?",
-  "meta_description": "Suivre la liste de départ d'un salarié avec l'IA : matériel, accès, forfait mobile et dossiers, avec date et responsable. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut préparer la liste de départ d'un salarié : dossiers à transmettre, matériel, accès et forfaits, chacun avec responsable et date. Axion-IA.com met en place ce suivi avec les TPE et les PME ; les rappels internes partent après relecture par les ressources humaines.",
+  "requete_principale": "départ d'un salarié",
+  "titre_question": "Peut-on préparer le départ d'un salarié avec l'IA ?",
+  "meta_description": "La liste de départ d'un salarié dressée avec l'IA : la passation passe d'abord, puis ordinateur, badge, accès et forfait au dernier jour.",
+  "reponse_directe": "Oui, les ressources humaines ou le dirigeant peuvent préparer le départ d'un salarié avec l'IA : dossiers, matériel, accès et forfaits, chacun avec son responsable et sa date. Axion-IA.com règle les rappels avec les TPE et les PME, après votre relecture.",
   "definition": "Une liste de départ d'un salarié réunit ce qui doit être transmis, rendu, fermé ou arrêté au plus tard le dernier jour, avec une personne chargée de chaque point.",
   "intertitres": {
     "gain": "Voir ce qui reste à rendre ou fermer",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois des cinq points fictifs du départ de Léa ; les dossiers clients, à transmettre en premier, sont en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le départ d'un salarié suivi point par point",
     "resume_court": "Dossiers, matériel, accès et forfaits sont listés dès l'annonce du départ, avec une date et un responsable pour chaque point.",

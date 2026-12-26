@@ -1,7 +1,8 @@
 import { LienExpire } from "../../LienExpire";
-import { TEXTES_ACCES } from "../textes-v10/acces";
+import { MAILTO_CONTACT } from "../../_communs/LienDiscret";
+import { TEXTES_ACCES } from "../../_communs/textes-acces";
 
-import { BoutonSecondaire, EcranAcces, MAILTO_CONTACT } from "./EcranAcces";
+import { BoutonSecondaire, EcranAcces } from "./EcranAcces";
 
 /**
  * « Ce lien ne fonctionne plus » : lien VALIDE mais ancien. Le bouton est le formulaire existant

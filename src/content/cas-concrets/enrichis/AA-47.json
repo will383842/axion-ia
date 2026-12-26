@@ -1,9 +1,9 @@
 {
   "id": "AA-47",
-  "requete_principale": "demande d'achat avant commande",
-  "titre_question": "Comment traiter une demande d'achat avant commande avec l'IA ?",
-  "meta_description": "Traiter une demande d'achat avant commande avec l'IA : montant, destinataire et achats proches visibles. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut orienter chaque demande d'achat avant commande vers la personne désignée selon le montant, et signaler les achats proches. Axion-IA.com met en place ce circuit avec les TPE et les PME ; la personne désignée accepte ou refuse avant toute commande.",
+  "requete_principale": "demande d'achat",
+  "titre_question": "Peut-on faire valider une demande d'achat avec l'IA ?",
+  "meta_description": "Demande d'achat avant commande avec l'IA : montant, destinataire et achats proches. Exemple fictif : deux demandes de disques signalées ensemble.",
+  "reponse_directe": "Oui, l'IA peut adresser chaque demande d'achat, avant commande, à la personne désignée selon le montant, en signalant les achats proches. Axion-IA.com écrit les règles d'accord avec les TPE et les PME : aucun achat ne part tant que la réponse manque.",
   "definition": "Une demande d'achat avant commande est une courte fiche où un membre de l'équipe décrit son besoin et son montant, pour obtenir une réponse avant toute dépense.",
   "intertitres": {
     "gain": "Connaître la dépense avant la facture",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Quatre demandes d'achat fictives ; le perforateur à 420 € est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos demandes d'achat orientées vers la bonne personne avant la dépense",
     "resume_court": "Chaque besoin est noté, envoyé à la personne désignée selon son montant, puis suivi jusqu'à sa réponse.",

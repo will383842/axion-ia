@@ -1,9 +1,9 @@
 {
   "id": "OR-19",
   "requete_principale": "registre des dates de mandats",
-  "titre_question": "Comment tenir un registre des dates de mandats avec l'IA ?",
-  "meta_description": "Tenir un registre des dates de mandats avec l'IA : nom, fonction, date de fin et date d'alerte au même endroit. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut aider à tenir un registre des dates de mandats : elle range les noms et les fonctions, calcule chaque date d'alerte et la signale à temps. Axion-IA.com met en place ce registre ; le secrétaire général saisit et vérifie chaque date.",
+  "titre_question": "Pourquoi tenir un registre des dates de mandats avec l'IA ?",
+  "meta_description": "Tenir un registre des dates de mandats avec l'IA : nom, fonction, date de fin et alerte réglée à l'avance, au même endroit.",
+  "reponse_directe": "Tenir un registre des dates de mandats avec l'IA évite de découvrir trop tard une fin de mandat, grâce à des alertes calculées d'avance. Associations et fédérations le mettent en place avec Axion-IA.com, et le secrétaire général vérifie chaque saisie.",
   "definition": "Un registre des dates de mandats est la liste des personnes élues ou désignées, avec leur fonction, la date de fin saisie et la date d'alerte choisie.",
   "intertitres": {
     "gain": "Voir les fins de mandat venir",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois mandats fictifs avec leur date de fin ; la trésorière est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les dates de fin de mandat réunies avec une alerte",
     "resume_court": "Nom, fonction, date de fin et date d'alerte sont réunis dans un registre, pour voir les échéances approcher.",

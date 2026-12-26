@@ -1,9 +1,9 @@
 {
   "id": "AO-22",
-  "requete_principale": "liste des informations de l'entreprise",
-  "titre_question": "L'IA peut-elle tenir la liste des informations de l'entreprise ?",
-  "meta_description": "Tenir la liste des informations de l'entreprise avec l'IA : outil, usage et personne chargée. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à tenir la liste des informations de l'entreprise : quoi, dans quel outil, pour quel usage et qui met à jour. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous relisez la réponse préparée quand un client vous interroge.",
+  "requete_principale": "informations de l'entreprise",
+  "titre_question": "Comment lister les informations de l'entreprise avec l'IA ?",
+  "meta_description": "La liste des informations de l'entreprise tenue avec l'IA : outil, usage et personne chargée, prête quand un client envoie son questionnaire.",
+  "reponse_directe": "Pour recenser les informations de l'entreprise, l'IA en fait un tableau à jour, puis un brouillon de réponse à relire avant de l'envoyer au client qui interroge. Axion-IA.com organise ce recueil, service par service, dans les TPE et les PME concernées.",
   "definition": "La liste des informations de l'entreprise est un tableau interne qui dit quelles informations sont gardées, dans quel outil, pour quel usage et qui les met à jour.",
   "intertitres": {
     "gain": "Répondre au questionnaire sans tout rechercher",
@@ -70,7 +70,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Liste interne fictive ; la ligne des contacts de salons, à revoir, est mise en couleur.",
@@ -84,7 +84,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La liste interne de vos informations, prête pour un client",
     "resume_court": "Informations, outils, usages et personnes chargées réunis, pour répondre au questionnaire d'un client professionnel.",

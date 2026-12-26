@@ -2,8 +2,8 @@
   "id": "OC-35",
   "requete_principale": "modèle d'offre commerciale",
   "titre_question": "Comment remplir un modèle d'offre commerciale avec l'IA ?",
-  "meta_description": "Relier un modèle d'offre commerciale à vos tarifs avec l'IA : même présentation, prix à jour, manques signalés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut remplir votre modèle d'offre commerciale avec les quantités notées et les prix de votre liste à jour, en signalant les manques. Axion-IA.com met en place ce modèle avec les TPE et les PME ; le commercial relit puis envoie.",
+  "meta_description": "Remplir un modèle d'offre commerciale avec l'IA : même présentation pour tous, totaux calculés sur la liste à jour et manques signalés.",
+  "reponse_directe": "L'IA peut remplir un modèle d'offre commerciale avec les quantités notées et les prix de votre liste à jour, en signalant les manques. Le commercial d'une TPE ou d'une PME relit puis envoie ; Axion-IA.com relie au préalable le modèle aux tarifs.",
   "definition": "Un modèle d'offre commerciale est un document type aux couleurs de l'entreprise, avec des rubriques fixes et un tableau de prix, que chaque commercial complète pour son client.",
   "intertitres": {
     "gain": "Une seule présentation, des tarifs à jour",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur le temps passé à mettre en page des offres.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Offre fictive de mobilier en trois lignes ; les chaises, au tarif à jour, sont en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "a_verifier_droit": null,
   "textes_reecrits": {
     "titre": "Vos offres prennent forme avec le modèle et les tarifs à jour",

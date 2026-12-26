@@ -1,9 +1,9 @@
 {
   "id": "G-18",
-  "requete_principale": "prix d'achat entre deux sociétés",
-  "titre_question": "Comment comparer les prix d'achat entre deux sociétés avec l'IA ?",
-  "meta_description": "Comparer les prix d'achat entre deux sociétés avec l'IA : produits rapprochés, écarts et volumes réunis. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut comparer les prix d'achat entre deux sociétés en rapprochant leurs factures produit par produit, même quand les libellés diffèrent. Axion-IA.com met en place ce rapprochement avec les PME qui ont deux sociétés ; vous confirmez les correspondances, relisez le courrier et négociez.",
+  "requete_principale": "prix d'achat",
+  "titre_question": "Peut-on comparer des prix d'achat entre sociétés avec l'IA ?",
+  "meta_description": "Prix d'achat entre deux sociétés : l'IA rapproche les produits et réunit les volumes. Exemple fictif : un carton payé 17 € HT de plus par lot.",
+  "reponse_directe": "Oui, l'IA peut comparer les prix d'achat de deux sociétés en rapprochant leurs factures produit par produit, même quand les libellés diffèrent. Les PME qui possèdent deux sociétés confirment les correspondances proposées avant de négocier, sur la base préparée avec Axion-IA.com.",
   "definition": "Comparer les prix d'achat entre deux sociétés consiste à mettre face à face ce que chacune paie pour un même produit, à unité et conditions comparables.",
   "intertitres": {
     "gain": "Négocier avec le volume des deux",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Écarts fictifs de prix hors taxes sur trois fournitures ; le carton est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les achats de deux sociétés rapprochés produit par produit",
     "resume_court": "Les prix payés par vos deux sociétés sont rapprochés produit par produit, avec les volumes réunis, pour préparer la négociation.",

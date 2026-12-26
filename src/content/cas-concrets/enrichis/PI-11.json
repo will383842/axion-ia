@@ -1,9 +1,9 @@
 {
   "id": "PI-11",
   "requete_principale": "ventes de la veille",
-  "titre_question": "Comment recevoir les ventes de la veille avec l'IA ?",
-  "meta_description": "Recevoir les ventes de la veille avec l'IA : total du mois, comparaison, encaissé et commandes sur téléphone. Exemple fictif, conditions et limites.",
-  "reponse_directe": "L'IA peut envoyer chaque matin sur votre téléphone les ventes de la veille, le total du mois, la comparaison, l'encaissé et les commandes signées. Axion-IA.com met en place cet envoi avec les TPE et les PME ; le comptable vérifie à la clôture.",
+  "titre_question": "L'IA peut-elle m'envoyer les ventes de la veille ?",
+  "meta_description": "Lire les ventes de la veille sur son téléphone avec l'IA : total du mois, comparaison avec l'an dernier, encaissé et commandes signées chaque matin.",
+  "reponse_directe": "Oui, l'IA peut vous envoyer chaque matin sur votre téléphone les ventes de la veille, le total du mois, l'encaissé et les commandes signées. Chez les TPE et les PME, cet envoi est réglé par Axion-IA.com, et le comptable vérifie les montants à la clôture.",
   "definition": "Les ventes de la veille sont le montant vendu le jour précédent, lu chaque matin à côté du total du mois pour voir tôt une avance ou un retard.",
   "intertitres": {
     "gain": "Voir le retard pendant le mois",
@@ -71,11 +71,20 @@
       "reponse": "Un message qui n'arrive pas signale souvent une caisse non synchronisée, un export manquant ou un accès expiré. Désignez une personne à prévenir et consultez le logiciel d'origine en attendant. Le montant manquant n'est pas remplacé par une estimation, pour éviter une décision sur un faux chiffre."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, 53 TPE et PME sur 100 exploitent leurs données clients et ventes pour piloter leur activité.",
+    "valeur": "53%",
+    "periode": "2026",
+    "source": "France Num (DGE)",
+    "titre": "Baromètre France Num — Résultats de l'enquête 2026",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Les données issues de la comptabilité/finances (65%, +1 point) et celles provenant des clients/ventes (53%, stable) figurent parmi les données plus exploitées pour le pilotage stratégique et opérationnel de l'entreprise."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois lignes du message fictif du matin ; le total du mois, en retard, est mis en couleur.",
@@ -89,7 +98,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les ventes de la veille et le total du mois chaque matin",
     "resume_court": "Chaque matin, les ventes de la veille, le total du mois, la comparaison, l'encaissé et les commandes signées arrivent sur votre téléphone.",

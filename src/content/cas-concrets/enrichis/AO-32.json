@@ -1,9 +1,9 @@
 {
   "id": "AO-32",
-  "requete_principale": "accusé de réception aux candidats",
-  "titre_question": "Comment envoyer un accusé de réception aux candidats avec l'IA ?",
-  "meta_description": "Envoyer un accusé de réception aux candidats avec l'IA, puis préparer les messages de chaque étape. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut envoyer un accusé de réception aux candidats dès l'arrivée du dossier, puis préparer le message de chaque étape du recrutement. Axion-IA.com met en place ces envois avec les TPE et les PME ; les messages suivants attendent votre envoi.",
+  "requete_principale": "accusé de réception",
+  "titre_question": "L'IA peut-elle faire un accusé de réception au candidat ?",
+  "meta_description": "Un accusé de réception aux candidats envoyé avec l'IA dès le dossier reçu, puis trois messages d'étape préparés que vous relisez.",
+  "reponse_directe": "Oui, l'IA peut envoyer un accusé de réception dès l'arrivée du dossier : un message court, qui reprend le prénom et le poste qu'il vise. Dans les TPE et les PME, Axion-IA.com règle ces envois ; les messages suivants attendent votre accord.",
   "definition": "Un accusé de réception aux candidats est un court message qui confirme l'arrivée du dossier, nomme le poste visé et dit comment la suite sera annoncée.",
   "intertitres": {
     "gain": "Chaque dossier reçoit un premier signe",
@@ -76,7 +76,7 @@
   ],
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois candidatures fictives : accusé envoyé à Emma, messages à envoyer à Yanis et à Chloé ; Yanis est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque candidat reçoit un accusé de réception et des nouvelles",
     "resume_court": "Un accusé de réception part dès l'arrivée du dossier, puis un message est préparé à chaque étape du recrutement.",

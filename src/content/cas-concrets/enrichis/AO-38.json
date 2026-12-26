@@ -1,9 +1,9 @@
 {
   "id": "AO-38",
-  "requete_principale": "livret d'accueil salarié",
-  "titre_question": "Comment préparer un livret d'accueil salarié avec l'IA ?",
-  "meta_description": "Préparer un livret d'accueil salarié avec l'IA : réponses tirées de vos règles, questions sans réponse signalées. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut aider à préparer un livret d'accueil salarié et à répondre aux questions courantes à partir de vos règles écrites. Axion-IA.com met en place ce livret et son assistant avec les TPE et les PME ; vos RH relisent les contenus.",
+  "requete_principale": "questions des salariés",
+  "titre_question": "L'IA peut-elle répondre aux questions des salariés ?",
+  "meta_description": "Les questions des salariés traitées avec l'IA : réponses tirées du livret d'accueil et de vos règles, demande sur la mutuelle renvoyée vers Claire.",
+  "reponse_directe": "Oui, l'IA peut répondre aux questions des salariés à partir d'un livret d'accueil et des seules règles écrites de l'entreprise. Les RH des TPE et des PME relisent les contenus du livret et de l'assistant qu'Axion-IA.com prépare ensuite avec elles.",
   "definition": "Un livret d'accueil salarié réunit les réponses pratiques dont une nouvelle recrue a besoin : à qui s'adresser, où déposer un document et comment s'organiser.",
   "intertitres": {
     "gain": "Des réponses pratiques au même endroit",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Deux lignes du tableau fictif : le badge est dans le livret, la mutuelle, absente, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un livret d'accueil qui répond aux questions du nouveau salarié",
     "resume_court": "Un livret et un assistant répondent aux questions courantes à partir de vos règles, et signalent les sujets absents.",

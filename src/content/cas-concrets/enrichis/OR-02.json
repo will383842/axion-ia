@@ -1,9 +1,9 @@
 {
   "id": "OR-02",
   "requete_principale": "relancer les cotisations impayées",
-  "titre_question": "Comment relancer les cotisations impayées avec l'IA ?",
-  "meta_description": "Relancer les cotisations impayées avec l'IA : paiements rapprochés, rappel amical, puis courrier plus ferme. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA aide à relancer les cotisations impayées en vérifiant d'abord les paiements reçus, puis en adaptant le ton du message. Axion-IA.com met en place ce suivi avec les associations et les fédérations ; le trésorier valide le courrier ferme et décide des remises ou des échelonnements.",
+  "titre_question": "Que peut faire l'IA pour relancer les cotisations impayées ?",
+  "meta_description": "Relancer les cotisations impayées avec l'IA : d'abord vérifier les paiements, puis un rappel amical avant le courrier plus ferme.",
+  "reponse_directe": "Pour relancer les cotisations impayées, l'IA peut d'abord rapprocher les paiements reçus, puis préparer un rappel au ton adapté pour chaque adhérent. Les associations et les fédérations règlent ce suivi avec Axion-IA.com, et leur trésorier valide chaque courrier ferme avant envoi.",
   "definition": "Une cotisation impayée est la somme qu'un membre devait verser à l'organisation pour son adhésion et qui n'a pas été reçue à la date prévue.",
   "intertitres": {
     "gain": "Vérifier les paiements avant de relancer",
@@ -74,7 +74,7 @@
   "motif": "Recherche du 22/12/2026 (INSEE, INJEP, sources associatives) : aucun chiffre officiel trouvé sur les cotisations d'adhésion impayées.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Suivi fictif de trois cotisations ; le courrier à Morel, à valider, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des appels de cotisation suivis et des relances au bon ton",
     "resume_court": "Les appels sont préparés par catégorie, les paiements rapprochés et les relances graduées, avec la main laissée au trésorier.",

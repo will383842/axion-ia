@@ -1,9 +1,9 @@
 {
   "id": "AO-12",
-  "requete_principale": "résultats publiés des marchés perdus",
-  "titre_question": "Comment lire les résultats publiés des marchés perdus avec l'IA ?",
-  "meta_description": "Lire les résultats publiés des marchés perdus avec l'IA : notes de prix et techniques comparées. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut rapprocher les résultats publiés des marchés perdus, vos courriers de rejet et vos offres, puis montrer une tendance qui reste à vérifier. Axion-IA.com met en place cette lecture avec les TPE et les PME ; la direction décide des changements.",
+  "requete_principale": "marchés perdus",
+  "titre_question": "Peut-on analyser ses marchés perdus avec l'IA ?",
+  "meta_description": "Avec l'IA, les résultats publiés des marchés perdus sont placés face à vos offres. Dans l'exemple fictif, la note technique reste la plus faible.",
+  "reponse_directe": "Oui, l'IA peut rapprocher les résultats publiés des marchés perdus de vos courriers de rejet et de vos offres, puis en tirer une tendance qui reste à vérifier. Toute TPE ou PME peut préparer cette comparaison avec Axion-IA.com, et la direction décide des changements.",
   "definition": "Les résultats publiés des marchés perdus sont les informations qu'un acheteur public rend visibles après son choix, par exemple le nom retenu et parfois un montant.",
   "intertitres": {
     "gain": "Comparer vos offres au lieu de deviner",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois notes techniques fictives sur soixante ; le marché du collège est mis en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Comparer les résultats des marchés perdus à vos propres offres",
     "resume_court": "Courriers de rejet, avis publiés et offres déposées placés côte à côte pour repérer une tendance à vérifier.",

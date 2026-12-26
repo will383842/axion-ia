@@ -1,9 +1,9 @@
 {
   "id": "AA-02",
   "requete_principale": "interroger sa comptabilité",
-  "titre_question": "Comment interroger sa comptabilité à la voix avec l'IA ?",
-  "meta_description": "Interroger sa comptabilité à la voix avec l'IA : une réponse chiffrée, sa source et sa date. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut aider un dirigeant à interroger sa comptabilité à la voix ou à l'écrit, avec une réponse chiffrée, sourcée et datée. Axion-IA.com met en place cet assistant en lecture seule avec les TPE et les PME ; vous vérifiez avant de décider.",
+  "titre_question": "Peut-on interroger sa comptabilité à la voix avec l'IA ?",
+  "meta_description": "Interroger sa comptabilité à la voix avec l'IA : une réponse chiffrée, sa source et sa date. Exemple fictif : carburant, règlement client, achats.",
+  "reponse_directe": "Oui, un dirigeant peut interroger sa comptabilité à la voix ou à l'écrit : l'IA répond avec un chiffre, sa source et sa date. Pour les TPE et les PME, Axion-IA.com branche un assistant comptable en lecture seule, et la décision reste humaine.",
   "definition": "Interroger sa comptabilité, c'est poser une question en langage courant sur ses dépenses ou ses règlements et recevoir un chiffre tiré des pièces enregistrées.",
   "intertitres": {
     "gain": "Avoir le chiffre au moment de décider",
@@ -66,7 +66,7 @@
       "reponse": "Non, le vocabulaire comptable n'est pas nécessaire : vous pouvez poser la question avec vos mots, comme vous la diriez à une personne de confiance. Précisez la période, le client ou le type de dépense. Si la demande reste ambiguë, l'assistant doit vous demander ce que vous voulez compter plutôt que de choisir."
     },
     {
-      "question": "Que répond l'assistant si la pièce manque ?",
+      "question": "Que répond l'assistant comptable quand il ne trouve rien ?",
       "reponse": "Si la pièce manque, l'assistant répond qu'il ne trouve aucun enregistrement, sans supposer qu'il ne s'est rien passé. Une facture ou un règlement peut attendre dans une boîte de réception. Cherchez la pièce, faites-la saisir, puis reposez la question pour obtenir un total plus complet."
     }
   ],
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois réponses fictives de comptabilité ; l'absence de règlement pour la facture 58 est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos questions sur les chiffres, posées à la voix ou à l'écrit",
     "resume_court": "Posez une question à l'écrit ou à la voix et recevez une réponse chiffrée, avec la source à vérifier.",

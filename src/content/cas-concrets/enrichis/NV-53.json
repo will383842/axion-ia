@@ -1,9 +1,9 @@
 {
   "id": "NV-53",
   "requete_principale": "rentabilité d'une coupe de bois",
-  "titre_question": "Comment calculer la rentabilité d'une coupe de bois avec l'IA ?",
-  "meta_description": "Calculer la rentabilité d'une coupe de bois avec l'IA : achat, abattage, transport, volumes et ventes suivis par lot. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre la rentabilité d'une coupe de bois en reliant achat, abattage, transport, volumes sciés et ventes à un même numéro. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous estimez chaque coupe et fixez votre offre.",
+  "titre_question": "L'IA peut-elle suivre la rentabilité d'une coupe de bois ?",
+  "meta_description": "Suivre la rentabilité d'une coupe de bois avec l'IA : un numéro par lot, coûts d'achat et de transport, volumes sciés et reste avant sciage.",
+  "reponse_directe": "L'IA peut vous aider à suivre la rentabilité d'une coupe de bois en reliant achat, abattage, transport, volumes sciés et ventes à un même numéro. Les scieries en TPE ou PME posent le numéro de coupe avec Axion-IA.com, puis fixent eux-mêmes leurs offres.",
   "definition": "La rentabilité d'une coupe de bois compare ce que rapportent les planches vendues avec ce que le lot a coûté à acheter, abattre, débarder et transporter.",
   "intertitres": {
     "gain": "Savoir ce que chaque lot a laissé",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Reste fictif avant sciage pour trois coupes de bois ; la ligne de la coupe 13 est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque coupe de bois suivie de l'achat à la planche vendue",
     "resume_court": "Chaque coupe porte un numéro qui relie son achat, ses journées de travail, son transport, son rendement et ses ventes.",

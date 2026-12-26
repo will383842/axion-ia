@@ -47,6 +47,8 @@ const base = vi.hoisted(() => {
   return base;
 });
 
+// Le débit a ses propres tests : ici, le compteur laisse passer.
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 vi.mock("@/lib/prisma", () => ({ prisma: base.prisma }));
 vi.mock("@/server/partners-sync/producteurs/client", () => ({
   chargeClientAvant: vi.fn(async () => null),

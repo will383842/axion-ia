@@ -2,8 +2,8 @@
   "id": "CV-48",
   "requete_principale": "message après un salon",
   "titre_question": "Comment préparer un message après un salon avec l'IA ?",
-  "meta_description": "Préparer un message après un salon avec l'IA : cartes, notes de stand et demandes de chacun. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut préparer un message après un salon pour chaque contact, à partir de sa carte et de vos notes de stand. Axion-IA.com met en place cette suite avec les TPE et les PME ; vous validez chaque message avant son envoi.",
+  "meta_description": "Préparer un message après un salon avec l'IA : démonstration proposée, documentation jointe ou simple remerciement selon la note.",
+  "reponse_directe": "Pour préparer un message après un salon, l'IA reprend la carte de chaque contact et la courte note prise sur le stand par votre équipe. Une TPE ou une PME vérifie chaque brouillon avant envoi ; Axion-IA.com règle les modèles au préalable.",
   "definition": "Un message après un salon est le courrier électronique adressé à une personne rencontrée, qui reprend sa demande et propose une suite précise et simple.",
   "intertitres": {
     "gain": "Répondre à ce que chacun demandait",
@@ -84,7 +84,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois contacts fictifs et la suite préparée ; la démonstration demandée par Lucie Perrin est mise en couleur.",
@@ -98,7 +98,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Après le salon, un message préparé pour chaque contact",
     "resume_court": "Les contacts sont saisis, les demandes notées sont reprises et chaque message attend votre relecture avant de partir.",

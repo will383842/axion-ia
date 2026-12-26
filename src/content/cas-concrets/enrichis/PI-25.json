@@ -1,9 +1,9 @@
 {
   "id": "PI-25",
-  "requete_principale": "tarifs fournisseurs à unité égale",
-  "titre_question": "L'IA peut-elle comparer les tarifs fournisseurs à unité égale ?",
-  "meta_description": "Comparer les tarifs fournisseurs à unité égale avec l'IA : conditionnements, transport et écarts à vérifier. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut comparer les tarifs fournisseurs à unité égale : elle lit les prix reçus, les ramène au kilo ou à la pièce et signale les articles différents. Axion-IA.com met en place ce tableau avec les TPE et les PME ; l'acheteur décide.",
+  "requete_principale": "tarifs fournisseurs",
+  "titre_question": "Comment comparer des tarifs fournisseurs avec l'IA ?",
+  "meta_description": "Des tarifs fournisseurs à unité égale avec l'IA : conditionnements et transport ramenés au kilo, produits non équivalents tenus hors du classement.",
+  "reponse_directe": "L'IA aide à comparer des tarifs fournisseurs à unité égale : elle ramène les prix au kilo ou à la pièce et signale les articles différents. Dans les TPE et les PME, l'acheteur décide à partir du tableau monté avec Axion-IA.com.",
   "definition": "Comparer des tarifs fournisseurs à unité égale consiste à ramener chaque prix à une même mesure, comme le kilo, en comptant de la même façon le transport.",
   "intertitres": {
     "gain": "Négocier sur une base commune",
@@ -70,11 +70,20 @@
       "reponse": "Les tarifs en PDF sont souvent lisibles, mais une page scannée ou un tableau serré peut tromper la lecture. Les valeurs douteuses sont mises à part avec le document d'origine. Avant une négociation, ouvrez toujours la page source des prix que vous allez citer."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, 40 TPE et PME sur 100 exploitent leurs données fournisseurs et achats pour piloter leur activité.",
+    "valeur": "40%",
+    "periode": "2026",
+    "source": "Direction générale des Entreprises (France Num)",
+    "titre": "Baromètre France Num — Résultats de l'enquête 2026",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Exploitez-vous les données suivantes de votre entreprise pour piloter l'activité ? (Réponse Oui) [...] Fournisseurs/Achats 40%"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Prix au kilo fictifs de trois fournisseurs d'enduit ; la ligne de Borel est mise en couleur.",
@@ -88,7 +97,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos tarifs fournisseurs ramenés à la même mesure",
     "resume_court": "Les tarifs de vos articles principaux sont ramenés à la même unité, et les produits différents sont mis à part.",

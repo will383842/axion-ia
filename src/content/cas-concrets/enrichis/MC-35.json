@@ -1,9 +1,9 @@
 {
   "id": "MC-35",
   "requete_principale": "repérer un acte non facturé",
-  "titre_question": "Vétérinaire : comment repérer un acte non facturé avec l'IA ?",
-  "meta_description": "Vétérinaire : repérer un acte non facturé avec l'IA en rapprochant notes dictées, actes cochés, devis et facture. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider un cabinet vétérinaire à repérer un acte non facturé en comparant la facture préparée aux notes dictées et aux actes cochés. Axion-IA.com met en place ce rapprochement ; le vétérinaire relit chaque document et décide seul des soins.",
+  "titre_question": "L'IA peut-elle repérer un acte non facturé au cabinet ?",
+  "meta_description": "Vétérinaire : repérer un acte non facturé avec l'IA, entre notes dictées, devis et facture. Exemple : une radiographie oubliée sur une visite.",
+  "reponse_directe": "L'IA peut aider un cabinet vétérinaire à repérer un acte non facturé en comparant la facture préparée aux notes dictées et aux actes cochés. Le vétérinaire relit chaque document et décide seul des soins, avec un rapprochement qu'Axion-IA.com met en place au cabinet.",
   "definition": "Repérer un acte non facturé consiste à comparer ce qui a été noté pendant la visite avec les lignes de la facture, pour voir ce qui manque.",
   "intertitres": {
     "gain": "Relire la facture avec les notes",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Quatre actes fictifs d'une visite vétérinaire ; la radiographie absente de la facture est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des actes notés, rapprochés du devis et de la facture",
     "resume_court": "Les notes dictées et les actes cochés sont comparés à la facture, et un acte absent est signalé à l'équipe.",

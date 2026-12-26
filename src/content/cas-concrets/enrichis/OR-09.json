@@ -1,9 +1,9 @@
 {
   "id": "OR-09",
   "requete_principale": "consolider les rapports des sections",
-  "titre_question": "Comment consolider les rapports des sections avec l'IA ?",
-  "meta_description": "Consolider les rapports des sections avec l'IA : modèle commun, rapports manquants et écarts à vérifier. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à consolider les rapports des sections en reprenant leurs chiffres, en signalant les manques et les écarts surprenants. Axion-IA.com met en place ce suivi pour les associations et fédérations ; vous vérifiez les écarts et envoyez les rappels.",
+  "titre_question": "L'IA peut-elle consolider les rapports des sections ?",
+  "meta_description": "Consolider les rapports des sections avec l'IA : un modèle commun, des totaux limités aux envois vérifiés et les absents visibles.",
+  "reponse_directe": "Oui, l'IA peut consolider les rapports des sections pour le siège d'une fédération et signale les envois manquants et les écarts surprenants avant le total. Les fédérations bâtissent ce tableau commun avec Axion-IA.com, puis vérifient les écarts et envoient elles-mêmes les rappels.",
   "definition": "Consolider les rapports des sections consiste à réunir les informations envoyées par chaque structure locale, avec les mêmes rubriques, pour obtenir une vue d'ensemble du réseau.",
   "intertitres": {
     "gain": "Un tableau au lieu des recopies",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : Nord prête, Sud à vérifier mis en couleur, Ouest manquante.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les rapports des sections réunis dans un tableau d'ensemble",
     "resume_court": "Un modèle commun réunit les rapports des sections, signale les envois manquants et les écarts à vérifier avant le total.",

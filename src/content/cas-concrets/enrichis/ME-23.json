@@ -2,8 +2,8 @@
   "id": "ME-23",
   "requete_principale": "recalculer le coût d'un plat",
   "titre_question": "Comment recalculer le coût d'un plat avec l'IA ?",
-  "meta_description": "Recalculer le coût d'un plat avec l'IA quand un tarif fournisseur change : ingrédients, quantités et prix de vente. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à recalculer le coût d'un plat quand un tarif fournisseur change, en reprenant chaque ingrédient. Axion-IA.com met en place ce calcul avec les TPE et les PME ; le chef valide les fiches et décide des prix.",
+  "meta_description": "Recalculer le coût d'un plat avec l'IA. Exemple : le saumon augmente, la portion passe de 4,00 à 4,60 € HT, le chef décide du prix.",
+  "reponse_directe": "L'IA peut vous aider à recalculer le coût d'un plat quand un tarif fournisseur change, en reprenant chaque ingrédient. En restauration, les TPE et PME montent leurs fiches recettes avec Axion-IA.com, et le chef reste seul à fixer les prix.",
   "definition": "Recalculer le coût d'un plat consiste à multiplier la quantité de chaque ingrédient par son prix d'achat actuel, puis à additionner ces montants pour une portion.",
   "intertitres": {
     "gain": "Voir l'effet d'une hausse de tarif",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Coût fictif d'une portion, avant et après la hausse du saumon ; le plat après, 4,60 €, est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le coût d'un plat mis à jour quand un tarif change",
     "resume_court": "Le coût de chaque plat est recalculé à partir de ses ingrédients, de ses quantités et du tarif fournisseur.",

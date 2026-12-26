@@ -1,9 +1,9 @@
 {
   "id": "ME-43",
-  "requete_principale": "compte rendu d'assemblée de club",
-  "titre_question": "Comment rédiger le compte rendu d'assemblée de club avec l'IA ?",
-  "meta_description": "Préparer le compte rendu d'assemblée de club avec l'IA : invitations, réponses suivies et notes mises au propre. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à préparer le compte rendu d'assemblée de club à partir des notes prises en séance ; elle prépare aussi les invitations et suit les réponses. Axion-IA.com met en place cette aide avec les associations ; le secrétaire relit avec le président.",
+  "requete_principale": "compte rendu d'assemblée",
+  "titre_question": "Peut-on rédiger un compte rendu d'assemblée avec l'IA ?",
+  "meta_description": "Le compte rendu d'assemblée de club avec l'IA : deux votes repris tels que notés, date du tournoi à compléter avant relecture.",
+  "reponse_directe": "Oui, le secrétaire peut rédiger le compte rendu d'assemblée de club à partir d'un projet que l'IA tire des notes prises en séance. Les invitations et les réponses peuvent aussi être suivies, dans la méthode qu'Axion-IA.com met au point avec les associations.",
   "definition": "Un compte rendu d'assemblée de club reprend les points abordés, les résultats des votes notés en séance et les actions à suivre, pour les membres.",
   "intertitres": {
     "gain": "Un projet de texte tiré des notes",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois points fictifs de réunion ; la date du tournoi, à compléter, est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Invitations suivies et compte rendu préparé",
     "resume_court": "Les invitations partent à la date choisie, les réponses sont suivies et les notes de séance mises au propre.",

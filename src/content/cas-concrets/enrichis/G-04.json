@@ -1,9 +1,9 @@
 {
   "id": "G-04",
   "requete_principale": "trésorerie de deux sociétés",
-  "titre_question": "Comment voir la trésorerie de deux sociétés avec l'IA ?",
-  "meta_description": "Voir la trésorerie de deux sociétés avec l'IA : deux soldes côte à côte, jamais additionnés, entrées et sorties. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut présenter la trésorerie de deux sociétés côte à côte, avec pour chacune son solde, ses entrées attendues et ses sorties prévues. Axion-IA.com met en place cette page avec les TPE et les PME ; vous décidez, société par société.",
+  "titre_question": "Peut-on voir la trésorerie de deux sociétés avec l'IA ?",
+  "meta_description": "Voir la trésorerie de deux sociétés avec l'IA : soldes côte à côte, jamais additionnés. Exemple fictif : l'une passe à −2 500 € au 30.",
+  "reponse_directe": "Oui, l'IA permet de voir la trésorerie de deux sociétés côte à côte, avec pour chacune son solde, ses entrées attendues et ses sorties prévues. Axion-IA.com dresse la page des soldes pour les TPE et les PME, où chaque société a sa décision.",
   "definition": "La trésorerie de deux sociétés désigne l'argent dont chacune dispose sur ses propres comptes, avec ce qu'elle attend et ce qu'elle doit payer prochainement.",
   "intertitres": {
     "gain": "Repérer le découvert avant la fin du mois",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Deux soldes prévus fictifs, affichés séparément ; celui de la société Travaux est en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La trésorerie de vos deux sociétés visible sur une seule page",
     "resume_court": "Chaque matin, une page montre pour chaque société son solde, ses entrées et ses sorties attendues.",

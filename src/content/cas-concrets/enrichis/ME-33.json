@@ -2,8 +2,8 @@
   "id": "ME-33",
   "requete_principale": "commandes reçues par e-mail",
   "titre_question": "Comment saisir les commandes reçues par e-mail avec l'IA ?",
-  "meta_description": "Saisir les commandes reçues par e-mail avec l'IA : brouillons rapprochés du tarif, écarts signalés. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut lire les commandes reçues par e-mail, les rapprocher de vos références et tarifs, puis préparer un brouillon qui montre les écarts. Axion-IA.com met en place cette saisie avec les TPE et les PME ; l'assistante relit avant tout enregistrement.",
+  "meta_description": "Saisir les commandes reçues par e-mail avec l'IA. Exemple : un article conforme, un écart de 2 € sur un carton, une référence inconnue.",
+  "reponse_directe": "Pour saisir les commandes reçues par e-mail, l'IA rapproche chaque ligne de vos références et tarifs, puis prépare un brouillon avec les écarts. Dans les TPE et les PME, l'assistante relit tout ; Axion-IA.com règle la lecture sur de vraies commandes.",
   "definition": "Les commandes reçues par e-mail sont les demandes d'achat que des clients écrivent dans un message ou joignent en document, et qu'il faut ensuite saisir.",
   "intertitres": {
     "gain": "Repérer l'écart avant la livraison",
@@ -70,11 +70,20 @@
       "reponse": "Une lecture incertaine laisse la case signalée, avec le document d'origine à côté. L'assistante lit elle-même la quantité ou la référence, puis complète le brouillon. Mieux vaut une case à remplir qu'un chiffre deviné, qui ne se découvrirait qu'à la préparation ou à la livraison."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le baromètre France Num 2026, seules 23 TPE et PME sur 100 utilisent une solution de gestion des commandes clients ou des expéditions.",
+    "valeur": "23%",
+    "periode": "2026",
+    "source": "Direction générale des Entreprises (France Num)",
+    "titre": "Baromètre France Num 2026 - Rapport final",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Solution de gestion de commandes clients et/ou des expéditions […] Moyenne 23% (tableau, page 44)"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Brouillon fictif de trois lignes de commande ; l'écart de prix sur B22 est mis en couleur.",
@@ -88,7 +97,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les commandes par message préparées en brouillon à relire",
     "resume_court": "Chaque commande reçue devient un brouillon rapproché de vos références et tarifs, avec les écarts à éclaircir.",

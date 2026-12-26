@@ -2,8 +2,8 @@
   "id": "IS-01",
   "requete_principale": "tester sa copie de secours",
   "titre_question": "Comment tester sa copie de secours avec l'IA ?",
-  "meta_description": "Comment tester sa copie de secours avec l'IA : copie contrôlée chaque jour, dossier retrouvé à l'essai, alerte claire. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider une petite entreprise à tester sa copie de secours : elle lit les rapports, compare les fichiers retrouvés lors d'un essai et alerte le responsable. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous choisissez quoi copier.",
+  "meta_description": "Tester sa copie de secours avec l'IA : devis et factures retrouvés à l'essai, mais 120 photos de chantier absentes depuis avril, signalées.",
+  "reponse_directe": "L'IA peut aider à tester sa copie de secours en comparant les fichiers retrouvés lors d'un essai avec les originaux restés au bureau. Plombiers, commerçants et autres TPE et PME choisissent quoi copier ; Axion-IA.com règle le contrôle et l'alerte destinée au responsable.",
   "definition": "Tester sa copie de secours consiste à remettre en place un dossier à partir de la copie, puis à vérifier que ses fichiers sont complets, récents et qu'ils s'ouvrent correctement.",
   "intertitres": {
     "gain": "Repartir d'une copie vérifiée après une panne",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Quatre lignes du tableau fictif d'essai ; les photos, aucune retrouvée, sont mises en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des copies contrôlées et essayées, pour reprendre devis et factures",
     "resume_court": "Vos fichiers sont copiés chaque jour, la copie est contrôlée et un dossier est retrouvé à l'essai.",

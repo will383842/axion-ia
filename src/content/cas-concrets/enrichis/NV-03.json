@@ -1,9 +1,9 @@
 {
   "id": "NV-03",
   "requete_principale": "reprise du matériel loué",
-  "titre_question": "Comment demander la reprise du matériel loué avec l'IA ?",
-  "meta_description": "Demander la reprise du matériel loué avec l'IA : retours prévus, rappels au chantier et demandes prêtes. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut préparer la reprise du matériel loué : suivi par chantier, rappel au chef et demande au loueur. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le chef confirme la fin du besoin et vous envoyez la demande.",
+  "titre_question": "Reprise du matériel loué : comment la suivre avec l'IA ?",
+  "meta_description": "Demander la reprise du matériel loué avec l'IA : retour prévu suivi, rappel au chef la veille et demande au loueur prête dès la fin du besoin.",
+  "reponse_directe": "Pour suivre la reprise du matériel loué, l'IA rappelle la date au chef de chantier et prépare la demande dès qu'il confirme la fin du besoin. Axion-IA.com suit les locations des TPE et des PME dans un même tableau, et vous envoyez chaque demande.",
   "definition": "La reprise du matériel loué est le retour au loueur d'un engin ou d'un équipement dont le chantier n'a plus besoin, à la suite d'une demande.",
   "intertitres": {
     "gain": "Rendre l'engin quand le travail s'arrête",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois matériels loués fictifs ; la mini-pelle, dont la demande est prête, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Suivre le matériel loué et demander sa reprise",
     "resume_court": "Chaque matériel dehors est suivi par chantier, et la demande de reprise est préparée quand la fin du besoin est confirmée.",

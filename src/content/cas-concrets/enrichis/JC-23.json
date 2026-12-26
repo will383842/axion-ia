@@ -2,8 +2,8 @@
   "id": "JC-23",
   "requete_principale": "réclamer une pièce comptable manquante",
   "titre_question": "Comment réclamer une pièce comptable manquante avec l'IA ?",
-  "meta_description": "Réclamer une pièce comptable manquante avec l'IA : rapprochement avec la banque et demande précise au client. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à réclamer une pièce comptable manquante en rapprochant les dépôts du client et ses lignes de banque. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre collaboratrice relit chaque demande avant son envoi.",
+  "meta_description": "Réclamer une pièce comptable manquante avec l'IA : rapprochement bancaire et demande précise. Exemple : trois paiements face aux pièces déposées.",
+  "reponse_directe": "Pour réclamer une pièce comptable manquante, un cabinet utilise l'IA qui rapproche les dépôts du client et ses lignes de banque. La collaboratrice relit chaque demande avant son envoi, dans un suivi qu'Axion-IA.com règle avec les TPE et les PME.",
   "definition": "Réclamer une pièce comptable manquante, c'est demander au client le justificatif précis d'une dépense, avec sa date, son montant et son libellé, pour pouvoir la saisir.",
   "intertitres": {
     "gain": "Une demande que le client comprend",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois paiements fictifs d'un client ; la pièce de la station-service à demander est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les pièces manquantes de chaque client demandées une par une",
     "resume_court": "Le client dépose ses pièces depuis son téléphone ; le cabinet prépare une demande précise pour chaque justificatif absent.",

@@ -1,9 +1,9 @@
 {
   "id": "OC-17",
   "requete_principale": "point du matin du dirigeant",
-  "titre_question": "Comment préparer le point du matin du dirigeant avec l'IA ?",
-  "meta_description": "Préparer le point du matin du dirigeant avec l'IA : urgences, retards, chiffres de la veille et rendez-vous. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer le point du matin du dirigeant : urgences, retards, chiffres de la veille et rendez-vous sur une page. Axion-IA.com met en place ce point avec les TPE et les PME ; vous choisissez les rubriques et décidez quoi traiter.",
+  "titre_question": "L'IA peut-elle préparer le point du matin du dirigeant ?",
+  "meta_description": "Le point du matin du dirigeant avec l'IA : livraisons bloquées, factures en retard, solde et agenda réunis sur une page avant 8 heures.",
+  "reponse_directe": "Oui, l'IA peut préparer le point du matin du dirigeant avec les urgences, les retards, les chiffres de la veille et les rendez-vous du jour. Axion-IA.com construit cette page unique avec les TPE et les PME, qui choisissent les rubriques et décident quoi traiter.",
   "definition": "Le point du matin du dirigeant est une page unique, lue en début de journée, qui réunit les urgences, les retards, les chiffres de la veille et les rendez-vous.",
   "intertitres": {
     "gain": "Voir les retards avant qu'ils pèsent",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif du matin ; la livraison Vidal, urgente, en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les urgences, les retards et les chiffres réunis chaque matin",
     "resume_court": "Chaque matin, une page donne les urgences, les retards, les chiffres de la veille et les rendez-vous du jour.",

@@ -1,9 +1,9 @@
 {
   "id": "MV-11",
-  "requete_principale": "chiffres identiques aux investisseurs",
-  "titre_question": "L'IA peut-elle donner des chiffres identiques aux investisseurs ?",
-  "meta_description": "Donner des chiffres identiques aux investisseurs avec l'IA : documents comparés et écarts à corriger. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à donner des chiffres identiques aux investisseurs en comparant chaque document à un tableau de référence et en listant les écarts. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous corrigez et choisissez qui voit quoi.",
+  "requete_principale": "chiffres pour les investisseurs",
+  "titre_question": "Que vérifie l'IA dans les chiffres pour les investisseurs ?",
+  "meta_description": "Vérifier les chiffres pour les investisseurs avec l'IA. Exemple : 30 000 € d'écart sur le chiffre d'affaires, effectif à préciser.",
+  "reponse_directe": "Dans les chiffres pour les investisseurs, l'IA compare chaque document à un tableau de référence, puis dresse la liste de tous les écarts trouvés. Dans les jeunes PME, Axion-IA.com installe le contrôle ; vous corrigez et choisissez qui voit chaque document.",
   "definition": "Donner des chiffres identiques aux investisseurs, c'est remettre des documents où chaque montant et chaque effectif ont la même valeur, la même période et la même définition.",
   "intertitres": {
     "gain": "Parler du projet, pas des écarts",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois chiffres fictifs d'un dossier ; le chiffre d'affaires, à corriger, est mis en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un dossier de levée de fonds dont les chiffres concordent",
     "resume_court": "Les chiffres de chaque document sont comparés à une référence unique et les écarts sont listés avant tout partage.",

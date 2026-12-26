@@ -1,9 +1,9 @@
 {
   "slug": "perte-d-un-gros-client",
   "requete_principale": "dépendance à un seul client",
-  "titre_question": "Dépendance à un seul client : que faire ?",
+  "titre_question": "Dépendance à un seul client : comment en sortir ?",
   "meta_description": "Dépendance à un seul client : mesurez ce que chacun pèse, voyez ce qui reste s'il part, puis relancez vos devis et préparez de nouveaux contacts.",
-  "reponse_directe": "Face à la dépendance à un seul client, ou après sa perte, commencez par calculer ce qui reste chaque mois sans lui, puis relancez les affaires déjà ouvertes. Axion-IA.com aide les TPE et les PME à organiser ce travail avec l'IA.",
+  "reponse_directe": "Face à la dépendance à un seul client, ou après le départ de ce client, commencez par calculer ce qui reste chaque mois sans lui, puis relancez les affaires déjà ouvertes. Axion-IA.com aide les TPE et les PME à organiser ce travail avec l'IA.",
   "definition": "La dépendance à un seul client est la situation d'une entreprise qui ne pourrait plus couvrir ses dépenses habituelles si ce client arrêtait de commander.",
   "intro": "Un gros client est confortable. Les commandes reviennent, l'équipe connaît ses habitudes et la prospection attend des jours plus calmes. Puis un appel, un message ou un simple silence annonce que la suite ne viendra pas.\n\nLes salaires, le loyer et les achats restent à payer. Avant de baisser vos prix dans l'urgence, regardez trois choses : ce qui manque chaque mois, combien de temps vous pouvez tenir et qui peut commander bientôt.\n\nSi ce client est encore là, le même travail se fait à froid. Vous avez alors plus de choix, plus de temps pour prospecter et une meilleure position pour discuter.",
   "signaux": [
@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Mesurer le poids de chaque client",
+      "intertitre": "Combien pèse chaque client dans votre activité ?",
       "texte": "Reprenez vos factures des douze derniers mois et additionnez-les par client. Ajoutez, quand vous le pouvez, les achats et les heures liés à chacun. Le plus gros en ventes n'est pas toujours celui qui fait vivre l'entreprise.\n\nFixez ensuite le niveau à partir duquel un client vous inquiète. Ce seuil dépend de votre métier et de vos charges. Vous seul le choisissez.",
       "cas": [
         {
@@ -109,7 +109,7 @@
       "reponse": "La première semaine après la perte d'un gros client sert à mesurer le manque et à protéger la trésorerie. Listez les factures encore attendues, les dépenses à venir et les commandes engagées. Prévenez votre expert-comptable. Parlez à l'équipe avec des faits, puis bloquez chaque jour un moment pour appeler d'anciens clients et des devis restés sans réponse."
     },
     {
-      "question": "Comment savoir si un client pèse trop lourd ?",
+      "question": "À partir de quand un client devient-il un risque ?",
       "reponse": "Un client pèse trop lourd quand son départ vous empêcherait de payer vos dépenses habituelles. Retirez sa marge de la marge totale du mois, puis comparez avec vos charges fixes. Si le résultat devient négatif, préparez dès maintenant d'autres débouchés, même lorsque la relation avec ce client reste excellente."
     },
     {
@@ -118,7 +118,7 @@
     },
     {
       "question": "Comment prospecter quand toute l'activité venait du même client ?",
-      "reponse": "Pour prospecter, partez de ce que votre ancien client principal vous a permis de savoir faire. Décrivez ces travaux avec des mots simples, puis cherchez qui a le même besoin : voisins de filière, anciens contacts, devis oubliés. Fixez un nombre d'appels par semaine que vous pourrez tenir, et notez chaque réponse."
+      "reponse": "Pour prospecter, partez des savoir-faire acquis avec votre ancien client principal. Décrivez ces travaux avec des mots simples, puis cherchez qui a le même besoin : voisins de filière, anciens contacts, devis oubliés. Fixez un nombre d'appels par semaine que vous pourrez tenir, et notez chaque réponse."
     },
     {
       "question": "Faut-il dire à ses autres clients qu'on a perdu un gros compte ?",

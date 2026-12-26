@@ -1,9 +1,9 @@
 {
   "id": "SP-36",
   "requete_principale": "attente au déchargement",
-  "titre_question": "Comment facturer l'attente au déchargement avec l'IA ?",
-  "meta_description": "Suivre et facturer l'attente au déchargement avec l'IA, ainsi que le stockage et la manutention. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer la facturation de l'attente au déchargement, du stockage et des manutentions en comparant vos relevés aux conditions convenues avec chaque client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable commercial valide les lignes.",
+  "titre_question": "Peut-on facturer l'attente au déchargement avec l'IA ?",
+  "meta_description": "Facturer l'attente au déchargement avec l'IA, ainsi que le stockage et la manutention : trois lignes préparées pour un client fictif, à valider.",
+  "reponse_directe": "Oui, l'IA aide à facturer l'attente au déchargement en comparant les heures relevées aux conditions convenues avec chaque client, puis en préparant les lignes. Le responsable commercial les valide, sur un suivi qu'Axion-IA.com règle pour les transporteurs, TPE ou PME.",
   "definition": "L'attente au déchargement est le temps pendant lequel votre véhicule et votre chauffeur restent immobilisés chez le destinataire au-delà de la durée convenue avec le client.",
   "intertitres": {
     "gain": "Le service rendu apparaît, ligne par ligne",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur l'attente, le stockage ou la manutention laissés hors facture.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois prestations fictives à facturer : attente, stockage et manutention ; le stockage, 150 €, est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Attentes, stockage et manutentions relevés puis proposés à la facture",
     "resume_court": "Les temps d'attente, les jours de stockage et les manutentions sont relevés et préparés en lignes selon chaque client.",

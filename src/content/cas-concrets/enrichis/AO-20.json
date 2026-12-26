@@ -1,10 +1,10 @@
 {
   "id": "AO-20",
   "requete_principale": "préparer un avenant de chantier",
-  "titre_question": "Comment préparer un avenant de chantier avec l'IA ?",
-  "meta_description": "Préparer un avenant de chantier avec l'IA : fiche client, tarifs et points manquants, puis votre relecture. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer un avenant de chantier à partir de la fiche client et de vos tarifs, puis signaler ce qui manque. Axion-IA.com met en place ce modèle avec les artisans et les PME ; vous complétez, relisez et validez avant l'envoi pour signature.",
-  "definition": "Un avenant de chantier est un document écrit qui décrit un changement apporté aux travaux déjà convenus avec le client, comme un ajout et son prix.",
+  "titre_question": "L'IA peut-elle préparer un avenant de chantier ?",
+  "meta_description": "Préparer un avenant de chantier avec l'IA : prises et cloison chiffrées sur vos tarifs, date de fin laissée à confirmer avant votre accord.",
+  "reponse_directe": "L'IA peut préparer un avenant de chantier à partir de la fiche client et de vos tarifs, puis signaler ce qui manque avant l'envoi. Artisans et PME relient leur modèle aux fiches avec Axion-IA.com, et gardent l'accord avant toute signature.",
+  "definition": "Préparer un avenant de chantier, c'est rédiger le document écrit qui décrit un changement apporté aux travaux déjà convenus avec le client, comme un ajout et son prix.",
   "intertitres": {
     "gain": "Un accord écrit avant de continuer",
     "demonstration": "Des prises, une cloison, une date manquante",
@@ -77,7 +77,7 @@
   "motif": "Recherche du 22/12/2026 (DGCCRF, Médiateur des entreprises) : aucun chiffre officiel trouvé sur les avenants de chantier ou les travaux ajoutés sans écrit.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Avenant fictif : prises, cloison, total hors taxes et date de fin à confirmer, mise en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "L'avenant demandé se prépare depuis la fiche, puis vous le relisez",
     "resume_court": "Avenants et attestations se remplissent depuis la fiche, puis partent en signature sur téléphone après votre relecture.",

@@ -1,9 +1,9 @@
 {
   "id": "MC-33",
   "requete_principale": "leçon de conduite annulée",
-  "titre_question": "Comment replacer une leçon de conduite annulée avec l'IA ?",
-  "meta_description": "Replacer une leçon de conduite annulée avec l'IA : proposition aux élèves disponibles, premier accord retenu. Exemple d'auto-école fictive et limites.",
-  "reponse_directe": "L'IA peut proposer une leçon de conduite annulée aux élèves disponibles qui souhaitent avancer, puis l'attribuer au premier qui accepte. Axion-IA.com met en place un planning en ligne avec les TPE et les PME ; vous fixez les règles d'envoi et tranchez les cas particuliers.",
+  "titre_question": "Peut-on reproposer une leçon de conduite annulée avec l'IA ?",
+  "meta_description": "Une leçon de conduite annulée reproposée par l'IA aux élèves disponibles, premier accord retenu. Exemple : une heure libérée, deux élèves contactés.",
+  "reponse_directe": "Oui, l'IA peut reproposer une leçon de conduite annulée aux élèves disponibles et désireux d'avancer, le premier accord étant retenu. L'auto-école fixe les règles d'envoi et tranche les cas particuliers, dans un planning qu'Axion-IA.com installe avec les TPE et PME.",
   "definition": "Une leçon de conduite annulée est un créneau réservé qu'un élève libère, laissant le véhicule et le moniteur disponibles tant qu'aucun autre élève ne le reprend.",
   "intertitres": {
     "gain": "Proposer le créneau sans appeler tout le monde",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois élèves fictifs et leur état ; Hugo, inscrit sur le créneau libéré, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une heure de conduite libérée proposée aux élèves disponibles",
     "resume_court": "Les élèves réservent en ligne ; une heure libérée est proposée à ceux qui souhaitent avancer, et le premier accord la reprend.",

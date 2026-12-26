@@ -16,7 +16,7 @@ import {
   lireEncartChallenge,
   type VueEncartChallenge,
 } from "@/features/apporteurs-reseau/challenge-donnees";
-import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-regles";
+import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-encart";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 
 /**

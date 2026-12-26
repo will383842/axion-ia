@@ -2,8 +2,8 @@
   "id": "ME-09",
   "requete_principale": "décliner une annonce immobilière",
   "titre_question": "Comment décliner une annonce immobilière avec l'IA ?",
-  "meta_description": "Décliner une annonce immobilière avec l'IA : un texte tiré de la fiche du bien, puis adapté à chaque support. Extrait fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à décliner une annonce immobilière : elle rédige un extrait depuis la fiche du bien, puis l'adapte à vos supports. Axion-IA.com met en place cette aide avec les TPE et les PME ; l'agence relit, complète et publie.",
+  "meta_description": "Décliner une annonce immobilière avec l'IA : un trois-pièces décrit en long pour le site, en court et en liste pour les portails.",
+  "reponse_directe": "L'IA peut vous aider à décliner une annonce immobilière : elle rédige un extrait depuis la fiche du bien, puis l'adapte à vos supports. Dans une agence, Axion-IA.com installe cette aide à la rédaction ; la relecture et la publication restent chez vous.",
   "definition": "Décliner une annonce immobilière consiste à reprendre la description d'un même bien pour chaque support, en changeant la longueur et la présentation sans changer les faits.",
   "intertitres": {
     "gain": "Partir d'un texte déjà préparé",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois extraits fictifs d'annonce : la version longue pour le site est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "De la fiche du bien aux textes pour chaque support",
     "resume_court": "Un extrait est rédigé depuis la fiche du bien, puis adapté à vos supports avant relecture par l'agence et le vendeur.",

@@ -219,6 +219,30 @@ export async function resolveRibFacture(): Promise<RibIdentite | null> {
   };
 }
 
+/**
+ * Complément de domiciliation (« ELITE BUREAUX - boîte 53 »), avec le séparateur qui le précède.
+ * Tolère les graphies saisies en console : tiret ou virgule, « boite » sans accent, « boîte postale »,
+ * « Bte », « BP », une moitié seule.
+ */
+const BOITE_53 =
+  "(?:bo(?:î|i\\u0302?)te(?:\\s+postale)?|bte\\.?|b\\.?\\s?p\\.?)\\s*(?:n°\\s*)?53(?![\\p{L}\\p{N}])";
+const COMPLEMENT_DOMICILIATION = new RegExp(
+  `[\\s,;·–—-]*(?<![\\p{L}\\p{N}])(?:ELITE\\s+BUREAUX(?![\\p{L}\\p{N}])(?:[\\s,;·–—-]*${BOITE_53})?|${BOITE_53})`,
+  "giu",
+);
+
+/**
+ * Adresse du siège telle qu'AFFICHÉE sur `/mentions-legales` : sans le complément de domiciliation
+ * (décision du propriétaire, 2026-12-26). Affichage seulement : `resolveLegalIdentity()` rend
+ * toujours l'adresse complète, dont dépendent les factures et les autres documents.
+ */
+export function adresseSiegeAffichee(adresse: string): string {
+  return adresse
+    .replace(COMPLEMENT_DOMICILIATION, "")
+    .replace(/^[\s,;·–—-]+/, "")
+    .replace(/\s+,/g, ","); // « Verlaine ELITE BUREAUX , 38100 » laisserait « Verlaine , 38100 »
+}
+
 /** Assemble une phrase à partir de fragments, en ignorant les fragments vides. */
 function sentence(...parts: Array<string | null | false | undefined>): string {
   return parts.filter((p): p is string => typeof p === "string" && p.length > 0).join(" ");
@@ -234,6 +258,7 @@ export function buildLegalIdentitySections(
   id: LegalIdentity,
   isFr: boolean,
 ): ReadonlyArray<{ title: string; body: string }> {
+  const siege = id.addressSiege ? adresseSiegeAffichee(id.addressSiege) : null;
   const surDemande = isFr
     ? "communiqué sur demande à contact@axion-ia.com"
     : "available on request at contact@axion-ia.com";
@@ -243,7 +268,7 @@ export function buildLegalIdentitySections(
       `Le site axion-ia.com est édité par ${id.legalName}, ${id.legalForm}`,
       id.capitalSocial ? `au capital de ${id.capitalSocial}` : null,
       "·",
-      id.addressSiege ? `Siège social : ${id.addressSiege}.` : `Siège social : ${surDemande}.`,
+      siege ? `Siège social : ${siege}.` : `Siège social : ${surDemande}.`,
       id.rcsVille
         ? `Immatriculée au RCS de ${id.rcsVille}${id.siren ? ` sous le numéro SIREN ${id.siren}` : ""}.`
         : id.siren
@@ -266,9 +291,7 @@ export function buildLegalIdentitySections(
     `The axion-ia.com website is published by ${id.legalName}, ${id.legalForm}`,
     id.capitalSocial ? `with share capital of ${id.capitalSocial}` : null,
     "·",
-    id.addressSiege
-      ? `Registered office: ${id.addressSiege}.`
-      : `Registered office: ${surDemande}.`,
+    siege ? `Registered office: ${siege}.` : `Registered office: ${surDemande}.`,
     id.rcsVille
       ? `Registered with the ${id.rcsVille} Trade and Companies Register${id.siren ? `, SIREN ${id.siren}` : ""}.`
       : id.siren

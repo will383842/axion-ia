@@ -1,9 +1,9 @@
 {
   "id": "IS-33",
   "requete_principale": "questionnaire de sécurité client",
-  "titre_question": "Comment remplir un questionnaire de sécurité client avec l'IA ?",
-  "meta_description": "Remplir un questionnaire de sécurité client avec l'IA : une preuve et une date par réponse, les manques dits. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer les réponses à un questionnaire de sécurité client à partir de vos preuves datées, et signaler ce qui manque. Axion-IA.com met en place ce dossier avec les TPE et les PME ; le dirigeant relit chaque réponse avant l'envoi.",
+  "titre_question": "L'IA peut-elle remplir un questionnaire de sécurité client ?",
+  "meta_description": "Un questionnaire de sécurité client préparé avec l'IA : trois réponses appuyées sur une preuve datée, la formation annoncée comme prévue.",
+  "reponse_directe": "Oui, l'IA peut remplir un questionnaire de sécurité client avec des projets de réponses appuyés sur vos preuves datées, et signaler ce qui manque. Industrie, cabinet ou agence, chaque PME rassemble ses preuves avec Axion-IA.com et le dirigeant relit tout avant l'envoi.",
   "definition": "Un questionnaire de sécurité client est la liste de questions qu'un service achats envoie pour savoir comment son fournisseur protège ses fichiers et poursuit son activité.",
   "intertitres": {
     "gain": "Répondre avec la preuve sous la main",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Quatre réponses fictives sur la sécurité ; la formation, pas encore en place, est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos preuves de sécurité prêtes pour le service achats",
     "resume_court": "Chaque réponse au questionnaire s'appuie sur une preuve datée, les manques sont dits et le dirigeant relit avant l'envoi.",

@@ -1,9 +1,9 @@
 {
   "id": "NV-63",
   "requete_principale": "coût de chaque engin",
-  "titre_question": "Comment suivre le coût de chaque engin avec l'IA ?",
-  "meta_description": "Suivre le coût de chaque engin avec l'IA : litres, heures, entretien et arrêts réunis chaque mois. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider une carrière à suivre le coût de chaque engin, en réunissant ses heures, ses litres, son entretien et ses arrêts. Axion-IA.com met en place ce tableau avec les TPE et les PME ; le relevé porte sur la machine et ne nomme personne.",
+  "titre_question": "Pourquoi suivre le coût de chaque engin avec l'IA ?",
+  "meta_description": "Suivre le coût de chaque engin avec l'IA : deux machines semblables comparées chaque mois sur carburant, réparations et jours d'arrêt.",
+  "reponse_directe": "Suivre le coût de chaque engin avec l'IA montre à une carrière quelle machine pèse le plus, en heures, litres, entretien et arrêts. Les carrières en TPE ou PME créent le tableau des engins avec Axion-IA.com, sans jamais y nommer de personne.",
   "definition": "Suivre le coût de chaque engin consiste à rattacher à une machine son carburant, ses réparations, ses heures de marche et ses jours d'arrêt.",
   "intertitres": {
     "gain": "Comparer les machines une par une",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Deux chargeuses fictives ; la C2, à 3 000 € sur le mois, est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Voyez ce que coûte chaque engin de votre carrière",
     "resume_court": "Heures, litres, entretien et arrêts sont réunis machine par machine dans un tableau mensuel.",

@@ -5,7 +5,7 @@
   "meta_description": "Carnet de commandes vide ou qui se vide : mesurez les mois à remplir, relancez vos contacts connus, puis choisissez où mettre votre effort.",
   "reponse_directe": "Face à un carnet de commandes vide ou qui se vide, comptez d'abord les jours de travail déjà commandés, mois par mois, puis recontactez vos devis ouverts et vos anciens clients. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA ; vous choisissez qui appeler.",
   "definition": "Un carnet de commandes est vide quand le travail déjà confié par des clients ne suffit plus à occuper l'équipe dans les semaines à venir.",
-  "intro": "Les chantiers en cours se terminent et la suite reste floue. La prospection a attendu pendant que vous produisiez. Une publicité tourne peut-être, sans que vous sachiez ce qu'elle apporte.\n\nIl faut d'abord voir la taille du creux et sa date. Ensuite viennent les contacts les plus proches : devis ouverts, anciens clients, visiteurs rencontrés. La recherche d'inconnus demande souvent plus d'effort et vient en complément.",
+  "intro": "Les chantiers en cours se terminent et la suite reste floue. La prospection a attendu pendant que vous produisiez. Une publicité tourne peut-être, sans que vous sachiez ce qu'elle apporte.\n\nIl faut d'abord voir la taille du creux et sa date. Ensuite viennent les contacts les plus proches : devis ouverts, anciens clients, visiteurs rencontrés. La recherche de nouveaux clients demande souvent plus d'effort et vient en complément.",
   "signaux": [
     "Vous ne savez pas quel travail occupera votre équipe dans deux mois.",
     "Vous avez prospecté pour la dernière fois quand l'activité ralentissait déjà.",
@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Voir le creux avant qu'il arrive",
+      "intertitre": "Comment voir le creux avant qu'il arrive ?",
       "texte": "Notez les jours de travail disponibles et les jours déjà commandés pour chacun des prochains mois. La différence montre où agir. Ajoutez à part les affaires possibles, sans les compter comme acquises.\n\nRelisez ces chiffres à date fixe avec la personne qui vend.",
       "cas": [
         {
@@ -27,6 +27,11 @@
           "id": "PI-19",
           "slug": "objectif-annuel-suivi-etape-par-etape",
           "phrase": "Votre objectif annuel est découpé en visites, devis et signatures, et le responsable est prévenu quand une étape prend du retard."
+        },
+        {
+          "id": "NV-20",
+          "slug": "voyez-creux-venir-relancez-avant-que-atelier",
+          "phrase": "Votre carnet de commandes se lit en semaines d'atelier, et des relances sont préparées dès qu'il passe sous votre seuil."
         }
       ]
     },
@@ -48,6 +53,11 @@
           "id": "CV-20",
           "slug": "compte-rendu-de-rendez-vous-dicte-et-classe",
           "phrase": "Après chaque visite, le commercial dicte quelques phrases ; le compte rendu est rangé dans la fiche du client, avec les actions à mener."
+        },
+        {
+          "id": "CV-37",
+          "slug": "lettre-d-information-reguliere-aux-clients",
+          "phrase": "Vos clients professionnels qui l'ont demandée reçoivent une lettre tirée de vos actualités, que vous relisez avant de l'envoyer."
         }
       ]
     },
@@ -111,6 +121,16 @@
           "id": "SP-13",
           "slug": "mandats-de-vente-renouveles-avant-echeance",
           "phrase": "En agence immobilière, chaque échéance de mandat est annoncée à temps, avec les visites et les avis à partager avec le vendeur."
+        },
+        {
+          "id": "CV-18",
+          "slug": "prospection-ciblee-toute-l-annee",
+          "phrase": "Vous recevez une liste d'entreprises tirée de sources publiques, avec la raison de chaque choix, puis retenez les noms à qui écrire."
+        },
+        {
+          "id": "NV-23",
+          "slug": "trouvez-propres-clients-dependez-moins-deux-agences",
+          "phrase": "En traduction, vous repérez dans des sources publiques des clients directs de votre spécialité, puis relisez et envoyez vous-même chaque message."
         }
       ]
     }
@@ -145,7 +165,7 @@
     },
     {
       "question": "Faut-il baisser ses prix pour remplir le planning ?",
-      "reponse": "Baisser vos prix n'est pas le premier geste à faire pour remplir le planning. Calculez d'abord ce que chaque travail vous coûte. Cherchez ensuite des clients à recontacter ou une offre mieux adaptée à la saison. Si vous accordez une remise, fixez-en la limite avant l'appel."
+      "reponse": "Avant de toucher à vos prix pour remplir le planning, calculez ce que chaque travail vous coûte. Cherchez ensuite des clients à recontacter ou une offre mieux adaptée à la saison. Si vous accordez une remise, fixez-en la limite avant l'appel."
     },
     {
       "question": "La publicité peut-elle remplir rapidement le carnet ?",

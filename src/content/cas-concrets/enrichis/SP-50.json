@@ -2,8 +2,8 @@
   "id": "SP-50",
   "requete_principale": "plan de charge en agence",
   "titre_question": "Comment tenir le plan de charge en agence avec l'IA ?",
-  "meta_description": "Tenir le plan de charge en agence avec l'IA : jours disponibles, tâches prévues, surcharges et creux par personne. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à tenir le plan de charge en agence en additionnant, par personne, les tâches de tous les projets. Axion-IA.com met en place ce plan avec les TPE et les PME ; le directeur de production arbitre les affectations avec les chefs de projet.",
+  "meta_description": "Tenir le plan de charge en agence avec l'IA : jours disponibles, tâches prévues, surcharges et creux par personne, sur une semaine fictive d'octobre.",
+  "reponse_directe": "L'IA peut aider à tenir le plan de charge en agence en additionnant, par personne, les tâches de tous les projets. Le directeur de production arbitre avec les chefs de projet, sur un plan qu'Axion-IA.com construit pour les agences, TPE ou PME.",
   "definition": "Un plan de charge en agence montre, pour chaque personne et chaque semaine, le temps disponible face au temps demandé par les tâches de tous les projets.",
   "intertitres": {
     "gain": "Repérer qui déborde et qui attend",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Charge fictive de trois personnes ; Nora, avec deux jours de trop, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La charge de chaque personne, tous projets réunis",
     "resume_court": "Les tâches datées de tous les projets sont additionnées par personne, et les semaines trop pleines ou trop creuses sont signalées.",

@@ -1,6 +1,6 @@
 // Feuille « J'ai parlé au client » (le contact peut être oral ou écrit : titre et case le disent). Serveur, formulaire natif. L'action est reçue en prop. L'essentiel d'abord ;
 // les champs facultatifs sont repliés dans « Ajouter un détail ».
-import { Feuille } from "../../_v10/blocs/Feuille";
+import { Feuille } from "../../_communs/Feuille";
 import { CHAMP, Cachés, CaseObligatoire, Choix, Comment, Groupe, Quand } from "./champs-appel";
 import { BoutonEnvoi } from "./IlotAppel";
 import { PiegeFeuille } from "./PiegeFeuille";
@@ -42,8 +42,8 @@ export function FeuilleContact({
           ))}
           <Choix type="radio" nom="souhait" valeur="rien" libelle={K.rien} requis />
         </Groupe>
-        {/* Les motifs n'apparaissent qu'une fois « Rien pour l'instant » choisi (CSS seul) ; l'îlot les rend obligatoires alors. */}
-        <div className="hidden group-has-[input[name=souhait][value=rien]:checked]/s:grid">
+        {/* Les motifs n'apparaissent qu'une fois « Rien pour l'instant » choisi (CSS seul ; toujours visibles sans `:has`) ; l'îlot les rend obligatoires alors. */}
+        <div className="hidden not-supports-[selector(:has(a))]:grid group-has-[input[name=souhait][value=rien]:checked]/s:grid">
           <Groupe legende={K.pourquoi}>
             {K.riens.map(([valeur, libelle]) => (
               <Choix key={valeur} type="radio" nom="motif" valeur={valeur} libelle={libelle} />

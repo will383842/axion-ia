@@ -1,0 +1,114 @@
+name: Actualités · Deux remplacements de texte (4 brèves)
+
+# Corrige deux formules dans QUATRE actualités publiées, dont le texte est en base, et rien d'autre.
+# Script : `scripts/corriger-quatre-actualites.ts` (slugs en dur, idempotent, aucune suppression).
+#
+# Modèle : `careers-offres-seed.yml` (SSH Hetzner + docker cp + docker exec worker).
+# Le container worker n'embarque pas `scripts/` → on copie les deux fichiers depuis le checkout.
+#
+# Ordre d'emploi :
+#   1. dry_run=true (défaut) : lit la base et imprime l'avant/après de chaque occurrence. N'écrit rien.
+#   2. relire, puis dry_run=false : écrit et rafraîchit le cache des pages concernées.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (imprime l'avant/après, n'écrit pas en base)"
+        required: false
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  contents: read
+
+jobs:
+  corriger:
+    name: Corriger les quatre actualités
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      # Une entrée de workflow_dispatch est du texte fourni par l'appelant :
+      # jamais interpolée dans un script shell, et validée avant usage.
+      - name: Valider l'entrée
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          case "$DRY_RUN" in
+            true|false) echo "✓ dry_run=$DRY_RUN" ;;
+            *) echo "::error::dry_run invalide. Attendu : true ou false."; exit 1 ;;
+          esac
+
+      - name: Setup SSH
+        env:
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+        run: |
+          if [ -z "${HETZNER_SSH_KEY:-}" ]; then
+            echo "::error::Secret HETZNER_SSH_KEY manquant."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null || true
+          ssh -o BatchMode=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
+
+      - name: Find axion-ia WORKER container
+        id: worker
+        env:
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${COOLIFY_WORKER_APP_UUID:-}" ]; then
+            echo "::error::Secret COOLIFY_WORKER_APP_UUID manquant — le script exige le container worker (src/+tsx)."
+            exit 1
+          fi
+          ROWS=$(ssh -o BatchMode=yes root@178.105.55.15 'docker ps --format "{{.Names}}|{{.Status}}"' 2>&1)
+          NAME=$(echo "$ROWS" | awk -F'|' -v uuid="$COOLIFY_WORKER_APP_UUID" '$1 ~ "^"uuid {print $1; exit}')
+          if [ -z "$NAME" ]; then
+            echo "::error::Container worker $COOLIFY_WORKER_APP_UUID introuvable."
+            echo "$ROWS"; exit 1
+          fi
+          echo "✓ Worker container: $NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Copier le script dans le container
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes root@178.105.55.15 'rm -rf /tmp/actualites-quatre-textes && mkdir -p /tmp/actualites-quatre-textes'
+          scp -o BatchMode=yes scripts/corriger-quatre-actualites.ts scripts/corriger-quatre-actualites-regles.ts root@178.105.55.15:/tmp/actualites-quatre-textes/
+          ssh -o BatchMode=yes root@178.105.55.15 "
+            set -e
+            docker exec -u 0 '$WORKER' mkdir -p /app/scripts
+            docker cp /tmp/actualites-quatre-textes/corriger-quatre-actualites.ts '$WORKER':/app/scripts/corriger-quatre-actualites.ts
+            docker cp /tmp/actualites-quatre-textes/corriger-quatre-actualites-regles.ts '$WORKER':/app/scripts/corriger-quatre-actualites-regles.ts
+            rm -rf /tmp/actualites-quatre-textes
+          "
+          echo "✓ Script copié dans le container worker."
+
+      - name: "[DRY RUN] Imprimer l'avant/après, sans écrire"
+        if: inputs.dry_run != 'false'
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker exec '$WORKER' sh -ec 'cd /app && node_modules/.bin/tsx scripts/corriger-quatre-actualites.ts --dry-run'" 2>&1
+
+      - name: Écrire les remplacements (container worker)
+        if: inputs.dry_run == 'false'
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker exec '$WORKER' sh -ec 'cd /app && node_modules/.bin/tsx scripts/corriger-quatre-actualites.ts --ecrire'" 2>&1

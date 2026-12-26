@@ -1,11 +1,11 @@
 {
   "slug": "beaucoup-de-travail-peu-de-marge",
   "requete_principale": "marge trop faible",
-  "titre_question": "Marge trop faible : que faire quand le travail ne manque pas ?",
+  "titre_question": "Marge trop faible malgré beaucoup de travail : que faire ?",
   "meta_description": "Marge trop faible malgré un carnet plein : comptez ce que laisse chaque activité, client ou produit, puis corrigez d'abord ce qui rapporte le moins.",
-  "reponse_directe": "Face à une marge trop faible, commencez par calculer ce que laisse chaque activité une fois les achats et les heures payés, avant de chercher à vendre davantage. Axion-IA.com aide les TPE et les PME à monter ce calcul avec l'IA ; le dirigeant tranche.",
+  "reponse_directe": "Face à une marge trop faible, commencez par calculer ce que laisse chaque activité une fois les achats et les heures payés, avant de chercher à vendre davantage. Quelques lignes bien calculées, par activité ou par client, permettent ensuite de discuter des prix.",
   "definition": "Une marge est trop faible quand ce qui reste des ventes, une fois les achats et les heures payés, ne suffit pas à couvrir les frais fixes de l'entreprise.",
-  "intro": "L'atelier tourne, l'équipe finit tard et les commandes se suivent. Pourtant, il reste peu à la fin. Le total des ventes ne dit pas quel travail a payé ses coûts et lequel a seulement occupé vos journées.\n\nAvant de travailler davantage, découpez le résultat. Par activité, produit, client ou mission, cherchez ce qui laisse de l'argent. Quelques lignes bien calculées suffisent pour ouvrir la bonne discussion sur les prix.",
+  "intro": "L'atelier tourne, l'équipe finit tard et les commandes se suivent. Pourtant, il reste peu à la fin. Le total des ventes ne dit pas quel travail a payé ses coûts et lequel a seulement occupé vos journées.\n\nAvant de travailler davantage, découpez le résultat. Par activité, produit, client ou mission, cherchez ce qui laisse de l'argent. Quelques lignes bien calculées suffisent pour ouvrir la bonne discussion sur les prix.\n\nPour monter ce calcul avec l'IA, les TPE et les PME peuvent s'appuyer sur Axion-IA.com ; le dirigeant tranche ensuite.",
   "signaux": [
     "Vous avez un carnet plein et pourtant vous hésitez à vous verser davantage.",
     "Vous acceptez des commandes sans savoir lesquelles couvrent réellement leurs coûts.",
@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Classer vos produits et clients selon ce qu'ils laissent",
+      "intertitre": "Comment calculer ce que laisse chaque produit ou client ?",
       "texte": "Choisissez un découpage simple : vos produits les plus vendus ou vos plus gros clients. Pour chacun, retirez du prix vendu la matière, les heures, les retours et les remises.\n\nÉcrivez la même règle de calcul pour tous. Une estimation signalée vaut mieux qu'une case vide que personne ne revient remplir.",
       "cas": [
         {
@@ -27,6 +27,21 @@
           "id": "PI-37",
           "slug": "meilleurs-clients-et-produits-en-une-page",
           "phrase": "Une page classe clients, produits et zones par ventes et par marge, et montre votre dépendance à quelques acheteurs."
+        },
+        {
+          "id": "NV-37",
+          "slug": "remontez-marge-grille-remises-tenue-au-comptoir",
+          "phrase": "En négoce, vous suivez la marge par famille de produits et par client professionnel, puis fixez vous-même la grille de remises."
+        },
+        {
+          "id": "NV-53",
+          "slug": "achetez-coupes-au-bon-prix-sachant-ce",
+          "phrase": "En scierie, achat, abattage, transport et ventes portent le même numéro de coupe, pour lire ce que chaque coupe rapporte."
+        },
+        {
+          "id": "NV-54",
+          "slug": "facturez-le-linge-manquant-celui-qui-perd",
+          "phrase": "En blanchisserie, vous voyez chez quels clients l'écart entre linge livré et repris se creuse, puis décidez de la suite."
         }
       ]
     },
@@ -95,6 +110,11 @@
           "id": "NV-70",
           "slug": "encaissez-plus-tot-grace-aux-heures-reelles",
           "phrase": "Pour du matériel partagé en coopérative, les heures relevées au compteur donnent le coût réel de chaque engin et un relevé par adhérent."
+        },
+        {
+          "id": "NV-63",
+          "slug": "baissez-le-cout-tonne-suivant-chaque-engin",
+          "phrase": "En carrière, vous voyez quelle machine pèse le plus en heures, carburant, entretien et arrêts, sans nommer personne."
         }
       ]
     },
@@ -134,7 +154,7 @@
   "limites": [
     "L'IA ne fixe pas vos prix : vous décidez, en tenant compte de vos clients, de vos concurrents et de ce que vous savez faire.",
     "L'IA calcule avec les heures et les achats qu'on lui donne ; des saisies oubliées rendent la marge trop flatteuse.",
-    "L'IA ne tranche pas l'arrêt d'un produit ou d'un client : un travail peu rentable peut en amener un autre, à vous d'en juger."
+    "L'IA ne décide pas d'arrêter un produit ou un client : un travail peu rentable peut en amener un autre, à vous d'en juger."
   ],
   "chiffres_publics": [],
   "questions": [
@@ -151,8 +171,8 @@
       "reponse": "Une hausse générale n'est pas toujours la bonne réponse, car toutes vos ventes ne posent pas le même problème. Regardez d'abord lesquelles laissent le moins. Selon le cas, ajoutez des heures oubliées, facturez la préparation, fixez un minimum de commande ou réduisez ce qui est inclus."
     },
     {
-      "question": "Comment calculer le coût d'une heure de travail ?",
-      "reponse": "Additionnez sur une période les salaires et les charges de ceux qui produisent, puis rapportez ce total à leurs heures réellement vendables, sans les congés, les trajets non facturés ni l'administratif. Ajoutez les frais généraux à part, une seule fois. Faites vérifier les montants par votre expert-comptable, puis utilisez ce coût dans vos devis."
+      "question": "Comment savoir quel chantier ou quel client rapporte le moins ?",
+      "reponse": "Prenez quelques travaux terminés et notez pour chacun le montant facturé, les achats, les heures passées et les déplacements. Retirez ces coûts de la somme facturée, puis classez les lignes. Regardez aussi les retouches et le temps de suivi, souvent absents du devis."
     },
     {
       "question": "Un client qui commande beaucoup est-il forcément rentable ?",

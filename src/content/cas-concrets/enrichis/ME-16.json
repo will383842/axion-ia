@@ -2,8 +2,8 @@
   "id": "ME-16",
   "requete_principale": "réunir les ventes des marketplaces",
   "titre_question": "Comment réunir les ventes des marketplaces avec l'IA ?",
-  "meta_description": "Réunir les ventes des marketplaces avec l'IA : boutique, commissions, frais d'envoi et stock commun. Exemple sur données fictives, écarts et limites.",
-  "reponse_directe": "L'IA peut aider à réunir les ventes des marketplaces et de votre boutique, avec commissions, frais d'envoi et stock commun. Axion-IA.com met en place ce tableau avec les TPE et les PME ; vous contrôlez les écarts avant d'ajuster prix ou stocks.",
+  "meta_description": "Réunir les ventes des marketplaces avec l'IA : lampe vendue sur trois canaux, reste après frais de chacun, écart d'une unité en stock.",
+  "reponse_directe": "L'IA peut aider à réunir les ventes des marketplaces et de votre boutique, avec commissions, frais d'envoi et stock commun. Le tableau commun est préparé par Axion-IA.com avec les TPE et les PME, qui vérifient les écarts avant d'ajuster les prix.",
   "definition": "Réunir les ventes des marketplaces consiste à rassembler dans un même tableau les ventes, commissions, frais d'envoi et stocks de la boutique et de chaque place de marché.",
   "intertitres": {
     "gain": "Voir ce que chaque canal laisse",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : reste après frais par canal, place A en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les ventes des places de marché réunies avec celles de votre boutique",
     "resume_court": "Ventes, commissions, frais d'envoi et stock de chaque canal sont réunis dans un tableau, avec les écarts à vérifier.",

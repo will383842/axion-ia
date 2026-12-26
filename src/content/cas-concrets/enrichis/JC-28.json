@@ -1,9 +1,9 @@
 {
   "id": "JC-28",
-  "requete_principale": "honoraires d'un dossier comptable",
-  "titre_question": "Comment revoir les honoraires d'un dossier comptable avec l'IA ?",
-  "meta_description": "Revoir les honoraires d'un dossier comptable avec l'IA : temps prévus, temps passés et lettre à discuter. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à revoir les honoraires d'un dossier comptable en rapprochant temps prévus, temps passés et montant convenu. Axion-IA.com met en place ce suivi avec les TPE et les PME ; l'expert-comptable fixe le montant, relit la lettre et l'envoie.",
+  "requete_principale": "honoraires comptables",
+  "titre_question": "Peut-on revoir les honoraires comptables avec l'IA ?",
+  "meta_description": "Revoir les honoraires comptables d'un dossier avec l'IA : temps prévus, temps passés, lettre à relire. Exemple : quatre clients, deux à rediscuter.",
+  "reponse_directe": "Oui, un cabinet peut revoir les honoraires comptables avec l'IA, qui montre les dossiers où le temps passé dépasse nettement le temps prévu. L'expert-comptable fixe le montant et envoie la lettre, avec une comparaison qu'Axion-IA.com met en place avec les TPE et PME.",
   "definition": "Les honoraires d'un dossier comptable sont le prix convenu entre le cabinet et son client pour une liste de travaux et un volume d'heures prévu.",
   "intertitres": {
     "gain": "Parler prix avec des faits en main",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Tableau fictif d'honoraires : trois lignes du tableau, le repère de la Boulangerie Lise mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos honoraires comparés chaque année au travail réellement fourni",
     "resume_court": "Temps prévus, temps passés et montant convenu sont rapprochés client par client, avec un projet de lettre à discuter.",

@@ -31,7 +31,8 @@ export type RefusEmail =
   | "issue_inconnue"
   | "en_cours"
   | "file"
-  | "file_incertaine";
+  | "file_incertaine"
+  | "projet";
 
 export interface Echec {
   readonly ok: false;
@@ -40,6 +41,7 @@ export interface Echec {
 }
 
 const MESSAGES: Readonly<Record<RefusEmail, string>> = {
+  projet: "Cette prestation n'est pas celle de ce client : aucun e-mail ne part pour elle.",
   acte: "Vous n'avez pas le droit d'écrire des e-mails depuis la console.",
   eteint: "L'écriture d'e-mails depuis la console n'est pas encore en service.",
   debit: "Trop d'e-mails envoyés en peu de temps : réessayez plus tard.",

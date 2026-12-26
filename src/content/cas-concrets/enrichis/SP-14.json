@@ -1,9 +1,9 @@
 {
   "id": "SP-14",
   "requete_principale": "acquéreurs d'un programme neuf",
-  "titre_question": "Comment suivre les acquéreurs d'un programme neuf avec l'IA ?",
-  "meta_description": "Suivre les acquéreurs d'un programme neuf avec l'IA : pièces, choix, réponses dues et relances préparées. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut suivre les acquéreurs d'un programme neuf : pièces reçues, choix de finition, réponses que vous devez, et relances préparées. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable de programme confirme les étapes et envoie les relances.",
+  "titre_question": "L'IA peut-elle suivre les acquéreurs d'un programme neuf ?",
+  "meta_description": "Suivre les acquéreurs d'un programme neuf avec l'IA : pièces, choix de finition, réponses dues et relances préparées pour quatre lots fictifs.",
+  "reponse_directe": "L'IA peut suivre les acquéreurs d'un programme neuf : pièces reçues, choix de finition, réponses que vous devez et relances préparées. Chez un promoteur en TPE ou en PME, le responsable de programme envoie les relances depuis le tableau conçu avec Axion-IA.com.",
   "definition": "Suivre les acquéreurs d'un programme neuf consiste à noter pour chacun les étapes franchies, les pièces reçues, les choix faits et les réponses encore attendues.",
   "intertitres": {
     "gain": "Voir le dossier qui n'avance plus",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif des lots ; le lot 5, en retard, en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque dossier d'acquéreur suivi jusqu'aux clés",
     "resume_court": "Étapes, pièces et choix de chaque acquéreur sont réunis, et les dossiers en attente passent en tête.",

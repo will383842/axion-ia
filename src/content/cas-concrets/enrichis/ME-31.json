@@ -1,9 +1,9 @@
 {
   "id": "ME-31",
   "requete_principale": "demandes de voirie en mairie",
-  "titre_question": "Comment trier les demandes de voirie en mairie avec l'IA ?",
-  "meta_description": "Trier les demandes de voirie en mairie avec l'IA : service désigné, réponse préparée et suivi pour l'habitant. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à trier les demandes de voirie en mairie, à les attribuer au bon service et à préparer une réponse. Axion-IA.com met en place ce tri avec les collectivités ; un agent relit chaque réponse et les services décident.",
+  "titre_question": "L'IA peut-elle trier les demandes de voirie en mairie ?",
+  "meta_description": "Trier les demandes de voirie en mairie avec l'IA : trottoir, lampadaire, dépôt sauvage, chacun avec son service et sa date interne.",
+  "reponse_directe": "Oui, l'IA peut trier les demandes de voirie en mairie : elle propose à l'agent le service compétent et un brouillon de réponse à relire. Les collectivités gardent la décision, et Axion-IA.com règle avec elles les services, les délais et le suivi.",
   "definition": "Trier les demandes de voirie en mairie consiste à reconnaître l'objet de chaque signalement, à désigner le service concerné et à suivre son traitement jusqu'à la clôture.",
   "intertitres": {
     "gain": "Voir ce qui attend une réponse",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif ; la réponse sur le trottoir, à relire, est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des demandes d'habitants attribuées et suivies, des réponses préparées",
     "resume_court": "Voirie, éclairage, propreté ou salle : chaque demande reçoit un service, un accusé de réception et un suivi.",

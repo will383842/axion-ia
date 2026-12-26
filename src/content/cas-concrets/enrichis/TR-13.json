@@ -2,8 +2,8 @@
   "id": "TR-13",
   "requete_principale": "solde d'une carte cadeau",
   "titre_question": "Comment suivre le solde d'une carte cadeau avec l'IA ?",
-  "meta_description": "Suivre le solde d'une carte cadeau avec l'IA : achats, soins utilisés, points et parrainages sur une fiche. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre le solde d'une carte cadeau à partir des ventes et des utilisations saisies en caisse. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fixez les règles, corrigez et envoyez les remerciements.",
+  "meta_description": "Suivre le solde d'une carte cadeau avec l'IA : montant restant annoncé au comptoir, carte épuisée et points de parrainage.",
+  "reponse_directe": "Pour suivre le solde d'une carte cadeau, l'IA déduit du montant vendu les soins saisis en caisse et prépare les remerciements à envoyer. Les salons et instituts, TPE ou PME, fixent leurs règles avec Axion-IA.com et corrigent les erreurs de saisie.",
   "definition": "Le solde d'une carte cadeau est la somme que son porteur peut encore dépenser chez vous, après déduction de tout ce qui a déjà été utilisé.",
   "intertitres": {
     "gain": "Répondre au comptoir sans feuilleter",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : soldes Aubry et Lenoir, points Faure mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Cartes cadeaux, points et parrainages suivis sur la même fiche",
     "resume_court": "Cartes cadeaux, points et parrainages réunis sur une fiche par cliente, pour annoncer un solde et préparer les remerciements.",

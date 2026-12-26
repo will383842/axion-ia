@@ -1,9 +1,9 @@
 {
   "id": "MC-04",
   "requete_principale": "créneaux annulés en institut",
-  "titre_question": "Comment remplir les créneaux annulés en institut avec l'IA ?",
-  "meta_description": "Proposer les créneaux annulés en institut avec l'IA : rappels, liste d'attente et place reprise. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à remplir les créneaux annulés en institut : elle envoie seule les rappels, puis propose la place libérée aux clientes en attente. Axion-IA.com met en place ce système avec les TPE et les PME ; vous fixez la règle d'annulation et les gestes commerciaux.",
+  "titre_question": "Peut-on remplir les créneaux annulés en institut avec l'IA ?",
+  "meta_description": "Les créneaux annulés en institut repris avec l'IA : rappels, liste d'attente et nouvelle cliente. Exemple : la place de 14 h libérée puis reprise.",
+  "reponse_directe": "Une IA aide à remplir les créneaux annulés en institut en envoyant les rappels, puis en proposant la place libérée aux clientes en attente. La gérante fixe la règle d'annulation et les gestes commerciaux, qu'Axion-IA.com traduit en réglages avec les TPE et PME.",
   "definition": "Les créneaux annulés en institut sont les rendez-vous qu'une cliente décommande ou déplace, et qui laissent une cabine libre si personne d'autre n'est prévenu à temps.",
   "intertitres": {
     "gain": "Une place libérée, proposée aux clientes en attente",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois lignes fictives d'un agenda d'institut ; la place de 14 h, reprise, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Rappeler les rendez-vous et proposer les places libérées",
     "resume_court": "Chaque cliente peut confirmer, déplacer ou annuler, et une place libérée est proposée à celles qui attendent.",

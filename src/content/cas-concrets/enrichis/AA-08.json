@@ -1,16 +1,16 @@
 {
   "id": "AA-08",
   "requete_principale": "préparer les pièces du bilan",
-  "titre_question": "Comment préparer les pièces du bilan chaque mois avec l'IA ?",
-  "meta_description": "Préparer les pièces du bilan avec l'IA : chaque mois, repérez les justificatifs absents et les montants à expliquer. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut vous aider à préparer les pièces du bilan chaque mois : elle repère les écarts et envoie les questions aux personnes désignées en interne. Axion-IA.com met en place ces contrôles avec les TPE et les PME ; vous relisez avant l'envoi au cabinet.",
+  "titre_question": "L'IA peut-elle préparer les pièces du bilan ?",
+  "meta_description": "Préparer les pièces du bilan avec l'IA : justificatifs absents et montants à expliquer, mois par mois. Exemple fictif : trois points ouverts en mars.",
+  "reponse_directe": "Oui, l'IA peut préparer les pièces du bilan mois par mois : elle repère les écarts et envoie les questions aux personnes désignées en interne. Une TPE ou une PME relit le dossier avant l'envoi au cabinet, avec des contrôles réglés par Axion-IA.com.",
   "definition": "Préparer les pièces du bilan, c'est réunir au fil de l'année les justificatifs, les règlements et les explications que votre cabinet comptable demandera pour établir les comptes.",
   "intertitres": {
     "gain": "Les questions posées tant qu'on s'en souvient",
     "demonstration": "Un mois contrôlé, trois points ouverts",
     "situation": "Quand le cabinet envoie sa longue liste",
     "moyen": "Trois contrôles, puis une liste tenue",
-    "conditions": "Ce que ce contrôle ne voit pas",
+    "conditions": "Ce que le contrôle mensuel ne voit pas",
     "validation": "Qui ferme les points ouverts ?",
     "questions": "Vos questions sur le dossier de bilan"
   },
@@ -56,7 +56,7 @@
       "reponse": "Commencez le dossier de bilan par le mois en cours, avec les contrôles convenus. Une fois le rythme pris, reprenez les mois passés un par un, en commençant par les plus gros montants. Voyez avec votre cabinet jusqu'où cette reprise vaut l'effort avant de la lancer."
     },
     {
-      "question": "Qui répond quand une pièce manque ?",
+      "question": "Qui répond quand une pièce du bilan manque ?",
       "reponse": "Quand une pièce manque, la personne désignée pour ce type de dépense reçoit la question avec la date, le montant et le bénéficiaire. Elle joint le justificatif ou explique pourquoi il n'existe pas. Sa réponse reste attachée au point, et vous voyez les questions encore sans retour."
     },
     {
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre officiel trouvé sur la préparation des pièces pour le cabinet comptable (recherches du 22/12/2026 : « temps tâches administratives dirigeants TPE DGE Bpifrance justificatifs comptables » et « notes de frais justificatifs statistique officielle » ; résultats privés, écartés).",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois points ouverts fictifs ; la dépense Bureau Plus sans pièce est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un dossier de bilan qui se remplit mois après mois",
     "resume_court": "Chaque mois, les pièces absentes et les montants à expliquer sont listés, questionnés puis classés avec leur réponse.",

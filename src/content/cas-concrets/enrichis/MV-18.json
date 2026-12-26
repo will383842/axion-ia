@@ -1,9 +1,9 @@
 {
   "id": "MV-18",
   "requete_principale": "dossier d'absence du dirigeant",
-  "titre_question": "Comment préparer un dossier d'absence du dirigeant avec l'IA ?",
-  "meta_description": "Préparer un dossier d'absence du dirigeant avec l'IA : contacts, échéances de la semaine, contrats. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer un dossier d'absence du dirigeant qui réunit les contacts, les échéances de la semaine et l'emplacement des contrats. Axion-IA.com met en place ce dossier avec les TPE et les PME ; vous désignez les personnes, et les mots de passe restent à part.",
+  "titre_question": "Dossier d'absence du dirigeant : que peut réunir l'IA ?",
+  "meta_description": "Préparer un dossier d'absence du dirigeant avec l'IA : trois échéances couvertes, un rendez-vous bancaire sans remplaçant.",
+  "reponse_directe": "Dans un dossier d'absence du dirigeant, l'IA peut réunir les contacts, les échéances de la semaine et l'endroit où se trouvent les contrats. Les mots de passe restent à part, et Axion-IA.com aide TPE et PME à désigner les relais.",
   "definition": "Un dossier d'absence du dirigeant rassemble les contacts, les échéances proches et l'emplacement des documents dont l'équipe a besoin quand le responsable est soudain injoignable.",
   "intertitres": {
     "gain": "Savoir quoi faire dès le premier matin",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Échéances fictives d'une semaine ; le rendez-vous banque, sans personne désignée, est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "L'équipe retrouve l'essentiel quand vous êtes absent",
     "resume_court": "Contacts, échéances de la semaine et emplacement des contrats sont réunis dans un dossier consultable par les personnes désignées.",

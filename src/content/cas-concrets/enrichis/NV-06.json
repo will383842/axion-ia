@@ -2,8 +2,8 @@
   "id": "NV-06",
   "requete_principale": "précommandes de saison",
   "titre_question": "Comment préparer ses précommandes de saison avec l'IA ?",
-  "meta_description": "Préparer ses précommandes de saison avec l'IA : ventes par taille, stock restant et trésorerie au paiement. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer vos précommandes de saison à partir des ventes passées par taille, du stock restant et de la trésorerie prévue au paiement. Axion-IA.com met en place cette méthode avec les TPE et les PME du commerce ; le gérant ajuste et signe chaque commande.",
+  "meta_description": "Préparer ses précommandes de saison avec l'IA : ventes de trois saisons par taille, réserve déduite et montant comparé à la trésorerie prévue.",
+  "reponse_directe": "L'IA peut préparer vos précommandes de saison à partir des ventes passées par taille, du stock restant et de la trésorerie prévue au paiement. Commerces en TPE ou PME : Axion-IA.com construit la méthode avec vous, et le gérant signe chaque commande.",
   "definition": "Les précommandes de saison sont les quantités qu'un commerce réserve auprès d'une marque avant la saison, puis paie à des dates convenues avec elle.",
   "intertitres": {
     "gain": "Arriver au salon avec des chiffres",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre officiel trouvé sur les précommandes de saison (recherches du 22/12/2026 : « précommandes saisonnières invendus commerçants indépendants Insee DGE » et « stocks commerce de détail Banque de France Insee » ; conjoncture des ventes seulement, hors sujet).",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Précommande fictive par taille de vélo ; aucun XL n'est à commander.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Préparez vos précommandes à partir de vos ventes par taille",
     "resume_court": "Vos précommandes partent des ventes par taille et du stock, puis sont comparées à la trésorerie prévue au paiement.",

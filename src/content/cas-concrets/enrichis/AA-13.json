@@ -1,9 +1,9 @@
 {
   "id": "AA-13",
-  "requete_principale": "lien de paiement sur facture",
-  "titre_question": "Lien de paiement sur facture : que peut faire l'IA ?",
-  "meta_description": "Ajouter un lien de paiement sur facture avec l'IA : règlement rapproché à son arrivée, rappels arrêtés. Exemple sur données fictives et limites.",
-  "reponse_directe": "Avec un lien de paiement sur facture, l'IA peut reconnaître chaque règlement reçu, le rattacher à sa facture et annuler les rappels devenus inutiles. Axion-IA.com met en place ce circuit avec les TPE et les PME ; un paiement partiel ou douteux attend votre décision.",
+  "requete_principale": "lien de paiement",
+  "titre_question": "Peut-on suivre un lien de paiement avec l'IA ?",
+  "meta_description": "Lien de paiement sur facture et IA : règlements rapprochés, rappels arrêtés. Exemple fictif : un paiement partiel laisse 250 € à réclamer.",
+  "reponse_directe": "Oui, avec un lien de paiement sur facture, l'IA peut reconnaître chaque règlement reçu, le rattacher à sa facture et annuler les rappels inutiles. Pour les TPE et PME, le circuit d'Axion-IA.com vous laisse trancher tout paiement partiel ou douteux.",
   "definition": "Un lien de paiement sur facture est une adresse cliquable ou un code à scanner qui conduit votre client vers la page où régler la somme de cette facture.",
   "intertitres": {
     "gain": "Un paiement plus simple, des rappels mieux suivis",
@@ -66,8 +66,8 @@
       "reponse": "Oui, un paiement partiel suspend le rappel prévu, mais il ne solde pas la facture : le reste dû est noté. Vous décidez alors quoi faire, par exemple envoyer un message avec la somme restante ou appeler le client. Aucun rappel au montant complet ne part."
     },
     {
-      "question": "Faut-il changer de logiciel de facturation pour ajouter le lien ?",
-      "reponse": "Non, il n'est pas toujours nécessaire de changer de logiciel de facturation. On regarde d'abord si le vôtre sait ajouter un lien ou un code à vos factures, et s'il accepte un retour d'information après paiement. Un autre outil n'est envisagé que si ces deux points bloquent."
+      "question": "Mon logiciel de facturation peut-il ajouter un lien de paiement ?",
+      "reponse": "Votre logiciel de facturation peut souvent ajouter un lien de paiement, mais le point se vérifie d'abord. On regarde s'il sait placer un lien ou un code sur vos factures, et s'il accepte un retour d'information après paiement. Un autre outil n'est envisagé que si ces deux points bloquent."
     },
     {
       "question": "Comment rassurer un client qui se méfie du lien ?",
@@ -78,7 +78,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur le paiement d'une facture par un lien.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Quatre factures fictives au 15 mai ; la ligne F-103, reste 250 €, est mise en couleur.",
@@ -93,7 +93,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une facture que le client peut régler d'un clic, avec des rappels suivis",
     "resume_court": "Chaque facture porte un lien ; le règlement est rattaché à son arrivée et les rappels devenus inutiles s'annulent.",

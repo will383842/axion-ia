@@ -176,7 +176,7 @@ beforeEach(() => {
 
 describe("prime validée : autofacture et relevé mensuel", () => {
   it("la commission créée au clic part sur l'autofacture et dans le relevé", async () => {
-    const validation = await validerPrime(PRIME);
+    const validation = await validerPrime(PRIME, true);
     expect(validation).toEqual({ ok: true });
     expect(p.prime["statut"]).toBe("validee");
 

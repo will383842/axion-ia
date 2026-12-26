@@ -1,9 +1,9 @@
 {
   "id": "JC-10",
   "requete_principale": "suivre les rejets de formalités",
-  "titre_question": "Comment suivre les rejets de formalités avec l'IA ?",
-  "meta_description": "Notaire : suivre les rejets de formalités avec l'IA, chaque envoi avec un état, une date et un responsable. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider une étude de notaire à suivre les rejets de formalités en proposant, pour chaque retour reçu, le dossier et l'état à inscrire. Axion-IA.com met en place ce suivi avec vous ; le clerc met à jour chaque état.",
+  "titre_question": "L'IA peut-elle suivre les rejets de formalités ?",
+  "meta_description": "Notaire : suivre les rejets de formalités avec l'IA, chaque envoi ayant un état, une date et un responsable. Exemple : un rejet repris malgré une absence.",
+  "reponse_directe": "L'IA peut aider une étude de notaire à suivre les rejets de formalités en proposant, pour chaque retour reçu, le dossier et l'état à inscrire. Dans les études, Axion-IA.com met en place le tableau commun, que le clerc tient ensuite à jour.",
   "definition": "Suivre les rejets de formalités consiste à repérer chaque envoi refusé après signature, à désigner qui le reprend et à noter son état jusqu'au retour attendu.",
   "intertitres": {
     "gain": "Reprendre un rejet même en absence",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Suivi fictif de quatre envois d'une étude ; le rejet repris est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les rejets de formalités repris même en cas d'absence",
     "resume_court": "Chaque envoi a un état, une date et un responsable, et un rejet se reprend depuis le tableau commun.",

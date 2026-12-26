@@ -2,8 +2,8 @@
   "id": "NV-49",
   "requete_principale": "tickets d'achat par chantier",
   "titre_question": "Comment classer les tickets d'achat par chantier avec l'IA ?",
-  "meta_description": "Classer les tickets d'achat par chantier avec l'IA : photo à la caisse, mot dicté et liste du vendredi. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider une agence d'architecture intérieure à classer ses tickets d'achat par chantier, à partir d'une photo et d'un mot dicté. Axion-IA.com met en place ce classement avec les TPE et les PME ; l'architecte valide chaque ligne avant tout envoi.",
+  "meta_description": "Classer les tickets d'achat par chantier avec l'IA : photo à la caisse, nom du projet dicté et liste à relire chaque vendredi.",
+  "reponse_directe": "Pour classer les tickets d'achat par chantier et par client, l'IA part d'une photo et d'un mot dicté par l'architecte. Les agences d'architecture intérieure, TPE ou PME, adoptent la photo des tickets avec Axion-IA.com, et chaque ligne est validée avant tout envoi au client.",
   "definition": "Classer les tickets d'achat par chantier consiste à rattacher chaque dépense faite pour un client au bon projet, avec son justificatif, dès le paiement.",
   "intertitres": {
     "gain": "Des achats visibles chantier par chantier",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Quatre achats fictifs de la semaine ; la lampe sans chantier est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos achats clients rattachés au bon chantier chaque semaine",
     "resume_court": "Chaque ticket photographié est rattaché au chantier, et la liste du vendredi est préparée avec les justificatifs.",

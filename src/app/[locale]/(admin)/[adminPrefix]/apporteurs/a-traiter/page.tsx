@@ -29,7 +29,7 @@ interface PageProps {
 export default async function ATraiterPage({ params, searchParams }: PageProps) {
   if (!consoleV10Active()) notFound();
   const { adminPrefix } = await params;
-  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const sp = await searchParams;
   const compteurs = await compteursATraiter();

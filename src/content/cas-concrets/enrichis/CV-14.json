@@ -1,10 +1,10 @@
 {
   "id": "CV-14",
   "requete_principale": "raisons des devis refusés",
-  "titre_question": "Comment connaître les raisons des devis refusés avec l'IA ?",
-  "meta_description": "Connaître les raisons des devis refusés avec l'IA : une question après chaque refus, puis une synthèse à lire. Exemple sur données fictives.",
-  "reponse_directe": "L'IA aide à réunir les raisons des devis refusés et à les résumer chaque trimestre, à partir des réponses clients et des notes de l'équipe. Axion-IA.com met en place ce recueil avec les TPE et les PME ; vous validez la question, puis décidez quoi corriger.",
-  "definition": "Un devis refusé est une proposition que le client a explicitement écartée, à la différence d'un devis resté sans réponse, dont la décision n'est pas encore connue.",
+  "titre_question": "Pourquoi chercher les raisons des devis refusés avec l'IA ?",
+  "meta_description": "Connaître les raisons des devis refusés avec l'IA : une question après chaque refus, et une synthèse à lire avant de toucher aux prix.",
+  "reponse_directe": "Chercher les raisons des devis refusés avec l'IA aide à corriger le vrai frein, à partir des réponses des clients et des notes de l'équipe. Axion-IA.com installe ce recueil trimestriel chez les TPE et les PME, où la direction décide des changements.",
+  "definition": "Les raisons des devis refusés sont les motifs qu'un client donne après avoir écarté une proposition, à distinguer du silence, dont la décision reste inconnue.",
   "intertitres": {
     "gain": "Comprendre avant de toucher aux prix",
     "demonstration": "Cinq refus, une idée à vérifier",
@@ -78,7 +78,7 @@
   "motif": "Aucun chiffre retenu : aucune donnée vérifiée ne porte sur les motifs de refus des devis.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Synthèse fictive de cinq refus ; début trop tardif, trois refus, en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Comprenez ce qui fait refuser vos devis avant de corriger",
     "resume_court": "Après un refus, la raison est demandée, puis les réponses sont rassemblées dans une synthèse que le dirigeant lit.",

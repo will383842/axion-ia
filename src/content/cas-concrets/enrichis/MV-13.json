@@ -1,9 +1,9 @@
 {
   "id": "MV-13",
   "requete_principale": "pièces demandées par le fisc",
-  "titre_question": "Comment classer les pièces demandées par le fisc avec l'IA ?",
-  "meta_description": "Classer les pièces demandées par le fisc avec l'IA : tri par année et sujet, registre des envois. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à classer les pièces demandées par le fisc, par année et par sujet, et à tenir le registre des envois. Axion-IA.com met en place ce dossier avec les TPE et les PME ; votre expert-comptable ou votre avocat rédige chaque réponse.",
+  "titre_question": "Peut-on classer les pièces demandées par le fisc avec l'IA ?",
+  "meta_description": "Classer les pièces demandées par le fisc avec l'IA : factures 2024 envoyées, relevés à réunir, contrats confiés au conseil.",
+  "reponse_directe": "Oui, l'IA peut aider à classer les pièces demandées par le fisc dans un dossier rangé par année et sujet, avec un registre des envois. Chaque réponse est rédigée par votre conseil ; Axion-IA.com met le dossier à la portée des TPE et PME.",
   "definition": "Classer les pièces demandées par le fisc consiste à ranger par année et par sujet les documents d'un contrôle, puis à noter ce qui a été transmis, et quand.",
   "intertitres": {
     "gain": "Savoir ce qui est déjà parti",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Registre fictif de trois demandes ; les relevés 2025, encore à réunir, sont mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les pièces d'un contrôle fiscal classées et les envois notés",
     "resume_court": "Les documents sont rangés par année et par sujet, et chaque envoi est noté au registre avec sa copie.",

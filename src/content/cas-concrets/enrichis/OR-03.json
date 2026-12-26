@@ -1,9 +1,9 @@
 {
   "id": "OR-03",
   "requete_principale": "réponses aux adhérents",
-  "titre_question": "Comment préparer les réponses aux adhérents avec l'IA ?",
-  "meta_description": "Préparer les réponses aux adhérents avec l'IA : questions classées, brouillons tirés de réponses validées. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer les réponses aux adhérents en classant chaque question et en proposant un brouillon quand une réponse validée existe. Axion-IA.com met en place cette boîte avec les fédérations et les associations de petite taille ; un juriste relit tout avant envoi.",
+  "titre_question": "L'IA peut-elle préparer les réponses aux adhérents ?",
+  "meta_description": "Préparer les réponses aux adhérents avec l'IA : brouillons tirés de réponses validées, et les cas nouveaux transmis au juriste.",
+  "reponse_directe": "L'IA peut préparer les réponses aux adhérents en classant chaque question et en proposant un brouillon quand une réponse validée existe. Axion-IA.com ouvre cette boîte commune avec des fédérations et de petites associations, où un juriste relit tout avant envoi.",
   "definition": "Les réponses aux adhérents sont les explications qu'une fédération ou une association donne à ses membres sur leurs questions pratiques, sociales ou juridiques, au fil des demandes.",
   "intertitres": {
     "gain": "Répondre sans réécrire la même chose",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois sujets fictifs de questions d'adhérents ; la ligne du bailleur, au juriste, est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des questions d'adhérents classées et des réponses à relire",
     "resume_court": "Chaque question d'adhérent est classée et, quand une réponse validée existe, un brouillon attend la relecture du juriste.",

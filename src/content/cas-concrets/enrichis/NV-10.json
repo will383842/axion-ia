@@ -2,8 +2,8 @@
   "id": "NV-10",
   "requete_principale": "pertes de plants en pépinière",
   "titre_question": "Comment suivre les pertes de plants en pépinière avec l'IA ?",
-  "meta_description": "Suivre les pertes de plants en pépinière avec l'IA : plants jetés, donnés ou bradés dictés chaque soir. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à suivre les pertes de plants en pépinière : elle classe les notes dictées chaque soir et les rapproche des achats et de la caisse. Axion-IA.com met ce suivi en place avec les TPE et les PME ; le gérant valide les commandes.",
+  "meta_description": "Suivre les pertes de plants en pépinière avec l'IA : plants jetés, donnés ou bradés dictés chaque soir, puis relus avant la commande suivante.",
+  "reponse_directe": "L'IA peut aider à suivre les pertes de plants en pépinière : elle classe les notes dictées chaque soir et les rapproche des achats et de la caisse. Dans une TPE ou une PME, Axion-IA.com installe la dictée des pertes ; le gérant valide les commandes.",
   "definition": "Les pertes de plants en pépinière sont les plants achetés puis jetés, donnés ou vendus à prix réduit, qui rapportent moins que prévu ou rien du tout.",
   "intertitres": {
     "gain": "Savoir ce qui part à la benne",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois familles de plants fictives, jetés ou donnés sur achetés ; les géraniums sont mis en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les plants jetés, donnés ou bradés, notés chaque soir",
     "resume_court": "Les plants jetés, donnés ou bradés sont notés chaque soir, et la commande suivante se prépare avec ces chiffres.",

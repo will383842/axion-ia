@@ -1,9 +1,9 @@
 {
   "id": "JC-31",
   "requete_principale": "échéances de marques et brevets",
-  "titre_question": "Comment suivre les échéances de marques et brevets avec l'IA ?",
-  "meta_description": "Suivre les échéances de marques et brevets avec l'IA : dates réunies, rappels et messages clients à relire. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider un cabinet à suivre les échéances de marques et brevets, en préparant les rappels et les messages aux clients. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le conseil relit chaque date et décide des actions.",
+  "titre_question": "L'IA peut-elle suivre les échéances de marques et brevets ?",
+  "meta_description": "Les échéances de marques et brevets suivies avec l'IA : dates réunies, rappels et messages à relire. Exemple : trois titres, un client à appeler.",
+  "reponse_directe": "L'IA peut aider un cabinet à suivre les échéances de marques et brevets, en préparant les rappels internes et les messages aux clients. Le conseil relit chaque date et décide des actions, sur un portefeuille qu'Axion-IA.com organise avec les TPE et les PME.",
   "definition": "Les échéances de marques et brevets sont les dates qu'un cabinet suit, titre par titre, pour préparer un renouvellement, un paiement ou une réponse à un office.",
   "intertitres": {
     "gain": "Voir arriver le dossier sans réponse",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois titres fictifs ; la marque Alpha, à 28 jours de son échéance, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les dates de marques, brevets et dessins réunies dans une seule liste",
     "resume_court": "Les dates de chaque titre sont réunies, les rappels préparés et les messages aux clients relus par le cabinet avant envoi.",

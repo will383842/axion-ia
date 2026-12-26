@@ -1,9 +1,9 @@
 {
   "id": "AO-14",
-  "requete_principale": "dossier de lancement d'un marché",
-  "titre_question": "Comment faire le dossier de lancement d'un marché avec l'IA ?",
-  "meta_description": "Préparer le dossier de lancement d'un marché avec l'IA : promesses de l'offre, dates, contacts et points à vérifier. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut préparer le dossier de lancement d'un marché en tirant de votre offre les engagements, dates, contacts et points sensibles. Axion-IA.com met en place ce dossier avec les TPE et les PME ; le chef de projet ajuste le plan.",
+  "requete_principale": "lancement d'un marché gagné",
+  "titre_question": "Peut-on préparer le lancement d'un marché gagné avec l'IA ?",
+  "meta_description": "Le lancement d'un marché gagné avec l'IA : ce que l'offre a promis, avec sa source, et la protection des sols oubliée dans le prix.",
+  "reponse_directe": "Oui, le chef de projet peut préparer le lancement d'un marché gagné avec l'IA, qui tire de l'offre retenue les promesses, les dates et les contacts. Ce modèle de dossier est réglé par Axion-IA.com avec les TPE et les PME.",
   "definition": "Le dossier de lancement d'un marché réunit ce que l'offre retenue a promis, pour que l'équipe qui exécute sache quoi faire, quand et avec qui.",
   "intertitres": {
     "gain": "Démarrer en sachant ce qui a été promis",
@@ -72,7 +72,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Dossier fictif de lancement : trois lignes du tableau, la protection des sols à vérifier en couleur.",
@@ -86,7 +86,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les promesses de l'offre transmises à l'équipe qui démarre",
     "resume_court": "Dès que l'offre est retenue, les promesses, dates, contacts et points sensibles sont réunis pour l'équipe qui exécute.",

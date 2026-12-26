@@ -2,8 +2,8 @@
   "id": "MC-42",
   "requete_principale": "bonne version à imprimer",
   "titre_question": "Comment retrouver la bonne version à imprimer avec l'IA ?",
-  "meta_description": "Retrouver la bonne version à imprimer avec l'IA : épreuves, accords du client et fichiers par commande. Exemple fictif d'atelier et ses limites.",
-  "reponse_directe": "L'IA peut aider un atelier d'impression à retrouver la bonne version à imprimer, en rapprochant chaque épreuve de l'accord du client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre atelier envoie les messages et décide du lancement.",
+  "meta_description": "Retrouver la bonne version à imprimer avec l'IA : épreuves, accords et fichiers par commande. Exemple : quatre commandes d'atelier, une seule prête.",
+  "reponse_directe": "Pour retrouver la bonne version à imprimer, un atelier s'appuie sur l'IA qui rapproche chaque accord du client de l'épreuve qu'il désigne. L'équipe envoie les messages et décide du lancement ; Axion-IA.com organise avec les TPE et PME le dossier de chaque commande.",
   "definition": "La bonne version à imprimer est l'épreuve sur laquelle le client a donné son accord, sans modification demandée ensuite, et que l'atelier peut envoyer en production.",
   "intertitres": {
     "gain": "Savoir quel fichier lancer",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du suivi fictif de l'atelier ; l'accord à refaire pour Caron est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque commande suivie, de l'épreuve au tirage",
     "resume_court": "Fichiers, versions d'épreuve et accords du client sont réunis par commande, avec la suite à donner.",

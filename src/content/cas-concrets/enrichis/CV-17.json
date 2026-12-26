@@ -1,9 +1,9 @@
 {
   "id": "CV-17",
   "requete_principale": "rendez-vous après un formulaire",
-  "titre_question": "Comment proposer un rendez-vous après un formulaire avec l'IA ?",
-  "meta_description": "Proposer un rendez-vous après un formulaire avec l'IA : message personnalisé et créneaux que vous ouvrez. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut proposer un rendez-vous après un formulaire : elle prépare un message personnalisé et l'envoie avec un lien vers vos créneaux ouverts. Axion-IA.com met en place cet envoi avec les TPE et les PME ; vous validez le modèle et les créneaux.",
+  "titre_question": "Peut-on fixer un rendez-vous après un formulaire avec l'IA ?",
+  "meta_description": "Proposer un rendez-vous après un formulaire avec l'IA : le prospect reçoit une réponse sur sa demande et choisit son créneau.",
+  "reponse_directe": "Oui, l'IA aide à fixer un rendez-vous après un formulaire dès sa réception, grâce à un message adapté et à vos créneaux ouverts. L'envoi du message est réglé avec Axion-IA.com, pour les TPE et les PME, à partir d'un modèle que vous validez.",
   "definition": "Proposer un rendez-vous après un formulaire consiste à répondre à une personne qui vient de laisser sa demande, avec des créneaux qu'elle peut réserver elle-même.",
   "intertitres": {
     "gain": "Une réponse pendant que la demande est fraîche",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Échange fictif en trois lignes : demande reçue, message envoyé, créneau du jeudi réservé, en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une réponse au prospect avec vos créneaux à réserver",
     "resume_court": "Le prospect reçoit un message qui reprend sa demande, avec un lien pour réserver un des créneaux que vous avez ouverts.",

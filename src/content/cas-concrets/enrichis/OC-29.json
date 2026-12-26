@@ -2,8 +2,8 @@
   "id": "OC-29",
   "requete_principale": "publier un chantier terminé",
   "titre_question": "Comment publier un chantier terminé avec l'IA ?",
-  "meta_description": "Publier un chantier terminé avec l'IA : deux photos de l'ouvrage et une phrase donnent des textes pour le site et les réseaux. Exemple fictif.",
-  "reponse_directe": "L'IA peut aider un artisan à publier un chantier terminé : deux photos de l'ouvrage fini et une phrase dictée donnent des textes prêts à relire. Axion-IA.com met en place cette préparation ; l'artisan voit avec le client, puis relit et publie lui-même chaque texte.",
+  "meta_description": "Publier un chantier terminé avec l'IA : deux photos de l'ouvrage et une phrase dictée, sans nom ni adresse du client dans les textes.",
+  "reponse_directe": "Pour publier un chantier terminé, un artisan envoie deux photos et dicte une phrase, puis l'IA prépare des textes prêts à relire. Axion-IA.com règle cette préparation avec les artisans et les TPE ; chacun voit avec son client avant de publier.",
   "definition": "Publier un chantier terminé consiste à montrer l'ouvrage fini et à décrire les travaux faits, pour que de futurs clients comprennent ce que l'artisan sait réaliser.",
   "intertitres": {
     "gain": "Montrer l'ouvrage avant de passer au suivant",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois textes fictifs à relire ; celui destiné au site est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Deux photos de l'ouvrage fini et une phrase donnent vos textes",
     "resume_court": "Deux photos de l'ouvrage et une phrase dictée donnent des textes pour le site et les réseaux, que vous relisez et publiez.",

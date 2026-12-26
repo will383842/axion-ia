@@ -1,9 +1,9 @@
 {
   "id": "AA-12",
-  "requete_principale": "fiche client facture électronique",
-  "titre_question": "Fiche client facture électronique : que peut faire l'IA ?",
-  "meta_description": "Compléter une fiche client facture électronique avec l'IA : champs vides repérés, envois contrôlés. Exemple sur données fictives et ses limites.",
-  "reponse_directe": "L'IA peut préparer une fiche client facture électronique en repérant les champs vides ou différents d'un document à l'autre. Axion-IA.com met en place ce repérage avec les TPE et les PME ; vous choisissez les corrections et contrôlez les premiers envois.",
+  "requete_principale": "préparer la facture électronique",
+  "titre_question": "Comment préparer la facture électronique avec l'IA ?",
+  "meta_description": "Préparer la facture électronique avec l'IA : les champs vides des fiches clients repérés. Exemple fictif : deux adresses qui diffèrent d'un chiffre.",
+  "reponse_directe": "Pour préparer la facture électronique, l'IA vérifie vos fiches clients : elle repère les champs vides et les informations différentes d'un document à l'autre. Les corrections sont choisies par vous, et Axion-IA.com aide les TPE et les PME à contrôler les premiers envois.",
   "definition": "Une fiche client pour la facture électronique rassemble les informations qui servent à adresser la facture : nom de l'entreprise, numéro, adresse et contact qui la reçoit.",
   "intertitres": {
     "gain": "Des fiches relues avant le premier envoi",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Fiche client fictive : numéro et contact à confirmer, adresse différente mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des fiches clients remises au propre avant la facture électronique",
     "resume_court": "Champs vides et écarts repérés dans vos fiches clients, réception des factures organisée et premiers envois contrôlés.",

@@ -1,9 +1,9 @@
 {
   "id": "MV-22",
   "requete_principale": "inventaire des contrats avant cession",
-  "titre_question": "Comment faire l'inventaire des contrats avant cession avec l'IA ?",
-  "meta_description": "Dresser l'inventaire des contrats avant cession avec l'IA : partie, durée, montant et page à relire. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut dresser l'inventaire des contrats avant cession, avec la partie, la durée, le montant et la page à relire. Axion-IA.com met en place cet inventaire avec les TPE et les PME ; vous ajoutez les contrats manquants et votre avocat dit l'effet des clauses.",
+  "titre_question": "Inventaire des contrats avant cession : que fait l'IA ?",
+  "meta_description": "Faire l'inventaire des contrats avant cession avec l'IA : trois contrats repérés page par page, un quatrième à retrouver.",
+  "reponse_directe": "Pour l'inventaire des contrats avant cession, l'IA relève dans chaque document la partie, la durée, le montant et la page exacte où les retrouver. Les dirigeants de PME complètent la liste préparée avec Axion-IA.com, puis leur avocat lit les clauses.",
   "definition": "Un inventaire des contrats avant cession est la liste des accords de l'entreprise, avec la partie concernée, la durée, le montant et la page à relire.",
   "intertitres": {
     "gain": "Présenter une liste au lieu d'une pile",
@@ -72,11 +72,20 @@
       "reponse": "Oui, les montants se comparent quand ils sont ramenés à la même base, par exemple par an et hors taxes. Un tarif variable ou à l'usage est noté comme tel, sans total inventé. Vous vérifiez les chiffres importants sur la page d'origine avant de les reprendre."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon la Direction générale des Entreprises, environ 500 000 dirigeants seraient susceptibles de partir à la retraite au cours de la décennie 2020.",
+    "valeur": "environ 500 000",
+    "periode": "2020-2030",
+    "source": "Direction générale des Entreprises",
+    "titre": "Les transmissions d'entreprises : tendances, défis et enjeux pour l'économie française",
+    "url": "https://www.entreprises.gouv.fr/la-dge/publications/les-transmissions-dentreprises-tendances-defis-et-enjeux-pour-leconomie",
+    "publie_le": "2025-06-04",
+    "consulte_le": "2026-12-26",
+    "extrait": "Sur la décennie 2020, environ 500 000 dirigeants seraient susceptibles de prendre leur retraite."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois lignes de l'inventaire fictif ; le contrat Tessier, à retrouver, est mis en couleur.",
@@ -90,7 +99,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "L'inventaire de vos contrats prêt avant la cession",
     "resume_court": "Les contrats réunis sont listés avec partie, durée, montant et page à relire, les manquants restant visibles.",

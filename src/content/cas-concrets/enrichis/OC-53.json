@@ -2,8 +2,8 @@
   "id": "OC-53",
   "requete_principale": "accueillir un prestataire sur site",
   "titre_question": "Comment accueillir un prestataire sur site avec l'IA ?",
-  "meta_description": "Accueillir un prestataire sur site avec l'IA : adresse, horaire, contact, stationnement et accès au local réunis dans un message. Exemple fictif.",
-  "reponse_directe": "L'IA peut aider à accueillir un prestataire sur site en préparant avant sa visite un message avec adresse, horaire, contact, stationnement et accès au local. Axion-IA.com met en place cette préparation ; une personne valide chaque visite et chaque accès avant l'envoi.",
+  "meta_description": "Accueillir un prestataire sur site avec l'IA : la bonne porte, la bonne personne et la place de parking dans un seul message.",
+  "reponse_directe": "Pour accueillir un prestataire sur site, l'IA prépare avant sa venue un message avec adresse, horaire, contact, stationnement et accès au local. TPE et PME valident chaque visite et chaque accès avant l'envoi, grâce à la préparation qu'Axion-IA.com met en place.",
   "definition": "Accueillir un prestataire sur site consiste à lui indiquer où et quand se présenter, qui demander, où se garer et comment atteindre le local prévu.",
   "intertitres": {
     "gain": "Trouver la bonne porte à 8 heures",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois informations fictives du message ; le contact, à compléter, est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Avant sa venue, le prestataire sait où aller et qui demander",
     "resume_court": "Avant la visite, un message réunit adresse, horaire, contact, stationnement et accès au local, puis part après validation.",

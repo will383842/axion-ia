@@ -2,8 +2,8 @@
   "id": "IS-24",
   "requete_principale": "pannes informatiques répétées",
   "titre_question": "Comment suivre les pannes informatiques répétées avec l'IA ?",
-  "meta_description": "Suivre les pannes informatiques répétées avec l'IA : demandes comptées par appareil, temps passé et prix du neuf. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut vous aider à suivre les pannes informatiques répétées en classant les demandes d'aide par appareil et en préparant la liste du mois. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez des réparations et des achats.",
+  "meta_description": "Les pannes informatiques répétées suivies avec l'IA : une imprimante revenue quatre fois en octobre, temps noté et prix du neuf en face.",
+  "reponse_directe": "L'IA peut aider à suivre les pannes informatiques répétées en classant les demandes d'aide par appareil et en comptant le temps noté. La liste du mois, réglée par Axion-IA.com avec les TPE et les PME, éclaire ensuite les réparations et les achats.",
   "definition": "Suivre les pannes informatiques répétées consiste à noter chaque demande d'aide par appareil et par sujet, pour voir ce qui revient et décider comment le traiter.",
   "intertitres": {
     "gain": "Savoir quel appareil revient le plus",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : demandes par appareil, l'imprimante des bons étant mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les pannes qui reviennent, comptées appareil par appareil",
     "resume_court": "Les demandes d'aide sont classées par appareil, et la liste du mois montre ce qui revient pour vous aider à décider.",

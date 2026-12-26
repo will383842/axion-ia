@@ -1,11 +1,11 @@
 {
   "slug": "repondre-aux-appels-d-offres-sans-y-passer-ses-nuits",
   "requete_principale": "répondre aux appels d'offres plus vite",
-  "titre_question": "Répondre aux appels d'offres plus vite : que faire ?",
+  "titre_question": "Comment répondre aux appels d'offres plus vite ?",
   "meta_description": "Répondre aux appels d'offres plus vite : triez les annonces, choisissez avant d'écrire, rangez vos pièces et préparez un calendrier jusqu'au dépôt.",
-  "reponse_directe": "Pour répondre aux appels d'offres plus vite, commencez par choisir les dossiers qui en valent la peine, puis rangez au même endroit vos pièces et vos références. Axion-IA.com aide les TPE et les PME à préparer ces réponses avec l'IA ; le dirigeant valide.",
+  "reponse_directe": "Pour répondre aux appels d'offres plus vite, commencez par choisir les dossiers qui en valent la peine. Rangez ensuite au même endroit vos pièces et vos références, puis fixez un calendrier à rebours avec une relecture avant le dépôt.",
   "definition": "Un appel d'offres est une demande par laquelle un acheteur, public ou privé, invite des entreprises à proposer un prix et une méthode avant de choisir.",
-  "intro": "La date de dépôt approche et vous ouvrez le dossier le soir, après la journée de travail. Il faut lire, chercher des papiers, retrouver un ancien texte, calculer un prix. Tout repose sur une ou deux personnes.\n\nLa rédaction n'est qu'une partie de l'effort. Beaucoup d'heures partent à chercher et à recopier, parfois pour un marché qu'il valait mieux laisser. C'est là qu'il faut agir d'abord.",
+  "intro": "La date de dépôt approche et vous ouvrez le dossier le soir, après la journée de travail. Il faut lire, chercher des papiers, retrouver un ancien texte, calculer un prix. Tout repose sur une ou deux personnes.\n\nLa rédaction n'est qu'une partie de l'effort. Beaucoup d'heures partent à chercher et à recopier, parfois pour un marché qu'il valait mieux laisser. C'est là qu'il faut agir d'abord.\n\nLes TPE et les PME qui veulent préparer ces réponses avec l'IA peuvent faire appel à Axion-IA.com ; le dirigeant valide chaque offre.",
   "signaux": [
     "Vous lisez le cahier des charges en entier avant de savoir si le marché vous convient.",
     "Vous cherchez une attestation ou une assurance à chaque nouvelle candidature.",
@@ -31,7 +31,7 @@
       ]
     },
     {
-      "intertitre": "Dire non aux marchés qui vous coûteraient trop",
+      "intertitre": "À quels marchés vaut-il mieux dire non ?",
       "texte": "La réponse la plus rapide est celle que vous n'écrivez pas. Avant de commencer, posez quatre questions : savons-nous le faire, avons-nous l'équipe, avons-nous des exemples proches, le prix laissera-t-il une marge ?\n\nAprès chaque dépôt, notez le temps passé et le résultat. Les choix suivants s'appuieront sur des faits.",
       "cas": [
         {
@@ -43,6 +43,11 @@
           "id": "AO-13",
           "slug": "tableau-de-bord-appels-offres",
           "phrase": "Un tableau unique montre le temps passé, le résultat et la marge de chaque réponse, pour concentrer vos efforts sur les bons marchés."
+        },
+        {
+          "id": "AO-12",
+          "slug": "comprendre-pourquoi-on-perd-un-marche",
+          "phrase": "Vous rapprochez les résultats publiés de vos courriers de rejet et de vos offres, puis vérifiez la tendance avant de décider ce qui change."
         }
       ]
     },
@@ -122,6 +127,11 @@
           "id": "AO-14",
           "slug": "marche-gagne-bien-demarre",
           "phrase": "L'équipe chargée du chantier ou de la prestation reçoit un dossier de lancement avec les engagements pris, les dates clés, les contacts et les points de vigilance."
+        },
+        {
+          "id": "AO-52",
+          "slug": "suivi-des-delais-apres-attribution",
+          "phrase": "Après un marché gagné, chaque pièce demandée par l'acheteur est suivie avec sa date et son responsable, et un suppléant prend le relais."
         }
       ]
     }
@@ -146,7 +156,7 @@
     },
     "lecture": "Les trois réponses demanderaient 10 jours pour 6 disponibles. En laissant le gymnase, sans équipe ni exemple proche, il reste 3 + 2 = 5 jours de rédaction et 1 jour pour relire."
   },
-  "premier_pas": "Lundi, écrivez sur une feuille vos quatre conditions pour répondre. Appliquez-les à la prochaine annonce avant de lire le reste du dossier.\n\nCréez ensuite un dossier nommé « pièces et références ». Placez-y vos attestations, vos assurances, la présentation de l'entreprise et trois exemples de travaux avec photos. Notez la date de validité des documents.",
+  "premier_pas": "À la prochaine annonce, écrivez sur une feuille vos quatre conditions pour répondre. Vérifiez-les avant de lire le reste du dossier.\n\nCréez ensuite un dossier nommé « pièces et références ». Placez-y vos attestations, vos assurances, la présentation de l'entreprise et trois exemples de travaux avec photos. Notez la date de validité des documents.",
   "limites": [
     "L'IA peut mal lire une exigence ou en oublier une : les points qui comptent se vérifient toujours dans le document d'origine.",
     "L'IA ne décide ni de répondre, ni du prix, ni des engagements : ces choix restent les vôtres, et vous signez.",

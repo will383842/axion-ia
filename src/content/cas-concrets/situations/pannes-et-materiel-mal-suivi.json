@@ -1,7 +1,7 @@
 {
   "slug": "pannes-et-materiel-mal-suivi",
   "requete_principale": "suivi du matériel et des pannes",
-  "titre_question": "Suivi du matériel et des pannes : que faire ?",
+  "titre_question": "Comment tenir le suivi du matériel et des pannes ?",
   "meta_description": "Suivi du matériel et des pannes : listez vos équipements, notez chaque arrêt, prévoyez les entretiens et traitez d'abord la panne qui vous coûte le plus.",
   "reponse_directe": "Le suivi du matériel et des pannes commence par une liste unique : chaque équipement, son lieu, son utilisateur, son prochain entretien et les arrêts déjà connus. Axion-IA.com aide les TPE et les PME à tenir cette liste avec l'IA ; votre équipe vérifie et décide.",
   "definition": "Un suivi de matériel est un registre tenu à jour qui indique où se trouve chaque équipement, qui l'utilise, son entretien et ses pannes.",
@@ -27,11 +27,6 @@
           "id": "TR-06",
           "slug": "materiel-garanties-assurances-valeur-comptable",
           "phrase": "Vous réunissez pour chaque bien sa facture, son lieu et la durée de couverture annoncée par le vendeur, puis transmettez à votre comptable une liste fidèle."
-        },
-        {
-          "id": "SA-29",
-          "slug": "materiel-livre-chez-le-patient-suivi",
-          "phrase": "En soins à domicile, vous suivez chaque appareil de la livraison à la reprise et repérez ceux à récupérer chez les patients."
         }
       ]
     },
@@ -48,11 +43,16 @@
           "id": "ME-34",
           "slug": "cout-des-arrets-et-des-pieces-jetees",
           "phrase": "Vous obtenez chaque semaine les causes d'arrêt et de pièces jetées classées par coût, avec vos propres prix comme base."
+        },
+        {
+          "id": "PI-48",
+          "slug": "incidents-declares-et-suivis-jusqu-au-bout",
+          "phrase": "Dans votre atelier, casses et pannes sont notées, les causes qui reviennent apparaissent et le responsable du suivi choisit la mesure."
         }
       ]
     },
     {
-      "intertitre": "Prévoir les entretiens avant la casse",
+      "intertitre": "Comment prévoir les entretiens avant la casse ?",
       "texte": "Partez des consignes du fabricant, de l'usage réel et des pannes passées. Pour chaque machine importante, inscrivez la prochaine intervention, la personne chargée et la période où l'arrêt gêne le moins.\n\nQuand l'entretien est fait, notez-le. Une date prévue sans confirmation ne prouve rien.",
       "cas": [
         {
@@ -64,6 +64,11 @@
           "id": "SA-33",
           "slug": "controles-et-tracabilite-du-materiel-suivis",
           "phrase": "Distributeur de matériel médical, vous suivez les contrôles prévus et les interventions de chaque appareil vendu ou loué, client par client."
+        },
+        {
+          "id": "SA-16",
+          "slug": "reactifs-controles-et-preuves-sans-cahier",
+          "phrase": "Au laboratoire de contrôle, les dates limites des réactifs et les prochaines maintenances sont listées, puis un responsable valide les enregistrements."
         }
       ]
     },
@@ -75,11 +80,6 @@
           "id": "IS-24",
           "slug": "pannes-repetees-reglees-une-bonne-fois",
           "phrase": "Pour l'informatique, vous voyez chaque mois quels appareils reviennent en panne, avec le coût d'un remplacement placé en face."
-        },
-        {
-          "id": "ME-12",
-          "slug": "etats-des-lieux-et-demandes-suivies",
-          "phrase": "En gestion locative, vous suivez chaque demande du locataire dans un dossier : artisan prévenu, date prévue et nouvelles transmises."
         }
       ]
     },
@@ -96,6 +96,11 @@
           "id": "MC-24",
           "slug": "disponibilites-materiel-location-en-direct",
           "phrase": "Chez un loueur de matériel, le comptoir voit ce qui est libre, réservé, en réparation ou en retard avant de faire une promesse au client."
+        },
+        {
+          "id": "MC-26",
+          "slug": "cautions-suivies-retenues-justifiees",
+          "phrase": "Chez un loueur de matériel, chaque caution est suivie avec son montant, l'état au retour et la date de restitution, et le responsable examine celles en attente."
         }
       ]
     },
@@ -107,11 +112,6 @@
           "id": "MC-01",
           "slug": "vehicules-sortis-plus-vite-pieces-suivies",
           "phrase": "Au garage, vous suivez chaque véhicule présent avec ses pièces commandées, reçues ou en retard, et répondez clairement au client."
-        },
-        {
-          "id": "SA-17",
-          "slug": "planning-des-appareils-d-imagerie",
-          "phrase": "En imagerie, vous reliez appareils, salles et équipes, et recevez des propositions pour remplir un créneau qui se libère."
         }
       ]
     }

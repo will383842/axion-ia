@@ -2,8 +2,8 @@
   "id": "AO-09",
   "requete_principale": "chiffrer d'après ses anciens chantiers",
   "titre_question": "Comment chiffrer d'après ses anciens chantiers avec l'IA ?",
-  "meta_description": "Chiffrer d'après ses anciens chantiers avec l'IA : coûts réels poste par poste et écarts à revoir. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut aider à chiffrer d'après ses anciens chantiers : elle rapproche les coûts réels poste par poste et signale les écarts à revoir. Axion-IA.com met en place cette base avec les TPE et les PME ; la direction fixe la marge et valide le prix.",
+  "meta_description": "Chiffrer d'après ses anciens chantiers avec l'IA : les coûts réels par poste servent de base, et l'écart de main-d'œuvre est signalé avant le prix.",
+  "reponse_directe": "L'IA peut aider à chiffrer d'après ses anciens chantiers : elle rapproche les coûts réels poste par poste et signale les écarts à revoir. Artisans, TPE et PME peuvent bâtir leur base de coûts avec Axion-IA.com ; la direction fixe la marge.",
   "definition": "Pour un dirigeant, chiffrer d'après ses anciens chantiers consiste à partir des coûts réellement constatés sur des travaux comparables pour estimer chaque poste d'une nouvelle offre.",
   "intertitres": {
     "gain": "Partir du coût constaté",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois postes du tableau fictif, estimés pour 80 m² ; la main-d'œuvre, à vérifier, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chiffrer une offre à partir des coûts de vos chantiers passés",
     "resume_court": "Les coûts réels d'anciens chantiers sont classés par poste et servent de base à la nouvelle offre, que la direction valide.",

@@ -1,9 +1,9 @@
 {
   "id": "MV-26",
   "requete_principale": "demandes de réparation d'équipements",
-  "titre_question": "L'IA peut-elle suivre les demandes de réparation d'équipements ?",
-  "meta_description": "Suivre les demandes de réparation d'équipements avec l'IA : fiche, échanges, pièce et prochaine étape. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut suivre les demandes de réparation d'équipements sur une fiche : produit, échanges, pièce commandée et prochaine étape. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable du service décide seul de la prise en charge.",
+  "titre_question": "Demandes de réparation d'équipements : que peut faire l'IA ?",
+  "meta_description": "Suivre les demandes de réparation d'équipements avec l'IA : joint en commande, deux pompes à voir, fuites signalées à la conception.",
+  "reponse_directe": "Pour les demandes de réparation d'équipements, l'IA peut tenir des fiches qui réunissent le produit, les échanges, la pièce commandée et la prochaine étape. Chez un fabricant en TPE ou PME, la prise en charge reste au responsable, et Axion-IA.com règle les fiches.",
   "definition": "Suivre les demandes de réparation d'équipements consiste à tenir pour chacune une fiche avec le produit, les échanges, la pièce commandée et l'action suivante jusqu'au retour.",
   "intertitres": {
     "gain": "Répondre sans fouiller trois boîtes",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois dossiers de réparation fictifs ; la deuxième pompe P2 est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque réparation suivie sur une fiche jusqu'au retour",
     "resume_court": "Une fiche par demande réunit le produit, les échanges, la pièce et l'étape suivante, et les pannes semblables sont signalées.",

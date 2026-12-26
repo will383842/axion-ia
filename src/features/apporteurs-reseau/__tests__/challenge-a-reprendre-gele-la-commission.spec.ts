@@ -104,11 +104,11 @@ describe("F3 — geler l'argent d'une prime à reprendre", () => {
     expect(laCommission()["litigeDepuis"]).toBe(depuis);
   });
 
-  it("3. commission versée : rien n'est suspendu, la prime passe à reprendre", async () => {
+  it("3. commission versée : rien n'est suspendu, la prime est acquise (CH-23)", async () => {
     const f = await primeValidee("versee");
     avoir(f);
     await constaterChallenges(APRES);
-    expect(h.e.primes[0]!["statut"]).toBe("a_reprendre");
+    expect(h.e.primes[0]!["statut"]).toBe("validee");
     expect(laCommission()["litigeDepuis"]).toBeNull();
   });
 
@@ -163,5 +163,27 @@ describe("F3 — geler l'argent d'une prime à reprendre", () => {
     await constaterChallenges(APRES);
     expect(h.e.primes).toHaveLength(1);
     expect(h.e.commissions).toHaveLength(2);
+  });
+});
+
+describe("l'alerte « à reprendre » repart à chaque nouvelle chute, jamais sans changement", () => {
+  const alertes = () => h.e.alertes.filter((a) => a.startsWith("challenge-prime-a-reprendre-"));
+  const passage = (jour: string) => constaterChallenges(new Date(`${jour}T08:00:00Z`));
+
+  it("sous le seuil, remontée, de nouveau sous le seuil : deux alertes", async () => {
+    const f = await primeValidee("due");
+    avoir(f);
+    await passage("2027-01-01");
+    await passage("2027-01-02");
+    expect(alertes()).toHaveLength(1);
+    sansAvoir();
+    await passage("2027-01-03");
+    expect(h.e.primes[0]!["statut"]).toBe("validee");
+    expect(alertes()).toHaveLength(1);
+    avoir(f);
+    await passage("2027-01-04");
+    await passage("2027-01-05");
+    expect(h.e.primes[0]!["statut"]).toBe("a_reprendre");
+    expect(alertes()).toHaveLength(2);
   });
 });

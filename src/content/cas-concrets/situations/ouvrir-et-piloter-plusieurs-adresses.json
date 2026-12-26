@@ -1,11 +1,11 @@
 {
   "slug": "ouvrir-et-piloter-plusieurs-adresses",
   "requete_principale": "piloter plusieurs établissements",
-  "titre_question": "Piloter plusieurs établissements : que faire ?",
+  "titre_question": "Comment piloter plusieurs établissements ?",
   "meta_description": "Piloter plusieurs établissements : comptez chaque adresse de la même façon, repérez les écarts chaque mois et gardez la main sur vos prix et achats.",
-  "reponse_directe": "Pour piloter plusieurs établissements, commencez par compter ventes, achats et salaires de la même façon dans chaque adresse, puis comparez ces chiffres chaque mois. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA ; le dirigeant décide des corrections.",
+  "reponse_directe": "Pour piloter plusieurs établissements, commencez par compter ventes, achats et salaires de la même façon dans chaque adresse. Comparez ensuite ces chiffres chaque mois, cherchez la cause du plus gros écart et décidez d'une correction avec le responsable du site.",
   "definition": "Piloter plusieurs établissements, c'est suivre chaque adresse avec les mêmes chiffres et les mêmes règles, pour comparer leurs résultats puis décider quoi corriger.",
-  "intro": "La première adresse tournait sous vos yeux. Avec la deuxième, vous n'êtes plus partout. Les habitudes divergent, les chiffres arrivent tard, et vous découvrez les écarts quand ils ont déjà coûté.\n\nOuvrir et piloter demandent deux choses simples : un plan clair avant l'ouverture, puis une mesure commune après. Sans elle, chaque responsable raconte une histoire différente et vous arbitrez à l'intuition.",
+  "intro": "La première adresse tournait sous vos yeux. Avec la deuxième, vous n'êtes plus partout. Les habitudes divergent, les chiffres arrivent tard, et vous découvrez les écarts quand ils ont déjà coûté.\n\nOuvrir puis piloter une adresse demande deux choses simples : un plan clair avant l'ouverture, puis une mesure commune après. Sans elle, chaque responsable raconte une histoire différente et vous arbitrez à l'intuition.\n\nCe suivi commun, préparé avec l'IA, est l'un des chantiers qu'Axion-IA.com mène avec les TPE et les PME.",
   "signaux": [
     "Vous apprenez qu'une adresse perd de l'argent seulement quand le comptable présente les comptes.",
     "Vous entendez deux explications opposées sur le même écart, sans pouvoir les vérifier.",
@@ -26,7 +26,7 @@
       ]
     },
     {
-      "intertitre": "Compter chaque adresse de la même façon",
+      "intertitre": "Comment compter chaque adresse de la même façon ?",
       "texte": "Deux chiffres calculés différemment ne se comparent pas. Fixez avec votre comptable une liste courte : ventes, achats, salaires, loyer et pertes. Décidez comment partager les frais communs.\n\nÉcrivez la règle sur une page. Tant qu'elle n'est pas claire, discuter des écarts ne sert à rien.",
       "cas": [
         {
@@ -43,6 +43,11 @@
           "id": "SP-06",
           "slug": "deux-ateliers-compares-avec-la-meme-mesure",
           "phrase": "Vos deux ateliers comptent rebuts, arrêts et heures de la même manière, et une page montre les écarts en euros chaque lundi."
+        },
+        {
+          "id": "SP-29",
+          "slug": "trois-hotels-suivis-chaque-matin",
+          "phrase": "Chaque matin, les dirigeants de plusieurs hôtels lisent chambres vendues, prix moyen, réservations et avis sur une même page de synthèse."
         }
       ]
     },
@@ -69,6 +74,16 @@
           "id": "OR-34",
           "slug": "marge-de-chaque-point-de-vente-comparee",
           "phrase": "Chaque responsable compare sa marge à celle de magasins semblables, et sait par quel poste commencer parmi les achats, les pertes ou les horaires."
+        },
+        {
+          "id": "G-07",
+          "slug": "comparer-deux-magasins-ecarts-de-marge",
+          "phrase": "Pour deux boulangeries, ventes, matières, invendus, heures et énergie sont rapprochés de la même façon, puis vous vérifiez l'écart sur place."
+        },
+        {
+          "id": "OR-32",
+          "slug": "ecarts-du-reseau-corriges-avant-les-clients",
+          "phrase": "L'animateur de réseau note vitrine, signalétique, présentation des produits et écarts sur une même grille, puis discute chaque écart sur place."
         }
       ]
     },
@@ -90,6 +105,11 @@
           "id": "MC-03",
           "slug": "pieces-achetees-en-double-deux-ateliers",
           "phrase": "En réparation automobile, vos ateliers voient la pièce déjà en rayon chez l'autre avant de commander, puis le chef d'atelier confirme le transfert."
+        },
+        {
+          "id": "MV-08",
+          "slug": "fichiers-clients-reunis-apres-rachat-d-un-concurrent",
+          "phrase": "Après un rachat, la direction voit les clients communs aux deux sociétés et les écarts de tarif, puis choisit le prix appliqué."
         }
       ]
     },
@@ -101,6 +121,11 @@
           "id": "OR-33",
           "slug": "bonne-idee-d-un-magasin-partagee",
           "phrase": "Vos magasins font remonter leurs idées et leurs problèmes, les messages semblables sont regroupés, et vous décidez chaque mois des suites."
+        },
+        {
+          "id": "OR-31",
+          "slug": "promotion-lundi-tous-les-magasins-prets",
+          "phrase": "Dans un réseau de magasins, vos consignes, les réponses, les questions et les silences tiennent sur une liste, et vous appelez les magasins restés sans réponse."
         }
       ]
     }

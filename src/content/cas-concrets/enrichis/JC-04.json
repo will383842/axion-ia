@@ -1,9 +1,9 @@
 {
   "id": "JC-04",
   "requete_principale": "suivre les délais de procédure",
-  "titre_question": "Comment suivre les délais de procédure avec l'IA ?",
-  "meta_description": "Suivre les délais de procédure avec l'IA : dates relevées dans les actes, rappels à deux personnes. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à suivre les délais de procédure en relevant les dates des actes reçus et en envoyant des rappels. Axion-IA.com met en place ce calendrier avec les petits cabinets d'avocats ; l'avocat confirme chaque date, une seconde personne la contrôle.",
+  "titre_question": "L'IA peut-elle suivre les délais de procédure ?",
+  "meta_description": "Suivre les délais de procédure avec l'IA : dates relevées dans les actes, rappels à deux personnes. Exemple : trois dossiers, deux points à traiter.",
+  "reponse_directe": "Oui, l'IA peut suivre les délais de procédure d'un cabinet d'avocats : elle relève les dates des actes reçus et envoie des rappels. L'avocat confirme chaque date et une seconde personne la contrôle, dans un calendrier qu'Axion-IA.com règle avec les petits cabinets.",
   "definition": "Suivre les délais de procédure consiste à noter les dates de chaque dossier contentieux, à les confirmer sur les actes, puis à les rappeler aux personnes désignées.",
   "intertitres": {
     "gain": "Des dates visibles par deux personnes",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois échéances fictives de dossiers ; la date non saisie du dossier Perrin est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les échéances de procédure du cabinet réunies et rappelées",
     "resume_court": "Les dates relevées dans les actes sont réunies dans un calendrier commun, confirmées par l'avocat, contrôlées puis rappelées.",

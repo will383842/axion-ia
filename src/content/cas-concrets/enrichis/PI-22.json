@@ -1,9 +1,9 @@
 {
   "id": "PI-22",
   "requete_principale": "seuil d'alerte de stock",
-  "titre_question": "Comment calculer un seuil d'alerte de stock avec l'IA ?",
-  "meta_description": "Calculer un seuil d'alerte de stock avec l'IA : ventes par jour, délai fournisseur et réserve, article par article. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut proposer un seuil d'alerte de stock pour chaque article, à partir de ses ventes, du délai de son fournisseur et d'une réserve. Axion-IA.com met en place cette alerte avec les TPE et les PME ; l'acheteur décide ensuite de commander.",
+  "titre_question": "Quel seuil d'alerte de stock l'IA peut-elle proposer ?",
+  "meta_description": "Un seuil d'alerte de stock proposé par l'IA, article par article : ventes par jour, délai fournisseur et réserve choisie, avec le calcul visible.",
+  "reponse_directe": "L'IA peut proposer un seuil d'alerte de stock pour chaque article, à partir de ses ventes, du délai de son fournisseur et d'une réserve. L'acheteur d'une TPE ou d'une PME reçoit alors l'alerte préparée avec Axion-IA.com et décide de commander.",
   "definition": "Un seuil d'alerte de stock est la quantité restante à laquelle un article doit être signalé à l'acheteur, pour commander avant que le rayon soit vide.",
   "intertitres": {
     "gain": "Commander avant le rayon vide",
@@ -71,11 +71,20 @@
       "reponse": "L'alerte peut tenir compte d'une commande en cours si celle-ci est enregistrée avec sa quantité et sa date prévue. Sans cette saisie, elle signale de nouveau un article déjà commandé. Indiquez aussi les livraisons partielles, pour éviter un second achat inutile."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, seules 22 TPE et PME sur 100 ont une solution d'achat, d'approvisionnement ou de gestion des stocks.",
+    "valeur": "22%",
+    "periode": "2026",
+    "source": "France Num (DGE)",
+    "titre": "Baromètre France Num — Résultats de l'enquête 2026",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Solution d'achat, d'approvisionnement et/ou de gestion des stocks 16% 18% 28% 33% 41% 42% 22%"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Stocks fictifs de quatre articles face à leur seuil ; le café est mis en couleur.",
@@ -90,7 +99,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une alerte d'achat avant que l'article phare manque",
     "resume_court": "Chaque article suivi reçoit un seuil adapté à ses ventes et au délai fournisseur, et l'acheteur est alerté quand il faut commander.",

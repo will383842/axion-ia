@@ -15,6 +15,8 @@ const { inbound, subscriber } = vi.hoisted(() => ({
   subscriber: { findMany: vi.fn(), update: vi.fn() },
 }));
 
+// Le débit a ses propres tests : ici, le compteur laisse passer.
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     crmInboundEvent: inbound,

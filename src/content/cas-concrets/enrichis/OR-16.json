@@ -1,9 +1,9 @@
 {
   "id": "OR-16",
   "requete_principale": "annuaire des compétences bénévoles",
-  "titre_question": "Comment créer un annuaire des compétences bénévoles avec l'IA ?",
-  "meta_description": "Créer un annuaire des compétences bénévoles avec l'IA : fiches remplies par chacun, recherche simple, réponse libre. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut tenir un annuaire des compétences bénévoles : chacun remplit sa fiche, et une recherche par besoin affiche des noms sans note ni classement. Axion-IA.com met en place cet annuaire ; chaque bénévole reste libre d'accepter ou de refuser la demande reçue.",
+  "titre_question": "L'IA peut-elle créer un annuaire des compétences bénévoles ?",
+  "meta_description": "Créer un annuaire des compétences bénévoles avec l'IA : des fiches écrites par chacun et des noms rangés par ordre alphabétique.",
+  "reponse_directe": "L'IA peut aider à créer un annuaire des compétences bénévoles, où chacun remplit sa fiche et une recherche affiche des noms sans classement. Les associations le mettent en route avec Axion-IA.com, et chaque bénévole accepte ou refuse librement la demande reçue.",
   "definition": "Un annuaire des compétences bénévoles est une liste, remplie par les personnes elles-mêmes, de ce qu'elles savent faire et proposent de partager avec l'association.",
   "intertitres": {
     "gain": "Penser aux personnes déjà là",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Recherche fictive pour une affiche ; la ligne des trois noms trouvés est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les savoir-faire de vos bénévoles retrouvés quand un besoin arrive",
     "resume_court": "Chaque bénévole décrit ce qu'il aime faire, et une recherche simple affiche des noms quand l'association a un besoin.",

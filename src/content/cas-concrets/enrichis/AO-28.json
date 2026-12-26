@@ -1,9 +1,9 @@
 {
   "id": "AO-28",
   "requete_principale": "inventaire des outils de l'équipe",
-  "titre_question": "Comment tenir l'inventaire des outils de l'équipe avec l'IA ?",
-  "meta_description": "Tenir l'inventaire des outils de l'équipe avec l'IA : logiciels, assistants, formations et rappels réunis. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut tenir l'inventaire des outils de l'équipe, logiciels et assistants, avec usages, formations suivies et rappels à prévoir. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez la liste avant de la montrer à un client.",
+  "titre_question": "Inventaire des outils de l'équipe : que peut faire l'IA ?",
+  "meta_description": "L'inventaire des outils de l'équipe tenu avec l'IA : usages, formations notées et rappels dépassés, puis une page à relire pour vos clients.",
+  "reponse_directe": "Pour l'inventaire des outils de l'équipe, l'IA réunit logiciels, assistants, usages, formations suivies et rappels à prévoir, qu'une personne désignée vérifie. À la demande d'un client, les TPE et les PME disposent d'une page claire et à jour préparée avec Axion-IA.com.",
   "definition": "L'inventaire des outils de l'équipe est la liste des logiciels et assistants utilisés au travail, avec leurs usages, les personnes concernées et les formations suivies.",
   "intertitres": {
     "gain": "Répondre au client avec une page claire",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Suivi fictif des formations de trois personnes ; la ligne de Marc est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les logiciels et assistants de votre équipe, avec ses formations, sur une page",
     "resume_court": "Logiciels et assistants utilisés, règles d'usage, personnes concernées et dates de formation sont réunis pour répondre aux questions d'un client.",

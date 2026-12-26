@@ -2,8 +2,8 @@
   "id": "PI-14",
   "requete_principale": "budget consommé par chantier",
   "titre_question": "Comment suivre le budget consommé par chantier avec l'IA ?",
-  "meta_description": "Suivre le budget consommé par chantier avec l'IA : avancement, dépenses, retards et rendez-vous sur un tableau. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut suivre le budget consommé par chantier en le rapprochant de l'avancement confirmé, avec les retards et le prochain rendez-vous. Axion-IA.com met en place ce tableau avec les TPE et les PME ; le responsable de chantier confirme l'avancement saisi.",
+  "meta_description": "Suivre le budget consommé par chantier avec l'IA : dépenses face à l'avancement, poses en retard et rendez-vous, avant la fin des travaux.",
+  "reponse_directe": "Pour suivre le budget consommé par chantier, l'IA le rapproche, dans un même tableau, de l'avancement confirmé et du prochain rendez-vous. Axion-IA.com destine ce tableau aux TPE et aux PME dont un responsable confirme sur place chaque avancement avant saisie.",
   "definition": "Le budget consommé par chantier est la part des sommes prévues qui est déjà dépensée en achats, sous-traitance et heures, à comparer avec le travail réellement fait.",
   "intertitres": {
     "gain": "Voir la dérive pendant le chantier",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois des quatre chantiers fictifs ; Noyer, dont la dépense est à vérifier, est en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos chantiers ouverts, avec dépenses et avancement sur un tableau",
     "resume_court": "Chaque chantier montre son avancement confirmé, son budget consommé, ses retards et le prochain rendez-vous.",

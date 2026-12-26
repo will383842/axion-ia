@@ -2,8 +2,8 @@
   "id": "SP-17",
   "requete_principale": "comparer le stock entre boutiques",
   "titre_question": "Comment comparer le stock entre boutiques avec l'IA ?",
-  "meta_description": "Comparer le stock entre boutiques avec l'IA : ventes, paires restantes et marge hors taxes, chaque lundi. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut comparer le stock entre boutiques chaque lundi, en rapprochant ventes, stocks et marge de chaque article pour proposer des transferts. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; la direction choisit les articles à déplacer.",
+  "meta_description": "Comparer le stock entre boutiques avec l'IA : ventes, paires restantes et marge hors taxes chaque lundi, pour décider des transferts entre trois magasins.",
+  "reponse_directe": "L'IA peut comparer le stock entre boutiques chaque lundi, en rapprochant ventes, quantités restantes et marge de chaque article pour proposer des transferts. La direction d'une TPE ou d'une PME choisit les cartons à déplacer sur la page qu'Axion-IA.com prépare.",
   "definition": "Comparer le stock entre boutiques, c'est mettre côte à côte, article par article, les quantités restantes et les ventes de chaque magasin pour repérer manques et surplus.",
   "intertitres": {
     "gain": "Chercher la paire dans l'autre magasin",
@@ -71,11 +71,20 @@
       "reponse": "Les responsables de magasin peuvent ajouter une note sur chaque proposition avant qu'elle soit tranchée : vitrine en cours, client qui attend, carton abîmé. Ces remarques locales complètent les chiffres des caisses. La direction voit la proposition et la note au même endroit, puis choisit."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, seules 22 TPE et PME sur 100 ont une solution d'achat, d'approvisionnement ou de gestion des stocks.",
+    "valeur": "22%",
+    "periode": "2026",
+    "source": "France Num (DGE)",
+    "titre": "Baromètre France Num — Résultats de l'enquête 2026",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Solution d'achat, d'approvisionnement et/ou de gestion des stocks 16% 18% 28% 33% 41% 42% 22%"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois transferts fictifs classés par marge ; la ligne des bottes, la plus forte, est mise en couleur.",
@@ -89,7 +98,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos boutiques comparées chaque lundi, article par article",
     "resume_court": "Ventes et stocks des magasins sont réunis le lundi, avec des transferts à étudier classés par marge en jeu.",

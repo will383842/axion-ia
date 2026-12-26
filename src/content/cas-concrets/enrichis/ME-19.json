@@ -2,8 +2,8 @@
   "id": "ME-19",
   "requete_principale": "temps passé par dossier",
   "titre_question": "Comment noter le temps passé par dossier avec l'IA ?",
-  "meta_description": "Noter le temps passé par dossier avec l'IA : quelques mots dictés, un état prêt à relire avant facturation. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut tenir le temps passé par dossier à partir de quelques mots dictés, puis préparer l'état à facturer avec les honoraires convenus. Axion-IA.com met en place cette saisie avec les TPE et les PME ; un associé relit et décide de la facturation.",
+  "meta_description": "Noter le temps passé par dossier avec l'IA : appel, relecture et réunion dictés, trois montants à relire avant la facture.",
+  "reponse_directe": "Pour noter le temps passé par dossier, l'IA classe quelques mots dictés, additionne les durées et prépare un état avec les honoraires convenus. Un associé relit chaque montant ; la saisie vocale est installée dans votre TPE ou PME par Axion-IA.com.",
   "definition": "Le temps passé par dossier est le total des minutes et des heures consacrées à un client ou à une mission, appels et relectures compris.",
   "intertitres": {
     "gain": "Voir les appels et relectures du soir",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur les heures oubliées à la facturation dans les cabinets.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Montants fictifs à facturer pour trois dossiers ; le forfait Moreau, 150 €, est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le temps de chaque dossier noté au fil de la journée",
     "resume_court": "Le temps est noté à la voix au fil de la journée, puis préparé pour chaque client avec les honoraires convenus.",

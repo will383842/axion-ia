@@ -4,7 +4,7 @@
  */
 import { CartePorte2027 } from "@/components/pages-2027/portes/CartePorte2027";
 
-import { LienEnvoye } from "../../[id]/[jeton]/_v10/acces/LienEnvoye";
+import { LienEnvoye } from "../../[id]/[jeton]/_communs/LienEnvoye";
 import { FormulaireRetrouver } from "../FormulaireRetrouver";
 
 import { AIDE, COURRIEL, DECONNECTE, H1, H1_DECONNECTE, KICK, PHRASE } from "./contenu-2027";

@@ -1,9 +1,9 @@
 {
   "id": "SP-18",
-  "requete_principale": "reporter un changement de prix",
-  "titre_question": "Comment reporter un changement de prix avec l'IA ?",
-  "meta_description": "Comment reporter un changement de prix en magasin avec l'IA : rayon, caisse et site comparés au prix décidé. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à reporter un changement de prix en comparant le rayon, la caisse et le site au tarif décidé, puis en listant les corrections. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fixez les prix.",
+  "requete_principale": "changement de prix",
+  "titre_question": "Peut-on répercuter un changement de prix avec l'IA ?",
+  "meta_description": "Répercuter un changement de prix en magasin avec l'IA : rayon, caisse et site comparés au tarif décidé. Trois articles fictifs, deux écarts à corriger.",
+  "reponse_directe": "Oui, l'IA aide à répercuter un changement de prix en comparant le rayon, la caisse et le site au tarif décidé, puis en listant les corrections. Les prix restent fixés par vous ; Axion-IA.com branche le relevé sur les fichiers des TPE et PME.",
   "definition": "Reporter un changement de prix consiste à remplacer l'ancien tarif partout où le client le voit ou le paie : étiquette du rayon, caisse et site de vente.",
   "intertitres": {
     "gain": "Le même tarif du rayon au ticket",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois articles fictifs relevés ; la peinture, encore à 39 € TTC en rayon, est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les changements de prix suivis en rayon, en caisse et sur le site",
     "resume_court": "Chaque changement de prix est saisi une fois, puis les écarts entre rayon, caisse et site sont listés.",

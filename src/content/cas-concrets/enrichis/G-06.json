@@ -2,8 +2,8 @@
   "id": "G-06",
   "requete_principale": "harmoniser les remises entre agences",
   "titre_question": "Comment harmoniser les remises entre agences avec l'IA ?",
-  "meta_description": "Harmoniser les remises entre agences avec l'IA : même règle au moment du devis, exceptions soumises à accord. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à harmoniser les remises entre agences en rappelant la même règle au moment du devis. Axion-IA.com met en place ce rappel avec les TPE et les PME ; une remise hors règle ou une caution non demandée attend votre accord avant l'envoi.",
+  "meta_description": "Harmoniser les remises entre agences avec l'IA : même règle au devis. Exemple fictif : deux devis sur trois attendent un accord avant envoi.",
+  "reponse_directe": "Pour harmoniser les remises entre agences, l'IA peut rappeler la même règle au moment du devis et signaler chaque exception. Dans les TPE et les PME, le rappel conçu par Axion-IA.com retient toute remise hors règle avant envoi, jusqu'à votre accord.",
   "definition": "Harmoniser les remises entre agences consiste à appliquer les mêmes conditions de prix à un même client, quelle que soit l'agence, et à confier les exceptions à une personne désignée.",
   "intertitres": {
     "gain": "Faire de chaque remise un choix",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois devis fictifs d'agence : remises de Nord et Centre, caution de Sud ; Centre en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les mêmes règles de remise dans chaque agence",
     "resume_court": "La règle de prix est rappelée au moment du devis, et toute exception attend un accord avant l'envoi.",

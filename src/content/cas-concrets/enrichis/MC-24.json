@@ -1,9 +1,9 @@
 {
   "id": "MC-24",
   "requete_principale": "disponibilité du matériel loué",
-  "titre_question": "Comment suivre la disponibilité du matériel loué avec l'IA ?",
-  "meta_description": "Suivre la disponibilité du matériel loué avec l'IA : retours en retard, réparations et réservations. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à suivre la disponibilité du matériel loué, entre les retours, les réparations et les réservations. Axion-IA.com met en place un calendrier du matériel avec les loueurs TPE et PME ; vous relisez les messages de retard et arbitrez les demandes en conflit.",
+  "titre_question": "Peut-on voir la disponibilité du matériel loué avec l'IA ?",
+  "meta_description": "Voir la disponibilité du matériel loué avec l'IA : retards, réparations et réservations. Exemple : trois nacelles, une seule à proposer le lendemain.",
+  "reponse_directe": "Un loueur peut voir la disponibilité du matériel loué dans un calendrier où l'IA réunit les retours, les réparations et les réservations notés. Axion-IA.com le met en place avec les loueurs TPE et PME, qui relisent les messages de retard et arbitrent.",
   "definition": "La disponibilité du matériel loué indique, pour chaque appareil et chaque date, s'il est libre, réservé, encore chez un client ou immobilisé pour une réparation.",
   "intertitres": {
     "gain": "Répondre au comptoir avec la bonne information",
@@ -79,7 +79,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois nacelles fictives, en retard, en réparation ou libre ; la première est mise en couleur.",
@@ -93,7 +93,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le matériel libre, réservé ou en retard au comptoir",
     "resume_court": "Le comptoir consulte pour chaque appareil son état, ses réservations et les retours attendus.",

@@ -294,7 +294,7 @@ describe("texte de l'encart", () => {
       finLe: "2026-12-31",
     });
     expect(p.principale).toBe(
-      "Une prime de 2 000 € HT est versée à tout apporteur pour qui au moins dix Journées IA ont été facturées entre le 1er et le 31 décembre 2026 et payées en entier, à des entreprises qui lui sont attribuées selon son contrat. Cette prime ne se cumule pas avec une autre prime de challenge sur la même période.",
+      "Une prime de 2 000 € HT est versée à tout apporteur pour qui au moins dix Journées IA ont été facturées entre le 1er et le 31 décembre 2026 et payées en entier, à des entreprises qui lui sont attribuées selon son contrat.",
     );
     expect(p.rassurance).toContain("Rien n'est attendu de vous");
     expect(formulesInterdites(`${p.principale} ${p.rassurance}`)).toEqual([]);

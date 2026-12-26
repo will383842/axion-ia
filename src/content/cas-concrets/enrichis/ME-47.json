@@ -2,8 +2,8 @@
   "id": "ME-47",
   "requete_principale": "facture de fin de projet",
   "titre_question": "Comment préparer la facture de fin de projet avec l'IA ?",
-  "meta_description": "Préparer la facture de fin de projet avec l'IA en agence : devis, demandes ajoutées et acompte rapprochés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer la facture de fin de projet en rapprochant le devis, les demandes ajoutées et l'acompte déjà facturé. Axion-IA.com met en place ce bilan avec les TPE et les PME ; le directeur de projet relit la facture avant de l'envoyer.",
+  "meta_description": "La facture de fin de projet préparée avec l'IA. Exemple : page ajoutée par écrit, retouches à confirmer, 5 050 € HT après acompte.",
+  "reponse_directe": "L'IA peut préparer la facture de fin de projet en rapprochant le devis, les demandes ajoutées et l'acompte déjà facturé. Pour les agences en TPE ou PME, Axion-IA.com monte le bilan de mission ; le directeur de projet tranche et relit.",
   "definition": "Une facture de fin de projet est la dernière facture d'une mission : elle reprend les travaux livrés et convenus, puis retire les sommes déjà facturées au client.",
   "intertitres": {
     "gain": "Retrouver chaque travail avant de facturer",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois lignes fictives du bilan de projet ; les retouches photo, à confirmer, sont mises en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le bilan de projet qui prépare la facture finale",
     "resume_court": "Devis, demandes ajoutées et acompte sont rapprochés dans un bilan, qui prépare la facture finale et met de côté les lignes à confirmer.",

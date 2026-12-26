@@ -1,9 +1,9 @@
 {
   "id": "OR-29",
-  "requete_principale": "baisse de livraisons en coopérative",
-  "titre_question": "L'IA peut-elle voir une baisse de livraisons en coopérative ?",
-  "meta_description": "Repérer une baisse de livraisons en coopérative avec l'IA : volumes par campagne, derniers échanges et raison d'appeler. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à repérer une baisse de livraisons en coopérative en comparant les volumes par campagne et en rappelant les derniers échanges. Axion-IA.com met en place cette fiche ; le technicien lit la météo et la saison, puis décide d'appeler ou non.",
+  "requete_principale": "baisse d'apports en coopérative",
+  "titre_question": "L'IA peut-elle repérer une baisse d'apports en coopérative ?",
+  "meta_description": "Une baisse d'apports en coopérative repérée avec l'IA : volumes par campagne, dernier échange noté et une raison précise d'appeler.",
+  "reponse_directe": "Oui, l'IA peut repérer une baisse d'apports en coopérative en comparant les volumes par campagne, et rappelle au technicien les derniers échanges avec l'associé. Les coopératives préparent cette fiche avec Axion-IA.com, et le technicien juge la saison avant de décider d'appeler.",
   "definition": "Une baisse de livraisons en coopérative est un volume apporté par un associé nettement inférieur à ses campagnes précédentes, qu'il reste à comprendre avant d'agir.",
   "intertitres": {
     "gain": "Une bonne raison de prendre des nouvelles",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Comparaison fictive des livraisons de quatre associés ; l'écart de l'associé B est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les volumes livrés comparés, pour savoir qui appeler",
     "resume_court": "Les volumes livrés par campagne et les derniers échanges sont réunis sur une fiche, qui donne au technicien une raison d'appeler.",

@@ -1,9 +1,9 @@
 {
   "id": "SP-12",
   "requete_principale": "pertes par ligne en atelier",
-  "titre_question": "Comment suivre les pertes par ligne en atelier avec l'IA ?",
-  "meta_description": "Suivre les pertes par ligne en atelier avec l'IA : motif, heure et coût matière de chaque perte. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre les pertes par ligne en atelier, à partir des motifs, des heures et des quantités notés au poste. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable de production analyse et décide.",
+  "titre_question": "Peut-on suivre les pertes par ligne en atelier avec l'IA ?",
+  "meta_description": "Suivre les pertes par ligne en atelier avec l'IA : motif, heure et coût matière de chaque perte, puis le classement des lignes à regarder en premier.",
+  "reponse_directe": "Oui, avec l'IA, vous pouvez suivre les pertes par ligne en atelier, soit les quantités jetées, classées à partir des motifs et des heures notés au poste. Votre responsable de production analyse et décide, à partir d'un relevé qu'Axion-IA.com installe dans les TPE et PME.",
   "definition": "Les pertes par ligne en atelier sont les produits déclassés ou jetés, rattachés à une ligne, une heure et un motif pour en chercher la cause.",
   "intertitres": {
     "gain": "Savoir quelle ligne regarder d'abord",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois lignes fictives avec leurs pertes en euros hors taxes ; la ligne 1 est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les pertes de fabrication suivies ligne par ligne",
     "resume_court": "Chaque perte est notée avec son motif, et un tableau montre les lignes et les heures à regarder en premier.",

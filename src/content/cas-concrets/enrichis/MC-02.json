@@ -1,9 +1,9 @@
 {
   "id": "MC-02",
   "requete_principale": "annoncer un véhicule prêt",
-  "titre_question": "Comment annoncer un véhicule prêt au garage avec l'IA ?",
-  "meta_description": "Garage : annoncer un véhicule prêt avec l'IA dès la clôture de l'ordre, avec montant et horaire repris. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider un garage à annoncer un véhicule prêt en préparant un message dès la clôture de l'ordre de réparation, avec l'horaire et le montant. Axion-IA.com met en place cet envoi avec vous ; votre atelier choisit le texte du message.",
+  "titre_question": "L'IA peut-elle annoncer un véhicule prêt au client ?",
+  "meta_description": "Annoncer un véhicule prêt avec l'IA dès la clôture de l'ordre, montant et horaire repris. Exemple : trois ordres de réparation, deux messages partis.",
+  "reponse_directe": "Oui, l'IA peut annoncer un véhicule prêt dès la clôture de l'ordre de réparation, avec un message qui reprend le montant et l'horaire du garage. L'atelier choisit le texte, et Axion-IA.com relie l'envoi aux ordres avec les TPE du métier.",
   "definition": "Annoncer un véhicule prêt, c'est informer le client que la réparation est terminée, avec le montant à régler et l'horaire jusqu'auquel il peut venir.",
   "intertitres": {
     "gain": "Le client sait quand passer",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois ordres fictifs d'un garage ; la Yaris, sans message envoyé, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos clients prévenus dès la clôture de l'ordre",
     "resume_court": "Un message « votre véhicule est prêt » part à la clôture de l'ordre, avec le montant et l'horaire de retrait.",

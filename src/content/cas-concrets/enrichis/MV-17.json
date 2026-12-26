@@ -1,9 +1,9 @@
 {
   "id": "MV-17",
   "requete_principale": "remplacer un gros client perdu",
-  "titre_question": "Comment remplacer un gros client perdu avec l'IA ?",
-  "meta_description": "Remplacer un gros client perdu avec l'IA : poids de chaque client, seconde dépendance et prospects. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à remplacer un gros client perdu en mesurant le poids des clients restants et en préparant une liste de prospects à contacter en priorité. Axion-IA.com met cela en place avec les TPE et les PME ; la direction décide du plan.",
+  "titre_question": "L'IA peut-elle aider à remplacer un gros client perdu ?",
+  "meta_description": "Remplacer un gros client perdu avec l'IA : le deuxième acheteur pèse soudain 36 sur 100 des ventes, deux anciens devis à rappeler.",
+  "reponse_directe": "Oui, l'IA peut aider à remplacer un gros client perdu : elle mesure le poids des clients restants et classe les prospects à appeler en premier. La direction d'une TPE ou PME décide du plan, à partir du tableau construit avec Axion-IA.com.",
   "definition": "Remplacer un gros client perdu consiste à retrouver des commandes auprès d'autres clients ou de prospects, sans que l'entreprise dépende de nouveau d'un seul acheteur.",
   "intertitres": {
     "gain": "Repartir avec une liste d'appels",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif après la perte ; Delta, à 36 sur 100, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Remplacer un gros client perdu et surveiller votre dépendance",
     "resume_court": "Le poids de chaque client est mesuré, les dépendances sont signalées et une liste de prospects est préparée pour relancer la prospection.",

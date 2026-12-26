@@ -1,9 +1,9 @@
 {
   "id": "MV-09",
   "requete_principale": "prêt pour une machine",
-  "titre_question": "Comment monter un dossier de prêt pour une machine avec l'IA ?",
-  "meta_description": "Monter un dossier de prêt pour une machine avec l'IA : présentation, chiffres, devis et pièces manquantes. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à monter un dossier de prêt pour une machine : présentation, liste des pièces et manques signalés. Axion-IA.com met en place ce dossier avec les TPE et les PME ; vous faites vérifier les prévisions, relisez, puis envoyez.",
+  "titre_question": "L'IA peut-elle monter un dossier de prêt pour une machine ?",
+  "meta_description": "Un dossier de prêt pour une machine avec l'IA. Exemple : scie à 24 000 € HT, apport de 4 000 €, relevé de septembre encore à fournir.",
+  "reponse_directe": "L'IA peut vous aider à monter un dossier de prêt pour une machine : présentation, liste des pièces demandées et manques signalés avant l'envoi. Les TPE et PME qui investissent préparent le dossier avec Axion-IA.com, puis font vérifier les prévisions chiffrées.",
   "definition": "Un dossier de prêt pour une machine réunit la présentation de l'entreprise, ses chiffres, le devis de l'équipement et les prévisions que la banque examine.",
   "intertitres": {
     "gain": "Envoyer un dossier que l'on peut lire",
@@ -71,11 +71,20 @@
       "reponse": "Si le devis de la machine change, remplacez la pièce et reprenez le montant demandé, puis les prévisions qui en dépendent. L'IA peut signaler les endroits où l'ancien prix apparaît encore. Relisez-les un par un, pour qu'aucun chiffre contradictoire ne reste par mégarde."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon la Banque de France, au 3e trimestre 2026, 96 PME sur 100 demandant un crédit d'investissement l'ont obtenu en totalité ou à plus des trois quarts.",
+    "valeur": "96 %",
+    "periode": "2026",
+    "source": "Banque de France",
+    "titre": "Accès des entreprises au crédit - 2026-Q3",
+    "url": "https://www.banque-france.fr/fr/statistiques/credit/acces-des-entreprises-au-credit-2026-q3",
+    "publie_le": "2026-10-20",
+    "consulte_le": "2026-12-26",
+    "extrait": "Les taux d'obtention pour ces demandes de crédits sont très élevés : 99 % des ETI et 96 % des PME ayant demandé un prêt l'ont obtenu en totalité ou à plus de 75 % (cf. graphique 2)."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Dossier fictif de prêt, trois lignes du tableau ; les relevés à fournir sont mis en couleur.",
@@ -89,7 +98,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Préparer le dossier de prêt de votre future machine",
     "resume_court": "Présentation, chiffres, devis et prévisions sont réunis, et les pièces manquantes sont signalées avant l'envoi.",

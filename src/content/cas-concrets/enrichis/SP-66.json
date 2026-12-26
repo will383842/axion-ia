@@ -1,9 +1,9 @@
 {
   "id": "SP-66",
   "requete_principale": "relevés de droits",
-  "titre_question": "Comment préparer les relevés de droits avec l'IA ?",
-  "meta_description": "Préparer des relevés de droits avec l'IA : ventes, retours et avances réunis titre par titre, calcul visible. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut préparer les relevés de droits en rapprochant les ventes, les retours et les conditions de chaque contrat saisi. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; le responsable comptable vérifie et autorise chaque envoi.",
+  "titre_question": "Peut-on préparer les relevés de droits avec l'IA ?",
+  "meta_description": "Préparer les relevés de droits avec l'IA : ventes, retours et avances réunis titre par titre, avec un calcul que chaque auteur peut refaire.",
+  "reponse_directe": "Oui, l'IA peut préparer les relevés de droits en rapprochant les ventes, les retours et les conditions de chaque contrat saisi. Chez un éditeur en TPE ou PME, le responsable comptable autorise chaque envoi après le calcul monté avec Axion-IA.com.",
   "definition": "Les relevés de droits sont les documents qui montrent à chaque auteur les ventes de ses titres, les retours, les avances et le montant calculé.",
   "intertitres": {
     "gain": "Un calcul que chaque auteur peut suivre",
@@ -72,14 +72,14 @@
     },
     {
       "question": "Un auteur peut-il refaire le calcul à partir du relevé ?",
-      "reponse": "Oui, le relevé peut montrer pour chaque titre les exemplaires vendus, les retours, le montant par exemplaire et l'avance. L'auteur suit alors les mêmes opérations que vous. S'il conteste un chiffre de vente, vous remontez au fichier du canal concerné."
+      "reponse": "Oui, un auteur peut refaire le calcul quand le relevé montre, pour chaque titre, les exemplaires vendus, les retours, le montant par exemplaire et l'avance. L'auteur suit alors les mêmes opérations que vous. S'il conteste un chiffre de vente, vous remontez au fichier du canal concerné."
     }
   ],
   "chiffre_public": null,
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Montants fictifs à verser pour trois titres ; celui de Sel, nul, est en couleur.",
@@ -93,7 +93,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des relevés de droits préparés titre par titre, calcul visible",
     "resume_court": "Les ventes et les retours sont rapprochés des contrats saisis, puis un relevé détaillé est préparé pour chaque auteur.",

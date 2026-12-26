@@ -1,7 +1,7 @@
 {
   "slug": "fournisseurs-trop-chers",
   "requete_principale": "réduire le coût des achats",
-  "titre_question": "Réduire le coût des achats : que faire ?",
+  "titre_question": "Comment réduire le coût des achats ?",
   "meta_description": "Réduire le coût des achats : comparez vos prix à la même unité, contrôlez chaque livraison et facture, puis réclamez ce que vos fournisseurs doivent.",
   "reponse_directe": "Pour réduire le coût des achats, comparez d'abord les prix de vos articles les plus commandés, à la même unité et transport compris, puis vérifiez que les factures suivent les commandes. Axion-IA.com aide les TPE et les PME à préparer ce contrôle avec l'IA.",
   "definition": "Le coût des achats est tout ce que vos fournitures vous coûtent réellement : le prix payé, remises déduites, plus le transport et les erreurs non réclamées.",
@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Mettre les offres à la même unité",
+      "intertitre": "Comment comparer des offres à la même unité ?",
       "texte": "Un lot de cinquante et un lot de cent ne se comparent pas d'un coup d'œil. Ramenez chaque prix à la pièce, au kilo ou au mètre, port compris.\n\nCommencez par les articles qui pèsent le plus. Vérifiez qu'il s'agit bien du même produit avant de conclure.",
       "cas": [
         {
@@ -36,7 +36,7 @@
       ]
     },
     {
-      "intertitre": "Réunir des volumes commandés chacun de son côté",
+      "intertitre": "Regrouper des commandes passées chacun de son côté",
       "texte": "Plusieurs sites, chantiers ou sociétés achètent souvent les mêmes fournitures sans le savoir. Additionnez ces quantités avant de parler au fournisseur.\n\nUn volume réuni donne un sujet de discussion. Il ne promet aucune remise : le fournisseur reste libre de sa réponse.",
       "cas": [
         {
@@ -100,6 +100,11 @@
           "id": "NV-01",
           "slug": "encaissez-remises-fin-annee-que-fournisseurs-doivent",
           "phrase": "Vous suivez chaque remise de fin d'année palier par palier, et recevez la lettre prête avec le détail des factures."
+        },
+        {
+          "id": "NV-50",
+          "slug": "preservez-marge-presse-retours-temps-avoirs-controles",
+          "phrase": "En tabac-presse, les avoirs sont comparés aux invendus retournés, puis les gérants relisent et envoient eux-mêmes chaque réclamation."
         }
       ]
     },
@@ -140,7 +145,7 @@
     },
     "lecture": "Le fournisseur C affiche la boîte la moins chère, mais revient le plus cher : 4 300 € contre 4 000 € chez A, soit 300 € d'écart. Avant de choisir, vérifiez la qualité, les délais et les conditions de chacun."
   },
-  "premier_pas": "Lundi, prenez vos factures fournisseurs des trois derniers mois. Listez les dix articles qui vous coûtent le plus. Notez pour chacun le fournisseur, le prix à l'unité et les frais de port.\n\nChoisissez un article et demandez un prix à un autre fournisseur, pour la même quantité. Puis sortez une livraison récente et comparez bon de commande, bon de livraison et facture, ligne par ligne.",
+  "premier_pas": "Avant votre prochaine commande, prenez vos factures fournisseurs des trois derniers mois. Listez les dix articles qui vous coûtent le plus. Notez pour chacun le fournisseur, le prix à l'unité et les frais de port.\n\nChoisissez un article et demandez un prix à un autre fournisseur, pour la même quantité. Puis sortez une livraison récente et comparez bon de commande, bon de livraison et facture, ligne par ligne.",
   "limites": [
     "L'IA peut confondre deux articles proches : une personne qui connaît le produit confirme qu'ils sont vraiment équivalents.",
     "L'IA ne choisit pas votre fournisseur : la qualité, la confiance et le dépannage un soir d'urgence restent votre jugement.",

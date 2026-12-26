@@ -1,9 +1,9 @@
 {
   "id": "TR-10",
   "requete_principale": "budget d'heures par équipe",
-  "titre_question": "Comment suivre le budget d'heures par équipe avec l'IA ?",
-  "meta_description": "Suivre le budget d'heures par équipe avec l'IA : heures prévues, saisies et reste de la semaine, par service. Exemple sur données fictives.",
-  "reponse_directe": "L'IA aide à suivre le budget d'heures par équipe en comparant, en cours de semaine, les heures prévues aux heures saisies et en affichant le reste. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable décide des ajustements.",
+  "titre_question": "Pourquoi suivre le budget d'heures par équipe avec l'IA ?",
+  "meta_description": "Suivre le budget d'heures par équipe avec l'IA : reste calculé le jeudi soir et cuisine signalée tant qu'il est temps d'agir.",
+  "reponse_directe": "Suivre le budget d'heures par équipe avec l'IA permet de voir avant le week-end que les heures encore planifiées dépassent ce qui reste disponible. Les responsables des TPE et PME ajustent alors le planning, avec des saisies qu'Axion-IA.com relie au budget.",
   "definition": "Le budget d'heures par équipe est le nombre d'heures prévu pour un service sur la semaine, que l'on compare au fil des jours aux heures réellement saisies.",
   "intertitres": {
     "gain": "Lire le reste avant le week-end",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Heures fictives de trois équipes ; la cuisine, au budget à revoir, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le budget d'heures de chaque équipe suivi avant la fin de semaine",
     "resume_court": "Les heures saisies sont comparées au budget de chaque équipe, et le reste de la semaine s'affiche.",

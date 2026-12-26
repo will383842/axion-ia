@@ -2,8 +2,8 @@
   "id": "OR-17",
   "requete_principale": "bénévole qui ne vient plus",
   "titre_question": "Comment repérer le bénévole qui ne vient plus avec l'IA ?",
-  "meta_description": "Repérer le bénévole qui ne vient plus avec l'IA : dernières venues, absences annoncées, message préparé. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut repérer le bénévole qui ne vient plus, à partir des dernières venues notées, et préparer un message pour prendre de ses nouvelles. Axion-IA.com met en place ce suivi avec les associations ; le responsable réécrit, envoie ou téléphone lui-même.",
+  "meta_description": "Repérer le bénévole qui ne vient plus avec l'IA : dernières venues comparées à un repère, sans relancer les absences annoncées.",
+  "reponse_directe": "L'IA aide à repérer le bénévole qui ne vient plus, d'après les dernières venues notées, et prépare un message pour prendre des nouvelles. Ce suivi s'installe avec Axion-IA.com dans les associations, dont le responsable des bénévoles réécrit, envoie ou téléphone lui-même.",
   "definition": "Un bénévole qui ne vient plus est une personne dont l'absence atteint le repère fixé par l'association, sans avoir été annoncée à l'avance.",
   "intertitres": {
     "gain": "Prendre des nouvelles sans attendre le printemps",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Quatre bénévoles fictifs, avec semaines sans venue ou absence annoncée ; Paul est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Prendre à temps des nouvelles des bénévoles absents",
     "resume_court": "Les dernières venues sont comparées à votre repère, et un projet de message attend le responsable.",

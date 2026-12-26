@@ -2,8 +2,8 @@
   "id": "SP-35",
   "requete_principale": "livraison au quai",
   "titre_question": "Comment contrôler une livraison au quai avec l'IA ?",
-  "meta_description": "Contrôler une livraison au quai d'entrepôt avec l'IA : reçu comparé au commandé, écarts photographiés et message préparé. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à contrôler une livraison au quai en comparant les cartons comptés à la commande, puis en préparant le message au fournisseur. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; le responsable décide des réclamations.",
+  "meta_description": "Contrôler une livraison au quai avec l'IA : reçu comparé au commandé, écarts photographiés, message au fournisseur préparé pendant que le camion attend.",
+  "reponse_directe": "L'IA peut aider à contrôler une livraison au quai en comparant les cartons comptés à la commande, puis en préparant le message au fournisseur. Dans un entrepôt de TPE ou de PME outillé par Axion-IA.com, le responsable décide des réclamations.",
   "definition": "Contrôler une livraison au quai consiste à comparer, à l'arrivée du camion, les références et quantités reçues à celles commandées, et à noter les colis abîmés.",
   "intertitres": {
     "gain": "Voir l'écart pendant que le camion est là",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois lignes du contrôle fictif : B20 et C30 manquants, C35 non commandé ; C30 en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La livraison comparée à la commande dès l'arrivée",
     "resume_court": "Le cariste compte et photographie les anomalies ; le message au fournisseur est préparé à partir des écarts relevés.",

@@ -2,8 +2,8 @@
   "id": "CV-56",
   "requete_principale": "répercuter une hausse fournisseur",
   "titre_question": "Comment répercuter une hausse fournisseur avec l'IA ?",
-  "meta_description": "Répercuter une hausse fournisseur avec l'IA : tarifs lus, articles repérés et nouveaux prix proposés. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut aider à répercuter une hausse fournisseur en lisant le nouveau tarif, en repérant les articles touchés et en proposant des prix de vente. Axion-IA.com met en place cette mise à jour avec les TPE et les PME ; vous choisissez chaque prix.",
+  "meta_description": "Répercuter une hausse fournisseur avec l'IA : marge érodée visible, prix proposés par article et référence inconnue à rapprocher.",
+  "reponse_directe": "Pour répercuter une hausse fournisseur, l'IA lit le nouveau tarif, repère les articles touchés et propose pour chacun un nouveau prix de vente. Chaque prix de vente reste choisi par les TPE et les PME qui préparent leur grille tarifaire avec Axion-IA.com.",
   "definition": "Répercuter une hausse fournisseur consiste à reporter tout ou partie de l'augmentation du coût d'achat sur vos prix de vente, article par article, selon la marge visée.",
   "intertitres": {
     "gain": "Revoir la grille avant le prochain devis",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Quatre lignes du tableau fictif de prix ; l'enduit, proposé à 12,60 € HT, est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos prix de vente revus quand un tarif fournisseur change",
     "resume_court": "Le nouveau tarif est lu, les articles touchés sont repérés et des prix de vente sont proposés à votre choix.",

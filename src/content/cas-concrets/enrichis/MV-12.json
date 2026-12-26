@@ -1,9 +1,9 @@
 {
   "id": "MV-12",
   "requete_principale": "point régulier aux associés",
-  "titre_question": "Comment préparer le point régulier aux associés avec l'IA ?",
-  "meta_description": "Préparer le point régulier aux associés avec l'IA : ventes, marge, caisse et décisions sur une page. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer le point régulier aux associés : une page avec vos ventes, votre marge, votre caisse, les écarts et les décisions. Axion-IA.com met en place cette page avec les TPE et les PME ; vous relisez, complétez et envoyez la page.",
+  "titre_question": "L'IA peut-elle préparer le point régulier aux associés ?",
+  "meta_description": "Préparer le point régulier aux associés avec l'IA. Exemple : ventes en recul de 18 000 €, caisse de 45 000 à 22 000 €, achat reporté.",
+  "reponse_directe": "L'IA peut préparer le point régulier aux associés : ventes, marge, caisse, écarts et décisions, réunis sur une page au plan toujours identique. Vous relisez, complétez puis envoyez la page que vous avez conçue avec Axion-IA.com pour votre TPE ou votre PME.",
   "definition": "Le point régulier aux associés est le court message qui leur montre, à rythme fixe, les chiffres de l'entreprise, ce qui a changé et ce que la direction décide.",
   "intertitres": {
     "gain": "Annoncer un recul tant qu'on peut agir",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois écarts fictifs d'un trimestre : ventes, marge et caisse, la baisse de caisse mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des associés informés avec une page tirée de vos chiffres",
     "resume_court": "Ventes, marge, caisse et décisions sont réunies sur une page que vous relisez puis envoyez à vos associés.",

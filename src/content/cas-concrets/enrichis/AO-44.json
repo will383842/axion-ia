@@ -1,9 +1,9 @@
 {
   "id": "AO-44",
   "requete_principale": "suivre les habilitations de l'équipe",
-  "titre_question": "Comment suivre les habilitations de l'équipe avec l'IA ?",
-  "meta_description": "Suivre les habilitations de l'équipe avec l'IA : dates de fin, fiches incomplètes, titres à renouveler. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre les habilitations de l'équipe en réunissant les titres déposés, leurs dates de fin et les compétences utiles. Axion-IA.com met en place ce suivi avec les TPE et les PME ; les responsables confirment les niveaux et décident des affectations.",
+  "titre_question": "L'IA peut-elle suivre les habilitations de l'équipe ?",
+  "meta_description": "Suivre les habilitations de l'équipe avec l'IA : un titre de nacelle qui finit avant le chantier et une date introuvable ressortent.",
+  "reponse_directe": "Oui, l'IA peut suivre les habilitations de l'équipe en rapprochant les dates de fin des titres déposés et celles du chantier où chacun travaille. Pour les TPE et les PME, Axion-IA.com prépare la vue ; les affectations restent décidées par les responsables.",
   "definition": "Suivre les habilitations de l'équipe consiste à tenir, pour chaque personne, la liste de ses titres et de leurs dates de fin, et à repérer ceux à renouveler.",
   "intertitres": {
     "gain": "Savoir qui envoyer avant de dire oui",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois fiches fictives sur quatre ; celle de Hugo, à renouveler avant le chantier, est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les compétences de chacun et leurs dates réunies en une vue",
     "resume_court": "Les compétences, les habilitations et leurs dates de fin sont réunies, avec les fiches à compléter et les renouvellements à prévoir.",

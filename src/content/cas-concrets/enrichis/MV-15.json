@@ -1,9 +1,9 @@
 {
   "id": "MV-15",
-  "requete_principale": "formations et contrôles de chantier",
-  "titre_question": "L'IA peut-elle suivre les formations et contrôles de chantier ?",
-  "meta_description": "Suivre les formations et contrôles de chantier avec l'IA : matériel, dates et rappels sur une liste. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut tenir la liste des formations et contrôles de chantier, avec leurs dates et des rappels. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fournissez la liste et le chef de chantier vérifie sur place.",
+  "requete_principale": "formations de sécurité",
+  "titre_question": "Peut-on suivre les formations de sécurité avec l'IA ?",
+  "meta_description": "Suivre les formations de sécurité et contrôles de chantier avec l'IA : harnais sans document, formation de Hugo à renouveler avant le 12 mai.",
+  "reponse_directe": "Oui, le chef de chantier peut suivre les formations de sécurité et les contrôles sur une liste datée, où l'IA prépare les rappels. La liste vient de vous et de votre conseil ; les TPE et PME du bâtiment la rendent consultable avec Axion-IA.com.",
   "definition": "Suivre les formations et contrôles de chantier consiste à noter, pour chaque personne et chaque matériel, la date et le document à retrouver avant de commencer les travaux.",
   "intertitres": {
     "gain": "Partir sur chantier avec ses preuves",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois lignes de la liste fictive ; le harnais sans document est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les preuves de formation et de matériel prêtes avant le chantier",
     "resume_court": "Chaque attestation et chaque contrôle de matériel a sa date et son rappel, consultables depuis le chantier.",

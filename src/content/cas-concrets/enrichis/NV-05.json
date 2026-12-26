@@ -1,9 +1,9 @@
 {
   "id": "NV-05",
   "requete_principale": "facture bloquée chez le client",
-  "titre_question": "Comment éviter une facture bloquée chez le client avec l'IA ?",
-  "meta_description": "Éviter une facture bloquée chez le client avec l'IA : chaque pièce exigée est vérifiée avant l'envoi. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA aide à éviter une facture bloquée chez le client en vérifiant, avant l'envoi, les pièces que ce client exige. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; votre comptable valide chaque envoi et chaque message au client.",
+  "titre_question": "L'IA peut-elle éviter une facture bloquée chez le client ?",
+  "meta_description": "Éviter une facture bloquée chez le client avec l'IA : numéro de commande, bon signé et adresse de dépôt vérifiés avant le départ de la facture.",
+  "reponse_directe": "L'IA aide à éviter une facture bloquée chez le client en vérifiant, avant l'envoi, les pièces que ce client exige. Chaque TPE ou PME fixe avec Axion-IA.com la fiche de ses clients, puis la comptable valide chaque envoi et chaque message.",
   "definition": "Une facture bloquée chez le client est une facture reçue mais mise en attente de paiement, parce qu'une référence, une pièce ou le bon mode de dépôt manque.",
   "intertitres": {
     "gain": "Des factures complètes avant de partir",
@@ -70,11 +70,20 @@
       "reponse": "Classer les blocages par motif montre quelle pièce manque le plus souvent et chez quels clients. Vous pouvez alors corriger la cause : ajouter une case sur le bon, demander le numéro de commande dès le devis, ou mettre à jour l'adresse de dépôt dans la fiche."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Recherche du 22/12/2026 (rapport 2025 de l'Observatoire des délais de paiement, Chorus Pro) : les factures incomplètes sont citées comme cause d'allongement, sans chiffre ; aucun chiffre officiel trouvé.",
+  "chiffre_public": {
+    "phrase": "Selon l'Observatoire des délais de paiement, le retard de paiement moyen entre entreprises en France atteignait 13,4 jours fin 2025.",
+    "valeur": "13,4 jours",
+    "periode": "fin 2025",
+    "source": "Observatoire des délais de paiement",
+    "titre": "Rapport annuel de l'Observatoire des délais de paiement 2025",
+    "url": "https://www.vie-publique.fr/files/rapport/pdf/305125.pdf",
+    "publie_le": "2026",
+    "consulte_le": "2026-12-26",
+    "extrait": "En 2025, malgré une amélioration constatée à partir du second semestre 2025, les retards de paiement en France demeurent légèrement au-dessus de la moyenne européenne, s’établissant à 13,4 jours en fin d’année."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Contrôle fictif de trois factures ; la 81, sans bon signé, est mise en couleur.",
@@ -88,7 +97,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque facture est contrôlée selon les exigences du client avant l'envoi",
     "resume_court": "Chaque facture est comparée aux exigences du client avant l'envoi et les blocages sont classés par motif.",

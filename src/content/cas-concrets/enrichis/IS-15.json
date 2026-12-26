@@ -1,9 +1,9 @@
 {
   "id": "IS-15",
   "requete_principale": "tester le formulaire de contact",
-  "titre_question": "Comment tester le formulaire de contact chaque jour avec l'IA ?",
-  "meta_description": "Comment tester le formulaire de contact avec l'IA : essai chaque jour, rendez-vous, panier et alerte. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à tester le formulaire de contact chaque jour, ainsi que la prise de rendez-vous et le panier, puis vous signaler une anomalie. Axion-IA.com met en place cette surveillance avec les TPE et les PME ; votre responsable décide de la suite.",
+  "titre_question": "Peut-on tester le formulaire de contact avec l'IA ?",
+  "meta_description": "Tester le formulaire de contact avec l'IA : un envoi affiché comme réussi n'arrive jamais, et le responsable du site est aussitôt prévenu.",
+  "reponse_directe": "Oui, l'IA peut aider à tester le formulaire de contact chaque jour, ainsi que la prise de rendez-vous et le panier de votre site. L'alerte mise en place par Axion-IA.com arrive au responsable désigné par la TPE ou la PME.",
   "definition": "Tester le formulaire de contact consiste à envoyer une demande d'essai depuis le site, puis à vérifier qu'elle arrive bien dans la boîte où vous la lisez.",
   "intertitres": {
     "gain": "Apprendre la panne avant vos clients",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Quatre essais fictifs d'un site ; le formulaire, en alerte, est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Votre site essayé chaque jour, formulaire de contact compris",
     "resume_court": "Formulaire, rendez-vous et panier sont essayés chaque jour, et le responsable reçoit une alerte quand un essai échoue.",

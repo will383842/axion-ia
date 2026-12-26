@@ -13,6 +13,11 @@
  *   --graine=44           sinon : 5 titres tirés avec cette graine fixe (défaut 44)
  *   --nombre=5            nombre de titres tirés (défaut 5)
  *   --sortie=chemin.md    résumé markdown (défaut docs/contenu/C44-ESSAI-RESULTAT.md)
+ *   --rejeu=<dossier>     REJEU GRATUIT d'un essai passé : ni clé, ni réseau, ni base. Lit les
+ *                         C44-TRACE-*.json, à défaut les C44-TEXTE-CONSERVE-*.txt, avec le brief et les
+ *                         faits de C44-DOSSIER-*.json quand ils sont là, rejoue les contrôles
+ *                         faits par code et la réparation. Ne dit jamais qu'un article est bon.
+ *                         Code : 1 motif bloquant ; 3 aucun motif mais contrôles non rejoués ; 2 rien à lire.
  *
  * Garde-fou : PLAFOND_ESSAI_USD (3 $). Aucun appel ne part si le reste du budget est inférieur à son PIRE
  * coût calculé (`pireCoutAppelUsd` : écriture et relectures du cache, résultats de recherche, pages lues,
@@ -33,7 +38,7 @@
  * prod, écritures en mémoire) et listés en tête de sortie ; DATABASE_URL et REDIS_URL sont forcés à
  * l'URL stub.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
 import { besoinDepuisSujetPlan365 } from "@/server/content-gen/chaine/branchement/adaptateurs";
@@ -58,10 +63,14 @@ import {
 import type {
   Besoin,
   DefautVerificateur,
+  BriefPret,
   IssueContenu,
   LigneRefusChaine,
   PortsChaine,
 } from "@/server/content-gen/chaine/orchestrateur";
+import type { FaitSource } from "@/server/content-gen/chaine/roles/collecteur-faits";
+import type { Correction } from "@/server/content-gen/chaine/roles/commun";
+import type { ArticleRedige } from "@/server/content-gen/chaine/roles/redacteur";
 import type { SujetPlan365 } from "@/server/content-gen/plan-365/types";
 
 /** Plafond GLOBAL de l'essai, en dur : jamais lu dans l'environnement, jamais relevé sans décision. */
@@ -133,7 +142,8 @@ export function ligneDefautVerificateur(d: DefautVerificateur): string {
     d.url !== undefined
       ? `url : ${surUneLigne(d.url, 300)} · statut : ${d.statut ?? "aucune réponse"}`
       : `phrase : « ${surUneLigne((d.phrase ?? "").slice(0, 200), 200)} »`;
-  return `vérificateur, section ${String(d.section)} · motif : ${d.motif} · ${cible}`;
+  const verdict = d.verdict ? ` · verdict : ${d.verdict}` : "";
+  return `vérificateur, section ${String(d.section)} · motif : ${d.motif}${verdict} · ${cible}`;
 }
 
 /** Détails du journal repris tels quels dans le rapport, en plus des réparations. */
@@ -264,6 +274,108 @@ export interface LigneEssai {
   readonly texteConserve?: string;
   /** Texte d'un article déposé en relecture (écrit dans un fichier à côté du rapport). */
   readonly texteARelire?: string;
+  /** Trace JSON du titre (secrets masqués), écrite à côté du rapport, même à l'abandon. */
+  readonly trace?: string;
+  /** Brief, faits et sources du titre en JSON (secrets masqués), même à l'abandon. */
+  readonly dossier?: string;
+}
+
+// ── Trace d'un titre ────────────────────────────────────────────────────────────────────────────
+
+/** Borne des extraits du dossier et des pages lues recopiés dans la trace. */
+export const EXTRAIT_TRACE_MAX = 4000;
+
+export interface EchangeTrace {
+  readonly role: RoleChaine;
+  /** Réponse ENTIÈRE du modèle. */
+  readonly reponse: string;
+  readonly sources?: ReadonlyArray<{ url: string; texte: string }>;
+  /** Vérificateur : l'article tel qu'il l'a reçu. */
+  readonly article?: ArticleRedige;
+}
+
+export interface TraceMesure {
+  readonly date: string;
+  readonly brief?: BriefPret;
+  readonly faits?: ReadonlyArray<FaitSource & { readonly extraitTronque?: boolean }>;
+  readonly echanges: ReadonlyArray<EchangeTrace>;
+  readonly verdictsVerificateur: ReadonlyArray<DefautVerificateur>;
+  /** Dernier texte écrit par la chaîne (après édition), repli si l'issue n'en porte pas. */
+  readonly dernierArticle?: ArticleRedige;
+}
+
+export interface TraceTitre extends Omit<TraceMesure, "dernierArticle"> {
+  readonly id: string;
+  readonly titre: string;
+  /** Texte reçu par le dernier vérificateur : avant toute réparation de ses défauts. */
+  readonly articleAvantReparation: ArticleRedige | null;
+  readonly articleFinal: ArticleRedige | null;
+}
+
+export const nomTrace = (id: string): string => `C44-TRACE-${id}.json`;
+
+/**
+ * Ce qu'il faut au rejeu, gardé à part de la trace : extraits des faits ENTIERS, et écrit dès la
+ * collecte (un titre abandonné ou un essai coupé en route ne le perd pas). Jamais de clé ni de
+ * réponse d'authentification : seulement le brief, les faits et les pages lues.
+ */
+export interface DossierTitre {
+  readonly id: string;
+  readonly date: string;
+  readonly brief?: BriefPret;
+  /** Absent si la collecte n'a pas abouti : le rejeu dit alors NON REJOUÉ, jamais un dossier vide. */
+  readonly faits?: ReadonlyArray<FaitSource>;
+  /** Pages lues par le collecteur, texte borné. */
+  readonly sources: ReadonlyArray<{ readonly url: string; readonly texte: string }>;
+}
+
+export const nomDossier = (id: string): string => `C44-DOSSIER-${id}.json`;
+
+const jsonMasque = (v: unknown): string =>
+  `${JSON.stringify(v, (_, x: unknown) => (typeof x === "string" ? masquerSecrets(x) : x), 2)}\n`;
+
+/** Relit l'article dans la demande du vérificateur (réponse directe, corps, FAQ « question réponse »). */
+export function articleDepuisDemande(user: string): ArticleRedige | undefined {
+  const bloc = /<([\w-]+) source="article">\n([\s\S]*?)\n<\/\1>/.exec(user)?.[2];
+  if (bloc === undefined) return undefined;
+  const debut = bloc.indexOf("\n\n");
+  const fin = bloc.lastIndexOf("\n\n");
+  if (debut < 0 || fin <= debut) return undefined;
+  const faq = bloc
+    .slice(fin + 2)
+    .split("\n")
+    .filter((l) => l.trim() !== "")
+    .map((l) => {
+      const i = l.indexOf("? ");
+      return i < 0
+        ? { question: "", answer: l }
+        : { question: l.slice(0, i + 1), answer: l.slice(i + 2) };
+    });
+  return {
+    directAnswer: bloc.slice(0, debut),
+    bodyHtml: bloc.slice(debut + 2, fin),
+    faq,
+    h1DansSortieBrute: false,
+  };
+}
+
+function texteTrace(id: string, titre: string, m: TraceMesure, issue: IssueContenu): string {
+  const { dernierArticle, ...reste } = m;
+  const verifie = [...m.echanges].reverse().find((e) => e.article !== undefined)?.article;
+  const final =
+    issue.issue === "a_relire"
+      ? issue.contenu.article
+      : issue.issue === "abandonne"
+        ? (issue.texteConserve ?? dernierArticle)
+        : dernierArticle;
+  const trace: TraceTitre = {
+    id,
+    titre,
+    ...reste,
+    articleAvantReparation: verifie ?? null,
+    articleFinal: final ?? null,
+  };
+  return jsonMasque(trace);
 }
 
 /** Titre demandé mais non traité : jamais lancé, ou arrêté en cours par le plafond (`coutUsd`). */
@@ -299,6 +411,8 @@ export interface MesureTitre {
   readonly refus?: readonly RefusEssai[];
   readonly reparations?: readonly string[];
   readonly traces?: readonly string[];
+  readonly trace?: TraceMesure;
+  readonly dossier?: DossierTitre;
   /** Dépense à retenir sur le budget : soldes réels, plus la réservation des appels jamais soldés. */
   readonly depenseUsd?: number;
 }
@@ -410,7 +524,9 @@ export function analyserIssue(
       fond.push(
         (c.correctionsARelire ?? []).some((x) => x.probleme === "phrase_retiree")
           ? "phrases retirées par la réparation mécanique (relecture obligatoire)"
-          : "fond non corrigé (relecture obligatoire)",
+          : c.motifRelecture === "avis_a_nuancer"
+            ? "avis « à nuancer » (relecture obligatoire)"
+            : "fond non corrigé (relecture obligatoire)",
       );
     // Même règle que content-publish-worker.ts : seul `relectureObligatoire` retient pour le FOND.
     const retenu = c.relectureObligatoire === true;
@@ -496,6 +612,8 @@ export function ecrireTextesConserves(b: BilanEssai, dossier: string): string[] 
     [
       [nomTexteConserve(x.id), x.texteConserve],
       [nomTexteARelire(x.id), x.texteARelire],
+      [nomTrace(x.id), x.trace],
+      [nomDossier(x.id), x.dossier],
     ].flatMap(([nom, texte]) => {
       if (texte === undefined) return [];
       writeFileSync(join(dossier, nom!), texte);
@@ -543,6 +661,10 @@ export async function executerEssai(args: {
       ...(mesure.issue.issue === "abandonne" && mesure.issue.texteConserve
         ? { texteConserve: texteDArticle(mesure.issue.texteConserve) }
         : {}),
+      ...(mesure.trace
+        ? { trace: texteTrace(id, sujet.question, mesure.trace, mesure.issue) }
+        : {}),
+      ...(mesure.dossier ? { dossier: jsonMasque(mesure.dossier) } : {}),
       // En mode sec, l'article est simulé : aucun texte à écrire.
       ...(args.mode === "vrai" && mesure.issue.issue === "a_relire"
         ? { texteARelire: texteDArticle(mesure.issue.contenu.article) }
@@ -604,6 +726,8 @@ export function detailLigne(x: LigneEssai): string[] {
   l.push(...(x.reparations ?? []));
   if (x.texteConserve !== undefined) l.push(`texte conservé : fichier ${nomTexteConserve(x.id)}`);
   if (x.texteARelire !== undefined) l.push(`texte à relire : fichier ${nomTexteARelire(x.id)}`);
+  if (x.trace !== undefined) l.push(`trace : fichier ${nomTrace(x.id)}`);
+  if (x.dossier !== undefined) l.push(`dossier : fichier ${nomDossier(x.id)}`);
   if (x.diagnosticCollecte) l.push(...masquerSecrets(x.diagnosticCollecte).split("\n"));
   return l;
 }
@@ -834,6 +958,8 @@ export interface DependancesLanceurVrai {
   /** Construit l'appel modèle ; `appeler` injectable (le vrai : `creerAppelModeleChaine`). */
   readonly creerAppel: (financiers: PortsFinanciersEssai) => AppelModele;
   readonly portsLecture: Pick<PortsChaine, "testerLien" | "reparerAvantPorte" | "appelerPorte">;
+  /** Écrit le dossier d'un titre au fil de l'eau (mode vrai : à côté du rapport). */
+  readonly conserverDossier?: (id: string, json: string) => void;
 }
 
 /**
@@ -843,7 +969,7 @@ export interface DependancesLanceurVrai {
  * (appel en échec, reprise refusée) reste comptée : un appel a pu être payé.
  */
 export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lanceur {
-  return async (besoin, _sujet, budgetRestantUsd) => {
+  return async (besoin, sujet, budgetRestantUsd) => {
     let entree = 0;
     let sortie = 0;
     let depense = 0;
@@ -854,6 +980,35 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
     const refus: RefusEssai[] = [];
     const reparations: string[] = [];
     const traces: string[] = [];
+    const echanges: EchangeTrace[] = [];
+    const verdictsVerificateur: DefautVerificateur[] = [];
+    let briefVu: BriefPret | undefined;
+    let faitsVus: TraceMesure["faits"];
+    let dernierArticle: ArticleRedige | undefined;
+    let faitsEntiers: DossierTitre["faits"];
+    const pagesLues = new Map<string, string>();
+    const dossierCourant = (): DossierTitre | undefined =>
+      briefVu === undefined && faitsEntiers === undefined && pagesLues.size === 0
+        ? undefined
+        : {
+            id: sujet.id,
+            date: new Date().toISOString(),
+            ...(briefVu ? { brief: briefVu } : {}),
+            ...(faitsEntiers ? { faits: faitsEntiers } : {}),
+            sources: [...pagesLues].map(([url, texte]) => ({ url, texte })),
+          };
+    const conserver = (): void => {
+      const d = dossierCourant();
+      if (!d || !deps.conserverDossier) return;
+      try {
+        deps.conserverDossier(sujet.id, jsonMasque(d));
+      } catch (e) {
+        // Le dossier sert au rejeu : son échec d'écriture n'arrête pas un essai déjà payé.
+        console.warn(
+          `Dossier ${sujet.id} non écrit : ${e instanceof Error ? e.message : "erreur"}`,
+        );
+      }
+    };
     /** Réservations prises et pas encore soldées. */
     const enCours = new Map<string, number>();
     let reservations = 0;
@@ -900,6 +1055,28 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
       try {
         const reponse = await appelReel(requete);
         mesure = reponse.mesure;
+        const recu =
+          requete.role === "verificateur" ? articleDepuisDemande(requete.user) : undefined;
+        echanges.push({
+          role: requete.role,
+          reponse: reponse.texte,
+          ...(reponse.sources?.length
+            ? {
+                sources: reponse.sources.map((p) => ({
+                  url: p.url,
+                  texte: (p.texte ?? "").slice(0, EXTRAIT_TRACE_MAX),
+                })),
+              }
+            : {}),
+          ...(recu ? { article: recu } : {}),
+        });
+        if (requete.role === "collecteur" && reponse.sources?.length) {
+          for (const p of reponse.sources) {
+            const texte = (p.texte ?? "").slice(0, EXTRAIT_TRACE_MAX);
+            if (texte.length >= (pagesLues.get(p.url)?.length ?? 0)) pagesLues.set(p.url, texte);
+          }
+          conserver();
+        }
         return reponse;
       } finally {
         courante = null;
@@ -932,8 +1109,26 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
           reparations.push(surUneLigne(e.detail, 600));
         if (e.detail && DETAILS_REPRIS.test(e.detail)) traces.push(surUneLigne(e.detail, 600));
         traces.push(...(e.defauts ?? []).map(ligneDefautVerificateur));
+        verdictsVerificateur.push(...(e.defauts ?? []));
       },
       deposerEnRelecture: async () => undefined,
+      // Écritures en mémoire, pour la trace seulement.
+      memoriserBrief: async (_, b) => {
+        briefVu = b;
+        conserver();
+      },
+      memoriserFaits: async (_, f) => {
+        faitsEntiers = f;
+        conserver();
+        faitsVus = f.map((x) =>
+          x.extrait.length > EXTRAIT_TRACE_MAX
+            ? { ...x, extrait: x.extrait.slice(0, EXTRAIT_TRACE_MAX), extraitTronque: true }
+            : x,
+        );
+      },
+      memoriserArticle: async (_, a) => {
+        dernierArticle = a;
+      },
     };
     let issue: IssueContenu;
     try {
@@ -943,8 +1138,10 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
         throw new Error(`Chaîne éditoriale éteinte malgré les interrupteurs posés : ${e.message}`);
       throw e;
     }
+    const dossierFinal = dossierCourant();
     return {
       issue,
+      ...(dossierFinal ? { dossier: dossierFinal } : {}),
       jetonsEntree: entree,
       jetonsSortie: sortie,
       reecritures,
@@ -955,11 +1152,19 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
       ...(refus.length > 0 ? { refus } : {}),
       ...(reparations.length > 0 ? { reparations } : {}),
       ...(traces.length > 0 ? { traces } : {}),
+      trace: {
+        date: new Date().toISOString(),
+        ...(briefVu ? { brief: briefVu } : {}),
+        ...(faitsVus ? { faits: faitsVus } : {}),
+        echanges,
+        verdictsVerificateur,
+        ...(dernierArticle ? { dernierArticle } : {}),
+      },
     };
   };
 }
 
-async function creerLanceurVrai(): Promise<Lanceur> {
+async function creerLanceurVrai(dossierSortie: string): Promise<Lanceur> {
   // Imports tardifs : le mode sec ne charge ni client Anthropic ni base.
   forcerUrlsStub();
   const { lancerContenu } = await import("@/server/content-gen/chaine/orchestrateur");
@@ -977,6 +1182,7 @@ async function creerLanceurVrai(): Promise<Lanceur> {
   const maintenant = new Date();
   return creerLanceurAvecDependances({
     lancerContenu,
+    conserverDossier: (id, json) => writeFileSync(join(dossierSortie, nomDossier(id)), json),
     creerAppel: (f) =>
       creerAppelModeleChaine("essai-c44", "blog_article", {
         env: { ...process.env, DATABASE_URL: "essai-sans-base" },
@@ -1007,6 +1213,388 @@ async function creerLanceurVrai(): Promise<Lanceur> {
   });
 }
 
+// ── Rejeu gratuit ───────────────────────────────────────────────────────────────────────────────
+
+export interface RejeuTitre {
+  readonly id: string;
+  readonly source: string;
+  readonly bloquants: string[];
+  readonly avertissements: string[];
+  readonly reparations: string[];
+  readonly nonRejoue: string[];
+  /** B03 passe avec les marqueurs et échoue sans eux ; `null` si non calculé. */
+  readonly retenuPointFinal: boolean | null;
+}
+
+/** Ancien fichier « texte conservé » : blocs RÉPONSE DIRECTE, CORPS, FAQ (Q : / R :). */
+export function articleDepuisTexte(texte: string): ArticleRedige | null {
+  const m = /^RÉPONSE DIRECTE\n([\s\S]*?)\n\nCORPS\n([\s\S]*?)\n\nFAQ\n([\s\S]*)$/.exec(
+    texte.replace(/\r\n/g, "\n"),
+  );
+  if (!m) return null;
+  const faq = [...m[3]!.matchAll(/^Q : (.*)\nR : ([\s\S]*?)(?=\n\nQ : |\s*$)/gm)].map((x) => ({
+    question: x[1]!,
+    answer: x[2]!.trim(),
+  }));
+  return { directAnswer: m[1]!, bodyHtml: m[2]!, faq, h1DansSortieBrute: false };
+}
+
+/** Codes du contrôle du rédacteur qui n'ont pas de sens sans le dossier ou sans le plan. */
+const SANS_DOSSIER: ReadonlySet<string> = new Set([
+  "chiffre_hors_dossier",
+  "chiffre_sans_source",
+  "lien_non_autorise",
+]);
+const SANS_PLAN: ReadonlySet<string> = new Set([
+  "ordre_plan",
+  "longueur_hors_fourchette",
+  "ouverture_absente",
+  "ouverture_non_autonome",
+]);
+
+async function chargerControles() {
+  // Un import à la fois : lancés ensemble, ils se bloquent sous vitest (modules qui s'importent en rond).
+  return {
+    redacteur: await import("@/server/content-gen/chaine/roles/redacteur"),
+    commun: await import("@/server/content-gen/chaine/roles/commun"),
+    verif: await import("@/server/content-gen/chaine/roles/verificateur-faits"),
+    reparation: await import("@/server/content-gen/chaine/reparation-fond"),
+    orchestrateur: await import("@/server/content-gen/chaine/orchestrateur"),
+    seo: await import("@/server/content-gen/chaine/roles/seo-article"),
+    porte: await import("@/server/content-gen/chaine/branchement/porte-adaptateur"),
+    forme: await import("@/server/content-gen/chaine/branchement/reparation-forme"),
+    obs: await import("@/server/content-gen/porte-qualite/observation"),
+    evaluation: await import("@/server/content-gen/porte-qualite/porte"),
+    contrat: await import("@/server/content-gen/chaine/contrat-porte"),
+    doctrine: await import("@/server/content-gen/porte-qualite/criteres/doctrine"),
+  };
+}
+
+type Controles = Awaited<ReturnType<typeof chargerControles>>;
+
+/** B03 passe avec les marqueurs d'apport et échoue sans eux, comme au point final de publication. */
+function retenuAuPointFinal(
+  c: Controles,
+  contenu: Parameters<Controles["doctrine"]["evaluerB03"]>[0],
+): boolean {
+  const nu = (h: string): string => h.replace(/<!--(?:apport:[A-D]|\/apport)-->/g, "");
+  const sansMarqueurs = {
+    ...contenu,
+    corpsHtml: nu(contenu.corpsHtml),
+    champsSupplementaires: Object.fromEntries(
+      Object.entries(contenu.champsSupplementaires).map(([k, v]) => [k, nu(v ?? "")]),
+    ),
+  };
+  return (
+    c.doctrine.evaluerB03(contenu).statut === "ok" &&
+    c.doctrine.evaluerB03(sansMarqueurs).statut === "echec"
+  );
+}
+
+/** Information seule : ni le classement ni le code de sortie n'en dépendent. */
+const lignePointFinal = (retenu: boolean | null): string =>
+  `Point final (B03 sans marqueurs) : ${
+    retenu === null ? "non calculé" : retenu ? "retenu pour relecture" : "pas de retenue ajoutée"
+  }.`;
+
+/** Tous les contrôles faits par code sur un titre : tous les motifs, jamais le premier seulement. */
+async function rejouerTitre(
+  c: Controles,
+  id: string,
+  source: string,
+  trace: TraceTitre | null,
+  article: ArticleRedige,
+  conserve: DossierTitre | null,
+): Promise<RejeuTitre> {
+  const bloquants: string[] = [];
+  const avertissements: string[] = [];
+  const reparations: string[] = [];
+  const nonRejoue: string[] = [];
+  let retenuPointFinal: boolean | null = null;
+  const sujet = PLAN_COMPLET.find((s) => s.id === id);
+  // Le dossier conservé prime : ses extraits sont entiers. Ancien essai : la trace seule.
+  const brief = conserve?.brief ?? trace?.brief;
+  const faitsGardes = conserve?.faits ?? trace?.faits;
+  const faits = faitsGardes ?? [];
+  const dossier = faitsGardes !== undefined;
+  const date = trace?.date ?? conserve?.date;
+  const maintenant = date ? new Date(date) : new Date();
+  const titre = brief?.structure.h1 ?? trace?.titre ?? sujet?.question ?? id;
+  const motCle = brief?.brief.motCle ?? sujet?.motCle ?? titre;
+  if (!dossier)
+    nonRejoue.push(
+      "dossier de faits absent : chiffres et liens non confrontés aux sources, réparation non rejouée",
+    );
+  if (!brief)
+    nonRejoue.push("brief absent : plan, longueur et ouvertures des sections non contrôlés");
+
+  // 1. Contrôles du rédacteur (`analyserArticle`).
+  const { sections } = c.redacteur.decouperSections(article.bodyHtml);
+  const entree = {
+    brief: brief?.brief ?? { motCle, intention: "information", questions: [] },
+    structure: brief?.structure ?? {
+      h1: titre,
+      planHn: sections.map((s) => ({
+        type: "analyse",
+        intitule: /<h2[^>]*>([\s\S]*?)<\/h2>/i.exec(s)?.[1] ?? "",
+      })),
+      gabaritCible: "guide",
+      liensInternes: [],
+      fourchetteMots: { min: 0, max: 100_000 },
+      faqPrevue: [],
+    },
+    faits,
+    maintenant,
+    consignes: { conviction: true, registre: "direct" },
+  } as unknown as Parameters<Controles["redacteur"]["analyserArticle"]>[0];
+  const analyse = c.redacteur
+    .analyserArticle(entree, article)
+    .filter((p) => dossier || !SANS_DOSSIER.has(p.probleme))
+    .filter((p) => brief || !SANS_PLAN.has(p.probleme));
+  // Sans dossier, le nom d'une source citée dans un lien peut seul déclencher le code « avocat ».
+  const texteArticle = [
+    article.directAnswer,
+    article.bodyHtml,
+    ...article.faq.map((f) => `${f.question} ${f.answer}`),
+  ].join(" ");
+  const avocatDesSeulsLiens =
+    !dossier &&
+    !c.commun.verifierReglesMarque(texteArticle, c.commun.hrefsDe(texteArticle)).includes("avocat");
+  for (const p of analyse)
+    (c.commun.estCorrectionGrave(p) ? bloquants : avertissements).push(
+      `rédaction, section ${String(p.section)} : ${p.probleme} (${p.attendu})` +
+        (avocatDesSeulsLiens && p.probleme === "regle_de_marque" && /\bavocat\b/.test(p.attendu)
+          ? " (code avocat venu du nom d'une source citée, dossier absent : à confirmer)"
+          : ""),
+    );
+
+  // 2. Contrôle SEO (constats, jamais bloquants).
+  for (const s of c.seo.controlerSeo({
+    article,
+    motCle,
+    requetesSecondaires: [],
+    planH2: brief?.structure.planHn.map((p) => p.intitule) ?? [],
+    faits,
+  }))
+    avertissements.push(`seo : ${s.code} (${s.detail})`);
+
+  // 3. Réparation de forme puis porte.
+  try {
+    let a = article;
+    let metaDescription = c.orchestrateur.metaDescriptionDepuis(a.directAnswer);
+    let metaTitre = brief?.structure.metaTitre;
+    const rep = c.forme.reparerFormeAvantPorte(
+      {
+        titre,
+        motCle,
+        ...(metaTitre ? { metaTitre } : {}),
+        metaDescription,
+        article: a,
+      },
+      "blog_article",
+    );
+    if (rep.reparations.length > 0) {
+      reparations.push(`forme avant la porte : ${rep.reparations.join(", ")}`);
+      a = rep.article;
+      metaDescription = rep.metaDescription;
+      metaTitre = rep.metaTitre || undefined;
+    }
+    const pointCle = c.contrat.pointCleDepuis(a.directAnswer);
+    const contenu = c.porte.contenuPorteDepuisEntree(
+      {
+        contenuId: id,
+        titre,
+        ...(metaTitre ? { metaTitreBrief: metaTitre } : {}),
+        ...(sujet?.metaTitre ? { metaTitreImpose: sujet.metaTitre } : {}),
+        metaDescription,
+        ...(pointCle ? { pointCle } : {}),
+        corps: c.orchestrateur.corpsPourPorte(a),
+        dossierPreuves: faits.map((f) => ({
+          enonce: f.enonce,
+          extrait: f.extrait,
+          url: f.url,
+          editeur: f.editeur ?? "",
+          datePublication: f.datePublication,
+        })),
+        brief: { requetePrincipale: motCle, intention: brief?.brief.intention ?? "information" },
+        reecrituresFaites: 0,
+      },
+      "blog_article",
+      maintenant,
+    );
+    if (!contenu) throw new Error("contenu inexploitable pour la porte");
+    retenuPointFinal = retenuAuPointFinal(c, contenu);
+    const sortie = c.porte.sortiePorteDepuisVerdict(
+      c.evaluation.evaluerPorte(
+        contenu,
+        c.obs.contexteDepuisEnv(c.obs.reglagesDepuisConfig(null), maintenant, process.env),
+      ),
+    );
+    const reserve = dossier && brief ? "" : " (dossier ou brief absent : à confirmer)";
+    // Décision de la chaîne : seul le FOND bloque ; un critère de forme est un avertissement.
+    for (const x of sortie.criteres) {
+      if (x.etat === "ok") continue;
+      const preuve = x.preuve ? ` · preuve : ${x.preuve}` : "";
+      const ligne = `porte ${x.id} : ${x.raison}${preuve}${reserve}`;
+      if (x.etat !== "echec") nonRejoue.push(ligne);
+      else {
+        const fond = c.contrat.estCritereBloquant(x.id) && c.contrat.estCritereFond(x.id);
+        (fond ? bloquants : avertissements).push(ligne);
+      }
+    }
+    nonRejoue.push("porte : réglages lus en base non rejoués (réglages par défaut)");
+  } catch (e) {
+    nonRejoue.push(`porte : ${e instanceof Error ? e.message.slice(0, 160) : "erreur"}`);
+  }
+
+  // 4. Jugement ENREGISTRÉ du vérificateur, contrôles du code, puis réparation.
+  const recu = trace?.articleAvantReparation ?? null;
+  const echanges = trace?.echanges.filter((e) => e.role === "verificateur") ?? [];
+  const depuis = echanges.map((e) => e.article !== undefined).lastIndexOf(true);
+  let duVerificateur: ReadonlyArray<Correction> = [];
+  if (!recu || depuis < 0) {
+    nonRejoue.push("jugement du modèle absent : faits non vérifiés");
+  } else {
+    const reponses = echanges.slice(depuis);
+    let n = 0;
+    try {
+      const r = await c.verif.verifierFaits(
+        {
+          directAnswer: recu.directAnswer,
+          bodyHtml: recu.bodyHtml,
+          faq: recu.faq,
+          faits,
+          testerLien: async (url) => ({ statut: 200, urlFinale: url }),
+          accepterLiensNonTestables: true,
+        },
+        async () => {
+          const e = reponses[n++];
+          if (!e) throw new Error("réponse enregistrée manquante");
+          const sources = (e.sources ?? []).map((p) => ({ ...p, titre: "" }));
+          return { texte: e.reponse, coutUsd: 0, sources };
+        },
+        new c.commun.CompteurCout(),
+      );
+      if (r.verdict === "illisible") bloquants.push(`vérificateur : ${r.raison}`);
+      else {
+        duVerificateur = r.corrections;
+        for (const x of r.corrections)
+          bloquants.push(`vérificateur (texte reçu, avant réparation) : ${x.probleme}`);
+        for (const x of r.avertissements ?? []) avertissements.push(`vérificateur : ${x.probleme}`);
+      }
+    } catch (e) {
+      nonRejoue.push(
+        `jugement du vérificateur : ${e instanceof Error ? e.message.slice(0, 160) : "erreur"}`,
+      );
+    }
+    if (faits.some((f) => (f as { extraitTronque?: boolean }).extraitTronque))
+      nonRejoue.push("extraits bornés dans la trace : un « extrait introuvable » est à confirmer");
+  }
+
+  // 5. Réparation mécanique (retraits seuls), essayée même si la chaîne ne l'a pas atteinte.
+  if (dossier && brief) {
+    const noter = (nom: string, r: ReturnType<Controles["reparation"]["reparerDefautsDeFond"]>) => {
+      if (!r.ok) reparations.push(`réparation (${nom}) impossible : ${r.raison}`);
+      else {
+        reparations.push(`réparation (${nom}) possible : ${r.retraits.length} retrait(s)`);
+        for (const x of r.retraits) reparations.push(`  ${x.nature} (${x.motif}) : « ${x.texte} »`);
+      }
+    };
+    if (analyse.some((p) => c.commun.estCorrectionGrave(p)))
+      noter("rédaction", c.reparation.reparerDefautsDeFond(entree, article, analyse));
+    if (recu && duVerificateur.length > 0)
+      noter(
+        "vérificateur",
+        c.reparation.reparerDefautsDuVerificateur(entree, recu, duVerificateur),
+      );
+  }
+
+  const tout = [article.directAnswer, article.bodyHtml, ...article.faq.map((f) => f.answer)].join(
+    " ",
+  );
+  const liens = [...new Set(tout.match(/https?:\/\/[^\s"'<>)]+/g) ?? [])];
+  if (liens.length > 0) nonRejoue.push(`liens non testés (aucun réseau) : ${liens.join(" ")}`);
+  nonRejoue.push("jugement de l'expert (modèle) non rejoué");
+  return { id, source, bloquants, avertissements, reparations, nonRejoue, retenuPointFinal };
+}
+
+function texteRejeu(r: RejeuTitre): string[] {
+  const l = [`- ${r.id} (lu : ${r.source})`];
+  for (const x of r.bloquants) l.push(`    BLOQUANT      ${x}`);
+  for (const x of r.avertissements) l.push(`    AVERTISSEMENT ${x}`);
+  for (const x of r.reparations) l.push(`    ${x}`);
+  for (const x of r.nonRejoue) l.push(`    NON REJOUÉ    ${x}`);
+  l.push(`    ${lignePointFinal(r.retenuPointFinal)}`);
+  l.push(`    ${bilanRejeu(r.bloquants.length)}`);
+  return l;
+}
+
+/** Aucun motif trouvé ne veut pas dire « bon » : le rejeu ne joue jamais tous les contrôles. */
+export function bilanRejeu(bloquants: number): string {
+  return bloquants > 0
+    ? `Bilan : ${bloquants} motif(s) bloquant(s).`
+    : "Bilan : aucun motif bloquant parmi les contrôles rejoués ; aucune conclusion possible sur l'article.";
+}
+
+/** Rejoue un dossier d'essai. Aucune clé, aucun réseau, aucune base, aucune écriture. */
+export async function rejouerDossier(dossier: string): Promise<{ texte: string; code: 1 | 2 | 3 }> {
+  if (!existsSync(dossier))
+    return { texte: `Dossier absent : ${dossier}. Rien n'a été rejoué.`, code: 2 };
+  const fichiers = readdirSync(dossier).sort();
+  const ids = [
+    ...new Set(
+      fichiers.flatMap(
+        (f) => /^C44-(?:TRACE|TEXTE-CONSERVE|DOSSIER)-(.+)\.(?:json|txt)$/.exec(f)?.[1] ?? [],
+      ),
+    ),
+  ];
+  if (ids.length === 0)
+    return { texte: `Aucune trace ni texte conservé dans ${dossier} : rien à rejouer.`, code: 2 };
+  forcerUrlsStub();
+  const controles = await chargerControles();
+  const lignes = ["Rejeu gratuit (aucun appel, aucun réseau, aucune base)."];
+  let bloque = false;
+  let lus = 0;
+  let retenus = 0;
+  for (const id of ids) {
+    let trace: TraceTitre | null = null;
+    if (fichiers.includes(nomTrace(id))) {
+      try {
+        trace = JSON.parse(readFileSync(join(dossier, nomTrace(id)), "utf8")) as TraceTitre;
+      } catch {
+        lignes.push(`- ${id} : ${nomTrace(id)} illisible.`);
+      }
+    }
+    let conserve: DossierTitre | null = null;
+    if (fichiers.includes(nomDossier(id))) {
+      try {
+        conserve = JSON.parse(readFileSync(join(dossier, nomDossier(id)), "utf8")) as DossierTitre;
+      } catch {
+        lignes.push(`- ${id} : ${nomDossier(id)} illisible.`);
+      }
+    }
+    let article = trace?.articleFinal ?? trace?.articleAvantReparation ?? null;
+    let source = nomTrace(id);
+    if (!article && fichiers.includes(nomTexteConserve(id))) {
+      article = articleDepuisTexte(readFileSync(join(dossier, nomTexteConserve(id)), "utf8"));
+      source = nomTexteConserve(id);
+    }
+    if (!article) {
+      lignes.push(`- ${id} : aucun texte lisible, NON REJOUÉ.`);
+      continue;
+    }
+    const r = await rejouerTitre(controles, id, source, trace, article, conserve);
+    lus += 1;
+    bloque ||= r.bloquants.length > 0;
+    if (r.retenuPointFinal) retenus += 1;
+    lignes.push(...texteRejeu(r));
+  }
+  lignes.push(
+    `Total retenu pour relecture au point final (B03) : ${String(retenus)} sur ${String(lus)} article(s).`,
+  );
+  return { texte: masquerSecrets(lignes.join("\n")), code: lus === 0 ? 2 : bloque ? 1 : 3 };
+}
+
 // ── Point d'entrée ──────────────────────────────────────────────────────────────────────────────
 
 function entier(nom: string, v: string | undefined): number | undefined {
@@ -1020,6 +1608,8 @@ export function lireOptions(argv: readonly string[]) {
     argv.find((a) => a.startsWith(`--${nom}=`))?.slice(nom.length + 3);
   const vrai = argv.includes("--vrai");
   if (vrai && argv.includes("--sec")) throw new Error("--sec et --vrai s'excluent");
+  const rejeu = val("rejeu");
+  if (vrai && rejeu !== undefined) throw new Error("--rejeu et --vrai s'excluent");
   return {
     mode: (vrai ? "vrai" : "sec") as "sec" | "vrai",
     ids: val("ids")
@@ -1029,11 +1619,18 @@ export function lireOptions(argv: readonly string[]) {
     graine: entier("graine", val("graine")),
     nombre: entier("nombre", val("nombre")),
     sortie: val("sortie") ?? SORTIE_DEFAUT,
+    rejeu,
   };
 }
 
 async function main(): Promise<void> {
   const o = lireOptions(process.argv.slice(2));
+  if (o.rejeu !== undefined) {
+    const r = await rejouerDossier(o.rejeu);
+    console.log(r.texte);
+    process.exitCode = r.code;
+    return;
+  }
   const catalogue = lireIdentifiantsCatalogue(
     readFileSync(join(process.cwd(), CSV_TITRES), "utf8"),
   );
@@ -1041,10 +1638,10 @@ async function main(): Promise<void> {
   const interrupteursPoses = o.mode === "vrai" ? preparerInterrupteursEssai() : [];
   if (interrupteursPoses.length > 0)
     console.log(`Interrupteurs posés dans ce processus : ${interrupteursPoses.join(", ")}`);
-  const lancer = o.mode === "vrai" ? await creerLanceurVrai() : creerLanceurSec();
+  const sortie = isAbsolute(o.sortie) ? o.sortie : join(process.cwd(), o.sortie);
+  const lancer = o.mode === "vrai" ? await creerLanceurVrai(dirname(sortie)) : creerLanceurSec();
   const bilan = await executerEssai({ mode: o.mode, ids, lancer, interrupteursPoses });
   console.log(afficherBilan(bilan));
-  const sortie = isAbsolute(o.sortie) ? o.sortie : join(process.cwd(), o.sortie);
   writeFileSync(sortie, resumeMarkdown(bilan, new Date().toISOString().slice(0, 10)));
   for (const nom of ecrireTextesConserves(bilan, dirname(sortie)))
     console.log(`Texte écrit : ${nom}`);

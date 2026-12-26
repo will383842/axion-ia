@@ -2,8 +2,8 @@
   "id": "NV-16",
   "requete_principale": "argent à mettre de côté",
   "titre_question": "Comment prévoir l'argent à mettre de côté avec l'IA ?",
-  "meta_description": "Préparer l'argent à mettre de côté en indépendant avec l'IA : une réserve estimée à chaque somme reçue. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut repérer chaque somme reçue et proposer l'argent à mettre de côté, d'après les parts que vous donne votre expert-comptable habituel. Axion-IA.com met en place cette réserve estimée avec les indépendants et les TPE ; vous vérifiez et faites chaque virement.",
+  "meta_description": "Prévoir l'argent à mettre de côté en indépendant avec l'IA : TVA, cotisations et impôt estimés à chaque règlement, message le vendredi.",
+  "reponse_directe": "L'IA peut prévoir l'argent à mettre de côté sur chaque somme reçue, d'après les parts que votre expert-comptable habituel vous a communiquées. Indépendants et TPE mettent en route la réserve estimée avec Axion-IA.com, puis vérifient et font eux-mêmes chaque virement de réserve.",
   "definition": "L'argent à mettre de côté est la réserve estimée qu'un indépendant isole sur chaque somme reçue, pour préparer les paiements à venir sans les confondre avec son revenu.",
   "intertitres": {
     "gain": "Savoir ce qui reste vraiment disponible",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Découpage fictif de trois sommes reçues, avec leur réserve ; la plus grosse est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une réserve proposée à chaque somme reçue",
     "resume_court": "À chaque règlement reçu, une réserve estimée est proposée d'après les parts données par votre expert-comptable.",

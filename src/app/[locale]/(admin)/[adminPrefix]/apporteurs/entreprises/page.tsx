@@ -106,7 +106,7 @@ const heure = heureConsole;
 
 export default async function EntreprisesPresenteesPage({ params, searchParams }: PageProps) {
   const { adminPrefix } = await params;
-  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const sp = await searchParams;
   // CRM5 : `?siren=` valide seulement ; l'onglet par défaut devient « Toutes ».

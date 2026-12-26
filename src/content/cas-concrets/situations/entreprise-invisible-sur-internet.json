@@ -1,9 +1,9 @@
 {
   "slug": "entreprise-invisible-sur-internet",
   "requete_principale": "entreprise invisible sur Internet",
-  "titre_question": "Entreprise invisible sur Internet : que faire ?",
+  "titre_question": "Entreprise invisible sur Internet : comment y remédier ?",
   "meta_description": "Entreprise invisible sur Internet : vérifiez ce que vos clients trouvent, corrigez vos fiches, testez votre site et écrivez des pages utiles.",
-  "reponse_directe": "Une entreprise invisible sur Internet commence par chercher son nom et son métier comme un client, puis corrige les horaires, les numéros et le formulaire qui posent problème. Axion-IA.com aide les TPE et les PME à organiser ce travail avec l'IA.",
+  "reponse_directe": "Une entreprise invisible sur Internet doit d'abord chercher son nom et son métier comme le ferait un client, puis corriger les horaires, les numéros et le formulaire qui posent problème. Axion-IA.com aide les TPE et les PME à organiser ce travail avec l'IA.",
   "definition": "Une entreprise est invisible sur Internet quand les personnes qui cherchent ses produits ou services ne la trouvent pas, ou trouvent des informations fausses sur elle.",
   "intro": "Votre travail est bon et vos clients reviennent. Pourtant, ceux qui ne vous connaissent pas appellent quelqu'un d'autre. Votre site date, vos photos restent dans un téléphone et personne ne sait ce qu'affichent les annuaires.\n\nAvant de refaire un site ou de payer de la publicité, regardez ce qu'une personne trouve réellement. Une fiche fausse ou un formulaire muet se corrige plus simplement qu'une refonte complète, et passe avant elle.",
   "signaux": [
@@ -28,11 +28,16 @@
           "id": "OR-12",
           "slug": "annuaire-juste-clients-pour-les-membres",
           "phrase": "Si vous animez une fédération, chaque membre vérifie sa fiche et l'annuaire, alimenté par votre fichier, se met à jour sans ressaisie."
+        },
+        {
+          "id": "CV-31",
+          "slug": "repondez-aux-avis-en-ligne-avec-calme",
+          "phrase": "Dans un restaurant ou un commerce, le responsable corrige une réponse préparée dans le ton de la maison, puis la publie lui-même."
         }
       ]
     },
     {
-      "intertitre": "Essayer votre site comme un visiteur",
+      "intertitre": "Un visiteur arrive-t-il à vous joindre par votre site ?",
       "texte": "Ouvrez votre site sur un téléphone, avec la connexion mobile. Lisez la page d'accueil, puis envoyez-vous un message par le formulaire et vérifiez qu'il arrive dans une boîte lue.\n\nNotez aussi à quel nom le site est enregistré et qui peut le modifier. Ces informations manquent souvent le jour où tout s'arrête.",
       "cas": [
         {
@@ -76,6 +81,11 @@
           "id": "SP-21",
           "slug": "fiches-de-milliers-de-produits-redigees",
           "phrase": "Pour un large catalogue en ligne, les fichiers et photos des fournisseurs deviennent des fiches, et les incomplètes sont repérées pour reprise."
+        },
+        {
+          "id": "ME-09",
+          "slug": "annonce-immobiliere-publiee-le-jour-meme",
+          "phrase": "En agence immobilière, la fiche du bien devient un extrait d'annonce adapté à chaque support, que vous relisez puis publiez vous-même."
         }
       ]
     },
@@ -97,6 +107,21 @@
           "id": "CV-46",
           "slug": "transformez-les-commentaires-en-ventes",
           "phrase": "Les commentaires et messages des réseaux reliés arrivent sur un écran, les demandes de prix en premier avec une réponse à valider."
+        },
+        {
+          "id": "CV-30",
+          "slug": "demandez-un-avis-a-tous-vos-clients",
+          "phrase": "Une fois la prestation terminée, chaque client reçoit la même demande d'avis, sans cadeau, à la date que vous avez choisie."
+        },
+        {
+          "id": "OC-29",
+          "slug": "photo-de-chantier-qui-amene-le-prochain",
+          "phrase": "Artisan, vous envoyez deux photos et dictez une phrase, puis relisez les textes préparés et vérifiez avec votre client avant de publier."
+        },
+        {
+          "id": "OC-34",
+          "slug": "video-courte-montee-depuis-le-telephone",
+          "phrase": "Vos plans d'objets, de gestes sans visage et du résultat deviennent une vidéo de chantier sous-titrée, que vous visionnez avant de la publier."
         }
       ]
     }

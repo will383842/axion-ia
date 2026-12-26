@@ -37,7 +37,7 @@ export default async function DocumentsApporteursPage({
 }) {
   const { adminPrefix } = await params;
   const retour = await searchParams;
-  const acces = await gardePage("ecriture", `/fr/${adminPrefix}/login`);
+  const acces = await gardePage("apporteurs_ecriture", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!peutEngager(acces.role, "contresigner")) {
     return <AccesRefuse motif="Réservé aux administrateurs." retourHref={`/fr/${adminPrefix}`} />;

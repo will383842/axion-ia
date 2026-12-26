@@ -1,9 +1,9 @@
 {
   "id": "MC-08",
   "requete_principale": "remplacer un agent de propreté",
-  "titre_question": "L'IA peut-elle aider à remplacer un agent de propreté absent ?",
-  "meta_description": "Remplacer un agent de propreté absent avec l'IA : agents disponibles et habilités, propositions envoyées, client prévenu. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut aider à remplacer un agent de propreté absent : elle repère les collègues disponibles et habilités, puis leur envoie la proposition. Axion-IA.com met en place ce circuit avec les TPE et PME ; le chef de secteur confirme le remplaçant, puis le client est prévenu.",
+  "titre_question": "Comment remplacer un agent de propreté absent avec l'IA ?",
+  "meta_description": "Remplacer un agent de propreté absent avec l'IA : profils disponibles et habilités, propositions, client prévenu. Exemple : trois agents avant 6 h.",
+  "reponse_directe": "Pour remplacer un agent de propreté absent, l'IA repère les collègues disponibles et habilités, puis envoie une proposition à ces seuls profils. Le chef de secteur confirme puis fait prévenir le client : Axion-IA.com installe ce circuit avec les TPE et les PME.",
   "definition": "Remplacer un agent de propreté consiste à confier son créneau à un collègue disponible, proche du site et habilité à y intervenir, puis à informer le client.",
   "intertitres": {
     "gain": "Chercher un collègue sans appeler un par un",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois agents fictifs : Paul, qui accepte, est mis en couleur ; Sara ne répond pas, Yanis est écarté.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chercher un remplaçant quand un agent manque à l'aube",
     "resume_court": "Les agents libres et habilités reçoivent la proposition ; le chef de secteur confirme, puis le client est prévenu.",

@@ -2,8 +2,8 @@
   "id": "AA-48",
   "requete_principale": "comparer des offres de fournisseurs",
   "titre_question": "Comment comparer des offres de fournisseurs avec l'IA ?",
-  "meta_description": "Comment comparer des offres de fournisseurs avec l'IA : prix, pose, délais et manques dans un même tableau. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à comparer des offres de fournisseurs en réunissant leurs prix, délais et prestations dans un tableau, et en signalant ce qui manque. Axion-IA.com met en place cette méthode avec les TPE et les PME ; vous envoyez la demande et choisissez.",
+  "meta_description": "Comparer des offres de fournisseurs avec l'IA : prix, pose, délais et manques réunis. Exemple fictif : le four le moins cher coûte plus une fois posé.",
+  "reponse_directe": "Pour comparer des offres de fournisseurs, l'IA réunit leurs prix, délais et prestations dans un tableau et signale ce qui manque. La demande et le choix restent les vôtres : Axion-IA.com fournit aux TPE et aux PME la méthode de comparaison.",
   "definition": "Comparer des offres de fournisseurs consiste à mettre en regard des propositions portant sur le même besoin : prix, délais, prestations comprises et points restés sans réponse.",
   "intertitres": {
     "gain": "Choisir sur un même périmètre",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Comparatif fictif de trois offres pour un four ; la ligne incomplète de Gamma est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les offres des fournisseurs réunies dans un même tableau",
     "resume_court": "Une même demande pour plusieurs fournisseurs, puis leurs prix, délais et conditions réunis pour préparer votre choix.",

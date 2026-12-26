@@ -1,9 +1,9 @@
 {
   "id": "JC-18",
   "requete_principale": "réponses de contrat validées",
-  "titre_question": "Comment retrouver les réponses de contrat validées avec l'IA ?",
-  "meta_description": "Retrouver les réponses de contrat validées avec l'IA : question posée, réponse datée ou renvoi à votre avocat. Exemple fictif, conditions et limites.",
-  "reponse_directe": "L'IA peut retrouver les réponses de contrat validées par votre avocat ou juriste et les proposer à vos équipes avec leur date. Axion-IA.com met en place cet accès avec les TPE et les PME ; toute question nouvelle ou sensible est transmise à ce professionnel.",
+  "titre_question": "L'IA peut-elle retrouver les réponses de contrat validées ?",
+  "meta_description": "Retrouver les réponses de contrat validées avec l'IA : réponse datée ou renvoi à votre avocat. Exemple : trois questions de commerciaux, une transmise.",
+  "reponse_directe": "Oui, l'IA peut retrouver les réponses de contrat validées dans un accès interne, où vos équipes lisent chaque position avec sa date de validation. Toute question nouvelle ou sensible repart chez l'avocat ou le juriste : Axion-IA.com règle cette frontière avec les TPE et les PME.",
   "definition": "Les réponses de contrat validées sont les positions déjà écrites par votre avocat ou juriste sur les demandes courantes des clients, que vos équipes peuvent réutiliser dans un cas semblable.",
   "intertitres": {
     "gain": "Répondre au client sans reposer la question",
@@ -72,7 +72,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois questions fictives de commerciaux ; la demande d'exclusivité, transmise à l'avocat, est mise en couleur.",
@@ -86,7 +86,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les réponses de contrat déjà validées à portée de vos équipes",
     "resume_court": "Vos équipes retrouvent les réponses de contrat déjà validées et datées ; les questions nouvelles ou sensibles vont à l'avocat ou au juriste.",

@@ -1,9 +1,9 @@
 {
   "id": "AA-38",
   "requete_principale": "pistes d'aides pour un projet",
-  "titre_question": "Comment chercher des pistes d'aides pour un projet avec l'IA ?",
-  "meta_description": "Chercher des pistes d'aides pour un projet avec l'IA : liens officiels, pièces à réunir, personne chargée. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut chercher des pistes d'aides pour un projet et préparer une liste avec les liens officiels et les pièces à réunir. Axion-IA.com met en place cette recherche avec les TPE et les PME ; vous vérifiez chaque piste et déposez vous-même le dossier.",
+  "titre_question": "L'IA peut-elle chercher des pistes d'aides pour un projet ?",
+  "meta_description": "Chercher des pistes d'aides pour un projet avec l'IA : liens officiels et pièces à réunir. Exemple fictif : un atelier, deux pistes, une écartée.",
+  "reponse_directe": "L'IA peut chercher des pistes d'aides pour un projet et les lister avec les liens officiels et les pièces à réunir. Vérifier chaque piste et déposer le dossier restent votre rôle, après la recherche réglée avec Axion-IA.com pour les TPE et PME.",
   "definition": "Des pistes d'aides pour un projet sont des dispositifs qui semblent correspondre à votre activité et à votre investissement, et qui restent à vérifier auprès de l'organisme.",
   "intertitres": {
     "gain": "Des pistes à vérifier, rassemblées",
@@ -74,11 +74,20 @@
       "reponse": "Une page est écartée quand son objet ne correspond pas à votre projet, comme des locaux de bureaux pour une machine d'atelier. La raison est notée sur la ligne. Vous pouvez la remettre dans la liste si vous pensez que le tri s'est trompé."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon une commission d'enquête du Sénat, plus de 2 200 dispositifs d'aides publiques aux entreprises étaient recensés en 2025.",
+    "valeur": "Plus de 2 200",
+    "periode": "2025",
+    "source": "Sénat",
+    "titre": "Rapport n° 808 (2024-2025), commission d'enquête sur l'utilisation des aides publiques — l'essentiel",
+    "url": "https://www.senat.fr/rap/r24-808-1/r24-808-1-syn.pdf",
+    "publie_le": "2025-07",
+    "consulte_le": "2026-12-26",
+    "extrait": "Plus de 2 200 dispositifs, relevant pour la plupart de la compétence de l’État, des organismes de sécurité sociale, des collectivités territoriales ou encore de l’Union européenne, sont aujourd’hui recensés."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Deux des trois pages fictives ; celle écartée pour les bureaux est mise en couleur.",
@@ -91,7 +100,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des pistes d'aides à vérifier pour votre projet",
     "resume_court": "Liste de pistes pour un projet, avec page officielle, pièces à réunir et personne chargée de vérifier.",
