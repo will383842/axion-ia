@@ -205,9 +205,11 @@ function Certificat({
           {preuve.navigateur ?? "non relevé"}
         </Text>
         {preuve.casesDetail ? (
-          // Avenant n° 2 : chaque case de l'article 5, son libellé exact et sa valeur.
+          // Depuis l'avenant n° 2 : chaque case, son libellé exact et sa valeur. L'article dépend du texte.
           <>
-            <Text style={[s.p, { marginTop: 5 }]}>Cases de l&apos;article 5 :</Text>
+            <Text style={[s.p, { marginTop: 5 }]}>
+              Cases de l&apos;article {versionCible === "2.13" ? "7" : "5"} :
+            </Text>
             {preuve.casesDetail.map((c) => (
               <Text key={c.cle} style={s.petit}>
                 · [{c.cochee ? "cochée" : "non cochée"}

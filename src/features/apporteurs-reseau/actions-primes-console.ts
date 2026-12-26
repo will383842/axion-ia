@@ -3,9 +3,10 @@
 // Valider une prime la transforme en une `CommissionApporteur` ordinaire (`prime_challenge`) :
 // c'est de l'argent qui SORT vers l'apporteur, donc le rôle le plus élevé seul (`valider_prime`),
 // et chaque condition est relue AU CLIC : la prime est encore `a_valider`, le recompte du constat
-// tient toujours le seuil, le contrat était en cours au jour d'atteinte et sa version en vigueur
-// prévoit les primes, l'entreprise est active au
-// registre (sans cache) et aucune commission retenue n'est en litige. La validation et la création de
+// tient toujours le seuil, le contrat était en cours au jour que dit le règlement (commande, sinon
+// atteinte du seuil), sa version en vigueur prévoit les primes OU le règlement les doit sans avenant
+// (alors sans autofacture : la personne établit sa facture), l'entreprise est active au registre (sans
+// cache ; fermée, seulement si le texte la paie) et aucune commission retenue n'est en litige. La validation et la création de
 // la commission sont écrites dans UNE transaction sérialisable : deux clics ne créent qu'une
 // commission. L'autofacture part au passage horaire suivant, le relevé mensuel la reprend (H).
 //
@@ -46,7 +47,13 @@ import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
 import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
 import { ACTIVITE_PRIME_CHALLENGE, PREFIXE_PALIER_CHALLENGE } from "./prime-challenge";
-import { apporteursCouvertsParLesPrimes } from "./primes-contrat-en-vigueur";
+import {
+  MOTIF_FACTURE_APPORTEUR,
+  reglementPaieEntrepriseFermee,
+  reglementRegardeLaCommande,
+} from "./contrat-primes-reglement";
+import { contratEnCoursAuJour, recompteSousContrat } from "./prime-contrat-commande";
+import { voiesDesPrimes } from "./primes-contrat-en-vigueur";
 import { versionContratSignee } from "./regles";
 import { siretDe } from "./siret-apporteur";
 import { erreurNeutre } from "./nom-erreur-neutre";
@@ -91,9 +98,10 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   role: "Seul un super administrateur peut valider ou refuser une prime.",
   inconnu: "Prime introuvable.",
   deja_decidee: "Cette prime a déjà été décidée.",
-  contrat: "Aucun contrat en cours au jour d'atteinte du seuil : validation impossible.",
+  contrat:
+    "Pas assez de Journées pendant le contrat (jour de la commande ou du seuil, selon le règlement) : validation impossible.",
   contrat_primes:
-    "Le contrat en vigueur de cette personne ne prévoit pas encore les primes. Faites d'abord accepter et enregistrer l'avenant qui les prévoit.",
+    "Mandat non accepté : le contrat en vigueur ne prévoit pas encore cette prime. Elle reste « à valider » ; elle se valide dès que l'avenant qui la prévoit est accepté et enregistré.",
   registre:
     "L'entreprise n'est pas active au registre public (indisponible, introuvable ou SIREN invalide).",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
@@ -150,23 +158,6 @@ async function sessionPrime(): Promise<Session> {
   const role = (session.user as { role?: string }).role;
   if (!peutEngager(role, "valider_prime")) return { ok: false, code: "role" };
   return { ok: true, adminId: session.user.id };
-}
-
-/**
- * Le contrat est conclu (contresigné) au plus tard le jour d'atteinte du seuil, et il n'a pas été
- * résilié au plus tard ce même jour. Comparaison en jours de Paris : `atteintLe` est stocké à minuit
- * UTC, une contresignature du lendemain à 00 h 30 (Paris) reste donc refusée.
- */
-function contratEnCoursLe(
-  signeParSocieteAt: Date | null,
-  resilieAt: Date | null,
-  atteintLe: Date,
-): boolean {
-  if (!signeParSocieteAt) return false;
-  const jourAtteint = jourParis(atteintLe);
-  if (jourParis(signeParSocieteAt) > jourAtteint) return false;
-  if (resilieAt && jourParis(resilieAt) <= jourAtteint) return false;
-  return true;
 }
 
 /** Une collision de sérialisation ou d'unicité signifie qu'un autre clic a déjà décidé. */
@@ -249,7 +240,7 @@ export async function validerPrime(
     if (!apporteur) return refus("inconnu");
 
     // Recompte par la même source que le constat : le seuil doit toujours être atteint.
-    const recompte = await recompterPrime(
+    let recompte = await recompterPrime(
       {
         debutLe: challenge.debutLe,
         finLe: challenge.finLe,
@@ -264,10 +255,27 @@ export async function validerPrime(
     if (!seuilAtteint(recompte.nbJournees, challenge.seuil) || recompte.atteintLe === null)
       return refus("sous_seuil");
 
-    // Le contrat se vérifie au jour d'atteinte du RECOMPTE (celui du clic), pas au jour enregistré.
+    // La version EN VIGUEUR au clic (avenants enregistrés compris) prévoit les primes, ou le règlement
+    // les doit sans avenant. Illisible = refus. La prime reste « à valider ».
+    const voies = await voiesDesPrimes(
+      [{ id: prime.apporteurId, signatureApporteur: apporteur.signatureApporteur }],
+      challenge,
+      new Date(),
+    );
+    if (voies === null) return refus("technique");
+    const voie = voies.get(prime.apporteurId);
+    const couvert = voie === "autofacture";
+
+    // Le contrat, au jour que dit le règlement : la COMMANDE de chaque Journée, sinon le jour d'atteinte
+    // du RECOMPTE (règle d'origine). Le contrat qui prévoit les primes garde aussi celles dont les
+    // commandes ont été signées avant sa fin.
+    const parCommande = reglementRegardeLaCommande(challenge.reglement);
+    if (parCommande || !contratEnCoursAuJour(apporteur, recompte.atteintLe)) {
+      if (!parCommande && !couvert) return refus("contrat");
+      recompte = await recompteSousContrat(recompte, apporteur, challenge.seuil);
+      if (recompte.atteintLe === null) return refus("contrat");
+    }
     const atteintLeRecompte = new Date(`${recompte.atteintLe}T00:00:00.000Z`);
-    if (!contratEnCoursLe(apporteur.signeParSocieteAt, apporteur.resilieAt, atteintLeRecompte))
-      return refus("contrat");
 
     // Contrôle de comptage (CH-38) : seulement les conditions écrites au règlement.
     const controle = await controlerComptage({
@@ -288,14 +296,7 @@ export async function validerPrime(
       return refus(controle);
     }
 
-    // La version EN VIGUEUR au clic (avenants enregistrés compris) doit prévoir les primes ;
-    // illisible = refus. La prime reste « à valider ».
-    const couverts = await apporteursCouvertsParLesPrimes(
-      [{ id: prime.apporteurId, signatureApporteur: apporteur.signatureApporteur }],
-      new Date(),
-    );
-    if (couverts === null) return refus("technique");
-    if (!couverts.has(prime.apporteurId)) return refus("contrat_primes");
+    if (!voie) return refus("contrat_primes");
     // La commission garde la version SIGNÉE, comme les autres commissions.
     const versionContrat = versionContratSignee(apporteur.signatureApporteur);
 
@@ -304,7 +305,16 @@ export async function validerPrime(
     const reg = siret
       ? await lireRegistre(siret)
       : await lireEntrepriseParSiren(apporteur.siren ?? "");
-    if (!reg.ok || !reg.entreprise.active) return refus("registre");
+    if (!reg.ok) return refus("registre");
+    // Entreprise fermée : payée seulement si le contrat a pris fin et que le règlement ou le contrat le dit.
+    const entrepriseFermee = !reg.entreprise.active;
+    if (
+      entrepriseFermee &&
+      !(apporteur.resilieAt && (couvert || reglementPaieEntrepriseFermee(challenge.reglement)))
+    )
+      return refus("registre");
+    // Sans mandat (avenant absent, ou activité cessée), aucune autofacture : la personne établit sa facture.
+    const surFacture = !couvert || entrepriseFermee;
 
     // Aucune commission retenue ne doit être en litige.
     // La commission est rangée sous la facture clé (la dernière d'une commande en plusieurs factures) ;
@@ -353,6 +363,12 @@ export async function validerPrime(
             statut: vigilance.statut,
             regleAppliquee: "prime_challenge",
             versionContrat,
+            ...(surFacture
+              ? {
+                  autofactureAttenteMotif: MOTIF_FACTURE_APPORTEUR,
+                  autofactureAttenteDepuis: maintenant,
+                }
+              : {}),
           },
           select: { id: true },
         });
@@ -387,6 +403,8 @@ export async function validerPrime(
       avant,
       statutVigilance: vigilance.statut,
       origineControleeALaMain: true,
+      ...(surFacture ? { factureParLApporteur: true } : {}),
+      ...(entrepriseFermee ? { entrepriseFermee: true } : {}),
       ...(motifLien ? { lienClientVerifie: motifLien } : {}),
     });
     // Après la transaction, comme les autres créations de commission : le franchissement du seuil

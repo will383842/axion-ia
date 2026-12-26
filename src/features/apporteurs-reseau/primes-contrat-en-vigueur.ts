@@ -9,9 +9,12 @@
  */
 import * as Sentry from "@sentry/nextjs";
 
+import { prisma } from "@/lib/prisma";
+
 import { versionEnVigueur } from "./avenant/cible";
 import { lireAvenantsEnregistres } from "./avenant/depot";
 import { contratCouvreLesPrimes } from "./contrat-primes";
+import { reglementDuSansAvenant, reglementFermeAuRefus } from "./contrat-primes-reglement";
 import { erreurNeutre } from "./nom-erreur-neutre";
 import { versionContratSignee } from "./regles";
 
@@ -45,4 +48,52 @@ export async function apporteursCouvertsParLesPrimes(
       )
       .map((a) => a.id),
   );
+}
+
+/**
+ * Comment la prime de CE challenge se valide, par apporteur : `autofacture` (le contrat en vigueur la
+ * prévoit) ou `facture_apporteur` (le règlement la doit sans avenant : la personne établit sa facture).
+ * Absent : le contrat s'oppose à la validation. `null` : lecture en échec, l'appelant refuse pour tous.
+ */
+export type VoiePrime = "autofacture" | "facture_apporteur";
+
+export async function voiesDesPrimes(
+  apporteurs: ReadonlyArray<{ id: string; signatureApporteur: unknown }>,
+  challenge: { reglement?: string | undefined; publieAt?: Date | null | undefined },
+  maintenant: Date,
+): Promise<ReadonlyMap<string, VoiePrime> | null> {
+  const couverts = await apporteursCouvertsParLesPrimes(apporteurs, maintenant);
+  if (couverts === null) return null;
+  const voies = new Map<string, VoiePrime>([...couverts].map((id) => [id, "autofacture"]));
+  if (!reglementDuSansAvenant(challenge.reglement)) return voies;
+  // Signature illisible : aucun contrat lu, rien n'est supposé.
+  const autres = apporteurs.filter(
+    (a) => !couverts.has(a.id) && versionContratSignee(a.signatureApporteur) !== null,
+  );
+  let fermes: ReadonlySet<string> = new Set();
+  if (autres.length > 0 && reglementFermeAuRefus(challenge.reglement)) {
+    try {
+      const refus = await prisma.apporteurAvenant.findMany({
+        where: { apporteurId: { in: autres.map((a) => a.id) }, statut: "decline" },
+        select: { apporteurId: true, versionCible: true, updatedAt: true },
+      });
+      // Un refus n'a pas de suite : sa dernière écriture est le jour du refus. Publication sans date : fermé.
+      fermes = new Set(
+        refus
+          .filter(
+            (r) =>
+              contratCouvreLesPrimes(r.versionCible) &&
+              (!challenge.publieAt || r.updatedAt < challenge.publieAt),
+          )
+          .map((r) => r.apporteurId),
+      );
+    } catch (err) {
+      Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+        tags: { action: "apporteurs-prime-avenants" },
+      });
+      return null;
+    }
+  }
+  for (const a of autres) if (!fermes.has(a.id)) voies.set(a.id, "facture_apporteur");
+  return voies;
 }

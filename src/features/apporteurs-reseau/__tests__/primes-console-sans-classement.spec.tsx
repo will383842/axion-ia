@@ -110,7 +110,7 @@ beforeEach(() => {
 describe("primes de la console : contrat sans les primes", () => {
   it("le blocage est expliqué avant le clic et le bouton est désactivé", async () => {
     const html = await rendre();
-    expect(html).toContain("ne prévoit pas encore les primes");
+    expect(html).toContain("ne prévoit pas encore cette prime");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Valider</);
     expect(html).toContain("Refuser");
   });
