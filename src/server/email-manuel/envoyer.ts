@@ -33,6 +33,7 @@ import {
 import { blocageEnvoi } from "./eligibilite";
 import { choixDeLaFiche } from "./fiche";
 import { piecesAEnvoyer, piecesJoignables } from "./pieces-envoi";
+import { prestationRefusee } from "./projet";
 import { empreinteApercu } from "./rendu";
 import { expirerPiecesAbandonnees } from "./pieces-jointes";
 import { OPTIONS_TRANSACTION, brouillonNeutralise, lireEmailVerrouille } from "./verrou-email";
@@ -102,6 +103,7 @@ async function verifierDestinataire(ligne: Ligne): Promise<Echec | null> {
     (c) => c.contactId === ligne.contactId && c.empreinte === ligne.destinataireHash,
   );
   if (!choix) return echec("inconnu", "Cette adresse n'est plus sur la fiche : rien n'est parti.");
+  if (await prestationRefusee(ligne.projetId, choix.clientId)) return echec("projet");
   const blocage = await blocageEnvoi({
     choix: { ...choix, adresse },
     clientId: choix.clientId,

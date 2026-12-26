@@ -16,6 +16,7 @@ import { echec, garde, journaliserGeste, type ActeurBrouillon, type Echec } from
 import { blocageEnvoi } from "./eligibilite";
 import { choixDeLaFiche } from "./fiche";
 import { piecesJoignables, type PieceMontree } from "./pieces-envoi";
+import { prestationRefusee } from "./projet";
 import { RefusRendu, empreinteApercu, rendreEmailManuel, type RenduFige } from "./rendu";
 import { OPTIONS_TRANSACTION, brouillonNeutralise, lireEmailVerrouille } from "./verrou-email";
 
@@ -62,6 +63,7 @@ export async function gelerBrouillon(entree: {
   if (!choix) {
     return echec("inconnu", "Cette adresse n'est plus sur la fiche : choisissez-en une autre.");
   }
+  if (await prestationRefusee(ligne.projetId, choix.clientId)) return echec("projet");
   const blocage = await blocageEnvoi({
     choix,
     clientId: choix.clientId,

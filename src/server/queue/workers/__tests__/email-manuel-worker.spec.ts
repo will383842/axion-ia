@@ -323,11 +323,12 @@ describe("départ", () => {
       expect(ligne()["motif"]).toBe("envoi des e-mails écrits à la main éteint : rien n'est parti");
     },
   );
-  it("la ligne est lue avec un `select` explicite, sans `projetId`", async () => {
+  it("la ligne est lue avec un `select` explicite, `projetId` compris", async () => {
     await processeur()(job());
     expect(d.selects.length).toBeGreaterThan(0);
-    for (const s of d.selects) if (s !== undefined) expect(s).not.toHaveProperty("projetId");
     expect(d.selects[0]).toHaveProperty("corpsHtml", true);
+    expect(d.selects[0]).toHaveProperty("projetId", true);
+    expect(d.selects[0]).not.toHaveProperty("origineAdresse");
   });
   it.each(["brouillon", "envoye", "echec", "retenu", "rebondi"])(
     "ligne « %s » : rien ne part, rien ne change",
@@ -700,12 +701,12 @@ describe("rebonds", () => {
     rienParti("retenu");
     expect(ligne()["motif"]).toContain("rebond");
   });
-  it("le worker ne lit aucune colonne de projet et n'écrit jamais `marketing: true`", () => {
+  it("le worker ne supprime rien et n'écrit jamais `marketing: true`", () => {
     const src = readFileSync(
       path.join(process.cwd(), "src/server/queue/workers/email-manuel-worker.ts"),
       "utf8",
     );
-    expect(src).not.toMatch(/projetId|marketing:\s*true|\.delete(Many)?\(/);
+    expect(src).not.toMatch(/marketing:\s*true|\.delete(Many)?\(/);
     expect(src).not.toMatch(/from\s+["'][^"']*(suppression|next-auth|next\/headers)["']/);
   });
 });

@@ -36,6 +36,7 @@ import {
 import { elargirAuxContacts } from "./destinataires";
 import { BLOCAGES, blocageEnvoi } from "./eligibilite";
 import { choixDeLaFiche, estFicheClient, type ChoixFiche } from "./fiche";
+import { prestationRefusee } from "./projet";
 import { OPTIONS_TRANSACTION, brouillonNeutralise, lireEmailVerrouille } from "./verrou-email";
 
 export interface VueBrouillon {
@@ -60,6 +61,7 @@ const SELECTION = {
   entiteId: true,
   clientId: true,
   contactId: true,
+  projetId: true,
   destinataireHash: true,
   statut: true,
   objet: true,
@@ -183,6 +185,8 @@ export interface EntreeOuverture {
   readonly entiteType: string;
   readonly entiteId: string;
   readonly cleIdempotence: string;
+  /** Depuis la page d'une prestation du client, et seulement là. */
+  readonly projetId?: string | null;
 }
 
 export type ResultatOuvertureBrouillon =
@@ -193,13 +197,19 @@ export type ResultatOuvertureBrouillon =
     }
   | Echec;
 
-/** Dernier brouillon du même auteur sur la même fiche, resté sans objet, sans texte et sans pièce. */
-async function brouillonVierge(acteurId: string, entiteType: string, entiteId: string) {
+/** Dernier brouillon du même auteur sur la même fiche (et la même prestation), resté sans objet, sans texte et sans pièce. */
+async function brouillonVierge(
+  acteurId: string,
+  entiteType: string,
+  entiteId: string,
+  projetId: string | null,
+) {
   const candidats = await prisma.emailManuel.findMany({
     where: {
       ecritParId: acteurId,
       entiteType,
       entiteId,
+      projetId,
       statut: "brouillon",
       objet: "",
       piecesJointes: { none: {} },
@@ -224,6 +234,9 @@ export async function ouvrirBrouillon(
   }
   const fiche = await choixDeLaFiche(entiteType, entiteId);
   if (!fiche.ok) return fiche;
+  const projetId = entree.projetId ?? null;
+  // Toutes les adresses d'une fiche client sont celles du même client.
+  if (await prestationRefusee(projetId, fiche.choix[0]?.clientId)) return echec("projet");
 
   const blocages = await Promise.all(
     fiche.choix.map((c) => blocageEnvoi({ choix: c, clientId: c.clientId, entiteType, entiteId })),
@@ -247,7 +260,10 @@ export async function ouvrirBrouillon(
     };
   });
   const reprise = async (l: Ligne): Promise<ResultatOuvertureBrouillon> =>
-    l.ecritParId === acteur.id && l.entiteType === entiteType && l.entiteId === entiteId
+    l.ecritParId === acteur.id &&
+    l.entiteType === entiteType &&
+    l.entiteId === entiteId &&
+    l.projetId === projetId
       ? { ok: true, brouillon: await vue(l, fiche.choix, masques), destinataires }
       : // Même clé, autre auteur ou autre fiche : on ne révèle rien.
         echec("inconnu");
@@ -259,7 +275,7 @@ export async function ouvrirBrouillon(
   const premier = fiche.choix.find((_c, i) => blocages[i] === null);
   if (!premier) return echec("bloque", blocages[0] ?? undefined);
 
-  const vierge = await brouillonVierge(acteur.id, entiteType, entiteId);
+  const vierge = await brouillonVierge(acteur.id, entiteType, entiteId, projetId);
   // Repris seulement si sa personne est encore sur la fiche et qu'on peut lui écrire.
   const choixVierge = vierge ? choixDeLaLigne(vierge, fiche.choix) : undefined;
   if (vierge && choixVierge && blocages[fiche.choix.indexOf(choixVierge)] === null) {
@@ -275,6 +291,7 @@ export async function ouvrirBrouillon(
         entiteId,
         clientId: premier.clientId,
         contactId: premier.contactId,
+        projetId,
         destinataireChiffre: encryptPii(premier.adresse),
         destinataireHash: premier.empreinte,
         destinataireNom: premier.nomAffiche.slice(0, 200),
@@ -334,6 +351,7 @@ export async function modifierBrouillon(entree: EntreeModification): Promise<Res
   if (!fiche.ok) return fiche;
   const choix = fiche.choix.find((c) => c.adresseId === entree.adresseId);
   if (!choix) return echec("inconnu");
+  if (await prestationRefusee(ligne.projetId, choix.clientId)) return echec("projet");
   // Lu AVANT d'écrire : aucune nouvelle copie des données d'une personne bloquée.
   const blocage = await blocageEnvoi({
     choix,
