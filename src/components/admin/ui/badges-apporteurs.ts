@@ -34,14 +34,23 @@ export function badgeApporteurs(
   href: string,
   base: string,
   c: ApporteursNavCountsProp | undefined,
-): { count: number; tone: "danger" | "warn"; label: string } | null {
+): {
+  count: number;
+  tone: "danger" | "warn";
+  label: string;
+  rollup?: { key: string; role: "total" | "part" };
+} | null {
   if (!c) return null;
+  // Console V10 : « À traiter » couvre déjà ces lignes, l'en-tête replié ne les recompte pas.
+  const part =
+    c.aTraiter === undefined ? {} : { rollup: { key: "apporteurs", role: "part" as const } };
   const propositions = c.propositions ?? 0;
   if (href === `${base}/apporteurs/a-traiter` && (c.aTraiter ?? 0) > 0)
     return {
       count: c.aTraiter ?? 0,
       tone: "warn",
       label: accord(c.aTraiter ?? 0, "élément à traiter", "éléments à traiter"),
+      rollup: { key: "apporteurs", role: "total" },
     };
   if (href === `${base}/apporteurs/entreprises` && c.presentations + propositions > 0)
     return {
@@ -55,12 +64,14 @@ export function badgeApporteurs(
           : propositions > 0
             ? "présentations et rendez-vous proposés à traiter"
             : "présentations à traiter",
+      ...part,
     };
   if (href === `${base}/apporteurs` && c.pieces > 0)
     return {
       count: c.pieces,
       tone: "warn",
       label: accord(c.pieces, "pièce de vigilance déposée", "pièces de vigilance déposées"),
+      ...part,
     };
   if (href === `${base}/contacts/commercial` && (c.aAppeler ?? 0) > 0)
     return {
@@ -73,6 +84,7 @@ export function badgeApporteurs(
       count: c.virements,
       tone: "warn",
       label: accord(c.virements, "virement à faire", "virements à faire"),
+      ...part,
     };
   return null;
 }
