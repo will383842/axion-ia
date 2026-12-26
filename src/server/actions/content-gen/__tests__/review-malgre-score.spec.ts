@@ -25,6 +25,7 @@ vi.mock("@/lib/prisma", () => {
   const tx = {
     factCheckClaim: { findMany: async () => [] },
     reviewQueue: {
+      findUnique: async (a: unknown) => avecCorps(await reviewFindUnique(a)),
       updateMany: (a: unknown) => {
         tampon.push("reviewQueue.updateMany");
         return reviewUpdateMany(a);

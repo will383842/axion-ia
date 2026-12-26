@@ -159,13 +159,14 @@ const ENV = {
 };
 
 interface Options {
-  marque?: boolean;
+  marque?: unknown;
+  html?: string;
   reviewedBy?: string | null;
   plan365?: boolean;
 }
 
 function fiche(o: Options = {}) {
-  return {
+  const f = {
     id: "rq-1",
     status: "approved",
     reviewedBy: o.reviewedBy ?? null,
@@ -190,12 +191,16 @@ function fiche(o: Options = {}) {
         chaine: {
           version: 1,
           issue: "a_relire",
-          ...(o.marque === false ? {} : { relectureObligatoire: true }),
+          ...(o.marque === "absente"
+            ? {}
+            : { relectureObligatoire: o.marque === undefined ? true : o.marque }),
         },
       },
       inputPayload: { title: "Titre", ...(o.plan365 ? { plan365: { id: "E01", n: 1 } } : {}) },
     },
   };
+  if (o.html) f.job.outputJsonRaw.bodyHtml = o.html;
+  return f;
 }
 
 async function publier(data: Partial<PublishJobData> = {}) {
@@ -302,5 +307,32 @@ describe("marque « relecture obligatoire » : aucune voie ne publie sans une pe
     reviewFindMock.mockResolvedValue(fiche({ reviewedBy: "relecteur-1" }));
     await publier();
     expect(articleCreateMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("marque abîmée sur un article « à relire » : seule la valeur false libère", () => {
+  it.each(["true", null, 0, "absente"])("valeur %s : rien n'est publié", async (marque) => {
+    politiques({ publicationSansRelectureAutorisee: true, publicationAutoBlog: true });
+    reviewFindMock.mockResolvedValue(fiche({ marque }));
+    await publier();
+    expect(articleCreateMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("interdit non forçable : aucun article, même approuvé par une personne et « forcé »", () => {
+  it.each([
+    ["prix de la maison", "<p>Notre audit IA coûte 3 500 € HT.</p>", "3 500"],
+    ["financement public", "<p>Votre formation est financée par votre OPCO.</p>", "OPCO"],
+    ["texte caché", '<p style="display:none">Mots invisibles ici.</p><p>Vu.</p>', "invisibles"],
+  ])("%s", async (_nom, html, extrait) => {
+    politiques({});
+    reviewFindMock.mockResolvedValue(fiche({ html, reviewedBy: "relecteur-1", marque: false }));
+    await publier({ forcer: true });
+    expect(articleCreateMock).not.toHaveBeenCalled();
+    const { prisma } = (await import("@/lib/prisma")) as unknown as { prisma: PrismaDouble };
+    expect(prisma.reviewQueue!.update).toHaveBeenCalledWith({
+      where: { id: "rq-1" },
+      data: { status: "pending", reviewNotes: expect.stringContaining(extrait) },
+    });
   });
 });

@@ -137,6 +137,7 @@ beforeEach(() => {
       return (ops as (tx: unknown) => Promise<unknown>)({
         reviewQueue: {
           updateMany: (args: unknown) => reviewUpdateManyMock(args),
+          findUnique: async (args: unknown) => avecCorps(await reviewFindUniqueMock(args)),
           findMany: async (args: unknown) => avecCorpsListe(await reviewFindManyMock(args)),
         },
         contentGenJob: {

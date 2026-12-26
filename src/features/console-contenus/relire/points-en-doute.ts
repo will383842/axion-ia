@@ -14,6 +14,9 @@ export interface PointEnDoute {
 /** Codes de la chaîne éditoriale et de la doctrine, en français simple. */
 const LIBELLES_CODES: Readonly<Record<string, string>> = {
   affirmation_a_nuancer: "Affirmation à nuancer",
+  arret_chaine: "La rédaction s'est arrêtée avant la fin",
+  fait_non_source: "Un fait ou un chiffre n'a pas de source",
+  phrase_non_examinee: "Phrase non vérifiée",
   chiffre_hors_dossier: "Chiffre absent du dossier de sources",
   chiffre_sans_source: "Chiffre sans source",
   phrase_retiree: "Phrase retirée par la relecture automatique",
@@ -78,7 +81,7 @@ function corrections(sortie: Record<string, unknown>): PointEnDoute[] {
   const chaine = obj(sortie.chaine);
   return [...liste(chaine.corrections), ...liste(chaine.correctionsARelire)].map((c) => {
     const ou = nomSection(c.section);
-    const motif = motifLisible(texte(c.probleme), texte(c.attendu));
+    const motif = motifLisible(texte(c.probleme), texte(c.motif) || texte(c.attendu));
     return {
       phrase: texte(obj(c.verification).affirmation) || texte(c.phrase) || null,
       motif: ou ? `${motif} (${ou})` : motif,

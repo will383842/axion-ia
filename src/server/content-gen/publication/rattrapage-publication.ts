@@ -18,6 +18,7 @@
  *  - la première erreur Redis (`redis_delai`, `redis_absent`) arrête le lot ; le reste est compté en échec.
  */
 import type { Prisma } from "../../../../prisma/generated/client";
+import { messageRefusNonForcable } from "../quality/refus-non-forcables";
 import { CLE_RETOUCHE_CHARGEE_LE } from "./marqueur-retouche";
 import {
   enqueuePublish,
@@ -95,6 +96,7 @@ export interface FicheRattrapage {
 export interface LigneBrute {
   id: string;
   jobId: string;
+  reviewNotes?: string | null;
   job: { contentType: string; createdAt: Date; outputJsonRaw: unknown };
 }
 
@@ -105,11 +107,16 @@ export interface PortRattrapage {
       select: {
         id: true;
         jobId: true;
+        reviewNotes: true;
         job: { select: { contentType: true; createdAt: true; outputJsonRaw: true } };
       };
       orderBy: { reviewedAt: "asc" };
       take: number;
     }): Promise<LigneBrute[]>;
+    updateMany(args: {
+      where: { id: string; status: "approved" };
+      data: { status: "pending"; reviewNotes: string };
+    }): Promise<{ count: number }>;
   };
   article: {
     findMany(args: {
@@ -146,6 +153,7 @@ async function listerBrut(
     select: {
       id: true,
       jobId: true,
+      reviewNotes: true,
       job: { select: { contentType: true, createdAt: true, outputJsonRaw: true } },
     },
     orderBy: { reviewedAt: "asc" },
@@ -244,6 +252,8 @@ export interface BilanRattrapage {
   /** Premier message d'erreur rencontré, pour l'écran et le journal. */
   readonly premiereErreur: string | null;
   readonly arretRedis: boolean;
+  /** Fiches au texte interdit : remises en attente avec le motif, jamais enfilées. */
+  readonly refusees: number;
 }
 
 export interface DepsRattrapage {
@@ -259,7 +269,8 @@ export async function rattraperPublications(
 ): Promise<BilanRattrapage> {
   const enfiler = deps.enfiler ?? ((id: string) => enqueuePublish(id, true));
   const enVol = deps.enVol ?? publicationEnVol;
-  const fiches = await listerFichesARattraper(db, PLAFOND_RATTRAPAGE, maintenant);
+  const fiches = await listerBrut(db, conditionFichesARattraper(maintenant), PLAFOND_RATTRAPAGE);
+  let refusees = 0;
   let enfilees = 0;
   let dejaEnFile = 0;
   let echecs = 0;
@@ -268,6 +279,19 @@ export async function rattraperPublications(
   for (let i = 0; i < fiches.length; i++) {
     const id = fiches[i]!.id;
     try {
+      const { job, reviewNotes } = fiches[i]!;
+      const interdit = messageRefusNonForcable(job.contentType, job.outputJsonRaw);
+      if (interdit) {
+        await db.reviewQueue.updateMany({
+          where: { id, status: "approved" },
+          data: {
+            status: "pending",
+            reviewNotes: [reviewNotes, interdit].filter(Boolean).join("\n"),
+          },
+        });
+        refusees++;
+        continue;
+      }
       if (await enVol(id)) {
         dejaEnFile++;
         continue;
@@ -285,5 +309,5 @@ export async function rattraperPublications(
       }
     }
   }
-  return { enfilees, dejaEnFile, echecs, premiereErreur, arretRedis };
+  return { enfilees, dejaEnFile, echecs, premiereErreur, arretRedis, refusees };
 }

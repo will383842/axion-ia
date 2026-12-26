@@ -43,6 +43,8 @@ import {
 } from "@/server/content-gen/plan-365/publication-auto";
 import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
+import { marqueRelectureObligatoire } from "@/server/content-gen/quality/marque-relecture";
+import { messageRefusNonForcable } from "@/server/content-gen/quality/refus-non-forcables";
 import { ligneNotesForme } from "@/server/content-gen/porte-qualite/decision-unique";
 import { estApprobationForcee } from "@/server/content-gen/approbation-forcee";
 import { refusFaitDementi } from "@/server/content-gen/faits-dementis";
@@ -542,10 +544,8 @@ async function executePublishPipeline(
 
   // C44 : `chaine.relectureObligatoire` sans approbation d'une PERSONNE (`reviewedBy`) = aucune voie
   // ne publie. Garde placée avant tout réglage (politique « sans relecture », blog, plan 365, note).
-  const chaineExigeRelecture =
-    (output as { chaine?: { relectureObligatoire?: unknown } }).chaine?.relectureObligatoire ===
-    true;
-  if (!existingArticle && !review.reviewedBy && chaineExigeRelecture) {
+  // Marque abîmée comprise : sur un article « à relire », seul `false` libère.
+  if (!existingArticle && !review.reviewedBy && marqueRelectureObligatoire(output)) {
     const motif =
       "[relecture obligatoire] article marqué « à relire » à la rédaction : une personne doit l'approuver avant toute publication";
     await logStepError(cgJob.id, "validation", `Publication refusée : ${motif}`, {
@@ -563,6 +563,31 @@ async function executePublishPipeline(
       data: {
         status: "pending",
         reviewNotes: [review.reviewNotes?.slice(0, 500), motif].filter(Boolean).join("\n"),
+      },
+    });
+    rafraichirPastillesConsole();
+    return;
+  }
+
+  // Prix de la maison, financement, certification, texte caché : aucun article n'est créé, quels que
+  // soient `reviewedBy` et « forcer », porte éteinte comprise. La fiche reste relisible.
+  const interdit = existingArticle ? null : messageRefusNonForcable(cgJob.contentType, output);
+  if (interdit) {
+    await logStepError(cgJob.id, "validation", `Publication refusée : ${interdit}`, {
+      interdit_non_forcable: true,
+    });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "interdit_non_forcable",
+      }))
+    )
+      return;
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: {
+        status: "pending",
+        reviewNotes: [review.reviewNotes?.slice(0, 500), interdit].filter(Boolean).join("\n"),
       },
     });
     rafraichirPastillesConsole();

@@ -1038,26 +1038,41 @@ export async function sweepNeedsReviewSansFiche(delaiMinutes = 15, max = 50): Pr
     .filter((job) => estUnArticle(job.outputJsonRaw) && !estJobEssaiClaude(job))
     .slice(0, max);
   if (orphelins.length === 0) return 0;
-  const r = await prisma.reviewQueue.createMany({
-    data: orphelins.map((j) => ({
-      jobId: j.id,
-      status: "pending" as const,
-      ...(j.status === "needs_review"
-        ? {}
-        : { reviewNotes: "[balayage] fiche recréée : à relire avant toute publication" }),
-    })),
-    skipDuplicates: true,
-  });
+  let creees = 0;
   for (const j of orphelins) {
-    if (j.status === "needs_review") continue;
-    // Gardé sur le statut lu : un job annulé ou relancé entre-temps n'est pas touché.
-    await prisma.contentGenJob.updateMany({
-      where: { id: j.id, status: j.status },
-      data: { status: "needs_review" },
-    });
+    // Une transaction par article : fiche et statut ensemble ; un échec n'arrête pas les autres.
+    try {
+      creees += await prisma.$transaction(async (tx) => {
+        const r = await tx.reviewQueue.createMany({
+          data: [
+            {
+              jobId: j.id,
+              status: "pending" as const,
+              ...(j.status === "needs_review"
+                ? {}
+                : { reviewNotes: "[balayage] fiche recréée : à relire avant toute publication" }),
+            },
+          ],
+          skipDuplicates: true,
+        });
+        // Gardé sur le statut lu : un job annulé ou relancé entre-temps n'est pas touché.
+        if (j.status !== "needs_review") {
+          await tx.contentGenJob.updateMany({
+            where: { id: j.id, status: j.status },
+            data: { status: "needs_review" },
+          });
+        }
+        return r.count;
+      });
+    } catch (e) {
+      console.warn(
+        `[backlog-recovery] fiche non recréée job=${j.id}:`,
+        e instanceof Error ? e.message : e,
+      );
+    }
   }
-  if (r.count > 0) {
-    console.warn(`[backlog-recovery] ${r.count} fiche(s) de relecture manquante(s) recréée(s)`);
+  if (creees > 0) {
+    console.warn(`[backlog-recovery] ${creees} fiche(s) de relecture manquante(s) recréée(s)`);
   }
-  return r.count;
+  return creees;
 }

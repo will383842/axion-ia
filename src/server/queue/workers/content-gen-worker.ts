@@ -227,6 +227,7 @@ import {
 } from "@/server/content-gen/fact-check/verificateur-deux-phases";
 import { financementPublicCitable } from "@/server/qualiopi/config/financing";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
+import { marqueRelectureObligatoire } from "@/server/content-gen/quality/marque-relecture";
 // Fix 2026-08-15 (audit e2e, C8) — lecture du kill switch en fail-SAFE : une
 // erreur DB transitoire « dé-gelait » silencieusement un arrêt d'urgence
 // (readContentGenConfig avale l'erreur et rend {active:false}).
@@ -591,13 +592,15 @@ async function garderArticleChaine(
   motif: string,
   texte?: Record<string, unknown>,
   coutUsd?: number,
+  seulementEchec = false,
 ): Promise<void> {
   const message = `chaine_aval_echec: ${motif}`.slice(0, 1000);
   const { count } = await prisma.contentGenJob.updateMany({
     where: {
       id: jobId,
       startedAt: jeton,
-      status: { notIn: ["cancelled", "published", "publishing"] },
+      // Sans jeton d'exécution, seul un job resté en échec est repris (jamais une relance).
+      status: seulementEchec ? "failed" : { notIn: ["cancelled", "published", "publishing"] },
     },
     data: {
       status: "needs_review",
@@ -612,7 +615,8 @@ async function garderArticleChaine(
   await creerFicheRelecture(prisma, jobId, { status: "pending", reviewNotes: note }, (m, e) =>
     logStepError(jobId, "error", m, { error_name: e instanceof Error ? e.name : "Unknown" }),
   );
-  // Une fiche déjà là repart « à relire » : en correction, ou approuvée sans personne.
+  // Une fiche déjà là repart « à relire » : en correction, approuvée sans personne, ou approuvée
+  // AVANT cette exécution (elle portait un autre texte, même signée).
   await prisma.reviewQueue
     .updateMany({
       where: {
@@ -620,7 +624,10 @@ async function garderArticleChaine(
         OR: [
           { status: "needs_edits" },
           { status: { in: ["approved", "promoted_t1"] }, reviewedBy: null },
-        ],
+          ...(jeton
+            ? [{ status: { in: ["approved", "promoted_t1"] as const }, reviewedAt: { lt: jeton } }]
+            : []),
+        ] as never,
       },
       data: { status: "pending", reviewedBy: null, reviewedAt: null, reviewNotes: note },
     })
@@ -642,7 +649,15 @@ async function garderArticleChaineEnBase(
       select: { outputJsonRaw: true, startedAt: true },
     });
     if (l && estArticleChaine(l.outputJsonRaw)) {
-      await garderArticleChaine(jobId, jeton === undefined ? l.startedAt : jeton, motif);
+      const sansJeton = jeton === undefined;
+      await garderArticleChaine(
+        jobId,
+        sansJeton ? l.startedAt : jeton,
+        motif,
+        undefined,
+        undefined,
+        sansJeton,
+      );
     }
   } catch (e) {
     console.warn(
@@ -3530,10 +3545,7 @@ async function processJobInterne(
     // `job.data`, que la relance ne porte pas toujours) et impose la relecture humaine.
     if (relectureHumaineExigee(dbJob.inputPayload)) nextStatus = "needs_review";
     // Article marqué « à relire » par la chaîne : aucune note ni aucun interrupteur ne l'approuve.
-    if (
-      (output as { chaine?: { relectureObligatoire?: unknown } }).chaine?.relectureObligatoire ===
-      true
-    ) {
+    if (marqueRelectureObligatoire(output)) {
       nextStatus = "needs_review";
     }
     // Article test du plan 2027 (C24) : brouillon, jamais approuvé ni publié par un score ou un
@@ -3590,6 +3602,8 @@ async function processJobInterne(
       outputJsonRaw: persistedOutput as never,
       ...(codePorteGeneration ? { errorMessage: codePorteGeneration } : {}),
     });
+    // La sortie finale est en base : un échec plus loin ne la remplace jamais par le brouillon.
+    texteChaineEcrit = true;
     await logStep(contentGenJobId, "validation", `Job persisted to ${nextStatus}`, {
       blocking_fail: blockingFail,
       final_tier: finalIndexationTier,
@@ -3768,7 +3782,10 @@ async function processJobInterne(
     // P1-17 fix audit opérationnel — Telegram alert "Nouveau contenu en review".
     // Seuil 5 (anti-spam) : on n'alerte que si pendingCount == multiple de 5.
     if (nextStatus === "needs_review") {
-      const pendingCount = await prisma.reviewQueue.count({ where: { status: "pending" } });
+      // Une alerte ratée ne doit rien changer au résultat.
+      const pendingCount = await prisma.reviewQueue
+        .count({ where: { status: "pending" } })
+        .catch(() => 0);
       if (pendingCount > 0 && pendingCount % 5 === 0) {
         void alertNewReview(contentType, pendingCount).catch(() => undefined);
       }
@@ -3786,11 +3803,15 @@ async function processJobInterne(
       // La dépense de cette exécution compte quand même (le drapeau interne évite tout double compte).
       await compterDepenseArret().catch(() => undefined);
       if (articleChaine) {
+        const cout = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd).catch(
+          () => undefined,
+        );
         await garderArticleChaine(
           contentGenJobId,
           jeton,
           err instanceof Error ? err.message : String(err),
           texteAGarder(),
+          cout,
         ).catch(() => undefined);
       }
       throw err;

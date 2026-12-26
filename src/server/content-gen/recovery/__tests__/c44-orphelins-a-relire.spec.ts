@@ -9,8 +9,20 @@ const h = vi.hoisted(() => ({
   fiches: new Map<string, Record<string, unknown>>(),
 }));
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma = {
+    // Transaction : tout ou rien (les fiches et les statuts reviennent en cas d'erreur).
+    $transaction: vi.fn(async (fn: (tx: unknown) => unknown): Promise<unknown> => {
+      const fiches = new Map(h.fiches);
+      const jobs = h.jobs.map((j) => ({ ...j }));
+      try {
+        return await fn(prisma);
+      } catch (e) {
+        h.fiches = fiches;
+        h.jobs = jobs;
+        throw e;
+      }
+    }),
     contentGenJob: {
       // Lecture volontairement périmée possible : la liste est lue avant toute écriture.
       findMany: vi.fn(async () =>
@@ -36,8 +48,9 @@ vi.mock("@/lib/prisma", () => ({
         return { count };
       }),
     },
-  },
-}));
+  };
+  return { prisma };
+});
 
 import { estUnArticle, sweepNeedsReviewSansFiche } from "../backlog-recovery";
 
@@ -92,5 +105,16 @@ describe("article sans fiche", () => {
     expect(a + b).toBe(1);
     expect(await sweepNeedsReviewSansFiche()).toBe(0);
     expect(h.fiches.size).toBe(1);
+  });
+});
+
+describe("une transaction par article", () => {
+  it("un échec n'arrête pas les autres et ne laisse pas de fiche à moitié", async () => {
+    h.jobs = [job("j1", "approved", ARTICLE), job("j2", "approved", ARTICLE)];
+    const { prisma } = await import("@/lib/prisma");
+    vi.mocked(prisma.contentGenJob.updateMany).mockRejectedValueOnce(new Error("base"));
+    expect(await sweepNeedsReviewSansFiche()).toBe(1);
+    expect([...h.fiches.keys()]).toEqual(["j2"]);
+    expect(h.jobs.map((j) => j["status"])).toEqual(["approved", "needs_review"]);
   });
 });

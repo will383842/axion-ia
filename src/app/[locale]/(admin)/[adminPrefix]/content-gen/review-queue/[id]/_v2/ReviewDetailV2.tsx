@@ -25,6 +25,8 @@ import {
   requestEdits,
   restaurerVersionPrecedente,
 } from "@/server/actions/content-gen/review";
+import { corrigerPassageRelecture } from "@/server/actions/content-gen/corriger-passage";
+import { CorrigerPassage } from "@/features/console-contenus/relire/CorrigerPassage";
 import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { lireIndexVersion, lireVersions } from "@/server/content-gen/correction/versions";
 import { analyserReserves } from "@/server/content-gen/fact-check/derogation-reserves";
@@ -135,6 +137,18 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
   // formulaires d'approbation. Le serveur la compare au texte du moment de l'envoi.
   const empreinteAffichee = empreinteSortie(review.job.outputJsonRaw);
   const peutPromouvoir = estEnAttente || review.status === "approved";
+
+  async function corriger(_etat: ResultatAction | null, formData: FormData) {
+    "use server";
+    const champ = (nom: string): string => String(formData.get(nom) ?? "");
+    return corrigerPassageRelecture(
+      id,
+      champ("ancien"),
+      champ("nouveau"),
+      champ("endroit") || undefined,
+      empreinteVue(formData),
+    );
+  }
 
   async function approve(_etat: ResultatAction | null, formData: FormData) {
     "use server";
@@ -434,6 +448,8 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
             }). Il n'y a plus rien à décider ici.`}
           </p>
         ) : null}
+
+        {estEnAttente ? <CorrigerPassage action={corriger} empreinte={empreinteAffichee} /> : null}
 
         {estEnAttente && !sousSeuil ? (
           <FormulaireAvecRefus action={approve} className="mb-[var(--space-admin-6)]">

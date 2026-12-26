@@ -87,3 +87,28 @@ describe("phrases en doute", () => {
     expect(notesLisibles(null)).toBe("");
   });
 });
+
+describe("motif écrit par la chaîne", () => {
+  it.each([
+    ["arret_chaine", "La rédaction s&#x27;est arrêtée avant la fin"],
+    ["fait_non_source", "Un fait ou un chiffre n&#x27;a pas de source"],
+    ["phrase_non_examinee", "Phrase non vérifiée"],
+  ])("%s : libellé en français", (code, libelle) => {
+    const rendu = html({ ...base, chaine: { corrections: [{ probleme: code }] } });
+    expect(rendu).toContain(libelle);
+    expect(rendu).not.toContain(code);
+  });
+
+  it("`motif` est lu en priorité sur `attendu`", () => {
+    const rendu = html({
+      ...base,
+      chaine: {
+        correctionsARelire: [
+          { probleme: "fait_non_source", motif: "Aucune source datée.", attendu: "Réécrire." },
+        ],
+      },
+    });
+    expect(rendu).toContain("Un fait ou un chiffre n&#x27;a pas de source : Aucune source datée.");
+    expect(rendu).not.toContain("Réécrire.");
+  });
+});

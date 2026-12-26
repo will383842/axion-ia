@@ -21,6 +21,7 @@ import type { Prisma } from "../../../../prisma/generated/client";
 import { detecterDoublonSujet, type ContenuExistant } from "../quality/garde-doublon-sujet";
 import { controlerSurfacePublication, resumerViolations } from "../quality/barrieres-publication";
 import { financementPublicAutoriseAujourdhui } from "../quality/doctrine-check";
+import { messageRefusNonForcable } from "../quality/refus-non-forcables";
 import { countWords } from "../shared/meta-length";
 import { texteDuCorps } from "../shared/sources-et-chapo";
 import { CLE_RETOUCHE_CHARGEE_LE } from "./marqueur-retouche";
@@ -339,6 +340,9 @@ async function evaluer(
   if (violations.length > 0) {
     return refus(`interdit de doctrine : ${resumerViolations(violations)}`);
   }
+  // Même refus immédiat qu'à l'approbation : la phrase est citée.
+  const interdit = messageRefusNonForcable(fiche.job.contentType, fusion);
+  if (interdit) return refus(interdit);
   if (fiche.reviewedBy) {
     avertissements.push(
       "fiche déjà relue par un humain : le worker ne rejoue ni fact-check ni gardes liens/chiffres sur ce texte, à relire soi-même",

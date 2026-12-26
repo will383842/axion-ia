@@ -45,6 +45,8 @@ vi.mock("@/server/content-gen/porte-qualite-a-blanc-io", () => ({
 import {
   approveReview,
   approveReviewEnForcant,
+  approveReviewMalgreReserves,
+  approveReviewMalgreScore,
   bulkApproveReviews,
   promoteToTier1,
 } from "../review";
@@ -140,3 +142,23 @@ describe("ce qui reste possible", () => {
     expect(queueAdd).not.toHaveBeenCalled();
   });
 });
+
+describe.each(CAS)(
+  "%s : ni « malgré les réserves » ni « malgré le score »",
+  (_nom, html, phrase) => {
+    it.each([
+      ["malgré les réserves", () => approveReviewMalgreReserves("rev-1", MOTIF, "a".repeat(64))],
+      ["malgré le score", () => approveReviewMalgreScore("rev-1", MOTIF, true)],
+    ])("%s : refus qui cite la phrase, rien d'écrit", async (_voie, action) => {
+      corps = html;
+      authMock.mockResolvedValue({
+        user: { id: "u-1", email: "a@axion-ia.com", role: "super_admin" },
+      });
+      const r = await action();
+      expect(r).toMatchObject({ ok: false });
+      expect((r as { message: string }).message).toContain(phrase);
+      expect(ficheEcrite).not.toHaveBeenCalled();
+      expect(queueAdd).not.toHaveBeenCalled();
+    });
+  },
+);

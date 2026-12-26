@@ -16,6 +16,7 @@ import {
   resumeDerogation,
   type DerogationReserves,
 } from "../fact-check/derogation-reserves";
+import { messageRefusNonForcable } from "../quality/refus-non-forcables";
 import { messageSousSeuil } from "../quality/reglages-boucle-defauts";
 import { cleIdempotencePlan365 } from "../plan-365/plan-365";
 import type { SujetPlan365 } from "../plan-365/types";
@@ -158,6 +159,9 @@ export async function approuverJobDepose(
   // AUD-L7b : comme à la console, un fait démenti ferme l'approbation, « malgré les réserves » compris.
   const dementi = await ports.faitDementi(job.review.id);
   if (dementi) return refus(sujet.id, cle, [dementi]);
+  // Prix de la maison, financement, certification, texte caché : refus dès l'approbation.
+  const interdit = messageRefusNonForcable(job.contentType, job.sortie);
+  if (interdit) return refus(sujet.id, cle, [interdit]);
 
   // « Malgré les réserves » : mêmes règles que le bouton de la console (module partagé).
   let derogation: DerogationReserves | null = null;

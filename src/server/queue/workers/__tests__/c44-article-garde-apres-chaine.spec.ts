@@ -25,6 +25,9 @@ const h = vi.hoisted(() => {
     surTemplate: undefined as undefined | (() => Promise<void>),
     surGenerateur: (async () => undefined) as () => Promise<unknown>,
     reporter: vi.fn(),
+    politiques: undefined as undefined | Record<string, unknown>,
+    delaiDepasse: false,
+    pannePersisted: false,
   };
   const memeDate = (a: unknown, b: unknown) =>
     (a instanceof Date ? a.getTime() : (a ?? null)) ===
@@ -170,7 +173,9 @@ vi.mock("@/server/content-gen/kb-health", () => ({
   KbNotReadyError: class extends Error {},
 }));
 vi.mock("@/server/content-gen/shared/generation-log", () => ({
-  logStep: vi.fn(async () => undefined),
+  logStep: vi.fn(async (_id: string, _e: string, m: string) => {
+    if (h.etat.pannePersisted && m.startsWith("Job persisted")) throw new Error("journal en panne");
+  }),
   logStepError: vi.fn(async () => undefined),
   logGeneration: vi.fn(async () => undefined),
 }));
@@ -198,8 +203,28 @@ vi.mock("@/server/content-gen/generators", () => ({
   }),
 }));
 vi.mock("@/server/actions/content-gen/_settings", () => ({
-  readContentGenConfig: async (_k: string, def: unknown) => def,
+  readContentGenConfig: async (k: string, def: unknown) =>
+    k === "policies" && h.etat.politiques ? h.etat.politiques : def,
 }));
+vi.mock("@/server/content-gen/quality/search-intent-validator", async (importOriginal) => {
+  const o =
+    await importOriginal<typeof import("@/server/content-gen/quality/search-intent-validator")>();
+  return {
+    ...o,
+    validateIntentAlignment: (a: Parameters<typeof o.validateIntentAlignment>[0]) => ({
+      ...o.validateIntentAlignment(a),
+      aligned: true,
+    }),
+  };
+});
+vi.mock("../../lib/delai-job", async (importOriginal) => {
+  const o = await importOriginal<typeof import("../../lib/delai-job")>();
+  return {
+    ...o,
+    messageDelaiDepasse: (id: string) =>
+      h.etat.delaiDepasse ? "délai dépassé" : o.messageDelaiDepasse(id),
+  };
+});
 vi.mock("@/server/qualiopi/config/financing", () => ({ financementPublicCitable: () => false }));
 vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
   alertKbNotReady: vi.fn(),
@@ -222,7 +247,7 @@ vi.mock("../lib-report-borne", () => ({
   },
 }));
 
-import { startContentGenWorker } from "../content-gen-worker";
+import { enregistrerEchecStalled, startContentGenWorker } from "../content-gen-worker";
 
 const ENV = { ...process.env };
 
@@ -257,6 +282,9 @@ beforeEach(() => {
   h.etat.registre = 0.5;
   h.etat.surTemplate = undefined;
   h.etat.surGenerateur = async () => undefined;
+  h.etat.politiques = undefined;
+  h.etat.delaiDepasse = false;
+  h.etat.pannePersisted = false;
   h.etat.ligne = {
     id: "job-1",
     status: "queued",
@@ -351,5 +379,105 @@ describe("article de la chaîne : jamais perdu après la rédaction", () => {
     expect(h.etat.ligne!.status).toBe("needs_review");
     expect(statutsEcrits()).not.toContain("approved");
     expect(statutsEcrits()).not.toContain("quality_improving");
+  });
+});
+
+describe("article de la chaîne : approbations, coût et sortie finale", () => {
+  const reprises = () => vi.mocked(h.prisma.reviewQueue.updateMany).mock.calls.map((c) => c[0]);
+
+  it("une approbation antérieure à l'exécution repasse en attente, même signée", async () => {
+    h.appelsAval.selectHeroImage.mockRejectedValueOnce(new Error("panne"));
+    await lancer();
+    const jeton = h.etat.ligne!.startedAt;
+    expect(jeton).toBeInstanceOf(Date);
+    expect(reprises()).toContainEqual(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          OR: expect.arrayContaining([
+            { status: { in: ["approved", "promoted_t1"] }, reviewedAt: { lt: jeton } },
+          ]),
+        }),
+      }),
+    );
+  });
+
+  it("délai dépassé : le coût payé est inscrit comme sur le chemin normal", async () => {
+    h.appelsAval.selectHeroImage.mockImplementationOnce(async () => {
+      h.etat.delaiDepasse = true;
+      throw new Error("délai");
+    });
+    await lancer().catch(() => undefined);
+    expect(ecritures().find((d) => d["status"] === "needs_review")).toMatchObject({
+      costUsd: 0.5,
+    });
+  });
+
+  it("le comptage de l'alerte échoue : le résultat final n'est pas touché", async () => {
+    vi.mocked(h.prisma.reviewQueue.count).mockRejectedValueOnce(new Error("base"));
+    await lancer();
+    expect(h.etat.ligne!.status).toBe("needs_review");
+    expect(h.etat.ligne!.errorMessage ?? "").not.toContain("chaine_aval_echec");
+  });
+
+  it("panne après l'écriture finale : la sortie finale n'est jamais remplacée par le brouillon", async () => {
+    const normal = h.updateMany.getMockImplementation()!;
+    let refuse = false;
+    h.updateMany.mockImplementation(async (a) => {
+      if (!refuse && a.data["outputJsonRaw"]) {
+        refuse = true;
+        return { count: 0 };
+      }
+      return normal(a);
+    });
+    h.etat.pannePersisted = true;
+    await lancer();
+    h.updateMany.mockImplementation(normal);
+    const garde = ecritures().find((d) => String(d["errorMessage"]).startsWith("chaine_aval"));
+    expect(garde).toBeDefined();
+    expect(garde).not.toHaveProperty("outputJsonRaw");
+  });
+
+  it("tâche calée puis relancée entre-temps : la relance n'est pas reprise", async () => {
+    Object.assign(h.etat.ligne!, {
+      status: "running",
+      startedAt: new Date(),
+      outputJsonRaw: SORTIE(),
+    });
+    const { logStepError } = await import("@/server/content-gen/shared/generation-log");
+    vi.mocked(logStepError).mockImplementationOnce(async () => {
+      Object.assign(h.etat.ligne!, { status: "queued", startedAt: null });
+    });
+    await enregistrerEchecStalled(
+      { data: { contentGenJobId: "job-1" } },
+      new Error("job stalled more than allowable limit"),
+    );
+    expect(h.etat.ligne!.status).toBe("queued");
+  });
+});
+
+describe("garde de la marque : réglages automatiques ouverts", () => {
+  const OUVERTS = {
+    publicationSansRelectureAutorisee: true,
+    factoryAutoPublishAllBlogTypes: true,
+  };
+
+  it("article marqué : needs_review, jamais approuvé", async () => {
+    h.etat.politiques = OUVERTS;
+    await lancer();
+    expect(h.etat.ligne!.status).toBe("needs_review");
+    expect(statutsEcrits()).not.toContain("approved");
+  });
+
+  it("témoin sans la marque : les mêmes réglages approuvent", async () => {
+    h.etat.politiques = OUVERTS;
+    chaine.produire.mockImplementation(async () => ({
+      issue: "a_relire",
+      sortie: {
+        ...SORTIE(),
+        chaine: { version: 1, issue: "a_relire", relectureObligatoire: false },
+      },
+    }));
+    await lancer();
+    expect(statutsEcrits()).toContain("approved");
   });
 });

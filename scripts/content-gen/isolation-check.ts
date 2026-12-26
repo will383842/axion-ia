@@ -750,6 +750,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/reglages/Pause.tsx",
   "src/features/console-contenus/reglages/actions.ts",
   "src/features/console-contenus/relire/ApprouverQuandMeme.tsx",
+  "src/features/console-contenus/relire/CorrigerPassage.tsx",
   "src/features/console-contenus/relire/Liste.tsx",
   "src/features/console-contenus/relire/__tests__/actions.spec.ts",
   "src/features/console-contenus/relire/__tests__/relire.spec.tsx",
