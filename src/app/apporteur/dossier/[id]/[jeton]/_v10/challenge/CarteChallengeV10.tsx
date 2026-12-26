@@ -14,6 +14,7 @@ import { Carte } from "../blocs/Carte";
 import { premierDuMois, TEXTES_CHALLENGE_V10 as T } from "../textes-v10/challenge";
 import type { MarcheAvancement } from "./avancement";
 import type { ChallengeVu } from "./lecture";
+import { RelevePersonnel } from "./RelevePersonnel";
 
 const LIEN =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
@@ -96,6 +97,18 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
             {T.refusee}
             {avancement.primeRefusee.motif ? ` : ${avancement.primeRefusee.motif}` : null}
           </p>
+        ) : null}
+        {avancement && c.moment !== "a_venir" ? (
+          <>
+            <RelevePersonnel
+              journees={avancement.journees}
+              debutLe={vue.debutLe}
+              finLe={vue.finLe}
+            />
+            {avancement.majLe ? (
+              <p className="text-fg-soft mt-2 text-[18px]">{T.maj(enJour(avancement.majLe))}</p>
+            ) : null}
+          </>
         ) : null}
         {acceptation.demandee && acceptation.accepteLe ? (
           <p className="text-fg-soft mt-3 text-[18px]">
