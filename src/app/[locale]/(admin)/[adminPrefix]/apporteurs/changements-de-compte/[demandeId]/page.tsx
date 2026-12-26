@@ -2,6 +2,7 @@
 // L'IBAN n'est jamais affiché : l'administrateur le lit sur le RIB (document) et le recopie ; le
 // serveur compare l'empreinte, sans rien rendre.
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
@@ -22,6 +23,8 @@ import { dateLisible } from "@/features/apporteurs-reseau/changement-email-regle
 import { lireDetailDemande } from "@/features/apporteurs-reseau/requetes-changements-iban";
 import { peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
+
+export const metadata: Metadata = { title: "Changement de compte bancaire | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 

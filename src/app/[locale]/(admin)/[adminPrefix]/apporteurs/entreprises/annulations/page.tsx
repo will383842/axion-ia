@@ -1,6 +1,7 @@
 // Contrat 2.8, art. 3.2 — « Rendez-vous annulés à qualifier ».
 // Calendly renvoie `canceler_type: host` quel que soit l'auteur : on ne le déduit jamais, on le demande.
 
+import type { Metadata } from "next";
 import {
   FournisseurConfirmation,
   ZoneConfirmation,
@@ -16,6 +17,8 @@ import {
 import { lireAnnulationsConsole } from "@/features/apporteurs-reseau/annulations-console";
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
 import { gardePage } from "@/server/auth/garde-page";
+
+export const metadata: Metadata = { title: "Rendez-vous annulés | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 
