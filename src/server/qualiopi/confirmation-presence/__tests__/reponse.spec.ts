@@ -19,6 +19,8 @@ const h = vi.hoisted(() => ({
   estTestInterne: false,
   debut: new Date("2026-10-26T00:00:00Z"),
   remises: [] as Array<{ id: string; nature: string; objet: string; survenuLe: Date }>,
+  /** Verrou de transaction simulé : la file des transactions, une à la fois. */
+  verrou: Promise.resolve() as Promise<unknown>,
 }));
 
 vi.mock("@/lib/prisma", () => {
@@ -44,7 +46,18 @@ vi.mock("@/lib/prisma", () => {
           : null,
       ),
     },
+    // Une transaction qui prend le verrou attend la fin de la précédente (comme Postgres).
+    $executeRaw: vi.fn(async (_sql: TemplateStringsArray, ..._valeurs: unknown[]) => 1),
+    $transaction: vi.fn((fn: (tx: unknown) => Promise<unknown>) => {
+      const suivante = h.verrou.then(() => fn(prisma));
+      h.verrou = suivante.catch(() => undefined);
+      return suivante;
+    }),
     remiseRetour: {
+      findFirst: vi.fn(async () => {
+        const r = [...h.remises].reverse().find((l) => l.nature === "reponse");
+        return r === undefined ? null : { objet: r.objet };
+      }),
       create: vi.fn(async (a: { data: Record<string, unknown> }) => {
         const ligne = {
           id: `rep-${h.remises.length + 1}`,
@@ -69,6 +82,7 @@ const INSCRIPTION = "11111111-1111-4111-8111-111111111111";
 const db = prisma as unknown as {
   enrollment: { findFirst: ReturnType<typeof vi.fn> };
   remiseRetour: { create: ReturnType<typeof vi.fn> };
+  $executeRaw: ReturnType<typeof vi.fn>;
 };
 const DEMANDE: Remise = {
   id: "demande-1",
@@ -187,6 +201,19 @@ describe("enregistrement", () => {
     const r = await enregistrerReponsePresence(jeton, "non");
     expect(r).toEqual({ ok: true, enregistre: false, reponse: "non" });
     expect(db.remiseRetour.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("le même choix envoyé DEUX FOIS EN MÊME TEMPS : une seule ligne, sous verrou", async () => {
+    const r = await Promise.all([
+      enregistrerReponsePresence(jeton, "oui"),
+      enregistrerReponsePresence(jeton, "oui"),
+    ]);
+    expect(db.remiseRetour.create).toHaveBeenCalledTimes(1);
+    expect(r.map((x) => x.ok && x.enregistre).sort()).toEqual([false, true]);
+    // Le verrou porte sur l'inscription : deux stagiaires ne s'attendent pas.
+    const [sql, cle] = db.$executeRaw.mock.calls[0] as [TemplateStringsArray, string];
+    expect(sql.join("?")).toContain("pg_advisory_xact_lock");
+    expect(cle).toContain(INSCRIPTION);
   });
 
   it("oui puis non : deux lignes, toutes deux liées à la demande ; la dernière compte", async () => {
