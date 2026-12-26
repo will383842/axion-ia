@@ -277,7 +277,8 @@ describe("prise d'effet", () => {
       "apporteur-resiliation-a-verifier-APP1-2027-03",
       "apporteur-resiliation-a-verifier-APP1-2027-04",
     ]);
-    expect(db.messagesAlertes[0]).toContain("signalez-le à l'équipe technique");
+    expect(db.messagesAlertes[0]).toContain("le contrat reste ouvert, déclarations comprises");
+    expect(db.messagesAlertes[0]).toContain("Signalez-le à l'équipe technique");
     expect(db.messagesAlertes[0]).not.toContain("complétez le dossier");
   });
 
