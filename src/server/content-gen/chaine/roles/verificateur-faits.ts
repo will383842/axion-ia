@@ -38,6 +38,7 @@ import {
 import { LONGUEUR_MIN_AFFIRMATION, correspond } from "./correspondance-phrases";
 import { schemaJsonDe } from "./schema-json";
 import { marquerBlocsHypotheses, nombresDe } from "./nombres";
+import { LIBELLE_NATURE, naturesSensibles, porteUnPrixMaison } from "./natures-sensibles";
 import { CODE_A_NUANCER, nuanceToleree } from "./nuance-sans-risque";
 import { nombresSansEquivalent } from "./nombres-equivalents";
 import { decouperSections } from "./redacteur";
@@ -75,6 +76,9 @@ export interface EntreeVerification {
   readonly accepterLiensNonTestables?: boolean;
 }
 
+/** Note sur une phrase vérifiable que le modèle n'a pas examinée : jamais bloquante, toujours relue. */
+export const CODE_NON_EXAMINEE = "phrase_non_examinee";
+
 export type MotifLien =
   | "statut_http"
   | "redirection_autre_domaine"
@@ -106,8 +110,8 @@ export type ResultatVerification =
       readonly corrections: ReadonlyArray<Correction>;
       readonly liensMorts: ReadonlyArray<string>;
       /**
-       * C44 : liens non testables acceptés (à ouvrir par la personne qui relit) et phrases anodines
-       * « à nuancer » (`nuance-sans-risque.ts`). Forme, jamais bloquant.
+       * C44 : liens non testables acceptés (à ouvrir par la personne qui relit), phrases « à nuancer »
+       * et phrases non examinées. Jamais bloquant ; les deux dernières imposent la relecture humaine.
        */
       readonly avertissements?: ReadonlyArray<Correction>;
       readonly codeRefus: CodeRefusVerif | null;
@@ -220,7 +224,9 @@ function lirePhrases(e: EntreeVerification): {
   };
   const ajouterHtml = (html: string, s: Correction["section"]) => {
     const segs = segmenterHtml(html);
-    const hyp = marquerBlocsHypotheses(segs);
+    const hyp = marquerBlocsHypotheses(segs).map(
+      (h, k) => h && !porteUnPrixMaison(sansBalises(segs[k]!)),
+    );
     ajouter(sansBalises(segs.filter((_, k) => !hyp[k]).join("")), s);
     for (const seg of segs.filter((_, k) => hyp[k])) hypotheses.push(...phrases(sansBalises(seg)));
   };
@@ -232,6 +238,33 @@ function lirePhrases(e: EntreeVerification): {
   );
   for (const f of e.faq) ajouter(`${f.question} ${f.answer}`, "faq");
   return { verifiables: sortie, hypotheses, reste };
+}
+
+/**
+ * Phrases sensibles SANS chiffre ni texte de loi (organisme, financement, résultat, promesse, santé…),
+ * hors blocs d'exemple : si le modèle ne les a pas examinées, elles sont signalées, jamais retirées.
+ */
+function phrasesSensiblesNonVerifiables(e: EntreeVerification): Phrase[] {
+  const sortie: Phrase[] = [];
+  const ajouter = (t: string, s: Correction["section"]) => {
+    for (const p of phrases(t)) {
+      if (!estVerifiable(p) && naturesSensibles(p).length > 0)
+        sortie.push({ texte: p, section: s });
+    }
+  };
+  const ajouterHtml = (html: string, s: Correction["section"]) => {
+    const segs = segmenterHtml(html);
+    const hyp = marquerBlocsHypotheses(segs);
+    segs.forEach((seg, k) => {
+      if (!hyp[k] && !/^<h[23]/i.test(seg)) ajouter(sansBalises(seg), s);
+    });
+  };
+  ajouter(e.directAnswer, "directAnswer");
+  const { avant, sections } = decouperSections(e.bodyHtml);
+  ajouterHtml(avant, "global");
+  sections.forEach(ajouterHtml);
+  for (const f of e.faq) ajouter(f.answer, "faq");
+  return sortie;
 }
 
 const phrasesVerifiables = (e: EntreeVerification): Phrase[] => lirePhrases(e).verifiables;
@@ -450,14 +483,15 @@ export async function verifierFaits(
     }
   }
 
-  const bloquantes = tableau.filter((l) => l.verdict !== "confirme" && !tolerees.has(l));
+  // Seul « à retirer » par jugement ou par contrôle de la source bloque ; « à nuancer » et « non
+  // examinée » sont des notes : elles n'arrêtent rien mais imposent qu'une personne relise.
+  const bloquantes = tableau.filter(
+    (l) => l.verdict === "a_retirer" && l.motif !== "non_examinee" && !tolerees.has(l),
+  );
   const corrections: Correction[] = bloquantes.map((l) => ({
     section: l.section,
-    probleme: `${l.verdict === "a_nuancer" ? "affirmation à nuancer" : "affirmation non confirmée"} : « ${l.affirmation} »`,
-    attendu:
-      l.verdict === "a_nuancer"
-        ? "Nuancer selon la source"
-        : "Retirer l'affirmation, ou la réécrire avec une source du dossier",
+    probleme: `affirmation non confirmée : « ${l.affirmation} »`,
+    attendu: "Retirer l'affirmation, ou la réécrire avec une source du dossier",
     verification: { affirmation: l.affirmation, motif: l.motif ?? "jugement_modele" },
   }));
 
@@ -513,7 +547,8 @@ export async function verifierFaits(
       verification: { url, ...mort.get(url)! },
     });
   }
-  const nuances: Correction[] = [...tolerees].map((l) => ({
+  const aNuancer = tableau.filter((l) => l.verdict === "a_nuancer");
+  const nuances: Correction[] = aNuancer.map((l) => ({
     section: l.section,
     probleme: `${CODE_A_NUANCER} : affirmation à nuancer « ${l.affirmation} »`,
     attendu: `Non bloquant, à nuancer à la relecture : « ${l.affirmation} »`,
@@ -525,7 +560,23 @@ export async function verifierFaits(
     attendu: `Le site refuse les robots (HTTP ${statut}) ; page lue pendant la ${lueAlaCollecte(url) ? "collecte" : "vérification"}. À ouvrir à la main : ${url}`,
     verification: { url, statut, motif: "lien_non_testable" },
   }));
-  const avertissements = [...liens, ...nuances];
+  const nonExaminees: Correction[] = [
+    ...tableau
+      .filter((l) => l.motif === "non_examinee")
+      .map((l) => ({ texte: l.affirmation, section: l.section })),
+    ...phrasesSensiblesNonVerifiables(e).filter(
+      (p) => !tableau.some((l) => correspond(p.texte, l.affirmation)),
+    ),
+  ].map((p) => {
+    const natures = naturesSensibles(p.texte).map((n) => LIBELLE_NATURE[n]);
+    return {
+      section: p.section,
+      probleme: `${CODE_NON_EXAMINEE} : « ${p.texte} »`,
+      attendu: `Phrase non vérifiée${natures.length > 0 ? ` (elle porte ${natures.join(", ")})` : ""} : à contrôler avant publication`,
+      verification: { affirmation: p.texte, motif: "non_examinee" },
+    };
+  });
+  const avertissements = [...liens, ...nuances, ...nonExaminees];
 
   const chiffreRetire = tableau.some(
     (l) =>

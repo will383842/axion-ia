@@ -905,7 +905,15 @@ function ancienPrixAffiche(texte: string): boolean {
     .some((phrase) => ANCIEN_PRIX.test(phrase) && MONTANT.test(phrase));
 }
 
-const PRIX_BARRE = /<(s|del|strike)\b|prix\s+barr[ée]/i;
+/** Texte barré qui porte un nombre : un montant est affiché barré. */
+const TEXTE_BARRE = /<(s|del|strike)\b[^<>]*>(?:(?!<\/\1>)[\s\S])*?\d/i;
+/** « Prix barré » n'est visé qu'avec un montant dans la même phrase (sinon on en parle seulement). */
+function prixBarreAffiche(texte: string): boolean {
+  if (TEXTE_BARRE.test(texte)) return true;
+  return sansBalisesPrix(texteLu(texte).replace(/&euro;|&#8364;|&#x20ac;/gi, "€"))
+    .split(FIN_DE_PHRASE_PRIX)
+    .some((p) => /prix\s+barr[ée]/i.test(p) && MONTANT.test(p));
+}
 
 const MOTIFS_MARQUE: ReadonlyArray<readonly [string, Pick<RegExp, "test">]> = [
   ["ville_siege", SIEGE_SEULE_ZONE],
@@ -914,7 +922,7 @@ const MOTIFS_MARQUE: ReadonlyArray<readonly [string, Pick<RegExp, "test">]> = [
   ["reservation_en_ligne", /r[ée]servez\s+en\s+ligne/i],
   ["avocat", /\bavocats?\b/i],
   ["frais_deplacement", /frais\s+de\s+(d[ée]placement|transport|h[ée]bergement|repas)/i],
-  ["prix_barre", { test: (t: string) => PRIX_BARRE.test(t) || ancienPrixAffiche(t) }],
+  ["prix_barre", { test: (t: string) => prixBarreAffiche(t) || ancienPrixAffiche(t) }],
   // Promesse d'obtenir un marché public : verbe de réussite + objet direct (déterminant, adjectif
   // facultatifs) + marché public / appel d'offres. « Gagnez du temps sur vos appels d'offres »
   // ou une simple mention informative ne déclenchent pas.
@@ -980,15 +988,35 @@ function sansNomsDeSources(texte: string, adresses: ReadonlyArray<string>): stri
 }
 
 /**
+ * Nom EXACT d'un éditeur du dossier écrit sans lien (« Source : Village des Avocats ») : neutralisé,
+ * sauf dans une phrase qui parle de relecture ou de validation.
+ */
+function sansEditeursDuDossier(texte: string, noms: ReadonlyArray<string>): string {
+  const vises = noms.filter((n) => /avocat/i.test(n) && !/^\W*avocats?\W*$/i.test(n));
+  if (vises.length === 0) return texte;
+  return texte
+    .split(FIN_DE_PHRASE)
+    .map((phrase) => {
+      if (PHRASE_DE_RELECTURE.test(phrase.normalize("NFD").replace(/\p{M}/gu, ""))) return phrase;
+      return vises.reduce((p, nom) => p.split(nom).join("source"), phrase);
+    })
+    .join(" ");
+}
+
+/**
  * Détection déterministe (code, pas modèle) : rend les codes de règles de marque violées.
  * `adressesSources` : adresses du dossier de l'article ; ne change que le code « avocat ».
  */
 export function verifierReglesMarque(
   texte: string,
   adressesSources?: ReadonlyArray<string>,
+  nomsSources: ReadonlyArray<string> = [],
 ): string[] {
   const lu = texteLu(texte);
-  const luAvocat = adressesSources ? sansNomsDeSources(texte, adressesSources) : texte;
+  const luAvocat = sansEditeursDuDossier(
+    adressesSources ? sansNomsDeSources(texte, adressesSources) : texte,
+    nomsSources,
+  );
   const codes = MOTIFS_MARQUE.filter(([code, motif]) =>
     motif.test(code === "ville_siege" ? lu : code === "avocat" ? luAvocat : texte),
   ).map(([code]) => code);

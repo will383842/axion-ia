@@ -45,6 +45,7 @@ import {
 } from "./html-coupe";
 import { schemaJsonDe } from "./schema-json";
 import { marquerBlocsHypotheses, nombresDe } from "./nombres";
+import { porteUnPrixMaison } from "./natures-sensibles";
 import {
   compterMotsContenu,
   motsSignificatifs,
@@ -336,7 +337,10 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
   const verifierSegments = (segs: string[], section: Correction["section"]) => {
     const hypotheses = marquerBlocsHypotheses(segs);
     segs.forEach((seg, k) => {
-      if (!hypotheses[k]) verifierSegment(sansBalises(seg), seg, section);
+      // Un prix de la maison n'est jamais exempté, même dans un bloc d'exemple.
+      if (!hypotheses[k] || porteUnPrixMaison(sansBalises(seg))) {
+        verifierSegment(sansBalises(seg), seg, section);
+      }
     });
   };
   sections.forEach((s, i) => verifierSegments(segmenter(s), i));
@@ -394,6 +398,7 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
     const marque = verifierReglesMarque(
       html,
       e.faits.map((f) => f.url),
+      e.faits.flatMap((f) => (f.editeur ? [f.editeur] : [])),
     );
     if (marque.length > 0) {
       pb.push({ section, probleme: "regle_de_marque", attendu: attenduDeMarque(marque) });
