@@ -36,5 +36,6 @@ describe("RetraitDuReseau · dossier effacé", () => {
     );
     expect(html).toContain("Remettre dans le réseau");
     expect(html).toContain("Rien n&#x27;a été effacé");
+    expect(html).toContain("rappel automatique");
   });
 });
