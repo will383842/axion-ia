@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 
-import { TEXTES_COMMUNS } from "../textes-v10/communs";
+import { TEXTES_COMMUNS } from "./textes-communs";
 
 /** Repli sans `popover` : voir le commentaire de `Feuille`. */
 const BOUTON_SANS_POPOVER = "supports-[not_selector(:popover-open)]:hidden";
