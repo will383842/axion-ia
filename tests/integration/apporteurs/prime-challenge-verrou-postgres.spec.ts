@@ -132,4 +132,43 @@ describe.skipIf(!jetable)("verrou d'une prime sur Postgres réel", () => {
       );
     }
   });
+
+  it.each(["garder", "confirmer"] as const)(
+    "%s attend le verrou de la prime tenu par un autre geste",
+    async (geste) => {
+      const commission = await prisma.commissionApporteur.create({
+        data: {
+          apporteurId,
+          factureId: randomUUID(),
+          activite: "prime_challenge",
+          palier: `challenge:${challengeId}`,
+          factureHtCents: 0,
+          montantCents: 1_000,
+          statut: "due",
+        },
+      });
+      await prisma.challengePrime.update({
+        where: { id: primeId },
+        data: { statut: "a_reprendre", commissionId: commission.id, motif: null },
+      });
+      let fini = false;
+      let enCours: Promise<{ ok: boolean }> | undefined;
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`prime-challenge:${primeId}`}))`;
+          enCours = (
+            geste === "garder"
+              ? actions.garderPrime(primeId, "essai")
+              : actions.confirmerReprisePrime(primeId, "essai")
+          ).finally(() => {
+            fini = true;
+          });
+          await new Promise((r) => setTimeout(r, 1_500));
+          expect(fini).toBe(false);
+        },
+        { timeout: 10_000 },
+      );
+      expect((await enCours!).ok).toBe(true);
+    },
+  );
 });

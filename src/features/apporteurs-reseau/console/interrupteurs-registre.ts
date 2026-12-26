@@ -231,6 +231,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Challenges : plusieurs niveaux",
     effet: "Les primes suivent le niveau le plus haut atteint, montant en tout et non additionné.",
     risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHALLENGES_PAGE_PUBLIQUE_ENABLED",

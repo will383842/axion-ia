@@ -291,7 +291,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengePrimeVersement",
     motif:
-      "versements d'une prime de challenge : table créée avant sa mise en service, rien n'y est écrit.",
+      "versements d'une prime de challenge : pas dans la partie « dossier client » ; rendus avec votre dossier d'apporteur, dans la partie « reseauApporteurs » (`versementsChallenge`).",
   },
   {
     modele: "VenteOrigine",
@@ -317,9 +317,8 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
   "ApporteurVirementCompte",
 ];
 
-/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export (versements : lot 5-B3 ou 5-B2 ; origine des ventes et historique : lot 5-C1). */
+/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export (origine des ventes et historique : lot 5-C1). */
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
-  "ChallengePrimeVersement",
   "VenteOrigine",
   "ChallengeHistorique",
 ];

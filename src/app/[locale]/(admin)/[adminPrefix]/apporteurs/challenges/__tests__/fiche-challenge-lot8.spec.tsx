@@ -109,7 +109,20 @@ vi.mock("@/lib/prisma", () => ({
         },
       ],
     },
-    commissionApporteur: { findMany: async () => h.versees.map((id) => ({ id })) },
+    commissionApporteur: {
+      findMany: async () => h.versees.map((id) => ({ id })),
+      findUnique: async (a: { where: { id: string } }) => ({
+        id: a.where.id,
+        montantCents: 11_100,
+        statut: h.versees.includes(a.where.id) ? "versee" : "due",
+      }),
+    },
+    challengePrimeVersement: {
+      findMany: async () => [
+        { id: "v1", palierRang: 1, montantHtCents: 11_100, commissionId: "c1" },
+        { id: "v2", palierRang: 2, montantHtCents: 22_200, commissionId: "c2" },
+      ],
+    },
     apporteurAvenant: { findMany: async () => [] },
     apporteurReseau: { findMany: async () => [{ id: "a1", prenom: "x", nom: "y" }] },
   },
@@ -234,5 +247,16 @@ describe("Primes d'un challenge (lot 8)", () => {
     expect(screen.queryByRole("button", { name: "Confirmer la reprise" })).toBeNull();
     expect(screen.getByRole("button", { name: "Garder la prime" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reprendre pour fraude" })).toBeTruthy();
+  });
+
+  it("à reprendre en deux sommes : « Confirmer » reste tant que l'une n'est pas virée", async () => {
+    h.prime = { statut: "a_reprendre", commissionId: "c1", palierRang: 2 };
+    h.versees = ["c1"];
+    const avant = render(await Primes({ params, searchParams: sp }));
+    expect(screen.getByRole("button", { name: "Confirmer la reprise" })).toBeTruthy();
+    avant.unmount();
+    h.versees = ["c1", "c2"];
+    render(await Primes({ params, searchParams: sp }));
+    expect(screen.queryByRole("button", { name: "Confirmer la reprise" })).toBeNull();
   });
 });

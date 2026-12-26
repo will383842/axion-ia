@@ -14,6 +14,7 @@ import {
   BadgeEcheance,
   BadgeHorsDelai,
 } from "@/components/admin/garanties-journee-ia/BadgeEcheance";
+import { prisma } from "@/lib/prisma";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
 import {
@@ -37,6 +38,7 @@ import {
   enregistrerDatesGarantieJourneeIaAction,
   enregistrerDecisionGarantieJourneeIaAction,
   enregistrerVirementGarantieJourneeIaAction,
+  rattacherDevisGarantieJourneeIaAction,
 } from "@/server/actions/qualiopi/garanties-journee-ia";
 
 export const dynamic = "force-dynamic";
@@ -70,6 +72,18 @@ export default async function GarantieFichePage({ params, searchParams }: PagePr
   const autres = await dossiersDejaRembourses(d.sirenSnapshot, d.id);
   const pieces = await numerosPiecesGarantie(d);
   const ecriture = acces.peutEcrire;
+  // De quelle commande parle ce dossier : les devis « Journée IA » de ce client seulement.
+  const devisDuClient =
+    ecriture && !d.archiveLe && !d.avoirId
+      ? await prisma.devis.findMany({
+          where: {
+            clientId: d.clientId,
+            OR: [{ journeeIa: true }, ...(d.devisId ? [{ id: d.devisId }] : [])],
+          },
+          select: { id: true, numero: true, createdAt: true },
+          orderBy: { createdAt: "desc" },
+        })
+      : [];
   const argent = peutEngager(acces.role, "facturer");
 
   return (
@@ -179,6 +193,41 @@ export default async function GarantieFichePage({ params, searchParams }: PagePr
             </label>
             <AdminSubmitButton>Enregistrer les dates</AdminSubmitButton>
           </form>
+
+          {d.avoirId ? null : (
+            <form
+              action={rattacherDevisGarantieJourneeIaAction}
+              className="mb-6 flex flex-col gap-3"
+            >
+              <h2 className="text-lg font-semibold">Commande de cette Journée</h2>
+              <input type="hidden" name="id" value={d.id} />
+              {devisDuClient.length === 0 ? (
+                <p className="text-sm">Aucun devis « Journée IA » pour ce client.</p>
+              ) : (
+                <>
+                  <label className="flex flex-col gap-1 text-sm">
+                    Devis (utile si le client a plusieurs commandes)
+                    <select
+                      name="devisId"
+                      required
+                      defaultValue={d.devisId ?? ""}
+                      className="admin-input"
+                    >
+                      <option value="" disabled>
+                        Choisir un devis
+                      </option>
+                      {devisDuClient.map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.numero} du {v.createdAt.toLocaleDateString("fr-FR")}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <AdminSubmitButton>Rattacher ce devis</AdminSubmitButton>
+                </>
+              )}
+            </form>
+          )}
 
           {argent ? (
             <>
