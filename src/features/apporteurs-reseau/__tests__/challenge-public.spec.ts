@@ -1,0 +1,129 @@
+// La lecture publique des challenges : jours de Paris, liste vide à la moindre incertitude, jamais un
+// montant sans ses conditions. Montants inventés.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+type Ligne = Record<string, unknown> & { statut: string; debutLe: Date; finLe: Date };
+const base = vi.hoisted(() => ({ lignes: [] as unknown[], panne: false, appels: 0 }));
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    challengeApporteur: {
+      findMany: async (a: {
+        where: { statut: string; debutLe: { lte: Date }; finLe: { gte: Date } };
+      }) => {
+        base.appels += 1;
+        if (base.panne) throw new Error("base en panne");
+        const w = a.where;
+        return (base.lignes as Ligne[])
+          .filter((l) => l.statut === w.statut && l.debutLe <= w.debutLe.lte)
+          .filter((l) => l.finLe >= w.finLe.gte)
+          .sort((x, y) => x.debutLe.getTime() - y.debutLe.getTime());
+      },
+    },
+  },
+}));
+
+import { lireChallengesPublics } from "../challenge-public";
+
+const jour = (j: string) => new Date(`${j}T00:00:00.000Z`);
+function ligne(titre: string, debut: string, fin: string, plus: Record<string, unknown> = {}) {
+  return {
+    titre,
+    statut: "publie",
+    produit: "journee-ia",
+    critere: "facturees_dans_la_periode",
+    seuil: 3,
+    primeHtCents: 12_300,
+    reglement: "Règlement d'essai.",
+    debutLe: jour(debut),
+    finLe: jour(fin),
+    paiementJusquAu: null,
+    ...plus,
+  };
+}
+const titres = async (instant: string) =>
+  (await lireChallengesPublics(new Date(instant))).map((c) => c.titre);
+
+beforeEach(() => {
+  vi.stubEnv("APPORTEUR_CHALLENGES_PAGE_PUBLIQUE_ENABLED", "true");
+  base.lignes = [];
+  base.panne = false;
+  base.appels = 0;
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe("lireChallengesPublics", () => {
+  it("rend la règle publiée en un palier, avec ses conditions", async () => {
+    base.lignes = [
+      ligne("Mars", "2027-03-01", "2027-03-31", { paiementJusquAu: jour("2027-04-30") }),
+    ];
+    const [c] = await lireChallengesPublics(new Date("2027-03-10T12:00:00Z"));
+    expect(c).toEqual({
+      titre: "Mars",
+      premierJour: "2027-03-01",
+      dernierJour: "2027-03-31",
+      paliers: [{ seuil: 3, montantHtCents: 12_300 }],
+      conditions: expect.any(Array),
+    });
+    const texte = c!.conditions.join(" ");
+    expect(texte).toContain("que vous apportez");
+    expect(texte).toContain("entre le 1er et le 31 mars 2027 et payées en entier");
+    expect(texte).toContain("au plus tard le 30 avril 2027");
+    expect(texte).toContain("règlement");
+    expect(texte).not.toMatch(/automatique|cumule|vend/i);
+  });
+
+  it.each([
+    ["hiver", "2027-01-01", "2027-01-31", "2027-02-01", "2027-02-28", "2027-01-31T22:59:00Z"],
+    ["été", "2027-07-01", "2027-07-31", "2027-08-01", "2027-08-31", "2027-07-31T21:59:00Z"],
+  ])("change à minuit, heure de Paris (%s)", async (_s, d1, f1, d2, f2, a2359) => {
+    base.lignes = [ligne("ancien", d1, f1), ligne("nouveau", d2, f2)];
+    expect(await titres(a2359)).toEqual(["ancien"]);
+    expect(await titres(new Date(Date.parse(a2359) + 60_000).toISOString())).toEqual(["nouveau"]);
+  });
+
+  it("deux challenges en même temps : les deux, le plus ancien d'abord", async () => {
+    base.lignes = [
+      ligne("second", "2027-03-05", "2027-03-31"),
+      ligne("premier", "2027-03-01", "2027-03-31"),
+    ];
+    expect(await titres("2027-03-10T12:00:00Z")).toEqual(["premier", "second"]);
+  });
+
+  it("ni brouillon ni archivé", async () => {
+    base.lignes = [
+      ligne("b", "2027-03-01", "2027-03-31", { statut: "brouillon" }),
+      ligne("a", "2027-03-01", "2027-03-31", { statut: "archive" }),
+    ];
+    expect(await titres("2027-03-10T12:00:00Z")).toEqual([]);
+  });
+
+  it.each([
+    ["sans règlement", { reglement: "  " }],
+    ["formule de pression au règlement", { reglement: "Derniers jours." }],
+    ["formule de pression au titre", { titre: "Dépêchez-vous" }],
+    ["produit inconnu", { produit: "autre" }],
+    ["critère inconnu", { critere: "autre" }],
+    ["montant nul", { primeHtCents: 0 }],
+  ])("%s : aucun montant rendu", async (_n, plus) => {
+    base.lignes = [ligne("x", "2027-03-01", "2027-03-31", plus)];
+    expect(await titres("2027-03-10T12:00:00Z")).toEqual([]);
+  });
+
+  it("aucun challenge, base en panne : liste vide", async () => {
+    expect(await titres("2027-03-10T12:00:00Z")).toEqual([]);
+    base.panne = true;
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await titres("2027-03-10T12:00:00Z")).toEqual([]);
+  });
+
+  it.each(["", "TRUE", "1"])("réglage « %s » : liste vide sans lire la base", async (v) => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PAGE_PUBLIQUE_ENABLED", v);
+    // Les trois anciens réglages allumés n'y changent rien.
+    for (const n of ["CONSOLE", "ESPACE", "PRIMES"])
+      vi.stubEnv(`APPORTEUR_CHALLENGES_${n}_ENABLED`, "true");
+    base.lignes = [ligne("x", "2027-03-01", "2027-03-31")];
+    expect(await titres("2027-03-10T12:00:00Z")).toEqual([]);
+    expect(base.appels).toBe(0);
+  });
+});

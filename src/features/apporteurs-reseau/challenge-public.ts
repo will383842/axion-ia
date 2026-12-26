@@ -1,0 +1,105 @@
+/**
+ * Challenges d'apporteurs — ce que le PUBLIC peut lire : les challenges publiés en cours.
+ *
+ * Aucune donnée d'apporteur n'est lue : ni nom, ni compteur, ni prime. Jamais un brouillon ni un
+ * archivé. La base n'a aucune marque « essai » : un challenge d'essai ne se publie donc jamais sur
+ * le vrai site, seulement en bac à sable.
+ *
+ * Un montant n'est jamais rendu seul : chaque challenge porte ses conditions, et un challenge sans
+ * règlement lisible n'est pas rendu du tout. Ne lève jamais : liste vide à la place.
+ */
+import { prisma } from "@/lib/prisma";
+
+import {
+  CRITERES_CHALLENGE,
+  jourEnLettres,
+  jourParisDe,
+  LIBELLE_PRODUIT_PLURIEL,
+  periodeEnLettres,
+  PRODUITS_CHALLENGE,
+  type ProduitChallenge,
+} from "./challenge-regles";
+import { formulesInterdites } from "./challenge-textes-interdits";
+import { challengesPagePubliqueActifs } from "./interrupteur-challenges-page-publique";
+
+export type ChallengePublic = {
+  titre: string;
+  /** « AAAA-MM-JJ », jour de Paris, inclus. */
+  premierJour: string;
+  /** « AAAA-MM-JJ », jour de Paris, inclus. */
+  dernierJour: string;
+  paliers: readonly { seuil: number; montantHtCents: number }[];
+  /** À montrer à côté des montants, toujours. */
+  conditions: readonly string[];
+};
+
+const enJour = (d: Date): string => d.toISOString().slice(0, 10);
+
+function conditionsDe(c: {
+  produit: ProduitChallenge;
+  premierJour: string;
+  dernierJour: string;
+  paiementJusquAu: string | null;
+}): string[] {
+  const produits = LIBELLE_PRODUIT_PLURIEL[c.produit];
+  return [
+    `Seules comptent les ${produits} que vous apportez, à des entreprises qui vous sont attribuées selon votre contrat.`,
+    `Elles doivent être facturées ${periodeEnLettres(c.premierJour, c.dernierJour)} et payées en entier.`,
+    ...(c.paiementJusquAu
+      ? [`Le paiement doit être reçu au plus tard le ${jourEnLettres(c.paiementJusquAu, true)}.`]
+      : []),
+    "Montant hors taxes. Le règlement du challenge, à lire dans l'espace apporteur, fixe toutes les conditions.",
+  ];
+}
+
+/** Les challenges publiés dont la période couvre le jour de Paris de `maintenant`, ordre fixe. */
+export async function lireChallengesPublics(
+  maintenant: Date = new Date(),
+): Promise<readonly ChallengePublic[]> {
+  if (!challengesPagePubliqueActifs()) return [];
+  try {
+    const jour = new Date(`${jourParisDe(maintenant)}T00:00:00.000Z`);
+    const lignes = await prisma.challengeApporteur.findMany({
+      where: { statut: "publie", debutLe: { lte: jour }, finLe: { gte: jour } },
+      orderBy: [{ debutLe: "asc" }, { finLe: "asc" }, { id: "asc" }],
+      select: {
+        titre: true,
+        produit: true,
+        critere: true,
+        seuil: true,
+        primeHtCents: true,
+        reglement: true,
+        debutLe: true,
+        finLe: true,
+        paiementJusquAu: true,
+      },
+    });
+    return lignes.flatMap((c) => {
+      // Une règle que ce code ne sait pas dire en entier ne s'affiche pas.
+      if (!(PRODUITS_CHALLENGE as readonly string[]).includes(c.produit)) return [];
+      if (!(CRITERES_CHALLENGE as readonly string[]).includes(c.critere)) return [];
+      if (!c.reglement.trim() || c.seuil < 1 || c.primeHtCents <= 0) return [];
+      if (formulesInterdites(c.titre).length || formulesInterdites(c.reglement).length) return [];
+      const premierJour = enJour(c.debutLe);
+      const dernierJour = enJour(c.finLe);
+      return [
+        {
+          titre: c.titre,
+          premierJour,
+          dernierJour,
+          paliers: [{ seuil: c.seuil, montantHtCents: c.primeHtCents }],
+          conditions: conditionsDe({
+            produit: c.produit as ProduitChallenge,
+            premierJour,
+            dernierJour,
+            paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+          }),
+        },
+      ];
+    });
+  } catch {
+    // Table absente, base en panne ou construction sans base : la page publique s'affiche sans bloc.
+    console.warn("[challenge] challenges publics illisibles : aucun challenge affiché");
+    return [];
+  }
+}

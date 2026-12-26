@@ -240,6 +240,11 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     risque: "argent",
   },
   {
+    nom: "APPORTEUR_CHALLENGES_PAGE_PUBLIQUE_ENABLED",
+    libelle: "Challenges : pages publiques",
+    effet: "Le challenge publié en cours peut être lu pour les pages publiques des apporteurs.",
+  },
+  {
     nom: "APPORTEUR_CHALLENGES_ANNONCE_ENABLED",
     libelle: "Challenges : annonce au réseau",
     effet: "L'annonce d'un challenge peut partir par e-mail à tout le réseau.",
