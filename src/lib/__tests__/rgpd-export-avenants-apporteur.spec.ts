@@ -173,6 +173,35 @@ describe("export art. 15 : avenants et accord de page provisoire", () => {
     }
   });
 
+  it("fin demandée : initiative et date, jamais le motif", async () => {
+    m.avenantsPage.mockResolvedValue([
+      {
+        version: "demandes-appel-v1",
+        statut: "retire",
+        texteSha256: "d".repeat(64),
+        proposeAt: le,
+        accepteAt: le,
+        declineAt: null,
+        retireAt: le,
+        preuve: {
+          fin: {
+            initiative: "apporteur",
+            motif: "MOTIF-SAISI",
+            demandeeAt: le.toISOString(),
+            effetAt: le.toISOString(),
+          },
+        },
+      },
+    ]);
+    const r = await exporterReseauApporteurPour("a@exemple.fr");
+    expect(r.apporteur!.avenantsPage![0]!.preuve).toEqual({
+      cases: [],
+      navigateur: null,
+      fin: { initiative: "apporteur", demandeeLe: le.toISOString() },
+    });
+    expect(JSON.stringify(r)).not.toContain("MOTIF-SAISI");
+  });
+
   it("jamais d'empreinte d'IP, de clé de fichier ni de texte rempli", async () => {
     const r = JSON.stringify(await exporterReseauApporteurPour("a@exemple.fr"));
     expect(r).not.toMatch(/EMPREINTE-IP|ipHash|TEXTE-REMPLI|pdfCle|notifieAt/);

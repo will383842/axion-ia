@@ -37,6 +37,7 @@ export interface PreuveChoixExport {
   readonly navigateur: string | null;
   readonly empreinteTexte?: string;
   readonly empreinteTexteRempli?: string;
+  readonly fin?: { readonly initiative: string; readonly demandeeLe: string };
 }
 
 export interface FicheCrmProExport {
@@ -314,7 +315,13 @@ function preuveDeChoix(json: unknown): PreuveChoixExport | null {
   // `cases` : liste de clés (avenants) ; `case` : clé unique, ou `true` (accord de page provisoire).
   const unique = j.case === true ? "accord" : j.case;
   const cases = Array.isArray(j.cases) ? j.cases : typeof unique === "string" ? [unique] : [];
-  if (cases.length === 0 && typeof j.navigateur !== "string") return null;
+  // Fin demandée (avenant de page). Le motif, texte saisi en console, n'est pas exporté : à confirmer.
+  const f = (j.fin && typeof j.fin === "object" ? j.fin : {}) as Record<string, unknown>;
+  const fin =
+    typeof f.initiative === "string" && typeof f.demandeeAt === "string"
+      ? { initiative: f.initiative, demandeeLe: f.demandeeAt }
+      : null;
+  if (cases.length === 0 && typeof j.navigateur !== "string" && !fin) return null;
   return {
     cases: cases.map(String),
     navigateur: typeof j.navigateur === "string" ? j.navigateur : null,
@@ -322,6 +329,7 @@ function preuveDeChoix(json: unknown): PreuveChoixExport | null {
     ...(typeof j.texteRempliSha256 === "string"
       ? { empreinteTexteRempli: j.texteRempliSha256 }
       : {}),
+    ...(fin ? { fin } : {}),
   };
 }
 
