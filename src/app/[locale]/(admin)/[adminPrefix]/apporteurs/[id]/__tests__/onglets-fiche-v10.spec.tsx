@@ -497,13 +497,13 @@ describe("fiche apporteur : en-tête et onglets", () => {
   });
 
   it("« Supports » : rien que le lien « Voir son espace » ; un rôle sans ce droit lit « réservé à l'administration »", async () => {
-    d.role = "secretaire";
+    d.role = "reader";
     expect(await rendre("supports")).toContain("Supports : réservé à l&#x27;administration");
   });
 
-  it("« Documents » : la fiche est refusée à un compte lecteur", async () => {
+  it("« Documents » : un compte lecteur lit « réservé à l'administration »", async () => {
     d.role = "reader";
-    expect(await rendre("documents")).toContain("Cet écran ne vous est pas ouvert");
+    expect(await rendre("documents")).toContain("Documents : réservé à l&#x27;administration");
   });
 
   it("onglet inconnu : l'onglet par défaut, sans erreur", async () => {
@@ -581,12 +581,12 @@ describe("fiche apporteur : D4 — droits (lecture gardée, gestes réservés)",
     expect(await rendre("contrat")).toContain("[[ChangerRegimeTva]]");
   });
 
-  it("compte lecteur : la fiche est refusée, aucun lien contrat ni pièces", async () => {
+  it("compte lecteur : aucun lien contrat ni pièces, et « Réservé à l'administration » sur les échanges", async () => {
     d.role = "reader";
     const tout = (await rendre("contrat")) + (await rendre("dossier")) + (await rendre("echanges"));
     expect(tout).not.toContain("/contrat?");
     expect(tout).not.toContain("/pieces/");
-    expect(tout).toContain("Cet écran ne vous est pas ouvert");
+    expect(tout).toContain("réservé à l&#x27;administration");
   });
 });
 
