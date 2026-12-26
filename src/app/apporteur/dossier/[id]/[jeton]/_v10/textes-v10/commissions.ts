@@ -8,6 +8,7 @@ import { SOUS_ONGLETS } from "../../textes-espace";
 import {
   LIBELLE_COMMISSION_DUE,
   LIBELLE_VERSEMENT,
+  PART_PARRAINAGE_AFFICHEE,
   PIECES_DEMANDEES_LIBELLE,
   VERSEMENT_BLOQUE_LIBELLE,
   dateLimiteVersement,
@@ -150,6 +151,15 @@ export const dateLongue = (d: Date): string =>
 
 export const euros = (cents: number): string =>
   `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+
+/**
+ * La part de parrainage (art. 4.6), dite en clair (lot 5-F5). Le taux et la durée viennent des règles.
+ * Aucun nom : la ligne peut réunir plusieurs personnes. Montrée seulement challenges à paliers allumés.
+ */
+export const TEXTES_PART_PARRAINAGE_V10 = {
+  nature: "Part de parrainage",
+  explication: `« Part de parrainage » : ${PART_PARRAINAGE_AFFICHEE.taux} des commissions des personnes devenues apporteurs grâce à vous, sur les commandes signées dans les ${PART_PARRAINAGE_AFFICHEE.duree} qui suivent la signature de leur contrat. Axion-IA.com vous la verse en plus : rien n'est pris sur leurs commissions. Ce n'est pas une prime de challenge.`,
+} as const;
 
 /** « Factures et relevés » (E-05b). Les phrases de l'ancienne page sont reprises mot pour mot (`TEXTES_ANCIENS`). */
 export const TEXTES_FACTURES_V10 = {
