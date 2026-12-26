@@ -43,6 +43,7 @@ import {
   challengeConstatable,
   jourParisDe,
   estPrimeRetablie,
+  fenetreDeLaPrime,
   MARQUE_PRIME_RETABLIE,
   PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
@@ -365,16 +366,7 @@ export async function validerPrime(
 
     // Recompte par la même source que le constat : le seuil doit toujours être atteint.
     const recompte = await recompterPrime(
-      {
-        debutLe: challenge.debutLe,
-        finLe: challenge.finLe,
-        paiementJusquAu: challenge.paiementJusquAu,
-        seuil,
-        reglement: challenge.reglement,
-        statut: challenge.statut,
-        archiveAt: challenge.archiveAt,
-        prixNetMinimumCents: challenge.prixNetMinimumCents,
-      },
+      { ...challenge, seuil, fenetreEnregistree: fenetreDeLaPrime(prime) },
       prime.apporteurId,
       estPrimeRetablie(prime.motif),
     );
@@ -714,16 +706,7 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
 
     // Le compte est relu AU CLIC, par la même source que le constat : le niveau couvert par le contrat.
     const recompte = await recompterPrime(
-      {
-        debutLe: challenge.debutLe,
-        finLe: challenge.finLe,
-        paiementJusquAu: challenge.paiementJusquAu,
-        seuil: paliers[0]!.seuil,
-        reglement: challenge.reglement,
-        statut: challenge.statut,
-        archiveAt: challenge.archiveAt,
-        prixNetMinimumCents: challenge.prixNetMinimumCents,
-      },
+      { ...challenge, seuil: paliers[0]!.seuil, fenetreEnregistree: fenetreDeLaPrime(prime) },
       prime.apporteurId,
       estPrimeRetablie(prime.motif),
     );
@@ -1277,16 +1260,7 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
 
     // Le compte est relu AU CLIC, par la même source que le constat.
     const recompte = await recompterPrime(
-      {
-        debutLe: challenge.debutLe,
-        finLe: challenge.finLe,
-        paiementJusquAu: challenge.paiementJusquAu,
-        seuil: challenge.seuil,
-        reglement: challenge.reglement,
-        statut: challenge.statut,
-        archiveAt: challenge.archiveAt,
-        prixNetMinimumCents: challenge.prixNetMinimumCents,
-      },
+      { ...challenge, fenetreEnregistree: fenetreDeLaPrime(prime) },
       prime.apporteurId,
       estPrimeRetablie(prime.motif),
     );

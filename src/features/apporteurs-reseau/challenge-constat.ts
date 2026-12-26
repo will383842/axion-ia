@@ -30,6 +30,14 @@ import {
   PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
   produitsQuiComptent,
   type ProduitQuiCompte,
+  aDesFenetresIndividuelles,
+  derniereFenetre,
+  type Fenetre,
+  fenetreDeLaPrime,
+  fenetreIndividuelle,
+  type ReglesFenetre,
+  reglesFenetreDe,
+  reunirFenetres,
   PREFIXE_MOTIF_PRIME_A_REPRENDRE,
   estPrimeRetablie,
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
@@ -122,6 +130,8 @@ interface Periode {
   excluVentesAxion?: boolean;
   /** Produits qui comptent (lot 5-C2) ; absent : les Journées IA seules. */
   produits?: readonly ProduitQuiCompte[];
+  /** Lot 5-B6 : fenêtre par apporteur (`null` : pas ouvert à lui). Absent de la carte : la période ci-dessus. */
+  fenetres?: ReadonlyMap<string, Fenetre | null>;
 }
 
 /** Pur : par apporteur, les Journées qui comptent, et le jour où le seuil est atteint. */
@@ -147,7 +157,10 @@ export function compterParApporteur(
             ),
           },
     )
-    .filter((l) => l.journees >= 1 && journeeCompte({ ...l, ...c }))
+    .filter((l) => {
+      const f = c.fenetres?.get(l.apporteurId);
+      return l.journees >= 1 && f !== null && journeeCompte({ ...l, ...c, ...f });
+    })
     .sort(
       (a, b) =>
         a.jourFacture.localeCompare(b.jourFacture) || a.factureId.localeCompare(b.factureId),
@@ -440,6 +453,7 @@ export async function lireJournees(
 }
 
 const jour = (d: Date): string => d.toISOString().slice(0, 10);
+const dateDuJour = (j: string): Date => new Date(`${j}T00:00:00.000Z`);
 
 /**
  * La condition de prix d'un challenge, lue dans SON règlement : `null` s'il n'en porte pas,
@@ -467,6 +481,24 @@ function finEffectiveDe(c: {
     statut: c.statut ?? "publie",
     archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
   });
+}
+
+/** Lot 5-B6 : un challenge archivé arrête aussi les fenêtres individuelles au jour de l'archivage. */
+function bornerALArchivage(f: Fenetre, c: { statut?: string; archiveAt?: Date | null }): Fenetre {
+  const arret = c.statut === "archive" && c.archiveAt ? jourParisDe(c.archiveAt) : null;
+  return arret !== null && arret < f.finLe ? { ...f, finLe: arret } : f;
+}
+
+/** Jour de Paris de la contresignature de chaque apporteur. */
+async function lireSignatures(ids: string[]): Promise<Map<string, string | null>> {
+  if (ids.length === 0) return new Map();
+  const lus = await prisma.apporteurReseau.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, signeParSocieteAt: true },
+  });
+  return new Map(
+    lus.map((a) => [a.id, a.signeParSocieteAt ? jourParisDe(a.signeParSocieteAt) : null]),
+  );
 }
 
 const GELABLES = ["a_qualifier", "due", "en_attente_vigilance"] as const;
@@ -864,6 +896,13 @@ export async function recompterPrime(
     /** Lot 5-C2 : sans ces deux champs, le recompte ne compte que les Journées IA. */
     produit?: string;
     produitsEligibles?: unknown;
+    /** Lot 5-B6 : les fenêtres individuelles du challenge (lues avec les paliers allumés seulement). */
+    dureeIndividuelleJours?: number | null;
+    departAuPlusTotLe?: Date | null;
+    entrantsDepuis?: Date | null;
+    entrantsJusquAu?: Date | null;
+    /** La fenêtre enregistrée sur la prime à sa création : elle ne rétrécit jamais. */
+    fenetreEnregistree?: Fenetre | null;
   },
   apporteurId: string,
   /** Prime rétablie par une personne : l'avoir d'une commande mixte est porté sur l'autre prestation. */
@@ -899,6 +938,16 @@ export async function recompterPrime(
     excluVentesAxion: reglementExclutVentesAxion(challenge.reglement),
     produits,
   };
+  const regles = reglesFenetreDe(challenge);
+  const enregistree = challenge.fenetreEnregistree ?? null;
+  if (paliersActifs && (enregistree || aDesFenetresIndividuelles(regles))) {
+    const signatures = await lireSignatures([apporteurId]);
+    const f = reunirFenetres(
+      enregistree,
+      fenetreIndividuelle(regles, signatures.get(apporteurId) ?? null),
+    );
+    periode.fenetres = new Map([[apporteurId, f && bornerALArchivage(f, challenge)]]);
+  }
   return (
     compterParApporteur(retablie ? lues.map(avoirSurAutrePrestation) : lues, periode).get(
       apporteurId,
@@ -994,6 +1043,10 @@ export async function constaterChallengesAvecEtat(
               prixNetMinimumCents: true,
               produit: true,
               produitsEligibles: true,
+              dureeIndividuelleJours: true,
+              departAuPlusTotLe: true,
+              entrantsDepuis: true,
+              entrantsJusquAu: true,
             }
           : {}),
       },
@@ -1008,23 +1061,27 @@ export async function constaterChallengesAvecEtat(
           archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
         }),
     );
-    const periodeDe = (c: (typeof challenges)[number]) => ({
-      finLe: jour(c.finLe),
-      paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
-    });
-    // La CRÉATION des primes reste limitée à la fenêtre de création (fenêtre de constat + rattrapage) ;
-    // le RECOMPTE des primes existantes continue tant que la période est finie (un remboursement peut
+    const reglesDe = (c: (typeof challenges)[number]): ReglesFenetre =>
+      paliersActifs
+        ? reglesFenetreDe(c)
+        : {
+            debutLe: jour(c.debutLe),
+            finLe: jour(c.finLe),
+            paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
+          };
+    // La période la plus tardive du challenge : sans fenêtre individuelle, c'est la période publiée.
+    const periodeDe = (c: (typeof challenges)[number]) => derniereFenetre(reglesDe(c));
+    // La CRÉATION des primes reste limitée à la fenêtre de création (fenêtre de constat + rattrapage),
+    // jugée apporteur par apporteur ; le RECOMPTE des primes existantes continue (un remboursement peut
     // suivre la validation).
-    const enFenetre = new Set(
-      challenges.filter((c) => fenetreDeCreation(periodeDe(c), aujourdhui)).map((c) => c.id),
-    );
-    const dansLaFenetreNormale = new Set(
-      challenges.filter((c) => fenetreDeConstat(periodeDe(c), aujourdhui)).map((c) => c.id),
-    );
     // Un challenge de présentation ne compte pas les Journées de son bénéficiaire : ce constat ne touche
     // jamais à ses primes, paliers allumés ou non.
     const aConstater = challenges.filter(
-      (c) => niveauDe(c) !== "cooptation" && aujourdhui > jour(c.finLe),
+      (c) =>
+        niveauDe(c) !== "cooptation" &&
+        (aujourdhui > jour(c.finLe) ||
+          // Avec une durée individuelle, des fenêtres finissent avant la fin du challenge.
+          (!!reglesDe(c).dureeIndividuelleJours && aujourdhui > jour(c.debutLe))),
     );
     if (aConstater.length === 0) return { creees: 0, interrompu };
     let paliersDe = new Map<string, readonly Palier[] | null>();
@@ -1058,7 +1115,9 @@ export async function constaterChallengesAvecEtat(
         message:
           "Constat interrompu, source manquante : une lecture a échoué ou rendu une carte incomplète. Aucune prime n'a été modifiée. " +
           (aConstater.some(
-            (c) => enFenetre.has(c.id) && aujourdhui >= dernierJourDeCreation(periodeDe(c)),
+            (c) =>
+              fenetreDeCreation(periodeDe(c), aujourdhui) &&
+              aujourdhui >= dernierJourDeCreation(periodeDe(c)),
           )
             ? "C'est le DERNIER jour de la fenêtre : aucun passage automatique ne suivra, utilisez le bouton « Relancer le constat » sur la page des primes du challenge."
             : "Le prochain passage recommence."),
@@ -1069,6 +1128,10 @@ export async function constaterChallengesAvecEtat(
       });
       return { creees, interrompu };
     }
+    // Lot 5-B6 : les contresignatures, seulement si un challenge ouvre des fenêtres individuelles.
+    const signatures = aConstater.some((c) => aDesFenetresIndividuelles(reglesDe(c)))
+      ? await lireSignatures([...new Set(lues.map((l) => l.apporteurId))])
+      : new Map<string, string | null>();
     for (const c of aConstater) {
       const produits = produitsDuConstat(c, paliersActifs);
       if (!produits) {
@@ -1141,6 +1204,33 @@ export async function constaterChallengesAvecEtat(
         excluVentesAxion: reglementExclutVentesAxion(c.reglement),
         produits,
       };
+      const existantes = await prisma.challengePrime.findMany({ where: { challengeId: c.id } });
+      // Lot 5-B6 : la fenêtre de chaque apporteur, la même à la création et à chaque recompte.
+      const regles = reglesDe(c);
+      const fenetres = new Map<string, Fenetre | null>();
+      const enregistrees = paliersActifs && existantes.some((p) => fenetreDeLaPrime(p) !== null);
+      if (aDesFenetresIndividuelles(regles) || enregistrees) {
+        const inconnus = existantes.map((p) => p.apporteurId).filter((a) => !signatures.has(a));
+        for (const [id, le] of await lireSignatures(inconnus)) signatures.set(id, le);
+        const ids = [...lues.map((l) => l.apporteurId), ...existantes.map((p) => p.apporteurId)];
+        for (const id of new Set(ids)) {
+          const prime = existantes.find((p) => p.apporteurId === id);
+          const f = reunirFenetres(
+            prime ? fenetreDeLaPrime(prime) : null,
+            fenetreIndividuelle(regles, signatures.get(id) ?? null),
+          );
+          fenetres.set(id, f && bornerALArchivage(f, c));
+        }
+        periode.fenetres = fenetres;
+      }
+      const fenetreDe = (id: string): Fenetre | null => {
+        const f = fenetres.get(id);
+        return f === undefined ? periodeDe(c) : f;
+      };
+      const creationOuverte = (id: string) => {
+        const f = fenetreDe(id);
+        return !!f && fenetreDeCreation(f, aujourdhui);
+      };
       if (aujourdhui === lendemainDe(dernierJourDeCreation(periodeDe(c))) && c.paiementJusquAu) {
         await alerteInterne({
           jobId: `challenge_rattrapage_clos-${c.id}`,
@@ -1164,7 +1254,9 @@ export async function constaterChallengesAvecEtat(
         for (const l of lues) {
           if (periode.excluAutoAchat && l.autoAchat) continue;
           if (periode.excluVentesAxion && l.origineAxion) continue;
-          if (!journeeCompte({ ...l, ...periode }) || !avoirMixteADouter(l, condition)) continue;
+          const f = fenetres.get(l.apporteurId);
+          if (f === null || !journeeCompte({ ...l, ...periode, ...f })) continue;
+          if (!avoirMixteADouter(l, condition)) continue;
           await alerteInterne({
             jobId: `challenge-avoir-commande-mixte-${c.id}-${l.factureId}-${l.netHtCents}`,
             code: "challenge_avoir_commande_mixte",
@@ -1192,7 +1284,7 @@ export async function constaterChallengesAvecEtat(
           maintenant,
         });
       }
-      if (c.paiementJusquAu === null && enFenetre.has(c.id)) {
+      if (c.paiementJusquAu === null && fenetreDeCreation(periodeDe(c), aujourdhui)) {
         // Règle publiée sans date limite de paiement : une vente payée après le lendemain de la fin serait
         // perdue en silence. On ne crée rien : décision de Will (cf. plan fiche 2464, lot I).
         await alerteInterne({
@@ -1207,7 +1299,6 @@ export async function constaterChallengesAvecEtat(
           maintenant,
         });
       }
-      const existantes = await prisma.challengePrime.findMany({ where: { challengeId: c.id } });
       // Primes rétablies par une personne : leur compte porte l'avoir mixte sur l'autre prestation.
       const retablies = new Set(
         existantes.filter((p) => estPrimeRetablie(p.motif)).map((p) => p.apporteurId),
@@ -1223,11 +1314,10 @@ export async function constaterChallengesAvecEtat(
         }
       }
       // Les dossiers d'essai ne gagnent aucune prime (même filtre que l'annonce).
-      const essais = enFenetre.has(c.id)
-        ? await idsDossiersEssai(
-            [...comptes].filter(([, r]) => seuilAtteint(r.nbJournees, seuil)).map(([id]) => id),
-          )
-        : new Set<string>();
+      const gagnants = [...comptes]
+        .filter(([id, r]) => creationOuverte(id) && seuilAtteint(r.nbJournees, seuil))
+        .map(([id]) => id);
+      const essais = gagnants.length > 0 ? await idsDossiersEssai(gagnants) : new Set<string>();
       const donneesDe = (r: RecomptePrime, du: ReturnType<typeof palierDu>) => ({
         nbJournees: r.nbJournees,
         atteintLe: new Date(`${du?.atteintLe ?? r.atteintLe}T00:00:00.000Z`),
@@ -1243,20 +1333,34 @@ export async function constaterChallengesAvecEtat(
           : {}),
       });
       for (const [apporteurId, r] of comptes) {
-        if (!enFenetre.has(c.id) || bloque) break;
+        if (bloque) break;
         if (c.paiementJusquAu === null) break; // création suspendue (alerte plus haut)
+        if (!creationOuverte(apporteurId)) continue;
         if (!seuilAtteint(r.nbJournees, seuil) || r.atteintLe === null) continue;
         if (essais.has(apporteurId)) continue;
         const prime = existantes.find((p) => p.apporteurId === apporteurId);
         const du = paliers ? palierDu(paliers, r) : null;
-        const donnees = donneesDe(r, du);
+        // La fenêtre propre est écrite avec la prime : création, validation et reprise lisent la même.
+        const propre = aDesFenetresIndividuelles(regles) ? fenetres.get(apporteurId) : null;
+        const donnees = {
+          ...donneesDe(r, du),
+          ...(propre
+            ? {
+                fenetreDebutLe: dateDuJour(propre.debutLe),
+                fenetreFinLe: dateDuJour(propre.finLe),
+                fenetrePaiementJusquAu: propre.paiementJusquAu
+                  ? dateDuJour(propre.paiementJusquAu)
+                  : null,
+              }
+            : {}),
+        };
         try {
           if (!prime) {
             const nouvelle = await prisma.challengePrime.create({
               data: { challengeId: c.id, apporteurId, statut: "a_valider", ...donnees },
             });
             creees += 1;
-            if (!dansLaFenetreNormale.has(c.id)) {
+            if (!fenetreDeConstat(fenetreDe(apporteurId)!, aujourdhui)) {
               await alerteInterne({
                 jobId: `challenge-prime-rattrapage-${nouvelle.id}`,
                 code: "challenge_prime_rattrapage",
@@ -1410,7 +1514,7 @@ export async function constaterChallengesAvecEtat(
               }
             }
             // Fenêtre de création fermée : le palier d'une prime encore à valider suit toujours le compte.
-            const du = paliers && !enFenetre.has(c.id) ? palierDu(paliers, r) : null;
+            const du = paliers && !creationOuverte(p.apporteurId) ? palierDu(paliers, r) : null;
             if (p.statut === "a_valider" && du && du.palier.marche !== p.palierRang)
               await prisma.challengePrime.updateMany({
                 where: { id: p.id, statut: "a_valider" },
