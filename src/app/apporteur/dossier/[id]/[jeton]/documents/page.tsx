@@ -40,12 +40,14 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ id: string; jeton: string }>;
-  searchParams?: Promise<{ email?: string | string[] }>;
+  searchParams?: Promise<{ email?: string | string[]; photo?: string | string[] }>;
 }
 
 export default async function MesDocumentsPage({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
-  const brut = (await searchParams)?.email;
+  const recherche = await searchParams;
+  const brut = recherche?.email;
+  const echecPhoto = typeof recherche?.photo === "string" ? recherche.photo : undefined;
   const codeEmail = typeof brut === "string" ? brut.slice(0, 20) : undefined;
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
@@ -80,6 +82,7 @@ export default async function MesDocumentsPage({ params, searchParams }: PagePro
         dossierId: dossier.id,
         sousContrat,
         aContratSigne: dossier.aContratSigne,
+        echecPhoto,
       });
 
   // Le CADRE (menu de l'espace) n'ouvre que la branche SIGNÉE hors mode restreint. Les autres

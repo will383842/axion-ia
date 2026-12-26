@@ -11,7 +11,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { lireVuePhoto } from "../_v10/photo/lecture";
-import { lireResultat } from "../_v10/photo/resultat";
+import { lireResultat } from "../_communs/resultat-photo";
 import { VuePhotoV10 } from "../_v10/photo/VuePhotoV10";
 
 export const dynamic = "force-dynamic";

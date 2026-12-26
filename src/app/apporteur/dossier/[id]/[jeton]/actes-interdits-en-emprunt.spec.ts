@@ -248,6 +248,7 @@ import {
   retirerPhotoAction,
   revenirPhotoAction,
 } from "./_v10/photo/actions-photo";
+import { retirerPhotoCommuneAction } from "./_communs/retirer-photo-action";
 import { demanderMaPageAction } from "./ma-page/actions";
 import { redemanderAmeliorationAction } from "./ma-page/actions-amelioration";
 import { corrigerTextesAction } from "./ma-page/actions-corriger";
@@ -468,6 +469,13 @@ const CAS: ReadonlyArray<Cas> = [
     acte: "consentement_publication",
     statut: "signe",
     appeler: () => retirerPhotoAction(formulaire()),
+    premiereEcriture: () => h.ecritures.retirerPhoto,
+  },
+  {
+    nom: "retirerPhotoCommuneAction",
+    acte: "consentement_publication",
+    statut: "signe",
+    appeler: () => retirerPhotoCommuneAction(formulaire()),
     premiereEcriture: () => h.ecritures.retirerPhoto,
   },
 ];

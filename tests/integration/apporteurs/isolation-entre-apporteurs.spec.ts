@@ -2316,6 +2316,18 @@ const ACTIONS: Action[] = [
       expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?ok=envoye"),
     ecrit: true,
   },
+  // ── _communs/retirer-photo-action.ts ───────────────────────────────────────
+  {
+    nom: "retirerPhotoCommuneAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { retirerPhotoCommuneAction } = await import(`${D}/_communs/retirer-photo-action`);
+      return retirerPhotoCommuneAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    // Nouvel espace éteint : la photo de la fiche DU dossier est retirée, retour à « Mes documents ».
+    attendu: (i) => expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/documents"),
+    ecrit: true,
+  },
   // ── _v10/photo/actions-photo.ts ────────────────────────────────────────────
   {
     nom: "changerPhotoAction",
