@@ -38,6 +38,10 @@ const passage3 = lire<Record<string, Champs>>(
   "scripts/content-gen/retrait-financement-origines/passage-3-faq.json",
 );
 
+const passage4 = lire<Record<string, Champs>>(
+  "scripts/content-gen/retrait-financement-origines/passage-4-poitiers-corps.json",
+);
+
 /** L'origine du texte brut de Grenoble, surchargé après le lot, a son propre fichier. */
 for (const [cle, champs] of Object.entries(
   lire<Record<string, Champs>>(
@@ -93,13 +97,14 @@ describe("overrides du lot de 26 articles", () => {
         .flatMap(([cle, v]) => Object.keys(v).map((c) => `${cle}.${c}`))
         .sort();
     // Les clés du 2e passage sont couvertes par `overrides-passage-2.spec.ts`, celles du retrait par
-    // question par `retrait-par-question.spec.ts`.
+    // question par `retrait-par-question.spec.ts`, le corps de Poitiers par `overrides-poitiers-corps.spec.ts`.
     const lot = Object.fromEntries(
       Object.entries(overrides).filter(
         ([cle]) =>
           !(cle in dammarie) &&
           !(cle in passage2) &&
           !(cle in passage3) &&
+          !(cle in passage4) &&
           !SANS_ORIGINE_VERSIONNEE.includes(cle),
       ),
     );
