@@ -42,6 +42,11 @@ export function mondeDemandes<T>(commande: string, arg: Record<string, unknown> 
 export const creerCollab = (arg: Record<string, unknown> = {}): Collab =>
   mondeDemandes<Collab>("collab", arg);
 
+/** L'avenant de l'option d'appel, accepté et notifié avant maintenant : la réception « appel » peut jouer. */
+export const accepterAvenantAppel = (apporteurId: string): void => {
+  mondeDemandes("avenant_appel", { apporteurId });
+};
+
 export const demandesDe = (apporteurId: string): LigneDemande[] =>
   mondeDemandes<LigneDemande[]>("demandes", { apporteurId });
 
@@ -112,6 +117,41 @@ export async function prendreVerrouInterrupteurs(): Promise<() => Promise<void>>
     redis.disconnect();
   };
 }
+
+/**
+ * Pose des interrupteurs sous le verrou, et rend la fonction qui remet les valeurs d'avant puis libère.
+ * Pour un parcours qui en a besoin pendant tout le fichier (`beforeAll` / `afterAll`).
+ */
+export async function allumerInterrupteurs(
+  valeurs: Record<string, boolean>,
+): Promise<() => Promise<void>> {
+  const liberer = await prendreVerrouInterrupteurs();
+  try {
+    const avant = lireInterrupteurs(Object.keys(valeurs));
+    // CI, serveur V10 : les valeurs sont posées en base AVANT son démarrage, son cache est donc vide et les 31 s
+    // d'attente ne servent à rien. Hors de ce cas (variable absente ou valeur différente), on pose et on attend.
+    const dejaPoses =
+      process.env["E2E_INTERRUPTEURS_POSES"] === "1" &&
+      Object.entries(valeurs).every(
+        ([cle, actif]) => (avant[cle] as { actif?: boolean } | null)?.actif === actif,
+      );
+    if (!dejaPoses) await poserInterrupteurs(valeurs);
+    return async () => {
+      try {
+        restaurerInterrupteurs(avant);
+      } finally {
+        await liberer();
+      }
+    };
+  } catch (e) {
+    await liberer();
+    throw e;
+  }
+}
+
+/** Une demande de rappel dont la fenêtre est ouverte (heure limite à venir) pour un apporteur déjà semé. */
+export const demandeAvecFenetre = (apporteurId: string): { entreprise: string } =>
+  mondeDemandes<{ entreprise: string }>("fenetre", { apporteurId });
 
 /** La carte d'une demande dans l'espace de l'apporteur : l'élément de liste qui porte le nom de l'entreprise. */
 export const carteEspace = (page: Page, entreprise: string) =>
