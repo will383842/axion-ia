@@ -8,6 +8,7 @@ const base = vi.hoisted(() => ({
   client: { findUnique: vi.fn() },
   clientContact: { findUnique: vi.fn(), findMany: vi.fn() },
   calendlyEvent: { findUnique: vi.fn() },
+  clientFusion: { findFirst: vi.fn() },
   apporteurReseau: { findUnique: vi.fn() },
   apporteurChangementEmail: { findMany: vi.fn() },
   submission: { findUnique: vi.fn() },

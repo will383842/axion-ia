@@ -15,6 +15,7 @@ const d = vi.hoisted(() => ({
   getObjet: vi.fn(),
   tables: {} as Record<string, Record<string, unknown>[]>,
   pannes: new Set<string>(),
+  redisEnPanne: false,
   echecsEcritureEnvoye: { n: 0 },
   selects: [] as unknown[],
   redis: new Map<string, { v: string; expireAt: number }>(),
@@ -72,7 +73,10 @@ vi.mock("@/lib/redis", () => {
         d.redis.set(k, { v, expireAt: Date.now() + ttl * 1000 });
         return "OK";
       },
-      get: async (k: string) => vivant(k)?.v ?? null,
+      get: async (k: string) => {
+        if (d.redisEnPanne) throw new Error("redis injoignable");
+        return vivant(k)?.v ?? null;
+      },
       pttl: async (k: string) => {
         const e = vivant(k);
         return e ? e.expireAt - Date.now() : -2;
@@ -246,10 +250,12 @@ beforeEach(() => {
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
   d.pannes.clear();
+  d.redisEnPanne = false;
   d.redis.clear();
   d.selects.length = 0;
   d.echecsEcritureEnvoye.n = 0;
   d.sendEmail.mockReset().mockResolvedValue({ messageId: "<relais-1@x>" });
+  vi.stubEnv("EMAIL_MANUEL_ACTIF", "true");
   d.getObjet.mockReset().mockResolvedValue(Buffer.from("contenu"));
   d.tables = {
     emailManuel: [
@@ -281,6 +287,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 const rienParti = (statut: string) => {
@@ -306,6 +313,16 @@ describe("départ", () => {
     expect(ligne()["envoyeLe"]).toBeInstanceOf(Date);
     expect(ligne()["tentatives"]).toBe(1);
   });
+  it.each([undefined, "false"])(
+    "interrupteur %s après la mise en file : rien ne part, « echec », sans nouvel essai",
+    async (valeur) => {
+      vi.stubEnv("EMAIL_MANUEL_ACTIF", valeur);
+      // Le processeur se termine sans lever : BullMQ ne réessaie pas.
+      await processeur()(job());
+      rienParti("echec");
+      expect(ligne()["motif"]).toBe("envoi des e-mails écrits à la main éteint : rien n'est parti");
+    },
+  );
   it("la ligne est lue avec un `select` explicite, sans `projetId`", async () => {
     await processeur()(job());
     expect(d.selects.length).toBeGreaterThan(0);
@@ -690,5 +707,67 @@ describe("rebonds", () => {
     );
     expect(src).not.toMatch(/projetId|marketing:\s*true|\.delete(Many)?\(/);
     expect(src).not.toMatch(/from\s+["'][^"']*(suppression|next-auth|next\/headers)["']/);
+  });
+});
+
+describe("worker tué pendant l'envoi d'une ligne close par le site (relecture du lot 3)", () => {
+  const cle = `verrou:envoi-reponse:email-manuel:${ID}`;
+  const poser = (jeton: string) => d.redis.set(cle, { v: jeton, expireAt: Date.now() + 3600_000 });
+
+  it.each(["echec", "retenu"])(
+    "relance sur « %s » : la trace dit « issue inconnue », rien ne part",
+    async (statut) => {
+      Object.assign(ligne(), { statut, motif: null });
+      poser("email-manuel-1-1-1");
+      await processeur()(job({}, { attemptsStarted: 2 }));
+      expect(d.sendEmail).not.toHaveBeenCalled();
+      expect(ligne()["motif"]).toContain(PREFIXE_ISSUE_INCONNUE);
+    },
+  );
+
+  it("verrou d'un AUTRE job : rien n'est réécrit", async () => {
+    Object.assign(ligne(), { statut: "echec", motif: "autre motif" });
+    poser("email-manuel-9-1-1");
+    await processeur()(job({}, { attemptsStarted: 2 }));
+    expect(ligne()["motif"]).toBe("autre motif");
+  });
+
+  it("échec final du job sur une ligne close : la trace dit « issue inconnue »", async () => {
+    Object.assign(ligne(), { statut: "echec", motif: null });
+    poser("email-manuel-1-1-1");
+    processeur();
+    await d.handlers["failed"]!(job({}, { finishedOn: Date.now() }), new Error("tué"));
+    await vi.waitFor(() => expect(ligne()["motif"]).toContain(PREFIXE_ISSUE_INCONNUE));
+  });
+
+  it("Redis en panne à l'échec final d'une ligne close : « issue inconnue »", async () => {
+    Object.assign(ligne(), { statut: "echec", motif: "ajout sans réponse" });
+    d.redisEnPanne = true;
+    processeur();
+    await d.handlers["failed"]!(job({}, { finishedOn: Date.now() }), new Error("tué"));
+    await vi.waitFor(() => expect(ligne()["motif"]).toContain(PREFIXE_ISSUE_INCONNUE));
+  });
+});
+
+describe("lectures dans le bon ordre (relecture du lot 3)", () => {
+  it("un rebond arrivé pendant le téléchargement des pièces retient l'envoi", async () => {
+    d.tables["emailManuelPieceJointe"] = [piece()];
+    d.getObjet.mockImplementation(async () => {
+      d.tables["emailLog"] = [
+        { recipient: MAIL, status: "bounced", bounceType: "hard", bouncedAt: new Date() },
+      ];
+      return Buffer.from("contenu");
+    });
+    await processeur()(job({ piecesIds: [P1] }));
+    rienParti("retenu");
+  });
+
+  it("un changement d'adresse NON confirmé ne relie pas à un apporteur", async () => {
+    d.tables["apporteurChangementEmail"] = [
+      { apporteurId: APPORTEUR, ancienEmailHash: h(MAIL), statut: "demandee" },
+    ];
+    d.tables["apporteurReseauOpposition"] = [{ apporteurId: APPORTEUR, opposeeLe: new Date() }];
+    await processeur()(job());
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
   });
 });

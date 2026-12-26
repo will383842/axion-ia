@@ -145,10 +145,9 @@ describe("gabarit email-manuel", () => {
     expect(`${r.subject}\n${r.text}`).not.toContain("undefined");
   });
 
-  it("est inscrit, envoi automatique, sans émetteur", () => {
+  it("est inscrit, envoi automatique, émis par la seule mise en file", () => {
     expect(EMAIL_TEMPLATE_NAMES).toContain("email-manuel");
     expect(EMAILS_AUTOMATIQUES_PAR_DEFAUT).toContain("email-manuel");
-    expect(CATALOGUE["email-manuel"].source).toBeNull();
-    expect(CATALOGUE["email-manuel"].quand).toMatch(/^Pas encore branché/);
+    expect(CATALOGUE["email-manuel"].source).toBe("server/email-manuel/envoyer.ts");
   });
 });

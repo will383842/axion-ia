@@ -55,9 +55,17 @@ import {
 import { peutEngager } from "@/server/auth/habilitations";
 import { verifierObjetTemporaire, type Antivirus } from "@/server/contact/pieces-jointes";
 import { analyserFlux } from "@/server/careers/clamav";
+import {
+  OPTIONS_TRANSACTION,
+  brouillonNeutralise,
+  lireEmail,
+  lireEmailVerrouille,
+} from "@/server/email-manuel/verrou-email";
 import { Prisma } from "../../../prisma/generated/client";
 
 type Tx = Prisma.TransactionClient;
+
+export { brouillonNeutralise };
 
 /** Objets pas encore contrôlés. */
 export const PREFIXE_TEMPORAIRE_EMAIL = "emails-manuels/temporaire/";
@@ -68,13 +76,6 @@ export const TTL_URL_ENVOI_EMAIL_S = 30 * 60;
 /** 30 ouvertures d'envois par heure et par administrateur. */
 export const LIMITE_OUVERTURES_PAR_HEURE = 30;
 
-// READ COMMITTED explicite (et non le défaut de la base) : chaque instruction prend une photo neuve,
-// ce dont `lireNeutralise` dépend (journal lu APRÈS l'obtention du verrou de ligne).
-const OPTIONS_TRANSACTION = {
-  timeout: 10_000,
-  maxWait: 5_000,
-  isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
-} as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const JETON = /^[A-Za-z0-9_-]{43}$/;
 
@@ -137,64 +138,6 @@ function validerAnnonce(
     pieces.push({ nom: assainirNomPieceJointeEmail(r.data.nom), taille: r.data.taille });
   }
   return { ok: true, pieces };
-}
-
-/**
- * Ce que la lecture rend de la ligne de l'e-mail. `neutralise` vient du JOURNAL d'effacement
- * (`effacements_journal`, en ajout seul, écrit par l'effacement RGPD dans la transaction qui verrouille
- * la ligne : `<id>` en mode destinataire, `<id>:contenu` en mode contenu), jamais d'une colonne de
- * l'e-mail : aucune colonne ne distingue sans faux positif un brouillon neutralisé d'un brouillon normal.
- */
-interface LigneEmail {
-  readonly id: string;
-  readonly statut: string;
-  readonly ecrit_par_id: string | null;
-  readonly neutralise: boolean | null;
-}
-
-/** Le brouillon a-t-il été neutralisé par un effacement ? Fonction pure. */
-export function brouillonNeutralise(l: { neutralise: boolean | null }): boolean {
-  return l.neutralise === true;
-}
-
-/**
- * Le journal d'effacement, lu dans une instruction À PART. En READ COMMITTED, une instruction prend sa
- * photo des données à son DÉBUT : si elle attend ensuite un verrou de ligne, elle relit la ligne
- * verrouillée à jour, mais les AUTRES tables (ici le journal) restent vues avec l'ancienne photo, et un
- * effacement en cours est invisible. Verrou d'abord, journal ensuite : ne JAMAIS refusionner les deux
- * requêtes en une seule (garde de source dans le test du module).
- */
-// Isolation READ COMMITTED requise (OPTIONS_TRANSACTION) : cette seconde instruction doit prendre une photo neuve.
-async function lireNeutralise(client: Pick<Tx, "$queryRaw">, id: string): Promise<boolean> {
-  const idMin = id.toLowerCase();
-  const lignes = await client.$queryRaw<Array<{ neutralise: boolean | null }>>`
-    SELECT EXISTS (SELECT 1 FROM "effacements_journal" j WHERE j."table_cible" = 'emails_manuels' AND j."ligne_id" IN (${idMin}::text, ${idMin}::text || ':contenu')) AS neutralise`;
-  return lignes[0]?.neutralise === true;
-}
-
-/**
- * Verrou de la ligne de l'e-mail (même verrou que l'effacement RGPD : e-mail, puis pièces), PUIS lecture
- * du journal dans une seconde instruction (nouvelle photo, prise après l'obtention du verrou) : voir
- * `lireNeutralise`. Une requête unique verrait un effacement concurrent avec l'ancienne photo.
- */
-async function lireEmailVerrouille(tx: Tx, id: string): Promise<LigneEmail | undefined> {
-  const lignes = await tx.$queryRaw<Array<Omit<LigneEmail, "neutralise">>>`
-    SELECT e.id, e.statut, e.ecrit_par_id FROM "emails_manuels" e WHERE e.id = ${id.toLowerCase()}::uuid FOR UPDATE`;
-  const e = lignes[0];
-  if (!e) return undefined;
-  return { ...e, neutralise: await lireNeutralise(tx, id) };
-}
-
-/** Lecture simple (sans verrou) : évite une copie inutile, ne garantit rien. Deux instructions aussi. */
-async function lireEmail(
-  client: Pick<Tx, "$queryRaw">,
-  id: string,
-): Promise<LigneEmail | undefined> {
-  const lignes = await client.$queryRaw<Array<Omit<LigneEmail, "neutralise">>>`
-    SELECT e.id, e.statut, e.ecrit_par_id FROM "emails_manuels" e WHERE e.id = ${id.toLowerCase()}::uuid`;
-  const e = lignes[0];
-  if (!e) return undefined;
-  return { ...e, neutralise: await lireNeutralise(client, id) };
 }
 
 export function empreinteJetonEmail(jeton: string): string {

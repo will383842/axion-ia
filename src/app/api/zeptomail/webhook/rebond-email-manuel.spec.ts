@@ -228,3 +228,29 @@ describe("webhook : bornes de la fenêtre (angle C, points 1 et 4)", () => {
     expect(p.manuels[0]!["statut"]).toBe("rebondi");
   });
 });
+
+describe("webhook : on compare des départs, pas des créations (relecture du lot 3)", () => {
+  it.each([70, 100])(
+    "un rappel créé %i h avant et parti 10 min avant le rebond : l'e-mail écrit à la main reste",
+    async (heures) => {
+      p.manuels = [ligne("manuel", 48)];
+      p.journal = [{ ...envoiJournal(1 / 6), createdAt: avant(heures) }];
+      await rebondir("hardbounce");
+      expect(p.manuels[0]!["statut"]).toBe("envoye");
+    },
+  );
+  it("créé après l'e-mail écrit à la main mais parti avant : c'est l'e-mail écrit à la main", async () => {
+    p.manuels = [ligne("manuel", 10)];
+    p.journal = [{ ...envoiJournal(20), createdAt: avant(1) }];
+    await rebondir("hardbounce");
+    expect(p.manuels[0]!["statut"]).toBe("rebondi");
+    expect(p.journal[0]!["status"]).toBe("sent");
+  });
+  it("blocage levé : le même webhook répété ne le remet pas (refus de politique)", async () => {
+    p.manuels = [ligne("manuel", 1)];
+    await rebondir("hardbounce", "554 message rejected by policy");
+    await leverBlocageAdresse({ adresse: MAIL, parUserId: "u-1" });
+    await rebondir("hardbounce", "554 message rejected by policy");
+    expect(await lireRebondDur(MAIL)).toBeNull();
+  });
+});
