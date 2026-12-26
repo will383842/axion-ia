@@ -22,7 +22,7 @@
 export const CGV_AVEC_PASSAGES_FINANCEMENT =
   process.env["QUALIOPI_CERTIFICATION_OBTENUE"] === "true";
 
-export const CGV_DATE_ISO = "2026-12-17";
+export const CGV_DATE_ISO = "2026-12-26";
 export const CGV_VERSION = CGV_AVEC_PASSAGES_FINANCEMENT ? `${CGV_DATE_ISO}-f` : CGV_DATE_ISO;
-export const CGV_VERSION_LIBELLE = "17 décembre 2026";
-export const CGV_VERSION_LIBELLE_EN = "December 17, 2026";
+export const CGV_VERSION_LIBELLE = "26 décembre 2026";
+export const CGV_VERSION_LIBELLE_EN = "December 26, 2026";
