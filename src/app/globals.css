@@ -689,7 +689,7 @@
     background-color: var(--color-mocha);
     background-image:
       radial-gradient(at 80% 20%, rgba(194, 74, 27, 0.18) 0px, transparent 55%),
-      radial-gradient(at 20% 80%, rgba(26, 77, 217, 0.14) 0px, transparent 55%);
+      radial-gradient(at 20% 80%, rgba(178, 63, 22, 0.14) 0px, transparent 55%);
   }
 
   /* Page d'atterrissage publicitaire (VSL) — encre + halo terracotta.
