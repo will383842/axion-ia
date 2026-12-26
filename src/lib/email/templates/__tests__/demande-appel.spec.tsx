@@ -78,7 +78,7 @@ describe("textes exacts : l'apporteur", () => {
     );
     expect(t).toContain("Ouvrir la demande");
     expect(t).toContain(PIED);
-    expect(r.html).toContain(`${ESPACE}#demande-${DEMANDE}`);
+    expect(r.html).toContain(`${ESPACE}/demandes#demande-${DEMANDE}`);
     expect(t).not.toContain("Il vous reste");
   });
 
@@ -278,7 +278,7 @@ describe("le bouton vers l'espace : rappel, question, décision, réponse, attri
 
   it.each(AVEC_BOUTON)("%s : « Ouvrir la demande » mène à la demande", async (nom) => {
     const r = await rendre(nom);
-    expect(r.html).toContain(`href="${ESPACE}#demande-${DEMANDE}"`);
+    expect(r.html).toContain(`href="${ESPACE}/demandes#demande-${DEMANDE}"`);
     expect(plat(r.text)).toContain("Ouvrir la demande");
     expect(plat(r.text)).toContain("Ce lien vous est personnel : ne le transférez pas.");
   });
