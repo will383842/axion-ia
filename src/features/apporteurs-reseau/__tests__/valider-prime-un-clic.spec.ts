@@ -101,6 +101,12 @@ const remettreAZero = () => {
 vi.mock("@/auth", () => ({
   auth: async () => (h.user ? { user: { id: "adm-1", role: h.role } } : null),
 }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(url);
+  },
+}));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(async () => h.registre),
@@ -144,6 +150,22 @@ vi.mock("@/lib/prisma", () => {
     challengeApporteur: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === h.challenge["id"] ? h.challenge : null,
+    },
+    // Une seule marche, la même que le challenge : chemin « paliers » réglage allumé.
+    challengePalier: {
+      findMany: async () => [
+        {
+          challengeId: CH,
+          versionReglement: 1,
+          rang: 1,
+          seuilJournees: 10,
+          montantHtCents: 200_000,
+        },
+      ],
+    },
+    challengePrimeVersement: {
+      findMany: async () => [],
+      create: async () => ({ id: "v-1" }),
     },
     challengeAcceptation: {
       findFirst: async () => h.acceptation,
@@ -197,13 +219,13 @@ vi.mock("@/lib/prisma", () => {
       ...prisma,
       $transaction: async (cb: (tx: unknown) => Promise<unknown>) => {
         if (h.erreurTransaction) throw h.erreurTransaction;
-        return cb(make());
+        return cb({ ...make(), $executeRaw: async () => 1 });
       },
     },
   };
 });
 
-import { refuserPrime, validerPrime } from "../actions-primes-console";
+import { refuserPrime, validerPrime, validerPrimeAction } from "../actions-primes-console";
 
 beforeEach(remettreAZero);
 
@@ -239,6 +261,20 @@ describe("validerPrime : un clic, une commission", () => {
     expect(recompterPrime).toHaveBeenCalledWith(
       expect.objectContaining({ reglement: REGLEMENT_ESSAI }),
       expect.any(String),
+    );
+  });
+
+  it("le contrôle avant validation reçoit le règlement, l'apporteur et le jour", async () => {
+    const { controlerComptage } = await import("../challenge-controle-comptage");
+    vi.mocked(controlerComptage).mockClear();
+    await validerPrime(PRIME, true);
+    expect(controlerComptage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reglement: REGLEMENT_ESSAI,
+        apporteurId: APP,
+        preuves: h.recompte.preuves,
+        aujourdhui: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      }),
     );
   });
 
@@ -627,5 +663,60 @@ describe("origine contrôlée à la main", () => {
     expect(h.commissions).toHaveLength(0);
     expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
     expect(JSON.stringify(h.journal)).toContain("origineControleeALaMain");
+  });
+});
+
+describe("adresse ou domaine en commun avec un client : vérifié et écrit par une personne", () => {
+  const trace = () => JSON.stringify(h.journal);
+  it("sans phrase : refus, et le motif garde le code pour la page", async () => {
+    h.controle = "lien_client";
+    expect(await validerPrime(PRIME, true, " ")).toMatchObject({ ok: false, code: "lien_client" });
+    expect(String(h.prime["motif"])).toMatch(/^\[contrôle\] lien_client : /);
+    expect(h.commissions).toHaveLength(0);
+  });
+  it("avec une phrase : validée, et la phrase est au journal", async () => {
+    h.controle = "lien_client";
+    const r = await validerPrime(PRIME, true, "Même centre d'affaires, SIREN différents");
+    expect(r).toEqual({ ok: true });
+    expect(h.commissions).toHaveLength(1);
+    expect(trace()).toContain('"lienClientVerifie":"Même centre d\'affaires, SIREN différents"');
+  });
+  it.each(["rapport_non_date", "attente_rapport", "demande_en_cours"])(
+    "%s : une phrase ne passe pas outre",
+    async (code) => {
+      h.controle = code;
+      expect(await validerPrime(PRIME, true, "vérifié")).toMatchObject({ ok: false, code });
+      expect(h.commissions).toHaveLength(0);
+    },
+  );
+  it("sans lien trouvé, une phrase envoyée n'est pas tracée", async () => {
+    expect(await validerPrime(PRIME, true, "rien à dire")).toEqual({ ok: true });
+    expect(trace()).not.toContain("lienClientVerifie");
+  });
+});
+
+describe("validerPrimeAction : ce que le formulaire envoie arrive au contrôle", () => {
+  const envoyer = async (champs: Record<string, string>) => {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ id: PRIME, challengeId: CH, ...champs })) fd.set(k, v);
+    return validerPrimeAction(fd).then(
+      () => "",
+      (e: Error) => e.message,
+    );
+  };
+  it("sans la case : redirection avec l'erreur, aucune commission", async () => {
+    expect(await envoyer({})).toContain("?erreur=origine_non_controlee");
+    expect(h.commissions).toHaveLength(0);
+  });
+  it("avec la case : validée", async () => {
+    expect(await envoyer({ origine: "on" })).toContain("?retour=validee");
+    expect(h.commissions).toHaveLength(1);
+  });
+  it("la phrase sur le lien est transmise", async () => {
+    h.controle = "lien_client";
+    expect(await envoyer({ origine: "on" })).toContain("?erreur=lien_client");
+    expect(await envoyer({ origine: "on", lien: "Domiciliation commune" })).toContain(
+      "?retour=validee",
+    );
   });
 });
