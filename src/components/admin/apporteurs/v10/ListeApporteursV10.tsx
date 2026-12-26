@@ -130,7 +130,10 @@ function Entete({
       className={`${ENTETE} ${droite ? "text-right" : ""}`}
       aria-sort={actif ? (criteres.sens === "asc" ? "ascending" : "descending") : undefined}
     >
-      <Link href={adresseListe(base, onglet, { ...criteres, tri, sens })} className="underline">
+      <Link
+        href={adresseListe(base, onglet, { ...criteres, tri, sens })}
+        className="inline-flex min-h-[24px] items-center underline"
+      >
         {tri === "nom" ? "Apporteur" : tri === "entree" ? "Entrée" : t.libelle}
         {actif ? <span aria-hidden="true">{criteres.sens === "asc" ? " ↑" : " ↓"}</span> : null}
       </Link>
@@ -401,6 +404,7 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             adminPrefix={p.adminPrefix}
             onglet={onglet.cle}
             requete={new URLSearchParams(parametresDe(criteres)).toString()}
+            page={p.page}
           />
         ) : null}
         <AdminPagination

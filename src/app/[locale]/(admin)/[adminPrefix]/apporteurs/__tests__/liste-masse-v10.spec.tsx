@@ -19,7 +19,7 @@ import { lireCriteres } from "@/components/admin/apporteurs/v10/criteres-liste";
 import { ListeApporteursV10 } from "@/components/admin/apporteurs/v10/ListeApporteursV10";
 
 const ID = "00000000-0000-4000-8000-000000000001";
-const ligne = (id: string, statut: "dossier_en_cours" | "a_verifier") => ({
+const ligne = (id: string, statut: "dossier_en_cours" | "a_completer" | "a_verifier") => ({
   id,
   nom: `Nom fictif ${id.slice(-1)}`,
   statut,
@@ -32,7 +32,12 @@ const ligne = (id: string, statut: "dossier_en_cours" | "a_verifier") => ({
   piecesAJuger: 0,
 });
 
-const rendre = (onglet: string, admin = true, refus?: string) =>
+const rendre = (
+  onglet: string,
+  admin = true,
+  refus?: string,
+  statut: "dossier_en_cours" | "a_completer" = "dossier_en_cours",
+) =>
   renderToStaticMarkup(
     <ListeApporteursV10
       base="/fr/admin/apporteurs"
@@ -46,7 +51,7 @@ const rendre = (onglet: string, admin = true, refus?: string) =>
       total={2}
       page={1}
       pages={1}
-      lignes={[ligne(ID, "dossier_en_cours"), ligne(ID.replace(/1$/, "2"), "a_verifier")]}
+      lignes={[ligne(ID, statut), ligne(ID.replace(/1$/, "2"), "a_verifier")]}
       avenants={{}}
       pagesEquipe={{}}
       groupe={false}
@@ -64,8 +69,14 @@ describe("liste V10 : actions groupées", () => {
     expect(html).toContain('name="motif"');
   });
 
-  it("onglet « Retirés » : remettre, sans motif", () => {
+  it("une ligne « À compléter » n'a pas de case", () => {
+    const html = rendre("en_cours", true, undefined, "a_completer");
+    expect(html).not.toContain('name="ids"');
+  });
+
+  it("onglet « Retirés » : remettre, sans motif, et le rappel automatique est annoncé", () => {
     const html = rendre("retires");
+    expect(html).toContain("rappel automatique");
     expect(html).toContain("Remettre les dossiers cochés");
     expect(html).not.toContain('name="motif"');
   });
