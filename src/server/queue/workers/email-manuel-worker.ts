@@ -346,10 +346,20 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       if (await prestationRefusee(ligne.projetId, clientId)) {
         return echec(ligne.id, "la prestation n'est pas celle de ce client : rien n'est parti");
       }
-      // Information due (art. 14) et absente du rendu figé : rien ne part.
+      // Information due (art. 14) : sans origine connue (personne effacée, doute), rien ne part,
+      // bloc présent ou non ; avec une origine, le rendu figé doit porter le bloc.
       // Jugé sur CE contact, comme à l'envoi.
       const information = await informationDue({ ...duContact, clientId });
-      if (information.due && !blocInformationPresent(ligne.corpsHtml)) {
+      if (information.due && information.effacee) {
+        return retenir(
+          ligne.id,
+          "retenu au départ : les informations sur cette personne ont été effacées",
+        );
+      }
+      if (
+        information.due &&
+        (information.origine === null || !blocInformationPresent(ligne.corpsHtml))
+      ) {
         return retenir(ligne.id, "retenu au départ : information sur l'origine de l'adresse due");
       }
       const empreintes = [...new Set(choix.flatMap((c) => c.empreintesDeLaPersonne))];

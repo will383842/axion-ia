@@ -86,6 +86,7 @@ type Ligne = NonNullable<Awaited<ReturnType<typeof lire>>>;
 const BLOCAGES_MASQUES: ReadonlySet<string> = new Set([
   BLOCAGES.effacement,
   BLOCAGES.effacee,
+  BLOCAGES.personneEffacee,
   BLOCAGES.verification,
 ]);
 
