@@ -11,9 +11,19 @@ export const TEXTES_ACTIVITE = {
   masquerAvant: "Masquer les mois d'avant",
   chiffresCles: "Chiffres clés",
   declarees: "Entreprises déclarées",
-  rendezVous: "Rendez-vous tenus",
-  ventes: "Ventes",
+  rendezVous: "Entreprises validées",
+  ventes: "Entreprises ayant acheté",
   commissions: "Commissions versées",
+  // Une définition sous chaque chiffre : elle dit ce que le calcul de `stats-espace` compte vraiment.
+  definitions: {
+    declarees: "Toutes celles que vous avez déclarées sur la période, quelle que soit la suite.",
+    rendezVous:
+      "Celles déclarées sur la période dont la déclaration a été validée, le plus souvent grâce à un rendez-vous.",
+    ventes:
+      "Celles déclarées sur la période dont un achat réglé a ouvert une commission. Un achat remboursé plus tard peut rester compté.",
+    commissions:
+      "Ce qui vous a été versé sur la période (commissions, parrainages, primes), hors taxes, déductions faites.",
+  },
   commissionsParMois: "Commissions versées par mois",
   declareesParMois: "Entreprises déclarées par mois",
   colonneVerse: "Montant versé",
@@ -22,7 +32,12 @@ export const TEXTES_ACTIVITE = {
   parTypeCentre: "HT versés",
   parTypeAvantDeductions: "Montants avant déductions.",
   cheminTitre: "Le chemin de vos entreprises",
-  etapes: { declarees: "Déclarées", validees: "Validées", reglees: "Réglées", versees: "Versées" },
+  etapes: {
+    declarees: "Déclarées",
+    validees: "Validées",
+    reglees: "Ayant acheté",
+    versees: "Versées",
+  },
   construitTitre: "Ce que vous avez construit",
   jalonsTitre: "Mes jalons",
   jalonsPhrase: "Des faits datés. Ils s'ajoutent au fil de votre activité.",

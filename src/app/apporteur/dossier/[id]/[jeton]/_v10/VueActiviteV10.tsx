@@ -46,6 +46,7 @@ type Chiffre = {
   icone: NomIcone;
   valeur: string;
   libelle: string;
+  definition: string;
   detail?: string;
   note: string;
   serie?: readonly number[];
@@ -91,6 +92,7 @@ export function VueActiviteV10({
       icone: "entreprises",
       valeur: nombre(e.declarees),
       libelle: T.declarees,
+      definition: T.definitions.declarees,
       note: note(
         ecartDe((v) => v.entonnoir.declarees),
         nombre,
@@ -98,10 +100,11 @@ export function VueActiviteV10({
       serie: vue.mois.map((m) => m.declarees),
     },
     {
-      cle: "rendez-vous",
-      icone: "horloge",
+      cle: "validees",
+      icone: "cadenas",
       valeur: nombre(e.validees),
       libelle: T.rendezVous,
+      definition: T.definitions.rendezVous,
       note: note(
         ecartDe((v) => v.entonnoir.validees),
         nombre,
@@ -112,6 +115,7 @@ export function VueActiviteV10({
       icone: "coche",
       valeur: nombre(e.reglees),
       libelle: T.ventes,
+      definition: T.definitions.ventes,
       note: note(
         ecartDe((v) => v.entonnoir.reglees),
         nombre,
@@ -122,6 +126,7 @@ export function VueActiviteV10({
       icone: "commissions",
       valeur: eurosHT(vue.verseCentsPeriode),
       libelle: T.commissions,
+      definition: T.definitions.commissions,
       ...(vue.reprisesCentsPeriode > 0
         ? {
             detail: detailReprises(vue.verseBrutCentsPeriode, vue.reprisesCentsPeriode, eurosHT),
@@ -225,7 +230,10 @@ export function VueActiviteV10({
         </section>
       ) : (
         <>
-          <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label={T.chiffresCles}>
+          <ul
+            className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
+            aria-label={T.chiffresCles}
+          >
             {chiffres.map((c) => (
               <li
                 key={c.cle}
@@ -237,6 +245,7 @@ export function VueActiviteV10({
                 </span>
                 <b className="text-fg mt-1 text-[28px] leading-none font-extrabold">{c.valeur}</b>
                 <span className="text-fg text-[18px] font-semibold">{c.libelle}</span>
+                <span className="text-fg-soft text-[18px]">{c.definition}</span>
                 {c.detail ? <span className="text-fg text-[18px]">{c.detail}</span> : null}
                 <span className="text-fg-soft text-[18px]">{c.note}</span>
                 {c.serie ? (
