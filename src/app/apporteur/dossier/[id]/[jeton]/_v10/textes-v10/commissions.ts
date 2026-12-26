@@ -5,6 +5,8 @@
  */
 import { SOUS_ONGLETS } from "../../textes-espace";
 
+import type { MotifEcart } from "@/features/apporteurs-reseau/challenge-pourquoi";
+
 import {
   LIBELLE_COMMISSION_DUE,
   LIBELLE_VERSEMENT,
@@ -100,6 +102,35 @@ export const TEXTES_COMMISSIONS_V10 = {
     trouvee_par_axion:
       "Trouvée par Axion-IA.com : payée selon votre contrat, elle ne compte pas pour les challenges 2027.",
     a_verifier: "Origine de cette vente : à vérifier.",
+  },
+  /** « Pourquoi ce montant ? » d'une prime de challenge (lot 5-E8). */
+  prime: {
+    challenge: "Challenge",
+    niveau: "Niveau atteint",
+    niveauDe: (n: number, montant: string) =>
+      `À partir de ${n} ${n > 1 ? "Journées IA comptées" : "Journée IA comptée"} : ${montant} hors taxes en tout.`,
+    total: "Prime en tout",
+    montant: (montant: string) => `${montant} hors taxes.`,
+    comptees: (n: number) => `Journées IA comptées : ${n}`,
+    facture: (le: string, n: number) =>
+      `Facture du ${le} : ${n} ${n > 1 ? "Journées IA" : "Journée IA"}`,
+    ecartees: "Non comptées",
+    ecartee: (le: string, motif: string) => `Facture du ${le} : ${motif}`,
+    sansTitre: "Prime de challenge",
+    motifs: {
+      hors_periode: "hors de la période du challenge",
+      auto_achat: "commandée par vous ou votre propre entreprise",
+      trouvee_par_axion: "trouvée par Axion-IA.com",
+      prix_sous_minimum: "prix sous le minimum du règlement",
+      prix_illisible: "à vérifier par Axion-IA.com",
+      remboursee: "annulée ou remboursée",
+      remboursee_en_partie: "remboursée en partie",
+      commission_annulee: "vente annulée ou remboursée",
+      pas_payee: "pas encore payée en entier",
+      payee_trop_tard: "payée après la date limite",
+      case_non_cochee: "à vérifier par Axion-IA.com",
+      sans_devis: "à vérifier par Axion-IA.com",
+    } satisfies Record<MotifEcart, string>,
   },
   videTitre: "Vos commissions apparaîtront ici",
   videPhrase: "Dès qu'une entreprise que vous avez présentée aura réglé sa facture.",

@@ -12,8 +12,25 @@ const base = vi.hoisted(() => ({
   lectures: [] as unknown[],
 }));
 
+const primes = vi.hoisted(() => ({
+  reponse: null as unknown,
+  appels: [] as unknown[],
+  challenge: { niveau: "mensuel" as string | null, version: 2 as number | null },
+  lignes: [] as Array<{ id: string; commissionId: string }>,
+}));
+
+vi.mock("@/features/apporteurs-reseau/challenge-pourquoi", () => ({
+  expliquerPrimePourApporteur: vi.fn(async (id, apporteurId) => {
+    primes.appels.push([id, apporteurId]);
+    return primes.reponse;
+  }),
+}));
+
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    challengePrime: { findMany: vi.fn(async () => primes.lignes) },
+    challengePrimeVersement: { findMany: vi.fn(async () => []) },
+    challengeApporteur: { findUnique: vi.fn(async () => primes.challenge) },
     commissionApporteur: {
       findMany: vi.fn(async ({ where }) => {
         base.lectures.push(where);
@@ -135,6 +152,78 @@ describe("origine d'une vente", () => {
   it("la vente d'un autre apporteur n'est jamais lue", async () => {
     vente("B1", { apporteur: "a2" });
     expect(await lues("B1")).toEqual({});
-    expect(base.lectures).toEqual([expect.objectContaining({ apporteurId: "a1" })]);
+    expect(base.lectures.length).toBeGreaterThan(0);
+    for (const l of base.lectures) expect(l).toMatchObject({ apporteurId: "a1" });
+  });
+});
+
+/** Ce que rend la porte « espace » du lot 5-C5. */
+const explication = (o: Record<string, unknown> = {}) => ({
+  ok: true,
+  explication: {
+    primeId: "p1",
+    statut: "validee",
+    manuelle: false,
+    challenge: { id: "c1", titre: "Challenge d'essai" },
+    palier: { marche: 1, seuil: 2, montantHtCents: 11_100 },
+    montantHtCents: 11_100,
+    nbJournees: 2,
+    comptees: [{ jourFacture: "2027-02-03", journees: 2, numero: "NUMERO-CLIENT" }],
+    comparaison: { ecartees: [{ jourFacture: "2027-02-05", motif: "remboursee" }] },
+    ...o,
+  },
+});
+
+describe("explication d'une prime", () => {
+  const primeDe = async () =>
+    (await lireChallengesDesCommissions("a1", vue("P1")))!.primes.get("P1");
+
+  beforeEach(() => {
+    primes.appels.length = 0;
+    primes.reponse = explication();
+    primes.challenge = { niveau: "mensuel", version: 2 };
+    primes.lignes = [{ id: "p1", commissionId: "com-1" }];
+    base.commissions.push({ id: "com-1", apporteurId: "a1", autofactureNumero: "P1" });
+  });
+
+  it("passe par la porte de l'espace avec l'identifiant de l'apporteur, et ne recopie que l'affiché", async () => {
+    const p = await primeDe();
+    expect(primes.appels).toEqual([["p1", "a1"]]);
+    expect(p).toEqual({
+      titre: "Challenge d'essai",
+      montantHtCents: 11_100,
+      niveau: { seuil: 2, montantHtCents: 11_100 },
+      journees: {
+        total: 2,
+        comptees: [{ jour: "2027-02-03", nombre: 2 }],
+        ecartees: [{ jour: "2027-02-05", motif: "remboursee" }],
+      },
+    });
+    expect(JSON.stringify(p)).not.toContain("NUMERO-CLIENT");
+  });
+
+  it("refus de la porte (prime pas montrée, autre apporteur) : rien", async () => {
+    primes.reponse = { ok: false, code: "inconnue" };
+    expect(await primeDe()).toBeUndefined();
+  });
+
+  it("règlement qui exclut tout décompte : ni Journées ni seuil", async () => {
+    primes.reponse = explication({
+      palier: { marche: 1, montantHtCents: 11_100 },
+      nbJournees: undefined,
+      comptees: undefined,
+      comparaison: undefined,
+    });
+    expect(await primeDe()).toMatchObject({ niveau: null, journees: null });
+  });
+
+  it("challenge d'avant les niveaux : ni Journées ni seuil", async () => {
+    primes.challenge = { niveau: null, version: null };
+    expect(await primeDe()).toMatchObject({ niveau: null, journees: null });
+  });
+
+  it("photographie sous le seuil du niveau : aucune liste à moitié", async () => {
+    primes.reponse = explication({ palier: { marche: 2, seuil: 6, montantHtCents: 33_300 } });
+    expect((await primeDe())!.journees).toBeNull();
   });
 });

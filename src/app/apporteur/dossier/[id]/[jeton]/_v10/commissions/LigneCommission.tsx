@@ -17,6 +17,7 @@ import {
   TEXTES_ANCIENS,
   TEXTES_COMMISSIONS_V10 as T,
 } from "../textes-v10/commissions";
+import type { PrimeExpliquee } from "./lecture-challenges";
 import { TiroirPourquoi } from "./TiroirPourquoi";
 
 const LIEN =
@@ -44,12 +45,15 @@ export function LigneCommission({
   entreprise,
   contexte,
   origine,
+  prime,
 }: {
   c: CommissionVue;
   entreprise: Pick<EntrepriseVue, "denomination" | "presenteeLe"> | null;
   contexte: ContexteEspace;
   /** Étiquette d'origine (lot 5-E8). Absente : rien de plus qu'avant. */
   origine?: OrigineAffichee | undefined;
+  /** Explication d'une prime (lot 5-E8), transmise au tiroir. */
+  prime?: PrimeExpliquee | null | undefined;
 }) {
   const texte = texteDeLaLigne(c);
   if (!texte) return null;
@@ -107,7 +111,7 @@ export function LigneCommission({
           )
         ) : null}
       </div>
-      <TiroirPourquoi c={c} entreprise={entreprise} />
+      <TiroirPourquoi c={c} entreprise={entreprise} prime={prime} />
     </li>
   );
 }

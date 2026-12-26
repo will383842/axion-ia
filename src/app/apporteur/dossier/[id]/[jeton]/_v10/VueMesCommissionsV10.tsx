@@ -24,6 +24,9 @@ import {
   TEXTES_COMMISSIONS_V10 as T,
 } from "./textes-v10/commissions";
 
+// La page ne prend rien d'autre dans `_v10` que cette vue : la lecture du lot 5-E8 passe par elle.
+export { lireChallengesDesCommissions } from "./commissions/lecture-challenges";
+
 type Ligne = {
   c: EspaceCommissionsVue["horsEntreprise"][number];
   entreprise: { denomination: string; presenteeLe: Date } | null;
@@ -76,6 +79,7 @@ export function VueMesCommissionsV10({
           entreprise={l.entreprise}
           contexte={contexte}
           origine={l.c.numeroFacture ? challenges?.origines.get(l.c.numeroFacture) : undefined}
+          prime={challenges ? (challenges.primes.get(l.c.numeroFacture ?? "") ?? null) : undefined}
         />
       ))}
     </ul>

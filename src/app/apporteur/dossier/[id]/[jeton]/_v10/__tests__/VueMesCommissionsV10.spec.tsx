@@ -361,3 +361,74 @@ describe("sources", () => {
     for (const f of fichiers) expect(src(f), f).not.toMatch(/\b\d+(?:[ ,.]\d+)?\s?(?:€|%)/);
   });
 });
+
+describe("lot 5-E8 : origine et explication d'une prime", () => {
+  const jeu = {
+    ...VIDE,
+    horsEntreprise: [
+      {
+        cle: "h0",
+        nature: "Prime exceptionnelle",
+        montantCents: 11_100,
+        etat: "facturee",
+        numeroFacture: "P-1",
+        factureLe: new Date("2027-03-10T10:00:00Z"),
+        echeanceLe: null,
+        verseeLe: null,
+        numeroAvoir: null,
+      },
+    ],
+  } as unknown as EspaceCommissionsVue;
+  const rendu = (challenges?: Parameters<typeof VueMesCommissionsV10>[0]["challenges"]) =>
+    renderToStaticMarkup(
+      <VueMesCommissionsV10
+        dossier={DOSSIER}
+        contexte={APPORTEUR}
+        vue={jeu}
+        releves={[]}
+        sousContrat
+        {...(challenges === undefined ? {} : { challenges })}
+      />,
+    );
+
+  beforeEach(() => {
+    process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+  });
+
+  it("éteint (aucune donnée) : la page d'avant, au caractère près", () => {
+    expect(rendu(null)).toBe(rendu());
+  });
+
+  it("explique la prime : niveau, Journées comptées et non comptées, jamais « Parrainage »", () => {
+    const t = texte(
+      rendu({
+        origines: new Map(),
+        primes: new Map([
+          [
+            "P-1",
+            {
+              titre: "Challenge d'essai",
+              montantHtCents: 11_100,
+              niveau: { seuil: 2, montantHtCents: 11_100 },
+              journees: {
+                total: 2,
+                comptees: [{ jour: "2027-02-03", nombre: 2 }],
+                ecartees: [{ jour: "2027-02-05", motif: "prix_sous_minimum" as const }],
+              },
+            },
+          ],
+        ]),
+      }),
+    );
+    expect(t).toContain("À partir de 2 Journées IA comptées");
+    expect(t).toContain("Facture du 3 février 2027 : 2 Journées IA");
+    expect(t).toContain("prix sous le minimum du règlement");
+    expect(t).not.toContain("Parrainage");
+  });
+
+  it("prime sans détail lisible : « Prime de challenge », jamais « Parrainage »", () => {
+    const t = texte(rendu({ origines: new Map(), primes: new Map() }));
+    expect(t).toContain("Prime de challenge");
+    expect(t).not.toContain("Parrainage");
+  });
+});
