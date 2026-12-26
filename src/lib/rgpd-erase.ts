@@ -2926,7 +2926,12 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeHistorique",
     motif:
-      "table sans écrivain : journal des écritures sur une prime ou une vente, preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+      "journal des écritures sur une prime, une vente, un réglage ou une enveloppe (identifiant interne de l'auteur, aucun nom d'apporteur), preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+  },
+  {
+    modele: "ChallengeEnveloppe",
+    motif:
+      "budget annuel d'un bloc de primes : un montant global, aucune donnée d'apporteur (identifiant interne de l'auteur et motif sans nom).",
   },
   // M-CH2 (2026-12-26) : quatre tables créées par migration seule ; le traitement réel vient avec leur écrivain.
   {

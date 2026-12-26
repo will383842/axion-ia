@@ -65,6 +65,7 @@ import { clesQuiNeRetiennentPlus, lirePropositionsOuvertes } from "./proposition
 import { horsGesteCommercial } from "./geste-commercial";
 import { etapeConstatPrimes } from "./constat-primes-etape";
 import { etapeAnnonceChallenge } from "./etape-annonce-challenge";
+import { etapeEnveloppes } from "./enveloppes-etape";
 import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
 import { envoyer } from "./envois";
@@ -509,7 +510,8 @@ type NomEtape =
   | "a-verifier-en-retard"
   | "annonce-challenge"
   | "codes-carte"
-  | "demandes-compte-expirees";
+  | "demandes-compte-expirees"
+  | "enveloppes";
 
 const ETAPES_FACTURATION: readonly NomEtape[] = [
   "commissions",
@@ -736,6 +738,8 @@ async function passer(
     ["registre-presentations", async () => void (await completerRegistresManquants(maintenant))],
     // Changement de compte bancaire : la demande restée sans confirmation plus de 24 h est annoncée à l'apporteur, une fois.
     ["demandes-compte-expirees", async () => void (await avertirDemandesExpirees(maintenant))],
+    // Alertes de budget, EN DERNIER (après les constats et l'autofacturation). N'écrit que sa trace.
+    ["enveloppes", () => etapeEnveloppes(maintenant)],
   ];
   for (const [nom, etape] of etapes) {
     if (seulement && !seulement.includes(nom)) continue;
