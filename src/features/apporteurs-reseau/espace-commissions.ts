@@ -187,7 +187,10 @@ export async function lireEspaceCommissions(
     })),
     tronque,
   });
-  return lectureExamenEnPanne ? { ...vue, virements: [] } : vue;
+  // « Aucun virement » et « information indisponible » ne se disent pas pareil : une liste tronquée ou un examen
+  // illisible vident les virements sans que rien ne soit su.
+  if (lectureExamenEnPanne) return { ...vue, virements: [], virementsIndisponibles: true };
+  return tronque ? { ...vue, virementsIndisponibles: true } : vue;
 }
 
 /**

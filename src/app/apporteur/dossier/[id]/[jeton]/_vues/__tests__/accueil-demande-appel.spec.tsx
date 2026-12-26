@@ -14,6 +14,8 @@ const h = vi.hoisted(() => ({
   fiches: true,
   fenetre: false,
   requetes: [] as unknown[],
+  virements: null as null | { indisponible?: boolean; liste?: unknown[] } | Error,
+  commissions: true,
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -110,22 +112,21 @@ vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
   })),
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({
-  mesCommissionsActive: () => true,
+  mesCommissionsActive: () => h.commissions,
 }));
+vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: () => {} }));
 vi.mock("@/features/apporteurs-reseau/espace-commissions", () => ({
-  lireEspaceCommissions: vi.fn(async () => ({
-    entreprises: [],
-    horsEntreprise: [],
-    pieces: [],
-    tronque: false,
-    virements: [
-      {
-        numero: "V1",
-        echeanceLe: new Date("2026-12-20T12:00:00Z"),
-        montants: { htCents: 120_000, tvaCents: 24_000, ttcCents: 144_000 },
-      },
-    ],
-  })),
+  lireEspaceCommissions: async () => {
+    if (h.virements instanceof Error) throw h.virements;
+    return {
+      entreprises: [],
+      horsEntreprise: [],
+      pieces: [],
+      tronque: false,
+      virements: h.virements?.liste ?? [],
+      ...(h.virements?.indisponible ? { virementsIndisponibles: true } : {}),
+    };
+  },
 }));
 vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
   lireStatsEspace: vi.fn(async () => ({
@@ -199,6 +200,8 @@ beforeEach(() => {
   h.panne = false;
   h.fenetre = false;
   h.requetes = [];
+  h.virements = null;
+  h.commissions = true;
 });
 
 describe.each([
@@ -282,5 +285,39 @@ describe.each([
     expect(html).not.toContain(LIGNE);
     expect(html).not.toContain("/demandes");
     expect(h.requetes).toHaveLength(0);
+  });
+});
+
+describe.each([
+  ["accueil simplifié", true, "Aucun virement prévu pour le moment."],
+  ["accueil complet", false, "—"],
+])("prochain virement, %s", (_nom, fiches, aucun) => {
+  const INDISPONIBLE = "indisponible pour le moment";
+  beforeEach(() => {
+    h.fiches = fiches;
+  });
+
+  it("lecture complète, rien à venir : « aucun », jamais « indisponible »", async () => {
+    const html = await accueil();
+    expect(html).toContain(aucun);
+    expect(html).not.toContain(INDISPONIBLE);
+  });
+
+  it.each([
+    ["liste coupée ou examen illisible", { indisponible: true }],
+    ["lecture impossible", new Error("panne")],
+  ])("%s : « indisponible », jamais « aucun », la page s'affiche", async (_cas, v) => {
+    h.virements = v;
+    const html = await accueil();
+    expect(html).toContain("Marie");
+    expect(html).toContain(INDISPONIBLE);
+    expect(html).not.toContain("Aucun virement");
+  });
+
+  it("« Mes commissions » éteint : rien sur le virement", async () => {
+    h.commissions = false;
+    const html = await accueil();
+    expect(html).not.toContain("Prochain virement");
+    expect(html).not.toContain("Aucun virement");
   });
 });

@@ -8,7 +8,20 @@ const h = vi.hoisted(() => ({
   comm: [] as unknown[],
   piece: null as unknown,
   resaErreur: null as unknown,
+  examenErreur: null as unknown,
 }));
+vi.mock("../examen-commission", () => ({
+  detailExamenPresentations: async () => {
+    if (h.examenErreur) throw h.examenErreur;
+    return {
+      enExamen: new Set(),
+      nonRetenues: new Set(),
+      maintenues: new Set(),
+      ouvertLe: new Map(),
+    };
+  },
+}));
+vi.mock("../signaler", () => ({ signalerErreurReseau: () => {} }));
 vi.mock("@/lib/prisma", () => {
   const modele = (nom: string, rendu: () => unknown) => ({
     findMany: async (a: { where: Record<string, unknown> }) => {
@@ -42,6 +55,7 @@ beforeEach(() => {
   h.comm = [];
   h.piece = null;
   h.resaErreur = null;
+  h.examenErreur = null;
   delete process.env.DATABASE_URL;
 });
 
@@ -80,6 +94,23 @@ describe("lireEspaceCommissions", () => {
     await expect(lireEspaceCommissions({ id: A, regimeTva: null })).resolves.toBeTruthy();
     h.resaErreur = new Error("autre");
     await expect(lireEspaceCommissions({ id: A, regimeTva: null })).rejects.toThrow("autre");
+  });
+
+  it("virements : « aucun » n'est pas « indisponible » (examen illisible, liste tronquée)", async () => {
+    const lecture = () => lireEspaceCommissions({ id: A, regimeTva: null });
+    expect((await lecture()).virementsIndisponibles).toBeFalsy();
+    h.examenErreur = new Error("panne");
+    expect(await lecture()).toMatchObject({ virements: [], virementsIndisponibles: true });
+    h.examenErreur = null;
+    h.pres = Array.from({ length: 1001 }, (_, i) => ({
+      id: `p${i}`,
+      denomination: "X",
+      recueAt: new Date(),
+      statut: "reservee",
+      contactEnvoyeAt: null,
+      protegeeJusquAt: null,
+    }));
+    expect(await lecture()).toMatchObject({ virements: [], virementsIndisponibles: true });
   });
 
   it("sans présentation, aucune requête de réservation", async () => {

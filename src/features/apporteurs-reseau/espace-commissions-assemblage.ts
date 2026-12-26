@@ -111,6 +111,8 @@ export interface EspaceCommissionsVue {
   entreprises: EntrepriseVue[];
   horsEntreprise: CommissionVue[];
   virements: VirementAVenirVue[];
+  /** Vrai : `virements` vide ne veut PAS dire « aucun virement » (liste tronquée, examen illisible). */
+  virementsIndisponibles?: boolean;
   pieces: PieceVue[];
   tronque: boolean;
 }

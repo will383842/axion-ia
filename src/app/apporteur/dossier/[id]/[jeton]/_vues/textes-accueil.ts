@@ -20,6 +20,8 @@ export const ACCUEIL = {
   virement: (montant: string, date: string) => `Prochain virement : ${montant} HT, le ${date}`,
   virementEnVerification: (date: string) => `Prochain virement : en vérification, le ${date}`,
   aucunVirement: "Aucun virement prévu pour le moment.",
+  virementIndisponible: "Prochain virement : information indisponible pour le moment.",
+  virementIndisponibleCourt: "Information indisponible pour le moment",
   jourTitre: "Votre premier jour · 3 minutes",
   jour1: "1. Lisez votre guide de démarrage (1 minute)",
   jour2: "2. Choisissez une fiche à remettre à un client",
