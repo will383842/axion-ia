@@ -580,7 +580,13 @@ export async function verifierFaits(
     ...phrasesSensiblesNonVerifiables(e).filter(
       (p) => !tableau.some((l) => correspond(p.texte, l.affirmation)),
     ),
-  ].map((p) => {
+  ].map((q) => {
+    // La phrase EXACTE : sans le titre qui la précède quand le code les a lus d'une traite.
+    const titres = [...e.bodyHtml.matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi)].map((m) =>
+      sansBalises(m[1] ?? ""),
+    );
+    const titre = titres.find((t) => t !== "" && q.texte.startsWith(`${t} `));
+    const p = titre === undefined ? q : { ...q, texte: q.texte.slice(titre.length + 1) };
     const natures = naturesSensibles(p.texte).map((n) => LIBELLE_NATURE[n]);
     return {
       section: p.section,

@@ -836,6 +836,17 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   /** Dernier article écrit (payé) : quoi qu'il arrive, il est déposé. */
   let articleCourant: ArticleRedige | null = null;
 
+  /**
+   * Une question de FAQ non prévue est DÉJÀ retirée par le code (`filtrerFaq`) : une note pour la
+   * personne qui relit, jamais une réécriture payante ni un refus.
+   */
+  const sansDejaCorriges = (problemes: ReadonlyArray<Correction>): Correction[] =>
+    problemes.filter((c) => {
+      if (c.probleme !== "faq_question_inventee") return true;
+      noter(avertissements, c, "redacteur", false);
+      return false;
+    });
+
   /** Dernier geste commun : liens morts retirés, texte incomplet signalé, doutes complétés, dépôt. */
   async function finaliser(d: {
     article: ArticleRedige;
@@ -1161,7 +1172,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       }
       article = premiere.article;
       articleCourant = article;
-      aCorriger = premiere.problemes;
+      aCorriger = sansDejaCorriges(premiere.problemes);
       noterJet(article, aCorriger, "redacteur");
       if (article.faq.length === 0 && premiere.bilanFaq !== undefined) {
         const f = premiere.bilanFaq;
@@ -1515,7 +1526,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         }
         article = r.article;
         articleCourant = article;
-        aCorriger = r.problemes;
+        aCorriger = sansDejaCorriges(r.problemes);
         noterJet(article, aCorriger, "redacteur");
         demandeur = "redacteur";
         // Les problèmes de contrat se corrigent avant tout autre appel : on ne paie pas l'expert

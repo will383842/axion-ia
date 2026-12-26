@@ -26,7 +26,7 @@ import { apportsAConserver } from "../../porte-qualite/apports";
 import { situationsActives } from "../../prompt-augmentation";
 import { REALISATIONS } from "../../../realisations-concretes/donnees.generated";
 import { serialiserSituations } from "../../../realisations-concretes/selection";
-import type { Besoin, ContenuARelire } from "../orchestrateur";
+import type { Besoin, ContenuARelire, CorrectionARelire } from "../orchestrateur";
 import { pointCleDepuis } from "../contrat-porte";
 import { hrefInterdit, type RoleChaine } from "../roles/commun";
 import { PREFIXE_REFERENCE_PLAN365, type ContextePlan365 } from "../roles/strateg-brief";
@@ -213,6 +213,19 @@ export interface MetaSortieChaine {
   readonly journal?: ReadonlyArray<string>;
 }
 
+/** Ce que la fiche du job garde d'une correction à relire (champs absents : non écrits). */
+export function correctionPourLaFiche(c: CorrectionARelire) {
+  return {
+    section: c.section,
+    probleme: c.probleme,
+    demandeePar: c.demandeePar,
+    ...(c.nature !== undefined ? { nature: c.nature } : {}),
+    ...(c.motif !== undefined ? { motif: c.motif } : {}),
+    ...(c.phrase !== undefined ? { phrase: c.phrase } : {}),
+    ...(c.critere !== undefined ? { critere: c.critere } : {}),
+  };
+}
+
 const echapperHtml = (t: string) =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -305,9 +318,15 @@ export function sortieDepuisContenu(
     (c) => c.probleme === "lien_non_testable",
   ).length;
   if (nonTestables > 0) journal.push(`lien_non_testable:${nonTestables}`);
-  const nuances = (contenu.correctionsARelire ?? [])
-    .filter((c) => c.probleme.startsWith("affirmation_a_nuancer :"))
-    .map((c) => ({ section: c.section, probleme: c.probleme, demandeePar: c.demandeePar }));
+  // Doutes et avis du vérificateur : la console les lit avec leur motif, leur phrase et leur critère.
+  const aRelire = (contenu.correctionsARelire ?? [])
+    .filter(
+      (c) =>
+        c.nature === "doute" ||
+        c.probleme.startsWith("affirmation_a_nuancer :") ||
+        c.probleme.startsWith("phrase_non_examinee :"),
+    )
+    .map(correctionPourLaFiche);
 
   const vus = new Set<string>();
   const sources: Array<{ url: string; title: string }> = [];
@@ -380,7 +399,7 @@ export function sortieDepuisContenu(
       versionPorte: contenu.versionPorte,
       ...(contenu.relectureObligatoire ? { relectureObligatoire: true as const } : {}),
       // C44 : les avis « à nuancer » se lisent sur la fiche du job (panneau « Chaîne »).
-      ...(nuances.length > 0 ? { corrections: nuances } : {}),
+      ...(aRelire.length > 0 ? { corrections: aRelire } : {}),
       journal,
     },
   };

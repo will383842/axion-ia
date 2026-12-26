@@ -12,7 +12,12 @@ import type { SujetPlan365 } from "../../plan-365/types";
 import type { ArticleDepose, ContenuARelire } from "../orchestrateur";
 import { GABARITS_REGLES } from "../roles/structure-hn";
 import type { StructureBrief } from "../roles/strateg-brief";
-import { sortieDepuisContenu, sujetPlan365Sensible, type MetaSortieChaine } from "./adaptateurs";
+import {
+  sortieDepuisContenu,
+  sujetPlan365Sensible,
+  type MetaSortieChaine,
+  correctionPourLaFiche,
+} from "./adaptateurs";
 
 const SOURCES_MAX = 5;
 const PLAN_H2_MAX = 20;
@@ -196,11 +201,7 @@ export function sortieDepotApresRelecture(
     ...(avant ? { avant } : {}),
     ...(contenu.correctionsARelire && contenu.correctionsARelire.length > 0
       ? {
-          corrections: contenu.correctionsARelire.map((c) => ({
-            section: c.section,
-            probleme: c.probleme,
-            demandeePar: c.demandeePar,
-          })),
+          corrections: contenu.correctionsARelire.map(correctionPourLaFiche),
         }
       : {}),
   };
