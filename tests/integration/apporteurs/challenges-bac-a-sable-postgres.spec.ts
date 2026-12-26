@@ -92,11 +92,10 @@ describe.skipIf(!jetable)("jeu d'essai des challenges sur Postgres réel", () =>
 
     const apres = { ...mars, "mois/a": "refusee" };
     expect(await a(h.apresLeRemboursementAvant)).toEqual(apres);
-    expect(await a(h.apresLeVirement)).toEqual({ ...apres, "tempsFort/b": "validee" });
-    expect(await a(h.apresLeRemboursementApres)).toEqual({
-      ...apres,
-      "tempsFort/b": "a_reprendre",
-    });
+    const versee = { ...apres, "tempsFort/b": "validee" };
+    expect(await a(h.apresLeVirement)).toEqual(versee);
+    // Remboursée après le virement : la prime est acquise, elle ne passe plus « à reprendre ».
+    expect(await a(h.apresLeRemboursementApres)).toEqual(versee);
   });
 
   it("rejoué : aucune ligne créée ni modifiée", async () => {
