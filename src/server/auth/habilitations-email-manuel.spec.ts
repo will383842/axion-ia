@@ -60,8 +60,8 @@ describe("variables EMAIL_MANUEL_* : éteint et valeurs par défaut", () => {
     const env = await lireEnv({});
     expect(env.EMAIL_MANUEL_ACTIF).toBeUndefined();
     expect(env.EMAIL_MANUEL_ACTIF === "true").toBe(false);
-    expect(env.EMAIL_MANUEL_NOM_EXPEDITEUR).toBe("Axion-IA");
-    expect(env.EMAIL_MANUEL_SIGNATURE).toBe("L'équipe Axion-IA");
+    expect(env.EMAIL_MANUEL_NOM_EXPEDITEUR).toBe("Axion-IA.com");
+    expect(env.EMAIL_MANUEL_SIGNATURE).toBe("L'équipe Axion-IA.com");
   });
 
   it("« false » reste éteint ; « true » allume", async () => {

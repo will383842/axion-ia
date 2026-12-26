@@ -13,10 +13,11 @@
  * Correspondance des états : seul `en_file` vaut `pending` ; `envoye` vaut `sent` ; `echec` ne
  * vaut PAS `failed` (que le circuit accepte de renvoyer) : il ne repart que par un rejeu explicite.
  *
- * Imports : base, déchiffrement, verdict et pièces seulement (graphe sûr sous `tsx`, comme
- * `verdict-envoi`) ; jamais `suppression.ts` ni rien qui tire `next-auth`.
+ * Imports : base, déchiffrement, verdict, pièces, blocages apporteur et liste d'essai (graphe sûr
+ * sous `tsx`, comme `verdict-envoi`) ; jamais `suppression.ts` ni rien qui tire `next-auth`.
  */
 
+import { oppositionSansRetourActive } from "@/features/apporteurs-reseau/changement-email-blocages";
 import type { SendEmailParams } from "@/lib/email/client";
 import { FORMATS_PIECE_JOINTE } from "@/lib/contact/pieces-jointes";
 import {
@@ -35,6 +36,11 @@ import {
 import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { resoudrePiecesJointes } from "@/server/email/pieces-jointes";
 import { lireRebondDur, verdictAvantEnvoi } from "@/server/email/verdict-envoi";
+import {
+  CLE_ADRESSES_ESSAI,
+  adressesDepuisValeur,
+  destinatairesAutorises,
+} from "@/server/qualiopi/essai/liste-blanche";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STATUTS_AU_CIRCUIT: Readonly<Record<string, string>> = {
@@ -215,6 +221,12 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
      * le job réessaie, rien ne part.
      */
     async avantEnvoi(ligne: LigneEmailManuel, adresse: string): Promise<ControleDepart> {
+      // Interrupteur relu au départ : éteint après la mise en file, rien ne part. « echec » sans
+      // lever d'erreur : aucun essai automatique, « Réessayer » reste possible une fois rallumé.
+      // ⚠️ La variable doit donc être posée sur le WORKER comme sur le site.
+      if (process.env["EMAIL_MANUEL_ACTIF"] !== "true") {
+        return echec(ligne.id, "envoi des e-mails écrits à la main éteint : rien n'est parti");
+      }
       const claire = normalizeEmail(adresse);
       if (claire.startsWith("erased:") || claire.endsWith("@anonymise.invalid")) {
         return echec(ligne.id, "adresse effacée : rien n'est parti");
@@ -308,6 +320,11 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       if (choix.length === 0) {
         return echec(ligne.id, "cette adresse n'est plus sur la fiche : rien n'est parti");
       }
+      // Information due (art. 14) et pas encore donnée : rien ne part.
+      // Jugé sur CE contact, comme à l'envoi.
+      if (choix.some((c) => c.contactId === ligne.contactId && c.origineInformation !== null)) {
+        return retenir(ligne.id, "retenu au départ : information sur l'origine de l'adresse due");
+      }
       const empreintes = [...new Set(choix.flatMap((c) => c.empreintesDeLaPersonne))];
       const opposee = await prisma.emailOpposition.findFirst({
         where: { emailHash: { in: empreintes } },
@@ -333,6 +350,32 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
           select: { opposeeLe: true },
         });
         if (reseau !== null) return retenir(ligne.id, "retenu au départ : oppose (réseau)");
+        for (const apporteurId of new Set(ids)) {
+          if (await oppositionSansRetourActive(apporteurId)) {
+            return retenir(ligne.id, "retenu au départ : oppose (sans retour)");
+          }
+        }
+      }
+      // Fiche d'essai : seule la liste blanche reçoit. Lue ici SANS repli (`lireAdressesDEssai`
+      // rend une liste vide sur une panne) : lecture impossible = le job réessaie.
+      const clientId = (choix.find((c) => c.contactId === ligne.contactId) ?? choix[0])?.clientId;
+      if (clientId) {
+        const essai = await prisma.clientTestInterne.findUnique({
+          where: { clientId },
+          select: { clientId: true },
+        });
+        if (essai !== null) {
+          const reglage = await prisma.setting.findUnique({
+            where: { key: CLE_ADRESSES_ESSAI },
+            select: { value: true },
+          });
+          if (!destinatairesAutorises([adresse], adressesDepuisValeur(reglage?.value))) {
+            return retenir(
+              ligne.id,
+              "retenu au départ : fiche d'essai, adresse hors liste d'essai",
+            );
+          }
+        }
       }
 
       return {

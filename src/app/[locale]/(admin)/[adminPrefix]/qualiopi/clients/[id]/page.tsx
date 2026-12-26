@@ -87,6 +87,10 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
+import { auth } from "@/auth";
+import { BoutonEnvoyerEmail } from "@/components/admin/email-manuel/BoutonEnvoyerEmail";
+import { HistoriqueEmailsManuels } from "@/components/admin/email-manuel/HistoriqueEmailsManuels";
+import { emailManuelAllume } from "@/lib/email-manuel/interrupteur";
 import { envoiAllume } from "@/server/qualiopi/formateurs-independants/interrupteurs-envoi";
 import { lireFormateursProches } from "@/server/qualiopi/formateurs-proches/formateurs-proches-service";
 import { FormateursProches } from "@/components/admin/qualiopi/FormateursProches";
@@ -260,6 +264,9 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
   // jamais une liste recopiée ici. Faux pour tout autre rôle : l'adresse n'est alors ni lue, ni
   // portée par les données du fil.
   const voitAdressesEmails = peutVoirEmailsDesFiches(acces.role);
+
+  // « Écrire un e-mail » : interrupteur ET acte. Éteint : rien de rendu, aucune lecture de plus.
+  const ecritEmails = emailManuelAllume() && peutEngager(acces.role, "ecrire_email_manuel");
 
   const client = await E.lireClient360Cache(id);
   if (!client) notFound();
@@ -447,7 +454,7 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
       demandesFil.pannes.accuses ||
       demandesFil.pannes.reponses;
     // Les rendez-vous ont leur onglet : celui-ci ne montre que les courriers (et les demandes, sans corps).
-    contenuDossier = (
+    const courriers = (
       <FilDesEchanges
         fil={assemblerFil([
           fil.fil.filter((x) => x.genre !== "rendez_vous"),
@@ -457,6 +464,17 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
         clientId={id}
         adminPrefix={adminPrefix}
       />
+    );
+    const historique = ecritEmails
+      ? await abri(async () =>
+          HistoriqueEmailsManuels({ clientId: id, acteurId: (await auth())?.user?.id ?? null }),
+        )
+      : null;
+    contenuDossier = (
+      <>
+        {courriers}
+        {historique}
+      </>
     );
   } else if (voitEchanges && onglet === "prestations") {
     const [projets, faitsARanger, nbDocuments] = await Promise.all([
@@ -536,6 +554,13 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
           erreur={sp.retirer ? null : erreur}
           message={lireMessageDeRetour(sp, "message")}
           retrait={(personneId) => <E.ActionsDeLaPersonne ctx={ctx} personneId={personneId} />}
+          {...(ecritEmails
+            ? {
+                ecrire: (personneId: string, nom: string) => (
+                  <BoutonEnvoyerEmail entiteType="ClientContact" entiteId={personneId} nom={nom} />
+                ),
+              }
+            : {})}
         />
         {/* Chantier visio (PR 4, A3) : fusion déclenchée par Will, réversible. */}
         <FusionDeFiches
@@ -658,6 +683,10 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
         }
         actions={
           <>
+            {/* Le composeur n'est chargé qu'au clic. */}
+            {ecritEmails && voitEchanges ? (
+              <BoutonEnvoyerEmail entiteType="Client" entiteId={client.id} />
+            ) : null}
             {/* Le wizard pré-sélectionne le client (?clientId=) : le parcours
                 de vente démarre depuis la fiche, sans re-chercher le client. */}
             {/* Envoi du questionnaire, SANS rendez-vous : bouton secondaire (aucun bouton plein quand le

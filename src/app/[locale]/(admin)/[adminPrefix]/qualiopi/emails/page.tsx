@@ -64,7 +64,9 @@ import {
 const TEMPLATES_REGLABLES: readonly string[] = [
   ...EMAILS_A_VALIDER_PAR_DEFAUT,
   ...EMAILS_AUTOMATIQUES_PAR_DEFAUT,
-];
+  // L'e-mail écrit à la main part toujours à la validation de son aperçu : aucune règle ne le
+  // gare, l'offrir au réglage serait mentir.
+].filter((t) => t !== "email-manuel");
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {

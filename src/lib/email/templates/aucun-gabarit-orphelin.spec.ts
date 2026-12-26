@@ -37,7 +37,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { EMAIL_TEMPLATE_NAMES } from "./index";
-import { DORMANTS } from "@/server/email/apercu/catalogue";
+import { DORMANTS, gabaritEteintParInterrupteur } from "@/server/email/apercu/catalogue";
 import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
 import { NOMS_APPEL_TOUS } from "./demande-appel-noms";
 
@@ -127,18 +127,7 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       "src/server/newsletter/retention.ts": ["newsletter-confirm-optin"],
       // Classement v2027 des gabarits par famille (`familles.ts`) : nomme les deux e-mails au client
       // de l'offre de priorité (plus émis) pour les ranger, sans les envoyer.
-      "src/lib/email/v2027/familles.ts": [
-        "garde-client-temoin",
-        "garde-client-message",
-        // Message écrit à la main : classé avant que son émetteur n'existe.
-        "email-manuel",
-      ],
-      // Message écrit à la main, côté départ : le worker, la file et la clé Redis le NOMMENT ;
-      // aucun ne l'émet (l'émetteur arrive avec l'action serveur).
-      "src/server/queue/queues.ts": ["email-manuel"],
-      "src/server/queue/workers/email-worker.ts": ["email-manuel"],
-      "src/server/queue/workers/email-manuel-worker.ts": ["email-manuel"],
-      "src/lib/email/reponse-manuelle-etat.ts": ["email-manuel"],
+      "src/lib/email/v2027/familles.ts": ["garde-client-temoin", "garde-client-message"],
       // Rappels d'invitation arrêtés le 26/10/2026 (gabarit dormant) : ces deux fichiers le NOMMENT
       // sans l'envoyer — la règle de classement des envois (`verdict-envoi.ts`) et la constante lue
       // par le code des rappels, gardé tel quel (`relance-invitation.ts`).
@@ -156,8 +145,6 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "apporteur-page-invitation",
         // E7a : libellé de la file d'envoi, exigé par le type avant l'émetteur (E7b).
         "entreprise-demande-page-relance",
-        // Message écrit à la main : libellé et politique d'envoi avant tout émetteur.
-        "email-manuel",
         "apporteur-page-precisions",
         "apporteur-page-en-ligne",
         // Offre de priorité (la PR 3990, 17/12/2026) : les deux e-mails au client ne sont plus émis
@@ -180,7 +167,6 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       // Droit de lecture du corps d'un e-mail : NOMME le gabarit pour le classer, sans l'envoyer.
       "src/server/email/droit-corps-email.ts": ["apporteur-invitation-relance"],
       "src/server/email/verdict-envoi.ts": [
-        "email-manuel",
         "apporteur-invitation-relance",
         "apporteur-page-invitation",
         // E7a : classé en sollicitation (opposition) avant que son émetteur (E7b) n'existe.
@@ -195,7 +181,10 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
     const fichiers = fichiersDeProduction();
     const sources = fichiers.map((f) => ({ f, texte: readFileSync(f, "utf8") }));
     // Coupés par l'interrupteur de financement : cités et dormants à la fois, par construction.
-    const reveilles = DORMANTS.filter((nom) => !gabaritEnSommeil(nom)).filter((nom) =>
+    // Idem pour l'interrupteur des e-mails écrits à la main.
+    const reveilles = DORMANTS.filter(
+      (nom) => !gabaritEnSommeil(nom) && !gabaritEteintParInterrupteur(nom),
+    ).filter((nom) =>
       sources.some(({ f, texte }) => !exempte(f, nom) && texte.includes(`"${nom}"`)),
     );
     expect(
