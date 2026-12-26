@@ -9,10 +9,11 @@
  *
  * Module sans `server-only` : atteint par le WORKER.
  */
+import type { Prisma } from "../../../prisma/generated/client";
+
 import { prisma } from "@/lib/prisma";
 
-import { niveauDe } from "./challenge-paliers";
-import { challengeConstatable, finEffective, jourParisDe, lendemainDe } from "./challenge-regles";
+import { reglementExclutVentesAxion } from "./challenge-regles";
 import { estOrigine, ORIGINES_VENTE, type OrigineVente } from "./origine-vente-types";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 
@@ -78,21 +79,23 @@ export async function facturesEcarteesParOrigine(
   ]);
 }
 
-/** Les Journées lues, sans celles que l'origine écarte. La facture qui porte la commission fait foi. */
-export async function sansVentesAxion<T extends { factureId: string; factureCleId?: string }>(
+/** Marque les Journées dont la commande est « trouvée par Axion » ; chaque règlement décide si elles comptent. */
+export async function marquerVentesAxion<T extends { factureId: string; factureCleId?: string }>(
   lues: readonly T[],
-): Promise<T[]> {
+): Promise<Array<T & { origineAxion?: boolean }>> {
   const cle = (l: T) => l.factureCleId ?? l.factureId;
   const ecartees = await facturesEcarteesParOrigine(lues.map(cle));
-  return lues.filter((l) => !ecartees.has(cle(l)));
+  return lues.map((l) => (ecartees.has(cle(l)) ? { ...l, origineAxion: true } : l));
 }
 
 interface Vente {
+  /** La commande : son devis, sinon la facture seule. Clé du verrou. */
+  cle: string;
   /** Factures de la même commande qui portent une commission de l'apporteur. */
   factureIds: string[];
   apporteurIds: string[];
-  /** Jours d'émission (Paris) des factures de la commande. */
-  jours: string[];
+  /** Toutes les factures de la commande, avec ou sans commission. */
+  commandeIds: string[];
   journee: boolean;
 }
 
@@ -100,13 +103,13 @@ interface Vente {
 async function lireVente(factureId: string): Promise<Vente | CodeErreurOrigine> {
   const facture = await prisma.factureFormation.findUnique({
     where: { id: factureId },
-    select: { id: true, devisId: true, emiseAt: true },
+    select: { id: true, devisId: true },
   });
   if (!facture) return "facture_inconnue";
   const commande = facture.devisId
     ? await prisma.factureFormation.findMany({
         where: { devisId: facture.devisId },
-        select: { id: true, emiseAt: true },
+        select: { id: true },
       })
     : [facture];
   const commissions = await prisma.commissionApporteur.findMany({
@@ -125,66 +128,70 @@ async function lireVente(factureId: string): Promise<Vente | CodeErreurOrigine> 
       })
     : null;
   return {
+    cle: facture.devisId ?? facture.id,
     factureIds: [...new Set(commissions.map((c) => c.factureId))],
     apporteurIds: [...new Set(commissions.map((c) => c.apporteurId))],
-    jours: commande.filter((f) => f.emiseAt).map((f) => jourParisDe(f.emiseAt!)),
+    commandeIds: commande.map((f) => f.id),
     journee: devis?.journeeIa === true,
   };
 }
 
+const PRIME_DECIDEE = ["validee", "a_reprendre"];
+
+type Tx = Prisma.TransactionClient;
+
+/** Une seule écriture à la fois sur l'origine d'une commande (pose, correction, reprise). */
+export const verrouOrigine = (tx: Tx, cle: string) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`vente-origine:${cle}`}))`;
+
+/** Même clé que `sousVerrouPrime` : la validation d'une prime et le retrait d'une vente se suivent. */
+const verrouPrime = (tx: Tx, primeId: string) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`prime-challenge:${primeId}`}))`;
+
+/** Attendre un geste sur une prime (envoi compris) peut dépasser les 5 s par défaut. */
+const DELAIS = { timeout: 120_000, maxWait: 15_000 };
+
 /**
- * La période d'un challenge qui couvre la vente est-elle déjà constatée (finie, ou une prime de cet
- * apporteur existe) ? Alors l'origine ne change plus.
+ * La vente fonde-t-elle déjà une prime VALIDÉE ? Alors elle ne peut plus être retirée. La fin de la période
+ * ne fige rien : le client paie, et la commission naît, souvent après elle. Jugé sous le verrou de chaque
+ * prime de ces apporteurs (dans l'ordre des identifiants) : une validation en cours est attendue.
  */
-export async function periodeConstatee(
-  jours: readonly string[],
-  apporteurIds: readonly string[],
-  maintenant: Date,
+async function venteFigee(tx: Tx, vente: Vente): Promise<boolean> {
+  const deLApporteur = { apporteurId: { in: vente.apporteurIds } };
+  const ids = (await tx.challengePrime.findMany({ where: deLApporteur, select: { id: true } }))
+    .map((p) => p.id)
+    .sort();
+  for (const id of ids) await verrouPrime(tx, id);
+  const primes = await tx.challengePrime.findMany({
+    where: { ...deLApporteur, statut: { in: PRIME_DECIDEE } },
+    select: { preuves: true },
+  });
+  return primes.some(
+    (p) =>
+      Array.isArray(p.preuves) &&
+      (p.preuves as Array<{ factureId?: string; factureCleId?: string } | null>).some(
+        (x) =>
+          vente.commandeIds.includes(x?.factureId ?? "") ||
+          vente.commandeIds.includes(x?.factureCleId ?? ""),
+      ),
+  );
+}
+
+/**
+ * Appelé DANS la transaction qui valide une prime : prend son verrou, puis dit si une Journée comptée vient
+ * d'être écartée (corrigée entre le recompte et l'écriture). Relu hors de la transaction : son instantané
+ * peut dater d'avant l'attente du verrou.
+ */
+export async function preuveEcarteeSousVerrou(
+  tx: Tx,
+  primeId: string,
+  reglement: string,
+  preuves: ReadonlyArray<{ factureId: string; factureCleId?: string }>,
 ): Promise<boolean> {
-  const aujourdhui = jourParisDe(maintenant);
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
-  const challenges = await prisma.challengeApporteur.findMany({
-    where: { statut: { in: ["publie", "archive"] } },
-    select: {
-      id: true,
-      statut: true,
-      archiveAt: true,
-      debutLe: true,
-      finLe: true,
-      niveau: true,
-    },
-  });
-  const couvrants = challenges.filter((c) => {
-    const base = {
-      debutLe: iso(c.debutLe),
-      finLe: iso(c.finLe),
-      statut: c.statut,
-      archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
-    };
-    // Un challenge de présentation ne compte aucune Journée : il ne fige pas l'origine.
-    if (niveauDe(c) === "cooptation" || !challengeConstatable(base)) return false;
-    const fin = finEffective(base);
-    return jours.some((j) => j >= base.debutLe && j <= fin);
-  });
-  const finie = couvrants.some((c) => {
-    const fin = finEffective({
-      debutLe: iso(c.debutLe),
-      finLe: iso(c.finLe),
-      statut: c.statut,
-      archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
-    });
-    return aujourdhui >= lendemainDe(fin);
-  });
-  if (finie) return true;
-  if (couvrants.length === 0) return false;
-  const primes = await prisma.challengePrime.findMany({
-    where: {
-      challengeId: { in: couvrants.map((c) => c.id) },
-      apporteurId: { in: [...apporteurIds] },
-    },
-    select: { id: true },
-  });
-  return primes.length > 0;
+  if (!reglementExclutVentesAxion(reglement)) return false;
+  await verrouPrime(tx, primeId);
+  const cles = [...new Set(preuves.map((p) => p.factureCleId ?? p.factureId))];
+  return (await facturesEcarteesParOrigine(cles)).size > 0;
 }
 
 const propre = (v: unknown, max: number): string | null => {
@@ -206,36 +213,32 @@ export async function poserOrigineVente(e: {
   if (typeof vente === "string") return refus(vente);
   const preuve = propre(e.preuve, 500);
   if (origine === "trouvee_par_apporteur" && !vente.journee && !preuve) return refus("preuve");
-  // Sans ligne la vente compte déjà : ne la retirer d'une période constatée en aucun cas.
-  if (
-    !compteAuxChallenges(origine) &&
-    (await periodeConstatee(vente.jours, vente.apporteurIds, e.maintenant))
-  )
-    return refus("periode_constatee");
-  const deja = await prisma.venteOrigine.findMany({
-    where: { factureId: { in: vente.factureIds } },
-    select: { factureId: true },
-  });
-  if (deja.length > 0) return refus("deja_posee");
-  try {
-    await prisma.$transaction(async (tx) => {
-      for (const factureId of vente.factureIds) {
-        await tx.venteOrigine.create({
-          data: { factureId, origine, preuve, poseePar: e.adminId, poseeLe: e.maintenant },
-        });
-        await tx.challengeHistorique.create({
-          data: historique(factureId, null, origine, e.adminId, "pose"),
-        });
-      }
+  return prisma.$transaction(async (tx) => {
+    await verrouOrigine(tx, vente.cle);
+    const deja = await tx.venteOrigine.findMany({
+      where: { factureId: { in: vente.commandeIds } },
+      select: { factureId: true },
     });
-  } catch (err) {
-    if ((err as { code?: unknown } | null)?.code === "P2002") return refus("deja_posee");
-    throw err;
-  }
-  return { ok: true };
+    if (deja.length > 0) return refus("deja_posee");
+    // Sans ligne la vente compte déjà : jamais retirée d'une prime validée.
+    if (!compteAuxChallenges(origine) && (await venteFigee(tx, vente)))
+      return refus("periode_constatee");
+    for (const factureId of vente.factureIds) {
+      await tx.venteOrigine.create({
+        data: { factureId, origine, preuve, poseePar: e.adminId, poseeLe: e.maintenant },
+      });
+      await tx.challengeHistorique.create({
+        data: historique(factureId, null, origine, e.adminId, "pose"),
+      });
+    }
+    return { ok: true };
+  }, DELAIS);
 }
 
-/** Corrige une origine posée. Motif obligatoire ; refusée si la période est constatée. */
+/**
+ * Corrige une origine posée, ou confirme celle que la reprise a écrite. Motif obligatoire ; une vente qui
+ * fonde une prime validée ne se retire plus.
+ */
 export async function corrigerOrigineVente(e: {
   factureId: string;
   origine: unknown;
@@ -250,19 +253,29 @@ export async function corrigerOrigineVente(e: {
   if (!motif) return refus("motif");
   const vente = await lireVente(e.factureId);
   if (typeof vente === "string") return refus(vente);
-  const lignes = await prisma.venteOrigine.findMany({
-    where: { factureId: { in: vente.factureIds } },
-    select: { factureId: true, origine: true },
-  });
-  if (lignes.length === 0) return refus("non_posee");
-  if (lignes.length === vente.factureIds.length && lignes.every((l) => l.origine === origine))
-    return refus("inchangee");
   const preuve = propre(e.preuve, 500);
-  if (origine === "trouvee_par_apporteur" && !vente.journee && !preuve) return refus("preuve");
-  if (await periodeConstatee(vente.jours, vente.apporteurIds, e.maintenant))
-    return refus("periode_constatee");
-  await prisma.$transaction(async (tx) => {
-    for (const factureId of vente.factureIds) {
+  return prisma.$transaction(async (tx) => {
+    await verrouOrigine(tx, vente.cle);
+    // Relues SOUS le verrou : une autre correction a pu passer entre-temps.
+    const lignes = await tx.venteOrigine.findMany({
+      where: { factureId: { in: vente.commandeIds } },
+      select: { factureId: true, origine: true },
+    });
+    if (lignes.length === 0) return refus("non_posee");
+    if (
+      lignes.every((l) => l.origine === origine) &&
+      !(await seulementReprises(
+        tx,
+        lignes.map((l) => l.factureId),
+      ))
+    )
+      return refus("inchangee");
+    if (origine === "trouvee_par_apporteur" && !vente.journee && !preuve) return refus("preuve");
+    // Rendre une vente à l'apporteur est toujours permis : une erreur ne lui fait jamais perdre une prime due.
+    if (!compteAuxChallenges(origine) && (await venteFigee(tx, vente)))
+      return refus("periode_constatee");
+    // Une ligne restée sur une autre facture de la commande suit : une commande n'a qu'une origine.
+    for (const factureId of new Set([...vente.factureIds, ...lignes.map((l) => l.factureId)])) {
       const avant = lignes.find((l) => l.factureId === factureId)?.origine ?? null;
       const champs = { origine, motif, poseePar: e.adminId, poseeLe: e.maintenant };
       await tx.venteOrigine.upsert({
@@ -274,8 +287,17 @@ export async function corrigerOrigineVente(e: {
         data: historique(factureId, avant, origine, e.adminId, "correction"),
       });
     }
+    return { ok: true };
+  }, DELAIS);
+}
+
+/** Vrai si aucune personne n'a encore posé ni corrigé ces lignes : seule la reprise les a écrites. */
+async function seulementReprises(tx: Tx, factureIds: readonly string[]): Promise<boolean> {
+  const ecritures = await tx.challengeHistorique.findMany({
+    where: { objetType: OBJET_HISTORIQUE_ORIGINE, objetId: { in: [...factureIds] } },
+    select: { motif: true },
   });
-  return { ok: true };
+  return ecritures.length > 0 && ecritures.every((h) => h.motif === "reprise");
 }
 
 /** Une ligne d'historique : identifiants et champ changé, motif pris dans la liste fermée. */

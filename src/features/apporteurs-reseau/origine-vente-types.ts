@@ -16,7 +16,7 @@ export type OrigineAffichee = OrigineVente | "a_verifier";
 
 export const LIBELLES_ORIGINE: Readonly<Record<OrigineAffichee, string>> = {
   trouvee_par_apporteur: "Trouvée par l'apporteur",
-  trouvee_par_axion: "Trouvée par Axion",
+  trouvee_par_axion: "Trouvée par Axion-IA.com",
   a_verifier: "À vérifier",
 };
 
@@ -35,7 +35,7 @@ export interface VenteApporteur {
   produit_libelle: string;
   date_facture: string;
   origine: OrigineAffichee;
-  /** Vrai seulement si le produit est éligible, la vente trouvée par l'apporteur et payée. */
+  /** Vrai si le produit est éligible, la vente payée et son origine retenue par le règlement du challenge. */
   compte_pour_challenges: boolean;
   /** Texte simple, sans pourcentage. */
   etiquette: string;

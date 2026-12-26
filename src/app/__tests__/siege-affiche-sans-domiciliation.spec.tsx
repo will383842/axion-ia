@@ -109,6 +109,9 @@ describe("adresseSiegeAffichee : graphies possibles en console", () => {
     ["12 rue de l'IA, BP 530, 38000 Grenoble", "12 rue de l'IA, BP 530, 38000 Grenoble"],
     ["12 rue de l'IA, Bte 5, 38000 Grenoble", "12 rue de l'IA, Bte 5, 38000 Grenoble"],
     ["12 rue de l'IA, boîte 530, 38000 Grenoble", "12 rue de l'IA, boîte 530, 38000 Grenoble"],
+    ["12 rue de l'IA, boîte 53a, 38000 Grenoble", "12 rue de l'IA, boîte 53a, 38000 Grenoble"],
+    ["12 rue de l'IA, boîte 53", "12 rue de l'IA"],
+    ["12 rue de l'IA, Bte 53, 38000 Grenoble", "12 rue de l'IA, 38000 Grenoble"],
   ])("%s", (saisie, affichee) => {
     expect(adresseSiegeAffichee(saisie)).toBe(affichee);
   });

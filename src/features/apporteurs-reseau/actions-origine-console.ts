@@ -20,6 +20,7 @@ import {
   jourParisDe,
   lireConditionDePrix,
   reglementExclutLAutoAchat,
+  reglementExclutVentesAxion,
 } from "./challenge-regles";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
@@ -49,7 +50,8 @@ const MESSAGES: Record<CodeAction, string> = {
   deja_posee: "L'origine est déjà posée : utilisez la correction.",
   non_posee: "Aucune origine posée sur cette vente : posez-la d'abord.",
   inchangee: "La vente a déjà cette origine.",
-  periode_constatee: "La période du challenge est déjà constatée : l'origine ne change plus.",
+  periode_constatee:
+    "Cette vente compte déjà pour une prime validée : elle ne peut plus être retirée.",
 };
 
 export type ResultatAction<T = object> =
@@ -172,9 +174,9 @@ export async function listerJourneesEcarteesAction(
     const excluAutoAchat = reglementExclutLAutoAchat(c.reglement);
     const { lues, nonReconnues } = await lireJournees(true);
     const dansLaPeriode = lues.filter((l) => l.jourFacture >= debut && l.jourFacture <= fin);
-    const axion = await facturesEcarteesParOrigine(
-      dansLaPeriode.map((l) => l.factureCleId ?? l.factureId),
-    );
+    const axion = reglementExclutVentesAxion(c.reglement)
+      ? await facturesEcarteesParOrigine(dansLaPeriode.map((l) => l.factureCleId ?? l.factureId))
+      : new Set<string>();
     const ecartees: JourneeEcartee[] = [];
     for (const l of dansLaPeriode) {
       const journees =

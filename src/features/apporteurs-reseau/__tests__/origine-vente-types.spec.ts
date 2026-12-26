@@ -105,7 +105,7 @@ describe("console et espace : lecture", () => {
     for (const v of ORIGINES_VENTE) expect(lireOrigine(v)).toBe(v);
     expect(LIBELLES_ORIGINE).toEqual({
       trouvee_par_apporteur: "Trouvée par l'apporteur",
-      trouvee_par_axion: "Trouvée par Axion",
+      trouvee_par_axion: "Trouvée par Axion-IA.com",
       a_verifier: "À vérifier",
     });
   });
