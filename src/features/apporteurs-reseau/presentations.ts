@@ -195,7 +195,7 @@ export function libelleSignalement(s: Signalement): string {
         return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)${suffixeReception(s.demandeRecueLe)}`;
       if (s.soldeAnnule)
         return `${s.nombre} devis signé(s) dont une facture non payée a été annulée par avoir : à examiner avant de répondre`;
-      return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)`;
+      return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)${suffixePosterieur(s.posterieurA)}`;
     case "deja_cliente":
       return "Déjà cliente : à examiner avant de valider";
   }
