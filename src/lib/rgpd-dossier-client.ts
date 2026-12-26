@@ -318,7 +318,7 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
   "ApporteurVirementCompte",
 ];
 
-/** M-CH1 : tables pas encore en service, hors notice. Toutes sont désormais écrites et exportées. */
+/** M-CH1 : tables pas encore en service, hors notice. Toutes ont leur export depuis les lots 5-B3 et 5-C1. */
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */

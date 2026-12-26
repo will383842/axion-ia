@@ -7,10 +7,10 @@ export interface Etat {
   paiements: Map<string, Date | null>;
   primes: Array<Record<string, unknown>>;
   paliers?: Array<Record<string, unknown>>;
-  versements?: Array<Record<string, unknown>>;
-  garanties?: Array<Record<string, unknown>>;
   origines?: Array<Record<string, unknown>>;
   historique?: Array<Record<string, unknown>>;
+  versements?: Array<Record<string, unknown>>;
+  garanties?: Array<Record<string, unknown>>;
   clients?: Array<Record<string, unknown>>;
   alertes: string[];
   traces?: Array<Record<string, unknown>>;
@@ -157,6 +157,9 @@ export function creerPrisma(e: Etat) {
       file = suite.catch(() => {});
       return suite;
     },
+    client: {
+      findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.clients ?? [], a.where),
+    },
     apporteurReseau: {
       findUnique: async (a: { where: { id: string } }) =>
         e.apporteurs?.find((d) => d["id"] === a.where.id) ?? null,
@@ -224,6 +227,10 @@ export function creerPrisma(e: Etat) {
       findUnique: async (a: { where: { id: string } }) => un(e.devis, a.where.id),
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.devis, a.where),
     },
+    garantieJourneeIa: {
+      findMany: async (a: { where?: Record<string, unknown> }) =>
+        filtre(e.garanties ?? [], a.where),
+    },
     challengeHistorique: {
       findMany: async (a: { where?: Record<string, unknown> }) =>
         filtre(e.historique ?? [], a.where),
@@ -253,13 +260,6 @@ export function creerPrisma(e: Etat) {
         return a.create;
       },
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.origines ?? [], a.where),
-    },
-    garantieJourneeIa: {
-      findMany: async (a: { where?: Record<string, unknown> }) =>
-        filtre(e.garanties ?? [], a.where),
-    },
-    client: {
-      findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.clients ?? [], a.where),
     },
     challengePalier: {
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.paliers ?? [], a.where),

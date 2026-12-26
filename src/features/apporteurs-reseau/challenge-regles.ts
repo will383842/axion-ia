@@ -645,3 +645,24 @@ export function seuilAtteint(n: number, seuil: number): boolean {
 
 /** Motif du refus posé PAR LE CONSTAT seul : le seul refus qu'un recompte peut rouvrir. */
 export const MOTIF_REFUS_RECOMPTE = "recompte sous le seuil";
+
+// ── Lot 5-C2 : les produits qui comptent, challenge par challenge ──────────────────────────────
+
+/** Ce qu'une vente comptée peut être. Une « formation » ne compte que si le challenge la coche. */
+export type ProduitQuiCompte = ProduitChallenge | "formation";
+
+const PRODUITS_QUI_COMPTENT: readonly ProduitQuiCompte[] = [...PRODUITS_CHALLENGE, "formation"];
+
+/**
+ * La liste d'un challenge : sans liste, son seul `produit` ; sinon les produits connus de la liste.
+ * `null` : la liste ne se lit pas (ou ne porte aucun produit connu), l'appelant ne décide rien.
+ */
+export function produitsQuiComptent(c: {
+  produit: string;
+  produitsEligibles?: unknown;
+}): readonly ProduitQuiCompte[] | null {
+  const liste = c.produitsEligibles ?? [c.produit];
+  if (!Array.isArray(liste)) return null;
+  const connus = PRODUITS_QUI_COMPTENT.filter((p) => liste.includes(p));
+  return connus.length > 0 ? connus : null;
+}

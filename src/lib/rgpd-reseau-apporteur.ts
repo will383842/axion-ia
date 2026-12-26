@@ -127,13 +127,6 @@ export interface ExportReseauApporteur {
       readonly fenetreFinLe?: Date;
       readonly fenetrePaiementJusquAu?: Date;
     }>;
-    /** Versements de ses primes à plusieurs niveaux (niveau, montant HT, statut, date). */
-    readonly versementsChallenge?: ReadonlyArray<{
-      readonly palierRang: number;
-      readonly montantHtCents: number;
-      readonly statut: string;
-      readonly creeLe: Date;
-    }>;
     /** Origine de ses ventes (trouvée par lui ou par Axion) et les écritures qui l'ont changée. */
     readonly originesVentes?: ReadonlyArray<{
       readonly origine: string;
@@ -146,6 +139,13 @@ export interface ExportReseauApporteur {
         readonly evenement: string | null;
         readonly le: Date;
       }>;
+    }>;
+    /** Versements de ses primes à plusieurs niveaux (niveau, montant HT, statut, date). */
+    readonly versementsChallenge?: ReadonlyArray<{
+      readonly palierRang: number;
+      readonly montantHtCents: number;
+      readonly statut: string;
+      readonly creeLe: Date;
     }>;
     /** Son opposition à l'animation du réseau, reçue du CRM. Gardée comme preuve à l'effacement. */
     readonly oppositionReseau?: { readonly opposeeLe: Date; readonly source: string } | null;
@@ -700,8 +700,8 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     : [];
   // Primes de challenge (lot I, #2464) : table pas encore migrée (fenêtre app/worker) : liste vide.
   const primes = a ? await lirePrimesDeChallenge(a.id) : [];
-  const versements = a ? await lireVersementsDeChallenge(a.id) : [];
   const originesVentes = a ? await lireOriginesVentes(a.id) : [];
+  const versements = a ? await lireVersementsDeChallenge(a.id) : [];
   // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
   const brouillon = a
     ? await Promise.resolve(
@@ -878,6 +878,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
                 preuve: preuveDeChoix(accordProvisoire.preuve),
               }
             : null,
+          ...(originesVentes.length > 0 ? { originesVentes } : {}),
           ...(versements.length
             ? {
                 versementsChallenge: versements.map((v) => ({
@@ -888,7 +889,6 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
                 })),
               }
             : {}),
-          ...(originesVentes.length > 0 ? { originesVentes } : {}),
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,
