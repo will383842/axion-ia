@@ -325,6 +325,9 @@
     "vivier-opposition": {
       "exclu": "page à jeton ou personnelle, noindex voulu"
     },
+    "robot": {
+      "exclu": "page d'information sur le robot de collecte, noindex voulu"
+    },
     "pour-tpe": {
       "chemin": "/fr/pour/tpe"
     },

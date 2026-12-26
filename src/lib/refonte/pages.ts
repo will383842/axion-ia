@@ -145,6 +145,8 @@ export const REFONTE = {
     desabonnement: "nouvelle",
     "mes-donnees": "nouvelle",
     "vivier-opposition": "nouvelle",
+    // Page du robot de collecte (noindex, née en v2027 : aucune ancienne version) :
+    robot: "nouvelle",
     // Pages « L'IA pour <public> » (/fr/pour/<public>), éteintes (une clé par page) :
     "pour-tpe": "nouvelle",
     "pour-pme": "nouvelle",

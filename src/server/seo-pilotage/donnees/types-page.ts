@@ -117,6 +117,7 @@ const PAR_SEGMENT: Readonly<Record<string, TypePage>> = {
   accessibilite: "legal",
   "mes-donnees": "legal",
   desabonnement: "legal",
+  robot: "legal",
   confirmation: "legal",
   reclamations: "legal",
   "reglement-interieur": "legal",
