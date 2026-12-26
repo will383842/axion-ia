@@ -80,7 +80,7 @@ test.describe("pages à jeton du portail", () => {
     const second = await context.newPage();
     const preparer = async (p: Page) => {
       await ouvrir(p, `emarger/${jeton}`);
-      await expect(p.getByRole("status")).toHaveText("1 demi-journée(s) à signer.");
+      await expect(p.getByRole("status")).toHaveText("1 demi-journée à signer.");
       const signer = p.getByRole("button", { name: "Signer", exact: true });
       await attendreInteractif(signer);
       await signer.click();
