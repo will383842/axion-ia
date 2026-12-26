@@ -4,8 +4,9 @@
  *
  * La relance est une NOUVELLE conversation : `web_fetch` n'ouvre que des adresses déjà apparues dans la
  * conversation (sinon `url_not_in_prior_context`). Les adresses à ouvrir sont donc écrites telles quelles
- * dans le message, et seulement celles que l'outil de recherche a RENVOYÉES : une adresse inventée par le
- * modèle n'est jamais rendue ouvrable par ce biais.
+ * dans le message ; les listes d'adresses à ouvrir ne reprennent que celles que l'outil de recherche a
+ * RENVOYÉES. Cela ne filtre pas tout le message : un énoncé refusé, ou une lecture refusée par l'outil,
+ * peut recopier une adresse écrite par le modèle.
  */
 
 import { encadrerDonnees, extraitBorne, type LectureRatee } from "./commun";
