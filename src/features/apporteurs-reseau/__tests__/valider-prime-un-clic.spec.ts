@@ -201,7 +201,7 @@ vi.mock("@/lib/prisma", () => {
       ...prisma,
       $transaction: async (cb: (tx: unknown) => Promise<unknown>) => {
         if (h.erreurTransaction) throw h.erreurTransaction;
-        return cb(make());
+        return cb({ ...make(), $executeRaw: async () => 1 });
       },
     },
   };

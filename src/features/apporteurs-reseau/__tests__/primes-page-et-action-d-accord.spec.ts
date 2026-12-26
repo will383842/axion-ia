@@ -89,6 +89,7 @@ vi.mock("@/lib/prisma", () => {
     },
     commissionApporteur: { findMany: async () => [], create: async () => ({ id: "comm-1" }) },
     activityLog: { create: async () => ({}) },
+    $executeRaw: async () => 1,
     $transaction: async (cb: (tx: unknown) => Promise<unknown>) => cb(prisma),
   };
   return { prisma };
