@@ -239,6 +239,9 @@ export function ChassisV2027(
                           border: `1px solid ${COULEURS.trait}`,
                           borderRadius: "24px",
                           padding: "28px 22px",
+                          // Une longue adresse écrite dans le corps se coupe au lieu d'élargir la carte (320 px).
+                          overflowWrap: "anywhere",
+                          wordBreak: "break-word",
                         }}
                       >
                         {pastille ? <Pastille>{pastille}</Pastille> : null}

@@ -49,11 +49,20 @@ export default async function PolitiqueDeplacement({ params }: Props) {
     return (
       <CorpsLegal2027
         isFr={isFr}
-        cheminFil={isFr ? p.pathFr : p.pathEn}
+        locale={loc}
+        canonicalPath={isFr ? p.pathFr : p.pathEn}
         title={copy.title}
         {...(copy.titleEm !== undefined ? { titleEm: copy.titleEm } : {})}
         intro={copy.intro}
         sections={copy.sections}
+        relatedLinks={[
+          {
+            href: "/conditions-generales",
+            label: isFr ? "Conditions générales" : "Terms & conditions",
+          },
+          { href: "/journee-ia", label: isFr ? "Journée IA" : "AI Day" },
+          { href: "/contact", label: isFr ? "Contact" : "Contact" },
+        ]}
       />
     );
   }

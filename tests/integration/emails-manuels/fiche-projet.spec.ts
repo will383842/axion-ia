@@ -487,6 +487,33 @@ describe("« Défaire » une fusion", () => {
     });
   });
 
+  it("un brouillon mis en file entre la lecture et le détachement : tout est annulé", async () => {
+    const x = await fusion();
+    const id = await x.ecrire(x.restee.adresseId);
+    const avant = await ligne(id);
+    // Le détachement ne trouve plus la ligne, comme après une mise en file concurrente.
+    let course = true;
+    db.$use(async (params, suite) => {
+      if (
+        course &&
+        params.model === "EmailManuel" &&
+        params.action === "updateMany" &&
+        params.args?.data?.projetId === null
+      ) {
+        course = false;
+        return { count: 0 };
+      }
+      return suite(params);
+    });
+    await expect(x.defaire()).rejects.toThrow(/vient de changer/);
+    expect(course).toBe(false);
+    expect(await ligne(id)).toEqual(avant);
+    expect(
+      (await db.clientFusion.findFirstOrThrow({ where: { absorbeId: x.absorbee.clientId } }))
+        .defaiteLe,
+    ).toBeNull();
+  });
+
   it.each([
     ["en file", { statut: "en_file", tentatives: 1 }],
     ["parti", { statut: "envoye", tentatives: 1, envoyeLe: new Date() }],
