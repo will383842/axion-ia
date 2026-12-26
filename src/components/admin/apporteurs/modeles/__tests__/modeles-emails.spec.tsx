@@ -28,6 +28,7 @@ beforeEach(() => {
   h.apercu.mockResolvedValue({
     ok: true,
     sujet: "Un Kbis et on repart",
+    empreinte: "vue",
     apercu: { html: "<p>ok</p>", texte: "ok", objet: "Un Kbis et on repart" },
   });
 });
@@ -40,12 +41,14 @@ describe("Modèles d'e-mails (console)", () => {
     expect(objet.value).toBe("Un Kbis et on repart");
     await u.clear(objet);
     await u.type(objet, "Coucou, un Kbis ?");
+    await u.click(screen.getByRole("button", { name: "Voir l'aperçu" }));
     await u.click(screen.getByRole("button", { name: "Enregistrer" }));
     await waitFor(() =>
       expect(h.enregistrer).toHaveBeenCalledWith({
         gabarit: "apporteur-kbis-a-deposer",
         objet: "Coucou, un Kbis ?",
         texte: "Merci !\n\n{lien}",
+        empreinte: "vue",
       }),
     );
     expect(await screen.findByText("Modèle enregistré.")).toBeTruthy();
@@ -70,6 +73,7 @@ describe("Modèles d'e-mails (console)", () => {
     h.enregistrer.mockResolvedValue({ ok: false, message: "Variable inconnue : {prénom}." });
     const u = userEvent.setup();
     render(<ModelesEmails modeles={[M]} />);
+    await u.click(screen.getByRole("button", { name: "Voir l'aperçu" }));
     await u.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect((await screen.findByRole("alert")).textContent).toContain("{prénom}");
   });

@@ -39,7 +39,11 @@ vi.mock("@/features/questionnaire-preaudit/serveur", () => ({
   }),
 }));
 vi.mock("@/features/questionnaire-preaudit/gabarit-invitation", () => ({
-  lireGabaritBase: async () => ({ objet: null, corps: null }),
+  lireGabaritEnregistre: async () => ({
+    base: { objet: null, corps: null },
+    aRelire: false,
+    signalements: [],
+  }),
 }));
 vi.mock("@/features/questionnaire-preaudit/copies-envoyees", () => ({
   lireCopiesInvitation: async () => m.copies(),

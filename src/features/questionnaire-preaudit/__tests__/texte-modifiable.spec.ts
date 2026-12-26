@@ -12,18 +12,23 @@ const m = vi.hoisted(() => ({
   acces: vi.fn(),
 }));
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
-    setting: {
-      findUnique: async () => {
-        if (m.casse) throw new Error("base indisponible");
-        return m.ligne;
-      },
-      upsert: m.upsert,
+vi.mock("@/lib/prisma", () => {
+  const setting = {
+    findUnique: async () => {
+      if (m.casse) throw new Error("base indisponible");
+      return m.ligne;
     },
-    emailLog: { findMany: m.findMany },
-  },
-}));
+    upsert: m.upsert,
+  };
+  const activityLog = { create: async () => ({}) };
+  return {
+    prisma: {
+      setting,
+      emailLog: { findMany: m.findMany },
+      $transaction: async (f: (tx: unknown) => unknown) => f({ setting, activityLog }),
+    },
+  };
+});
 
 vi.mock("@/features/dossier-client/acces", () => ({
   exigerAccesEchanges: m.acces,
@@ -80,7 +85,11 @@ describe("texte de base", () => {
     ];
     expect(arg[0].where.key).toBe(CLE_GABARIT_INVITATION);
     expect(arg[0].update).toEqual({
-      value: { objet: "Votre audit Bcc: x", corps: "Texte\n\nde base" },
+      value: {
+        objet: "Votre audit Bcc: x",
+        corps: "Texte\n\nde base",
+        empreinteOrigine: expect.any(String),
+      },
       updatedBy: "u1",
     });
   });

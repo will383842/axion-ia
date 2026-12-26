@@ -271,10 +271,11 @@ export async function enregistrerGabaritInvitationAction(fd: FormData): Promise<
       await enregistrerGabaritBase({ objet: "", corps: "" }, userId);
       message = "Texte de base remis au texte d'origine.";
     } else {
-      await enregistrerGabaritBase(
+      const { avertissement } = await enregistrerGabaritBase(
         { objet: fd.get("base_objet"), corps: fd.get("base_corps") },
         userId,
       );
+      if (avertissement) message += ` Attention : ${avertissement}`;
     }
   } catch (e) {
     retour(cible, "erreur", messageAffichable(e));

@@ -27,7 +27,7 @@ import {
 } from "@/features/questionnaire-preaudit/config";
 import { apercuEnvoi, apercusSuivi } from "@/features/questionnaire-preaudit/envoyer";
 import { lireCopiesInvitation } from "@/features/questionnaire-preaudit/copies-envoyees";
-import { lireGabaritBase } from "@/features/questionnaire-preaudit/gabarit-invitation";
+import { lireGabaritEnregistre } from "@/features/questionnaire-preaudit/gabarit-invitation";
 import { adminPath } from "@/lib/admin-path";
 import {
   CORPS_PAR_DEFAUT,
@@ -212,7 +212,9 @@ export async function QuestionnairePreaudit(props: {
   // n'est plus caché derrière un clic sur « Voir l'aperçu ». Rien ne part sans le clic sur « Envoyer ».
   const ap: NonNullable<typeof props.apercu> | null =
     props.apercu ?? (emailPropose !== "" ? { email: emailPropose, prenom: prenomPropose } : null);
-  const gabaritBase = await lireGabaritBase();
+  const enregistre = await lireGabaritEnregistre();
+  // « À relire » : l'origine s'applique à l'aperçu et à l'envoi ; la version console reste éditable.
+  const gabaritBase = enregistre.aRelire ? { objet: null, corps: null } : enregistre.base;
   const corpsDeBase = gabaritBase.corps ?? CORPS_PAR_DEFAUT;
   const texteSaisi = { objet: ap?.objet, message: ap?.message, corps: ap?.corps };
   const copies = q === null ? [] : await lireCopiesInvitation(q.id);
@@ -602,10 +604,21 @@ export async function QuestionnairePreaudit(props: {
         <p className={mutedCls}>
           C&apos;est le texte proposé à chaque nouvel envoi ; vous pouvez ensuite le modifier pour
           un client dans l&apos;aperçu.{" "}
-          {gabaritBase.corps === null && gabaritBase.objet === null
+          {enregistre.base.corps === null && enregistre.base.objet === null
             ? "Aucune modification : texte d'origine."
             : "Texte modifié par vous."}
         </p>
+        {enregistre.aRelire ? (
+          <p role="alert" className="admin-alert admin-alert-error">
+            À relire : le texte d&apos;origine a changé. Le texte d&apos;origine part à la place de
+            votre version, gardée ci-dessous.
+          </p>
+        ) : null}
+        {enregistre.signalements.map((s) => (
+          <p key={s} className="admin-alert admin-alert-error">
+            {s}
+          </p>
+        ))}
         {props.peutDeposer ? (
           <form
             action={enregistrerGabaritInvitationAction}
@@ -618,8 +631,7 @@ export async function QuestionnairePreaudit(props: {
             <input
               id="base_objet"
               name="base_objet"
-              defaultValue={gabaritBase.objet ?? ""}
-              maxLength={OBJET_PERSO_MAX}
+              defaultValue={enregistre.base.objet ?? ""}
               className={inputCls}
             />
             <label className={mutedCls} htmlFor="base_corps">
@@ -629,8 +641,7 @@ export async function QuestionnairePreaudit(props: {
               id="base_corps"
               name="base_corps"
               rows={12}
-              maxLength={CORPS_MAX}
-              defaultValue={corpsDeBase}
+              defaultValue={enregistre.base.corps ?? CORPS_PAR_DEFAUT}
               className={inputCls}
             />
             <div className="flex gap-[var(--space-admin-2)]">
