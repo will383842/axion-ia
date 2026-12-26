@@ -859,14 +859,36 @@ const ESPACE_INSECABLE = /\u00a0|\u202f|&nbsp;/gi;
 const texteLu = (texte: string): string =>
   texte.replace(BALISE_EN_LIGNE, "").replace(ESPACE_INSECABLE, " ");
 
-const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
+// « Ancien prix » : seul l'AFFICHAGE est visé (un montant dans la même phrase), pas la phrase qui
+// explique la loi. Les cellules d'une ligne et un bloc terminé par « : » restent dans la phrase.
+const ANCIEN_PRIX = /ancien\s+prix/i;
+const MONTANT = /\d ?(?:[kKM] ?)?(?:€|(?:euros?|EUR)(?![\p{L}]))|€ ?\d|\{\{price:/u;
+const FIN_DE_PHRASE_PRIX = /\n|[.!?…](?= [\p{Lu}«"]| ?$)/mu;
+
+function ancienPrixAffiche(texte: string): boolean {
+  return texteLu(texte)
+    .replace(/&euro;|&#8364;|&#x20ac;/gi, "€")
+    .replace(/&#160;|&#8239;|&#xa0;/gi, " ")
+    .replace(/\s+/g, " ")
+    .replace(/(: ?)?<\/(?:p|li|tr|h[1-6]|div|blockquote)>/gi, (_, deuxPoints) =>
+      deuxPoints ? ": " : "\n",
+    )
+    .replace(/<[^<>]*>/g, " ")
+    .replace(/ {2,}/g, " ")
+    .split(FIN_DE_PHRASE_PRIX)
+    .some((phrase) => ANCIEN_PRIX.test(phrase) && MONTANT.test(phrase));
+}
+
+const PRIX_BARRE = /<(s|del|strike)\b|prix\s+barr[ée]/i;
+
+const MOTIFS_MARQUE: ReadonlyArray<readonly [string, Pick<RegExp, "test">]> = [
   ["ville_siege", SIEGE_SEULE_ZONE],
   ["lien_appel", /(?:^|[\s"'(=]|\.[a-z]{2,})\/(?:(?:fr|en)\/)?appel(?![\p{L}-])/iu],
   ["calendly", /calendly/i],
   ["reservation_en_ligne", /r[ée]servez\s+en\s+ligne/i],
   ["avocat", /\bavocats?\b/i],
   ["frais_deplacement", /frais\s+de\s+(d[ée]placement|transport|h[ée]bergement|repas)/i],
-  ["prix_barre", /<(s|del|strike)\b|prix\s+barr[ée]|ancien\s+prix/i],
+  ["prix_barre", { test: (t: string) => PRIX_BARRE.test(t) || ancienPrixAffiche(t) }],
   // Promesse d'obtenir un marché public : verbe de réussite + objet direct (déterminant, adjectif
   // facultatifs) + marché public / appel d'offres. « Gagnez du temps sur vos appels d'offres »
   // ou une simple mention informative ne déclenchent pas.

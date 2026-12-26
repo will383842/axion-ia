@@ -161,14 +161,16 @@ describe("phrase visée par le vérificateur", () => {
     const r = reparer(article(FAUX), [nonConfirmee(FAUX, "global")]);
     expect(r.ok && r.article.bodyHtml).not.toContain("La loi oblige");
   });
+  it.each([1, 9])("section citée fausse (%s) : la phrase unique est retrouvée", (section) => {
+    const r = reparer(article(FAUX), [nonConfirmee(FAUX, section)]);
+    expect(r).toMatchObject({ ok: true, retraits: [{ section: 0, texte: FAUX }] });
+  });
 });
 
 describe("on renonce : l'article d'avant est rendu", () => {
   it.each<[string, ArticleRedige, Correction[], string]>([
     ["trop courte", article(FAUX), [nonConfirmee("La loi")], "trop courte"],
     ["introuvable", article(FAUX), [nonConfirmee("Une phrase jamais écrite ici.")], "introuvable"],
-    ["autre section que celle citée", article(FAUX), [nonConfirmee(FAUX, 1)], "introuvable"],
-    ["section inexistante", article(FAUX), [nonConfirmee(FAUX, 9)], "introuvable"],
     ["ambiguë", article(`${FAUX} Une autre idée. ${FAUX}`), [nonConfirmee(FAUX)], "ambiguë"],
     [
       "la même affirmation ailleurs, non citée",

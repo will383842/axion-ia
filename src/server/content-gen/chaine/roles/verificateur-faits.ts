@@ -232,6 +232,38 @@ function lirePhrases(e: EntreeVerification): {
 
 const phrasesVerifiables = (e: EntreeVerification): Phrase[] => lirePhrases(e).verifiables;
 
+/**
+ * Identité maison : liste FERMÉE de phrases entières, limitée aux faits d'`IDENTITE_ENTREPRISE`
+ * (nom, entreprise française, ses équipes, fondateur). Tout ajout (chiffre, date, ville, client,
+ * certification, autre nom…) fait sortir de la liste : la ligne reste.
+ */
+const MAISON = "Axion-IA(?:\\.com)?";
+const FRANCAISE = "entreprise française(?: avec ses équipes)?";
+const FONDEE = "fondée par Williams Jullin";
+const PHRASES_IDENTITE: ReadonlyArray<RegExp> = [
+  `${MAISON}(?:,| est)(?: une)? ${FRANCAISE}(?:,(?: et)? ${FONDEE})?`,
+  `${MAISON}(?: a été| est)? ${FONDEE}`,
+  `Williams Jullin a fondé ${MAISON}`,
+].map((p) => new RegExp(`^${p} ?\\.?$`, "u"));
+
+const uneLigne = (t: string) => t.replace(/\s+/g, " ").trim();
+const estIdentite = (phrase: string) => PHRASES_IDENTITE.some((m) => m.test(uneLigne(phrase)));
+
+/** L'affirmation ET chaque phrase de l'article qui la contient ne disent que l'identité maison. */
+function neDitQueLIdentite(e: EntreeVerification, affirmation: string): boolean {
+  if (!estIdentite(affirmation)) return false;
+  const blocs = [
+    e.directAnswer,
+    ...segmenterHtml(e.bodyHtml),
+    ...e.faq.flatMap((f) => [f.question, f.answer]),
+  ];
+  const cherche = normaliserTitre(affirmation);
+  const porteuses = blocs
+    .flatMap((b) => phrases(sansBalises(b)))
+    .filter((p) => ` ${normaliserTitre(p)} `.includes(` ${cherche} `));
+  return porteuses.length > 0 && porteuses.every(estIdentite);
+}
+
 export async function verifierFaits(
   e: EntreeVerification,
   appel: AppelModele,
@@ -348,7 +380,8 @@ export async function verifierFaits(
         sourceUrl: a.sourceUrl ?? null,
         motif,
       };
-    });
+    })
+    .filter((l) => !(l.motif === "jugement_modele" && neDitQueLIdentite(e, l.affirmation)));
 
   // Fail-closed : toute phrase vérifiable que le modèle n'a pas examinée est à retirer.
   for (const p of phrasesVerifiables(e)) {
