@@ -401,7 +401,7 @@ describe("contacts — le recrutement se partage entre Apporteurs et Autres", ()
       "bouton « Ajouter » vers la saisie d'un apporteur",
     ).toBe(true);
     const messages = await servirVue(MessagesPage as unknown as Page);
-    expect(/<h1[^>]*>Messages<\/h1>/.test(messages.html), "titre « Messages » inchangé").toBe(true);
+    expect(/<h1[^>]*>Tous les messages<\/h1>/.test(messages.html), "titre du menu").toBe(true);
     expect(messages.html.includes("/contacts/commercial/nouveau"), "bouton sur Messages").toBe(
       false,
     );

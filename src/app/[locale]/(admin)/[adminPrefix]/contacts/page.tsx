@@ -301,8 +301,8 @@ export default async function InboxPage({
   return (
     <>
       <AdminPageHeader
-        title="Boîte de réception"
-        description="Tout ce qui arrive du site, dans l'ordre d'arrivée — appels réservés, messages, candidatures et demandes de podcast."
+        title="Tout ce qui arrive"
+        description="Tout ce que le site reçoit, dans l'ordre d'arrivée — appels réservés, messages, candidatures et demandes de podcast."
       />
 
       <div className="mb-[var(--space-admin-4)]">
@@ -397,15 +397,15 @@ export default async function InboxPage({
       <p className="mt-[var(--space-admin-6)] text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
         Pour répondre, archiver ou changer un statut, ouvrez la fiche —{" "}
         <Link href={`${base}/messages`} className="admin-link">
-          Messages
+          Tous les messages
         </Link>
         ,{" "}
         <Link href={`${base}/appels`} className="admin-link">
-          Appels réservés
+          Toutes les réservations (Calendly)
         </Link>
         ,{" "}
         <Link href={`${base}/candidatures`} className="admin-link">
-          Candidatures
+          Candidatures emploi
         </Link>
         .
       </p>

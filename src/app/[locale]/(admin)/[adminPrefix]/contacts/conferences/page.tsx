@@ -40,6 +40,7 @@ export default async function ContactsConferencesPage({ params, searchParams }: 
       adminPrefix={adminPrefix}
       searchParams={sp}
       basePath="contacts/conferences"
+      title="Conférences"
       forcedTypes={CONFERENCES_TYPES}
     />
   );

@@ -65,6 +65,7 @@ export default async function ContactsMessagesPage({ params, searchParams }: Pag
       searchParams={sp}
       basePath="contacts/messages"
       perimetre="hors-apporteurs"
+      title="Tous les messages"
     />
   );
 }

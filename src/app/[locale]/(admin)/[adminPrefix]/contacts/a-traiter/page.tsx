@@ -44,7 +44,7 @@ export default async function ContactsATraiterPage({ params, searchParams }: Pag
       searchParams={{ ...sp, replyStatus: "unanswered", tri: "ancien" }}
       basePath="contacts/messages"
       perimetre="hors-apporteurs"
-      title="À traiter"
+      title="À traiter — messages"
     />
   );
 }

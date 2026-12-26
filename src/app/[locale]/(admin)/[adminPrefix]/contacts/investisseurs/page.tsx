@@ -36,6 +36,7 @@ export default async function ContactsInvestisseursPage({ params, searchParams }
       adminPrefix={adminPrefix}
       searchParams={sp}
       basePath="contacts/investisseurs"
+      title="Investisseurs"
       forcedTypes={INVESTISSEUR_TYPES}
     />
   );
