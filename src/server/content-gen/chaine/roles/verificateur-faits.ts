@@ -409,8 +409,14 @@ export async function verifierFaits(
     .filter((l) => !(l.motif === "jugement_modele" && neDitQueLIdentite(e, l.affirmation)));
 
   // Fail-closed : toute phrase vérifiable que le modèle n'a pas examinée est à retirer.
+  // Une ligne tolérée ne couvre qu'elle-même, à l'identique : jamais un texte voisin.
   for (const p of phrasesVerifiables(e)) {
-    if (!tableau.some((l) => correspond(p.texte, l.affirmation))) {
+    const examinee = tableau.some((l) =>
+      tolerees.has(l)
+        ? normaliserTitre(l.affirmation) === normaliserTitre(p.texte)
+        : correspond(p.texte, l.affirmation),
+    );
+    if (!examinee) {
       tableau.push({
         affirmation: p.texte,
         section: p.section,
@@ -424,7 +430,9 @@ export async function verifierFaits(
   // Chaque phrase vérifiable couverte par une ligne « confirme » : TOUS ses chiffres doivent figurer
   // dans les extraits des lignes qui la couvrent (le contrôle porte sur la phrase de l'article).
   for (const p of phrasesVerifiables(e)) {
-    const couvrantes = tableau.filter((l) => correspond(p.texte, l.affirmation));
+    const couvrantes = tableau.filter(
+      (l) => !tolerees.has(l) && correspond(p.texte, l.affirmation),
+    );
     if (couvrantes.length === 0 || couvrantes.some((l) => l.verdict !== "confirme")) continue;
     const extraits = couvrantes.flatMap(
       (l) => lu.valeur.affirmations.find((x) => x.affirmation === l.affirmation)?.extrait ?? [],

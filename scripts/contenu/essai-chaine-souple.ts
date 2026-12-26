@@ -1250,9 +1250,21 @@ async function rejouerTitre(
     .analyserArticle(entree, article)
     .filter((p) => dossier || !SANS_DOSSIER.has(p.probleme))
     .filter((p) => brief || !SANS_PLAN.has(p.probleme));
+  // Sans dossier, le nom d'une source citée dans un lien peut seul déclencher le code « avocat ».
+  const texteArticle = [
+    article.directAnswer,
+    article.bodyHtml,
+    ...article.faq.map((f) => `${f.question} ${f.answer}`),
+  ].join(" ");
+  const avocatDesSeulsLiens =
+    !dossier &&
+    !c.commun.verifierReglesMarque(texteArticle, c.commun.hrefsDe(texteArticle)).includes("avocat");
   for (const p of analyse)
     (c.commun.estCorrectionGrave(p) ? bloquants : avertissements).push(
-      `rédaction, section ${String(p.section)} : ${p.probleme} (${p.attendu})`,
+      `rédaction, section ${String(p.section)} : ${p.probleme} (${p.attendu})` +
+        (avocatDesSeulsLiens && p.probleme === "regle_de_marque" && /\bavocat\b/.test(p.attendu)
+          ? " (code avocat venu du nom d'une source citée, dossier absent : à confirmer)"
+          : ""),
     );
 
   // 2. Contrôle SEO (constats, jamais bloquants).
@@ -1317,11 +1329,16 @@ async function rejouerTitre(
       ),
     );
     const reserve = dossier && brief ? "" : " (dossier ou brief absent : à confirmer)";
+    // Décision de la chaîne : seul le FOND bloque ; un critère de forme est un avertissement.
     for (const x of sortie.criteres) {
       if (x.etat === "ok") continue;
-      const ligne = `porte ${x.id} : ${x.raison}${reserve}`;
+      const preuve = x.preuve ? ` · preuve : ${x.preuve}` : "";
+      const ligne = `porte ${x.id} : ${x.raison}${preuve}${reserve}`;
       if (x.etat !== "echec") nonRejoue.push(ligne);
-      else (c.contrat.estCritereBloquant(x.id) ? bloquants : avertissements).push(ligne);
+      else {
+        const fond = c.contrat.estCritereBloquant(x.id) && c.contrat.estCritereFond(x.id);
+        (fond ? bloquants : avertissements).push(ligne);
+      }
     }
     nonRejoue.push("porte : réglages lus en base non rejoués (réglages par défaut)");
   } catch (e) {

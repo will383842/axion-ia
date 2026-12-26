@@ -2,6 +2,7 @@
 /**
  * C44 lot 3 : l'essai de la chaîne souple, en mode --sec (aucun appel réel, aucune base).
  */
+import { estCritereFond } from "@/server/content-gen/chaine/contrat-porte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   PLAFOND_ESSAI_USD,
@@ -923,8 +924,9 @@ describe("C44 : trace et rejeu", () => {
       expect(r.texte).toContain("réparation");
       expect(r.texte).toContain("NON REJOUÉ");
       expect(r.texte).toContain("jugement de l'expert");
-      // Plusieurs motifs, pas seulement le premier : porte ET vérificateur.
-      expect(r.texte).toMatch(/BLOQUANT +porte/);
+      // Plusieurs motifs, pas seulement le premier : porte ET vérificateur. Les critères de la
+      // porte en échec ici sont de FORME : la chaîne ne les bloque pas.
+      expect(r.texte).toMatch(/AVERTISSEMENT +porte/);
       expect(r.texte).toMatch(/BLOQUANT +vérificateur/);
     });
 
@@ -940,6 +942,22 @@ describe("C44 : trace et rejeu", () => {
       expect(r.texte).toContain("jugement du modèle absent");
       expect(r.texte).toContain("liens non testés");
       expect(r.texte).not.toMatch(/article (est )?(bon|publiable)\b/i);
+    });
+
+    it("porte : la forme avertit, seul le fond bloque, preuves affichées, avocat à confirmer", async () => {
+      writeFileSync(
+        join(dossier, "C44-TEXTE-CONSERVE-C496.txt"),
+        'RÉPONSE DIRECTE\nUne réponse.\n\nCORPS\n<h2>Ranger</h2><p>Notre formation coûte 123 € HT. Lisez <a href="https://exemple.fr/p">le guide des avocats</a> avant.</p>\n\nFAQ\nQ : Comment faire ?\nR : Vous rangez.\n',
+      );
+      const r = await rejouerDossier(dossier);
+      expect(r.texte).toMatch(/BLOQUANT +porte B03 : .*preuve : .*123/);
+      for (const l of r.texte.split("\n").filter((x) => /porte B\d\d/.test(x))) {
+        const id = /porte (B\d\d)/.exec(l)![1]!;
+        if (l.includes("BLOQUANT")) expect(estCritereFond(id as never)).toBe(true);
+        if (l.includes("AVERTISSEMENT")) expect(estCritereFond(id as never)).toBe(false);
+      }
+      expect(r.texte).toMatch(/AVERTISSEMENT +porte B/);
+      expect(r.texte).toMatch(/regle_de_marque \(Retirer : [^)]*avocat.*à confirmer/);
     });
 
     it("sans motif bloquant, ne conclut jamais que l'article est bon", () => {

@@ -3,6 +3,7 @@
  * modèle. Non, sauf si la phrase entière de l'article qui la porte, retrouvée une seule fois, ne
  * contient rien de risqué. Au moindre doute : non (la ligne reste bloquante).
  */
+import { NOMS_D_OUTILS } from "../noms-outils";
 import { nombresDe } from "./nombres";
 import { normaliserTitre } from "./structure-hn";
 
@@ -71,6 +72,40 @@ const EXCLUSIONS: ReadonlyArray<RegExp> = [
     "m[ée]decin\\p{L}*|maladie\\p{L}*|stress\\p{L}*|burn|fatigue\\p{L}*|[ée]puis\\p{L}*|patients?|soins?|hygi[èe]ne",
     "prot[éeè]g\\p{L}*|protect\\p{L}*|donn[ée]es|confidenti\\p{L}*|pirat\\p{L}*|cyber\\p{L}*|fuites?",
   ),
+  // Obligation, interdiction et travail, dites autrement.
+  mots(
+    "tenue?s?|n[ée]cessaire\\p{L}*|requis\\p{L}*|requi[eè]r\\p{L}*|prohib\\p{L}*|dispens\\p{L}*|d[ée]clar\\p{L}*",
+    "licenci\\p{L}*|refus\\p{L}*|employeurs?|salari[ée]\\p{L}*|registres?|inspection\\p{L}*|contr[ôo]l(?:e|ent|er)\\b",
+  ),
+  // Sigles et organismes écrits en minuscules, banques, territoire.
+  mots(
+    "rgpd|rgaa|cnil|cpf|rncp|tva|cse|dpo|duerp|dreets|carsat|msa|cci|cma|dgccrf|anssi|hds|iso|nis2|dora|aipd",
+    "banques?|r[ée]gion\\p{L}*|d[ée]partement\\p{L}*|mairies?|pr[ée]fet\\p{L}*",
+  ),
+  // Financement, dit autrement.
+  mots("en charge|co-?financ\\p{L}*|[ée]ligib\\p{L}*|suppl[ée]ment\\p{L}*"),
+  // Résultat, dit autrement ; accompagnement ; satisfaction.
+  mots(
+    "accompagn\\p{L}*|diminu\\p{L}*|all[ée]g\\p{L}*|am[ée]lior\\p{L}*|optimis\\p{L}*|acc[ée]l[èe]r\\p{L}*|minimis\\p{L}*",
+    "maximis\\p{L}*|limit\\p{L}*|raccourci\\p{L}*|accro[îi]\\p{L}*|renforc\\p{L}*|boost\\p{L}*|d[ée]cupl\\p{L}*|satisf\\p{L}*",
+    "reprenons|fin aux?|mettre fin",
+  ),
+  // Futur : toute forme en -ra, -ront, -rez, -rons, -rai, -ras (au doute : bloquant).
+  mots("\\p{L}+(?:ra|ront|rez|rons|rai|ras)"),
+  // Ordinaux, collectifs, généralisations.
+  mots(
+    "\\p{L}+i[èe]mes?|(?:huit|neuv|diz|douz|quinz|vingt|trent|quarant|cinquant|soixant|septant|cent)aines?",
+    "(?:tous|toutes) (?:les|ces|vos|nos|des)",
+  ),
+  // Noms d'outils et d'éditeurs courants, même en minuscules (liste hors des rôles).
+  mots(NOMS_D_OUTILS),
+  // Santé, sécurité du corps et des locaux.
+  mots(
+    "postur\\p{L}*|soulag\\p{L}*|douleurs?|dos|troubles?|blessur\\p{L}*|incendi\\p{L}*|[ée]lectri\\p{L}*|multiprises?",
+    "br[ûu]l\\p{L}*|intoxi\\p{L}*|provoqu\\p{L}*",
+  ),
+  // Passé composé d'une personne ou d'une structure (« un artisan a repris … ») : témoignage.
+  /(?<![\p{L}])(?:artisans?|entreprises?|dirigeante?s?|commer[çc]ante?s?|patrons?|g[ée]rante?s?|soci[ée]t[ée]s?|cabinets?|ateliers?|associations?|collectivit[ée]s?|[ée]quipes?|tpe|pme|ind[ée]pendante?s?)(?![\p{L}])[^.!?]*?(?<![\p{L}])(?:a|ont|avait|avaient)\s+(?:\p{L}+\s+){0,2}?\p{L}+(?:é|ée|és|ées|i|is|it|u|us|ert)(?![\p{L}])/iu,
   // Lien, adresse, tableau, entité non décodée.
   /⟦|https?:|www\.|@|\p{L}\.(?:fr|com|org|net|eu|io|ai)(?!\p{L})|&#?\w+;/iu,
 ];
@@ -88,6 +123,22 @@ const OUVREURS: ReadonlySet<string> = new Set(
   ).split(" "),
 );
 
+/** Chiffre ou famille exclue : sert à la phrase ET à son contexte. */
+const risque = (t: string): boolean => nombresDe(t).length > 0 || EXCLUSIONS.some((m) => m.test(t));
+
+/** Début (après un éventuel « En général, ») qui reprend la phrase précédente. */
+const DEBUT_REPRIS =
+  /^[«"“(\s]*(?:[^,.!?]{0,30},\s*)?(?:il|elle|ils|elles|cela|ceci|ça|celle-ci|celui-ci|ceux-ci|celles-ci)(?![\p{L}-])/iu;
+/** « Il » impersonnel évident : il ne reprend rien. */
+const IL_IMPERSONNEL =
+  /^[«"“(\s]*(?:[^,.!?]{0,30},\s*)?il\s+(?:(?:ne\s+|n['’])?(?:faut|y\s+a|convient|suffit|reste|arrive)|(?:ne\s+)?s['’]agit|est\s+(?:souvent\s+|parfois\s+)?(?:utile|pr[ée]f[ée]rable|possible|conseill[ée]|important|pratique|fr[ée]quent|courant|rare|simple|plus simple)\s+(?:de\s|d['’]|que\s|qu['’]))/iu;
+/** Reprise au milieu de la phrase : « elle l'est », « en bénéficie ». */
+const REPRISE_DEDANS =
+  /(?<![\p{L}])(?:(?:il|elle|ils|elles)\s+(?:(?:ne|n['’])\s*)?(?:l['’](?:est|a|était)|les?\s+(?:sont|ont|est))|en\s+(?:b[ée]n[ée]fici|profit|rel[èe]v)\p{L}*|(?:celle|celui|ceux|celles)-(?:ci|l[àa]))(?![\p{L}])/iu;
+
+const reprend = (t: string): boolean =>
+  REPRISE_DEDANS.test(t) || (DEBUT_REPRIS.test(t) && !IL_IMPERSONNEL.test(t));
+
 /** La phrase ENTIÈRE ne contient rien de risqué. */
 export function nuanceSansRisque(phrase: string): boolean {
   const t = phrase.replace(/\s+/g, " ").trim();
@@ -95,8 +146,7 @@ export function nuanceSansRisque(phrase: string): boolean {
   if (debut === null || !OUVREURS.has(debut[1]!.toLowerCase())) return false;
   const apresInitiale = t.slice(debut[0].length - debut[1]!.length + 1);
   if (/\p{Lu}/u.test(apresInitiale)) return false;
-  if (nombresDe(t).length > 0) return false;
-  return !EXCLUSIONS.some((m) => m.test(t));
+  return !reprend(t) && !risque(t);
 }
 
 export interface TexteArticle {
@@ -115,8 +165,18 @@ const lisible = (html: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-function phrasesDe(a: TexteArticle): string[] {
-  const corps = a.bodyHtml
+interface PhraseLue {
+  readonly texte: string;
+  /** Ce qui gouverne la phrase : intertitres de sa section, question, paragraphe avant la liste. */
+  readonly contexte: ReadonlyArray<string>;
+}
+
+const couper = (t: string): string[] => t.split(/(?<=[.!?…])\s+(?=[«"“(⟦]?\s?\p{Lu})/u);
+const lues = (bloc: string, contexte: ReadonlyArray<string>): PhraseLue[] =>
+  couper(lisible(bloc)).map((texte) => ({ texte, contexte }));
+
+function phrasesDuCorps(bodyHtml: string): PhraseLue[] {
+  const corps = bodyHtml
     // Une cellule se lit avec son tableau : toujours un doute.
     .replace(/<table(?=[\s>])[\s\S]*?(?:<\/table>|$)/gi, (t) => `<p>⟦tableau⟧ ${lisible(t)}</p>`)
     // Une liste annoncée par « : » hérite de la phrase qui l'annonce.
@@ -124,26 +184,75 @@ function phrasesDe(a: TexteArticle): string[] {
       /:(?:\s|&nbsp;)*<\/p>\s*<(ul|ol)(?=[\s>])([\s\S]*?)<\/\1>/gi,
       (_, __, liste: string) => `: ${liste.replace(/<\/?li[^>]*>/gi, " ")}</p>`,
     );
-  const blocs = [
-    a.directAnswer,
-    ...corps.split(/(?=<(?:p|li|h[1-6])[\s>])/i),
-    ...a.faq.flatMap((f) => [f.question, f.answer]),
-  ];
-  return blocs.flatMap((b) => lisible(b).split(/(?<=[.!?…])\s+(?=[«"“(⟦]?\s?\p{Lu})/u));
+  const sortie: PhraseLue[] = [];
+  let titres: Array<{ niveau: number; texte: string }> = [];
+  let paragraphe = "";
+  let annonce = "";
+  let listes = 0;
+  for (const bloc of corps.split(/(?=<(?:p|li|h[1-6]|ul|ol)[\s>])|(?<=<\/(?:ul|ol)>)/i)) {
+    const niveau = /^<h([1-6])[\s>]/i.exec(bloc)?.[1];
+    if (niveau !== undefined) {
+      titres = titres.filter((t) => t.niveau < Number(niveau));
+      paragraphe = "";
+    }
+    if (/^<(?:ul|ol)[\s>]/i.test(bloc)) {
+      if (listes === 0) annonce = paragraphe;
+      listes += 1;
+    }
+    const contexte = titres.map((t) => t.texte);
+    if (listes > 0 && annonce !== "") contexte.push(annonce);
+    sortie.push(...lues(bloc, contexte));
+    if (niveau !== undefined) {
+      titres.push({ niveau: Number(niveau), texte: lisible(bloc) });
+    } else if (listes === 0 && lisible(bloc) !== "") paragraphe = lisible(bloc);
+    listes = Math.max(0, listes - (bloc.match(/<\/(?:ul|ol)>/gi)?.length ?? 0));
+    if (listes === 0 && /<\/(?:ul|ol)>/i.test(bloc)) paragraphe = "";
+  }
+  return sortie;
 }
 
-const REMARQUE_GRAVE =
-  /contredi|faux|fausse|invent|erron|inexact|contraire|introuvable|aucune source|trompe/i;
+function phrasesDe(a: TexteArticle): PhraseLue[] {
+  return [
+    ...lues(a.directAnswer, []),
+    ...phrasesDuCorps(a.bodyHtml),
+    ...a.faq.flatMap((f) => [...lues(f.question, []), ...lues(f.answer, [lisible(f.question)])]),
+  ];
+}
 
-/** L'affirmation désigne UNE seule phrase de l'article, et cette phrase ne porte rien de risqué. */
+/**
+ * Remarque du vérificateur : seule une remarque faite ENTIÈREMENT de tournures de style connues
+ * laisse passer. Tout autre mot (refus, source, négation…) garde la ligne bloquante.
+ */
+const MOTS_DE_STYLE: ReadonlySet<string> = new Set(
+  (
+    "nuancer nuance préciser formulation ajouter ton trop général générale affirmatif affirmative " +
+    "souvent en ou et un une peu légèrement à a phrase affirmation la le de revoir"
+  ).split(" "),
+);
+const TOURNURE = /^(?:nuancer|préciser|formulation|ajouter|ton|trop)$/;
+
+function remarqueAnodine(remarque: string): boolean {
+  if (remarque.trim() === "") return true;
+  // Tout caractère hors lettres et ponctuation simple (chiffre, signe) : doute.
+  if (/[^\p{L}\s.,;:'’"«»()-]/u.test(remarque)) return false;
+  const vus = remarque.toLowerCase().match(/\p{L}+/gu) ?? [];
+  return vus.every((m) => MOTS_DE_STYLE.has(m)) && vus.some((m) => TOURNURE.test(m));
+}
+
+/** L'affirmation désigne UNE seule phrase de l'article, et rien de risqué ne la porte ni ne la gouverne. */
 export function nuanceToleree(
   a: TexteArticle,
   affirmation: string,
   remarque?: string | null,
 ): boolean {
-  if (remarque && REMARQUE_GRAVE.test(remarque)) return false;
+  if (remarque && !remarqueAnodine(remarque)) return false;
   const cherche = normaliserTitre(affirmation);
   if (cherche.split(" ").length < 3) return false;
-  const porteuses = phrasesDe(a).filter((p) => ` ${normaliserTitre(p)} `.includes(` ${cherche} `));
-  return porteuses.length === 1 && nuanceSansRisque(porteuses[0]!);
+  const porteuses = phrasesDe(a).filter((p) =>
+    ` ${normaliserTitre(p.texte)} `.includes(` ${cherche} `),
+  );
+  const [porteuse] = porteuses;
+  return (
+    porteuses.length === 1 && nuanceSansRisque(porteuse!.texte) && !porteuse!.contexte.some(risque)
+  );
 }

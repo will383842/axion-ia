@@ -43,6 +43,53 @@ export function evaluerB01(c: ContenuPorte, x: ContextePorte): ResultatBrut {
 
 /** Une phrase qui parle d'une offre d'Axion-IA (nous, notre, nom d'offre, HT/TTC). */
 const PHRASE_OFFRE = /axion|journ[ée]e ia|diagnostic ia|\bnotre\b|\bnos\b|\bnous\b|\bHT\b|\bTTC\b/i;
+/** Les mêmes mots sans « HT » ni « TTC » : seuls jugés dans un exemple de calcul étiqueté. */
+const PHRASE_OFFRE_HORS_TAXE = /axion|journ[ée]e ia|diagnostic ia|\bnotre\b|\bnos\b|\bnous\b/i;
+
+const BLOC_EXEMPLE = /<!--apport:A-->([\s\S]*?)<!--\/apport-->/g;
+const ETIQUETTE_EXEMPLE = /exemple type, non tiré d['’]un client réel/i;
+/** Repères internes du début et de la fin d'un exemple étiqueté (absents de tout texte). */
+const DEBUT_EXEMPLE = "\uE001";
+const FIN_EXEMPLE = "\uE002";
+
+const sansBalisesEnLigne = (h: string): string =>
+  h.replace(/<\/?(?:span|b|i|em|strong|a|u|small|mark)\b[^>]*>/gi, "");
+
+/**
+ * Entoure de repères les blocs `apport:A` qui portent l'étiquette en texte VISIBLE et aucun autre
+ * mot d'offre, nulle part. Un bloc jamais fermé, imbriqué ou fautif n'est pas repéré.
+ */
+function repererExemples(html: string): string {
+  return html.replace(/[\uE001\uE002]/g, "").replace(BLOC_EXEMPLE, (entier, interieur: string) => {
+    if (/<!--\s*apport/i.test(interieur)) return entier;
+    const visible = texteDe(sansBalisesEnLigne(nettoyer(interieur))).replace(/\s+/g, " ");
+    if (!ETIQUETTE_EXEMPLE.test(visible)) return entier;
+    if (PHRASE_OFFRE_HORS_TAXE.test(visible) || PHRASE_OFFRE_HORS_TAXE.test(interieur)) {
+      return entier;
+    }
+    return `${DEBUT_EXEMPLE}${entier}${FIN_EXEMPLE}`;
+  });
+}
+
+/**
+ * Chaque phrase avec sa règle : elle n'est « dans l'exemple » que si TOUT son texte y est ; une
+ * phrase à cheval sur le bloc reste jugée avec « HT » et « TTC ».
+ */
+function parleDUneOffre(phrases: ReadonlyArray<string>): string[] {
+  let dedans = false;
+  const retenues: string[] = [];
+  for (const brute of phrases) {
+    let entiere = true;
+    for (const morceau of brute.split(/([\uE001\uE002])/)) {
+      if (morceau === DEBUT_EXEMPLE) dedans = true;
+      else if (morceau === FIN_EXEMPLE) dedans = false;
+      else if (!dedans && /[^\s.]/.test(morceau)) entiere = false;
+    }
+    const phrase = brute.replace(/[\uE001\uE002]/g, "");
+    if ((entiere ? PHRASE_OFFRE_HORS_TAXE : PHRASE_OFFRE).test(phrase)) retenues.push(phrase);
+  }
+  return retenues;
+}
 
 /**
  * B03 : prix d'une offre d'Axion-IA lus dans `pricing.ts` (via `price-gate`).
@@ -54,6 +101,9 @@ const PHRASE_OFFRE = /axion|journ[ée]e ia|diagnostic ia|\bnotre\b|\bnos\b|\bnou
  * un même montant licite dans une phrase ne couvre pas la phrase suivante.
  * Limite assumée : le prix d'une offre écrit sans aucun de ces mots dans sa phrase
  * n'est pas jugé ici (B02, Q3). Les durées et le programme de la Journée IA arrivent ensuite.
+ * Exception bornée : dans un bloc `<!--apport:A-->` étiqueté « Exemple type, non tiré d'un client
+ * réel » et sans autre mot d'offre, « HT » ou « TTC » seul ne fait pas une offre maison. Les
+ * marqueurs retirés (HTML publié), l'exception ne s'applique plus : la phrase reste jugée.
  */
 export function evaluerB03(c: ContenuPorte): ResultatBrut {
   // Chaque champ est lu à part, et chaque fin de bloc (titre, paragraphe, item…)
@@ -62,15 +112,14 @@ export function evaluerB03(c: ContenuPorte): ResultatBrut {
     .filter(([k, v]) => k !== "corpsTexte" && Boolean(v))
     .flatMap(([, v]) =>
       texteDe(
-        nettoyer(v as string).replace(
+        nettoyer(repererExemples(v as string)).replace(
           /<\/(?:h[1-6]|p|li|td|th|tr|dd|dt|blockquote|figcaption|div|section)\s*>/gi,
           "$&. ",
         ),
       ).split(/(?<=[.!?])\s+/),
     );
-  const ecarts = phrases
-    .filter((phrase) => PHRASE_OFFRE.test(phrase))
-    .flatMap((phrase) => findNonSsotPrices(phrase));
+  // Les repères ne traversent pas un champ : chaque bloc repéré est ouvert et fermé dans le sien.
+  const ecarts = parleDUneOffre(phrases).flatMap((phrase) => findNonSsotPrices(phrase));
   if (ecarts.length === 0) return OK;
   return {
     statut: "echec",

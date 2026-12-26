@@ -285,6 +285,8 @@ export interface PortsChaine {
     contenuId: string,
     article: ArticleRedige,
     reecritures: number,
+    /** C44 : avis « à nuancer » de ce texte, relus à la reprise (absent : aucun). */
+    avis?: ReadonlyArray<CorrectionARelire>,
   ) => Promise<void>;
   readonly memoriserVerdict?: (contenuId: string, sortie: SortiePorte) => Promise<void>;
   /** Article (et verdict) déjà écrits pour le brief et les faits relus, sinon `null`. */
@@ -307,6 +309,7 @@ export interface RepriseApresEcriture {
   readonly article: ArticleRedige;
   readonly reecritures: number;
   readonly verdict?: SortiePorte;
+  readonly avis?: ReadonlyArray<CorrectionARelire>;
 }
 
 export type IssueContenu =
@@ -857,6 +860,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       articleCourant = article;
       aCorriger = [];
       reecritures = reprise.reecritures;
+      // La vérification n'est pas rejouée : les avis mémorisés avec l'article reviennent.
+      avertissements.push(...(reprise.avis ?? []));
+      nuancesDe.set(article, [...(reprise.avis ?? [])]);
       auPorte = true;
       etat = "redige";
       await journal("redige", "article relu (reprise)");
@@ -1437,7 +1443,12 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
 
       // R4 — point de reprise : l'article édité est payé, il survit à un report ou une panne.
       if (ports.memoriserArticle !== undefined) {
-        await ecrire(() => ports.memoriserArticle!(besoin.contenuId, article, reecritures));
+        const avis = avertissements.filter(estAvisANuancer);
+        await ecrire(() =>
+          avis.length > 0
+            ? ports.memoriserArticle!(besoin.contenuId, article, reecritures, avis)
+            : ports.memoriserArticle!(besoin.contenuId, article, reecritures),
+        );
       }
 
       // ── porte (échec fermé) ───────────────────────────────────────────
@@ -1598,6 +1609,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             fondNonCorrige ||
             phrasesRetirees ||
             formeAuPlafond ||
+            // C44 : un avis « à nuancer » n'arrête rien mais impose qu'une personne relise.
+            avertissements.some(estAvisANuancer) ||
             (!formeSeule && !publicationAutorisee(appelPorte)),
           ...(avertissements.length > 0 ? { correctionsARelire: [...avertissements] } : {}),
         };

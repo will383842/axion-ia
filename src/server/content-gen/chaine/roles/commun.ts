@@ -861,15 +861,41 @@ const texteLu = (texte: string): string =>
 
 // « Ancien prix » : seul l'AFFICHAGE est visé (un montant dans la même phrase), pas la phrase qui
 // explique la loi. Les cellules d'une ligne et un bloc terminé par « : » restent dans la phrase.
-const ANCIEN_PRIX = /ancien\s+prix/i;
-const MONTANT = /\d ?(?:[kKM] ?)?(?:€|(?:euros?|EUR)(?![\p{L}]))|€ ?\d|\{\{price:/u;
+const ANCIEN_PRIX = /anciens?\s+prix/i;
+/** Dernier mot d'un montant écrit en lettres (« mille deux cents euros »). */
+const NOMBRE_EN_LETTRES = String.raw`(?<![\p{L}])(?:[Uu]n|[Dd]eux|[Tt]rois|[Qq]uatre|[Cc]inq|[Ss]ix|[Ss]ept|[Hh]uit|[Nn]euf|[Dd]ix|[Oo]nze|[Dd]ouze|[Tt]reize|[Qq]uatorze|[Qq]uinze|[Ss]eize|[Vv]ingts?|[Tt]rente|[Qq]uarante|[Cc]inquante|[Ss]oixante|[Cc]ents?|[Mm]ille|[Mm]illions?|[Mm]illiards?)`;
+const MONTANT = new RegExp(
+  String.raw`\d ?(?:[kKM] ?)?(?:€|(?:euros?|EUR)(?![\p{L}]))|€ ?\d|\{\{price:|\d ?(?:HT|TTC)(?![\p{L}])|` +
+    String.raw`${NOMBRE_EN_LETTRES} (?:d['’] ?)?(?:€|(?:euros?|EUR)(?![\p{L}]))`,
+  "u",
+);
+/** Bloc (cellule, titre, puce, paragraphe) réduit à l'annonce « ancien prix ». */
+const ANCIEN_PRIX_SEUL = /^\s*anciens?\s+prix\s*[:.]?\s*$/i;
+const FIN_DE_BLOC = /<\/(?:p|li|tr|td|th|h[1-6]|div|blockquote|dt|dd)>/i;
 const FIN_DE_PHRASE_PRIX = /\n|[.!?…](?= [\p{Lu}«"]| ?$)/mu;
 
+const sansBalisesPrix = (t: string): string => t.replace(/<[^<>]*>/g, " ").replace(/ {2,}/g, " ");
+
 function ancienPrixAffiche(texte: string): boolean {
-  return texteLu(texte)
+  const lu = texteLu(texte)
     .replace(/&euro;|&#8364;|&#x20ac;/gi, "€")
     .replace(/&#160;|&#8239;|&#xa0;/gi, " ")
-    .replace(/\s+/g, " ")
+    .replace(/\s+/g, " ");
+  // Un tableau se lit entier : l'annonce et le montant sont dans des cellules différentes.
+  const tableaux = lu.match(/<table(?=[\s>])[\s\S]*?(?:<\/table>|$)/gi) ?? [];
+  const enTableau = tableaux.some((t) => {
+    const v = sansBalisesPrix(t);
+    return ANCIEN_PRIX.test(v) && MONTANT.test(v);
+  });
+  if (enTableau) return true;
+  const blocs = lu
+    .split(FIN_DE_BLOC)
+    .map(sansBalisesPrix)
+    .filter((b) => b.trim() !== "");
+  if (blocs.some((b, i) => ANCIEN_PRIX_SEUL.test(b) && MONTANT.test(blocs[i + 1] ?? ""))) {
+    return true;
+  }
+  return lu
     .replace(/(: ?)?<\/(?:p|li|tr|h[1-6]|div|blockquote)>/gi, (_, deuxPoints) =>
       deuxPoints ? ": " : "\n",
     )
