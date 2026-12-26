@@ -2,7 +2,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PREFIXE_NOTE_ESSAI } from "@/features/apporteurs-reseau/dossier-essai";
-import { verifierEmpreinteChallenge } from "@/features/apporteurs-reseau/challenge-regles";
+import {
+  verifierEmpreinteChallenge,
+  lireConditionDePrix,
+} from "@/features/apporteurs-reseau/challenge-regles";
 import { versionContratSignee } from "@/features/apporteurs-reseau/regles";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -136,6 +139,11 @@ describe("jeu d'essai des challenges : chaque cas limite décide d'une prime", (
     expect(journee("b-sous-le-minimum").net).toBeLessThan(PRIX_MINIMUM_ESSAI);
     expect(journee("presente-sans-rapport").sansRapport).toBe(true);
     const jeu = construireBacASable();
+    const mois = jeu.challenges.find((c) => c.id === CHALLENGES.mois)!;
+    expect(lireConditionDePrix(mois.reglement)).toEqual({
+      etat: "minimum",
+      cents: PRIX_MINIMUM_ESSAI,
+    });
     const rapport = jeu.rapports.find((r) => r.factureId === factureDe("presente-sans-rapport"));
     expect(rapport?.rapportRemisLe).toBeNull();
     const clientId = jeu.factures.find((f) => f.id === factureDe("entrant-auto-achat"))!.clientId;
