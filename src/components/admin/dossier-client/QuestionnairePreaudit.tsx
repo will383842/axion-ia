@@ -9,12 +9,12 @@ import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { ReponsePreaudit } from "@/components/admin/dossier-client/ReponsePreaudit";
+import { TexteDeBaseForm } from "@/components/admin/dossier-client/TexteDeBaseForm";
 import {
   arreterRelancesAction,
   cloreQuestionnaireAction,
   demanderEssaiAction,
   deposerQuestionnaireAction,
-  enregistrerGabaritInvitationAction,
   envoyerQuestionnaireAction,
   marquerQuestionnaireLuAction,
 } from "@/features/questionnaire-preaudit/actions";
@@ -620,39 +620,14 @@ export async function QuestionnairePreaudit(props: {
           </p>
         ))}
         {props.peutDeposer ? (
-          <form
-            action={enregistrerGabaritInvitationAction}
-            className="mt-[var(--space-admin-2)] flex flex-col gap-[var(--space-admin-2)]"
+          <TexteDeBaseForm
+            objet={enregistre.base.objet ?? ""}
+            corps={enregistre.base.corps ?? CORPS_PAR_DEFAUT}
+            classeChamp={inputCls}
+            classeLibelle={mutedCls}
           >
             {champsCible}
-            <label className={mutedCls} htmlFor="base_objet">
-              Objet de base (vide = objet automatique daté)
-            </label>
-            <input
-              id="base_objet"
-              name="base_objet"
-              defaultValue={enregistre.base.objet ?? ""}
-              className={inputCls}
-            />
-            <label className={mutedCls} htmlFor="base_corps">
-              Texte de base ({"{audit}"} devient la date et le lieu de l&apos;audit)
-            </label>
-            <textarea
-              id="base_corps"
-              name="base_corps"
-              rows={12}
-              defaultValue={enregistre.base.corps ?? CORPS_PAR_DEFAUT}
-              className={inputCls}
-            />
-            <div className="flex gap-[var(--space-admin-2)]">
-              <AdminButton type="submit" variant="secondary">
-                Enregistrer le texte de base
-              </AdminButton>
-              <AdminButton type="submit" variant="secondary" name="reinitialiser" value="1">
-                Revenir au texte d&apos;origine
-              </AdminButton>
-            </div>
-          </form>
+          </TexteDeBaseForm>
         ) : (
           <pre className="mt-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] whitespace-pre-wrap">
             {corpsDeBase}

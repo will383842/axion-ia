@@ -28,6 +28,7 @@ import { fromParisLocalInput } from "@/lib/calendar-grid";
 
 import { envoyerEssaiInvitation, envoyerQuestionnaire } from "./envoyer";
 import { enregistrerGabaritBase } from "./gabarit-invitation";
+import type { RetourTexteDeBase } from "./retour-texte-de-base";
 import { preauditActif } from "./config";
 import { modeRelances } from "./drapeaux-suivi";
 import {
@@ -256,8 +257,14 @@ export async function envoyerQuestionnaireAction(fd: FormData): Promise<void> {
 /**
  * Le texte de BASE de l'e-mail d'invitation (valable pour tous les clients) : Williams seul.
  * `reinitialiser=1` revient au texte d'origine (valeurs vides ; rien n'est supprimé).
+ *
+ * Pas de redirection : le résultat revient au formulaire. Un refus rend aussi la saisie, qui ne
+ * passe jamais par l'adresse de la page.
  */
-export async function enregistrerGabaritInvitationAction(fd: FormData): Promise<void> {
+export async function enregistrerGabaritInvitationAction(
+  _precedent: RetourTexteDeBase | null,
+  fd: FormData,
+): Promise<RetourTexteDeBase> {
   const cible = cibleDe(fd);
   let message = "Texte de base enregistré : il sert pour les prochains envois.";
   try {
@@ -278,10 +285,18 @@ export async function enregistrerGabaritInvitationAction(fd: FormData): Promise<
       if (avertissement) message += ` Attention : ${avertissement}`;
     }
   } catch (e) {
-    retour(cible, "erreur", messageAffichable(e));
+    const saisi = (cle: string): string => {
+      const v = fd.get(cle);
+      return typeof v === "string" ? v : "";
+    };
+    return {
+      ok: false,
+      message: messageAffichable(e),
+      saisie: { objet: saisi("base_objet"), corps: saisi("base_corps") },
+    };
   }
   revalidatePath(pageDe(cible));
-  retour(cible, "message", message);
+  return { ok: true, message };
 }
 
 /** « M'envoyer un test » : le worker l'envoie à l'adresse de test d'Axion IA, jamais au prospect. */
