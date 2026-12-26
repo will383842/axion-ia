@@ -44,6 +44,7 @@ vi.mock("@/lib/prisma", async () => {
   const h = await import("./simulateur-tva");
   const prisma = {
     ...h.prisma,
+    apporteurAvenant: { findMany: async () => [] },
     challengePrime: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === p.prime["id"] ? p.prime : null,
@@ -100,6 +101,10 @@ vi.mock("../challenge-constat", () => ({
       },
     ],
   })),
+}));
+// Aucune version réelle ne prévoit encore les primes : on en simule une qui les couvre (« 2.8 »).
+vi.mock("../contrat-primes", () => ({
+  contratCouvreLesPrimes: (v: string | null) => v === "2.8",
 }));
 vi.mock("@/auth", () => ({
   auth: async () => ({ user: { id: "adm-1", role: "super_admin" } }),

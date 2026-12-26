@@ -3,8 +3,8 @@
  *
  * Appelé par le WORKER seul (aucun `server-only`). Pour chaque challenge publié dans sa fenêtre de
  * constat, on compte, par apporteur, les Journées IA qui comptent ; tout apporteur qui atteint le
- * seuil a UNE prime `a_valider`. Rien n'est conservé pour les autres. La prime n'est jamais versée
- * ici : elle attend la validation du dirigeant.
+ * seuil a UNE prime `a_valider` (jamais un dossier d'essai). Rien n'est conservé pour les autres. La
+ * prime n'est jamais versée ici : elle attend la validation du dirigeant.
  *
  * Source unique des Journées : les `CommissionApporteur` non parrainage (une commission n'existe
  * qu'après paiement intégral et revient au seul attributaire). Jamais une copie de l'attribution.
@@ -24,11 +24,13 @@ import {
   journeesAuProrata,
   jourParisDe,
   lendemainDe,
+  MOTIF_REFUS_RECOMPTE,
   PREFIXE_MOTIF_PRIME_A_REPRENDRE,
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
   seuilAtteint,
 } from "./challenge-regles";
 import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
+import { idsDossiersEssai } from "./dossiers-essai-lecture";
 import { horsGesteCommercial } from "./geste-commercial";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
@@ -524,10 +526,17 @@ export async function constaterChallengesAvecEtat(
         });
       }
       const existantes = await prisma.challengePrime.findMany({ where: { challengeId: c.id } });
+      // Les dossiers d'essai ne gagnent aucune prime (même filtre que l'annonce).
+      const essais = enFenetre.has(c.id)
+        ? await idsDossiersEssai(
+            [...comptes].filter(([, r]) => seuilAtteint(r.nbJournees, c.seuil)).map(([id]) => id),
+          )
+        : new Set<string>();
       for (const [apporteurId, r] of comptes) {
         if (!enFenetre.has(c.id)) break;
         if (c.paiementJusquAu === null) break; // création suspendue (alerte plus haut)
         if (!seuilAtteint(r.nbJournees, c.seuil) || r.atteintLe === null) continue;
+        if (essais.has(apporteurId)) continue;
         const prime = existantes.find((p) => p.apporteurId === apporteurId);
         const donnees = {
           nbJournees: r.nbJournees,
@@ -554,6 +563,33 @@ export async function constaterChallengesAvecEtat(
             }
           } else if (prime.statut === "a_valider") {
             await prisma.challengePrime.update({ where: { id: prime.id }, data: donnees });
+          } else if (
+            prime.statut === "refusee" &&
+            prime.motif === MOTIF_REFUS_RECOMPTE &&
+            !prime.decideePar
+          ) {
+            // Refus posé par le constat (aucune personne ne l'a décidé) et compte remonté. L'écriture
+            // reprend ces trois conditions : une décision arrivée entre-temps n'est pas écrasée.
+            const rouverte = await prisma.challengePrime.updateMany({
+              where: {
+                id: prime.id,
+                statut: "refusee",
+                motif: MOTIF_REFUS_RECOMPTE,
+                decideePar: null,
+              },
+              data: { statut: "a_valider", motif: null, decideeAt: null, ...donnees },
+            });
+            if (rouverte.count === 1)
+              await alerteInterne({
+                jobId: `challenge-prime-rouverte-${prime.id}-${maintenant.getTime()}`,
+                code: "challenge_prime_rouverte",
+                titre: "Prime de challenge de nouveau à valider",
+                message:
+                  "Le compte d'une prime refusée automatiquement est remonté au-dessus du seuil : elle est de nouveau à valider.",
+                cibleType: "challenge_prime",
+                cibleId: prime.id,
+                maintenant,
+              });
           }
         } catch (err) {
           // P2002 : une prime existe déjà sur cette période (deux constats en même temps) — rien à signaler.
@@ -592,16 +628,15 @@ export async function constaterChallengesAvecEtat(
         if (p.statut === "validee" && (p.motif ?? "").startsWith(PREFIXE_MOTIF_REPRISE_ABANDONNEE))
           continue;
         if (p.statut === "a_valider") {
-          await prisma.challengePrime.update({
-            where: { id: p.id },
-            data: {
-              statut: "refusee",
-              motif: "recompte sous le seuil",
-              decideeAt: maintenant,
-            },
+          // Conditionnelle : une validation ou un refus arrivé entre-temps n'est pas écrasé.
+          const refusee = await prisma.challengePrime.updateMany({
+            where: { id: p.id, statut: "a_valider" },
+            data: { statut: "refusee", motif: MOTIF_REFUS_RECOMPTE, decideeAt: maintenant },
           });
+          if (refusee.count !== 1) continue;
           await alerteInterne({
-            jobId: `challenge-prime-sous-le-seuil-${p.id}`,
+            // L'instant est dans l'identifiant : après une réouverture, un nouveau refus alerte encore.
+            jobId: `challenge-prime-sous-le-seuil-${p.id}-${maintenant.getTime()}`,
             code: "challenge_prime_sous_le_seuil",
             titre: "Prime de challenge retirée avant validation",
             message:

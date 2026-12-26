@@ -88,6 +88,7 @@ import {
   piecesFigees,
   piecesFigeesDisponible,
   regimeApplicableAu,
+  regimeAuJourDEmission,
   regimesDesPieces,
 } from "./tva-pieces";
 import { signalerErreurReseau } from "./signaler";
@@ -1569,7 +1570,7 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
       const jour = jourParis(v.emissionAt);
       const cle = `${v.apporteurId}|${jour}`;
       if (!duJour.has(cle)) {
-        duJour.set(cle, (await regimeApplicableAu(v.apporteurId, jour)).regimeTva);
+        duJour.set(cle, await regimeAuJourDEmission(v.apporteurId, v.emissionAt));
       }
       regimeFacture = duJour.get(cle) ?? fiche;
     }

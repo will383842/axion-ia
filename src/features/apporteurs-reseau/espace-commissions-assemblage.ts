@@ -54,16 +54,21 @@ export interface CommissionLue {
   avoirNumero: string | null;
   autofactureAttenteMotif: string | null;
   litigeDepuis: Date | null;
+  /** La suspension vient d'un recompte de prime (aucun litige du client). */
+  geleeParRecompte?: boolean;
   verseeAt: Date | null;
   majAt: Date;
 }
+
+/** L'état montré à l'apporteur : celui de la ligne, plus le gel d'une prime par un recompte. */
+export type EtatAffiche = EtatPrincipal | "suspendue_recompte";
 
 export interface CommissionVue {
   cle: string;
   nature: string | null;
   /** Montant HT à afficher ; `null` : aucun montant n'est affiché (jamais « 0 € » par défaut). */
   montantCents: number | null;
-  etat: EtatPrincipal;
+  etat: EtatAffiche;
   numeroFacture: string | null;
   factureLe: Date | null;
   echeanceLe: Date | null;
@@ -131,8 +136,9 @@ function nature(l: Pick<CommissionLue, "activite" | "palier">): string | null {
 const emission = (l: Pick<CommissionLue, "autofactureEmiseAt" | "majAt">): Date =>
   l.autofactureEmiseAt ?? l.majAt;
 
-const MONTRE_MONTANT: ReadonlySet<EtatPrincipal> = new Set([
+const MONTRE_MONTANT: ReadonlySet<EtatAffiche> = new Set([
   "suspendue",
+  "suspendue_recompte",
   "facturee",
   "en_attente_pieces",
   "en_attente_fiche",
@@ -196,7 +202,7 @@ function verificationDe(
 
 function vueLigne(
   l: CommissionLue,
-  etat: EtatPrincipal,
+  etat: EtatAffiche,
   cle: string,
   paiements?: PaiementsIntegraux,
   verification: { verification: VerificationVue } | Record<string, never> = {},
@@ -361,7 +367,12 @@ export function assemblerEspaceCommissions(e: {
     if (c.activite === "prime_challenge") {
       if (c.autofactureNumero && (c.statut === "due" || c.statut === "versee"))
         hors.push({
-          ...vueLigne(c, etat, `h${hors.length}`, e.paiementsIntegraux),
+          ...vueLigne(
+            c,
+            etat === "suspendue" && c.geleeParRecompte ? "suspendue_recompte" : etat,
+            `h${hors.length}`,
+            e.paiementsIntegraux,
+          ),
           nature: "Prime exceptionnelle",
         });
       continue;
