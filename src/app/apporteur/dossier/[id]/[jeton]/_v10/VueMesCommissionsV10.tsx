@@ -13,7 +13,6 @@ import { Coquille } from "../Coquille";
 import { estConsole, type ContexteEspace } from "../_vues/contexte";
 import { LienGrille, PiecesDuResilie, RetourAccueil } from "./commissions/PiecesDuResilie";
 import { CadreV10 } from "./CadreV10";
-import { EnTeteSection } from "./blocs/EnTeteSection";
 import { EtatVide } from "./blocs/EtatVide";
 import { ChiffreProchainVersement } from "./commissions/ChiffreProchainVersement";
 import {
@@ -63,7 +62,8 @@ export function VueMesCommissionsV10({
       .map((c) => ({ c, cle: c.cle, entreprise: null })),
   ].filter((l) => texteDeLaLigne(l.c) !== null);
   // Une ligne déjà déduite est réglée : elle rejoint « Versé », pas « À venir » avec « En cours ».
-  const reglee = (l: Ligne) => l.c.etat === "versee" || l.c.etat === "reprise_deduite";
+  const reglee = (l: Ligne) =>
+    l.c.etat === "versee" || (l.c.etat === "reprise_deduite" && l.c.verseeLe !== null);
   const versees = lignes.filter(reglee);
   const closes = lignes.filter((l) => sansVersement(l.c));
   const aVenir = lignes.filter((l) => !reglee(l) && !sansVersement(l.c));
@@ -145,8 +145,13 @@ export function VueMesCommissionsV10({
 
       {sansCommission.length > 0 ? (
         <section className="mt-8" aria-labelledby="sans-commission">
-          <EnTeteSection titre={T.sansCommissionTitre} />
-          <ul className="mt-3 grid gap-3" id="sans-commission">
+          <h2
+            id="sans-commission"
+            className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
+          >
+            {T.sansCommissionTitre}
+          </h2>
+          <ul className="mt-3 grid gap-3">
             {sansCommission.map((e) => (
               <li key={e.cle} className="bg-paper border-border rounded-2xl border p-4 text-[18px]">
                 <p className="text-fg text-[18px] font-bold">{e.denomination}</p>

@@ -35,7 +35,7 @@ export function texteEtat(etat: EtatCommission, d: DonneesEtat): string | null {
     case "reprise_a_deduire":
       return `Journée qui ne compte plus : ${d.montant ?? "—"} hors taxes, à déduire de vos prochaines commissions.`;
     case "reprise_deduite":
-      return `Journée qui ne compte plus : ${d.montant ?? "—"} hors taxes, déduit${d.avoir ? ` · avoir n° ${d.avoir}` : ""}`;
+      return `Journée qui ne compte plus : ${d.montant ?? "—"} hors taxes, ${d.verseeLe ? "déduit" : "déduit de votre prochain versement"}${d.avoir ? ` · avoir n° ${d.avoir}` : ""}`;
     default:
       return texteEtatAncien(etat, d);
   }
