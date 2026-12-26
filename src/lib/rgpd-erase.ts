@@ -41,7 +41,9 @@ import {
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
+import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
+import { MOTIF_EFFACEMENT_RGPD } from "@/features/apporteurs-reseau/prime-challenge";
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
@@ -396,16 +398,18 @@ function echapperRegex(s: string): string {
  * PUR — masque une adresse dans un texte (objet, HTML ou version texte d'une
  * copie), sans la casse (l'adresse est en `citext`), sous ses trois écritures
  * courantes : telle quelle, encodée dans un lien (`mailto:a%40b`), et avec
- * l'arobase en entité HTML (`&#64;`).
+ * l'arobase en entité HTML (`&#64;`). S'y ajoute l'adresse en base64url dans un ancien lien
+ * d'opposition `op1.<adresse>.<signature>`, et là seulement.
  */
 export function masquerAdresseDansTexte(texte: string, adresse: string): string {
   const a = adresse.trim();
   if (a === "") return texte;
   const formes = [...new Set([a, encodeURIComponent(a), a.replace("@", "&#64;")])];
-  return formes.reduce(
+  const sansEcritures = formes.reduce(
     (t, forme) => t.replace(new RegExp(echapperRegex(forme), "gi"), ADRESSE_MASQUEE),
     texte,
   );
+  return masquerAdresseDansJetonOp1(sansEcritures, a, ADRESSE_MASQUEE);
 }
 
 /**
@@ -1579,6 +1583,8 @@ interface LigneEmailManuelANeutraliser {
   readonly referencesEntete: string | null;
   readonly idRelais: string | null;
   readonly corpsHtml: string | null;
+  /** Texte libre : il peut nommer la personne. */
+  readonly origineAdresse: string | null;
 }
 
 const SELECTION_EMAIL_MANUEL = {
@@ -1595,6 +1601,7 @@ const SELECTION_EMAIL_MANUEL = {
   inReplyTo: true,
   referencesEntete: true,
   idRelais: true,
+  origineAdresse: true,
 } as const;
 
 /** Adresse en clair d'une ligne (null si illisible : la ligne n'est alors pas touchée). */
@@ -1620,6 +1627,8 @@ function emailManuelDejaNeutralise(
   l: LigneEmailManuelANeutraliser,
   mode: "destinataire" | "contenu",
 ): boolean {
+  // Ligne neutralisée avant que l'origine ne soit vidée aussi : à reprendre.
+  if ((l.origineAdresse ?? null) !== null) return false;
   if (mode === "contenu") return contenuDejaVide(l);
   const adresseEffacee = adresseDeLaLigne(l)?.startsWith("erased:") === true;
   // Mode « destinataire » : un contenu déjà vidé (par le mode « contenu », pour une autre personne)
@@ -1635,6 +1644,7 @@ function emailManuelDejaNeutralise(
  *     contenu est vidé (stagiaire : seulement masqué, règle formation) ;
  *   · `contenu` : lignes rattachées à la fiche mais envoyées à une autre adresse ; l'adresse et le nom
  *     du destinataire (un tiers) sont GARDÉS, seul le contenu est vidé.
+ * L'origine de l'adresse (texte libre) est vidée dans tous les cas ; `premier_contact` est gardé.
  * Un e-mail `en_file` ou `echec` passe `retenu` (il ne doit plus partir) ; un brouillon reste brouillon
  * (le CHECK `rendu_si_parti` interdit `retenu` sans rendu). Les lignes déjà neutralisées sont sautées.
  * `adressesDe` rend les adresses à masquer ; `null` = illisible, la ligne n'est pas touchée.
@@ -1657,6 +1667,7 @@ async function neutraliserLignesEmailsManuels(
       inReplyTo: brute.inReplyTo ?? null,
       referencesEntete: brute.referencesEntete ?? null,
       idRelais: brute.idRelais ?? null,
+      origineAdresse: brute.origineAdresse ?? null,
     };
     if (emailManuelDejaNeutralise(l, mode)) continue;
     const stagiaire = mode === "destinataire" && l.entiteType === "Trainee";
@@ -1679,6 +1690,7 @@ async function neutraliserLignesEmailsManuels(
         ? {
             ...destinataire,
             ...statut,
+            origineAdresse: null,
             objet: masquer(l.objet).slice(0, 500),
             corpsSource: masquer(l.corpsSource),
             corpsHtml: l.corpsHtml === null ? null : masquer(l.corpsHtml),
@@ -1696,6 +1708,7 @@ async function neutraliserLignesEmailsManuels(
         : {
             ...destinataire,
             ...statut,
+            origineAdresse: null,
             ...(mode === "destinataire" ? { destinataireNom: null } : {}),
             objet: OBJET_EMAIL_MANUEL_EFFACE,
             corpsSource: "",
@@ -2916,7 +2929,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     // M-CH1 (2026-12-26) : table créée par migration seule ; le traitement réel vient avec son écrivain.
     modele: "ChallengePrimeVersement",
     motif:
-      "table sans écrivain : versement d'une prime de challenge, pièce d'argent à conserver (art. L.123-22 du code de commerce).",
+      "versement d'une prime de challenge : pièce d'argent à conserver (art. L.123-22 du code de commerce) ; la ligne ne porte ni nom ni coordonnée.",
   },
   {
     modele: "VenteOrigine",
@@ -2927,6 +2940,27 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     modele: "ChallengeHistorique",
     motif:
       "journal en ajout seul des écritures des challenges : aucune donnée d'apporteur à ce jour (identifiants d'administrateur), conservé comme preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+  },
+  // M-CH2 (2026-12-26) : quatre tables créées par migration seule ; le traitement réel vient avec leur écrivain.
+  {
+    modele: "ChallengeAcceptation",
+    motif:
+      "acceptation d'un règlement : preuve gardée avec la prime (art. L.123-22 du code de commerce), sans nom ni adresse ; l'empreinte d'adresse IP est vidée et datée.",
+  },
+  {
+    modele: "PresentationContact",
+    motif:
+      "table sans écrivain : lien « présenté par » entre deux personnes ; le lot qui l'écrit coupera le lien à l'effacement de l'une d'elles.",
+  },
+  {
+    modele: "ChallengeRemiseLot",
+    motif:
+      "table sans écrivain : lot remis à la place d'une prime, pièce comptable à conserver (art. L.123-22 du code de commerce) ; l'adresse de livraison sera vidée par le lot qui l'écrit.",
+  },
+  {
+    modele: "ChallengeDecisionJournee",
+    motif:
+      "table sans écrivain : décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce).",
   },
 ];
 
@@ -3851,6 +3885,50 @@ export async function eraseReseauApporteurForEmail(
   } catch (err) {
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Acceptations de règlement (lot 5-E1) : la preuve est gardée ; seule l'empreinte d'adresse IP est vidée,
+  // une fois (`ipVideeLe: null` : la date du premier effacement ne se réécrit jamais).
+  try {
+    await prisma.challengeAcceptation.updateMany({
+      where: { apporteurId: a.id, ipVideeLe: null },
+      data: { ipHash: null, ipVideeLe: new Date() },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Compléments encore à valider : mis à l'écart de même (versés ou engagés : pièces d'argent, gardés). Une prime
+  // déjà validée reste due telle quelle, et porte la marque de l'effacement : le constat ne crée ensuite plus aucun
+  // complément de lui-même, il alerte l'équipe une fois et une personne décide.
+  try {
+    const primes = await prisma.challengePrime.findMany({
+      where: { apporteurId: a.id },
+      select: { id: true, statut: true, motif: true },
+    });
+    for (const p of primes) {
+      if (p.statut !== "validee" && p.statut !== "a_reprendre") continue;
+      if ((p.motif ?? "").includes(MOTIF_EFFACEMENT_RGPD)) continue;
+      await prisma.challengePrime.updateMany({
+        where: { id: p.id },
+        // Ajoutée à la fin : le début du motif dit au constat si la prime a été gardée.
+        data: {
+          motif: p.motif
+            ? `${p.motif.slice(0, 280)} (${MOTIF_EFFACEMENT_RGPD})`
+            : MOTIF_EFFACEMENT_RGPD,
+        },
+      });
+    }
+    if (primes.length > 0)
+      await prisma.challengePrimeVersement.updateMany({
+        where: {
+          primeId: { in: primes.map((p) => p.id) },
+          statut: "a_valider",
+          commissionId: null,
+        },
+        data: { statut: "refusee", motif: MOTIF_EFFACEMENT_RGPD, decideeAt: new Date() },
+      });
+  } catch (err) {
+    const code = (err as { code?: unknown } | null)?.code;
+    if (code !== "P2021" && code !== "P2022") throw err;
   }
   // Opposition « réseau » (`apporteur_reseau_opposition`) : GARDÉE, dossier conservé ou non. Motif : c'est la
   // preuve que la personne a refusé l'animation du réseau, et la ligne ne porte ni nom ni adresse (identifiant,

@@ -21,7 +21,12 @@ vi.mock("@/server/actions/qualiopi/_guards", () => ({
 const { tx, prisma, emisPartages } = vi.hoisted(() => {
   const emisPartages = { liste: [] as Array<{ factureId: string; montantTtcCents: number }> };
   const tx = {
-    garantieJourneeIa: { create: vi.fn(), update: vi.fn(), findUnique: vi.fn() },
+    garantieJourneeIa: {
+      create: vi.fn(),
+      update: vi.fn(),
+      updateMany: vi.fn(),
+      findUnique: vi.fn(),
+    },
     activityLog: { create: vi.fn() },
     $executeRaw: vi.fn(),
     $queryRaw: vi.fn(),
@@ -39,6 +44,7 @@ const { tx, prisma, emisPartages } = vi.hoisted(() => {
     }),
     auditMission: { findUnique: vi.fn() },
     client: { findUnique: vi.fn() },
+    devis: { findUnique: vi.fn() },
     garantieJourneeIa: { findUnique: vi.fn() },
     factureFormation: { findUnique: vi.fn(), findMany: vi.fn() },
     commissionApporteur: { count: vi.fn() },
@@ -87,6 +93,7 @@ import {
   enregistrerDatesGarantieJourneeIaAction,
   enregistrerDecisionGarantieJourneeIaAction,
   enregistrerVirementGarantieJourneeIaAction,
+  rattacherDevisGarantieJourneeIaAction,
 } from "./garanties-journee-ia";
 
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -190,6 +197,7 @@ describe("gardes", () => {
       creerGarantieJourneeIaAction,
       enregistrerDatesGarantieJourneeIaAction,
       archiverGarantieJourneeIaAction,
+      rattacherDevisGarantieJourneeIaAction,
     ]) {
       expect(await va(a(form({ id: ID })))).toBe("forbidden");
     }
@@ -261,6 +269,36 @@ describe("creerGarantieJourneeIaAction", () => {
       ),
     ).toMatch(/erreur=/);
     expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("rattacherDevisGarantieJourneeIaAction", () => {
+  const DEVIS = "7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d";
+  const rattacher = () =>
+    va(rattacherDevisGarantieJourneeIaAction(form({ id: ID, devisId: DEVIS })));
+  beforeEach(() => {
+    prisma.devis.findUnique.mockResolvedValue({ clientId: CID });
+    tx.garantieJourneeIa.updateMany.mockResolvedValue({ count: 1 });
+  });
+  it("ajoute le devis du même client et trace", async () => {
+    expect(await rattacher()).toContain("?ok=devis");
+    expect(tx.garantieJourneeIa.updateMany).toHaveBeenCalledWith({
+      where: { id: ID, archiveLe: null, avoirId: null },
+      data: { devisId: DEVIS },
+    });
+    expect(tx.activityLog.create).toHaveBeenCalledTimes(1);
+  });
+  it("devis d'un autre client, ou introuvable : refus", async () => {
+    for (const d of [{ clientId: "autre" }, null]) {
+      prisma.devis.findUnique.mockResolvedValue(d);
+      expect(await rattacher()).toContain("erreur=");
+    }
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+  it("avoir déjà émis : la commande ne change plus, rien n'est tracé", async () => {
+    tx.garantieJourneeIa.updateMany.mockResolvedValue({ count: 0 });
+    expect(await rattacher()).toContain("erreur=");
+    expect(tx.activityLog.create).not.toHaveBeenCalled();
   });
 });
 

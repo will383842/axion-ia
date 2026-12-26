@@ -206,6 +206,51 @@ export async function enregistrerDatesGarantieJourneeIaAction(formData: FormData
   redirect(`${fiche(id)}?ok=dates`);
 }
 
+/* ── 2 bis. Devis rattaché (dossier créé sans lui) ─────────────────────────────── */
+
+/**
+ * Dit de quelle commande parle un dossier existant. Le devis doit être celui du même client. Un dossier dont
+ * l'avoir est émis ne change plus de commande : l'avoir a été calculé sur les factures de l'ancienne.
+ */
+export async function rattacherDevisGarantieJourneeIaAction(formData: FormData): Promise<void> {
+  const session = await requireAdminWrite();
+  const id = texte(formData, "id");
+  if (!uuid.safeParse(id).success) refuser(liste(), "Dossier invalide.");
+  const devisId = texte(formData, "devisId");
+  if (!uuid.safeParse(devisId).success) refuser(fiche(id), "Choisir la commande (devis).");
+  const dossier = await lireGarantie(id);
+  if (!dossier) refuser(liste(), "Dossier introuvable.");
+  if (dossier.archiveLe) refuser(fiche(id), "Dossier archivé : le désarchiver d'abord.");
+  const devis = await prisma.devis.findUnique({
+    where: { id: devisId },
+    select: { clientId: true },
+  });
+  if (!devis || devis.clientId !== dossier.clientId)
+    refuser(fiche(id), "Ce devis n'est pas celui du client de ce dossier.");
+
+  const fait = await prisma.$transaction(async (tx) => {
+    // Conditionnelle : un avoir émis ou un archivage arrivé entre-temps n'est pas contourné.
+    const maj = await tx.garantieJourneeIa.updateMany({
+      where: { id, archiveLe: null, avoirId: null },
+      data: { devisId },
+    });
+    if (maj.count !== 1) return false;
+    await tx.activityLog.create({
+      data: await donneesJournalQualiopi({
+        action: "qualiopi.garantie_journee_ia.devis",
+        targetType: "GarantieJourneeIa",
+        targetId: id,
+        changes: { devisId: { avant: dossier.devisId, apres: devisId } },
+        session,
+      }),
+    });
+    return true;
+  });
+  if (!fait) refuser(fiche(id), "L'avoir de ce dossier est émis : la commande ne change plus.");
+  revalidatePath(liste());
+  redirect(`${fiche(id)}?ok=devis`);
+}
+
 /* ── 3. Décision (argent) ────────────────────────────────────────────────────── */
 
 const schemaDecision = z.object({
