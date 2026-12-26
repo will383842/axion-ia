@@ -149,7 +149,7 @@ describe("résultats", () => {
     expect(m.changer).toHaveBeenCalledTimes(1);
   });
   it("fichier de plus de 12 Mo : « trop lourde », pas « n'a pas pu être lue »", async () => {
-    const gros = new File([new Uint8Array(12 * 1024 * 1024 + 1)], "g.jpg", { type: "image/jpeg" });
+    const gros = new File([new Uint8Array(8 * 1024 * 1024 + 1)], "g.jpg", { type: "image/jpeg" });
     const r = await va(changerPhotoAction(fd(ID_A, "jeton-a", { photo: gros })));
     expect(r).toContain("n=trop_lourde");
     expect(m.changer).not.toHaveBeenCalled();
