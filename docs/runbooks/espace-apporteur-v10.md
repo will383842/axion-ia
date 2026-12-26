@@ -166,11 +166,11 @@ Geste à part, à une autre date qu'un allumage de l'espace, et sans migration c
 
 - les conditions de la console sont entièrement cochées (même fichier du dépôt privé, § C.5),
   dont « rien de perdu », les listes et exports, et les mêmes chiffres que l'espace ;
-- **Will active lui-même la double authentification des administrateurs** (console, écran
+- les comptes administrateurs se protègent par la double authentification (console, écran
   `2fa/setup`) ;
 - la recette de la console est faite, sans défaut ouvert ;
 - les droits des rôles limités sont vérifiés (écrans, menus, exports) ;
-- son oui écrit.
+- le oui écrit de Will.
 
 ```bash
 gh workflow run coolify-drapeau.yml --ref main \
