@@ -7,6 +7,8 @@ import {
   ORIGINES_VENTE,
   OBJET_HISTORIQUE_ORIGINE,
 } from "@/features/apporteurs-reseau/origine-vente";
+import { compteDansLaCommande } from "@/features/apporteurs-reseau/commandes";
+import { horsGesteCommercial } from "@/features/apporteurs-reseau/geste-commercial";
 import { ACTIVITE_PRIME_CHALLENGE } from "@/features/apporteurs-reseau/prime-challenge";
 import { analyserLignesJourneeIa } from "@/features/apporteurs-reseau/regles";
 import {
@@ -19,6 +21,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
 export type Raison =
+  | "formation_declaree"
   | "valeur_inconnue"
   | "deuxieme_commande"
   | "sans_entreprise"
@@ -65,6 +68,7 @@ export interface Vente {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PASSAGE = "Passage automatique";
+const COMPTE_SUPPRIME = "Compte supprimé";
 const unique = <T>(l: readonly T[]) => [...new Set(l)];
 const valeur = (j: unknown): string | null => {
   const o = (j as { origine?: unknown } | null | undefined)?.origine;
@@ -86,7 +90,7 @@ export async function nomsApporteurs(ids: readonly string[]): Promise<Map<string
   );
 }
 
-/** Toutes les ventes à commission, les plus douteuses d'abord puis les plus récentes. */
+/** Toutes les ventes à commission : formations déclarées sans origine, puis les douteuses, puis les récentes. */
 export async function lireVentes(): Promise<Vente[]> {
   const commissions = await prisma.commissionApporteur.findMany({
     where: {
@@ -94,10 +98,19 @@ export async function lireVentes(): Promise<Vente[]> {
       activite: { not: ACTIVITE_PRIME_CHALLENGE },
       statut: { notIn: ["annulee"] },
     },
-    select: { apporteurId: true, factureId: true, presentationId: true },
+    select: { apporteurId: true, factureId: true, presentationId: true, activite: true },
   });
   if (commissions.length === 0) return [];
-  const champs = { id: true, numero: true, devisId: true, emiseAt: true, lignes: true } as const;
+  const champs = {
+    id: true,
+    numero: true,
+    devisId: true,
+    emiseAt: true,
+    lignes: true,
+    statut: true,
+    avoirDeId: true,
+    montantHtCents: true,
+  } as const;
   const factures = await prisma.factureFormation.findMany({
     where: { id: { in: unique(commissions.map((c) => c.factureId)) } },
     select: champs,
@@ -110,6 +123,10 @@ export async function lireVentes(): Promise<Vente[]> {
       })
     : [];
   const toutes = new Map([...soeurs, ...factures].map((f) => [f.id, f]));
+  const avoirs = await prisma.factureFormation.findMany({
+    where: { avoirDeId: { in: [...toutes.keys()] }, ...(await horsGesteCommercial()) },
+    select: champs,
+  });
   const devis = devisIds.length
     ? await prisma.devis.findMany({
         where: { id: { in: devisIds } },
@@ -136,10 +153,29 @@ export async function lireVentes(): Promise<Vente[]> {
         archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
       });
       const paiementJusquAu = c.paiementJusquAu ? iso(c.paiementJusquAu) : null;
-      return { debutLe, fin, dernier: dernierJourDeCreation({ finLe, paiementJusquAu }) };
+      return { id: c.id, debutLe, fin, dernier: dernierJourDeCreation({ finLe, paiementJusquAu }) };
     });
   const aujourdhui = jourParisDe(new Date());
   const ids = [...toutes.keys()];
+  // Une prime à valider ou décidée qui compte déjà la vente : plus rien à vérifier.
+  const primes = challenges.length
+    ? await prisma.challengePrime.findMany({
+        where: {
+          challengeId: { in: challenges.map((c) => c.id) },
+          statut: { in: ["a_valider", "validee", "a_reprendre"] },
+        },
+        select: { challengeId: true, preuves: true },
+      })
+    : [];
+  const dejaComptee = (challengeId: string, commande: readonly string[]) =>
+    primes.some(
+      (p) =>
+        p.challengeId === challengeId &&
+        Array.isArray(p.preuves) &&
+        (p.preuves as Array<{ factureId?: string; factureCleId?: string } | null>).some(
+          (x) => commande.includes(x?.factureId ?? "") || commande.includes(x?.factureCleId ?? ""),
+        ),
+    );
   const lignes = await prisma.venteOrigine.findMany({ where: { factureId: { in: ids } } });
   const historique = await prisma.challengeHistorique.findMany({
     where: { objetType: OBJET_HISTORIQUE_ORIGINE, objetId: { in: ids } },
@@ -157,7 +193,8 @@ export async function lireVentes(): Promise<Vente[]> {
       })
     : [];
   const nomAdmin = new Map(admins.map((a) => [a.id, a.name]));
-  const auteurDe = (a: string | null) => (a ? (nomAdmin.get(a) ?? PASSAGE) : PASSAGE);
+  const auteurDe = (a: string | null) =>
+    a && UUID.test(a) ? (nomAdmin.get(a) ?? COMPTE_SUPPRIME) : PASSAGE;
   const presentations = unique(
     commissions.map((c) => c.presentationId).filter((p): p is string => !!p),
   );
@@ -182,12 +219,28 @@ export async function lireVentes(): Promise<Vente[]> {
   }
 
   const vues = new Set<string>(); // entreprises déclarées déjà passées commande
-  const jourDe = (siennes: typeof commissions) =>
-    siennes
-      .map((c) => toutes.get(c.factureId)!.emiseAt)
-      .filter((d): d is Date => !!d)
-      .map((d) => jourParisDe(d))
-      .sort()[0] ?? "";
+  // Même date que le constat : la PREMIÈRE facture de la commande qui compte. La commission, elle, est
+  // portée par la dernière (acompte puis solde).
+  const jourDe = (siennes: typeof commissions) => {
+    const cle = toutes.get(siennes[0]!.factureId)!;
+    const commande = cle.devisId
+      ? [...toutes.values()].filter((f) => f.devisId === cle.devisId)
+      : [cle];
+    return (
+      commande
+        .filter(
+          (f) =>
+            f.avoirDeId === null &&
+            f.statut !== "brouillon" &&
+            f.statut !== "annulee" &&
+            compteDansLaCommande(f, avoirs),
+        )
+        .map((f) => f.emiseAt)
+        .filter((d): d is Date => !!d)
+        .map((d) => jourParisDe(d))
+        .sort()[0] ?? ""
+    );
+  };
   const ventes = [...commandes.entries()]
     .map(([cle, siennes]) => ({ cle, siennes, jour: jourDe(siennes) }))
     .sort((a, b) => a.jour.localeCompare(b.jour) || a.cle.localeCompare(b.cle))
@@ -211,6 +264,13 @@ export async function lireVentes(): Promise<Vente[]> {
       const journee = !!devisId && journees.has(devisId);
       const raisons: Raison[] = [];
       if (!confirmee) {
+        // La reprise n'écrit rien sur elle : on dit pourquoi elle attend.
+        if (
+          !posee &&
+          !journee &&
+          siennes.some((c) => c.presentationId && c.activite === "formation")
+        )
+          raisons.push("formation_declaree");
         if (ligne && !connue(ligne.origine)) raisons.push("valeur_inconnue");
         if (declarees.some((p) => vues.has(p))) raisons.push("deuxieme_commande");
         if (journee && declarees.length === 0) raisons.push("sans_entreprise");
@@ -240,7 +300,11 @@ export async function lireVentes(): Promise<Vente[]> {
         compteAuxChallenges(ligne?.origine) &&
         challenges.some(
           (c) =>
-            jour >= c.debutLe && jour <= c.fin && aujourdhui > c.dernier && rendueLe >= c.dernier,
+            jour >= c.debutLe &&
+            jour <= c.fin &&
+            aujourdhui > c.dernier &&
+            rendueLe >= c.dernier &&
+            !dejaComptee(c.id, commande),
         );
       return {
         factureId: factureIds[0]!,
@@ -269,8 +333,10 @@ export async function lireVentes(): Promise<Vente[]> {
         raisons,
       };
     });
-  const doute = (v: Vente) =>
-    v.raisons.some((r) => r !== "jamais_confirmee" && r !== "reprise") ? 1 : 0;
+  const doute = (v: Vente) => {
+    if (v.raisons.includes("formation_declaree")) return 2;
+    return v.raisons.some((r) => r !== "jamais_confirmee" && r !== "reprise") ? 1 : 0;
+  };
   return ventes.sort((a, b) => doute(b) - doute(a) || b.jour.localeCompare(a.jour));
 }
 

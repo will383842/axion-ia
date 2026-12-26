@@ -13,7 +13,7 @@ import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 
-import { BoutonReprise, FormulaireOrigine } from "./FormulaireOrigine";
+import { BoutonReprise, FormulaireOrigine, ZoneVentes } from "./FormulaireOrigine";
 import { lireVentes, nomsApporteurs, numerosDesCibles, type Vente } from "./lecture";
 import {
   dateFr,
@@ -53,7 +53,9 @@ function CarteVente({ v }: { v: Vente }) {
       <p>
         <strong>
           {v.origine === null
-            ? "Aucune origine enregistrée : comptée comme trouvée par l'apporteur"
+            ? v.journee
+              ? "Aucune origine enregistrée : comptée comme trouvée par l'apporteur"
+              : "Aucune origine enregistrée"
             : libelleOrigine(v.origine)}
         </strong>
       </p>
@@ -85,7 +87,9 @@ function CarteVente({ v }: { v: Vente }) {
           </ul>
         </details>
       ) : null}
-      {v.primeAVerifier ? <p className="admin-alert">{PRIME_A_VERIFIER}</p> : null}
+      {v.primeAVerifier ? (
+        <p className="admin-alert admin-alert-warning">{PRIME_A_VERIFIER}</p>
+      ) : null}
       <FormulaireOrigine
         key={`${v.factureId}-${v.historique.length}`}
         factureId={v.factureId}
@@ -160,6 +164,40 @@ export default async function OrigineDesVentesPage({ params, searchParams }: Pag
   });
   const choisi = sp.challenge && UUID.test(sp.challenge) ? sp.challenge : null;
 
+  // Un challenge choisi : sa réponse vient avant les ventes, pas après 25 cartes.
+  const ecartees = (
+    <AdminCard as="section" className="flex min-w-0 flex-col gap-[var(--space-admin-3)]">
+      <h2 className="font-semibold">Journées qui ne comptent pas dans un challenge</h2>
+      {challenges.length === 0 ? (
+        <p className={petit}>Aucun challenge publié.</p>
+      ) : (
+        <form method="get" action={base} className="flex flex-wrap items-end gap-3">
+          <input type="hidden" name="vue" value={toutes ? "toutes" : "verifier"} />
+          <label className={`${petit} flex max-w-full min-w-0 flex-col gap-1`}>
+            Challenge
+            <select
+              name="challenge"
+              defaultValue={choisi ?? ""}
+              required
+              className="admin-input max-w-full"
+            >
+              <option value="">Choisir</option>
+              {challenges.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.titre}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className="admin-button">
+            Afficher
+          </button>
+        </form>
+      )}
+      {choisi ? <JourneesEcartees challengeId={choisi} /> : null}
+    </AdminCard>
+  );
+
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       <AdminPageHeader
@@ -167,12 +205,13 @@ export default async function OrigineDesVentesPage({ params, searchParams }: Pag
         description="Qui a trouvé chaque vente. Quand le règlement d'un challenge le dit, une Journée trouvée par Axion-IA.com n'y compte pas. Les commissions ne changent pas."
       />
       {primesAVerifier.length ? (
-        <p role="status" className="admin-alert break-words">
+        <p role="status" className="admin-alert admin-alert-warning break-words">
           {PRIME_A_VERIFIER} Ventes concernées :{" "}
           {primesAVerifier.map((v) => v.numeros.join(", ")).join(" ; ")}.
         </p>
       ) : null}
       <BoutonReprise />
+      {choisi ? ecartees : null}
       <nav aria-label="Ventes affichées" className={`${petit} flex flex-wrap gap-4`}>
         <Link
           href={`${base}?vue=verifier`}
@@ -189,13 +228,16 @@ export default async function OrigineDesVentesPage({ params, searchParams }: Pag
           Toutes les ventes ({ventes.length})
         </Link>
       </nav>
-      {liste.length === 0 ? (
-        <p>{toutes ? "Aucune vente avec commission." : "Aucune vente à vérifier."}</p>
-      ) : (
-        liste
-          .slice((page - 1) * PAR_PAGE, page * PAR_PAGE)
-          .map((v) => <CarteVente key={v.factureId} v={v} />)
-      )}
+      {/* Toujours rendue : le message doit rester quand la dernière vente quitte la liste. */}
+      <ZoneVentes>
+        {liste.length === 0 ? (
+          <p>{toutes ? "Aucune vente avec commission." : "Aucune vente à vérifier."}</p>
+        ) : (
+          liste
+            .slice((page - 1) * PAR_PAGE, page * PAR_PAGE)
+            .map((v) => <CarteVente key={v.factureId} v={v} />)
+        )}
+      </ZoneVentes>
       {pages > 1 ? (
         <nav aria-label="Pages" className={`${petit} flex gap-4`}>
           {page > 1 ? (
@@ -213,35 +255,7 @@ export default async function OrigineDesVentesPage({ params, searchParams }: Pag
           ) : null}
         </nav>
       ) : null}
-      <AdminCard as="section" className="flex min-w-0 flex-col gap-[var(--space-admin-3)]">
-        <h2 className="font-semibold">Journées qui ne comptent pas dans un challenge</h2>
-        {challenges.length === 0 ? (
-          <p className={petit}>Aucun challenge publié.</p>
-        ) : (
-          <form method="get" action={base} className="flex flex-wrap items-end gap-3">
-            <label className={`${petit} flex max-w-full min-w-0 flex-col gap-1`}>
-              Challenge
-              <select
-                name="challenge"
-                defaultValue={choisi ?? ""}
-                required
-                className="admin-input max-w-full"
-              >
-                <option value="">Choisir</option>
-                {challenges.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.titre}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button type="submit" className="admin-button">
-              Afficher
-            </button>
-          </form>
-        )}
-        {choisi ? <JourneesEcartees challengeId={choisi} /> : null}
-      </AdminCard>
+      {choisi ? null : ecartees}
     </div>
   );
 }

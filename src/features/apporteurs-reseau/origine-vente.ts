@@ -36,6 +36,7 @@ export type CodeErreurOrigine =
   | "deja_posee"
   | "non_posee"
   | "inchangee"
+  | "modifiee"
   | "periode_constatee";
 
 export type ResultatOrigine = { ok: true } | { ok: false; code: CodeErreurOrigine };
@@ -247,6 +248,8 @@ export async function corrigerOrigineVente(e: {
   origine: unknown;
   motif: unknown;
   preuve?: unknown;
+  /** L'origine affichée à la personne : si elle a changé depuis, rien n'est écrit. */
+  attendue?: unknown;
   adminId: string;
   maintenant: Date;
 }): Promise<ResultatOrigine> {
@@ -265,6 +268,8 @@ export async function corrigerOrigineVente(e: {
       select: { factureId: true, origine: true },
     });
     if (lignes.length === 0) return refus("non_posee");
+    if (e.attendue !== undefined && lignes.some((l) => l.origine !== e.attendue))
+      return refus("modifiee");
     if (
       lignes.every((l) => l.origine === origine) &&
       !(await seulementReprises(

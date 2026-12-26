@@ -50,6 +50,7 @@ const MESSAGES: Record<CodeAction, string> = {
   deja_posee: "L'origine est déjà posée : utilisez la correction.",
   non_posee: "Aucune origine posée sur cette vente : posez-la d'abord.",
   inchangee: "La vente a déjà cette origine.",
+  modifiee: "Une autre personne vient de changer cette origine : relisez-la avant de décider.",
   periode_constatee:
     "Cette vente compte déjà pour une prime validée : elle ne peut plus être retirée.",
 };
@@ -100,6 +101,7 @@ export async function corrigerOrigineVenteAction(e: {
   origine: string;
   motif: string;
   preuve?: string;
+  attendue?: string;
 }): Promise<ResultatAction> {
   const s = await superAdmin();
   if (typeof s === "string") return refus(s);
@@ -110,6 +112,7 @@ export async function corrigerOrigineVenteAction(e: {
       origine: e.origine,
       motif: e.motif,
       preuve: e.preuve,
+      attendue: e.attendue,
       adminId: s.adminId,
       maintenant: new Date(),
     });

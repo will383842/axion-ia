@@ -18,6 +18,8 @@ const h = vi.hoisted(() => ({
   challenges: [] as Record<string, unknown>[],
   devis: [] as Record<string, unknown>[],
   commissions: [] as Record<string, unknown>[],
+  acomptes: [] as Record<string, unknown>[],
+  primes: [] as Record<string, unknown>[],
   poser: vi.fn(),
   corriger: vi.fn(),
   reprendre: vi.fn(),
@@ -52,6 +54,7 @@ vi.mock("@/features/apporteurs-reseau/actions-origine-console", () => ({
 }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
 vi.mock("@/lib/prisma", () => {
+  const PAYEE = { statut: "payee", avoirDeId: null, montantHtCents: 100 };
   const table = (lire: () => unknown[]) => ({
     findMany: async () => {
       h.lectures += 1;
@@ -62,8 +65,21 @@ vi.mock("@/lib/prisma", () => {
     prisma: {
       commissionApporteur: table(() => h.commissions),
       factureFormation: table(() => [
-        { id: F1, numero: "FAC-1", devisId: "d1", emiseAt: new Date("2099-01-10T10:00:00Z") },
-        { id: F2, numero: "FAC-2", devisId: "d2", emiseAt: new Date("2099-01-11T10:00:00Z") },
+        {
+          id: F1,
+          numero: "FAC-1",
+          devisId: "d1",
+          ...PAYEE,
+          emiseAt: new Date("2099-01-10T10:00:00Z"),
+        },
+        {
+          id: F2,
+          numero: "FAC-2",
+          devisId: "d2",
+          ...PAYEE,
+          emiseAt: new Date("2099-01-11T10:00:00Z"),
+        },
+        ...h.acomptes.map((a) => ({ ...PAYEE, ...a })),
       ]),
       devis: table(() => h.devis),
       venteOrigine: table(() => h.lignes),
@@ -75,11 +91,12 @@ vi.mock("@/lib/prisma", () => {
         { id: "a2", prenom: "Charlie", nom: "Essai" },
       ]),
       challengeApporteur: table(() => h.challenges),
+      challengePrime: table(() => h.primes),
     },
   };
 });
 
-import { BoutonReprise, FormulaireOrigine } from "../FormulaireOrigine";
+import { BoutonReprise, FormulaireOrigine, ZoneVentes } from "../FormulaireOrigine";
 import { lireVentes } from "../lecture";
 import Page from "../page";
 
@@ -98,6 +115,8 @@ beforeEach(() => {
   h.lignes = [];
   h.journal = [];
   h.challenges = [];
+  h.acomptes = [];
+  h.primes = [];
   h.devis = [
     { id: "d1", journeeIa: true },
     { id: "d2", journeeIa: true },
@@ -275,6 +294,58 @@ describe("motifs de la correction de 5-C1", () => {
   });
 });
 
+describe("la date de la commande est celle du constat", () => {
+  const acompte = (devisId: string, le: string) => ({
+    id: "33333333-3333-4333-8333-333333333333",
+    numero: "FAC-0",
+    devisId,
+    emiseAt: new Date(`${le}T10:00:00Z`),
+  });
+  const rendue = () => {
+    h.challenges = [
+      {
+        id: "ch",
+        statut: "publie",
+        debutLe: new Date("2020-01-01"),
+        finLe: new Date("2020-01-31"),
+        paiementJusquAu: null,
+        archiveAt: null,
+        reglement: "Une Journée trouvée par Axion-IA.com ne compte pas.",
+      },
+    ];
+    h.lignes = [ligne(F1, "trouvee_par_apporteur")];
+    h.journal = [
+      entree(F1, "correction", "trouvee_par_axion", "trouvee_par_apporteur", "2020-06-01"),
+    ];
+  };
+
+  it("acompte dans la période, solde (qui porte la commission) après : l'alerte est là", async () => {
+    rendue();
+    h.acomptes = [acompte("d1", "2020-01-20")];
+    expect(await vente(F1)).toMatchObject({ jour: "2020-01-20", primeAVerifier: true });
+  });
+
+  it("vente déjà comptée par une prime : plus d'alerte ; prime refusée : l'alerte reste", async () => {
+    rendue();
+    h.acomptes = [acompte("d1", "2020-01-20")];
+    h.primes = [{ challengeId: "ch", preuves: [{ factureId: F1 }] }];
+    expect((await vente(F1)).primeAVerifier).toBe(false);
+    h.primes = [{ challengeId: "autre", preuves: [{ factureId: F1 }] }];
+    expect((await vente(F1)).primeAVerifier).toBe(true);
+  });
+
+  it("la première commande est celle du premier acompte, pas du premier solde", async () => {
+    h.commissions = [F1, F2].map((factureId) => ({
+      apporteurId: "a1",
+      factureId,
+      presentationId: "p1",
+    }));
+    h.acomptes = [acompte("d2", "2098-12-01")];
+    expect((await vente(F1)).raisons).toContain("deuxieme_commande");
+    expect((await vente(F2)).raisons).not.toContain("deuxieme_commande");
+  });
+});
+
 describe("boutons", () => {
   it("confirmer renvoie la même origine avec un motif", async () => {
     h.corriger.mockResolvedValue({ ok: false, code: "periode_constatee", message: "Refusé." });
@@ -294,22 +365,32 @@ describe("boutons", () => {
       factureId: F1,
       origine: "trouvee_par_apporteur",
       motif: "vérifié",
+      attendue: "trouvee_par_apporteur",
     });
     expect((await screen.findByRole("alert")).textContent).toBe("Refusé.");
   });
 
   it("enregistrer appelle la pose et affiche le refus du serveur", async () => {
     h.poser.mockResolvedValue({ ok: false, code: "deja_posee", message: "Déjà posée." });
-    render(<FormulaireOrigine factureId={F1} posee={false} actuelle={null} journee />);
+    render(
+      <ZoneVentes>
+        <FormulaireOrigine factureId={F1} posee={false} actuelle={null} journee />
+      </ZoneVentes>,
+    );
     await userEvent.selectOptions(screen.getByRole("combobox"), "trouvee_par_axion");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer l'origine" }));
     expect(h.poser).toHaveBeenCalledWith({ factureId: F1, origine: "trouvee_par_axion" });
     expect((await screen.findByRole("alert")).textContent).toBe("Déjà posée.");
+    expect(h.refresh).toHaveBeenCalled(); // écran périmé : la vente est relue
   });
 
   it("corriger exige un motif et ne repropose pas la valeur actuelle", async () => {
     h.corriger.mockResolvedValue({ ok: true });
-    render(<FormulaireOrigine factureId={F1} posee actuelle="trouvee_par_axion" journee />);
+    render(
+      <ZoneVentes>
+        <FormulaireOrigine factureId={F1} posee actuelle="trouvee_par_axion" journee />
+      </ZoneVentes>,
+    );
     expect(screen.queryByRole("option", { name: "Trouvée par Axion-IA.com" })).toBeNull();
     await userEvent.selectOptions(screen.getByRole("combobox"), "trouvee_par_apporteur");
     await userEvent.click(screen.getByRole("button", { name: "Corriger" }));
@@ -320,6 +401,7 @@ describe("boutons", () => {
       factureId: F1,
       origine: "trouvee_par_apporteur",
       motif: "erreur de saisie",
+      attendue: "trouvee_par_axion",
     });
     expect((await screen.findByRole("status")).textContent).toBe("Origine enregistrée.");
     expect(h.refresh).toHaveBeenCalled();
@@ -334,5 +416,109 @@ describe("boutons", () => {
     render(<BoutonReprise />);
     await userEvent.click(screen.getByRole("button"));
     expect((await screen.findByRole("status")).textContent).toContain("Commandes à vérifier : 1.");
+  });
+});
+
+describe("formation déclarée par l'apporteur", () => {
+  it("sans origine : en tête des ventes à vérifier, avec la mention", async () => {
+    h.devis = [
+      { id: "d1", journeeIa: false, lignes: [{ designation: "Formation équipe", quantite: 1 }] },
+      { id: "d2", journeeIa: true },
+    ];
+    h.commissions = [
+      { apporteurId: "a1", factureId: F1, presentationId: "p1", activite: "formation" },
+      { apporteurId: "a2", factureId: F2, presentationId: null, activite: "formation" },
+    ];
+    const ventes = await lireVentes();
+    expect(ventes.map((v) => v.numeros[0])).toEqual(["FAC-1", "FAC-2"]);
+    expect(ventes[0]!.raisons).toContain("formation_declaree");
+    await rendre();
+    expect(screen.getByText(/Formation déclarée par l'apporteur/)).toBeTruthy();
+  });
+});
+
+describe("règles gardées une à une", () => {
+  const challenge = (reglement: string) => ({
+    id: "ch",
+    statut: "publie",
+    debutLe: new Date("2020-01-01"),
+    finLe: new Date("2020-01-31"),
+    paiementJusquAu: null,
+    archiveAt: null,
+    reglement,
+  });
+  const ECARTE = "Une Journée trouvée par Axion-IA.com ne compte pas.";
+  const rendueLe = (le: string, reglement = ECARTE) => {
+    h.challenges = [challenge(reglement)];
+    h.commissions = [{ apporteurId: "a1", factureId: F1, presentationId: "p1" }];
+    h.acomptes = [
+      {
+        id: "33333333-3333-4333-8333-333333333333",
+        numero: "FAC-0",
+        devisId: "d1",
+        emiseAt: new Date("2020-01-20T10:00:00Z"),
+      },
+    ];
+    h.lignes = [ligne(F1, "trouvee_par_apporteur")];
+    h.journal = [entree(F1, "correction", "trouvee_par_axion", "trouvee_par_apporteur", le)];
+  };
+
+  it("une commande = un devis : deux factures à commission ne font qu'une vente", async () => {
+    h.devis = [{ id: "d1", journeeIa: true }];
+    h.acomptes = [
+      {
+        id: "33333333-3333-4333-8333-333333333333",
+        numero: "FAC-0",
+        devisId: "d1",
+        emiseAt: new Date("2099-01-01T10:00:00Z"),
+      },
+    ];
+    h.commissions = [F1, "33333333-3333-4333-8333-333333333333"].map((factureId) => ({
+      apporteurId: "a1",
+      factureId,
+      presentationId: "p1",
+    }));
+    const ventes = await lireVentes();
+    expect(ventes).toHaveLength(1);
+    expect(ventes[0]!.numeros).toEqual(["FAC-0", "FAC-1"]);
+  });
+
+  it("la ligne qui écarte l'emporte sur les autres lignes de la commande", async () => {
+    h.devis = [{ id: "d1", journeeIa: true }];
+    h.acomptes = [
+      {
+        id: "33333333-3333-4333-8333-333333333333",
+        numero: "FAC-0",
+        devisId: "d1",
+        emiseAt: new Date("2099-01-01T10:00:00Z"),
+      },
+    ];
+    h.commissions = [{ apporteurId: "a1", factureId: F1, presentationId: "p1" }];
+    h.lignes = [
+      ligne("33333333-3333-4333-8333-333333333333", "trouvee_par_apporteur"),
+      ligne(F1, "trouvee_par_axion"),
+    ];
+    expect(await vente(F1)).toMatchObject({ origine: "trouvee_par_axion", uniforme: false });
+  });
+
+  it("pas d'alerte si le règlement n'écarte pas ces ventes", async () => {
+    rendueLe("2020-06-01");
+    expect((await vente(F1)).primeAVerifier).toBe(true);
+    rendueLe("2020-06-01", "Toutes les Journées comptent.");
+    expect((await vente(F1)).primeAVerifier).toBe(false);
+  });
+
+  it("pas d'alerte si la vente a été rendue avant la fin de la création des primes", async () => {
+    rendueLe("2020-01-25");
+    expect((await vente(F1)).primeAVerifier).toBe(false);
+  });
+});
+
+describe("le message reste lisible", () => {
+  it("la dernière vente quitte la liste : la zone du message reste en place", async () => {
+    h.commissions = [];
+    const { container } = await rendre();
+    expect(screen.getByText("Aucune vente à vérifier.")).toBeTruthy();
+    expect(container.querySelector('[tabindex="-1"]')).not.toBeNull();
   });
 });

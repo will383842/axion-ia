@@ -2,7 +2,7 @@
 // use-client: formulaires avec état (refus affiché, bilan) et rafraîchissement après action.
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { createContext, useContext, useRef, useState, useTransition } from "react";
 
 import {
   corrigerOrigineVenteAction,
@@ -14,6 +14,8 @@ import { libelleOrigine } from "./libelles";
 
 const ECHEC = "Opération impossible. Réessayez.";
 const PAS_DE_NOM = "N'écrivez aucun nom.";
+/** Refus dus à un écran périmé : la vente est relue tout de suite. */
+const PERIMES: readonly string[] = ["deja_posee", "non_posee", "inchangee", "modifiee"];
 const VALEURS = ["trouvee_par_apporteur", "trouvee_par_axion"] as const;
 
 type Retour = { ok: boolean; texte: string } | null;
@@ -27,6 +29,29 @@ function Message({ retour }: { retour: Retour }) {
     >
       {retour.texte}
     </p>
+  );
+}
+
+const Annonce = createContext<(r: NonNullable<Retour>) => void>(() => {});
+
+/**
+ * Le message vit AU-DESSUS des ventes : après une écriture, la carte est remontée ou quitte la liste, et
+ * un message rangé dedans disparaîtrait avec elle. Le clavier y est posé.
+ */
+export function ZoneVentes({ children }: { children: React.ReactNode }) {
+  const [retour, setRetour] = useState<Retour>(null);
+  const zone = useRef<HTMLDivElement>(null);
+  const annoncer = (r: NonNullable<Retour>) => {
+    setRetour(r);
+    zone.current?.focus({ preventScroll: true });
+  };
+  return (
+    <Annonce.Provider value={annoncer}>
+      <div ref={zone} tabIndex={-1} className="sticky top-16 z-10 outline-none">
+        <Message retour={retour} />
+      </div>
+      {children}
+    </Annonce.Provider>
   );
 }
 
@@ -46,6 +71,7 @@ export function FormulaireOrigine({
   journee: boolean;
 }) {
   const router = useRouter();
+  const annoncer = useContext(Annonce);
   const [enCours, lancer] = useTransition();
   const [retour, setRetour] = useState<Retour>(null);
   const choix = VALEURS.filter((v) => confirmable || v !== actuelle);
@@ -61,10 +87,18 @@ export function FormulaireOrigine({
       try {
         const base = { factureId, origine, ...(preuve.trim() ? { preuve } : {}) };
         const r = posee
-          ? await corrigerOrigineVenteAction({ ...base, motif })
+          ? await corrigerOrigineVenteAction({
+              ...base,
+              motif,
+              ...(actuelle ? { attendue: actuelle } : {}),
+            })
           : await poserOrigineVenteAction(base);
-        if (!r.ok) return setRetour({ ok: false, texte: r.message });
-        setRetour({ ok: true, texte: "Origine enregistrée." });
+        if (!r.ok) {
+          if (!PERIMES.includes(r.code)) return setRetour({ ok: false, texte: r.message });
+          annoncer({ ok: false, texte: r.message });
+          return router.refresh();
+        }
+        annoncer({ ok: true, texte: "Origine enregistrée." });
         setOrigine("");
         setPreuve("");
         setMotif("");
@@ -159,6 +193,9 @@ export function BoutonReprise() {
       <button type="button" className="admin-button" disabled={enCours} onClick={reprendre}>
         Reprendre les ventes existantes
       </button>
+      <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+        Pose une origine sur les ventes qui n&apos;en ont pas. Dans le doute, rien n&apos;est écrit.
+      </p>
       <Message retour={retour} />
     </div>
   );

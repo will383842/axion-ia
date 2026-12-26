@@ -12,6 +12,7 @@ export const libelleOrigine = (o: string): string =>
   Object.hasOwn(ORIGINES, o) ? ORIGINES[o]! : "À vérifier";
 
 export const RAISONS: Readonly<Record<Raison, string>> = {
+  formation_declaree: "Formation déclarée par l'apporteur : aucune origine n'est posée d'office",
   valeur_inconnue: "Valeur enregistrée non reconnue",
   deuxieme_commande: "Nouvelle commande d'une entreprise déjà cliente",
   sans_entreprise: "Journée sans entreprise déclarée",

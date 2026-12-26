@@ -34,7 +34,7 @@ export async function reprendreOrigines(adminId: string, maintenant: Date): Prom
       activite: { not: ACTIVITE_PRIME_CHALLENGE },
       statut: { notIn: ["annulee"] },
     },
-    select: { factureId: true, presentationId: true },
+    select: { factureId: true, presentationId: true, activite: true },
   });
   const ids = [...new Set(commissions.map((c) => c.factureId))];
   const bilan: BilanReprise = { posees: 0, dejaPosees: 0, aVerifier: [] };
@@ -90,7 +90,11 @@ export async function reprendreOrigines(adminId: string, maintenant: Date): Prom
       (c) => c.presentationId !== null && factureIds.includes(c.factureId),
     );
     const lues = analyserLignesJourneeIa(devisId ? lignesDuDevis.get(devisId) : premiere.lignes);
-    const incertaine = journee ? !declaree : lues.journees >= 1 || lues.ambigue;
+    // Une formation déclarée par l'apporteur n'est jamais écrite « Axion » d'office.
+    const formation =
+      declaree &&
+      commissions.some((c) => c.activite === "formation" && factureIds.includes(c.factureId));
+    const incertaine = journee ? !declaree : formation || lues.journees >= 1 || lues.ambigue;
     const deja = posees.filter((o) => commandeIds.includes(o.factureId));
     if (deja.length > 0) {
       bilan.dejaPosees += factureIds.length;
