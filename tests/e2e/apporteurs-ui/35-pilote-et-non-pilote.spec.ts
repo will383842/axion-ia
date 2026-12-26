@@ -7,6 +7,7 @@
 //        le dossier pilote, lui, change (sinon la comparaison ne prouverait rien) ;
 //   35.b après passage sur le nouvel espace, pilote retiré et site relancé, le dossier retrouve ses pages d'avant.
 // Limite : les pages sont CONSULTÉES, aucun formulaire n'est envoyé. Données fictives.
+// Dossiers sans entreprise, commission, photo ni avenant : écrans vides seulement.
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
@@ -54,6 +55,10 @@ async function lancerServeur(port: number, pilotes: string): Promise<Serveur> {
   const env: NodeJS.ProcessEnv = { ...process.env };
   delete env["APPORTEUR_ESPACE_V10_ENABLED"];
   delete env["APPORTEUR_ESPACE_V10_PILOTES"];
+  // Comme en production : menu à 5 entrées, « Mes supports », carte de visite et kit réseaux.
+  env["APPORTEUR_SUPPORTS_FICHES_ENABLED"] = "true";
+  env["APPORTEUR_CARTE_VISITE_ENABLED"] = "true";
+  env["APPORTEUR_KIT_RESEAUX_ENABLED"] = "true";
   if (pilotes !== "") env["APPORTEUR_ESPACE_V10_PILOTES"] = pilotes;
   const base = `http://localhost:${port}`;
   const occupe = await fetch(`${base}/fr`).then(
@@ -106,6 +111,12 @@ async function rendu(
     // Clé d'envoi tirée au hasard à chaque rendu (anti double-clic).
     for (const e of copie.querySelectorAll("input[name='cleEnvoi']"))
       e.setAttribute("value", "CLE");
+    // Aperçus d'images : « en préparation » ou « prêt » selon l'instant de la lecture.
+    for (const e of copie.querySelectorAll("[data-cadre-apercu]")) {
+      e.setAttribute("aria-busy", "ETAT");
+      e.setAttribute("data-cadre-apercu", "ETAT");
+      e.replaceChildren();
+    }
     return copie.innerHTML.replace(/></g, ">\n<");
   });
   const adresse = new URL(page.url()).pathname.replace(lien, "<dossier>");
@@ -156,8 +167,10 @@ test("@apporteur parcours 35.a — le dossier non pilote garde les pages actuell
     if (v10 !== actuelle) changees.push(suite);
   }
   // Le réglage pilote agit vraiment : au moins l'accueil et les pages principales changent pour le pilote.
-  const principales = ["", "/entreprises", "/demandes", "/documents"];
-  expect(ouvertes).toEqual(expect.arrayContaining(principales));
+  const principales = ["", "/entreprises", "/demandes", "/documents", "/supports"];
+  // Fermées pour un dossier sans photo ni avenant ; toutes les autres sont comparées pour de vrai.
+  const fermees = ["/photo", "/photo/recentes", "/avenant", "/avenant-appel"];
+  expect(ouvertes).toEqual(PAGES.filter((p) => !fermees.includes(p)));
   expect(changees).toEqual(expect.arrayContaining(principales));
 });
 
