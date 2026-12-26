@@ -94,7 +94,7 @@ export function SatisfactionPortailForm({
                 "h-8 w-8 rounded text-xl transition-colors " +
                 (note !== null && v <= note
                   ? "text-amber-500"
-                  : "text-gray-300 hover:text-amber-400")
+                  : "text-border-field hover:text-amber-400")
               }
             >
               ★
