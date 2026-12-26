@@ -1,17 +1,19 @@
 /**
  * Rotation d'inspection d'URL (P5), tâche `inspection` du worker `seo-pilotage`.
  *
- * - Sous le quota PARTAGÉ (`quota.ts`) : usage « rotation », 1 400 par jour ; une réservation par
+ * - Sous le quota PARTAGÉ (`quota.ts`) : usage « rotation », 1 000 par jour au plus ; une réservation par
  *   appel (atomique), donc un suivi concurrent ne peut pas être dépassé.
- * - Débit : au moins 200 ms entre deux appels (≤ 300 par minute, moitié du plafond de Google).
+ * - Débit : au moins 200 ms entre deux départs (≤ 300 par minute, moitié du plafond de Google), et
+ *   `APPELS_EN_PARALLELE` appels au plus en même temps : Google met environ 7 s à répondre. Départ
+ *   prudent : un appel, puis un de plus à chaque réussite.
+ * - Refus passager (429, 5xx, délai dépassé) : pause croissante, retour à un seul appel, page remise dans
+ *   la file. `RECULS_MAX` reculs sans reprise : arrêt propre du passage.
  * - Une ligne `GscInspection` n'est écrite QUE si un champ change ; la date de dernier passage
  *   est tenue à part (Redis, `marquerVue`), sinon une page inchangée reviendrait chaque jour.
- * - Quota Google atteint ou identifiants absents : arrêt propre du passage. 5 erreurs de suite :
- *   arrêt aussi (Google en panne).
+ * - Identifiants absents : arrêt propre du passage. 5 erreurs de suite : arrêt aussi (Google en panne).
  * - Une panne de base ou de Redis sur UNE page n'emporte pas le passage : la page est comptée en échec,
  *   avec une pause croissante. 5 de suite : l'erreur remonte (échec visible, avec sa cause).
- * - Arrêt du worker demandé (mise en ligne) : arrêt propre entre deux pages, sinon le passage est coupé
- *   net, rejoué, puis déclaré en échec par BullMQ au 4e démarrage.
+ * - Arrêt du worker demandé (mise en ligne) : plus aucun départ, les pages en vol sont finies et écrites.
  *
  * Aucune requête de recherche ni donnée personnelle ici : des chemins de pages publiques.
  */
@@ -53,7 +55,13 @@ export type ResultatInspection =
       /** P-mesure-3 : détail pour l'archive en base (aucun résultat enrichi = ligne `_aucun`). */
       readonly detailEnrichis?: DetailEnrichi | null;
     }
-  | { readonly etat: "quota" | "identifiants_absents" | "erreur" };
+  | {
+      readonly etat: "quota" | "identifiants_absents" | "erreur";
+      /** Erreur qui vient de Google ou du réseau, pas de la page (5xx, délai dépassé). `quota` l'est toujours. */
+      readonly passager?: boolean;
+      /** Attente demandée par Google (`Retry-After`). */
+      readonly attendreMs?: number;
+    };
 
 export type ArretRotation =
   | "fini"
@@ -83,6 +91,11 @@ export interface DepsRotation {
   readonly attendre: (ms: number) => Promise<void>;
   /** Vrai dès que le worker s'arrête (mise en ligne) : lu avant chaque page. */
   readonly arretDemande?: (() => boolean) | undefined;
+  /** Appels que ce passage peut encore prendre (`passage.ts`). Absent : seul le quota du jour borne. */
+  readonly appelsRestants?: number;
+  /** Un appel vient d'être réservé, une page vient d'être contrôlée. Une panne ici est ignorée. */
+  readonly noterAppel?: () => Promise<unknown>;
+  readonly noterPage?: () => Promise<unknown>;
   readonly chargerCandidats: () => Promise<CandidatInspection[]>;
   readonly derniereLigne: (chemin: string) => Promise<Omit<LigneInspection, "chemin"> | null>;
   readonly ecrireLigne: (ligne: LigneInspection) => Promise<void>;
@@ -103,6 +116,18 @@ export interface DepsRotation {
     readonly canoniqueDeclaree: string;
   }) => Promise<void>;
 }
+
+/** Appels à Google en même temps, au plus. À 7 s par appel : une quarantaine par minute (Google en permet 600). */
+export const APPELS_EN_PARALLELE = 5;
+/** Premier recul ; doublé à chaque fois (5, 10, 20, 40 s : plus d'une minute, la fenêtre du quota de Google). */
+export const RECUL_MS = 5_000;
+export const RECULS_MAX = 5;
+/** Google demande d'attendre plus longtemps : ce n'est pas une limite par minute, le passage s'arrête. */
+export const ATTENTE_GOOGLE_MAX_MS = 120_000;
+/** Après un 429, réussites nécessaires pour tenir la limite pour levée. */
+export const REUSSITES_APRES_QUOTA = 20;
+/** Appels au plus pour une même page dans un passage. */
+export const ESSAIS_PAR_PAGE = 3;
 
 export const URL_SITE = "https://axion-ia.com";
 export const ERREURS_DE_SUITE_MAX = 5;
@@ -151,48 +176,109 @@ export async function executerRotation(deps: DepsRotation): Promise<BilanRotatio
     arret: "fini",
   };
   const candidats = await deps.chargerCandidats();
-  const choisies = choisirPages(candidats, deps.maintenant(), candidats.length);
+  const file: Array<{ readonly page: CandidatInspection; readonly essais: number }> = choisirPages(
+    candidats,
+    deps.maintenant(),
+    candidats.length,
+  ).map((page) => ({ page, essais: 0 }));
+
+  const enVol = new Set<Promise<void>>();
+  /** Fin décidée : plus aucun départ, les pages en vol se terminent. */
+  let fin: ArretRotation | null = null;
+  let fatale: { readonly err: unknown } | null = null;
+  let largeur = 1;
+  let appels = 0;
   let deSuite = 0;
-  let premier = true;
-  for (const page of choisies) {
-    if (deps.arretDemande?.()) {
-      bilan.arret = "arret_worker";
-      return bilan;
-    }
-    let appelee = false;
+  let espacer = false;
+  let pause = 0;
+  /** Numéro de la dernière pause : un appel parti AVANT elle n'en déclenche pas une seconde. */
+  let vague = 0;
+  let reculs = 0;
+  let dernierRefusQuota = false;
+  let reussitesDepuisRecul = 0;
+
+  const ignorerPanne = async (f: (() => Promise<unknown>) | undefined): Promise<void> => {
     try {
-      if (
-        (await reserverInspections(deps.magasinQuota, "rotation", 1, deps.maintenant(), {
-          horsListeActif: deps.horsListeActif === true,
-          famillesActif: deps.famillesActif === true,
-        })) < 1
-      ) {
-        bilan.arret = "quota_jour";
-        return bilan;
-      }
-      if (!premier) await deps.attendre(INTERVALLE_MIN_MS);
-      premier = false;
-      appelee = true;
+      await f?.();
+    } catch {
+      // Un compteur d'affichage ne coupe jamais le passage.
+    }
+  };
+
+  const noterReussite = (): void => {
+    bilan.inspectees++;
+    deSuite = 0;
+    largeur = Math.min(APPELS_EN_PARALLELE, largeur + 1);
+    reussitesDepuisRecul++;
+    if (!dernierRefusQuota || reussitesDepuisRecul >= REUSSITES_APRES_QUOTA) reculs = 0;
+  };
+
+  /** Panne de base ou de Redis : pause croissante, un seul appel à la fois ; 5 de suite, elle remonte. */
+  const panne = (err: unknown, vagueDepart: number): void => {
+    // Table absente (fenêtre « deux conteneurs ») : le worker fait sauter la tâche.
+    if (estTableAbsente(err)) {
+      fatale ??= { err };
+      return;
+    }
+    bilan.echecs++;
+    if (vagueDepart !== vague) return;
+    if (++deSuite >= ERREURS_DE_SUITE_MAX) {
+      fatale ??= { err };
+      return;
+    }
+    vague++;
+    largeur = 1;
+    pause = PAUSE_PANNE_MS * deSuite;
+  };
+
+  /** 429, 5xx, délai dépassé : la page n'y est pour rien, elle est remise dans la file. */
+  const reculer = async (
+    e: { readonly page: CandidatInspection; readonly essais: number },
+    r: { readonly etat: string; readonly attendreMs?: number },
+    vagueDepart: number,
+  ): Promise<void> => {
+    const quota = r.etat === "quota";
+    if (e.essais + 1 < ESSAIS_PAR_PAGE) {
+      // Pas en tête : une page que Google refuse toujours ne doit pas faire croire à une panne générale.
+      file.splice(APPELS_EN_PARALLELE * 2, 0, { page: e.page, essais: e.essais + 1 });
+    } else {
+      bilan.echecs++;
+      // Refus de quota : la page reste due. Autre refus : même règle qu'une page en erreur, plus bas.
+      if (!quota) await deps.marquerVue(e.page.chemin, deps.maintenant());
+    }
+    if (vagueDepart !== vague) return;
+    vague++;
+    largeur = 1;
+    dernierRefusQuota = quota;
+    reussitesDepuisRecul = 0;
+    const demandee = r.attendreMs ?? 0;
+    if (++reculs >= RECULS_MAX || demandee > ATTENTE_GOOGLE_MAX_MS) {
+      fin ??= quota ? "quota_google" : "erreurs_de_suite";
+      return;
+    }
+    pause = Math.max(RECUL_MS * 2 ** (reculs - 1), demandee);
+  };
+
+  const controler = async (
+    e: { readonly page: CandidatInspection; readonly essais: number },
+    vagueDepart: number,
+  ): Promise<void> => {
+    const { page } = e;
+    try {
       const r = await deps.inspecter(`${URL_SITE}${page.cheminRendu ?? page.chemin}`);
       if (r.etat !== "ok") {
-        if (r.etat === "quota") {
-          bilan.arret = "quota_google";
-          return bilan;
-        }
         if (r.etat === "identifiants_absents") {
-          bilan.arret = "identifiants_absents";
-          return bilan;
+          fin ??= "identifiants_absents";
+          return;
         }
+        if (r.etat === "quota" || r.passager) return await reculer(e, r, vagueDepart);
         // Une page en erreur est marquée vue : sans cela elle reviendrait en tête chaque jour et
         // pourrait bloquer la rotation (5 erreurs de suite) pour toujours. Elle est retentée au
         // rappel de son rang, sans ligne écrite.
         await deps.marquerVue(page.chemin, deps.maintenant());
         bilan.echecs++;
-        if (++deSuite >= ERREURS_DE_SUITE_MAX) {
-          bilan.arret = "erreurs_de_suite";
-          return bilan;
-        }
-        continue;
+        if (++deSuite >= ERREURS_DE_SUITE_MAX) fin ??= "erreurs_de_suite";
+        return;
       }
       const apres: Omit<LigneInspection, "chemin"> = {
         verdict: r.resultat.verdict ?? null,
@@ -244,18 +330,68 @@ export async function executerRotation(deps: DepsRotation): Promise<BilanRotatio
         }
       }
       await deps.marquerVue(page.chemin, deps.maintenant());
-      bilan.inspectees++;
-      deSuite = 0;
+      noterReussite();
+      await ignorerPanne(deps.noterPage);
     } catch (err) {
-      // Table absente (fenêtre « deux conteneurs ») : le worker fait sauter la tâche, comme avant.
-      if (estTableAbsente(err)) throw err;
-      bilan.echecs++;
-      if (++deSuite >= ERREURS_DE_SUITE_MAX) throw err;
+      panne(err, vagueDepart);
       // Même règle qu'une erreur de Google : marquée vue, sinon une page fautive reviendrait en tête
       // chaque jour. Jamais marquée si Google n'a pas été interrogé.
-      if (appelee) await deps.marquerVue(page.chemin, deps.maintenant()).catch(() => undefined);
-      await deps.attendre(PAUSE_PANNE_MS * deSuite);
+      if (!fatale) await deps.marquerVue(page.chemin, deps.maintenant()).catch(() => undefined);
     }
+  };
+
+  while (!fin && !fatale) {
+    if (deps.arretDemande?.()) {
+      fin = "arret_worker";
+      break;
+    }
+    if (file.length === 0) {
+      if (enVol.size === 0) break;
+      await Promise.race(enVol);
+      continue;
+    }
+    // Jamais plus d'appels en vol qu'il ne reste d'erreurs permises : 5 erreurs de suite = 5 appels, pas 9.
+    if (enVol.size >= Math.min(largeur, ERREURS_DE_SUITE_MAX - deSuite)) {
+      await Promise.race(enVol);
+      continue;
+    }
+    // Après chaque attente, tout est relu : l'arrêt a pu être demandé, un refus a pu arriver.
+    if (pause > 0) {
+      const duree = pause;
+      pause = 0;
+      await deps.attendre(duree);
+      continue;
+    }
+    if (espacer) {
+      espacer = false;
+      await deps.attendre(INTERVALLE_MIN_MS);
+      continue;
+    }
+    const e = file.shift()!;
+    const vagueDepart = vague;
+    try {
+      if (
+        appels >= (deps.appelsRestants ?? Number.POSITIVE_INFINITY) ||
+        (await reserverInspections(deps.magasinQuota, "rotation", 1, deps.maintenant(), {
+          horsListeActif: deps.horsListeActif === true,
+          famillesActif: deps.famillesActif === true,
+        })) < 1
+      ) {
+        fin = "quota_jour";
+        break;
+      }
+    } catch (err) {
+      panne(err, vagueDepart);
+      continue;
+    }
+    appels++;
+    espacer = true;
+    await ignorerPanne(deps.noterAppel);
+    const vol: Promise<void> = controler(e, vagueDepart).finally(() => enVol.delete(vol));
+    enVol.add(vol);
   }
+  await Promise.all(enVol);
+  if (fatale) throw (fatale as { readonly err: unknown }).err;
+  bilan.arret = fin ?? "fini";
   return bilan;
 }

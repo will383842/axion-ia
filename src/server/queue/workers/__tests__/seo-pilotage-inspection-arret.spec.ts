@@ -45,7 +45,15 @@ const add = vi.fn(async (..._a: unknown[]) => undefined);
 vi.mock("@/server/queue/queues", () => ({ seoPilotageQueue: { add } }));
 /** Fin d'une inspection qui n'est ni la fin de la liste ni l'arrêt du worker (défaut 2 de la relecture 536). */
 let finInspection: string | null = null;
-const BILAN = { inspectees: 111, ecrites: 1, inchangees: 0, echecs: 0, enrichisEchecs: 0 };
+// 11 pages par ce job, 111 par tout le passage : c'est le total qui est dit à l'écran.
+const BILAN = {
+  inspectees: 11,
+  pagesDuPassage: 111,
+  ecrites: 1,
+  inchangees: 0,
+  echecs: 0,
+  enrichisEchecs: 0,
+};
 vi.mock("@/server/seo-pilotage/inspection/tache", () => ({
   inspecterAvecEtat: async () => ({ etat: "ok" }),
   // Comme la vraie rotation : lit la demande d'arrêt, et s'arrête si elle est vraie.

@@ -194,6 +194,7 @@ describe("worker seo-pilotage", () => {
     process.env.CONTENT_PILOTAGE_SEO = "true";
     tacheInspection.mockResolvedValueOnce({
       inspectees: 3,
+      pagesDuPassage: 3,
       ecrites: 1,
       inchangees: 2,
       echecs: 0,

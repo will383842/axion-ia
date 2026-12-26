@@ -356,6 +356,8 @@ export interface TacheLue {
   readonly cle: string;
   /** `null` = aucune trace retrouvée (historique conservé court). */
   readonly dernier: PassageLu | null;
+  /** Passage en train de se faire : il prime sur le précédent. `pages` : contrôlées depuis le début. */
+  readonly enCours?: { readonly depuis: string; readonly pages?: number };
 }
 export interface ChangementLu {
   readonly id: string;
@@ -435,7 +437,7 @@ export interface AValider {
   readonly lien: { readonly onglet: string; readonly texte: string };
 }
 export type EtatTache =
-  "fait" | "interrompu" | "echec" | "eteinte" | "non_branchee" | "saute" | "inconnu";
+  "en_cours" | "fait" | "interrompu" | "echec" | "eteinte" | "non_branchee" | "saute" | "inconnu";
 export interface LigneTache {
   readonly cle: string;
   readonly libelle: string;
@@ -445,6 +447,8 @@ export interface LigneTache {
   readonly phrase: string;
   /** Issue inconnue seulement : jour (`AAAA-MM-JJ`) des dernières données écrites par la tâche. */
   readonly donneesLe?: string;
+  /** En cours seulement : comment le passage précédent s'était terminé, et quand. */
+  readonly precedent?: { readonly etat: EtatTache; readonly quand: string | null };
   /** Échec seulement : la cause, en une phrase simple. */
   readonly cause?: string;
 }
@@ -480,6 +484,36 @@ const ms = (iso: string): number => Date.parse(iso);
 const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const pluriel = (n: number, un: string, plusieurs: string): string => (n > 1 ? plusieurs : un);
 
+/** « 07:00 », ou « le 25/12 à 07:00 » si ce n'est pas aujourd'hui. Heure de Paris. */
+function depuisQuand(iso: string, maintenant: string): string {
+  const enParis = (d: string) =>
+    new Date(d).toLocaleString("sv-SE", { timeZone: "Europe/Paris" }).slice(0, 16);
+  const debut = enParis(iso);
+  const heure = debut.slice(11);
+  return debut.slice(0, 10) === enParis(maintenant).slice(0, 10)
+    ? heure
+    : `le ${jourFr(debut)} à ${heure}`;
+}
+
+/** Ce que l'on dit d'un passage en cours ; un passage précédent raté est rappelé comme tel, au passé. */
+function phraseEnCours(
+  c: NonNullable<TacheLue["enCours"]>,
+  dernier: PassageLu | null,
+  maintenant: string,
+): string {
+  const pages =
+    c.pages === undefined
+      ? ""
+      : `, ${c.pages} ${pluriel(c.pages, "page contrôlée", "pages contrôlées")} pour l'instant`;
+  // Le début d'un même passage coupé puis repris n'est pas « le passage précédent ».
+  const precedent = dernier !== null && ms(dernier.quand) < ms(c.depuis) ? dernier : null;
+  const rappel =
+    precedent?.issue === "echec"
+      ? ` Le passage précédent, le ${jourFr(precedent.quand)}, avait échoué.`
+      : "";
+  return `En cours depuis ${depuisQuand(c.depuis, maintenant)}${pages}.${rappel}`;
+}
+
 function etatDeTache(dernier: PassageLu | null): EtatTache {
   if (dernier === null) return "inconnu";
   if (dernier.issue === "echec") return "echec";
@@ -501,10 +535,12 @@ function phraseTache(
 ): string {
   const le = quand === null ? "" : ` le ${jourFr(quand)}`;
   switch (etat) {
+    case "en_cours":
+      return "En cours.";
     case "fait":
       return `Dernier passage${le}.`;
     case "interrompu":
-      return `Passage${quand === null ? "" : ` du ${jourFr(quand)}`} interrompu, ${pagesControlees} ${pluriel(pagesControlees, "page contrôlée", "pages contrôlées")}.`;
+      return `Passage${quand === null ? "" : ` du ${jourFr(quand)}`} incomplet : interrompu après ${pagesControlees} ${pluriel(pagesControlees, "page contrôlée", "pages contrôlées")}.`;
     case "echec":
       return `A échoué${le}${cause ? ` : ${cause}` : ""}.`;
     case "eteinte":
@@ -614,15 +650,17 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
     };
     nonVerifie.push("l'état des tâches automatiques");
   } else {
-    const parCle = new Map(e.taches.map((t) => [t.cle, t.dernier]));
+    const parCle = new Map(e.taches.map((t) => [t.cle, t]));
     const catalogue = e.apparencesQuotidiennes
       ? CATALOGUE_TACHES.map((t) =>
           t.cle === "apparences-gsc" ? { ...t, cadence: "chaque jour", quotidienne: true } : t,
         )
       : CATALOGUE_TACHES;
     const lignes = catalogue.map<LigneTache>((t) => {
-      const dernier = parCle.get(t.cle) ?? null;
-      const etat = etatDeTache(dernier);
+      const lue = parCle.get(t.cle);
+      const dernier = lue?.dernier ?? null;
+      const enCours = lue?.enCours;
+      const etat = enCours ? "en_cours" : etatDeTache(dernier);
       const donneesLe = etat === "inconnu" ? e.donnees?.[t.cle] : undefined;
       const cause = etat === "echec" ? phraseCause(dernier?.motif ?? null) : undefined;
       return {
@@ -630,14 +668,13 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
         libelle: t.libelle,
         cadence: t.cadence,
         etat,
-        quand: dernier?.quand ?? null,
-        phrase: phraseTache(
-          etat,
-          dernier?.quand ?? null,
-          cause,
-          dernier?.interrompuApres,
-          donneesLe,
-        ),
+        quand: enCours?.depuis ?? dernier?.quand ?? null,
+        phrase: enCours
+          ? phraseEnCours(enCours, dernier, e.maintenant)
+          : phraseTache(etat, dernier?.quand ?? null, cause, dernier?.interrompuApres, donneesLe),
+        ...(enCours
+          ? { precedent: { etat: etatDeTache(dernier), quand: dernier?.quand ?? null } }
+          : {}),
         ...(donneesLe ? { donneesLe } : {}),
         ...(cause ? { cause } : {}),
       };
