@@ -184,6 +184,22 @@ describe("retirer du réseau", () => {
   });
 });
 
+describe("classer un dossier déjà remis, deux clics en même temps", () => {
+  it("le second clic ne trouve plus la ligne remise : refus, ni nouveau lien ni journal", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ id: ID, statut: "dossier_en_cours" });
+    p.retraitFindUnique.mockResolvedValue({ apporteurId: ID, remisLe: new Date() });
+    p.retraitUpdateMany.mockResolvedValue({ count: 0 });
+    const r = await retirerDuReseau(ID, "adm-1", "Sans suite.");
+    expect(r).toMatchObject({ ok: false, message: "Ce dossier est déjà classé." });
+    expect(p.retraitUpdateMany.mock.calls[0]![0].where).toEqual({
+      apporteurId: ID,
+      remisLe: { not: null },
+    });
+    expect(p.apporteurUpdate).not.toHaveBeenCalled();
+    expect(p.journal).not.toHaveBeenCalled();
+  });
+});
+
 describe("remettre dans le réseau", () => {
   it("date la remise (aucune suppression) et crée un NOUVEAU lien (versionLien + 1), sans envoi", async () => {
     const r = await remettreDansLeReseau(ID, "adm-1");
@@ -214,14 +230,14 @@ describe("remettre puis retirer (plan 39-2 : une seule ligne, jamais supprimée)
     p.retraitCreate.mockImplementation(async () => {
       ligne = { apporteurId: ID, remisLe: null };
     });
-    p.retraitUpdate.mockImplementation(async (a: { data: { remisLe?: null } }) => {
-      if (ligne && a.data.remisLe === null) ligne.remisLe = null;
-    });
-    p.retraitUpdateMany.mockImplementation(async (a: { data: { remisLe: Date } }) => {
-      if (!ligne || ligne.remisLe) return { count: 0 };
-      ligne.remisLe = a.data.remisLe;
-      return { count: 1 };
-    });
+    p.retraitUpdateMany.mockImplementation(
+      async (a: { where: { remisLe: null | { not: null } }; data: { remisLe: Date | null } }) => {
+        // `remisLe: null` : la remise ; `{ not: null }` : le reclassement d'une ligne remise.
+        if (!ligne || (a.where.remisLe === null) !== (ligne.remisLe === null)) return { count: 0 };
+        ligne.remisLe = a.data.remisLe;
+        return { count: 1 };
+      },
+    );
     p.retraitFindMany.mockImplementation(async (a: { where: { remisLe: null } }) =>
       ligne && (a.where.remisLe !== null || !ligne.remisLe) && !ligne.remisLe
         ? [{ apporteurId: ID }]
@@ -239,7 +255,10 @@ describe("remettre puis retirer (plan 39-2 : une seule ligne, jamais supprimée)
     expect(p.retraitDeleteMany).not.toHaveBeenCalled();
     expect(p.apporteurDelete).not.toHaveBeenCalled();
     expect(p.apporteurDeleteMany).not.toHaveBeenCalled();
-    expect(p.retraitUpdate.mock.calls[0]![0].data).toMatchObject({ remisLe: null, remisPar: null });
+    expect(p.retraitUpdateMany.mock.calls[1]![0].data).toMatchObject({
+      remisLe: null,
+      remisPar: null,
+    });
   });
 });
 
