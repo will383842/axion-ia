@@ -21,12 +21,12 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { checkRateLimit } from "@/lib/rate-limit";
 import {
   changerPhotoApporteur,
-  retirerPhotoParLaPersonne,
   revenirPhotoPrecedente,
   type DossierPhoto,
   type ResultatPhotoAuto,
 } from "@/server/equipe/photo-auto/circuit";
 
+import { retirerPhotoCommuneAction } from "../../_communs/retirer-photo-action";
 import { adresseResultat } from "./resultat";
 
 /** Au-delà, ce n'est plus une photo de profil (le navigateur la réduit avant l'envoi). */
@@ -116,19 +116,8 @@ export async function revenirPhotoAction(fd: FormData): Promise<void> {
   return versLeResultat(a.base, r, r.etat === "mise_a_jour_partout" ? "retour" : undefined);
 }
 
-/** Idempotent : retirer une photo déjà retirée (ou absente) ramène à l'écran sans rien changer. */
+/** Depuis « Ma photo » : le nouvel espace est exigé ici ; le retrait lui-même est l'action commune (lot 1-F). */
 export async function retirerPhotoAction(fd: FormData): Promise<void> {
-  const a = await acces(fd);
-  if (!a) redirect("/apporteur/dossier/retrouver");
-  await refuserEnEmprunt(a);
-  if (await tropDeDemandes(a.dossier.id))
-    redirect(adresseResultat(a.base, { etat: "verification_indisponible" }));
-  let r: ResultatPhotoAuto;
-  try {
-    r = await retirerPhotoParLaPersonne({ dossier: a.dossier });
-  } catch (e) {
-    console.error("[ds18] retrait impossible", (e as Error)?.name ?? "inconnue");
-    r = { etat: "verification_indisponible", message: "" };
-  }
-  return versLeResultat(a.base, r);
+  if (!(await acces(fd))) redirect("/apporteur/dossier/retrouver");
+  await retirerPhotoCommuneAction(fd);
 }

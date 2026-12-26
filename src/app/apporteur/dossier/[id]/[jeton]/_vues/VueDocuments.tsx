@@ -27,6 +27,7 @@ import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-car
 import { lireLivret } from "@/features/apporteurs-reseau/documents-prives";
 import { dateFrancaise } from "@/features/apporteurs-reseau/signature-regles";
 
+import { BoutonRetirerPhoto } from "../_communs/BoutonRetirerPhoto";
 import { estConsole, type ContexteEspace } from "./contexte";
 import { LienInerte } from "./LienInerte";
 
@@ -337,6 +338,8 @@ export async function VueDocuments({
           </li>
         ) : null}
       </ul>
+
+      {await BoutonRetirerPhoto({ ctx, dossierId, sousContrat })}
 
       {sousContrat ? null : (
         <p className="text-fg-muted mt-5 text-[14px] leading-relaxed">{DOCUMENTS_NON_SIGNE}</p>
