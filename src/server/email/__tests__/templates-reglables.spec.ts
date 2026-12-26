@@ -53,3 +53,9 @@ describe.each(TEMPLATES_AJOUTES)("ajout %s", (template) => {
     expect(libelleEmailReglable("devis-envoi")).toBe(libelleTemplateEmail("devis-envoi"));
   });
 });
+
+describe("candidature-recue porte un lien personnel", () => {
+  it("n'est pas retenable : le lien resterait en clair dans la corbeille", () => {
+    expect(TEMPLATES_AJOUTES).not.toContain("candidature-recue");
+  });
+});

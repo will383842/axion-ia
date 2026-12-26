@@ -21,7 +21,6 @@ export const TEMPLATES_AJOUTES: readonly string[] = [
   "implementation-confirmed",
   "quote-request-received",
   "candidature-commercial-confirmee",
-  "candidature-recue",
   "chatbot-demande-transmise",
   "podcast-demande-recue",
   "avis-recu",
@@ -34,7 +33,6 @@ const LIBELLES_AJOUTES: Readonly<Record<string, string>> = {
   "implementation-confirmed": "Accusé : demande de mise en place reçue",
   "quote-request-received": "Accusé : demande de devis reçue",
   "candidature-commercial-confirmee": "Accusé : dossier d'apporteur reçu",
-  "candidature-recue": "Accusé : candidature reçue",
   "chatbot-demande-transmise": "Accusé : demande transmise depuis l'assistant du site",
   "podcast-demande-recue": "Accusé : demande de podcast reçue",
   "avis-recu": "Accusé : avis reçu",
@@ -76,6 +74,9 @@ export const TEMPLATES_EXCLUS: readonly GroupeExclu[] = [
       "formateur-iban-changement",
       "formateur-iban-valide",
       "formateur-email-modifie",
+      // Porte le lien « Supprimer ma candidature » (et parfois le lien de dépôt) : retenu, il
+      // resterait en clair dans la corbeille.
+      "candidature-recue",
     ],
   },
   {
