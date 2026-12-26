@@ -1,9 +1,9 @@
 {
   "id": "SP-31",
-  "requete_principale": "ordre des chambres à préparer",
-  "titre_question": "Peut-on revoir l'ordre des chambres à préparer avec l'IA ?",
-  "meta_description": "Revoir l'ordre des chambres à préparer à l'hôtel avec l'IA : départs, arrivées, priorités et chambres prêtes, suivis un matin fictif à onze heures.",
-  "reponse_directe": "Oui, l'IA peut revoir l'ordre des chambres à préparer à chaque départ ou arrivée saisie, en reclassant aussitôt la liste. La gouvernante garde la main, et Axion-IA.com installe ce suivi entre réception et étages dans les hôtels, TPE ou PME.",
+  "requete_principale": "ménage des chambres d'hôtel",
+  "titre_question": "Comment organiser le ménage des chambres d'hôtel avec l'IA ?",
+  "meta_description": "Organiser le ménage des chambres d'hôtel avec l'IA : départs, arrivées, priorités et chambres prêtes, suivis un matin fictif à onze heures.",
+  "reponse_directe": "Pour organiser le ménage des chambres d'hôtel, l'IA reclasse aussitôt la liste des chambres à préparer à chaque départ ou arrivée saisie. La gouvernante garde la main, et Axion-IA.com installe ce suivi entre réception et étages dans les hôtels, TPE ou PME.",
   "definition": "L'ordre des chambres à préparer est la liste qui dit quelles chambres d'hôtel passer en premier, d'après les départs effectués et les heures d'arrivée attendues.",
   "intertitres": {
     "gain": "Voir la liste bouger avec les arrivées",

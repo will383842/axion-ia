@@ -32,6 +32,11 @@
           "id": "SP-28",
           "slug": "ventes-en-livraison-rapprochees-des-versements",
           "phrase": "Vous rapprochez vos ventes à emporter et en livraison des versements des plateformes, puis choisissez les canaux à mettre en avant."
+        },
+        {
+          "id": "SP-23",
+          "slug": "prix-concurrents-compares-a-votre-marge",
+          "phrase": "Vous voyez la marge de chaque vente en ligne après achat, port et commission, puis vous fixez vous-même vos prix."
         }
       ]
     },
@@ -64,6 +69,11 @@
           "id": "SP-21",
           "slug": "fiches-de-milliers-de-produits-redigees",
           "phrase": "Vous transformez les fichiers et photos de vos fournisseurs en fiches au ton de votre boutique, avec les manques signalés."
+        },
+        {
+          "id": "SP-22",
+          "slug": "avis-d-acheteurs-resumes-par-produit",
+          "phrase": "Pour votre boutique en ligne, les avis désignent les fiches produit à corriger, extraits à l'appui, et le responsable produit tranche."
         }
       ]
     },
@@ -91,6 +101,11 @@
           "id": "ME-13",
           "slug": "commande-facture-stock-sans-ressaisie",
           "phrase": "Vos commandes déclenchent la facture, retirent le stock et alimentent la comptabilité, et vous contrôlez seulement la liste des anomalies."
+        },
+        {
+          "id": "NV-51",
+          "slug": "vendez-chaque-bete-en-entier-avant-abattage",
+          "phrase": "Éleveurs, vos clients commandent leurs colis de viande par formulaire et vous voyez le nombre de colis restant à vendre."
         }
       ]
     },
@@ -107,6 +122,11 @@
           "id": "SP-24",
           "slug": "colis-perdus-reclames-aux-transporteurs",
           "phrase": "Vos colis perdus ou abîmés sont repérés, les preuves réunies et la demande préparée par transporteur, avant votre validation."
+        },
+        {
+          "id": "ME-15",
+          "slug": "retours-et-remboursements-sans-casse-tete",
+          "phrase": "Pour chaque retour, la boutique suit l'étiquette, l'arrivée du colis et le remboursement préparé, qui attend toujours votre accord."
         }
       ]
     }

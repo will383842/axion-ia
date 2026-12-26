@@ -43,6 +43,11 @@
           "id": "ME-34",
           "slug": "cout-des-arrets-et-des-pieces-jetees",
           "phrase": "Vous obtenez chaque semaine les causes d'arrêt et de pièces jetées classées par coût, avec vos propres prix comme base."
+        },
+        {
+          "id": "PI-48",
+          "slug": "incidents-declares-et-suivis-jusqu-au-bout",
+          "phrase": "Dans votre atelier, casses et pannes sont notées, les causes qui reviennent apparaissent et le responsable du suivi choisit la mesure."
         }
       ]
     },
@@ -59,6 +64,11 @@
           "id": "SA-33",
           "slug": "controles-et-tracabilite-du-materiel-suivis",
           "phrase": "Distributeur de matériel médical, vous suivez les contrôles prévus et les interventions de chaque appareil vendu ou loué, client par client."
+        },
+        {
+          "id": "SA-16",
+          "slug": "reactifs-controles-et-preuves-sans-cahier",
+          "phrase": "Au laboratoire de contrôle, les dates limites des réactifs et les prochaines maintenances sont listées, puis un responsable valide les enregistrements."
         }
       ]
     },
@@ -86,6 +96,11 @@
           "id": "MC-24",
           "slug": "disponibilites-materiel-location-en-direct",
           "phrase": "Chez un loueur de matériel, le comptoir voit ce qui est libre, réservé, en réparation ou en retard avant de faire une promesse au client."
+        },
+        {
+          "id": "MC-26",
+          "slug": "cautions-suivies-retenues-justifiees",
+          "phrase": "Chez un loueur de matériel, chaque caution est suivie avec son montant, l'état au retour et la date de restitution, et le responsable examine celles en attente."
         }
       ]
     },

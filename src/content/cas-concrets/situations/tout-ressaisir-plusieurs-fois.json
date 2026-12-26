@@ -90,6 +90,16 @@
           "id": "SP-38",
           "slug": "apports-des-adherents-peses-et-payes",
           "phrase": "En coopérative, chaque apport saisi à la pesée alimente le décompte de l'adhérent, que le responsable contrôle ensuite."
+        },
+        {
+          "id": "ME-29",
+          "slug": "registre-des-champs-dicte-et-justificatifs-prets",
+          "phrase": "L'exploitant dicte au champ la date, la parcelle et le produit, puis relit son carnet sans avoir à le recopier le soir."
+        },
+        {
+          "id": "OC-39",
+          "slug": "suivis-remplis-en-dictant-mains-occupees",
+          "phrase": "En cuisine ou en réserve, vous dictez la réception juste après le geste, relisez les lignes proposées et seul ce texte est enregistré."
         }
       ]
     },

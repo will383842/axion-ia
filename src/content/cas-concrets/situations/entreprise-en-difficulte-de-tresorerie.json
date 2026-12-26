@@ -36,6 +36,16 @@
           "id": "OC-18",
           "slug": "qui-me-doit-de-l-argent",
           "phrase": "Vous demandez en mots courants qui vous doit de l'argent, et obtenez la liste chiffrée, avec sa source et sa date."
+        },
+        {
+          "id": "G-04",
+          "slug": "deux-societes-tresorerie-vue-ensemble",
+          "phrase": "Vous voyez sur une même page le solde, les entrées attendues et les sorties prévues de vos deux sociétés, avant de décider pour chacune."
+        },
+        {
+          "id": "MV-19",
+          "slug": "creux-de-tresorerie-vu-assez-tot",
+          "phrase": "Dans le bâtiment, vous datez entrées et sorties pour voir venir un creux de trésorerie et choisir vos relances à temps."
         }
       ]
     },
@@ -104,6 +114,11 @@
           "id": "AA-21",
           "slug": "bloquez-doublons-et-faux-comptes-bancaires",
           "phrase": "Vous êtes alerté quand une facture ressemble à une autre ou qu'un compte bancaire change, avant que l'argent ne parte."
+        },
+        {
+          "id": "NV-16",
+          "slug": "payez-echeances-sereinement-reservant-part-due-encaissement",
+          "phrase": "Sur chaque somme reçue, vous voyez la part à réserver selon les indications de votre expert-comptable, puis faites vous-même le virement."
         }
       ]
     },

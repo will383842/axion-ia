@@ -32,6 +32,11 @@
           "id": "SP-32",
           "slug": "dossiers-de-voyage-suivis-jusqu-au-retour",
           "phrase": "En agence de voyages, chaque dossier rappelle les paiements attendus et les confirmations manquantes, pour encaisser avant de régler les prestataires."
+        },
+        {
+          "id": "NV-13",
+          "slug": "faites-financer-chantiers-par-echeancier-dans-chaque",
+          "phrase": "Pour une cuisine sur mesure, les trois versements du devis sont notés et une alerte précède la commande des matériaux."
         }
       ]
     },
@@ -105,6 +110,11 @@
           "id": "NV-70",
           "slug": "encaissez-plus-tot-grace-aux-heures-reelles",
           "phrase": "En coopérative de matériel, la photo du compteur rattache les heures à chaque adhérent, et le trésorier valide un relevé par trimestre."
+        },
+        {
+          "id": "NV-15",
+          "slug": "remplissez-hiver-avec-contrats-mensualises-travaux-vendus",
+          "phrase": "Paysagiste, vous repérez les contrats d'entreprises clientes à mensualiser et préparez à l'avance les propositions de travaux d'hiver."
         }
       ]
     },

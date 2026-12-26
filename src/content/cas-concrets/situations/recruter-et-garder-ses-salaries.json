@@ -75,6 +75,16 @@
           "id": "AO-38",
           "slug": "livret-accueil-qui-repond-aux-questions",
           "phrase": "Un livret et un assistant répondent aux questions courantes du nouveau à partir de vos règles, dont le contenu reste validé par vos soins."
+        },
+        {
+          "id": "AO-36",
+          "slug": "contrat-de-travail-depuis-une-fiche",
+          "phrase": "Une fiche d'arrivée saisie une seule fois prépare les documents du nouveau salarié et la liste du matériel et des accès à ouvrir."
+        },
+        {
+          "id": "SP-45",
+          "slug": "recrutement-et-accueil-des-intervenants",
+          "phrase": "Pour chaque nouvel intervenant, la tenue remise, le planning transmis et le premier point prévu figurent sur la liste du responsable."
         }
       ]
     },
@@ -91,6 +101,16 @@
           "id": "AO-44",
           "slug": "competences-et-habilitations-visibles",
           "phrase": "Vous voyez les compétences et habilitations de chacun, leurs dates de validité et les postes trop peu couverts, après confirmation par les managers."
+        },
+        {
+          "id": "AO-43",
+          "slug": "financements-de-formation-suivis-a-temps",
+          "phrase": "La direction voit chaque demande de formation avec son budget, sa date et la personne chargée, pour répondre aux salariés et déposer les dossiers."
+        },
+        {
+          "id": "SP-40",
+          "slug": "saisonniers-recrutes-planifies-et-declares",
+          "phrase": "Avant la récolte, l'exploitant relance ses anciens saisonniers, range leurs réponses face aux besoins et choisit son équipe."
         }
       ]
     }

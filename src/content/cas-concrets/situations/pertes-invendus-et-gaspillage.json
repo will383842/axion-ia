@@ -32,6 +32,11 @@
           "id": "ME-34",
           "slug": "cout-des-arrets-et-des-pieces-jetees",
           "phrase": "En atelier, chaque pièce ratée ou arrêt reçoit une cause, puis les causes sont classées selon leur coût chaque semaine."
+        },
+        {
+          "id": "NV-72",
+          "slug": "repartissez-dons-matin-avant-ils-se-perdent",
+          "phrase": "Votre association liste ses arrivages, repère les surplus et prépare le message aux associations voisines, puis le responsable décide seul des répartitions."
         }
       ]
     },
@@ -74,6 +79,11 @@
           "id": "ME-24",
           "slug": "ruptures-et-peremptions-signalees-a-temps",
           "phrase": "En magasin, les lots proches de leur date et les risques de rupture sont signalés, avec un réassort que vous validez."
+        },
+        {
+          "id": "PI-27",
+          "slug": "peremptions-et-lots-suivis-a-la-trace",
+          "phrase": "Traiteur, vous voyez avant de recommander les lots à utiliser en premier, d'après les dates saisies à la réception, et vous décidez de leur sort."
         }
       ]
     },

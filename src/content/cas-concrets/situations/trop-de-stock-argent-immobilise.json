@@ -28,6 +28,11 @@
           "id": "SA-12",
           "slug": "stocks-et-dates-limites-en-pharmacie",
           "phrase": "En pharmacie, les produits qui ne tournent plus, approchent de leur date limite ou risquent de manquer vous sont signalés ensemble."
+        },
+        {
+          "id": "PI-21",
+          "slug": "stock-a-jour-avec-comptages-courts",
+          "phrase": "Vous comptez votre réserve par petites listes d'articles, chaque écart s'affiche avec sa cause et le responsable de stock valide les corrections importantes."
         }
       ]
     },

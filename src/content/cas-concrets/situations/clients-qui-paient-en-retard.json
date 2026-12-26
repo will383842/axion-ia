@@ -32,6 +32,16 @@
           "id": "AA-30",
           "slug": "rapprochement-bancaire-presque-tout-seul",
           "phrase": "Vous repérez plus tôt les factures restées impayées, car les lignes bancaires évidentes sont associées et seules les douteuses vous sont soumises."
+        },
+        {
+          "id": "AA-16",
+          "slug": "reperez-tot-un-client-fragile",
+          "phrase": "Vous voyez quelles sociétés clientes règlent de plus en plus tard, avec les annonces officielles qui les concernent, avant de les appeler."
+        },
+        {
+          "id": "AA-50",
+          "slug": "dossier-d-impaye-pret-pour-agir",
+          "phrase": "Pour une facture restée impayée, vous relisez un dossier daté réunissant commande, livraison, rappels et échanges, avec les pièces absentes signalées."
         }
       ]
     },
@@ -48,6 +58,11 @@
           "id": "OR-02",
           "slug": "cotisations-rentrees-plus-tot-relances-graduees",
           "phrase": "Pour vos cotisations d'adhérents, vous préparez les appels par catégorie et relancez par degrés, sans déranger ceux qui ont déjà réglé."
+        },
+        {
+          "id": "NV-14",
+          "slug": "raccourcissez-les-retards-premier-client-faits-appui",
+          "phrase": "Avant la date prévue sur la facture, un rappel est préparé, puis votre responsable administrative le relit et l'envoie au client."
         }
       ]
     },

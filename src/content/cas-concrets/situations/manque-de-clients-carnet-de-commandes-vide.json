@@ -27,6 +27,11 @@
           "id": "PI-19",
           "slug": "objectif-annuel-suivi-etape-par-etape",
           "phrase": "Votre objectif annuel est découpé en visites, devis et signatures, et le responsable est prévenu quand une étape prend du retard."
+        },
+        {
+          "id": "NV-20",
+          "slug": "voyez-creux-venir-relancez-avant-que-atelier",
+          "phrase": "Votre carnet de commandes se lit en semaines d'atelier, et des relances sont préparées dès qu'il passe sous votre seuil."
         }
       ]
     },
@@ -48,6 +53,11 @@
           "id": "CV-20",
           "slug": "compte-rendu-de-rendez-vous-dicte-et-classe",
           "phrase": "Après chaque visite, le commercial dicte quelques phrases ; le compte rendu est rangé dans la fiche du client, avec les actions à mener."
+        },
+        {
+          "id": "CV-37",
+          "slug": "lettre-d-information-reguliere-aux-clients",
+          "phrase": "Vos clients professionnels qui l'ont demandée reçoivent une lettre tirée de vos actualités, que vous relisez avant de l'envoyer."
         }
       ]
     },
@@ -111,6 +121,16 @@
           "id": "SP-13",
           "slug": "mandats-de-vente-renouveles-avant-echeance",
           "phrase": "En agence immobilière, chaque échéance de mandat est annoncée à temps, avec les visites et les avis à partager avec le vendeur."
+        },
+        {
+          "id": "CV-18",
+          "slug": "prospection-ciblee-toute-l-annee",
+          "phrase": "Vous recevez une liste d'entreprises tirée de sources publiques, avec la raison de chaque choix, puis retenez les noms à qui écrire."
+        },
+        {
+          "id": "NV-23",
+          "slug": "trouvez-propres-clients-dependez-moins-deux-agences",
+          "phrase": "En traduction, vous repérez dans des sources publiques des clients directs de votre spécialité, puis relisez et envoyez vous-même chaque message."
         }
       ]
     }

@@ -27,6 +27,11 @@
           "id": "MV-16",
           "slug": "reprise-rapide-apres-sinistre-clients-gardes",
           "phrase": "Vous préparez à l'avance les clients à prévenir d'abord, les commandes à déplacer et l'inventaire des pertes à ouvrir après le sinistre."
+        },
+        {
+          "id": "MV-18",
+          "slug": "entreprise-qui-tourne-quand-le-dirigeant-manque",
+          "phrase": "Si le dirigeant s'absente, les relais trouvent les contacts, les échéances de la semaine et l'endroit où sont rangés les contrats."
         }
       ]
     },
@@ -48,6 +53,11 @@
           "id": "AA-21",
           "slug": "bloquez-doublons-et-faux-comptes-bancaires",
           "phrase": "Vous êtes alerté d'un nouveau compte bancaire ou d'une facture déjà vue, et vérifiez avant que le paiement ne parte."
+        },
+        {
+          "id": "IS-04",
+          "slug": "qui-voit-salaires-marges-fichiers-clients",
+          "phrase": "La direction passe en revue qui ouvre les dossiers sensibles, anciens salariés et liens ouverts compris, puis valide chaque retrait d'accès."
         }
       ]
     },
@@ -80,6 +90,11 @@
           "id": "IS-27",
           "slug": "wifi-des-clients-separe-de-la-caisse",
           "phrase": "Vous séparez le réseau des visiteurs de celui de la caisse et des ordinateurs, pour limiter la portée d'un problème."
+        },
+        {
+          "id": "IS-14",
+          "slug": "telephone-vole-activite-continue",
+          "phrase": "Si un téléphone de chantier disparaît, vous suivez une fiche de gestes et une liste d'appareils, avec verrouillage et effacement à distance prévus."
         }
       ]
     },

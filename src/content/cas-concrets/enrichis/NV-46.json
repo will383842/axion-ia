@@ -1,10 +1,10 @@
 {
   "id": "NV-46",
-  "requete_principale": "quantités au camion-restaurant",
-  "titre_question": "Quantités au camion-restaurant : comment prévoir avec l'IA ?",
-  "meta_description": "Prévoir les quantités au camion-restaurant avec l'IA : journées comparables, portions par plat et liste de courses envoyée chaque soir.",
-  "reponse_directe": "Pour prévoir les quantités au camion-restaurant du lendemain, l'IA part des ventes par emplacement, du jour, de la saison et de la météo annoncée. Restaurateurs ambulants en TPE ou PME règlent le message du soir avec Axion-IA.com, puis ajustent leurs courses.",
-  "definition": "Prévoir les quantités au camion-restaurant consiste à estimer les portions de chaque plat pour le lendemain, d'après les ventes passées au même endroit et dans des conditions proches.",
+  "requete_principale": "quantités d'un food truck",
+  "titre_question": "Comment prévoir les quantités d'un food truck avec l'IA ?",
+  "meta_description": "Prévoir les quantités d'un food truck avec l'IA : journées comparables, portions par plat et liste de courses envoyée chaque soir.",
+  "reponse_directe": "Pour prévoir les quantités d'un food truck pour le lendemain, l'IA part des ventes par emplacement, du jour, de la saison et de la météo annoncée. Restaurateurs ambulants en TPE ou PME règlent le message du soir avec Axion-IA.com, puis ajustent leurs courses.",
+  "definition": "Prévoir les quantités d'un food truck consiste à estimer les portions de chaque plat pour le lendemain, d'après les ventes passées au même endroit et dans des conditions proches.",
   "intertitres": {
     "gain": "Cuisiner pour l'emplacement de demain",
     "demonstration": "Un jeudi de pluie devant les bureaux",

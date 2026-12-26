@@ -48,6 +48,11 @@
           "id": "OC-05",
           "slug": "resume-des-longs-echanges-par-message",
           "phrase": "Vous reprenez un long échange en quelques lignes : décisions prises, points ouverts et personne qui doit agir, avec le fil d'origine consultable."
+        },
+        {
+          "id": "OR-36",
+          "slug": "demandes-reparties-entre-les-agences",
+          "phrase": "Dans votre réseau, chaque demande reçoit une proposition d'agence selon le besoin et la zone, d'après des règles que le responsable fixe."
         }
       ]
     },
@@ -85,6 +90,11 @@
           "id": "ME-46",
           "slug": "point-d-avancement-hebdomadaire-au-client",
           "phrase": "Pour un projet long, vous relisez chaque semaine un point d'avancement déjà préparé, avec les questions en attente, avant son envoi."
+        },
+        {
+          "id": "MC-02",
+          "slug": "clients-garage-rappels-entretien-prevenus",
+          "phrase": "Au garage, le client est prévenu dès que l'ordre de réparation est clos, avec le montant, l'horaire de retrait et le texte choisi par l'atelier."
         }
       ]
     },
