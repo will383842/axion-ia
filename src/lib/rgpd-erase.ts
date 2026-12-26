@@ -2961,6 +2961,21 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "table sans écrivain : décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce).",
   },
+  {
+    modele: "ApporteurListe",
+    motif:
+      "table sans écrivain : liste d'entreprises ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
+  {
+    modele: "ApporteurListeInterlocuteur",
+    motif:
+      "table sans écrivain : interlocuteurs du carnet ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
+  {
+    modele: "ApporteurTransmission",
+    motif:
+      "table sans écrivain : contacts transmis ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════════════

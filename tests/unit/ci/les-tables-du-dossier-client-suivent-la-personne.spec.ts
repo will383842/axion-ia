@@ -207,6 +207,10 @@ describe("les tables du dossier client suivent la personne", () => {
       { modele: "PresentationContact", table: "presentations_contact" },
       { modele: "ChallengeRemiseLot", table: "challenges_remises_lots" },
       { modele: "ChallengeDecisionJournee", table: "challenges_decisions_journees" },
+      // « Ma liste » et carnet (2026-12-26) : migration seule ; lots 10-D2 et 10-D4.
+      { modele: "ApporteurListe", table: "apporteur_liste" },
+      { modele: "ApporteurListeInterlocuteur", table: "apporteur_liste_interlocuteurs" },
+      { modele: "ApporteurTransmission", table: "apporteur_transmissions" },
     ];
     expect(sansEcrivain.map((m) => m[1]).sort()).toEqual(
       TABLES_SANS_ECRIVAIN.map((t) => t.modele).sort(),

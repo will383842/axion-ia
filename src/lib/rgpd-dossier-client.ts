@@ -322,6 +322,20 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     motif:
       "décision à la main sur une Journée d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
   },
+  {
+    modele: "ApporteurListe",
+    motif:
+      "liste d'entreprises de l'apporteur : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ApporteurListeInterlocuteur",
+    motif: "carnet de l'apporteur : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ApporteurTransmission",
+    motif:
+      "contacts transmis depuis le carnet : table créée avant sa mise en service, rien n'y est écrit.",
+  },
 ];
 
 /**
@@ -347,6 +361,10 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "PresentationContact",
   "ChallengeRemiseLot",
   "ChallengeDecisionJournee",
+  // « Ma liste » et carnet : à retirer avec leur export (lots 10-D2 et 10-D4).
+  "ApporteurListe",
+  "ApporteurListeInterlocuteur",
+  "ApporteurTransmission",
 ];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */
