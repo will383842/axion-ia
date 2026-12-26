@@ -29,6 +29,7 @@ vi.mock("@/lib/prisma", () => ({
     },
   },
 }));
+vi.mock("@/server/email-manuel/adresse-libre", () => ({ ecrireAAdresseLibre: noter }));
 vi.mock("@/server/email-manuel/brouillon", () => ({
   ouvrirBrouillon: vi.fn(noter),
   modifierBrouillon: noter,
@@ -63,6 +64,20 @@ const CAS: ReadonlyArray<readonly [keyof typeof actions, Record<string, unknown>
   ["annoncerPiecesAction", { emailManuelId: ID, pieces: [{ nom: "a.pdf", taille: 1 }] }],
   ["finaliserPiecesAction", { emailManuelId: ID, jeton: "j" }],
   ["retirerPieceAction", { emailManuelId: ID, pieceId: ID }],
+  [
+    "adresseLibreAction",
+    {
+      adresse: "a@exemple-fictif.fr",
+      raisonSociale: "Entreprise fictive",
+      prenom: "",
+      nomFamille: "",
+      provenance: "rencontre",
+      precision: "salon",
+      demandeExplicite: false,
+      motif: "",
+      cleIdempotence: ID,
+    },
+  ],
 ];
 
 const jouer = (nom: keyof typeof actions, entree: unknown) =>

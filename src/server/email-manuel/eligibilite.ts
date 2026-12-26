@@ -5,8 +5,8 @@
  * Refus : adresse effacée ; opposition ou demande d'effacement sur UNE des adresses connues de la
  * personne ; adresse en rebond définitif ; apporteur opposé à l'animation du réseau ou en opposition
  * sans retour ; fiche d'essai dont l'adresse n'est pas dans la liste blanche ; personne qui doit
- * d'abord être informée de l'origine de ses coordonnées (art. 14), tant que le bloc d'information du
- * premier contact n'existe pas.
+ * d'abord être informée de l'origine de ses coordonnées (art. 14), quand le rendu figé ne porte pas
+ * le bloc d'information du premier contact (avant l'aperçu, rien ne part : on laisse écrire).
  * Toute lecture impossible = refus.
  */
 
@@ -19,6 +19,7 @@ import { destinatairesAutorises, lireAdressesDEssai } from "@/server/qualiopi/es
 
 import type { ChoixDestinataire } from "./destinataires";
 import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
+import { blocInformationPresent, informationDue } from "./information";
 
 export const BLOCAGES = {
   effacee: "Cette adresse a été effacée : on ne peut plus lui écrire.",
@@ -27,20 +28,29 @@ export const BLOCAGES = {
   rebond: "Cette adresse est en rebond définitif : les messages n'arrivent pas.",
   essai: "Fiche d'essai : cette adresse n'est pas dans la liste des adresses d'essai.",
   information:
-    "Cette personne doit d'abord être informée de l'origine de ses coordonnées. L'envoi depuis la console n'est pas encore possible.",
+    "Cette personne doit d'abord être informée de l'origine de ses coordonnées, et le message ne le fait pas. Refaites l'aperçu.",
+  origineInconnue:
+    "L'origine de cette adresse n'a pas été enregistrée : reprenez « Écrire à une nouvelle adresse ».",
   verification: "Impossible de vérifier que l'on peut écrire à cette personne : rien n'est envoyé.",
 } as const;
 
 export interface EntreeEligibilite {
   readonly choix: Pick<
     ChoixDestinataire,
-    "adresse" | "empreinte" | "empreintesDeLaPersonne" | "origineInformation"
+    "adresse" | "empreinte" | "empreintesDeLaPersonne" | "origineInformation" | "contactId"
   >;
   readonly clientId: string | null;
   /** La fiche d'où l'on écrit : son drapeau d'essai est relu. */
   readonly entiteType: string;
   readonly entiteId: string;
+  /**
+   * Le rendu figé qui partira, ou `"avant_apercu"` (ouverture, choix du destinataire : rien ne part).
+   * Absent : traité comme un rendu sans bloc.
+   */
+  readonly rendu?: string | null;
 }
+
+export const AVANT_APERCU = "avant_apercu";
 
 async function blocage(e: EntreeEligibilite): Promise<string | null> {
   const { adresse, empreinte, empreintesDeLaPersonne } = e.choix;
@@ -101,7 +111,11 @@ async function blocage(e: EntreeEligibilite): Promise<string | null> {
     return BLOCAGES.essai;
   }
   // En dernier : une opposition ou un effacement l'emportent.
-  if (e.choix.origineInformation !== null) return BLOCAGES.information;
+  const information = await informationDue({ ...e.choix, clientId: e.clientId });
+  if (information.due) {
+    if (information.origine === null) return BLOCAGES.origineInconnue;
+    if (e.rendu !== AVANT_APERCU && !blocInformationPresent(e.rendu)) return BLOCAGES.information;
+  }
   return null;
 }
 

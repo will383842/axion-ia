@@ -33,6 +33,7 @@ import {
   resoudreDestinataires,
   type EntiteDestinataire,
 } from "@/server/email-manuel/destinataires";
+import { blocInformationPresent, informationDue } from "@/server/email-manuel/information";
 import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
 import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { resoudrePiecesJointes } from "@/server/email/pieces-jointes";
@@ -321,9 +322,11 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       if (choix.length === 0) {
         return echec(ligne.id, "cette adresse n'est plus sur la fiche : rien n'est parti");
       }
-      // Information due (art. 14) et pas encore donnée : rien ne part.
+      // Information due (art. 14) et absente du rendu figé : rien ne part.
       // Jugé sur CE contact, comme à l'envoi.
-      if (choix.some((c) => c.contactId === ligne.contactId && c.origineInformation !== null)) {
+      const duContact = choix.find((c) => c.contactId === ligne.contactId) ?? choix[0]!;
+      const information = await informationDue({ ...duContact, clientId: duContact.clientId });
+      if (information.due && !blocInformationPresent(ligne.corpsHtml)) {
         return retenir(ligne.id, "retenu au départ : information sur l'origine de l'adresse due");
       }
       const empreintes = [...new Set(choix.flatMap((c) => c.empreintesDeLaPersonne))];

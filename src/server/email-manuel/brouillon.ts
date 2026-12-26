@@ -34,7 +34,7 @@ import {
   type Echec,
 } from "./commun";
 import { elargirAuxContacts } from "./destinataires";
-import { BLOCAGES, blocageEnvoi } from "./eligibilite";
+import { AVANT_APERCU, BLOCAGES, blocageEnvoi } from "./eligibilite";
 import { choixDeLaFiche, estFicheClient, type ChoixFiche } from "./fiche";
 import { OPTIONS_TRANSACTION, brouillonNeutralise, lireEmailVerrouille } from "./verrou-email";
 
@@ -183,6 +183,8 @@ export interface EntreeOuverture {
   readonly entiteType: string;
   readonly entiteId: string;
   readonly cleIdempotence: string;
+  /** Adresse saisie sans fiche (F8) : posé par le serveur seulement, jamais lu du navigateur. */
+  readonly origineAdresse?: string;
 }
 
 export type ResultatOuvertureBrouillon =
@@ -225,8 +227,19 @@ export async function ouvrirBrouillon(
   const fiche = await choixDeLaFiche(entiteType, entiteId);
   if (!fiche.ok) return fiche;
 
+  const { origineAdresse } = entree;
   const blocages = await Promise.all(
-    fiche.choix.map((c) => blocageEnvoi({ choix: c, clientId: c.clientId, entiteType, entiteId })),
+    fiche.choix.map(async (c) => {
+      const b = await blocageEnvoi({
+        choix: c,
+        clientId: c.clientId,
+        entiteType,
+        entiteId,
+        rendu: AVANT_APERCU,
+      });
+      // L'origine que l'on apporte est celle qui manquait.
+      return b === BLOCAGES.origineInconnue && origineAdresse ? null : b;
+    }),
   );
   const masques = new Set<string>();
   const destinataires: DestinataireDuComposeur[] = fiche.choix.map((c, i) => {
@@ -282,6 +295,7 @@ export async function ouvrirBrouillon(
         objet: "",
         corpsSource: `${premier.salutation}\n\n`,
         tutoiement: premier.tutoiement,
+        ...(origineAdresse ? { premierContact: true, origineAdresse } : {}),
         ecritParId: acteur.id,
         ecritParNom: acteur.nom.slice(0, 255),
       },
@@ -334,12 +348,20 @@ export async function modifierBrouillon(entree: EntreeModification): Promise<Res
   if (!fiche.ok) return fiche;
   const choix = fiche.choix.find((c) => c.adresseId === entree.adresseId);
   if (!choix) return echec("inconnu");
+  // L'origine saisie (F8) reste attachée à SA personne : la ligne ne change pas de destinataire.
+  if (ligne.origineAdresse && choix.contactId !== ligne.contactId) {
+    return echec(
+      "invalide",
+      "Ce brouillon est le premier message à une personne : pour écrire à quelqu'un d'autre, partez de son contact.",
+    );
+  }
   // Lu AVANT d'écrire : aucune nouvelle copie des données d'une personne bloquée.
   const blocage = await blocageEnvoi({
     choix,
     clientId: choix.clientId,
     entiteType: ligne.entiteType,
     entiteId: ligne.entiteId,
+    rendu: AVANT_APERCU,
   });
   if (blocage !== null) return echec("bloque", blocage);
 
@@ -359,6 +381,8 @@ export async function modifierBrouillon(entree: EntreeModification): Promise<Res
         objet,
         corpsSource: corps,
         tutoiement: choix.tutoiement,
+        // Le bloc du premier contact suit la personne : l'aperçu le recalcule.
+        ...(choix.contactId === ligne.contactId ? {} : { premierContact: false }),
         corpsHtml: null,
         corpsTexte: null,
         messageId: null,
