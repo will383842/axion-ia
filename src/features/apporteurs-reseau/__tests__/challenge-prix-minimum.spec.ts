@@ -1,5 +1,6 @@
 // CH-02a et C-04 : une Journée compte si le prix net restant par Journée atteint le minimum, pour les
 // seuls challenges dont le règlement porte cette condition. Montants INVENTÉS.
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { A1, challenge, commande, Etat, neuf } from "./challenge-constat-faux";
@@ -27,7 +28,7 @@ vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 
 import { constaterChallengesAvecEtat, recompterPrime } from "../challenge-constat";
 import { prixMinimumJourneeCents } from "../challenge-reglages-defaut";
-import { reglementPorteUnPrixMinimum } from "../challenge-regles";
+import { lireConditionDePrix, prixCiteSansEtreLu } from "../challenge-regles";
 
 const APRES = new Date("2027-01-01T08:00:00Z");
 const MINI = 70_000;
@@ -119,7 +120,7 @@ describe("réglage absent ou illisible", () => {
     });
     commande(h.e, { apporteurId: "a9", journees: 2, montantHtCents: 4 * MINI });
     const r = await constaterChallengesAvecEtat(APRES);
-    expect(r).toEqual({ creees: 0, interrompu: "source" });
+    expect(r).toEqual({ creees: 0, interrompu: "prix_minimum" });
     expect(h.e.primes).toHaveLength(1);
     expect(h.e.primes[0]!["statut"]).toBe("a_valider");
     expect(h.e.alertes[0]).toContain("challenge-prix-minimum-absent");
@@ -142,15 +143,135 @@ describe("réglage absent ou illisible", () => {
   });
 });
 
+describe("réglage différent du montant écrit dans le règlement", () => {
+  beforeEach(() => vi.stubEnv(REGLAGE, "700"));
+  it("le constat ne crée rien et alerte", async () => {
+    commande(h.e, { apporteurId: A1, journees: 2, montantHtCents: 100_000 });
+    const r = await constaterChallengesAvecEtat(APRES);
+    expect(r).toEqual({ creees: 0, interrompu: "prix_minimum" });
+    expect(h.e.primes).toHaveLength(0);
+    expect(h.e.alertes[0]).toContain("challenge-prix-minimum-absent");
+  });
+});
+
+describe("commande qui mêle des Journées et une autre prestation", () => {
+  /** `journees` Journées à `prix`, plus une formation à `autre`, sur le même devis. */
+  const mixte = async (journees: number, prix: number, autre: number) => {
+    commande(h.e, { apporteurId: A1, journees, montantHtCents: journees * prix + autre });
+    h.e.devis[0]!["lignes"] = [
+      {
+        offreCode: "journee-ia",
+        designation: "Journée IA",
+        quantite: journees,
+        prixUnitaireHtCents: prix,
+      },
+      { offreCode: "formation", designation: "Formation", quantite: 1, prixUnitaireHtCents: autre },
+    ];
+    await constaterChallengesAvecEtat(APRES);
+    return h.e.primes[0]?.["nbJournees"] ?? 0;
+  };
+  it("une Journée trop remisée ne passe pas grâce au prix de la formation", async () => {
+    expect(await mixte(1, MINI / 2, 265_000)).toBe(0);
+  });
+  it("des Journées au minimum comptent", async () => {
+    expect(await mixte(2, MINI, 265_000)).toBe(2);
+  });
+  it("sans condition de prix : inchangé", async () => {
+    h.e.challenges = [challenge({ seuil: 1 })];
+    expect(await mixte(1, MINI / 2, 265_000)).toBe(1);
+  });
+  it("prix de ligne manquant : on ne suppose rien", async () => {
+    commande(h.e, { apporteurId: A1, journees: 1, montantHtCents: 5 * MINI });
+    h.e.devis[0]!["lignes"] = [
+      { offreCode: "journee-ia", designation: "Journée IA", quantite: 1 },
+      { offreCode: "formation", designation: "Formation", quantite: 1, prixUnitaireHtCents: 100 },
+    ];
+    await constaterChallengesAvecEtat(APRES);
+    expect(h.e.primes).toHaveLength(0);
+  });
+});
+
+describe("réglage absent : une prime validée puis remboursée en entier est tout de même gelée", () => {
+  const prime = (statut: string) => ({
+    id: "p0",
+    challengeId: h.e.challenges[0]!["id"],
+    apporteurId: A1,
+    statut,
+    commissionId: "com-prime",
+  });
+  beforeEach(() => {
+    vi.stubEnv(REGLAGE, "");
+    h.e.commissions.push({
+      id: "com-prime",
+      apporteurId: A1,
+      factureId: "sans-facture",
+      parrainage: false,
+      activite: "prime_challenge",
+      statut: "due",
+      litigeDepuis: null,
+    });
+  });
+  it("validée, remboursée en entier : à reprendre et commission suspendue", async () => {
+    h.e.primes.push(prime("validee"));
+    commande(h.e, {
+      apporteurId: A1,
+      journees: 2,
+      montantHtCents: 4 * MINI,
+      avoirHtCents: 4 * MINI,
+    });
+    const r = await constaterChallengesAvecEtat(APRES);
+    expect(r.interrompu).toBe("prix_minimum");
+    expect(h.e.primes[0]!["statut"]).toBe("a_reprendre");
+    expect(h.e.commissions[0]!["litigeDepuis"]).toEqual(APRES);
+  });
+  it("validée, commande intacte : rien ne change", async () => {
+    h.e.primes.push(prime("validee"));
+    commande(h.e, { apporteurId: A1, journees: 2, montantHtCents: 4 * MINI });
+    await constaterChallengesAvecEtat(APRES);
+    expect(h.e.primes[0]!["statut"]).toBe("validee");
+  });
+  it.each(["a_valider", "a_reprendre"])("%s : rien ne change", async (statut) => {
+    h.e.primes.push(prime(statut));
+    await constaterChallengesAvecEtat(APRES);
+    expect(h.e.primes[0]!["statut"]).toBe(statut);
+  });
+});
+
 describe("lecture du règlement", () => {
-  it.each([AVEC, "Un prix minimum par Journée s'applique."])("condition reconnue : %s", (t) => {
-    expect(reglementPorteUnPrixMinimum(t)).toBe(true);
+  const PRIME = [50_000];
+  it.each([
+    AVEC,
+    "Son prix net facturé par Axion-IA.com est d’au moins 700 € HT.",
+    "Son prix net est au minimum 700 euros HT.",
+    "Son prix net est supérieur ou égal à 700,00\u00a0€ HT. Prime : 500 €.",
+  ])("condition lue : %s", (t) => {
+    expect(lireConditionDePrix(t)).toEqual({ etat: "minimum", cents: MINI });
+    expect(prixCiteSansEtreLu(t, PRIME)).toBe(false);
   });
   it.each([
-    "Une Journée à prix réduit compte.",
+    "Un prix minimum par Journée s'applique.",
+    "Aucun prix minimum n'est demandé.",
+    "Son prix est d'au moins 700 € HT.",
+    "Une Journée facturée moins de 700 € HT ne compte pas.",
+    "Seule compte une Journée au prix public ou avec une remise de 10 % au plus.",
+    "Le tarif ne doit pas être inférieur au tarif public.",
+    "Le prix plancher est de sept cents euros.",
+    "Il faut au moins 700 EUR HT par Journée.",
+    "Le prix net est d'au moins 700 € HT, ou son prix net est d'au moins 900 € HT.",
+    "Chaque Journée est vendue 700 euros au moins.",
+  ])("condition que le calcul ne sait pas lire : %s", (t) => {
+    expect(prixCiteSansEtreLu(t, PRIME)).toBe(true);
+  });
+  it.each([
     "Dix Journées IA facturées en décembre. 500 € hors taxes, une seule fois.",
     "La prime est d'au moins 500 € HT.",
   ])("pas de condition : %s", (t) => {
-    expect(reglementPorteUnPrixMinimum(t)).toBe(false);
+    expect(lireConditionDePrix(t)).toEqual({ etat: "aucune" });
+    expect(prixCiteSansEtreLu(t, PRIME)).toBe(false);
+  });
+  it("le règlement type publié en décembre : aucune condition", () => {
+    const t = readFileSync(`${__dirname}/challenge-reglement-type.txt`, "utf8");
+    expect(lireConditionDePrix(t)).toEqual({ etat: "aucune" });
+    expect(prixCiteSansEtreLu(t, [200_000])).toBe(false);
   });
 });
