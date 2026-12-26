@@ -42,8 +42,8 @@ export function FeuilleContact({
           ))}
           <Choix type="radio" nom="souhait" valeur="rien" libelle={K.rien} requis />
         </Groupe>
-        {/* Les motifs n'apparaissent qu'une fois « Rien pour l'instant » choisi (CSS seul) ; l'îlot les rend obligatoires alors. */}
-        <div className="hidden group-has-[input[name=souhait][value=rien]:checked]/s:grid">
+        {/* Les motifs n'apparaissent qu'une fois « Rien pour l'instant » choisi (CSS seul ; toujours visibles sans `:has`) ; l'îlot les rend obligatoires alors. */}
+        <div className="hidden not-supports-[selector(:has(a))]:grid group-has-[input[name=souhait][value=rien]:checked]/s:grid">
           <Groupe legende={K.pourquoi}>
             {K.riens.map(([valeur, libelle]) => (
               <Choix key={valeur} type="radio" nom="motif" valeur={valeur} libelle={libelle} />

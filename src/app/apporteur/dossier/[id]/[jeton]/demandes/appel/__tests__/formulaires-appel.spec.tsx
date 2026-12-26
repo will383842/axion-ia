@@ -126,7 +126,9 @@ describe("formulaire contact", () => {
     expect(OBLIGATOIRES(h, "souhait")).toBe(true);
     expect(valeurs(h, "motif")).toEqual(["budget", "moment", "equipe", "interet", "autre"]);
     // CSS seul : cachés par défaut, affichés quand « rien » est coché ; jamais `required` côté serveur (l'îlot le pose)
-    expect(h).toContain("hidden group-has-[input[name=souhait][value=rien]:checked]/s:grid");
+    expect(h).toContain(
+      "hidden not-supports-[selector(:has(a))]:grid group-has-[input[name=souhait][value=rien]:checked]/s:grid",
+    );
     expect(champ(h, "motif", "budget")).not.toContain("required");
     for (const t of [
       "Que souhaite le client ?",
