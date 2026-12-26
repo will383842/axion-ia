@@ -125,12 +125,22 @@ export function ApporteurPageEnLigneEmail({ locale, payload }: Props) {
         <>
           <Text style={para}>
             {c.correctionIntro}
-            <Link href={`${espace}/aide?sujet=page`}>{c.correctionLien}</Link>
+            <Link
+              href={`${espace}/aide?sujet=page`}
+              style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+            >
+              {c.correctionLien}
+            </Link>
             {c.correctionApres}
           </Text>
           <Text style={para}>
             {c.retraitIntro}
-            <Link href={`${espace}/ma-page/retirer`}>{c.retraitLien}</Link>
+            <Link
+              href={`${espace}/ma-page/retirer`}
+              style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+            >
+              {c.retraitLien}
+            </Link>
             {c.retraitApres}
           </Text>
         </>

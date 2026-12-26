@@ -187,7 +187,12 @@ export function ApporteurCompteAConfirmerEmail({ locale, payload }: Props) {
       <Text style={para}>
         <strong>{c.pasVous}</strong>
         {` ${c.bloquerIntro} `}
-        <Link href={bloquer}>{c.bloquer}</Link>
+        <Link
+          href={bloquer}
+          style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+        >
+          {c.bloquer}
+        </Link>
         {` ${c.inchange}`}
       </Text>
       <Text style={para}>{c.jamais}</Text>
