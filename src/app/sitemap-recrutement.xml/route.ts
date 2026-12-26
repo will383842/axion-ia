@@ -2,7 +2,7 @@
 // Route Handler XML brut isolé — ne touche PAS au sitemap.ts principal.
 // Référencé dans `sitemap-index.xml` (CUSTOM_SITEMAPS).
 //
-// N'émet QUE la page France + la candidature : les 40 pages ville ont été
+// N'émet QUE la page France, la candidature et les landings indexables : les 40 pages ville ont été
 // retirées, redirigées vers la page France par `proxy.ts` (offre commune
 // ≈ 89 % de contenu identique → doorway). Il n'y a plus de visibilité PAR
 // VILLE : l'offre d'emploi schema.org multi-lieux qui la portait a été retirée
@@ -36,6 +36,8 @@ export async function GET(): Promise<Response> {
     { path: "/devenir-commercial-ia/candidature", priority: "0.7", freq: "monthly", lastmod: lm },
     // Landing presse « Le Mémo de l'Isère » (2026-08-12), refondue le 2026-11-09.
     { path: "/memo-isere", priority: "0.9", freq: "weekly", lastmod: lm },
+    // Page des apporteurs d'affaires : indexable depuis la décision du dirigeant du 24/12/2026.
+    { path: "/apporteur-affaires", priority: "0.9", freq: "weekly", lastmod: lm },
     // `/apporteur-affaires-independant-formation-ia-entreprise` n'y figure plus : depuis le
     // 2026-11-09 elle affiche la même offre que la page principale, en `noindex, follow`.
   ];
