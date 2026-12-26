@@ -47,14 +47,14 @@ const DEC = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
 const JAN = "6b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a11";
 const FEVRIER = new Date("2027-02-05T08:00:00Z");
 const DECEMBRE = [
-  [2, 1_000],
-  [6, 7_000],
-  [10, 20_000],
+  [2, 1_111],
+  [6, 5_555],
+  [10, 9_999],
 ] as const;
 const JANVIER = [
-  [2, 1_500],
-  [6, 6_000],
-  [10, 20_000],
+  [2, 2_222],
+  [6, 3_333],
+  [10, 9_999],
 ] as const;
 
 const d = (j: string) => new Date(`${j}T00:00:00Z`);
@@ -120,7 +120,7 @@ beforeEach(() => {
       challenge({
         id: DEC,
         seuil: 2,
-        primeHtCents: 1_000,
+        primeHtCents: 1_111,
         entrantsDepuis: d("2026-12-01"),
         entrantsJusquAu: d("2027-01-31"),
       }),
@@ -131,7 +131,7 @@ beforeEach(() => {
         finLe: d("2027-01-31"),
         paiementJusquAu: d("2027-03-17"),
         seuil: 2,
-        primeHtCents: 1_500,
+        primeHtCents: 2_222,
       }),
     ],
     apporteurs: [fiche(A1, "2026-12-01"), fiche(A2, "2026-10-01")],
@@ -155,7 +155,7 @@ describe("la répartition (pur)", () => {
         { cle: "jan", journees: 3, pour: [0, 1] },
       ],
     );
-    // 5 + 1 = 6 en décembre (7 000) et 2 en janvier (1 500).
+    // 5 + 1 = 6 en décembre et 2 en janvier.
     expect(r.get("jan")).toEqual([1, 2]);
   });
 
@@ -170,12 +170,12 @@ describe("R08 et R09 : entrants", () => {
     for (let i = 0; i < 3; i += 1) vente(A1, "2026-12-10");
     for (let i = 0; i < 4; i += 1) vente(A1, "2027-01-12");
     await constaterChallenges(FEVRIER);
-    // 6 en décembre (7 000) plutôt que 3 et 4 (1 000 + 1 500).
-    expect(prime(DEC)?.["montantHtCents"]).toBe(7_000);
+    // 6 en décembre plutôt que 3 en décembre et 4 en janvier.
+    expect(prime(DEC)?.["montantHtCents"]).toBe(5_555);
     jamaisDeuxFois();
     const dec = prime(DEC)?.["montantHtCents"] as number;
     const jan = (prime(JAN)?.["montantHtCents"] as number | undefined) ?? 0;
-    expect(dec + jan).toBe(7_000);
+    expect(dec + jan).toBe(5_555);
     await constaterChallenges(FEVRIER);
     jamaisDeuxFois();
   });
@@ -184,8 +184,8 @@ describe("R08 et R09 : entrants", () => {
     vente(A1, "2026-12-10", 5);
     vente(A1, "2027-01-12", 3);
     await constaterChallenges(FEVRIER);
-    expect(prime(DEC)?.["montantHtCents"]).toBe(7_000);
-    expect(prime(JAN)?.["montantHtCents"]).toBe(1_500);
+    expect(prime(DEC)?.["montantHtCents"]).toBe(5_555);
+    expect(prime(JAN)?.["montantHtCents"]).toBe(2_222);
     jamaisDeuxFois();
   });
 
@@ -201,7 +201,7 @@ describe("R08 et R09 : entrants", () => {
     vente(A2, "2027-01-20", 2);
     await constaterChallenges(FEVRIER);
     expect(prime(DEC, A2)).toBeUndefined();
-    expect(prime(JAN, A2)?.["montantHtCents"]).toBe(1_500);
+    expect(prime(JAN, A2)?.["montantHtCents"]).toBe(2_222);
   });
 
   it("une prime validée garde ses Journées : janvier ne les reprend pas, ni au constat ni au clic", async () => {
@@ -232,9 +232,9 @@ describe("R08 et R09 : entrants", () => {
 });
 
 describe("R09 : amélioration pour tous", () => {
-  const SEUL = [[10, 20_000]] as const;
+  const SEUL = [[10, 9_999]] as const;
   beforeEach(() => {
-    h.e.challenges = [challenge({ id: DEC, version: null, primeHtCents: 20_000 })];
+    h.e.challenges = [challenge({ id: DEC, version: null, primeHtCents: 9_999 })];
     h.e.paliers = [];
   });
   const demande = {
@@ -253,8 +253,8 @@ describe("R09 : amélioration pour tous", () => {
     expect(c["seuil"]).toBe(2);
     expect(c["reglementSha256"]).toMatch(/^[0-9a-f]{64}$/);
     await constaterChallenges(FEVRIER);
-    expect(prime(DEC, A1)?.["montantHtCents"]).toBe(1_000);
-    expect(prime(DEC, A2)?.["montantHtCents"]).toBe(7_000);
+    expect(prime(DEC, A1)?.["montantHtCents"]).toBe(1_111);
+    expect(prime(DEC, A2)?.["montantHtCents"]).toBe(5_555);
   });
 
   it("refuse toute baisse, tout retrait et une marche déjà versée qui change", () => {
@@ -269,16 +269,16 @@ describe("R09 : amélioration pour tous", () => {
     const base = { complement: "Ajout." };
     const non = (paliers: Array<{ seuil: number; montantHtCents: number }>, engagee = 0) =>
       verifierAmelioration(avant, { ...base, paliers }, engagee).ok;
-    expect(non([{ seuil: 11, montantHtCents: 20_000 }])).toBe(false);
-    expect(non([{ seuil: 10, montantHtCents: 19_999 }])).toBe(false);
-    expect(non([{ seuil: 10, montantHtCents: 20_000 }])).toBe(false);
-    expect(non([{ seuil: 10, montantHtCents: 30_000 }])).toBe(true);
-    expect(non([{ seuil: 10, montantHtCents: 30_000 }], 1)).toBe(false);
+    expect(non([{ seuil: 11, montantHtCents: 9_999 }])).toBe(false);
+    expect(non([{ seuil: 10, montantHtCents: 9_998 }])).toBe(false);
+    expect(non([{ seuil: 10, montantHtCents: 9_999 }])).toBe(false);
+    expect(non([{ seuil: 10, montantHtCents: 11_111 }])).toBe(true);
+    expect(non([{ seuil: 10, montantHtCents: 11_111 }], 1)).toBe(false);
     expect(
       non(
         [
-          { seuil: 10, montantHtCents: 20_000 },
-          { seuil: 12, montantHtCents: 30_000 },
+          { seuil: 10, montantHtCents: 9_999 },
+          { seuil: 12, montantHtCents: 11_111 },
         ],
         1,
       ),
@@ -312,7 +312,7 @@ describe("R11 : prime créée à la main", () => {
     const p = prime(DEC)!;
     expect(p["statut"]).toBe("a_valider");
     expect(p["creeePar"]).toBe("admin-1");
-    expect(p["montantHtCents"]).toBe(1_000);
+    expect(p["montantHtCents"]).toBe(1_111);
     await constaterChallenges(FEVRIER);
     expect(prime(DEC)!["statut"]).toBe("a_valider");
     p["id"] = uuid(2);

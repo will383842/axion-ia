@@ -1284,6 +1284,10 @@ export async function constaterChallengesAvecEtat(
           (!!reglesDe(c).dureeIndividuelleJours && aujourdhui > jour(c.debutLe))),
     );
     if (aConstater.length === 0) return { creees: 0, interrompu };
+    // Lot 5-D5 : la répartition des ventes regarde aussi les challenges que ce passage ne constate pas.
+    const aLire = paliersActifs
+      ? challenges.filter((c) => niveauDe(c) !== "cooptation")
+      : aConstater;
     let paliersDe = new Map<string, readonly Palier[] | null>();
     if (paliersActifs) {
       const aPaliers = aConstater.map((c) => ({
@@ -1300,8 +1304,8 @@ export async function constaterChallengesAvecEtat(
     let nonReconnues: JourneeNonReconnue[];
     try {
       ({ lues, nonReconnues } = await lireJournees(
-        aConstater.some((c) => reglementExclutLAutoAchat(c.reglement)),
-        paliersActifs && aConstater.some((c) => produitsDuConstat(c, true)?.includes("formation")),
+        aLire.some((c) => reglementExclutLAutoAchat(c.reglement)),
+        paliersActifs && aLire.some((c) => produitsDuConstat(c, true)?.includes("formation")),
       ));
       if (paliersActifs) lues = await sansFormationsNonConfirmees(await marquerVentesAxion(lues));
     } catch (err) {
