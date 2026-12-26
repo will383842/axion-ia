@@ -1,6 +1,6 @@
 /**
  * Grands titres de section : une seule taille sur tout le site, celle du socle (`--fs-h2`, 56 px au plus à
- * l'ordinateur). Décision de Will du 26/12/2026 : la plus petite taille partout, pour que tout soit en harmonie.
+ * l'ordinateur). Choix du 26/12/2026 : la plus petite taille partout, pour que tout soit en harmonie.
  * Une feuille de page ne regrossit donc jamais un titre de section au-delà du socle, ni par `font-size`, ni par le
  * raccourci `font`.
  */
