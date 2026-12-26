@@ -125,7 +125,7 @@ export function DeclarationBesoinAdaptationForm({
                 className="mt-1 shrink-0"
               />
               <span className="text-fg">
-                J&apos;ai besoin d&apos;un aménagement pratique — matériel, rythme, accès à la
+                J&apos;ai besoin d&apos;un aménagement pratique : matériel, rythme, accès à la
                 salle, organisation.
                 <span className="text-fg-muted block text-xs">
                   Nous enregistrons votre besoin et l&apos;équipe le prépare. Rien n&apos;est

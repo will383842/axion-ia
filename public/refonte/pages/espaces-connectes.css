@@ -293,3 +293,15 @@
 .esp .feuille{padding:36px 40px;box-shadow:12px 12px 0 var(--color-pep-peche)}
 .esp .feuille-vis{float:right;width:200px;margin:-8px -8px 12px 24px;transform:rotate(3deg)}
 }
+/* En-tête de l'espace stagiaire sous 390 px : « Se déconnecter » garde sa largeur, l'étiquette passe sur deux lignes ;
+   sous 360 px, elle n'est plus que lue (pas affichée). */
+@media (max-width:389px){
+.esp .sh-stag .hd-in{gap:8px;padding:8px 12px}
+.esp .sh-stag .logo img{width:88px;height:auto}
+.esp .sh-stag .hd-user{flex:none}
+}
+@media (max-width:359px){
+.esp .sh-stag .hd-lbl{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+/* « Mes documents » : de l'air entre la dernière carte d'une formation et le titre de la suivante. */
+.esp .gr-doc+.gr-doc{margin-top:28px}

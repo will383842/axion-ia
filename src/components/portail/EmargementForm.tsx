@@ -243,6 +243,14 @@ export function EmargementForm({
                   </p>
                 )}
 
+                {!pretASigner && (
+                  <p className="mt-3 text-sm text-gray-600">
+                    {accessible
+                      ? "Pour valider, cochez la case et saisissez vos prénom et nom."
+                      : "Pour valider, tracez votre signature dans le cadre."}
+                  </p>
+                )}
+
                 <div className="mt-4 flex flex-wrap gap-3">
                   <button
                     type="button"
