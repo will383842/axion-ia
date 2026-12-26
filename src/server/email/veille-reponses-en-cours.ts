@@ -30,6 +30,8 @@ import {
   cleVerrouEnvoiReponse,
   LOT_PAR_PASSAGE,
   MOTIF_ISSUE_INCONNUE,
+  MOTIF_MANUEL_JAMAIS_PARTI,
+  PREUVE_ABSENCE_VERROU_MS,
   PREFIXE_ISSUE_INCONNUE,
   TTL_MARQUEUR_ENVOYE_SEC,
   type GabaritReponse,
@@ -415,14 +417,7 @@ async function traiter(
 /** Âge de mise en file à partir duquel un e-mail manuel encore `en_file` est anormal. */
 export const SEUIL_MANUEL_EN_FILE_MIN = 30;
 
-/**
- * Le verrou (24 h) est toujours posé APRÈS la mise en file : sous 23 h (une heure de marge), son
- * absence prouve que rien n'est parti. Au-delà, elle ne prouve plus rien.
- */
-export const PREUVE_ABSENCE_VERROU_MS = 23 * 3600_000;
-
-export const MOTIF_MANUEL_JAMAIS_PARTI =
-  "Envoi non abouti : plus aucune tâche ne s'en occupe et rien n'est parti. Vous pouvez réessayer.";
+export { MOTIF_MANUEL_JAMAIS_PARTI, PREUVE_ABSENCE_VERROU_MS };
 
 /**
  * Même forme que `idJobEmailManuel` (`server/email-manuel/envoyer.ts`), recopiée pour ne pas tirer
@@ -493,13 +488,20 @@ type ConstatManuel =
   | { l: LigneManuelle; suite: EmailManuelSignale["issue"] };
 
 /** `null` : une tâche s'en occupe encore. Lève si la file ou Redis ne répond pas. */
-async function constater(l: LigneManuelle, maintenant: Date): Promise<ConstatManuel | null> {
+async function constater(
+  l: LigneManuelle,
+  maintenant: Date,
+  debutPassage: number,
+): Promise<ConstatManuel | null> {
   if (!emailsQueue) throw new Error("file absente");
   const tache = await avecDelai(emailsQueue.getJob(idTacheEmailManuel(l.id, l.tentatives)));
   const etat = tache ? await avecDelai(tache.getState()) : null;
   if (etat !== null && ETATS_VIVANTS.has(etat)) return null;
   // Verrou AVANT marqueur : le worker pose le marqueur puis libère le verrou, jamais l'inverse.
   const verrou = await avecDelai(redis.get(cleVerrouEnvoiReponse("email-manuel", l.id)));
+  // L'heure de CETTE lecture, pas celle du début du passage : sur un passage long, un verrou
+  // expiré entre-temps passerait pour « jamais posé ».
+  const heureVerrou = maintenant.getTime() + (Date.now() - debutPassage);
   const cle = cleMarqueurEnvoiReponse("email-manuel", l.id);
   const marqueur = await avecDelai(redis.get(cle));
   if (marqueur) {
@@ -512,7 +514,7 @@ async function constater(l: LigneManuelle, maintenant: Date): Promise<ConstatMan
     return { l, suite: "envoye", messageId: marqueur, envoyeLe };
   }
   if (l.envoyeLe) return { l, suite: "envoye", messageId: null, envoyeLe: l.envoyeLe };
-  const age = maintenant.getTime() - (l.misEnFileLe ?? l.modifieLe).getTime();
+  const age = heureVerrou - (l.misEnFileLe ?? l.modifieLe).getTime();
   const rienParti = verrou === null && etat !== "unknown" && age < PREUVE_ABSENCE_VERROU_MS;
   return { l, suite: rienParti ? "rejouable" : "issue_inconnue" };
 }
@@ -546,6 +548,7 @@ export async function veillerEmailsManuels(
   maintenant: Date,
   options: OptionsVeilleManuels = {},
 ): Promise<VeilleManuels> {
+  const debutPassage = Date.now();
   const resultat: VeilleManuels = {
     closes: [],
     reparees: 0,
@@ -560,7 +563,7 @@ export async function veillerEmailsManuels(
   const constats: ConstatManuel[] = [];
   try {
     for (const l of lignes) {
-      const c = await constater(l, maintenant);
+      const c = await constater(l, maintenant, debutPassage);
       if (c) constats.push(c);
       if (constats.length >= LOT_PAR_PASSAGE) break;
     }

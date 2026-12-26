@@ -276,6 +276,8 @@ beforeEach(() => {
         tentatives: 1,
         envoyeLe: null,
         idRelais: null,
+        misEnFileLe: new Date(),
+        modifieLe: new Date(),
         echecLe: null,
         rebondiLe: null,
         rebondType: null,
@@ -770,5 +772,42 @@ describe("lectures dans le bon ordre (relecture du lot 3)", () => {
     d.tables["apporteurReseauOpposition"] = [{ apporteurId: APPORTEUR, opposeeLe: new Date() }];
     await processeur()(job());
     expect(d.sendEmail).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("mise en file trop ancienne (règle des 23 h)", () => {
+  const HEURE = 3600_000;
+  const enFileDepuis = (ms: number) => {
+    ligne()["misEnFileLe"] = new Date(Date.now() - ms);
+  };
+  const issueInconnue = () => {
+    rienParti("echec");
+    expect(String(ligne()["motif"]).startsWith(PREFIXE_ISSUE_INCONNUE)).toBe(true);
+    expect(ligne()["motif"]).not.toContain("rien n'est parti");
+  };
+
+  it("au-delà de 23 h : rien ne part, issue inconnue", async () => {
+    enFileDepuis(23 * HEURE);
+    await processeur()(job());
+    issueInconnue();
+  });
+  it("juste sous 23 h : l'e-mail part", async () => {
+    enFileDepuis(23 * HEURE - 60_000);
+    await processeur()(job());
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+  });
+  it("interrupteur éteint et ligne ancienne : jamais « rien n'est parti »", async () => {
+    vi.stubEnv("EMAIL_MANUEL_ACTIF", "false");
+    enFileDepuis(30 * HEURE);
+    await processeur()(job());
+    issueInconnue();
+  });
+  it("échec final du job sur une ligne ancienne, verrou et marqueur expirés : issue inconnue", async () => {
+    enFileDepuis(30 * HEURE);
+    processeur();
+    d.handlers["failed"]!(job({}, { finishedOn: Date.now() }), new Error("job stalled"));
+    await vi.waitFor(() => expect(ligne()["statut"]).toBe("echec"));
+    issueInconnue();
+    expect(ligne()["motif"]).not.toBe(MOTIF_ECHEC_SANS_ENVOI);
   });
 });

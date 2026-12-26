@@ -396,16 +396,20 @@ function echapperRegex(s: string): string {
  * PUR — masque une adresse dans un texte (objet, HTML ou version texte d'une
  * copie), sans la casse (l'adresse est en `citext`), sous ses trois écritures
  * courantes : telle quelle, encodée dans un lien (`mailto:a%40b`), et avec
- * l'arobase en entité HTML (`&#64;`).
+ * l'arobase en entité HTML (`&#64;`). S'y ajoute l'adresse en base64url dans un ancien lien
+ * d'opposition `op1.<adresse>.<signature>`, et là seulement.
  */
 export function masquerAdresseDansTexte(texte: string, adresse: string): string {
   const a = adresse.trim();
   if (a === "") return texte;
   const formes = [...new Set([a, encodeURIComponent(a), a.replace("@", "&#64;")])];
-  return formes.reduce(
+  const sansEcritures = formes.reduce(
     (t, forme) => t.replace(new RegExp(echapperRegex(forme), "gi"), ADRESSE_MASQUEE),
     texte,
   );
+  // Le jeton signe l'adresse en minuscules ; le base64url, lui, respecte la casse.
+  const op1 = Buffer.from(a.toLowerCase(), "utf8").toString("base64url");
+  return sansEcritures.replace(new RegExp(`op1\\.${op1}(?=\\.)`, "g"), `op1.${ADRESSE_MASQUEE}`);
 }
 
 /**
