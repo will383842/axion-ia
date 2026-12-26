@@ -22,7 +22,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { estEmailQualiopiAutomatique } from "@/server/email/outbox-policy";
-import { libelleEmailReglable } from "@/server/email/templates-reglables";
+import { TEMPLATES_AJOUTES, libelleEmailReglable } from "@/server/email/templates-reglables";
 import { usePeutOuvrirPdf } from "@/components/admin/qualiopi/droits-pieces-emails";
 import {
   PHRASE_REGLAGE_PIECE_PDF,
@@ -83,6 +83,9 @@ export function EmailAutomationSettings({
   const [mode, setMode] = useState<"auto" | "validation">("validation");
   const { demander, dialogue } = useConfirmation();
   const peutOuvrirPdf = usePeutOuvrirPdf();
+  // Les émetteurs des ajouts ne transmettent pas le client : une règle « client » serait sans effet.
+  const proposes =
+    scope === "client" ? templates.filter((t) => !TEMPLATES_AJOUTES.includes(t)) : templates;
   const saisieReservee =
     !peutOuvrirPdf && reglageToucheUnPdfReserve(template === "" ? null : template, mode === "auto");
 
@@ -262,7 +265,11 @@ export function EmailAutomationSettings({
               className={champ}
               value={scope}
               disabled={enCours}
-              onChange={(e) => setScope(e.target.value as "global" | "client")}
+              onChange={(e) => {
+                const portee = e.target.value as "global" | "client";
+                setScope(portee);
+                if (portee === "client" && TEMPLATES_AJOUTES.includes(template)) setTemplate("");
+              }}
             >
               <option value="global">Tous les clients</option>
               <option value="client">Un client précis</option>
@@ -301,7 +308,7 @@ export function EmailAutomationSettings({
               onChange={(e) => setTemplate(e.target.value)}
             >
               <option value="">Toutes</option>
-              {templates.map((t) => (
+              {proposes.map((t) => (
                 <option key={t} value={t}>
                   {libelleEmailReglable(t)}
                 </option>

@@ -14,19 +14,38 @@
  */
 
 import { NOMS_GABARITS_DORMANTS } from "@/lib/email/gabarits-dormants";
-import { libelleTemplateEmail } from "@/server/email/outbox-policy";
+import {
+  EMAILS_A_VALIDER_PAR_DEFAUT,
+  EMAILS_AUTOMATIQUES_PAR_DEFAUT,
+  libelleTemplateEmail,
+} from "@/server/email/outbox-policy";
 
 export const TEMPLATES_AJOUTES: readonly string[] = [
-  "audit-confirmed",
-  "implementation-confirmed",
-  "quote-request-received",
-  "candidature-commercial-confirmee",
   "chatbot-demande-transmise",
   "podcast-demande-recue",
   "avis-recu",
   "roi-report",
-  "entreprise-demande-page-relance",
 ];
+
+/**
+ * Noms présents dans les listes de la politique mais retirés du menu des règles. Une règle déjà
+ * enregistrée pour l'un d'eux reste affichée et peut être retirée.
+ */
+export const TEMPLATES_RETIRES_DU_MENU: readonly string[] = [
+  // Part toujours à la validation de son aperçu : aucune règle ne le gare.
+  "email-manuel",
+  // Code valable 10 minutes : retenu, il expirerait dans la corbeille.
+  "devis-code-signature",
+  // Lien de confirmation valable 24 h : retenu, il risquerait d'expirer avant d'être relu.
+  "apporteur-email-a-confirmer",
+];
+
+/** La liste du menu « Nature d'email » de la console. */
+export const TEMPLATES_REGLABLES: readonly string[] = [
+  ...EMAILS_A_VALIDER_PAR_DEFAUT,
+  ...EMAILS_AUTOMATIQUES_PAR_DEFAUT,
+  ...TEMPLATES_AJOUTES,
+].filter((t) => !TEMPLATES_RETIRES_DU_MENU.includes(t));
 
 const LIBELLES_AJOUTES: Readonly<Record<string, string>> = {
   "audit-confirmed": "Accusé : demande d'audit reçue",
@@ -127,6 +146,8 @@ export const TEMPLATES_EXCLUS: readonly GroupeExclu[] = [
       "candidature-entretien-rappel",
       "formateur-convocation-j7",
       "formateur-rappel-j1",
+      // Porte le bouton « Réserver votre échange de 15 minutes ».
+      "candidature-commercial-confirmee",
       "apporteur-invitation-appel",
       `apporteur-invitation-relance`,
       "apporteur-apres-echange",
@@ -188,10 +209,21 @@ export const TEMPLATES_EXCLUS: readonly GroupeExclu[] = [
     gabarits: [
       "guide-ia-envoi",
       "contact-confirmed",
+      // Accusé différé (pièces jointes) : une retenue y est prise pour un échec.
+      "audit-confirmed",
+      // Même chemin que ci-dessus : retenue prise pour un échec.
+      "implementation-confirmed",
+      // Même chemin que ci-dessus : retenue prise pour un échec.
+      "quote-request-received",
       "documents-nouvelle-version",
       "formateur-contrat-travail",
       "questionnaire-avant-audit",
     ],
+  },
+  {
+    raison:
+      "relance d'entreprise : les motifs d'arrêt (rendez-vous pris, demande close) ne sont pas revus à la validation",
+    gabarits: ["entreprise-demande-page-relance"],
   },
   {
     raison:

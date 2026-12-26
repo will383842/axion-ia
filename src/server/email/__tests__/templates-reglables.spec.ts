@@ -11,6 +11,8 @@ import {
 import {
   TEMPLATES_AJOUTES,
   TEMPLATES_EXCLUS,
+  TEMPLATES_REGLABLES,
+  TEMPLATES_RETIRES_DU_MENU,
   libelleEmailReglable,
 } from "@/server/email/templates-reglables";
 
@@ -57,5 +59,39 @@ describe.each(TEMPLATES_AJOUTES)("ajout %s", (template) => {
 describe("candidature-recue porte un lien personnel", () => {
   it("n'est pas retenable : le lien resterait en clair dans la corbeille", () => {
     expect(TEMPLATES_AJOUTES).not.toContain("candidature-recue");
+  });
+});
+
+describe("menu des règles d'envoi", () => {
+  it("propose exactement les quatre ajouts", () => {
+    expect([...TEMPLATES_AJOUTES].sort()).toEqual([
+      "avis-recu",
+      "chatbot-demande-transmise",
+      "podcast-demande-recue",
+      "roi-report",
+    ]);
+    for (const t of TEMPLATES_AJOUTES) expect(TEMPLATES_REGLABLES).toContain(t);
+  });
+
+  it.each([
+    "audit-confirmed",
+    "implementation-confirmed",
+    "quote-request-received",
+    "contact-confirmed",
+    "entreprise-demande-page-relance",
+    "candidature-commercial-confirmee",
+    "candidature-recue",
+    "devis-code-signature",
+    "apporteur-email-a-confirmer",
+    "email-manuel",
+  ])("ne propose pas %s", (template) => {
+    expect(TEMPLATES_REGLABLES).not.toContain(template);
+  });
+
+  it("garde le reste des deux listes de la politique", () => {
+    const attendus = [...EMAILS_A_VALIDER_PAR_DEFAUT, ...EMAILS_AUTOMATIQUES_PAR_DEFAUT].filter(
+      (t) => !TEMPLATES_RETIRES_DU_MENU.includes(t),
+    );
+    expect(attendus.filter((t) => !TEMPLATES_REGLABLES.includes(t))).toEqual([]);
   });
 });
