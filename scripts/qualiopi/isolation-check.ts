@@ -951,6 +951,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    fiche message ci-dessus ; le recopier hors domaine créerait une seconde vérité sur « cette personne
   //    est-elle déjà client ? ». N'importe que ce module du domaine. Nommé seul.
   "src/app/[locale]/(admin)/[adminPrefix]/contacts/personne/[empreinte]/page.tsx",
+  // Retrait d'une photo d'apporteur depuis la console (6-C1) : la page n'emprunte au domaine que la garde
+  // commune des rôles, `requireHabilitation`. Elle ne lit ni n'écrit aucune donnée du domaine.
+  "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/photos/actions.ts",
   // Relance de devis (B3) : ce test d'intégration appelle la VRAIE `approuverEmailAction` contre un vrai
   // Postgres, car le verrou de ligne est une propriété de la vraie base (comme ses voisins
   // `envoi-concurrent-un-seul-envoye`, `versions-concurrentes`, `signature-version-remplacee`). Nommé seul.
