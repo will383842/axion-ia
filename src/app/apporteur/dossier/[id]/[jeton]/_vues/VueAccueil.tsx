@@ -19,6 +19,7 @@ import { lireVersionASigner } from "@/features/apporteurs-reseau/version-a-signe
 import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
 import { vigilanceDemandeeA, type DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
 import { depotAutorise } from "@/features/apporteurs-reseau/dossier-ferme";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
@@ -50,6 +51,7 @@ import {
 import { BlocSurLeSite } from "../ma-page/sur-le-site/EncartSurLeSite";
 import { TEXTES_PAGE } from "../ma-page/textes";
 import { lireAccueilDemandes } from "../demandes/lecture";
+import { lireAccueilAppel } from "../demandes/lecture-accueil-appel";
 import { TEXTES_DEMANDES } from "../demandes/textes-demandes";
 import { TEXTES_GARDE } from "../demandes/textes-garde";
 import { Coquille, EcranEtat } from "../Coquille";
@@ -239,8 +241,11 @@ function AccueilSimple({
   finLe,
   avenantEnAttente,
   rappel,
+  demandeAppel,
+  rubriqueDemandes,
   commissions,
   prochainVirement,
+  virementIndisponible,
   declarations,
   pourDemarrer,
   encartSurLeSite = null,
@@ -251,11 +256,17 @@ function AccueilSimple({
   finLe: string | null;
   avenantEnAttente: boolean;
   rappel: boolean;
+  /** Une demande d'appel attend un geste (jamais en console). */
+  demandeAppel: boolean;
+  /** « Demandes reçues » a du contenu : un lien durable depuis l'accueil. */
+  rubriqueDemandes: boolean;
   commissions: boolean;
   prochainVirement: {
     echeanceLe: Date;
     montants: { htCents: number } | null;
   } | null;
+  /** La lecture des virements a échoué ou est incomplète : ne rien affirmer. */
+  virementIndisponible: boolean;
   declarations: Awaited<ReturnType<typeof lireDeclarationsDe>>;
   /** « Pour démarrer » (DS-26) : les trois étapes, `null` en console (lecture seule, aucun lien). */
   pourDemarrer: readonly EtapeEtat[] | null;
@@ -266,6 +277,9 @@ function AccueilSimple({
   const console_ = estConsole(contexte);
   // « À faire maintenant » : trois lignes au plus, dans l'ordre du plan ; le préavis est une information.
   const lignes: { texte: string; href: string | null; info?: boolean }[] = [];
+  // En tête : une demande d'appel a une heure limite, et la liste est coupée à trois.
+  if (demandeAppel)
+    lignes.push({ texte: ACCUEIL.demandeAppel, href: lienDocument(contexte, "/demandes") });
   if (avenantEnAttente)
     lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, "/avenant") });
   if (vigilance) lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
@@ -285,7 +299,9 @@ function AccueilSimple({
             euros(prochainVirement.montants.htCents),
             jourParis(prochainVirement.echeanceLe),
           )
-      : ACCUEIL.aucunVirement;
+      : virementIndisponible
+        ? ACCUEIL.virementIndisponible
+        : ACCUEIL.aucunVirement;
   const dernieres = declarations.slice(0, 3);
 
   return (
@@ -388,6 +404,14 @@ function AccueilSimple({
           {ACCUEIL.toutesLesEntreprises} →
         </a>
       </section>
+
+      {rubriqueDemandes ? (
+        <p className="mt-6">
+          <a href={`${base}/demandes`} className={`${LIEN} text-[18px]`}>
+            {TEXTES_DEMANDES.accueilLien}
+          </a>
+        </p>
+      ) : null}
     </>
   );
 }
@@ -514,6 +538,7 @@ export async function VueAccueil({
       surLeSite,
       demandesAccueil,
       vueEmail,
+      accueilAppel,
     ] = await Promise.all([
       // Les attestations ne sont « demandées » qu'à l'approche du seuil : avant, pas de dépôt proposé.
       vigilanceDemandeeA(dossier.id),
@@ -524,8 +549,14 @@ export async function VueAccueil({
       lireAnnoncePourEspace(),
       vueSectionCompte(dossier.id),
       lireDeclarationsDe(dossier.id),
+      // Lecture impossible : l'accueil s'affiche et dit « indisponible », jamais « aucun virement ».
       commissions
-        ? lireEspaceCommissions({ id: dossier.id, regimeTva: dossier.regimeTva }, maintenant)
+        ? lireEspaceCommissions({ id: dossier.id, regimeTva: dossier.regimeTva }, maintenant).catch(
+            (err: unknown) => {
+              signalerErreurReseau("accueil : lecture des virements impossible", err);
+              return null;
+            },
+          )
         : Promise.resolve(null),
       commissions ? lireStatsEspace(dossier.id, maintenant, 12) : Promise.resolve(null),
       // « Ma page web » : proposée seulement si la clause est en vigueur pour ce contrat.
@@ -542,6 +573,10 @@ export async function VueAccueil({
         : Promise.resolve(null),
       // « Mon adresse e-mail » : interrupteur éteint, `null` sans rien lire (l'écran n'apparaît pas).
       lireVueEmail(dossier.id),
+      // Demandes d'appel : « À faire maintenant » et le lien durable. Jamais en console (aucun geste).
+      contexte.mode === "apporteur"
+        ? lireAccueilAppel(dossier.id, maintenant)
+        : Promise.resolve(null),
     ]);
     const blocEmail = vueEmail ? (
       <MonAdresseEmail
@@ -560,6 +595,8 @@ export async function VueAccueil({
         )
       : [];
     const prochainVirement = virements[0] ?? null;
+    const virementIndisponible =
+      commissions && (espaceCommissions === null || !!espaceCommissions.virementsIndisponibles);
     // « Entreprises suivies » : tout ce qui n'est pas terminé (expiré ou non disponible).
     const enCours = declarations.filter(
       (d) => d.etat !== "expiree" && d.etat !== "terminee" && d.etat !== "non_disponible",
@@ -594,8 +631,11 @@ export async function VueAccueil({
             finLe={fin ? fin.dernierJourLe : null}
             avenantEnAttente={avenantEnAttente}
             rappel={!!demandesAccueil?.fenetreOuverte && contexte.mode === "apporteur"}
+            demandeAppel={!!accueilAppel?.attendUnGeste}
+            rubriqueDemandes={!!accueilAppel?.rubrique}
             commissions={commissions}
             prochainVirement={prochainVirement}
+            virementIndisponible={virementIndisponible}
             declarations={declarations}
             pourDemarrer={pourDemarrer}
             encartSurLeSite={
@@ -711,6 +751,24 @@ export async function VueAccueil({
         titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
       >
         <EncartAvenantAppel etat={encartAppelAncien} base={base} />
+        {accueilAppel?.attendUnGeste ? (
+          <section
+            aria-labelledby="a-faire"
+            className="bg-sand mt-4 rounded-2xl p-5"
+            data-a-faire=""
+          >
+            <h2 id="a-faire" className="font-serif text-[22px] font-medium">
+              {ACCUEIL.afaireTitre}
+            </h2>
+            <ul className="mt-2">
+              <li>
+                <a href={`${base}/demandes`} className={LIEN}>
+                  {ACCUEIL.demandeAppel} →
+                </a>
+              </li>
+            </ul>
+          </section>
+        ) : null}
         {/* 0. DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
         {demandesAccueil && demandesAccueil.offresEnCours > 0 && contexte.mode === "apporteur" ? (
           <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[16px]">
@@ -812,6 +870,8 @@ export async function VueAccueil({
                     {jourParis(prochainVirement.echeanceLe)}
                   </p>
                 </>
+              ) : virementIndisponible ? (
+                <p className="text-[16px]">{ACCUEIL.virementIndisponibleCourt}</p>
               ) : (
                 "—"
               )}
@@ -920,6 +980,16 @@ export async function VueAccueil({
               </p>
             ) : null}
           </section>
+        ) : null}
+
+        {/* Lien durable vers « Demandes reçues », sauf s'il est déjà dans le bloc « Ma page web » ci-dessus. */}
+        {accueilAppel?.rubrique &&
+        !(demandesAccueil?.lien && (pagePossible || provisoireEnLigne)) ? (
+          <p className="mt-5">
+            <a href={`${base}/demandes`} className={LIEN}>
+              {TEXTES_DEMANDES.accueilLien}
+            </a>
+          </p>
         ) : null}
 
         {/* 7. Le compte bancaire, puis le contrat signé. */}
