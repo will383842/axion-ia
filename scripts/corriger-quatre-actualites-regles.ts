@@ -1,6 +1,7 @@
 /**
- * Règles PURES de `scripts/corriger-quatre-actualites.ts` : deux remplacements exacts, dans
- * quatre actualités, et rien d'autre. Aucun accès à la base ni au réseau ici.
+ * Règles PURES de `scripts/corriger-quatre-actualites.ts` : deux remplacements exacts, plus la
+ * formule avec lien dans le corps HTML, dans quatre actualités, et rien d'autre.
+ * Aucun accès à la base ni au réseau ici.
  */
 
 /** Liste blanche, en dur : aucune autre actualité n'est lue ni écrite. */
@@ -32,6 +33,11 @@ const phrase = (...mots: string[]) =>
   new RegExp(`(?<!\\p{L})${mots.join(ESP)}(?![\\p{L}\\p{N}])`, "gu");
 
 const OFFRE = phrase("Diagnostic", "IA", "gratuit");
+// La même offre, dont les deux premiers mots portent un lien vers /audit ou /fr/audit : le lien part avec.
+const OFFRE_AVEC_LIEN = new RegExp(
+  `<a(?:\\s[^<>]*)?\\shref=(["'])(?:/fr)?/audit/?\\1[^<>]*>(?:${UNE_ESP})*Diagnostic${ESP}IA(?:${UNE_ESP})*</a>${ESP}gratuit(?![\\p{L}\\p{N}])`,
+  "gu",
+);
 const PUBLIC = phrase("Pour", "une", "direction", `d${APOS}ETI`, "ou", "de", "grand", "groupe");
 
 // Déterminant déjà présent : il est gardé, « un » n'est pas répété (« un Diagnostic… », « votre Diagnostic… »).
@@ -91,11 +97,14 @@ function editionOffre(texte: string, debut: number, fin: number, html: boolean):
 
 const CONTEXTE = 70;
 
-/** Applique les deux remplacements. Rejouée sur son propre résultat, ne change plus rien. */
-export function remplacerDansTexte(texte: string): Resultat {
+/**
+ * Applique les deux remplacements. Rejouée sur son propre résultat, ne change plus rien.
+ * `corpsHtml` (champ `body` seulement) : remplace aussi la formule dont « Diagnostic IA » est un lien.
+ */
+export function remplacerDansTexte(texte: string, { corpsHtml = false } = {}): Resultat {
   const html = /<\/?[a-z][^<>]*>/i.test(texte);
   const editions: Edition[] = [
-    ...[...texte.matchAll(OFFRE)].map((m) =>
+    ...[...texte.matchAll(OFFRE), ...(corpsHtml ? texte.matchAll(OFFRE_AVEC_LIEN) : [])].map((m) =>
       editionOffre(texte, m.index, m.index + m[0].length, html),
     ),
     ...[...texte.matchAll(PUBLIC)].map((m) => ({

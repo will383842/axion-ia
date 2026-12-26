@@ -58,10 +58,10 @@ for (const largeur of [390, 1280] as const) {
     test(`24.${largeur}.c « Se déconnecter ? » demande confirmation`, async ({ page }) => {
       await refuserCookies(page);
       await page.goto(adresse("/documents"), { waitUntil: "domcontentloaded" });
-      await page
-        .locator("main [data-v10='mon-compte'] summary", { hasText: "Se déconnecter" })
-        .click();
-      await expect(page.getByText("Tous vos liens d'accès seront coupés.")).toBeVisible();
+      const compte = page.locator("main [data-v10='mon-compte']");
+      await compte.locator("summary", { hasText: "Se déconnecter" }).click();
+      // Le même texte existe aussi dans le menu latéral et le menu « Plus » : on lit celui de la page.
+      await expect(compte.getByText("Tous vos liens d'accès seront coupés.")).toBeVisible();
       await capturerEcran(page, "mon-compte", "deconnexion");
     });
 

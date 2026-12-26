@@ -21,10 +21,9 @@ vi.mock("@/lib/admin-path", () => ({ adminPath: (_l: string, p: string) => `/adm
 vi.mock("@/lib/prisma", () => ({
   prisma: { crmReseauDementi: { create: h.create, updateMany: h.updateMany } },
 }));
-vi.mock("@/features/admin-calendly/acces", () => ({ peutVoirLesAppels: () => true }));
 vi.mock("@/server/auth/habilitations", () => ({
   peutEngager: () => true,
-  peutOuvrirRubriqueApporteurs: () => true,
+  peutAgirSurLesApporteurs: () => true,
 }));
 vi.mock("../presentations", () => ({ REPONSES: [], dementirPresentation: h.dementir }));
 vi.mock("../contact-auto", () => ({}));
