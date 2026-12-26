@@ -249,6 +249,11 @@ function ligneDe(
   };
 }
 
+/** L'échéance fixée au contrôle d'une facture reçue ; sinon celle de l'autofacture. */
+function echeanceDe(c: CommissionLue): Date {
+  return c.recue?.echeanceLe ?? echeancePaiement(emission(c), c.encaissementIntegralAt);
+}
+
 /** A : commissions facturées (autofacture émise) dans `[debut, fin[`. */
 function facturees(ctx: Contexte, debut: Date, fin: Date) {
   const lignesLues = ctx.commissions.filter(
@@ -278,7 +283,7 @@ function facturees(ctx: Contexte, debut: Date, fin: Date) {
           ? { code: "versee", verseeLe: jour(c.verseeAt!) }
           : {
               code: "facturee",
-              echeanceLe: jourEcheance(echeancePaiement(emission(c), c.encaissementIntegralAt)),
+              echeanceLe: jourEcheance(echeanceDe(c)),
             },
       },
       ctx.anomalies,
@@ -444,7 +449,7 @@ function virements(ctx: Contexte, debut: Date, fin: Date): VirementReleve[] {
 // ── Report à la coupure ─────────────────────────────────────────────────────────────────────────
 
 function minEcheance(courante: string, c: CommissionLue): string {
-  const e = jourEcheance(echeancePaiement(emission(c), c.encaissementIntegralAt));
+  const e = jourEcheance(echeanceDe(c));
   return e < courante ? e : courante;
 }
 
@@ -524,7 +529,7 @@ function report(ctx: Contexte, preparationAt: Date) {
       sortieD1.set(c.autofactureNumero, {
         pieceNumero: c.autofactureNumero,
         emiseLe: jour(emission(c)),
-        echeanceLe: jourEcheance(echeancePaiement(emission(c), c.encaissementIntegralAt)),
+        echeanceLe: jourEcheance(echeanceDe(c)),
         nbLignes: 1,
         htCents: c.montantCents ?? 0,
       });
@@ -670,7 +675,49 @@ export function calculerReleve(entree: EntreeReleve): ResultatCalculReleve {
       vireTtcCents: somme(cAn.map((v) => v.montantTtcCents)),
     },
   };
-  return { contenu, anomalies };
+  return { contenu: avecNumerosRecus(contenu, commissions), anomalies };
+}
+
+/**
+ * Facture reçue de la personne : le relevé porte SON numéro, jamais notre référence. Le calcul reste fait sur
+ * la référence ; sans facture reçue, le contenu est identique au champ près (empreinte comprise).
+ */
+function avecNumerosRecus(
+  contenu: ContenuReleveV1,
+  commissions: readonly CommissionLue[],
+): ContenuReleveV1 {
+  const numeros = new Map(
+    commissions.flatMap((c) =>
+      c.recue && c.autofactureNumero ? [[c.autofactureNumero, c.recue.numero] as const] : [],
+    ),
+  );
+  if (numeros.size === 0) return contenu;
+  const de = (n: string) => numeros.get(n) ?? n;
+  const recue = (n: string) => (numeros.has(n) ? { recue: true as const } : {});
+  return {
+    ...contenu,
+    facturees: {
+      lignes: contenu.facturees.lignes.map((l) => ({
+        ...l,
+        pieceNumero: de(l.pieceNumero),
+        renvoiDecompte: l.renvoiDecompte && de(l.renvoiDecompte),
+      })),
+      pieces: contenu.facturees.pieces.map((p) => ({ ...p, numero: de(p.numero) })),
+    },
+    virements: contenu.virements.map((v) => ({
+      ...v,
+      reference: de(v.reference),
+      ...recue(v.reference),
+    })),
+    report: {
+      ...contenu.report,
+      facturesNonVirees: contenu.report.facturesNonVirees.map((f) => ({
+        ...f,
+        pieceNumero: de(f.pieceNumero),
+        ...recue(f.pieceNumero),
+      })),
+    },
+  };
 }
 
 /** Totaux dénormalisés pour les statistiques (lus sur le contenu, jamais pour réémettre). */

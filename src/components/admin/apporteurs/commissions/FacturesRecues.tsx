@@ -1,7 +1,7 @@
 "use client";
 // use-client: copie du texte, saisie et contrôle d'une facture reçue, avec retour sans recharger.
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 
 import {
   declarerConformeAction,
@@ -28,6 +28,13 @@ function Retour({ etat }: { etat: EtatActionFacture }) {
     </p>
   );
 }
+
+/** Envoi sans `action=` : React viderait le formulaire après un refus, et tout serait à ressaisir. */
+const sansVider = (action: (fd: FormData) => void) => (e: FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  const fd = new FormData(e.currentTarget);
+  startTransition(() => action(fd));
+};
 
 function Champ({
   libelle,
@@ -103,7 +110,7 @@ export function EnregistrerFacture({
   return (
     <details>
       <summary className="font-medium">Enregistrer la facture reçue</summary>
-      <form action={action} className="flex flex-col gap-[var(--space-admin-2)]">
+      <form onSubmit={sansVider(action)} className="flex flex-col gap-[var(--space-admin-2)]">
         <input type="hidden" name="apporteurId" value={apporteurId} />
         <input type="hidden" name="confirmer" value="oui" />
         <fieldset className={PETIT}>
@@ -137,10 +144,12 @@ export function EnregistrerFacture({
 
 export function ControlerFacture({
   id,
+  fichierPresent,
   cases,
   motifs,
 }: {
   id: string;
+  fichierPresent: boolean;
   cases: ReadonlyArray<readonly [string, string]>;
   motifs: ReadonlyArray<readonly [string, string]>;
 }) {
@@ -150,9 +159,9 @@ export function ControlerFacture({
   if (refus.etat === "ok") return <Retour etat={refus} />;
   return (
     <div className="flex flex-col gap-[var(--space-admin-3)]">
-      <details>
+      <details hidden={!fichierPresent}>
         <summary className="font-medium">Contrôler</summary>
-        <form action={action} className="flex flex-col gap-[var(--space-admin-2)]">
+        <form onSubmit={sansVider(action)} className="flex flex-col gap-[var(--space-admin-2)]">
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="confirmer" value="oui" />
           <fieldset className={PETIT}>
@@ -172,7 +181,7 @@ export function ControlerFacture({
       </details>
       <details>
         <summary className="font-medium">Facture à refaire</summary>
-        <form action={refuser} className="flex flex-col gap-[var(--space-admin-2)]">
+        <form onSubmit={sansVider(refuser)} className="flex flex-col gap-[var(--space-admin-2)]">
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="confirmer" value="oui" />
           <label className={`flex flex-col gap-[var(--space-admin-1)] ${PETIT}`}>

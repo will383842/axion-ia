@@ -44,6 +44,12 @@ describe("journal des achats", () => {
   it("FEC refusé pour une facture retirée", () => {
     const retiree = { ...recue, recue: { ...recue.recue!, retiree: true } };
     expect(() => construireFec([retiree])).toThrow(ErreurFec);
+    expect(() => construireFec([retiree])).toThrow(/avoir arrive dans un prochain lot/);
+  });
+
+  it("CSV : une facture retirée le dit", () => {
+    const retiree = { ...recue, recue: { ...recue.recue!, retiree: true } };
+    expect(construireCsvJournal([retiree])).toContain("Facture reçue (retirée, à ne pas payer)");
   });
 
   it("CSV : colonnes en plus seulement s'il y a une facture reçue", () => {

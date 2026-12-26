@@ -66,6 +66,8 @@ export interface CommissionLue {
   /** Posé au calcul de la commission (lot R) ; `null` avant. */
   readonly regleAppliquee: string | null;
   readonly versionContrat: string | null;
+  /** Payée sur la facture de la personne : son numéro et l'échéance fixée au contrôle. */
+  readonly recue?: { readonly numero: string; readonly echeanceLe: Date | null };
 }
 
 export interface PieceLue {
@@ -149,6 +151,8 @@ export interface VirementReleve {
   readonly montantTtcCents: number;
   /** Net nul : « réglé par compensation (art. 12.4) ». */
   readonly compensation: boolean;
+  /** Posé seulement pour une facture reçue de la personne. */
+  readonly recue?: true;
 }
 
 export interface ReportFactureNonViree {
@@ -159,6 +163,8 @@ export interface ReportFactureNonViree {
   readonly htCents: number;
   /** Posé seulement si les régimes de TVA de la facture et de ses avoirs diffèrent. */
   readonly resteTtcCents?: number;
+  /** Posé seulement pour une facture reçue de la personne. */
+  readonly recue?: true;
 }
 
 export interface ReportEnAttenteAutofacture {

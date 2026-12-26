@@ -34,6 +34,7 @@ import {
   type EspaceCommissionsVue,
   type RegimeTva,
 } from "./espace-commissions-assemblage";
+import { lireEcheancesRecues } from "./facture-recue-lecture";
 
 /** Un numéro d'autofacture ou d'avoir bien formé, 40 caractères au plus. */
 export const NUMERO_PIECE = /^AXI-APP-\d{4}-\d{4,}$/;
@@ -207,6 +208,9 @@ export async function lireEspaceCommissions(
         ).map((c) => c.id),
   );
 
+  // Factures reçues de la personne : son numéro et l'échéance fixée au contrôle.
+  const recues = await lireEcheancesRecues([...parAutofacture.keys()]);
+
   const vue = assemblerEspaceCommissions({
     apporteurId,
     presentationsSuspendues,
@@ -224,6 +228,7 @@ export async function lireEspaceCommissions(
     regimeTva: dossier.regimeTva,
     regimes,
     paiementsIntegraux,
+    recues,
     maintenant,
     presentations: mesPresentations,
     reservations,

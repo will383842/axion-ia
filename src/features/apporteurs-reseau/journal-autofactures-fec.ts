@@ -91,7 +91,7 @@ export function construireFec(lignes: readonly LigneJournal[]): string {
   const retirees = lignes.filter((l) => l.recue?.retiree).map((l) => l.numero);
   if (retirees.length > 0)
     throw new ErreurFec(
-      "Facture reçue retirée sans avoir enregistré : export FEC impossible pour ces pièces.",
+      "Facture reçue retirée sans avoir enregistré : export FEC impossible pour ces pièces. L'enregistrement de l'avoir arrive dans un prochain lot.",
       retirees,
     );
 

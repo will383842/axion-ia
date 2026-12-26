@@ -171,14 +171,18 @@ export async function BlocFacturesRecues({
                 Datée du {jour(f.dateFacture)} · {euros(f.totalHtCents)} HT ·{" "}
                 {euros(f.totalTvaCents)} de TVA · {euros(f.totalTtcCents)} TTC ·{" "}
                 {f.regimeTva === "assujetti" ? "assujetti" : "franchise"} ·{" "}
-                <a
-                  href={`${base}/facture-recue?id=${f.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline"
-                >
-                  Ouvrir le PDF
-                </a>
+                {f.fichierPresent ? (
+                  <a
+                    href={`${base}/facture-recue?id=${f.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    Ouvrir le PDF
+                  </a>
+                ) : (
+                  "Fichier effacé"
+                )}
               </p>
               {f.statut === "a_controler" ? (
                 <>
@@ -199,6 +203,7 @@ export async function BlocFacturesRecues({
                   ) : null}
                   <ControlerFacture
                     id={f.id}
+                    fichierPresent={f.fichierPresent}
                     cases={Object.entries(CASES_CONTROLE)}
                     motifs={Object.entries(MOTIFS_REFUS_FACTURE)}
                   />

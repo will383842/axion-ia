@@ -12,7 +12,11 @@ import {
   LIBELLE_TOTAUX_ABSENTS,
   montantFr,
 } from "@/features/apporteurs-reseau/journal-autofactures-csv";
-import { jourValide, totauxAbsents } from "@/features/apporteurs-reseau/journal-autofactures-types";
+import {
+  jourValide,
+  totauxAbsents,
+  type LigneJournal,
+} from "@/features/apporteurs-reseau/journal-autofactures-types";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
 
@@ -21,6 +25,22 @@ export const dynamic = "force-dynamic";
 interface PageProps {
   params: Promise<{ adminPrefix: string }>;
   searchParams: Promise<Record<string, string | undefined>>;
+}
+
+/** La facture reçue, payée ou retirée, s'ouvre d'ici (droit « facturer » seulement). */
+function libelleRecue(recue: NonNullable<LigneJournal["recue"]>, base: string | null) {
+  const libelle = `Facture reçue n° ${recue.numero}${recue.retiree ? " (retirée)" : ""}`;
+  if (!base || !recue.id) return libelle;
+  return (
+    <a
+      href={`${base}/facture-recue?id=${recue.id}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="underline"
+    >
+      {libelle}
+    </a>
+  );
 }
 
 export default async function JournalAutofacturesPage({ params, searchParams }: PageProps) {
@@ -137,7 +157,10 @@ export default async function JournalAutofacturesPage({ params, searchParams }: 
                       {l.genre === "avoir"
                         ? `Avoir (de ${l.factureRectifiee ?? "?"})`
                         : l.recue
-                          ? `Facture reçue n° ${l.recue.numero}${l.recue.retiree ? " (retirée)" : ""}`
+                          ? libelleRecue(
+                              l.recue,
+                              peutExporter ? `/fr/${adminPrefix}/apporteurs/commissions` : null,
+                            )
                           : "Autofacture"}
                     </td>
                     <td>

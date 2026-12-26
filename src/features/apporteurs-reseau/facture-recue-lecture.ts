@@ -38,7 +38,8 @@ export async function retirerFactureRecue(
   });
   const r = await tx.apporteurFactureRecue.updateMany({
     where: { id: facture.id, statut: "conforme" },
-    data: { statut: "retiree", motifCode: "montant", decideePar: adminId, decideeAt: maintenant },
+    // Le retrait s'écrit à part : qui a accepté la facture, et quand, reste lisible.
+    data: { statut: "retiree", motifCode: "montant", retireePar: adminId, retireeAt: maintenant },
   });
   return r.count === 1;
 }

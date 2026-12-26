@@ -4,7 +4,7 @@
  *   /apporteurs/commissions/facture-recue?id=<uuid>
  *
  * Lecture seule, rôle « facturer ». La clé de stockage est relue sur la ligne, jamais saisie. Une facture
- * acceptée reste lisible même interrupteur éteint.
+ * acceptée, même retirée ensuite, reste lisible même interrupteur éteint.
  */
 
 import { NextResponse, type NextRequest } from "next/server";
@@ -38,7 +38,9 @@ export async function GET(
     where: { id },
     select: { cleR2: true, statut: true },
   });
-  if (!f?.cleR2 || (!primesSurFactureActives() && f.statut !== "conforme"))
+  // Acceptée ou retirée : pièce gardée dix ans, lisible même interrupteur éteint.
+  const gardee = f?.statut === "conforme" || f?.statut === "retiree";
+  if (!f?.cleR2 || (!primesSurFactureActives() && !gardee))
     return new NextResponse("Facture introuvable.", { status: 404 });
   const stocke = await getObjectBufferR2(f.cleR2);
   if (!stocke) return new NextResponse("Fichier indisponible.", { status: 404 });

@@ -92,7 +92,7 @@ export function LigneCommission({
         {c.verification ? (
           <p className="mt-1">{texteVerification(c.verification, dateLongue)}</p>
         ) : null}
-        {c.numeroFacture && (c.etat === "facturee" || c.etat === "versee") ? (
+        {c.numeroFacture && !c.factureRecue && (c.etat === "facturee" || c.etat === "versee") ? (
           href === null ? (
             <LienInerte texte={`↓ ${libelleFacture}`} />
           ) : (

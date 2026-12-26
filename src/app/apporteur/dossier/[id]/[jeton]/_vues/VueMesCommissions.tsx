@@ -85,7 +85,7 @@ function Virement({ v, ctx }: { v: VirementAVenirVue; ctx: ContexteEspace }) {
       )}
       <p className="text-fg-soft">{T.netApresAvoirs}</p>
       <p>{T.echeance(date(v.echeanceLe))}</p>
-      {lienPiece(ctx, v.numero, T.telechargerFacture(v.numero))}
+      {v.factureRecue ? null : lienPiece(ctx, v.numero, T.telechargerFacture(v.numero))}
     </div>
   );
 }

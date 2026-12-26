@@ -21,7 +21,7 @@ export interface LigneJournal {
   /** Instants des « Virement fait » rattachés à la pièce. */
   viree: readonly Date[];
   /** Facture REÇUE de la personne : son numéro, sa date, et si elle a été retirée avant virement. */
-  recue?: { numero: string; dateFacture: Date; retiree: boolean };
+  recue?: { id?: string; numero: string; dateFacture: Date; retiree: boolean };
 }
 
 /** Une pièce dont un total manque : le CSV la marque, le FEC refuse. */

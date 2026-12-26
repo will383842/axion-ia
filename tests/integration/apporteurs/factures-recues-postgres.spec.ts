@@ -37,6 +37,12 @@ vi.mock("@/features/apporteurs-reseau/envoi-argent", async (original) => ({
   signalerSiNonParti: vi.fn(),
 }));
 
+const ajustement = vi.fn();
+vi.mock("@/features/apporteurs-reseau/avoir-client", async (original) => ({
+  ...(await original<typeof import("@/features/apporteurs-reseau/avoir-client")>()),
+  prevenirAjustement: (e: unknown) => ajustement(e),
+}));
+
 const url = process.env["DATABASE_URL"];
 const jetable = (() => {
   if (!url) return false;
@@ -165,7 +171,13 @@ describe.skipIf(!jetable)("factures reçues sur Postgres réel", () => {
     return { commissionId: c.id, primeId };
   }
 
-  function saisir(apporteurId: string, commissionId: string, numero: string, tvaCents = 0) {
+  function saisir(
+    apporteurId: string,
+    commissionId: string,
+    numero: string,
+    tvaCents = 0,
+    adminId = "adm-1",
+  ) {
     return service.enregistrerFacture({
       apporteurId,
       commissionIds: [commissionId],
@@ -178,7 +190,7 @@ describe.skipIf(!jetable)("factures reçues sur Postgres réel", () => {
         totalTtcCents: 7_000 + tvaCents,
       },
       fichier: { nom: "f.pdf", octets: Buffer.from(`%PDF- ${numero} ${apporteurId}`) },
-      adminId: "adm-1",
+      adminId,
       maintenant,
       alerterAntivirusIndisponible: () => {},
     });
@@ -237,6 +249,98 @@ describe.skipIf(!jetable)("factures reçues sur Postgres réel", () => {
     const lues = await prisma.apporteurFactureRecue.findMany({ where: { apporteurId: x.a } });
     expect(lues.find((f) => f.id === r.id)).toMatchObject({ cleR2: null, motif: null });
     expect(lues.find((f) => f.id === x.factureId)!.cleR2).not.toBeNull();
+  });
+
+  it("effacement réel : « conforme » refusé sur une facture sans fichier, commission inchangée", async () => {
+    const { eraseReseauApporteurForEmail } = await import("@/lib/rgpd-erase");
+    const { hashEmailForLookup } = await import("@/lib/security/email-hash");
+    const a = await personne();
+    const email = `${a}@exemple.invalid`;
+    await prisma.apporteurReseau.update({
+      where: { id: a },
+      data: { emailHash: hashEmailForLookup(email)! },
+    });
+    const p = await prime(a);
+    const s = await saisir(a, p.commissionId, "Z-1");
+    if (!s.ok) throw new Error(s.message);
+    await eraseReseauApporteurForEmail(email);
+    const f = await prisma.apporteurFactureRecue.findUniqueOrThrow({ where: { id: s.id } });
+    expect(f.cleR2).toBeNull();
+    expect(await conforme(s.id)).toEqual({ ok: false, message: service.SANS_FICHIER });
+    const l = await prisma.commissionApporteur.findUniqueOrThrow({ where: { id: p.commissionId } });
+    expect(l).toMatchObject({ statut: "due", autofactureNumero: null });
+    const lue = (await service.lireFacturesRecues()).find((x) => x.id === s.id);
+    expect(lue?.fichierPresent).toBe(false);
+  });
+
+  it("fichiers sans ligne : notés au journal, repris par l'effacement", async () => {
+    const { eraseReseauApporteurForEmail } = await import("@/lib/rgpd-erase");
+    const { hashEmailForLookup } = await import("@/lib/security/email-hash");
+    const a = await personne();
+    const email = `${a}@exemple.invalid`;
+    await prisma.apporteurReseau.update({
+      where: { id: a },
+      data: { emailHash: hashEmailForLookup(email)! },
+    });
+    const p = await prime(a);
+    // Le journal exige un administrateur existant.
+    const admin = await prisma.adminUser.create({
+      data: { name: "Essai", email: `${randomUUID()}@exemple.invalid`, passwordHash: "x" },
+    });
+    const trois = await Promise.all(
+      ["W-1", "W-1", "W-1"].map((n) => saisir(a, p.commissionId, n, 0, admin.id)),
+    );
+    expect(trois.filter((s) => s.ok)).toHaveLength(1);
+    // Les deux refusées ont déposé un fichier (course) : chacun est noté.
+    const notes = await prisma.activityLog.findMany({
+      where: { action: "prime.facture_fichier_sans_ligne", targetId: a },
+    });
+    expect(notes).toHaveLength(2);
+    await eraseReseauApporteurForEmail(email);
+    const aSupprimer = await prisma.activityLog.findFirstOrThrow({
+      where: { action: "prime.facture_fichiers_a_supprimer", targetId: a },
+    });
+    expect((aSupprimer.changes as { fichiers: string[] }).fichiers).toHaveLength(3);
+  });
+
+  it("espace, relevé et gel : échéance de la facture et numéro de la personne", async () => {
+    const x = await jusquaConforme();
+    const { lireEspaceCommissions } =
+      await import("@/features/apporteurs-reseau/espace-commissions");
+    const espace = await lireEspaceCommissions(
+      { id: x.a, regimeTva: "franchise_293b" },
+      maintenant,
+    );
+    const v = espace.virements[0]!;
+    // Reçue le 11/01, acceptée le 20/01 : échéance au 10/02, pas 30 jours après l'acceptation.
+    expect(v).toMatchObject({ numero: "F-1", factureRecue: true });
+    expect(v.echeanceLe.toISOString().slice(0, 10)).toBe("2027-02-10");
+    expect(JSON.stringify(espace)).not.toContain("AXI-FRA");
+
+    const { lireEntreeReleve } =
+      await import("@/features/apporteurs-reseau/releve-mensuel/lecture");
+    const { calculerReleve } = await import("@/features/apporteurs-reseau/releve-mensuel/calcul");
+    const { contenu } = calculerReleve(
+      await lireEntreeReleve(x.a, "2027-01", new Date("2027-02-02T10:00:00Z")),
+    );
+    expect(contenu.facturees.lignes[0]).toMatchObject({
+      pieceNumero: "F-1",
+      statut: { code: "facturee", echeanceLe: "2027-02-10" },
+    });
+    expect(contenu.report.facturesNonVirees[0]).toMatchObject({
+      pieceNumero: "F-1",
+      echeanceLe: "2027-02-10",
+      recue: true,
+    });
+    expect(JSON.stringify(contenu)).not.toContain("AXI-FRA");
+
+    const { etatGelDesLignes } = await import("@/features/apporteurs-reseau/gel-virements-regles");
+    const gel = etatGelDesLignes(
+      { statut: "en_attente" } as never,
+      [{ emissionAt: maintenant, echeanceFigee: v.echeanceLe }],
+      maintenant,
+    );
+    expect(JSON.stringify(gel)).toContain("2027-02-10");
   });
 
   it("numéro : mêmes espaces et casse refusés, autre personne et renvoi après refus acceptés", async () => {
@@ -307,9 +411,26 @@ describe.skipIf(!jetable)("factures reçues sur Postgres réel", () => {
       where: { id: x.primeId },
       data: { statut: "a_reprendre" },
     });
-    expect(await primesConsole.confirmerReprisePrime(x.primeId, "essai")).toEqual({ ok: true });
+    const avant = await prisma.apporteurFactureRecue.findUniqueOrThrow({
+      where: { id: x.factureId },
+    });
+    // Code de retour propre à ce cas, et aucun e-mail.
+    confirmation.mockClear();
+    ajustement.mockClear();
+    expect(await primesConsole.confirmerReprisePrime(x.primeId, "essai")).toEqual({
+      ok: true,
+      factureRetiree: true,
+    });
+    expect(ajustement).not.toHaveBeenCalled();
+    expect(confirmation).not.toHaveBeenCalled();
     const f = await prisma.apporteurFactureRecue.findUniqueOrThrow({ where: { id: x.factureId } });
-    expect(f.statut).toBe("retiree");
+    // Le retrait s'écrit à part : l'acceptation reste lisible.
+    expect(f).toMatchObject({
+      statut: "retiree",
+      retireePar: "adm-1",
+      decideePar: avant.decideePar,
+      decideeAt: avant.decideeAt,
+    });
     const l = await prisma.commissionApporteur.findUniqueOrThrow({ where: { id: x.commissionId } });
     expect(l).toMatchObject({ statut: "annulee", autofactureNumero: null, avoirNumero: null });
   });

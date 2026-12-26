@@ -8,6 +8,7 @@
  */
 
 import { echeancePaiement, aVirerPartielCents, jourParis } from "./autofacture-donnees";
+import { estFactureRecue } from "./facture-recue-regles";
 import { etatPourApporteur, type EtatDeclaration } from "./declaration-regles";
 import {
   etatPrincipal,
@@ -74,6 +75,8 @@ export interface CommissionVue {
   echeanceLe: Date | null;
   verseeLe: Date | null;
   numeroAvoir: string | null;
+  /** Facture REÇUE de la personne (son numéro) : aucun PDF de notre série à télécharger. */
+  factureRecue?: true;
   /**
    * Vérification de la présentation de l'apporteur : absent quand il n'y en a pas (la vue d'avant, au champ près).
    * Jamais posé sur une part de parrainage ni sur une prime.
@@ -107,6 +110,8 @@ export interface VirementAVenirVue {
   numero: string;
   factureLe: Date;
   echeanceLe: Date;
+  /** Facture reçue de la personne : aucun PDF de notre série à télécharger. */
+  factureRecue?: true;
   /** `null` : régime de TVA inconnu, aucun chiffre. */
   montants: null | { htCents: number; tvaCents: number | null; ttcCents: number };
   regime: RegimeTva;
@@ -322,6 +327,8 @@ export function assemblerEspaceCommissions(e: {
   regimeTva: RegimeTva;
   regimes?: RegimesLus;
   paiementsIntegraux?: PaiementsIntegraux;
+  /** Factures reçues de l'apporteur, par référence interne : son numéro et l'échéance fixée au contrôle. */
+  recues?: ReadonlyMap<string, { numero: string; echeanceLe: Date | null }>;
   maintenant: Date;
   presentations: readonly PresentationLue[];
   reservations: readonly ReservationLue[];
@@ -473,18 +480,44 @@ export function assemblerEspaceCommissions(e: {
       pieces.set(c.avoirNumero, { numero: c.avoirNumero, genre: "avoir", le: null });
   }
 
+  // Ligne payée sur la facture de la personne : SON numéro et l'échéance fixée, jamais notre référence.
+  const commeSaFacture = (c: CommissionVue): CommissionVue => {
+    if (!estFactureRecue(c.numeroFacture)) return c;
+    const r = e.recues?.get(c.numeroFacture!);
+    return {
+      ...c,
+      numeroFacture: r?.numero ?? null,
+      echeanceLe: c.echeanceLe && (r?.echeanceLe ?? c.echeanceLe),
+      factureRecue: true,
+    };
+  };
+
   return {
-    entreprises,
-    horsEntreprise: hors,
+    entreprises: entreprises.map((x) => ({ ...x, commissions: x.commissions.map(commeSaFacture) })),
+    horsEntreprise: hors.map(commeSaFacture),
     // Lecture tronquée : une autofacture pourrait être coupée, aucun montant de virement n'est donné.
     virements: e.tronque
       ? []
-      : virements(mes, e.regimeTva, e.regimes, e.paiementsIntegraux, e.presentationsSuspendues),
-    pieces: [...pieces.values()].sort(
-      (a, b) =>
-        (a.genre === b.genre ? 0 : a.genre === "facture" ? -1 : 1) ||
-        (b.le?.getTime() ?? 0) - (a.le?.getTime() ?? 0),
-    ),
+      : virements(mes, e.regimeTva, e.regimes, e.paiementsIntegraux, e.presentationsSuspendues).map(
+          (v) => {
+            if (!estFactureRecue(v.numero)) return v;
+            const r = e.recues?.get(v.numero);
+            return {
+              ...v,
+              numero: r?.numero ?? v.numero,
+              echeanceLe: r?.echeanceLe ?? v.echeanceLe,
+              factureRecue: true as const,
+            };
+          },
+        ),
+    // Aucune pièce à télécharger pour une facture reçue : la route ne sert que notre série.
+    pieces: [...pieces.values()]
+      .filter((p) => !estFactureRecue(p.numero))
+      .sort(
+        (a, b) =>
+          (a.genre === b.genre ? 0 : a.genre === "facture" ? -1 : 1) ||
+          (b.le?.getTime() ?? 0) - (a.le?.getTime() ?? 0),
+      ),
     tronque: e.tronque,
   };
 }

@@ -3904,13 +3904,26 @@ export async function eraseReseauApporteurForEmail(
         where: { ...sansValeur, cleR2: { not: null } },
         select: { cleR2: true },
       });
-      if (lues.length > 0) {
+      // Les fichiers déposés sans ligne (saisie refusée après le dépôt) sont notés au journal : réunis ici.
+      const sansLigne = await prisma.activityLog.findMany({
+        where: {
+          action: "prime.facture_fichier_sans_ligne",
+          targetType: "apporteur",
+          targetId: a.id,
+        },
+        select: { changes: true },
+      });
+      const fichiers = [
+        ...lues.map((f) => f.cleR2),
+        ...sansLigne.flatMap((l) => (l.changes as { fichiers?: string[] } | null)?.fichiers ?? []),
+      ];
+      if (fichiers.length > 0) {
         await prisma.activityLog.create({
           data: {
             action: "prime.facture_fichiers_a_supprimer",
             targetType: "apporteur",
             targetId: a.id,
-            changes: { fichiers: lues.map((f) => f.cleR2) },
+            changes: { fichiers },
           },
         });
         await prisma.apporteurFactureRecue.updateMany({

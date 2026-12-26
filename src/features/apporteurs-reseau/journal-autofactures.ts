@@ -77,11 +77,18 @@ export async function lireJournal(p: {
       : (
           await prisma.apporteurFactureRecue.findMany({
             where: { reference: { in: references } },
-            select: { reference: true, numeroFournisseur: true, dateFacture: true, statut: true },
+            select: {
+              id: true,
+              reference: true,
+              numeroFournisseur: true,
+              dateFacture: true,
+              statut: true,
+            },
           })
         ).map((f) => [
           f.reference!,
           {
+            id: f.id,
             numero: f.numeroFournisseur,
             // Colonne date : midi UTC, le même jour à Paris.
             dateFacture: new Date(f.dateFacture.getTime() + 12 * 3_600_000),

@@ -38,11 +38,12 @@ function texte(fd: FormData, cle: string): string {
 }
 
 async function sessionFacture(fd: FormData): Promise<{ adminId: string } | { refus: string }> {
-  if (!primesSurFactureActives()) return { refus: "Ce geste n'est pas encore ouvert." };
   const session = await auth();
   if (!session?.user?.id) return { refus: "Session expirée : reconnectez-vous." };
   if (!peutEngager((session.user as { role?: string }).role, "facturer"))
     return { refus: "Seul un administrateur peut toucher aux factures." };
+  // Le réglage se lit APRÈS le rôle : éteint, la garde de rôle reste prouvable.
+  if (!primesSurFactureActives()) return { refus: "Ce geste n'est pas encore ouvert." };
   if (texte(fd, "confirmer") !== "oui") return { refus: "Confirmez d'abord." };
   return { adminId: session.user.id };
 }

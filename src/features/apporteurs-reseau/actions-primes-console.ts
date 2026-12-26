@@ -94,7 +94,8 @@ export type CodeErreurPrime =
   | "pas_versee"
   | "technique";
 
-export type ResultatPrime = { ok: true } | { ok: false; code: CodeErreurPrime; message: string };
+export type ResultatPrime =
+  { ok: true; factureRetiree?: true } | { ok: false; code: CodeErreurPrime; message: string };
 
 const MESSAGES: Record<CodeErreurPrime, string> = {
   eteint: "La validation des primes est éteinte.",
@@ -634,6 +635,7 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
         ? await tx.commissionApporteur.findUnique({ where: { id: relue.commissionId } })
         : null;
       let argent: "rien" | "annulee" | "retenue" | "reprise" = "rien";
+      let factureRetiree = false;
       if (commission) {
         const montant = commission.montantCents ?? 0;
         const annulationLe = relue.majAt; // jour où le constat a écrit « à reprendre »
@@ -655,6 +657,7 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
           const r = await annulerCommission(commission.id, m, s.adminId, undefined, tx);
           // L'erreur annule la transaction : la facture reste acceptée.
           if (!r.ok) throw new Error(r.message);
+          factureRetiree = true;
           argent = "annulee";
         } else if (commission.statut === "due" && commission.autofactureNumero) {
           const r = await retenir(
@@ -703,7 +706,7 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
         data: { statut: "reprise", motif: m, decideePar: s.adminId, decideeAt: maintenant },
       });
       if (maj.count !== 1) return { fin: refus("deja_decidee") };
-      return { commissionId: relue.commissionId, argent };
+      return { commissionId: relue.commissionId, argent, factureRetiree };
     });
     if ("fin" in decision) return decision.fin;
     await tracer("challenge_prime.reprise", id, s.adminId, {
@@ -712,7 +715,7 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
       commissionId: decision.commissionId,
       argent: decision.argent,
     });
-    return { ok: true };
+    return decision.factureRetiree ? { ok: true, factureRetiree: true } : { ok: true };
   } catch (err) {
     if (err instanceof PrixMinimumNonRegle) return refus("prix_minimum");
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
@@ -839,7 +842,9 @@ export async function confirmerReprisePrimeAction(fd: FormData): Promise<void> {
   const r = await confirmerReprisePrime(texte(fd, "id"), texte(fd, "motif"));
   if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=${r.code}`);
   revalidatePath(primesListe(challengeId));
-  redirect(`${primesListe(challengeId)}?retour=reprise`);
+  redirect(
+    `${primesListe(challengeId)}?retour=${r.factureRetiree ? "reprise_facture" : "reprise"}`,
+  );
 }
 
 export async function garderPrimeAction(fd: FormData): Promise<void> {

@@ -51,7 +51,7 @@ export function ChiffreProchainVersement({
       <p className="text-fg-soft text-[18px]">{A.netApresAvoirs}</p>
       <p className="text-[18px]">{T.virementGroupe}</p>
       {dateMax ? <p className="text-[18px]">{T.auPlusTardLe(dateLongue(dateMax))}</p> : null}
-      {href === null ? (
+      {v.factureRecue ? null : href === null ? (
         <LienInerte texte={`↓ ${A.telechargerFacture(v.numero)}`} />
       ) : (
         <a

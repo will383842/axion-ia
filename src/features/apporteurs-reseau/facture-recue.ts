@@ -8,6 +8,8 @@
  */
 import { randomUUID } from "node:crypto";
 
+import * as Sentry from "@sentry/nextjs";
+
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { isR2Configured, uploadToR2 } from "@/lib/r2-storage";
@@ -41,6 +43,8 @@ const PAS_EN_ATTENTE = "Cette prime n'attend pas de facture. Rechargez la page."
 const DEJA_UNE = "Une facture attend déjà un contrôle pour cette prime.";
 const DEJA_ENREGISTREE = "Cette facture est déjà enregistrée.";
 const DEJA_DECIDEE = "Cette facture a déjà été contrôlée. Rechargez la page.";
+export const SANS_FICHIER =
+  "Le fichier de cette facture n'existe plus. Demandez une nouvelle facture à la personne.";
 
 export const cleFactureRecue = (apporteurId: string, id: string): string =>
   `apporteurs/factures-recues/${apporteurId}/${id}.pdf`;
@@ -172,6 +176,16 @@ export async function enregistrerFacture(e: {
     aujourdhui: jourParis(maintenant),
   });
   if (refus) return echec(refus);
+  // Relu AVANT le dépôt (et de nouveau sous verrou) : le refus courant ne laisse aucun fichier au stockage.
+  if ((await dejaEnAttente(prisma, e.apporteurId, ids)) > 0) return echec(DEJA_UNE);
+  const memeNumero = await prisma.apporteurFactureRecue.count({
+    where: {
+      apporteurId: e.apporteurId,
+      numeroNorme: normaliserNumero(e.saisie.numero),
+      statut: { not: "refusee" },
+    },
+  });
+  if (memeNumero > 0) return echec(DEJA_ENREGISTREE);
 
   const { nom, octets } = e.fichier;
   if (!/\.pdf$/i.test(nom) || Buffer.from(octets.subarray(0, 5)).toString("latin1") !== "%PDF-")
@@ -188,20 +202,13 @@ export async function enregistrerFacture(e: {
   // Dépôt d'abord : un échec en base laisse au pire un fichier chiffré sans ligne.
   await uploadToR2(cle, chiffrerPieceAuRepos(controle.octets), "application/octet-stream");
   try {
-    return await prisma.$transaction(async (tx): Promise<ResultatFacture> => {
+    const resultat = await prisma.$transaction(async (tx): Promise<ResultatFacture> => {
       await verrouFacture(tx, e.apporteurId);
       const libres = await tx.commissionApporteur.count({
         where: { ...EN_ATTENTE, apporteurId: e.apporteurId, id: { in: ids } },
       });
       if (libres !== ids.length) return echec(PAS_EN_ATTENTE);
-      const enCours = await tx.apporteurFactureRecue.count({
-        where: {
-          apporteurId: e.apporteurId,
-          statut: "a_controler",
-          commissionIds: { hasSome: ids },
-        },
-      });
-      if (enCours > 0) return echec(DEJA_UNE);
+      if ((await dejaEnAttente(tx, e.apporteurId, ids)) > 0) return echec(DEJA_UNE);
       await tx.apporteurFactureRecue.create({
         data: {
           id,
@@ -224,9 +231,42 @@ export async function enregistrerFacture(e: {
       });
       return { ok: true, id };
     });
+    if (!resultat.ok) await signalerFichierSansLigne(e.apporteurId, cle, e.adminId);
+    return resultat;
   } catch (err) {
+    await signalerFichierSansLigne(e.apporteurId, cle, e.adminId);
     if ((err as { code?: unknown })?.code === "P2002") return echec(DEJA_ENREGISTREE);
     throw err;
+  }
+}
+
+const dejaEnAttente = (db: Tx | typeof prisma, apporteurId: string, ids: string[]) =>
+  db.apporteurFactureRecue.count({
+    where: { apporteurId, statut: "a_controler", commissionIds: { hasSome: ids } },
+  });
+
+/**
+ * Fichier déposé mais sans ligne : noté au journal (clé seule), pour que l'effacement le retrouve. Rien n'est
+ * supprimé automatiquement. La ligne a pu être écrite malgré l'erreur : on la relit avant de noter.
+ */
+async function signalerFichierSansLigne(
+  apporteurId: string,
+  cle: string,
+  adminId: string,
+): Promise<void> {
+  try {
+    if ((await prisma.apporteurFactureRecue.count({ where: { cleR2: cle } })) > 0) return;
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: adminId,
+        action: "prime.facture_fichier_sans_ligne",
+        targetType: "apporteur",
+        targetId: apporteurId,
+        changes: { fichiers: [cle] },
+      },
+    });
+  } catch {
+    Sentry.captureMessage("apporteurs : fichier de facture sans ligne, non noté au journal");
   }
 }
 
@@ -245,6 +285,7 @@ export async function declarerConforme(e: {
   const facture = await prisma.apporteurFactureRecue.findUnique({ where: { id: e.id } });
   if (!facture) return echec("Facture inconnue.");
   if (facture.statut !== "a_controler") return echec(DEJA_DECIDEE);
+  if (!facture.cleR2) return echec(SANS_FICHIER);
   const ids = [...facture.commissionIds].sort();
   const promise = datePromiseDe(
     await lirePrimesAttendues({ apporteurId: facture.apporteurId, ids }),
@@ -263,6 +304,7 @@ export async function declarerConforme(e: {
           await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`prime-challenge:${primeId}`}))`;
         const relue = await tx.apporteurFactureRecue.findUnique({ where: { id: e.id } });
         if (relue?.statut !== "a_controler") return echec(DEJA_DECIDEE);
+        if (!relue.cleR2) return echec(SANS_FICHIER);
         const lignes = await tx.commissionApporteur.findMany({
           where: { id: { in: ids }, apporteurId: facture.apporteurId },
           select: {
@@ -385,6 +427,8 @@ export interface FactureRecueLue {
   commissionIds: string[];
   saisiePar: string;
   echeanceLe: string | null;
+  /** Faux : le fichier a été effacé (effacement d'une personne). */
+  fichierPresent: boolean;
 }
 
 /** Les factures à contrôler ou à virer (console). Lève si la lecture échoue : la page le dit. */
@@ -431,5 +475,6 @@ export async function lireFacturesRecues(): Promise<FactureRecueLue[]> {
       commissionIds: f.commissionIds,
       saisiePar: f.saisiePar,
       echeanceLe: f.echeanceLe ? jourCivil(f.echeanceLe) : null,
+      fichierPresent: f.cleR2 !== null,
     }));
 }

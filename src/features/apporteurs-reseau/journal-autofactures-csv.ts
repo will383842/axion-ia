@@ -59,7 +59,13 @@ export function construireCsvJournal(lignes: readonly LigneJournal[]): string {
       [
         jourFr(l.emiseAt),
         l.numero,
-        l.genre === "avoir" ? "Avoir" : l.recue ? "Facture reçue" : "Autofacture",
+        l.genre === "avoir"
+          ? "Avoir"
+          : l.recue
+            ? l.recue.retiree
+              ? "Facture reçue (retirée, à ne pas payer)"
+              : "Facture reçue"
+            : "Autofacture",
         l.factureRectifiee ?? "",
         l.denomination ?? "",
         l.siren ?? "",

@@ -171,7 +171,7 @@ function BlocVirement({ v }: { v: VirementReleve }) {
     <View style={styles.ligne} wrap={false}>
       <Text>
         {txt(
-          `Autofacture ${v.reference} : ${
+          `${v.recue ? "Votre facture" : "Autofacture"} ${v.reference} : ${
             v.compensation
               ? "réglé par compensation (art. 12.4)"
               : `${eur(v.montantTtcCents)} TTC versés le ${jour(v.verseLe)}`
@@ -289,7 +289,7 @@ export function ReleveMensuelPdf({
               <View key={r.pieceNumero} style={styles.ligne} wrap={false}>
                 <Text>
                   {txt(
-                    `Autofacture ${r.pieceNumero} du ${jour(r.emiseLe)} : ${r.nbLignes} ligne(s), ${eur(r.htCents)} HT après avoirs, non virée à la coupure, échéance le ${jour(r.echeanceLe)}${r.resteTtcCents === undefined ? "" : `, reste à virer ${eur(r.resteTtcCents)} TTC`}`,
+                    `${r.recue ? "Votre facture" : "Autofacture"} ${r.pieceNumero} du ${jour(r.emiseLe)} : ${r.nbLignes} ligne(s), ${eur(r.htCents)} HT après avoirs, non virée à la coupure, échéance le ${jour(r.echeanceLe)}${r.resteTtcCents === undefined ? "" : `, reste à virer ${eur(r.resteTtcCents)} TTC`}`,
                   )}
                 </Text>
               </View>
