@@ -64,6 +64,7 @@ describe("adresses des pages de la refonte", () => {
       "desabonnement",
       "mes-donnees",
       "vivier-opposition",
+      "robot",
       "appel-annuler",
       "appel-reporter",
       "completer-candidature",

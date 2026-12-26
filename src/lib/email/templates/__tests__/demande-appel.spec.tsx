@@ -158,13 +158,18 @@ describe("textes exacts : l'apporteur", () => {
     const a = await rendre(A.a10a);
     expect(a.subject).toBe("Une question sur l'appel que vous avez noté");
     expect(plat(a.text)).toContain(
-      "Nous avons une question sur l'appel que vous avez noté le 17 décembre : Quelle était la durée de l'appel ? Répondez à cet e-mail ou dans votre espace.",
+      "Nous avons une question sur l'appel que vous avez noté le 17 décembre : Quelle était la durée de l'appel ? Répondez à cet e-mail.",
     );
     const b = await rendre(A.a10b);
     expect(b.subject).toBe("Notre réponse sur l'appel que vous avez noté");
     expect(plat(b.text)).toContain(
       "Notre réponse : appel maintenu. Pourquoi : la durée est cohérente avec l'historique. Vous n'êtes pas d'accord ? Écrivez-nous en répondant à cet e-mail ; nous vous répondons sous 30 jours.",
     );
+  });
+
+  it("A10a : ni le texte ni l'aperçu ne promettent une réponse dans l'espace", async () => {
+    const r = await rendre(A.a10a);
+    expect(plat(`${r.text} ${r.html}`)).not.toMatch(/ou (dans|depuis) votre espace/);
   });
 
   it("A10a : une question sans point d'interrogation reçoit un point, sans doublon", async () => {
@@ -264,6 +269,25 @@ describe("garde-fous communs", () => {
       const r = await rendre(A.a1, { lienEspace: lien });
       expect(r.html).not.toContain("javascript:");
       expect(plat(r.text)).not.toContain("Ouvrir la demande");
+    }
+  });
+});
+
+describe("le bouton vers l'espace : rappel, question, décision, réponse, attribuée", () => {
+  const AVEC_BOUTON = [A.a2, A.a8, A.a9, A.a10a, A.a10b];
+
+  it.each(AVEC_BOUTON)("%s : « Ouvrir la demande » mène à la demande", async (nom) => {
+    const r = await rendre(nom);
+    expect(r.html).toContain(`href="${ESPACE}#demande-${DEMANDE}"`);
+    expect(plat(r.text)).toContain("Ouvrir la demande");
+    expect(plat(r.text)).toContain("Ce lien vous est personnel : ne le transférez pas.");
+  });
+
+  it.each(AVEC_BOUTON)("%s : une charge ancienne, sans lien, se rend sans bouton", async (nom) => {
+    for (const lienEspace of [undefined, "", "http://axion-ia.com/x"]) {
+      const r = await rendre(nom, { lienEspace });
+      expect(plat(r.text)).not.toContain("Ouvrir la demande");
+      expect(r.html).not.toContain("jeton-secret");
     }
   });
 });

@@ -4,7 +4,7 @@
 // Sûreté : clé absente, valeur mal formée, erreur de base ou build (stub.invalid) = ÉTEINT.
 // Lu par l'app ET par le worker : pas de `server-only`, pas de `next/*`.
 // Deux voies d'écriture : la commande `cli/interrupteur.ts` (pilote) et l'écran « Interrupteurs » de la console
-// (`actions/apporteurs/interrupteurs.ts`, super administrateur seul, 44 clés de la liste fermée). Les deux passent
+// (`actions/apporteurs/interrupteurs.ts`, super administrateur seul, 52 clés de la liste fermée). Les deux passent
 // par `ecrireInterrupteurEquipe`.
 
 import { prisma } from "@/lib/prisma";
@@ -87,6 +87,8 @@ export const CLES_EQUIPE = {
   consoleAppels: "equipe.console_appels",
   /** E-mails de suivi des demandes d'appel (rappel avant la fin de l'offre, question, décision). Éteint par défaut. */
   emailsDemandeAppel: "equipe.e_mails_demande_appel",
+  /** E-mail à l'apporteur « l'entreprise vous a répondu », à son interrupteur propre. Éteint par défaut. */
+  emailReponseClient: "equipe.e_mail_reponse_client",
   /** Fiche locale par département : la recherche (compte désigné, sous plafonds). Éteint par défaut. */
   fichesDepartement: "equipe.fiches_departement",
   /** Fiche locale par département : l'affichage sur les pages. Éteint par défaut. */
@@ -682,6 +684,13 @@ export const LIBELLES_INTERRUPTEURS: Record<
       "trois e-mails à l'apporteur : le rappel avant la fin de l'offre (s'il l'a demandé), la décision de l'équipe quand elle maintient l'appel qu'il a noté, et la question que le super administrateur lui pose sur cet appel depuis la fiche de la demande (bouton « Envoyer la question », visible si la console des appels est allumée aussi)",
     eteint:
       "aucun de ces e-mails ne part ; rien n'est mis en file ; le bouton « Envoyer la question » n'apparaît pas",
+  },
+  [CLES_EQUIPE.emailReponseClient]: {
+    nom: "E-mail « l'entreprise vous a répondu »",
+    allume:
+      "un e-mail à l'apporteur quand le client répond par écrit, pour les seules réponses enregistrées après l'allumage, sur une demande d'appel que l'apporteur a déjà prise",
+    eteint:
+      "cet e-mail ne part pas et rien n'est mis en file ; la réponse du client est enregistrée comme d'habitude",
   },
   [CLES_EQUIPE.fenetreRappel]: {
     nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",

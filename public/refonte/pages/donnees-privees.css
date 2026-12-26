@@ -97,3 +97,13 @@
   .p27 .x-pg .l-vis { display: block; max-width: 140px; }
 }
 @media print { .p27 .x-droits summary .pl { display: none; } }
+
+/* Page du robot de collecte : valeurs à recopier, deux listes côte à côte */
+.p27 .x-code {
+  margin: 0; padding: 18px 20px; border-radius: 20px; background: var(--color-mocha); color: var(--color-mocha-fg);
+  font-family: var(--font-mono); font-size: 1rem; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.p27 .x-deux { display: grid; gap: 16px; }
+.p27 .x-deux h3 { margin: 0; font-weight: 800; font-size: 1.25rem; }
+.p27 .x-deux ul { display: grid; gap: 10px; margin: 0; padding-left: 1.2rem; list-style: disc; }
+@media (min-width: 900px) { .p27 .x-deux { grid-template-columns: repeat(2, 1fr); } }

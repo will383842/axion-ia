@@ -2,7 +2,8 @@
 // le worker d'e-mails le lit (`relecture-au-depart.ts`) sans tirer les gabarits (mémoire du worker).
 //
 // Tous ont un émetteur (`server/equipe/demandes/emetteurs-appel.ts`) ; A2, A10a et A10b sont derrière l'interrupteur
-// `equipe.e_mails_demande_appel`. Chaque émetteur met en file avec `v: 1` dans la charge ; une charge sans `v: 1` fait
+// `equipe.e_mails_demande_appel`, A8 derrière son propre interrupteur `equipe.e_mail_reponse_client` (éteint par défaut).
+// Chaque émetteur met en file avec `v: 1` dans la charge ; une charge sans `v: 1` fait
 // ÉCHOUER le rendu (jamais de repli).
 
 /** Les neuf e-mails de l'apporteur relus au départ (A1 à A9 : interrupteur, opposition, apporteur actif). */

@@ -2144,6 +2144,14 @@ export const ALERTE_CATALOGUE: Record<string, AlerteCatalogueEntry> = {
       "STRUCTUREL — levée par la sonde de santé e-mail (`server/email/health.ts`), hors du balayage quotidien : la passer à `true` la ferait refermer sans que personne ait vérifié dans ZeptoMail. Fermeture à la main.",
     guichet: "direction",
   },
+  emails_manuels_interrompus: {
+    niveau: "critique",
+    titre: "E-mails écrits à la main interrompus",
+    resolutionAuto: false,
+    motifSansResolutionAuto:
+      "STRUCTUREL — levée par la sonde de santé e-mail (`server/email/health.ts`), hors du balayage quotidien : la passer à `true` la ferait refermer sans que personne ait renvoyé ou vérifié l'e-mail. Fermeture à la main.",
+    guichet: "direction",
+  },
   redis_config_risque: {
     niveau: "critique",
     titre: "Configuration Redis à risque pour les réponses",

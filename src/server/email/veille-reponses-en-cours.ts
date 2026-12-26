@@ -26,9 +26,12 @@ import { redis } from "@/lib/redis";
 import { emailsQueue } from "@/server/queue/queues";
 import {
   CIBLE_LOT_REPONSES,
+  cleMarqueurEnvoiReponse,
+  cleVerrouEnvoiReponse,
   LOT_PAR_PASSAGE,
   MOTIF_ISSUE_INCONNUE,
   PREFIXE_ISSUE_INCONNUE,
+  TTL_MARQUEUR_ENVOYE_SEC,
   type GabaritReponse,
 } from "@/lib/email/reponse-manuelle-etat";
 
@@ -389,4 +392,225 @@ async function traiter(
       );
     }
   }
+}
+
+/*
+ * E-mails écrits à la main (lot 6). Même règle : la veille N'ENVOIE RIEN, ne remet rien en file,
+ * ne touche ni au verrou ni au marqueur. C'est le seul filet si le site s'arrête entre la base et
+ * la file.
+ *
+ * Ligne `en_file` depuis plus de 30 min :
+ *  - tâche vivante : rien (le worker s'en charge) ;
+ *  - marqueur « parti » (ou `envoyeLe` rempli) : réparée en `envoye` ;
+ *  - verrou sans marqueur : issue inconnue, jamais rejouée ;
+ *  - tâche d'état inconnu sans marqueur : issue inconnue (« Réessayer » la tient pour vivante) ;
+ *  - ni verrou ni marqueur, tâche absente, échouée ou finie : `echec` rejouable, seulement sous
+ *    `PREUVE_ABSENCE_VERROU_MS` ; au-delà, le verrou a pu expirer : issue inconnue.
+ * Une seule lecture impossible (file ou Redis) : AUCUNE écriture de tout le passage.
+ *
+ * Interrupteur non relu ici : des lignes déjà en file restent à surveiller après son extinction.
+ * Sans ligne, le passage coûte une lecture en base et rien d'autre.
+ */
+
+/** Âge de mise en file à partir duquel un e-mail manuel encore `en_file` est anormal. */
+export const SEUIL_MANUEL_EN_FILE_MIN = 30;
+
+/**
+ * Le verrou (24 h) est toujours posé APRÈS la mise en file : sous 23 h (une heure de marge), son
+ * absence prouve que rien n'est parti. Au-delà, elle ne prouve plus rien.
+ */
+export const PREUVE_ABSENCE_VERROU_MS = 23 * 3600_000;
+
+export const MOTIF_MANUEL_JAMAIS_PARTI =
+  "Envoi non abouti : plus aucune tâche ne s'en occupe et rien n'est parti. Vous pouvez réessayer.";
+
+/**
+ * Même forme que `idJobEmailManuel` (`server/email-manuel/envoyer.ts`), recopiée pour ne pas tirer
+ * le serveur des actions dans le graphe du worker. Un test tient les deux égales.
+ */
+export const idTacheEmailManuel = (emailManuelId: string, n: number): string =>
+  `email-manuel-${emailManuelId}-${n}`;
+
+/** États BullMQ d'une tâche qui peut encore agir. */
+const ETATS_VIVANTS: ReadonlySet<string> = new Set([
+  "active",
+  "waiting",
+  "delayed",
+  "prioritized",
+  "paused",
+  "waiting-children",
+]);
+
+/** Un e-mail manuel à signaler : identifiants internes et date, aucune donnée personnelle. */
+export interface EmailManuelSignale {
+  emailManuelId: string;
+  /** Numéro de mise en file : distingue deux pertes du même e-mail. */
+  n: number;
+  entiteType: string;
+  entiteId: string;
+  misEnFileLe: Date;
+  issue: "rejouable" | "issue_inconnue";
+}
+
+export interface VeilleManuels {
+  /** Lignes passées en `echec` (rejouables ou en issue inconnue). */
+  closes: EmailManuelSignale[];
+  /** Lignes réparées en `envoye`. */
+  reparees: number;
+  /** Lignes tracées qui ont bougé avant l'écriture : leur alerte est à retirer. */
+  tracesSansCloture: EmailManuelSignale[];
+  /** File ou Redis illisible : aucune écriture n'a été faite. */
+  mesureImpossible: boolean;
+}
+
+export interface OptionsVeilleManuels {
+  /** Écrit la trace des clôtures à venir et rend celles qui l'ont été. */
+  tracer?: (aClore: EmailManuelSignale[]) => Promise<EmailManuelSignale[]>;
+}
+
+const lireManuelsEnFile = (seuil: Date) =>
+  prisma.emailManuel.findMany({
+    where: {
+      statut: "en_file",
+      OR: [{ misEnFileLe: { lte: seuil } }, { misEnFileLe: null, modifieLe: { lte: seuil } }],
+    },
+    select: {
+      id: true,
+      entiteType: true,
+      entiteId: true,
+      tentatives: true,
+      misEnFileLe: true,
+      modifieLe: true,
+      envoyeLe: true,
+    },
+    orderBy: { misEnFileLe: "asc" },
+    take: BORNE_LECTURE,
+  });
+type LigneManuelle = Awaited<ReturnType<typeof lireManuelsEnFile>>[number];
+
+type ConstatManuel =
+  | { l: LigneManuelle; suite: "envoye"; messageId: string | null; envoyeLe: Date }
+  | { l: LigneManuelle; suite: EmailManuelSignale["issue"] };
+
+/** `null` : une tâche s'en occupe encore. Lève si la file ou Redis ne répond pas. */
+async function constater(l: LigneManuelle, maintenant: Date): Promise<ConstatManuel | null> {
+  if (!emailsQueue) throw new Error("file absente");
+  const tache = await avecDelai(emailsQueue.getJob(idTacheEmailManuel(l.id, l.tentatives)));
+  const etat = tache ? await avecDelai(tache.getState()) : null;
+  if (etat !== null && ETATS_VIVANTS.has(etat)) return null;
+  // Verrou AVANT marqueur : le worker pose le marqueur puis libère le verrou, jamais l'inverse.
+  const verrou = await avecDelai(redis.get(cleVerrouEnvoiReponse("email-manuel", l.id)));
+  const cle = cleMarqueurEnvoiReponse("email-manuel", l.id);
+  const marqueur = await avecDelai(redis.get(cle));
+  if (marqueur) {
+    // La date d'envoi se déduit de la vie restante du marqueur, pas de l'heure du passage.
+    const reste = await avecDelai(redis.pttl(cle));
+    const envoyeLe =
+      reste > 0
+        ? new Date(maintenant.getTime() - (TTL_MARQUEUR_ENVOYE_SEC * 1000 - reste))
+        : (l.misEnFileLe ?? l.modifieLe);
+    return { l, suite: "envoye", messageId: marqueur, envoyeLe };
+  }
+  if (l.envoyeLe) return { l, suite: "envoye", messageId: null, envoyeLe: l.envoyeLe };
+  const age = maintenant.getTime() - (l.misEnFileLe ?? l.modifieLe).getTime();
+  const rienParti = verrou === null && etat !== "unknown" && age < PREUVE_ABSENCE_VERROU_MS;
+  return { l, suite: rienParti ? "rejouable" : "issue_inconnue" };
+}
+
+/** La ligne telle qu'elle a été lue : changée entre-temps, rien ne s'écrit. */
+const inchangee = (l: LigneManuelle) => ({
+  id: l.id,
+  statut: "en_file",
+  tentatives: l.tentatives,
+  modifieLe: l.modifieLe,
+  envoyeLe: l.envoyeLe,
+});
+
+async function ecrireManuel(
+  l: LigneManuelle,
+  data: Record<string, string | Date | null>,
+): Promise<boolean | null> {
+  try {
+    const r = await prisma.emailManuel.updateMany({ where: inchangee(l), data });
+    return r.count === 1;
+  } catch (e) {
+    console.error(
+      "[veille-emails-manuels] écriture impossible sur une ligne :",
+      e instanceof Error ? e.name : "inconnue",
+    );
+    return null;
+  }
+}
+
+export async function veillerEmailsManuels(
+  maintenant: Date,
+  options: OptionsVeilleManuels = {},
+): Promise<VeilleManuels> {
+  const resultat: VeilleManuels = {
+    closes: [],
+    reparees: 0,
+    tracesSansCloture: [],
+    mesureImpossible: false,
+  };
+  const lignes = await lireManuelsEnFile(
+    new Date(maintenant.getTime() - SEUIL_MANUEL_EN_FILE_MIN * 60_000),
+  );
+
+  // Tout est lu avant la première écriture.
+  const constats: ConstatManuel[] = [];
+  try {
+    for (const l of lignes) {
+      const c = await constater(l, maintenant);
+      if (c) constats.push(c);
+      if (constats.length >= LOT_PAR_PASSAGE) break;
+    }
+  } catch {
+    resultat.mesureImpossible = true;
+    return resultat;
+  }
+
+  const aClore: { l: LigneManuelle; signale: EmailManuelSignale }[] = [];
+  for (const c of constats) {
+    if (c.suite === "envoye") {
+      const ecrit = await ecrireManuel(c.l, {
+        statut: "envoye",
+        envoyeLe: c.envoyeLe,
+        ...(c.messageId === null ? {} : { idRelais: c.messageId.slice(0, 500) }),
+        echecLe: null,
+        motif: null,
+        modifieLe: maintenant,
+      });
+      if (ecrit) resultat.reparees += 1;
+      continue;
+    }
+    aClore.push({
+      l: c.l,
+      signale: {
+        emailManuelId: c.l.id,
+        n: c.l.tentatives,
+        entiteType: c.l.entiteType,
+        entiteId: c.l.entiteId,
+        misEnFileLe: c.l.misEnFileLe ?? c.l.modifieLe,
+        issue: c.suite,
+      },
+    });
+  }
+  if (aClore.length === 0) return resultat;
+
+  const tracees = options.tracer
+    ? new Set((await options.tracer(aClore.map((x) => x.signale))).map((r) => r.emailManuelId))
+    : null;
+  for (const { l, signale } of aClore) {
+    if (tracees && !tracees.has(l.id)) continue;
+    const ecrit = await ecrireManuel(l, {
+      statut: "echec",
+      echecLe: maintenant,
+      motif: signale.issue === "rejouable" ? MOTIF_MANUEL_JAMAIS_PARTI : MOTIF_ISSUE_INCONNUE,
+      modifieLe: maintenant,
+    });
+    if (ecrit) resultat.closes.push(signale);
+    // `null` (écriture en panne) : la ligne reste `en_file`, l'alerte aussi, reprise au suivant.
+    else if (ecrit === false && tracees) resultat.tracesSansCloture.push(signale);
+  }
+  return resultat;
 }

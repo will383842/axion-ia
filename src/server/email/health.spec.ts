@@ -100,6 +100,13 @@ vi.mock("@/lib/observability/sentry-capture", () => ({
 // propre fichier de tests la mesure.
 vi.mock("./veille-reponses-en-cours", () => ({
   veillerReponsesEnCours: (...a: unknown[]) => veilleMock(...a),
+  // Lot 6 : la veille des e-mails manuels a son propre fichier de tests (PostgreSQL réel).
+  veillerEmailsManuels: async () => ({
+    closes: [],
+    reparees: 0,
+    tracesSansCloture: [],
+    mesureImpossible: false,
+  }),
 }));
 
 import {
@@ -170,10 +177,13 @@ beforeEach(() => {
     return { id: cle };
   });
   alerteFindManyMock.mockImplementation(
-    async (a: { where: { code?: string; resolue?: boolean } }) =>
+    async (a: { where: { code?: string | { in: string[] }; resolue?: boolean } }) =>
       [...alertes.values()].filter(
         (x) =>
-          (a.where.code === undefined || x.code === a.where.code) &&
+          (a.where.code === undefined ||
+            (typeof a.where.code === "string"
+              ? x.code === a.where.code
+              : a.where.code.in.includes(x.code as string))) &&
           (a.where.resolue === undefined || x.resolue === a.where.resolue),
       ),
   );
