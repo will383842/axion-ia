@@ -11,6 +11,7 @@
 import { redirect } from "next/navigation";
 
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
@@ -44,6 +45,11 @@ export async function redemanderAmeliorationAction(fd: FormData): Promise<void> 
     select: { id: true, status: true },
   });
   if (!fiche || fiche.status !== "en_apercu") redirect(base);
+
+  // « Voir en tant que » un apporteur réel : redemander une mise en forme reste son geste.
+  if (await refusActeEnEmprunt(dossier.id, jeton, "redemande_ma_page")) {
+    redirect(`${base}?e=emprunt`);
+  }
 
   const maintenant = new Date();
   const ceMois = await prisma.teamPageAmelioration.count({
