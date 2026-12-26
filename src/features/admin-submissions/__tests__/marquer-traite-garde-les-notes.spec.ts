@@ -87,6 +87,15 @@ describe("updateSubmissionAction — un champ absent n'écrit rien", () => {
     expect(data).toEqual({ internalNotes: "Rappeler jeudi", assignedTo: "Will" });
   });
 
+  it("🔴 « archived » est refusé : archiver passe par la transition, qui arrête les relances", async () => {
+    const r = await updateSubmissionAction(
+      { ok: true },
+      formulaire({ id: ID, status: "archived", internalNotes: "x" }),
+    );
+    expect(r).toEqual({ ok: false, error: "Champs invalides." });
+    expect(submissionUpdate).not.toHaveBeenCalled();
+  });
+
   it("le schéma reste la garde : une note trop longue est refusée, rien n'est écrit", async () => {
     const r = await updateSubmissionAction(
       { ok: true },

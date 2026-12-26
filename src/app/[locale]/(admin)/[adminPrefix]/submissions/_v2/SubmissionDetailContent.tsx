@@ -21,6 +21,11 @@ import { AdminPageShell, AdminPageHeader } from "@/components/admin/ui";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { lireFichePersonne } from "@/features/personne/fiche-personne";
 import { SubmissionUpdateForm } from "../[id]/SubmissionUpdateForm";
+import { BadgeStatut } from "./BadgeStatut";
+import { GestesClassement } from "./GestesClassement";
+import { statutAffiche } from "@/features/admin-submissions/statut-affiche";
+import { lireStatutDernierEnvoi } from "@/features/admin-submissions/reads";
+import { peutEcrire } from "@/server/auth/habilitations";
 import { ReplyComposer } from "@/components/admin/contacts/ReplyComposer";
 import { ReplyHistory } from "@/components/admin/contacts/ReplyHistory";
 import { BlocAccuse } from "@/components/admin/accuse/AccuseReceptionAuto";
@@ -190,6 +195,20 @@ export async function SubmissionDetailContent({
       : submission.contactName;
   const role = (session.user as { role?: string | null }).role;
 
+  // Le statut du contact, le même badge que dans la liste. Sur une fiche apporteur, l'étape du
+  // bandeau le remplace : rien n'est montré ici.
+  const sansSuiteAt =
+    details && typeof details.sansSuiteAt === "string" ? details.sansSuiteAt : null;
+  const statut = estContactApporteur
+    ? null
+    : statutAffiche({
+        status: submission.status,
+        sansSuiteAt,
+        archivedAt: submission.archivedAt,
+        lastReplyStatus: await lireStatutDernierEnvoi(submission.id),
+        replyCount: submission.replyCount,
+      });
+
   // ── LES E-MAILS ENVOYÉS À CETTE PERSONNE (2026-11-30) ────────────────────
   // La fiche ne montrait qu'un lien vers le journal, filtré sur la seule
   // adresse de la candidature. Or `email_logs` rattache chaque ligne à une
@@ -264,6 +283,7 @@ export async function SubmissionDetailContent({
             : `${typeLabel} · ${titreSociete}`
         }
         description={`Reçue le ${formatDateFrShort(submission.submittedAt)} · langue ${submission.locale.toUpperCase()}`}
+        meta={statut ? <BadgeStatut statut={statut} /> : undefined}
         breadcrumbs={
           <a href={backHref} className="admin-link admin-back">
             {backLabel}
@@ -448,15 +468,21 @@ export async function SubmissionDetailContent({
         </div>
         <div className="admin-card admin-card-wide">
           {/* « Workflow admin » était un mot de développeur : ce bloc sert à
-              SUIVRE la demande — statut, notes, personne en charge. Sur une fiche
-              apporteur, l'étape du bandeau remplace le statut. */}
+              SUIVRE la demande : la classer, notes, personne en charge. Une fiche
+              apporteur a ses propres gestes, plus haut. */}
           <h2 className="admin-h2">{estContactApporteur ? "Notes internes" : "Suivi"}</h2>
+          {!estContactApporteur && !submission.deletedAt && peutEcrire(role) ? (
+            <GestesClassement
+              id={submission.id}
+              status={submission.status}
+              archive={submission.status === "archived" || submission.archivedAt !== null}
+              sansSuite={sansSuiteAt !== null}
+            />
+          ) : null}
           <SubmissionUpdateForm
             id={submission.id}
-            currentStatus={submission.status}
             currentInternalNotes={submission.internalNotes}
             currentAssignedTo={submission.assignedTo}
-            masquerStatut={estContactApporteur}
           />
         </div>
         {estContactApporteur ? (

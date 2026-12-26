@@ -141,7 +141,9 @@ export async function getSubmissionDetailAction(id: string) {
 
 const updateSubmissionSchema = z.object({
   id: z.string().uuid(),
-  status: z.enum(["new", "in_progress", "processed", "archived"]).optional(),
+  // Pas de « archived » : ce chemin n'écrirait ni `archivedAt` ni l'arrêt des relances. Archiver
+  // passe par `transitions.ts`.
+  status: z.enum(["new", "in_progress", "processed"]).optional(),
   internalNotes: z.string().max(5000).nullable().optional(),
   assignedTo: z.string().max(100).nullable().optional(),
 });
