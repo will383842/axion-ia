@@ -13,6 +13,7 @@
  *
  * ⚠️ Atteignable par le worker : aucun `server-only`.
  */
+import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { libellePalierFormation, PARRAINAGE_BPS, PALIER_JOURNEE_IA, TAUX_BPS } from "./regles";
 
 /** Ce que la lecture enregistrée rend pour UNE commission (colonnes déjà posées, rien de recalculé). */
@@ -128,7 +129,10 @@ function tauxDe(c: Pick<CommissionFigee, "activite" | "regleAppliquee">): string
   return tauxEnMots((TAUX_BPS as Record<string, number>)[c.activite]);
 }
 
-/** Les mots de l'apporteur quand ceux de la console ne conviennent pas (ni « prorata » ni « palier »). */
+/**
+ * Les mots de l'apporteur quand ceux de la console ne conviennent pas (ni « prorata » ni « palier »).
+ * Choix assumé : le taux reste dit (il figure dans la grille de l'apporteur), le prix du client jamais.
+ */
 function libelleRegleEspace(
   c: Pick<CommissionFigee, "regleAppliquee">,
   taux: string | null,
@@ -139,12 +143,16 @@ function libelleRegleEspace(
       return `Forfait prévu pour : ${produit}`;
     case "prorata_remise":
       return "Forfait ajusté au prix facturé après remise (art. 4.1 bis)";
+    case "plafond_base":
+      return `${taux ? `${taux} du` : "Pourcentage du"} prix HT, hors abonnements et maintenance`;
+    case "tarif_avant_date_effet":
+      return "Montant prévu par votre contrat à la date de la commande";
+    case "journee_ia":
+      // Vrai pour une journée pleine, remisée ou multiple, sans lire le prix du client.
+      return "Forfait par Journée IA, ajusté si le prix facturé est inférieur au prix prévu (art. 4.1 bis)";
     case "forfait_sessions":
     case "taux_ht":
-    case "plafond_base":
     case "parrainage_10":
-    case "tarif_avant_date_effet":
-    case "journee_ia":
       return libelleRegle(c, taux, produit);
     default:
       return "Le détail de cette commission n'a pas été enregistré : le montant ci-dessus fait foi.";
@@ -206,7 +214,8 @@ function motifDe(
       : "L'apporteur anime lui-même la formation : aucune commission n'est due.";
   if (c.litigeDepuis)
     return espace
-      ? "Le client conteste la facture par écrit : rien n'est versé tant que la contestation dure."
+      ? // La suspension peut être automatique (facture refaite) : ne rien dire du client.
+        "Cette commission est suspendue : rien n'est versé pour le moment."
       : `Contestation écrite du client en cours : ni facturée ni versée${c.litigeMotif ? ` (${c.litigeMotif})` : ""}.`;
   const parStatut = (espace ? MOTIF_STATUT_ESPACE : MOTIF_STATUT_CONSOLE)[c.statut];
   if (parStatut) return parStatut;
@@ -256,11 +265,15 @@ export function pourquoiMontantConsole(c: CommissionFigee): PourquoiMontantConso
 /** Espace (version simple, lot DS-7) : en mots, jamais de code, de numéro, de compte ni de version. */
 export function pourquoiMontantEspace(c: CommissionFigeeEspace): PourquoiMontantEspace | null {
   if (estPrime(c)) return null;
-  const produit = produitDe(c);
+  // Un complément hérite de la règle d'origine, qui n'explique pas son montant.
+  const complement = !!c.palier?.startsWith(PREFIXE_PALIER_COMPLEMENT);
+  const produit = complement ? "Complément de commission" : produitDe(c);
   return {
     produit,
     paiementIntegralLe: c.paiementIntegralLe,
-    regle: libelleRegleEspace(c, tauxDe(c), produit),
+    regle: complement
+      ? "Complément : le client a de nouveau payé sa commande."
+      : libelleRegleEspace(c, tauxDe(c), produit),
     montantCents: c.montantCents,
     motif: motifDe(c, true),
     verseLe: c.verseeLe,

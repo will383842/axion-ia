@@ -10,7 +10,10 @@ const VERSEE = new Date("2026-11-05T10:00:00Z");
 const h = vi.hoisted(() => ({ commissions: [] as Array<Record<string, unknown>> }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("../paiement-integral", () => ({ paiementIntegralLe: async () => null }));
+vi.mock("../paiement-integral", () => ({
+  paiementIntegralLe: async () => null,
+  paiementsIntegrauxParFacture: async () => new Map(),
+}));
 vi.mock("../examen-commission", () => ({
   detailExamenPresentations: async () => ({
     enExamen: new Set(),

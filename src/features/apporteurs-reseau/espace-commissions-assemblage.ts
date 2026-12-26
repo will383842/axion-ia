@@ -470,6 +470,8 @@ export function assemblerEspaceCommissions(e: {
         echeanceLe: echeancePaiement(d, e.paiementsIntegraux?.get(numero)),
         verseeLe: null,
         numeroAvoir: null,
+        // Examen illisible : une de ces parts peut être en examen. Aucune raison n'est dite.
+        ...(e.examenIllisible ? { versementSansDate: true as const } : {}),
       });
   }
 

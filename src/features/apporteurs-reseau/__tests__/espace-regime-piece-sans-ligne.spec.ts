@@ -27,7 +27,10 @@ const tries = (l: Changement[]) =>
   );
 
 vi.mock("server-only", () => ({}));
-vi.mock("../paiement-integral", () => ({ paiementIntegralLe: async () => null }));
+vi.mock("../paiement-integral", () => ({
+  paiementIntegralLe: async () => null,
+  paiementsIntegrauxParFacture: async () => new Map(),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     presentationEntreprise: { findMany: async () => [] },

@@ -71,6 +71,7 @@ export const TEXTES_COMMISSIONS_V10 = {
     versee: "Versée",
     facturee: "Facture émise",
     due: "Commission due",
+    primeDue: "Prime due",
     autre: "En cours",
     deduite: "Déjà déduite",
   },

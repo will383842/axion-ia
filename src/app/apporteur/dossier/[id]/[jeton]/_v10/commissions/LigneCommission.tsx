@@ -23,7 +23,9 @@ const LIEN =
 
 /** Le texte d'état d'une ligne : celui de l'ancienne page, mot pour mot. `null` : ligne masquée. */
 export function texteDeLaLigne(c: CommissionVue): string | null {
-  const echeance = dateAffichable(c.echeanceLe, c.factureLe);
+  // Aucune date sur une ligne en examen ou sans date : la carte dit la même chose que son tiroir.
+  const sansDate = c.versementSansDate === true || c.verification?.phase === "en_cours";
+  const echeance = sansDate ? null : dateAffichable(c.echeanceLe, c.factureLe);
   return texteEtat(c.etat, {
     facture: c.numeroFacture,
     factureLe: c.factureLe ? dateLongue(c.factureLe) : null,
@@ -47,8 +49,10 @@ export function LigneCommission({
   entreprise: Pick<EntrepriseVue, "denomination" | "presenteeLe"> | null;
   contexte: ContexteEspace;
 }) {
-  const texte = texteDeLaLigne(c);
-  if (!texte) return null;
+  // Une prime n'est pas une commission : ni « Commission due » ni « facture en préparation de commission ».
+  const texteCommun = texteDeLaLigne(c);
+  if (!texteCommun) return null;
+  const texte = c.prime ? texteCommun.replace(/^Commission due/, "Prime due") : texteCommun;
   const reprise = c.etat === "reprise_a_deduire" || c.etat === "reprise_deduite";
   const verse = c.etat === "versee";
   const pastille = verse
@@ -58,7 +62,9 @@ export function LigneCommission({
       : c.etat === "facturee"
         ? T.pastille.facturee
         : c.etat === "due"
-          ? T.pastille.due
+          ? c.prime
+            ? T.pastille.primeDue
+            : T.pastille.due
           : T.pastille.autre;
   const href =
     c.numeroFacture && (c.etat === "facturee" || c.etat === "versee")
