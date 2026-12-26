@@ -169,6 +169,9 @@ export function ApplicationsV2({
   const offerId = sp["offerId"];
   const baseHref = `/fr/${adminPrefix}/contacts/candidatures`;
   const offreActive = offerId ? offres.find((o) => o.id === offerId) : undefined;
+  // Le libellé de l'entrée de menu qui mène ici (`admin-nav.ts`) : la vue « Formateurs
+  // freelance » a la sienne.
+  const titreMenu = vueFormateursFreelance ? "Candidatures" : "Candidatures emploi";
   const totalOffres = offres.reduce((n, o) => n + o.count, 0);
 
   // Dérivée des paramètres RÉELLEMENT en vigueur, pas recopiée à la main : une
@@ -260,12 +263,12 @@ export function ApplicationsV2({
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
-        title={offreActive ? `Candidatures — ${offreActive.label}` : "Candidatures"}
+        title={offreActive ? `${titreMenu} — ${offreActive.label}` : titreMenu}
         description={`${total} candidature${total > 1 ? "s" : ""} · page ${page}/${totalPages}`}
         actions={
           <div className="flex items-center gap-[var(--space-admin-3)]">
             <Link href={`${baseHref}/pilotage`} className="admin-button-ghost">
-              <Gauge size={15} aria-hidden="true" /> Pilotage
+              <Gauge size={15} aria-hidden="true" /> Suivi des candidatures
             </Link>
             {/* Candidatures unifiées L4 — les fichiers à envoyer aux candidats. */}
             <Link href={`${baseHref}/bibliotheque`} className="admin-button-ghost">

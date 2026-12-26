@@ -114,7 +114,7 @@ describe("ApplicationsV2 — retrait des deux onglets, sélecteur d'offre", () =
   it("une offre choisie : la mention de tri disparaît, le titre nomme l'offre", () => {
     const html = rendre({ offerId: "offre-redacteur" });
     expect(html).not.toContain("Triée par offre");
-    expect(html).toContain("Candidatures — Rédacteur web");
+    expect(html).toContain("Candidatures emploi — Rédacteur web");
   });
 });
 

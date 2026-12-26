@@ -38,6 +38,7 @@ export default async function ContactsClientsPage({ params, searchParams }: Page
       adminPrefix={adminPrefix}
       searchParams={sp}
       basePath="contacts/clients"
+      title="Demandes clients"
       forcedTypes={CLIENT_TYPES}
     />
   );

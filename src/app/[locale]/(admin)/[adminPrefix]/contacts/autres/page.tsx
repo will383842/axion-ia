@@ -44,6 +44,7 @@ export default async function ContactsAutresPage({ params, searchParams }: PageP
       adminPrefix={adminPrefix}
       searchParams={sp}
       basePath="contacts/autres"
+      title="Autres messages"
       forcedTypes={AUTRES_TYPES}
       perimetre="hors-apporteurs"
     />
