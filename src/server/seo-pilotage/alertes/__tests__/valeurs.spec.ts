@@ -4,6 +4,7 @@ import {
   alertesBaisseGabarit,
   alertesMotifExclusion,
   intervalleSha,
+  MOTIF_404,
   type ClicsGabaritJour,
 } from "../valeurs";
 import { construireAujourdhui, NON_VERIFIE_VALEURS } from "../../ecran/aujourdhui";
@@ -223,5 +224,41 @@ describe("collecterAlertesValeur (branchement des lectures)", () => {
     const a = (await collecter(true)) ?? [];
     expect(a.map((x) => x.cle)).toEqual(["valeur-404"]);
     expect(a[0]!.quoi).toContain("SHA aaaaaaa..bbbbbbb");
+  });
+});
+
+describe("sources séparées (inspection quotidienne et export déposé à la main)", () => {
+  const l = (n: number, motif: string, nombre: number, source: string) => ({
+    date: iso(n),
+    motif,
+    nombre,
+    source,
+  });
+  it("un export déposé le jour J ne fait grossir aucun motif", () => {
+    const lignes = [
+      l(7, "noindex", 200, "inspection"),
+      l(0, "noindex", 205, "inspection"),
+      l(0, "noindex", 300, "csv"),
+    ];
+    expect(alertesMotifExclusion(lignes)).toEqual([]);
+  });
+  it("un export déposé le jour J ne fait pas monter les 404", () => {
+    const serie = [
+      l(7, MOTIF_404, 100, "inspection"),
+      l(0, MOTIF_404, 101, "inspection"),
+      l(0, MOTIF_404, 400, "csv"),
+    ];
+    expect(alertes404Hausse({ serie, adresses: [], contexte: {} })).toEqual([]);
+  });
+  it("une vraie hausse dans les deux sources : une seule alerte par motif", () => {
+    const lignes = [
+      l(7, "noindex", 200, "inspection"),
+      l(0, "noindex", 300, "inspection"),
+      l(7, "noindex", 400, "csv"),
+      l(0, "noindex", 900, "csv"),
+    ];
+    const a = alertesMotifExclusion(lignes);
+    expect(a).toHaveLength(1);
+    expect(a[0]!.quoi).toContain("900 adresses au lieu de 400");
   });
 });

@@ -75,6 +75,9 @@ export async function lireDepenses(
   }
 }
 
+/** Rendu par une tâche à plusieurs passages par jour (`coherence-plan`) une fois le jour terminé. */
+const MOTIF_DEJA_FAIT = "deja_fait";
+
 /** Ce que l'on lit d'une tâche terminée ou échouée dans la file (forme BullMQ minimale). */
 export interface TravailFile {
   readonly name: string;
@@ -115,11 +118,13 @@ export function passagesDepuisTravaux(
       { issue?: unknown; motif?: unknown; interrompuApres?: unknown } | null | undefined;
     // `ignoree` (tâche inconnue de ce worker) et toute autre forme : pas un passage.
     if (r?.issue !== "fait" && r?.issue !== "saute") continue;
+    // Le contrôle du jour est déjà terminé : c'est un travail fait, pas une tâche empêchée.
+    const issue = r.issue === "saute" && r.motif === MOTIF_DEJA_FAIT ? "fait" : r.issue;
     const n = r.interrompuApres;
     const pages = typeof n === "number" && Number.isInteger(n) && n >= 0 ? n : undefined;
     noter(
       j,
-      r.issue,
+      issue,
       typeof r.motif === "string" ? r.motif : null,
       r.issue === "fait" ? pages : undefined,
     );

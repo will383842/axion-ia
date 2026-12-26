@@ -32,7 +32,14 @@ async function lancer(args: string[], sansVersion: boolean, journal: object[] = 
         return new Proxy(
           {},
           {
-            get: (_c, nom: string) => (nom === "$disconnect" ? async () => fini() : table(nom)),
+            get: (c, nom: string) => {
+              if (nom === "$disconnect") return async () => fini();
+              // La relance relit (sans écrire) les contenus déjà restaurés.
+              if (nom === "$transaction")
+                return async (f: (tx: unknown) => unknown) =>
+                  f({ articleTranslation: { findUnique: async () => null } });
+              return table(nom);
+            },
           },
         );
       }

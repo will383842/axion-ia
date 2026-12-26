@@ -192,6 +192,8 @@ export interface DepsFamilles {
   readonly attendre: (ms: number) => Promise<void>;
   readonly maintenant?: () => Date;
   readonly env?: Readonly<Record<string, string | undefined>>;
+  /** Vrai dès que le worker s'arrête : les relevés déjà faits sont alors écrits, au lieu d'être perdus. */
+  readonly arretDemande?: (() => boolean) | undefined;
 }
 
 export type IssueFamilles =
@@ -252,6 +254,10 @@ export async function tacheEchantillonFamilles(deps: DepsFamilles): Promise<Issu
     let arret: ArretRotation = "fini";
     let restantes = aFaire.length;
     for (const { famille, chemin } of aFaire) {
+      if (deps.arretDemande?.()) {
+        arret = "arret_worker";
+        break;
+      }
       if (
         (await reserverInspections(deps.magasinQuota, "familles", 1, maintenant(), {
           famillesActif: true,

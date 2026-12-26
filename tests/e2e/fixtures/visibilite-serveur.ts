@@ -89,10 +89,18 @@ export async function demarrerServeurAllume(
 ): Promise<ServeurAllume | null> {
   if (PRINCIPAL_ALLUME) return { arreter: async () => undefined };
   if (!buildDisponible()) return null;
+  return lancerServeur(prefixeAdmin, port, envServeurAllume(process.env, port));
+}
 
+/** Démarre un `next start` sur `port` avec cet environnement, et attend qu'il réponde. */
+export async function lancerServeur(
+  prefixeAdmin: string,
+  port: number,
+  env: NodeJS.ProcessEnv,
+): Promise<ServeurAllume> {
   const suivant = join(process.cwd(), "node_modules", "next", "dist", "bin", "next");
   const processus = spawn(process.execPath, [suivant, "start", "-p", String(port)], {
-    env: envServeurAllume(process.env, port),
+    env,
     stdio: "ignore",
   });
   try {

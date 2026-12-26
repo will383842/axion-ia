@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   auth: vi.fn<() => Promise<unknown>>(),
   updateMany: vi.fn(async (..._a: unknown[]) => ({ count: 1 })),
+  cles: new Map<string, string>(),
   valider301: vi.fn(async (..._a: unknown[]): Promise<unknown> => null),
   annuler301: vi.fn(async (..._a: unknown[]): Promise<unknown> => null),
   purger: vi.fn(async (..._a: unknown[]) => undefined),
@@ -15,7 +16,15 @@ vi.mock("@/auth", () => ({ auth: () => m.auth() }));
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: vi.fn(async () => ({ allowed: true, count: 1 })),
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: { seoOpportunite: { updateMany: m.updateMany } } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { seoOpportunite: { updateMany: m.updateMany, findFirst: async () => ({ id: "abc" }) } },
+}));
+vi.mock("@/lib/redis", () => ({
+  redis: {
+    get: async (c: string) => m.cles.get(c) ?? null,
+    set: async (c: string, v: string) => void m.cles.set(c, v),
+  },
+}));
 vi.mock("@/server/seo-pilotage/redirections", () => ({
   validerRedirection: m.valider301,
   annulerRedirection: m.annuler301,
@@ -39,7 +48,10 @@ const form = () => {
 };
 
 describe("actions de décision des corrections d'indexation", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    m.cles.clear();
+  });
 
   it.each(["reader", "editor"])("rôle %s refusé : aucune écriture", async (role) => {
     session(role);
@@ -91,6 +103,7 @@ describe("actions de décision des corrections d'indexation", () => {
 describe("redirections 301 (SEO_REDIRECTIONS_ENABLED)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    m.cles.clear();
     session("admin");
   });
   afterEach(() => vi.unstubAllEnvs());
@@ -126,6 +139,21 @@ describe("redirections 301 (SEO_REDIRECTIONS_ENABLED)", () => {
     expect(m.updateMany).not.toHaveBeenCalled();
     m.valider301.mockResolvedValueOnce({ ok: false, motif: "autre_action" });
     await expect(validerCorrectionIndexation(form())).rejects.toThrow(/correction_validee/);
+  });
+
+  it("allumé, double clic : une correction simple vient d'être validée, jamais une redirection", async () => {
+    vi.stubEnv("SEO_REDIRECTIONS_ENABLED", "true");
+    m.valider301.mockResolvedValueOnce({ ok: false, motif: "autre_action" });
+    await expect(validerCorrectionIndexation(form())).rejects.toThrow(/correction_validee/);
+    m.valider301.mockResolvedValueOnce({ ok: false, motif: "introuvable" });
+    await expect(validerCorrectionIndexation(form())).rejects.toThrow(/correction_validee/);
+    expect(m.updateMany).toHaveBeenCalledTimes(1);
+    // Une redirection créée n'est pas notée : « rien n'a changé sur le site » serait faux.
+    m.cles.clear();
+    m.valider301.mockResolvedValueOnce({ ok: true, source: "/fr/blog/a", cible: "/fr/blog/b" });
+    await expect(validerCorrectionIndexation(form())).rejects.toThrow(/redirection_creee/);
+    m.valider301.mockResolvedValueOnce({ ok: false, motif: "introuvable" });
+    await expect(validerCorrectionIndexation(form())).rejects.toThrow(/redirection_introuvable/);
   });
 
   it("annule, purge, et reste possible interrupteur éteint", async () => {

@@ -362,6 +362,9 @@ export async function tacheEntite(deps: DepsEntite): Promise<IssueEntite> {
   };
 }
 
+/** Relevé mensuel : le même écart ne revient qu'au relevé suivant (28 jours), pas chaque jour. */
+const REPETITION_S = 28 * 24 * 3600;
+
 /** Écarts du dernier relevé, relus pour l'alerte console. Vieux de plus de 40 jours : on se tait. */
 export function ecartsDepuisReleve(valeur: unknown, maintenant: Date): Alerte[] {
   if (typeof valeur !== "object" || valeur === null) return [];
@@ -387,7 +390,8 @@ export function ecartsDepuisReleve(valeur: unknown, maintenant: Date): Alerte[] 
         titre: o["titre"],
         quoi: o["quoi"],
         action: o["action"],
-        ...(o["grave"] === true ? { grave: true } : {}),
+        // Grave (entreprise fermée au registre) : rappel quotidien, comme les autres alertes graves.
+        ...(o["grave"] === true ? { grave: true } : { repetitionS: REPETITION_S }),
       },
     ];
   });

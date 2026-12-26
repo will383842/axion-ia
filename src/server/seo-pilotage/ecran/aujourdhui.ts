@@ -349,7 +349,7 @@ export interface PassageLu {
   readonly issue: "fait" | "saute" | "echec";
   /** Motif du saut (« interrupteur_eteint », « non_branche »…) ou code de cause d'un échec (`cause-echec.ts`). */
   readonly motif: string | null;
-  /** Passage « fait » coupé par l'arrêt du worker : pages contrôlées avant la coupure. */
+  /** Passage « fait » coupé (arrêt du worker, erreurs de Google) : pages contrôlées avant la coupure. */
   readonly interrompuApres?: number;
 }
 export interface TacheLue {

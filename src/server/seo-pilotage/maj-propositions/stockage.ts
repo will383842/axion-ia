@@ -77,6 +77,17 @@ export async function decider(
   return "ok";
 }
 
+/** Rend « à valider » une proposition validée dont la tâche n'a pas pu être posée : rien n'est perdu. */
+export async function remettreAValider(
+  redis: RedisMaj,
+  semaine: string,
+  slug: string,
+): Promise<void> {
+  const p = lire(await redis.hget(cle(semaine), slug));
+  if (p?.etat !== "validee") return;
+  await redis.hset(cle(semaine), slug, JSON.stringify({ ...p, etat: "a_valider" }));
+}
+
 /** Les `n` dernières semaines ISO, la courante d'abord. */
 export function semainesRecentes(maintenant: Date, n: number): string[] {
   const out: string[] = [];

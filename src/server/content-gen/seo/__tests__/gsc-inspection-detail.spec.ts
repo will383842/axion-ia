@@ -75,6 +75,52 @@ describe("gscInspecterUrlDetaille", () => {
     ).toBe("erreur");
   });
 
+  it("jeton très lent PUIS inspection muette : un seul délai pour les deux, pas deux", async () => {
+    const vrai = AbortSignal.timeout.bind(AbortSignal);
+    // 20 s deviennent 200 ms ; le jeton en prend 150.
+    const delai = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => vrai(ms / 100));
+    try {
+      vi.resetModules();
+      const { gscInspecterUrlDetaille } = await import("../gsc-client");
+      const coupable = (init: RequestInit | undefined, ms?: number) =>
+        new Promise((ok, refuser) => {
+          init?.signal?.addEventListener("abort", () => refuser(new Error("coupé")));
+          if (ms !== undefined) setTimeout(() => ok(JETON), ms);
+        });
+      const f = vi
+        .fn()
+        .mockImplementationOnce((_u, init) => coupable(init, 150))
+        .mockImplementationOnce((_u, init) => coupable(init));
+      const debut = performance.now();
+      expect(
+        await gscInspecterUrlDetaille("https://axion-ia.com/fr", { fetchImpl: f as never }),
+      ).toEqual({ etat: "erreur" });
+      expect(f).toHaveBeenCalledTimes(2);
+      // Deux délais séparés donnaient 350 ms, soit 35 s en vrai. 300 ms = les 30 s du worker.
+      expect(performance.now() - debut).toBeLessThan(300);
+    } finally {
+      delai.mockRestore();
+    }
+  });
+
+  it("jeton arrivé après l'échéance : gardé pour l'appel suivant", async () => {
+    const vrai = AbortSignal.timeout.bind(AbortSignal);
+    const delai = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => vrai(ms / 1000));
+    try {
+      vi.resetModules();
+      const { gscInspecterUrlDetaille, getGscCachedToken } = await import("../gsc-client");
+      const f = vi.fn(() => new Promise((ok) => setTimeout(() => ok(JETON), 80)));
+      const appelLent = gscInspecterUrlDetaille("https://axion-ia.com/fr", {
+        fetchImpl: f as never,
+      });
+      expect(await appelLent).toEqual({ etat: "erreur" });
+      expect(getGscCachedToken()).toBeNull();
+      await vi.waitFor(() => expect(getGscCachedToken()?.token).toBe("AT"));
+    } finally {
+      delai.mockRestore();
+    }
+  });
+
   it.each(["le jeton", "l'inspection"])("Google muet sur %s : l'appel est coupé", async (quoi) => {
     const minuterie = new AbortController();
     const delai = vi.spyOn(AbortSignal, "timeout").mockReturnValue(minuterie.signal);

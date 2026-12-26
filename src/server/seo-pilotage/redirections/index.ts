@@ -411,6 +411,30 @@ export interface Annulation {
   readonly article: ArticleApresAnnulation | null;
 }
 
+/** Ce que le premier envoi d'un double clic vient d'annuler, relu sans rien écrire ; sinon `null`. */
+async function premiereAnnulation(
+  tx: Tx,
+  id: string,
+  auteur: string,
+  maintenant: Date,
+): Promise<Annulation | null> {
+  const l = await tx.seoRedirection.findUnique({
+    where: { id },
+    select: { source: true, etat: true, annuleeLe: true, annuleePar: true },
+  });
+  if (l?.etat !== "annulee" || l.annuleePar !== auteur || !l.annuleeLe) return null;
+  if (Math.abs(maintenant.getTime() - l.annuleeLe.getTime()) >= DOUBLE_CLIC_MS) return null;
+  const journal = await tx.seoModification.findFirst({
+    where: { cibleType: CIBLE_TYPE_REDIRECTION, cibleId: idCible(l.source) },
+    orderBy: { appliqueeLe: "desc" },
+    select: { avant: true },
+  });
+  const avant = articleDe<ArticleAvant>(journal?.avant);
+  if (!avant) return { source: l.source, article: null };
+  const a = await tx.article.findUnique({ where: { id: avant.id }, select: { status: true } });
+  return { source: l.source, article: a?.status === "published" ? "en_ligne" : "reste_archive" };
+}
+
 /**
  * Annule une 301 : l'adresse répond de nouveau comme avant, et l'article d'une fusion revient en ligne.
  * `null` si déjà annulée.
@@ -427,7 +451,7 @@ export async function annulerRedirection(
       where: { id, etat: "active" },
       data: { etat: "annulee", annuleeLe: maintenant, annuleePar: auteur },
     });
-    if (prise.count !== 1) return null;
+    if (prise.count !== 1) return premiereAnnulation(tx, id, auteur, maintenant);
     const ligne = await tx.seoRedirection.findUnique({ where: { id }, select: { source: true } });
     if (!ligne) return null;
     const article = await restaurerArticle(tx, ligne.source);

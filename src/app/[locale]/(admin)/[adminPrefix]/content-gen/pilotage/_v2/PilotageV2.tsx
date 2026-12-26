@@ -73,6 +73,7 @@ import {
   BingBloc,
   IndexNowJoursBloc,
   PanelIaBloc,
+  ActualitesAnciennesBloc,
   EnvoisBingBloc,
   ReleveBingBlocs,
   RobotsIaBloc,
@@ -625,6 +626,8 @@ const RESULTATS: Readonly<Record<string, string>> = {
   geo_refuse:
     "Liste refusée, rien n'a été écrit : dix concurrents au plus, un nom par ligne, des domaines valides (jamais celui d'Axion-IA.com).",
   geo_indisponible: "Liste non enregistrée : le stockage est indisponible, réessayer.",
+  decision_indisponible:
+    "Geste peut-être non enregistré : le stockage a répondu en erreur. Vérifier la liste ci-dessous avant de réessayer.",
   deja_traitee: "Cette proposition a déjà été traitée.",
   eteint: "Le pilotage est éteint : rien n'a été écrit.",
   mode_non_proposition: "Le mode « proposition » n'est pas actif : rien n'a été écrit.",
@@ -642,6 +645,7 @@ const RESULTATS: Readonly<Record<string, string>> = {
   maj_refusee: "Mise à jour refusée : rien ne sera réécrit.",
   maj_introuvable: "Mise à jour introuvable.",
   maj_deja_traitee: "Cette mise à jour a déjà été traitée.",
+  maj_interdit: "La réécriture payante est réservée aux administrateurs : rien n'a été écrit.",
   maj_eteint: "La source « opportunités » est éteinte : rien n'a été écrit.",
   maj_file_indisponible: "La file de mise à jour est indisponible : rien n'a été écrit.",
 };
@@ -738,6 +742,8 @@ interface Props {
   readonly iaBing?: DonneesIaBing | null | undefined;
   /** Onglet « IA et Bing », administrateurs : envois à Bing par expéditeur (`null` = illisible). */
   readonly envoisBing?: ReadonlyArray<EnvoiBing> | null | undefined;
+  /** Même onglet, administrateurs : actualités de plus de 90 jours en ligne (`null` = illisible). */
+  readonly actualitesAnciennes?: number | null | undefined;
   readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
@@ -803,6 +809,7 @@ export function PilotageV2({
   indexNowConfigure = false,
   iaBing = null,
   envoisBing,
+  actualitesAnciennes,
   passagesRobots,
   notesIa = null,
   prospectsObjectifs,
@@ -1038,6 +1045,9 @@ export function PilotageV2({
               <ReleveBingBlocs donnees={iaBing.releveBing} />
             ) : null}
             {envoisBing !== undefined ? <EnvoisBingBloc donnees={envoisBing} /> : null}
+            {actualitesAnciennes !== undefined ? (
+              <ActualitesAnciennesBloc nombre={actualitesAnciennes} />
+            ) : null}
             {iaBing?.temoinBing !== undefined ? (
               <SuiviDemandesBingBloc donnees={iaBing.temoinBing} />
             ) : null}
@@ -1085,7 +1095,7 @@ export function PilotageV2({
               lignes={decisions?.propositions ?? null}
               observation={m.mode === "observation"}
             />
-            <MajArticles donnees={majArticles} />
+            <MajArticles donnees={majArticles} autorise={voitLArgent === true} />
             <CorrectionsIndexationVue donnees={corrections} autorise={prospectsAutorise} />
             {explorees ? (
               <ArticlesExplores

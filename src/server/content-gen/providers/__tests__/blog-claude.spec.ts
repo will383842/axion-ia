@@ -62,7 +62,7 @@ vi.mock("@/lib/prisma", () => {
     ),
     costLedger: {
       // Aucun lot déjà payé dans ces cas.
-      aggregate: vi.fn(async () => ({ _count: { _all: 0 }, _sum: { costUsd: null } })),
+      groupBy: vi.fn(async () => []),
       create: vi.fn(async ({ data }: { data: { costUsd: number; role?: string } }) => {
         const id = `L${reg.lignes.length + 1}`;
         reg.lignes.push({
@@ -744,7 +744,7 @@ describe("suspension et limite de relectures", () => {
 describe("vérification web élargie (AUD-L5b-2) : la porte", () => {
   const GUIDE: GenerationRequest = { ...REQ, contentType: "guide_pilier" };
 
-  it("un guide est refusé sans l'option et admis avec (rôle « verification-web »)", async () => {
+  it("un guide est refusé sans l'option et admis avec (rôle « verification-web:0 »)", async () => {
     await expect(assertPlafondsClaude(GUIDE, "court")).rejects.toMatchObject({
       code: "config_invalide",
     });
@@ -753,7 +753,7 @@ describe("vérification web élargie (AUD-L5b-2) : la porte", () => {
       plafondJobUsd: 3,
       lot: 0,
     });
-    expect(reg.lignes).toEqual([expect.objectContaining({ role: "verification-web" })]);
+    expect(reg.lignes).toEqual([expect.objectContaining({ role: "verification-web:0" })]);
   });
 
   it("un type hors liste reste refusé avec l'option", async () => {

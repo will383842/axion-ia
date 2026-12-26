@@ -101,6 +101,20 @@ describe("tâches de collecte", () => {
     expect(base.gscImportRun.lignes.find((l) => l.statut === "echec")?.tentatives).toBe(0);
   });
 
+  it("rattrapage : le worker s'arrête, aucun jour commencé pour rien (défaut 537)", async () => {
+    const { prisma, base } = creerFauxPrisma();
+    let vus = 0;
+    const r = await tacheRattrapageGsc({
+      prisma,
+      recherche: vi.fn(async () => ok()),
+      ...sansPause,
+      arretDemande: () => ++vus > 2,
+    });
+    expect(r).toMatchObject({ issue: "lot", arret: "arret_worker" });
+    expect(lot(r)).toHaveLength(2);
+    expect(base.gscImportRun.lignes.map((l) => l.statut)).toEqual(["reussi", "reussi"]);
+  });
+
   it("rattrapage : s'arrête quand le budget de temps est dépassé", async () => {
     const { prisma } = creerFauxPrisma();
     let t = 0;

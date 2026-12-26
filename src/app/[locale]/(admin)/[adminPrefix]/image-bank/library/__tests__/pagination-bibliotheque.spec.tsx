@@ -1,6 +1,8 @@
 /**
  * IMAGES-170 — bibliothèque de la console paginée (60 par page), en lecture seule.
  */
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -63,7 +65,8 @@ vi.mock("@/components/admin/image-bank/AdminImageThumb", () => ({ AdminImageThum
 vi.mock("@/components/admin/ui/AccesRefuse", () => ({ AccesRefuse: () => <p>refus</p> }));
 
 import LibraryPage from "../page";
-import { libelleTypeSource } from "@/server/image-bank/taxonomy";
+import { MODULES, libelleTypeSource } from "@/server/image-bank/taxonomy";
+import { lireFiltres } from "@/server/image-bank/utils/pagination-bibliotheque";
 
 const BASE = "/fr/console/image-bank/library";
 
@@ -148,6 +151,40 @@ describe("bibliothèque paginée", () => {
     expect(lien("Tous")).toBe(`${BASE}?module=ville`);
     expect(lien("Publiés")).toBe(`${BASE}?status=published&module=ville`);
     expect(lien("Brouillons")).toBe(`${BASE}?status=draft&module=ville`);
+  });
+
+  // Constaté dans un navigateur : `module` répété ou octet nul = écran d'erreur ; statut inconnu = aucun onglet actif.
+  it.each([
+    ["module répété", { module: ["audits", "logo"] }],
+    ["module avec octet nul", { module: "\u0000" }],
+    ["module vide", { module: "" }],
+    ["module inconnu", { module: "zzz" }],
+    ["statut inconnu", { status: "zzz" }],
+    ["statut vide", { status: "" }],
+    ["statut répété", { status: ["draft", "published"] }],
+  ])("%s : filtre ignoré, onglet « Tous » actif, liens propres", async (_, sp) => {
+    await afficher({ ...sp, page: "2" });
+    expect(etat.count[0]?.where).toEqual({ deletedAt: null });
+    expect(screen.getByRole("link", { name: "Tous" }).getAttribute("aria-current")).toBe("page");
+    expect(lien("Suivant →")).toBe(`${BASE}?page=3`);
+  });
+
+  it("chaque module des lots du dépôt reste un filtre accepté", async () => {
+    const racine = join(process.cwd(), "docs/image-bank");
+    const lots = readdirSync(racine, { recursive: true })
+      .map(String)
+      .filter((f) => /(^|[\\/])(fiches|fiches-validees|portraits)\.json$/.test(f))
+      .flatMap((f) => JSON.parse(readFileSync(join(racine, f), "utf8")) as { module: string }[])
+      .map((e) => e.module);
+    const semis = ["scripts/seed-images.cjs", "prisma/seeds/image-bank/seed-images.ts"].flatMap(
+      (f) =>
+        [...readFileSync(join(process.cwd(), f), "utf8").matchAll(/\bmodule: "([^"]+)"/g)].map(
+          (m) => m[1]!,
+        ),
+    );
+    const modules = [...new Set([...lots, ...semis])];
+    expect(modules).toEqual(expect.arrayContaining([...MODULES, "portraits"]));
+    for (const nom of modules) expect(lireFiltres({ module: nom }).module).toBe(nom);
   });
 
   it("aucune image : ni tranche ni pagination", async () => {

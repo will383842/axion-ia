@@ -290,6 +290,8 @@ export type IssuePassageLiens =
       readonly cycleBoucle: boolean;
       /** Faux si trop de lectures ont échoué : le lot sera retenté, le curseur n'a pas bougé. */
       readonly curseurAvance: boolean;
+      /** Vrai si l'arrêt du worker a coupé le lot : les pages lues sont écrites, la suite reste à faire. */
+      readonly interrompu: boolean;
       readonly sondesHors: number;
       readonly resume: ResumeMaillage;
       readonly couverture: Couverture;
@@ -314,6 +316,8 @@ export async function passageLiens(deps: {
   readonly maintenant?: () => number;
   readonly taille?: number;
   readonly env?: Readonly<Record<string, string | undefined>>;
+  /** Vrai dès que le worker s'arrête : lu avant chaque page. */
+  readonly arretDemande?: (() => boolean) | undefined;
 }): Promise<IssuePassageLiens> {
   if (!liensActif(deps.env ?? process.env)) return { issue: "saute", motif: "liens_eteint" };
   const maintenant = deps.maintenant ?? Date.now;
@@ -339,11 +343,18 @@ export async function passageLiens(deps: {
   }
 
   const t0 = maintenant();
-  const { lot, curseurSuivant } = lotSuivant(plan, etat.curseur, deps.taille);
+  const prevu = lotSuivant(plan, etat.curseur, deps.taille);
   const pages: Record<string, PageVue> = { ...etat.pages };
   const lues = new Set<string>();
   const echecs: string[] = [];
-  for (const chemin of lot) {
+  const lot: string[] = [];
+  let interrompu = false;
+  for (const chemin of prevu.lot) {
+    if (deps.arretDemande?.()) {
+      interrompu = true;
+      break;
+    }
+    lot.push(chemin);
     const lecture = await lire(deps.lirePage, chemin);
     if (!lecture) {
       echecs.push(chemin); // non lue : ni « vue », ni comptée dans la couverture
@@ -356,6 +367,8 @@ export async function passageLiens(deps: {
     };
     lues.add(chemin);
   }
+  // Lot coupé : le curseur s'arrête à la dernière page essayée (inchangé si aucune ne l'a été).
+  const curseurSuivant = interrompu ? (lot[lot.length - 1] ?? etat.curseur) : prevu.curseurSuivant;
   // Pages relues avec succès : plus illisibles (sans suppression dans le Set).
   const illisiblesSet = new Set(etat.illisibles.filter((c) => !lues.has(c)));
 
@@ -380,6 +393,10 @@ export async function passageLiens(deps: {
       .filter((t) => (hors[t]?.vu ?? -Infinity) < limite)
       .slice(0, SONDES_HORS_PAR_PASSAGE);
     for (const t of aSonder) {
+      if (deps.arretDemande?.()) {
+        interrompu = true;
+        break;
+      }
       const lecture = await lire(deps.lirePage, t);
       sondesHors++;
       if (lecture) hors[t] = { vu: maintenant(), statut: lecture.statut };
@@ -390,7 +407,7 @@ export async function passageLiens(deps: {
   for (const p of Object.values(pages)) for (const t of p.cibles) citeesPartout.add(t);
   for (const c of Object.keys(hors)) if (dansPlan.has(c) || !citeesPartout.has(c)) delete hors[c];
 
-  const fin = !lotRetente && curseurSuivant === null;
+  const fin = !lotRetente && lot.length === prevu.lot.length && curseurSuivant === null;
   const prochain: EtatLiens = {
     curseur: lotRetente ? etat.curseur : curseurSuivant,
     pages,
@@ -398,7 +415,8 @@ export async function passageLiens(deps: {
     illisibles: [...illisiblesSet].filter((c) => dansPlan.has(c)),
     debut: etat.debut ?? t0,
     cycles: etat.cycles + (fin ? 1 : 0),
-    lotsEnEchec: lotRetente ? etat.lotsEnEchec + 1 : 0,
+    // Un lot coupé ne change pas le compte des essais ratés.
+    lotsEnEchec: interrompu ? etat.lotsEnEchec : lotRetente ? etat.lotsEnEchec + 1 : 0,
   };
   try {
     await deps.stockage.ecrire(compacterEtat(prochain));
@@ -413,6 +431,7 @@ export async function passageLiens(deps: {
     illisibles: echecs.length,
     cycleBoucle: fin,
     curseurAvance: !lotRetente,
+    interrompu,
     sondesHors,
     resume: analyserMaillage(plan, pages, hors, prochain.illisibles),
     couverture,
