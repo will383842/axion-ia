@@ -25,6 +25,11 @@ describe("adresses", () => {
     expect(hrefAppel("aa-commission")).toBe("/fr/appel/apporteur?depuis=aa-commission");
   });
 
+  it("le format refuse une étiquette fautive", () => {
+    expect(lireDepuis("aa_commission !")).toBeNull();
+    expect(lireDepuis(`aa-${"x".repeat(60)}`)).toBeNull();
+  });
+
   it("la liste fermée ne contient ni la grille ni la vidéo", () => {
     for (const l of LIENS_SITE) expect(l).not.toMatch(/commissions|video/);
   });

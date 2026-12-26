@@ -20,13 +20,22 @@ const feuilles = readdirSync(FEUILLES).filter((f) => /^pages-apporteurs.*\.css$/
 const lire = (f: string) =>
   readFileSync(join(FEUILLES, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
+/** Déclarations de caractères écrites hors de l'échelle commune. */
+function taillesEnDur(css: string): string[] {
+  const tailles = [...css.matchAll(/(?<![-\w])font-size\s*:\s*([^;}]+)/g)]
+    .map((m) => m[1]!.trim())
+    .filter((v) => !/^var\(--aa-t-[a-z0-9]+\)$/.test(v));
+  return [...tailles, ...(css.match(/(?<![-\w])font\s*:[^;}]+/g) ?? [])];
+}
+
 describe("feuilles des pages apporteurs", () => {
   it.each(feuilles)("%s : aucun font-size en dur", (f) => {
-    const css = lire(f);
-    for (const m of css.matchAll(/(?<![-\w])font-size\s*:\s*([^;}]+)/g)) {
-      expect(m[1]!.trim()).toMatch(/^var\(--aa-t-[a-z0-9]+\)$/);
-    }
-    expect(css).not.toMatch(/(?<![-\w])font\s*:/);
+    expect(taillesEnDur(lire(f))).toEqual([]);
+  });
+
+  it("la règle rougit sur une taille en dur et sur le raccourci `font`", () => {
+    expect(taillesEnDur(".a{font-size:18px}")).toEqual(["18px"]);
+    expect(taillesEnDur(".a{font: 700 2rem serif}")).toHaveLength(1);
   });
 
   it.each(feuilles)("%s : toutes les règles sous .p27 .aa, aucune couleur en dur", (f) => {
@@ -73,6 +82,34 @@ async function document(): Promise<string> {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{${jetons}--font-sans:system-ui,sans-serif;--font-serif:Georgia,serif}*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}svg{display:block}body{font-family:var(--font-sans)}</style></head><body>${corps}</body></html>`;
 }
 
+/** Exécutée DANS la page : ce qui sort de la fenêtre, de son cadre, ou touche le bord. */
+function mesurer(): string[] {
+  const d = window.document;
+  const sorties: string[] = [];
+  const nom = (e: Element) => `${e.tagName.toLowerCase()}.${e.getAttribute("class") ?? ""}`;
+  for (const e of d.querySelectorAll(".aa *")) {
+    if (e.closest("svg") && e.tagName !== "svg") continue;
+    const r = e.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) continue;
+    if (r.left < -0.5 || r.right > d.documentElement.clientWidth + 0.5) {
+      sorties.push(`${nom(e)} sort de la fenêtre`);
+    }
+    const h = e as HTMLElement;
+    if (h.clientWidth > 0 && h.scrollWidth > h.clientWidth + 1) {
+      sorties.push(`${nom(e)} déborde de son cadre`);
+    }
+  }
+  // Décors : bornés dans leur cadre, avec 8 px de marge au moins.
+  for (const e of d.querySelectorAll(".aa-rond, .aa-piece, .aa-recu")) {
+    const r = e.getBoundingClientRect();
+    const c = e.parentElement!.getBoundingClientRect();
+    if (Math.min(r.left - c.left, r.top - c.top, c.right - r.right, c.bottom - r.bottom) < 7.5) {
+      sorties.push(`${nom(e)} à moins de 8 px du bord de son cadre`);
+    }
+  }
+  return sorties;
+}
+
 describe.skipIf(!executable)("débordements mesurés dans Chromium", () => {
   let chrome: Browser;
   let html: string;
@@ -84,37 +121,21 @@ describe.skipIf(!executable)("débordements mesurés dans Chromium", () => {
     await chrome?.close();
   });
 
+  it("la mesure rougit sur un élément qui sort et sur un décor collé au bord", async () => {
+    const page = await chrome.newPage({ viewport: { width: 320, height: 768 } });
+    await page.setContent(
+      `<div class="aa"><p style="width:900px">trop large</p><div style="width:200px"><span class="aa-piece" style="display:block;width:20px;height:20px"></span></div></div>`,
+    );
+    const fautes = (await page.evaluate(mesurer)).join("\n");
+    await page.close();
+    expect(fautes).toMatch(/sort de la fenêtre/);
+    expect(fautes).toMatch(/à moins de 8 px/);
+  });
+
   it.each([320, 380, 768, 1366, 2560])("à %d px : rien ne sort", async (largeur) => {
     const page = await chrome.newPage({ viewport: { width: largeur, height: 768 } });
     await page.setContent(html, { waitUntil: "load" });
-    const fautes = await page.evaluate(() => {
-      const d = window.document;
-      const sorties: string[] = [];
-      const nom = (e: Element) => `${e.tagName.toLowerCase()}.${e.getAttribute("class") ?? ""}`;
-      for (const e of d.querySelectorAll(".aa *")) {
-        if (e.closest("svg") && e.tagName !== "svg") continue;
-        const r = e.getBoundingClientRect();
-        if (r.width === 0 && r.height === 0) continue;
-        if (r.left < -0.5 || r.right > d.documentElement.clientWidth + 0.5) {
-          sorties.push(`${nom(e)} sort de la fenêtre`);
-        }
-        const h = e as HTMLElement;
-        if (h.clientWidth > 0 && h.scrollWidth > h.clientWidth + 1) {
-          sorties.push(`${nom(e)} déborde de son cadre`);
-        }
-      }
-      // Décors : bornés dans leur cadre, avec 8 px de marge au moins.
-      for (const e of d.querySelectorAll(".aa-rond, .aa-piece, .aa-recu")) {
-        const r = e.getBoundingClientRect();
-        const c = e.parentElement!.getBoundingClientRect();
-        if (
-          Math.min(r.left - c.left, r.top - c.top, c.right - r.right, c.bottom - r.bottom) < 7.5
-        ) {
-          sorties.push(`${nom(e)} à moins de 8 px du bord de son cadre`);
-        }
-      }
-      return sorties;
-    });
+    const fautes = await page.evaluate(mesurer);
     const dossier = process.env["AA_CAPTURES"];
     if (dossier) {
       mkdirSync(dossier, { recursive: true });
