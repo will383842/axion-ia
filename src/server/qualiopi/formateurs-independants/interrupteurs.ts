@@ -164,7 +164,11 @@ export function estCleProtegee(key: string): boolean {
   // `signature.` : les interrupteurs du socle de signature (S6a, en fin de module).
   // `textes_valides.` : le registre « texte validé » (FAC-1), écrit par son acte seul.
   // `cas_concrets.` : ouvertures de vagues (jamais modifiées ni supprimées), bouton et contrôle.
+  // Les textes d'e-mails modifiables (modèles apporteurs, texte de base du questionnaire) : leurs
+  // écrans contrôlent le contenu et tracent ; l'éditeur brut contournerait les deux.
   return (
+    k.startsWith("apporteurs.modele-email.") ||
+    k === "questionnaire_avant_audit.gabarit_invitation" ||
     k.startsWith("cas_concrets.") ||
     k.startsWith(PREFIXE_CLES_FORMATEURS) ||
     k.startsWith("signature.") ||

@@ -10,12 +10,9 @@ export type EntrepriseEnCours = { id: string; nom: string; etat: string };
 export function EntreprisesEnCours({
   entreprises,
   hrefToutes,
-  prochainRdv = null,
 }: {
   entreprises: readonly EntrepriseEnCours[];
   hrefToutes: string;
-  /** « Prochain rendez-vous : [entreprise], le [date] » : la phrase de l'ancien accueil, déjà composée. */
-  prochainRdv?: string | null;
 }) {
   return (
     <section className="mt-8">
@@ -37,11 +34,6 @@ export function EntreprisesEnCours({
           ))}
         </ul>
       )}
-      {prochainRdv ? (
-        <p className="mt-3 text-[18px]" data-prochain-rdv="">
-          {prochainRdv}
-        </p>
-      ) : null}
       <a
         href={hrefToutes}
         className="text-terracotta-deep focus-visible:outline-terracotta mt-3 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"

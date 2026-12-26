@@ -79,7 +79,7 @@ export async function createSessionAction(
 
 const statutSchema = z.object({
   sessionId: z.string().uuid(),
-  statut: z.enum(["planifiee", "realisee", "annulee"]),
+  statut: z.enum(["planifiee", "realisee", "reportee", "annulee"]),
 });
 
 export async function updateSessionStatutAction(

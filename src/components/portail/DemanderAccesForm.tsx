@@ -34,8 +34,8 @@ export function DemanderAccesForm() {
       >
         <p className="text-sm font-semibold text-emerald-800">Demande enregistrée</p>
         <p className="mt-2 text-sm text-emerald-700">
-          Si un espace est associé à cette adresse, un email contenant votre lien d&apos;accès vient
-          d&apos;être envoyé. Pensez à vérifier vos indésirables.
+          Si un espace est associé à cette adresse, un e-mail contenant votre lien d&apos;accès
+          vient d&apos;être envoyé. Pensez à vérifier vos indésirables.
         </p>
       </div>
     );
@@ -45,7 +45,7 @@ export function DemanderAccesForm() {
     <form onSubmit={onSubmit} className="space-y-4">
       <div>
         <label htmlFor="portail-email" className="mb-1 block text-sm font-medium text-gray-700">
-          Votre adresse email
+          Votre adresse e-mail
         </label>
         <input
           id="portail-email"

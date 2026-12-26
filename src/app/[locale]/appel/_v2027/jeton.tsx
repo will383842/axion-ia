@@ -313,7 +313,7 @@ export function RecapJeton({
           <PicFormat format={format} />
           {format
             ? format === "sur_place" && lieu
-              ? `${LIBELLE_FORMAT[format]} — ${lieu}`
+              ? `${LIBELLE_FORMAT[format]} : ${lieu}`
               : LIBELLE_FORMAT[format]
             : (libelleAutre ?? "Rendez-vous")}
         </span>
