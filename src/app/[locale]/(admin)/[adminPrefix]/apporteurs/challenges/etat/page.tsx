@@ -116,7 +116,10 @@ export default async function EtatChallengesPage({ params }: PageProps) {
         {etat.etapesEnErreur === null ? (
           <p>Les étapes en erreur ne se lisent pas.</p>
         ) : etat.etapesEnErreur.length === 0 ? (
-          <p>Aucune alerte connue depuis {JOURS_ETAPES_EN_ERREUR} jours.</p>
+          <p>
+            Aucune alerte d’arrêt du passage ou du constat des primes depuis{" "}
+            {JOURS_ETAPES_EN_ERREUR} jours.
+          </p>
         ) : (
           <ul>
             {etat.etapesEnErreur.map((e) => (

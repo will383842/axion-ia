@@ -59,6 +59,8 @@ vi.mock("@/server/seo-pilotage/interrupteurs/releve", () => ({
   chargerInterrupteurs: async () => ({ worker: { connu: false, raison: "absent" }, lignes: [] }),
 }));
 
+import { empreinteChallenge } from "@/features/apporteurs-reseau/challenge-regles";
+
 import EtatChallengesPage from "../page";
 
 const rendre = async () =>
@@ -122,7 +124,9 @@ describe("état du programme", () => {
     expect(html).toContain("Alerte « constat-primes » : 25/12/2026");
     // Le constat s'arrête sans mettre l'étape en erreur : son alerte est lue aussi.
     expect(html).toContain("Alerte « constat des primes interrompu » : 24/12/2026");
-    expect(html).toContain("Niveaux illisibles (aucune prime créée) : Essai.");
+    expect(html).toContain(
+      "Niveaux illisibles ou changés depuis la publication (aucune prime créée) : Essai.",
+    );
   });
 
   it("base en panne : rien n'est annoncé prêt à sa place", async () => {
@@ -152,7 +156,54 @@ describe("état du programme", () => {
     h.challenges = [
       { id: "c2", titre: "Sans ligne", version: 1, niveau: "annuel", seuil: 1, primeHtCents: 100 },
     ];
-    expect(await rendre()).toContain("Niveaux illisibles (aucune prime créée) : Sans ligne.");
+    expect(await rendre()).toContain(
+      "Niveaux illisibles ou changés depuis la publication (aucune prime créée) : Sans ligne.",
+    );
+  });
+
+  it("niveau changé depuis la publication : le constat n'en crée rien, la page le dit", async () => {
+    const regle = {
+      titre: "Publié",
+      debutLe: "2031-01-01",
+      finLe: "2031-01-31",
+      paiementJusquAu: null,
+      produit: "journee-ia" as const,
+      critere: "facturees_dans_la_periode" as const,
+      seuil: 1,
+      primeHtCents: 100,
+      reglement: "Texte",
+      affiche: null,
+    };
+    const marches = [
+      { marche: 1, seuil: 1, montantHtCents: 100 },
+      { marche: 2, seuil: 3, montantHtCents: 300 },
+    ];
+    h.challenges = [
+      {
+        ...regle,
+        id: "c3",
+        version: 1,
+        niveau: "mensuel",
+        debutLe: new Date(regle.debutLe),
+        finLe: new Date(regle.finLe),
+        publieAt: new Date("2030-12-01"),
+        reglementSha256: empreinteChallenge(regle, marches),
+      },
+    ];
+    const lignes = (montant2: number) =>
+      marches.map((m) => ({
+        challengeId: "c3",
+        versionReglement: 1,
+        rang: m.marche,
+        seuilJournees: m.seuil,
+        montantHtCents: m.marche === 2 ? montant2 : m.montantHtCents,
+      }));
+    h.paliers = lignes(300);
+    expect(await rendre()).toContain("Prêt : Niveaux");
+    h.paliers = lignes(400);
+    const html = await rendre();
+    expect(html).toContain("Manque : Niveaux");
+    expect(html).toContain("(aucune prime créée) : Publié.");
   });
 
   it("passage trop ancien ou inconnu : en retard", async () => {

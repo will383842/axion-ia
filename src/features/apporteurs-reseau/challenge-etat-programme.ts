@@ -8,9 +8,11 @@ import { prisma } from "@/lib/prisma";
 import { chargerInterrupteurs } from "@/server/seo-pilotage/interrupteurs/releve";
 
 import { jourParis } from "./autofacture-donnees";
+import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { lirePaliers } from "./challenge-paliers";
 import { lireReglagesChallenges } from "./challenge-reglages";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
+import { verifierEmpreinteChallenge } from "./challenge-regles";
 import { lireVariables, type LigneVariable } from "./console/interrupteurs-lecture";
 import { contratCouvreLesPrimes } from "./contrat-primes";
 import { enRetard, lireDernierPassage } from "./surveillance-passages";
@@ -187,16 +189,33 @@ async function conditionNiveaux(): Promise<Condition> {
           { statut: "archive", publieAt: { not: null } },
         ],
       },
-      select: {
-        id: true,
-        titre: true,
-        version: true,
-        niveau: true,
-        seuil: true,
-        primeHtCents: true,
-      },
     });
     const paliers = await lirePaliers(challenges);
+    // Comme le constat : plusieurs niveaux publiés doivent être ceux de l'empreinte de la publication.
+    const jour = (d: Date) => d.toISOString().slice(0, 10);
+    const change = (c: (typeof challenges)[number]): boolean => {
+      const lus = paliers.get(c.id) ?? [];
+      return (
+        c.publieAt !== null &&
+        lus.length > 1 &&
+        !verifierEmpreinteChallenge(
+          {
+            titre: c.titre,
+            debutLe: jour(c.debutLe),
+            finLe: jour(c.finLe),
+            paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
+            produit: c.produit as "journee-ia",
+            critere: c.critere as "facturees_dans_la_periode",
+            seuil: c.seuil,
+            primeHtCents: c.primeHtCents,
+            reglement: c.reglement,
+            affiche: afficheDepuisBase(c.affiche),
+            reglementSha256: c.reglementSha256,
+          },
+          lus,
+        )
+      );
+    };
     const avec = new Set(
       (
         await prisma.challengePalier.findMany({
@@ -208,7 +227,7 @@ async function conditionNiveaux(): Promise<Condition> {
     // Ni niveau, ni version, ni ligne : challenge d'avant les niveaux, complété au constat.
     return challenges
       .filter((c) => avec.has(c.id) || c.niveau !== null || c.version !== null)
-      .filter((c) => paliers.get(c.id) == null)
+      .filter((c) => paliers.get(c.id) == null || change(c))
       .map((c) => c.titre);
   });
   if (!r.ok) return { ...base, etat: "inconnu", detail: "Les niveaux ne se lisent pas." };
@@ -217,7 +236,7 @@ async function conditionNiveaux(): Promise<Condition> {
     : {
         ...base,
         etat: "manque",
-        detail: `Niveaux illisibles (aucune prime créée) : ${r.v.join(" ; ")}.`,
+        detail: `Niveaux illisibles ou changés depuis la publication (aucune prime créée) : ${r.v.join(" ; ")}.`,
       };
 }
 

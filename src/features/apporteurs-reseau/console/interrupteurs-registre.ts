@@ -245,6 +245,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Challenges : annonce au réseau",
     effet: "L'annonce d'un challenge peut partir par e-mail à tout le réseau.",
     risque: "envois",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHANGEMENT_EMAIL_ENABLED",
