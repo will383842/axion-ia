@@ -14,6 +14,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 const h = vi.hoisted(() => {
   process.env["PII_ENCRYPTION_KEY"] = "ab".repeat(32);
+  // Relu par le worker au départ (le site, lui, lit `env`).
+  process.env["EMAIL_MANUEL_ACTIF"] = "true";
   process.env["OPPOSITION_JETON_SECRET"] = "secret-de-test-assez-long-pour-le-hmac-0123456789";
   return {
     env: {
@@ -85,7 +87,11 @@ import { CORPS_MAX } from "../../../src/lib/email-manuel/composeur";
 import { encryptPii } from "../../../src/lib/pii-crypto";
 import { prisma } from "../../../src/lib/prisma";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
-import { modifierBrouillon, ouvrirBrouillon } from "../../../src/server/email-manuel/brouillon";
+import {
+  brouillonMasque,
+  modifierBrouillon,
+  ouvrirBrouillon,
+} from "../../../src/server/email-manuel/brouillon";
 import { BLOCAGES } from "../../../src/server/email-manuel/eligibilite";
 import { envoyerEmailManuel, rejouerEmailManuel } from "../../../src/server/email-manuel/envoyer";
 import { gelerBrouillon } from "../../../src/server/email-manuel/geler";
@@ -406,6 +412,59 @@ describe("ouvrir", () => {
     });
     await opposer(autre, { effacementDemandeLe: new Date() });
     expect(await p.rouvrir()).toMatchObject(VIDE);
+  });
+
+  it("adresse changée puis personne effacée : tout est masqué", async () => {
+    const p = await ecritPourA();
+    const nouvelle = adresseNeuve();
+    await db.clientContactAdresse.update({
+      where: { id: p.adresseId },
+      data: { email: nouvelle, emailHash: hash(nouvelle) },
+    });
+    await effacerAdresse(p.adresseId);
+    const b = await p.rouvrir();
+    expect(b).toMatchObject(VIDE);
+    expect(JSON.stringify(b)).not.toMatch(/Camille|Merci/);
+  });
+
+  it("même adresse recréée sur une nouvelle fiche : texte rendu", async () => {
+    const ancienne = await ecritPourA();
+    await effacerAdresse(ancienne.adresseId);
+    const f = await fiche(ancienne.ecrite);
+    const cle = randomUUID();
+    const premier = await ouvrir(f.clientId, A, cle);
+    if (!premier.ok) throw new Error(premier.message);
+    await modifier({ id: premier.brouillon.id, adresseId: premier.destinataires[0]!.adresseId });
+    const r = await ouvrir(f.clientId, A, cle);
+    expect(r.ok && r.brouillon).toMatchObject({ masque: false });
+    expect(r.ok && r.brouillon.corpsSource).toContain("Merci");
+  });
+
+  it("contact introuvable : masqué", async () => {
+    const p = await ecritPourA();
+    expect(await brouillonMasque(p.id)).toBe(false);
+    const delegue = prisma.clientContact;
+    const origine = delegue.findUnique;
+    delegue.findUnique = (async () => null) as never;
+    try {
+      expect(await brouillonMasque(p.id)).toBe(true);
+    } finally {
+      delegue.findUnique = origine;
+    }
+  });
+
+  it("liste des adresses de la personne incomplète : masqué", async () => {
+    const p = await ecritPourA();
+    const delegue = prisma.clientContact;
+    const origine = delegue.findMany;
+    // Trop de fiches : `elargirAuxContacts` rend `null`.
+    delegue.findMany = (async () =>
+      Array.from({ length: 1000 }, () => ({ adresses: [] }))) as never;
+    try {
+      expect(await brouillonMasque(p.id)).toBe(true);
+    } finally {
+      delegue.findMany = origine;
+    }
   });
 
   it("adresse seulement corrigée : le texte reste", async () => {

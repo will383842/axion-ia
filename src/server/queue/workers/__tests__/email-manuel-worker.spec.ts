@@ -255,6 +255,7 @@ beforeEach(() => {
   d.selects.length = 0;
   d.echecsEcritureEnvoye.n = 0;
   d.sendEmail.mockReset().mockResolvedValue({ messageId: "<relais-1@x>" });
+  vi.stubEnv("EMAIL_MANUEL_ACTIF", "true");
   d.getObjet.mockReset().mockResolvedValue(Buffer.from("contenu"));
   d.tables = {
     emailManuel: [
@@ -286,6 +287,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 const rienParti = (statut: string) => {
@@ -311,6 +313,16 @@ describe("départ", () => {
     expect(ligne()["envoyeLe"]).toBeInstanceOf(Date);
     expect(ligne()["tentatives"]).toBe(1);
   });
+  it.each([undefined, "false"])(
+    "interrupteur %s après la mise en file : rien ne part, « echec », sans nouvel essai",
+    async (valeur) => {
+      vi.stubEnv("EMAIL_MANUEL_ACTIF", valeur);
+      // Le processeur se termine sans lever : BullMQ ne réessaie pas.
+      await processeur()(job());
+      rienParti("echec");
+      expect(ligne()["motif"]).toBe("envoi des e-mails écrits à la main éteint : rien n'est parti");
+    },
+  );
   it("la ligne est lue avec un `select` explicite, sans `projetId`", async () => {
     await processeur()(job());
     expect(d.selects.length).toBeGreaterThan(0);
