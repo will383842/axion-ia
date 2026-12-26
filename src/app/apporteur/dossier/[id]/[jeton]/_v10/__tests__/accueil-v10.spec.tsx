@@ -724,7 +724,7 @@ describe("Accueil V10 : page web, retrait, annonces et états exacts (lot 2-C)",
 
   it.each([
     ["photo_a_refaire", "preparation", "attend une photo"],
-    ["retiree", "preparation", "est retirée"],
+    ["retiree", "aucune", "est retirée"],
     ["en_relecture", "a_valider", "la relit avant de la publier"],
     ["en_ligne", "en_ligne", "est publiée"],
   ])("page web, état réel %s", async (etat, etape, phrase) => {
@@ -798,6 +798,19 @@ describe("Accueil V10 : page web, retrait, annonces et états exacts (lot 2-C)",
     expect(html).not.toContain("/challenge/reglement");
     expect(surLeSiteProposable).not.toHaveBeenCalled();
     expect(pageProvisoireEnLigne).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["photo_a_refaire", "Ajoutez votre photo pour la compléter."],
+    ["aucune", "Complétez-la à votre rythme."],
+    ["en_relecture", "Votre page complète est envoyée"],
+  ])("page provisoire en ligne + %s : jamais dite absente ou en attente", async (etat, suite) => {
+    h.provisoire = true;
+    h.etatPage = etat;
+    const t = texte(principal(await rendre()));
+    expect(t).toContain("Une première page à votre prénom est en ligne.");
+    expect(t).toContain(suite);
+    expect(t).not.toMatch(/attend une photo|pas encore prête|avant de la publier/);
   });
 
   // V-38 : le lien que portent les e-mails de déclaration (`urlDossier`) arrive sur le nouvel accueil.

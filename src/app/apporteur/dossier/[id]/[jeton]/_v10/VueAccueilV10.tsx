@@ -341,7 +341,11 @@ export async function VueAccueilV10({
         {page === null ? (
           <p className="mt-8 text-[18px]">{TEXTES_ETAT_PAGE_WEB.indisponible}</p>
         ) : page.eligible ? (
-          <EtatPageWeb etat={page.etat} href={lienDocument(contexte, "/ma-page")} />
+          <EtatPageWeb
+            etat={page.etat}
+            href={lienDocument(contexte, "/ma-page")}
+            provisoireEnLigne={provisoireEnLigne}
+          />
         ) : null}
         {provisoireEnLigne && !enConsole ? <RetirerMaPage base={base} /> : null}
 

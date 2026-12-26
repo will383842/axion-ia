@@ -17,7 +17,8 @@ describe("état de ma page web : libellé par état", () => {
   it.each([
     ["aucune", "En préparation"],
     ["photo_a_refaire", "En préparation"],
-    ["retiree", "En préparation"],
+    ["retiree", null],
+    ["refusee", null],
     ["brouillon", "En préparation"],
     ["apercu_pret", "À valider"],
     ["en_relecture", "À valider"],
@@ -46,7 +47,20 @@ describe("état de ma page web : rendu", () => {
     for (const l of Object.values(TEXTES_ETAT_PAGE_WEB.etapes)) expect(h).toContain(l);
     expect(h.match(/aria-current="step"/g)).toHaveLength(1);
     expect(h).toContain('data-etat-page-web="a_valider"');
-    expect(h).not.toContain("<a ");
+  });
+
+  it("en relecture : un lien « Voir ma demande » vers « Ma page web »", () => {
+    const h = rendre("en_relecture", "/x/ma-page");
+    expect(h).toContain('href="/x/ma-page"');
+    expect(h).toContain("Voir ma demande");
+  });
+
+  it.each(["refusee", "retiree"] as const)("%s : aucune étape, la phrase et le lien", (etat) => {
+    const h = rendre(etat, "/x/ma-page");
+    expect(h).not.toContain("<ol");
+    expect(h).not.toContain("En préparation");
+    expect(h).toContain(TEXTES_ETAT_PAGE_WEB.phrases[etat].split(".")[0]!.replace(/'/g, "&#x27;"));
+    expect(h).toContain(TEXTES_ETAT_PAGE_WEB.liens[etat]);
   });
 
   it("en préparation : lien « préparer », pas « voir »", () => {
