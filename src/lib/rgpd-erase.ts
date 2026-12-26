@@ -2948,6 +2948,27 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "journal en ajout seul (identifiants, champs changés, motif pris dans une liste fermée : aucun nom ni texte libre), preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
   },
+  // M-CH2 (2026-12-26) : quatre tables créées par migration seule ; le traitement réel vient avec leur écrivain.
+  {
+    modele: "ChallengeAcceptation",
+    motif:
+      "acceptation d'un règlement : preuve gardée avec la prime (art. L.123-22 du code de commerce), sans nom ni adresse ; l'empreinte d'adresse IP est vidée et datée.",
+  },
+  {
+    modele: "PresentationContact",
+    motif:
+      "table sans écrivain : lien « présenté par » entre deux personnes ; le lot qui l'écrit coupera le lien à l'effacement de l'une d'elles.",
+  },
+  {
+    modele: "ChallengeRemiseLot",
+    motif:
+      "table sans écrivain : lot remis à la place d'une prime, pièce comptable à conserver (art. L.123-22 du code de commerce) ; l'adresse de livraison sera vidée par le lot qui l'écrit.",
+  },
+  {
+    modele: "ChallengeDecisionJournee",
+    motif:
+      "table sans écrivain : décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce).",
+  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -3870,6 +3891,16 @@ export async function eraseReseauApporteurForEmail(
     });
   } catch (err) {
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Acceptations de règlement (lot 5-E1) : la preuve est gardée ; seule l'empreinte d'adresse IP est vidée,
+  // une fois (`ipVideeLe: null` : la date du premier effacement ne se réécrit jamais).
+  try {
+    await prisma.challengeAcceptation.updateMany({
+      where: { apporteurId: a.id, ipVideeLe: null },
+      data: { ipHash: null, ipVideeLe: new Date() },
+    });
+  } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
   // Compléments encore à valider : mis à l'écart de même (versés ou engagés : pièces d'argent, gardés). Une prime

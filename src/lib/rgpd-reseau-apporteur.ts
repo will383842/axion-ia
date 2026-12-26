@@ -127,6 +127,13 @@ export interface ExportReseauApporteur {
       readonly fenetreFinLe?: Date;
       readonly fenetrePaiementJusquAu?: Date;
     }>;
+    /** Règlements de challenge qu'il a acceptés (version, empreinte du texte, date, voie). */
+    readonly reglementsAcceptes?: ReadonlyArray<{
+      readonly versionReglement: number;
+      readonly empreinteSha256: string;
+      readonly accepteLe: Date;
+      readonly canal: string;
+    }>;
     /** Versements de ses primes à plusieurs niveaux (niveau, montant HT, statut, date). */
     readonly versementsChallenge?: ReadonlyArray<{
       readonly palierRang: number;
@@ -700,6 +707,19 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     : [];
   // Primes de challenge (lot I, #2464) : table pas encore migrée (fenêtre app/worker) : liste vide.
   const primes = a ? await lirePrimesDeChallenge(a.id) : [];
+  // Acceptations de règlement (lot 5-E1) : table pas encore migrée (fenêtre app/worker) : liste vide.
+  const acceptations = a
+    ? await Promise.resolve(
+        prisma.challengeAcceptation.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { accepteLe: "asc" },
+          select: { versionReglement: true, empreinteSha256: true, accepteLe: true, canal: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
   const versements = a ? await lireVersementsDeChallenge(a.id) : [];
   const originesVentes = a ? await lireOriginesVentes(a.id) : [];
   // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
@@ -878,6 +898,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
                 preuve: preuveDeChoix(accordProvisoire.preuve),
               }
             : null,
+          reglementsAcceptes: acceptations,
           ...(versements.length
             ? {
                 versementsChallenge: versements.map((v) => ({

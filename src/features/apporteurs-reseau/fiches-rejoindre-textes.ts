@@ -19,6 +19,7 @@ import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { SEUIL_VIGILANCE_CENTS } from "@/lib/vigilance";
 
 import { ECHEANCE_JOURS, OBJECTIF_VIREMENT_JOURS_OUVRES } from "./autofacture-donnees";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { RESERVATION_PROVISOIRE_JOURS } from "./regle-attribution";
 import {
   FORFAIT_JOURNEE_IA_CENTS,
@@ -43,6 +44,10 @@ const JOURS_DEDUCTION_JOURNEE_IA = 60;
 const prixJournee = `${euros((JOURNEE_IA_TIER.priceFlat ?? 0) * 100)} HT`;
 const forfait = `${euros(FORFAIT_JOURNEE_IA_CENTS)} HT`;
 const pourcentParrainage = `${PARRAINAGE_BPS / 100} %`;
+const PRIMES_DEBUT =
+  ": certains mois, une prime « Challenge » s'ajoute à vos commissions, pour chaque apporteur qui remplit la condition prévue par le règlement.";
+const PRIMES_SANS_INSCRIPTION = `${PRIMES_DEBUT} Il n'y a ni inscription ni classement, et ne pas la toucher ne change rien à votre contrat.`;
+const PRIMES_AVEC_ACCORD = `${PRIMES_DEBUT} La participation reste libre et il n'y a pas de classement ; quand le règlement le demande, vous l'acceptez avant le versement. Ne pas la toucher ne change rien à votre contrat.`;
 
 /** Une ligne à intitulé gras : « **Vous en parlez** à un dirigeant… ». */
 export interface LigneGrasse {
@@ -141,10 +146,13 @@ export const FICHE_DEVENIR_APPORTEUR = {
           "Le parrainage",
           `: vous présentez une personne qui devient à son tour apporteur ? Vous touchez ${pourcentParrainage} de ses commissions des ${PARRAINAGE_MOIS} premiers mois. C'est Axion-IA.com qui les verse : rien n'est jamais pris sur sa rémunération. Il n'y a qu'un seul niveau.`,
         ),
-        l(
-          "Des primes en plus",
-          ": certains mois, une prime « Challenge » s'ajoute à vos commissions, pour chaque apporteur qui remplit la condition prévue par le règlement. Il n'y a ni inscription ni classement, et ne pas la toucher ne change rien à votre contrat.",
-        ),
+        {
+          gras: "Des primes en plus",
+          // Lu à chaque rendu : éteint, le texte (et l'empreinte du PDF) ne change pas.
+          get texte(): string {
+            return challengesPaliersActifs() ? PRIMES_AVEC_ACCORD : PRIMES_SANS_INSCRIPTION;
+          },
+        },
         l(
           "Aucune facture à faire",
           `: nous l'établissons à votre nom le jour où le client a tout payé. Le virement arrive au plus tard ${ECHEANCE_JOURS} jours après, sans montant minimum.`,

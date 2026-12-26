@@ -26,6 +26,7 @@ import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 
+import { acceptationSuffisante } from "./acceptation-reglement";
 import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { jourParis } from "./autofacture-donnees";
 import { annulerCommission } from "./ajustement";
@@ -99,6 +100,7 @@ export type CodeErreurPrime =
   | "constat_prix_minimum"
   | "constat_paliers"
   | "prix_minimum"
+  | "reglement_non_accepte"
   | "motif"
   | "compte_remonte"
   | "reprise_impossible"
@@ -138,6 +140,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "Les niveaux de ce challenge ne se lisent pas. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
   prix_minimum:
     "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
+  reglement_non_accepte:
+    "Le règlement demande à être accepté avant le versement, et cette personne ne l'a pas encore accepté (page « Challenge » de son espace).",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
@@ -448,6 +452,9 @@ export async function validerPrime(
     const atteintLeRecompte = new Date(`${retenu?.atteintLe ?? recompte.atteintLe}T00:00:00.000Z`);
 
     if (!couverts.has(prime.apporteurId)) return refus("contrat_primes");
+    // Vaut aussi pour un complément. Rien n'est lu si le règlement publié ne demande pas d'accord.
+    if (!(await acceptationSuffisante(challenge, prime.apporteurId)))
+      return refus("reglement_non_accepte");
     // La commission garde la version SIGNÉE, comme les autres commissions.
     const versionContrat = versionContratSignee(apporteur.signatureApporteur);
 

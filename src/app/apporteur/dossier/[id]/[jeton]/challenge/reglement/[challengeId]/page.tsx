@@ -7,6 +7,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import {
+  etatAcceptation,
+  type EtatAcceptation,
+} from "@/features/apporteurs-reseau/acceptation-reglement";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { lireReglementChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
@@ -15,6 +19,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
 import { EspaceCadre } from "../../../EspaceCadre";
+import { accepterReglementAction } from "../../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +30,15 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ id: string; jeton: string; challengeId: string }>;
+  searchParams?: Promise<{ refus?: string }>;
 }
+
+const REFUS: Record<string, string> = {
+  case: "Cochez la case avant d'accepter.",
+  attente: "Trop de demandes. Réessayez dans quelques minutes.",
+  emprunt: "Seul l'apporteur peut accepter ce règlement, depuis son lien personnel.",
+  panne: "Nous n'avons pas pu enregistrer votre accord. Réessayez dans quelques minutes.",
+};
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -34,7 +47,7 @@ const jourFr = (j: string): string => {
   return `${d}/${m}/${a}`;
 };
 
-export default async function ReglementChallengePage({ params }: PageProps) {
+export default async function ReglementChallengePage({ params, searchParams }: PageProps) {
   const { id, jeton, challengeId } = await params;
   if (!challengesEspaceActifs()) notFound();
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) notFound();
@@ -48,6 +61,11 @@ export default async function ReglementChallengePage({ params }: PageProps) {
     notFound();
   }
   if (!vue) notFound();
+  // Une panne de cette lecture ne masque jamais le règlement.
+  const acceptation: EtatAcceptation = await etatAcceptation(challengeId, dossier.id).catch(
+    () => ({ demandee: false }) as const,
+  );
+  const refus = acceptation.demandee ? REFUS[(await searchParams)?.refus ?? ""] : undefined;
   return (
     <EspaceCadre
       actif="challenge"
@@ -63,6 +81,40 @@ export default async function ReglementChallengePage({ params }: PageProps) {
       <div className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed whitespace-pre-line">
         {vue.reglement}
       </div>
+      {acceptation.demandee ? (
+        <section className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed">
+          {acceptation.accepteLe ? (
+            <p className="font-bold">
+              Vous avez accepté ce règlement le {jourFr(jourParis(acceptation.accepteLe))}.
+            </p>
+          ) : (
+            <form action={accepterReglementAction}>
+              <p>
+                Votre participation reste libre. Nous vous demandons d&apos;accepter ce règlement
+                avant tout versement d&apos;une prime.
+              </p>
+              {refus ? (
+                <p role="alert" className="text-terracotta-deep mt-3 font-bold">
+                  {refus}
+                </p>
+              ) : null}
+              <input type="hidden" name="id" value={dossier.id} />
+              <input type="hidden" name="jeton" value={jeton} />
+              <input type="hidden" name="challengeId" value={challengeId} />
+              <label className="mt-3 flex min-h-[48px] items-center gap-3">
+                <input type="checkbox" name="accepte" value="oui" required className="size-6" />
+                <span>J&apos;ai lu ce règlement et je l&apos;accepte.</span>
+              </label>
+              <button
+                type="submit"
+                className="bg-terracotta-deep text-paper mt-3 min-h-[48px] w-full rounded-xl px-5 font-bold sm:w-auto"
+              >
+                Accepter le règlement
+              </button>
+            </form>
+          )}
+        </section>
+      ) : null}
       <a
         href={`/apporteur/dossier/${dossier.id}/${jeton}`}
         className="text-terracotta-deep mt-5 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"

@@ -40,6 +40,9 @@ const RIEN_ATTENDU_TITRE = "Rien n'est attendu de vous.";
 const RIEN_ATTENDU_TEXTE =
   "Aucune inscription, aucun rappel. Ne pas obtenir cette prime ne change rien à votre contrat ni à vos commissions.";
 
+const RIEN_ATTENDU_AVEC_ACCORD =
+  "La participation reste libre, sans rappel. Accepter le règlement est demandé avant le versement. Ne pas obtenir cette prime ne change rien à votre contrat ni à vos commissions.";
+
 /** Les phrases vraies pour tout challenge ; chacune a son fondement dans le code (test dédié). */
 export const PHRASES_TOUJOURS_VRAIES = {
   "rien-attendu": `${RIEN_ATTENDU_TITRE} ${RIEN_ATTENDU_TEXTE}`,
@@ -71,6 +74,8 @@ export interface RegleAffiche {
   affiche: Affiche | null;
   /** Nombre de paliers du challenge ; absent = un seul seuil. */
   nbPaliers?: number;
+  /** Le règlement demande à être accepté avant le versement (posé par la lecture, interrupteur allumé). */
+  acceptationRequise?: boolean;
 }
 
 export interface ModeleAffiche {
@@ -217,7 +222,10 @@ export function modeleAffiche(c: RegleAffiche): ModeleAffiche {
       { numero: 4, ...dernier },
     ],
     cartes,
-    rassurance: { titre: RIEN_ATTENDU_TITRE, texte: RIEN_ATTENDU_TEXTE },
+    rassurance: {
+      titre: RIEN_ATTENDU_TITRE,
+      texte: c.acceptationRequise ? RIEN_ATTENDU_AVEC_ACCORD : RIEN_ATTENDU_TEXTE,
+    },
     pied: {
       titre: PHRASES_TOUJOURS_VRAIES["fait-foi"],
       texte: "Il se lit dans votre espace, rubrique « Challenge ».",
