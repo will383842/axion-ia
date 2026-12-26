@@ -1,6 +1,6 @@
 // Feuille « J'ai parlé au client » (le contact peut être oral ou écrit : titre et case le disent). Serveur, formulaire natif. L'action est reçue en prop. L'essentiel d'abord ;
 // les champs facultatifs sont repliés dans « Ajouter un détail ».
-import { Feuille } from "../../_v10/blocs/Feuille";
+import { Feuille } from "../../_communs/Feuille";
 import { CHAMP, Cachés, CaseObligatoire, Choix, Comment, Groupe, Quand } from "./champs-appel";
 import { BoutonEnvoi } from "./IlotAppel";
 import { PiegeFeuille } from "./PiegeFeuille";

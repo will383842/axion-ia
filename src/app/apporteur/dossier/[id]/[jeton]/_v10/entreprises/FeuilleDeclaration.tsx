@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
-import { Feuille } from "../blocs/Feuille";
+import { Feuille } from "../../_communs/Feuille";
 import { TEXTES_ENTREPRISES as T } from "../textes-v10/entreprises";
 
 /**

@@ -32,13 +32,6 @@ const AIGUILLAGE = new Set([
 /** Ce qu'un fichier d'aiguillage a le droit de prendre dans `_v10`. */
 const PERMIS = /^(Vue\w*V10|CadreV10|PageActiviteV10|(acces|photo|textes-v10)\/[\w-]+)$/;
 
-/** Exception datée du 26/12/2026, à retirer par le lot 0-C2 (qui sort `Feuille` de `_v10`). */
-const EXCEPTIONS = new Set(
-  ["FeuilleContact", "FeuilleEssai", "FeuilleMessage"].map(
-    (f) => `${J}/demandes/appel/${f}.tsx|blocs/Feuille`,
-  ),
-);
-
 /** Les cibles dans `_v10` (chemin relatif à `_v10`) importées par la source d'un fichier. */
 function ciblesV10(chemin: string, source: string): string[] {
   return ts.preProcessFile(source, true, true).importedFiles.flatMap(({ fileName }) => {
@@ -55,7 +48,6 @@ function fautes(chemin: string, source: string): string[] {
   if (chemin.startsWith(`${V10}/`)) return [];
   return ciblesV10(chemin, source)
     .filter((c) => !(AIGUILLAGE.has(chemin) && PERMIS.test(c)))
-    .filter((c) => !EXCEPTIONS.has(`${chemin}|${c}`))
     .map((c) => `${chemin} importe _v10/${c}`);
 }
 
@@ -71,7 +63,7 @@ const FICHIERS = sources("src").map((f) => relative(".", f).replaceAll("\\", "/"
 const lire = (f: string) => readFileSync(f, "utf8");
 
 describe("l'espace actuel n'importe pas _v10", () => {
-  it("aucun import de _v10 hors de la liste d'aiguillage et des exceptions datées", () => {
+  it("aucun import de _v10 hors de la liste d'aiguillage", () => {
     expect(FICHIERS.length).toBeGreaterThan(1000);
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
@@ -79,13 +71,6 @@ describe("l'espace actuel n'importe pas _v10", () => {
   it("la liste compte 15 fichiers, et chacun importe encore _v10", () => {
     expect(AIGUILLAGE.size).toBe(15);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
-  });
-
-  it("chaque exception est encore utile (sinon la retirer)", () => {
-    for (const e of EXCEPTIONS) {
-      const [f, cible] = e.split("|");
-      expect(ciblesV10(f!, lire(f!)), f).toContain(cible);
-    }
   });
 
   it("rougit sur un import interdit (sources factices)", () => {
