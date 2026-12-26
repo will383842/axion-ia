@@ -2926,7 +2926,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeHistorique",
     motif:
-      "journal des écritures sur une prime, une vente, un réglage ou une enveloppe (identifiant interne de l'auteur, aucun nom d'apporteur), preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+      "journal en ajout seul des écritures des challenges : aucune donnée d'apporteur à ce jour (identifiants d'administrateur), conservé comme preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
   },
   {
     modele: "ChallengeEnveloppe",

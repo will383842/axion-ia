@@ -241,8 +241,8 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   },
   {
     nom: "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
-    libelle: "Challenges : programme à plusieurs niveaux",
-    effet: "Ouvre les réglages et les challenges à plusieurs niveaux.",
+    libelle: "Challenges : plusieurs niveaux",
+    effet: "Les primes suivent le niveau le plus haut atteint, montant en tout et non additionné.",
     risque: "argent",
   },
   {

@@ -6,6 +6,7 @@ export interface Etat {
   devis: Array<Record<string, unknown>>;
   paiements: Map<string, Date | null>;
   primes: Array<Record<string, unknown>>;
+  paliers?: Array<Record<string, unknown>>;
   alertes: string[];
   traces?: Array<Record<string, unknown>>;
   refuserCreation: boolean;
@@ -126,7 +127,19 @@ const filtre = (rows: Array<Record<string, unknown>>, w: Record<string, unknown>
   rows.filter((r) => Object.entries(w).every(([k, c]) => k === "OR" || ok(r[k], c)));
 
 export function creerPrisma(e: Etat) {
-  return {
+  const un = (rows: Array<Record<string, unknown>>, id: unknown) => {
+    const r = rows.find((x) => x["id"] === id);
+    return r ? { ...r } : null;
+  };
+  // Le verrou consultatif : les transactions passent l'une derrière l'autre.
+  let file: Promise<unknown> = Promise.resolve();
+  const base = {
+    $executeRaw: async () => 1,
+    $transaction: async (cb: (tx: unknown) => Promise<unknown>) => {
+      const suite = file.then(() => cb(prisma));
+      file = suite.catch(() => {});
+      return suite;
+    },
     apporteurReseau: {
       findMany: async (a: { where: { id: { in: string[] } } }) =>
         a.where.id.in.map(
@@ -144,6 +157,7 @@ export function creerPrisma(e: Etat) {
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.challenges, a.where),
     },
     commissionApporteur: {
+      findUnique: async (a: { where: { id: string } }) => un(e.commissions, a.where.id),
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.commissions, a.where),
       updateMany: async (a: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
         const l = filtre(e.commissions, a.where);
@@ -169,7 +183,29 @@ export function creerPrisma(e: Etat) {
       },
     },
     devis: { findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.devis, a.where) },
+    challengePalier: {
+      findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.paliers ?? [], a.where),
+      createMany: async (a: { data: Array<Record<string, unknown>> }) => {
+        let count = 0;
+        for (const d of a.data) {
+          const paliers = (e.paliers ??= []);
+          if (
+            paliers.some(
+              (p) =>
+                p["challengeId"] === d["challengeId"] &&
+                p["versionReglement"] === d["versionReglement"] &&
+                p["rang"] === d["rang"],
+            )
+          )
+            continue;
+          paliers.push({ ...d });
+          count += 1;
+        }
+        return { count };
+      },
+    },
     challengePrime: {
+      findUnique: async (a: { where: { id: string } }) => un(e.primes, a.where.id),
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.primes, a.where),
       create: async (a: { data: Record<string, unknown> }) => {
         if (e.refuserCreation)
@@ -198,4 +234,6 @@ export function creerPrisma(e: Etat) {
       },
     },
   };
+  const prisma = base;
+  return prisma;
 }

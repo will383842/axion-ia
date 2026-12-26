@@ -69,6 +69,8 @@ export interface RegleAffiche {
   finLe: string;
   paiementJusquAu: string | null;
   affiche: Affiche | null;
+  /** Nombre de paliers du challenge ; absent = un seul seuil. */
+  nbPaliers?: number;
 }
 
 export interface ModeleAffiche {
@@ -166,6 +168,8 @@ export function modeleAffiche(c: RegleAffiche): ModeleAffiche {
     }));
   for (const f of CARTES_FIXES) {
     if (cartes.length >= CARTES_MAX) break;
+    // « Pas de palier » n'est vraie qu'avec une seule marche.
+    if (f.cle === "pas-de-palier" && (c.nbPaliers ?? 1) > 1) continue;
     cartes.push({
       cle: f.cle,
       titre: f.titre,

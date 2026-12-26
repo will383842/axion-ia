@@ -8,6 +8,8 @@ const PRIME = "9c1d0f3a-2b4e-4c8a-8f55-3a7e6d5c4b21";
 const CH = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
 const APP = "a1000000-0000-4000-8000-000000000001";
 
+const REGLEMENT_ESSAI = "Une Journée compte si son prix net facturé est d’au moins 700 € HT.";
+
 const h = vi.hoisted(() => ({
   role: "super_admin" as string | undefined,
   user: true,
@@ -17,6 +19,7 @@ const h = vi.hoisted(() => ({
     atteintLe: string | null;
     preuves: Array<Record<string, unknown>>;
   },
+  controle: null as string | null,
   vigilance: {} as { statut: "due" | "en_attente_vigilance"; demander: boolean },
   siret: null as string | null,
   prime: {} as Record<string, unknown>,
@@ -65,6 +68,7 @@ const remettreAZero = () => {
   };
   h.vigilance = { statut: "due", demander: false };
   h.siret = null;
+  h.controle = null;
   h.prime = primeDefaut();
   h.challenge = {
     id: CH,
@@ -74,6 +78,7 @@ const remettreAZero = () => {
     seuil: 10,
     primeHtCents: 200_000,
     statut: "publie",
+    reglement: REGLEMENT_ESSAI,
   };
   h.apporteur = {
     id: APP,
@@ -104,6 +109,9 @@ vi.mock("../contrat-primes", () => ({
 }));
 vi.mock("../siret-apporteur", () => ({ siretDe: vi.fn(async () => h.siret) }));
 vi.mock("../challenge-constat", () => ({ recompterPrime: vi.fn(async () => h.recompte) }));
+vi.mock("../challenge-controle-comptage", () => ({
+  controlerComptage: vi.fn(async () => h.controle),
+}));
 vi.mock("../commissions", () => ({
   statutApresVigilance: vi.fn(async () => h.vigilance),
   demanderVigilance: vi.fn(async (apporteurId: string, variante: string) => {
@@ -195,7 +203,7 @@ beforeEach(remettreAZero);
 
 describe("validerPrime : un clic, une commission", () => {
   it("succès : la prime passe `validee` et une commission prime_challenge est créée", async () => {
-    const r = await validerPrime(PRIME);
+    const r = await validerPrime(PRIME, true);
     expect(r).toEqual({ ok: true });
     expect(h.prime["statut"]).toBe("validee");
     expect(h.prime["commissionId"]).toBe("comm-1");
@@ -218,15 +226,34 @@ describe("validerPrime : un clic, une commission", () => {
     expect(h.journal).toHaveLength(1);
   });
 
+  it("le recompte du clic reçoit le règlement du challenge", async () => {
+    const { recompterPrime } = await import("../challenge-constat");
+    vi.mocked(recompterPrime).mockClear();
+    await validerPrime(PRIME, true);
+    expect(recompterPrime).toHaveBeenCalledWith(
+      expect.objectContaining({ reglement: REGLEMENT_ESSAI }),
+      expect.any(String),
+    );
+  });
+
+  it("prix minimum non réglé : refus `prix_minimum`, rien n'est écrit", async () => {
+    const { recompterPrime } = await import("../challenge-constat");
+    const { PrixMinimumNonRegle } = await import("../challenge-reglages-defaut");
+    vi.mocked(recompterPrime).mockRejectedValueOnce(new PrixMinimumNonRegle());
+    const r = await validerPrime(PRIME, true);
+    expect(r).toMatchObject({ ok: false, code: "prix_minimum" });
+    expect(h.prime["statut"]).toBe("a_valider");
+  });
+
   it("double clic : une seule commission, la seconde est refusée", async () => {
-    expect(await validerPrime(PRIME)).toEqual({ ok: true });
-    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "deja_decidee" });
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
+    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "deja_decidee" });
     expect(h.commissions).toHaveLength(1);
   });
 
   it("registre muet (indisponible ou introuvable) → refus, rien n'est écrit", async () => {
     h.registre = { ok: false };
-    const r = await validerPrime(PRIME);
+    const r = await validerPrime(PRIME, true);
     expect(r).toMatchObject({ ok: false, code: "registre" });
     expect(h.prime["statut"]).toBe("a_valider");
     expect(h.commissions).toHaveLength(0);
@@ -234,7 +261,7 @@ describe("validerPrime : un clic, une commission", () => {
 
   it("sous le seuil au clic → refus", async () => {
     h.recompte = { nbJournees: 9, atteintLe: null, preuves: [] };
-    const r = await validerPrime(PRIME);
+    const r = await validerPrime(PRIME, true);
     expect(r).toMatchObject({ ok: false, code: "sous_seuil" });
     expect(h.prime["statut"]).toBe("a_valider");
   });
@@ -247,14 +274,14 @@ describe("validerPrime : un clic, une commission", () => {
       factureId: "F1",
       litigeDepuis: new Date("2026-12-22T10:00:00Z"),
     });
-    const r = await validerPrime(PRIME);
+    const r = await validerPrime(PRIME, true);
     expect(r).toMatchObject({ ok: false, code: "litige" });
     expect(h.prime["statut"]).toBe("a_valider");
   });
 
   it("rôle `admin` sans `super_admin` → refus", async () => {
     h.role = "admin";
-    const r = await validerPrime(PRIME);
+    const r = await validerPrime(PRIME, true);
     expect(r).toMatchObject({ ok: false, code: "role" });
     expect(h.commissions).toHaveLength(0);
   });
@@ -264,7 +291,7 @@ describe("validerPrime : un clic, une commission", () => {
     ["la veille de l'atteinte", "2026-12-14T00:00:00Z"],
   ])("contrat résilié %s → refus, rien n'est écrit", async (_cas, resilieAt) => {
     h.apporteur["resilieAt"] = new Date(resilieAt);
-    const r = await validerPrime(PRIME);
+    const r = await validerPrime(PRIME, true);
     expect(r).toMatchObject({ ok: false, code: "contrat" });
     expect(h.prime["statut"]).toBe("a_valider");
     expect(h.commissions).toHaveLength(0);
@@ -273,14 +300,14 @@ describe("validerPrime : un clic, une commission", () => {
 
   it("contrat résilié APRÈS le jour d'atteinte → la prime reste due", async () => {
     h.apporteur["resilieAt"] = new Date("2026-12-16T00:00:00Z");
-    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
     expect(h.commissions).toHaveLength(1);
   });
 
   it("challenge archivé AVANT son premier jour → refus `challenge_annule`, rien n'est écrit", async () => {
     h.challenge["statut"] = "archive";
     h.challenge["archiveAt"] = new Date("2026-11-20T10:00:00Z");
-    const r = await validerPrime(PRIME);
+    const r = await validerPrime(PRIME, true);
     expect(r).toMatchObject({ ok: false, code: "challenge_annule" });
     expect((r as { message: string }).message).toBe(
       "Ce challenge a été archivé avant de commencer : aucune prime n'est due.",
@@ -293,39 +320,39 @@ describe("validerPrime : un clic, une commission", () => {
   it("challenge archivé APRÈS son premier jour → la validation est acceptée (droit déjà né)", async () => {
     h.challenge["statut"] = "archive";
     h.challenge["archiveAt"] = new Date("2027-01-05T10:00:00Z");
-    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
     expect(h.prime["statut"]).toBe("validee");
     expect(h.commissions).toHaveLength(1);
   });
 
   it("challenge en brouillon → « Prime introuvable », rien n'est écrit", async () => {
     h.challenge["statut"] = "brouillon";
-    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "inconnu" });
+    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "inconnu" });
     expect(h.commissions).toHaveLength(0);
   });
 
   it("seuil de vigilance franchi : la commission attend et les pièces sont demandées après la transaction", async () => {
     h.vigilance = { statut: "en_attente_vigilance", demander: true };
-    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
     expect(h.commissions[0]).toMatchObject({ statut: "en_attente_vigilance" });
     expect(h.demandesVigilance).toEqual([[APP, "premiere"]]);
   });
 
   it("pas de demande de vigilance quand le seuil n'est pas franchi", async () => {
     h.vigilance = { statut: "due", demander: false };
-    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
     expect(h.demandesVigilance).toHaveLength(0);
   });
 
   it("aucune demande de vigilance si la validation échoue avant la transaction", async () => {
     h.vigilance = { statut: "en_attente_vigilance", demander: true };
     h.recompte = { nbJournees: 9, atteintLe: null, preuves: [] };
-    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "sous_seuil" });
+    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "sous_seuil" });
     expect(h.demandesVigilance).toHaveLength(0);
   });
 
   it("journal d'audit : montant, commission et apporteur sont tracés", async () => {
-    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
     expect(h.journal).toHaveLength(1);
     expect(h.journal[0]).toMatchObject({
       action: "challenge_prime.validee",
@@ -343,7 +370,7 @@ describe("validerPrime : un clic, une commission", () => {
 
   it("course sérialisable (P2034) : le second clic reçoit « déjà décidée », pas « technique »", async () => {
     h.erreurTransaction = { code: "P2034" };
-    const r = await validerPrime(PRIME);
+    const r = await validerPrime(PRIME, true);
     expect(r).toMatchObject({ ok: false, code: "deja_decidee" });
   });
 });
@@ -376,24 +403,24 @@ describe("F7 : le litige se cherche sur la facture qui porte la commission", () 
   it("contestation sur la commission du solde → refus `litige`", async () => {
     deuxFactures();
     h.commissions.push(litige("F2"));
-    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "litige" });
+    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "litige" });
     expect(h.prime["statut"]).toBe("a_valider");
   });
 
   it("même cas sans contestation → acceptée", async () => {
     deuxFactures();
-    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
   });
 
   it("contestation sur une AUTRE commande du même apporteur → pas de refus", async () => {
     deuxFactures();
     h.commissions.push(litige("F9"));
-    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
   });
 
   it("ancienne preuve sans `factureCleId` : repli sur `factureId`", async () => {
     h.commissions.push(litige("F1"));
-    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "litige" });
+    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "litige" });
   });
 });
 
@@ -412,7 +439,7 @@ describe("F8 : le contrat se vérifie au jour du recompte", () => {
     h.prime["atteintLe"] = new Date("2026-12-10T00:00:00Z");
     h.recompte = { nbJournees: 10, atteintLe: "2026-12-18", preuves: preuve("2026-12-18") };
     h.apporteur["resilieAt"] = new Date("2026-12-15T00:00:00Z");
-    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "contrat" });
+    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "contrat" });
     expect(h.prime["statut"]).toBe("a_valider");
     expect(h.commissions).toHaveLength(0);
   });
@@ -421,7 +448,7 @@ describe("F8 : le contrat se vérifie au jour du recompte", () => {
     h.prime["atteintLe"] = new Date("2026-12-18T00:00:00Z");
     h.recompte = { nbJournees: 10, atteintLe: "2026-12-10", preuves: preuve("2026-12-10") };
     h.apporteur["signeParSocieteAt"] = new Date("2026-12-12T00:00:00Z");
-    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "contrat" });
+    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "contrat" });
     expect(h.commissions).toHaveLength(0);
   });
 
@@ -429,7 +456,7 @@ describe("F8 : le contrat se vérifie au jour du recompte", () => {
     h.prime["atteintLe"] = new Date("2026-12-18T00:00:00Z");
     h.recompte = { nbJournees: 10, atteintLe: "2026-12-10", preuves: preuve("2026-12-10") };
     h.apporteur["signeParSocieteAt"] = new Date("2026-12-09T00:00:00Z");
-    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
   });
 
   it("la prime reçoit les valeurs du recompte ; les anciennes sont dans la trace", async () => {
@@ -438,7 +465,7 @@ describe("F8 : le contrat se vérifie au jour du recompte", () => {
     h.prime["nbJournees"] = 11;
     h.prime["preuves"] = anciennesPreuves;
     h.recompte = { nbJournees: 10, atteintLe: "2026-12-14", preuves: preuve("2026-12-14") };
-    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
     expect(h.prime["atteintLe"]).toEqual(new Date("2026-12-14T00:00:00.000Z"));
     expect(h.prime["nbJournees"]).toBe(10);
     expect(h.prime["preuves"]).toEqual(preuve("2026-12-14"));
@@ -466,7 +493,7 @@ describe("contrat qui ne prévoit pas les primes", () => {
   ])("%s → refus `contrat_primes`, rien n'est écrit", async (_cas, signature) => {
     h.apporteur["signatureApporteur"] = signature;
     h.vigilance = { statut: "en_attente_vigilance", demander: true };
-    const r = await validerPrime(PRIME);
+    const r = await validerPrime(PRIME, true);
     expect(r).toEqual({
       ok: false,
       code: "contrat_primes",
@@ -495,7 +522,7 @@ describe("avenant : c'est la version EN VIGUEUR au clic qui compte", () => {
   it("signé sans les primes, avenant enregistré et en vigueur → validation possible", async () => {
     signe26();
     h.avenants = [avenant()];
-    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
     expect(h.prime["statut"]).toBe("validee");
     expect(h.commissions).toHaveLength(1);
     expect(h.commissions[0]).toMatchObject({ versionContrat: "2.6" });
@@ -510,7 +537,7 @@ describe("avenant : c'est la version EN VIGUEUR au clic qui compte", () => {
   ])("avenant %s → refus `contrat_primes`, rien n'est écrit", async (_cas, autres) => {
     signe26();
     h.avenants = [avenant(autres)];
-    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "contrat_primes" });
+    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "contrat_primes" });
     expect(h.prime).toEqual(primeDefaut());
     expect(h.commissions).toHaveLength(0);
     expect(h.journal).toHaveLength(0);
@@ -519,13 +546,13 @@ describe("avenant : c'est la version EN VIGUEUR au clic qui compte", () => {
   it("version signée illisible : l'avenant ne la remplace pas", async () => {
     h.apporteur["signatureApporteur"] = { version: "deux" };
     h.avenants = [avenant()];
-    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "contrat_primes" });
+    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "contrat_primes" });
     expect(h.commissions).toHaveLength(0);
   });
 
   it("lecture des avenants en échec → refus, même si la version signée couvre", async () => {
     h.erreurAvenants = true;
-    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "technique" });
+    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "technique" });
     expect(h.prime).toEqual(primeDefaut());
     expect(h.commissions).toHaveLength(0);
   });
@@ -545,5 +572,32 @@ describe("refuserPrime", () => {
     expect(h.prime["statut"]).toBe("refusee");
     expect(h.prime["motif"]).toBe("Recompte sous le seuil.");
     expect(h.journal).toHaveLength(1);
+  });
+});
+
+describe("contrôle de comptage (CH-38)", () => {
+  it.each(["rapport_non_date", "attente_rapport", "lien_client"])(
+    "%s : refus, aucune commission, la prime reste à valider avec le motif",
+    async (code) => {
+      remettreAZero();
+      h.controle = code;
+      expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code });
+      expect(h.commissions).toHaveLength(0);
+      expect(h.prime["statut"]).toBe("a_valider");
+      expect(h.prime["motif"]).toMatch(/^\[contrôle\]/);
+    },
+  );
+});
+
+describe("origine contrôlée à la main", () => {
+  it("sans la case : refus, rien n'est écrit ; avec : validée et tracée", async () => {
+    remettreAZero();
+    expect(await validerPrime(PRIME)).toMatchObject({
+      ok: false,
+      code: "origine_non_controlee",
+    });
+    expect(h.commissions).toHaveLength(0);
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
+    expect(JSON.stringify(h.journal)).toContain("origineControleeALaMain");
   });
 });

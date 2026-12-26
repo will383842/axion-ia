@@ -13,14 +13,17 @@ import { verifierAjoutCartes } from "./challenge-affiche-ajout";
 import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-affiche-cartes";
 import { reglementDitNonCumul } from "./challenge-encart";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
+import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 
 import {
   annonceVisible,
   empreinteChallenge,
   fenetreAnnonce,
+  lireConditionDePrix,
   periodeEnLettres,
   periodesSeChevauchent,
+  prixCiteSansEtreLu,
   reglementVisible,
   type CritereChallenge,
   type ProduitChallenge,
@@ -498,6 +501,11 @@ export async function publierChallenge(
       const cartes = validerAffiche(c.affiche, c.reglement);
       if (!cartes.ok) return refus("affiche");
       if (cartes.valeur && !options.confirmeAffiche) return refus("cases");
+      // Prix : un règlement publié ne se modifie plus. Ce contrôle ne porte que sur un brouillon.
+      if (prixCiteSansEtreLu(c.reglement, [c.primeHtCents])) return refus("prix_non_lu");
+      const prix = lireConditionDePrix(c.reglement);
+      if (prix.etat === "minimum" && prixMinimumJourneeCents() !== prix.cents)
+        return refus("prix_minimum_non_regle");
       const moi = { debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) };
       if (moi.finLe < options.aujourdhui) return refus("termine");
       if (moi.debutLe < options.aujourdhui && !options.confirmeDejaCommence)
