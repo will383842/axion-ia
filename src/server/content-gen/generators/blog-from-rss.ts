@@ -30,7 +30,6 @@
  */
 
 import { REGLE_TITRES_PROMPT, decrireDefautsTitres, verifierH1 } from "../shared/titre-unique";
-import { taillePourPrompt } from "@/server/content-gen/brand/positionnement";
 import {
   buildNewsArticleJsonLd,
   type NewsArticleJsonLdInput,
@@ -211,6 +210,15 @@ function lienHttp(lien: string | undefined): string | null {
   }
 }
 
+/**
+ * Taille du lectorat écrite dans la consigne d'une actualité. Une régénération
+ * recopie la taille de l'ancienne fiche : seules TPE et PME sont gardées, toute
+ * autre valeur (ETI, grande entreprise, inconnue, absente) devient « entreprise ».
+ */
+export function tailleLectoratActualite(taille: string | undefined): string {
+  return taille === "TPE" || taille === "PME" ? taille : "entreprise";
+}
+
 export const blogFromRssGenerator: Generator = {
   contentType: "blog_from_rss",
 
@@ -220,12 +228,9 @@ export const blogFromRssGenerator: Generator = {
       input.rssItemTitle ?? input.primaryKeyword ?? "actualité intelligence artificielle";
     const safeTopic = escapeLlmInput(topic, { maxLen: 140 });
     const safeIntent = escapeLlmInput(input.targetSearchIntent, { maxLen: 30 });
-    const safeAudienceSize = escapeLlmInput(
-      taillePourPrompt(input.targetAudienceSize, "entreprise"),
-      {
-        maxLen: 30,
-      },
-    );
+    const safeAudienceSize = escapeLlmInput(tailleLectoratActualite(input.targetAudienceSize), {
+      maxLen: 30,
+    });
     const sectorTagSlugs = input.kbSectorTagSlugs ?? [];
 
     // Refonte templates 2026-06-22 — expert interne choisi DÉTERMINISTIQUEMENT
