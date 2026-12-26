@@ -4,7 +4,7 @@ import { LienInerte } from "../../_vues/LienInerte";
 import { Carte } from "../blocs/Carte";
 import { EnTeteSection } from "../blocs/EnTeteSection";
 import { ETAPES_PAGE_WEB, TEXTES_ETAT_PAGE_WEB as T, etapeDePage } from "./etat-page-web";
-import type { EtatPageEquipe } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import type { EtatPageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
 
 const LIEN =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
@@ -13,17 +13,15 @@ export function EtatPageWeb({
   etat,
   href,
 }: {
-  etat: EtatPageEquipe;
+  etat: EtatPageEquipeV2;
   /** Adresse de « Ma page web » (apporteur ou console) ; `null` : lien inerte. */
   href: string | null;
 }) {
   const courante = etapeDePage(etat);
   const rang = ETAPES_PAGE_WEB.indexOf(courante);
-  // « À valider » : la page est déjà envoyée, aucun lien. « En préparation » : préparer ; « En ligne » : voir.
-  const texteLien =
-    courante === "en_ligne" ? T.lienEnLigne : courante === "preparation" ? T.lienPreparation : null;
+  const texteLien = T.liens[etat];
   return (
-    <section className="mt-8" data-etat-page-web={courante}>
+    <section className="mt-8" data-etat-page-web={courante} data-etat-page={etat}>
       <EnTeteSection titre={T.titre} />
       <Carte className="mt-3">
         <ol className="grid gap-2 sm:grid-cols-3 sm:gap-3">
@@ -51,7 +49,7 @@ export function EtatPageWeb({
             );
           })}
         </ol>
-        <p className="mt-4 text-[18px] leading-relaxed">{T.phrases[courante]}</p>
+        <p className="mt-4 text-[18px] leading-relaxed">{T.phrases[etat]}</p>
         {texteLien === null ? null : (
           <p className="mt-2">
             {href ? (

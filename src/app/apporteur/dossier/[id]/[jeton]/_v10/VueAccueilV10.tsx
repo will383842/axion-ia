@@ -16,19 +16,26 @@ import { vigilanceDemandeeA, type DossierVue } from "@/features/apporteurs-resea
 import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
-import { lireVuePageEquipe } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import {
+  lireVuePageEquipe,
+  lireVuePageEquipeV2,
+  type VuePageEquipeV2,
+} from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
+import {
+  pageProvisoireEnLigne,
+  surLeSiteProposable,
+} from "@/features/apporteurs-reseau/page-provisoire-espace";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 import { libelleMotif } from "@/features/apporteurs-reseau/signature";
 import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalogue";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
-import {
-  lireProchainRendezVous,
-  lireStatsEspace,
-} from "@/features/apporteurs-reseau/stats-espace-lecture";
+import { lireStatsEspace } from "@/features/apporteurs-reseau/stats-espace-lecture";
 import { prisma } from "@/lib/prisma";
 
-import { lireEncartPourEspace } from "../challenge/EncartChallenge";
+import { lireAnnoncePourEspace, lireEncartPourEspace } from "../challenge/EncartChallenge";
 import { lirePourDemarrer } from "@/features/apporteurs-reseau/pour-demarrer/etat";
 
 import { BlocPourDemarrer } from "../_communs/BlocPourDemarrer";
@@ -48,10 +55,13 @@ import { texteEtat } from "../textes-declaration";
 import { AccueilPremierJour } from "./accueil/AccueilPremierJour";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
 import { EtatPageWeb } from "./accueil/EtatPageWeb";
+import { TEXTES_ETAT_PAGE_WEB } from "./accueil/etat-page-web";
 import { EntreprisesEnCours } from "./accueil/EntreprisesEnCours";
 import { dernieresEnCours } from "./accueil/entreprises-en-cours";
 import { Nouveautes } from "./accueil/Nouveautes";
 import { PrimeDuMois } from "./accueil/PrimeDuMois";
+import { AnnonceEtReglements } from "./accueil/AnnonceEtReglements";
+import { PageSurLeSite, RetirerMaPage } from "./accueil/PageSurLeSite";
 import { PourMesClientsCarte, type EntreeClients } from "./accueil/PourMesClientsCarte";
 import { Raccourcis, type Raccourci } from "./accueil/Raccourcis";
 import { HerosAccueil } from "./accueil/HerosAccueil";
@@ -109,6 +119,18 @@ async function vueSectionCompte(apporteurId: string): Promise<VueCompte | null> 
   }
 }
 
+/** L'état réel de la page web : v2 quand « Ma page » v2 est allumée, comme l'écran lui-même ; illisible : `null`. */
+async function etatReelDeLaPage(dossier: DossierVue): Promise<VuePageEquipeV2 | null> {
+  try {
+    return (await maPageV2Active())
+      ? await lireVuePageEquipeV2(dossier)
+      : { ...(await lireVuePageEquipe(dossier)), brouillon: null };
+  } catch (err) {
+    signalerErreurReseau("accueil : lecture de la page web impossible", err);
+    return null;
+  }
+}
+
 const LIEN_LIGNE =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 
@@ -133,27 +155,39 @@ export async function VueAccueilV10({
     avenant,
     demandes,
     page,
-    prochainRdv,
     pourDemarrer,
     encartChallenge,
+    annonceChallenge,
+    surLeSite,
+    provisoireEnLigne,
   ] = await Promise.all([
     vigilanceDemandeeA(dossier.id),
     lireResiliationEnCours(dossier.id),
     vueSectionCompte(dossier.id),
     lireDeclarationsDe(dossier.id),
+    // Lecture impossible : l'accueil s'affiche et dit « indisponible », jamais « aucun virement ».
     commissions
-      ? lireEspaceCommissions({ id: dossier.id, regimeTva: dossier.regimeTva }, maintenant)
+      ? lireEspaceCommissions({ id: dossier.id, regimeTva: dossier.regimeTva }, maintenant).catch(
+          (err: unknown) => {
+            signalerErreurReseau("accueil : lecture des virements impossible", err);
+            return null;
+          },
+        )
       : Promise.resolve(null),
     commissions ? lireStatsEspace(dossier.id, maintenant, 12) : Promise.resolve(null),
     enConsole ? Promise.resolve(false) : avenantAttend(dossier.id),
     enConsole ? Promise.resolve(null) : lireAccueilDemandes(dossier.id, maintenant),
-    lireVuePageEquipe(dossier),
-    lireProchainRendezVous(dossier.id, maintenant),
+    etatReelDeLaPage(dossier),
     // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.
     enConsole ? Promise.resolve(null) : lirePourDemarrer(dossier, base),
     // « Prime du mois » : la règle publiée, lue seulement si `APPORTEUR_CHALLENGES_ESPACE_ENABLED` est « true »
     // (éteint : `null`, rien n'est lu). Aucune donnée d'apporteur.
     lireEncartPourEspace(),
+    // Dès le 20, l'annonce du mois suivant s'AJOUTE à la prime en cours. Même interrupteur.
+    lireAnnoncePourEspace(),
+    // « Votre page sur le site » et « Retirer ma page » : seulement pour la personne elle-même.
+    enConsole ? Promise.resolve(false) : surLeSiteProposable(dossier.id),
+    enConsole ? Promise.resolve(false) : pageProvisoireEnLigne(dossier.id),
   ]);
 
   // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil ; trois au plus.
@@ -166,25 +200,30 @@ export async function VueAccueilV10({
   if (fin) lignes.push({ texte: ACCUEIL.preavis(fin.dernierJourLe), href: null, info: true });
   const aFaire = lignes.slice(0, 3);
 
-  // Le prochain versement : le plus proche par échéance, valeur lue telle quelle.
+  // Le prochain versement : le plus proche par échéance, valeur lue telle quelle. Lecture impossible ou liste
+  // coupée : « information indisponible », jamais « aucun virement ».
+  const virementIndisponible =
+    espaceCommissions === null || !!espaceCommissions.virementsIndisponibles;
   const prochain =
     espaceCommissions === null
       ? null
       : ([...espaceCommissions.virements].sort(
           (a, b) => a.echeanceLe.getTime() - b.echeanceLe.getTime(),
         )[0] ?? null);
-  const chiffre: ChiffreVersement | null =
-    espaceCommissions === null
-      ? null
-      : prochain === null
-        ? { genre: "aucun", phrase: ACCUEIL.aucunVirement }
-        : prochain.montants === null
-          ? { genre: "verification", date: jourParis(prochain.echeanceLe) }
-          : {
-              genre: "montant",
-              montant: `${euros(prochain.montants.htCents)} HT`,
-              date: jourParis(prochain.echeanceLe),
-            };
+  const chiffre: ChiffreVersement | null = !commissions
+    ? null
+    : prochain === null
+      ? {
+          genre: "aucun",
+          phrase: virementIndisponible ? ACCUEIL.virementIndisponible : ACCUEIL.aucunVirement,
+        }
+      : prochain.montants === null
+        ? { genre: "verification", date: jourParis(prochain.echeanceLe) }
+        : {
+            genre: "montant",
+            montant: `${euros(prochain.montants.htCents)} HT`,
+            date: jourParis(prochain.echeanceLe),
+          };
 
   const fiche = supportsFichesActifs()
     ? (fichesAffichables().find((f) => f.cle === "journee-ia") ?? null)
@@ -229,7 +268,7 @@ export async function VueAccueilV10({
       icone: "telecharger",
       href: lienDocument(contexte, "/supports/carte/pdf?format=complet&dl=1"),
     });
-  if (page.etat === "en_ligne")
+  if (page?.etat === "en_ligne")
     raccourcis.push({
       cle: "page",
       libelle: T.partagerPage,
@@ -298,7 +337,13 @@ export async function VueAccueilV10({
           </section>
         ) : null}
 
-        <EtatPageWeb etat={page.etat} href={lienDocument(contexte, "/ma-page")} />
+        {surLeSite && !enConsole ? <PageSurLeSite base={base} /> : null}
+        {page === null ? (
+          <p className="mt-8 text-[18px]">{TEXTES_ETAT_PAGE_WEB.indisponible}</p>
+        ) : page.eligible ? (
+          <EtatPageWeb etat={page.etat} href={lienDocument(contexte, "/ma-page")} />
+        ) : null}
+        {provisoireEnLigne && !enConsole ? <RetirerMaPage base={base} /> : null}
 
         {premierJour ? (
           <AccueilPremierJour
@@ -324,11 +369,6 @@ export async function VueAccueilV10({
               etat: texteEtat(d.etat, d.jusquAu, jourParis),
             }))}
             hrefToutes={lienOnglet(contexte, "/entreprises")}
-            prochainRdv={
-              prochainRdv
-                ? ACCUEIL.prochainRdv(prochainRdv.denomination, jourParis(prochainRdv.le))
-                : null
-            }
           />
         )}
         {demandes?.lien && !enConsole ? (
@@ -341,6 +381,7 @@ export async function VueAccueilV10({
         {premierJour ? null : <PourMesClientsCarte entrees={entreesClients} />}
         {premierJour ? null : <Raccourcis raccourcis={raccourcis} />}
         {premierJour ? null : <PrimeDuMois vue={encartChallenge} contexte={contexte} />}
+        <AnnonceEtReglements annonce={annonceChallenge} contexte={contexte} />
         <Nouveautes items={[]} />
 
         <section className="mt-8">

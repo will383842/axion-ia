@@ -13,10 +13,17 @@ const h = vi.hoisted(() => ({
   rappel: false,
   fin: null as { dernierJourLe: string } | null,
   encart: null as Record<string, unknown> | null,
+  annonce: null as Record<string, unknown> | null,
+  surLeSite: false,
+  provisoire: false,
+  etatPage: null as string | null,
+  eligible: true,
+  pageIllisible: false,
+  virementsEnPanne: false,
+  virementsCoupes: false,
   htCents: 100000 as number | null,
   verses: [0, 20000, 0, 50000, 50000, 0] as number[],
   pageEnLigne: false,
-  rdv: true,
   carte: null as string | null,
 }));
 vi.mock("server-only", () => ({}));
@@ -25,14 +32,33 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
   pageEquipeDemandable: async () => true,
-  lireVuePageEquipe: async () => ({
+  lireVuePageEquipeV2: async () => ({
     eligible: true,
-    etat: h.pageEnLigne ? "en_ligne" : "aucune",
+    etat: "apercu_pret",
     slug: "camille",
     aUnePhoto: true,
     motifPhoto: null,
     prenom: "Camille",
+    brouillon: null,
   }),
+  lireVuePageEquipe: async () => {
+    if (h.pageIllisible) throw new Error("panne fictive");
+    return {
+      eligible: h.eligible,
+      etat: h.etatPage ?? (h.pageEnLigne ? "en_ligne" : "aucune"),
+      slug: "camille",
+      aUnePhoto: true,
+      motifPhoto: null,
+      prenom: "Camille",
+    };
+  },
+}));
+vi.mock("@/features/apporteurs-reseau/page-provisoire-espace", () => ({
+  surLeSiteProposable: vi.fn(async (id: string) => h.surLeSite && id === h.dossier["id"]),
+  pageProvisoireEnLigne: vi.fn(async (id: string) => h.provisoire && id === h.dossier["id"]),
+}));
+vi.mock("@/features/apporteurs-reseau/interrupteur-ma-page-v2", () => ({
+  maPageV2Active: vi.fn(async () => false),
 }));
 vi.mock("@/features/apporteurs-reseau/resiliation", () => ({
   lireResiliationEnCours: async () => h.fin,
@@ -69,26 +95,34 @@ vi.mock("@/features/apporteurs-reseau/signature", async () => {
 });
 vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
   lireEncartChallenge: vi.fn(async () => h.encart),
-  lireAnnonceChallenge: vi.fn(async () => h.encart),
+  lireAnnonceChallenge: vi.fn(async () => h.annonce),
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({
   mesCommissionsActive: () => true,
 }));
 vi.mock("@/features/apporteurs-reseau/espace-commissions", () => ({
-  lireEspaceCommissions: vi.fn(async () => ({
-    entreprises: [],
-    horsEntreprise: [],
-    virements: [
-      {
-        numero: "V1",
-        echeanceLe: new Date("2027-01-15T10:00:00Z"),
-        montants:
-          h.htCents === null ? null : { htCents: h.htCents, tvaCents: null, ttcCents: h.htCents },
-      },
-    ],
-    pieces: [],
-    tronque: false,
-  })),
+  lireEspaceCommissions: vi.fn(async () => {
+    if (h.virementsEnPanne) throw new Error("panne fictive");
+    return {
+      entreprises: [],
+      horsEntreprise: [],
+      virementsIndisponibles: h.virementsCoupes,
+      virements: h.virementsCoupes
+        ? []
+        : [
+            {
+              numero: "V1",
+              echeanceLe: new Date("2027-01-15T10:00:00Z"),
+              montants:
+                h.htCents === null
+                  ? null
+                  : { htCents: h.htCents, tvaCents: null, ttcCents: h.htCents },
+            },
+          ],
+      pieces: [],
+      tronque: h.virementsCoupes,
+    };
+  }),
 }));
 vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
   lireStatsEspace: vi.fn(async () => ({
@@ -107,9 +141,10 @@ vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
     tronque: false,
     vide: false,
   })),
-  lireProchainRendezVous: vi.fn(async () =>
-    h.rdv ? { denomination: "Garage du Pont", le: new Date("2026-12-20T09:00:00Z") } : null,
-  ),
+  lireProchainRendezVous: vi.fn(async () => ({
+    denomination: "Garage du Pont",
+    le: new Date("2026-12-20T09:00:00Z"),
+  })),
 }));
 vi.mock("../../demandes/lecture", () => ({
   lireAccueilDemandes: vi.fn(async () => ({ fenetreOuverte: h.rappel, lien: h.rappel })),
@@ -135,6 +170,15 @@ vi.mock("@/features/apporteurs-reseau/changement-iban-espace-lecture", () => ({
     etat: { etat: "absente" },
   })),
 }));
+
+import {
+  pageProvisoireEnLigne,
+  surLeSiteProposable,
+} from "@/features/apporteurs-reseau/page-provisoire-espace";
+import { urlDossier } from "@/features/apporteurs-reseau/jeton";
+import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
+import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
 
 import Page from "../../page";
 import { VueAccueilV10 } from "../VueAccueilV10";
@@ -207,7 +251,14 @@ beforeEach(() => {
   h.htCents = 100000;
   h.verses = [0, 20000, 0, 50000, 50000, 0];
   h.pageEnLigne = false;
-  h.rdv = true;
+  h.annonce = null;
+  h.surLeSite = false;
+  h.provisoire = false;
+  h.etatPage = null;
+  h.eligible = true;
+  h.pageIllisible = false;
+  h.virementsEnPanne = false;
+  h.virementsCoupes = false;
   h.carte = null;
   process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "true";
   process.env.APPORTEUR_CARTE_VISITE_ENABLED = "true";
@@ -431,12 +482,11 @@ describe("Accueil V10 : parité avec l'ancien accueil (PARITE-V10, lot DS-3)", (
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
   });
 
-  it("prochain rendez-vous : la même phrase que l'ancien accueil, rien si aucun", async () => {
-    // Main n'affiche plus cette phrase sur l'ancien accueil : on ne compare plus qu'à la phrase attendue.
-    const phrase = "Prochain rendez-vous : Garage du Pont, le 20 décembre 2026";
+  // La lecture rendrait un rendez-vous (mock) : l'accueil ne l'affiche plus, comme l'accueil actuel (PR 3495).
+  // En base, `rendez_vous_at` n'est écrit qu'avec `validee_at`, que la lecture exclut : la ligne ne disait rien.
+  it("aucune ligne « Prochain rendez-vous », ni sur l'ancien accueil ni sur le nouveau", async () => {
+    expect(texte(principal(await rendre()))).not.toContain("Prochain rendez-vous");
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
-    expect(texte(principal(await rendre()))).toContain(phrase);
-    h.rdv = false;
     expect(texte(principal(await rendre()))).not.toContain("Prochain rendez-vous");
   });
 
@@ -616,5 +666,151 @@ describe("Accueil V10 : « Prime du mois » derrière son interrupteur (IMP-11)"
     expect(html).not.toContain("/challenge/reglement");
     expect(html).not.toContain("jeton");
     expect(texte(html)).toContain("Lire le règlement");
+  });
+});
+
+describe("Accueil V10 : page web, retrait, annonces et états exacts (lot 2-C)", () => {
+  const ANNONCE = {
+    id: "ch-2",
+    titre: "Prime de janvier",
+    produit: "journee-ia",
+    seuil: 1,
+    primeHtCents: 12300,
+    debutLe: "2027-01-01",
+    finLe: "2027-01-31",
+    paiementJusquAu: null,
+    affiche: null,
+  };
+  const AUTRE = "11111111-2222-4333-8444-555555555555";
+  beforeEach(() => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+  });
+
+  it("« Votre page sur le site » et « Retirer ma page » : les liens de l'accueil actuel", async () => {
+    h.surLeSite = true;
+    h.provisoire = true;
+    const html = principal(await rendre());
+    expect(html).toContain(`href="${BASE}/ma-page/sur-le-site"`);
+    expect(html).toContain(`href="${BASE}/ma-page/retirer"`);
+    expect(texte(html)).toContain("Retirer ma page du site");
+  });
+
+  it("rien à proposer : aucun des deux", async () => {
+    const html = principal(await rendre());
+    expect(html).not.toContain("/ma-page/sur-le-site");
+    expect(html).not.toContain("/ma-page/retirer");
+  });
+
+  it("deux apporteurs : chaque lecture porte l'identifiant du dossier affiché, jamais l'autre", async () => {
+    h.surLeSite = true;
+    await rendre();
+    h.dossier = { ...SIGNE, id: AUTRE, prenom: "Sacha" };
+    const html = renderToStaticMarkup(
+      await VueAccueilV10({
+        dossier: h.dossier as never,
+        contexte: {
+          mode: "apporteur",
+          id: AUTRE,
+          jeton: "j2",
+          base: `/apporteur/dossier/${AUTRE}/j2`,
+        },
+      }),
+    );
+    expect(html).toContain(`href="/apporteur/dossier/${AUTRE}/j2/ma-page/sur-le-site"`);
+    expect(html).not.toContain(ID);
+    for (const lecture of [surLeSiteProposable, pageProvisoireEnLigne, lireDeclarationsDe])
+      expect(vi.mocked(lecture).mock.calls.map((c) => c[0])).toEqual([ID, AUTRE]);
+  });
+
+  it.each([
+    ["photo_a_refaire", "preparation", "attend une photo"],
+    ["retiree", "preparation", "est retirée"],
+    ["en_relecture", "a_valider", "la relit avant de la publier"],
+    ["en_ligne", "en_ligne", "est publiée"],
+  ])("page web, état réel %s", async (etat, etape, phrase) => {
+    h.etatPage = etat;
+    const html = principal(await rendre());
+    expect(html).toContain(`data-etat-page-web="${etape}" data-etat-page="${etat}"`);
+    expect(texte(html)).toContain(phrase);
+  });
+
+  it("« Ma page » v2 allumée : l'aperçu à relire n'est pas dit « En préparation »", async () => {
+    vi.mocked(maPageV2Active).mockResolvedValueOnce(true);
+    const html = principal(await rendre());
+    expect(html).toContain('data-etat-page="apercu_pret"');
+    expect(texte(html)).toContain("Voir mon aperçu");
+  });
+
+  it("page non proposée à ce dossier : aucun bloc d'état, comme l'accueil actuel", async () => {
+    h.eligible = false;
+    expect(principal(await rendre())).not.toContain("data-etat-page-web");
+  });
+
+  it("page illisible : l'accueil s'affiche et le dit", async () => {
+    h.pageIllisible = true;
+    expect(texte(principal(await rendre()))).toContain(
+      "L'état de votre page : information indisponible",
+    );
+  });
+
+  it.each([
+    ["liste coupée", () => (h.virementsCoupes = true)],
+    ["lecture impossible", () => (h.virementsEnPanne = true)],
+  ])("%s : « information indisponible », jamais « aucun virement »", async (_nom, poser) => {
+    poser();
+    const t = texte(principal(await rendre()));
+    expect(t).toContain("information indisponible");
+    expect(t).not.toMatch(/aucun virement/i);
+  });
+
+  it.each([
+    ["aguerri", TROIS],
+    ["premier jour", []],
+  ])("%s : annonce du mois suivant et règlements passés", async (_nom, declarations) => {
+    process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+    h.declarations = declarations;
+    h.annonce = ANNONCE;
+    const html = principal(await rendre());
+    expect(texte(html)).toContain("À venir : Prime de janvier");
+    expect(html).toContain(`href="${BASE}/challenge/reglement/ch-2"`);
+    expect(html).toContain(`href="${BASE}/challenge/reglements"`);
+  });
+
+  it("challenges éteints : ni annonce, ni règlements passés", async () => {
+    h.annonce = ANNONCE;
+    const html = principal(await rendre());
+    expect(html).not.toMatch(/\/challenge/);
+  });
+
+  it("vue administrateur : ni accord, ni retrait, ni lien de règlement", async () => {
+    process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+    h.surLeSite = true;
+    h.provisoire = true;
+    h.annonce = ANNONCE;
+    const html = renderToStaticMarkup(
+      await VueAccueilV10({
+        dossier: SIGNE as never,
+        contexte: { mode: "console", id: ID, base: "/console/voir" } as never,
+      }),
+    );
+    expect(html).not.toContain("/ma-page/sur-le-site");
+    expect(html).not.toContain("/ma-page/retirer");
+    expect(html).not.toContain("/challenge/reglement");
+    expect(surLeSiteProposable).not.toHaveBeenCalled();
+    expect(pageProvisoireEnLigne).not.toHaveBeenCalled();
+  });
+
+  // V-38 : le lien que portent les e-mails de déclaration (`urlDossier`) arrive sur le nouvel accueil.
+  it("e-mail de déclaration : son lien ouvre le nouvel accueil, l'entreprise y est", async () => {
+    vi.stubEnv("AUTH_SECRET", "secret-fictif-de-test-de-32-caracteres-au-moins");
+    const lien = new URL(urlDossier(ID, 1)!);
+    const [, , , id, jeton] = lien.pathname.split("/");
+    const html = renderToStaticMarkup(
+      await Page({ params: Promise.resolve({ id: id!, jeton: jeton! }) }),
+    );
+    expect(lireDossierParLien).toHaveBeenCalledWith(ID, jeton);
+    expect(html).toContain("data-accueil-v10");
+    expect(texte(html)).toContain("Domaine des Coteaux");
+    vi.unstubAllEnvs();
   });
 });
