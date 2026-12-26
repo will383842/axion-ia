@@ -5,7 +5,8 @@
  *
  * Réutilisé seulement si l'empreinte est identique (`empreinteVerificationFinale` : texte, lot et tout
  * ce qui change le verdict) et si le lot a moins de `VALIDITE_PREUVE_JOURS` jours, comme les preuves du
- * dossier. Un appel en échec ou une réponse incomplète lève : il n'arrive jamais ici.
+ * dossier. Une date dans le futur (au-delà de la tolérance d'horloge) est refusée. Un appel en échec ou
+ * une réponse incomplète lève : il n'arrive jamais ici.
  * Module PUR : aucune base. Tout JSON de forme inattendue vaut « rien en mémoire » (on repaie).
  */
 import type {
@@ -86,9 +87,17 @@ function phraseValide(v: unknown): v is PhraseVerifiee {
   );
 }
 
-/** Date absente ou illisible : `NaN`, donc périmé. */
-const encoreValable = (verifieLe: string, maintenant: Date): boolean =>
-  Date.parse(verifieLe) + VALIDITE_PREUVE_JOURS * JOUR_MS > maintenant.getTime();
+/** Écart d'horloge admis entre celui qui a daté le lot et celui qui le relit. */
+const TOLERANCE_HORLOGE_MS = 5 * 60_000;
+
+/** Date absente ou illisible : `NaN`, donc périmé. Date future : refusée. */
+function encoreValable(verifieLe: string, maintenant: Date): boolean {
+  const date = Date.parse(verifieLe);
+  return (
+    date + VALIDITE_PREUVE_JOURS * JOUR_MS > maintenant.getTime() &&
+    date <= maintenant.getTime() + TOLERANCE_HORLOGE_MS
+  );
+}
 
 function lotValide(v: unknown, maintenant: Date): LotVerifie | null {
   const l = objet(v);

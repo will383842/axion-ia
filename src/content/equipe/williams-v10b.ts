@@ -27,7 +27,7 @@ export const REPERES_WILLIAMS = [
     unite: "offres",
     libelle: "Journée IA, formation, intégration, coaching",
   },
-  { valeur: "3", unite: "", libelle: "étapes : chiffrer, essayer, trancher" },
+  { valeur: "3", unite: "", libelle: "étapes : repérer, mettre en place, faire durer" },
   { valeur: "UE", unite: "", libelle: "Données hébergées dans l’Union européenne" },
 ] as const;
 
