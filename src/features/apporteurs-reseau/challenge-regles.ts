@@ -627,6 +627,11 @@ export function reglementExclutLAutoAchat(reglement: string | undefined): boolea
   return /commandée par vous ou (par )?votre (propre )?entreprise/.test(aPlat(reglement));
 }
 
+/** Le règlement DU challenge écarte-t-il une Journée trouvée par Axion ? Muet : il n'est jamais durci. */
+export function reglementExclutVentesAxion(reglement: string | undefined): boolean {
+  return /trouvées? par axion(-ia(\.com)?)? ne compten?t? pas/.test(aPlat(reglement));
+}
+
 /** Jour à partir duquel une Journée permet de valider : le plus tardif du paiement et du rapport + 30 jours. */
 export function validableAPartirDe(payeeLe: string, rapportRemisLe: string, jours: number): string {
   const apresRapport = plusJours(rapportRemisLe, jours);
@@ -640,3 +645,24 @@ export function seuilAtteint(n: number, seuil: number): boolean {
 
 /** Motif du refus posé PAR LE CONSTAT seul : le seul refus qu'un recompte peut rouvrir. */
 export const MOTIF_REFUS_RECOMPTE = "recompte sous le seuil";
+
+// ── Lot 5-C2 : les produits qui comptent, challenge par challenge ──────────────────────────────
+
+/** Ce qu'une vente comptée peut être. Une « formation » ne compte que si le challenge la coche. */
+export type ProduitQuiCompte = ProduitChallenge | "formation";
+
+const PRODUITS_QUI_COMPTENT: readonly ProduitQuiCompte[] = [...PRODUITS_CHALLENGE, "formation"];
+
+/**
+ * La liste d'un challenge : sans liste, son seul `produit` ; sinon les produits connus de la liste.
+ * `null` : la liste ne se lit pas (ou ne porte aucun produit connu), l'appelant ne décide rien.
+ */
+export function produitsQuiComptent(c: {
+  produit: string;
+  produitsEligibles?: unknown;
+}): readonly ProduitQuiCompte[] | null {
+  const liste = c.produitsEligibles ?? [c.produit];
+  if (!Array.isArray(liste)) return null;
+  const connus = PRODUITS_QUI_COMPTENT.filter((p) => liste.includes(p));
+  return connus.length > 0 ? connus : null;
+}
