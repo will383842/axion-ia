@@ -44,6 +44,7 @@ vi.mock("@/lib/prisma", async () => {
   const h = await import("./simulateur-tva");
   const prisma = {
     ...h.prisma,
+    apporteurAvenant: { findMany: async () => [] },
     challengePrime: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === p.prime["id"] ? p.prime : null,

@@ -102,6 +102,7 @@ vi.mock("@/lib/prisma", () => ({
         },
       ],
     },
+    apporteurAvenant: { findMany: async () => [] },
     apporteurReseau: { findMany: async () => [{ id: "a1", prenom: "x", nom: "y" }] },
   },
 }));

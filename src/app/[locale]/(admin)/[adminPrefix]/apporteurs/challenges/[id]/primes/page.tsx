@@ -16,11 +16,10 @@ import {
   relancerConstatAction,
   validerPrimeAction,
 } from "@/features/apporteurs-reseau/actions-primes-console";
-import { contratCouvreLesPrimes } from "@/features/apporteurs-reseau/contrat-primes";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
-import { versionContratSignee } from "@/features/apporteurs-reseau/regles";
+import { apporteursCouvertsParLesPrimes } from "@/features/apporteurs-reseau/primes-contrat-en-vigueur";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
@@ -57,7 +56,10 @@ const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
 };
 
 const CONTRAT_SANS_PRIMES =
-  "Le contrat signé par cette personne ne prévoit pas encore les primes. Faites d'abord accepter l'avenant qui les prévoit.";
+  "Le contrat en vigueur de cette personne ne prévoit pas encore les primes. Faites d'abord accepter et enregistrer l'avenant qui les prévoit.";
+
+const CONTRATS_ILLISIBLES =
+  "Les avenants n'ont pas pu être lus. Rechargez la page dans un instant.";
 
 const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   eteint: "La validation des primes est éteinte.",
@@ -92,7 +94,7 @@ interface LignePrime {
   nbJournees: number;
   atteintLe: string;
   statut: string;
-  /** La version signée ne prévoit pas les primes : la validation serait refusée. */
+  /** La version en vigueur ne prévoit pas les primes : la validation serait refusée. */
   contratSansPrimes: boolean;
 }
 
@@ -141,11 +143,8 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       [decryptPii(a.prenom), decryptPii(a.nom)].filter(Boolean).join(" ").trim(),
     ]),
   );
-  const couverts = new Set(
-    apporteurs
-      .filter((a) => contratCouvreLesPrimes(versionContratSignee(a.signatureApporteur)))
-      .map((a) => a.id),
-  );
+  // `null` : avenants illisibles, la validation est bloquée pour toutes les lignes.
+  const couverts = await apporteursCouvertsParLesPrimes(apporteurs, new Date());
   const lignes: LignePrime[] = primes
     .map((p) => ({
       id: p.id,
@@ -153,7 +152,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       nbJournees: p.nbJournees,
       atteintLe: dateFr(p.atteintLe.toISOString().slice(0, 10)),
       statut: p.statut,
-      contratSansPrimes: !couverts.has(p.apporteurId),
+      contratSansPrimes: !couverts?.has(p.apporteurId),
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.id.localeCompare(b.id));
 
@@ -193,8 +192,9 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       </p>
       {lignes.some((l) => l.statut === "a_valider" && l.contratSansPrimes) ? (
         <p id="blocage-contrat" className="admin-alert admin-alert-error">
-          Bouton « Valider » bloqué pour une ou plusieurs primes. {CONTRAT_SANS_PRIMES} La prime
-          reste « à valider » : rien n&apos;est perdu.
+          Bouton « Valider » bloqué pour une ou plusieurs primes.{" "}
+          {couverts === null ? CONTRATS_ILLISIBLES : CONTRAT_SANS_PRIMES} La prime reste « à valider
+          » : rien n&apos;est perdu.
         </p>
       ) : null}
       <AdminCard as="section">
