@@ -55,7 +55,9 @@ const texte = (v: unknown, max: number): string =>
 
 const jour = (v: unknown): string => {
   const t = texte(v, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(t) && !Number.isNaN(Date.parse(t)) ? t : "";
+  const ms = /^\d{4}-\d{2}-\d{2}$/.test(t) ? Date.parse(t) : Number.NaN;
+  // `Date.parse` reporte le 31 février au mois suivant : la date doit se redire à l'identique.
+  return !Number.isNaN(ms) && new Date(ms).toISOString().startsWith(t) ? t : "";
 };
 
 const parmi = <T extends string>(v: unknown, permis: readonly T[]): T | "" =>

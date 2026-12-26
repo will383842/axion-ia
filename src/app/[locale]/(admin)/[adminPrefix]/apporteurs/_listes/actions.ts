@@ -37,7 +37,10 @@ async function modifierLesVues(
   const change = modifier(role);
   if (change) await ecrire(base, change);
   const retour = requeteDeVue(champ(fd, "requete", 600), !peutOuvrirDossierApporteur(role));
-  redirect(retour ? `${base}?${retour}` : base);
+  const onglet = champ(fd, "onglet", 20);
+  const adresse = new URLSearchParams(retour);
+  if (/^[a-z_]+$/.test(onglet)) adresse.set("onglet", onglet);
+  redirect(adresse.size > 0 ? `${base}?${adresse.toString()}` : base);
 }
 
 async function ecrire(
@@ -45,7 +48,10 @@ async function ecrire(
   change: (vues: ReturnType<typeof lireVues>) => ReturnType<typeof lireVues>,
 ): Promise<void> {
   const boite = await cookies();
-  const vues = change(lireVues(boite.get(COOKIE_VUES)?.value));
+  let vues = change(lireVues(boite.get(COOKIE_VUES)?.value));
+  // Au-delà de 4 096 octets, le navigateur refuse le cookie sans rien dire.
+  while (vues.length > 1 && encodeURIComponent(JSON.stringify(vues)).length > 3800)
+    vues = vues.slice(1);
   boite.set(COOKIE_VUES, JSON.stringify(vues), {
     path: chemin,
     httpOnly: true,

@@ -15,12 +15,16 @@ export const COOKIE_VUES = "apporteurs_vues";
 export const VUES_MAX = 8;
 export const NOM_DE_VUE_MAX = 40;
 
-/** Ne garde que les paramètres connus, et retire la recherche. */
+/** Un code postal (ou son début) ou un nom de commune : jamais une rue ni un texte libre. */
+const VILLE_GARDEE = /^(\d{2,5}|\p{L}[\p{L}' ’-]*)$/u;
+
+/** Ne garde que les paramètres connus, retire la recherche et toute autre saisie dans « ville ». */
 export function requeteDeVue(brute: string, identiteSeulement = false): string {
   const criteres = lireCriteres(Object.fromEntries(new URLSearchParams(brute)), {
     identiteSeulement,
   });
-  return new URLSearchParams(parametresDe({ ...criteres, q: "" })).toString();
+  const ville = VILLE_GARDEE.test(criteres.ville) ? criteres.ville : "";
+  return new URLSearchParams(parametresDe({ ...criteres, q: "", ville })).toString();
 }
 
 export function lireVues(valeur: string | undefined): VueEnregistree[] {

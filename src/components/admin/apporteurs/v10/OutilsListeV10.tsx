@@ -47,7 +47,14 @@ export function OutilsListeV10({
   const sansFiltre = { ...c, q: "", ville: "", tva: "", parrain: "", du: "", au: "" } as const;
   return (
     <>
-      <form method="get" role="search" className="flex flex-col gap-[var(--space-admin-2)]">
+      {/* `key` : après un clic sur un lien, les champs déjà affichés ne reprennent pas un
+          nouveau `defaultValue` ; le formulaire est donc reconstruit quand l'adresse change. */}
+      <form
+        key={requete}
+        method="get"
+        role="search"
+        className="flex flex-col gap-[var(--space-admin-2)]"
+      >
         <input type="hidden" name="onglet" value={onglet} />
         <div className="flex flex-wrap gap-[var(--space-admin-2)]">
           <input
@@ -178,6 +185,7 @@ export function OutilsListeV10({
                   </Link>
                   <form action={vues.retirer} data-vues="">
                     <input type="hidden" name="adminPrefix" value={adminPrefix} />
+                    <input type="hidden" name="onglet" value={onglet} />
                     <input type="hidden" name="requete" value={requete} />
                     <input type="hidden" name="nom" value={v.nom} />
                     <button type="submit" className="admin-button-secondary">
@@ -194,10 +202,12 @@ export function OutilsListeV10({
             className="flex flex-wrap items-end gap-[var(--space-admin-2)]"
           >
             <input type="hidden" name="adminPrefix" value={adminPrefix} />
+            <input type="hidden" name="onglet" value={onglet} />
             <input type="hidden" name="requete" value={requete} />
             <label className={CHAMP}>
               Nom de la vue (tri, filtres et colonnes, sans la recherche)
               <input name="nom" required maxLength={40} className="admin-input" />
+              <span>N&apos;y mettez pas le nom d&apos;une personne.</span>
             </label>
             <button type="submit" className="admin-button-secondary">
               Enregistrer la vue
