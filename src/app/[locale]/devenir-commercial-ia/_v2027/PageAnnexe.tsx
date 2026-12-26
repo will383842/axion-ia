@@ -46,12 +46,15 @@ export function PageAnnexeApporteurs2027({
   annexe,
   Mesure,
   Coquille,
+  challenges = null,
 }: {
   locale: string;
   annexe: Annexe;
   Mesure: ComponentType<{ landing: string }>;
   /** Coquille du tunnel : exigée si l'annexe a `tunnel: true` (la page Facebook), absente sinon. */
   Coquille?: ComponentType<{ sousTitre: string; avecMenuDuSite: boolean; children: ReactNode }>;
+  /** Bloc « Challenges du mois », passé par la route Facebook seulement ; placé après les primes. */
+  challenges?: ReactNode;
 }) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale as Locale);
@@ -66,6 +69,7 @@ export function PageAnnexeApporteurs2027({
       <CorpsCommunApporteurs2027
         depuis={depuis}
         {...(annexe === "facebook" ? { questions: FAQ_FACEBOOK } : {})}
+        challenges={challenges}
         donnees={annexe === "facebook" && locale === "fr" ? <DonneesFacebook /> : null}
       />
       <Mesure landing={landing} />

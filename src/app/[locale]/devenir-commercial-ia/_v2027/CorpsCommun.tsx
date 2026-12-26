@@ -76,6 +76,8 @@ export interface ReglagesCorpsApporteurs {
   questions?: ReadonlyArray<QuestionApporteur>;
   /** Fil d'Ariane : la principale seulement. */
   fil?: ReactNode;
+  /** Bloc « Challenges du mois », après les primes : `/apporteur-affaires` seulement. */
+  challenges?: ReactNode;
 }
 
 /** Libellé du bouton coupé avant son dernier mot (« Axion-IA.com »), pour le garder d'un seul tenant à l'écran. */
@@ -163,6 +165,7 @@ export function CorpsCommunApporteurs2027({
   donnees = null,
   questions = FAQ,
   fil = null,
+  challenges = null,
 }: ReglagesCorpsApporteurs) {
   return (
     <CadrePage2027 cle={CLE_PAGE}>
@@ -269,6 +272,8 @@ export function CorpsCommunApporteurs2027({
         <p className="lap-detail">{PRIMES.detail}</p>
         <Duo tel={CAPTURES.primesTel} pc={CAPTURES.primesBureau} legende={PRIMES.legende} inverse />
       </Section>
+
+      {challenges}
 
       {/* 4. Trois profils */}
       <Section id="profils" etiquette="lap-t-profils">
