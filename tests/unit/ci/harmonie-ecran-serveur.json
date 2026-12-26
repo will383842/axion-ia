@@ -1,27 +1,39 @@
 {
-  "note": "Espace actuel (surface) et nouvel espace. ecranV10 vide : page ou route actuelle conservée telle quelle, ou action appelée par elle. Lot : numéro du plan du chantier.",
+  "note": "Espace actuel (surface) et nouvel espace. ecranV10 : écrans du nouvel espace où l'information ou le geste apparaît. Vide : page ou route actuelle conservée, action appelée par une page conservée ou par un élément commun aux deux espaces, action sans bouton, ou geste absent du nouvel espace. Lot : numéros du plan du chantier, tous ceux qui reprennent la ligne.",
   "lignes": [
     {
       "surface": "dossier/[id]/[jeton]/actions-compte.ts#demanderChangementCompteAction",
-      "ecranV10": [],
+      "ecranV10": [
+        "dossier/[id]/[jeton]/_v10/VueMonCompteV10.tsx",
+        "dossier/[id]/[jeton]/_v10/VueAccueilV10.tsx"
+      ],
       "etat": "present",
       "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/actions-compte.ts#annulerChangementCompteAction",
-      "ecranV10": [],
+      "ecranV10": [
+        "dossier/[id]/[jeton]/_v10/VueMonCompteV10.tsx",
+        "dossier/[id]/[jeton]/_v10/VueAccueilV10.tsx"
+      ],
       "etat": "present",
       "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/actions-declaration.ts#rechercherEntrepriseDeclarationAction",
-      "ecranV10": [],
+      "ecranV10": [
+        "dossier/[id]/[jeton]/_v10/VueEntreprisesV10.tsx",
+        "dossier/[id]/[jeton]/_v10/entreprises/FeuilleDeclaration.tsx"
+      ],
       "etat": "present",
       "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/actions-declaration.ts#declarerEntrepriseAction",
-      "ecranV10": [],
+      "ecranV10": [
+        "dossier/[id]/[jeton]/_v10/VueEntreprisesV10.tsx",
+        "dossier/[id]/[jeton]/_v10/entreprises/FeuilleDeclaration.tsx"
+      ],
       "etat": "present",
       "lot": null
     },
@@ -36,19 +48,19 @@
     },
     {
       "surface": "dossier/[id]/[jeton]/actions-email.ts#demanderChangementEmailAction",
-      "ecranV10": [],
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueMonCompteV10.tsx"],
       "etat": "present",
       "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/actions-email.ts#annulerChangementEmailAction",
-      "ecranV10": [],
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueMonCompteV10.tsx"],
       "etat": "present",
       "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/actions-lien-expire.ts#demanderNouveauLien",
-      "ecranV10": [],
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/acces/LienNeFonctionnePlus.tsx"],
       "etat": "present",
       "lot": null
     },
@@ -72,7 +84,10 @@
     },
     {
       "surface": "dossier/[id]/[jeton]/actions.ts#deposerPieceAction",
-      "ecranV10": [],
+      "ecranV10": [
+        "dossier/[id]/[jeton]/_v10/VueMonCompteV10.tsx",
+        "dossier/[id]/[jeton]/_v10/VueAccueilV10.tsx"
+      ],
       "etat": "present",
       "lot": null
     },
@@ -192,13 +207,13 @@
     },
     {
       "surface": "dossier/[id]/[jeton]/demandes/actions.ts#indiquerRappelPersonneAction",
-      "ecranV10": [],
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueDemandesV10.tsx"],
       "etat": "present",
       "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/demandes/actions.ts#indiquerEssaiPersonneAction",
-      "ecranV10": [],
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueDemandesV10.tsx"],
       "etat": "present",
       "lot": null
     },
@@ -210,13 +225,13 @@
     },
     {
       "surface": "dossier/[id]/[jeton]/demandes/actions.ts#formulaireRappelPersonne",
-      "ecranV10": [],
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueDemandesV10.tsx"],
       "etat": "present",
       "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/demandes/actions.ts#formulaireEssaiPersonne",
-      "ecranV10": [],
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueDemandesV10.tsx"],
       "etat": "present",
       "lot": null
     },
@@ -228,37 +243,37 @@
     },
     {
       "surface": "dossier/[id]/[jeton]/demandes/appel/appel-actions.ts#prendreAppel",
-      "ecranV10": [],
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueDemandesV10.tsx"],
       "etat": "present",
       "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/demandes/appel/appel-actions.ts#noterEssaiAppel",
-      "ecranV10": [],
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueDemandesV10.tsx"],
       "etat": "present",
       "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/demandes/appel/appel-actions.ts#noterContactAppel",
-      "ecranV10": [],
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueDemandesV10.tsx"],
       "etat": "present",
       "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/demandes/appel/appel-actions.ts#demanderMessageAppel",
-      "ecranV10": [],
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueDemandesV10.tsx"],
       "etat": "present",
       "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/demandes/garde-actions.ts#formulaireGarde",
-      "ecranV10": [],
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueDemandesV10.tsx"],
       "etat": "present",
       "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/demandes/garde-actions.ts#formulaireRappelGarde",
-      "ecranV10": [],
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueDemandesV10.tsx"],
       "etat": "present",
       "lot": null
     },
@@ -272,19 +287,19 @@
       "surface": "dossier/[id]/[jeton]/documents/page.tsx",
       "ecranV10": ["dossier/[id]/[jeton]/_v10/VueMonCompteV10.tsx"],
       "etat": "faux",
-      "lot": "2-D1"
+      "lot": "2-D1, 2-F1"
     },
     {
       "surface": "dossier/[id]/[jeton]/entreprises/page.tsx",
       "ecranV10": ["dossier/[id]/[jeton]/_v10/VueEntreprisesV10.tsx"],
       "etat": "faux",
-      "lot": "2-A"
+      "lot": "2-A, 2-B"
     },
     {
       "surface": "dossier/[id]/[jeton]/factures/[numero]/route.ts",
       "ecranV10": [],
-      "etat": "faux",
-      "lot": "3-B"
+      "etat": "present",
+      "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/factures/page.tsx",
@@ -446,7 +461,7 @@
       "surface": "dossier/[id]/[jeton]/mes-commissions/page.tsx",
       "ecranV10": ["dossier/[id]/[jeton]/_v10/VueMesCommissionsV10.tsx"],
       "etat": "faux",
-      "lot": "3-B, 3-C"
+      "lot": "3-B, 3-C, 3-E"
     },
     {
       "surface": "dossier/[id]/[jeton]/outils/page.tsx",
@@ -461,7 +476,7 @@
         "dossier/[id]/[jeton]/_v10/acces/LienNeFonctionnePlus.tsx"
       ],
       "etat": "faux",
-      "lot": "2-C"
+      "lot": "2-A, 2-B, 2-C, 2-F1, 5-E7"
     },
     {
       "surface": "dossier/[id]/[jeton]/photo/page.tsx",
@@ -484,8 +499,8 @@
     {
       "surface": "dossier/[id]/[jeton]/releves/[numero]/route.ts",
       "ecranV10": [],
-      "etat": "faux",
-      "lot": "3-B"
+      "etat": "present",
+      "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/stats/page.tsx",
@@ -580,6 +595,48 @@
     {
       "surface": "dossier/retrouver/page.tsx",
       "ecranV10": ["dossier/[id]/[jeton]/_v10/acces/EcranAcces.tsx"],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "src/features/apporteurs-reseau/demande-aide.ts#envoyerDemandeAide",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueAideV10.tsx"],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "src/features/apporteurs-reseau/emprunt/commandes.ts#ouvrirEmpruntAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "src/features/apporteurs-reseau/emprunt/commandes.ts#ouvrirEmpruntEnActionAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "src/features/apporteurs-reseau/emprunt/commandes.ts#prolongerEmpruntAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "src/features/apporteurs-reseau/emprunt/commandes.ts#agirCommeLuiAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "src/features/apporteurs-reseau/emprunt/commandes.ts#revenirConsultationAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "src/features/apporteurs-reseau/emprunt/commandes.ts#quitterEmpruntAction",
+      "ecranV10": [],
       "etat": "present",
       "lot": null
     }

@@ -3,6 +3,11 @@
  * serveur de l'espace ACTUEL (tout `src/app/apporteur` hors `_v10`) a sa ligne dans
  * `harmonie-ecran-serveur.json` : quel écran du nouvel espace la porte, dans quel état, et, si elle
  * manque ou diffère, quel lot la reprend. Une surface ajoutée sans ligne fait rougir.
+ * Sont aussi recensés les modules « use server » situés hors de ce dossier mais importés par lui.
+ *
+ * Limites, non vues par ce test : un « use server » écrit à l'intérieur d'une fonction, un verbe
+ * (POST…) ajouté à une route déjà notée, et un module « use server » hors du dossier que seul un
+ * composant extérieur importe.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
@@ -25,9 +30,23 @@ function fichiers(dossier: string): string[] {
   });
 }
 
+/** Les fichiers hors de `RACINE` que ceux de `RACINE` importent directement. */
+function importsExterieurs(chemin: string, source: string): string[] {
+  return ts.preProcessFile(source, true, true).importedFiles.flatMap(({ fileName }) => {
+    const base = fileName.startsWith("@/")
+      ? `src/${fileName.slice(2)}`
+      : fileName.startsWith(".")
+        ? posix.join(posix.dirname(chemin), fileName)
+        : null;
+    if (base === null || base.startsWith(`${RACINE}/`)) return [];
+    const trouve = [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`].find((c) => existsSync(c));
+    return trouve ? [trouve] : [];
+  });
+}
+
 /** Les surfaces d'un fichier : la page ou la route elle-même, ou chacune de ses actions serveur. */
 function surfaces(chemin: string, source: string): string[] {
-  const court = chemin.slice(RACINE.length + 1);
+  const court = chemin.startsWith(`${RACINE}/`) ? chemin.slice(RACINE.length + 1) : chemin;
   const trouvees = /\/(page\.tsx|route\.tsx?)$/.test(chemin) ? [court] : [];
   const arbre = ts.createSourceFile(chemin, source, ts.ScriptTarget.Latest, true);
   const premiere = arbre.statements[0];
@@ -55,7 +74,9 @@ function surfaces(chemin: string, source: string): string[] {
   return trouvees;
 }
 
-const reelles = fichiers(RACINE).flatMap((f) => surfaces(f, readFileSync(f, "utf8")));
+const dedans = fichiers(RACINE);
+const dehors = [...new Set(dedans.flatMap((f) => importsExterieurs(f, readFileSync(f, "utf8"))))];
+const reelles = [...dedans, ...dehors].flatMap((f) => surfaces(f, readFileSync(f, "utf8")));
 const lignes = tableau.lignes;
 
 describe("tableau de correspondance des écrans de l'espace apporteur", () => {
@@ -86,5 +107,12 @@ describe("tableau de correspondance des écrans de l'espace apporteur", () => {
     const source = `"use server";\nexport async function nouvelleAction() {}\n`;
     expect(surfaces(`${RACINE}/x/actions.ts`, source)).toEqual(["x/actions.ts#nouvelleAction"]);
     expect(reelles.length).toBeGreaterThan(60);
+  });
+
+  it("voit une action importée de hors du dossier de l'espace", () => {
+    expect(importsExterieurs(`${RACINE}/x/page.tsx`, `import { a } from "@/lib/prisma";`)).toEqual([
+      "src/lib/prisma.ts",
+    ]);
+    expect(reelles).toContain("src/features/apporteurs-reseau/demande-aide.ts#envoyerDemandeAide");
   });
 });
