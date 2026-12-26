@@ -207,21 +207,19 @@ describe("pourquoiMontantEspace : version simple, sans champ interne", () => {
       expect(json, interdit).not.toContain(interdit);
     expect(json).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/);
     expect(Object.keys(e).sort()).toEqual(
-      [
-        "montantCents",
-        "motif",
-        "paiementIntegralLe",
-        "prixHtCents",
-        "produit",
-        "regle",
-        "verseLe",
-      ].sort(),
+      ["montantCents", "motif", "paiementIntegralLe", "produit", "regle", "verseLe"].sort(),
     );
   });
 
-  it("explique en mots, le montant et le prix HT sont ceux du figé", () => {
+  // Décision du fondateur (26/12/2026) : le prix payé par le client n'est ni affiché ni envoyé.
+  it("ne porte jamais le prix du client (la console le garde)", () => {
+    expect(JSON.stringify(e)).not.toContain("200000");
+    expect(Object.keys(e).join()).not.toMatch(/prix/i);
+    expect(pourquoiMontantConsole(base)!.prixHtCents).toBe(200_000);
+  });
+
+  it("explique en mots, le montant est celui du figé", () => {
     expect(e.montantCents).toBe(60_000);
-    expect(e.prixHtCents).toBe(200_000);
     expect(e.regle).toBe("30 % du prix HT");
     expect(e.produit).toBe("Audit");
   });
