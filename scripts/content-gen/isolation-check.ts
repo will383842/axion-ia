@@ -722,6 +722,8 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * « DETTE » : la dépendance est tenue, mais elle serait à déplacer.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Articles rédigés à la main (JSON relus) : le script réutilise les contrôles et la mise en index du pipeline.
+  "scripts/seed-articles-manuels.ts",
   // Console contenus (`/contenus`) : seconde interface du même pipeline, elle appelle ses actions, ses lectures et ses composants.
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/article/[cle]/page.tsx",
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/campagnes/page.tsx",
