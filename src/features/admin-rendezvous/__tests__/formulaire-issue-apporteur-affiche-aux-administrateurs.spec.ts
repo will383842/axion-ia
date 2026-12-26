@@ -21,4 +21,17 @@ describe("formulaire d'issue d'un échange apporteur", () => {
       /peutAgirSurLesApporteurs\(\(session\?\.user as[^)]*\)\?\.role\) \? \(\s*<IssueEchangeApporteurForm/,
     );
   });
+
+  it("fiche d'appel : le type classé décide, pas le seul nom", () => {
+    expect(FICHE).toMatch(
+      /\) : typeRdv === "apporteur" \? \(\s*(\/\/[^\n]*\s*)*peutAgirSurLesApporteurs/,
+    );
+  });
+
+  it("sans le droit, une phrase l'explique", () => {
+    const phrase =
+      /: \(\s*<p className="[^"]+">\s*Le point de cet échange est réservé aux administrateurs\./g;
+    expect(RDV.match(phrase)).toHaveLength(1);
+    expect(FICHE.match(phrase)).toHaveLength(1);
+  });
 });

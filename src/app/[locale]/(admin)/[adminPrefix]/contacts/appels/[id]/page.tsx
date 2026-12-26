@@ -352,7 +352,7 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
                   "contresigner",
                 )}
               />
-            ) : estAppelApporteur(event.eventTypeName) ? (
+            ) : typeRdv === "apporteur" ? (
               // Formulaire réservé aux administrateurs, comme l'action.
               peutAgirSurLesApporteurs((session?.user as { role?: string } | undefined)?.role) ? (
                 <IssueEchangeApporteurForm
@@ -372,7 +372,11 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
                       : null
                   }
                 />
-              ) : null
+              ) : (
+                <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                  Le point de cet échange est réservé aux administrateurs.
+                </p>
+              )
             ) : (
               <SuiviRendezVousForm
                 calendlyEventId={event.id}

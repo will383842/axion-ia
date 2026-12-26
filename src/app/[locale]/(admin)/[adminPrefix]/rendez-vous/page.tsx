@@ -501,7 +501,11 @@ function CartePoint({
       {formulaire === "apporteur" ? (
         peutAgirApporteurs ? (
           <IssueEchangeApporteurForm calendlyEventId={r.id} peutRetenir={peutRetenir} />
-        ) : null
+        ) : (
+          <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+            Le point de cet échange est réservé aux administrateurs.
+          </p>
+        )
       ) : formulaire === "formateur" ? (
         <IssueEchangeFormateurForm
           calendlyEventId={r.id}
