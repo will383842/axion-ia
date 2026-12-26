@@ -5,6 +5,8 @@
  * FOND = (a) sujet sans matière réelle ; (b) erreur de marque « Axion-IA.com » ; (c) fait, chiffre,
  * client ou témoignage inventé ou sans source ; (d) contenu interdit ou à risque juridique ;
  * (e) prix contraire à `src/lib/pricing.ts`. Tout le reste est FORME. Au classement, dans le doute : FOND.
+ * Pour un critère de la porte, la SEULE décision est celle de `contrat-porte.ts` (`CRITERES_FORME`,
+ * `CRITERES_FOND`) : ce fichier la suit, sauf exceptions nommées dans `accord-des-deux-classements.spec.ts`.
  * Exécution : un code absent des deux listes fermées (CODES_FOND, CODES_FORME) vaut FORME, pour ne
  * jamais bloquer une publication sur un défaut de forme ; il est signalé par un `console.warn`
  * (une fois par code). Le test d'exhaustivité (`fond-forme.spec.ts`) échoue tant qu'un code émis par
@@ -53,10 +55,10 @@
  * B03 : FOND  prix et faits canoniques, pricing.ts
  * B04 : FOND  exactitude réglementaire, risque juridique
  * B05 : FORME intention déjà couverte, doublon de sujet
- * B06 : FORME unicité sémantique, doublon
- * B07 : FOND  apport original : matière réelle (doute)
+ * B06 : FOND  unicité sémantique : page quasi identique (code `doublon_semantique`)
+ * B07 : FORME apport original (décision du 21/12 ; code `apport_absent`)
  * B08 : FORME réponse directe, présentation
- * B09 : FOND  sources externes primaires (doute)
+ * B09 : FOND  sources externes primaires (doute) ; critère non branché, FORME au contrat
  * B10 : FORME un seul appel à l'action
  * B11 : FORME complétude de page ; ses causes « sources » et « titre interdit » sont du FOND
  * B11a, B11b, B11c : FORME structure des titres, réponse sous H1
@@ -64,7 +66,7 @@
  * B13 : FORME maillage interne
  * B14 : FOND  auteur et dates honnêtes (doute)
  * B15 : FOND  texte caché, consigne aux modèles
- * B16 : FOND  relecture adverse, problèmes P0 et listes biaisées (doute)
+ * B16 : FOND  relecture adverse, problèmes P0 et listes biaisées (doute) ; non branché, FORME au contrat
  * B17 : FORME coupe-circuit : un report, pas un défaut de contenu
  *
  * -- Notes GEO de la porte (G1-G8, `porte-qualite/criteres/geo.ts`) : signal, jamais bloquant
@@ -105,11 +107,12 @@ export const CODES_FOND: ReadonlySet<string> = new Set([
   // Refus C4 (codes-refus.ts)
   "pas_d_angle",
   "chiffre_retire",
-  "apport_absent",
   "generique",
   "date_ou_auteur",
   "lien_mort",
   "plagiat",
+  // Code du critère B06 : FOND, comme lui.
+  "doublon_semantique",
   // Barrières de publication et faits avant publication
   "aucun-fait-de-base",
   "chiffre-absent-extrait",
@@ -132,7 +135,7 @@ export const CODES_FOND: ReadonlySet<string> = new Set([
   "B02",
   "B03",
   "B04",
-  "B07",
+  "B06",
   "B09",
   "B14",
   "B15",
@@ -170,7 +173,8 @@ export const CODES_FORME: ReadonlySet<string> = new Set([
   "section_trop_courte",
   "reponse_directe_longueur",
   "intention_couverte",
-  "doublon_semantique",
+  // Code du critère B07 : FORME, comme lui.
+  "apport_absent",
   "doublon_plan",
   "intention_non_respectee",
   "non_actionnable",
@@ -235,7 +239,7 @@ export const CODES_FORME: ReadonlySet<string> = new Set([
   "porte",
   "plafond",
   "B05",
-  "B06",
+  "B07",
   "B08",
   "B10",
   "B11",
