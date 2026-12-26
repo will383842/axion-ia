@@ -6,14 +6,17 @@
  * l'époque. Les Journées ÉCARTÉES ne sont pas photographiées : elles sont relues MAINTENANT, avec la
  * règle du constat, et l'écart avec la photographie est signalé.
  *
- * Aucun contrôle d'accès ici : la page ou l'action qui appelle le fait côté serveur. Côté espace,
- * passer `apporteurId` : la prime d'un autre répond « inconnue ».
+ * Deux portes :
+ * - `expliquerPrime` : CONSOLE seulement (décision, auteur, motif libre). Aucun contrôle d'accès ici :
+ *   la page ou l'action qui appelle vérifie la session administrateur avant tout appel.
+ * - `expliquerPrimePourApporteur` : la seule que l'espace de l'apporteur peut appeler.
  */
+import { estUuid } from "@/lib/alertes/cible-id";
 import { prisma } from "@/lib/prisma";
 
 import { compterParApporteur, type JourneeLue, type PreuveJournee } from "./challenge-constat";
-import { lirePaliers, niveauDe } from "./challenge-paliers";
-import { journeesAuPrixMinimum } from "./challenge-regles";
+import { lirePaliersDeLaVersion, niveauDe } from "./challenge-paliers";
+import { jourParisDe, journeesAuPrixMinimum } from "./challenge-regles";
 import {
   explicationsActives,
   lireVentesDuChallenge,
@@ -22,10 +25,18 @@ import {
   type ChallengeLu,
 } from "./challenge-simulation";
 import { OBJET_HISTORIQUE_ORIGINE, type OrigineVente } from "./origine-vente";
-import { commissionsDeLaPrime } from "./prime-challenge";
+import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
+import { ACTIVITE_PRIME_CHALLENGE, commissionsDeLaPrime } from "./prime-challenge";
+import { analyserLignesJourneeIa } from "./regles";
+import { PREFIXE_PALIER_REPRISE } from "./resiliation";
+import { signalerErreurReseau } from "./signaler";
 
 /** Les ventes écartées pour leur seule date ne sont montrées que près de la période. */
 export const JOURS_AUTOUR_DE_LA_PERIODE = 31;
+
+/** Le règlement du challenge dit-il qu'aucun décompte n'est communiqué ? Dans le doute, on n'en montre pas. */
+export const reglementExclutToutDecompte = (reglement: string): boolean =>
+  /aucun décompte/.test(reglement.replace(/\s+/g, " ").toLowerCase());
 
 export type MotifEcart =
   | "hors_periode"
@@ -34,6 +45,8 @@ export type MotifEcart =
   | "prix_sous_minimum"
   | "prix_illisible"
   | "remboursee"
+  | "remboursee_en_partie"
+  | "commission_annulee"
   | "pas_payee"
   | "payee_trop_tard"
   | "case_non_cochee"
@@ -73,6 +86,8 @@ export interface ExplicationPrime {
   statut: string;
   /** Prime saisie à la main : elle ne découle d'aucun compte. */
   manuelle: boolean;
+  /** Le règlement exclut tout décompte : aucun nombre de Journées ne doit être montré à l'apporteur. */
+  decompteInterdit: boolean;
   challenge: { id: string; titre: string; debutLe: Date; finLe: Date };
   palier: { marche: number; seuil: number; montantHtCents: number } | null;
   montantHtCents: number;
@@ -88,6 +103,8 @@ export interface ExplicationPrime {
   /** `null` : la relecture d'aujourd'hui n'a pas pu se faire (source manquante ou règle illisible). */
   comparaison: {
     ecartees: JourneeEcartee[];
+    /** Comptées aujourd'hui, absentes de la photographie (ce qui fonde un complément à valider). */
+    nouvelles: Array<Omit<JourneeEcartee, "motif">>;
     nbJourneesAujourdhui: number;
     /** Vrai si le compte d'aujourd'hui diffère de la photographie. */
     ecart: boolean;
@@ -104,12 +121,21 @@ export interface ExplicationPrime {
     montantHtCents: number | null;
     statut: string;
     suspendue: boolean;
+    autofactureNumero: string | null;
+    verseeLe: Date | null;
   }>;
 }
 
 export type ResultatExplication =
   | { ok: true; explication: ExplicationPrime }
   | { ok: false; code: "eteint" | "inconnue" | "presentation" };
+
+type Reperes = { factureId: string; factureCleId?: string };
+/** Même commande ? Une preuve ancienne n'a que `factureId`. */
+const memeJournee = (a: Reperes, b: Reperes): boolean =>
+  a.factureCleId && b.factureCleId
+    ? a.factureCleId === b.factureCleId
+    : a.factureId === b.factureId;
 
 const cle = (p: { factureId: string; factureCleId?: string }): string =>
   p.factureCleId ?? p.factureId;
@@ -131,9 +157,14 @@ function motifDe(l: JourneeLue, p: Periode): MotifEcart {
     const net = l.netJourneesCents === undefined ? l.netHtCents : l.netJourneesCents;
     if (l.netHtCents <= 0) return "remboursee";
     if (net === null) return "prix_illisible";
-    if (journeesAuPrixMinimum(l.journeesDevis ?? l.journees, net, p.prixMinimumCents) === 0)
-      return "prix_sous_minimum";
-  } else if (l.journees < 1 || l.netHtCents <= 0) return "remboursee";
+    const n = l.journeesDevis ?? l.journees;
+    if (journeesAuPrixMinimum(n, net, p.prixMinimumCents) === 0)
+      // Vendue au prix, puis passée dessous par un avoir : ce n'est pas le prix de vente qui est en cause.
+      return journeesAuPrixMinimum(n, l.brutJourneesCents ?? 0, p.prixMinimumCents) > 0
+        ? "remboursee_en_partie"
+        : "prix_sous_minimum";
+  } else if (l.netHtCents <= 0) return "remboursee";
+  else if (l.journees < 1) return "remboursee_en_partie";
   return l.payeeIntegralementLe === null ? "pas_payee" : "payee_trop_tard";
 }
 
@@ -225,6 +256,56 @@ async function nonReconnuesDe(
   });
 }
 
+/**
+ * Les Journées dont la commission est annulée, reprise ou retenue : la lecture du constat ne les rend pas.
+ * C'est l'état d'une vente remboursée en entier.
+ */
+async function annuleesDe(
+  apporteurId: string,
+  dejaLues: readonly JourneeLue[],
+): Promise<JourneeEcartee[]> {
+  const commissions = (
+    await prisma.commissionApporteur.findMany({
+      where: {
+        apporteurId,
+        parrainage: false,
+        activite: { not: ACTIVITE_PRIME_CHALLENGE },
+        statut: { in: ["annulee", "retenue", "reprise"] },
+      },
+      select: { factureId: true, palier: true },
+    })
+  ).filter(
+    (c) =>
+      !(c.palier ?? "").startsWith(PREFIXE_PALIER_COMPLEMENT) &&
+      !(c.palier ?? "").startsWith(PREFIXE_PALIER_REPRISE),
+  );
+  if (commissions.length === 0) return [];
+  const factures = await prisma.factureFormation.findMany({
+    where: { id: { in: commissions.map((c) => c.factureId) } },
+    select: { id: true, devisId: true, numero: true, emiseAt: true },
+  });
+  const devis = await prisma.devis.findMany({
+    where: { id: { in: factures.map((f) => f.devisId).filter((d): d is string => !!d) } },
+    select: { id: true, lignes: true, journeeIa: true },
+  });
+  const lues = new Set(dejaLues.filter((l) => l.apporteurId === apporteurId).map(cle));
+  return factures.flatMap((f) => {
+    const d = devis.find((x) => x.id === f.devisId);
+    const journees = d?.journeeIa ? analyserLignesJourneeIa(d.lignes).journees : 0;
+    if (journees < 1 || !f.emiseAt || lues.has(f.id)) return [];
+    return [
+      {
+        factureId: f.id,
+        numero: f.numero,
+        jourFacture: jourParisDe(f.emiseAt),
+        journees,
+        payeeLe: null,
+        motif: "commission_annulee" as const,
+      },
+    ];
+  });
+}
+
 async function comparer(
   c: ChallengeLu,
   apporteurId: string,
@@ -237,12 +318,14 @@ async function comparer(
   let lu: Awaited<ReturnType<typeof lireVentesDuChallenge>>;
   try {
     lu = await lireVentesDuChallenge(c);
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("challenges : relecture d'une prime pour l'expliquer", err);
     return null;
   }
   const aujourdhui = compterParApporteur(lu.lues, periode).get(apporteurId);
-  const retenues = new Set((aujourdhui?.preuves ?? []).map(cle));
-  const photographiees = new Set(photo.map(cle));
+  const comptees = aujourdhui?.preuves ?? [];
+  const retenues = new Set(comptees.map(cle));
+  const nouvelles = comptees.filter((r) => !photo.some((p) => memeJournee(p, r)));
   const proche = (j: string): boolean =>
     j >= decale(periode.debutLe, -JOURS_AUTOUR_DE_LA_PERIODE) &&
     j <= decale(periode.finLe, JOURS_AUTOUR_DE_LA_PERIODE);
@@ -257,9 +340,19 @@ async function comparer(
       motif: motifDe(l, periode),
     }));
   ecartees.push(
+    ...(await annuleesDe(apporteurId, lu.lues))
+      .filter((l) => proche(l.jourFacture))
+      .map((l) =>
+        l.jourFacture < periode.debutLe || l.jourFacture > periode.finLe
+          ? { ...l, motif: "hors_periode" as const }
+          : l,
+      ),
     ...(await nonReconnuesDe(
       apporteurId,
-      lu.nonReconnues.filter((n) => proche(n.jourFacture)),
+      // Hors période, cocher la case n'y changerait rien : pas de motif trompeur (même règle que l'alerte).
+      lu.nonReconnues.filter(
+        (n) => n.jourFacture >= periode.debutLe && n.jourFacture <= periode.finLe,
+      ),
     )),
   );
   ecartees.sort(
@@ -268,11 +361,15 @@ async function comparer(
   const nb = aujourdhui?.nbJournees ?? 0;
   return {
     ecartees,
+    nouvelles: nouvelles.map((p) => ({
+      factureId: p.factureId,
+      numero: p.numero,
+      jourFacture: p.jourFacture,
+      journees: p.journees,
+      payeeLe: p.payeeIntegralementLe,
+    })),
     nbJourneesAujourdhui: nb,
-    ecart:
-      nb !== nbPhoto ||
-      retenues.size !== photographiees.size ||
-      [...retenues].some((k) => !photographiees.has(k)),
+    ecart: nb !== nbPhoto || comptees.length !== photo.length || nouvelles.length > 0,
   };
 }
 
@@ -281,8 +378,11 @@ export async function expliquerPrime(
   options: { apporteurId?: string } = {},
 ): Promise<ResultatExplication> {
   if (!explicationsActives()) return { ok: false, code: "eteint" };
+  // Une adresse modifiée répond « inconnue », pas une erreur de la base.
+  if (!estUuid(primeId)) return { ok: false, code: "inconnue" };
   const prime = await prisma.challengePrime.findUnique({ where: { id: primeId } });
-  if (!prime || (options.apporteurId !== undefined && prime.apporteurId !== options.apporteurId))
+  // Une clé `apporteurId` présente mais vide ferme la porte : elle ne l'ouvre pas.
+  if (!prime || ("apporteurId" in options && prime.apporteurId !== options.apporteurId))
     return { ok: false, code: "inconnue" };
   const c: ChallengeLu | null = await prisma.challengeApporteur.findUnique({
     where: { id: prime.challengeId },
@@ -292,8 +392,9 @@ export async function expliquerPrime(
   // Une prime de présentation d'un contact ne se compte pas en Journées.
   if (niveauDe(c) === "cooptation") return { ok: false, code: "presentation" };
 
-  const version = prime.versionReglement ?? c.version;
-  const paliers = (await lirePaliers([{ ...c, version }])).get(c.id) ?? null;
+  const version = prime.versionReglement ?? c.version ?? 1;
+  const memeVersion = version === (c.version ?? 1);
+  const paliers = await lirePaliersDeLaVersion(c.id, version);
   const palier = paliers?.find((p) => p.marche === prime.palierRang) ?? null;
   const photo = (Array.isArray(prime.preuves)
     ? prime.preuves
@@ -310,6 +411,7 @@ export async function expliquerPrime(
       apporteurId: prime.apporteurId,
       statut: prime.statut,
       manuelle,
+      decompteInterdit: reglementExclutToutDecompte(c.reglement),
       challenge: { id: c.id, titre: c.titre, debutLe: c.debutLe, finLe: c.finLe },
       palier: palier
         ? { marche: palier.marche, seuil: palier.seuil, montantHtCents: palier.montantHtCents }
@@ -318,9 +420,10 @@ export async function expliquerPrime(
       nbJournees: prime.nbJournees,
       atteintLe: prime.atteintLe,
       regle: {
-        version: version ?? 1,
-        empreinte: prime.empreinteReglement ?? c.reglementSha256,
-        publieLe: c.publieAt,
+        version,
+        // Jamais l'empreinte ni la date d'une AUTRE version que celle qui fonde la prime.
+        empreinte: prime.empreinteReglement ?? (memeVersion ? c.reglementSha256 : null),
+        publieLe: memeVersion ? c.publieAt : null,
         paiementJusquAu: c.paiementJusquAu,
       },
       comptees: photo.map((p) => ({
@@ -355,6 +458,115 @@ export async function expliquerPrime(
         montantHtCents: commission.montantCents,
         statut: commission.statut,
         suspendue: !!commission.litigeDepuis,
+        autofactureNumero: commission.autofactureNumero ?? null,
+        verseeLe: commission.verseeAt ?? null,
+      })),
+    },
+  };
+}
+
+/** Les seules primes que l'espace de l'apporteur montre. */
+const STATUTS_MONTRES_A_L_APPORTEUR: readonly string[] = ["validee", "a_reprendre"];
+
+export interface ExplicationPrimeEspace {
+  primeId: string;
+  statut: string;
+  manuelle: boolean;
+  challenge: { id: string; titre: string; debutLe: Date; finLe: Date };
+  /** `seuil` absent quand le règlement exclut tout décompte. */
+  palier: { marche: number; seuil?: number; montantHtCents: number } | null;
+  montantHtCents: number;
+  atteintLe: Date;
+  regle: ExplicationPrime["regle"];
+  /** Les trois champs suivants sont absents quand le règlement exclut tout décompte. */
+  nbJournees?: number;
+  comptees?: Array<
+    Omit<JourneeComptee, "origine"> & {
+      origine: Pick<OrigineExpliquee, "origine" | "confirmeeParUnePersonne">;
+    }
+  >;
+  comparaison?: ExplicationPrime["comparaison"];
+  versements: Array<{ palierRang: number; montantHtCents: number; statut: string }>;
+  commissions: Array<Omit<ExplicationPrime["commissions"][number], "id">>;
+}
+
+export type ResultatExplicationEspace =
+  | { ok: true; explication: ExplicationPrimeEspace }
+  | { ok: false; code: "eteint" | "inconnue" | "presentation" };
+
+const comptee = (j: JourneeComptee) => ({
+  factureId: j.factureId,
+  numero: j.numero,
+  jourFacture: j.jourFacture,
+  journees: j.journees,
+  journeesDevis: j.journeesDevis,
+  payeeLe: j.payeeLe,
+  origine: {
+    origine: j.origine.origine,
+    confirmeeParUnePersonne: j.origine.confirmeeParUnePersonne,
+  },
+});
+
+/**
+ * La même explication, pour l'espace de l'apporteur : sa prime validée ou à reprendre, recopiée champ par
+ * champ, sans décision, auteur ni motif libre. `apporteurId` vient de la session, lue côté serveur.
+ */
+export async function expliquerPrimePourApporteur(
+  primeId: string,
+  apporteurId: string,
+): Promise<ResultatExplicationEspace> {
+  if (!explicationsActives()) return { ok: false, code: "eteint" };
+  if (!apporteurId || !estUuid(apporteurId)) return { ok: false, code: "inconnue" };
+  const r = await expliquerPrime(primeId, { apporteurId });
+  if (!r.ok) return r;
+  const x = r.explication;
+  if (!STATUTS_MONTRES_A_L_APPORTEUR.includes(x.statut)) return { ok: false, code: "inconnue" };
+  const palier = x.palier && {
+    marche: x.palier.marche,
+    montantHtCents: x.palier.montantHtCents,
+    ...(x.decompteInterdit ? {} : { seuil: x.palier.seuil }),
+  };
+  return {
+    ok: true,
+    explication: {
+      primeId: x.primeId,
+      statut: x.statut,
+      manuelle: x.manuelle,
+      challenge: {
+        id: x.challenge.id,
+        titre: x.challenge.titre,
+        debutLe: x.challenge.debutLe,
+        finLe: x.challenge.finLe,
+      },
+      palier,
+      montantHtCents: x.montantHtCents,
+      atteintLe: x.atteintLe,
+      regle: {
+        version: x.regle.version,
+        empreinte: x.regle.empreinte,
+        publieLe: x.regle.publieLe,
+        paiementJusquAu: x.regle.paiementJusquAu,
+      },
+      ...(x.decompteInterdit
+        ? {}
+        : {
+            nbJournees: x.nbJournees,
+            comptees: x.comptees.map(comptee),
+            comparaison: x.comparaison,
+          }),
+      versements: x.versements
+        .filter((v) => STATUTS_MONTRES_A_L_APPORTEUR.includes(v.statut))
+        .map((v) => ({
+          palierRang: v.palierRang,
+          montantHtCents: v.montantHtCents,
+          statut: v.statut,
+        })),
+      commissions: x.commissions.map((c) => ({
+        montantHtCents: c.montantHtCents,
+        statut: c.statut,
+        suspendue: c.suspendue,
+        autofactureNumero: c.autofactureNumero,
+        verseeLe: c.verseeLe,
       })),
     },
   };
