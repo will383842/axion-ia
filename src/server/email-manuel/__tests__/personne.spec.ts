@@ -64,6 +64,11 @@ describe("adresses connues d'une personne", () => {
       ligne({ contactId: "c2", destinataireHash: "autre" }),
     ]);
     expect(await empreintesDeLaPersonne(personne({ contactId: "c1" }))).toEqual(["h1", "ancienne"]);
+    // Ses e-mails ne sont même pas cherchés par la fiche.
+    expect(b.lignes.mock.calls[0]![0].where.OR).toEqual([
+      { destinataireHash: { in: ["h1"] } },
+      { contactId: { in: ["c1"] } },
+    ]);
   });
 
   it("contacts, e-mails ou fiches trop nombreux : null, jamais une liste tronquée", async () => {

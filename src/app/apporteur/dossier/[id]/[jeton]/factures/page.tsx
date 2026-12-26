@@ -22,6 +22,7 @@ import { relevesDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/es
 
 import { Coquille, EcranEtat } from "../Coquille";
 import { TEXTES } from "../textes";
+import { lireMontantsPieces } from "@/features/apporteurs-reseau/design-v10/montants-pieces";
 import { VueFacturesV10 } from "../_v10/VueFacturesV10";
 import { VueFactures } from "../_vues/VueFactures";
 
@@ -68,6 +69,7 @@ export default async function FacturesPage({
         contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
         vue={vue}
         releves={releves}
+        montants={await lireMontantsPieces(dossier.id, vue.pieces)}
       />
     );
   return (

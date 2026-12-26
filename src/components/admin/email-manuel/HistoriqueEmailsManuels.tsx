@@ -139,7 +139,6 @@ async function aMasquer(lignes: ReadonlyArray<Ligne>): Promise<ReadonlySet<strin
           ...adresses.filter((a) => a.contactId === l.contactId).map((a) => a.emailHash),
         ],
         contactId: l.contactId,
-        fiche: l,
       })),
     );
     if (connues === null) return toutes;

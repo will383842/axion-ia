@@ -122,7 +122,6 @@ async function personneEffacee(
     const connues = await empreintesDeLaPersonne({
       empreintes: [l.destinataireHash, ...deLaFiche, ...contact.adresses.map((a) => a.emailHash)],
       contactId: l.contactId,
-      fiche: l,
     });
     if (connues === null) return true;
     const [effacee, demande, constatees] = await Promise.all([

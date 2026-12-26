@@ -31,8 +31,11 @@ import { estFicheClient } from "./type-fiche";
 export interface PersonneVisee {
   readonly empreintes: ReadonlyArray<string>;
   readonly contactId: string | null;
-  /** La fiche d'où l'on écrit ; une fiche client est ignorée. */
-  readonly fiche: { readonly entiteType: string; readonly entiteId: string };
+  /**
+   * La fiche d'où l'on va écrire (une fiche client est ignorée). Inutile pour un e-mail déjà en base :
+   * sa ligne mène à sa fiche.
+   */
+  readonly fiche?: { readonly entiteType: string; readonly entiteId: string };
 }
 
 const PAS_MAX = 10;
@@ -155,7 +158,9 @@ export async function empreintesDesPersonnes(
   const suivis: Suivi[] = personnes.map((p) => ({
     empreintes: new Set(p.empreintes),
     fiches: new Set(
-      estFicheClient(p.fiche.entiteType) ? [] : [cleFiche(p.fiche.entiteType, p.fiche.entiteId)],
+      p.fiche && !estFicheClient(p.fiche.entiteType)
+        ? [cleFiche(p.fiche.entiteType, p.fiche.entiteId)]
+        : [],
     ),
     contactId: p.contactId,
   }));

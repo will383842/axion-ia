@@ -104,7 +104,6 @@ async function ficheRestee(
     const connues = await empreintesDeLaPersonne({
       empreintes: [empreinte, ...empreintesDeLaSaisie],
       contactId,
-      fiche: { entiteType: "Client", entiteId: clientId },
     });
     if (connues === null) continue;
     const information = await informationDue({

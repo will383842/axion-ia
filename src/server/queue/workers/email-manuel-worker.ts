@@ -351,7 +351,6 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       const empreintes = await empreintesDeLaPersonne({
         empreintes: choix.flatMap((c) => c.empreintesDeLaPersonne),
         contactId: duContact.contactId,
-        fiche: ligne,
       });
       if (empreintes === null) {
         return echec(

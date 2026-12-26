@@ -1795,6 +1795,18 @@ describe("ancienne adresse : demande ou opposition, e-mails pas encore vidés", 
     },
   );
 
+  it.each(TYPES)(
+    "fiche %s passée à B, à qui rien n'a été écrit : refus à l'ouverture",
+    async (t) => {
+      const { creer, ouvrirFiche, pretFiche } = outils(t);
+      const f = await creer();
+      await partie((await pretFiche(f)).id);
+      await changerAdresse(t, f.entiteId);
+      await marquer(f.a, true);
+      expect(await ouvrirFiche(f.entiteId)).toMatchObject(refus(true));
+    },
+  );
+
   it("fiche passée de A à B puis à C, B sur un contact client : refus depuis ce contact", async () => {
     const { creer, pretFiche } = outils("Trainer");
     const f = await creer();
