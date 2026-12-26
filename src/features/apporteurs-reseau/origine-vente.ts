@@ -11,6 +11,7 @@
  */
 import { prisma } from "@/lib/prisma";
 
+import { niveauDe } from "./challenge-paliers";
 import { challengeConstatable, finEffective, jourParisDe, lendemainDe } from "./challenge-regles";
 import { estOrigine, ORIGINES_VENTE, type OrigineVente } from "./origine-vente-types";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
@@ -144,7 +145,14 @@ export async function periodeConstatee(
   const iso = (d: Date) => d.toISOString().slice(0, 10);
   const challenges = await prisma.challengeApporteur.findMany({
     where: { statut: { in: ["publie", "archive"] } },
-    select: { id: true, statut: true, archiveAt: true, debutLe: true, finLe: true },
+    select: {
+      id: true,
+      statut: true,
+      archiveAt: true,
+      debutLe: true,
+      finLe: true,
+      niveau: true,
+    },
   });
   const couvrants = challenges.filter((c) => {
     const base = {
@@ -153,7 +161,8 @@ export async function periodeConstatee(
       statut: c.statut,
       archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
     };
-    if (!challengeConstatable(base)) return false;
+    // Un challenge de présentation ne compte aucune Journée : il ne fige pas l'origine.
+    if (niveauDe(c) === "cooptation" || !challengeConstatable(base)) return false;
     const fin = finEffective(base);
     return jours.some((j) => j >= base.debutLe && j <= fin);
   });

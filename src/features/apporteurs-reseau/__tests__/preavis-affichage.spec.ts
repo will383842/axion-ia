@@ -7,6 +7,8 @@ vi.mock("@/lib/prisma", () => ({
 import { prisma } from "@/lib/prisma";
 
 import { estEnPreavis, lirePreavisDesApporteurs } from "../preavis-affichage";
+// Importé en tête : chargé dans un essai, ce module lourd prenait à lui seul presque tout le délai.
+import { dernierJourDuContrat } from "../resiliation";
 import {
   LIBELLE_EN_PREAVIS,
   dernierJourCourtDepuisEffet,
@@ -54,8 +56,7 @@ describe("IMP-24 : état « en préavis »", () => {
   it("heure d'été : effet le 30/06/2026 à 22 h UTC (1er juillet 00 h Paris) → dernier jour 30/06/2026", () => {
     expect(dernierJourCourtDepuisEffet(new Date("2026-06-30T22:00:00Z"))).toBe("30/06/2026");
   });
-  it("même dernier jour que dernierJourDuContrat (resiliation.ts), hiver comme été", async () => {
-    const { dernierJourDuContrat } = await import("../resiliation");
+  it("même dernier jour que dernierJourDuContrat (resiliation.ts), hiver comme été", () => {
     for (const iso of ["2026-12-31T23:00:00Z", "2026-06-30T22:00:00Z", "2027-03-27T23:00:00Z"]) {
       const d = new Date(iso);
       expect(dernierJourCourtDepuisEffet(d)).toBe(jourCourtParis(dernierJourDuContrat(d)));
