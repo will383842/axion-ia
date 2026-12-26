@@ -380,6 +380,33 @@ describe("baisse puis remontée : aucun niveau n'est perdu", () => {
   });
 });
 
+describe("niveau par niveau, après une baisse", () => {
+  it("niveau 2 retiré par une baisse : il reste payable quand le niveau 3 attend une Journée contestée", async () => {
+    const seconde = await deuxVersements();
+    rembourser(seconde);
+    await constater();
+    expect(engage()).toBe(11_100);
+    commander(2);
+    const contestee = commander(3);
+    h.e.commissions.find((c) => c["factureId"] === contestee)!["litigeDepuis"] = APRES;
+    await constater();
+    expect(await valider()).toEqual({ ok: true });
+    expect(engage()).toBe(33_300);
+  });
+});
+
+describe("alertes du constat", () => {
+  it("arrêt technique : l'équipe est prévenue", async () => {
+    const prisma = (await import("@/lib/prisma")).prisma;
+    const espion = vi
+      .spyOn(prisma.challengeApporteur, "findMany")
+      .mockRejectedValueOnce(new Error("base indisponible"));
+    await constaterChallenges(APRES);
+    espion.mockRestore();
+    expect(h.e.alertes.some((a) => a.startsWith("challenge-constat-technique-"))).toBe(true);
+  });
+});
+
 describe("ligne déjà sur autofacture", () => {
   const suspendue = async () => {
     commander(2);
@@ -473,6 +500,16 @@ describe("prix minimum et avoir sur une commande mixte", () => {
     await constater();
     expect(prime()["statut"]).toBe("validee");
     expect(engage()).toBe(11_100);
+  });
+  it("un second avoir sur la même facture alerte de nouveau", async () => {
+    await mixte();
+    const alertes = () =>
+      new Set(h.e.alertes.filter((a) => a.startsWith("challenge-avoir-commande-mixte"))).size;
+    expect(alertes()).toBe(1);
+    const avoir = h.e.factures.at(-1)!;
+    h.e.factures.push({ ...avoir, id: "second-avoir", montantHtCents: -10_000 });
+    await constater();
+    expect(alertes()).toBe(2);
   });
   it("rétablie sans l'attestation : le constat la refuse de nouveau", async () => {
     await mixte();
@@ -720,6 +757,70 @@ describe("ramener au niveau atteint", () => {
     expect(await ramener()).toMatchObject({ ok: false, code: "sous_seuil" });
     expect(h2.retenues).toHaveLength(0);
     expect(commissions()).toHaveLength(1);
+  });
+
+  it("échec après l'avoir, puis compte remonté plus haut : la somme validée revient, le reste se valide", async () => {
+    await premiereFacturee();
+    const prisma = (await import("@/lib/prisma")).prisma;
+    const espion = vi
+      .spyOn(prisma.commissionApporteur, "create")
+      .mockRejectedValueOnce(new Error("base indisponible"));
+    expect(await ramener()).toMatchObject({ ok: false, code: "technique" });
+    espion.mockRestore();
+    commander(5);
+    await constater();
+    expect(await ramener()).toEqual({ ok: true });
+    expect(du()).toBe(33_300);
+    expect(h2.retenues).toHaveLength(1);
+    await constater();
+    expect(du()).toBe(33_300);
+    expect(await valider()).toEqual({ ok: true });
+    expect(du()).toBe(77_700);
+  });
+
+  it("reprise confirmée, puis compte remonté : plus rien à ramener", async () => {
+    commander(2);
+    await constater();
+    await valider();
+    viree();
+    commander(5);
+    await constater();
+    await valider();
+    commissions()[1]!["autofactureNumero"] = "AF-2";
+    const [a, b] = h.e.factures.map((f) => f["id"] as string);
+    rembourser(b!);
+    await constater();
+    expect(commissions()[1]!["litigeMotif"]).toContain("[niveau à vérifier]");
+    rembourser(a!);
+    await constater();
+    expect(await confirmerReprisePrime(PRIME, "confirmée")).toEqual({ ok: true });
+    commander(7);
+    await constater();
+    expect(await ramener()).toMatchObject({ ok: false, code: "rien_a_ramener" });
+    expect(du()).toBe(11_100);
+  });
+
+  it("suspendue à la main avant la baisse : levée, elle ne repart pas avec l'ancien montant", async () => {
+    commander(2);
+    const b = commander(2);
+    await constater();
+    await valider();
+    const ligne = commissions()[0]!;
+    Object.assign(ligne, {
+      autofactureNumero: "AF-1",
+      litigeDepuis: APRES,
+      litigeMotif: "à vérifier",
+    });
+    rembourser(b);
+    await constater();
+    expect(ligne["litigeMotif"]).toBe("à vérifier");
+    expect(await leverSuspension(ligne["id"] as string, "admin-1", APRES)).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("reposée"),
+    });
+    expect(ligne["litigeMotif"]).toContain("[niveau à vérifier]");
+    expect(await ramener()).toEqual({ ok: true });
+    expect(du()).toBe(11_100);
   });
 
   it("la suspension « niveau » ne se lève pas à la main", async () => {

@@ -26,7 +26,10 @@ vi.mock("../../prime-challenge", async (original) => ({
   explicationsDesPrimes: m.primes,
 }));
 
-import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "../../challenge-regles";
+import {
+  PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
+  PREFIXE_MOTIF_PRIME_A_REPRENDRE,
+} from "../../challenge-regles";
 import { BORNE_LIGNES_PAR_APPORTEUR, conditionsLecture, lireEntreeReleve } from "../lecture";
 import { bornesPeriode, debutAnnee } from "../periode";
 import { conditionsCommissionQ4b } from "../statistiques";
@@ -117,9 +120,10 @@ describe("lireEntreeReleve", () => {
     m.commissions.mockResolvedValueOnce([
       brute("c1", { litigeMotif: `${PREFIXE_MOTIF_PRIME_A_REPRENDRE} recompte` }),
       brute("c2", { litigeMotif: "Contestation reçue" }),
+      brute("c3", { litigeMotif: `${PREFIXE_MOTIF_NIVEAU_A_VERIFIER} niveau` }),
     ]);
     const e = await lireEntreeReleve("a1", "2026-10", MAINTENANT);
-    expect(e.commissions.map((c) => c.geleeParRecompte)).toEqual([true, false]);
+    expect(e.commissions.map((c) => c.geleeParRecompte)).toEqual([true, false, true]);
     expect(JSON.stringify(e)).not.toContain(PREFIXE_MOTIF_PRIME_A_REPRENDRE);
     const lecture = m.commissions.mock.calls[0]![0] as { select: Record<string, unknown> };
     expect(lecture.select["litigeMotif"]).toBe(true);

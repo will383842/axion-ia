@@ -459,5 +459,63 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
         }),
       ).toBe(1);
     });
+
+    /** Fait échouer l'écriture de la prime, donc le geste APRÈS son avoir. */
+    const enPanne = async (geste: () => Promise<unknown>) => {
+      const { id } = await primeDe(a1);
+      await prisma.$executeRawUnsafe(
+        `CREATE OR REPLACE FUNCTION essai_refus() RETURNS trigger AS $$ BEGIN IF NEW."id" = '${id}' THEN RAISE EXCEPTION 'refus d''essai'; END IF; RETURN NEW; END; $$ LANGUAGE plpgsql`,
+      );
+      await prisma.$executeRawUnsafe(
+        `CREATE TRIGGER essai_refus_trg BEFORE UPDATE ON "challenges_primes" FOR EACH ROW EXECUTE FUNCTION essai_refus()`,
+      );
+      try {
+        await geste();
+      } finally {
+        await prisma.$executeRawUnsafe(`DROP TRIGGER essai_refus_trg ON "challenges_primes"`);
+        await prisma.$executeRawUnsafe(`DROP FUNCTION essai_refus()`);
+      }
+    };
+
+    it("panne après l'avoir puis compte remonté : 333 reviennent, puis 444 à valider, 777 en tout", async () => {
+      await premiereFacturee();
+      await enPanne(async () =>
+        expect(await ramener()).toMatchObject({ ok: false, code: "technique" }),
+      );
+      await commande(a1, 8);
+      await constater();
+      expect(await ramener()).toEqual({ ok: true });
+      expect(await vives()).toEqual([33_300]);
+      await constater();
+      expect(await valider()).toEqual({ ok: true });
+      expect(await vives()).toEqual([33_300, 44_400]);
+      expect(await primeDe(a1)).toMatchObject({ montantHtCents: 77_700, palierRang: 3 });
+    });
+
+    it("suspendue à la main avant la baisse, puis levée : rien de virable, puis 111", async () => {
+      const { leverSuspension } = await import("@/features/apporteurs-reseau/litige");
+      await commande(a1, 2);
+      const c = await commande(a1, 4);
+      await constater();
+      await valider();
+      await facturer(33_300);
+      const { id } = (await sommes())[0]!;
+      await prisma.commissionApporteur.update({
+        where: { id },
+        data: { litigeDepuis: APRES, litigeMotif: "à vérifier" },
+      });
+      await annuler(c);
+      await constater();
+      expect(await leverSuspension(id, "adm-1", APRES)).toMatchObject({
+        ok: false,
+        message: expect.stringContaining("reposée"),
+      });
+      const virables = (await sommes()).filter(
+        (x) => x.statut === "due" && x.litigeDepuis === null,
+      );
+      expect(virables).toEqual([]);
+      expect(await ramener()).toEqual({ ok: true });
+      expect(await vives()).toEqual([11_100]);
+    });
   });
 });
