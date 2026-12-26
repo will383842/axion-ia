@@ -32,11 +32,6 @@ const EXCEPTIONS: readonly { action: string; depuis: string; raison: string }[] 
       "ancienne offre de priorité (avenant laissé éteint) : sa carte n'existe que dans le nouvel espace",
   },
   {
-    action: `${PHOTO}#retirerPhotoAction`,
-    depuis: "2026-12-26",
-    raison: "retrait de la photo : le lot 1-F le porte dans l'espace actuel, puis retirer la ligne",
-  },
-  {
     action: `${PHOTO}#changerPhotoAction`,
     depuis: "2026-12-26",
     raison: "photo : déposer une photo n'existe que dans le nouvel espace",
