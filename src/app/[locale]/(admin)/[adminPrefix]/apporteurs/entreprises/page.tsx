@@ -2,6 +2,7 @@
 // Onglets « À traiter » (réponse à donner), « Protégées », « Toutes », et le formulaire
 // de saisie à la réception de l'e-mail de l'apporteur.
 
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AdminBadge, AdminButton, AdminCard, AdminPageHeader } from "@/components/admin/ui";
@@ -75,6 +76,8 @@ import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interr
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 import { coordonneesAffichables } from "@/features/apporteurs-reseau/coordonnees-presentees";
+
+export const metadata: Metadata = { title: "Entreprises présentées | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 
