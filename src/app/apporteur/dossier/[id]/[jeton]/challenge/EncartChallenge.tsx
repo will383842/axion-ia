@@ -48,7 +48,7 @@ export async function lireAffichePourEspace(): Promise<AfficheEspace | null> {
   return { enCours, aVenir };
 }
 
-/** Composant SYNCHRONE : la vue vient de `lireEncartPourEspace`. */
+/** Composant SYNCHRONE : la vue vient de `lireEncartPourEspace`. Un encart par challenge en cours. */
 export function EncartChallenge({
   vue,
   id,
@@ -59,25 +59,29 @@ export function EncartChallenge({
   jeton: string;
 }) {
   if (!vue) return null;
-  const p = phrasesDeLEncart(vue);
-  return (
-    <section
-      aria-labelledby="titre-challenge"
-      className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed"
-    >
-      <h2 id="titre-challenge" className="font-serif text-[22px] font-medium">
-        {vue.titre}
-      </h2>
-      <p className="text-fg-soft mt-2">{p.principale}</p>
-      <p className="text-fg-soft mt-2">{p.rassurance}</p>
-      <a
-        href={`/apporteur/dossier/${id}/${jeton}/challenge/reglement/${vue.id}`}
-        className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"
+  return [vue, ...(vue.autres ?? [])].map((v, i) => {
+    const p = phrasesDeLEncart(v);
+    const idTitre = i === 0 ? "titre-challenge" : `titre-challenge-${i + 1}`;
+    return (
+      <section
+        key={v.id}
+        aria-labelledby={idTitre}
+        className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed"
       >
-        Lire le règlement →
-      </a>
-    </section>
-  );
+        <h2 id={idTitre} className="font-serif text-[22px] font-medium">
+          {v.titre}
+        </h2>
+        <p className="text-fg-soft mt-2">{p.principale}</p>
+        <p className="text-fg-soft mt-2">{p.rassurance}</p>
+        <a
+          href={`/apporteur/dossier/${id}/${jeton}/challenge/reglement/${v.id}`}
+          className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"
+        >
+          Lire le règlement →
+        </a>
+      </section>
+    );
+  });
 }
 
 /**

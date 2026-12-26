@@ -13,8 +13,10 @@ import { verifierAjoutCartes } from "./challenge-affiche-ajout";
 import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-affiche-cartes";
 import { reglementDitNonCumul } from "./challenge-encart";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
+import { lirePaliers } from "./challenge-paliers";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 
 import {
   annonceVisible,
@@ -58,6 +60,18 @@ export interface VueEncartChallenge {
   nonCumulAuReglement?: boolean;
   /** Cartes de l'affiche figées à la publication ; null si aucune. */
   affiche: Affiche | null;
+  // Les trois champs suivants n'existent que réglage des niveaux allumé, et seulement s'il y a lieu.
+  /** Au moins deux niveaux, du plus bas au plus haut ; chaque montant est un total. */
+  niveaux?: readonly NiveauMontre[];
+  /** Le règlement pose un prix minimum par Journée. */
+  prixMinimum?: boolean;
+  /** Les autres challenges en cours en même temps que celui-ci. */
+  autres?: readonly VueEncartChallenge[];
+}
+
+export interface NiveauMontre {
+  seuil: number;
+  montantHtCents: number;
 }
 
 /** Ce que la page du règlement reçoit : le texte publié. */
@@ -78,29 +92,47 @@ export interface LigneReglementPasse {
   finLe: string;
 }
 
-/** Le challenge publié dont la période contient `aujourdhui` (jour de Paris), sinon null. */
-export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncartChallenge | null> {
-  const c = await prisma.challengeApporteur.findFirst({
-    where: {
-      statut: "publie",
-      debutLe: { lte: deJour(aujourdhui) },
-      finLe: { gte: deJour(aujourdhui) },
-    },
-    orderBy: { debutLe: "desc" },
-    select: {
-      id: true,
-      titre: true,
-      produit: true,
-      seuil: true,
-      primeHtCents: true,
-      paiementJusquAu: true,
-      affiche: true,
-      reglement: true,
-      debutLe: true,
-      finLe: true,
-    },
-  });
-  if (!c) return null;
+const selectEncart = () => ({
+  id: true,
+  titre: true,
+  produit: true,
+  seuil: true,
+  primeHtCents: true,
+  paiementJusquAu: true,
+  affiche: true,
+  reglement: true,
+  debutLe: true,
+  finLe: true,
+  ...(challengesPaliersActifs() ? { version: true } : {}),
+});
+
+/** Les niveaux à montrer : réglage allumé et au moins deux niveaux lisibles, sinon rien. */
+async function niveauxDe(c: {
+  id: string;
+  version?: number | null;
+}): Promise<readonly NiveauMontre[] | undefined> {
+  if (!challengesPaliersActifs()) return undefined;
+  const paliers = (await lirePaliers([{ id: c.id, version: c.version ?? null }])).get(c.id);
+  if (!paliers || paliers.length < 2) return undefined;
+  return paliers.map((p) => ({ seuil: p.seuil, montantHtCents: p.montantHtCents }));
+}
+
+type LigneEncart = {
+  id: string;
+  titre: string;
+  produit: string;
+  seuil: number;
+  primeHtCents: number;
+  paiementJusquAu: Date | null;
+  affiche: unknown;
+  reglement: string;
+  debutLe: Date;
+  finLe: Date;
+  version?: number | null;
+};
+
+async function versEncart(c: LigneEncart): Promise<VueEncartChallenge> {
+  const niveaux = await niveauxDe(c);
   return {
     id: c.id,
     titre: c.titre,
@@ -112,7 +144,39 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
     nonCumulAuReglement: reglementDitNonCumul(c.reglement),
     affiche: afficheDepuisBase(c.affiche),
+    ...(niveaux ? { niveaux } : {}),
+    ...(challengesPaliersActifs() && lireConditionDePrix(c.reglement).etat !== "aucune"
+      ? { prixMinimum: true }
+      : {}),
   };
+}
+
+/**
+ * Le challenge publié dont la période contient `aujourdhui` (jour de Paris), sinon null. Réglage des
+ * niveaux allumé : les autres challenges en cours le suivent dans `autres`.
+ */
+export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncartChallenge | null> {
+  const where = {
+    statut: "publie",
+    debutLe: { lte: deJour(aujourdhui) },
+    finLe: { gte: deJour(aujourdhui) },
+  };
+  if (!challengesPaliersActifs()) {
+    const c = await prisma.challengeApporteur.findFirst({
+      where,
+      orderBy: { debutLe: "desc" },
+      select: selectEncart(),
+    });
+    return c ? versEncart(c) : null;
+  }
+  const lignes = await prisma.challengeApporteur.findMany({
+    where,
+    orderBy: [{ debutLe: "desc" }, { finLe: "asc" }, { id: "asc" }],
+    select: selectEncart(),
+  });
+  const [premier, ...autres] = await Promise.all(lignes.map(versEncart));
+  if (!premier) return null;
+  return autres.length ? { ...premier, autres } : premier;
 }
 
 /**
@@ -129,32 +193,9 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
       debutLe: { gte: deJour(fenetre.debutMin), lte: deJour(fenetre.debutMax) },
     },
     orderBy: { debutLe: "asc" },
-    select: {
-      id: true,
-      titre: true,
-      produit: true,
-      seuil: true,
-      primeHtCents: true,
-      paiementJusquAu: true,
-      affiche: true,
-      reglement: true,
-      debutLe: true,
-      finLe: true,
-    },
+    select: selectEncart(),
   });
-  if (!c) return null;
-  return {
-    id: c.id,
-    titre: c.titre,
-    produit: c.produit as ProduitChallenge,
-    seuil: c.seuil,
-    primeHtCents: c.primeHtCents,
-    debutLe: enJour(c.debutLe),
-    finLe: enJour(c.finLe),
-    paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
-    nonCumulAuReglement: reglementDitNonCumul(c.reglement),
-    affiche: afficheDepuisBase(c.affiche),
-  };
+  return c ? versEncart(c) : null;
 }
 
 /** Ce que l'e-mail du contrat dit du challenge du mois : titre, période et règlement PUBLIÉS. */
@@ -289,6 +330,7 @@ export async function lireAfficheChallenge(
       reglement: true,
       debutLe: true,
       finLe: true,
+      ...(challengesPaliersActifs() ? { version: true } : {}),
       statut: true,
       publieAt: true,
       archiveAt: true,
@@ -301,18 +343,7 @@ export async function lireAfficheChallenge(
     !annonceVisible({ statut: c.statut as StatutChallenge, debutLe }, aujourdhui)
   )
     return null;
-  return {
-    id: c.id,
-    titre: c.titre,
-    produit: c.produit as ProduitChallenge,
-    seuil: c.seuil,
-    primeHtCents: c.primeHtCents,
-    debutLe,
-    finLe: enJour(c.finLe),
-    paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
-    nonCumulAuReglement: reglementDitNonCumul(c.reglement),
-    affiche: afficheDepuisBase(c.affiche),
-  };
+  return versEncart(c);
 }
 
 /**
@@ -356,6 +387,8 @@ export interface ChallengeConsole extends SaisieChallenge {
   creeAt: Date;
   /** Version affichée : la publication refuse si la ligne a changé depuis. */
   version: string;
+  /** Niveaux enregistrés, réglage allumé ; absent = un seul seuil. */
+  niveaux?: readonly NiveauMontre[];
   /** Jour de Paris de l'archivage ; null si non archivé. */
   archiveLe?: string | null;
   /** Décision d'annonce par e-mail : vide = jamais d'annonce (voir `etat-annonce-console.ts`). */
@@ -422,7 +455,9 @@ export async function listerChallenges(): Promise<ChallengeConsole[]> {
 
 export async function lireChallenge(id: string): Promise<ChallengeConsole | null> {
   const c = await prisma.challengeApporteur.findUnique({ where: { id } });
-  return c ? versConsole(c) : null;
+  if (!c) return null;
+  const niveaux = await niveauxDe(c as { id: string; version?: number | null });
+  return { ...versConsole(c), ...(niveaux ? { niveaux } : {}) };
 }
 
 const donnees = (s: SaisieChallenge) => ({
