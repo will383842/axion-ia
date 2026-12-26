@@ -265,6 +265,7 @@ export function CorpsConnaissances2027({
       <AppelFinal2027
         titre={{ avant: "Passer de la lecture à ", accent: "votre entreprise" }}
         depuis="connaissances"
+        sansCartePied
       />
     </CadrePage2027>
   );
