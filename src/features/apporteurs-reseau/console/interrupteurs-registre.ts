@@ -240,6 +240,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     conteneur: "site-et-worker",
   },
   {
+    nom: "APPORTEUR_CHALLENGES_NATURE_ENABLED",
+    libelle: "Challenges : récompenses en nature",
+    effet: "Une prime peut être réglée par un lot acheté au nom de l'apporteur.",
+    risque: "argent",
+  },
+  {
     nom: "APPORTEUR_CHALLENGES_ANNONCE_ENABLED",
     libelle: "Challenges : annonce au réseau",
     effet: "L'annonce d'un challenge peut partir par e-mail à tout le réseau.",
@@ -297,6 +303,14 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Contrat version 2.12",
     effet:
       "Seulement si le contrat 2.11 est allumé aussi : qui n'a jamais signé reçoit le contrat 2.12 (paragraphe « Garantie ») et l'avenant n° 3 peut être proposé, accepté et enregistré.",
+    risque: "argent",
+    conteneur: "site",
+  },
+  {
+    nom: "APPORTEURS_CONTRAT_2_13",
+    libelle: "Contrat version 2.13",
+    effet:
+      "Seulement si le contrat 2.11 est allumé aussi : qui n'a jamais signé reçoit le contrat 2.13 et l'avenant n° 4 peut être proposé, accepté et enregistré.",
     risque: "argent",
     conteneur: "site",
   },

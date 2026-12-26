@@ -133,6 +133,7 @@ const tableAbsente = () => {
 };
 
 export const prisma = {
+  challengeRemiseLot: { findMany: async () => [] },
   // Lot 7 : tables du changement de compte, vides dans ces scénarios (aucune demande, aucun historique).
   apporteurChangementIban: { findMany: async () => [] },
   apporteurIbanHistorique: { findMany: async () => [] },

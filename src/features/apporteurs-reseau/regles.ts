@@ -503,6 +503,8 @@ export const GRILLE_DE_LA_VERSION: Readonly<Record<string, GrilleCommission>> = 
   "2.11": "v3",
   // 2.12 = texte 2.11 à un paragraphe près (« Garantie »), annexe 1 et article 4.5 identiques.
   "2.12": "v3",
+  // 2.13 = texte 2.12 avec l'avenant n° 4 (challenges, prix public, carnet), annexe 1 identique.
+  "2.13": "v3",
 });
 
 /** Message d'escalade : jamais un 0 € silencieux quand la version signée est inconnue. */
