@@ -52,7 +52,7 @@ const COPY = {
     preview:
       "Votre dossier est bien arrivé. Prochaine étape : réservez votre échange de 15 minutes en visio.",
     intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
-    body: "Merci d'avoir pris ces quelques minutes : votre candidature pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA.com est bien arrivée, et elle sera lue avec attention : c'est promis, pas par un robot.",
+    body: "Merci d'avoir pris ces quelques minutes : votre candidature pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA.com est bien arrivée, et elle sera lue avec attention. C'est promis, pas par un robot.",
     // 11/11/2026, Williams : ni délai, ni promesse de réponse — la personne
     // choisit elle-même son créneau, avec le bouton du message.
     next: "Prochaine étape : un échange de 15 minutes en visio pour faire connaissance, sans engagement. Choisissez vous-même le créneau qui vous arrange avec le bouton ci-dessous.",

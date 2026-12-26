@@ -78,7 +78,7 @@ function Fiche({ el }: { el: Element }) {
           marginBottom: 4,
         }}
       >
-        <strong>{[type, nom].filter(Boolean).join(" — ") || "Demande"}</strong>
+        <strong>{[type, nom].filter(Boolean).join(" : ") || "Demande"}</strong>
       </Text>
       {quand ? (
         <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
@@ -128,7 +128,7 @@ function FicheEnAttente({ el }: { el: Element }) {
           marginBottom: 4,
         }}
       >
-        <strong>{[type, nom].filter(Boolean).join(" — ") || "Demande"}</strong>
+        <strong>{[type, nom].filter(Boolean).join(" : ") || "Demande"}</strong>
       </Text>
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
         {[anciennete, texte(el.quand) ? `reçue le ${texte(el.quand)}` : ""]

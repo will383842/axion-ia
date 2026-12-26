@@ -3,7 +3,8 @@
  *   1. version texte brut : une information du récapitulatif par ligne, « Libellé : valeur », rien de soudé ;
  *   2. avenant d'appel : l'empreinte de 64 caractères peut se couper (plus de débordement à 375 et 600 px),
  *      et le texte signé est rendu sans une virgule de différence ;
- *   3. aucun tiret long (U+2014) dans l'objet ni dans le texte lu.
+ *   3. aucun tiret long (U+2014) dans l'objet ni dans le texte lu, en français et en anglais, avec
+ *      l'habillage 2027 et avec l'habillage actuel.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
@@ -24,18 +25,26 @@ function sansTiret(v: unknown): unknown {
 }
 const CHARGE = sansTiret({ ...PAYLOAD_EXEMPLE }) as Record<string, unknown>;
 
-const rendus = new Map<string, RenderedEmail>();
+type Rendus = Map<string, RenderedEmail>;
 
-beforeAll(async () => {
+async function toutRendre(locale: "fr" | "en", apercu2027: boolean): Promise<Rendus> {
+  const sortie: Rendus = new Map();
   for (const nom of EMAIL_TEMPLATE_NAMES) {
-    rendus.set(
+    sortie.set(
       nom,
-      await renderEmailTemplate(nom, "fr", CHARGE, {
+      await renderEmailTemplate(nom, locale, CHARGE, {
         destinataire: "camille.dupont@exemple.invalid",
-        apercu2027: true,
+        ...(apercu2027 ? { apercu2027: true } : {}),
       }),
     );
   }
+  return sortie;
+}
+
+let rendus: Rendus = new Map();
+
+beforeAll(async () => {
+  rendus = await toutRendre("fr", true);
 }, 120_000);
 
 const de = (nom: string): RenderedEmail => {
@@ -90,7 +99,7 @@ describe("avenant d'appel enregistré", () => {
     const copie = [
       ...html.matchAll(/<p style="([^"]*white-space:pre-line[^"]*)">([\s\S]*?)<\/p>/g),
     ];
-    expect(copie.map((m) => decoderEntites(m[2] ?? ""))).toEqual(
+    expect(copie.map((m) => decoderEntites((m[2] ?? "").replace(/<wbr\/>|<!-- -->/g, "")))).toEqual(
       copieAvenantAppel(CHARGE.texteAvenant),
     );
     for (const m of copie) {
@@ -98,10 +107,44 @@ describe("avenant d'appel enregistré", () => {
       expect(m[1]).toContain("word-break:break-word");
     }
   });
+
+  it("l'empreinte a un point de coupure tous les 16 caractères, à l'affichage seulement", async () => {
+    const empreinte = "0123456789abcdef".repeat(3) + "fedcba9876543210";
+    const texteAvenant = String(CHARGE.texteAvenant).replaceAll("a".repeat(64), empreinte);
+    const attendues = texteAvenant.split(empreinte).length - 1;
+    expect(attendues).toBeGreaterThan(0);
+    // Toutes les empreintes de la copie (contrat signé, texte accepté) : trois coupures chacune.
+    const empreintes = texteAvenant.match(/\b[0-9a-f]{64}\b/g)?.length ?? 0;
+    for (const apercu2027 of [true, false]) {
+      const { html, text } = await renderEmailTemplate(
+        "apporteur-avenant-appel-enregistre",
+        "fr",
+        { ...CHARGE, texteAvenant },
+        { destinataire: "camille.dupont@exemple.invalid", ...(apercu2027 ? { apercu2027 } : {}) },
+      );
+      // React sépare deux textes voisins par un commentaire vide, invisible.
+      const lu = html.replaceAll("<!-- -->", "");
+      const coupee = (empreinte.match(/.{16}/g) ?? []).join("<wbr/>");
+      expect(lu.split(coupee).length - 1).toBe(attendues);
+      expect(lu.split("<wbr/>").length - 1).toBe(empreintes * 3);
+      expect(text.split(empreinte).length - 1).toBe(attendues);
+    }
+  });
 });
 
-describe("tiret long", () => {
+describe.each([
+  ["français, habillage 2027", "fr", true],
+  ["anglais, habillage 2027", "en", true],
+  ["français, habillage actuel", "fr", false],
+  ["anglais, habillage actuel", "en", false],
+] as const)("tiret long : %s", (_titre, locale, apercu2027) => {
+  let rendus: Rendus = new Map();
+  beforeAll(async () => {
+    rendus = await toutRendre(locale, apercu2027);
+  }, 120_000);
+
   it("absent de l'objet et du texte de tous les e-mails", () => {
+    expect(rendus.size).toBe(EMAIL_TEMPLATE_NAMES.length);
     const fautifs = [...rendus].filter(([, r]) => `${r.subject}\n${r.text}`.includes(TIRET));
     expect(fautifs.map(([nom]) => nom)).toEqual([]);
   });

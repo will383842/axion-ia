@@ -100,7 +100,7 @@ export function RencontreInvitationEmail({
       famille="C"
       preview={
         quandEtDuree
-          ? `${quandEtDuree}${lien ? " — le lien est dans ce message." : "."}`
+          ? `${quandEtDuree}${lien ? ". Le lien est dans ce message." : "."}`
           : lien
             ? "La date et le lien de notre prochain échange."
             : "Au sujet de notre prochain rendez-vous."

@@ -946,6 +946,8 @@ function EmailLayoutActuel({
   locale,
 }: EmailLayoutProps) {
   const t: { readonly [K in keyof (typeof TXT)["fr"]]: string } = TXT[locale];
+  // Espace avant les deux-points en français seulement.
+  const deuxPoints = locale === "fr" ? " :" : ":";
   const donneesRendu = RENDU_EN_COURS.getStore();
   const oppositionHref = donneesRendu?.oppositionHref ?? null;
   const lienEspace = donneesRendu?.lienEspace ?? null;
@@ -1223,7 +1225,8 @@ function EmailLayoutActuel({
           <Section style={{ padding: "26px 12px 0 12px" }} className="ax-pied" data-bloc="pied">
             {regime.reseauxSociaux === "complet" && sansReseauxSociaux !== true && (
               <Text style={socialRowStyle} className="ax-muted">
-                {t.followBrand} :{" "}
+                {t.followBrand}
+                {deuxPoints}{" "}
                 <Link href={SOCIALS.linkedinCompany} style={socialLinkStyle}>
                   LinkedIn
                 </Link>
@@ -1236,7 +1239,8 @@ function EmailLayoutActuel({
                   X
                 </Link>
                 {" · "}
-                {t.followFounder} :{" "}
+                {t.followFounder}
+                {deuxPoints}{" "}
                 <Link href={SOCIALS.linkedinWilliams} style={socialLinkStyle}>
                   LinkedIn
                 </Link>
