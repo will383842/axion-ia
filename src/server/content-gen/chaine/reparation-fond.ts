@@ -3,8 +3,10 @@
  *
  * Elle ne fait que RETIRER : la phrase entière qui porte un chiffre signalé (`chiffre_hors_dossier`,
  * `chiffre_sans_source`), ou la balise d'un lien signalé (`lien_non_autorise`), texte gardé seulement si
- * la phrase ne porte ni chiffre ni attribution (sinon la phrase part). Aucun fait, chiffre, source ou lien
- * n'est ajouté ou modifié. Les autres défauts de fond bloquent toujours.
+ * la phrase ne porte ni chiffre, ni attribution, ni renvoi (sinon la phrase part). Après une phrase
+ * retirée, la suivante du même bloc part aussi si elle la reprend (« Ce chiffre », « Cela »…), de proche
+ * en proche. Aucun fait, chiffre, source ou lien n'est ajouté ou modifié. Les autres défauts de fond
+ * bloquent toujours.
  *
  * Elle renonce (et l'abandon reste celui d'avant) si : un autre défaut de fond est présent ; plus de
  * `PART_MAX_MOTS_RETIRES` des mots partiraient ; une phrase à retirer coupe une balise ; le chiffre est
@@ -75,7 +77,13 @@ function phrases(contenu: string): string[] {
 }
 
 const ATTRIBUTION =
-  /(?<![\p{L}])(?:selon|d['’]après|études?|enquêtes?|sondages?|rapports?|baromètres?|publié\p{L}* par|observe\p{L}*|estime\p{L}*|révèle\p{L}*|indique\p{L}*|souligne\p{L}*|source)(?![\p{L}])/iu;
+  /(?<![\p{L}])(?:selon|d['’]après|études?|enquêtes?|sondages?|rapports?|baromètres?|publié\p{L}* par|observe\p{L}*|estime\p{L}*|révèle\p{L}*|indique\p{L}*|souligne\p{L}*|montr\p{L}*|confirm\p{L}*|constat\p{L}*|rappel\p{L}*|recommand\p{L}*|instituts?|observatoires?|cabinets?|chercheu(?:rs?|ses?)|expert(?:e|es|s)?|source)(?![\p{L}])/iu;
+/** Renvoi vers une page ou une source : sans le lien, la phrase annoncerait ce qui n'est plus là. */
+const RENVOI =
+  /(?<![\p{L}\p{N}])(?:voir|voyez|consultez|consulter|lisez|lire|découvrez|cliquez|retrouvez|rendez-vous\s+sur|ici|ci-dessous|ci-dessus|ci-contre|ce\s+lien|cette\s+page|ce\s+guide|cet\s+article|cette\s+étude|ce\s+rapport|notre\s+page|notre\s+guide|notre\s+article|en\s+savoir\s+plus)(?![\p{L}\p{N}])/iu;
+/** Début de phrase qui reprend la précédente (testé sur le texte sans balises). */
+const REPRISE =
+  /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche)(?![\p{L}\p{N}])/iu;
 /** Sigle d'organisme (INSEE, CNIL, OCDE…). */
 const SIGLE = /(?<![\p{L}\p{N}-])(?!TPE|PME|ETI|FAQ|RGPD)\p{Lu}{3,}(?![\p{L}\p{N}-])/u;
 
@@ -113,17 +121,22 @@ function nettoyer(
 ): string {
   const gardees: string[] = [];
   let change = false;
+  // Contexte du contrôle : le texte du bloc entier, comme dans `analyserArticle`.
+  const contexte = html === null ? citation : sansBalises(html);
+  let precedenteRetiree = false;
   for (const phrase of phrases(contenu)) {
     const texte = sansBalises(phrase);
-    const chiffres = x.chiffres(texte, html, html === null ? citation : texte);
+    const chiffres = x.chiffres(texte, html, contexte);
     const mauvais = hrefsDe(phrase).filter((h) => !x.lienPermis(h));
-    if (chiffres.length === 0 && mauvais.length === 0) {
+    const reprise = precedenteRetiree && REPRISE.test(texte);
+    precedenteRetiree = false;
+    if (chiffres.length === 0 && mauvais.length === 0 && !reprise) {
       gardees.push(phrase);
       continue;
     }
     if (mauvais.includes("#balise-illisible")) throw new Renoncer("balise de lien illisible");
     change = true;
-    if (chiffres.length === 0) {
+    if (chiffres.length === 0 && !reprise) {
       const ancres: string[] = [];
       const hrefsRetires: string[] = [];
       const sansLien = phrase.replace(LIEN, (balise: string, interieur: string) => {
@@ -137,6 +150,7 @@ function nettoyer(
       const aChiffre = /\p{Nd}/u.test(texte) || nombresDe(texte).length > 0;
       if (
         !aChiffre &&
+        !RENVOI.test(texte) &&
         !attribueAUnOrganisme(x.e, texte, ancres) &&
         hrefsDe(sansLien).every((h) => x.lienPermis(h))
       ) {
@@ -152,10 +166,12 @@ function nettoyer(
     }
     x.retraits.push({
       section,
-      motif: chiffres[0]?.probleme ?? "lien_non_autorise",
+      motif:
+        chiffres[0]?.probleme ?? (mauvais.length > 0 ? "lien_non_autorise" : "reprise_sans_phrase"),
       nature: "phrase",
       texte,
     });
+    precedenteRetiree = true;
   }
   return change ? gardees.join(" ").trim() : contenu;
 }

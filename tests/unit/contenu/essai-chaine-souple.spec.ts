@@ -21,6 +21,7 @@ import {
   detailLigne,
   ecrireTextesConserves,
   masquerSecrets,
+  nomTexteARelire,
   nomTexteConserve,
   pireCoutAppelUsd,
   TARIFS_ESSAI,
@@ -677,6 +678,40 @@ describe("abandon : cause réelle, trace et texte conservé", () => {
     } finally {
       rmSync(dossier, { recursive: true, force: true });
     }
+  });
+
+  it("le texte d'un article à relire est écrit à côté du rapport et cité dans le détail", async () => {
+    const ids = catalogue.slice(0, 1);
+    const b = await executerEssai({ mode: "vrai", ids, lancer: creerLanceurSec(0.1) });
+    const nom = nomTexteARelire(ids[0]!);
+    expect(nom).toBe(`C44-TEXTE-A-RELIRE-${ids[0]}.txt`);
+    expect(detailLigne(b.lignes[0]!).join("\n")).toContain(nom);
+    expect(detailLigne(b.lignes[0]!).join("\n")).not.toContain(nomTexteConserve(ids[0]!));
+    expect(codeSortie(b)).toBe(0);
+    const sec = await executerEssai({ mode: "sec", ids, lancer: creerLanceurSec(0.1) });
+    expect(detailLigne(sec.lignes[0]!).join("\n")).not.toContain(nom);
+    const dossier = mkdtempSync(join(tmpdir(), "c44-"));
+    try {
+      expect(ecrireTextesConserves(b, dossier)).toEqual([nom]);
+      expect(readFileSync(join(dossier, nom), "utf8")).toContain("<p>Simulé.</p>");
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  });
+
+  it("une adresse publique reste lisible ; une URL de base ou avec mot de passe est masquée", () => {
+    const env = {
+      NEXT_PUBLIC_SITE_URL: "https://axion-ia.com",
+      DATABASE_URL: "postgresql://base.interne:5432/app",
+      REDIS_URL: "redis://cache.interne:6379",
+      WEBHOOK_URL: "https://robot:motdepasse@crochet.example/x",
+    };
+    const t = masquerSecrets(
+      `<a href="https://axion-ia.com/fr/audit">audit</a> ${env.DATABASE_URL} ${env.REDIS_URL} ${env.WEBHOOK_URL}`,
+      env,
+    );
+    expect(t).toContain('href="https://axion-ia.com/fr/audit"');
+    expect(t).not.toMatch(/base\.interne|cache\.interne|motdepasse|crochet/);
   });
 
   it("masque les clés et les mots de passe d'URL", () => {

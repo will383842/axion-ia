@@ -95,7 +95,12 @@ export const PREUVE_RAPPORT_MAX = 1500;
 export function masquerSecrets(texte: string, env: EnvEssai = process.env): string {
   let t = texte;
   for (const [nom, valeur] of Object.entries(env)) {
-    if (valeur && valeur.length >= 8 && /KEY|TOKEN|SECRET|PASSWORD|_URL$/i.test(nom)) {
+    // Une adresse `_URL` publique reste lisible : seule une base, un Redis ou des identifiants se masquent.
+    const sensible =
+      /KEY|TOKEN|SECRET|PASSWORD/i.test(nom) ||
+      (/_URL$/i.test(nom) &&
+        (/DATABASE|REDIS/i.test(nom) || /:\/\/[^\s/@:]*:[^\s/@]+@/.test(valeur ?? "")));
+    if (valeur && valeur.length >= 8 && sensible) {
       t = t.split(valeur).join("[masqué]");
     }
   }
@@ -241,6 +246,8 @@ export interface LigneEssai {
   readonly reparations?: readonly string[];
   /** Texte payé gardé à l'abandon (écrit dans un fichier à côté du rapport). */
   readonly texteConserve?: string;
+  /** Texte d'un article déposé en relecture (écrit dans un fichier à côté du rapport). */
+  readonly texteARelire?: string;
 }
 
 /** Titre demandé mais non traité : jamais lancé, ou arrêté en cours par le plafond (`coutUsd`). */
@@ -464,15 +471,20 @@ function texteDArticle(a: {
 
 export const nomTexteConserve = (id: string): string => `C44-TEXTE-CONSERVE-${id}.txt`;
 
-/** Écrit les textes gardés à côté du rapport (le workflow envoie tout ce dossier en artefact). */
+export const nomTexteARelire = (id: string): string => `C44-TEXTE-A-RELIRE-${id}.txt`;
+
+/** Écrit les textes gardés ou à relire à côté du rapport (le workflow envoie tout ce dossier en artefact). */
 export function ecrireTextesConserves(b: BilanEssai, dossier: string): string[] {
-  return b.lignes
-    .filter((x) => x.texteConserve !== undefined)
-    .map((x) => {
-      const nom = nomTexteConserve(x.id);
-      writeFileSync(join(dossier, nom), x.texteConserve!);
-      return nom;
-    });
+  return b.lignes.flatMap((x) =>
+    [
+      [nomTexteConserve(x.id), x.texteConserve],
+      [nomTexteARelire(x.id), x.texteARelire],
+    ].flatMap(([nom, texte]) => {
+      if (texte === undefined) return [];
+      writeFileSync(join(dossier, nom!), texte);
+      return [nom!];
+    }),
+  );
 }
 
 // ── Exécution ───────────────────────────────────────────────────────────────────────────────────
@@ -512,6 +524,10 @@ export async function executerEssai(args: {
       ...(mesure.reparations?.length ? { reparations: mesure.reparations } : {}),
       ...(mesure.issue.issue === "abandonne" && mesure.issue.texteConserve
         ? { texteConserve: texteDArticle(mesure.issue.texteConserve) }
+        : {}),
+      // En mode sec, l'article est simulé : aucun texte à écrire.
+      ...(args.mode === "vrai" && mesure.issue.issue === "a_relire"
+        ? { texteARelire: texteDArticle(mesure.issue.contenu.article) }
         : {}),
     };
     lignes.push(ligne);
@@ -568,6 +584,7 @@ export function detailLigne(x: LigneEssai): string[] {
   });
   l.push(...(x.reparations ?? []));
   if (x.texteConserve !== undefined) l.push(`texte conservé : fichier ${nomTexteConserve(x.id)}`);
+  if (x.texteARelire !== undefined) l.push(`texte à relire : fichier ${nomTexteARelire(x.id)}`);
   if (x.diagnosticCollecte) l.push(...masquerSecrets(x.diagnosticCollecte).split("\n"));
   return l;
 }
@@ -1007,7 +1024,7 @@ async function main(): Promise<void> {
   const sortie = isAbsolute(o.sortie) ? o.sortie : join(process.cwd(), o.sortie);
   writeFileSync(sortie, resumeMarkdown(bilan, new Date().toISOString().slice(0, 10)));
   for (const nom of ecrireTextesConserves(bilan, dirname(sortie)))
-    console.log(`Texte conservé écrit : ${nom}`);
+    console.log(`Texte écrit : ${nom}`);
   console.log(`Résumé écrit : ${o.sortie}`);
   process.exitCode = codeSortie(bilan);
 }

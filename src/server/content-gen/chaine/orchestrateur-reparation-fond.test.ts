@@ -100,7 +100,7 @@ const entree = (autre: object = {}) =>
 
 const HORS_DOSSIER = "Cela représente 58 % des dossiers.";
 const SANS_SOURCE = "Or 37 % des structures le font.";
-const LIEN_INCONNU = 'Voir <a href="/fr/page-inventee">la marche à suivre</a> pour commencer.';
+const LIEN_INCONNU = 'La <a href="/fr/page-inventee">méthode de rangement</a> aide à commencer.';
 
 const analyse = (a: ArticleRedige, e = entree()) => analyserArticle(e, a);
 const reparer = (a: ArticleRedige, e = entree()) => reparerDefautsDeFond(e, a, analyse(a, e));
@@ -228,7 +228,7 @@ describe("réparation au plafond : la chaîne continue", () => {
     expect(r.issue).toBe("a_relire");
     if (r.issue !== "a_relire") return;
     expect(r.contenu.article.bodyHtml).not.toContain("page-inventee");
-    expect(r.contenu.article.bodyHtml).toContain("Voir la marche à suivre pour commencer.");
+    expect(r.contenu.article.bodyHtml).toContain("La méthode de rangement aide à commencer.");
     expect(journal.join("\n")).toContain("lien retiré, texte gardé");
   });
 });
@@ -363,6 +363,108 @@ describe("bornes de la réparation", () => {
       "chiffre_sans_source",
       "lien_non_autorise",
     ]);
+  });
+});
+
+describe("lien retiré : jamais de renvoi vers une page absente", () => {
+  const lien = (t: string) => `<a href="/fr/page-inventee">${t}</a>`;
+  it.each([
+    ["voir", `Voir ${lien("la marche à suivre")} pour commencer.`],
+    ["ici", `La méthode est détaillée ${lien("ici")}.`],
+    ["selon cette étude", `Le tri aide, selon cette ${lien("étude")}.`],
+    ["consultez notre guide", `Consultez notre ${lien("guide")} pour commencer.`],
+    ["en savoir plus", `Pour en savoir plus, suivez la ${lien("méthode")}.`],
+    ["CI-DESSOUS en capitales", `La ${lien("méthode")} figure CI-DESSOUS.`],
+    ["découvrez", `Découvrez la ${lien("méthode")} de rangement.`],
+    ["rendez-vous sur", `Rendez-vous sur la ${lien("méthode")} de rangement.`],
+    ["montrent", `Les ${lien("travaux")} montrent que le tri aide.`],
+    ["des chercheurs", `Des chercheurs ont décrit la ${lien("méthode")}.`],
+    ["un observatoire", `Un observatoire recommande la ${lien("méthode")}.`],
+  ])("%s : la phrase entière part", (_n, p) => {
+    const r = reparer(article(p));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.article.bodyHtml).toBe(article("").bodyHtml.replace(" </p>", "</p>"));
+    expect(r.retraits.map((x) => x.nature)).toEqual(["phrase"]);
+  });
+
+  it("mots entiers seulement : « pouvoir » et « voici » ne sont pas des renvois", () => {
+    const r = reparer(
+      article(`Voici de quoi pouvoir ${lien("ranger ses dossiers")} à son rythme.`),
+    );
+    expect(r.ok && r.article.bodyHtml).toContain(
+      "Voici de quoi pouvoir ranger ses dossiers à son rythme.",
+    );
+  });
+});
+
+describe("phrase retirée : la suivante ne la reprend pas dans le vide", () => {
+  const motifs = (r: ReturnType<typeof reparer>) => (r.ok ? r.retraits.map((x) => x.motif) : r);
+
+  it("reprises retirées de proche en proche", () => {
+    const r = reparer(
+      article(
+        `${HORS_DOSSIER} Ce chiffre reste élevé. <em>C’est</em> beaucoup. En d'autres termes, le tri pèse. Le reste demeure.`,
+      ),
+    );
+    expect(motifs(r)).toEqual([
+      "chiffre_hors_dossier",
+      "reprise_sans_phrase",
+      "reprise_sans_phrase",
+      "reprise_sans_phrase",
+    ]);
+    expect(r.ok && r.article.bodyHtml).toContain("Le reste demeure.");
+    expect(r.ok && r.article.bodyHtml).not.toMatch(/Ce chiffre|beaucoup|le tri pèse/);
+  });
+
+  it.each(["À l’inverse, rien ne change.", "C&apos;est beaucoup.", "Soit le même ordre."])(
+    "reprise reconnue : %s",
+    (suite) => {
+      expect(motifs(reparer(article(`${HORS_DOSSIER} ${suite}`)))).toEqual([
+        "chiffre_hors_dossier",
+        "reprise_sans_phrase",
+      ]);
+    },
+  );
+
+  it("une phrase suivante autonome est gardée, et la chaîne de reprises s'arrête là", () => {
+    const suite = "Une méthode simple aide. Cela se voit vite.";
+    const r = reparer(article(`${HORS_DOSSIER} ${suite}`));
+    expect(motifs(r)).toEqual(["chiffre_hors_dossier"]);
+    expect(r.ok && r.article.bodyHtml).toContain(suite);
+  });
+
+  it("une reprise dans le bloc suivant est gardée", () => {
+    const a = article("", { bodyHtml: `${corps(HORS_DOSSIER)}<p>Ainsi, on range.</p>` });
+    expect(motifs(reparer(a))).toEqual(["chiffre_hors_dossier"]);
+  });
+
+  it("bloc qui deviendrait vide : abandon", () => {
+    const a = article("", {
+      bodyHtml: `${corps("")}<p>${HORS_DOSSIER} Ce taux reste élevé.</p>`,
+    });
+    expect(reparer(a)).toMatchObject({
+      ok: false,
+      raison: expect.stringContaining("deviendrait vide"),
+    });
+  });
+
+  it("reprise qui coupe une balise : abandon", () => {
+    const a = article(`${HORS_DOSSIER} <strong>Cela pèse. Et la suite</strong> reste là.`);
+    expect(reparer(a)).toMatchObject({
+      ok: false,
+      raison: expect.stringContaining("coupe une balise"),
+    });
+  });
+});
+
+describe("contexte du contrôle des chiffres : le bloc entier, comme l'analyse", () => {
+  it("45 minutes reste si « diagnostic » est dans une autre phrase du même bloc", () => {
+    const gardee = "Le diagnostic se prépare avec soin. Il dure 45 minutes.";
+    const a = article("", { bodyHtml: `${corps(HORS_DOSSIER)}<p>${gardee}</p>` });
+    expect(analyse(a).filter((c) => c.probleme.startsWith("chiffre"))).toHaveLength(1);
+    const r = reparer(a);
+    expect(r.ok && r.article.bodyHtml).toContain(gardee);
   });
 });
 
