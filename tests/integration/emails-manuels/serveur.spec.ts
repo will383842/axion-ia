@@ -33,6 +33,9 @@ const h = vi.hoisted(() => {
   };
 });
 
+// L'historique monte « Réessayer » : ses dépendances d'écran ne servent pas ici.
+vi.mock("@/features/email-manuel/actions", () => ({ rejouerAction: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), captureMessage: vi.fn() }));
 vi.mock("@/env", () => ({ env: h.env }));
 vi.mock("@/lib/rate-limit", () => ({
@@ -82,10 +85,14 @@ vi.mock("bullmq", () => ({
   UnrecoverableError: class extends Error {},
 }));
 
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { HistoriqueEmailsManuels } from "../../../src/components/admin/email-manuel/HistoriqueEmailsManuels";
 import { Prisma, PrismaClient } from "../../../prisma/generated/client";
 import { CORPS_MAX } from "../../../src/lib/email-manuel/composeur";
 import { encryptPii } from "../../../src/lib/pii-crypto";
 import { prisma } from "../../../src/lib/prisma";
+import { effacerFormateurIndependant } from "../../../src/lib/rgpd-formateur-independant";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import {
   brouillonMasque,
@@ -1347,6 +1354,8 @@ describe("départ : refus relus par le worker", () => {
 
 /** Lignes fictives créées par le lot 8, retirées à la fin (base jetable). */
 const fichesLot8: string[] = [];
+const demandesLot8: string[] = [];
+const oppositionsLot8: string[] = [];
 afterAll(async () => {
   const nettoyeur = new PrismaClient();
   const id = { in: fichesLot8 };
@@ -1358,6 +1367,9 @@ afterAll(async () => {
   await nettoyeur.apporteurReseau.deleteMany({ where: { id: uuids } });
   await nettoyeur.trainer.deleteMany({ where: { id: uuids } });
   await nettoyeur.trainee.deleteMany({ where: { id: uuids } });
+  await nettoyeur.submission.deleteMany({ where: { id: { in: demandesLot8 } } });
+  await nettoyeur.emailOpposition.deleteMany({ where: { emailHash: { in: oppositionsLot8 } } });
+  await nettoyeur.activityLog.deleteMany({ where: { targetId: uuids } });
   await nettoyeur.$disconnect();
 });
 const retenir = <T extends { id: string }>(ligne: T): string => {
@@ -1399,7 +1411,7 @@ const FICHES = {
     retenir(await db.trainee.create({ data: { prenom: "Camille", nom: "Fictive", email: a } })),
 } as const;
 
-describe.each(Object.keys(FICHES) as Array<keyof typeof FICHES>)("fiche %s", (entiteType) => {
+function outils(entiteType: keyof typeof FICHES) {
   async function creer() {
     const a = adresseNeuve();
     return { a, entiteId: await FICHES[entiteType](a) };
@@ -1407,16 +1419,20 @@ describe.each(Object.keys(FICHES) as Array<keyof typeof FICHES>)("fiche %s", (en
   const ouvrirFiche = (entiteId: string, acteur: Acteur = A) =>
     ouvrirBrouillon({ acteur, entiteType, entiteId, cleIdempotence: randomUUID() });
 
-  async function pretFiche() {
-    const f = await creer();
+  /** Ouvert et rempli, pas encore figé. */
+  async function redige(f: { a: string; entiteId: string }) {
     const r = await ouvrirFiche(f.entiteId);
     if (!r.ok) throw new Error(r.message);
     const b = { id: r.brouillon.id, adresseId: r.destinataires[0]!.adresseId };
     const m = await modifier(b);
     if (!m.ok) throw new Error(m.message);
+    return { ...f, ...b };
+  }
+  async function pretFiche(f?: { a: string; entiteId: string }) {
+    const b = await redige(f ?? (await creer()));
     const g = await geler(b.id);
     if (!g.ok) throw new Error(g.message);
-    return { ...f, ...b, empreinte: g.empreinte };
+    return { ...b, empreinte: g.empreinte };
   }
   async function departDe(p: { id: string; a: string }) {
     const data = h.jobs.get(`email-manuel-${p.id}-1`)!.data as {
@@ -1425,6 +1441,47 @@ describe.each(Object.keys(FICHES) as Array<keyof typeof FICHES>)("fiche %s", (en
     const ad = adaptateurEmailManuel(data.payload);
     return async () => ad.avantEnvoi((await ad.lire(p.id))!, p.a);
   }
+  return { creer, ouvrirFiche, redige, pretFiche, departDe };
+}
+
+/** L'adresse de la fiche est remplacée en base, sans passer par le circuit d'e-mail. */
+async function changerAdresse(entiteType: keyof typeof FICHES, id: string) {
+  const a = adresseNeuve();
+  const where = { id };
+  if (entiteType === "CalendlyEvent") {
+    await db.calendlyEvent.update({ where, data: { inviteeEmail: a } });
+  } else if (entiteType === "ApporteurReseau") {
+    await db.apporteurReseau.update({ where, data: { email: encryptPii(a), emailHash: hash(a) } });
+  } else if (entiteType === "Trainer") {
+    await db.trainer.update({ where, data: { email: a } });
+  } else {
+    await db.trainee.update({ where, data: { email: a } });
+  }
+}
+
+describe.each(Object.keys(FICHES) as Array<keyof typeof FICHES>)("fiche %s", (entiteType) => {
+  const { creer, ouvrirFiche, redige, pretFiche, departDe } = outils(entiteType);
+
+  it("adresse changée après l'ouverture : aperçu, envoi et départ refusés", async () => {
+    // Aperçu : l'ancienne adresse n'est plus choisissable, rien ne bascule sur la nouvelle.
+    const b = await redige(await creer());
+    await changerAdresse(entiteType, b.entiteId);
+    expect(await modifier(b)).toMatchObject({ ok: false });
+    expect(await geler(b.id)).toMatchObject({ ok: false });
+    expect(await ligne(b.id)).toMatchObject({ destinataireHash: hash(b.a), corpsHtml: null });
+
+    const p = await pretFiche();
+    await changerAdresse(entiteType, p.entiteId);
+    expect(await envoyer(p)).toMatchObject({ ok: false });
+    expect(jobsDe(p.id)).toEqual([]);
+
+    const q = await pretFiche();
+    expect(await envoyer(q)).toMatchObject({ ok: true });
+    const depart = await departDe(q);
+    await changerAdresse(entiteType, q.entiteId);
+    expect(await depart()).toEqual({ arret: true });
+    expect((await ligne(q.id)).statut).not.toBe("en_file");
+  });
 
   it("écrit à l'adresse de la fiche, sans client ni contact, et part au worker", async () => {
     const p = await pretFiche();
@@ -1509,6 +1566,17 @@ describe("fiche d'essai hors liste blanche (lot 8)", () => {
     expect((await ouvrirT()).ok).toBe(true);
   });
 
+  it("formateur devenu « d'essai » après la mise en file : retenu au départ", async () => {
+    const { pretFiche, departDe } = outils("Trainer");
+    const p = await pretFiche();
+    expect(await envoyer(p)).toMatchObject({ ok: true });
+    const depart = await departDe(p);
+    await db.setting.deleteMany({ where: { key: "qualiopi.essai.adresses_test" } });
+    await db.trainer.update({ where: { id: p.entiteId }, data: { estTestInterne: true } });
+    expect(await depart()).toEqual({ arret: true });
+    expect((await ligne(p.id)).statut).toBe("retenu");
+  });
+
   it("stagiaire effacé : refusé", async () => {
     const entiteId = await FICHES.Trainee(adresseNeuve());
     await db.trainee.update({ where: { id: entiteId }, data: { deletedAt: new Date() } });
@@ -1519,5 +1587,137 @@ describe("fiche d'essai hors liste blanche (lot 8)", () => {
       cleIdempotence: randomUUID(),
     });
     expect(r).toMatchObject({ ok: false, refus: "inconnu" });
+  });
+});
+
+describe("masquage après effacement (lot 8)", () => {
+  const CLE_DOSSIER = "formateurs.dossier_en_ligne";
+  let reglageAvant: { value: unknown } | null = null;
+  beforeAll(async () => {
+    reglageAvant = await db.setting.findUnique({
+      where: { key: CLE_DOSSIER },
+      select: { value: true },
+    });
+    await db.setting.upsert({
+      where: { key: CLE_DOSSIER },
+      create: { key: CLE_DOSSIER, value: { actif: true } },
+      update: { value: { actif: true } },
+    });
+  });
+  afterAll(async () => {
+    const nettoyeur = new PrismaClient();
+    if (reglageAvant === null) {
+      await nettoyeur.setting.deleteMany({ where: { key: CLE_DOSSIER } });
+    } else {
+      await nettoyeur.setting.update({
+        where: { key: CLE_DOSSIER },
+        data: { value: reglageAvant.value as Prisma.InputJsonValue },
+      });
+    }
+    await nettoyeur.$disconnect();
+  });
+
+  const effacer = async (trainerId: string) => {
+    const r = await effacerFormateurIndependant(trainerId, {
+      acteurId: A.id,
+      journal: async () => ({
+        adminUserId: A.id,
+        action: "test.effacement",
+        targetType: "Trainer",
+        targetId: trainerId,
+        changes: {} as never,
+        ipAddress: null,
+        userAgent: null,
+      }),
+    });
+    // Sans lien contractuel : identité et adresse remplacées.
+    expect(r.formateur).toBe("efface");
+  };
+
+  const historique = async (
+    fiche: { clientId: string } | { entiteType: "Trainer" | "CalendlyEvent"; entiteId: string },
+  ) => renderToStaticMarkup(await HistoriqueEmailsManuels({ acteurId: null, ...fiche }));
+  const masque = (html: string) => {
+    expect(html).toContain("Personne bloquée");
+    expect(html).toContain("(objet masqué)");
+    expect(html).not.toContain("Camille");
+    expect(html).not.toContain("Suite à notre");
+  };
+  const lisible = (html: string) => {
+    expect(html).toContain("Camille Fictive");
+    expect(html).toContain("Suite à notre échange");
+  };
+
+  it("formateur effacé : nom et objet absents de l'historique", async () => {
+    const { pretFiche } = outils("Trainer");
+    const p = await pretFiche();
+    expect(await envoyer(p)).toMatchObject({ ok: true });
+    const fiche = { entiteType: "Trainer" as const, entiteId: p.entiteId };
+    lisible(await historique(fiche));
+    await effacer(p.entiteId);
+    // Ce geste ne pose aucune marque d'effacement : seul le refus de la fiche masque.
+    expect(await db.emailOpposition.count({ where: { emailHash: hash(p.a) } })).toBe(0);
+    masque(await historique(fiche));
+  });
+
+  it("brouillon ouvert puis formateur effacé : brouillon masqué", async () => {
+    const { creer, redige } = outils("Trainer");
+    const b = await redige(await creer());
+    expect(await brouillonMasque(b.id)).toBe(false);
+    await effacer(b.entiteId);
+    expect(await brouillonMasque(b.id)).toBe(true);
+  });
+
+  it("effacement demandé sur une autre adresse de la fiche : brouillon masqué", async () => {
+    const { creer, redige } = outils("Trainer");
+    const f = await creer();
+    const ancienne = adresseNeuve();
+    await db.trainer.update({ where: { id: f.entiteId }, data: { emailRemplace: ancienne } });
+    const b = await redige(f);
+    expect(await brouillonMasque(b.id)).toBe(false);
+    oppositionsLot8.push(hash(ancienne));
+    await opposer(ancienne, { effacementDemandeLe: new Date() });
+    expect(await brouillonMasque(b.id)).toBe(true);
+  });
+
+  it("e-mail d'un rendez-vous : même masquage sur le rendez-vous et sur la fiche client", async () => {
+    const { creer, pretFiche } = outils("CalendlyEvent");
+    const client = await fiche();
+    const autre = adresseNeuve();
+    const demande = await db.submission.create({
+      data: {
+        type: "contact",
+        companyName: "Entreprise fictive",
+        contactName: "Camille Fictive",
+        contactEmail: autre,
+        contactEmailHash: hash(autre),
+        details: {},
+        ficheClientId: client.clientId,
+      },
+    });
+    demandesLot8.push(demande.id);
+    const f = await creer();
+    await db.calendlyEvent.update({
+      where: { id: f.entiteId },
+      data: { linkedSubmissionId: demande.id },
+    });
+    const p = await pretFiche(f);
+    expect(await envoyer(p)).toMatchObject({ ok: true });
+    expect(await ligne(p.id)).toMatchObject({ clientId: client.clientId, contactId: null });
+    const rdv = { entiteType: "CalendlyEvent" as const, entiteId: f.entiteId };
+    const surLeClient = { clientId: client.clientId };
+    lisible(await historique(rdv));
+    lisible(await historique(surLeClient));
+
+    oppositionsLot8.push(hash(autre));
+    const opposition = await opposer(autre, { effacementDemandeLe: new Date() });
+    masque(await historique(rdv));
+    masque(await historique(surLeClient));
+
+    // Fiche d'origine introuvable : masqué aussi, sans la marque d'effacement.
+    await db.emailOpposition.delete({ where: { id: opposition.id } });
+    lisible(await historique(surLeClient));
+    await db.calendlyEvent.delete({ where: { id: f.entiteId } });
+    masque(await historique(surLeClient));
   });
 });
