@@ -64,6 +64,7 @@ import {
 import { clesQuiNeRetiennentPlus, lirePropositionsOuvertes } from "./propositions-ouvertes";
 import { horsGesteCommercial } from "./geste-commercial";
 import { etapeConstatPrimes } from "./constat-primes-etape";
+import { etapePublicationProgrammee } from "./challenge-publication-programmee";
 import { etapeAnnonceChallenge } from "./etape-annonce-challenge";
 import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
@@ -507,6 +508,7 @@ type NomEtape =
   | "pages-equipe-invitations"
   | "pages-equipe-rappels"
   | "a-verifier-en-retard"
+  | "publication-programmee"
   | "annonce-challenge"
   | "codes-carte"
   | "demandes-compte-expirees";
@@ -635,6 +637,8 @@ async function passer(
     // pt 10 : contrat signé par l'apporteur, pas contresigné depuis plus de 2 jours ouvrés.
     ["a-verifier-en-retard", async () => void (await alerterAVerifierEnRetard(maintenant))],
     // Annonce unique, éteinte par défaut ; aucune dépendance avec les autres étapes.
+    // Lot 5-D3 : éteinte, ne lit rien. AVANT l'annonce, pour que l'ordre du plan soit tenu.
+    ["publication-programmee", async () => void (await etapePublicationProgrammee(maintenant))],
     ["annonce-challenge", () => etapeAnnonceChallenge(maintenant)],
     // Carte de visite : le code `/c/<code>` est créé sans que l'apporteur n'ouvre rien (200 au plus par passage ;
     // éteint avec l'interrupteur de la carte ; une erreur par apporteur est capturée dans l'étape).
