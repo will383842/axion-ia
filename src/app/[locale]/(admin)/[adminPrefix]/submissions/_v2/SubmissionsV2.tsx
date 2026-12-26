@@ -166,8 +166,13 @@ interface Props {
    * liste ET à l'export — un CSV plus large que l'écran serait pire qu'aucun.
    */
   perimetre?: PerimetreSubmissions;
-  /** Titre de l'écran. « Messages » par défaut ; « Apporteurs » pour leur liste. */
+  /** Titre de l'écran : exactement le libellé de son entrée de menu (`admin-nav.ts`). */
   title?: string;
+  /**
+   * Filtres que la route impose elle-même (« À traiter » fixe `replyStatus`) : ils ne comptent
+   * pas pour ouvrir « Plus de filtres », la personne n'a rien filtré.
+   */
+  filtresImposes?: ReadonlyArray<string>;
 }
 
 export async function SubmissionsV2({
@@ -176,7 +181,8 @@ export async function SubmissionsV2({
   basePath = "submissions",
   forcedTypes,
   perimetre,
-  title = "Messages",
+  title = "Tous les messages",
+  filtresImposes = [],
 }: Props): Promise<React.ReactElement> {
   const includeArchived = searchParams["includeArchived"] === "true";
   const deleted = searchParams["deleted"] === "true";
@@ -369,6 +375,20 @@ export async function SubmissionsV2({
     };
   });
 
+  // Les filtres repliés sous « Plus de filtres » : ouverts d'office si l'un d'eux agit, sinon la
+  // liste serait restreinte sans que l'écran le montre.
+  const plusDeFiltresOuvert = [
+    ...(categoriesForcees ? [] : ["unifiedType"]),
+    "locale",
+    "dateFrom",
+    "dateTo",
+    "replyStatus",
+  ].some((cle) => {
+    if (filtresImposes.includes(cle)) return false;
+    const valeur = searchParams[cle];
+    return Boolean(valeur) && valeur !== "all";
+  });
+
   return (
     <AdminPageShell width="wide">
       {/* « Soumissions » était le nom de la TABLE, pas celui du geste : partout
@@ -389,7 +409,11 @@ export async function SubmissionsV2({
         <AdminFilterTabs options={tabOptions} current={currentTab} label="Vue" />
       </div>
       <div className="mb-[var(--space-admin-6)]">
-        <SubmissionFilters initial={searchParams} hideCategory={categoriesForcees} />
+        <SubmissionFilters
+          initial={searchParams}
+          hideCategory={categoriesForcees}
+          plusOuvert={plusDeFiltresOuvert}
+        />
       </div>
       <AdminListScaffold
         title=""

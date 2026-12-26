@@ -64,7 +64,7 @@ export async function SubmissionDetailContent({
   adminPrefix,
   id,
   backHref,
-  backLabel = "← Messages",
+  backLabel = "← Tous les messages",
   invitation,
 }: Props): Promise<React.ReactElement> {
   const session = await auth();
@@ -276,7 +276,7 @@ export async function SubmissionDetailContent({
                 href={`/fr/${adminPrefix}/contacts/personne/${empreintePersonne}`}
                 className="admin-button-secondary"
               >
-                Voir la personne
+                Fiche de la personne
                 {autresTraces > 0
                   ? ` · ${autresTraces} autre${autresTraces > 1 ? "s" : ""} trace${autresTraces > 1 ? "s" : ""}`
                   : ""}

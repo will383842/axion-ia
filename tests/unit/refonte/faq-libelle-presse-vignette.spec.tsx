@@ -1,6 +1,7 @@
 /**
  * Deux défauts relevés à l'écran : sur /fr/faq, un même sujet portait deux noms (tuiles et index) ; sur /fr/presse, la
- * vignette « Journée IA en santé » montrait un titre coupé et une bande vide.
+ * vignette « Journée IA en santé » montrait un titre coupé et une bande vide. Depuis, les vignettes de la page
+ * presse montrent chaque image en entier (demande de Will du 26/12 : images rognées).
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -37,24 +38,19 @@ describe("/fr/faq : un seul nom par sujet", () => {
 describe("/fr/presse : vignettes des fiches de la galerie", () => {
   const css = readFileSync(resolve(process.cwd(), "public/refonte/pages/presse.css"), "utf8");
 
-  it("chaque image est dans le même cadre carré, qui coupe ce qui dépasse", () => {
+  it("chaque image est dans le même cadre, qui la montre en entier sans la couper", () => {
     const html = renderToStaticMarkup(<FichesGalerie2027 />);
     expect(html.match(/<span class="pr-vig"><img /g)).toHaveLength(LIENS_FICHES_PRESSE.length);
-    expect(css).toMatch(/\.pr-fiches \.pr-vig \{[^}]*aspect-ratio: 1;[^}]*overflow: hidden;/);
+    expect(css).toMatch(/\.pr-fiches \.pr-vig \{[^}]*aspect-ratio: 2 \/ 3;[^}]*overflow: hidden;/);
+    expect(css).toMatch(/\.pr-fiches \.pr-vig img \{[^}]*object-fit: contain;/);
   });
 
-  it("le visuel « Journée IA en santé » est cadré sur sa photo, sans titre ni bande vide", () => {
-    const fiche = LIENS_FICHES_PRESSE.find((l) => l.vignette.includes("journee-ia-sante"))!;
-    const regle = css.match(/img\[src\*="journee-ia-sante"\] \{([^}]*)\}/)![1]!;
-    const y = Number(regle.match(/object-position: 50% ([\d.]+)%/)![1]) / 100;
-    const origine = Number(regle.match(/transform-origin: 50% ([\d.]+)%/)![1]) / 100;
-    const zoom = Number(regle.match(/scale\(([\d.]+)\)/)![1]);
-    // Lignes du fichier (hauteur 400) réellement visibles dans le cadre carré.
-    const cote = fiche.largeur;
-    const visible = cote / zoom;
-    const haut = (fiche.hauteur - cote) * y + (cote - visible) * origine;
-    // La photo occupe les lignes 118 à 316 (mesuré sur le fichier).
-    expect(haut).toBeGreaterThanOrEqual(118);
-    expect(haut + visible).toBeLessThanOrEqual(316);
+  it("aucune vignette n'est agrandie ni recadrée à part", () => {
+    expect(css).not.toMatch(/\.pr-vig img\[src/);
+    expect(css).not.toMatch(/\.pr-vig[^{]*\{[^}]*scale\(/);
+  });
+
+  it("bande d'images : logos et visuels sont montrés en entier", () => {
+    expect(css).toMatch(/\.p27 \.pr-carrousel figure img \{ object-fit: contain; \}/);
   });
 });

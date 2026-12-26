@@ -165,7 +165,7 @@ describe("fiche d'un message — gestes clients", () => {
     expect(screen.getByText("bloc-invitation")).toBeTruthy();
   });
 
-  it("une demande client sans fiche : plus de « Convertir en client », mais « Voir la personne »", async () => {
+  it("une demande client sans fiche : plus de « Convertir en client », mais « Fiche de la personne »", async () => {
     getSubmissionDetailAction.mockResolvedValue(soumission({ unifiedType: "audit" }));
 
     await afficher();
@@ -173,7 +173,7 @@ describe("fiche d'un message — gestes clients", () => {
     expect(screen.queryByText("Convertir en client")).toBeNull();
     expect(screen.getByText("Identité société")).toBeTruthy();
     expect(screen.queryByText("bloc-invitation")).toBeNull();
-    expect(screen.getByText(/Voir la personne/)).toBeTruthy();
+    expect(screen.getByText(/Fiche de la personne/)).toBeTruthy();
   });
 
   it("une fiche prospect : pastille « Prospect », jamais « Client », et la phrase d'explication", async () => {

@@ -363,7 +363,7 @@ export default async function AppelsPage({
 
   const header = (
     <AdminPageHeader
-      title="Appels réservés"
+      title="Toutes les réservations (Calendly)"
       description="Rendez-vous réservés via Calendly — la pastille dit qui vient pour quoi."
       actions={
         <div className="flex gap-2">
