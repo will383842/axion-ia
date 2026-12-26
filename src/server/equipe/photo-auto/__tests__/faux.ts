@@ -38,6 +38,7 @@ export interface FauxEtat {
   events: Ligne[];
   logs: Ligne[];
   ledger: Ligne[];
+  consentements: Ligne[];
   reglages: Record<string, boolean>;
   verrous: number;
 }
@@ -49,6 +50,7 @@ export function creerFaux() {
     events: [],
     logs: [],
     ledger: [],
+    consentements: [],
     reglages: {},
     verrous: 0,
   };
@@ -132,6 +134,10 @@ export function creerFaux() {
     ),
     costLedger: table(
       () => etat.ledger,
+      () => ({}),
+    ),
+    consentEvent: table(
+      () => etat.consentements,
       () => ({}),
     ),
     siteSetting: {
@@ -230,6 +236,7 @@ export function vider(etat: FauxEtat): void {
   etat.events.length = 0;
   etat.logs.length = 0;
   etat.ledger.length = 0;
+  etat.consentements.length = 0;
   etat.verrous = 0;
   for (const k of Object.keys(etat.reglages)) delete etat.reglages[k];
 }

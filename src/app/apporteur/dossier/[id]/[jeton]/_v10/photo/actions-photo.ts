@@ -27,7 +27,7 @@ import {
 } from "@/server/equipe/photo-auto/circuit";
 
 import { retirerPhotoCommuneAction } from "../../_communs/retirer-photo-action";
-import { adresseResultat } from "./resultat";
+import { adresseResultat } from "../../_communs/resultat-photo";
 
 /** Au-delà, ce n'est plus une photo de profil (le navigateur la réduit avant l'envoi). */
 const OCTETS_MAX = 12 * 1024 * 1024;

@@ -25,7 +25,7 @@ import {
   type ResultatPhotoAuto,
 } from "@/server/equipe/photo-auto/circuit";
 
-import { adresseResultat } from "../_v10/photo/resultat";
+import { adresseResultat } from "./resultat-photo";
 
 /** Idempotent : retirer une photo déjà retirée (ou absente) ne change rien. */
 export async function retirerPhotoCommuneAction(fd: FormData): Promise<void> {
@@ -42,7 +42,10 @@ export async function retirerPhotoCommuneAction(fd: FormData): Promise<void> {
   const nouvelEspace = espaceV10Pour(d.id);
   // Espace actuel : retour à « Mes documents ». Nouvel espace : l'écran « Ma photo » et son résultat.
   const retour = (r: Parameters<typeof adresseResultat>[1]): string =>
-    nouvelEspace ? adresseResultat(base, r) : `${base}/documents`;
+    nouvelEspace
+      ? adresseResultat(base, r)
+      : // Valeur FERMÉE, lue par « Mes documents » : l'échec ne reste jamais silencieux.
+        `${base}/documents?photo=${r.note === "emprunt" ? "emprunt" : "echec"}`;
 
   if (await refusActeEnEmprunt(d.id, jeton, "consentement_publication"))
     redirect(retour({ etat: "verification_indisponible", note: "emprunt" }));
@@ -63,7 +66,10 @@ export async function retirerPhotoCommuneAction(fd: FormData): Promise<void> {
     console.error("[ds18] retrait impossible", (e as Error)?.name ?? "inconnue");
     r = { etat: "verification_indisponible", message: "" };
   }
-  if (!nouvelEspace) redirect(`${base}/documents`);
+  if (!nouvelEspace) {
+    const echec = r.etat === "verification_indisponible" && r.code !== "sans_fiche";
+    redirect(echec ? retour({ etat: r.etat }) : `${base}/documents`);
+  }
   if (r.etat === "sans_photo") redirect(`${base}/photo`);
   if (r.code === "sans_fiche") redirect(retour({ etat: r.etat, note: "sans_fiche" }));
   redirect(retour({ etat: r.etat }));

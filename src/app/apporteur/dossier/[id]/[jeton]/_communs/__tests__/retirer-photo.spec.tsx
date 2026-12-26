@@ -16,6 +16,7 @@ const m = vi.hoisted(() => ({
   v10: vi.fn(() => false),
   fiche: vi.fn(),
   photo: vi.fn(),
+  emprunt: vi.fn(async (..._a: unknown[]) => false),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -31,6 +32,21 @@ vi.mock("@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10", () =>
 vi.mock("@/features/apporteurs-reseau/signature-regles", () => ({
   etatDeLaPage: (s: string) => (s === "contrat_signe" ? "signe" : "autre"),
 }));
+vi.mock("@/features/apporteurs-reseau/emprunt/garde-acte", () => ({
+  refusActeEnEmprunt: m.emprunt,
+}));
+vi.mock("@/features/apporteurs-reseau/avenant/depot", () => ({
+  avenantActif: async () => null,
+  avenantsAcceptes: async () => [],
+}));
+vi.mock("@/features/apporteurs-reseau/interrupteur-contrat-2-11", () => ({
+  contrat2_11Actif: () => false,
+}));
+vi.mock("@/features/apporteurs-reseau/interrupteur-carte-visite", () => ({
+  carteVisiteActive: () => false,
+}));
+vi.mock("@/features/apporteurs-reseau/documents-prives", () => ({ lireLivret: async () => null }));
+vi.mock("@/lib/r2-storage", () => ({ getSignedUrlR2: vi.fn(), isR2Configured: () => false }));
 vi.mock("@/lib/redis", () => ({
   redis: new Proxy(
     {},
@@ -49,6 +65,7 @@ vi.mock("@/lib/prisma", () => ({
 
 import { BoutonRetirerPhoto } from "../BoutonRetirerPhoto";
 import { retirerPhotoCommuneAction } from "../retirer-photo-action";
+import { VueDocuments } from "../../_vues/VueDocuments";
 
 const fd = (id: string, jeton: string) => {
   const f = new FormData();
@@ -67,6 +84,7 @@ beforeEach(() => {
   );
   m.retirer.mockResolvedValue({ etat: "retiree_par_moi", message: "" });
   m.photo.mockResolvedValue(null);
+  m.emprunt.mockResolvedValue(false);
 });
 
 describe("retirerPhotoCommuneAction", () => {
@@ -92,6 +110,37 @@ describe("retirerPhotoCommuneAction", () => {
         "REDIRECT:/apporteur/dossier/retrouver",
       );
     }
+    expect(m.retirer).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["dossier en mode restreint", { restreint: true, statut: "contrat_signe" }],
+    ["contrat non signé", { restreint: false, statut: "a_completer" }],
+  ])("%s : renvoi vers « Retrouver », aucun retrait", async (_cas, sur) => {
+    m.dossier.mockResolvedValue({ id: ID_A, prenom: "Camille", nom: "X", ...sur });
+    await expect(retirerPhotoCommuneAction(fd(ID_A, "jeton-a"))).rejects.toThrow(
+      "REDIRECT:/apporteur/dossier/retrouver",
+    );
+    expect(m.retirer).not.toHaveBeenCalled();
+  });
+
+  it("échec du retrait : « Mes documents » le dit", async () => {
+    m.retirer.mockResolvedValue({ etat: "verification_indisponible", message: "" });
+    await expect(retirerPhotoCommuneAction(fd(ID_A, "jeton-a"))).rejects.toThrow(
+      `REDIRECT:${BASE}/documents?photo=echec`,
+    );
+    m.retirer.mockRejectedValue(new Error("base"));
+    vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+    await expect(retirerPhotoCommuneAction(fd(ID_A, "jeton-a"))).rejects.toThrow(
+      `REDIRECT:${BASE}/documents?photo=echec`,
+    );
+  });
+
+  it("en emprunt : refus annoncé, aucun retrait", async () => {
+    m.emprunt.mockResolvedValue(true);
+    await expect(retirerPhotoCommuneAction(fd(ID_A, "jeton-a"))).rejects.toThrow(
+      `REDIRECT:${BASE}/documents?photo=emprunt`,
+    );
     expect(m.retirer).not.toHaveBeenCalled();
   });
 });
@@ -133,5 +182,43 @@ describe("BoutonRetirerPhoto", () => {
     });
     expect(el).toBeNull();
     expect(m.fiche).not.toHaveBeenCalled();
+  });
+});
+
+describe("« Mes documents »", () => {
+  const ctx = { mode: "apporteur", id: ID_A, jeton: "jeton-a", base: BASE } as const;
+  const fiche = { id: "m1", status: "publie", photoEffaceeAt: null, erasureRequestedAt: null };
+  const rendre = async (echecPhoto?: string) =>
+    renderToStaticMarkup(
+      await VueDocuments({
+        ctx,
+        dossierId: ID_A,
+        sousContrat: true,
+        aContratSigne: true,
+        ...(echecPhoto !== undefined ? { echecPhoto } : {}),
+      }),
+    );
+
+  it("avec une photo : le bouton est sur la page ; sans photo : il n'y est pas", async () => {
+    m.fiche.mockResolvedValue({ ...fiche, photoUrl256: "/api/equipe/photo/abc/256" });
+    expect(await rendre()).toContain("Oui, retirer ma photo");
+    m.fiche.mockResolvedValue({ ...fiche, photoUrl256: null });
+    expect(await rendre()).not.toContain("retirer ma photo");
+  });
+
+  it.each([
+    ["echec", "Votre photo n&#x27;a pas pu être retirée."],
+    ["emprunt", "Seul l&#x27;apporteur peut retirer sa photo."],
+  ])("retour « %s » : message annoncé au-dessus du bouton", async (code, message) => {
+    m.fiche.mockResolvedValue({ ...fiche, photoUrl256: "/api/equipe/photo/abc/256" });
+    const html = await rendre(code);
+    expect(html).toContain('role="alert"');
+    expect(html.indexOf(message)).toBeGreaterThan(-1);
+    expect(html.indexOf(message)).toBeLessThan(html.indexOf("Oui, retirer ma photo"));
+  });
+
+  it("valeur inconnue dans l'adresse : aucun message", async () => {
+    m.fiche.mockResolvedValue({ ...fiche, photoUrl256: "/api/equipe/photo/abc/256" });
+    expect(await rendre("autre")).not.toContain('role="alert"');
   });
 });

@@ -14,7 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { photoAutoActive } from "@/server/equipe/interrupteurs";
 import { estMotifRetraitPhotoConsole } from "@/features/apporteurs-reseau/page-equipe-regles";
 
-import { nomDisque } from "../photo-variantes";
+import { jetonDeUrl, nomDisque } from "../photo-variantes";
 import { preparerCandidate, type Candidate } from "./candidate";
 import {
   CHANGEMENTS_PAR_JOUR,
@@ -433,18 +433,27 @@ export async function retirerPhotoParLaPersonne(e: {
   try {
     const res = await prisma.$transaction(async (tx) => {
       await verrouillerFiche(tx, fiche.id);
-      await reprendreExistant(tx, fiche, maintenant);
-      const actuelle = await tx.teamMemberPhoto.findFirst({
-        where: { memberId: fiche.id, etat: "publiee" },
+      // La première lecture précède le verrou : la fiche est relue ICI, sinon une écriture concurrente (console,
+      // tâche de fond) laisserait la photo en place.
+      const relue = await tx.teamMember.findUnique({
+        where: { id: fiche.id },
+        select: SELECT_FICHE,
       });
-      if (!actuelle) return null;
+      if (!relue || ficheBloquee(relue)) throw new Error("fiche indisponible");
+      await reprendreExistant(tx, relue, maintenant);
+      // La photo à retirer est celle que la fiche SERT (elle peut avoir été posée hors du circuit).
+      const jeton = jetonDeUrl(relue.photoUrl256);
+      const cible = await tx.teamMemberPhoto.findFirst({
+        where: jeton ? { memberId: relue.id, jeton } : { memberId: relue.id, etat: "publiee" },
+      });
+      if (!cible) return null;
       const maj = await tx.teamMember.updateMany({
-        where: { id: fiche.id, updatedAt: fiche.updatedAt, erasureRequestedAt: null },
+        where: { id: relue.id, updatedAt: relue.updatedAt, erasureRequestedAt: null },
         data: pointeurRetire(true),
       });
-      if (maj.count !== 1) return null;
+      if (maj.count !== 1) throw new Error("fiche modifiée");
       await tx.teamMemberPhoto.update({
-        where: { id: actuelle.id },
+        where: { id: cible.id },
         data: {
           etat: "retiree",
           retireeAt: maintenant,
@@ -452,11 +461,43 @@ export async function retirerPhotoParLaPersonne(e: {
           retireePar: "personne",
         },
       });
-      await evenement(tx, fiche.id, "photo_retiree_personne", "personne", { photoId: actuelle.id });
-      return actuelle.jeton ?? null;
+      const autres = await tx.teamMemberPhoto.findMany({
+        where: { memberId: relue.id, etat: "publiee" },
+      });
+      for (const autre of autres) {
+        await tx.teamMemberPhoto.update({
+          where: { id: autre.id },
+          data: { etat: "precedente", remplaceeAt: maintenant },
+        });
+      }
+      // Registre de preuve : l'accord photo retiré s'y inscrit, comme pour les autres retraits par la personne.
+      if (relue.contactEmailHash && relue.photoConsentAt) {
+        await tx.consentEvent.create({
+          data: {
+            personKey: relue.contactEmailHash,
+            formRef: "team-profile-photo",
+            consentVersion: relue.photoConsentVersion ?? "inconnue",
+            action: "optout",
+            occurredAt: maintenant,
+            ipHash: null,
+            userAgent: null,
+          },
+        });
+      }
+      await evenement(tx, relue.id, "photo_retiree_personne", "personne", { photoId: cible.id });
+      return { fiche: relue, jeton: cible.jeton, autres: autres.map((a) => a.jeton) };
     });
     if (res === null) return { etat: "sans_photo", message: TEXTES_PHOTO.retrait };
-    await purgerApresChangement(fiche, res);
+    // Les anciennes « publiées » ne le sont plus : leurs fichiers quittent aussi le dossier public.
+    for (const ancien of res.autres) {
+      if (!ancien) continue;
+      try {
+        await mettreALEcart(ancien);
+      } catch (err) {
+        console.error("[photo-auto] mise à l'écart impossible", codeCourt(err));
+      }
+    }
+    await purgerApresChangement(res.fiche, res.jeton);
     return { etat: "retiree_par_moi", message: TEXTES_PHOTO.retrait };
   } catch (err) {
     console.error("[photo-auto] retrait impossible", codeCourt(err));
