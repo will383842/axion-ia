@@ -15,7 +15,14 @@ import { peutEngager } from "@/server/auth/habilitations";
 
 import { BoutonReprise, FormulaireOrigine } from "./FormulaireOrigine";
 import { lireVentes, nomsApporteurs, numerosDesCibles, type Vente } from "./lecture";
-import { dateFr, EVENEMENTS, libelleOrigine, MOTIFS_ECART, RAISONS } from "./libelles";
+import {
+  dateFr,
+  libelleEvenement,
+  libelleOrigine,
+  MOTIFS_ECART,
+  PRIME_A_VERIFIER,
+  RAISONS,
+} from "./libelles";
 
 export const dynamic = "force-dynamic";
 
@@ -70,19 +77,21 @@ function CarteVente({ v }: { v: Vente }) {
           <ul className="mt-2 flex flex-col gap-1">
             {v.historique.map((h, i) => (
               <li key={i}>
-                {dateFr(h.le)} · {EVENEMENTS[h.evenement] ?? "Modifiée"} par {h.auteur} :{" "}
-                {h.avant ? `${libelleOrigine(h.avant)} → ` : ""}
+                {dateFr(h.le)} · {libelleEvenement(h.evenement, h.avant, h.apres)} par {h.auteur} :{" "}
+                {h.avant && h.avant !== h.apres ? `${libelleOrigine(h.avant)} → ` : ""}
                 {h.apres ? libelleOrigine(h.apres) : "À vérifier"}
               </li>
             ))}
           </ul>
         </details>
       ) : null}
+      {v.primeAVerifier ? <p className="admin-alert">{PRIME_A_VERIFIER}</p> : null}
       <FormulaireOrigine
         key={`${v.factureId}-${v.historique.length}`}
         factureId={v.factureId}
         posee={v.posee}
         actuelle={v.uniforme ? v.origine : null}
+        confirmable={v.confirmable}
         journee={v.journee}
       />
     </AdminCard>
@@ -139,6 +148,7 @@ export default async function OrigineDesVentesPage({ params, searchParams }: Pag
   const toutes = sp.vue === "toutes";
   const ventes = await lireVentes();
   const aVerifier = ventes.filter((v) => v.raisons.length > 0);
+  const primesAVerifier = ventes.filter((v) => v.primeAVerifier);
   const liste = toutes ? ventes : aVerifier;
   const pages = Math.max(1, Math.ceil(liste.length / PAR_PAGE));
   const page = Math.min(pages, Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1));
@@ -154,8 +164,14 @@ export default async function OrigineDesVentesPage({ params, searchParams }: Pag
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       <AdminPageHeader
         title="Origine des ventes"
-        description="Qui a trouvé chaque vente. Seule une Journée trouvée par l'apporteur compte pour un challenge. Les commissions ne changent pas."
+        description="Qui a trouvé chaque vente. Quand le règlement d'un challenge le dit, une Journée trouvée par Axion-IA.com n'y compte pas. Les commissions ne changent pas."
       />
+      {primesAVerifier.length ? (
+        <p role="status" className="admin-alert break-words">
+          {PRIME_A_VERIFIER} Ventes concernées :{" "}
+          {primesAVerifier.map((v) => v.numeros.join(", ")).join(" ; ")}.
+        </p>
+      ) : null}
       <BoutonReprise />
       <nav aria-label="Ventes affichées" className={`${petit} flex flex-wrap gap-4`}>
         <Link

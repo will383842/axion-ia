@@ -3,11 +3,18 @@
  * actions de l'origine (`actions-origine-console`). Appelée après la garde « super administrateur ».
  */
 import {
+  compteAuxChallenges,
   ORIGINES_VENTE,
   OBJET_HISTORIQUE_ORIGINE,
 } from "@/features/apporteurs-reseau/origine-vente";
 import { ACTIVITE_PRIME_CHALLENGE } from "@/features/apporteurs-reseau/prime-challenge";
-import { jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
+import { analyserLignesJourneeIa } from "@/features/apporteurs-reseau/regles";
+import {
+  dernierJourDeCreation,
+  finEffective,
+  jourParisDe,
+  reglementExclutVentesAxion,
+} from "@/features/apporteurs-reseau/challenge-regles";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
@@ -16,6 +23,8 @@ export type Raison =
   | "deuxieme_commande"
   | "sans_entreprise"
   | "sans_devis"
+  | "case_non_cochee"
+  | "lignes_illisibles"
   | "reprise"
   | "jamais_confirmee";
 
@@ -35,12 +44,16 @@ export interface Vente {
   apporteurs: string[];
   entreprise: string | null;
   journee: boolean;
-  /** Toutes les factures à commission ont leur ligne : on corrige. Sinon on pose. */
+  /** La commande a déjà une ligne : on corrige. Sinon on pose. */
   posee: boolean;
   /** Valeur enregistrée ; `null` : aucune ligne. Une ligne qui écarte l'emporte. */
   origine: string | null;
-  /** La même valeur partout : la choisir de nouveau serait refusé. */
+  /** La même valeur sur toutes les lignes de la commande. */
   uniforme: boolean;
+  /** Seule la reprise a écrit : la même valeur peut être choisie pour la confirmer. */
+  confirmable: boolean;
+  /** Rendue à l'apporteur quand la création des primes d'un challenge était finie. */
+  primeAVerifier: boolean;
   poseePar: string | null;
   poseeLe: string | null;
   preuve: string | null;
@@ -84,7 +97,7 @@ export async function lireVentes(): Promise<Vente[]> {
     select: { apporteurId: true, factureId: true, presentationId: true },
   });
   if (commissions.length === 0) return [];
-  const champs = { id: true, numero: true, devisId: true, emiseAt: true } as const;
+  const champs = { id: true, numero: true, devisId: true, emiseAt: true, lignes: true } as const;
   const factures = await prisma.factureFormation.findMany({
     where: { id: { in: unique(commissions.map((c) => c.factureId)) } },
     select: champs,
@@ -100,10 +113,32 @@ export async function lireVentes(): Promise<Vente[]> {
   const devis = devisIds.length
     ? await prisma.devis.findMany({
         where: { id: { in: devisIds } },
-        select: { id: true, journeeIa: true },
+        select: { id: true, journeeIa: true, lignes: true },
       })
     : [];
   const journees = new Set(devis.filter((d) => d.journeeIa).map((d) => d.id));
+  const lignesDuDevis = new Map(devis.map((d) => [d.id, d.lignes]));
+  // Challenges qui écartent les ventes trouvées par Axion-IA.com, avec leur période.
+  const challenges = (
+    await prisma.challengeApporteur.findMany({
+      where: { statut: { in: ["publie", "archive"] } },
+    })
+  )
+    .filter((c) => reglementExclutVentesAxion(c.reglement))
+    .map((c) => {
+      const iso = (d: Date) => d.toISOString().slice(0, 10);
+      const debutLe = iso(c.debutLe);
+      const finLe = iso(c.finLe);
+      const fin = finEffective({
+        debutLe,
+        finLe,
+        statut: c.statut,
+        archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
+      });
+      const paiementJusquAu = c.paiementJusquAu ? iso(c.paiementJusquAu) : null;
+      return { debutLe, fin, dernier: dernierJourDeCreation({ finLe, paiementJusquAu }) };
+    });
+  const aujourdhui = jourParisDe(new Date());
   const ids = [...toutes.keys()];
   const lignes = await prisma.venteOrigine.findMany({ where: { factureId: { in: ids } } });
   const historique = await prisma.challengeHistorique.findMany({
@@ -164,15 +199,12 @@ export async function lireVentes(): Promise<Vente[]> {
       const ligne =
         siennesLignes.find((l) => l.origine !== "trouvee_par_apporteur") ?? siennesLignes[0];
       const journal = historique.filter((h) => commande.includes(h.objetId));
-      const parFacture = factureIds.map((i) => ({
-        ligne: siennesLignes.find((l) => l.factureId === i),
-        dernier: journal.filter((h) => h.objetId === i).at(-1),
-      }));
-      const posee = parFacture.every((p) => p.ligne);
-      const confirmee =
-        posee &&
-        siennesLignes.every((l) => connue(l.origine)) &&
-        parFacture.every((p) => p.dernier?.motif === "pose" || p.dernier?.motif === "correction");
+      // Comme le serveur : une ligne sur une seule facture vaut pour toute la commande.
+      const posee = siennesLignes.length > 0;
+      const uniforme = posee && unique(siennesLignes.map((l) => l.origine)).length === 1;
+      const parUnePersonne = journal.some((h) => h.motif === "pose" || h.motif === "correction");
+      const confirmee = uniforme && connue(siennesLignes[0]!.origine) && parUnePersonne;
+      const ecritures = journal.filter((h) => siennesLignes.some((l) => l.factureId === h.objetId));
       const declarees = unique(
         siennes.map((c) => c.presentationId).filter((p): p is string => !!p),
       );
@@ -180,13 +212,36 @@ export async function lireVentes(): Promise<Vente[]> {
       const raisons: Raison[] = [];
       if (!confirmee) {
         if (ligne && !connue(ligne.origine)) raisons.push("valeur_inconnue");
-        if (journee && declarees.some((p) => vues.has(p))) raisons.push("deuxieme_commande");
+        if (declarees.some((p) => vues.has(p))) raisons.push("deuxieme_commande");
         if (journee && declarees.length === 0) raisons.push("sans_entreprise");
         if (!devisId) raisons.push("sans_devis");
-        if (parFacture.some((p) => p.dernier?.motif === "reprise")) raisons.push("reprise");
+        // Les doutes de la reprise : une Journée dans les lignes sans la case, ou des lignes illisibles.
+        if (!journee) {
+          const lues = analyserLignesJourneeIa(
+            devisId ? lignesDuDevis.get(devisId) : toutes.get(factureIds[0]!)!.lignes,
+          );
+          if (lues.journees >= 1) raisons.push("case_non_cochee");
+          if (lues.ambigue) raisons.push("lignes_illisibles");
+        }
+        if (ecritures.some((h) => h.motif === "reprise")) raisons.push("reprise");
         if (raisons.length === 0) raisons.push("jamais_confirmee");
       }
       for (const p of declarees) vues.add(p);
+      const rendueLe = journal
+        .filter((h) => {
+          const avant = valeur(h.avant);
+          return !!avant && !compteAuxChallenges(avant) && compteAuxChallenges(valeur(h.apres));
+        })
+        .map((h) => jourParisDe(h.creeAt))
+        .at(-1);
+      const primeAVerifier =
+        journee &&
+        !!rendueLe &&
+        compteAuxChallenges(ligne?.origine) &&
+        challenges.some(
+          (c) =>
+            jour >= c.debutLe && jour <= c.fin && aujourdhui > c.dernier && rendueLe >= c.dernier,
+        );
       return {
         factureId: factureIds[0]!,
         numeros: factureIds.map((i) => toutes.get(i)!.numero).sort(),
@@ -196,7 +251,10 @@ export async function lireVentes(): Promise<Vente[]> {
         journee,
         posee,
         origine: ligne?.origine ?? null,
-        uniforme: posee && unique(parFacture.map((p) => p.ligne!.origine)).length === 1,
+        uniforme,
+        confirmable:
+          uniforme && ecritures.length > 0 && ecritures.every((h) => h.motif === "reprise"),
+        primeAVerifier,
         poseePar: ligne ? auteurDe(ligne.poseePar) : null,
         poseeLe: ligne ? jourParisDe(ligne.poseeLe) : null,
         preuve: ligne?.preuve ?? null,

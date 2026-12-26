@@ -16,6 +16,8 @@ export const RAISONS: Readonly<Record<Raison, string>> = {
   deuxieme_commande: "Nouvelle commande d'une entreprise déjà cliente",
   sans_entreprise: "Journée sans entreprise déclarée",
   sans_devis: "Facture sans devis",
+  case_non_cochee: "Une ligne parle d'une Journée IA, mais la case du devis n'est pas cochée",
+  lignes_illisibles: "Lignes de la vente illisibles",
   reprise: "Posée par la reprise, personne ne l'a vérifiée",
   jamais_confirmee: "Jamais confirmée",
 };
@@ -25,6 +27,13 @@ export const EVENEMENTS: Readonly<Record<string, string>> = {
   correction: "Corrigée",
   reprise: "Reprise de l'existant",
 };
+
+/** Une correction qui garde la même valeur est une confirmation. */
+export const libelleEvenement = (e: string, avant: string | null, apres: string | null): string =>
+  e === "correction" && avant === apres ? "Confirmée" : (EVENEMENTS[e] ?? "Modifiée");
+
+export const PRIME_A_VERIFIER =
+  "La période de création des primes est terminée : vérifiez si une prime est due.";
 
 export const MOTIFS_ECART: Readonly<Record<MotifEcart, string>> = {
   origine_axion: "Vente trouvée par Axion-IA.com",

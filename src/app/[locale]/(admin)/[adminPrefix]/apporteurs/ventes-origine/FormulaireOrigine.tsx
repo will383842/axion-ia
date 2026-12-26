@@ -34,21 +34,25 @@ export function FormulaireOrigine({
   factureId,
   posee,
   actuelle,
+  confirmable = false,
   journee,
 }: {
   factureId: string;
   posee: boolean;
-  /** Valeur à ne pas reproposer (la même partout sur la commande), sinon `null`. */
+  /** La valeur partagée par toutes les lignes de la commande, sinon `null`. */
   actuelle: string | null;
+  /** Posée par la reprise seule : la choisir de nouveau la confirme. */
+  confirmable?: boolean;
   journee: boolean;
 }) {
   const router = useRouter();
   const [enCours, lancer] = useTransition();
   const [retour, setRetour] = useState<Retour>(null);
-  const choix = VALEURS.filter((v) => v !== actuelle);
+  const choix = VALEURS.filter((v) => confirmable || v !== actuelle);
   const [origine, setOrigine] = useState("");
   const [preuve, setPreuve] = useState("");
   const [motif, setMotif] = useState("");
+  const confirme = confirmable && origine === actuelle;
   const preuveRequise = !journee && origine === "trouvee_par_apporteur";
 
   function envoyer(e: React.FormEvent) {
@@ -105,7 +109,7 @@ export function FormulaireOrigine({
         </label>
         {posee ? (
           <label className={etiquette}>
-            Motif de la correction. {PAS_DE_NOM}
+            {confirme ? "Motif de la confirmation" : "Motif de la correction"}. {PAS_DE_NOM}
             <input
               type="text"
               className="admin-input"
@@ -120,7 +124,7 @@ export function FormulaireOrigine({
       </div>
       <div>
         <button type="submit" className="admin-button" disabled={enCours}>
-          {posee ? "Corriger" : "Enregistrer l'origine"}
+          {confirme ? "Confirmer" : posee ? "Corriger" : "Enregistrer l'origine"}
         </button>
       </div>
       <Message retour={retour} />
@@ -141,7 +145,7 @@ export function BoutonReprise() {
         const b = r.bilan;
         setRetour({
           ok: true,
-          texte: `Reprise faite. Origines posées : ${b.posees}. Déjà posées : ${b.dejaPosees}. Factures à vérifier : ${b.aVerifier.length}.`,
+          texte: `Reprise faite. Origines posées : ${b.posees}. Déjà posées : ${b.dejaPosees}. Commandes à vérifier : ${b.aVerifier.length}.`,
         });
         router.refresh();
       } catch {
