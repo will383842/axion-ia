@@ -13,6 +13,7 @@
  *
  * ⚠️ Atteignable par le worker : aucun `server-only`.
  */
+import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { libellePalierFormation, PARRAINAGE_BPS, PALIER_JOURNEE_IA, TAUX_BPS } from "./regles";
 
 /** Ce que la lecture enregistrée rend pour UNE commission (colonnes déjà posées, rien de recalculé). */
@@ -70,10 +71,24 @@ export interface PourquoiMontantConsole {
   virement: { verseLe: Date; ibanFin4: string | null } | null;
 }
 
-/** Version simple (espace) : en mots, sans taux interne, sans code, sans numéro ni identifiant. */
+/** Ce que l'espace a le droit de lire : AUCUN prix du client (ni facturé, ni public). */
+export type CommissionFigeeEspace = Pick<
+  CommissionFigee,
+  | "activite"
+  | "palier"
+  | "parrainage"
+  | "statut"
+  | "montantCents"
+  | "regleAppliquee"
+  | "motifNul"
+  | "litigeDepuis"
+  | "paiementIntegralLe"
+  | "verseeLe"
+>;
+
+/** Version simple (espace) : en mots, sans code, sans numéro, sans identifiant et sans prix du client. */
 export interface PourquoiMontantEspace {
   produit: string;
-  prixHtCents: number;
   paiementIntegralLe: Date | null;
   regle: string;
   montantCents: number | null;
@@ -92,11 +107,11 @@ const PRODUIT_PAR_ACTIVITE: Record<string, string> = {
 
 const CODE_PRIME = "prime_challenge";
 
-function estPrime(c: CommissionFigee): boolean {
+function estPrime(c: Pick<CommissionFigee, "activite" | "regleAppliquee">): boolean {
   return c.activite === CODE_PRIME || c.regleAppliquee === CODE_PRIME;
 }
 
-function produitDe(c: CommissionFigee): string {
+function produitDe(c: Pick<CommissionFigee, "activite" | "palier" | "parrainage">): string {
   if (c.parrainage) return "Parrainage";
   if (c.palier === PALIER_JOURNEE_IA) return "Journée IA";
   return libellePalierFormation(c.palier) ?? PRODUIT_PAR_ACTIVITE[c.activite] ?? "Prestation";
@@ -108,13 +123,48 @@ function tauxEnMots(bps: number | undefined): string | null {
   return `${String(bps / 100).replace(".", ",")} %`;
 }
 
-function tauxDe(c: CommissionFigee): string | null {
+function tauxDe(c: Pick<CommissionFigee, "activite" | "regleAppliquee">): string | null {
   if (c.regleAppliquee === "parrainage_10") return tauxEnMots(PARRAINAGE_BPS);
   if (c.regleAppliquee !== "taux_ht" && c.regleAppliquee !== "plafond_base") return null;
   return tauxEnMots((TAUX_BPS as Record<string, number>)[c.activite]);
 }
 
-function libelleRegle(c: CommissionFigee, taux: string | null, produit: string): string {
+/**
+ * Les mots de l'apporteur quand ceux de la console ne conviennent pas (ni « prorata » ni « palier »).
+ * Choix assumé : le taux reste dit (il figure dans la grille de l'apporteur), le prix du client jamais.
+ */
+function libelleRegleEspace(
+  c: Pick<CommissionFigee, "regleAppliquee">,
+  taux: string | null,
+  produit: string,
+): string {
+  switch (c.regleAppliquee) {
+    case "forfait_palier":
+      return `Forfait prévu pour : ${produit}, ajusté si le prix facturé est inférieur au prix prévu (art. 4.1 bis)`;
+    case "prorata_remise":
+      return "Forfait ajusté au prix facturé après remise (art. 4.1 bis)";
+    case "plafond_base":
+      return `${taux ? `${taux} du` : "Pourcentage du"} prix HT, hors abonnements et maintenance`;
+    case "tarif_avant_date_effet":
+      return "Montant prévu par votre contrat à la date de la commande";
+    case "journee_ia":
+      // Vrai pour une journée pleine, remisée ou multiple, sans lire le prix du client.
+      return "Forfait par Journée IA, ajusté si le prix facturé est inférieur au prix prévu (art. 4.1 bis)";
+    case "forfait_sessions":
+      return "Forfait multiplié par le nombre de sessions, ajusté si le prix facturé est inférieur au prix prévu (art. 4.1 bis)";
+    case "taux_ht":
+    case "parrainage_10":
+      return libelleRegle(c, taux, produit);
+    default:
+      return "Le détail de cette commission n'a pas été enregistré : le montant ci-dessus fait foi.";
+  }
+}
+
+function libelleRegle(
+  c: Pick<CommissionFigee, "regleAppliquee">,
+  taux: string | null,
+  produit: string,
+): string {
   switch (c.regleAppliquee) {
     case "forfait_palier":
       return `Forfait du palier ${produit}`;
@@ -150,19 +200,23 @@ const MOTIF_STATUT_CONSOLE: Record<string, string> = {
 const MOTIF_STATUT_ESPACE: Record<string, string> = {
   annulee: "Cette commission a été annulée avant facturation.",
   retenue: "Cette commission a été retenue : elle ne sera pas virée.",
-  reprise: "Cette commission a été reprise après un remboursement du client.",
+  reprise: "Cette commission ne compte plus : le client a été remboursé.",
   a_qualifier: "Le montant n'est pas encore arrêté : la prestation reste à préciser.",
   en_attente_vigilance: "Le virement attend les pièces de vigilance de votre dossier.",
 };
 
-function motifDe(c: CommissionFigee, espace: boolean): string | null {
+function motifDe(
+  c: CommissionFigeeEspace & Partial<Pick<CommissionFigee, "litigeMotif">>,
+  espace: boolean,
+): string | null {
   if (c.motifNul === "animee_par_l_apporteur")
     return espace
       ? "Vous animez vous-même cette formation : aucune commission n'est due."
       : "L'apporteur anime lui-même la formation : aucune commission n'est due.";
   if (c.litigeDepuis)
     return espace
-      ? "Le client conteste la facture par écrit : rien n'est facturé ni versé tant que la contestation dure."
+      ? // La suspension peut être automatique (facture refaite) : ne rien dire du client.
+        "Cette commission est suspendue : rien n'est versé pour le moment."
       : `Contestation écrite du client en cours : ni facturée ni versée${c.litigeMotif ? ` (${c.litigeMotif})` : ""}.`;
   const parStatut = (espace ? MOTIF_STATUT_ESPACE : MOTIF_STATUT_CONSOLE)[c.statut];
   if (parStatut) return parStatut;
@@ -210,14 +264,17 @@ export function pourquoiMontantConsole(c: CommissionFigee): PourquoiMontantConso
 }
 
 /** Espace (version simple, lot DS-7) : en mots, jamais de code, de numéro, de compte ni de version. */
-export function pourquoiMontantEspace(c: CommissionFigee): PourquoiMontantEspace | null {
+export function pourquoiMontantEspace(c: CommissionFigeeEspace): PourquoiMontantEspace | null {
   if (estPrime(c)) return null;
-  const produit = produitDe(c);
+  // Un complément hérite de la règle d'origine, qui n'explique pas son montant.
+  const complement = !!c.palier?.startsWith(PREFIXE_PALIER_COMPLEMENT);
+  const produit = complement ? "Complément de commission" : produitDe(c);
   return {
     produit,
-    prixHtCents: c.factureHtCents,
     paiementIntegralLe: c.paiementIntegralLe,
-    regle: libelleRegle(c, tauxDe(c), produit),
+    regle: complement
+      ? "Complément : le client a de nouveau payé sa commande."
+      : libelleRegleEspace(c, tauxDe(c), produit),
     montantCents: c.montantCents,
     motif: motifDe(c, true),
     verseLe: c.verseeLe,
