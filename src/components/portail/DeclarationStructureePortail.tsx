@@ -119,6 +119,13 @@ export default function DeclarationStructureePortail(props: {
         </span>
       </label>
 
+      {!props.consentement && (
+        <p className="text-sm text-gray-600">
+          Pour choisir un type de besoin et confirmer les aménagements, cochez d&apos;abord
+          l&apos;accord ci-dessus.
+        </p>
+      )}
+
       <fieldset disabled={props.disabled || !props.consentement}>
         <legend className="text-sm font-medium text-gray-900">Type de besoin</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -138,7 +145,7 @@ export default function DeclarationStructureePortail(props: {
       {props.consentement && disponibles.length > 0 && (
         <fieldset disabled={props.disabled}>
           <legend className="text-sm font-medium text-gray-900">
-            Aménagements proposés — décochez ceux qui ne vous servent pas
+            Aménagements proposés : décochez ceux qui ne vous servent pas
           </legend>
           <ul className="mt-2 space-y-2">
             {disponibles.map((m) => (
@@ -178,7 +185,7 @@ export default function DeclarationStructureePortail(props: {
           disabled={props.disabled}
           rows={2}
           maxLength={catalogue.commentaireMax}
-          placeholder="Commentaire facultatif — sans information médicale."
+          placeholder="Commentaire facultatif, sans information médicale."
           className={props.champ}
           aria-label="Commentaire facultatif sur l'aménagement souhaité"
         />

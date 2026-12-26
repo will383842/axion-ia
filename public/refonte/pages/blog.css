@@ -742,7 +742,7 @@
 .p27 .bgp .nuit :focus-visible{outline-color:var(--color-pep-safran)}
 .p27 .bgp .in{width:var(--cont);margin-inline:auto;position:relative}
 .p27 .bgp section.band{position:relative;padding-block:var(--sec-v)}
-.p27 .bgp .h2{overflow-wrap:anywhere;font:800 clamp(1.85rem,1rem + 4vw,4.5rem)/1.04 var(--font-sans);letter-spacing:-.04em;max-width:16ch;text-wrap:balance}
+.p27 .bgp .h2{overflow-wrap:anywhere;font:800 var(--fs-h2)/1.04 var(--font-sans);letter-spacing:-.04em;max-width:16ch;text-wrap:balance}
 .p27 .bgp .acc{font-family:"Fraunces","Fraunces Fallback",Georgia,serif;font-style:italic;font-weight:400;font-variation-settings:"opsz" 144,"SOFT" 100;letter-spacing:-.01em;position:relative;top:.02em;color:var(--color-terracotta)}
 .p27 .bgp .nuit .acc{color:var(--pep-jaune)}
 .p27 .bgp .st{font:600 clamp(1.1875rem,1rem + .6vw,1.5rem)/1.3 var(--font-sans);letter-spacing:-.01em;max-width:34ch;text-wrap:pretty}
