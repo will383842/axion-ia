@@ -230,6 +230,16 @@ describe("réglage absent : une prime validée puis remboursée en entier est to
     await constaterChallengesAvecEtat(APRES);
     expect(h.e.primes[0]!["statut"]).toBe("validee");
   });
+  it("validée et gelée par le constat, commande intacte : le gel reste, on ne suppose rien", async () => {
+    h.e.primes.push(prime("validee"));
+    Object.assign(h.e.commissions[0]!, {
+      litigeDepuis: APRES,
+      litigeMotif: "[prime à reprendre] essai",
+    });
+    commande(h.e, { apporteurId: A1, journees: 2, montantHtCents: 4 * MINI });
+    await constaterChallengesAvecEtat(APRES);
+    expect(h.e.commissions[0]!["litigeDepuis"]).toEqual(APRES);
+  });
   it.each(["a_valider", "a_reprendre"])("%s : rien ne change", async (statut) => {
     h.e.primes.push(prime(statut));
     await constaterChallengesAvecEtat(APRES);
@@ -273,5 +283,21 @@ describe("lecture du règlement", () => {
     const t = readFileSync(`${__dirname}/challenge-reglement-type.txt`, "utf8");
     expect(lireConditionDePrix(t)).toEqual({ etat: "aucune" });
     expect(prixCiteSansEtreLu(t, [200_000])).toBe(false);
+  });
+});
+
+describe("auto-achat, au constat", () => {
+  const CLAUSE = "Une Journée commandée par vous ou par votre propre entreprise ne compte pas.";
+  it.each([
+    ["123456789", 0],
+    ["987654321", 2],
+  ])("client de SIREN %s : %s Journées", async (siren, attendu) => {
+    h.e.challenges = [challenge({ seuil: 1, reglement: CLAUSE })];
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    h.e.devis[0]!["clientId"] = "C1";
+    const { prisma } = await import("@/lib/prisma");
+    Object.assign(prisma, { client: { findMany: async () => [{ id: "C1", siren, siret: null }] } });
+    await constaterChallengesAvecEtat(APRES);
+    expect(h.e.primes[0]?.["nbJournees"] ?? 0).toBe(attendu);
   });
 });

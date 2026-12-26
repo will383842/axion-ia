@@ -24,6 +24,7 @@ import {
   RealiserForm,
   SuspendreForm,
 } from "@/components/admin/apporteurs/commissions/DecisionsCommission";
+import { MOTIF_FACTURE_APPORTEUR } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import {
   etatHorsGrille,
   LIBELLE_HORS_GRILLE,
@@ -584,7 +585,17 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       Avoir : <LienPdf numero={c.avoirNumero} base={base} actif={peutPayer} />
                     </p>
                   ) : null}
-                  {c.statut === "due" && !c.autofactureNumero && c.autofactureAttenteMotif ? (
+                  {c.statut === "due" &&
+                  !c.autofactureNumero &&
+                  c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR ? (
+                    <p
+                      className="text-[length:var(--text-admin-sm)]"
+                      style={{ color: "var(--color-admin-warning)" }}
+                    >
+                      Prime sans autofacture : demandez sa facture à la personne. Rien ne partira
+                      tout seul.
+                    </p>
+                  ) : c.statut === "due" && !c.autofactureNumero && c.autofactureAttenteMotif ? (
                     <p
                       className="text-[length:var(--text-admin-sm)]"
                       style={{ color: "var(--color-admin-warning)" }}
