@@ -59,10 +59,18 @@ const FONDEMENTS: Record<keyof typeof PHRASES_TOUJOURS_VRAIES, () => void> = {
   "en-plus": () => {
     // La prime validée devient une commission : elle suit l'autofacture et le relevé…
     expect(lire("actions-primes-console.ts")).toMatch(/commissionApporteur\.create/);
-    // … et une seule prime par apporteur et par challenge (contrainte en base).
-    const schema = readFileSync(join(RACINE, "prisma", "schema.prisma"), "utf8");
-    const bloc = schema.slice(schema.indexOf("model ChallengePrime {"));
-    expect(bloc.slice(0, bloc.indexOf("\n}"))).toMatch(/@@unique\(\[challengeId, apporteurId\]\)/);
+    // … et une seule prime ordinaire par apporteur et par challenge (index unique partiel, migration M-CH2 ; seules
+    // les primes de présentation, une par personne présentée, peuvent être plusieurs).
+    const sql = readFileSync(
+      join(
+        RACINE,
+        "prisma/migrations/20261226160000_challenges_acceptations_presentation_lots/migration.sql",
+      ),
+      "utf8",
+    ).replace(/\s+/g, " ");
+    expect(sql).toContain(
+      'CREATE UNIQUE INDEX "challenges_primes_une_ordinaire_uniq" ON "challenges_primes"("challenge_id", "apporteur_id") WHERE "presente_id" IS NULL;',
+    );
   },
   "prix-reduit": () => {
     // Net réduit mais positif : la Journée compte (D-7) ; net nul (offerte, remboursée) : non.

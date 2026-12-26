@@ -201,6 +201,12 @@ describe("les tables du dossier client suivent la personne", () => {
     const TABLES_SANS_ECRIVAIN: readonly TableSansEcrivain[] = [
       { modele: "ChallengePrimeVersement", table: "challenges_primes_versements" },
       { modele: "VenteOrigine", table: "ventes_origine" },
+      { modele: "ChallengeHistorique", table: "challenges_historique" },
+      // M-CH2 (2026-12-26) : idem ; lots 5-E1, 5-F1, 5-G1 et 5-D12.
+      { modele: "ChallengeAcceptation", table: "challenges_acceptations" },
+      { modele: "PresentationContact", table: "presentations_contact" },
+      { modele: "ChallengeRemiseLot", table: "challenges_remises_lots" },
+      { modele: "ChallengeDecisionJournee", table: "challenges_decisions_journees" },
     ];
     expect(sansEcrivain.map((m) => m[1]).sort()).toEqual(
       TABLES_SANS_ECRIVAIN.map((t) => t.modele).sort(),
