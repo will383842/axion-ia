@@ -185,7 +185,7 @@ export function Honoraires2027({
           ) : (
             <>
               <p>
-                <strong>{moi.situation.moisLabel}</strong> —{" "}
+                <strong>{moi.situation.moisLabel}</strong> :{" "}
                 {moi.situation.complementDuMoisCents > 0 ? (
                   <>
                     complément dû :{" "}
@@ -218,7 +218,7 @@ export function Honoraires2027({
             <Picto nom="badge" />
             <span>
               Ce montant n&apos;est pas votre salaire : c&apos;est ce qui s&apos;ajoute à votre
-              fixe. Seul votre bulletin de paie fait foi — en cas d&apos;écart, signalez-le.
+              fixe. Seul votre bulletin de paie fait foi. En cas d&apos;écart, signalez-le.
             </span>
           </p>
         </section>

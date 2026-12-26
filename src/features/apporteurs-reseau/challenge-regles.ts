@@ -627,6 +627,11 @@ export function reglementExclutLAutoAchat(reglement: string | undefined): boolea
   return /commandée par vous ou (par )?votre (propre )?entreprise/.test(aPlat(reglement));
 }
 
+/** Le règlement DU challenge écarte-t-il une Journée trouvée par Axion ? Muet : il n'est jamais durci. */
+export function reglementExclutVentesAxion(reglement: string | undefined): boolean {
+  return /trouvées? par axion(-ia(\.com)?)? ne compten?t? pas/.test(aPlat(reglement));
+}
+
 /** Jour à partir duquel une Journée permet de valider : le plus tardif du paiement et du rapport + 30 jours. */
 export function validableAPartirDe(payeeLe: string, rapportRemisLe: string, jours: number): string {
   const apresRapport = plusJours(rapportRemisLe, jours);

@@ -23,7 +23,10 @@
  * Tous les appels génèrent un ActivityLog `gdpr.erase.<table>` (forensique).
  */
 
-import { viderOriginesVentes } from "@/features/apporteurs-reseau/origine-vente-rgpd";
+import {
+  viderOriginesVentes,
+  viderOriginesVentesClients,
+} from "@/features/apporteurs-reseau/origine-vente-rgpd";
 import {
   MERCI_STATUT_ECARTE,
   MERCI_STATUTS_ECARTES_LUS,
@@ -1068,6 +1071,9 @@ export async function eraseClientsForEmail(email: string): Promise<EraseClientsR
     });
     anonymises += 1;
   }
+  // Origine des ventes d'apporteurs (lot 5-C1) : preuve et motif, texte libre, peuvent nommer le contact. Vidés
+  // aussi sur une fiche retenue : ce ne sont pas des pièces comptables.
+  await viderOriginesVentesClients(fiches.map((c) => c.id));
 
   return { anonymises, retenusObligationComptable: retenus.length };
 }

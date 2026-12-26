@@ -76,6 +76,17 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-contrat-2-12", () => ({
   contrat2_12Actif: () => h.allume12,
 }));
 
+// Les vues de la console V10 sont des actions serveur : sans objet ici.
+vi.mock("../_listes/actions", () => ({
+  enregistrerVueListe: async () => undefined,
+  retirerVueListe: async () => undefined,
+}));
+
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
+vi.mock("../_listes/lecture", () => ({
+  lireListeApporteurs: async () => ({ lignes: h.lignes, total: 3, page: 1, pages: 2 }),
+}));
+
 import Page from "../page";
 
 const rendre = async (sp: Record<string, string> = { onglet: "actifs" }) =>
