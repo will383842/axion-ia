@@ -681,7 +681,13 @@ async function reprendre(c: { a: string; adresseId: string }, clientId: string) 
 }
 
 const due = (a: string, contactId: string | null, clientId: string) =>
-  informationDue({ empreinte: hash(a), contactId, clientId, origineInformation: null });
+  informationDue({
+    empreinte: hash(a),
+    empreintesDeLaPersonne: [hash(a)],
+    contactId,
+    clientId,
+    origineInformation: null,
+  });
 
 describe("9. rebond et adresse corrigée", () => {
   const partir = (id: string, extra: { rebondiLe?: Date } = {}) =>
@@ -1432,6 +1438,87 @@ describe("22. relecture de F8 : une personne effacée reste refusée", () => {
       message: BLOCAGES.personneEffacee,
     });
     expect(await db.client.count()).toBe(avant);
+  });
+
+  it("effacée par une adresse : refusée aussi par l'autre adresse de son contact", async () => {
+    const a = adresse();
+    const b = adresse();
+    const x = await db.trainee.create({ data: { prenom: "Camille", nom: "Fictive", email: a } });
+    autres.trainee.push(x.id);
+    const o = await ouvrirBrouillon({
+      acteur,
+      entiteType: "Trainee",
+      entiteId: x.id,
+      cleIdempotence: randomUUID(),
+    });
+    if (!o.ok) throw new Error(o.message);
+    await apercu({ id: o.brouillon.id, adresseId: o.destinataires[0]!.adresseId });
+    await partie(o.brouillon.id);
+    await neutraliserEmailsManuelsPour(a);
+    await db.trainee.update({ where: { id: x.id }, data: { email: adresse() } });
+    const client = await db.client.create({
+      data: {
+        numero: `T-${randomUUID().slice(0, 30)}`,
+        raisonSociale: `Entreprise F8 ${randomUUID()}`,
+      },
+    });
+    autres.clients.push(client.id);
+    const contact = await db.clientContact.create({
+      data: {
+        clientId: client.id,
+        nom: "Camille Fictive",
+        origine: "saisie",
+        adresses: {
+          create: [
+            { email: a, emailHash: hash(a), nature: "pro" },
+            { email: b, emailHash: hash(b), nature: "pro" },
+          ],
+        },
+      },
+      include: { adresses: true },
+    });
+    const adresseB = contact.adresses.find((c) => c.emailHash === hash(b))!;
+    expect(
+      await informationDue({
+        empreinte: hash(b),
+        empreintesDeLaPersonne: [hash(b), hash(a)],
+        contactId: contact.id,
+        clientId: client.id,
+        origineInformation: null,
+      }),
+    ).toEqual({ due: true, origine: null, effacee: true });
+    const c = await ouvrirBrouillon({
+      acteur,
+      entiteType: "Client",
+      entiteId: client.id,
+      cleIdempotence: randomUUID(),
+    });
+    if (!c.ok) throw new Error(c.message);
+    expect(c.destinataires.find((d) => d.adresseId === adresseB.id)).toMatchObject({
+      blocage: BLOCAGES.personneEffacee,
+    });
+  });
+
+  it("origine devenue inconnue après la mise en file : retenu au départ", async () => {
+    const a = adresse();
+    const b = await creer(a);
+    const g = await apercu(b);
+    expect(g.html).toContain("Pourquoi vous recevez ce message");
+    expect(
+      await envoyerEmailManuel({ acteur, emailManuelId: b.id, empreinte: g.empreinte }),
+    ).toMatchObject({ ok: true });
+    // Le bloc est dans le rendu, mais plus aucune trace ne dit d'où vient l'adresse.
+    await db.emailManuel.update({ where: { id: b.id }, data: { origineAdresse: null } });
+    const job = h.jobs.get(`email-manuel-${b.id}-1`)!.data as {
+      payload: Record<string, unknown>;
+    };
+    const ad = adaptateurEmailManuel(job.payload);
+    const l = (await ad.lire(b.id))!;
+    expect(await ad.avantEnvoi(l, a)).toEqual({ arret: true });
+    expect(await db.emailManuel.findUniqueOrThrow({ where: { id: b.id } })).toMatchObject({
+      statut: "retenu",
+      motif: "retenu au départ : information sur l'origine de l'adresse due",
+    });
   });
 
   it("le composeur ne rend ni nom ni adresse d'une personne effacée", async () => {

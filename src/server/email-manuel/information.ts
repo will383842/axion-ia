@@ -35,6 +35,8 @@ const ACTION_RETRAIT_PERSONNE = "suppression-manuelle.personne";
 
 export interface PersonneAInformer {
   readonly empreinte: string;
+  /** Toutes les adresses connues de la personne : un effacement sur l'une vaut pour toutes. */
+  readonly empreintesDeLaPersonne: ReadonlyArray<string>;
   readonly contactId: string | null;
   readonly clientId: string | null;
   /** `ORIGINE_MENTION` pour un contact « mention », sinon `null`. */
@@ -224,7 +226,7 @@ async function traceDe(qui: QuiEstVise) {
  */
 async function effacee(p: PersonneAInformer): Promise<boolean> {
   const siennes = [
-    { destinataireHash: p.empreinte },
+    { destinataireHash: { in: [p.empreinte, ...p.empreintesDeLaPersonne] } },
     ...(p.contactId ? [{ contactId: p.contactId }] : []),
   ];
   const ligne = await prisma.emailManuel.findFirst({

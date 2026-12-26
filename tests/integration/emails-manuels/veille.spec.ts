@@ -3,8 +3,8 @@
  * (`pnpm test:integration tests/integration/emails-manuels`).
  *
  * Vrais : la base, la sonde `verifierSanteEmails`, les alertes, le rejeu. Simulés : BullMQ, Redis,
- * Telegram. AUCUNE suppression : identifiants aléatoires, base jetable de Gate D. Refuse de tourner
- * hors d'une base locale.
+ * Telegram. Ménage : seuls les e-mails et les alertes créés ici sont retirés, par identifiant.
+ * Refuse de tourner hors d'une base locale.
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -106,6 +106,8 @@ import {
 const db = new PrismaClient();
 const NOM = "Camille Fictive";
 let auteur: string;
+/** Messages créés ici : le ménage final ne retire qu'eux et leurs alertes. */
+const crees: string[] = [];
 
 const ilYa = (min: number) => new Date(Date.now() - min * 60_000);
 
@@ -133,6 +135,7 @@ async function enFile(age = 120) {
       ecritParNom: "Test lot 6",
     },
   });
+  crees.push(l.id);
   return { id: l.id, adresse };
 }
 
@@ -171,6 +174,11 @@ beforeAll(async () => {
   auteur = u.id;
 });
 afterAll(async () => {
+  const cibles = crees.flatMap((id) => [1, 2, 3].map((n) => normaliserCibleId(`${id}:${n}`)));
+  await db.alerteSysteme.deleteMany({
+    where: { code: "emails_manuels_interrompus", cibleId: { in: cibles } },
+  });
+  await db.emailManuel.deleteMany({ where: { id: { in: crees } } });
   await db.$disconnect();
 });
 beforeEach(() => {
