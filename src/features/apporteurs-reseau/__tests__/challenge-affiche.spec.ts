@@ -39,7 +39,7 @@ const CARTES_FIXES_MAQUETTE = [
   {
     cle: "pour-chacun",
     titre: "Pour chacun",
-    texte: "Chaque apporteur qui remplit les conditions du règlement peut recevoir la prime.",
+    texte: "Chaque apporteur qui remplit toutes les conditions du règlement reçoit la prime.",
   },
   {
     cle: "en-plus",

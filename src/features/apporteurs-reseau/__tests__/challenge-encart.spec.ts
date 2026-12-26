@@ -1,5 +1,5 @@
 // La phrase automatique de l'encart d'un challenge : seuil, montant, période, puis renvoi aux
-// conditions du règlement. La prime n'y est jamais présentée comme automatique.
+// conditions du règlement. La prime n'y est jamais promise sans condition.
 // Ni l'empreinte d'un règlement publié ni le calcul ne bougent. Montants inventés.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -27,23 +27,24 @@ describe("phrase de l'encart", () => {
     const p = phrasesDeLEncart(VUE);
     const t = `${p.principale} ${p.rassurance}`;
     expect(t).toContain(
-      "Une prime de 123 € HT est proposée pour au moins trois Journées IA facturées entre le 1er et le 30 avril 2027 et payées en entier, à des entreprises qui vous sont attribuées selon votre contrat. Elle n'est pas automatique : elle est soumise aux conditions du règlement, à lire. Cette prime ne se cumule pas avec une autre prime de challenge sur la même période.",
+      "Une prime de 123 € HT est proposée pour au moins trois Journées IA facturées entre le 1er et le 30 avril 2027 et payées en entier, à des entreprises qui vous sont attribuées selon votre contrat. Elle est versée si toutes les conditions du règlement sont remplies. Lisez-le : lui seul fait foi. Cette prime ne se cumule pas avec une autre prime de challenge sur la même période.",
     );
-    expect(t).not.toMatch(/est versée|à tout apporteur|vendre|vendu|!/);
+    expect(t).toContain("si toutes les conditions du règlement sont remplies");
+    expect(t).not.toMatch(/est versée à tout apporteur|vendre|vendu|!/);
     expect(formulesInterdites(t)).toEqual([]);
   });
 
   it("seuil 1 et date limite de paiement", () => {
-    expect(
-      phrasesDeLEncart({ ...VUE, seuil: 1, paiementJusquAu: "2027-05-15" }).principale,
-    ).toContain(
+    const p = phrasesDeLEncart({ ...VUE, seuil: 1, paiementJusquAu: "2027-05-15" }).principale;
+    expect(p).toContain(
       "pour au moins une Journée IA facturée entre le 1er et le 30 avril 2027 et payée en entier, paiement reçu au plus tard le 15 mai 2027, à des entreprises",
     );
+    expect(p).toContain("si toutes les conditions du règlement sont remplies");
   });
 
-  it("l'affiche ne présente pas non plus la prime comme automatique", () => {
+  it("l'affiche : la prime est reçue, toutes conditions remplies", () => {
     const attendu =
-      "Chaque apporteur qui remplit les conditions du règlement peut recevoir la prime.";
+      "Chaque apporteur qui remplit toutes les conditions du règlement reçoit la prime.";
     expect(PHRASES_TOUJOURS_VRAIES["pour-chacun"]).toBe(attendu);
     const affiche = modeleAffiche({ ...VUE, affiche: null });
     expect(affiche.cartes.find((c) => c.cle === "pour-chacun")?.texte).toBe(attendu);
@@ -66,11 +67,13 @@ describe("phrase de l'encart", () => {
       }
     };
     visiter(racine);
-    // Le nouveau module (rassurance reprise) et l'aperçu d'exemple de la console, tenu par une autre PR ouverte.
-    expect(fautifs.sort()).toEqual([
+    // Seuls tolérés : le nouveau module (rassurance reprise) et l'aperçu d'exemple de la console,
+    // tenu par une autre PR ouverte, qui peut le repointer sans rien changer ici.
+    const toleres = [
       "features/apporteurs-reseau/challenge-encart.ts",
       "server/email/apercu/payloads-exemple.ts",
-    ]);
+    ];
+    expect(fautifs.filter((f) => !toleres.includes(f))).toEqual([]);
   });
 });
 

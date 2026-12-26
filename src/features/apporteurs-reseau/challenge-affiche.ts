@@ -43,7 +43,7 @@ const RIEN_ATTENDU_TEXTE =
 /** Les phrases vraies pour tout challenge ; chacune a son fondement dans le code (test dédié). */
 export const PHRASES_TOUJOURS_VRAIES = {
   "rien-attendu": `${RIEN_ATTENDU_TITRE} ${RIEN_ATTENDU_TEXTE}`,
-  "pour-chacun": "Chaque apporteur qui remplit les conditions du règlement peut recevoir la prime.",
+  "pour-chacun": "Chaque apporteur qui remplit toutes les conditions du règlement reçoit la prime.",
   "en-plus": "La prime s'ajoute. Une seule fois par apporteur.",
   "prix-reduit": "Une Journée vendue à prix réduit compte pour une.",
   "pas-de-palier": "Il n'y a pas de prime intermédiaire.",
