@@ -1,0 +1,307 @@
+{
+  "slug": "simulateur-commission-apporteur-d-affaires",
+  "titre": "Simulateur de commissions d'apporteur d'affaires",
+  "description": "Choisissez un nombre de Journées IA payées et lisez le calcul de la commission : un exemple tiré du contrat, sans promesse de revenu.",
+  "h1": "Que donne le simulateur de commissions d'apporteur d'affaires ?",
+  "h1Accent": "simulateur",
+  "reponse": "À titre indicatif, selon le contrat, chaque Journée IA payée compte pour {{commission}} HT, et l'outil multiplie ce montant par le nombre que vous choisissez. Vous lisez un exemple de calcul, jamais une prévision.",
+  "fil": "Le simulateur de commissions",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "recu",
+    "mots": ["Une Journée IA réglée", "Des frais de mise en service réglés"]
+  },
+  "sections": [
+    {
+      "id": "regle",
+      "intertitre": "Quelle règle l'outil applique-t-il ?",
+      "accent": "règle",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "longue"
+      }
+    },
+    {
+      "id": "essai",
+      "intertitre": "Combien de Journées IA voulez-vous compter ?",
+      "accent": "compter",
+      "fond": "sable",
+      "bloc": {
+        "type": "simulateur",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          }
+        ],
+        "etiquette": "Exemple de calcul : un calcul, pas une prévision",
+        "notes": [
+          "Le résultat vaut seulement pour des Journées IA réglées en totalité par les entreprises que vous avez présentées.",
+          "À titre indicatif, selon le contrat, s'y ajoutent {{taux}} du montant HT des frais de mise en service payés. Chaque projet a son prix : l'outil ne le calcule pas."
+        ]
+      }
+    },
+    {
+      "id": "contrat",
+      "intertitre": "Quel exemple le contrat donne-t-il pour le pourcentage ?",
+      "accent": "pourcentage",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemple-contrat",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "une mise en service facturée 6 000 € HT et payée en totalité donne 900 €"
+          }
+        ],
+        "etiquette": "Recopié de l'annexe du contrat",
+        "paragraphes": [
+          "Selon le contrat et à titre indicatif, {{exempleBase}} HT de mise en service entièrement réglés ouvrent {{exempleResultat}} HT pour vous.",
+          "Ce cas reste à part du simulateur. Les deux calculs ne sont jamais réunis en une seule somme."
+        ]
+      }
+    },
+    {
+      "id": "reglement",
+      "intertitre": "Quand le résultat devient-il une somme à recevoir ?",
+      "accent": "somme",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "le virement a lieu au plus tard 30 jours après cet encaissement"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "La Journée a lieu",
+            "texte": "Le calcul de l'écran ne vous ouvre encore rien : seul le règlement compte."
+          },
+          {
+            "titre": "La facture est soldée",
+            "texte": "L'entreprise a réglé la totalité. Un acompte seul ne suffit pas."
+          },
+          {
+            "titre": "Le virement arrive",
+            "texte": "Il intervient au plus tard 30 jours après l'encaissement de la totalité."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ecarts",
+      "intertitre": "Qu'est-ce qui peut faire baisser le résultat ?",
+      "accent": "baisser",
+      "fond": "mocha",
+      "bloc": {
+        "type": "cas-commission",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucune part de commission n'est due au titre d'un paiement partiel"
+          }
+        ],
+        "cas": [
+          {
+            "etat": "due",
+            "titre": "Facture réglée en entier",
+            "texte": "Le montant affiché correspond alors à ce que prévoit le contrat pour ce nombre de journées."
+          },
+          {
+            "etat": "annulee",
+            "titre": "Journée remboursée",
+            "texte": "Un avoir de la totalité retire cette journée de votre compte, même après votre virement."
+          },
+          {
+            "etat": "reduite",
+            "titre": "Remise accordée",
+            "texte": "Une journée facturée moins cher donne un forfait réduit dans la même proportion."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cotisations",
+      "intertitre": "Et les cotisations, qui les calcule ?",
+      "accent": "cotisations",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "paragraphes": [
+          "L'outil s'arrête au montant hors taxes. Il ne calcule ni net, ni impôt, ni cotisation sociale.",
+          "Pour vos cotisations, consultez l'Urssaf sur urssaf.fr. Cette page donne une information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "usage",
+      "intertitre": "À quoi sert ce calcul avant de vous lancer ?",
+      "accent": "calcul",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "paragraphes": [
+          "Il sert à lire la règle avec vos propres hypothèses. Le nombre que vous choisissez n'est ni une moyenne ni un objectif.",
+          "Aucune cible ne vous est fixée. Personne ne peut savoir à l'avance quelles entreprises accepteront de vous suivre.",
+          "Rien n'est enregistré et aucune adresse ne vous est demandée pour utiliser l'outil."
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Chez qui ces journées peuvent-elles se tenir ?",
+      "accent": "journées",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une clinique",
+            "texte": "Accueil, secrétariat médical et services administratifs : de nombreux postes concernés par la paperasse.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un grossiste en matériaux",
+            "texte": "Plusieurs agences, des vendeurs au comptoir et une équipe qui prépare les offres de prix.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une fédération professionnelle",
+            "texte": "Une équipe permanente qui répond aux adhérents et prépare des dossiers à répétition.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Une agence de deux associés",
+            "texte": "Une petite équipe où chacun fait à la fois le métier et le bureau.",
+            "taille": "petite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que se demande-t-on devant le résultat ?",
+  "questions": [
+    {
+      "question": "Pourquoi le simulateur s'arrête-t-il à dix journées ?",
+      "reponse": "C'est la limite de l'outil, pas celle du contrat. Il montre une règle de multiplication, rien de plus.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Le résultat affiché est-il un solde que l'on me doit ?",
+      "reponse": "Non. Seules les factures réellement réglées par des entreprises qui vous sont attribuées ouvrent un droit.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on ajouter la mise en service dans le total de l'outil ?",
+      "reponse": "Non. Son montant change d'un projet à l'autre, il reste donc en dehors de l'écran de calcul.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "La page d'entrée des apporteurs"
+    }
+  ],
+  "appel": {
+    "intertitre": "Voulez-vous revoir le calcul avec nous ?",
+    "accent": "calcul",
+    "texte": "Réservez un échange et venez avec vos questions sur la règle et ses exceptions."
+  }
+}
