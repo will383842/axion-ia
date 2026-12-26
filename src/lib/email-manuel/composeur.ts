@@ -81,7 +81,7 @@ export function adressesWeb(texte: string, compterLaMarque = false): ReadonlyArr
 export interface DestinatairePossible {
   /** Identifiant de l'ADRESSE (`client_contact_adresses.id`) : le choix se fait sur elle. */
   readonly adresseId: string;
-  readonly contactId: string;
+  readonly contactId: string | null;
   readonly nom: string;
   readonly email: string;
   readonly salutation: string;

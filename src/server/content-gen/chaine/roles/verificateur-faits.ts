@@ -376,8 +376,10 @@ export async function verifierFaits(
     mort.set(url, { motif, statut });
   };
   /** Adresse EXACTE lue : au dossier avec un extrait, ou par l'outil avec du texte pendant ce passage. */
+  const lueAlaCollecte = (url: string) =>
+    e.faits.some((f) => f.url === url && f.extrait.trim() !== "");
   const pageLue = (url: string) =>
-    e.faits.some((f) => f.url === url && f.extrait.trim() !== "") ||
+    lueAlaCollecte(url) ||
     (reponse.sources ?? []).some((s) => s.url === url && (s.texte ?? "").trim() !== "");
   const tout = `${e.directAnswer}\n${e.bodyHtml}\n${e.faq.map((f) => `${f.question} ${f.answer}`).join("\n")}`;
   const hrefs = [...new Set(hrefsDe(tout).filter((h) => /^https?:\/\//i.test(h)))];
@@ -420,7 +422,7 @@ export async function verifierFaits(
   const avertissements: Correction[] = [...nonTestables].map(([url, statut]) => ({
     section: sectionDuLien(url),
     probleme: "lien_non_testable",
-    attendu: `Le site refuse les robots (HTTP ${statut}) ; page lue pendant la collecte. À ouvrir à la main : ${url}`,
+    attendu: `Le site refuse les robots (HTTP ${statut}) ; page lue pendant la ${lueAlaCollecte(url) ? "collecte" : "vérification"}. À ouvrir à la main : ${url}`,
     verification: { url, statut, motif: "lien_non_testable" },
   }));
 

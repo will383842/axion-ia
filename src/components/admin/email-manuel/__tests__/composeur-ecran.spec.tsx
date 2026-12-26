@@ -175,10 +175,12 @@ describe("aperçu", () => {
   it("le focus va sur l'aperçu (pas sur « Envoyer »), puis sur « Terminer »", async () => {
     await ouvrir();
     await jusquALApercu();
-    expect(document.activeElement).toBe(screen.getByRole("region", { name: "Aperçu exact" }));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("region", { name: "Aperçu exact" })),
+    );
     fireEvent.click(bouton("Envoyer")!);
     const terminer = await screen.findByRole("button", { name: "Terminer" });
-    expect(document.activeElement).toBe(terminer);
+    await waitFor(() => expect(document.activeElement).toBe(terminer));
     expect(a.envoyer).toHaveBeenCalledWith({ emailManuelId: "e1", empreinte: "h1" });
   });
 });

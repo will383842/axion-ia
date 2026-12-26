@@ -85,6 +85,8 @@ export class PlafondAtteintError extends Error {
   constructor(
     message: string,
     readonly role: RoleChaine | null,
+    /** Coût déjà payé par l'appel interrompu au plafond (absent : rien de payé à compter). */
+    readonly coutUsd?: number,
   ) {
     super(message);
     this.name = "PlafondAtteintError";
@@ -159,6 +161,11 @@ export interface RequeteModele {
    * remettrait à `null` une source légitime.
    */
   readonly urlsAutorisees?: ReadonlyArray<string>;
+  /**
+   * Ce qu'il reste sous le plafond de coût du rôle au moment de l'appel (posé par `appelerRole`) :
+   * relu par l'appel avant chaque reprise d'un tour en pause.
+   */
+  readonly resteRoleUsd?: number;
 }
 
 export interface SourceLue {
@@ -292,7 +299,17 @@ export async function appelerRole(
   ) {
     throw new PlafondAtteintError("Plafond atteint ou dépassable : aucun appel", role);
   }
-  const reponse = await appel({ ...requete, role, modele });
+  const resteRoleUsd = PLAFOND_ROLE_USD[role] - (compteur.parRole[role] ?? 0);
+  let reponse: ReponseModele;
+  try {
+    reponse = await appel({ ...requete, role, modele, resteRoleUsd });
+  } catch (e) {
+    // Arrêt au plafond en cours d'appel : ce qui a été payé reste compté dans le total du contenu.
+    if (e instanceof PlafondAtteintError && e.coutUsd !== undefined) {
+      compteur.ajouterExterne(e.coutUsd);
+    }
+    throw e;
+  }
   compteur.ajouter(role, reponse.coutUsd);
   return reponse;
 }
@@ -640,6 +657,8 @@ export async function lireJsonAvecUneCorrection<T>(
   // Déjà mis en forme par un 2e appel contraint : pas de redemande payante, la réparation de forme du
   // code (lireJson) a déjà joué ; on rend l'échec tel quel (au plus 2 appels pour un rôle à outils).
   if (reponse.dejaMisEnForme === true) return premiere;
+  // Refus du modèle : une mise en forme ne sauverait rien, pas de relance payée.
+  if (reponse.arret === "refusal") return premiere;
   const tronquee = estReponseTronquee(reponse);
   if (extraireObjet(reponse.texte) === null && !tronquee) return premiere;
   let correction: ReponseModele;
