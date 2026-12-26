@@ -82,7 +82,12 @@ export function QualiopiRappelJ7Email({
             formation, ouvrez-le sur votre téléphone pour signer chaque demi-journée.
           </Text>
           <Text style={emailStyles.paragraphStyle}>
-            <a href={p.lienEmargement}>Signer ma présence</a>
+            <a
+              href={p.lienEmargement}
+              style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+            >
+              Signer ma présence
+            </a>
           </Text>
           <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
             Ce lien est strictement personnel : il vaut signature, ne le transférez à personne. Il

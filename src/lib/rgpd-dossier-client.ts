@@ -302,6 +302,26 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     motif:
       "journal des écritures des challenges : table créée avant sa mise en service, rien n'y est écrit.",
   },
+  {
+    modele: "ChallengeAcceptation",
+    motif:
+      "acceptation du règlement d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "PresentationContact",
+    motif:
+      "lien « présenté par » entre deux personnes : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ChallengeRemiseLot",
+    motif:
+      "lot remis à la place d'une prime : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ChallengeDecisionJournee",
+    motif:
+      "décision à la main sur une Journée d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
+  },
 ];
 
 /**
@@ -322,6 +342,11 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "ChallengePrimeVersement",
   "VenteOrigine",
   "ChallengeHistorique",
+  // M-CH2 : à retirer avec leur export (lots 5-E1, 5-F1, 5-G1, 5-D12).
+  "ChallengeAcceptation",
+  "PresentationContact",
+  "ChallengeRemiseLot",
+  "ChallengeDecisionJournee",
 ];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */
