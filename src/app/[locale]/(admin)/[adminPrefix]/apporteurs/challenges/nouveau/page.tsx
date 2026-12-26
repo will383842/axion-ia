@@ -12,7 +12,7 @@ import { periodeEnLettres } from "@/features/apporteurs-reseau/challenge-regles"
 import {
   LIBELLES_RECOMPENSE,
   NIVEAUX_CREABLES,
-  TYPES_RECOMPENSE,
+  TYPES_CREABLES,
   type TypeRecompense,
 } from "@/features/apporteurs-reseau/challenge-reglement-genere";
 import { lireReglagesChallenges } from "@/features/apporteurs-reseau/challenge-reglages";
@@ -118,9 +118,10 @@ export default async function NouveauChallengePage({
         ) : null}
         <FormulaireChallengePaliers
           key={modele?.c.id ?? "neuf"}
+          depuis={modele?.c.id}
           marchesMax={marchesMax}
           niveaux={Object.entries(NIVEAUX_CREABLES).map(([value, label]) => ({ value, label }))}
-          types={TYPES_RECOMPENSE.map((t) => ({ value: t, label: LIBELLES_RECOMPENSE[t] }))}
+          types={TYPES_CREABLES.map((t) => ({ value: t, label: LIBELLES_RECOMPENSE[t] }))}
           initial={{
             textes: modele
               ? {

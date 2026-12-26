@@ -29,6 +29,8 @@ import {
   LIBELLE_PRODUIT,
   montantEnLettres,
 } from "@/features/apporteurs-reseau/challenge-regles";
+import { phraseDeMarche } from "@/features/apporteurs-reseau/challenge-reglement-genere";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { messageErreur, messageRetour } from "@/features/apporteurs-reseau/challenge-messages";
 import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
@@ -63,7 +65,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   const aujourdhui = jourParis(new Date());
   const retour = `/fr/${adminPrefix}/apporteurs/challenges`;
   // Les primes n'existent que pour un challenge publié ; la page des primes a ses propres gardes.
-  const lienPrimes = c.statut !== "brouillon" && challengesPrimesActifs();
+  const lienPrimes = c.statut !== "brouillon" && c.publieAt !== null && challengesPrimesActifs();
   // L'annonce par e-mail : DÉCIDÉE ici (publication ou geste A6), ENVOYÉE par le worker. Les deux
   // interrupteurs doivent être allumés sur le site, sinon rien n'est proposé.
   const annonceActive = challengesAnnonceActifs() && challengesEspaceActifs();
@@ -112,6 +114,13 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         .catch(() => 0)
     : 0;
 
+  // Un brouillon à niveaux ne se modifie pas avec le formulaire à un seuil, qui n'en montre qu'un.
+  const niveaux =
+    c.statut === "brouillon"
+      ? await prisma.challengePalier
+          .findMany({ where: { challengeId: c.id }, orderBy: { rang: "asc" } })
+          .catch(() => [])
+      : [];
   const vue = vueDeChallenge(c);
   // Aperçu de l'affiche : la dernière version enregistrée, liens inertes (rien vers l'espace).
   const apercuAffiche = (
@@ -171,28 +180,49 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         <>
           <AdminCard as="section">
             <h2 className="mb-[var(--space-admin-3)] font-semibold">Brouillon</h2>
-            <FormulaireChallenge
-              initial={{
-                id: c.id,
-                titre: c.titre,
-                debutLe: c.debutLe,
-                finLe: c.finLe,
-                paiementJusquAu: c.paiementJusquAu ?? "",
-                produit: c.produit,
-                critere: c.critere,
-                seuil: String(c.seuil),
-                primeHt: String(c.primeHtCents / 100),
-                reglement: c.reglement,
-                ...Object.fromEntries(
-                  (c.affiche?.cartes ?? []).map((x) => [`carte_${x.cle}`, "oui"]),
-                ),
-                virementJours: String(
-                  c.affiche?.cartes.find((x) => x.cle === "virement")?.params?.jours ?? "",
-                ),
-                virementRepere:
-                  c.affiche?.cartes.find((x) => x.cle === "virement")?.params?.repere ?? "",
-              }}
-            />
+            {niveaux.length > 0 ? (
+              <>
+                <p>Ce challenge a des niveaux : ils ne se modifient pas ici.</p>
+                <ul className="list-disc pl-5">
+                  {niveaux.map((p) => (
+                    <li key={p.rang}>
+                      {phraseDeMarche({
+                        seuil: p.seuilJournees,
+                        montantHtCents: p.montantHtCents,
+                      })}
+                    </li>
+                  ))}
+                </ul>
+                {challengesPaliersActifs() ? (
+                  <Link href={`${retour}/nouveau?depuis=${c.id}`} className="underline">
+                    Reprendre dans un nouveau brouillon
+                  </Link>
+                ) : null}
+              </>
+            ) : (
+              <FormulaireChallenge
+                initial={{
+                  id: c.id,
+                  titre: c.titre,
+                  debutLe: c.debutLe,
+                  finLe: c.finLe,
+                  paiementJusquAu: c.paiementJusquAu ?? "",
+                  produit: c.produit,
+                  critere: c.critere,
+                  seuil: String(c.seuil),
+                  primeHt: String(c.primeHtCents / 100),
+                  reglement: c.reglement,
+                  ...Object.fromEntries(
+                    (c.affiche?.cartes ?? []).map((x) => [`carte_${x.cle}`, "oui"]),
+                  ),
+                  virementJours: String(
+                    c.affiche?.cartes.find((x) => x.cle === "virement")?.params?.jours ?? "",
+                  ),
+                  virementRepere:
+                    c.affiche?.cartes.find((x) => x.cle === "virement")?.params?.repere ?? "",
+                }}
+              />
+            )}
           </AdminCard>
           {peutPublier ? (
             <AdminCard as="section">
@@ -287,11 +317,13 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
             {c.statut === "publie"
               ? "Ce challenge est publié. Son règlement ne peut plus être modifié. Pour corriger une erreur avant le premier jour, archivez-le et créez-en un nouveau."
               : c.statut === "archive"
-                ? c.archiveLe && c.archiveLe < c.debutLe
-                  ? "Archivé avant son premier jour : aucune prime n'est due."
-                  : c.archiveLe
-                    ? `Ce challenge est archivé : il n'est plus visible des apporteurs. Les Journées facturées jusqu'au ${dateFr(c.archiveLe)} inclus comptent encore ; les primes nées restent dues.`
-                    : "Ce challenge est archivé : il n'est plus visible des apporteurs. Les droits déjà nés restent acquis."
+                ? c.publieAt === null
+                  ? "Brouillon mis à l'écart : il n'a jamais été publié, aucune prime n'est due."
+                  : c.archiveLe && c.archiveLe < c.debutLe
+                    ? "Archivé avant son premier jour : aucune prime n'est due."
+                    : c.archiveLe
+                      ? `Ce challenge est archivé : il n'est plus visible des apporteurs. Les Journées facturées jusqu'au ${dateFr(c.archiveLe)} inclus comptent encore ; les primes nées restent dues.`
+                      : "Ce challenge est archivé : il n'est plus visible des apporteurs. Les droits déjà nés restent acquis."
                 : "Ce challenge est un brouillon : seul un administrateur peut le modifier."}
           </p>
           {c.statut !== "brouillon" ? (

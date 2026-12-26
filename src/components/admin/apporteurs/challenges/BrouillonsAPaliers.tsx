@@ -47,6 +47,9 @@ export function BrouillonsAPaliers({
               <p className="whitespace-pre-line">{b.reglement}</p>
             </details>
             <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
+              <Link href={`${base}/${b.id}`} className="underline">
+                Ouvrir pour publier
+              </Link>
               <Link href={`${base}/nouveau?depuis=${b.id}`} className="underline">
                 Reprendre dans un nouveau brouillon
               </Link>
