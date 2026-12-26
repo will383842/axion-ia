@@ -966,6 +966,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/admin-emails/__tests__/le-bandeau-distingue-le-stock-de-la-panne.spec.ts",
   "src/features/admin-emails/__tests__/renvoyer-les-echecs-en-lot.spec.ts",
   "src/features/admin-emails/__tests__/renvoyer-un-echec.spec.ts",
+  // #5139 : le test appelle les vraies actions d’approbation et de refus de la file retenue.
+  "src/server/email/__tests__/retenue-des-ajouts.spec.ts",
   // #4928 et #4930 : tests qui lisent les vraies règles du domaine.
   "src/app/questionnaire/__tests__/l-alerte-interne-part-meme-pour-un-essai.spec.ts",
   "src/lib/email/templates/__tests__/session-changement.spec.tsx",

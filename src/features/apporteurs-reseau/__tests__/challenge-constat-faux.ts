@@ -43,6 +43,7 @@ export function challenge(o: Record<string, unknown> = {}): Record<string, unkno
     produit: "journee-ia",
     seuil: 10,
     primeHtCents: 200_000,
+    reglement: "Règlement de test, sans condition de prix.",
     statut: "publie",
     archiveAt: null,
     ...o,
