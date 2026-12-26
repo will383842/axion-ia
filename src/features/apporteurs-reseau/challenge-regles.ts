@@ -301,19 +301,45 @@ function plusJours(jour: string, n: number): string {
 }
 
 /**
+ * Le premier jour où un challenge peut être annoncé, selon sa durée (bornes incluses) : un ou deux jours,
+ * trois jours avant (J-3) ; une semaine au plus, sept jours avant (J-7) ; au-delà, ou sans `finLe`, le 20 du
+ * mois précédent.
+ */
+export function ouvertureAnnonce(c: { debutLe: string; finLe?: string }): string {
+  if (c.finLe) {
+    const jours = (Date.parse(c.finLe) - Date.parse(c.debutLe)) / 86_400_000 + 1;
+    if (jours <= 2) return plusJours(c.debutLe, -3);
+    if (jours <= 7) return plusJours(c.debutLe, -7);
+  }
+  return ouvertureReglement(c.debutLe);
+}
+
+/** « À venir » quand les paliers sont allumés : publié, annoncé (`ouvertureAnnonce`), pas encore commencé. */
+export function annonceAVenir(
+  c: { statut: StatutChallenge; debutLe: string; finLe?: string },
+  aujourdhui: string,
+): boolean {
+  return c.statut === "publie" && ouvertureAnnonce(c) <= aujourdhui && aujourdhui < c.debutLe;
+}
+
+/**
  * Le jour où l'e-mail d'annonce d'un challenge peut partir : le PLUS TARDIF de deux jours, le jour (de Paris)
- * de la décision d'annoncer (`annonceDecideeAt` : la publication, ou le geste explicite), et le 20 du mois qui
- * précède le mois de son premier jour. Une seule règle pour « publié avant le 20 », « publié après le 20 » et
+ * de la décision d'annoncer (`annonceDecideeAt` : la publication, ou le geste explicite), et le jour
+ * d'ouverture selon la durée (`ouvertureAnnonce`). Une seule règle pour « publié avant le 20 », « publié après le 20 » et
  * « publié en cours de mois ».
  *
  * Publié après le 20, l'annonce est donc due LE JOUR MÊME de la publication : rien ici ne la repousse au
  * lendemain (décision du dirigeant, 2026-12-05). Même règle d'ouverture que l'encart « À venir »
  * (`fenetreAnnonce`) : l'e-mail et l'encart apparaissent le même jour.
  */
-export function jourAnnonce(c: { debutLe: string; annonceDecideeAt: Date }): string {
-  const le20 = ouvertureReglement(c.debutLe);
+export function jourAnnonce(c: {
+  debutLe: string;
+  finLe?: string;
+  annonceDecideeAt: Date;
+}): string {
+  const ouverture = ouvertureAnnonce(c);
   const decision = jourParisDe(c.annonceDecideeAt);
-  return decision > le20 ? decision : le20;
+  return decision > ouverture ? decision : ouverture;
 }
 
 /**

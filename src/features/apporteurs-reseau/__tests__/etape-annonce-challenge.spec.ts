@@ -50,8 +50,8 @@ vi.mock("@/lib/prisma", () => ({
     },
     apporteurControleRegistre: { findMany: async () => h.registre },
     challengeAnnonce: {
-      findMany: async (a: { where: { challengeId: string } }) =>
-        h.lignes.filter((l) => l["challengeId"] === a.where.challengeId),
+      findMany: async (a: { where: { challengeId?: string } }) =>
+        h.lignes.filter((l) => !a.where.challengeId || l["challengeId"] === a.where.challengeId),
       create: async (a: { data: Ligne }) => void h.lignes.push(a.data),
     },
   },
@@ -505,6 +505,70 @@ describe("la forme de l'envoi", () => {
     expect(h.envois).toEqual([]);
     expect(h.alertes.map((a) => a["code"])).toEqual(["challenge_annonce_texte_refuse"]);
     expect(h.challenges[0]!["annonceDecision"]).toBe("a_envoyer");
+  });
+});
+
+describe("plusieurs challenges : une seule annonce par apporteur et par jour (5-D4)", () => {
+  const C2 = "c0000000-0000-4000-8000-000000000002";
+  const second = () => challenge({ id: C2, titre: "Autre prime" });
+  const paires = () => h.envois.map((e) => [e["entityId"], String(e["jobId"]).includes(C2)]);
+
+  it("deux challenges dus le même jour : un e-mail chacun, le second le lendemain", async () => {
+    challenge();
+    second();
+    h.apporteurs.push(apporteur(1), apporteur(2));
+    await etapeAnnonceChallenge(JOUR_J);
+    await etapeAnnonceChallenge(new Date("2026-12-20T14:00:00Z"));
+    expect(paires()).toEqual([
+      [id(1), false],
+      [id(2), false],
+    ]);
+    expect(h.challenges[1]!["annonceDecision"]).toBe("a_envoyer");
+    h.envois = [];
+    await etapeAnnonceChallenge(new Date("2026-12-21T08:00:00Z"));
+    expect(paires()).toEqual([
+      [id(1), true],
+      [id(2), true],
+    ]);
+    expect(h.challenges.map((c) => c["annonceDecision"])).toEqual(["envoyee", "envoyee"]);
+  });
+
+  it("45 apporteurs : 30 par challenge, personne en double le même jour, envois étalés", async () => {
+    challenge();
+    second();
+    for (let n = 1; n <= 45; n++) h.apporteurs.push(apporteur(n));
+    await etapeAnnonceChallenge(JOUR_J);
+    const ids = h.envois.map((e) => e["entityId"]);
+    expect(ids).toHaveLength(45);
+    expect(new Set(ids).size).toBe(45);
+    expect(h.envois.map((e) => e["delaiMs"])).toEqual(ids.map((_, i) => i * 120_000));
+    for (const j of ["21", "22"]) await etapeAnnonceChallenge(new Date(`2026-12-${j}T08:00:00Z`));
+    expect(h.lignes).toHaveLength(90);
+    expect(new Set(h.envois.map((e) => e["jobId"])).size).toBe(90);
+    expect(h.challenges.map((c) => c["annonceDecision"])).toEqual(["envoyee", "envoyee"]);
+  });
+
+  it("le temps fort dû le premier passe devant", async () => {
+    challenge();
+    challenge({
+      id: C2,
+      debutLe: new Date("2026-12-22T00:00:00Z"),
+      finLe: new Date("2026-12-23T00:00:00Z"),
+      annonceDecideeAt: new Date("2026-12-10T10:00:00Z"),
+    });
+    h.apporteurs.push(apporteur(1));
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(paires()).toEqual([[id(1), true]]);
+  });
+
+  it("interrupteur éteint : zéro e-mail avec plusieurs challenges", async () => {
+    delete process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED;
+    challenge();
+    second();
+    h.apporteurs.push(apporteur(1));
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois).toEqual([]);
+    expect(h.lectures).toBe(0);
   });
 });
 

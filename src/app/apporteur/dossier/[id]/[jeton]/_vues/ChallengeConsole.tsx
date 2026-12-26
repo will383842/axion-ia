@@ -50,7 +50,18 @@ export function AnnonceChallengeConsole({
   vue: VueEncartChallenge | null;
 }): React.JSX.Element | null {
   if (!vue) return null;
-  return <Carte vue={vue} idTitre="titre-annonce-challenge" titre={`À venir : ${vue.titre}`} />;
+  return (
+    <>
+      {[vue, ...(vue.suivants ?? [])].map((v, i) => (
+        <Carte
+          key={v.id}
+          vue={v}
+          idTitre={i === 0 ? "titre-annonce-challenge" : `titre-annonce-challenge-${i}`}
+          titre={`À venir : ${v.titre}`}
+        />
+      ))}
+    </>
+  );
 }
 
 export function LienReglementsPassesConsole(): React.JSX.Element | null {
