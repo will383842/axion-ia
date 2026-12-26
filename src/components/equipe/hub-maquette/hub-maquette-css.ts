@@ -3696,7 +3696,7 @@ export const CSS_HUB = `.hubm {
   display: inline-flex;
   align-items: center;
 }
-/* détail des trois temps sous le bandeau « Chiffrer, Essayer, Trancher. » */
+/* détail des trois temps sous le bandeau « Repérer, Mettre en place, Faire durer. » */
 .hubm .meth .meth-detail {
   margin: 1.25rem 0 0;
   padding: 0;

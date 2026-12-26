@@ -334,8 +334,12 @@ export async function collecterFaits(
   // UNE relance bornée si les règles ne sont pas tenues : on rappelle ce qui manque et les faits déjà
   // retenus ; les nouveaux faits passent par exactement les mêmes contrôles du code.
   let etatRelance: EtatRelance = raisonDossier === null ? "sans_objet" : "deja_corrigee";
+  /** Écarts que la relance a remplacés par un fait retenu : hors du bilan, toujours dans `ecartes`. */
+  const remplaces = new Set<EcartFait<RaisonEcartFait>>();
   if (raisonDossier !== null && appelsFaits < 2) {
     const avant = appelsFaits;
+    const ecartsAvant = new Set(ecartes);
+    const retenusAvant = faits.length;
     try {
       const relance = await appelerRole(appel, compteur, "collecteur", {
         system: SYSTEM_COLLECTEUR,
@@ -369,6 +373,11 @@ export async function collecterFaits(
       // C44 : la relance n'a pas de seconde correction de JSON (une relance au plus).
       const lue = lireJson(relance.texte, sortieSchema);
       if (lue.ok) retenir(lue.valeur.faits);
+      // Fait retiré en `url_non_lue` puis redonné et retenu : compté une seule fois au bilan du journal.
+      const redonnes = new Set(faits.slice(retenusAvant).map((f) => f.enonce));
+      for (const x of ecartsAvant) {
+        if (x.raison === "url_non_lue" && redonnes.has(x.enonce)) remplaces.add(x);
+      }
       etatRelance = lue.ok ? "lue" : "illisible";
     } catch (e) {
       // Plafond de coût atteint : on garde le dossier de la 1re passe. Tout le reste remonte.
@@ -384,7 +393,7 @@ export async function collecterFaits(
   );
   const resume = resumerCollecte({
     retenus: faits.length,
-    ecartes,
+    ecartes: ecartes.filter((e) => !remplaces.has(e)),
     reponses,
     relance: etatRelance,
   });
