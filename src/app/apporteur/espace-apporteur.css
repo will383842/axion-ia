@@ -54,3 +54,32 @@ header.h-14[class*="bg-mocha"] > :last-child {
     justify-content: flex-end;
   }
 }
+
+/*
+ * NOUVEL espace seulement (`[data-cadre-v10]`, posé par `CadreV10`). L'espace actuel n'a pas cette marque.
+ * - Au clavier, un lien atteint par Tab ne passe plus sous la barre du bas ni sous l'en-tête du téléphone.
+ * - Sous 240 px, la barre tient sur une colonne et la page garde la place dessous : les règles ci-dessus, écrites pour
+ *   l'ancien cadre, l'emportaient sur celles du nouveau.
+ */
+@media (max-width: 899px) {
+  html:has([data-cadre-v10]) {
+    scroll-padding-top: 64px;
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 379px) {
+  html:has([data-cadre-v10]) {
+    scroll-padding-bottom: calc(128px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 239px) {
+  html:has([data-cadre-v10]) {
+    scroll-padding-bottom: calc(15rem + env(safe-area-inset-bottom));
+  }
+  [data-cadre-v10] nav.grid[class*="bottom-0"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-cadre-v10] main#contenu {
+    padding-bottom: calc(15rem + env(safe-area-inset-bottom));
+  }
+}

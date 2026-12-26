@@ -33,7 +33,9 @@ export function CarteSupport({
             {T.pourMoi.pastille}
           </p>
         ) : null}
-        <h3 className="text-fg text-[22px] leading-snug font-extrabold">{fiche.titre}</h3>
+        <h3 className="text-fg text-[22px] leading-snug font-extrabold [overflow-wrap:anywhere] hyphens-auto">
+          {fiche.titre}
+        </h3>
         {fiche.quand ? <p className="mt-1 text-[18px] leading-relaxed">{fiche.quand}</p> : null}
         <p className="text-fg-soft mt-1 text-[18px]">{formatLibelle(fiche)}</p>
         <p className="mt-auto pt-3 text-[18px] font-bold">

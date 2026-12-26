@@ -230,10 +230,13 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       actifMenu === "commissions",
     );
   const horsBarre = visibles.filter((o) => !enBarre.includes(o));
-  const dansPlus = horsBarre;
+  // « Aide » reste atteignable même quand le menu simplifié ne la liste pas.
+  const sansAide = !visibles.includes("aide") && lien("aide") !== null;
+  const dansPlus: Onglet[] = sansAide ? [...horsBarre, "aide"] : horsBarre;
   const plusActif = dansPlus.includes(actifMenu);
   const travail = visibles.filter((o) => TRAVAIL.includes(o));
-  const ressources = visibles.filter((o) => !TRAVAIL.includes(o) && o !== "documents");
+  const ressources: Onglet[] = visibles.filter((o) => !TRAVAIL.includes(o) && o !== "documents");
+  if (sansAide) ressources.push("aide");
   const aMonCompte = visibles.includes("documents");
 
   const sousOnglets: OngletSouligne[] = [];
@@ -259,7 +262,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         <ul className="mt-1 flex flex-col gap-1">
           {liste.map((o) => (
             <li key={o}>
-              <LienPanneau o={o} actif={o === actifMenu} href={lien(o)} />
+              <LienPanneau o={o} actif={o === (o === "aide" ? actif : actifMenu)} href={lien(o)} />
             </li>
           ))}
         </ul>
@@ -274,7 +277,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             <li key={o}>
               <a
                 href={lien(o) ?? undefined}
-                aria-current={o === actifMenu ? "page" : undefined}
+                aria-current={o === (o === "aide" ? actif : actifMenu) ? "page" : undefined}
                 className="text-fg flex min-h-[48px] items-center gap-3 text-[18px] font-semibold"
               >
                 <Icone nom={ICONE[o]} taille={22} />
@@ -289,6 +292,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
 
   return (
     <div
+      data-cadre-v10=""
       className={`bg-bg text-fg ${enConsole ? "min-h-[640px]" : "min-h-dvh"} min-[900px]:grid min-[900px]:grid-cols-[300px_1fr]`}
     >
       <a href="#contenu" className="sr-only focus:not-sr-only">
@@ -351,7 +355,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
               <Icone nom={ICONE.mapage} taille={24} />
             </a>
           ) : null}
-          {visibles.includes("aide") && lien("aide") !== null ? (
+          {lien("aide") !== null ? (
             <a
               href={lien("aide") ?? undefined}
               className="flex min-h-[48px] items-center px-[12px] text-[18px] font-semibold max-[399px]:px-[8px]"

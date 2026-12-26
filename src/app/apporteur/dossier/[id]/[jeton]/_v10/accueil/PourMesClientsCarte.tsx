@@ -23,8 +23,8 @@ export function PourMesClientsCarte({ entrees }: { entrees: readonly EntreeClien
       <ul className="mt-3 grid gap-3 md:grid-cols-2">
         {entrees.map((e) => (
           <li key={e.cle}>
-            <Carte className="flex h-full min-w-0 items-center justify-between gap-4 p-4! md:p-4!">
-              <p className="text-[18px] font-bold">{e.libelle}</p>
+            <Carte className="flex h-full min-w-0 flex-wrap items-center justify-between gap-4 p-4! md:p-4!">
+              <p className="min-w-0 flex-[1_1_10rem] text-[18px] font-bold">{e.libelle}</p>
               {e.href ? (
                 <a
                   href={e.href}

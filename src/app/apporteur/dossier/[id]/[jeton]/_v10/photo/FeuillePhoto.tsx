@@ -1,5 +1,6 @@
 import { ChampPhoto } from "../../ma-page/ChampPhoto";
 import { Feuille } from "../../_communs/Feuille";
+import { PiegeFeuille } from "../../demandes/appel/PiegeFeuille";
 import { changerPhotoAction } from "./actions-photo";
 import { TEXTES_PHOTO_V10 as T } from "../textes-v10/photo";
 
@@ -20,7 +21,11 @@ export function FeuillePhoto({
   aPhoto: boolean;
 }) {
   return (
-    <Feuille titre={aPhoto ? T.changer : T.choisir} ouverture={aPhoto ? T.changer : T.choisir}>
+    <Feuille
+      titre={aPhoto ? T.changer : T.choisir}
+      ouverture={aPhoto ? T.changer : T.choisir}
+      piege={<PiegeFeuille />}
+    >
       <form action={changerPhotoAction} encType="multipart/form-data">
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="jeton" value={jeton} />
