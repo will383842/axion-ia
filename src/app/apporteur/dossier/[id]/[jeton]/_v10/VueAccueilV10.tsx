@@ -64,7 +64,7 @@ import { PieceEtat } from "../_vues/PieceEtat";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { TEXTES } from "../textes";
 import { texteEtatAvecReste } from "../textes-declaration";
-import { dateAffichable, TEXTES_COMMISSIONS_V10 } from "./textes-v10/commissions";
+import { dateAffichable, echeancePassee, TEXTES_COMMISSIONS_V10 } from "./textes-v10/commissions";
 import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
 import { AccueilPremierJour } from "./accueil/AccueilPremierJour";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
@@ -276,6 +276,7 @@ export async function VueAccueilV10({
   const quandVirement = (v: NonNullable<typeof prochain>): string => {
     if (v.prime) return TEXTES_COMMISSIONS_V10.virementPrime;
     const max = dateAffichable(v.echeanceLe, v.factureLe);
+    if (max && echeancePassee(max, maintenant)) return TEXTES_COMMISSIONS_V10.sansDateDeVersement;
     return max ? T.versementAuPlusTardLe(jourParis(max)) : TEXTES_COMMISSIONS_V10.virementGroupe;
   };
   const chiffre: ChiffreVersement | null = !commissions

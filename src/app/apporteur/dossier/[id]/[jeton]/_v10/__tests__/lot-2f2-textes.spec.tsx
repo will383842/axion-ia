@@ -4,8 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { CommissionVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
-import { texteDeLaLigne } from "../commissions/LigneCommission";
+import { LigneCommission, texteDeLaLigne } from "../commissions/LigneCommission";
 import { messageEtat } from "../photo/EtatsPhoto";
+import { TEXTES_AIDE_V10 } from "../textes-v10/aide";
+import { TEXTES_FACTURES_V10 } from "../textes-v10/commissions";
 import { TEXTES_COMPTE_V10 } from "../textes-v10/compte";
 import { CompteEtat } from "../../_vues/CompteEtat";
 
@@ -27,6 +29,36 @@ describe("prime : une seule date, celle du règlement", () => {
   it("la ligne d'une prime ne porte pas l'échéance de la facture", () => {
     expect(texteDeLaLigne(commission({}))).toContain("15 janvier 2027");
     expect(texteDeLaLigne(commission({ prime: true }))).not.toContain("15 janvier 2027");
+  });
+});
+
+describe("contrat signé dont le fichier n'est pas rangé", () => {
+  it("ne dit jamais que le contrat reste à signer", () => {
+    expect(TEXTES_COMPTE_V10.contrat.absent).toMatch(/^Votre contrat est signé\./);
+    expect(TEXTES_COMPTE_V10.contrat.absent).not.toMatch(/dès qu'il aura été signé/);
+  });
+});
+
+describe("factures et aide : phrases de la relecture", () => {
+  it("la facture attend aussi un dossier complet", () => {
+    expect(TEXTES_FACTURES_V10.intro).toContain("et que votre dossier est complet");
+  });
+  it("« Retrouver mon espace » est un vrai lien", () => {
+    const lien = TEXTES_AIDE_V10.questions.flatMap((q) => ("lien" in q ? [q.lien] : []));
+    expect(lien).toEqual([{ href: "/apporteur/dossier/retrouver", texte: "Retrouver mon espace" }]);
+  });
+});
+
+describe("commission annulée", () => {
+  it("« Annulée » n'est écrit qu'une fois", () => {
+    const html = renderToStaticMarkup(
+      <LigneCommission
+        c={commission({ cle: "c", etat: "annulee", numeroFacture: null })}
+        entreprise={null}
+        contexte={{ mode: "apporteur", id: "i", jeton: "j", base: "/b" }}
+      />,
+    );
+    expect(html.match(/Annulée/g)).toHaveLength(1);
   });
 });
 

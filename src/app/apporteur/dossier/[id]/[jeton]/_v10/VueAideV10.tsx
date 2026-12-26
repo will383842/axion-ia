@@ -70,6 +70,17 @@ export function VueAideV10({
                 {x.q}
               </summary>
               <p className="text-fg-soft px-4 pb-4 text-[18px] leading-relaxed">{x.r}</p>
+              {"lien" in x ? (
+                <p className="px-4 pb-4">
+                  {enConsole ? (
+                    <LienInerte texte={x.lien.texte} />
+                  ) : (
+                    <a href={x.lien.href} className={LIEN}>
+                      {x.lien.texte}
+                    </a>
+                  )}
+                </p>
+              ) : null}
             </details>
           ))}
         </div>

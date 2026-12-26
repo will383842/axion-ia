@@ -122,7 +122,7 @@ export const TEXTES_COMMISSIONS_V10 = {
   virementGroupe: `Versement ${LIBELLE_VERSEMENT}.`,
   /** Une date n'est montrée que si elle ne dépasse pas l'encaissement + 30 jours (voir `dateAffichable`). */
   auPlusTardLe: (le: string) => `Au plus tard le ${le}.`,
-  videTitre: "Vos commissions apparaîtront ici",
+  videTitre: "Aucune commission pour le moment",
   videPhrase:
     "Vos commissions apparaîtront ici dès qu'une entreprise que vous avez présentée aura réglé sa facture.",
   commentTitre: "Comment lire cette page",
@@ -140,6 +140,12 @@ export function dateAffichable(echeance: Date | null, depart: Date | null): Date
   return echeance;
 }
 
+/** Une échéance déjà passée (jour de Paris) n'est plus « au plus tard » : aucune date n'est promise. */
+export const echeancePassee = (le: Date, maintenant: Date = new Date()): boolean => {
+  const jour = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
+  return jour(le) < jour(maintenant);
+};
+
 /** Mise en forme seulement (aucun calcul) : les mêmes que l'ancienne page. */
 export const dateLongue = (d: Date): string =>
   d.toLocaleDateString("fr-FR", {
@@ -156,7 +162,7 @@ export const euros = (cents: number): string =>
 export const TEXTES_FACTURES_V10 = {
   titre: "Factures et relevés",
   intro:
-    "Vos factures sont établies par nous, à votre nom, dès que le client a tout réglé. Vous les recevez aussi par e-mail.",
+    "Vos factures sont établies par nous, à votre nom, quand le client a tout réglé et que votre dossier est complet. Vous les recevez aussi par e-mail.",
   facturesTitre: "Mes factures",
   relevesTitre: "Mes relevés mensuels",
   relevesPhrase: "Chaque mois, un relevé récapitulatif du mois précédent vous est envoyé.",
@@ -190,7 +196,13 @@ export const TEXTES_GRILLE_V10 = {
     "Pour un produit créé après la signature de votre contrat, la commission est celle que la grille publiée lui donne à la date de la vente (annexe 1 de votre contrat). Les produits de votre contrat gardent la commission qui y figure.",
   parPrestation: "Commission par prestation",
   /** La règle commune cite « contrat 2.8 » seul, même à qui a signé une version plus récente. */
-  conferences: "Aucune commission sur les conférences à partir du contrat 2.8.",
+  regles: {
+    "A1.1":
+      "Forfait par journée de formation, au prix public. En cas de remise, il est réduit dans la même proportion. Prix par groupe de 2 à 15 participants.",
+    "A1.2":
+      "Aucune commission sur l'accompagnement individuel (coaching), à la séance ou à la journée, à partir du contrat 2.8.",
+    "A1.4 bis": "Aucune commission sur les conférences à partir du contrat 2.8.",
+  } as Readonly<Partial<Record<string, string>>>,
   hors: "Montants hors taxes. Une commission est due dans les conditions de votre contrat.",
   publiee: (le: string) =>
     `Grille publiée le ${le} ; chaque ligne indique depuis quand son montant s'applique.`,
