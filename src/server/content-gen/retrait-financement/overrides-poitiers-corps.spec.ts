@@ -49,7 +49,8 @@ function passer(base: Champs) {
     metaDescription: null,
     ogImageAlt: null,
   });
-  return integrerOverrides(p, POITIERS, base, overrides);
+  // Le texte brut a son propre fichier : `overrides-poitiers-body-text.spec.ts`.
+  return integrerOverrides(p, POITIERS, base, { [POITIERS]: { body: surcharge } });
 }
 
 describe("Poitiers : override du corps", () => {
