@@ -134,6 +134,7 @@ describe("rendu serveur : hub", () => {
     expect(h1(html)).toEqual(["Banque d’images sur l’IA, CC BY 4.0 sauf images réservées"]);
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain("galerie-guides-stack.css");
+    expect(html).toContain("galerie-repli.css");
     expect(html).toContain("data-en-bref");
     expect((html.match(/"@type":"BreadcrumbList"/g) ?? []).length).toBe(1);
     expect((html.match(/"@type":"FAQPage"/g) ?? []).length).toBe(1);
@@ -312,7 +313,7 @@ describe("textes existants repris par la version 2027", () => {
   });
 });
 
-describe.each(["galerie-guides-stack", "galerie-fiche", "galerie-fiche-vue"])(
+describe.each(["galerie-guides-stack", "galerie-repli", "galerie-fiche", "galerie-fiche-vue"])(
   "feuille %s",
   (feuille) => {
     const css = lire(`public/refonte/pages/${feuille}.css`).replace(/\/\*[\s\S]*?\*\//g, "");
@@ -334,7 +335,7 @@ describe.each(["galerie-guides-stack", "galerie-fiche", "galerie-fiche-vue"])(
       );
       // Police de repli : son nom n'appartient qu'à ces pages, elle ne change donc rien ailleurs.
       const sansRepli = sansPerso.replace(
-        /@font-face \{\s*font-family: "Manrope Fiche Repli";[^}]*\}/g,
+        /@font-face \{\s*font-family: "(?:Manrope Fiche Repli|Manrope Repli Galerie|Fraunces Repli Galerie)";[^}]*\}/g,
         "",
       );
       const hors = [...sansRepli.matchAll(/([^{}@]+)\{/g)]

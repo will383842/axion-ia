@@ -1,0 +1,925 @@
+/*
+ * Galerie (vues de /fr/galerie) : police de repli du héros, pour qu'aucune ligne ne change quand « Manrope 2027 » arrive
+ * (IMAGES-173). « Manrope Fallback » (globals.css) a une seule chasse par graisse : l'espace de Manrope n'en fait que 72 %
+ * et « › » presque le double, donc titre, fil d'Ariane et « En bref » changeaient de nombre de lignes (CLS jusqu'à 0,82).
+ * Ici, chaque signe a sa chasse : size-adjust = chasse Manrope (graisse affichée) / chasse Arial (= Liberation Sans), mesurée
+ * par canvas, chaque signe entre deux « H ». Lettres et chiffres en 4 groupes bornés à ±8 % (aucune lettre visiblement plus
+ * grosse) ; ponctuation, espace et « 0 » (unité ch) exacts. ascent/descent = hhea de Manrope (106,6 % et 30 %) / size-adjust.
+ * Polices locales seulement : aucun
+ * octet de police en plus. Sans Arial ni Liberation Sans (Android), « Manrope Fallback » s'applique comme avant.
+ */
+.p27[data-page="galerie"] .ac-hero {
+  --font-sans:
+    "Manrope 2027", "Manrope Repli Galerie", "Manrope Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    system-ui, sans-serif;
+  font-family: var(--font-sans);
+  --font-serif:
+    var(--font-fraunces), "Fraunces Repli Galerie", "Fraunces Fallback", "Iowan Old Style", "Palatino Linotype",
+    Cambria, Georgia, serif;
+}
+/* Fil d'Ariane : à 1 px près, il passait à la ligne avec Manrope et pas avec le repli ; 3 px de moins entre les maillons. */
+.p27[data-page="galerie"] .ac-hero .p27-fil ol {
+  column-gap: 0.3rem;
+}
+/* Téléphone : le fil d'Ariane reste sur une ligne, quelle que soit la police ; le dernier élément finit par une ellipse. */
+@media (max-width: 767px) {
+  .p27[data-page="galerie"] .ac-hero .p27-fil ol {
+    flex-wrap: nowrap;
+  }
+  .p27[data-page="galerie"] .ac-hero .p27-fil li {
+    flex: none;
+    white-space: nowrap;
+  }
+  .p27[data-page="galerie"] .ac-hero .p27-fil li:last-child {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+/* « En bref » : 61ch au lieu de 62ch, pour écarter de la limite de ligne les textes qui s'y jouaient au pixel près. */
+.p27[data-page="galerie"] .ac-hero .ac-bref {
+  max-width: 61ch;
+}
+/* Mot d'accent (« CC BY 4.0 ») : « Fraunces Fallback » y est 8 % trop large, le reste du titre se décalait. */
+@font-face {
+  font-family: "Fraunces Repli Galerie";
+  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"), local("Liberation Serif Italic"), local("LiberationSerif-Italic");
+  font-weight: 400;
+  font-style: italic;
+  size-adjust: 103.6%;
+  ascent-override: 94.4%;
+  descent-override: 24.61%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 98.69%;
+  ascent-override: 108.01%;
+  descent-override: 30.4%;
+  line-gap-override: 0%;
+  unicode-range: U+31, U+33, U+37, U+41-4C, U+4E-5A, U+61, U+6B, U+C0, U+C7-C9, U+CE, U+D4, U+E0, U+E2, U+EE-EF;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 104.77%;
+  ascent-override: 101.75%;
+  descent-override: 28.63%;
+  line-gap-override: 0%;
+  unicode-range: U+32, U+34-35, U+38, U+4D, U+65, U+69, U+6C-6D, U+73, U+76, U+78-7A, U+E8-EB;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 107.51%;
+  ascent-override: 99.15%;
+  descent-override: 27.9%;
+  line-gap-override: 0%;
+  unicode-range: U+36, U+39, U+62-64, U+67-68, U+6A, U+6E-72, U+75, U+77, U+E7, U+F4, U+F6, U+F9, U+FB-FC, U+153;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 115.85%;
+  ascent-override: 92.02%;
+  descent-override: 25.9%;
+  line-gap-override: 0%;
+  unicode-range: U+66, U+74;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 109.79%;
+  ascent-override: 97.09%;
+  descent-override: 27.32%;
+  line-gap-override: 0%;
+  unicode-range: U+30;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 99.8%;
+  ascent-override: 106.81%;
+  descent-override: 30.06%;
+  line-gap-override: 0%;
+  unicode-range: U+2019;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 184.72%;
+  ascent-override: 57.71%;
+  descent-override: 16.24%;
+  line-gap-override: 0%;
+  unicode-range: U+2039;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 107.73%;
+  ascent-override: 98.95%;
+  descent-override: 27.85%;
+  line-gap-override: 0%;
+  unicode-range: U+3A;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 95.66%;
+  ascent-override: 111.44%;
+  descent-override: 31.36%;
+  line-gap-override: 0%;
+  unicode-range: U+2C;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 111.94%;
+  ascent-override: 95.23%;
+  descent-override: 26.8%;
+  line-gap-override: 0%;
+  unicode-range: U+27;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 94.22%;
+  ascent-override: 113.14%;
+  descent-override: 31.84%;
+  line-gap-override: 0%;
+  unicode-range: U+3F;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 91.33%;
+  ascent-override: 116.72%;
+  descent-override: 32.85%;
+  line-gap-override: 0%;
+  unicode-range: U+2E;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 126.25%;
+  ascent-override: 84.44%;
+  descent-override: 23.76%;
+  line-gap-override: 0%;
+  unicode-range: U+2D;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 97.78%;
+  ascent-override: 109.02%;
+  descent-override: 30.68%;
+  line-gap-override: 0%;
+  unicode-range: U+26;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 68.08%;
+  ascent-override: 156.58%;
+  descent-override: 44.07%;
+  line-gap-override: 0%;
+  unicode-range: U+B7;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 78.08%;
+  ascent-override: 136.53%;
+  descent-override: 38.42%;
+  line-gap-override: 0%;
+  unicode-range: U+2014;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 110.54%;
+  ascent-override: 96.44%;
+  descent-override: 27.14%;
+  line-gap-override: 0%;
+  unicode-range: U+22;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 96.38%;
+  ascent-override: 110.6%;
+  descent-override: 31.13%;
+  line-gap-override: 0%;
+  unicode-range: U+AB;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 96.38%;
+  ascent-override: 110.6%;
+  descent-override: 31.13%;
+  line-gap-override: 0%;
+  unicode-range: U+BB;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 110.07%;
+  ascent-override: 96.85%;
+  descent-override: 27.26%;
+  line-gap-override: 0%;
+  unicode-range: U+3B;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 112.95%;
+  ascent-override: 94.38%;
+  descent-override: 26.56%;
+  line-gap-override: 0%;
+  unicode-range: U+21;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 128.05%;
+  ascent-override: 83.25%;
+  descent-override: 23.43%;
+  line-gap-override: 0%;
+  unicode-range: U+28;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 128.05%;
+  ascent-override: 83.25%;
+  descent-override: 23.43%;
+  line-gap-override: 0%;
+  unicode-range: U+29;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 97.19%;
+  ascent-override: 109.68%;
+  descent-override: 30.87%;
+  line-gap-override: 0%;
+  unicode-range: U+2013;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 63.26%;
+  ascent-override: 168.51%;
+  descent-override: 47.42%;
+  line-gap-override: 0%;
+  unicode-range: U+2026;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 184.72%;
+  ascent-override: 57.71%;
+  descent-override: 16.24%;
+  line-gap-override: 0%;
+  unicode-range: U+203A;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 139.61%;
+  ascent-override: 76.36%;
+  descent-override: 21.49%;
+  line-gap-override: 0%;
+  unicode-range: U+2F;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 101.49%;
+  ascent-override: 105.03%;
+  descent-override: 29.56%;
+  line-gap-override: 0%;
+  unicode-range: U+25;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 72.06%;
+  ascent-override: 147.93%;
+  descent-override: 41.63%;
+  line-gap-override: 0%;
+  unicode-range: U+20, U+A0, U+202F;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 95.46%;
+  ascent-override: 111.67%;
+  descent-override: 31.43%;
+  line-gap-override: 0%;
+  unicode-range: U+31, U+37, U+41-42, U+44-47, U+4A-4C, U+4F-53, U+56, U+58-59, U+6B, U+73, U+C0, U+C8-C9, U+D4;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 101.64%;
+  ascent-override: 104.88%;
+  descent-override: 29.52%;
+  line-gap-override: 0%;
+  unicode-range: U+33, U+43, U+48-49, U+4D-4E, U+54-55, U+57, U+61-64, U+67-6A, U+6C-72, U+75-79, U+C7, U+CE, U+E0, U+E2, U+E7, U+EE-EF, U+F4, U+F6, U+F9, U+FB-FC;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 108.21%;
+  ascent-override: 98.51%;
+  descent-override: 27.72%;
+  line-gap-override: 0%;
+  unicode-range: U+32, U+34-36, U+38-39, U+5A, U+65-66, U+7A, U+E8-EB, U+153;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 112.07%;
+  ascent-override: 95.12%;
+  descent-override: 26.77%;
+  line-gap-override: 0%;
+  unicode-range: U+74;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 118.08%;
+  ascent-override: 90.28%;
+  descent-override: 25.41%;
+  line-gap-override: 0%;
+  unicode-range: U+30;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 102.02%;
+  ascent-override: 104.49%;
+  descent-override: 29.41%;
+  line-gap-override: 0%;
+  unicode-range: U+2019;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 191.05%;
+  ascent-override: 55.8%;
+  descent-override: 15.7%;
+  line-gap-override: 0%;
+  unicode-range: U+2039;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 102.64%;
+  ascent-override: 103.86%;
+  descent-override: 29.23%;
+  line-gap-override: 0%;
+  unicode-range: U+3A;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 109.02%;
+  ascent-override: 97.78%;
+  descent-override: 27.52%;
+  line-gap-override: 0%;
+  unicode-range: U+2C;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 109.33%;
+  ascent-override: 97.5%;
+  descent-override: 27.44%;
+  line-gap-override: 0%;
+  unicode-range: U+27;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 90.35%;
+  ascent-override: 117.99%;
+  descent-override: 33.2%;
+  line-gap-override: 0%;
+  unicode-range: U+3F;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 109.02%;
+  ascent-override: 97.78%;
+  descent-override: 27.52%;
+  line-gap-override: 0%;
+  unicode-range: U+2E;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 125.87%;
+  ascent-override: 84.69%;
+  descent-override: 23.83%;
+  line-gap-override: 0%;
+  unicode-range: U+2D;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 92.38%;
+  ascent-override: 115.39%;
+  descent-override: 32.47%;
+  line-gap-override: 0%;
+  unicode-range: U+26;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 79.87%;
+  ascent-override: 133.47%;
+  descent-override: 37.56%;
+  line-gap-override: 0%;
+  unicode-range: U+B7;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 77.84%;
+  ascent-override: 136.95%;
+  descent-override: 38.54%;
+  line-gap-override: 0%;
+  unicode-range: U+2014;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 98.3%;
+  ascent-override: 108.44%;
+  descent-override: 30.52%;
+  line-gap-override: 0%;
+  unicode-range: U+22;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 105.16%;
+  ascent-override: 101.37%;
+  descent-override: 28.53%;
+  line-gap-override: 0%;
+  unicode-range: U+AB;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 105.16%;
+  ascent-override: 101.37%;
+  descent-override: 28.53%;
+  line-gap-override: 0%;
+  unicode-range: U+BB;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 102.94%;
+  ascent-override: 103.56%;
+  descent-override: 29.14%;
+  line-gap-override: 0%;
+  unicode-range: U+3B;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 108.04%;
+  ascent-override: 98.67%;
+  descent-override: 27.77%;
+  line-gap-override: 0%;
+  unicode-range: U+21;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 135.76%;
+  ascent-override: 78.52%;
+  descent-override: 22.1%;
+  line-gap-override: 0%;
+  unicode-range: U+28;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 135.76%;
+  ascent-override: 78.52%;
+  descent-override: 22.1%;
+  line-gap-override: 0%;
+  unicode-range: U+29;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 96.9%;
+  ascent-override: 110.01%;
+  descent-override: 30.96%;
+  line-gap-override: 0%;
+  unicode-range: U+2013;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 70.86%;
+  ascent-override: 150.44%;
+  descent-override: 42.34%;
+  line-gap-override: 0%;
+  unicode-range: U+2026;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 191.05%;
+  ascent-override: 55.8%;
+  descent-override: 15.7%;
+  line-gap-override: 0%;
+  unicode-range: U+203A;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 155.54%;
+  ascent-override: 68.54%;
+  descent-override: 19.29%;
+  line-gap-override: 0%;
+  unicode-range: U+2F;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 101.07%;
+  ascent-override: 105.47%;
+  descent-override: 29.68%;
+  line-gap-override: 0%;
+  unicode-range: U+25;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 700;
+  size-adjust: 71.84%;
+  ascent-override: 148.39%;
+  descent-override: 41.76%;
+  line-gap-override: 0%;
+  unicode-range: U+20, U+A0, U+202F;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 97.21%;
+  ascent-override: 109.66%;
+  descent-override: 30.86%;
+  line-gap-override: 0%;
+  unicode-range: U+31, U+37, U+41-42, U+44-47, U+4A-4C, U+4F-52, U+54, U+56, U+59, U+6B, U+73, U+C0, U+C8-C9, U+D4;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 103.07%;
+  ascent-override: 103.42%;
+  descent-override: 29.11%;
+  line-gap-override: 0%;
+  unicode-range: U+43, U+48, U+4D-4E, U+53, U+55, U+57-58, U+61-64, U+67-68, U+6D-71, U+75-79, U+C7, U+E0, U+E2, U+E7, U+F4, U+F6, U+F9, U+FB-FC;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 107.47%;
+  ascent-override: 99.19%;
+  descent-override: 27.91%;
+  line-gap-override: 0%;
+  unicode-range: U+32-36, U+38-39, U+49, U+5A, U+65-66, U+69-6A, U+6C, U+72, U+7A, U+CE, U+E8-EB, U+EE-EF, U+153;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 114.12%;
+  ascent-override: 93.41%;
+  descent-override: 26.29%;
+  line-gap-override: 0%;
+  unicode-range: U+74;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 120.71%;
+  ascent-override: 88.31%;
+  descent-override: 24.85%;
+  line-gap-override: 0%;
+  unicode-range: U+30;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 109.34%;
+  ascent-override: 97.49%;
+  descent-override: 27.44%;
+  line-gap-override: 0%;
+  unicode-range: U+2019;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 192.91%;
+  ascent-override: 55.26%;
+  descent-override: 15.55%;
+  line-gap-override: 0%;
+  unicode-range: U+2039;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 106.78%;
+  ascent-override: 99.83%;
+  descent-override: 28.1%;
+  line-gap-override: 0%;
+  unicode-range: U+3A;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 113.28%;
+  ascent-override: 94.1%;
+  descent-override: 26.48%;
+  line-gap-override: 0%;
+  unicode-range: U+2C;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 115.6%;
+  ascent-override: 92.21%;
+  descent-override: 25.95%;
+  line-gap-override: 0%;
+  unicode-range: U+27;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 91.8%;
+  ascent-override: 116.12%;
+  descent-override: 32.68%;
+  line-gap-override: 0%;
+  unicode-range: U+3F;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 114.72%;
+  ascent-override: 92.92%;
+  descent-override: 26.15%;
+  line-gap-override: 0%;
+  unicode-range: U+2E;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 125.62%;
+  ascent-override: 84.86%;
+  descent-override: 23.88%;
+  line-gap-override: 0%;
+  unicode-range: U+2D;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 92.96%;
+  ascent-override: 114.67%;
+  descent-override: 32.27%;
+  line-gap-override: 0%;
+  unicode-range: U+26;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 83.75%;
+  ascent-override: 127.28%;
+  descent-override: 35.82%;
+  line-gap-override: 0%;
+  unicode-range: U+B7;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 77.69%;
+  ascent-override: 137.21%;
+  descent-override: 38.62%;
+  line-gap-override: 0%;
+  unicode-range: U+2014;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 103.36%;
+  ascent-override: 103.13%;
+  descent-override: 29.02%;
+  line-gap-override: 0%;
+  unicode-range: U+22;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 107.99%;
+  ascent-override: 98.71%;
+  descent-override: 27.78%;
+  line-gap-override: 0%;
+  unicode-range: U+AB;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 107.99%;
+  ascent-override: 98.71%;
+  descent-override: 27.78%;
+  line-gap-override: 0%;
+  unicode-range: U+BB;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 106.48%;
+  ascent-override: 100.11%;
+  descent-override: 28.17%;
+  line-gap-override: 0%;
+  unicode-range: U+3B;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 112.46%;
+  ascent-override: 94.79%;
+  descent-override: 26.68%;
+  line-gap-override: 0%;
+  unicode-range: U+21;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 138.18%;
+  ascent-override: 77.15%;
+  descent-override: 21.71%;
+  line-gap-override: 0%;
+  unicode-range: U+28;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 138.18%;
+  ascent-override: 77.15%;
+  descent-override: 21.71%;
+  line-gap-override: 0%;
+  unicode-range: U+29;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 96.71%;
+  ascent-override: 110.23%;
+  descent-override: 31.02%;
+  line-gap-override: 0%;
+  unicode-range: U+2013;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 73.31%;
+  ascent-override: 145.41%;
+  descent-override: 40.92%;
+  line-gap-override: 0%;
+  unicode-range: U+2026;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 192.91%;
+  ascent-override: 55.26%;
+  descent-override: 15.55%;
+  line-gap-override: 0%;
+  unicode-range: U+203A;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 160.6%;
+  ascent-override: 66.38%;
+  descent-override: 18.68%;
+  line-gap-override: 0%;
+  unicode-range: U+2F;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 100.81%;
+  ascent-override: 105.74%;
+  descent-override: 29.76%;
+  line-gap-override: 0%;
+  unicode-range: U+25;
+}
+@font-face {
+  font-family: "Manrope Repli Galerie";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 71.7%;
+  ascent-override: 148.68%;
+  descent-override: 41.84%;
+  line-gap-override: 0%;
+  unicode-range: U+20, U+A0, U+202F;
+}
