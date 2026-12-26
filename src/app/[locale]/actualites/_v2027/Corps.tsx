@@ -254,6 +254,7 @@ export async function CorpsActualites2027() {
       <AppelFinal2027
         titre={{ avant: "Transformer la veille en ", accent: "décisions" }}
         depuis="actualites"
+        sansCartePied
         micro={false}
         ligne={`La Journée IA repère, dans vos locaux, où l’IA vous fait gagner du temps. Pour commencer : ${PREMIER_CONTACT}.`}
       />

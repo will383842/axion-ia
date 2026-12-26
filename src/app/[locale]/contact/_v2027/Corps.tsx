@@ -82,7 +82,7 @@ export function CorpsContact2027() {
         </ul>
       </Section>
 
-      <Section etiquette="t-faq">
+      <Section etiquette="t-faq" appelFinal>
         <div className="cr-faq-g">
           <div>
             <Titre niveau={2} texte={c.TITRE_FAQ} id="t-faq" large />

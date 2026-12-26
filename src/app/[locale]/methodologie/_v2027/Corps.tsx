@@ -164,7 +164,7 @@ export function CorpsMethodologie2027() {
       </Section>
 
       {/* 7. Dernier écran : un seul bouton principal */}
-      <Section fond="mocha" id="appel-final" etiquette="t-final">
+      <Section fond="mocha" id="appel-final" etiquette="t-final" appelFinal>
         <Titre niveau={2} id="t-final" large texte={APPEL_FINAL.titre} />
         <div className="mt-actions">
           <BoutonAppel depuis="methodologie" micro />
