@@ -3,8 +3,12 @@
 -- (et le code qui les lit) et redéployé. À jouer AVANT celui de M-CH1 si les deux reviennent en arrière.
 -- Rien n'est détruit : tables, colonnes, contraintes et index sont mis de côté par un renommage (`_r1226b`), avec leurs
 -- données ; leurs déclencheurs les suivent. L'ancien index unique et l'ancienne fonction de M-CH1 sont remis.
--- REFUSÉ EN ENTIER, sans rien changer, s'il existe une prime de présentation : l'ancien code la prendrait pour une
--- prime ordinaire. Il faut alors corriger vers l'avant (l'ancien code vit très bien avec ces colonnes en place).
+-- Seul objet retiré : l'index partiel « une prime ordinaire » (aucune donnée). Renommé, il interdirait une deuxième
+-- prime de présentation après une repose.
+-- REFUSÉ EN ENTIER, sans rien changer, s'il existe une prime de présentation, une correction, un lot ou une décision
+-- à la main en cours : l'ancien code paierait autre chose. Il faut alors corriger vers l'avant.
+-- Les lignes mises de côté (`_r1226b`) restent des données personnelles : une demande d'accès ou d'effacement
+-- se traite alors aussi à la main sur ces tables.
 -- La migration reste inscrite comme appliquée : pour la remettre, rejouer migration.sql à la main. Ne se joue
 -- qu'UNE fois.
 BEGIN;
@@ -13,6 +17,11 @@ DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM "challenges_primes" WHERE "presente_id" IS NOT NULL) THEN
     RAISE EXCEPTION 'retour arrière refusé : il existe des primes de présentation, corriger vers l''avant';
+  END IF;
+  IF EXISTS (SELECT 1 FROM "challenges_primes" WHERE "montant_corrige_ht_cents" IS NOT NULL AND "statut" IN ('a_valider', 'validee'))
+    OR EXISTS (SELECT 1 FROM "challenges_remises_lots" WHERE "statut" <> 'refuse')
+    OR EXISTS (SELECT 1 FROM "challenges_decisions_journees" WHERE "annulee_le" IS NULL) THEN
+    RAISE EXCEPTION 'retour arrière refusé : corrections, lots ou décisions à la main en cours, corriger vers l''avant';
   END IF;
 END;
 $$;
@@ -34,13 +43,15 @@ BEGIN
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
+DROP INDEX "challenges_primes_une_ordinaire_uniq";
 -- Le contrôle du total versé reste posé mais ne vérifie plus rien (rien n'est supprimé).
 CREATE OR REPLACE FUNCTION "challenges_primes_versements_total"() RETURNS trigger AS $$
 BEGIN
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-ALTER INDEX "challenges_primes_une_ordinaire_uniq" RENAME TO "challenges_primes_une_ordinaire_uniq_r1226b";
+ALTER TABLE "challenges_primes_versements" RENAME COLUMN "version_reglement" TO "version_reglement_r1226b";
+ALTER TABLE "challenges_primes_versements" RENAME COLUMN "payable_le" TO "payable_le_r1226b";
 ALTER INDEX "challenges_primes_une_par_presente_uniq" RENAME TO "challenges_primes_une_par_presente_uniq_r1226b";
 ALTER INDEX "challenges_primes_presente_une_fois_uniq" RENAME TO "challenges_primes_presente_une_fois_uniq_r1226b";
 ALTER INDEX "challenges_primes_challenge_id_idx" RENAME TO "challenges_primes_challenge_id_idx_r1226b";
@@ -64,11 +75,13 @@ ALTER TABLE "presentations_contact" RENAME CONSTRAINT "presentations_contact_pke
 ALTER TABLE "presentations_contact" RENAME CONSTRAINT "presentations_contact_source_check" TO "presentations_contact_source_check_r1226b";
 ALTER TABLE "presentations_contact" RENAME CONSTRAINT "presentations_contact_pas_soi_meme_check" TO "presentations_contact_pas_soi_meme_check_r1226b";
 ALTER TABLE "presentations_contact" RENAME CONSTRAINT "presentations_contact_entiere_ou_coupee_check" TO "presentations_contact_entiere_ou_coupee_check_r1226b";
+ALTER TABLE "presentations_contact" RENAME CONSTRAINT "presentations_contact_code_suit_presentateur_check" TO "presentations_contact_code_suit_presentateur_check_r1226b";
 ALTER INDEX "presentations_contact_submission_id_key" RENAME TO "presentations_contact_submission_id_key_r1226b";
 ALTER INDEX "presentations_contact_presente_id_key" RENAME TO "presentations_contact_presente_id_key_r1226b";
 ALTER INDEX "presentations_contact_presentateur_id_idx" RENAME TO "presentations_contact_presentateur_id_idx_r1226b";
 ALTER TABLE "presentations_contact" RENAME TO "presentations_contact_r1226b";
 ALTER TABLE "challenges_remises_lots" RENAME CONSTRAINT "challenges_remises_lots_pkey" TO "challenges_remises_lots_pkey_r1226b";
+ALTER TABLE "challenges_remises_lots" RENAME CONSTRAINT "challenges_remises_lots_adresse_videe_check" TO "challenges_remises_lots_adresse_videe_check_r1226b";
 ALTER TABLE "challenges_remises_lots" RENAME CONSTRAINT "challenges_remises_lots_rang_check" TO "challenges_remises_lots_rang_check_r1226b";
 ALTER TABLE "challenges_remises_lots" RENAME CONSTRAINT "challenges_remises_lots_type_check" TO "challenges_remises_lots_type_check_r1226b";
 ALTER TABLE "challenges_remises_lots" RENAME CONSTRAINT "challenges_remises_lots_valeur_check" TO "challenges_remises_lots_valeur_check_r1226b";

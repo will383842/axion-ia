@@ -2,7 +2,7 @@
 -- enveloppes du budget, correction d'une prime, décision à la main sur une Journée, plafond du total versé.
 -- À mettre en ligne SEULE, après M-CH1 (20261226150000) vérifiée en production.
 --
--- AJOUT SEUL : colonnes nullables SANS valeur par défaut sur les deux tables existantes, cinq tables neuves,
+-- AJOUT SEUL : colonnes nullables SANS valeur par défaut sur trois tables existantes, cinq tables neuves,
 -- aucune clé étrangère, aucune énumération Postgres. La migration n'écrit aucune ligne.
 --
 -- UN SEUL RETRAIT, un index (aucune donnée) : « une prime par challenge et par apporteur » devient deux index
@@ -40,6 +40,9 @@ CREATE UNIQUE INDEX "challenges_primes_presente_une_fois_uniq" ON "challenges_pr
 CREATE INDEX "challenges_primes_challenge_id_idx" ON "challenges_primes"("challenge_id");
 DROP INDEX "challenges_primes_challenge_id_apporteur_id_key";
 
+ALTER TABLE "challenges_primes_versements" ADD COLUMN "version_reglement" INTEGER,
+  ADD COLUMN "payable_le" DATE;
+
 CREATE TABLE "challenges_acceptations" (
     "id" UUID NOT NULL,
     "challenge_id" UUID NOT NULL,
@@ -76,7 +79,8 @@ CREATE TABLE "presentations_contact" (
     CONSTRAINT "presentations_contact_source_check" CHECK ("source" IN ('lien', 'champ', 'console')),
     CONSTRAINT "presentations_contact_pas_soi_meme_check" CHECK ("presentateur_id" <> "presente_id"),
     CONSTRAINT "presentations_contact_entiere_ou_coupee_check" CHECK ("coupe_le" IS NOT NULL
-      OR ("presentateur_id" IS NOT NULL AND ("submission_id" IS NOT NULL OR "presente_id" IS NOT NULL)))
+      OR ("presentateur_id" IS NOT NULL AND ("submission_id" IS NOT NULL OR "presente_id" IS NOT NULL))),
+    CONSTRAINT "presentations_contact_code_suit_presentateur_check" CHECK ("presentateur_id" IS NOT NULL OR "code_lien" IS NULL)
 );
 CREATE UNIQUE INDEX "presentations_contact_submission_id_key" ON "presentations_contact"("submission_id");
 CREATE UNIQUE INDEX "presentations_contact_presente_id_key" ON "presentations_contact"("presente_id");
@@ -106,6 +110,7 @@ CREATE TABLE "challenges_remises_lots" (
     "maj_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "challenges_remises_lots_pkey" PRIMARY KEY ("id"),
+    CONSTRAINT "challenges_remises_lots_adresse_videe_check" CHECK ("adresse_videe_le" IS NULL OR "adresse_livraison" IS NULL),
     CONSTRAINT "challenges_remises_lots_rang_check" CHECK ("palier_rang" >= 1),
     CONSTRAINT "challenges_remises_lots_type_check" CHECK ("type_recompense" IN ('bon_achat', 'coffret', 'voyage', 'objet', 'autre')),
     CONSTRAINT "challenges_remises_lots_valeur_check" CHECK ("valeur_ht_cents" > 0),
@@ -160,15 +165,16 @@ CREATE UNIQUE INDEX "challenges_decisions_journees_une_par_facture_key" ON "chal
 CREATE INDEX "challenges_decisions_journees_apporteur_id_idx" ON "challenges_decisions_journees"("apporteur_id");
 
 -- Même règle que M-CH1 pour une prime ordinaire (une par période et par niveau). Une prime de présentation n'est
--- ni comptée ni bloquée par cette règle, mais elle ne peut naître que d'un challenge de niveau `cooptation`.
+-- ni comptée ni bloquée par cette règle, mais elle ne peut naître que d'un challenge de niveau `cooptation`,
+-- et un tel challenge n'admet pas de prime ordinaire.
 CREATE OR REPLACE FUNCTION "challenges_primes_une_par_periode"() RETURNS trigger AS $$
 BEGIN
+  IF (NEW."presente_id" IS NOT NULL) <> EXISTS (
+    SELECT 1 FROM "challenges_apporteur" ce WHERE ce."id" = NEW."challenge_id" AND ce."niveau" = 'cooptation'
+  ) THEN
+    RAISE EXCEPTION 'challenges_primes : prime de présentation et challenge de présentation vont ensemble';
+  END IF;
   IF NEW."presente_id" IS NOT NULL THEN
-    IF NOT EXISTS (
-      SELECT 1 FROM "challenges_apporteur" ce WHERE ce."id" = NEW."challenge_id" AND ce."niveau" = 'cooptation'
-    ) THEN
-      RAISE EXCEPTION 'challenges_primes : une prime de présentation demande un challenge de présentation';
-    END IF;
     RETURN NEW;
   END IF;
   IF NEW."statut" <> 'refusee' AND EXISTS (
@@ -189,10 +195,10 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Une acceptation est une preuve : ni suppression, ni modification. Seule exception : vider l'empreinte
--- d'adresse IP (effacement demandé par la personne), en datant le geste.
+-- d'adresse IP (effacement demandé par la personne), une seule fois, en datant le geste.
 CREATE OR REPLACE FUNCTION "challenges_acceptations_ajout_seul"() RETURNS trigger AS $$
 BEGIN
-  IF TG_OP = 'UPDATE' AND NEW."ip_hash" IS NULL AND NEW."ip_videe_le" IS NOT NULL
+  IF TG_OP = 'UPDATE' AND NEW."ip_hash" IS NULL AND NEW."ip_videe_le" IS NOT NULL AND OLD."ip_videe_le" IS NULL
     AND (to_jsonb(NEW) - 'ip_hash' - 'ip_videe_le') = (to_jsonb(OLD) - 'ip_hash' - 'ip_videe_le') THEN
     RETURN NEW;
   END IF;

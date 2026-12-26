@@ -104,7 +104,8 @@ describe("migration challenges_paliers_origine_reglages : additive", () => {
     ]) {
       const table = bloc(m).match(/@@map\("(\w+)"\)/)![1]!;
       const corps = sql.split(`CREATE TABLE "${table}" (`)[1]!.split("\n);")[0]!;
-      for (const c of noms(bloc(m))) expect(corps, `${table}.${c}`).toContain(`"${c}" `);
+      for (const c of noms(bloc(m).split("// M-CH2")[0]!))
+        expect(corps, `${table}.${c}`).toContain(`"${c}" `);
     }
   });
 });
