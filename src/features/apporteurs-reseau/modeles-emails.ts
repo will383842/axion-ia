@@ -15,11 +15,18 @@
  *     jeton ne peut entrer dans un modèle, donc ni dans `Setting` ni dans un journal ;
  *   · périmètre fermé : les 7 gabarits déjà modifiables + le Kbis ; JAMAIS les e-mails du compte
  *     bancaire ;
- *   · rien de ce que contient un modèle n'est écrit dans un journal (la trace ne dit que le
- *     gabarit, l'auteur et l'acte).
+ *   · rien de ce que contient un modèle n'est écrit dans un journal (la trace dit le gabarit, la
+ *     clé, l'auteur, l'acte et les empreintes avant et après) ;
+ *   · l'enregistrement range l'empreinte du texte d'origine : s'il change dans le code, le texte
+ *     d'origine s'applique de nouveau et la version console attend d'être relue. Une ligne sans
+ *     empreinte reste appliquée.
  */
 
-import { GRENOBLE_SANS_FRANCE } from "@/lib/grenoble-siege";
+import {
+  empreinteTexte,
+  erreurContenuAjoutee,
+  erreurContenuDeBase,
+} from "@/lib/email/regles-texte-console";
 import {
   GABARITS_TEXTE_MODIFIABLE,
   VARIABLES_DU_GABARIT,
@@ -34,7 +41,7 @@ import {
   validerObjetLibre,
   variablesInconnues,
 } from "@/lib/email/templates/objet-libre-reseau";
-import { validerTexteLibre } from "@/lib/email/templates/texte-libre-reseau";
+import { TEXTE_LIBRE_MAX, validerTexteLibre } from "@/lib/email/templates/texte-libre-reseau";
 import { prisma } from "@/lib/prisma";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 
@@ -62,29 +69,16 @@ export interface ModeleEmail {
   majAt?: string;
 }
 
+/** Variables sans lesquelles l'e-mail ne dirait plus l'essentiel : refus à l'enregistrement. */
+export const VARIABLES_OBLIGATOIRES: Partial<Record<GabaritTexteModifiable, readonly string[]>> = {
+  "apporteur-presentation-refusee": ["{motif}"],
+};
+
 export type IssueModele = { ok: true; avertissement?: string } | { ok: false; message: string };
 
 function estStub(): boolean {
   return process.env["DATABASE_URL"]?.includes("stub.invalid") === true;
 }
-
-// Ce qu'un modèle ne doit jamais contenir (décisions de Will) : adresse, montant, mentions interdites.
-const ADRESSE =
-  /(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:fr|com|net|org|io|eu)\/|\b[a-z0-9-]+\.(?:fr|com|net|org|io|eu)\b)/i;
-const SOURCES_PUBLIQUES =
-  /\b(?:data\.inpi\.fr|annuaire-entreprises\.data\.gouv\.fr|avis-situation-sirene\.insee\.fr)\b/gi;
-// Le nom de la marque s'écrit « Axion-IA.com » : ce n'est pas une adresse web à refuser.
-const NOM_DE_MARQUE = /(?<![\w@./-])Axion-IA\.com(?![\w/@:?#-]|\.[a-z])/g;
-const MONTANT = /€|\b\d[\d\s.,]*\s?(?:euros?|eur)\b/i;
-const INTERDITS: ReadonlyArray<[RegExp, string]> = [
-  [GRENOBLE_SANS_FRANCE, "Grenoble sans « partout en France »"],
-  [/OÜ/, "OÜ"],
-  [/estonie/i, "Estonie"],
-  [
-    /(?:g[ée]n[ée]r[ée]e?s?\s+par\s+(?:l['’]\s?)?(?:ia|intelligence artificielle))/i,
-    "« généré par IA »",
-  ],
-];
 
 // Les valeurs de la charge d'EXEMPLE qui prendraient la place d'une vraie valeur si elles étaient
 // écrites en dur dans un modèle (« Société Exemple », « Motif d'exemple… »).
@@ -127,19 +121,20 @@ function controlerChamp(
       return "{lien} n'est disponible que dans le modèle « Kbis à déposer » : les autres e-mails portent déjà leur bouton.";
     }
   }
-  // Sources publiques citées par le texte par défaut du justificatif (pas un lien personnel).
-  if (ADRESSE.test(valeur.replace(SOURCES_PUBLIQUES, "").replace(NOM_DE_MARQUE, ""))) {
-    return "Aucune adresse web dans un modèle : le lien personnel se place avec {lien}, il ne s'écrit jamais dans le texte.";
-  }
-  if (MONTANT.test(valeur)) return "Aucun prix ni montant dans un modèle d'e-mail.";
-  for (const [re, nomInterdit] of INTERDITS) {
-    if (re.test(valeur)) return `Mention interdite dans un modèle : ${nomInterdit}.`;
-  }
-  return null;
+  return erreurContenuDeBase(valeur);
 }
 
-/** Valide un modèle saisi dans la console (objet + texte). Pur. */
-export function validerModele(
+/** Le refus « trop long » dit aussi la longueur saisie : on sait combien retirer. */
+function refusDeLongueur(nom: string, saisi: unknown, max: number): string | null {
+  if (typeof saisi !== "string") return null;
+  const longueur = saisi.replace(/\r\n?/g, "\n").trim().length;
+  return longueur > max
+    ? `${nom} de l'e-mail fait ${longueur} caractères (${max} au plus) : rien n'a été enregistré.`
+    : null;
+}
+
+/** Les règles d'origine : celles d'une ligne relue en base comme d'une saisie. Pur. */
+function validerStructure(
   gabarit: string,
   saisie: { objet: unknown; texte: unknown },
 ): IssueModele & { modele?: ModeleEmail } {
@@ -147,9 +142,15 @@ export function validerModele(
     return { ok: false, message: "Cet e-mail n'a pas de modèle modifiable." };
   }
   const o = validerObjetLibre(saisie.objet);
-  if (!o.ok) return o;
+  if (!o.ok) {
+    const long = refusDeLongueur("L'objet", saisie.objet, OBJET_LIBRE_MAX);
+    return long ? { ok: false, message: long } : o;
+  }
   const t = validerTexteLibre(saisie.texte);
-  if (!t.ok) return t;
+  if (!t.ok) {
+    const long = refusDeLongueur("Le texte", saisie.texte, TEXTE_LIBRE_MAX);
+    return long ? { ok: false, message: long } : t;
+  }
   if (o.objet === undefined || t.texte === undefined) {
     return { ok: false, message: "L'objet et le texte sont obligatoires." };
   }
@@ -168,8 +169,55 @@ export function validerModele(
   };
 }
 
-/** Le modèle enregistré, ou `null` (= défaut du code). Ne lève jamais : sans base, l'e-mail part par défaut. */
-export async function lireModele(gabarit: string): Promise<ModeleEmail | null> {
+function variablesManquantes(gabarit: GabaritTexteModifiable, texte: string): string[] {
+  return (VARIABLES_OBLIGATOIRES[gabarit] ?? []).filter((v) => !texte.includes(v));
+}
+
+function erreurAjoutee(gabarit: GabaritTexteModifiable, m: ModeleEmail): string | null {
+  const origine = texteParDefautEnVariables(gabarit) ?? "";
+  return erreurContenuAjoutee(m.objet, origine) ?? erreurContenuAjoutee(m.texte, origine);
+}
+
+/** Valide un modèle saisi dans la console (objet + texte), toutes règles. Pur. */
+export function validerModele(
+  gabarit: string,
+  saisie: { objet: unknown; texte: unknown },
+): IssueModele & { modele?: ModeleEmail } {
+  const r = validerStructure(gabarit, saisie);
+  if (!r.ok || !r.modele || !estGabaritDeModele(gabarit)) return r;
+  const manquantes = variablesManquantes(gabarit, r.modele.texte);
+  if (manquantes.length > 0) {
+    return {
+      ok: false,
+      message: `Variable obligatoire absente du texte : ${manquantes.join(", ")}.`,
+    };
+  }
+  const erreur = erreurAjoutee(gabarit, r.modele);
+  return erreur ? { ok: false, message: erreur } : r;
+}
+
+/** Empreinte de ce que l'aperçu a montré : l'enregistrement exige la même. */
+export function empreinteApercu(gabarit: string, m: ModeleEmail): string {
+  return empreinteTexte(gabarit, m.objet, m.texte);
+}
+
+/** Empreinte du texte d'origine ; `null` si l'objet d'origine ne se rend pas. */
+async function empreinteOrigine(gabarit: string): Promise<string | null> {
+  const objet = await objetParDefaut(gabarit);
+  if (objet === "") return null;
+  return empreinteTexte(objet, texteParDefautEnVariables(gabarit) ?? "");
+}
+
+export interface ModeleEnregistre {
+  modele: ModeleEmail;
+  /** Le texte d'origine a changé depuis l'enregistrement : la version console ne part plus. */
+  aRelire: boolean;
+  /** Ce que l'écran doit signaler sur une ligne qui continue de partir. */
+  signalements: string[];
+}
+
+/** La ligne en base, même « à relire » (pour l'écran). Ne lève jamais. */
+export async function lireModeleEnregistre(gabarit: string): Promise<ModeleEnregistre | null> {
   if (!estGabaritDeModele(gabarit) || estStub()) return null;
   try {
     const ligne = await prisma.setting.findUnique({
@@ -180,35 +228,85 @@ export async function lireModele(gabarit: string): Promise<ModeleEmail | null> {
       objet?: unknown;
       texte?: unknown;
       majAt?: unknown;
+      empreinteOrigine?: unknown;
     } | null;
     if (!v || typeof v.objet !== "string" || typeof v.texte !== "string") return null;
     // Relecture défensive : un modèle devenu invalide (ligne éditée à la main) n'est pas appliqué.
-    const r = validerModele(gabarit, { objet: v.objet, texte: v.texte });
+    const r = validerStructure(gabarit, { objet: v.objet, texte: v.texte });
     if (!r.ok || !r.modele) return null;
-    return { ...r.modele, ...(typeof v.majAt === "string" ? { majAt: v.majAt } : {}) };
+    const modele = { ...r.modele, ...(typeof v.majAt === "string" ? { majAt: v.majAt } : {}) };
+    const signalements: string[] = [];
+    let aRelire = false;
+    if (typeof v.empreinteOrigine === "string") {
+      const actuelle = await empreinteOrigine(gabarit);
+      aRelire = actuelle !== null && actuelle !== v.empreinteOrigine;
+    } else {
+      signalements.push(
+        "Enregistré avant le suivi du texte d'origine : relisez-le et enregistrez-le à nouveau.",
+      );
+    }
+    const manquantes = variablesManquantes(gabarit, modele.texte);
+    if (manquantes.length > 0) {
+      signalements.push(`Variable obligatoire absente du texte : ${manquantes.join(", ")}.`);
+    }
+    const erreur = erreurAjoutee(gabarit, modele);
+    if (erreur) signalements.push(erreur);
+    return { modele, aRelire, signalements };
   } catch {
     return null;
   }
 }
 
+/** Le modèle à appliquer, ou `null` (= défaut du code). Sans base, l'e-mail part par défaut. */
+export async function lireModele(gabarit: string): Promise<ModeleEmail | null> {
+  const l = await lireModeleEnregistre(gabarit);
+  return l && !l.aRelire ? l.modele : null;
+}
+
+type Transaction = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+/**
+ * Verrou de la clé jusqu'à la fin de la transaction : un second enregistrement attend, puis lit la
+ * valeur que le premier a posée. Couvre aussi la première création (aucune ligne à verrouiller).
+ */
+async function verrouiller(tx: Transaction, gabarit: string): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${cleModele(gabarit)}))`;
+}
+
+/** Empreinte de la version console en place, lue dans la transaction. Jamais le texte. */
+async function empreinteEnBase(tx: Transaction, gabarit: string): Promise<string | null> {
+  const ligne = await tx.setting.findUnique({
+    where: { key: cleModele(gabarit) },
+    select: { value: true },
+  });
+  const v = (ligne?.value ?? null) as { objet?: unknown; texte?: unknown } | null;
+  return v && typeof v.objet === "string" && typeof v.texte === "string"
+    ? empreinteTexte(v.objet, v.texte)
+    : null;
+}
+
+/** La trace, dans la même transaction que l'écriture : si elle échoue, rien n'est enregistré. */
 async function tracer(
+  tx: Transaction,
   action: "modele_email_modifie" | "modele_email_reinitialise",
   gabarit: string,
   adminId: string,
+  empreintes: { avant: string | null; apres: string | null },
 ): Promise<void> {
-  try {
-    await prisma.activityLog.create({
-      data: {
-        adminUserId: adminId,
-        action: `apporteur_reseau.${action}`,
-        targetType: "modele_email",
-        // Le gabarit et l'acte seulement : le texte d'un modèle ne va dans aucun journal.
-        changes: { gabarit },
+  await tx.activityLog.create({
+    data: {
+      adminUserId: adminId,
+      action: `apporteur_reseau.${action}`,
+      targetType: "modele_email",
+      // Jamais le texte d'un modèle : ses empreintes seulement.
+      changes: {
+        gabarit,
+        cle: cleModele(gabarit),
+        empreinteAvant: empreintes.avant,
+        empreinteApres: empreintes.apres,
       },
-    });
-  } catch {
-    // La trace ne fait jamais échouer l'enregistrement.
-  }
+    },
+  });
 }
 
 /**
@@ -252,18 +350,32 @@ export async function enregistrerModele(
   ) {
     return { ok: false, message: "Rien n'a changé : le texte par défaut reste en place." };
   }
-  const value = { objet: r.modele.objet, texte: r.modele.texte, majAt: new Date().toISOString() };
-  await prisma.setting.upsert({
-    where: { key: cleModele(gabarit) },
-    create: {
-      key: cleModele(gabarit),
-      value,
-      description: "Modèle d'e-mail modifiable du réseau d'apporteurs (objet et texte).",
-      updatedBy: adminId,
-    },
-    update: { value, updatedBy: adminId },
+  const origine = await empreinteOrigine(gabarit);
+  if (origine === null) {
+    return { ok: false, message: "Le texte d'origine est illisible : rien n'a été enregistré." };
+  }
+  const value = {
+    objet: r.modele.objet,
+    texte: r.modele.texte,
+    majAt: new Date().toISOString(),
+    empreinteOrigine: origine,
+  };
+  const apres = empreinteTexte(value.objet, value.texte);
+  await prisma.$transaction(async (tx) => {
+    await verrouiller(tx, gabarit);
+    const avant = await empreinteEnBase(tx, gabarit);
+    await tx.setting.upsert({
+      where: { key: cleModele(gabarit) },
+      create: {
+        key: cleModele(gabarit),
+        value,
+        description: "Modèle d'e-mail modifiable du réseau d'apporteurs (objet et texte).",
+        updatedBy: adminId,
+      },
+      update: { value, updatedBy: adminId },
+    });
+    await tracer(tx, "modele_email_modifie", gabarit, adminId, { avant, apres });
   });
-  await tracer("modele_email_modifie", gabarit, adminId);
   return { ok: true, ...(r.avertissement ? { avertissement: r.avertissement } : {}) };
 }
 
@@ -272,8 +384,12 @@ export async function reinitialiserModele(gabarit: string, adminId: string): Pro
   if (!estGabaritDeModele(gabarit)) {
     return { ok: false, message: "Cet e-mail n'a pas de modèle modifiable." };
   }
-  await prisma.setting.deleteMany({ where: { key: cleModele(gabarit) } });
-  await tracer("modele_email_reinitialise", gabarit, adminId);
+  await prisma.$transaction(async (tx) => {
+    await verrouiller(tx, gabarit);
+    const avant = await empreinteEnBase(tx, gabarit);
+    await tx.setting.deleteMany({ where: { key: cleModele(gabarit) } });
+    await tracer(tx, "modele_email_reinitialise", gabarit, adminId, { avant, apres: null });
+  });
   return { ok: true };
 }
 

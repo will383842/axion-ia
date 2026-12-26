@@ -17,7 +17,6 @@ export const FICHIERS_PHOTOS_FONDATEUR: Readonly<Record<string, string>> = {
       ...Object.values(PORTRAITS),
       "williams-jullin-portrait-sur-une-terrasse",
       "williams-jullin-entretien-en-etablissement-de-sante",
-      "williams-jullin-reunion-de-travail-en-salle-de-reunion",
     ].map((slug) => [`images/${slug}-thumb.webp`, `galerie/${slug}`]),
   ),
   ...Object.fromEntries(

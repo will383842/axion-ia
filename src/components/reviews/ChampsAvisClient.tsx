@@ -116,7 +116,7 @@ export function ChampsAvisClient({
           className={CHAMP}
           disabled={desactive}
         >
-          <option value="">—</option>
+          <option value="">Non précisé</option>
           {TAILLES_ENTREPRISE.map((t) => (
             <option key={t} value={t}>
               {libelleTailleEntreprise(t)}
@@ -135,7 +135,7 @@ export function ChampsAvisClient({
           className={CHAMP}
           disabled={desactive}
         >
-          <option value="">—</option>
+          <option value="">Non précisé</option>
           {CLIENT_SECTORS.map((s) => (
             <option key={s.slug} value={s.slug}>
               {s.labelFr}

@@ -14,7 +14,7 @@ const entrees = Object.entries(TEXTES_PHOTOS_FONDATEUR);
 const pub = (rel: string) => path.join(process.cwd(), "public", rel);
 
 describe("textes des fiches photos du fondateur", () => {
-  it("couvre les 14 fiches du fondateur", () => expect(entrees).toHaveLength(14));
+  it("couvre les 13 fiches du fondateur", () => expect(entrees).toHaveLength(13));
 
   it.each(entrees)("%s : nommé et signé, sans mot interdit", (_slug, t) => {
     for (const v of Object.values(t)) {
@@ -90,12 +90,12 @@ describe("textes des fiches photos du fondateur", () => {
   });
 
   it("les fichiers affichés existent", () => {
-    expect(LIENS_FICHES_FONDATEUR).toHaveLength(14);
+    expect(LIENS_FICHES_FONDATEUR).toHaveLength(13);
     for (const l of LIENS_FICHES_FONDATEUR) expect(existsSync(pub(l.vignette))).toBe(true);
   });
 
   it("pages presse : les quatre portraits déjà proposés au-dessus ne sont pas répétés", () => {
-    expect(LIENS_FICHES_PRESSE).toHaveLength(10);
+    expect(LIENS_FICHES_PRESSE).toHaveLength(9);
     for (const mot of ["muret-de-pierre", "chemise-noire", "a-son-bureau", "bord-de-la-mer"])
       expect(LIENS_FICHES_PRESSE.some((l) => l.href.includes(mot))).toBe(false);
   });
