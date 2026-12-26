@@ -126,7 +126,19 @@ const filtre = (rows: Array<Record<string, unknown>>, w: Record<string, unknown>
   rows.filter((r) => Object.entries(w).every(([k, c]) => k === "OR" || ok(r[k], c)));
 
 export function creerPrisma(e: Etat) {
-  return {
+  const un = (rows: Array<Record<string, unknown>>, id: unknown) => {
+    const r = rows.find((x) => x["id"] === id);
+    return r ? { ...r } : null;
+  };
+  // Le verrou consultatif : les transactions passent l'une derrière l'autre.
+  let file: Promise<unknown> = Promise.resolve();
+  const base = {
+    $executeRaw: async () => 1,
+    $transaction: async (cb: (tx: unknown) => Promise<unknown>) => {
+      const suite = file.then(() => cb(prisma));
+      file = suite.catch(() => {});
+      return suite;
+    },
     apporteurReseau: {
       findMany: async (a: { where: { id: { in: string[] } } }) =>
         a.where.id.in.map(
@@ -144,6 +156,7 @@ export function creerPrisma(e: Etat) {
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.challenges, a.where),
     },
     commissionApporteur: {
+      findUnique: async (a: { where: { id: string } }) => un(e.commissions, a.where.id),
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.commissions, a.where),
       updateMany: async (a: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
         const l = filtre(e.commissions, a.where);
@@ -170,7 +183,10 @@ export function creerPrisma(e: Etat) {
     },
     devis: { findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.devis, a.where) },
     challengePrime: {
+      findUnique: async (a: { where: { id: string } }) => un(e.primes, a.where.id),
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.primes, a.where),
+      findFirst: async (a: { where: Record<string, unknown> }) =>
+        filtre(e.primes, a.where)[0] ?? null,
       create: async (a: { data: Record<string, unknown> }) => {
         if (e.refuserCreation)
           throw Object.assign(new Error("une seule prime par période"), { code: e.codeRefus });
@@ -198,4 +214,6 @@ export function creerPrisma(e: Etat) {
       },
     },
   };
+  const prisma = base;
+  return prisma;
 }

@@ -229,8 +229,8 @@ export function AFaire2027({
                     </h3>
                     <p className="fa-mission-d">
                       Du {dateCourte.format(m.session.dateDebut)} au{" "}
-                      {dateCourte.format(m.session.dateFin)}
-                      {" — "}proposée le {dateCourte.format(m.solliciteAt)}.
+                      {dateCourte.format(m.session.dateFin)}, proposée le{" "}
+                      {dateCourte.format(m.solliciteAt)}.
                     </p>
                     {totaux !== null ? (
                       <>
@@ -292,8 +292,8 @@ export function AFaire2027({
             <div key={contrat.documentGenereId} className="fa-piece">
               <p className="fa-piece-t">
                 {contrat.natureLisible === ""
-                  ? `Contrat ${contrat.numero} — établi le ${contrat.emisLeLisible}`
-                  : `${contrat.natureLisible} — établi le ${contrat.emisLeLisible}`}
+                  ? `Contrat ${contrat.numero}, établi le ${contrat.emisLeLisible}`
+                  : `${contrat.natureLisible}, établi le ${contrat.emisLeLisible}`}
               </p>
               <SignatureDocument
                 documentGenereId={contrat.documentGenereId}
@@ -339,7 +339,7 @@ export function AFaire2027({
             <div key={lettre.documentGenereId} className="fa-piece">
               <p className="fa-piece-t">
                 {lettre.estCadre
-                  ? `Lettre-cadre — ${lettre.periodeLisible ?? "période non renseignée"}`
+                  ? `Lettre-cadre : ${lettre.periodeLisible ?? "période non renseignée"}`
                   : `${lettre.sessionTitre} · ${lettre.sessionNumero}`}
               </p>
               <SignatureDocument
