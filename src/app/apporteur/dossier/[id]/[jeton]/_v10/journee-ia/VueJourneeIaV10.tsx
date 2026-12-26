@@ -1,18 +1,21 @@
-// L'onglet « La Journée IA » du nouvel espace : `/supports?vue=journee-ia`. Composant SERVEUR, aucun
-// JavaScript client. Rend `null` (la page « Mes supports » continue comme avant) tant que l'un manque :
+// L'onglet « La Journée IA » du nouvel espace : `/supports?vue=journee-ia`. Composant SERVEUR ; seul
+// `BoutonCopier` est client (sans JavaScript, le message se sélectionne à la main). Rend `null` (la page « Mes supports » continue comme avant) tant que l'un manque :
 // l'interrupteur, le nouvel espace pour cet apporteur, un lien valide, un contrat signé sans restriction.
 
 import { CHEMIN_JOURNEE_IA } from "@/content/journee-ia-commun";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { ongletJourneeIaActif } from "@/features/apporteurs-reseau/interrupteur-onglet-journee-ia";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
 import { CLE_AFFICHE_JOURNEE_IA } from "@/features/apporteurs-reseau/supports/catalogue";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
+import { lirePersonneKit } from "@/features/apporteurs-reseau/supports/reseaux";
 import { SITE_URL } from "@/lib/site-url";
 
 import { lireDossierOuAccueil } from "../../lire-dossier-ou-accueil";
+import { BoutonCopier } from "../../ma-page/BoutonCopier";
 import { casReserveSupports } from "../../_vues/cas-reserve-supports";
 import { Carte } from "../blocs/Carte";
 import { BoutonPrincipal } from "../blocs/BoutonPrincipal";
@@ -38,6 +41,12 @@ export async function VueJourneeIaV10(
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const page = `${SITE_URL.replace(/\/+$/, "")}/fr${CHEMIN_JOURNEE_IA}`;
   const fiches = supportsFichesActifs();
+  // Un support remis à un client mène à la page de l'apporteur, quand elle est en ligne.
+  const kit = await lirePersonneKit(dossier.id);
+  const message = T.message.texte(
+    dossier.prenom,
+    kit.etat === "pret" ? T.message.maPage(kit.personne.url) : T.message.pagePublique(page),
+  );
   const affiche = fiches && (await afficheJourneeIaActive());
 
   return (
@@ -87,13 +96,13 @@ export async function VueJourneeIaV10(
         <Carte>
           <h2 className={H2}>{T.message.titre}</h2>
           <p className="mt-3">{T.message.aide}</p>
-          <textarea
-            readOnly
-            rows={12}
-            aria-label={T.message.etiquette}
-            defaultValue={T.message.texte(dossier.prenom, page)}
-            className="border-border bg-bg mt-3 w-full rounded-xl border p-3 text-[18px]"
-          />
+          <p
+            data-message-journee-ia=""
+            className="border-border bg-bg mt-3 rounded-xl border p-4 text-[18px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line"
+          >
+            {message}
+          </p>
+          <BoutonCopier texte={message} libelle={T.message.copier} copie={T.message.copie} />
         </Carte>
         <Carte>
           <h2 className={H2}>{T.supports.titre}</h2>
@@ -115,11 +124,13 @@ export async function VueJourneeIaV10(
                 </a>
               </li>
             ) : null}
-            <li>
-              <a className={LIEN} href={`${base}/supports`}>
-                {T.supports.tous}
-              </a>
-            </li>
+            {fiches || carteVisiteActive() ? (
+              <li>
+                <a className={LIEN} href={`${base}/supports`}>
+                  {T.supports.tous}
+                </a>
+              </li>
+            ) : null}
             {kitReseauxActif() ? (
               <li>
                 <a className={LIEN} href={`${base}/supports/kit-reseaux`}>

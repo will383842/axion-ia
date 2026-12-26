@@ -485,7 +485,7 @@ jobs:
           if [[ "$CLE" =~ ^(GUIDES|OPPOSITIONS|PAGE_GUIDE)_RESEAU_ENABLED$ ]] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
-          if [[ "$CLE" =~ ^APPORTEUR_(CHALLENGES_(CONSOLE|ESPACE)|CHANGEMENT_IBAN|CARTE_VISITE|SUPPORTS_FICHES)_ENABLED$ ]] && [ "$CIBLE" != "site" ]; then
+          if [[ "$CLE" =~ ^APPORTEUR_(CHALLENGES_(CONSOLE|ESPACE)|CHANGEMENT_IBAN|CARTE_VISITE|SUPPORTS_FICHES|ONGLET_JOURNEE_IA)_ENABLED$ ]] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "CRM_SYNC_RESEAU_ENABLED" ] && [ "$CIBLE" != "worker" ]; then

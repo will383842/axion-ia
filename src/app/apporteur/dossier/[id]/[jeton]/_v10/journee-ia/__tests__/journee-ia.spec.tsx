@@ -19,12 +19,23 @@ vi.mock("../../../lire-dossier-ou-accueil", () => ({
 vi.mock("@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees", () => ({
   afficheJourneeIaActive: async () => false,
 }));
+const kit = vi.fn(async (_id: string): Promise<unknown> => ({ etat: "page-hors-ligne" }));
+vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => ({
+  lirePersonneKit: (id: string) => kit(id),
+}));
 vi.mock("@/features/apporteurs-reseau/signature-regles", () => ({
   etatDeLaPage: (s: string) => (s === "signe" ? "signe" : "a-signer"),
 }));
 vi.mock("../../CadreV10", () => ({
-  CadreV10: (p: { prenom: string; children: React.ReactNode }) => (
-    <main data-prenom={p.prenom}>{p.children}</main>
+  CadreV10: (p: {
+    prenom: string;
+    titre: string;
+    sousTitre: string;
+    children: React.ReactNode;
+  }) => (
+    <main data-prenom={p.prenom}>
+      {p.titre} {p.sousTitre} {p.children}
+    </main>
   ),
 }));
 
@@ -72,11 +83,33 @@ describe("onglet « La Journée IA »", () => {
     expect(await rendre("a-1", "jeton-a")).toBeNull();
   });
 
+  it("page en ligne : le message mène à la page de l'apporteur ; sinon à la page publique", async () => {
+    expect(await rendre("a-1", "jeton-a")).toMatch(/La page de la Journée IA : [^<]*journee-ia/);
+    kit.mockResolvedValueOnce({
+      etat: "pret",
+      personne: { url: "https://exemple.invalid/fr/equipe/camille" },
+    });
+    const html = (await rendre("a-1", "jeton-a"))!;
+    expect(html).toContain(
+      "Ma page, avec mes coordonnées : https://exemple.invalid/fr/equipe/camille",
+    );
+    expect(kit).toHaveBeenLastCalledWith("a-1");
+  });
+
+  it("carte et fiches éteintes : aucun lien vers « Mes supports »", async () => {
+    const lien = 'href="/apporteur/dossier/a-1/jeton-a/supports"';
+    expect(await rendre("a-1", "jeton-a")).not.toContain(lien);
+    vi.stubEnv("APPORTEUR_CARTE_VISITE_ENABLED", "true");
+    expect(await rendre("a-1", "jeton-a")).toContain(lien);
+  });
+
   it("aucune condition de l'offre ni mot interdit à l'écran", async () => {
     const texte = (await rendre("a-1", "jeton-a"))!.replace(/<[^>]+>/g, " ");
-    const sansRenvoi = texte.replace(TEXTES_JOURNEE_IA.presenter.renvoi, "");
+    const sansRenvoi = texte
+      .replace(TEXTES_JOURNEE_IA.presenter.renvoi, "")
+      .replace(/https?:\/\/\S+/g, "");
     expect(sansRenvoi).not.toMatch(
-      /€|\bHT\b|\bTTC\b|\bprix\b|rembours|garantie|financ|OPCO|CPF|jours ouvrés|Diagnostic|abonnement|par mois|apporteur d/i,
+      /€|\bHT\b|\bTTC\b|\bprix\b|rembours|garantie|financ|OPCO|CPF|jours ouvrés|\d{2,}|garanti|audit le matin|grande organisation|Axion-IA(?!\.com)|!|Diagnostic|abonnement|par mois|apporteur d/i,
     );
   });
 });

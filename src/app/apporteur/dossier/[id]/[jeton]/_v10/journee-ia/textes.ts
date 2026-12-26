@@ -27,8 +27,7 @@ export const TEXTES_JOURNEE_IA = {
     reponses: [
       {
         question: "« Nous utilisons déjà ChatGPT. »",
-        reponse:
-          "La journée part des tâches de l’équipe et l’aide à se donner des règles communes.",
+        reponse: "Très bien. Axion-IA.com part des tâches de l’équipe, avec ou sans ChatGPT.",
       },
       {
         question: "« Nous n’y connaissons rien. »",
@@ -36,20 +35,23 @@ export const TEXTES_JOURNEE_IA = {
       },
     ],
     renvoi:
-      "Une question sur le prix, les dates, la durée ou les conditions : c’est Axion-IA.com qui répond. Renvoyez la personne vers la page de la Journée IA.",
+      "Une question sur le prix, les dates, le contenu, la durée ou les conditions : c’est Axion-IA.com qui répond. Renvoyez la personne vers la page de la Journée IA.",
   },
   qui: {
     titre: "À qui en parler",
     phrase:
       "Aux dirigeants et responsables : TPE et PME, associations, fédérations, collectivités, administrations.",
-    grande: "Dans une grande organisation : un site, un service ou une équipe.",
+    grande: "S’il y a plusieurs services : commencez par celui que vous connaissez.",
   },
   message: {
     titre: "Un message à envoyer",
-    aide: "Sélectionnez le texte, copiez-le, puis adaptez-le à la personne.",
-    etiquette: "Message à copier",
-    texte: (prenom: string, lien: string) =>
-      `Bonjour,\n\nJe travaille avec Axion-IA.com, sous mon propre statut professionnel. Sa Journée IA se passe dans vos locaux : un audit le matin, puis une formation de vos équipes sur leurs propres tâches.\n\nLa page : ${lien}\n\nBien à vous,\n${prenom}`,
+    aide: "Copiez le texte, puis adaptez-le à la personne.",
+    copier: "Copier le message",
+    copie: "Message copié",
+    maPage: (lien: string) => `Ma page, avec mes coordonnées : ${lien}`,
+    pagePublique: (lien: string) => `La page de la Journée IA : ${lien}`,
+    texte: (prenom: string, ligneLien: string) =>
+      `Bonjour,\n\nJe travaille avec Axion-IA.com, sous mon propre statut professionnel. Axion-IA.com propose la Journée IA : une journée dans vos locaux, à partir des tâches de vos équipes.\n\n${ligneLien}\n\nBien à vous,\n${prenom}`,
   },
   supports: {
     titre: "Les supports",

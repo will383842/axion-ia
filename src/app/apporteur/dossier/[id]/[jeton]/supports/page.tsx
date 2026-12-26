@@ -12,6 +12,7 @@ import { assurerCodeCarte } from "@/features/apporteurs-reseau/carte-code";
 import { identiteCarteDe } from "@/features/apporteurs-reseau/carte-visite";
 import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
+import { ongletJourneeIaActif } from "@/features/apporteurs-reseau/interrupteur-onglet-journee-ia";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
@@ -26,6 +27,8 @@ import { lirePageEnLigne } from "@/features/apporteurs-reseau/pour-demarrer/etat
 import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
+import { TEXTES_JOURNEE_IA } from "../_v10/journee-ia/textes";
+import { VUE_JOURNEE_IA } from "../_v10/journee-ia/lien";
 import { VueJourneeIaV10 } from "../_v10/journee-ia/VueJourneeIaV10";
 import { VuePourMesClientsV10 } from "../_v10/VuePourMesClientsV10";
 import { TEXTES_SUPPORTS as TEXTES_V10 } from "../_v10/textes-v10/supports";
@@ -37,7 +40,7 @@ import { SUPPORTS_BIENTOT, SUPPORTS_RESERVE } from "../_vues/textes-supports";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const METADONNEES: Metadata = {
   title: { absolute: "Mes supports — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
@@ -46,6 +49,13 @@ export const metadata: Metadata = {
 interface PageProps {
   params: Promise<{ id: string; jeton: string }>;
   searchParams: Promise<{ [cle: string]: string | string[] | undefined }>;
+}
+
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  if (!ongletJourneeIaActif() || !espaceV10Pour((await params).id)) return METADONNEES;
+  return (await searchParams).vue === VUE_JOURNEE_IA
+    ? { ...METADONNEES, title: { absolute: `${TEXTES_JOURNEE_IA.titre} — Axion-IA.com` } }
+    : METADONNEES;
 }
 
 export default async function MesSupportsPage({ params, searchParams }: PageProps) {
