@@ -20,6 +20,7 @@ export const TEXTES_ACTIVITE = {
   colonneDeclarees: "Entreprises déclarées",
   parType: "Par type de prestation",
   parTypeCentre: "HT versés",
+  parTypeAvantDeductions: "Montants avant déductions.",
   cheminTitre: "Le chemin de vos entreprises",
   etapes: { declarees: "Déclarées", validees: "Validées", reglees: "Réglées", versees: "Versées" },
   construitTitre: "Ce que vous avez construit",

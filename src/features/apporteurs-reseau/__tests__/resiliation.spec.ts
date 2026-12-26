@@ -25,6 +25,7 @@ vi.mock("@/lib/prisma", () => {
                 prenom: "Claire",
                 email: "claire@example.fr",
                 versionLien: 1,
+                signatureApporteur: { version: "2.8" },
               }
             : null,
       ),
@@ -58,6 +59,7 @@ vi.mock("@/lib/prisma", () => {
       updateMany: vi.fn(),
     },
     activityLog: { create: vi.fn(async () => ({})) },
+    apporteurAvenant: { findMany: vi.fn(async () => []) },
     apporteurResiliation: {
       findUnique: vi.fn(async () => null),
       create: vi.fn(async () => ({})),

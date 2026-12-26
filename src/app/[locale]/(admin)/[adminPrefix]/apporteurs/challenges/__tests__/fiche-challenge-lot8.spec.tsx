@@ -14,6 +14,8 @@ const h = vi.hoisted(() => ({
   refuser: vi.fn(),
   primesActives: true,
   nbAValider: 3,
+  prime: {} as Record<string, unknown>,
+  versees: [] as string[],
 }));
 
 vi.mock("next/navigation", () => ({
@@ -70,6 +72,10 @@ vi.mock("@/features/apporteurs-reseau/contrat-primes", () => ({
 vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   validerPrimeAction: (fd: FormData) => h.valider(fd),
   refuserPrimeAction: (fd: FormData) => h.refuser(fd),
+  confirmerReprisePrimeAction: async () => undefined,
+  garderPrimeAction: async () => undefined,
+  reprendrePrimePourFraudeAction: async () => undefined,
+  relancerConstatAction: async () => undefined,
 }));
 vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
   lireChallenge: async (id: string) => ({
@@ -99,9 +105,11 @@ vi.mock("@/lib/prisma", () => ({
           nbJournees: 2,
           atteintLe: new Date("2026-10-02"),
           statut: "a_valider",
+          ...h.prime,
         },
       ],
     },
+    commissionApporteur: { findMany: async () => h.versees.map((id) => ({ id })) },
     apporteurAvenant: { findMany: async () => [] },
     apporteurReseau: { findMany: async () => [{ id: "a1", prenom: "x", nom: "y" }] },
   },
@@ -120,6 +128,8 @@ beforeEach(() => {
   h.statut = "publie";
   h.primesActives = true;
   h.nbAValider = 3;
+  h.prime = {};
+  h.versees = [];
 });
 
 describe("Fiche d'un challenge (lot 8)", () => {
@@ -188,7 +198,12 @@ describe("Primes d'un challenge (lot 8)", () => {
   it("Valider et Refuser appellent leur action avec la prime et le challenge", async () => {
     render(await Primes({ params, searchParams: sp }));
     await userEvent.click(screen.getByRole("button", { name: "Valider" }));
+    expect(h.valider).not.toHaveBeenCalled(); // la case est obligatoire
+    await userEvent.click(screen.getByRole("checkbox", { name: /Origine de chaque Journée/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Valider" }));
     await waitFor(() => expect(h.valider).toHaveBeenCalledTimes(1));
+    expect((h.valider.mock.calls[0]![0] as FormData).get("origine")).toBe("on");
+    expect(screen.queryByLabelText(/ce que vous avez vérifié/)).toBeNull();
     const v = h.valider.mock.calls[0]![0] as FormData;
     expect(v.get("id")).toBe("p1");
     expect(v.get("challengeId")).toBe(ID);
@@ -196,5 +211,28 @@ describe("Primes d'un challenge (lot 8)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Refuser" }));
     await waitFor(() => expect(h.refuser).toHaveBeenCalledTimes(1));
     expect((h.refuser.mock.calls[0]![0] as FormData).get("motif")).toBe("Hors règle");
+  });
+
+  it("adresse ou domaine en commun : un champ demande ce qui a été vérifié", async () => {
+    h.prime = { motif: "[contrôle] lien_client : à vérifier" };
+    render(await Primes({ params, searchParams: sp }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /Origine de chaque Journée/ }));
+    await userEvent.type(screen.getByLabelText(/ce que vous avez vérifié/), "SIREN différents");
+    await userEvent.click(screen.getByRole("button", { name: "Valider" }));
+    await waitFor(() => expect(h.valider).toHaveBeenCalledTimes(1));
+    expect((h.valider.mock.calls[0]![0] as FormData).get("lien")).toBe("SIREN différents");
+  });
+
+  it("à reprendre : « Confirmer » avant le virement, « fraude » après", async () => {
+    h.prime = { statut: "a_reprendre", commissionId: "c1" };
+    const avant = render(await Primes({ params, searchParams: sp }));
+    expect(screen.getByRole("button", { name: "Confirmer la reprise" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Reprendre pour fraude" })).toBeNull();
+    avant.unmount();
+    h.versees = ["c1"];
+    render(await Primes({ params, searchParams: sp }));
+    expect(screen.queryByRole("button", { name: "Confirmer la reprise" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Garder la prime" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reprendre pour fraude" })).toBeTruthy();
   });
 });

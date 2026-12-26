@@ -70,6 +70,7 @@ export async function lireStatsEspace(
       montantCents: true,
       statut: true,
       verseeAt: true,
+      releveMois: true,
       presentation: { select: { apporteurId: true } },
     },
     take: BORNE_STATS + 1,
