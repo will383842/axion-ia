@@ -29,7 +29,9 @@ import {
   isDocusealWebhookConfigured,
   type DocusealWebhookPayload,
 } from "@/lib/docuseal";
+import { ipDepuisEntetes } from "@/lib/client-ip";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { sendTelegram } from "@/lib/telegram";
 
 export const dynamic = "force-dynamic";
@@ -63,6 +65,18 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // -- 1. Configuration check -----------------------------------------
   if (!isDocusealWebhookConfigured()) {
     return NextResponse.json({ error: "webhook_not_configured" }, { status: 503 });
+  }
+
+  // Plafond large par origine. Compteur en panne : on laisse passer.
+  const debit = await checkRateLimit(`docuseal-webhook:${ipDepuisEntetes(req.headers)}`, {
+    limit: 600,
+    windowSec: 60,
+  });
+  if (!debit.allowed) {
+    return NextResponse.json(
+      { error: "rate_limited" },
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
   }
 
   // -- 2. Raw body plafonné (REQUIRED pour HMAC) ----------------------
