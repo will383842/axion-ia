@@ -98,6 +98,29 @@ h.commissions = [
   }),
 ];
 
+describe("reprise déduite, à deux apporteurs", () => {
+  it("retire seulement la sienne du « Versé »", async () => {
+    const avant = h.commissions;
+    const deduite = { statut: "reprise", activite: "reprise", releveMois: "2026-11" };
+    h.commissions = [
+      ...avant,
+      ligne("0007", { ...deduite, montantCents: -3_000 }),
+      ligne("0008", {
+        ...deduite,
+        apporteurId: AUTRE,
+        presentationId: null,
+        presentation: null,
+        montantCents: -5_000,
+      }),
+    ];
+    const moi = await lireStatsEspace(MOI, NOW, 6);
+    const autre = await lireStatsEspace(AUTRE, NOW, 6);
+    h.commissions = avant;
+    expect(moi).toMatchObject({ reprisesCentsPeriode: 3_000, verseCentsPeriode: 208_000 });
+    expect(autre.reprisesCentsPeriode).toBe(5_000);
+  });
+});
+
 describe("total versé : statistiques = « Mes commissions »", () => {
   it("parrainage et prime comptés, reprise et autre apporteur jamais", async () => {
     const vue = await lireEspaceCommissions({ id: MOI, regimeTva: "franchise_293b" }, NOW);

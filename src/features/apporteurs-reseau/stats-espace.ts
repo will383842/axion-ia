@@ -132,12 +132,17 @@ export interface CommissionStat {
   montantCents: number | null;
   statut: string;
   verseeAt: Date | null;
+  /** Posé quand une reprise est imputée sur une autofacture (art. 4.5). */
+  releveMois?: string | null;
 }
 
 export interface MoisStats {
   cle: string;
   libelle: string;
+  /** NET des reprises déduites : peut être négatif. */
   verseCents: number;
+  /** Reprises déduites ce mois-là, en positif. */
+  reprisesCents?: number;
   declarees: number;
 }
 
@@ -145,12 +150,37 @@ export interface StatsEspaceVue {
   periode: number;
   mois: MoisStats[];
   entonnoir: { declarees: number; validees: number; reglees: number; versees: number };
+  /** Versements AVANT reprises, par type. */
   parType: { libelle: string; cents: number; nombre: number }[];
+  /** NET des reprises déduites (= brut − reprises) : peut être négatif. */
   verseCentsPeriode: number;
+  verseBrutCentsPeriode: number;
+  /** En positif. */
+  reprisesCentsPeriode: number;
   maxVerseCents: number;
   maxDeclarees: number;
   tronque: boolean;
   vide: boolean;
+}
+
+/** Un montant négatif se dit en toutes lettres (« moins … »), jamais par un tiret ni à zéro. */
+export const montantSigne = (cents: number, dire: (abs: number) => string): string =>
+  cents < 0 ? `moins ${dire(-cents)}` : dire(cents);
+
+/** Le détail sous « Versé » : le brut et les reprises. Le mot « reprise » n'est jamais affiché. */
+export const detailReprises = (
+  brutCents: number,
+  reprisesCents: number,
+  dire: (abs: number) => string,
+): string => `${dire(brutCents)} avant déductions, ${dire(reprisesCents)} déduits`;
+
+/**
+ * Une reprise est DÉDUITE quand elle est imputée sur une autofacture et soldée par son virement ou
+ * sa compensation : même règle que l'export DAS2 (`lignesDas2Apporteurs`). La neutralisation
+ * d'une ligne jamais versée n'en est pas une.
+ */
+function repriseDeduite(x: CommissionStat): boolean {
+  return x.statut === "reprise" && x.activite !== "neutralisation" && Boolean(x.releveMois);
 }
 
 /**
@@ -183,16 +213,26 @@ export function assemblerStats(
 
   const verseParMois = new Map<string, number>();
   const parTypeBrut = new Map<string, { cents: number; nombre: number }>();
-  let verseCentsPeriode = 0;
+  const reprisesParMois = new Map<string, number>();
+  let verseBrutCentsPeriode = 0;
+  let reprisesCentsPeriode = 0;
 
   for (const x of commissions) {
     const montant = x.montantCents;
     const verseeAt = x.verseeAt;
-    if (x.statut !== "versee" || verseeAt === null || montant === null || montant <= 0) continue;
+    if (verseeAt === null || montant === null) continue;
     const cle = moisParis(verseeAt);
     if (!cles.has(cle)) continue;
 
-    verseCentsPeriode += montant;
+    if (repriseDeduite(x)) {
+      const repris = Math.abs(montant);
+      reprisesCentsPeriode += repris;
+      reprisesParMois.set(cle, (reprisesParMois.get(cle) ?? 0) + repris);
+      continue;
+    }
+    if (x.statut !== "versee" || montant <= 0) continue;
+
+    verseBrutCentsPeriode += montant;
     verseParMois.set(cle, (verseParMois.get(cle) ?? 0) + montant);
 
     const libelle = libelleType(x);
@@ -251,14 +291,15 @@ export function assemblerStats(
   const mois: MoisStats[] = ordre.map((cle) => ({
     cle,
     libelle: libelleMois(cle),
-    verseCents: verseParMois.get(cle) ?? 0,
+    verseCents: (verseParMois.get(cle) ?? 0) - (reprisesParMois.get(cle) ?? 0),
+    reprisesCents: reprisesParMois.get(cle) ?? 0,
     declarees: declareesParMois.get(cle) ?? 0,
   }));
 
   let maxVerseCents = 0;
   let maxDeclarees = 0;
   for (const m of mois) {
-    if (m.verseCents > maxVerseCents) maxVerseCents = m.verseCents;
+    if (Math.abs(m.verseCents) > maxVerseCents) maxVerseCents = Math.abs(m.verseCents);
     if (m.declarees > maxDeclarees) maxDeclarees = m.declarees;
   }
 
@@ -267,11 +308,13 @@ export function assemblerStats(
     mois,
     entonnoir: { declarees, validees, reglees, versees },
     parType,
-    verseCentsPeriode,
+    verseCentsPeriode: verseBrutCentsPeriode - reprisesCentsPeriode,
+    verseBrutCentsPeriode,
+    reprisesCentsPeriode,
     maxVerseCents,
     maxDeclarees,
     tronque,
     // « vide » se juge sur toute la période, pas mois par mois.
-    vide: declarees === 0 && verseCentsPeriode === 0,
+    vide: declarees === 0 && verseBrutCentsPeriode === 0 && reprisesCentsPeriode === 0,
   };
 }
