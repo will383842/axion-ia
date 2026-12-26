@@ -4,6 +4,8 @@
  * Contrat v2, article 12 :
  *   · 12.1 les attributions provisoires (réservées, en attente) sont annulées, les attributions
  *     définitives non converties prennent fin ;
+ *   · 12.1 bis (à partir de la 2.11) : si la SOCIÉTÉ résilie avec préavis (11.1), elles se poursuivent
+ *     au contraire jusqu'à leur terme (`sortDesAttributions`) ;
  *   · 12.2 les commissions déjà acquises sont facturées et payées comme les autres (plus de
  *     seuil ni de « dernier relevé » : chaque commission due est facturée dès qu'elle l'est) ;
  *   · 12.3 les commandes signées AVANT la fin continuent d'ouvrir droit à commission : le
@@ -31,10 +33,13 @@ import { estEnPreavis } from "./preavis-textes";
 
 import { jobIdDejaGare } from "@/server/email/outbox-service";
 
+import { alerteInterne } from "./alerte-interne";
 import { jourParis } from "./autofacture-donnees";
+import { lireAvenantEnregistre } from "./avenant/depot";
 import { dejaEnvoye } from "./commissions";
 import { envoyer } from "./envois";
-import { euros, ajouterMois } from "./regles";
+import { ajouterMois, euros, versionContratSignee } from "./regles";
+import { avenantEnVigueur, VERSION_REGLE_RESERVATION, versionAuMoins } from "./regle-attribution";
 import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
 import { revaliderCheminsDepuisLeWorker } from "@/lib/equipe/revalider-distant";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
@@ -73,6 +78,70 @@ export function planResiliation(
           ? maintenant
           : (p.reserveeJusquAt ?? null),
     }));
+}
+
+/** `indetermine` : une donnée manque pour trancher ; la résiliation ne s'exécute pas (jamais de coupure au doute). */
+export type SortDesAttributions = "maintenues" | "terminees" | "indetermine";
+
+/**
+ * Que deviennent les réservations et attributions en cours à la fin du contrat ? Pur.
+ * « maintenues » jusqu'à leur terme si la Société résilie avec préavis (11.1) un contrat EN VIGUEUR en 2.11 ou
+ * plus, par signature ou par avenant enregistré (12.1 bis) ; « terminees » dans tous les autres cas (12.1).
+ */
+export function sortDesAttributions(e: {
+  resiliation: { initiative: string; fondement: string } | null;
+  signature: unknown;
+  /** Les avenants ENREGISTRÉS de l'apporteur. */
+  avenants: unknown;
+  effetLe: Date;
+}): SortDesAttributions {
+  const { initiative, fondement } = e.resiliation ?? { initiative: "", fondement: "" };
+  if (fondement === "11.2" || fondement === "12.5") return "terminees";
+  if (fondement === "11.1" && initiative === "apporteur") return "terminees";
+  // Le contrat en vigueur à son dernier instant : un avenant qui prend effet le jour de la fin n'en est pas.
+  const enVigueur = avenantEnVigueur(e.avenants, new Date(e.effetLe.getTime() - 1));
+  if (versionContratSignee(e.signature) === null) return "indetermine";
+  if (!versionAuMoins(e.signature, VERSION_REGLE_RESERVATION, enVigueur)) return "terminees";
+  return fondement === "11.1" && initiative === "societe" ? "maintenues" : "indetermine";
+}
+
+/** `sortDesAttributions` sur le dossier en base. Table des résiliations absente : qui résilie est inconnu. */
+async function lireSortDesAttributions(
+  apporteurId: string,
+  signature: unknown,
+  effetLe: Date,
+): Promise<SortDesAttributions> {
+  let resiliation: { initiative: string; fondement: string } | null = null;
+  try {
+    resiliation = await prisma.apporteurResiliation.findUnique({
+      where: { apporteurId },
+      select: { initiative: true, fondement: true },
+    });
+  } catch (err) {
+    if (!tableAbsente(err)) throw err;
+  }
+  return sortDesAttributions({
+    resiliation,
+    signature,
+    avenants: await lireAvenantEnregistre(apporteurId),
+    effetLe,
+  });
+}
+
+/**
+ * Le contrat de cet apporteur est-il résilié AVEC maintien de ses réservations et attributions ? Pour les gardes
+ * qui refusent un apporteur « resilie ». Au moindre doute : faux (le refus d'avant). À appeler HORS transaction
+ * (une table absente annulerait une transaction Postgres).
+ */
+export async function lireAttributionsMaintenues(apporteurId: string): Promise<boolean> {
+  const a = await prisma.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { statut: true, resilieAt: true, signatureApporteur: true },
+  });
+  if (a?.statut !== "resilie" || !a.resilieAt) return false;
+  return (
+    (await lireSortDesAttributions(apporteurId, a.signatureApporteur, a.resilieAt)) === "maintenues"
+  );
 }
 
 const STATUTS_RESILIABLES = ["signe"] as const;
@@ -271,14 +340,30 @@ export async function executerResiliation(
   apporteurId: string,
   effetLe: Date,
   maintenant: Date = new Date(),
-): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+): Promise<{ ok: true; message: string } | { ok: false; message: string; donneeManquante?: true }> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
-    select: { id: true, statut: true, prenom: true, email: true, versionLien: true },
+    select: {
+      id: true,
+      statut: true,
+      prenom: true,
+      email: true,
+      versionLien: true,
+      signatureApporteur: true,
+    },
   });
   if (!a) return { ok: false, message: "Apporteur introuvable." };
   if (!(STATUTS_RESILIABLES as readonly string[]).includes(a.statut))
     return { ok: false, message: "Seul un contrat signé peut être résilié." };
+  const sort = await lireSortDesAttributions(apporteurId, a.signatureApporteur, effetLe);
+  if (sort === "indetermine")
+    return {
+      ok: false,
+      donneeManquante: true,
+      message:
+        "Résiliation non exécutée : impossible de savoir qui résilie, ou quelle version du contrat est en vigueur. Rien n'a été modifié ; complétez le dossier, la prise d'effet sera reprise au passage suivant.",
+    };
+  const maintenues = sort === "maintenues";
   // Décision écrite du dirigeant (27/11) : à la PRISE D'EFFET, le lien de l'espace est COUPÉ,
   // par le mécanisme commun de révocation (`versionLien` incrémentée dans la même écriture
   // conditionnelle : l'ancien jeton cesse aussitôt de valider). Jamais à la notification :
@@ -310,13 +395,16 @@ export async function executerResiliation(
         where: { apporteurId, statut: { in: ["reservee", "confirmee"] } },
         select: { id: true, statut: true, protegeeJusquAt: true },
       });
-      const plan = planResiliation(
-        presentations.map((p) => ({
-          ...p,
-          reserveeJusquAt: reservations.get(p.id)?.reserveeJusquAt ?? null,
-        })),
-        effetLe,
-      );
+      // Maintenues (12.1 bis) : ni le statut ni aucun terme ne change, elles suivent leur cours.
+      const plan = maintenues
+        ? []
+        : planResiliation(
+            presentations.map((p) => ({
+              ...p,
+              reserveeJusquAt: reservations.get(p.id)?.reserveeJusquAt ?? null,
+            })),
+            effetLe,
+          );
       for (const p of plan) {
         if (reservations.has(p.id) && p.reserveeJusquAt) {
           // Conditionnelle : ne touche qu'une réservation qui courait encore.
@@ -339,10 +427,14 @@ export async function executerResiliation(
           action: "apporteur.resiliation_effective",
           targetType: "apporteur_reseau",
           targetId: apporteurId,
-          changes: { effetLe: effetLe.toISOString(), attributionsTerminees: plan.length } as object,
+          changes: {
+            effetLe: effetLe.toISOString(),
+            attributionsTerminees: plan.length,
+            ...(maintenues ? { attributionsMaintenues: presentations.length } : {}),
+          } as object,
         },
       });
-      return plan.length;
+      return maintenues ? presentations.length : plan.length;
     },
     { timeout: 15_000 },
   );
@@ -363,7 +455,7 @@ export async function executerResiliation(
   await envoyerEmailPriseEffet(apporteurId, effetLe, maintenant);
   return {
     ok: true,
-    message: `Contrat résilié : ${termine} attribution(s) terminée(s), lien de l'espace révoqué, rappels coupés. Les commissions acquises restent à verser : elles sont facturées comme les autres.`,
+    message: `Contrat résilié : ${termine} ${maintenues ? "réservation(s) ou attribution(s) maintenue(s) jusqu'à leur terme" : "attribution(s) terminée(s)"}, lien de l'espace révoqué, rappels coupés. Les commissions acquises restent à verser : elles sont facturées comme les autres.`,
   };
 }
 
@@ -494,7 +586,21 @@ export async function executerResiliationsEchues(maintenant: Date): Promise<void
   for (const r of echues) {
     try {
       const res = await executerResiliation(r.apporteurId, r.effetLe, maintenant);
-      if (!res.ok) {
+      if (!res.ok && res.donneeManquante) {
+        // La ligne reste ouverte : reprise à chaque passage tant que le dossier n'est pas complété.
+        await alerteInterne({
+          jobId: `apporteur-resiliation-a-verifier-${r.apporteurId}`,
+          code: "apporteur_resiliation_a_verifier",
+          titre: "Résiliation à vérifier : elle n'a pas pris effet",
+          message: res.message,
+          cibleType: "ApporteurReseau",
+          cibleId: r.apporteurId,
+          niveau: "critique",
+          chemin: `apporteurs/${r.apporteurId}`,
+          maintenant,
+        });
+        signalerErreurReseau("résiliation échue : donnée manquante", new Error("donnée manquante"));
+      } else if (!res.ok) {
         // Introuvable, plus « signe » ou déjà résilié : définitif. On clôt la ligne (sinon elle
         // reviendrait chaque jour) et on le signale.
         await prisma.apporteurResiliation.updateMany({

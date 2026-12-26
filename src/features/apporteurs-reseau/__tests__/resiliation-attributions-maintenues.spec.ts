@@ -1,0 +1,271 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// Fin de contrat : quelles réservations et attributions se poursuivent jusqu'à leur terme ? Table complète
+// (version du contrat en vigueur × qui résilie × fondement), puis la prise d'effet sur une base en mémoire.
+
+type Ligne = Record<string, unknown>;
+const db = vi.hoisted(() => ({
+  apporteur: {} as Record<string, unknown>,
+  ligne: null as Record<string, unknown> | null,
+  avenants: [] as Record<string, unknown>[],
+  pres: [] as Record<string, unknown>[],
+  res: [] as Record<string, unknown>[],
+  journal: [] as Record<string, unknown>[],
+  tableResiliationAbsente: false,
+  alertes: [] as string[],
+}));
+
+vi.mock("../envois", () => ({ envoyer: vi.fn(async () => "envoye") }));
+vi.mock("../retrait", () => ({ argentEnJeu: vi.fn(async () => false) }));
+vi.mock("../page-equipe-retrait", () => ({ retirerPageEquipeDeLApporteur: vi.fn(async () => 0) }));
+vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
+vi.mock("../alerte-interne", () => ({
+  alerteInterne: vi.fn(async (a: { code: string }) => {
+    db.alertes.push(a.code);
+    return true;
+  }),
+}));
+vi.mock("@/lib/prisma", () => {
+  const prisma = {
+    apporteurReseau: {
+      findUnique: vi.fn(async () => ({ ...db.apporteur })),
+      updateMany: vi.fn(async (a: { where: Ligne; data: Ligne }) => {
+        if (db.apporteur.statut !== a.where.statut) return { count: 0 };
+        db.apporteur.statut = a.data.statut;
+        db.apporteur.resilieAt = a.data.resilieAt;
+        return { count: 1 };
+      }),
+    },
+    apporteurResiliation: {
+      findUnique: vi.fn(async () => {
+        if (db.tableResiliationAbsente)
+          throw Object.assign(new Error("absente"), { code: "P2021" });
+        return db.ligne;
+      }),
+      findMany: vi.fn(async () => (db.ligne && !db.ligne.executeeAt ? [db.ligne] : [])),
+      updateMany: vi.fn(async (a: { data: Ligne }) => {
+        if (db.ligne) Object.assign(db.ligne, a.data);
+        return { count: 1 };
+      }),
+    },
+    apporteurAvenant: { findMany: vi.fn(async () => db.avenants) },
+    presentationEntreprise: {
+      findMany: vi.fn(async (a: { where: { statut: string | { in: string[] } } }) => {
+        const s = a.where.statut;
+        return db.pres
+          .filter((p) => (typeof s === "string" ? p.statut === s : s.in.includes(String(p.statut))))
+          .map((p) => ({ ...p }));
+      }),
+      update: vi.fn(async (a: { where: { id: string }; data: Ligne }) =>
+        Object.assign(
+          db.pres.find((p) => p.id === a.where.id)!,
+          a.data,
+        ),
+      ),
+    },
+    presentationReservation: {
+      findMany: vi.fn(async () => db.res.map((r) => ({ ...r }))),
+      updateMany: vi.fn(async (a: { where: { presentationId: string }; data: Ligne }) => {
+        Object.assign(
+          db.res.find((r) => r.presentationId === a.where.presentationId)!,
+          a.data,
+        );
+        return { count: 1 };
+      }),
+    },
+    teamMember: { findUnique: vi.fn(async () => null) },
+    activityLog: {
+      create: vi.fn(async (a: { data: Ligne }) => {
+        db.journal.push(a.data);
+      }),
+    },
+    $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
+  };
+  return { prisma };
+});
+
+import {
+  executerResiliation,
+  executerResiliationsEchues,
+  lireAttributionsMaintenues,
+  sortDesAttributions,
+} from "../resiliation";
+
+const EFFET = new Date("2027-03-14T23:00:00Z"); // 15 mars, 00 h à Paris
+const TERME = new Date("2027-08-05T10:00:00Z");
+const TERME_RESA = new Date("2027-04-20T21:59:59.999Z");
+const avenant = (versionCible: string, enregistreAt: string) => ({
+  apporteurId: "APP1",
+  statut: "enregistre",
+  versionCible,
+  enregistreAt: new Date(enregistreAt),
+});
+const SOCIETE = { initiative: "societe", fondement: "11.1" };
+
+beforeEach(() => {
+  db.apporteur = {
+    id: "APP1",
+    statut: "signe",
+    prenom: "Test",
+    email: "test@example.test",
+    versionLien: 1,
+    signatureApporteur: { version: "2.11" },
+  };
+  db.ligne = { apporteurId: "APP1", effetLe: EFFET, executeeAt: null, ...SOCIETE };
+  db.avenants = [];
+  db.pres = [
+    { id: "R", statut: "reservee", protegeeJusquAt: null },
+    { id: "C", statut: "confirmee", protegeeJusquAt: TERME },
+  ];
+  db.res = [{ presentationId: "R", regle: "reservation", reserveeJusquAt: TERME_RESA }];
+  db.journal = [];
+  db.alertes = [];
+  db.tableResiliationAbsente = false;
+});
+
+const N1 = avenant("2.8", "2026-12-20T10:00:00Z");
+const N2 = avenant("2.11", "2027-01-10T10:00:00Z");
+const N3 = avenant("2.12", "2027-01-10T10:00:00Z");
+const SITUATIONS: Array<[string, unknown, unknown[], boolean]> = [
+  ["2.5", { version: "2.5" }, [], false],
+  ["2.6", { version: "2.6" }, [], false],
+  ["2.6 + n° 1", { version: "2.6" }, [N1], false],
+  ["2.6 + n° 1 + n° 2", { version: "2.6" }, [N1, N2], true],
+  ["2.8", { version: "2.8" }, [], false],
+  ["2.8 + n° 2", { version: "2.8" }, [N2], true],
+  ["2.9", { version: "2.9" }, [], false],
+  ["2.9 + n° 2", { version: "2.9" }, [N2], true],
+  ["2.10", { version: "2.10" }, [], false],
+  ["2.11", { version: "2.11" }, [], true],
+  ["2.11 + n° 3", { version: "2.11" }, [N3], true],
+  ["2.12", { version: "2.12" }, [], true],
+  // Un avenant enregistré le jour de l'effet, ou après, n'était pas en vigueur à la fin du contrat.
+  [
+    "2.9 + n° 2 le jour de l'effet",
+    { version: "2.9" },
+    [avenant("2.11", "2027-03-15T09:00:00Z")],
+    false,
+  ],
+  ["2.9 + n° 2 la veille", { version: "2.9" }, [avenant("2.11", "2027-03-14T09:00:00Z")], true],
+  ["2.9 + n° 2 seulement accepté", { version: "2.9" }, [{ ...N2, statut: "accepte" }], false],
+];
+
+describe("table : version × qui résilie × fondement", () => {
+  for (const [nom, signature, avenants, porte] of SITUATIONS) {
+    it.each([
+      ["societe", "11.1", porte ? "maintenues" : "terminees"],
+      ["apporteur", "11.1", "terminees"],
+      ["societe", "11.2", "terminees"],
+      ["societe", "12.5", "terminees"],
+    ])(`${nom} · %s · %s → %s`, (initiative, fondement, attendu) => {
+      expect(
+        sortDesAttributions({
+          resiliation: { initiative, fondement },
+          signature,
+          avenants,
+          effetLe: EFFET,
+        }),
+      ).toBe(attendu);
+    });
+  }
+
+  it("qui résilie est inconnu : sans effet avant la 2.11, indéterminé à partir de la 2.11", () => {
+    const sort = (version: string, resiliation: { initiative: string; fondement: string } | null) =>
+      sortDesAttributions({ resiliation, signature: { version }, avenants: [], effetLe: EFFET });
+    expect(sort("2.9", null)).toBe("terminees");
+    expect(sort("2.11", null)).toBe("indetermine");
+    expect(sort("2.11", { initiative: "?", fondement: "11.1" })).toBe("indetermine");
+    expect(sort("2.11", { initiative: "societe", fondement: "?" })).toBe("indetermine");
+  });
+
+  it.each([[null], [{}], [{ version: "" }], [{ version: "abc" }]])(
+    "version illisible (%j) : indéterminé si la Société résilie avec préavis, terminé sinon",
+    (signature) => {
+      const sort = (initiative: string, fondement: string) =>
+        sortDesAttributions({
+          resiliation: { initiative, fondement },
+          signature,
+          avenants: [],
+          effetLe: EFFET,
+        });
+      expect(sort("societe", "11.1")).toBe("indetermine");
+      expect(sort("apporteur", "11.1")).toBe("terminees");
+      expect(sort("societe", "11.2")).toBe("terminees");
+    },
+  );
+});
+
+describe("prise d'effet", () => {
+  const coupe = () => {
+    expect(db.pres).toEqual([
+      { id: "R", statut: "terminee", protegeeJusquAt: null },
+      { id: "C", statut: "terminee", protegeeJusquAt: EFFET },
+    ]);
+    expect(db.res[0]!.reserveeJusquAt).toEqual(EFFET);
+    expect(db.journal[0]!.changes).toEqual({
+      effetLe: EFFET.toISOString(),
+      attributionsTerminees: 2,
+    });
+  };
+
+  it("maintenues : ni statut ni terme ne changent, le contrat est bien résilié", async () => {
+    const r = await executerResiliation("APP1", EFFET, EFFET);
+    expect(r).toMatchObject({ ok: true, message: expect.stringContaining("2 réservation(s) ou") });
+    expect(db.apporteur).toMatchObject({ statut: "resilie", resilieAt: EFFET });
+    expect(db.pres).toEqual([
+      { id: "R", statut: "reservee", protegeeJusquAt: null },
+      { id: "C", statut: "confirmee", protegeeJusquAt: TERME },
+    ]);
+    expect(db.res[0]!.reserveeJusquAt).toEqual(TERME_RESA);
+    expect(db.journal[0]!.changes).toEqual({
+      effetLe: EFFET.toISOString(),
+      attributionsTerminees: 0,
+      attributionsMaintenues: 2,
+    });
+    expect(await lireAttributionsMaintenues("APP1")).toBe(true);
+  });
+
+  it.each([
+    ["l'apporteur résilie", { initiative: "apporteur", fondement: "11.1" }, "2.11"],
+    ["manquement", { initiative: "societe", fondement: "11.2" }, "2.11"],
+    ["troisième fondement", { initiative: "societe", fondement: "12.5" }, "2.11"],
+    ["2.9 sans avenant", SOCIETE, "2.9"],
+    ["2.6", SOCIETE, "2.6"],
+  ])("%s : terminées, exactement comme avant", async (_nom, ligne, version) => {
+    Object.assign(db.ligne!, ligne);
+    db.apporteur.signatureApporteur = { version };
+    expect(await executerResiliation("APP1", EFFET, EFFET)).toEqual({
+      ok: true,
+      message:
+        "Contrat résilié : 2 attribution(s) terminée(s), lien de l'espace révoqué, rappels coupés. Les commissions acquises restent à verser : elles sont facturées comme les autres.",
+    });
+    coupe();
+    expect(await lireAttributionsMaintenues("APP1")).toBe(false);
+  });
+
+  it("donnée manquante : rien n'est écrit, la ligne reste à reprendre, l'équipe est alertée", async () => {
+    db.apporteur.signatureApporteur = null;
+    const avant = structuredClone([db.pres, db.res]);
+    await executerResiliationsEchues(EFFET);
+    expect(db.apporteur.statut).toBe("signe");
+    expect([db.pres, db.res]).toEqual(avant);
+    expect(db.ligne!.executeeAt).toBeNull();
+    expect(db.journal).toHaveLength(0);
+    expect(db.alertes).toEqual(["apporteur_resiliation_a_verifier"]);
+    // Donnée complétée : le passage suivant exécute.
+    db.apporteur.signatureApporteur = { version: "2.11" };
+    await executerResiliationsEchues(EFFET);
+    expect(db.apporteur.statut).toBe("resilie");
+    expect(db.ligne!.executeeAt).toEqual(EFFET);
+    expect(db.pres.map((p) => p.statut)).toEqual(["reservee", "confirmee"]);
+  });
+
+  it("table des résiliations absente : refusée en 2.11, inchangée en 2.9", async () => {
+    db.tableResiliationAbsente = true;
+    expect(await executerResiliation("APP1", EFFET, EFFET)).toMatchObject({ ok: false });
+    expect(db.apporteur.statut).toBe("signe");
+    db.apporteur.signatureApporteur = { version: "2.9" };
+    expect(await executerResiliation("APP1", EFFET, EFFET)).toMatchObject({ ok: true });
+    coupe();
+  });
+});

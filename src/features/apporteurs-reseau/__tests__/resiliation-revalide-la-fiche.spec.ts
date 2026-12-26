@@ -34,6 +34,7 @@ vi.mock("@/lib/prisma", () => {
         prenom: "Claire",
         email: "claire@example.fr",
         versionLien: 1,
+        signatureApporteur: { version: "2.8" },
       })),
       updateMany: vi.fn(async (a: { data: Record<string, unknown> }) => {
         if (etat.statut !== "signe") return { count: 0 };
@@ -53,6 +54,7 @@ vi.mock("@/lib/prisma", () => {
         return {};
       }),
     },
+    apporteurAvenant: { findMany: vi.fn(async () => []) },
     apporteurResiliation: {
       findUnique: vi.fn(async () => {
         if (etat.tableAbsente) throw absente();
