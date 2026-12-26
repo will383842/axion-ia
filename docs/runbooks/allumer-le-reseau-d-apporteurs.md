@@ -62,6 +62,12 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
 - **Confirmation écrite** : pour allumer par `coolify-drapeau.yml` un réglage `APPORTEUR_*` ou
   `APPORTEURS_*`, remplir le champ `confirmation_allumage` avec `ALLUMER <NOM_DU_REGLAGE>`. Sans elle,
   l'outil refuse et n'écrit rien. Éteindre (`false`) ou retirer les pilotes (valeur vide) ne la demande pas.
+- `APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS` (cible `les-deux`) : un montant en centimes, entier de 1 à
+  100 000 000, jamais imprimé ; valeur vide pour le retirer.
+- Cible imposée pour chaque réglage des challenges et du registre ; après l'écriture, l'outil relit et
+  n'ordonne le redéploiement que si chaque application porte la valeur demandée.
+- Essai sans rien écrire : cocher `simulation`.
+- `APPORTEURS_PURGE_RGPD` ne se pose par aucun outil (décision du fondateur).
 - `APPORTEUR_ESPACE_V10_PILOTES` (cible `site`) : identifiants de dossiers en minuscules, 20 au plus,
   séparés par des virgules, sans espace. Les outils n'en affichent que le nombre.
 - `APPORTEURS_DECLARATION_EMAILS_ENABLED` et `APPORTEURS_LIEN_RESERVATION_ENABLED` (lien personnel
@@ -116,4 +122,4 @@ node scripts/telegram-paiements-webhook.ts --purger   # s'ajoute à la pose du w
 
 **Supergroupe.** Quand le bot est promu administrateur du groupe, Telegram convertit le groupe en supergroupe et son identifiant change : relever le nouvel identifiant, mettre à jour `TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS`, redémarrer, puis vérifier avec `--info`. Tant que l'identifiant est ancien, le webhook ignore le salon.
 
-**Outil de test 1 €** : `APPORTEUR_COMMISSION_TEST_ENABLED` (valeur exacte `true`). Il est posé à la main dans Coolify (site, runtime) et n'est PAS dans `coolify-drapeau.yml`. Il crée UNE commission de 1,00 € HT (1,20 € TTC si l'apporteur facture la TVA) par apporteur signé, pour essayer le circuit complet ; réservé au super administrateur. Éteindre (retirer la variable) après l'essai.
+**Outil de test 1 €** : `APPORTEUR_COMMISSION_TEST_ENABLED` (valeur exacte `true`). Il est posé à la main dans Coolify (site, runtime) et se pose aussi par `coolify-drapeau.yml` (cible `site`). Il crée UNE commission de 1,00 € HT (1,20 € TTC si l'apporteur facture la TVA) par apporteur signé, pour essayer le circuit complet ; réservé au super administrateur. Éteindre (retirer la variable) après l'essai.
