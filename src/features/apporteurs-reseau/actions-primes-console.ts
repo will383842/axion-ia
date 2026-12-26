@@ -49,8 +49,8 @@ import { retenir } from "./manquement";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
-import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
+import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
 import {
   contratCourait,
   jourAtteint,
@@ -59,6 +59,7 @@ import {
   paliersCouverts,
   type Palier,
 } from "./challenge-paliers";
+import { preuveEcarteeSousVerrou } from "./origine-vente";
 import {
   ACTIVITE_PRIME_CHALLENGE,
   aDesVersements,
@@ -504,9 +505,18 @@ export async function validerPrime(
       : {};
 
     // Toutes les écritures de versement passent par le même verrou, donc au même niveau d'isolation.
+    let origineChangee = false;
     const ecrit = await sousVerrouPrime(
       id,
       async (tx): Promise<{ commissionId: string; montantCents: number } | null> => {
+        // Lot 5-C1 : une vente retirée depuis le recompte ne fonde pas la prime (même verrou que le retrait).
+        if (
+          challengesPaliersActifs() &&
+          (await preuveEcarteeSousVerrou(tx, id, challenge.reglement, recompte.preuves))
+        ) {
+          origineChangee = true;
+          return null;
+        }
         // Relue SOUS VERROU : un second clic arrivé entre-temps ne crée rien.
         const relue = await tx.challengePrime.findUnique({ where: { id } });
         const recompteEcrit = {
@@ -597,6 +607,8 @@ export async function validerPrime(
         return { commissionId: commission.id, montantCents: montant };
       },
     );
+    // « Réessayez » : le clic suivant recompte sans la vente retirée.
+    if (origineChangee) return refus("technique");
     if (!ecrit) return refus("deja_decidee");
     await tracer("challenge_prime.validee", id, s.adminId, {
       statut: "validee",
