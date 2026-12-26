@@ -16,6 +16,7 @@ import {
 import { FAQ } from "@/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027";
 
 import { AVANTAGES } from "./avantages";
+import { ILLUSTRATIONS_DU_SOCLE } from "./blocs/Illustration";
 import { chiffresPages, type ChiffresPages } from "./chiffres";
 import { developper } from "./jetons";
 import { DROIT_VERIFIE, type RelectureDroit } from "./interrupteurs";
@@ -280,6 +281,14 @@ function controlerSeule(
   if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(entree.depuis))
     e.push(`depuis non conforme : ${entree.depuis}`);
   for (const id of page.avantages) if (!AVANTAGES[id]) e.push(`avantage inconnu : ${id}`);
+
+  // Illustration : le socle ne connaît que celles du gabarit Argent (le lot 0b2 apporte son catalogue).
+  if (
+    entree.famille === "argent" &&
+    !(ILLUSTRATIONS_DU_SOCLE as ReadonlyArray<string>).includes(page.illustration.nom)
+  ) {
+    e.push(`illustration absente du catalogue : ${page.illustration.nom}`);
+  }
 
   // Suite de blocs de la famille
   let i = 0;

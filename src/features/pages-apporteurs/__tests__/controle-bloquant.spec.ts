@@ -1,9 +1,12 @@
 /** Le contrôle bloquant : les contenus présents passent, et chaque règle rougit sur un contenu fautif. */
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { controler, tableau } from "../controle";
+import { PageApporteurs } from "../gabarits/Page";
+import { entreeParSlug } from "../registre";
 import type { PageApporteur } from "../types";
-import { OPTIONS, contenusPresents, rapport, section, temoin } from "./essais";
+import { OPTIONS, TEMOIN, contenusPresents, rapport, section, temoin } from "./essais";
 
 describe("les contenus présents", () => {
   const rapports = controler(contenusPresents(), OPTIONS);
@@ -113,6 +116,39 @@ const FAUTES: ReadonlyArray<[string, (p: PageApporteur) => void, RegExp]> = [
         .forEach((x) => (x.artisan = true)),
     /artisan/,
   ],
+  ["illustration inconnue", (p) => (p.illustration.nom = "photo"), /absente du catalogue/],
+  ["accent absent", (p) => (p.sections[0]!.accent = "zzz"), /accent « zzz » absent/],
+  ["accent du grand titre", (p) => (p.h1Accent = "zzz"), /h1Accent absent/],
+  ["questions sans intertitre", (p) => delete p.questionsIntertitre, /questions sans intertitre/],
+  ["question sans source", (p) => delete p.questions[0]!.sources, /question sans source/],
+  ["mise à jour avant publication", (p) => (p.misAJour = "2026-01-01"), /antérieur/],
+  ["date absente", (p) => delete (p as Partial<PageApporteur>).publieLe, /schéma : publieLe/],
+  ["section en double", (p) => (p.sections[1]!.id = p.sections[0]!.id), /section en double/],
+  [
+    "carte vers une page inconnue",
+    (p) => {
+      section(p, "montant").bloc = {
+        type: "cartes",
+        sources: [{ type: "plan12A", ref: "A.3" }],
+        cartes: [
+          { titre: "a", texte: "b", lien: "nulle-part" },
+          { titre: "c", texte: "d" },
+        ],
+      };
+    },
+    /page inconnue : nulle-part/,
+  ],
+  [
+    "site non officiel",
+    (p) => {
+      section(p, "montant").bloc = {
+        type: "sites-officiels",
+        sources: [{ type: "plan12A", ref: "A.3" }],
+        sites: [{ nom: "a", texte: "b", adresse: "https://exemple.fr" }],
+      };
+    },
+    /adresse non officielle/,
+  ],
   [
     "avantages et formule trop lourds",
     (p) => {
@@ -220,6 +256,27 @@ describe("chaque règle rougit sur un contenu fautif", () => {
     for (const champ of ["titre", "description", "h1", "reponse"]) {
       expect(e).toContain(`${champ} identique`);
     }
+  });
+
+  it("sommaire et lien vers une page fermée : rien n'est rendu", async () => {
+    const page = temoin();
+    page.sections = [
+      {
+        id: "toutes",
+        intertitre: "Lesquelles ?",
+        fond: "ivoire",
+        bloc: { type: "sommaire", themes: [{ titre: "Argent", slugs: [TEMOIN] }] },
+      },
+      page.sections[0]!,
+    ];
+    const rendre = async (ouvertes: Array<{ slug: string; nom: string }>) =>
+      renderToStaticMarkup(
+        await PageApporteurs({ page, entree: entreeParSlug(TEMOIN)!, ouvertes }),
+      );
+    expect(await rendre([])).not.toContain(`href="/fr/devenir-commercial-ia/guide/`);
+    expect(await rendre([{ slug: TEMOIN, nom: "La commission" }])).toContain(
+      `href="/fr/devenir-commercial-ia/guide/${TEMOIN}"`,
+    );
   });
 
   it("un fichier sans ligne au registre ou hors schéma est refusé", () => {

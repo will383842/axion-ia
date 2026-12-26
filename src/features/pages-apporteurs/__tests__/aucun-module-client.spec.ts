@@ -13,7 +13,8 @@ const fichiers = (d: string): string[] =>
   });
 
 const code = (f: string) => readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
-const estClient = (f: string) => /^\s*["']use client["']/.test(code(f));
+const porteUseClient = (src: string) => /^\s*["']use client["']/.test(src);
+const estClient = (f: string) => porteUseClient(code(f));
 
 function cible(depuis: string, spec: string): string | null {
   const base = spec.startsWith("@/")
@@ -50,6 +51,11 @@ const route = join(RACINE, "src/app/[locale]/devenir-commercial-ia/guide/[slug]/
 const aLaRoute = [route, ...fichiers(DOSSIER).filter((f) => !f.endsWith("controle.ts"))];
 
 describe("aucun JavaScript client", () => {
+  it("le détecteur voit un module client", () => {
+    expect(porteUseClient('"use client";\nexport const A = 1;')).toBe(true);
+    expect(porteUseClient("export const A = 1;")).toBe(false);
+  });
+
   it("aucun « use client » dans le dossier ni dans la route", () => {
     expect(aLaRoute.filter(estClient)).toEqual([]);
   });
