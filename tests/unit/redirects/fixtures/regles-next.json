@@ -1450,6 +1450,11 @@
     "statusCode": 301
   },
   {
+    "source": "/en/faq/eti-grands-comptes",
+    "destination": "/fr/faq",
+    "statusCode": 301
+  },
+  {
     "source": "/faq/eti-grands-comptes",
     "destination": "/fr/faq",
     "statusCode": 301

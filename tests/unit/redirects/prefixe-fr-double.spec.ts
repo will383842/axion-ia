@@ -8,6 +8,11 @@ vi.mock("next-intl/middleware", () => ({
   default: () => () => new Response("page", { status: 200 }),
 }));
 
+const seo = vi.hoisted(() => ({ cible: null as string | null }));
+vi.mock("@/lib/seo/redirections-edge", () => ({
+  cibleRedirectionSeo: (p: string) => (p === "/fr/blog/ancien" ? seo.cible : null),
+}));
+
 import proxy from "@/proxy";
 
 const ev = { waitUntil: () => undefined } as never;
@@ -36,6 +41,52 @@ describe("proxy : préfixe de langue doublé ou en majuscules", () => {
     const l = new URL(res.headers.get("location") ?? "");
     expect(l.pathname + l.search).toBe(arrivee);
   });
+
+  it.each([
+    // Paramètres gardés sur une page de blog déjà paginée.
+    ["/fr/fr/blog/page/3?utm_source=a", "/fr/blog/page/3?utm_source=a"],
+    // Les règles de `next.config` passent avant tout : ville retirée en un saut.
+    ["/fr/fr/interventions/par-ville/roanne", "/fr/formations/par-ville/lyon"],
+    ["/fr/fr/implantations/auvergne-rhone-alpes/roanne/audits", "/fr/audit/par-ville/lyon"],
+    // Règle 0ter.
+    ["/fr/fr/devenir-commercial-ia/paris?a=1", "/fr/devenir-commercial-ia?a=1"],
+    ["/fr/fr/devenir-commercial-ia/candidature", "/fr/devenir-commercial-ia/candidature"],
+    ["/fr/fr/", "/fr"],
+  ])("%s → 301 %s", async (depart, arrivee) => {
+    const res = await appeler(depart);
+    expect(res.status).toBe(301);
+    const l = new URL(res.headers.get("location") ?? "");
+    expect(l.pathname + l.search).toBe(arrivee);
+  });
+
+  it("redirection SEO annulable : cache court, comme en direct", async () => {
+    seo.cible = "/fr/blog/nouveau";
+    for (const depart of ["/fr/fr/blog/ancien", "/fr/blog/ancien"]) {
+      const res = await appeler(depart);
+      expect(new URL(res.headers.get("location") ?? "").pathname).toBe("/fr/blog/nouveau");
+      expect(res.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
+    }
+    seo.cible = null;
+  });
+
+  it("sans redirection SEO : aucun en-tête de cache ajouté", async () => {
+    expect((await appeler("/fr/fr/blog/x")).headers.get("cache-control")).toBeNull();
+  });
+
+  // Comportement constaté, non modifié : `/en/*` garde sa règle (un second saut suit).
+  it("/en/fr/x → 301 /fr/fr/x", async () => {
+    const res = await appeler("/en/fr/x");
+    expect(res.status).toBe(301);
+    expect(new URL(res.headers.get("location") ?? "").pathname).toBe("/fr/fr/x");
+  });
+
+  it.each(["/fr/fr//hote.example", "/FR//hote.example", "/fr/fr/%2F%2Fhote.example"])(
+    "%s : reste sur le site",
+    async (depart) => {
+      const res = await appeler(depart);
+      expect(new URL(res.headers.get("location") ?? "").host).toBe("axion-ia.com");
+    },
+  );
 
   it("/en/x : règle inchangée (301 vers le FR)", async () => {
     const res = await appeler("/en/x");
