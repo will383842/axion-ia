@@ -114,7 +114,7 @@ export function Mission2027({
             </h1>
             {mission !== null ? (
               <p className="fm-bonjour">
-                Bonjour {mission.trainer.prenom} {mission.trainer.nom} — vous êtes sollicité comme{" "}
+                Bonjour {mission.trainer.prenom} {mission.trainer.nom}, vous êtes sollicité comme{" "}
                 {ROLE_FORMATEUR_LABELS[mission.role].toLowerCase()}.
               </p>
             ) : null}
