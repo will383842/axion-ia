@@ -35,7 +35,7 @@ import {
 } from "./commun";
 import { elargirAuxContacts } from "./destinataires";
 import { BLOCAGES, blocageEnvoi } from "./eligibilite";
-import { choixDeLaFiche, type ChoixContact } from "./fiche";
+import { choixDeLaFiche, estFicheClient, type ChoixFiche } from "./fiche";
 import { OPTIONS_TRANSACTION, brouillonNeutralise, lireEmailVerrouille } from "./verrou-email";
 
 export interface VueBrouillon {
@@ -86,7 +86,7 @@ const BLOCAGES_MASQUES: ReadonlySet<string> = new Set([
   BLOCAGES.verification,
 ]);
 
-const choixDeLaLigne = (l: Ligne, choix: ReadonlyArray<ChoixContact>) =>
+const choixDeLaLigne = (l: Ligne, choix: ReadonlyArray<ChoixFiche>) =>
   choix.find((c) => c.contactId === l.contactId && c.empreinte === l.destinataireHash);
 
 /**
@@ -96,8 +96,17 @@ const choixDeLaLigne = (l: Ligne, choix: ReadonlyArray<ChoixContact>) =>
  * même adresse effacée sur une autre fiche. Contact introuvable, liste incomplète ou lecture
  * impossible : masquer.
  */
-async function personneEffacee(l: Pick<Ligne, "contactId" | "destinataireHash">): Promise<boolean> {
+async function personneEffacee(
+  l: Pick<Ligne, "contactId" | "destinataireHash" | "entiteType" | "entiteId">,
+): Promise<boolean> {
   try {
+    // Hors fiche client, la ligne n'a pas de contact : les autres adresses viennent de la fiche.
+    let deLaFiche: ReadonlyArray<string> = [];
+    if (!estFicheClient(l.entiteType)) {
+      const fiche = await choixDeLaFiche(l.entiteType, l.entiteId);
+      if (!fiche.ok) return true;
+      deLaFiche = fiche.choix.flatMap((c) => c.empreintesDeLaPersonne);
+    }
     const contact = l.contactId
       ? await prisma.clientContact.findUnique({
           where: { id: l.contactId },
@@ -106,7 +115,7 @@ async function personneEffacee(l: Pick<Ligne, "contactId" | "destinataireHash">)
       : { adresses: [] };
     if (!contact) return true;
     const elargies = await elargirAuxContacts([
-      [...new Set([l.destinataireHash, ...contact.adresses.map((a) => a.emailHash)])],
+      [...new Set([l.destinataireHash, ...deLaFiche, ...contact.adresses.map((a) => a.emailHash)])],
     ]);
     if (elargies === null) return true;
     const [effacee, demande] = await Promise.all([
@@ -148,7 +157,7 @@ export async function brouillonMasque(emailManuelId: string): Promise<boolean> {
 
 async function vue(
   l: Ligne,
-  choix: ReadonlyArray<ChoixContact>,
+  choix: ReadonlyArray<ChoixFiche>,
   masques: ReadonlySet<string> = new Set(),
 ): Promise<VueBrouillon> {
   const adresseId = choixDeLaLigne(l, choix)?.adresseId ?? null;
@@ -217,7 +226,7 @@ export async function ouvrirBrouillon(
   if (!fiche.ok) return fiche;
 
   const blocages = await Promise.all(
-    fiche.choix.map((c) => blocageEnvoi({ choix: c, clientId: c.clientId })),
+    fiche.choix.map((c) => blocageEnvoi({ choix: c, clientId: c.clientId, entiteType, entiteId })),
   );
   const masques = new Set<string>();
   const destinataires: DestinataireDuComposeur[] = fiche.choix.map((c, i) => {
@@ -326,7 +335,12 @@ export async function modifierBrouillon(entree: EntreeModification): Promise<Res
   const choix = fiche.choix.find((c) => c.adresseId === entree.adresseId);
   if (!choix) return echec("inconnu");
   // Lu AVANT d'écrire : aucune nouvelle copie des données d'une personne bloquée.
-  const blocage = await blocageEnvoi({ choix, clientId: choix.clientId });
+  const blocage = await blocageEnvoi({
+    choix,
+    clientId: choix.clientId,
+    entiteType: ligne.entiteType,
+    entiteId: ligne.entiteId,
+  });
   if (blocage !== null) return echec("bloque", blocage);
 
   const resultat = await prisma.$transaction(async (tx): Promise<Echec | null> => {

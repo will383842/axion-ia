@@ -105,6 +105,8 @@ async function verifierDestinataire(ligne: Ligne): Promise<Echec | null> {
   const blocage = await blocageEnvoi({
     choix: { ...choix, adresse },
     clientId: choix.clientId,
+    entiteType: ligne.entiteType,
+    entiteId: ligne.entiteId,
   });
   return blocage === null ? null : echec("bloque", blocage);
 }

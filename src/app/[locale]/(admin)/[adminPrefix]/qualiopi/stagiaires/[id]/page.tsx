@@ -19,6 +19,7 @@ import { getParcoursStagiaire } from "@/server/qualiopi/trainees/parcours-stagia
 import { ParcoursStagiaireSection } from "@/components/admin/qualiopi/ParcoursStagiaire";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { listClients } from "@/server/qualiopi/crm/clients";
+import { SectionEmailsManuels } from "@/components/admin/email-manuel/SectionEmailsManuels";
 import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -105,6 +106,12 @@ export default async function FicheStagiairePage({ params }: PageProps) {
         parcours={parcours}
         sessionsHref={`/${locale}/${adminPrefix}/qualiopi/sessions`}
       />
+
+      {await SectionEmailsManuels({
+        role: acces.role,
+        entiteType: "Trainee",
+        entiteId: trainee.id,
+      })}
     </AdminPageShell>
   );
 }

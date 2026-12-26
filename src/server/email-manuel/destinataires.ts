@@ -206,6 +206,12 @@ async function choixUnique(f: {
   if (adresse === null || empreinte === null) return refus("aucune_adresse");
   const elargies = await elargirAuxContacts([empreintes(empreinte, ...(f.autresEmpreintes ?? []))]);
   if (elargies === null) return refus("a_verifier");
+  const deLaPersonne = elargies[0] ?? [empreinte];
+  // La même adresse portée par un contact « mention » : l'information reste due (art. 14).
+  const citee = await prisma.clientContact.findFirst({
+    where: { origine: "mention", adresses: { some: { emailHash: { in: deLaPersonne } } } },
+    select: { id: true },
+  });
   return {
     ok: true,
     choix: [
@@ -213,14 +219,14 @@ async function choixUnique(f: {
         adresseId: null,
         adresse,
         empreinte,
-        empreintesDeLaPersonne: elargies[0] ?? [empreinte],
+        empreintesDeLaPersonne: deLaPersonne,
         nomAffiche: f.nomAffiche,
         clientId: f.clientId ?? null,
         contactId: null,
         tutoiement: f.tutoiement ?? false,
         salutation: salutation({ prenom: f.prenom }, "fr"),
         avertissement: f.avertissement ?? null,
-        origineInformation: null,
+        origineInformation: citee ? ORIGINE_MENTION : null,
       },
     ],
   };
