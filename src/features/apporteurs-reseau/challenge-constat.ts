@@ -65,7 +65,7 @@ import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { idsDossiersEssai } from "./dossiers-essai-lecture";
 import { horsGesteCommercial } from "./geste-commercial";
-import { marquerVentesAxion } from "./origine-vente";
+import { facturesConfirmeesParApporteur, marquerVentesAxion } from "./origine-vente";
 import {
   ACTIVITE_PRIME_CHALLENGE,
   commissionsDeLaPrime,
@@ -261,17 +261,14 @@ function devisDeFormation(
 
 /**
  * Une formation n'a pas de règle par défaut (« sans règle = Axion ») : elle ne compte qu'avec une
- * origine « trouvée par l'apporteur » ÉCRITE. Les Journées passent sans changement.
+ * origine « trouvée par l'apporteur » ÉCRITE sur une facture de la commande. Les Journées passent sans
+ * changement.
  */
 async function sansFormationsNonConfirmees(lues: JourneeLue[]): Promise<JourneeLue[]> {
   const cle = (l: JourneeLue) => l.factureCleId ?? l.factureId;
   const ids = lues.filter((l) => l.produit === "formation").map(cle);
   if (ids.length === 0) return lues;
-  const lignes = await prisma.venteOrigine.findMany({
-    where: { factureId: { in: ids }, origine: "trouvee_par_apporteur" },
-    select: { factureId: true },
-  });
-  const confirmees = new Set(lignes.map((l) => l.factureId));
+  const confirmees = await facturesConfirmeesParApporteur(ids);
   return lues.filter(
     (l) => l.produit !== "formation" || (!l.origineAxion && confirmees.has(cle(l))),
   );
@@ -903,9 +900,9 @@ export async function recompterPrime(
     reglement: string;
     statut?: string;
     archiveAt?: Date | null;
-    /** Lot 5-C2 : sans ces deux champs, le recompte ne compte que les Journées IA. */
-    produit?: string;
-    produitsEligibles?: unknown;
+    /** Lot 5-C2 : obligatoires, sinon le recompte au clic ne compterait pas comme le constat. */
+    produit: string;
+    produitsEligibles: unknown;
     /** Lot 5-B6 : les fenêtres individuelles du challenge (lues avec les paliers allumés seulement). */
     dureeIndividuelleJours?: number | null;
     departAuPlusTotLe?: Date | null;
@@ -931,12 +928,7 @@ export async function recompterPrime(
   }
   const excluAutoAchat = reglementExclutLAutoAchat(challenge.reglement);
   const paliersActifs = challengesPaliersActifs();
-  const produits = paliersActifs
-    ? produitsQuiComptent({
-        produit: challenge.produit ?? "journee-ia",
-        produitsEligibles: challenge.produitsEligibles,
-      })
-    : (["journee-ia"] as const);
+  const produits = paliersActifs ? produitsQuiComptent(challenge) : (["journee-ia"] as const);
   if (!produits) throw new Error("liste des produits du challenge illisible");
   const toutes = (await lireJournees(excluAutoAchat, produits.includes("formation"))).lues;
   // Origine des ventes (allumée avec les paliers), si le règlement du challenge la demande.
