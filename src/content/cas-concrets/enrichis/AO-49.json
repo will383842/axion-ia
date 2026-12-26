@@ -2,8 +2,8 @@
   "id": "AO-49",
   "requete_principale": "pièce modifiée par l'acheteur",
   "titre_question": "L'IA peut-elle repérer une pièce modifiée par l'acheteur ?",
-  "meta_description": "Repérer une pièce modifiée par l'acheteur avec l'IA : versions comparées et questions sans réponse visibles. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut repérer une pièce modifiée par l'acheteur en comparant les documents de la plateforme à votre copie, puis en montrant les passages changés. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous lisez chaque changement et choisissez vos questions.",
+  "meta_description": "Repérer une pièce modifiée par l'acheteur avec l'IA : un délai de pose raccourci ressort deux jours avant le dépôt, à relire aussitôt.",
+  "reponse_directe": "L'IA peut repérer une pièce modifiée par l'acheteur en comparant la plateforme à votre copie, puis en montrant les passages qui ont changé. Axion-IA.com vérifie d'abord quelles plateformes des TPE et des PME se lisent, avant de régler avec elles l'alerte.",
   "definition": "Une pièce modifiée par l'acheteur est un document du marché remplacé ou ajouté après votre premier téléchargement, qui peut changer ce que votre offre doit contenir.",
   "intertitres": {
     "gain": "Répondre sur la version en cours",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau : le cahier à relire, en couleur, puis les questions sur les teintes et les accès.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les pièces changées par l'acheteur signalées, vos questions rangées",
     "resume_court": "Les documents ajoutés ou remplacés par l'acheteur sont signalés, et vos questions sont rangées avec les réponses reçues.",

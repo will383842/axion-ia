@@ -2,8 +2,8 @@
   "id": "AO-07",
   "requete_principale": "suivi d'un appel d'offres",
   "titre_question": "Comment organiser le suivi d'un appel d'offres avec l'IA ?",
-  "meta_description": "Organisez le suivi d'un appel d'offres avec l'IA : étapes, responsables, états et dates sur une seule page. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut tenir à jour, sur une seule page, le suivi d'un appel d'offres : étapes, responsables, états, dates et pièces manquantes. Axion-IA.com met en place ce suivi avec les PME qui répondent aux marchés ; l'équipe corrige, puis le dirigeant valide et signe.",
+  "meta_description": "Le suivi d'un appel d'offres avec l'IA : qui fait quoi, pour quand et ce qui bloque. Dans l'exemple, trois références retiennent la signature.",
+  "reponse_directe": "L'IA peut aider à organiser le suivi d'un appel d'offres sur une page : étapes, responsables, états, dates et pièces manquantes. Quand une PME répond aux marchés, Axion-IA.com bâtit ce parcours avec son équipe ; puis le dirigeant valide le prix et signe.",
   "definition": "Le suivi d'un appel d'offres consiste, pour l'entreprise qui répond, à savoir à tout moment où en est chaque étape, qui doit agir, à quelle date et ce qui manque.",
   "intertitres": {
     "gain": "Savoir qui doit agir, et quand",
@@ -66,7 +66,7 @@
     },
     {
       "question": "Comment suivre un rectificatif publié après le début du travail ?",
-      "reponse": "Ajoutez le rectificatif au dossier dès sa publication, puis faites comparer ses changements avec les pièces déjà prêtes. Les étapes touchées repassent en cours, avec leur responsable. Vérifiez aussi la date limite, qui peut avoir bougé, directement sur la plateforme de l'acheteur."
+      "reponse": "Un rectificatif à l'appel d'offres s'ajoute au dossier dès sa publication, puis ses changements sont comparés aux pièces déjà prêtes. Les étapes touchées repassent en cours, avec leur responsable. Vérifiez aussi la date limite, qui peut avoir bougé, directement sur la plateforme de l'acheteur."
     },
     {
       "question": "Comment éviter deux versions différentes du mémoire technique ?",
@@ -76,7 +76,7 @@
   "chiffre_public": null,
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Tableau fictif de suivi d'un appel d'offres ; quatre étapes affichées, le mémoire technique est bloqué.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "ce_que_ca_change": "Vous voyez ce qui manque et qui doit agir. Les heures passées à chercher où en est le dossier peuvent aller au mémoire et au prix, donc à la qualité de l'offre.",
     "etapes": [

@@ -1,9 +1,9 @@
 {
   "id": "AA-25",
   "requete_principale": "dates de préavis des contrats",
-  "titre_question": "Comment suivre les dates de préavis des contrats avec l'IA ?",
-  "meta_description": "Suivre les dates de préavis des contrats avec l'IA : calendrier unique, alertes et clause à relire. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut relever les dates de préavis des contrats, les réunir dans un calendrier et préparer des alertes avec la clause à relire. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous vérifiez, puis décidez pour chaque contrat.",
+  "titre_question": "L'IA peut-elle suivre les dates de préavis des contrats ?",
+  "meta_description": "Suivre les dates de préavis des contrats avec l'IA : calendrier unique, alertes et clause à relire. Exemple fictif : une maintenance à décider.",
+  "reponse_directe": "Oui, l'IA peut suivre pour vous les dates de préavis des contrats : elle les relève, les réunit dans un calendrier et prépare les alertes. Pour les TPE et PME, Axion-IA.com joint la clause à relire ; le dirigeant tranche chaque contrat.",
   "definition": "Les dates de préavis des contrats sont les dates, propres à chaque contrat, avant lesquelles vous faites connaître votre choix : reconduire, renégocier ou résilier.",
   "intertitres": {
     "gain": "Choisir avant que la date passe",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois des quatre contrats fictifs : maintenance au 1er avril, en couleur, assurance au 1er juin, logiciel à vérifier.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Voir venir les dates de préavis avant la reconduction",
     "resume_court": "Les dates de fin et de préavis sont réunies dans un calendrier, avec des alertes et la clause à relire pour chaque contrat.",

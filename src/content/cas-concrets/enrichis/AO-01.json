@@ -1,9 +1,9 @@
 {
   "id": "AO-01",
-  "requete_principale": "veille quotidienne des appels d'offres",
-  "titre_question": "L'IA peut-elle faire la veille quotidienne des appels d'offres ?",
-  "meta_description": "La veille quotidienne des appels d'offres avec l'IA : métiers, zone et taille filtrés, message du matin. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut faire votre veille quotidienne des appels d'offres : elle écarte les annonces hors critères et vous envoie chaque matin les autres. Axion-IA.com met en place ce tri avec les TPE et les PME ; vous décidez pour chaque annonce retenue.",
+  "requete_principale": "veille des appels d'offres",
+  "titre_question": "Peut-on faire une veille des appels d'offres avec l'IA ?",
+  "meta_description": "Dans la veille des appels d'offres, l'IA filtre métier, zone et montant : trois annonces fictives au message du matin, trois écartées.",
+  "reponse_directe": "Oui, pour la veille des appels d'offres, l'IA fait le premier tri : elle écarte les annonces hors critères et envoie chaque matin les autres. Les TPE et les PME règlent ce tri avec Axion-IA.com, puis décident elles-mêmes pour chaque annonce retenue.",
   "definition": "La veille quotidienne des appels d'offres consiste à consulter chaque jour les nouvelles annonces et à garder celles qui correspondent à l'entreprise.",
   "intertitres": {
     "gain": "Les annonces utiles réunies chaque matin",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif, les annonces du message ; le gymnase, limite la plus proche, est en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque matin, les annonces de marchés qui répondent à vos critères",
     "resume_court": "Chaque matin, un court message réunit les annonces liées à vos métiers et à votre zone, avec leur date limite.",

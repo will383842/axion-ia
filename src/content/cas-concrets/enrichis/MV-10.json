@@ -2,8 +2,8 @@
   "id": "MV-10",
   "requete_principale": "rendez-vous avec le banquier",
   "titre_question": "L'IA peut-elle préparer un rendez-vous avec le banquier ?",
-  "meta_description": "Rendez-vous avec le banquier : le préparer avec l'IA, chiffres à jour, questions probables et réponses. Exemple sur données fictives et limites.",
-  "reponse_directe": "Avant un rendez-vous avec le banquier, l'IA peut réunir vos chiffres à jour, proposer les questions probables et préparer des réponses à relire. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous choisissez ce que vous demandez.",
+  "meta_description": "Rendez-vous avec le banquier préparé avec l'IA. Exemple : découvert de 20 000 €, point bas à −17 500 €, frais bancaires à faire détailler.",
+  "reponse_directe": "L'IA peut préparer un rendez-vous avec le banquier en réunissant des chiffres à jour, les questions probables et des réponses à relire. Dirigeants de TPE et de PME bâtissent la fiche avec Axion-IA.com et choisissent seuls ce qu'ils vont demander.",
   "definition": "Préparer un rendez-vous avec le banquier consiste à réunir des chiffres récents, à prévoir ses questions et à décider à l'avance ce que l'on demande et accepte.",
   "intertitres": {
     "gain": "Arriver avec des réponses prêtes",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur la préparation d'un rendez-vous bancaire.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Fiche fictive sur un découvert de 20 000 € ; le point le plus bas est mis en évidence.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Présentez au banquier des chiffres à jour et des réponses relues",
     "resume_court": "Vous arrivez chez le banquier avec des chiffres à jour et des réponses relues, puis vous gardez la trace écrite des engagements.",

@@ -16,13 +16,23 @@
   ],
   "parties": [
     {
-      "intertitre": "Noter ce que chaque client exige avant de payer",
+      "intertitre": "Qu'exige chaque client avant de payer ?",
       "texte": "Reprenez les derniers envois refusés et classez-les par motif : numéro de commande absent, bon non signé, mauvaise adresse, mauvais portail. Écrivez ensuite, pour chaque client important, ce qu'il demande pour traiter une facture.\n\nCette fiche se consulte avant chaque envoi. La personne qui facture y voit ce qu'il faut joindre, et à qui le demander.\n\nMettez-la à jour dès qu'un nouveau motif apparaît. Pour les mentions à porter sur vos factures, adressez-vous à votre expert-comptable.",
       "cas": [
         {
           "id": "NV-05",
           "slug": "faites-accepter-factures-premier-coup-encaissez-echeance",
           "phrase": "Vous obtenez un contrôle de chaque facture d'après la fiche du client, la pièce manquante demandée et les blocages classés par motif."
+        },
+        {
+          "id": "AA-12",
+          "slug": "facture-electronique-mise-en-route",
+          "phrase": "Vos fiches clients sont relues avant le premier envoi électronique, et vous choisissez les corrections à apporter aux informations vides ou contradictoires."
+        },
+        {
+          "id": "NV-24",
+          "slug": "deposez-vos-factures-publiques-bonnes-premier-coup",
+          "phrase": "Avant le dépôt, votre assistante contrôle la facture destinée à une mairie ou un bailleur selon les attentes de chaque acheteur."
         }
       ]
     },
@@ -34,6 +44,11 @@
           "id": "SP-64",
           "slug": "dossiers-d-aides-et-de-raccordement-prepares",
           "phrase": "Pour vos chantiers d'énergie ou de rénovation, les dossiers d'aides et de raccordement sont préparés avec les pièces à réclamer au client."
+        },
+        {
+          "id": "MC-44",
+          "slug": "dossiers-aides-chantiers-mise-en-service",
+          "phrase": "Pour chaque chantier solaire, le responsable voit les pièces absentes ou illisibles de la liste de l'entreprise avant d'envoyer le dossier."
         }
       ]
     },
@@ -45,6 +60,11 @@
           "id": "ME-03",
           "slug": "reserves-de-chantier-suivies-jusqu-levee",
           "phrase": "Chaque réserve du client est suivie jusqu'à sa levée, avec photo, responsable et date, et une confirmation qui lui est envoyée."
+        },
+        {
+          "id": "NV-25",
+          "slug": "recuperez-vos-retenues-garantie-leur-date-liberation",
+          "phrase": "Chantier par chantier, vous suivez les sommes retenues, la date notée au marché et les réserves restantes avant de signer votre demande."
         }
       ]
     },
@@ -56,6 +76,11 @@
           "id": "SP-24",
           "slug": "colis-perdus-reclames-aux-transporteurs",
           "phrase": "Pour un colis perdu ou abîmé, les preuves sont réunies et la demande au transporteur préparée, puis ses réponses restent suivies."
+        },
+        {
+          "id": "ME-26",
+          "slug": "livraison-prouvee-et-tournee-preparee",
+          "phrase": "En transport, chaque photo de livraison est classée avec son bon et l'heure de remise, prête à montrer en cas de contestation."
         }
       ]
     },
@@ -87,7 +112,7 @@
     },
     "lecture": "Sur 8 000 € bloqués, 3 500 € peuvent repartir avec ce que l'entreprise a déjà : envoyez d'abord F1, F3 et F5. Il manque un élément pour F2 et F4, soit 4 500 € : cherchez ensuite celui de F4, la plus élevée."
   },
-  "premier_pas": "Lundi, rassemblez les factures et les dossiers revenus ces derniers mois. Pour chacun, écrivez sur une ligne le client, le montant, le motif et ce qu'il reste à fournir. Appelez lorsque le motif n'est pas clair.\n\nRenvoyez d'abord ce qui est complet. Cherchez ensuite les pièces manquantes, en commençant par le montant le plus élevé. Puis créez la fiche du client qui revient le plus souvent dans votre liste.\n\nAvant le prochain envoi à ce client, relisez la fiche et vérifiez chaque pièce. Désignez la personne qui le fera quand vous serez absent.",
+  "premier_pas": "Avant votre prochain envoi, rassemblez les factures et les dossiers revenus ces derniers mois. Pour chacun, écrivez sur une ligne le client, le montant, le motif et ce qu'il reste à fournir. Appelez lorsque le motif n'est pas clair.\n\nRenvoyez d'abord ce qui est complet. Cherchez ensuite les pièces manquantes, en commençant par le montant le plus élevé. Puis créez la fiche du client qui revient le plus souvent dans votre liste.\n\nAvant le prochain envoi à ce client, relisez la fiche et vérifiez chaque pièce. Désignez la personne qui le fera quand vous serez absent.",
   "limites": [
     "L'IA ne fait pas accepter un envoi à la place du client ou de l'organisme : ils restent seuls à traiter votre demande.",
     "L'IA ne dit pas si un refus est fondé : en cas de désaccord, consultez votre expert-comptable ou votre avocat.",
@@ -122,7 +147,7 @@
     }
   ],
   "image": {
-    "alt": "Tableau fictif de quatre des cinq factures refusées ; F4, la plus élevée à compléter, vient en tête.",
+    "alt": "Extrait d'un tableau fictif : quatre des cinq factures refusées ; F4, la plus élevée à compléter, vient en tête.",
     "legende": "Exemple type : parmi les factures à compléter, commencer par la plus grosse.",
     "lignes": [
       ["F4 : à compléter", "3 000 €"],

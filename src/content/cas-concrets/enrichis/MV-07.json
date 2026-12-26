@@ -1,9 +1,9 @@
 {
   "id": "MV-07",
   "requete_principale": "dates des baux de boutiques",
-  "titre_question": "Comment suivre les dates des baux de boutiques avec l'IA ?",
-  "meta_description": "Suivre les dates des baux de boutiques avec l'IA : tableau avec la page d'origine et rappels choisis. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut relever les dates des baux de boutiques dans un tableau, avec la page d'origine et un rappel. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous choisissez l'avance, relisez les dates et consultez l'avocat.",
+  "titre_question": "L'IA peut-elle relever les dates des baux de boutiques ?",
+  "meta_description": "Suivre les dates des baux de boutiques avec l'IA : trois locaux, la page de chaque échéance, premier rappel le 1er mars.",
+  "reponse_directe": "Oui, l'IA peut relever les dates des baux de boutiques dans les contrats scannés, avec la page d'origine et un rappel réglé par vous. Commerçants et PME préparent le tableau avec Axion-IA.com, relisent chaque date et consultent leur avocat avant d'agir.",
   "definition": "Suivre les dates des baux de boutiques consiste à recopier les échéances écrites dans chaque contrat de location, à noter leur page et à prévoir un rappel.",
   "intertitres": {
     "gain": "Des rappels réglés à votre rythme",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Tableau fictif des rappels de trois boutiques ; celui de la gare, le premier, est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les dates de vos baux de boutiques réunies et rappelées",
     "resume_court": "Les dates écrites dans chaque bail sont relevées avec leur page, et un rappel arrive à l'avance que vous avez choisie.",

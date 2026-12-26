@@ -1,4 +1,4 @@
-import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-regles";
+import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-encart";
 import type { VueEncartChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 
 /**

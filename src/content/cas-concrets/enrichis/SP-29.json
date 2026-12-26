@@ -2,8 +2,8 @@
   "id": "SP-29",
   "requete_principale": "chiffres de plusieurs hôtels",
   "titre_question": "Comment réunir les chiffres de plusieurs hôtels avec l'IA ?",
-  "meta_description": "Réunir les chiffres de plusieurs hôtels avec l'IA : chambres vendues, prix moyen, réservations et avis sur une page. Exemple sur données fictives.",
-  "reponse_directe": "L'IA aide à réunir les chiffres de plusieurs hôtels sur une page chaque matin : chambres vendues, prix moyen, réservations à venir et avis reçus. Axion-IA.com met en place cette page avec les TPE et les PME ; vous fixez chaque prix.",
+  "meta_description": "Réunir les chiffres de plusieurs hôtels avec l'IA : chambres vendues, prix moyen, réservations et avis, lus d'un coup d'œil pour trois maisons fictives.",
+  "reponse_directe": "L'IA aide à réunir les chiffres de plusieurs hôtels chaque matin : chambres vendues, prix moyen, réservations à venir et avis reçus. Les dirigeants fixent chaque prix, avec une page de synthèse qu'Axion-IA.com conçoit pour les groupes hôteliers en PME ou TPE.",
   "definition": "Réunir les chiffres de plusieurs hôtels consiste à présenter côte à côte les ventes de chambres, les prix et les réservations de chaque établissement, chaque matin.",
   "intertitres": {
     "gain": "Lire les trois maisons d'un coup d'œil",
@@ -79,7 +79,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Page fictive de trois hôtels ; le Centre, avec 27 chambres réservées, est mis en couleur.",
@@ -93,7 +93,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Deux ou trois hôtels indépendants suivis chaque matin sur une page",
     "resume_court": "Chambres vendues, prix moyen, réservations et avis de chaque hôtel sont réunis sur une seule page.",

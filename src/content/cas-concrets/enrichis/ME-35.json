@@ -1,9 +1,9 @@
 {
   "id": "ME-35",
   "requete_principale": "relier un lot aux livraisons",
-  "titre_question": "Comment relier un lot aux livraisons clients avec l'IA ?",
-  "meta_description": "Relier un lot aux livraisons avec l'IA : matière, fabrication et clients retrouvés après une réclamation. Exemple fictif en plasturgie et limites.",
-  "reponse_directe": "L'IA peut vous aider à relier un lot aux livraisons, depuis la matière reçue jusqu'au client professionnel qui a été livré. Axion-IA.com met en place ce lien avec les TPE et les PME ; le responsable qualité vérifie les lots et décide des actions.",
+  "titre_question": "L'IA peut-elle relier un lot aux livraisons clients ?",
+  "meta_description": "Relier un lot aux livraisons avec l'IA : après un défaut chez Alpha, le lot livré à Bêta, fait des mêmes granulés, est à vérifier.",
+  "reponse_directe": "L'IA peut vous aider à relier un lot aux livraisons, depuis la matière reçue jusqu'au client professionnel qui a été livré. Axion-IA.com installe la saisie des lots dans les TPE et PME industrielles, où la qualité décide des actions à mener.",
   "definition": "Relier un lot aux livraisons consiste à noter quelle matière a servi à chaque fabrication, puis quel client a reçu les pièces issues de cette fabrication.",
   "intertitres": {
     "gain": "Chercher dans un seul tableau",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois lots fictifs et leur matière ; le lot F-32, à vérifier, est en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des lots de matière reliés aux livraisons",
     "resume_court": "Chaque lot de matière est relié aux fabrications et aux livraisons, pour retrouver les clients concernés après un signalement.",

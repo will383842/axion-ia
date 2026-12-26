@@ -1,9 +1,9 @@
 {
   "id": "SP-68",
   "requete_principale": "fiche de suivi par spectacle",
-  "titre_question": "Comment tenir une fiche de suivi par spectacle avec l'IA ?",
-  "meta_description": "Tenir une fiche de suivi par spectacle avec l'IA : contrat, technique, billets et communication réunis. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à tenir une fiche de suivi par spectacle qui réunit contrat, technique, billetterie et communication, et signale les ventes lentes. Axion-IA.com met en place cette fiche avec les TPE et les PME ; la direction décide des actions.",
+  "titre_question": "Peut-on tenir une fiche de suivi par spectacle avec l'IA ?",
+  "meta_description": "Tenir une fiche de suivi par spectacle avec l'IA : contrat, technique, billets et communication réunis, pour agir tant que la salle peut se remplir.",
+  "reponse_directe": "Oui, l'IA peut tenir une fiche de suivi par spectacle qui réunit contrat, technique, billetterie et communication, et signale les ventes lentes. La direction décide des actions, sur une fiche qu'Axion-IA.com prépare pour les salles et les producteurs en TPE ou en PME.",
   "definition": "Une fiche de suivi par spectacle rassemble, pour chaque date programmée, l'état du contrat, les besoins techniques, les billets vendus et les actions de communication prévues.",
   "intertitres": {
     "gain": "Agir tant que la salle peut se remplir",
@@ -89,7 +89,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois spectacles fictifs et leurs signaux ; la vente lente de Nocturne est mise en couleur.",
@@ -103,7 +103,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Contrat, technique, billets et communication sur une même fiche",
     "resume_court": "Chaque spectacle a sa fiche, et les ventes lentes comme les pièces manquantes sont signalées.",

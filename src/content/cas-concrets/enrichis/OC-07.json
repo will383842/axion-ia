@@ -1,9 +1,9 @@
 {
   "id": "OC-07",
   "requete_principale": "tâches après une réunion d'équipe",
-  "titre_question": "Comment noter les tâches après une réunion d'équipe avec l'IA ?",
-  "meta_description": "Noter les tâches après une réunion d'équipe avec l'IA : de vos notes aux décisions, responsables et dates, relus avant envoi. Exemple fictif.",
-  "reponse_directe": "L'IA peut tirer les tâches après une réunion d'équipe à partir de vos notes écrites : décisions, personnes responsables, dates et rappels avant l'échéance. Axion-IA.com met en place ce suivi ; l'organisateur relit lui-même les décisions et les tâches avant tout envoi.",
+  "titre_question": "L'IA peut-elle noter les tâches après une réunion d'équipe ?",
+  "meta_description": "Noter les tâches après une réunion d'équipe avec l'IA : de vos notes aux responsables et aux dates, et les manques restent à compléter.",
+  "reponse_directe": "L'IA peut noter les tâches après une réunion d'équipe à partir de vos notes écrites, avec décisions, responsables, dates et rappels avant l'échéance. Pour les TPE et les PME, Axion-IA.com règle ce suivi ; l'organisateur relit la liste avant tout envoi.",
   "definition": "Les tâches après une réunion d'équipe sont les actions décidées ensemble, chacune confiée à une personne avec une date, pour que la décision soit suivie d'effet.",
   "intertitres": {
     "gain": "Repartir avec un nom et une date",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois tâches fictives sur quatre ; la commande d'étiquettes, à compléter, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos notes de réunion changées en tâches datées, relues puis envoyées",
     "resume_court": "Des notes ou un résumé dicté après la réunion donnent une liste de tâches avec noms et dates, relue avant envoi.",

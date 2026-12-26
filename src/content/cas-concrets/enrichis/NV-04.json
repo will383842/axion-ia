@@ -1,9 +1,9 @@
 {
   "id": "NV-04",
   "requete_principale": "causes de retard des chantiers",
-  "titre_question": "Comment classer les causes de retard des chantiers avec l'IA ?",
-  "meta_description": "Classer les causes de retard des chantiers bois avec l'IA : matière, plan, reprise ou client. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut classer les causes de retard des chantiers bois à partir des notes dictées par les chefs d'équipe. Axion-IA.com met en place ce relevé avec les TPE et les PME ; vous le présentez à l'équipe et choisissez les remèdes.",
+  "titre_question": "L'IA peut-elle classer les causes de retard des chantiers ?",
+  "meta_description": "Classer les causes de retard des chantiers bois avec l'IA : matière, plan, reprise ou client, comptées chaque mois sans aucun nom de personne.",
+  "reponse_directe": "L'IA peut classer les causes de retard des chantiers bois à partir des notes dictées par les chefs d'équipe. Pour une TPE ou une PME du bois, Axion-IA.com prépare le relevé des retards, que vous commentez avec l'équipe avant de choisir un remède.",
   "definition": "Les causes de retard des chantiers sont les raisons d'organisation, comme une matière absente ou un plan modifié, qui obligent à finir plus tard que prévu.",
   "intertitres": {
     "gain": "Traiter d'abord la cause qui revient",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois causes fictives en avril ; la matière en retard, la plus fréquente, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La cause de chaque retard de chantier notée et classée",
     "resume_court": "Les notes des chefs d'équipe sont rangées par cause et par chantier, sans aucun nom de personne.",

@@ -1,9 +1,9 @@
 {
   "id": "CV-24",
   "requete_principale": "pièces d'un nouveau client",
-  "titre_question": "Comment réunir les pièces d'un nouveau client avec l'IA ?",
-  "meta_description": "Réunir les pièces d'un nouveau client avec l'IA : message d'accueil, liste, rappels préparés et suivi. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut suivre les pièces d'un nouveau client et préparer son message d'accueil, la demande d'acompte et les rappels de pièces manquantes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez chaque message avant de l'envoyer vous-même.",
+  "titre_question": "Peut-on réunir les pièces d'un nouveau client avec l'IA ?",
+  "meta_description": "Réunir les pièces d'un nouveau client avec l'IA : éléments reçus, rappels datés et acompte à demander avant le démarrage.",
+  "reponse_directe": "On peut réunir les pièces d'un nouveau client avec l'IA, qui prépare le message d'accueil, la demande d'acompte et les rappels utiles. Une TPE ou une PME fixe ses listes avec Axion-IA.com, puis relit et envoie elle-même chacun des messages.",
   "definition": "Les pièces d'un nouveau client sont les documents et informations qu'il vous transmet pour que la prestation puisse commencer, comme un logo, des accès ou des textes.",
   "intertitres": {
     "gain": "Démarrer sans courir après les documents",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Logo reçu, textes à recevoir et acompte à demander, données fictives ; la ligne des textes est en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un nouveau client accueilli dès son accord, et ses pièces suivies",
     "resume_court": "Dès l'accord du client, un message d'accueil est préparé pour votre relecture, avec la date de début, la liste des pièces et le nom du contact.",

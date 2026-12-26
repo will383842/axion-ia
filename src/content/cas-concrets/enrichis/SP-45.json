@@ -1,9 +1,9 @@
 {
   "id": "SP-45",
   "requete_principale": "accueil des nouveaux intervenants",
-  "titre_question": "Comment organiser l'accueil des nouveaux intervenants avec l'IA ?",
-  "meta_description": "Organiser l'accueil des nouveaux intervenants avec l'IA : tenue, planning et point prévu sur une liste. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA vous aide à organiser l'accueil des nouveaux intervenants avec une liste : tenue remise, planning transmis, point prévu. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable lit toutes les candidatures et mène les entretiens.",
+  "titre_question": "Accueil des nouveaux intervenants : que peut faire l'IA ?",
+  "meta_description": "L'IA aide à organiser l'accueil des nouveaux intervenants : tenue, premier planning et point prévu sur une liste, pour trois arrivées fictives.",
+  "reponse_directe": "Pour l'accueil des nouveaux intervenants, l'IA peut réunir sur une même liste la tenue remise, le planning transmis et le premier point prévu. Le responsable choisit les étapes et mène le premier point ; Axion-IA.com prépare la liste des TPE et PME.",
   "definition": "L'accueil des nouveaux intervenants réunit ce qui est à préparer après une embauche : la tenue, le premier planning et un moment pour faire le point.",
   "intertitres": {
     "gain": "Des débuts préparés dans l'ordre",
@@ -49,31 +49,31 @@
   ],
   "questions_longues": [
     {
-      "question": "Les candidatures sont-elles triées par l'IA ?",
-      "reponse": "Non, l'IA ne résume et ne classe aucune candidature. Le responsable les lit toutes, en entier. L'outil envoie à chaque personne le même accusé de réception, puis propose des créneaux dans l'agenda quand le responsable a décidé de recevoir quelqu'un."
+      "question": "Que prévoir pour le premier jour d'un nouvel intervenant ?",
+      "reponse": "Pour le premier jour d'un nouvel intervenant, prévoyez la tenue, le planning et la date d'un point, notés sur la même liste. Ajoutez les accès et les consignes utiles à son poste. La personne qui remet chaque élément le coche aussitôt, pour que le responsable voie ce qui manque encore."
     },
     {
-      "question": "Que contient l'accusé de réception envoyé ?",
-      "reponse": "L'accusé de réception envoyé à chaque personne dit que la candidature est bien arrivée et qu'elle sera lue. Son texte est le même pour tous. Vous le rédigez avec nous, sans annoncer de date de réponse que votre équipe ne pourrait pas tenir."
+      "question": "Qui remplit la liste d'accueil des nouveaux intervenants ?",
+      "reponse": "La liste d'accueil des nouveaux intervenants est remplie par les personnes désignées pour chaque geste : remettre la tenue, transmettre le planning, fixer le point. Le responsable la consulte avant le premier jour. Un élément non noté reste affiché à compléter, même quand il a été fait de la main à la main."
     },
     {
       "question": "Qui prend des nouvelles après les premières interventions ?",
-      "reponse": "La personne désignée par l'entreprise prend des nouvelles au point prévu dans la liste. L'outil rappelle la date et ne note aucun commentaire sur l'intervenant. L'échange se fait de vive voix, et le responsable décide seul de ce qu'il change dans l'organisation."
+      "reponse": "Après les premières interventions d'un nouvel arrivant, la personne désignée par l'entreprise prend des nouvelles au point prévu dans la liste. L'outil rappelle la date et ne note aucun commentaire sur l'intervenant. L'échange se fait de vive voix, et le responsable décide seul de ce qu'il change."
     },
     {
       "question": "Peut-on adapter la liste d'accueil au métier ?",
       "reponse": "Oui, la liste d'accueil s'adapte à votre métier : matériel à remettre, accès à expliquer, première intervention en binôme. Gardez-la courte et identique pour les personnes occupant le même poste. Une ligne que personne ne coche jamais mérite d'être retirée ou reformulée."
     },
     {
-      "question": "Comment fixer un entretien sans échanger dix messages ?",
-      "reponse": "Un entretien se fixe en proposant à la personne quelques créneaux libres pris dans l'agenda du responsable. Elle choisit celui qui lui convient et la confirmation est préparée. Le responsable garde la possibilité d'appeler, surtout quand la personne répond peu aux messages écrits."
+      "question": "Que faire si une arrivée reste à compléter la veille ?",
+      "reponse": "Une arrivée qui reste à compléter la veille se règle élément par élément, à partir de la liste. Le responsable voit s'il manque la tenue, le planning ou la date du point. Il appelle la personne concernée en interne, puis prévient le nouvel intervenant de ce qui sera remis sur place."
     }
   ],
   "chiffre_public": null,
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Accueil fictif de trois intervenants ; la tenue de Noa, à remettre, est en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le recrutement et l'accueil des intervenants mieux organisés",
     "resume_court": "Accusé de réception, rendez-vous et liste d'accueil sont préparés ; le responsable lit toutes les candidatures.",

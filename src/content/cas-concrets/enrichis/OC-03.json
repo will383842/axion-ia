@@ -1,9 +1,9 @@
 {
   "id": "OC-03",
   "requete_principale": "répartir les e-mails de contact",
-  "titre_question": "Comment répartir les e-mails de contact avec l'IA ?",
-  "meta_description": "Comment répartir les e-mails de contact avec l'IA : un nom et une date par message, rappels internes. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut répartir les e-mails de contact entre vos collègues selon vos règles, noter une date de réponse et rappeler les retards en interne. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre équipe répond et le responsable réattribue.",
+  "titre_question": "Peut-on répartir les e-mails de contact avec l'IA ?",
+  "meta_description": "Répartir les e-mails de contact avec l'IA : un nom et une date par message, des rappels internes et des retards visibles du responsable.",
+  "reponse_directe": "Oui, une équipe peut répartir les e-mails de contact avec l'IA, qui suit vos règles, note une date de réponse et rappelle les retards. La boîte commune d'une TPE ou d'une PME est réglée par Axion-IA.com ; l'équipe répond et le responsable peut réattribuer.",
   "definition": "Répartir les e-mails de contact consiste à donner à chaque message de l'adresse commune une personne chargée de répondre et une date à tenir, visibles de toute l'équipe.",
   "intertitres": {
     "gain": "Voir qui doit répondre, et quand",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif des messages ; la livraison en retard est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque message de l'adresse commune a une personne désignée",
     "resume_court": "Chaque message de l'adresse commune reçoit un nom et une date, avec un rappel interne en cas de retard.",

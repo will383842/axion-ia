@@ -1,9 +1,9 @@
 {
   "id": "OC-20",
   "requete_principale": "dossier de réunion d'associés",
-  "titre_question": "Comment préparer le dossier de réunion d'associés avec l'IA ?",
-  "meta_description": "Préparer le dossier de réunion d'associés avec l'IA : chiffres, points ouverts et projets de décision. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut aider à préparer un dossier de réunion d'associés qui rassemble les chiffres, comptes rendus, points ouverts, projets de décision et questions probables. Axion-IA.com met en place cet assemblage avec les TPE et les PME ; la direction relit, ajuste puis envoie.",
+  "titre_question": "Dossier de réunion d'associés : que peut préparer l'IA ?",
+  "meta_description": "Le dossier de réunion d'associés avec l'IA : chiffres datés, points ouverts, projets de décision et pièces manquantes, avant la séance.",
+  "reponse_directe": "Oui, l'IA peut préparer le dossier de réunion d'associés avec les chiffres, les comptes rendus, les points ouverts, les projets de décision et des questions probables. Axion-IA.com prépare cet assemblage avec les TPE et les PME, dont la direction relit puis envoie le tout.",
   "definition": "Un dossier de réunion d'associés rassemble, avant la séance, l'ordre du jour, les chiffres utiles, les points restés ouverts et les décisions proposées aux participants.",
   "intertitres": {
     "gain": "Arriver avec les pièces en main",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Quatre points fictifs du dossier avec leur état ; le rapport d'activité manquant est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le dossier de la réunion d'associés préparé la veille",
     "resume_court": "Chiffres, anciens comptes rendus, points ouverts et projets de décision sont réunis dans un dossier à relire.",

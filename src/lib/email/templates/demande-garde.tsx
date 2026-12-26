@@ -83,12 +83,13 @@ function aHeure(limite: string): string {
   return m ? `${m[1]} à ${m[2]}` : `à ${limite}`;
 }
 
-/** Le bouton de l'apporteur : son espace, ancré sur la demande. L'adresse n'est jamais recomposée. */
+/** Le bouton de l'apporteur : la page « Demandes reçues » de son espace, ancrée sur la demande. */
 function lienDemande(p: Payload): string {
   const base = t(p.lienEspace, 600);
   if (!base || !/^https:\/\//.test(base)) return "";
   const id = t(p.demandeId, 64);
-  return UUID.test(id) ? `${base}#demande-${id}` : base;
+  const page = `${base.replace(/\/+$/, "")}/demandes`;
+  return UUID.test(id) ? `${page}#demande-${id}` : page;
 }
 
 /** Le bouton du client : une adresse du site, page `/fr/demande/…`, jamais un autre hôte. */

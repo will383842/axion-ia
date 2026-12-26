@@ -2,8 +2,8 @@
   "id": "AA-31",
   "requete_principale": "trou de trésorerie",
   "titre_question": "Comment anticiper un trou de trésorerie avec l'IA ?",
-  "meta_description": "Anticiper un trou de trésorerie avec l'IA : encaissements, salaires et TVA, semaine par semaine. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA aide à repérer un trou de trésorerie des semaines à l'avance, en réunissant encaissements attendus, factures à payer, salaires et impôts. Axion-IA.com met en place cette prévision avec les TPE et les PME ; chaque lundi, le dirigeant corrige les hypothèses et décide.",
+  "meta_description": "Anticiper un trou de trésorerie avec l'IA : encaissements, salaires et TVA. Exemple fictif : la semaine 3 passe à −3 500 €, vue à l'avance.",
+  "reponse_directe": "Pour anticiper un trou de trésorerie, l'IA réunit les encaissements attendus, les factures à payer, les salaires et les impôts, semaine par semaine. Chaque lundi, le dirigeant d'une TPE ou PME corrige les hypothèses de la prévision conçue avec Axion-IA.com.",
   "definition": "Un trou de trésorerie est un moment où l'argent disponible dans l'entreprise ne suffit plus à payer les dépenses à régler, même quand les ventes se portent bien.",
   "intertitres": {
     "gain": "Voir venir la semaine difficile",
@@ -86,7 +86,7 @@
   },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Tableau fictif de trésorerie sur quatre semaines ; la troisième passe à −3 500 €.",
@@ -101,7 +101,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "etapes": [
       "Vous indiquez vos échéances et vos hypothèses",

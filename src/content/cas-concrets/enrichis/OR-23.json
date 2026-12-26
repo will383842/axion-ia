@@ -1,9 +1,9 @@
 {
   "id": "OR-23",
   "requete_principale": "retrouver un acte communal",
-  "titre_question": "Comment retrouver un acte communal en mairie avec l'IA ?",
-  "meta_description": "Retrouver un acte communal en mairie avec l'IA : classement par numéro, date ou sujet, et étapes non cochées. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à retrouver un acte communal par son numéro, sa date ou son sujet, et à lister les étapes non cochées. Axion-IA.com met en place ce classement avec les petites structures ; le secrétariat général vérifie chaque fiche proposée.",
+  "titre_question": "Que peut faire l'IA pour retrouver un acte communal ?",
+  "meta_description": "Retrouver un acte communal en mairie avec l'IA : une fiche par document, une recherche simple et les étapes restées ouvertes.",
+  "reponse_directe": "Pour retrouver un acte communal, l'IA peut chercher dans un classement par numéro, date, sujet ou lieu, et lister aussi les étapes non cochées. Axion-IA.com organise ce classement avec les petites communes, dont le secrétariat général vérifie chaque fiche proposée.",
   "definition": "Retrouver un acte communal, c'est remettre la main sur le bon document et sa fiche à partir d'un numéro, d'une date, d'un sujet ou d'un lieu.",
   "intertitres": {
     "gain": "Chercher une fois, au bon endroit",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Suivi fictif de quatre actes communaux au 8 mars ; l'acte de la salle des fêtes est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos actes communaux classés, retrouvés et leurs étapes visibles",
     "resume_court": "Les actes de la commune sont classés avec leur fiche, se recherchent par numéro, date ou sujet, et les étapes non cochées apparaissent sur une liste.",

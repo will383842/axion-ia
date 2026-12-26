@@ -1,9 +1,9 @@
 {
   "id": "SP-28",
   "requete_principale": "versements de livraison",
-  "titre_question": "Comment vérifier les versements de livraison de repas avec l'IA ?",
-  "meta_description": "Suivre les versements de livraison d'un restaurant avec l'IA : ventes, retenues et sommes reçues par canal. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut rapprocher les versements de livraison de votre restaurant avec les ventes et les retenues de chaque plateforme, puis signaler les écarts. Axion-IA.com met en place ce tableau avec les TPE et les PME ; vous vérifiez, puis décidez de réclamer ou non.",
+  "titre_question": "Peut-on vérifier les versements de livraison avec l'IA ?",
+  "meta_description": "Vérifier les versements de livraison d'un restaurant avec l'IA : ventes, retenues et sommes reçues par canal, et trente-cinq euros à expliquer.",
+  "reponse_directe": "Oui, l'IA peut vérifier les versements de livraison de plusieurs plateformes : elle rapproche ventes, retenues et sommes reçues, puis signale les écarts. À vous de réclamer ou non ; Axion-IA.com réunit les relevés dans un tableau pensé pour les TPE et PME.",
   "definition": "Les versements de livraison sont les sommes qu'une plateforme reverse au restaurant pour les commandes passées par son service, une fois déduites sa commission et les autres retenues.",
   "intertitres": {
     "gain": "Voir ce que chaque canal verse",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Écarts fictifs sur trois canaux de vente ; les 35 € manquants de la plateforme B en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos ventes en livraison et à emporter comparées aux sommes reçues",
     "resume_court": "Ventes, retenues et versements de chaque canal sont réunis, et les différences à vérifier sont signalées ligne par ligne.",

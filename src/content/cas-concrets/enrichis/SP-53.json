@@ -1,9 +1,9 @@
 {
   "id": "SP-53",
   "requete_principale": "regrouper les signalements d'une panne",
-  "titre_question": "Comment regrouper les signalements d'une panne avec l'IA ?",
-  "meta_description": "Regrouper les signalements d'une panne avec l'IA : demandes classées, cas rapprochés et développeurs informés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut regrouper les signalements d'une panne, même quand chaque client la décrit avec ses mots. Axion-IA.com met en place ce classement avec les TPE et les PME ; le responsable du support relit les réponses sensibles et fixe la priorité des corrections.",
+  "titre_question": "Peut-on regrouper les signalements d'une panne avec l'IA ?",
+  "meta_description": "Regrouper les signalements d'une panne avec l'IA : demandes classées, cas rapprochés et développeurs informés par une note, à partir de cinq messages.",
+  "reponse_directe": "Oui, l'IA peut regrouper les signalements d'une panne, même quand chaque client la décrit avec ses propres mots. Le support d'un éditeur, TPE ou PME, garde la main sur les réponses et la priorité, avec un classement qu'Axion-IA.com met en route.",
   "definition": "Regrouper les signalements d'une panne consiste à réunir les demandes de clients qui décrivent le même dysfonctionnement, afin de le traiter comme un seul problème.",
   "intertitres": {
     "gain": "Voir la panne commune plus tôt",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Deux lignes du tableau fictif des demandes ; l'export, dont la priorité reste à fixer, est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les demandes d'assistance regroupées avant de chercher la panne",
     "resume_court": "Les demandes sont classées, les descriptions semblables rapprochées et les anomalies préparées pour les développeurs.",

@@ -1,9 +1,9 @@
 {
   "id": "SA-22",
   "requete_principale": "remplacer une aide-soignante absente",
-  "titre_question": "L'IA peut-elle aider à remplacer une aide-soignante absente ?",
-  "meta_description": "Qui appeler pour remplacer une aide-soignante absente ? L'IA repère qui est disponible et dans quel ordre. Exemple d'EHPAD sur données fictives.",
-  "reponse_directe": "L'IA peut vous aider à remplacer une aide-soignante absente en repérant les personnes disponibles au même poste et en préparant les messages. Axion-IA.com met en place cet outil avec les EHPAD et les établissements de santé ; le cadre de santé choisit, envoie et confirme.",
+  "titre_question": "Comment remplacer une aide-soignante absente avec l'IA ?",
+  "meta_description": "Remplacer une aide-soignante absente avec l'IA : qui est disponible et dans quel ordre appeler. Exemple d'EHPAD : un dimanche matin à couvrir.",
+  "reponse_directe": "Pour remplacer une aide-soignante absente, l'IA repère les personnes disponibles au même poste et prépare les messages dans l'ordre d'appel prévu. Le cadre de santé choisit, envoie et confirme, avec un outil qu'Axion-IA.com installe dans les EHPAD et établissements de santé.",
   "definition": "Remplacer une aide-soignante absente consiste à trouver pour le même créneau une personne disponible et qualifiée pour le poste, dans l'ordre d'appel choisi par l'établissement.",
   "intertitres": {
     "gain": "Chercher dans l'équipe avant l'intérim",
@@ -84,7 +84,7 @@
   },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Quatre profils fictifs pour remplacer une aide-soignante ; Amina, à contacter en premier, est mise en couleur.",
@@ -99,7 +99,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Trouver d'abord dans l'équipe qui peut prendre le poste",
     "resume_court": "Dès l'absence signalée, les personnes disponibles au bon poste ressortent avec des messages prêts à relire.",

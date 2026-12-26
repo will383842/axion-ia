@@ -2,10 +2,10 @@
   "slug": "messages-clients-sans-reponse",
   "requete_principale": "messages clients sans réponse",
   "titre_question": "Messages clients sans réponse : qui répond et quand ?",
-  "meta_description": "Messages clients sans réponse : faites le tour de vos canaux, confiez chaque demande à une personne, fixez une échéance et préparez les réponses fréquentes.",
-  "reponse_directe": "Pour traiter vos messages clients sans réponse, faites d'abord le tour de chaque boîte et réseau, puis donnez à chaque demande un responsable et une heure limite. Axion-IA.com aide les TPE et les PME à rassembler et trier ces messages avec l'IA ; vous validez les réponses.",
+  "meta_description": "Messages clients sans réponse : faites le tour des canaux, confiez chaque demande à une personne, fixez une échéance et préparez les réponses fréquentes.",
+  "reponse_directe": "Pour traiter vos messages clients sans réponse, faites d'abord le tour de chaque boîte et de chaque réseau. Donnez ensuite à chaque demande un responsable et une heure limite, puis envoyez au moins un accusé de réception avec une date de retour.",
   "definition": "Un message client sans réponse est la demande d'une personne déjà cliente, reçue par courriel, réseau, formulaire ou téléphone, que personne dans l'équipe n'a encore prise en charge.",
-  "intro": "Un courriel arrive sur l'adresse commune, une question sous une photo, un appel pendant que vous êtes en rendez-vous. Chaque demande semble petite. Ensemble, elles finissent par se perdre entre les boîtes, les téléphones et les mémoires.\n\nLe plus souvent, personne n'a voulu ignorer le client. Chacun pensait qu'un collègue avait répondu. La solution commence donc par une règle simple : une demande, un nom, une échéance. L'outil vient ensuite.",
+  "intro": "Un courriel arrive sur l'adresse commune, une question sous une photo, un appel pendant que vous êtes en rendez-vous. Chaque demande semble petite. Ensemble, elles finissent par se perdre entre les boîtes, les téléphones et les mémoires.\n\nLe plus souvent, personne n'a voulu ignorer le client. Chacun pensait qu'un collègue avait répondu. La solution commence donc par une règle simple : une demande, un nom, une échéance. L'outil vient ensuite.\n\nAxion-IA.com met en place, dans les TPE et les PME, le tri de ces messages avec l'IA ; vous validez les réponses.",
   "signaux": [
     "Vous retrouvez des questions de clients dans les messages privés plusieurs jours après leur envoi.",
     "Vous recevez des relances qui commencent par « Avez-vous bien reçu mon message ? »",
@@ -48,11 +48,16 @@
           "id": "OC-05",
           "slug": "resume-des-longs-echanges-par-message",
           "phrase": "Vous reprenez un long échange en quelques lignes : décisions prises, points ouverts et personne qui doit agir, avec le fil d'origine consultable."
+        },
+        {
+          "id": "OR-36",
+          "slug": "demandes-reparties-entre-les-agences",
+          "phrase": "Dans votre réseau, chaque demande reçoit une proposition d'agence selon le besoin et la zone, d'après des règles que le responsable fixe."
         }
       ]
     },
     {
-      "intertitre": "Retrouver le dossier avant de répondre",
+      "intertitre": "Que faut-il retrouver avant de répondre à un client ?",
       "texte": "Une réponse tarde souvent parce qu'il manque une information : le devis, la date d'achat, une photo, la promesse d'un collègue. Rangez ces éléments par client, pas par boîte de réception.\n\nQuand une pièce manque, demandez-la dès le premier échange, en une seule liste claire.",
       "cas": [
         {
@@ -85,6 +90,11 @@
           "id": "ME-46",
           "slug": "point-d-avancement-hebdomadaire-au-client",
           "phrase": "Pour un projet long, vous relisez chaque semaine un point d'avancement déjà préparé, avec les questions en attente, avant son envoi."
+        },
+        {
+          "id": "MC-02",
+          "slug": "clients-garage-rappels-entretien-prevenus",
+          "phrase": "Au garage, le client est prévenu dès que l'ordre de réparation est clos, avec le montant, l'horaire de retrait et le texte choisi par l'atelier."
         }
       ]
     },
@@ -126,7 +136,7 @@
     },
     "lecture": "Nadia prend trois demandes et Paul deux, soit cinq au total. La fuite passe en tête bien qu'elle soit la plus récente, car elle ne peut pas attendre.\n\nLa date du chantier, reçue jeudi, est la plus ancienne. Si Paul ne l'a pas encore, il prévient le client avant 18 h qu'il la cherche et dit quand il reviendra."
   },
-  "premier_pas": "Lundi, ouvrez chaque boîte, chaque réseau et le journal des appels. Sur une feuille, notez chaque demande sans suite avec son canal et sa date.\n\nAjoutez un nom et une heure limite en face de chaque ligne. Traitez d'abord ce qui ne peut pas attendre, puis les clients dont le travail est en cours, puis le reste.\n\nÀ la fin de la journée, relisez la feuille. Toute ligne encore ouverte reçoit au moins un accusé de réception avec une date de retour.",
+  "premier_pas": "Dès aujourd'hui, ouvrez chaque boîte, chaque réseau et le journal des appels. Sur une feuille, notez chaque demande sans suite avec son canal et sa date.\n\nAjoutez un nom et une heure limite en face de chaque ligne. Traitez d'abord ce qui ne peut pas attendre, puis les clients dont le travail est en cours, puis le reste.\n\nÀ la fin de la journée, relisez la feuille. Toute ligne encore ouverte reçoit au moins un accusé de réception avec une date de retour.",
   "limites": [
     "L'IA ne peut pas lire un canal qui n'est pas relié, ni un appel dont personne n'a laissé de trace.",
     "L'IA prépare des réponses et propose un classement, mais elle peut se tromper : une personne vérifie et valide toute réponse de fond avant son envoi.",
@@ -160,7 +170,7 @@
     }
   ],
   "image": {
-    "alt": "Tableau fictif des trois premières demandes de clients avec leur heure limite ; la fuite signalée passe en premier.",
+    "alt": "Extrait d'un tableau fictif : les trois premières demandes de clients avec leur heure limite ; la fuite signalée passe en premier.",
     "legende": "Exemple type : une heure limite pour chaque demande.",
     "lignes": [
       ["Fuite", "lundi 10 h"],

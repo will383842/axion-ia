@@ -2,8 +2,8 @@
   "id": "CV-16",
   "requete_principale": "trier les demandes du formulaire",
   "titre_question": "Comment trier les demandes du formulaire avec l'IA ?",
-  "meta_description": "Trier les demandes du formulaire avec l'IA : zone, budget et délai lus, priorités proposées. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut trier les demandes du formulaire de votre site selon la zone, le budget et le délai que vous fixez. Axion-IA.com met en place ce tri avec les TPE et les PME ; vous rappelez les prioritaires et validez chaque réponse de refus.",
+  "meta_description": "Trier les demandes du formulaire avec l'IA : priorités à rappeler, budgets à demander, projets reportés et refus à valider.",
+  "reponse_directe": "Pour trier les demandes du formulaire, l'IA compare la zone, le budget et le délai à vos critères, puis propose qui rappeler en premier. Une TPE ou une PME écrit ces critères avec Axion-IA.com et valide chaque refus avant son envoi.",
   "definition": "Trier les demandes du formulaire consiste à lire chaque message reçu par le site, à le comparer à vos critères et à décider lequel traiter en premier.",
   "intertitres": {
     "gain": "Savoir qui rappeler en premier",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Tri fictif de quatre demandes de formulaire ; celle de Durand, à rappeler, est mise en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les demandes sérieuses du formulaire traitées en premier",
     "resume_court": "Chaque demande reçue est lue, comparée à vos critères et orientée, et les demandes écartées restent consultables.",

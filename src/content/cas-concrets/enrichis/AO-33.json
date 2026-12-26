@@ -1,9 +1,9 @@
 {
   "id": "AO-33",
   "requete_principale": "fixer un entretien d'embauche",
-  "titre_question": "Comment fixer un entretien d'embauche avec l'IA ?",
-  "meta_description": "Fixer un entretien d'embauche avec l'IA : créneaux communs, choix par le candidat, invitation et rappels. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à fixer un entretien d'embauche en proposant au candidat les créneaux communs que vous avez ouverts. Axion-IA.com met en place cet outil avec les TPE et les PME ; après le choix du candidat, l'invitation et les rappels partent automatiquement.",
+  "titre_question": "L'IA peut-elle fixer un entretien d'embauche ?",
+  "meta_description": "Fixer un entretien d'embauche avec l'IA : seuls les horaires communs sont proposés, le candidat choisit et chacun reçoit la même invitation.",
+  "reponse_directe": "L'IA peut aider à fixer un entretien d'embauche en proposant au candidat uniquement les créneaux ouverts par tous les recruteurs concernés. Commerce, atelier ou bureau, chaque TPE peut relier ses agendas avec Axion-IA.com ; l'invitation et les rappels suivent le choix.",
   "definition": "Fixer un entretien d'embauche consiste à trouver un moment et un lieu qui conviennent au candidat et aux personnes qui le reçoivent, puis à le confirmer à chacun.",
   "intertitres": {
     "gain": "Une réponse du candidat suffit à réserver",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois des quatre créneaux fictifs étudiés ; le jeudi 11, choisi, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos entretiens d'embauche calés à partir de vos créneaux libres",
     "resume_court": "Le candidat choisit parmi les horaires que vous avez ouverts, puis l'invitation, le lieu et les rappels lui sont envoyés.",

@@ -1,9 +1,9 @@
 {
   "id": "NV-01",
   "requete_principale": "réclamer les remises fournisseurs",
-  "titre_question": "Comment réclamer les remises fournisseurs avec l'IA ?",
-  "meta_description": "Réclamer les remises fournisseurs avec l'IA : paliers suivis, achats additionnés et lettre préparée. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à réclamer les remises fournisseurs en comparant vos achats aux paliers des accords et en préparant la lettre en janvier. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous vérifiez les paliers et décidez l'envoi.",
+  "titre_question": "Peut-on réclamer les remises fournisseurs avec l'IA ?",
+  "meta_description": "Réclamer les remises fournisseurs avec l'IA : paliers suivis, achats additionnés chaque mois, et une lettre qui part avec les factures jointes.",
+  "reponse_directe": "Oui, votre acheteur peut réclamer les remises fournisseurs avec l'IA, qui compare les achats aux paliers des accords et prépare la lettre en janvier. Dans les TPE et les PME, Axion-IA.com installe le suivi des remises ; vous vérifiez les paliers et décidez l'envoi.",
   "definition": "Réclamer les remises fournisseurs consiste à demander, chiffres à l'appui, la remise prévue par un accord quand les achats cumulés ont atteint le volume convenu.",
   "intertitres": {
     "gain": "Savoir quels paliers sont à portée",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois fournisseurs fictifs et leur situation ; le palier atteint chez Aubin est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les remises de fin d'année de vos accords fournisseurs suivies",
     "resume_court": "Chaque accord est suivi palier par palier, et la lettre de réclamation est préparée avec le détail des factures.",

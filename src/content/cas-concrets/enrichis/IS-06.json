@@ -2,8 +2,8 @@
   "id": "IS-06",
   "requete_principale": "coffre de mots de passe",
   "titre_question": "Comment préparer un coffre de mots de passe avec l'IA ?",
-  "meta_description": "Préparer un coffre de mots de passe avec l'IA : accès recensés, manques signalés, droits décidés par la direction. Exemple fictif et limites.",
-  "reponse_directe": "Pour préparer un coffre de mots de passe, l'IA aide à classer la liste des accès et à signaler ceux qu'une seule personne connaît. Axion-IA.com installe le coffre avec les TPE et les PME ; la direction décide qui ouvre les comptes sensibles.",
+  "meta_description": "Préparer un coffre de mots de passe avec l'IA : accès tenus par une seule personne et ancien salarié à retirer, repérés avant le partage.",
+  "reponse_directe": "Pour préparer un coffre de mots de passe, l'IA aide à classer la liste des accès et à signaler ceux qu'une seule personne connaît. Les TPE et les PME remplissent ensuite le coffre avec Axion-IA.com, sans confier leurs codes à l'IA.",
   "definition": "Un coffre de mots de passe est un logiciel protégé où l'entreprise range ses accès et décide qui peut les utiliser, et pour combien de temps.",
   "intertitres": {
     "gain": "Remplacer un absent sans fouiller",
@@ -86,7 +86,7 @@
   },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois des quatre accès fictifs : portail et commande connus d'une personne, Léo à retirer de la messagerie ; portail en couleur.",
@@ -100,7 +100,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un coffre partagé pour les mots de passe de l'entreprise",
     "resume_court": "Chaque accès de l'entreprise est rangé dans un coffre protégé, partagé par équipe, et retiré à la personne qui n'en a plus besoin.",

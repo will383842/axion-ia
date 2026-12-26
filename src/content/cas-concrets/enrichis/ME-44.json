@@ -2,8 +2,8 @@
   "id": "ME-44",
   "requete_principale": "remplacer un professeur absent",
   "titre_question": "L'IA peut-elle aider à remplacer un professeur absent ?",
-  "meta_description": "Remplacer un professeur absent à l'école avec l'IA : remplaçants, salles libres et messages préparés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à remplacer un professeur absent en proposant des remplaçants, des salles libres ou une date de report. Axion-IA.com met en place ces propositions avec les TPE et les PME ; vous choisissez, puis les personnes concernées sont prévenues.",
+  "meta_description": "Remplacer un professeur absent avec l'IA : deux cours de guitare maintenus, un reporté au jeudi, aucun message avant votre choix.",
+  "reponse_directe": "L'IA peut aider à remplacer un professeur absent en proposant des remplaçants, des salles libres ou une date de report pour le cours. Les écoles et les petites structures gardent le dernier mot, avec des messages préparés grâce à Axion-IA.com.",
   "definition": "Remplacer un professeur absent, dans une école de musique par exemple, c'est confier son cours à une personne disponible qui enseigne la matière, ou le reporter, puis prévenir les élèves.",
   "intertitres": {
     "gain": "Des solutions prêtes à comparer",
@@ -74,7 +74,7 @@
   ],
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois cours de guitare fictifs et leurs solutions ; le report au 11 mars est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Remplaçants et salles libres proposés quand un professeur manque",
     "resume_court": "Des remplaçants, des salles libres ou des dates de report sont proposés ; les messages partent après votre choix.",

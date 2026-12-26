@@ -2,8 +2,8 @@
   "id": "AO-11",
   "requete_principale": "retrouver une référence de chantier",
   "titre_question": "Comment retrouver une référence de chantier avec l'IA ?",
-  "meta_description": "Retrouver une référence de chantier avec l'IA : travaux, montants, attestations et photos cherchés en mots simples. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à retrouver une référence de chantier en cherchant dans vos fiches, attestations et photos à partir d'une phrase simple. Axion-IA.com met en place ce catalogue avec les TPE et les PME ; vous choisissez les références à présenter.",
+  "meta_description": "Retrouver une référence de chantier avec l'IA en une phrase : travaux, montant, année, et la mention de l'attestation ou de la photo qui manque.",
+  "reponse_directe": "L'IA peut retrouver une référence de chantier à partir d'une phrase simple, en cherchant dans les fiches, les attestations et les photos. Axion-IA.com aide les TPE et les PME du bâtiment à ranger ce catalogue, puis à choisir quoi présenter.",
   "definition": "Retrouver une référence de chantier, c'est ressortir un travail déjà mené, semblable à celui demandé, avec son année, son montant, son attestation et ses photos.",
   "intertitres": {
     "gain": "Montrer la bonne preuve dans l'offre",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois références fictives de bureaux ; le Cabinet Orme, complet, est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos références de chantier rangées et retrouvées par une phrase",
     "resume_court": "Références, attestations et photos sont classées par métier, puis cherchées avec des mots courants quand vous préparez une offre.",

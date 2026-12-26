@@ -1,9 +1,9 @@
 {
   "id": "MC-44",
   "requete_principale": "pièces d'un chantier solaire",
-  "titre_question": "Comment suivre les pièces d'un chantier solaire avec l'IA ?",
-  "meta_description": "Suivre les pièces d'un chantier solaire avec l'IA : manques repérés, état, date de demande et personne qui relance. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre les pièces d'un chantier solaire et à repérer celles qui manquent, à partir de la liste que votre entreprise fournit. Axion-IA.com met en place ce suivi avec vous ; votre responsable contrôle chaque dossier avant de l'envoyer.",
+  "titre_question": "Pourquoi suivre les pièces d'un chantier solaire avec l'IA ?",
+  "meta_description": "Les pièces d'un chantier solaire suivies avec l'IA : manques, date de demande, personne qui relance. Exemple : un plan d'implantation attendu.",
+  "reponse_directe": "Suivre les pièces d'un chantier solaire avec l'IA permet de repérer, sur la liste de votre entreprise, celles qui manquent ou restent illisibles. Le responsable contrôle chaque dossier avant envoi, dans un suivi qu'Axion-IA.com installe avec les TPE et les PME.",
   "definition": "Les pièces d'un chantier solaire sont les documents que l'entreprise prévoit pour ce dossier, suivis un par un jusqu'à leur réception lisible.",
   "intertitres": {
     "gain": "Voir ce qui manque au dossier",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes d'un suivi fictif de chantier ; le plan d'implantation, manquant, est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les pièces de chaque chantier suivies jusqu'au dossier complet",
     "resume_court": "La liste fournie par votre entreprise montre les pièces reçues, manquantes, leur date de demande et qui relance.",

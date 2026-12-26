@@ -2,8 +2,8 @@
   "id": "OR-33",
   "requete_principale": "remontées des franchisés",
   "titre_question": "Comment regrouper les remontées des franchisés avec l'IA ?",
-  "meta_description": "Regrouper les remontées des franchisés avec l'IA : idées, défauts de livraison et réponses à relire. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut regrouper les remontées des franchisés, écrites ou dictées, et préparer une réponse pour chaque magasin. Axion-IA.com met en place ce recueil avec les TPE et les PME ; un responsable relit les réponses et vérifie les idées, puis la direction décide des suites.",
+  "meta_description": "Regrouper les remontées des franchisés avec l'IA : un sujet par défaut ou idée, les magasins concernés et la suite donnée.",
+  "reponse_directe": "L'IA peut regrouper les remontées des franchisés, écrites ou dictées, et préparer pour chaque magasin une réponse à relire avant envoi. Réseaux de TPE et de PME mettent ce recueil en place avec Axion-IA.com ; un responsable relit et vérifie les idées.",
   "definition": "Les remontées des franchisés sont les idées, les problèmes et les demandes que les magasins du réseau adressent à l'animateur ou au siège.",
   "intertitres": {
     "gain": "Un même défaut, un seul dossier",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois sujets fictifs d'un réseau ; les cartons écrasés, signalés par trois magasins, en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les remontées des magasins réunies et suivies d'une réponse",
     "resume_court": "Les messages des magasins sont regroupés par sujet, avec des réponses à relire et les défauts communs mis en vue.",

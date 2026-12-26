@@ -36,7 +36,7 @@
       ]
     },
     {
-      "intertitre": "Réclamer la bonne pièce à la bonne personne",
+      "intertitre": "À qui réclamer la pièce manquante ?",
       "texte": "Un message vague reste souvent sans suite. Nommez le document, sa période et la façon de l'envoyer.\n\nFixez ensuite le rythme des rappels et arrêtez-les dès que la pièce arrive. Les situations délicates restent suivies par quelqu'un de votre équipe, par téléphone si cela convient mieux.\n\nDonnez aussi un moyen de répondre quand la pièce n'existe plus. La personne le signale, et vous cherchez une autre solution au lieu de répéter la même demande.",
       "cas": [
         {
@@ -53,6 +53,16 @@
           "id": "AA-27",
           "slug": "justificatifs-manquants-reclames-jusqu-a-reception",
           "phrase": "Les dépenses sans justificatif sont listées et la personne concernée est relancée tant qu'elle se souvient encore de l'achat."
+        },
+        {
+          "id": "ME-04",
+          "slug": "dossier-sous-traitant-complet-avant-demarrage",
+          "phrase": "Dans le bâtiment, vous voyez quelles pièces manquent à chaque sous-traitant et relisez les rappels préparés avant de les envoyer."
+        },
+        {
+          "id": "OR-24",
+          "slug": "subventions-aux-associations-budget-tenu",
+          "phrase": "En mairie, chaque dossier de subvention est pointé d'après votre liste, les relances sont préparées, puis les agents les envoient et les élus décident."
         }
       ]
     },
@@ -69,6 +79,21 @@
           "id": "JC-24",
           "slug": "campagne-des-bilans-pilotee-par-dossier",
           "phrase": "En saison des bilans, chaque dossier du cabinet affiche son étape, son responsable et son blocage, pour répartir le travail à temps."
+        },
+        {
+          "id": "ME-21",
+          "slug": "preuves-d-audit-formation-toujours-pretes",
+          "phrase": "Un organisme de formation voit les documents de chaque session classés avec leur date réelle, et la liste de ceux qui manquent."
+        },
+        {
+          "id": "NV-38",
+          "slug": "ouvrez-second-site-sans-doubler-equipe-bureau",
+          "phrase": "Dans une école de langues, l'équipe suit chaque dossier de stagiaire, vérifie les pièces attendues et relit la facture."
+        },
+        {
+          "id": "TR-07",
+          "slug": "vendre-etranger-moins-de-colis-bloques",
+          "phrase": "Avant un envoi à l'étranger, les commandes auxquelles manque une pièce sont signalées, puis le déclarant en douane contrôle et transmet les documents."
         }
       ]
     },
@@ -99,7 +124,7 @@
     },
     "lecture": "Sur 18 pièces attendues, 12 sont reçues et lisibles : il en manque 6. Le chantier A peut démarrer. Le chantier B n'attend qu'une mesure, à demander en premier. Trois messages précis suffisent, un par client concerné."
   },
-  "premier_pas": "Lundi, choisissez les cinq dossiers bloqués les plus anciens. Sur une feuille, écrivez pour chacun les pièces attendues, puis cochez celles que vous avez ouvertes et pu lire.\n\nPour chaque case vide, notez qui doit fournir la pièce. Appelez ou écrivez avec la liste exacte, puis inscrivez la date de votre demande.\n\nRepérez enfin le document qui manque le plus souvent : ajoutez-le à votre première demande.",
+  "premier_pas": "Cette semaine, choisissez les cinq dossiers bloqués les plus anciens. Sur une feuille, écrivez pour chacun les pièces attendues, puis cochez celles que vous avez ouvertes et pu lire.\n\nPour chaque case vide, notez qui doit fournir la pièce. Appelez ou écrivez avec la liste exacte, puis inscrivez la date de votre demande.\n\nRepérez enfin le document qui manque le plus souvent : ajoutez-le à votre première demande.",
   "limites": [
     "L'IA peut lire un document de travers : une photo floue ou une écriture à la main demandent un contrôle humain complet.",
     "L'IA ne décide pas qu'un document est valable ni qu'un dossier peut avancer : la personne responsable tranche.",
@@ -118,7 +143,7 @@
     },
     {
       "question": "Faut-il un espace de dépôt en ligne ?",
-      "reponse": "Un espace de dépôt aide surtout quand les dossiers sont nombreux et les pièces arrivent par plusieurs chemins. Pour quelques dossiers, un répertoire partagé et une liste peuvent suffire. Gardez toujours une solution pour les personnes peu à l'aise, et vérifiez qui peut voir chaque document avant de l'ouvrir."
+      "reponse": "Un espace de dépôt aide surtout quand les dossiers sont nombreux et les pièces arrivent par plusieurs chemins. Pour quelques dossiers, un répertoire partagé et une liste peuvent suffire. Gardez toujours une solution pour les personnes peu à l'aise, et vérifiez qui peut voir chaque document avant d'ouvrir cet accès."
     },
     {
       "question": "Que peut faire l'IA sur un dossier incomplet ?",

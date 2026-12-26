@@ -91,6 +91,37 @@ describe("blocs V10", () => {
     expect(h).toContain('role="alert"');
   });
 
+  it("Feuille sans popover (vieux navigateurs) : panneau dans la page, boutons d'ouverture et de fermeture masqués", () => {
+    const h = html(
+      <Feuille titre="Déclarer" ouverture="Déclarer une entreprise">
+        <p>corps</p>
+      </Feuille>,
+    );
+    const S = "supports-[not_selector(:popover-open)]:";
+    const classes = (balise: RegExp) => balise.exec(h)![1]!.split(" ");
+    const panneau = classes(/<div[^>]*popover="auto"[^>]*class="([^"]*)"/i);
+    for (const c of [
+      "static",
+      "w-full",
+      "h-auto",
+      "max-h-none",
+      "overflow-visible",
+      "shadow-none",
+    ]) {
+      expect(panneau).toContain(S + c);
+    }
+    for (const c of ["static", "w-full", "h-auto", "max-h-none", "rounded-2xl"]) {
+      expect(panneau).toContain(`md:${S}${c}`);
+    }
+    for (const action of ["show", "hide"]) {
+      const bouton = new RegExp(
+        `<button[^>]*popovertargetaction="${action}"[^>]*class="([^"]*)"`,
+        "i",
+      );
+      expect(classes(bouton)).toContain(S + "hidden");
+    }
+  });
+
   it("Feuille : popover natif, Fermer DANS le panneau, fond cliquable, focus sur Fermer, sans JavaScript", () => {
     // Les noms d'attributs HTML sont insensibles à la casse : on normalise la sortie du rendu.
     const h = html(

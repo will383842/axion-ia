@@ -1,9 +1,9 @@
 {
   "id": "OR-28",
   "requete_principale": "échéances des contrats communaux",
-  "titre_question": "Comment suivre les échéances des contrats communaux avec l'IA ?",
-  "meta_description": "Suivre les échéances des contrats communaux avec l'IA : dates de fin, alertes choisies à l'avance et jours restants. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre les échéances des contrats communaux dans un tableau, avec une alerte à l'avance que vous choisissez. Axion-IA.com met en place ce tableau ; l'agent vérifie chaque date dans le contrat d'origine et décide de la suite.",
+  "titre_question": "L'IA peut-elle suivre les échéances des contrats communaux ?",
+  "meta_description": "Suivre les échéances des contrats communaux avec l'IA : dates de fin, jours restants et alertes avant qu'il soit trop tard.",
+  "reponse_directe": "L'IA peut aider à suivre les échéances des contrats communaux dans un tableau, avec une alerte dont vous choisissez l'avance. Pour une commune, Axion-IA.com construit ce tableau ; l'agent vérifie chaque date dans le contrat d'origine et décide de la suite.",
   "definition": "Les échéances des contrats communaux sont les dates où chaque contrat de la commune, comme le nettoyage ou la maintenance, arrive à son terme.",
   "intertitres": {
     "gain": "Voir la date avant qu'elle soit là",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Tableau fictif de quatre contrats communaux ; l'alerte ouverte sur le nettoyage est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les dates de fin de vos contrats réunies, avec des alertes",
     "resume_court": "Les contrats de la commune sont réunis dans un tableau avec leur date de fin et une alerte à l'avance choisie par vous.",

@@ -1,9 +1,9 @@
 {
   "id": "NV-23",
   "requete_principale": "clients directs en traduction",
-  "titre_question": "Comment trouver des clients directs en traduction avec l'IA ?",
-  "meta_description": "Trouver des clients directs en traduction avec l'IA : spécialité repérée, entreprises trouvées en ligne et messages à relire. Exemple fictif.",
-  "reponse_directe": "L'IA peut aider à chercher des clients directs en traduction, en repérant votre spécialité puis en préparant pour vous cinq messages par semaine. Axion-IA.com met en place ce travail avec les indépendants et les TPE ; vous relisez et envoyez vous-même.",
+  "titre_question": "Clients directs en traduction : que peut faire l'IA ?",
+  "meta_description": "Trouver des clients directs en traduction avec l'IA : spécialité tirée de vos factures, entreprises repérées en ligne et cinq messages par semaine.",
+  "reponse_directe": "Oui, l'IA peut aider à trouver des clients directs en traduction dans des sources publiques, à partir de votre spécialité, et à préparer cinq messages. Traducteurs indépendants et TPE montent leur prospection avec Axion-IA.com, puis relisent et envoient eux-mêmes chaque message.",
   "definition": "Les clients directs en traduction sont les entreprises qui confient leurs textes au traducteur sans passer par une agence, et avec qui il convient lui-même du travail.",
   "intertitres": {
     "gain": "Ne plus attendre les envois d'agence",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Comparaison fictive de trois domaines de traduction ; les notices médicales sont mises en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Votre spécialité de traduction présentée directement aux entreprises",
     "resume_court": "Vos missions sont triées par domaine, des entreprises sont repérées et cinq messages sont préparés chaque semaine.",

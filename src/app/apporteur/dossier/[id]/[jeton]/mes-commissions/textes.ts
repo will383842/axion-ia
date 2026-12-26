@@ -2,7 +2,7 @@
 // pour mot celui du plan « espace-commissions » §10 (à faire relire par la direction).
 // Aucune promesse de gain, aucun objectif, compteur, classement ni compte à rebours.
 
-import type { EtatPrincipal } from "@/features/apporteurs-reseau/etat-commission";
+import type { EtatAffiche } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
 export const TEXTES_COMMISSIONS = {
   titre: "Mes commissions",
@@ -60,10 +60,12 @@ export interface DonneesEtat {
   motifManquant?: string | null;
 }
 
-export function texteEtat(etat: EtatPrincipal, d: DonneesEtat): string | null {
+export function texteEtat(etat: EtatAffiche, d: DonneesEtat): string | null {
   switch (etat) {
     case "suspendue":
       return "Suspendue : le client conteste la prestation. Nous vous avons écrit à ce sujet.";
+    case "suspendue_recompte":
+      return "Suspendue : nous vérifions le nombre de Journées IA comptées.";
     case "facturee":
       return `Commission due · facture n° ${d.facture ?? ""}${d.factureLe ? ` du ${d.factureLe}` : ""}${d.echeanceLe ? ` · échéance indiquée sur la facture : ${d.echeanceLe}` : ""}`;
     case "a_preciser":

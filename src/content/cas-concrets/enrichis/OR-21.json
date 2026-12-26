@@ -1,9 +1,9 @@
 {
   "id": "OR-21",
-  "requete_principale": "rapport d'activité d'un jardin partagé",
-  "titre_question": "L'IA peut-elle écrire le rapport d'activité d'un jardin partagé ?",
-  "meta_description": "Écrire le rapport d'activité d'un jardin partagé avec l'IA : accueils, ateliers et heures en totaux, conclusions relues. Exemple fictif.",
-  "reponse_directe": "L'IA peut aider à écrire le rapport d'activité d'un jardin partagé à partir de totaux simples : nombre d'accueils, d'ateliers et d'heures d'ouverture. Axion-IA.com met en place ce suivi avec l'association ; la direction relit elle-même les conclusions avant de les publier.",
+  "requete_principale": "rapport d'un jardin partagé",
+  "titre_question": "Rapport d'un jardin partagé : comment le faire avec l'IA ?",
+  "meta_description": "Le rapport d'un jardin partagé avec l'IA : saisons additionnées, aucun nom de visiteur et conclusions relues avant publication.",
+  "reponse_directe": "Pour faire le rapport d'un jardin partagé, l'IA peut additionner des données simples : le nombre d'accueils, d'ateliers et d'heures d'ouverture sur l'ensemble de l'année. L'association qui gère le jardin règle ce suivi avec Axion-IA.com, et sa direction relit les conclusions.",
   "definition": "Un rapport d'activité d'un jardin partagé présente les accueils, les ateliers et les heures d'ouverture d'une année, puis les conclusions que l'association en tire.",
   "intertitres": {
     "gain": "Répondre au financeur avec des totaux",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Totaux fictifs des trois saisons du jardin ; les 180 accueils de l'été en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des totaux notés au fil de l'année pour écrire le bilan",
     "resume_court": "Accueils, ateliers et heures sont notés en totaux, puis servent à préparer un rapport d'activité que la direction relit.",

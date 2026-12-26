@@ -2,8 +2,8 @@
   "id": "ME-12",
   "requete_principale": "état des lieux sur tablette",
   "titre_question": "Comment faire un état des lieux sur tablette avec l'IA ?",
-  "meta_description": "Faire un état des lieux sur tablette avec l'IA : photos classées par pièce et demandes des locataires suivies. Exemple sur données fictives et limites.",
-  "reponse_directe": "Avec un état des lieux sur tablette, l'IA classe photos et notes par pièce, et ouvre un dossier suivi pour chaque demande d'un locataire. Axion-IA.com met en place cet outil avec les TPE et les PME ; la gestionnaire valide artisan et montant.",
+  "meta_description": "Un état des lieux sur tablette avec l'IA : fuite d'évier à valider, volet bloqué à traiter, trace au salon absente des photos d'entrée.",
+  "reponse_directe": "Pour faire un état des lieux sur tablette, l'IA classe les photos et les notes par pièce, puis suit chaque demande du locataire. La gestionnaire d'une TPE ou d'une PME garde la validation des artisans, dans le dossier préparé avec Axion-IA.com.",
   "definition": "Un état des lieux sur tablette est la description d'un logement, pièce par pièce, saisie sur place avec des photos datées, à l'entrée ou à la sortie du locataire.",
   "intertitres": {
     "gain": "Retrouver la photo et la demande",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du suivi fictif de locataires ; celle de Perrin, à valider, est en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "L'état des lieux sur tablette et les demandes des locataires suivies",
     "resume_court": "Photos datées à l'entrée et à la sortie, et chaque demande du locataire suivie dans un dossier avec son état.",

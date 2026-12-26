@@ -1,9 +1,9 @@
 {
   "id": "ME-46",
   "requete_principale": "point d'avancement client",
-  "titre_question": "Comment préparer le point d'avancement client avec l'IA ?",
-  "meta_description": "Préparer un point d'avancement client en agence avec l'IA : travail fait, prochaine étape, attentes et demandes en plus. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut préparer en agence le point d'avancement client de la semaine à partir des tâches notées, des attentes et des demandes reçues. Axion-IA.com met en place cette préparation avec les TPE et les PME ; le chef de projet complète et envoie.",
+  "titre_question": "L'IA peut-elle préparer un point d'avancement client ?",
+  "meta_description": "Préparer un point d'avancement client avec l'IA : maquette faite, photos attendues depuis sept jours, espace revendeurs hors devis.",
+  "reponse_directe": "Oui, l'IA peut préparer un point d'avancement client avec le travail fait, la suite, les attentes et les demandes à vérifier au devis. Les agences en TPE ou PME conçoivent la trame avec Axion-IA.com ; le chef de projet complète et envoie.",
   "definition": "Un point d'avancement client est le message régulier qui dit au client ce qui a été fait sur son projet, ce qui vient ensuite et ce qui attend une réponse.",
   "intertitres": {
     "gain": "Répondre avant que le client appelle",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du point fictif Morin ; la demande sur les revendeurs est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le point de la semaine prêt à relire",
     "resume_court": "Travail fait, prochaine étape, attentes et demandes nouvelles sont réunis dans un message que le chef de projet relit.",

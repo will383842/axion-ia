@@ -3,7 +3,7 @@
   "requete_principale": "continuité d'activité après un sinistre",
   "titre_question": "Continuité d'activité après un sinistre : que faire ?",
   "meta_description": "Continuité d'activité après un sinistre : protégez les personnes, fixez vos priorités, gardez contacts et fichiers accessibles et préparez la reprise.",
-  "reponse_directe": "Pour préparer la continuité d'activité après un sinistre, mettez d'abord les personnes en sécurité, puis listez ce qui doit continuer cette semaine et qui s'en charge. Axion-IA.com aide les TPE et les PME à préparer ce plan avec l'IA ; le dirigeant fixe les priorités.",
+  "reponse_directe": "Pour organiser la continuité d'activité après un sinistre, mettez d'abord les personnes en sécurité, puis listez ce qui doit continuer cette semaine et qui s'en charge. Axion-IA.com aide les TPE et les PME à préparer ce plan avec l'IA ; le dirigeant fixe les priorités.",
   "definition": "La continuité d'activité après un sinistre est la capacité d'une entreprise à poursuivre ses tâches essentielles quand un local, un outil ou une personne fait défaut.",
   "intro": "Un dégât des eaux dans l'atelier, une messagerie piratée, un ordinateur qui ne démarre plus, une collègue absente : la cause change, la question reste la même. Comment livrer, facturer et payer demain ?\n\nSans rien d'écrit, tout repose sur la mémoire du dirigeant. Quelques pages préparées au calme évitent de chercher un numéro, un contrat ou un mot de passe au pire moment.\n\nL'ordre compte : les personnes, puis les accès et l'argent, les clients, et enfin la remise en route.",
   "signaux": [
@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Écrire la conduite à tenir quand tout s'arrête",
+      "intertitre": "Comment travailler quand tout s'arrête d'un coup ?",
       "texte": "Listez les trois tâches qui ne peuvent pas attendre. Pour chacune, écrivez la personne responsable, son remplaçant et la façon de travailler sans l'outil habituel.\n\nGardez une copie sur papier et une autre hors des locaux. Faites un essai avec l'équipe pour repérer les oublis.",
       "cas": [
         {
@@ -27,11 +27,16 @@
           "id": "MV-16",
           "slug": "reprise-rapide-apres-sinistre-clients-gardes",
           "phrase": "Vous préparez à l'avance les clients à prévenir d'abord, les commandes à déplacer et l'inventaire des pertes à ouvrir après le sinistre."
+        },
+        {
+          "id": "MV-18",
+          "slug": "entreprise-qui-tourne-quand-le-dirigeant-manque",
+          "phrase": "Si le dirigeant s'absente, les relais trouvent les contacts, les échéances de la semaine et l'endroit où sont rangés les contrats."
         }
       ]
     },
     {
-      "intertitre": "Fermer les portes aux voleurs d'accès",
+      "intertitre": "Protéger vos accès contre les voleurs",
       "texte": "Un mot de passe partagé sur un papier ou connu d'une seule personne fragilise l'entreprise. Recensez les accès importants et décidez qui peut ouvrir quoi.\n\nPour tout nouveau compte bancaire annoncé par un fournisseur, appelez le numéro que vous connaissiez déjà avant de payer.",
       "cas": [
         {
@@ -48,6 +53,11 @@
           "id": "AA-21",
           "slug": "bloquez-doublons-et-faux-comptes-bancaires",
           "phrase": "Vous êtes alerté d'un nouveau compte bancaire ou d'une facture déjà vue, et vérifiez avant que le paiement ne parte."
+        },
+        {
+          "id": "IS-04",
+          "slug": "qui-voit-salaires-marges-fichiers-clients",
+          "phrase": "La direction passe en revue qui ouvre les dossiers sensibles, anciens salariés et liens ouverts compris, puis valide chaque retrait d'accès."
         }
       ]
     },
@@ -80,6 +90,11 @@
           "id": "IS-27",
           "slug": "wifi-des-clients-separe-de-la-caisse",
           "phrase": "Vous séparez le réseau des visiteurs de celui de la caisse et des ordinateurs, pour limiter la portée d'un problème."
+        },
+        {
+          "id": "IS-14",
+          "slug": "telephone-vole-activite-continue",
+          "phrase": "Si un téléphone de chantier disparaît, vous suivez une fiche de gestes et une liste d'appareils, avec verrouillage et effacement à distance prévus."
         }
       ]
     },

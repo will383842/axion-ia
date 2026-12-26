@@ -1,9 +1,9 @@
 {
   "id": "NV-56",
   "requete_principale": "invendus en librairie",
-  "titre_question": "Comment retourner les invendus en librairie avec l'IA ?",
-  "meta_description": "Retourner les invendus en librairie avec l'IA : titres à renvoyer, dates saisies et avoirs attendus. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à retourner les invendus en librairie en listant les titres, les dates de retour saisies et les avoirs attendus. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous choisissez les livres gardés et préparez les cartons.",
+  "titre_question": "Peut-on gérer les invendus en librairie avec l'IA ?",
+  "meta_description": "Retourner les invendus en librairie avec l'IA : titres classés par date de retour, carton par distributeur et avoirs attendus suivis.",
+  "reponse_directe": "Oui, l'IA peut aider à gérer les invendus en librairie avant chaque date de retour saisie, avec une liste classée par urgence et par distributeur. Les librairies en TPE ou PME paramètrent le suivi des retours avec Axion-IA.com et choisissent les livres qu'elles veulent garder.",
   "definition": "Les invendus en librairie sont les exemplaires reçus qui restent en rayon : une partie peut repartir chez le distributeur, selon les conditions convenues avec lui, contre un avoir.",
   "intertitres": {
     "gain": "Voir les dates avant le carton",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif des retours : Les Marées, en couleur, Vent d'est gardé, Nuit blanche en attente.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les retours de livres suivis titre par titre",
     "resume_court": "Chaque lundi, les titres à renvoyer apparaissent avec la date saisie, puis les avoirs attendus restent suivis jusqu'à leur arrivée.",

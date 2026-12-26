@@ -1,9 +1,9 @@
 {
   "id": "PI-34",
   "requete_principale": "entretien des machines d'atelier",
-  "titre_question": "Comment prévoir l'entretien des machines d'atelier avec l'IA ?",
-  "meta_description": "Planifier l'entretien des machines d'atelier avec l'IA : échéances, retards et pannes répétées réunis. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer l'entretien des machines d'atelier en calculant les prochaines dates et en repérant les retards et les pannes répétées. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; vous fixez ensuite chaque intervention avec l'atelier.",
+  "titre_question": "Entretien des machines d'atelier : que peut prévoir l'IA ?",
+  "meta_description": "Prévoir l'entretien des machines d'atelier avec l'IA : prochaines échéances calculées, révisions dépassées et pannes répétées réunies sur un calendrier.",
+  "reponse_directe": "Pour l'entretien des machines d'atelier, l'IA peut calculer la date de chaque prochaine échéance et repérer aussi les retards et les pannes répétées. Avec le calendrier mis au point par Axion-IA.com, les TPE et les PME fixent chaque intervention avec leur atelier.",
   "definition": "L'entretien des machines d'atelier regroupe les vérifications, nettoyages et remplacements de pièces prévus à intervalles choisis pour limiter les pannes et garder chaque équipement en état.",
   "intertitres": {
     "gain": "Voir la révision avant la panne",
@@ -69,11 +69,20 @@
       "reponse": "Le calendrier d'entretien ne prédit pas les pannes : il rappelle les entretiens et montre quelles machines reviennent souvent en réparation. Cette répétition invite à chercher une cause, avec la personne qui répare. Le calendrier n'utilise aucun capteur, seulement les dates et incidents que vous notez."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, seules 17 TPE et PME sur 100 ont une solution de gestion de production ou de maintenance.",
+    "valeur": "17%",
+    "periode": "2026",
+    "source": "France Num (DGE)",
+    "titre": "Baromètre France Num — Résultats de l'enquête 2026",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Solution de gestion de production ou de maintenance 14% 11% 20% 30% 39% 44% 17%"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Calendrier fictif de trois machines d'atelier ; le compresseur, en retard, est mis en couleur.",
@@ -87,7 +96,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un entretien prévu pour chaque machine de l'atelier",
     "resume_court": "Chaque machine a son calendrier, ses rappels et son historique, et les pannes qui reviennent sont mises en évidence.",

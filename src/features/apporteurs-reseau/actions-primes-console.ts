@@ -3,7 +3,8 @@
 // Valider une prime la transforme en une `CommissionApporteur` ordinaire (`prime_challenge`) :
 // c'est de l'argent qui SORT vers l'apporteur, donc le rôle le plus élevé seul (`valider_prime`),
 // et chaque condition est relue AU CLIC : la prime est encore `a_valider`, le recompte du constat
-// tient toujours le seuil, le contrat était en cours au jour d'atteinte, l'entreprise est active au
+// tient toujours le seuil, le contrat était en cours au jour d'atteinte et sa version en vigueur
+// prévoit les primes, l'entreprise est active au
 // registre (sans cache) et aucune commission retenue n'est en litige. La validation et la création de
 // la commission sont écrites dans UNE transaction sérialisable : deux clics ne créent qu'une
 // commission. L'autofacture part au passage horaire suivant, le relevé mensuel la reprend (H).
@@ -42,6 +43,7 @@ import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
 import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
 import { ACTIVITE_PRIME_CHALLENGE, PREFIXE_PALIER_CHALLENGE } from "./prime-challenge";
+import { apporteursCouvertsParLesPrimes } from "./primes-contrat-en-vigueur";
 import { versionContratSignee } from "./regles";
 import { siretDe } from "./siret-apporteur";
 import { erreurNeutre } from "./nom-erreur-neutre";
@@ -56,6 +58,7 @@ export type CodeErreurPrime =
   | "inconnu"
   | "deja_decidee"
   | "contrat"
+  | "contrat_primes"
   | "registre"
   | "sous_seuil"
   | "litige"
@@ -78,6 +81,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   inconnu: "Prime introuvable.",
   deja_decidee: "Cette prime a déjà été décidée.",
   contrat: "Aucun contrat en cours au jour d'atteinte du seuil : validation impossible.",
+  contrat_primes:
+    "Le contrat en vigueur de cette personne ne prévoit pas encore les primes. Faites d'abord accepter et enregistrer l'avenant qui les prévoit.",
   registre:
     "L'entreprise n'est pas active au registre public (indisponible, introuvable ou SIREN invalide).",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
@@ -231,6 +236,17 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
     if (!contratEnCoursLe(apporteur.signeParSocieteAt, apporteur.resilieAt, atteintLeRecompte))
       return refus("contrat");
 
+    // La version EN VIGUEUR au clic (avenants enregistrés compris) doit prévoir les primes ;
+    // illisible = refus. La prime reste « à valider ».
+    const couverts = await apporteursCouvertsParLesPrimes(
+      [{ id: prime.apporteurId, signatureApporteur: apporteur.signatureApporteur }],
+      new Date(),
+    );
+    if (couverts === null) return refus("technique");
+    if (!couverts.has(prime.apporteurId)) return refus("contrat_primes");
+    // La commission garde la version SIGNÉE, comme les autres commissions.
+    const versionContrat = versionContratSignee(apporteur.signatureApporteur);
+
     // Registre, lu au clic SANS cache : l'établissement (SIRET) s'il existe, sinon l'entreprise (SIREN).
     const siret = await siretDe(prime.apporteurId);
     const reg = siret
@@ -253,7 +269,6 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
     });
     if (litiges.length > 0) return refus("litige");
 
-    const versionContrat = versionContratSignee(apporteur.signatureApporteur);
     const vigilance = await statutApresVigilance(
       prime.apporteurId,
       challenge.primeHtCents,
