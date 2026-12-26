@@ -8,11 +8,26 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@/server/auth/garde-page", () => ({ gardePage: async () => ({ autorise: true }) }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+// Réglage serveur lu par la page : illisible sous jsdom, donc fourni ÉTEINT ; le reste d'`env` est le vrai.
+vi.mock("@/env", async (importOriginal) => {
+  const vrai = await importOriginal<typeof import("@/env")>();
+  return {
+    ...vrai,
+    env: new Proxy(vrai.env, {
+      get: (cible, cle) =>
+        cle === "EMAIL_MANUEL_ACTIF" ? undefined : (Reflect.get(cible, cle) as unknown),
+    }),
+  };
+});
 vi.mock("@/server/qualiopi/crm/clients", () => ({ listClients: async () => h.tous }));
 vi.mock("@/features/dossier-client/fiche/archivage-liste", () => ({
   separerLesArchivees: async () => h.partage,
 }));
 vi.mock("@/components/admin/qualiopi/ClientBrancheForm", () => ({ ClientBrancheForm: () => null }));
+// Le formulaire « Écrire un e-mail » importe une Server Action (donc next-auth) : neutralisé.
+vi.mock("@/components/admin/email-manuel/FormulaireAdresseLibre", () => ({
+  FormulaireAdresseLibre: () => null,
+}));
 
 import Page from "../page";
 
