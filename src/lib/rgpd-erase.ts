@@ -2912,6 +2912,17 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "démenti d'une présentation, conservé à l'effacement : la ligne ne contient aucune coordonnée, seulement la référence de la présentation, dont l'effacement remplace le nom et l'e-mail par un marqueur et vide les autres coordonnées.",
   },
+  {
+    // M-CH1 (2026-12-26) : table créée par migration seule ; le traitement réel vient avec son écrivain.
+    modele: "ChallengePrimeVersement",
+    motif:
+      "table sans écrivain : versement d'une prime de challenge, pièce d'argent à conserver (art. L.123-22 du code de commerce).",
+  },
+  {
+    modele: "VenteOrigine",
+    motif:
+      "table sans écrivain : origine d'une vente, rattachée à une facture et conservée avec elle (art. L.123-22 du code de commerce).",
+  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════════════

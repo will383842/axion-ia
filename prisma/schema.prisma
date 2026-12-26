@@ -19749,6 +19749,31 @@ model ChallengeApporteur {
   /// Cartes « propres à ce challenge » de l'affiche : `{ cartes: [{ cle, params }] }` ; vide = aucune carte.
   affiche           Json?
 
+  // M-CH1 (challenges 2027) : ajout seul, tout est nullable et sans défaut ; personne ne le lit encore.
+  /// Nul = `mensuel` (tout challenge déjà en base). Liste fermée (CHECK).
+  niveau                 String?           @db.VarChar(30)
+  /// Version du règlement ; nul = première.
+  version                Int?
+  /// Liste des identifiants de produits qui comptent ; nul = `produit` seul.
+  produitsEligibles      Json?             @map("produits_eligibles")
+  prixNetMinimumCents    Int?              @map("prix_net_minimum_cents")
+  dureeIndividuelleJours Int?              @map("duree_individuelle_jours")
+  departAuPlusTotLe      DateTime?         @map("depart_au_plus_tot_le") @db.Date
+  carenceJours           Int?              @map("carence_jours")
+  plafondBeneficiaires   Int?              @map("plafond_beneficiaires")
+  fenetreMois            Int?              @map("fenetre_mois")
+  entrantsDepuis         DateTime?         @map("entrants_depuis") @db.Date
+  entrantsJusquAu        DateTime?         @map("entrants_jusqu_au") @db.Date
+  /// `marches` | `etapes_passees` | `presentes` (CHECK).
+  typeLigne              String?           @map("type_ligne") @db.VarChar(20)
+  afficherMarchesNeutres Boolean?          @map("afficher_marches_neutres")
+  cumulMention           Boolean?          @map("cumul_mention")
+  periodeLibelle         String?           @map("periode_libelle") @db.VarChar(80)
+  theme                  String?           @db.VarChar(80)
+  saison                 String?           @db.VarChar(40)
+  couleurFamille         String?           @map("couleur_famille") @db.VarChar(40)
+  accrocheEmail          String?           @map("accroche_email") @db.VarChar(200)
+
   @@index([statut, debutLe], map: "challenges_apporteur_statut_debut_idx")
   @@map("challenges_apporteur")
 }
@@ -19774,9 +19799,113 @@ model ChallengePrime {
   creeAt       DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
   majAt        DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
 
+  // M-CH1 : ajout seul, nullable sans défaut.
+  palierRang             Int?      @map("palier_rang") @db.SmallInt
+  montantHtCents         Int?      @map("montant_ht_cents")
+  versionReglement       Int?      @map("version_reglement")
+  empreinteReglement     String?   @map("empreinte_reglement") @db.Char(64)
+  payableLe              DateTime? @map("payable_le") @db.Date
+  /// Fenêtre propre à cet apporteur ; nul = celle du challenge.
+  fenetreDebutLe         DateTime? @map("fenetre_debut_le") @db.Date
+  fenetreFinLe           DateTime? @map("fenetre_fin_le") @db.Date
+  fenetrePaiementJusquAu DateTime? @map("fenetre_paiement_jusqu_au") @db.Date
+
   @@unique([challengeId, apporteurId])
   @@index([statut])
   @@map("challenges_primes")
+}
+
+/// Une marche d'un challenge : seuil, montant TOTAL (en tout, pas en plus) et récompense. Aucune donnée d'apporteur. Sans clé étrangère, comme les autres tables des challenges.
+/// rgpd: technique — règle d'un challenge (seuil, montant, récompense) ; aucune donnée sur une personne
+model ChallengePalier {
+  id                String             @id @default(uuid()) @db.Uuid
+  challengeId       String             @map("challenge_id") @db.Uuid
+  /// 1 = la plus basse.
+  rang              Int                @db.SmallInt
+  seuilJournees     Int                @map("seuil_journees") @db.SmallInt
+  montantHtCents    Int                @map("montant_ht_cents")
+  libelle           String             @db.VarChar(120)
+  /// argent | bon_achat | coffret | voyage | objet | autre (CHECK).
+  typeRecompense    String             @default("argent") @map("type_recompense") @db.VarChar(20)
+  libelleRecompense String?            @map("libelle_recompense") @db.VarChar(200)
+  valeurHtCents     Int?               @map("valeur_ht_cents")
+  imageUrl          String?            @map("image_url") @db.VarChar(500)
+  conditionsRemise  String?            @map("conditions_remise") @db.VarChar(1000)
+  utiliserAvantLe   DateTime?          @map("utiliser_avant_le") @db.Date
+  /// [{ libelle, valeurHtCents }]
+  lotsAuChoix       Json?              @map("lots_au_choix")
+  creeLe            DateTime           @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([challengeId, rang])
+  @@unique([challengeId, seuilJournees], map: "challenges_paliers_challenge_id_seuil_key")
+  @@map("challenges_paliers")
+}
+
+/// Un versement d'une prime, palier par palier (le complément quand un palier supérieur est atteint). Sans clé étrangère.
+/// rgpd: dossier-client
+model ChallengePrimeVersement {
+  id             String    @id @default(uuid()) @db.Uuid
+  primeId        String    @map("prime_id") @db.Uuid
+  palierRang     Int       @map("palier_rang") @db.SmallInt
+  /// Montant de CE versement (palier atteint moins le déjà versé).
+  montantHtCents Int       @map("montant_ht_cents")
+  /// a_valider | validee | refusee | a_reprendre | reprise (CHECK)
+  statut         String    @default("a_valider") @db.VarChar(20)
+  commissionId   String?   @map("commission_id") @db.Uuid
+  decideePar     String?   @map("decidee_par") @db.VarChar(64)
+  decideeAt      DateTime? @map("decidee_at") @db.Timestamptz(3)
+  motif          String?   @db.VarChar(300)
+  creeAt         DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+  majAt          DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  @@unique([primeId, palierRang])
+  @@index([statut])
+  @@map("challenges_primes_versements")
+}
+
+/// Origine de la vente, posée sur la FACTURE (une facture, une origine). Sans clé étrangère.
+/// rgpd: dossier-client
+model VenteOrigine {
+  id        String   @id @default(uuid()) @db.Uuid
+  factureId String   @unique @map("facture_id") @db.Uuid
+  /// trouvee_par_apporteur | trouvee_par_axion (CHECK)
+  origine   String   @db.VarChar(30)
+  preuve    String?  @db.VarChar(500)
+  motif     String?  @db.VarChar(300)
+  poseePar  String?  @map("posee_par") @db.VarChar(64)
+  poseeLe   DateTime @default(now()) @map("posee_le") @db.Timestamptz(3)
+  majAt     DateTime @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  @@map("ventes_origine")
+}
+
+/// Réglages des challenges : une ligne par clé ; l'historique est dans `challenges_historique`.
+/// rgpd: technique — valeurs de réglage et identifiant de l'administrateur auteur
+model ChallengeReglage {
+  cle        String   @id @db.VarChar(60)
+  valeur     Json
+  modifiePar String?  @map("modifie_par") @db.VarChar(64)
+  modifieLe  DateTime @default(now()) @map("modifie_le") @db.Timestamptz(3)
+  motif      String?  @db.VarChar(300)
+
+  @@map("challenges_reglages")
+}
+
+/// Journal en ajout seul des écritures (challenge, prime, réglage, origine d'une vente) : avant, après, auteur, date, motif.
+/// rgpd: technique — valeurs avant et après d'une règle et identifiant de l'administrateur auteur ; aucun nom d'apporteur
+model ChallengeHistorique {
+  id        String   @id @default(uuid()) @db.Uuid
+  objetType String   @map("objet_type") @db.VarChar(30)
+  objetId   String   @map("objet_id") @db.VarChar(64)
+  avant     Json?
+  apres     Json?
+  auteur    String?  @db.VarChar(64)
+  motif     String?  @db.VarChar(300)
+  preuve    String?  @db.VarChar(500)
+  creeAt    DateTime @default(now()) @map("cree_at") @db.Timestamptz(3)
+
+  @@index([objetType, objetId, creeAt], map: "challenges_historique_objet_idx")
+  @@map("challenges_historique")
 }
 
 /// Un apporteur TRAITÉ pour l'annonce d'un challenge : une ligne = il ne sera plus jamais ré-annoncé (première des

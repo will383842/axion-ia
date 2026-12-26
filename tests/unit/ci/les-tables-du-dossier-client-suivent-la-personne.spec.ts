@@ -195,7 +195,11 @@ describe("les tables du dossier client suivent la personne", () => {
     // migration seule s'ajoute ICI (avec ses relations) ET à une exception « sans écrivain ».
     // Lot 8 de l'appel réel (2026-12-19) : le journal des déclarations d'appel a son export et sa neutralisation
     // réels (voir le test dédié plus bas) ; son exception « sans écrivain » est retirée.
-    const TABLES_SANS_ECRIVAIN: readonly TableSansEcrivain[] = [];
+    // M-CH1 (2026-12-26) : deux tables créées par migration seule ; le lot qui les remplit (5-B2) les retire d'ici.
+    const TABLES_SANS_ECRIVAIN: readonly TableSansEcrivain[] = [
+      { modele: "ChallengePrimeVersement", table: "challenges_primes_versements" },
+      { modele: "VenteOrigine", table: "ventes_origine" },
+    ];
     expect(sansEcrivain.map((m) => m[1]).sort()).toEqual(
       TABLES_SANS_ECRIVAIN.map((t) => t.modele).sort(),
     );
