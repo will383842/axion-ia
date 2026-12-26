@@ -156,9 +156,9 @@
 .esp .sk.t{height:30px;width:60%;margin-top:0}
 .esp .sk.b{height:88px;border-radius:12px}
 @media (prefers-reduced-motion:no-preference){
-.esp .sk{animation:pulse 1.6s ease-in-out infinite}
-.esp @keyframes pulse{50%{opacity:.5}}
+.esp .sk{animation:esp-pulse 1.6s ease-in-out infinite}
 }
+@keyframes esp-pulse{50%{opacity:.5}}
 .esp .sans-js-ok{}
 @media (max-width:359px){
 .esp .hd-user .av{display:none}
@@ -250,7 +250,7 @@
 .esp .sh-stag:has(.ouvert:nth-child(10) .formu>p:only-child){--f10:1}
 .esp .sh-stag:has(.ouvert:nth-child(11) .formu>p:only-child){--f11:1}
 .esp .sh-stag:has(.ouvert:nth-child(12) .formu>p:only-child){--f12:1}
-.esp .sh-stag:has(.ouvert .formu>p:only-child):has(.ouvert .formu>form) .ni .pastille::after{counter-reset:reste calc(var(--n) - var(--f1,0) - var(--f2,0) - var(--f3,0) - var(--f4,0) - var(--f5,0) - var(--f6,0) - var(--f7,0) - var(--f8,0) - var(--f9,0) - var(--f10,0) - var(--f11,0) - var(--f12,0));content:"(" counter(reste) ")"}
+.esp .sh-stag:has(.ouvert .formu>p:only-child):has(.ouvert .formu>form) .ni .pastille::after{counter-reset:reste calc(var(--n) - var(--f1,0) - var(--f2,0) - var(--f3,0) - var(--f4,0) - var(--f5,0) - var(--f6,0) - var(--f7,0) - var(--f8,0) - var(--f9,0) - var(--f10,0) - var(--f11,0) - var(--f12,0));content:" (" counter(reste) ")"}
 .esp .sh-stag:has(.ouvert .formu>p:only-child):not(:has(.ouvert .formu>form)) .ni .pastille,.esp .sh-stag:has(.ouvert:nth-child(n+13) .formu>p:only-child) .ni .pastille{display:none}
 .esp .sh-stag:has(.ouvert .formu>p:only-child):has(.ouvert .formu>form) .af-suite{display:inline}
 .esp .sh-stag:has(.ouvert .formu>p:only-child):not(:has(.ouvert .formu>form)) .af-fini{display:inline}
