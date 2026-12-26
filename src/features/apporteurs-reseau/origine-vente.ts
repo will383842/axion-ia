@@ -12,13 +12,10 @@
 import { prisma } from "@/lib/prisma";
 
 import { challengeConstatable, finEffective, jourParisDe, lendemainDe } from "./challenge-regles";
+import { estOrigine, ORIGINES_VENTE, type OrigineVente } from "./origine-vente-types";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 
-export const ORIGINES_VENTE = ["trouvee_par_apporteur", "trouvee_par_axion"] as const;
-export type OrigineVente = (typeof ORIGINES_VENTE)[number];
-
-export const estOrigine = (v: unknown): v is OrigineVente =>
-  (ORIGINES_VENTE as readonly unknown[]).includes(v);
+export { estOrigine, ORIGINES_VENTE, type OrigineVente };
 
 /** Liste fermée : seule chose écrite dans le motif de l'historique. */
 export type EvenementOrigine = "pose" | "correction" | "reprise";
