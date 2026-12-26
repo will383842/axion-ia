@@ -424,8 +424,10 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
         />
       </AdminCard>
       <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-        Rien n&apos;est montré à l&apos;apporteur avant la validation. Après, la ligne « Prime
-        exceptionnelle » apparaît comme une commission ordinaire.
+        Rien n&apos;est montré à l&apos;apporteur avant la validation. Après la validation, la ligne
+        « Prime exceptionnelle » apparaît dans l&apos;espace quand son autofacture est établie. Une
+        prime due sans avenant n&apos;y apparaît pas : prévenez la personne et demandez-lui sa
+        facture.
       </p>
     </div>
   );
