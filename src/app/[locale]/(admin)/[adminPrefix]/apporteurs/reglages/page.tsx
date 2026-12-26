@@ -1,10 +1,13 @@
 // Réglages de la console apporteurs : LECTURE SEULE (IMP-21). Aucune action, aucun bouton qui écrit.
+// Console V10 allumée : un seul écran de réglages, celui des interrupteurs, qui dit tout ce qu'on lit ici.
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { AdminBadge, AdminCard, AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { lireReglages } from "@/features/apporteurs-reseau/console/reglages-lecture";
 import { dateFr } from "@/features/apporteurs-reseau/autofacture-donnees";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +20,7 @@ export default async function ReglagesApporteursPage({
   const { adminPrefix } = await params;
   const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  if (consoleV10Active()) redirect(`/fr/${adminPrefix}/apporteurs/interrupteurs`);
   const vue = await lireReglages();
 
   return (

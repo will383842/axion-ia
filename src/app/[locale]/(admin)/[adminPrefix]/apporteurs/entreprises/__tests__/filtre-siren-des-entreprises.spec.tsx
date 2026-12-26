@@ -165,6 +165,18 @@ describe("console : filtre par SIREN", () => {
     expect(html).toContain("1 ligne affichée sur 1");
   });
 
+  it("console V10 allumée : le filtre et ses onglets sont gardés", async () => {
+    process.env["APPORTEUR_CONSOLE_V10_ENABLED"] = "true";
+    try {
+      const html = await rendre({ siren: "123456789" });
+      expect(html).toContain(LIGNE);
+      expect(liens(html)).toContain(`${BASE}?onglet=protegees&siren=123456789`);
+      expect(h.lire).toHaveBeenCalledWith("toutes", expect.anything(), { siren: "123456789" });
+    } finally {
+      delete process.env["APPORTEUR_CONSOLE_V10_ENABLED"];
+    }
+  });
+
   it("liste vide : message propre au filtre", async () => {
     h.vide = true;
     const html = await rendre({ siren: "123456789" });

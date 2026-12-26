@@ -142,6 +142,16 @@ vi.mock("@/components/admin/apporteurs/fiche/EtatKbis", () => ({
   EtatKbis: () => <span>[[EtatKbis]]</span>,
 }));
 
+vi.mock("@/components/admin/apporteurs/fiche/BlocSyncCrm", () => ({
+  BlocSyncCrm: () => <span data-arrive-crm="" />,
+}));
+vi.mock("@/components/admin/apporteurs/fiche/LienCrm", () => ({
+  LienCrm: ({ href }: { href: string | null }) => <span data-voir-crm={href ?? ""} />,
+}));
+vi.mock("@/server/crm-sync/suivi-reseau", () => ({ lireSuiviReseau: async () => null }));
+vi.mock("@/server/crm-sync/lien-crm", () => ({
+  lireLienCrm: async () => "https://crm.exemple.test/fiche",
+}));
 vi.mock("@/features/apporteurs-reseau/journal-connexions-lecture", () => ({
   lireConnexions: (...a: unknown[]) => d.lireConnexions(...a),
   resumeConnexions: (...a: unknown[]) => d.resumeConnexions(...a),
@@ -408,6 +418,13 @@ describe("fiche apporteur V10 : huit onglets, chaque bloc dans UN seul", () => {
     const html = await rendre("contrat");
     expect(blocs(html)).toContain("EnvoiLienDossier");
     expect(html).toContain("Retiré du réseau");
+  });
+
+  it("« Arrivé dans le CRM » et « Voir dans le CRM Pro » sont dans l'onglet Dossier", async () => {
+    d.statut = "signe";
+    const html = await rendre("dossier");
+    expect(html).toContain("data-arrive-crm");
+    expect(html).toContain('data-voir-crm="https://crm.exemple.test/fiche"');
   });
 
   it("un même bloc n'est jamais rendu dans deux onglets", async () => {
