@@ -1,8 +1,32 @@
 import type { ReactNode } from "react";
 
-import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
+import { lienDocument, lienOnglet, type ContexteEspace } from "../../_vues/contexte";
 import { Feuille } from "../blocs/Feuille";
+import { TEXTES_COMMUNS } from "../textes-v10/communs";
 import { TEXTES_ENTREPRISES as T } from "../textes-v10/entreprises";
+
+/**
+ * Arrivée par un lien « Déclarer » (`/entreprises#declarer`) : un lien n'ouvre pas un `popover` sans
+ * JavaScript (et le nouveau design n'en ajoute pas). Le CSS seul (`:target`) pose alors le formulaire
+ * ouvert dans la page, comme le repli des navigateurs sans `popover`. Le bouton « Fermer » de la feuille y
+ * est sans effet : un lien du même nom, visible seulement là, ramène à la liste. Classes écrites en entier : Tailwind
+ * les lit ici.
+ */
+const OUVERTE_SUR_L_ANCRE = [
+  "scroll-mt-[72px] min-[900px]:scroll-mt-4",
+  "[&:target_button[popovertarget]]:hidden",
+  "[&:target>a]:inline-flex",
+  "[&:target_[popover]]:static",
+  "[&:target_[popover]]:block",
+  "[&:target_[popover]]:h-auto",
+  "[&:target_[popover]]:max-h-none",
+  "[&:target_[popover]]:w-full",
+  "[&:target_[popover]]:overflow-visible",
+  "[&:target_[popover]]:rounded-2xl",
+  "[&:target_[popover]]:shadow-none",
+  "[&:target_[popover]>div:first-child]:static",
+  "[&:target_[popover]>div:first-child]:bg-transparent",
+].join(" ");
 
 /**
  * La feuille « Déclarer une entreprise » : feuille basse sous 768 px, panneau à droite au-dessus
@@ -18,9 +42,17 @@ export function FeuilleDeclaration({
 }) {
   if (contexte.mode !== "apporteur") return null;
   return (
-    <Feuille titre={T.feuilleTitre} ouverture={T.declarer}>
-      {formulaire}
-    </Feuille>
+    <div id="declarer" className={OUVERTE_SUR_L_ANCRE}>
+      <a
+        href={lienOnglet(contexte, "/entreprises")}
+        className="text-terracotta-deep focus-visible:outline-terracotta hidden min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+      >
+        {TEXTES_COMMUNS.fermer}
+      </a>
+      <Feuille titre={T.feuilleTitre} ouverture={T.declarer}>
+        {formulaire}
+      </Feuille>
+    </div>
   );
 }
 
