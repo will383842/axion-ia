@@ -39,6 +39,10 @@ export const MESSAGES_ERREUR = {
     "Le règlement parle d'un prix que le calcul ne sait pas lire. Écrivez : « son prix net facturé est d'au moins … € HT », ou retirez la phrase.",
   prix_minimum_non_regle:
     "Le prix minimum réglé sur le serveur n'est pas celui du règlement. Faites-le régler avant de publier.",
+  paliers_eteints:
+    "Ce challenge a plusieurs niveaux, mais les niveaux sont éteints sur le serveur : il ne paierait que le premier. Faites-les allumer avant de publier.",
+  paliers_non_lus:
+    "Les niveaux de ce challenge ne se lisent pas (absents, en double, non croissants, ou premier niveau différent du seuil et de la prime). Corrigez-les avant de publier.",
   rapport_non_lu:
     "Le règlement parle du rapport d'une façon que le contrôle ne sait pas lire. Écrivez : « attend 30 jours après la remise du rapport », ou retirez la phrase.",
   auto_achat_non_lu:
@@ -52,7 +56,7 @@ export const MESSAGES_ERREUR = {
   deja_commence:
     "La période a déjà commencé : cochez « Je publie un challenge déjà commencé » pour confirmer.",
   chevauche:
-    "Un challenge déjà publié, ou archivé après son début, couvre une partie de cette période : les primes de challenges ne se cumulent pas. La période entière d'un challenge arrêté reste bloquée jusqu'à sa date de fin.",
+    "Un challenge du même niveau, déjà publié ou archivé après son début, couvre une partie de cette période : deux primes d'un même niveau ne se cumulent pas. La période entière d'un challenge arrêté reste bloquée jusqu'à sa date de fin.",
   pas_archivable: "Seul un challenge publié peut être archivé.",
   publication: "Publication impossible. Réessayez.",
   archivage: "Archivage impossible. Réessayez.",

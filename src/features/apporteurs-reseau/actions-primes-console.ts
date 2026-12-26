@@ -75,6 +75,8 @@ export type CodeErreurPrime =
   | "source"
   | "constat_source"
   | "constat_technique"
+  | "constat_prix_minimum"
+  | "constat_paliers"
   | "prix_minimum"
   | "motif"
   | "compte_remonte"
@@ -109,6 +111,10 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   constat_source:
     "Le constat n'a pas pu être relancé : une source de données est indisponible. Aucune prime n'a été modifiée. Réessayez plus tard.",
   constat_technique: "Le constat n'a pas pu être relancé. Réessayez plus tard.",
+  constat_prix_minimum:
+    "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
+  constat_paliers:
+    "Les niveaux de ce challenge ne se lisent pas. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
   prix_minimum:
     "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
@@ -273,9 +279,17 @@ export async function validerPrime(
     let paliers: readonly Palier[] | null = null;
     if (paliersActifs) {
       paliers =
-        (await lirePaliers([{ id: challenge.id, version: challenge.version ?? null }])).get(
-          challenge.id,
-        ) ?? null;
+        (
+          await lirePaliers([
+            {
+              id: challenge.id,
+              version: challenge.version ?? null,
+              niveau: challenge.niveau ?? null,
+              seuil: challenge.seuil,
+              primeHtCents: challenge.primeHtCents,
+            },
+          ])
+        ).get(challenge.id) ?? null;
       if (!paliers) return refus("source");
     }
     const seuil = paliers ? paliers[0]!.seuil : challenge.seuil;
@@ -577,8 +591,7 @@ export async function relancerConstat(
   if (!UUID.test(challengeId)) return refus("inconnu");
   try {
     const { creees, interrompu } = await constaterChallengesAvecEtat(new Date(), { challengeId });
-    if (interrompu === "prix_minimum") return refus("prix_minimum");
-    if (interrompu) return refus(interrompu === "source" ? "constat_source" : "constat_technique");
+    if (interrompu) return refus(`constat_${interrompu}`);
     await tracer("challenge.constat_relance", challengeId, s.adminId, { creees });
     return { ok: true, creees };
   } catch (err) {
