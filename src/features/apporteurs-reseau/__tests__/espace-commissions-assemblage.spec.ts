@@ -359,3 +359,20 @@ describe("déduction : la date du virement n'est dite qu'une fois virée", () =>
     expect(deduite(le).verseeLe).toEqual(le);
   });
 });
+
+describe("virement à venir : une prime est signalée", () => {
+  const piece = (activite: string) =>
+    vue([
+      lig({
+        activite: activite as never,
+        presentationId: null,
+        autofactureNumero: "AXI-APP-2026-0099",
+        autofactureEmiseAt: new Date("2026-11-18T09:00:00Z"),
+      }),
+    ]).virements[0]!;
+
+  it("prime : marquée ; commission : non", () => {
+    expect(piece("prime_challenge").prime).toBe(true);
+    expect(piece("implementation").prime).toBeUndefined();
+  });
+});

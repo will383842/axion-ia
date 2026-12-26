@@ -137,7 +137,7 @@ describe("montants : les mêmes que l'ancienne vue (D-APP-03 à D-APP-08)", () =
 
   it("D-APP-07 : la reprise s'affiche avec son montant, comme avant", () => {
     expect(texte(v10(JEUX["D-APP-07"]))).toContain(
-      "Journée qui ne compte plus : 200,00 € hors taxes",
+      "Montant qui ne compte plus : 200,00 € hors taxes",
     );
   });
 
@@ -164,13 +164,19 @@ describe("montants : les mêmes que l'ancienne vue (D-APP-03 à D-APP-08)", () =
   });
 });
 
-describe("aucune trace de prime (challenges éteints)", () => {
-  it("D-APP-05 : ni le mot, ni le montant, ni la section", () => {
-    const h = v10(JEUX["D-APP-05"]);
-    // La phrase du fondateur (« Comment lire cette page ») dit « votre prime » : ce n'est pas la prime de challenge.
-    const t = texte(h).replace(/votre prime est versée/g, "");
-    expect(t).not.toMatch(/prime|challenge|Hors entreprise/i);
-    expect(t).not.toContain("300,00");
+describe("challenges éteints : la prime réelle reste montrée, sans lien challenge", () => {
+  const primeSeule = (etat: "versee" | "suspendue_recompte") => {
+    const vue = JEUX["D-APP-05"];
+    return { ...vue, horsEntreprise: [{ ...vue.horsEntreprise[0]!, etat }] };
+  };
+  it("D-APP-05 : la prime payée reste, avec son montant et sa date", () => {
+    const t = texte(v10(JEUX["D-APP-05"]));
+    for (const m of ["Prime exceptionnelle", "300,00 €", "Réglée le"]) expect(t).toContain(m);
+  });
+  it("prime suspendue par un recompte : montrée", () => {
+    const t = texte(v10(primeSeule("suspendue_recompte")));
+    expect(t).toContain("Prime exceptionnelle");
+    expect(t).toContain("Suspendue");
   });
   it("aucun lien vers /challenge", () => {
     expect(v10(JEU_MIXTE)).not.toContain("/challenge");
@@ -556,5 +562,27 @@ describe("sources", () => {
 
   it("aucun montant ni taux en dur dans les vues et les textes", () => {
     for (const f of fichiers) expect(src(f), f).not.toMatch(/\b\d+(?:[ ,.]\d+)?\s?(?:€|%)/);
+  });
+});
+
+describe("liste coupée et carte du virement (relecture 3-E)", () => {
+  const coupee = { ...JEU_MIXTE, tronque: true, virements: [] };
+  it("dit ce qui manque, et ne range personne « sans commission »", () => {
+    const vue = { ...coupee, entreprises: [{ ...coupee.entreprises[0]!, commissions: [] }] };
+    const t = texte(v10(vue));
+    expect(t).toContain("vos prochains virements ne sont pas affichés ici");
+    expect(t).not.toContain("sans commission pour l'instant");
+    expect(t).toContain("Autres entreprises présentées");
+  });
+  it("liste coupée et vide : aucune promesse de commissions à venir", () => {
+    const t = texte(v10({ ...VIDE, tronque: true }));
+    expect(t).not.toContain("Dès qu'une entreprise");
+  });
+  it("virement d'une prime : aucun délai après encaissement promis", () => {
+    const v = { ...JEUX["D-APP-08"].virements[0]!, prime: true as const };
+    const h = v10({ ...JEUX["D-APP-08"], entreprises: [], virements: [v] });
+    const carte = /<section[^>]*aria-label="Prochain versement"[\s\S]*?<\/section>/.exec(h)![0];
+    expect(texte(carte)).toContain("règlement du challenge");
+    expect(texte(carte)).not.toMatch(/30 jours|Au plus tard|encaissement/);
   });
 });

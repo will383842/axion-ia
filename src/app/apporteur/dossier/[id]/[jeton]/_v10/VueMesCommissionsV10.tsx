@@ -6,7 +6,6 @@
 // Mode console : lecture seule, aucun jeton, les PDF deviennent du texte non cliquable.
 
 import type { EspaceCommissionsVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
-import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
 
 import { Coquille } from "../Coquille";
@@ -35,9 +34,6 @@ type Ligne = {
   entreprise: EspaceCommissionsVue["entreprises"][number] | null;
 };
 
-/** La nature d'une prime de challenge : la vague challenges est à part, rien n'en paraît tant qu'elle est éteinte. */
-const NATURE_PRIME = "Prime exceptionnelle";
-
 export function VueMesCommissionsV10({
   dossier,
   contexte,
@@ -52,14 +48,12 @@ export function VueMesCommissionsV10({
   /** Branche signée hors mode restreint : le cadre complet. Un résilié garde la coquille simple. */
   sousContrat: boolean;
 }): React.JSX.Element {
-  const avecPrimes = challengesEspaceActifs();
   const lignes: Ligne[] = [
     ...vue.entreprises.flatMap((e) =>
       e.commissions.map((c) => ({ c, cle: `${e.cle}-${c.cle}`, entreprise: e })),
     ),
-    ...vue.horsEntreprise
-      .filter((c) => avecPrimes || c.nature !== NATURE_PRIME)
-      .map((c) => ({ c, cle: c.cle, entreprise: null })),
+    // Une ligne de prime n'existe que facturée et due ou versée : de l'argent réel, toujours montré.
+    ...vue.horsEntreprise.map((c) => ({ c, cle: c.cle, entreprise: null })),
   ].filter((l) => texteDeLaLigne(l.c) !== null);
   // Une ligne déjà déduite est réglée : elle rejoint « Versé », pas « À venir » avec « En cours ».
   const reglee = (l: Ligne) =>
@@ -86,6 +80,7 @@ export function VueMesCommissionsV10({
       {resilie ? <RetourAccueil contexte={contexte} /> : null}
       {sousContrat || estConsole(contexte) ? <SousOngletsCommissions contexte={contexte} /> : null}
       <p className="text-fg-soft mt-3 text-[18px]">{T.sousTitre}</p>
+      {vue.tronque ? <p className="mt-3 text-[18px] font-bold">{T.listeCoupee}</p> : null}
 
       {vue.virements.length > 0 ? (
         <section className="mt-6 grid gap-3" aria-label={T.prochainVersement}>
@@ -100,7 +95,7 @@ export function VueMesCommissionsV10({
         </section>
       ) : null}
 
-      {rien && sansCommission.length === 0 ? (
+      {rien && !vue.tronque && sansCommission.length === 0 ? (
         <section className="mt-6">
           <EtatVide icone="commissions" phrase={T.videPhrase} />
           <h2 className="sr-only">{T.videTitre}</h2>
@@ -149,7 +144,7 @@ export function VueMesCommissionsV10({
             id="sans-commission"
             className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
           >
-            {T.sansCommissionTitre}
+            {vue.tronque ? T.autresEntreprisesTitre : T.sansCommissionTitre}
           </h2>
           <ul className="mt-3 grid gap-3">
             {sansCommission.map((e) => (
