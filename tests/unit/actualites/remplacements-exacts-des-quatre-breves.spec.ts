@@ -44,6 +44,57 @@ describe("« Diagnostic IA gratuit »", () => {
   });
 });
 
+describe("« Diagnostic IA » en lien vers l'audit, suivi de « gratuit » (champ body)", () => {
+  const corps = (t: string) => remplacerDansTexte(t, { corpsHtml: true });
+
+  it.each(
+    ["/audit", "/fr/audit"].flatMap((href) => [
+      [
+        `<p>Axion-IA.com propose un <a href="${href}">Diagnostic IA</a> gratuit, facultatif.</p>`,
+        "<p>Axion-IA.com propose un premier échange gratuit, facultatif.</p>",
+      ],
+      [
+        `<p>Le <a href="${href}">Diagnostic IA</a> gratuit, sans engagement, permet de cadrer.</p>`,
+        "<p>Le premier échange gratuit, sans engagement, permet de cadrer.</p>",
+      ],
+    ]),
+  )("%j → %j, puis plus rien", (avant, apres) => {
+    const un = corps(avant);
+    expect(un.texte).toBe(apres);
+    expect(un.occurrences).toHaveLength(1);
+    expect(formulesVoisines(un.texte)).toEqual([]);
+    expect(corps(un.texte)).toEqual({ texte: apres, occurrences: [] });
+  });
+
+  it("accepte d'autres attributs et une espace insécable", () => {
+    expect(
+      corps('un <a class="x" href="/audit" title="y">Diagnostic&nbsp;IA</a>\u00a0gratuit').texte,
+    ).toBe("un premier échange gratuit");
+  });
+
+  it("accepte plusieurs attributs avant href, même sur deux lignes", () => {
+    expect(
+      corps(
+        'un <a class="x" target="_blank"\n  rel="noopener" href="/audit">Diagnostic IA</a> gratuit',
+      ).texte,
+    ).toBe("un premier échange gratuit");
+  });
+
+  it("ne touche ni un autre lien, ni la formule sans « gratuit », ni les autres champs", () => {
+    for (const t of [
+      'un <a href="/appel">Diagnostic IA</a> gratuit',
+      'un <a href="/audit/pme">Diagnostic IA</a> gratuit',
+      'un <a href="/audit">Diagnostic IA</a> complet',
+      'un <a href="/audit">audit IA approfondi</a> gratuit',
+    ]) {
+      expect(corps(t)).toEqual({ texte: t, occurrences: [] });
+    }
+    const lien = 'un <a href="/audit">Diagnostic IA</a> gratuit';
+    expect(remplacerDansTexte(lien)).toEqual({ texte: lien, occurrences: [] });
+    expect(formulesVoisines(lien)).toHaveLength(1);
+  });
+});
+
 describe("« Pour une direction d'ETI ou de grand groupe »", () => {
   it.each(["'", "’", "&#39;", "&rsquo;"])("apostrophe %s", (a) => {
     expect(r(`<h2>Pour une direction d${a}ETI ou de grand groupe</h2>`)).toBe(

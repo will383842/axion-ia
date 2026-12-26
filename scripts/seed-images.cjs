@@ -983,7 +983,7 @@ const LOTS_SUPPLEMENTAIRES = [
  * « maj-textes-lots », JAMAIS par la création (elles ne sont donc pas dans LOTS_SUPPLEMENTAIRES).
  * Le fichier est dans `private/`, la partie du dépôt que l'image Docker embarque : aucune copie à
  * ajouter au workflow, mais il faut une mise en ligne avant le passage (absent = refus de tout).
- * Il est produit par `scripts/image-bank/anciennes-fiches.cjs`. Les 14 fiches du fondateur y sont
+ * Il est produit par `scripts/image-bank/anciennes-fiches.cjs`. Les 13 fiches du fondateur y sont
  * (textes seuls) ; les images cachées en sont exclues. Garde : `src/server/image-bank/__tests__/seed-images-anciennes-fiches.spec.ts`.
  */
 const LOT_ANCIENNES = "anciennes-fiches";

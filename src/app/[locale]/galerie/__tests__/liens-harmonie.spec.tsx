@@ -159,8 +159,8 @@ describe("lot 8 — titres", () => {
 
   it("garde la marque des titres du fondateur, écrite en entier et sans coupe", () => {
     const titres = Object.values(TEXTES_PHOTOS_FONDATEUR).map((t) => t.metaTitle);
-    expect(titres).toHaveLength(14);
-    // Les 14 titres tels que réécrits par la PR des anciennes fiches (PR 4538), si elle les fait évoluer.
+    expect(titres).toHaveLength(13);
+    // Les 13 titres tels que réécrits par la PR des anciennes fiches (PR 4538), si elle les fait évoluer.
     const reecrits = [
       "Williams Jullin, atelier de céramique · Axion-IA.com",
       "Journée IA en santé, avec Williams Jullin · Axion-IA.com",

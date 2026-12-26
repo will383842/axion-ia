@@ -6,6 +6,7 @@ import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { adressesWeb, corpsSansTexte } from "@/lib/email-manuel/composeur";
+import { TEMPLATES_REGLABLES } from "@/server/email/templates-reglables";
 import { rendreEmailManuel, type EntreeRendu } from "../rendu";
 
 beforeEach(() => {
@@ -91,8 +92,7 @@ describe("réglages et menus", () => {
     expect(env).toContain('.default("L\'équipe Axion-IA.com")');
   });
   it("le gabarit n'est pas proposé dans le menu des règles d'envoi", () => {
-    const page = lire("src/app/[locale]/(admin)/[adminPrefix]/qualiopi/emails/page.tsx");
-    const liste = /const TEMPLATES_REGLABLES[\s\S]*?;/.exec(page)![0];
-    expect(liste).toContain('t !== "email-manuel"');
+    expect(TEMPLATES_REGLABLES.length).toBeGreaterThan(0);
+    expect(TEMPLATES_REGLABLES).not.toContain("email-manuel");
   });
 });

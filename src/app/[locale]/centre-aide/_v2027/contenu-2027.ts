@@ -13,7 +13,7 @@ export interface CorrectionAide {
 
 export const CORRECTIONS_AIDE: Readonly<Record<string, CorrectionAide>> = {
   "preparer-une-intervention": {
-    body: "Une intervention Axion-IA.com réussie repose sur 4 préparatifs : (1) lister 3-5 process candidats à l'IA, (2) inviter 1 décideur + 2-3 opérationnels concernés, (3) préparer un échantillon de données anonymisées (factures, e-mails, documents de travail) pour démos, (4) bloquer 1 journée complète sans réunions parallèles. Aucune installation logicielle n'est requise — l'intervenant arrive avec son équipement et ses modèles IA.",
+    body: "Une intervention Axion-IA.com réussie repose sur 4 préparatifs : (1) lister 3-5 process candidats à l'IA, (2) inviter 1 décideur + 2-3 opérationnels concernés, (3) préparer un échantillon de données anonymisées (factures, e-mails, documents de travail) pour démos, (4) bloquer 1 journée complète sans réunions parallèles. Aucune installation logicielle n'est requise : l'intervenant arrive avec son équipement et ses modèles IA.",
   },
   "perimetre-audit-ia": {
     excerpt:
@@ -21,7 +21,7 @@ export const CORRECTIONS_AIDE: Readonly<Record<string, CorrectionAide>> = {
     body: "L'audit IA Axion-IA.com couvre : (1) cartographie de vos process actuels via interviews ; (2) identification des opportunités IA scorées ROI/complexité ; (3) chiffrage individuel de chaque opportunité (effort + coût + délai) ; (4) plan d'implémentation priorisé ; (5) recommandations gouvernance données + sourcing modèles. Livrable : un document PDF et un atelier de restitution.",
   },
   "phases-implementation": {
-    body: "Un projet d'implémentation IA Axion-IA.com suit 4 phases : (1) cadrage technique — choix du modèle, architecture, données ; (2) prototype — version fonctionnelle sur jeu de données réel ; (3) tests utilisateurs — validation par 3-5 opérationnels ; (4) déploiement production — mise en service progressive. La durée va de quelques jours pour un projet simple à plusieurs mois pour une intégration complexe ; elle est précisée au devis.",
+    body: "Un projet d'implémentation IA Axion-IA.com suit 4 phases : (1) cadrage technique : choix du modèle, architecture, données ; (2) prototype : version fonctionnelle sur jeu de données réel ; (3) tests utilisateurs : validation par 3-5 opérationnels ; (4) déploiement production : mise en service progressive. La durée va de quelques jours pour un projet simple à plusieurs mois pour une intégration complexe ; elle est précisée au devis.",
   },
   "facturation-tva": {
     excerpt: "Virement bancaire, TVA française 20 %, devis écrit.",

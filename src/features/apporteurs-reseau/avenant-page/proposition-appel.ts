@@ -89,7 +89,7 @@ export const LIBELLE_NON_ELIGIBLE: Readonly<Record<NonEligibilite, string>> = {
   siren_absent: "Le SIREN de l'apporteur est absent.",
   retire: "L'apporteur est retiré du réseau.",
   resiliation: "Une résiliation du contrat est en cours.",
-  version: "La version du contrat signé n'est pas 2.8, 2.9 ou 2.11.",
+  version: "La version du contrat signé n'est pas 2.8, 2.9, 2.11 ou 2.13.",
 };
 
 interface ApporteurLu {
@@ -113,7 +113,7 @@ async function lireApporteur(apporteurId: string): Promise<ApporteurLu | null> {
   });
 }
 
-/** Contrat signé, SIREN présent, non retiré, pas de résiliation en cours, version 2.8, 2.9 ou 2.11. */
+/** Contrat signé, SIREN présent, non retiré, pas de résiliation en cours, version 2.8, 2.9, 2.11 ou 2.13. */
 export async function nonEligibiliteAvenantAppel(
   a: ApporteurLu,
   maintenant: Date = new Date(),

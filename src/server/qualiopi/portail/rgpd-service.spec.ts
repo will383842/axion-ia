@@ -27,7 +27,9 @@ vi.mock("@/lib/prisma", () => ({
     },
     rgpdDemande: {
       create: vi.fn(),
+      findFirst: vi.fn(() => Promise.resolve(null)),
     },
+    $executeRaw: vi.fn(() => Promise.resolve(1)),
     emargementToken: {
       updateMany: vi.fn(),
     },
@@ -37,7 +39,11 @@ vi.mock("@/lib/prisma", () => ({
       update: vi.fn(),
     },
     // Forme tableau : exécute les opérations passées (update + updateMany).
-    $transaction: vi.fn((ops: unknown[]) => Promise.all(ops)),
+    // Forme fonction : la rappelle avec le même simulacre.
+    $transaction: vi.fn(async (ops: unknown[] | ((tx: unknown) => Promise<unknown>)) => {
+      if (typeof ops !== "function") return Promise.all(ops);
+      return ops((await import("@/lib/prisma")).prisma);
+    }),
   },
 }));
 
@@ -82,7 +88,9 @@ const mockPrisma = prisma as unknown as {
   };
   rgpdDemande: {
     create: ReturnType<typeof vi.fn>;
+    findFirst: ReturnType<typeof vi.fn>;
   };
+  $executeRaw: ReturnType<typeof vi.fn>;
   emargementToken: { updateMany: ReturnType<typeof vi.fn> };
   emargementSignature: {
     updateMany: ReturnType<typeof vi.fn>;
@@ -325,6 +333,25 @@ describe("creerDemandeRgpd", () => {
 
     expect(result.demandeAt.getTime()).toBeGreaterThanOrEqual(before);
     expect(result.demandeAt.getTime()).toBeLessThanOrEqual(after + 100);
+  });
+
+  it("🔴 une demande OUVERTE du même type existe : elle est rendue, rien n'est créé ni notifié", async () => {
+    const ouverte = { id: "rgpd-ouverte", type: "export", demandeAt: new Date("2026-12-01") };
+    mockPrisma.rgpdDemande.findFirst.mockResolvedValueOnce(ouverte);
+
+    const result = await creerDemandeRgpd("t-rgpd-4", "export");
+
+    expect(result).toEqual(ouverte);
+    expect(mockPrisma.rgpdDemande.create).not.toHaveBeenCalled();
+    expect(enqueueEmail).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+    // Même personne, même type, encore ouverte : une demande traitée ou refusée
+    // n'empêche jamais d'en déposer une nouvelle.
+    const lecture = mockPrisma.rgpdDemande.findFirst.mock.calls[0]![0] as { where: unknown };
+    expect(lecture.where).toEqual({ traineeId: "t-rgpd-4", type: "export", statut: "demandee" });
+    // Lecture et création sous le même verrou : le double clic est couvert aussi.
+    const ordre = mockPrisma.$executeRaw.mock.invocationCallOrder[0]!;
+    expect(ordre).toBeLessThan(mockPrisma.rgpdDemande.findFirst.mock.invocationCallOrder[0]!);
   });
 
   it("leve si stub.invalid", async () => {

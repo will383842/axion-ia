@@ -127,13 +127,23 @@ export function Chassis({
             <div className="ft-in">
               {courrierSeulement ? (
                 <p className="ft-q">
-                  Une question ? <a href={`mailto:${courrierSeulement}`}>Nous écrire.</a>
+                  Une question ?{" "}
+                  <a
+                    href={`mailto:${courrierSeulement}`}
+                    className="inline-flex min-h-11 items-center md:min-h-0"
+                  >
+                    Nous écrire.
+                  </a>
                 </p>
               ) : (
                 <>
                   <p className="ft-q">
                     Une question ?{" "}
-                    <Link prefetch={false} href="/fr/contact">
+                    <Link
+                      prefetch={false}
+                      href="/fr/contact"
+                      className="inline-flex min-h-11 items-center md:min-h-0"
+                    >
                       Nous écrire.
                     </Link>
                   </p>
