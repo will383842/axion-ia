@@ -65,6 +65,8 @@ function gelFixe() {
   };
 }
 vi.mock("@/features/apporteurs-reseau/facturation", () => ({
+  encaissementRejeteActif: () => false,
+  lireEncaissementsRejetables: async () => [],
   PREFIXE_MOTIF_SOLDE_NEGATIF: "solde négatif",
   lireVirementsAFaire: async () => [
     {

@@ -116,4 +116,6 @@ node scripts/telegram-paiements-webhook.ts --purger   # s'ajoute à la pose du w
 
 **Supergroupe.** Quand le bot est promu administrateur du groupe, Telegram convertit le groupe en supergroupe et son identifiant change : relever le nouvel identifiant, mettre à jour `TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS`, redémarrer, puis vérifier avec `--info`. Tant que l'identifiant est ancien, le webhook ignore le salon.
 
+**Encaissement rejeté** : `APPORTEUR_ENCAISSEMENT_REJETE_ENABLED` (site et worker, éteint). Allumé, il ajoute en console (super administrateur) le geste qui rouvre une facture client, et refuse tout versement sur une facture dont les encaissements ne sont pas enregistrés : avant d'allumer, vérifier que les factures « payées » des commissions dues ont leurs encaissements.
+
 **Outil de test 1 €** : `APPORTEUR_COMMISSION_TEST_ENABLED` (valeur exacte `true`). Il est posé à la main dans Coolify (site, runtime) et n'est PAS dans `coolify-drapeau.yml`. Il crée UNE commission de 1,00 € HT (1,20 € TTC si l'apporteur facture la TVA) par apporteur signé, pour essayer le circuit complet ; réservé au super administrateur. Éteindre (retirer la variable) après l'essai.
