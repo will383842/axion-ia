@@ -38,6 +38,8 @@ import {
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
   seuilAtteint,
 } from "./challenge-regles";
+import { marquerLotCommande, marquerLotRemis, refuserLot } from "./challenge-recompenses";
+import type { ResultatLot } from "./challenge-recompenses";
 import { sousVerrouPrime } from "./challenge-verrou";
 import { PrixMinimumNonRegle } from "./challenge-reglages-defaut";
 import { retenir } from "./manquement";
@@ -923,4 +925,57 @@ export async function garderPrimeAction(fd: FormData): Promise<void> {
   if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=${r.code}`);
   revalidatePath(primesListe(challengeId));
   redirect(`${primesListe(challengeId)}?retour=gardee`);
+}
+
+// ── Récompenses en nature (lot 5-G1) : commande, remise, refus d'un lot. Éteint : aucun effet. ──
+
+async function gesteSurLot(
+  fd: FormData,
+  action: string,
+  geste: (id: string, adminId: string) => Promise<ResultatLot>,
+): Promise<never> {
+  const challengeId = texte(fd, "challengeId");
+  const s = await sessionPrime();
+  if (!s.ok) return redirect(`${primesListe(challengeId)}?erreur=${s.code}`);
+  const id = texte(fd, "lotId");
+  if (!UUID.test(id)) return redirect(`${primesListe(challengeId)}?erreur=inconnu`);
+  let r: ResultatLot | null = null;
+  try {
+    r = await geste(id, s.adminId);
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-lot" },
+    });
+  }
+  if (!r?.ok) return redirect(`${primesListe(challengeId)}?erreur=technique`);
+  await tracer(action, id, s.adminId, {});
+  revalidatePath(primesListe(challengeId));
+  return redirect(`${primesListe(challengeId)}?retour=lot`);
+}
+
+export async function marquerLotCommandeAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.commande", (id, adminId) =>
+    marquerLotCommande(id, adminId, {
+      fournisseur: texte(fd, "fournisseur"),
+      commandeLe: texte(fd, "commandeLe"),
+    }),
+  );
+}
+
+export async function marquerLotRemisAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.remis", (id, adminId) =>
+    marquerLotRemis(id, adminId, {
+      remisLe: texte(fd, "remisLe"),
+      preuve: texte(fd, "preuve"),
+      factureNumero: texte(fd, "factureNumero"),
+      factureAuNomDeLApporteur: texte(fd, "factureAuNom") === "on",
+      coutReelTtcCents: Number(texte(fd, "coutReelTtcCents")),
+    }),
+  );
+}
+
+export async function refuserLotAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.refuse", (id, adminId) =>
+    refuserLot(id, adminId, texte(fd, "motif")),
+  );
 }

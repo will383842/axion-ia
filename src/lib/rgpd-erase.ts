@@ -43,6 +43,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
+import { neutraliserLotsDe } from "@/features/apporteurs-reseau/challenge-recompenses";
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
@@ -2954,7 +2955,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeRemiseLot",
     motif:
-      "table sans écrivain : lot remis à la place d'une prime, pièce comptable à conserver (art. L.123-22 du code de commerce) ; l'adresse de livraison sera vidée par le lot qui l'écrit.",
+      "lot remis à la place d'une prime : pièce comptable à conserver (art. L.123-22 du code de commerce) ; l'adresse de livraison est vidée et datée, un lot pas encore commandé est refusé.",
   },
   {
     modele: "ChallengeDecisionJournee",
@@ -3904,6 +3905,8 @@ export async function eraseReseauApporteurForEmail(
     const code = (err as { code?: unknown } | null)?.code;
     if (code !== "P2021" && code !== "P2022") throw err;
   }
+  // Lots des primes (5-G1) : pièces gardées ; adresse de livraison vidée.
+  await neutraliserLotsDe(a.id);
   // Opposition « réseau » (`apporteur_reseau_opposition`) : GARDÉE, dossier conservé ou non. Motif : c'est la
   // preuve que la personne a refusé l'animation du réseau, et la ligne ne porte ni nom ni adresse (identifiant,
   // date, source). La supprimer rouvrirait des envois qu'elle a refusés. Aucune écriture ici.

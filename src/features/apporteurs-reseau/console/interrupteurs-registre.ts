@@ -239,6 +239,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     conteneur: "site-et-worker",
   },
   {
+    nom: "APPORTEUR_CHALLENGES_NATURE_ENABLED",
+    libelle: "Challenges : récompenses en nature",
+    effet: "Une prime peut être réglée par un lot acheté au nom de l'apporteur.",
+    risque: "argent",
+  },
+  {
     nom: "APPORTEUR_CHALLENGES_ANNONCE_ENABLED",
     libelle: "Challenges : annonce au réseau",
     effet: "L'annonce d'un challenge peut partir par e-mail à tout le réseau.",
