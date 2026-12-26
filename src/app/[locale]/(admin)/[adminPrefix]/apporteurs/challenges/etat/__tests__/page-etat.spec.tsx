@@ -5,9 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   autorise: true,
   ecritures: [] as string[],
-  alertes: [] as { jobId: string }[],
+  alertes: [] as { jobId: string; createdAt: Date }[],
+  challenges: [] as object[],
+  reglages: [] as object[],
+  niveauDemande: "",
   paliers: [] as object[],
   baseEnPanne: false,
+  erreurBase: null as string | null,
+  dernierPassage: null as Date | null,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -16,8 +21,10 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/server/auth/garde-page", () => ({
-  gardePage: async () =>
-    h.autorise ? { autorise: true, role: "admin" } : { autorise: false, motif: "role" },
+  gardePage: async (niveau: string) => (
+    (h.niveauDemande = niveau),
+    h.autorise ? { autorise: true, role: "admin" } : { autorise: false, motif: "role" }
+  ),
 }));
 vi.mock("@/components/admin/ui/AccesRefuse", () => ({ AccesRefuse: () => <p>refus</p> }));
 vi.mock("@/lib/prisma", () => {
@@ -27,7 +34,7 @@ vi.mock("@/lib/prisma", () => {
       {
         get: (_c, methode: string) => async () => {
           if (/^(create|update|upsert|delete)/.test(methode)) h.ecritures.push(methode);
-          if (h.baseEnPanne) throw new Error("base");
+          if (h.baseEnPanne) throw Object.assign(new Error("base"), { code: h.erreurBase });
           return methode === "count" ? 0 : lire();
         },
       },
@@ -35,15 +42,18 @@ vi.mock("@/lib/prisma", () => {
   return {
     prisma: {
       emailLog: modele(() => h.alertes),
-      challengeApporteur: modele(() => [{ id: "c1", titre: "Essai", version: null }]),
+      challengeApporteur: modele(() => h.challenges),
+      challengePrime: modele(() => null),
+      challengeHistorique: modele(() => null),
       challengePalier: modele(() => h.paliers),
       challengePrimeVersement: modele(() => []),
-      challengeReglage: modele(() => []),
+      challengeReglage: modele(() => h.reglages),
     },
   };
 });
-vi.mock("@/features/apporteurs-reseau/surveillance-passages", () => ({
-  lireDernierPassage: async () => new Date("2026-12-26T05:00:00Z"),
+vi.mock("@/features/apporteurs-reseau/surveillance-passages", async (original) => ({
+  ...(await original<object>()),
+  lireDernierPassage: async () => h.dernierPassage,
 }));
 vi.mock("@/server/seo-pilotage/interrupteurs/releve", () => ({
   chargerInterrupteurs: async () => ({ worker: { connu: false, raison: "absent" }, lignes: [] }),
@@ -60,6 +70,12 @@ beforeEach(() => {
   h.alertes = [];
   h.paliers = [];
   h.baseEnPanne = false;
+  h.erreurBase = null;
+  h.reglages = [];
+  h.challenges = [
+    { id: "c1", titre: "Essai", version: null, niveau: null, seuil: 1, primeHtCents: 100 },
+  ];
+  h.dernierPassage = new Date("2026-12-26T05:00:00Z");
   vi.stubEnv("APPORTEUR_CHALLENGES_CONSOLE_ENABLED", "true");
   vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
   vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "");
@@ -77,13 +93,14 @@ describe("état du programme", () => {
   it("sans le droit : refus, rien d'autre", async () => {
     h.autorise = false;
     expect(await rendre()).toBe("<p>refus</p>");
+    expect(h.niveauDemande).toBe("apporteurs_consultation");
   });
 
   it("dit ce qui manque en mots simples, sans formulaire ni bouton, sans rien écrire", async () => {
     const html = await rendre();
     expect(html).toContain("Manque : Avenant qui prévoit les primes");
     expect(html).toContain("Manque : Prix minimum");
-    expect(html).toContain("Prêt : Base de données à jour");
+    expect(html).toContain("Prêt : Tables des challenges en place");
     expect(html).toContain("Non vérifié : Worker");
     expect(html).toContain("26/12/2026 à 06:00");
     expect(html).not.toMatch(/<form|<button|<input/);
@@ -91,20 +108,59 @@ describe("état du programme", () => {
   });
 
   it("étapes en erreur lues des alertes ; niveaux illisibles nommés par le titre", async () => {
-    h.alertes = [{ jobId: "apporteur-surveillance-etape-constat-primes-2026-12-25" }];
+    h.alertes = [
+      { jobId: "apporteur-surveillance-etape-constat-primes-2026-12-25", createdAt: new Date() },
+      {
+        jobId: "challenge-constat-interrompu-2026-12-24",
+        createdAt: new Date("2026-12-24T05:00:00Z"),
+      },
+    ];
     h.paliers = [
       { challengeId: "c1", versionReglement: 1, rang: 1, seuilJournees: 0, montantHtCents: 100 },
     ];
     const html = await rendre();
-    expect(html).toContain("Étape « constat-primes » en erreur : 25/12/2026");
+    expect(html).toContain("Alerte « constat-primes » : 25/12/2026");
+    // Le constat s'arrête sans mettre l'étape en erreur : son alerte est lue aussi.
+    expect(html).toContain("Alerte « constat des primes interrompu » : 24/12/2026");
     expect(html).toContain("Niveaux illisibles (aucune prime créée) : Essai.");
   });
 
   it("base en panne : rien n'est annoncé prêt à sa place", async () => {
     h.baseEnPanne = true;
     const html = await rendre();
-    expect(html).toContain("Manque : Base de données à jour");
+    expect(html).toContain("Non vérifié : Tables des challenges en place");
     expect(html).toContain("Non vérifié : Niveaux");
     expect(html).toContain("Les étapes en erreur ne se lisent pas.");
+  });
+
+  it("prix minimum : celui de la console ne suffit pas, le calcul lit le serveur", async () => {
+    h.reglages = [{ cle: "prix_net_minimum_cents", valeur: 12300, modifieLe: new Date() }];
+    expect(await rendre()).toContain("Manque : Prix minimum");
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "45600");
+    expect(await rendre()).toContain("Manque : Prix minimum");
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "12300");
+    expect(await rendre()).toContain("Prêt : Prix minimum");
+  });
+
+  it("colonne absente : manque, et non une panne", async () => {
+    h.baseEnPanne = true;
+    h.erreurBase = "P2022";
+    expect(await rendre()).toContain("Manque : Tables des challenges en place");
+  });
+
+  it("challenge à niveaux dont toutes les lignes manquent : illisible", async () => {
+    h.challenges = [
+      { id: "c2", titre: "Sans ligne", version: 1, niveau: "annuel", seuil: 1, primeHtCents: 100 },
+    ];
+    expect(await rendre()).toContain("Niveaux illisibles (aucune prime créée) : Sans ligne.");
+  });
+
+  it("passage trop ancien ou inconnu : en retard", async () => {
+    h.dernierPassage = new Date(Date.now() - 3_600_000);
+    expect(await rendre()).not.toContain("En retard");
+    h.dernierPassage = new Date(Date.now() - 27 * 3_600_000);
+    expect(await rendre()).toContain("En retard");
+    h.dernierPassage = null;
+    expect(await rendre()).toContain("En retard");
   });
 });

@@ -10,14 +10,26 @@ import { chargerInterrupteurs } from "@/server/seo-pilotage/interrupteurs/releve
 import { jourParis } from "./autofacture-donnees";
 import { lirePaliers } from "./challenge-paliers";
 import { lireReglagesChallenges } from "./challenge-reglages";
+import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { lireVariables, type LigneVariable } from "./console/interrupteurs-lecture";
 import { contratCouvreLesPrimes } from "./contrat-primes";
-import { lireDernierPassage } from "./surveillance-passages";
+import { enRetard, lireDernierPassage } from "./surveillance-passages";
 
 /** Version du contrat que l'avenant unique crée : les primes en dépendent. */
 const VERSION_AVENANT = "2.13";
 
 const PREFIXE_ALERTE_ETAPE = "apporteur-surveillance-etape-";
+/**
+ * Le constat des primes s'arrête SANS mettre l'étape en erreur : il n'envoie que ces alertes.
+ * Les préfixes sont ceux de `challenge-constat.ts`.
+ */
+const ALERTES_DU_CONSTAT: ReadonlyArray<readonly [prefixe: string, etape: string]> = [
+  ["challenge-constat-interrompu-", "constat des primes interrompu"],
+  ["challenge-paliers-illisibles-", "constat des primes : niveaux illisibles"],
+  ["challenge-prix-minimum-absent-", "constat des primes : prix minimum non réglé"],
+  ["challenge-sans-date-limite-", "constat des primes : date limite de paiement absente"],
+  ["challenge-prime-refusee:", "constat des primes : prime refusée par la base"],
+];
 export const JOURS_ETAPES_EN_ERREUR = 7;
 
 export type EtatCondition = "ok" | "manque" | "inconnu";
@@ -39,6 +51,8 @@ export interface EtatProgramme {
   reglages: LigneVariable[];
   /** Dernier passage quotidien sans aucune étape en erreur ; `null` : aucun connu. */
   dernierPassage: Date | null;
+  /** Vrai aussi quand aucun passage n'est connu : on ne peut pas prouver qu'il tourne. */
+  passageEnRetard: boolean;
   /** `null` : le journal des alertes ne se lit pas. */
   etapesEnErreur: EtapeEnErreur[] | null;
   conditions: Condition[];
@@ -56,70 +70,103 @@ async function essayer<T>(lecture: () => Promise<T>): Promise<{ ok: true; v: T }
 export async function lireEtapesEnErreur(maintenant: Date): Promise<EtapeEnErreur[]> {
   const depuis = new Date(maintenant.getTime() - JOURS_ETAPES_EN_ERREUR * 86_400_000);
   const lignes = await prisma.emailLog.findMany({
-    where: { jobId: { startsWith: PREFIXE_ALERTE_ETAPE }, createdAt: { gte: depuis } },
-    select: { jobId: true },
+    where: {
+      createdAt: { gte: depuis },
+      OR: [PREFIXE_ALERTE_ETAPE, ...ALERTES_DU_CONSTAT.map(([p]) => p)].map((p) => ({
+        jobId: { startsWith: p },
+      })),
+    },
+    select: { jobId: true, createdAt: true },
     orderBy: { createdAt: "desc" },
     take: 200,
   });
   const parEtape = new Map<string, string[]>();
-  for (const { jobId } of lignes) {
+  for (const { jobId, createdAt } of lignes) {
+    const constat = ALERTES_DU_CONSTAT.find(([p]) => jobId?.startsWith(p));
     const m = /^(.+)-(\d{4}-\d{2}-\d{2})$/.exec(jobId?.slice(PREFIXE_ALERTE_ETAPE.length) ?? "");
-    if (!m) continue;
-    const jours = parEtape.get(m[1]!) ?? [];
-    if (!jours.includes(m[2]!)) jours.push(m[2]!);
-    parEtape.set(m[1]!, jours);
+    const etape = constat?.[1] ?? m?.[1];
+    if (!etape) continue;
+    const jour = constat ? jourParis(createdAt) : m![2]!;
+    const jours = parEtape.get(etape) ?? [];
+    if (!jours.includes(jour)) jours.push(jour);
+    parEtape.set(etape, jours);
   }
   return [...parEtape].map(([etape, jours]) => ({ etape, jours }));
 }
 
-function conditionAvenant(): Condition {
-  const ok = contratCouvreLesPrimes(VERSION_AVENANT);
-  return {
-    cle: "avenant",
-    libelle: "Avenant qui prévoit les primes",
-    etat: ok ? "ok" : "manque",
-    detail: ok
-      ? "L'outil reconnaît la version du contrat qui prévoit les primes."
-      : "L'outil ne reconnaît encore aucune version du contrat qui prévoit les primes.",
-  };
+function conditionAvenant(reglages: readonly LigneVariable[]): Condition {
+  const base = { cle: "avenant" as const, libelle: "Avenant qui prévoit les primes" };
+  if (!contratCouvreLesPrimes(VERSION_AVENANT))
+    return {
+      ...base,
+      etat: "manque",
+      detail: "L'outil ne reconnaît encore aucune version du contrat qui prévoit les primes.",
+    };
+  // Réglage qui permet de proposer et de signer l'avenant, cherché parmi les lignes du registre
+  // (aucune variable d'environnement lue ici). Inconnu du registre : éteint.
+  return reglages.some((v) => v.nom === "APPORTEURS_CONTRAT_2_13" && v.actif)
+    ? {
+        ...base,
+        etat: "ok",
+        detail: "L'avenant peut être proposé et signé. Cet écran ne dit pas qui l'a accepté.",
+      }
+    : { ...base, etat: "manque", detail: "L'avenant ne peut pas encore être proposé ni signé." };
 }
 
 async function conditionPrixMinimum(): Promise<Condition> {
   const base = { cle: "prix_minimum" as const, libelle: "Prix minimum d'une Journée" };
+  // Le calcul des primes ne lit QUE le réglage du serveur : celui de la console ne suffit pas.
+  const serveur = prixMinimumJourneeCents();
+  if (serveur === null)
+    return { ...base, etat: "manque", detail: "Aucun prix minimum n'est réglé sur le serveur." };
   const r = await essayer(lireReglagesChallenges);
   if (!r.ok) return { ...base, etat: "inconnu", detail: "Les réglages ne se lisent pas." };
-  return r.v.prix_net_minimum_cents.valeur === null
-    ? { ...base, etat: "manque", detail: "Aucun prix minimum n'est réglé." }
-    : {
+  return r.v.prix_net_minimum_cents.valeur === serveur
+    ? {
         ...base,
         etat: "ok",
         detail: "Réglé sur le site. Le réglage propre au worker ne se voit pas d'ici.",
-      };
-}
-
-async function conditionBase(): Promise<Condition> {
-  const base = { cle: "base" as const, libelle: "Base de données à jour" };
-  const r = await essayer(() =>
-    Promise.all([
-      prisma.challengePalier.count(),
-      prisma.challengePrimeVersement.count(),
-      prisma.challengeReglage.count(),
-    ]),
-  );
-  return r.ok
-    ? { ...base, etat: "ok", detail: "Les tables des challenges à niveaux se lisent." }
+      }
     : {
         ...base,
         etat: "manque",
-        detail: "Les tables des challenges à niveaux manquent ou ne répondent pas.",
+        detail: "Le prix minimum de la console n'est pas celui du serveur.",
       };
+}
+
+/** Table ou colonne absente. Toute autre erreur est une panne : rien n'est prouvé. */
+const schemaIncomplet = (e: unknown): boolean =>
+  ["P2021", "P2022"].includes(String((e as { code?: unknown } | null)?.code));
+
+async function conditionBase(): Promise<Condition> {
+  const base = { cle: "base" as const, libelle: "Tables des challenges en place" };
+  try {
+    // Sans `select` : chaque colonne que ce code connaît est demandée à la base.
+    await Promise.all([
+      prisma.challengeApporteur.findFirst(),
+      prisma.challengePalier.findFirst(),
+      prisma.challengePrime.findFirst(),
+      prisma.challengePrimeVersement.findFirst(),
+      prisma.challengeReglage.findFirst(),
+      prisma.challengeHistorique.findFirst(),
+    ]);
+    return { ...base, etat: "ok", detail: "Toutes les colonnes attendues par le site se lisent." };
+  } catch (e) {
+    return schemaIncomplet(e)
+      ? { ...base, etat: "manque", detail: "Il manque une table ou une colonne des challenges." }
+      : { ...base, etat: "inconnu", detail: "La base ne répond pas." };
+  }
 }
 
 async function conditionWorker(): Promise<Condition> {
   const base = { cle: "worker" as const, libelle: "Worker à la même version que le site" };
   const r = await essayer(() => chargerInterrupteurs());
   if (r.ok && r.v.worker.connu)
-    return { ...base, etat: "ok", detail: "Le worker a démarré avec la même version." };
+    return {
+      ...base,
+      etat: "ok",
+      detail: "À son dernier démarrage. Ses réglages et son activité ne se voient pas d'ici.",
+    };
   if (r.ok && !r.v.worker.connu && r.v.worker.raison === "autre-version")
     return {
       ...base,
@@ -132,10 +179,24 @@ async function conditionWorker(): Promise<Condition> {
 async function conditionNiveaux(): Promise<Condition> {
   const base = { cle: "niveaux" as const, libelle: "Niveaux des challenges lisibles" };
   const r = await essayer(async () => {
+    // Un challenge arrêté en cours de route se constate encore ; un brouillon écarté, jamais.
     const challenges = await prisma.challengeApporteur.findMany({
-      where: { statut: { in: ["brouillon", "publie"] } },
-      select: { id: true, titre: true, version: true },
+      where: {
+        OR: [
+          { statut: { in: ["brouillon", "publie"] } },
+          { statut: "archive", publieAt: { not: null } },
+        ],
+      },
+      select: {
+        id: true,
+        titre: true,
+        version: true,
+        niveau: true,
+        seuil: true,
+        primeHtCents: true,
+      },
     });
+    const paliers = await lirePaliers(challenges);
     const avec = new Set(
       (
         await prisma.challengePalier.findMany({
@@ -144,9 +205,11 @@ async function conditionNiveaux(): Promise<Condition> {
         })
       ).map((p) => p.challengeId),
     );
-    const aNiveaux = challenges.filter((c) => avec.has(c.id));
-    const paliers = await lirePaliers(aNiveaux);
-    return aNiveaux.filter((c) => paliers.get(c.id) == null).map((c) => c.titre);
+    // Ni niveau, ni version, ni ligne : challenge d'avant les niveaux, complété au constat.
+    return challenges
+      .filter((c) => avec.has(c.id) || c.niveau !== null || c.version !== null)
+      .filter((c) => paliers.get(c.id) == null)
+      .map((c) => c.titre);
   });
   if (!r.ok) return { ...base, etat: "inconnu", detail: "Les niveaux ne se lisent pas." };
   return r.v.length === 0
@@ -159,6 +222,7 @@ async function conditionNiveaux(): Promise<Condition> {
 }
 
 export async function lireEtatProgramme(maintenant: Date = new Date()): Promise<EtatProgramme> {
+  const reglages = lireVariables();
   const [dernierPassage, etapes, prix, base, worker, niveaux] = await Promise.all([
     lireDernierPassage("reseau-quotidien"),
     essayer(() => lireEtapesEnErreur(maintenant)),
@@ -168,10 +232,11 @@ export async function lireEtatProgramme(maintenant: Date = new Date()): Promise<
     conditionNiveaux(),
   ]);
   return {
-    reglages: lireVariables().filter((v) => v.nom.startsWith("APPORTEUR_CHALLENGES_")),
+    reglages: reglages.filter((v) => v.nom.startsWith("APPORTEUR_CHALLENGES_")),
     dernierPassage,
+    passageEnRetard: enRetard(dernierPassage, "reseau-quotidien", maintenant),
     etapesEnErreur: etapes.ok ? etapes.v : null,
-    conditions: [conditionAvenant(), prix, base, worker, niveaux],
+    conditions: [conditionAvenant(reglages), prix, base, worker, niveaux],
   };
 }
 

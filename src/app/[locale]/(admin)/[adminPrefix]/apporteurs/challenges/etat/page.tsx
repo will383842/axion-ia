@@ -106,17 +106,22 @@ export default async function EtatChallengesPage({ params }: PageProps) {
         <p>
           {etat.dernierPassage
             ? `Dernier passage sans erreur : ${dateEtHeureDeParis(etat.dernierPassage)}.`
-            : "Aucun passage sans erreur connu."}
+            : "Aucun passage sans erreur connu, ou l’information ne se lit pas."}
         </p>
+        {etat.passageEnRetard ? (
+          <p>
+            <strong>En retard : un passage est attendu chaque jour. Vérifiez le worker.</strong>
+          </p>
+        ) : null}
         {etat.etapesEnErreur === null ? (
           <p>Les étapes en erreur ne se lisent pas.</p>
         ) : etat.etapesEnErreur.length === 0 ? (
-          <p>Aucune alerte d’étape en erreur depuis {JOURS_ETAPES_EN_ERREUR} jours.</p>
+          <p>Aucune alerte connue depuis {JOURS_ETAPES_EN_ERREUR} jours.</p>
         ) : (
           <ul>
             {etat.etapesEnErreur.map((e) => (
               <li key={e.etape} className="break-words">
-                Étape « {e.etape} » en erreur : {e.jours.map(jourFr).join(", ")}
+                Alerte « {e.etape} » : {e.jours.map(jourFr).join(", ")}
               </li>
             ))}
           </ul>

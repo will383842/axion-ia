@@ -238,12 +238,14 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Challenges : primes",
     effet: "Les primes de challenge peuvent être calculées et validées.",
     risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
     libelle: "Challenges : plusieurs niveaux",
     effet: "Les primes suivent le niveau le plus haut atteint, montant en tout et non additionné.",
     risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHALLENGES_ANNONCE_ENABLED",
