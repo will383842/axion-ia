@@ -1,7 +1,12 @@
 -- M-CH1, challenges 2027 : paliers, versements, origine des ventes, réglages, historique.
--- AJOUT SEUL : colonnes nullables SANS valeur par défaut sur les deux tables existantes, cinq tables neuves,
--- aucune énumération Postgres. La migration n'écrit aucune ligne. Personne ne lit encore ces objets.
--- Fenêtre app/worker : un code qui les ignore continue de lire et d'écrire les tables existantes.
+-- AJOUT SEUL : colonnes nullables SANS valeur par défaut et un index sur les deux tables existantes, cinq
+-- tables neuves, aucune énumération Postgres. La migration n'écrit aucune ligne. Personne ne lit encore ces objets.
+-- UNE FONCTION EXISTANTE REDÉFINIE : « une prime par période » ne compare plus que des challenges de même niveau
+-- (nul = mensuel). Tous les niveaux sont nuls à la pose : comportement identique. `rollback.sql` remet l'ancienne.
+-- Deux gardes neuves : l'historique est en ajout seul, un versement ne se supprime pas.
+-- Fenêtre de mise en ligne : l'ANCIEN client Prisma ignore ces colonnes et continue de lire et d'écrire. Le NOUVEAU
+-- client sur une base pas encore migrée échoue (P2022) sur toute lecture sans `select` : après la mise en ligne,
+-- vérifier en base que la colonne `niveau` existe, un déploiement vert ne suffit pas.
 
 ALTER TABLE "challenges_apporteur" ADD COLUMN "niveau" VARCHAR(30),
   ADD COLUMN "version" INTEGER,
@@ -21,7 +26,15 @@ ALTER TABLE "challenges_apporteur" ADD COLUMN "niveau" VARCHAR(30),
   ADD COLUMN "theme" VARCHAR(80),
   ADD COLUMN "saison" VARCHAR(40),
   ADD COLUMN "couleur_famille" VARCHAR(40),
-  ADD COLUMN "accroche_email" VARCHAR(200);
+  ADD COLUMN "accroche_email" VARCHAR(200),
+  ADD COLUMN "publication_programmee_le" TIMESTAMPTZ(3),
+  ADD COLUMN "programmee_par" VARCHAR(64),
+  ADD COLUMN "programmee_at" TIMESTAMPTZ(3),
+  ADD COLUMN "programmee_empreinte" CHAR(64),
+  ADD COLUMN "programmee_deja_commence" BOOLEAN,
+  ADD COLUMN "suspendu_le" TIMESTAMPTZ(3),
+  ADD COLUMN "suspendu_par" VARCHAR(64),
+  ADD COLUMN "suspension_motif" VARCHAR(300);
 ALTER TABLE "challenges_apporteur" ADD CONSTRAINT "challenges_apporteur_niveau_check"
   CHECK ("niveau" IN ('mensuel', 'temps_fort', 'demarrage', 'annuel', 'cooptation', 'entrants_decembre'));
 ALTER TABLE "challenges_apporteur" ADD CONSTRAINT "challenges_apporteur_type_ligne_check"
@@ -36,7 +49,9 @@ ALTER TABLE "challenges_primes" ADD COLUMN "palier_rang" SMALLINT,
   ADD COLUMN "payable_le" DATE,
   ADD COLUMN "fenetre_debut_le" DATE,
   ADD COLUMN "fenetre_fin_le" DATE,
-  ADD COLUMN "fenetre_paiement_jusqu_au" DATE;
+  ADD COLUMN "fenetre_paiement_jusqu_au" DATE,
+  ADD COLUMN "creee_par" VARCHAR(64);
+CREATE INDEX "challenges_primes_apporteur_id_idx" ON "challenges_primes"("apporteur_id");
 ALTER TABLE "challenges_primes" ADD CONSTRAINT "challenges_primes_palier_rang_check"
   CHECK ("palier_rang" >= 1);
 ALTER TABLE "challenges_primes" ADD CONSTRAINT "challenges_primes_montant_check"
@@ -45,6 +60,7 @@ ALTER TABLE "challenges_primes" ADD CONSTRAINT "challenges_primes_montant_check"
 CREATE TABLE "challenges_paliers" (
     "id" UUID NOT NULL,
     "challenge_id" UUID NOT NULL,
+    "version_reglement" INTEGER NOT NULL DEFAULT 1,
     "rang" SMALLINT NOT NULL,
     "seuil_journees" SMALLINT NOT NULL,
     "montant_ht_cents" INTEGER NOT NULL,
@@ -64,8 +80,8 @@ CREATE TABLE "challenges_paliers" (
     CONSTRAINT "challenges_paliers_montant_check" CHECK ("montant_ht_cents" > 0),
     CONSTRAINT "challenges_paliers_type_check" CHECK ("type_recompense" IN ('argent', 'bon_achat', 'coffret', 'voyage', 'objet', 'autre'))
 );
-CREATE UNIQUE INDEX "challenges_paliers_challenge_id_rang_key" ON "challenges_paliers"("challenge_id", "rang");
-CREATE UNIQUE INDEX "challenges_paliers_challenge_id_seuil_key" ON "challenges_paliers"("challenge_id", "seuil_journees");
+CREATE UNIQUE INDEX "challenges_paliers_version_rang_key" ON "challenges_paliers"("challenge_id", "version_reglement", "rang");
+CREATE UNIQUE INDEX "challenges_paliers_version_seuil_key" ON "challenges_paliers"("challenge_id", "version_reglement", "seuil_journees");
 
 CREATE TABLE "challenges_primes_versements" (
     "id" UUID NOT NULL,
@@ -127,3 +143,38 @@ CREATE TABLE "challenges_historique" (
     CONSTRAINT "challenges_historique_pkey" PRIMARY KEY ("id")
 );
 CREATE INDEX "challenges_historique_objet_idx" ON "challenges_historique"("objet_type", "objet_id", "cree_at");
+
+CREATE OR REPLACE FUNCTION "challenges_primes_une_par_periode"() RETURNS trigger AS $$
+BEGIN
+  IF NEW."statut" <> 'refusee' AND EXISTS (
+    SELECT 1
+    FROM "challenges_primes" p
+    JOIN "challenges_apporteur" autre ON autre."id" = p."challenge_id"
+    JOIN "challenges_apporteur" ce ON ce."id" = NEW."challenge_id"
+    WHERE p."apporteur_id" = NEW."apporteur_id"
+      AND p."statut" <> 'refusee'
+      AND COALESCE(ce."niveau", 'mensuel') = COALESCE(autre."niveau", 'mensuel')
+      AND ce."debut_le" <= autre."fin_le" AND autre."debut_le" <= ce."fin_le"
+  ) THEN
+    RAISE EXCEPTION 'challenges_primes : une seule prime par apporteur et par période';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION "challenges_historique_ajout_seul"() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'challenges_historique : journal en ajout seul';
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER "challenges_historique_ajout_seul_trg"
+  BEFORE UPDATE OR DELETE ON "challenges_historique"
+  FOR EACH ROW EXECUTE FUNCTION "challenges_historique_ajout_seul"();
+CREATE OR REPLACE FUNCTION "challenges_primes_versements_pas_de_delete"() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'challenges_primes_versements : un versement ne se supprime pas';
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER "challenges_primes_versements_pas_de_delete_trg"
+  BEFORE DELETE ON "challenges_primes_versements"
+  FOR EACH ROW EXECUTE FUNCTION "challenges_primes_versements_pas_de_delete"();
