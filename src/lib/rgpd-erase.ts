@@ -2923,6 +2923,11 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "table sans écrivain : origine d'une vente, rattachée à une facture et conservée avec elle (art. L.123-22 du code de commerce).",
   },
+  {
+    modele: "ChallengeHistorique",
+    motif:
+      "table sans écrivain : journal des écritures sur une prime ou une vente, preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════════════

@@ -3,8 +3,35 @@
 -- (et le code qui les lit) et redéployé. Rien n'est détruit : tables, colonnes, contraintes et index sont
 -- mis de côté par un renommage, avec leurs données. La migration reste inscrite comme appliquée : pour la
 -- remettre, rejouer migration.sql à la main (les noms d'origine sont libres). Les colonnes et tables
--- renommées `_r1226` restent à côté. Ne se joue qu'UNE fois.
+-- renommées `_r1226` restent à côté. Ne se joue qu'UNE fois. L'ancienne règle « une prime par période » est
+-- remise en premier : la nouvelle lit `niveau`, sans elle toute création de prime échouerait.
 BEGIN;
+CREATE OR REPLACE FUNCTION "challenges_primes_une_par_periode"() RETURNS trigger AS $$
+BEGIN
+  IF NEW."statut" <> 'refusee' AND EXISTS (
+    SELECT 1
+    FROM "challenges_primes" p
+    JOIN "challenges_apporteur" autre ON autre."id" = p."challenge_id"
+    JOIN "challenges_apporteur" ce ON ce."id" = NEW."challenge_id"
+    WHERE p."apporteur_id" = NEW."apporteur_id"
+      AND p."statut" <> 'refusee'
+      AND ce."debut_le" <= autre."fin_le" AND autre."debut_le" <= ce."fin_le"
+  ) THEN
+    RAISE EXCEPTION 'challenges_primes : une seule prime par apporteur et par période';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+ALTER TABLE "challenges_apporteur" RENAME COLUMN "publication_programmee_le" TO "publication_programmee_le_r1226";
+ALTER TABLE "challenges_apporteur" RENAME COLUMN "programmee_par" TO "programmee_par_r1226";
+ALTER TABLE "challenges_apporteur" RENAME COLUMN "programmee_at" TO "programmee_at_r1226";
+ALTER TABLE "challenges_apporteur" RENAME COLUMN "programmee_empreinte" TO "programmee_empreinte_r1226";
+ALTER TABLE "challenges_apporteur" RENAME COLUMN "programmee_deja_commence" TO "programmee_deja_commence_r1226";
+ALTER TABLE "challenges_apporteur" RENAME COLUMN "suspendu_le" TO "suspendu_le_r1226";
+ALTER TABLE "challenges_apporteur" RENAME COLUMN "suspendu_par" TO "suspendu_par_r1226";
+ALTER TABLE "challenges_apporteur" RENAME COLUMN "suspension_motif" TO "suspension_motif_r1226";
+ALTER TABLE "challenges_primes" RENAME COLUMN "creee_par" TO "creee_par_r1226";
+ALTER INDEX "challenges_primes_apporteur_id_idx" RENAME TO "challenges_primes_apporteur_id_idx_r1226";
 ALTER TABLE "challenges_apporteur" RENAME CONSTRAINT "challenges_apporteur_niveau_check" TO "challenges_apporteur_niveau_check_r1226";
 ALTER TABLE "challenges_apporteur" RENAME CONSTRAINT "challenges_apporteur_type_ligne_check" TO "challenges_apporteur_type_ligne_check_r1226";
 ALTER TABLE "challenges_apporteur" RENAME CONSTRAINT "challenges_apporteur_prix_minimum_check" TO "challenges_apporteur_prix_minimum_check_r1226";
@@ -42,8 +69,8 @@ ALTER TABLE "challenges_paliers" RENAME CONSTRAINT "challenges_paliers_rang_chec
 ALTER TABLE "challenges_paliers" RENAME CONSTRAINT "challenges_paliers_seuil_check" TO "challenges_paliers_seuil_check_r1226";
 ALTER TABLE "challenges_paliers" RENAME CONSTRAINT "challenges_paliers_montant_check" TO "challenges_paliers_montant_check_r1226";
 ALTER TABLE "challenges_paliers" RENAME CONSTRAINT "challenges_paliers_type_check" TO "challenges_paliers_type_check_r1226";
-ALTER INDEX "challenges_paliers_challenge_id_rang_key" RENAME TO "challenges_paliers_challenge_id_rang_key_r1226";
-ALTER INDEX "challenges_paliers_challenge_id_seuil_key" RENAME TO "challenges_paliers_challenge_id_seuil_key_r1226";
+ALTER INDEX "challenges_paliers_version_rang_key" RENAME TO "challenges_paliers_version_rang_key_r1226";
+ALTER INDEX "challenges_paliers_version_seuil_key" RENAME TO "challenges_paliers_version_seuil_key_r1226";
 ALTER TABLE "challenges_paliers" RENAME TO "challenges_paliers_r1226";
 ALTER TABLE "challenges_primes_versements" RENAME CONSTRAINT "challenges_primes_versements_pkey" TO "challenges_primes_versements_pkey_r1226";
 ALTER TABLE "challenges_primes_versements" RENAME CONSTRAINT "challenges_primes_versements_rang_check" TO "challenges_primes_versements_rang_check_r1226";

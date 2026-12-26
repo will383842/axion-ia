@@ -68,4 +68,28 @@ describe("migration challenges_paliers_origine_reglages : additive", () => {
     const colonnes = [...lire("migration.sql").matchAll(/ADD COLUMN "(\w+)"/g)].map((m) => m[1]);
     for (const c of colonnes) expect(sql).toContain(`RENAME COLUMN "${c}" TO`);
   });
+
+  it("chaque colonne M-CH1 du schéma est dans la migration", () => {
+    const schema = readFileSync(join(process.cwd(), "prisma", "schema.prisma"), "utf8");
+    const bloc = (m: string) => schema.split(`model ${m} {`)[1]!.split("\n}")[0]!;
+    const noms = (b: string) =>
+      [...b.matchAll(/^ {2}(\w+)\s+\w+\??\s.*$/gm)].map(
+        (l) => l[0].match(/(?<!@)@map\("(\w+)"\)/)?.[1] ?? l[1]!,
+      );
+    const sql = lire("migration.sql");
+    for (const m of ["ChallengeApporteur", "ChallengePrime"])
+      for (const c of noms(bloc(m).split("// M-CH1")[1]!))
+        expect(sql, c).toContain(`ADD COLUMN "${c}"`);
+    for (const m of [
+      "ChallengePalier",
+      "ChallengePrimeVersement",
+      "VenteOrigine",
+      "ChallengeReglage",
+      "ChallengeHistorique",
+    ]) {
+      const table = bloc(m).match(/@@map\("(\w+)"\)/)![1]!;
+      const corps = sql.split(`CREATE TABLE "${table}" (`)[1]!.split("\n);")[0]!;
+      for (const c of noms(bloc(m))) expect(corps, `${table}.${c}`).toContain(`"${c}" `);
+    }
+  });
 });
