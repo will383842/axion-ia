@@ -69,6 +69,21 @@ describe("AcceptationAvenant", () => {
     expect(h.decliner).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ["2.8", /cela n'a aucune conséquence pour vous/, /challenges publiés après votre refus/],
+    ["2.13", /challenges publiés après votre refus/, /aucune conséquence/],
+  ])("refus de la %s : la phrase dit ce que dit l'avenant", async (version, dit, taire) => {
+    h.decliner.mockResolvedValue({ ok: true });
+    render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version={version} />);
+    fireEvent.click(screen.getByRole("button", { name: "Je préfère garder ma version actuelle" }));
+    const oui = await screen.findByRole("button", { name: "Oui, je refuse" });
+    expect(screen.queryByText(/ne s'appliqueront pas à vous/) !== null).toBe(version === "2.13");
+    fireEvent.click(oui);
+    await screen.findByText(/C'est noté/);
+    expect(screen.getByText(dit)).toBeInTheDocument();
+    expect(screen.queryByText(taire)).toBeNull();
+  });
+
   it("« Annuler » referme la confirmation sans rien envoyer", () => {
     render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version="2.8" />);
     fireEvent.click(screen.getByRole("button", { name: "Je préfère garder ma version actuelle" }));

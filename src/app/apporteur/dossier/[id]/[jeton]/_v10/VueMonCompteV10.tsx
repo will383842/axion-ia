@@ -7,6 +7,12 @@ import { CONSULTATION } from "@/lib/content-disposition";
 import { getSignedUrlR2, isR2Configured } from "@/lib/r2-storage";
 
 import { avenantActif } from "@/features/apporteurs-reseau/avenant/depot";
+import { cleFicheDeLaPreuve } from "@/features/apporteurs-reseau/avenant/fiche-acceptee";
+import {
+  NOM_FICHE_4_JOINTE,
+  cleContratDeLaLigne,
+  nomsDesPieces,
+} from "@/features/apporteurs-reseau/avenant/noms-pieces";
 import { lireLivret } from "@/features/apporteurs-reseau/documents-prives";
 import {
   avenant28Affiche,
@@ -74,8 +80,9 @@ export async function VueMonCompteV10({
   // la première ligne trouvée). Apparence inchangée : seuls la ligne lue et, pour l'avenant n° 2, son libellé.
   const avenant = await avenantActif(dossierId);
   const accepte = avenant?.statut === "accepte" || avenant?.statut === "enregistre";
-  // Avenant n° 2 ou n° 3 : titres et nom de fichier propres à la version.
-  const deux = avenant?.versionCible === "2.11" || avenant?.versionCible === "2.12";
+  // Avenant n° 2, n° 3 ou n° 4 : titres et nom de fichier propres à la version.
+  const quatre = avenant?.versionCible === "2.13";
+  const deux = avenant?.versionCible === "2.11" || avenant?.versionCible === "2.12" || quatre;
   const vueAvenant = avenant
     ? (deux ? avenantAffiche : avenant28Affiche)(
         {
@@ -93,12 +100,25 @@ export async function VueMonCompteV10({
               ? deux
                 ? await lienPdfAvenant(
                     avenant.pdfCle,
-                    `Avenant-${avenant.versionCible}-Axion-IA.com.pdf`,
+                    quatre
+                      ? nomsDesPieces("2.13").avenant
+                      : `Avenant-${avenant.versionCible}-Axion-IA.com.pdf`,
                   )
                 : await lienPdfAvenant(avenant.pdfCle)
               : null,
         },
       )
+    : null;
+  // Avenant n° 4 accepté : le contrat rempli et la fiche figée dans la preuve (jamais la version courante).
+  const jointes = avenant && quatre && accepte && !enConsole ? avenant : null;
+  const lienContrat = jointes
+    ? await lienPdfAvenant(
+        cleContratDeLaLigne(dossierId, jointes),
+        nomsDesPieces(jointes.versionCible).contrat,
+      )
+    : null;
+  const lienFiche = jointes
+    ? await lienPdfAvenant(cleFicheDeLaPreuve(jointes.preuve), NOM_FICHE_4_JOINTE)
     : null;
   const compte = await lireCompteV10(dossierId);
   const vueEmail = await lireVueEmail(dossierId);
@@ -157,6 +177,8 @@ export async function VueMonCompteV10({
         {vueAvenant && vueAvenant.statut !== "propose" ? (
           <>
             <p className="text-fg text-[18px] font-semibold">{vueAvenant.titre}</p>
+            {lienContrat ? lien(lienContrat, T.avenants.ouvrirContrat("2.13"), true) : null}
+            {lienFiche ? lien(lienFiche, T.avenants.ouvrirFiche, true) : null}
             {vueAvenant.preuve ? (
               <p className="text-fg-soft text-[18px] leading-relaxed">
                 {T.documents.avenantSigne} : accepté le {dateFrancaise(vueAvenant.preuve.date)},

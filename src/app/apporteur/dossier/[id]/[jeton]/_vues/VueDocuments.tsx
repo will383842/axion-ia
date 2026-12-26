@@ -12,9 +12,11 @@ import { getSignedUrlR2, isR2Configured } from "@/lib/r2-storage";
 
 import { avenantActif, avenantsAcceptes } from "@/features/apporteurs-reseau/avenant/depot";
 import {
+  NOM_FICHE_4_JOINTE,
   cleContratDeLaLigne,
   nomsDesPieces,
 } from "@/features/apporteurs-reseau/avenant/noms-pieces";
+import { cleFicheDeLaPreuve } from "@/features/apporteurs-reseau/avenant/fiche-acceptee";
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import {
   avenantAffiche,
@@ -77,7 +79,7 @@ async function lienPdfDeLAvenant(
 ): Promise<string | null> {
   if (estConsole(ctx)) return pdfCle ? `${fiche(ctx)}/avenant/pdf` : null;
   // Le nom du fichier suit la version enregistrée sur la ligne, jamais l'état de l'interrupteur.
-  return versionCible === "2.11" || versionCible === "2.12"
+  return versionCible === "2.11" || versionCible === "2.12" || versionCible === "2.13"
     ? lienPdfAvenant(pdfCle, `Avenant-${versionCible}-Axion-IA.pdf`)
     : lienPdfAvenant(pdfCle);
 }
@@ -110,7 +112,19 @@ type ItemAvenant = {
   vue: Avenant28Affiche;
   lienContrat: string | null;
   nomContrat: string;
+  /** Avenant n° 4 seulement. */
+  lienFiche: string | null;
 };
+
+/**
+ * Avenant n° 4 : la fiche des commissions jointe, celle figée dans la preuve (jamais la version courante).
+ */
+async function lienFicheAcceptee(ctx: ContexteEspace, l: { id: string; preuve: unknown }) {
+  const cle = cleFicheDeLaPreuve(l.preuve);
+  if (!cle) return null;
+  if (estConsole(ctx)) return `${fiche(ctx)}/avenant/pdf?quel=fiche&ligne=${l.id}`;
+  return lienPdfAvenant(cle, NOM_FICHE_4_JOINTE);
+}
 
 /** Contrat 2.11 allumé : chaque avenant accepté ou enregistré, avec ses pièces (jamais une seule ligne au hasard). */
 async function avenantsRemis(
@@ -145,7 +159,13 @@ async function avenantsRemis(
       "contrat",
       noms.contrat,
     );
-    sorties.push({ id: l.id, vue, lienContrat, nomContrat: `le contrat ${l.versionCible}` });
+    sorties.push({
+      id: l.id,
+      vue,
+      lienContrat,
+      nomContrat: `le contrat ${l.versionCible}`,
+      lienFiche: l.versionCible === "2.13" ? await lienFicheAcceptee(ctx, l) : null,
+    });
   }
   // « Votre contrat en vigueur » : seulement sur le DERNIER avenant pris d'effet (le n° 2 remplace le n° 1).
   const dernier = sorties.findLastIndex((x) => x.vue.contratEnVigueur !== null);
@@ -196,10 +216,13 @@ export async function VueDocuments({
       )
     : null;
   const enConsole = estConsole(ctx);
-  // Contrat 2.11 allumé : TOUTES les pièces d'avenant remises (n° 1, 2 et 3). Éteint : la ligne unique d'avant.
+  // Contrat 2.11 allumé : TOUTES les pièces d'avenant remises (n° 1 à 4). Éteint : la ligne unique d'avant.
   const remis =
     sousContrat &&
-    (contrat2_11Actif() || avenant?.versionCible === "2.11" || avenant?.versionCible === "2.12")
+    (contrat2_11Actif() ||
+      avenant?.versionCible === "2.11" ||
+      avenant?.versionCible === "2.12" ||
+      avenant?.versionCible === "2.13")
       ? await avenantsRemis(ctx, dossierId)
       : null;
   const documents = documentsRemis({
@@ -292,6 +315,11 @@ export async function VueDocuments({
                 {r.lienContrat ? (
                   <a href={r.lienContrat} target="_blank" rel="noopener" className={`${LIEN} mt-1`}>
                     ↓ Ouvrir {r.nomContrat} (PDF)
+                  </a>
+                ) : null}
+                {r.lienFiche ? (
+                  <a href={r.lienFiche} target="_blank" rel="noopener" className={`${LIEN} mt-1`}>
+                    ↓ Ouvrir la fiche des commissions jointe (PDF)
                   </a>
                 ) : null}
                 {r.vue.preuve ? (

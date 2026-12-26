@@ -222,3 +222,17 @@ describe("« Proposer à tous » : un bloc par avenant", () => {
     await waitFor(() => expect(m.proposerTous).toHaveBeenCalledWith());
   });
 });
+
+describe("avenant n° 4 sur la fiche", () => {
+  it("nomme le n° 4 et son PDF", () => {
+    const html = renderToStaticMarkup(
+      bloc({
+        ligne: ligne({ statut: "enregistre", versionCible: "2.13", pdfHref: "/pdf" }),
+        aProposer: null,
+      }),
+    );
+    expect(html).toContain("version 2.13");
+    expect(html).toContain("Avenant n° 4 (PDF)");
+    expect(html).not.toContain("Avenant 2.8 (PDF)");
+  });
+});

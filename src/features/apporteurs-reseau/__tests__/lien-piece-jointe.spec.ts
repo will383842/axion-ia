@@ -5,6 +5,7 @@ import { lienPieceJointe } from "../lien-piece-jointe";
 import {
   NOM_AVENANT_JOINT,
   NOM_CONTRAT_2_8_JOINT,
+  NOM_FICHE_4_JOINTE,
   NOM_PREUVE_JOINTE,
 } from "../avenant/noms-pieces";
 import { DOCUMENTS_ANNEXES, NOM_CONTRAT_APPORTEUR, NOM_CONTRAT_SIGNE } from "../documents-joints";
@@ -45,11 +46,12 @@ describe("lienPieceJointe — pièces jointes de l'historique des e-mails", () =
     expect(lienPieceJointe("inconnu.pdf", sans)).toEqual({ etat: "non-conservee" });
   });
 
-  it("les trois pièces de l'avenant enregistré ouvrent la route de l'avenant de CET apporteur", () => {
+  it("les pièces de l'avenant enregistré ouvrent la route de l'avenant de CET apporteur", () => {
     const cas: [string, string][] = [
       [NOM_AVENANT_JOINT, "avenant"],
       [NOM_CONTRAT_2_8_JOINT, "contrat"],
       [NOM_PREUVE_JOINTE, "preuve"],
+      [NOM_FICHE_4_JOINTE, "fiche"],
     ];
     for (const [nom, quel] of cas) {
       expect(lienPieceJointe(nom, tout)).toEqual({
@@ -61,7 +63,12 @@ describe("lienPieceJointe — pièces jointes de l'historique des e-mails", () =
 
   it("les pièces de l'avenant suivent le droit « contresigner » (documents), pas celui du contrat", () => {
     const sansDocs = { ...tout, peutOuvrirDocuments: false };
-    for (const nom of [NOM_AVENANT_JOINT, NOM_CONTRAT_2_8_JOINT, NOM_PREUVE_JOINTE])
+    for (const nom of [
+      NOM_AVENANT_JOINT,
+      NOM_CONTRAT_2_8_JOINT,
+      NOM_PREUVE_JOINTE,
+      NOM_FICHE_4_JOINTE,
+    ])
       expect(lienPieceJointe(nom, sansDocs)).toEqual({ etat: "reserve" });
     const seulDocs = { ...tout, peutOuvrirContrat: false };
     expect(lienPieceJointe(NOM_AVENANT_JOINT, seulDocs).etat).toBe("lien");
