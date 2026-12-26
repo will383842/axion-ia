@@ -324,6 +324,10 @@ export async function creerChallengePaliersAction(
         "Le prix minimum réglé dans la console n'est pas celui du serveur : faites-les accorder d'abord.",
       );
 
+    // Sans prix minimum, le texte généré n'en parlerait pas et les Journées bradées compteraient.
+    if (prixMinimum === null)
+      return reste("Le prix minimum d'une Journée n'est pas réglé : réglez-le d'abord.");
+
     if (texte(fd, "geste") === "generer") {
       textes.reglement = genererReglement({
         debutLe: v.debutLe,
