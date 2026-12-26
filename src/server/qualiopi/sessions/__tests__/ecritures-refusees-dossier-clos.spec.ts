@@ -817,7 +817,7 @@ describe("ADR 0060 — saisie des réponses par l'organisme (indicateur 30)", ()
       questionnaireId: QUESTIONNAIRE,
       reponses: { q1: "oui" },
     });
-    const maj = h.ecrituresDetail.find((e) => e.cle === "questionnaire.update");
+    const maj = h.ecrituresDetail.find((e) => e.cle === "questionnaire.updateMany");
     expect(maj, "le questionnaire n'a pas été écrit").toBeDefined();
     expect((maj?.args[0] as { data: { origineReponse?: string } }).data.origineReponse).toBe(
       "organisme",
