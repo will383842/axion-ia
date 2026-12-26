@@ -12,6 +12,8 @@ import type { Prisma } from "../../../prisma/generated/client";
 
 import { prisma } from "@/lib/prisma";
 
+import { tableAbsente } from "./reservation-presentation";
+
 export const ACTIVITE_PRIME_CHALLENGE = "prime_challenge";
 export const PREFIXE_PALIER_CHALLENGE = "challenge:";
 export const LIBELLE_PRIME_PAR_DEFAUT = "Prime exceptionnelle";
@@ -85,4 +87,23 @@ export async function dejaEngageCents(
   return complements
     .filter((v) => v.commissionId !== prime.commissionId)
     .reduce((n, v) => n + v.montantHtCents, commission?.montantCents ?? 0);
+}
+
+/** Les commissions d'une prime : la première, puis celles de ses compléments encore engagés. */
+export async function commissionsDeLaPrime(
+  db: Pick<Prisma.TransactionClient, "challengePrimeVersement">,
+  p: { id: string; commissionId: string | null },
+): Promise<string[]> {
+  let complements: Array<{ commissionId: string | null }> = [];
+  try {
+    complements = await db.challengePrimeVersement.findMany({
+      where: { primeId: p.id, statut: { in: [...STATUTS_VERSEMENT_ENGAGE] } },
+      select: { commissionId: true },
+    });
+  } catch (err) {
+    if (!tableAbsente(err)) throw err;
+  }
+  return [...new Set([p.commissionId, ...complements.map((c) => c.commissionId)])].filter(
+    (c): c is string => !!c,
+  );
 }

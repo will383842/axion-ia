@@ -15,6 +15,8 @@
 
 "use server";
 
+import { randomUUID } from "node:crypto";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
@@ -49,6 +51,7 @@ import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { jourAtteint, lirePaliers, type Palier } from "./challenge-paliers";
 import {
   ACTIVITE_PRIME_CHALLENGE,
+  commissionsDeLaPrime,
   dejaEngageCents,
   PREFIXE_PALIER_CHALLENGE,
 } from "./prime-challenge";
@@ -419,7 +422,12 @@ export async function validerPrime(id: string, origineControlee = false): Promis
           const reste = total - (await dejaEngageCents(tx, relue));
           if (reste <= 0) return null;
           // Rangée sous l'identifiant du VERSEMENT : l'unicité de la première n'est jamais touchée.
-          const commission = await commissionNeuve(tx, complement.id, reste);
+          // Un complément rouvert après une baisse a déjà une ligne (annulée) sous cet identifiant.
+          const deja = await tx.commissionApporteur.findFirst({
+            where: { factureId: complement.id, apporteurId: relue.apporteurId },
+            select: { id: true },
+          });
+          const commission = await commissionNeuve(tx, deja ? randomUUID() : complement.id, reste);
           const maj = await tx.challengePrimeVersement.updateMany({
             where: { id: complement.id, statut: "a_valider" },
             data: {
@@ -667,6 +675,57 @@ async function reprendreVersee(
   return { ok: true };
 }
 
+/**
+ * Les compléments d'une prime reprise en entier suivent la même règle que sa première commission :
+ * virée → déduite de la prochaine autofacture ; sur autofacture → retenue par un avoir ; sinon
+ * annulée. Rejouable : ce qui est déjà annulé, retenu ou repris n'est pas refait. `null` : fait.
+ */
+async function reprendreComplements(
+  tx: Tx,
+  prime: { id: string; commissionId: string | null },
+  motif: string,
+  acteurId: string,
+  annulationLe: Date,
+  maintenant: Date,
+): Promise<ResultatPrime | null> {
+  const ids = (await commissionsDeLaPrime(tx, prime)).filter((c) => c !== prime.commissionId);
+  for (const id of ids) {
+    const c = await tx.commissionApporteur.findUnique({ where: { id } });
+    if (!c || ["annulee", "retenue", "reprise"].includes(c.statut)) continue;
+    if (c.statut === "versee") {
+      const r = await reprendreVersee(tx, c, motif, annulationLe, maintenant);
+      if (!r.ok) return r;
+    } else if (c.autofactureNumero) {
+      const r = await retenir(
+        {
+          id: c.id,
+          apporteurId: c.apporteurId,
+          statut: c.statut,
+          montantCents: c.montantCents ?? 0,
+          autofactureNumero: c.autofactureNumero,
+          autofactureEmiseAt: c.autofactureEmiseAt,
+          parrainage: c.parrainage,
+        },
+        motif,
+        maintenant,
+        `reprise de prime de challenge au ${jourParis(maintenant)}`,
+      );
+      if (!r.ok || !r.numero)
+        return {
+          ok: false,
+          code: "reprise_impossible",
+          message: r.avertissement ?? "La retenue n'a pas pu être enregistrée.",
+        };
+      const numero = r.numero;
+      await sansBloquer(() => prevenirRetenue(c.apporteurId, numero, r.avoir));
+    } else {
+      const r = await annulerCommission(c.id, motif, acteurId);
+      if (!r.ok) return { ok: false, code: "reprise_impossible", message: r.message };
+    }
+  }
+  return null;
+}
+
 /** Le motif d'une décision sur une prime : 3 à 300 caractères, sinon `null`. */
 function motifValide(motif: string): string | null {
   const m = motif.trim();
@@ -774,6 +833,16 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
         }
       }
 
+      const complements = await reprendreComplements(
+        tx,
+        relue,
+        m,
+        s.adminId,
+        relue.majAt,
+        maintenant,
+      );
+      if (complements) return { fin: complements };
+
       const maj = await tx.challengePrime.updateMany({
         where: { id, statut: "a_reprendre" },
         data: { statut: "reprise", motif: m, decideePar: s.adminId, decideeAt: maintenant },
@@ -879,6 +948,15 @@ export async function reprendrePrimePourFraude(id: string, motif: string): Promi
       const annulationLe = relue.statut === "a_reprendre" ? relue.majAt : maintenant;
       const r = await reprendreVersee(tx, commission, complet, annulationLe, maintenant);
       if (!r.ok) return { fin: r };
+      const complements = await reprendreComplements(
+        tx,
+        relue,
+        complet,
+        s.adminId,
+        annulationLe,
+        maintenant,
+      );
+      if (complements) return { fin: complements };
       const maj = await tx.challengePrime.updateMany({
         where: { id, statut: relue.statut },
         data: { statut: "reprise", motif: complet, decideePar: s.adminId, decideeAt: maintenant },

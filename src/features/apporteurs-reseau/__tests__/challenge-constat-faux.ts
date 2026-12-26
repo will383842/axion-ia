@@ -162,6 +162,8 @@ export function creerPrisma(e: Etat) {
     },
     commissionApporteur: {
       findUnique: async (a: { where: { id: string } }) => un(e.commissions, a.where.id),
+      findFirst: async (a: { where?: Record<string, unknown> }) =>
+        filtre(e.commissions, a.where)[0] ?? null,
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.commissions, a.where),
       create: async (a: { data: Record<string, unknown> }) => {
         // Unicité réelle : (factureId, apporteurId, parrainage).

@@ -136,6 +136,7 @@ vi.mock("@/lib/prisma", () => {
       }
     },
     $executeRaw: async () => 1,
+    challengePrimeVersement: { findMany: async () => [] },
     challengePrime: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === h.prime["id"] ? h.prime : null,
