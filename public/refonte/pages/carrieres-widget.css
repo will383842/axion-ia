@@ -197,7 +197,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 44px;
+  min-height: var(--btn-min-h);
   padding: 0 1.2rem;
   border-radius: var(--radius-pill);
   background: var(--cwi-accent);
