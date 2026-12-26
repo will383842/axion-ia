@@ -218,6 +218,8 @@ export function correctionPourLaFiche(c: CorrectionARelire) {
   return {
     section: c.section,
     probleme: c.probleme,
+    // La raison en clair : c'est elle que l'écran d'approbation montre à la personne qui relit.
+    ...(c.attendu ? { attendu: c.attendu } : {}),
     demandeePar: c.demandeePar,
     ...(c.nature !== undefined ? { nature: c.nature } : {}),
     ...(c.motif !== undefined ? { motif: c.motif } : {}),
@@ -323,6 +325,7 @@ export function sortieDepuisContenu(
     .filter(
       (c) =>
         c.nature === "doute" ||
+        c.probleme === "phrase_retiree" ||
         c.probleme.startsWith("affirmation_a_nuancer :") ||
         c.probleme.startsWith("phrase_non_examinee :"),
     )

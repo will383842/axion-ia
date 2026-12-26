@@ -306,6 +306,10 @@ export interface PortsChaine {
     autreMotif?: true,
   ) => Promise<void>;
   readonly memoriserVerdict?: (contenuId: string, sortie: SortiePorte) => Promise<void>;
+  /** Contenu déposé en secours (arrêt, verdict, doutes) : écrit AVANT le refus et le dépôt. */
+  readonly memoriserDepotSecours?: (contenuId: string, contenu: ContenuARelire) => Promise<void>;
+  /** Dépôt de secours déjà mémorisé pour ce contenu, sinon `null`. */
+  readonly relireDepotSecours?: (contenuId: string) => Promise<ContenuARelire | null>;
   /** Article (et verdict) déjà écrits pour le brief et les faits relus, sinon `null`. */
   readonly relireReprise?: (contenuId: string) => Promise<RepriseApresEcriture | null>;
   /**
@@ -427,6 +431,39 @@ function critereEtPreuve(defauts: ReadonlyArray<Correction>): { critere: string;
 const estAvisANuancer = (c: Correction): boolean =>
   c.probleme.startsWith(`${CODE_A_NUANCER} :`) || c.probleme.startsWith(`${CODE_NON_EXAMINEE} :`);
 const estDoute = (c: CorrectionARelire): boolean => c.nature === "doute";
+/** Ce qu'une reprise doit retrouver : doutes, avis du vérificateur et phrases retirées. */
+const aMemoriser = (c: CorrectionARelire): boolean =>
+  estAvisANuancer(c) || estDoute(c) || c.probleme === "phrase_retiree";
+
+const doute = (probleme: string, attendu: string): Correction => ({
+  section: "global",
+  probleme,
+  attendu,
+});
+
+/**
+ * Après un dépôt de secours, une relance redépose ce même texte, sans rejouer un seul rôle ni la
+ * porte : rien n'est repayé et les doutes restent les mêmes.
+ */
+async function redeposerSecours(
+  contenuId: string,
+  ports: PortsChaine,
+): Promise<IssueContenu | null> {
+  if (ports.relireDepotSecours === undefined) return null;
+  const contenu = await ecrire(() => ports.relireDepotSecours!(contenuId));
+  if (contenu === null) return null;
+  await ecrire(() => ports.deposerEnRelecture(contenu));
+  await ecrire(() =>
+    ports.journaliser({
+      contenuId,
+      etat: "a_relire",
+      coutUsd: contenu.coutUsd,
+      parRole: {},
+      detail: "texte redéposé après un dépôt de secours : aucun appel payant",
+    }),
+  );
+  return { issue: "a_relire", contenu };
+}
 
 /**
  * Identité d'une entrée à relire : section, problème, phrase visée (à défaut l'attendu) et, pour un
@@ -749,6 +786,8 @@ async function lireExemplesRecents(
  */
 export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise<IssueContenu> {
   exigerChaineAllumee();
+  const redepose = await redeposerSecours(besoin.contenuId, ports);
+  if (redepose !== null) return redepose;
   const compteur = new CompteurCout();
   const total = () => compteur.totalUsd;
   let reecritures = 0;
@@ -855,6 +894,44 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         coutUsd: total(),
       }),
     );
+  /** Un texte existe : une ligne de refus qui ne s'écrit pas ne le fait jamais perdre ni repayer. */
+  const refuserSansPerdre = async (...args: Parameters<typeof refuser>): Promise<void> => {
+    try {
+      await refuser(...args);
+    } catch (e) {
+      if (estAnnulationJob(e) || (e instanceof PanneEcriture && estAnnulationJob(e.origine)))
+        throw e;
+      await journal(
+        etat,
+        `ligne de refus (${args[1]}) non écrite : ${e instanceof Error ? e.message : String(e)}`,
+      ).catch(() => undefined);
+    }
+  };
+  /**
+   * Mémorise le texte en cours AVANT d'écrire un refus. Une reprise va droit à la porte : elle porte
+   * donc un doute disant que les contrôles n'étaient pas terminés. Au mieux : un échec est journalisé.
+   */
+  const garderLeTexte = async (): Promise<void> => {
+    if (articleCourant === null || ports.memoriserArticle === undefined) return;
+    const sansMorts = retirerLiensMorts(articleCourant, new Set(liensMortsVus));
+    const gardes = avertissements.filter(aMemoriser);
+    noterLiensMorts(gardes, sansMorts.liens);
+    noter(
+      gardes,
+      doute("controles_non_termines", "Relecture automatique interrompue : contrôles à refaire"),
+      "orchestrateur",
+      true,
+    );
+    try {
+      await ports.memoriserArticle(besoin.contenuId, sansMorts.article, reecritures, gardes, true);
+    } catch (e) {
+      if (estAnnulationJob(e)) throw e;
+      await journal(
+        etat,
+        `texte non mémorisé : ${e instanceof Error ? e.message : String(e)}`,
+      ).catch(() => undefined);
+    }
+  };
   /** Pourquoi la réécriture demandée ne peut pas avoir lieu ; `null` : elle peut. */
   const empechementReecriture = (
     corrections: ReadonlyArray<Correction>,
@@ -919,6 +996,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     versionPorte: string;
     autreMotif: boolean;
     memoriser?: boolean;
+    /** Écritures de secours (journal, refus), après la mémorisation du texte et avant le dépôt. */
+    avantDepot?: () => Promise<void>;
   }): Promise<IssueContenu> {
     const c = contexte!;
     const sansMorts = retirerLiensMorts(d.article, new Set(liensMortsVus));
@@ -957,11 +1036,15 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     };
     // Une reprise relit ce texte et ses doutes au lieu de repayer (et de les perdre).
     if (d.memoriser && ports.memoriserArticle !== undefined) {
-      const gardes = corrections.filter((x) => estDoute(x) || estAvisANuancer(x));
+      const gardes = corrections.filter(aMemoriser);
       await ecrire(() =>
         ports.memoriserArticle!(besoin.contenuId, article, reecritures, gardes, true),
       );
     }
+    if (d.memoriser && ports.memoriserDepotSecours !== undefined) {
+      await ecrire(() => ports.memoriserDepotSecours!(besoin.contenuId, contenu));
+    }
+    await d.avantDepot?.();
     await ecrire(() => ports.deposerEnRelecture(contenu));
     await journal("a_relire");
     return { issue: "a_relire", contenu };
@@ -981,15 +1064,6 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
                 `Erreur inattendue : ${e instanceof Error ? e.message : "inconnue"}`,
                 "orchestrateur",
               );
-    if (!arret.dejaEnregistre) {
-      await refuser(
-        arret.role,
-        arret.code,
-        arret.raison,
-        arret.preuve ?? (arret.code === "plafond_atteint" ? dernierControle?.preuve : undefined),
-        arret.critere ?? (arret.code === "plafond_atteint" ? dernierControle?.critere : undefined),
-      );
-    }
     let article = articleMarqueNormalisee(courant);
     // Verdict, note et méta-description ne valent que pour le texte jugé.
     const perimee =
@@ -1030,8 +1104,21 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         ...(sortie === undefined ? { critere: "B16" } : {}),
       },
     );
-    await journal(etat, `texte déposé en l'état (${arret.code}) : ${arret.raison}`);
+    const avantDepot = async (): Promise<void> => {
+      if (!arret.dejaEnregistre) {
+        await refuserSansPerdre(
+          arret.role,
+          arret.code,
+          arret.raison,
+          arret.preuve ?? (arret.code === "plafond_atteint" ? dernierControle?.preuve : undefined),
+          arret.critere ??
+            (arret.code === "plafond_atteint" ? dernierControle?.critere : undefined),
+        );
+      }
+      await journal(etat, `texte déposé en l'état (${arret.code}) : ${arret.raison}`);
+    };
     return finaliser({
+      avantDepot,
       article,
       metaDescription,
       metaTitre,
@@ -1497,7 +1584,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         if (empechement !== null) {
           marquerFond(aCorriger, demandeur);
           const { critere, preuve } = critereEtPreuve(aCorriger);
-          await refuser(demandeur, empechement.code, empechement.raison, preuve, critere);
+          await garderLeTexte();
+          await refuserSansPerdre(demandeur, empechement.code, empechement.raison, preuve, critere);
           for (const c of aCorriger) noter(avertissements, c, demandeur, correctionDeFond(c));
           fondNonCorrige = true;
           await journal(etat, `${empechement.raison} : réécriture sautée, à relire`);
@@ -1578,7 +1666,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             continue;
           }
           // La réécriture a échoué : le jet précédent est GARDÉ, les défauts demandés sont listés.
-          await refuser("redacteur", "autre", r.raison, r.diagnostic);
+          await garderLeTexte();
+          await refuserSansPerdre("redacteur", "autre", r.raison, r.diagnostic);
           marquerFond(aCorriger, demandeur);
           for (const c of aCorriger) noter(avertissements, c, demandeur, correctionDeFond(c));
           fondNonCorrige = true;
@@ -1642,12 +1731,17 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
               "critique",
               `avertissement : critique illisible, article gardé (${critique.raison})`,
             );
+            const raison = `Critique non lue : ${critique.raison}`;
+            noter(avertissements, doute("critique_illisible", raison), "expert", true, {
+              motif: raison,
+            });
           }
           // Verdict sévère (abandon, chiffre non crédible, conseil de faire seul) : plus d'abandon.
           // Le texte est gardé, rien n'est réécrit, tout est listé pour la relecture.
           const severe = verdictSevere(critique);
           if (severe !== null) {
-            await refuser("expert", severe.code, severe.raison);
+            await garderLeTexte();
+            await refuserSansPerdre("expert", severe.code, severe.raison);
             fondNonCorrige = true;
             noter(
               avertissements,
@@ -1708,7 +1802,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           if (verif.verdict === "illisible") {
             // Les faits n'ont pas été vérifiés : le texte est gardé, et cela se dit.
             const raison = `Faits non vérifiés : ${verif.raison}`;
-            await refuser("verificateur", "autre", raison, verif.diagnostic);
+            await garderLeTexte();
+            await refuserSansPerdre("verificateur", "autre", raison, verif.diagnostic);
             fondNonCorrige = true;
             noter(
               avertissements,
@@ -1739,7 +1834,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
                 // C44 : seul un défaut de FOND (fait sans source…) retient l'article ; sinon avertissement.
                 if (codeRefusEstFond(verif.codeRefus)) {
                   const raison = "Vérification en défaut sans correction localisée";
-                  await refuser("verificateur", verif.codeRefus ?? "autre", raison);
+                  await garderLeTexte();
+                  await refuserSansPerdre("verificateur", verif.codeRefus ?? "autre", raison);
                   fondNonCorrige = true;
                   noter(
                     avertissements,
@@ -1768,6 +1864,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             "edite",
             `avertissement : édition illisible, article gardé (${edition.raison})`,
           );
+          const raison = `Édition de forme non lue : ${edition.raison}`;
+          noter(avertissements, doute("edition_illisible", raison), "editeur", true, {
+            motif: raison,
+          });
           // C44 : la marque est normalisée aussi sur l'article gardé (« Axion IA » → « Axion-IA.com »).
           article = articleMarqueNormalisee(article);
           articleCourant = article;
@@ -1838,7 +1938,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
 
       // R4 — point de reprise : l'article édité est payé, il survit à un report ou une panne.
       if (ports.memoriserArticle !== undefined) {
-        const avis = avertissements.filter((c) => estAvisANuancer(c) || estDoute(c));
+        const avis = avertissements.filter(aMemoriser);
         const autreMotif = fondNonCorrige || phrasesRetirees || formeAuPlafond;
         await ecrire(() =>
           autreMotif
@@ -1973,8 +2073,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       };
       const lignesPorte = refusDepuisVerdict(sortie, ctx);
       for (const refus of lignesPorte) {
-        await ecrire(() =>
-          ports.enregistrerRefus({
+        try {
+          await ports.enregistrerRefus({
             contenuId: refus.contenuId,
             role: "porte",
             code: refus.code,
@@ -1985,8 +2085,14 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             versionPorte: refus.versionPorte,
             ...(refus.critere !== undefined ? { critere: refus.critere } : {}),
             ...(refus.section !== undefined ? { section: refus.section } : {}),
-          }),
-        );
+          });
+        } catch (e) {
+          if (estAnnulationJob(e)) throw e;
+          await journal(
+            "porte",
+            `ligne de refus (porte) non écrite : ${e instanceof Error ? e.message : String(e)}`,
+          ).catch(() => undefined);
+        }
       }
       const action = actionApresVerdict(sortie, {
         reecrituresFaites: reecritures + reecrituresForme,
@@ -2325,6 +2431,8 @@ function briefDepuis(d: ArticleDepose, urlSite: string): Brief {
  */
 export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Promise<IssueContenu> {
   exigerChaineAllumee();
+  const redepose = await redeposerSecours(d.contenuId, ports);
+  if (redepose !== null) return redepose;
   const compteur = new CompteurCout();
   const total = () => compteur.totalUsd;
   const reecritureAutorisee = d.reecritureAutorisee ?? REECRITURE_DEPOT_AUTORISEE_DEFAUT;
@@ -2359,15 +2467,16 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
     etat = e;
     await journal(e, detail);
   };
-  const refuser = (
+  // Voie dépôt : le texte existe toujours, une ligne de refus qui ne s'écrit pas ne coûte rien.
+  const refuser = async (
     role: LigneRefusChaine["role"],
     code: CodeRefus,
     raison: string,
     preuve?: string,
     critere?: string,
-  ) =>
-    ecrire(() =>
-      ports.enregistrerRefus({
+  ): Promise<void> => {
+    try {
+      await ports.enregistrerRefus({
         contenuId: d.contenuId,
         role,
         code,
@@ -2378,8 +2487,15 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           : {}),
         tentative: reecritures + reecrituresForme + 1,
         coutUsd: total(),
-      }),
-    );
+      });
+    } catch (e) {
+      if (estAnnulationJob(e)) throw e;
+      await journal(
+        etat,
+        `ligne de refus (${code}) non écrite : ${e instanceof Error ? e.message : String(e)}`,
+      ).catch(() => undefined);
+    }
+  };
   const empechementReecriture = (
     corrections: ReadonlyArray<Correction>,
   ): { code: CodeRefus; raison: string } | null => {
@@ -2399,7 +2515,11 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   let sortieConnue: { sortie: SortiePorte; article: ArticleRedige } | null = null;
 
   /** Dernier geste commun : liens morts retirés, texte incomplet signalé, doutes complétés, dépôt. */
-  async function finaliser(note: number, versionPorte: string): Promise<IssueContenu> {
+  async function finaliser(
+    note: number,
+    versionPorte: string,
+    avantDepot?: () => Promise<void>,
+  ): Promise<IssueContenu> {
     const sansMorts = retirerLiensMorts(articleCourant, new Set(liensMortsVus));
     const article = sansMorts.article;
     noterLiensMorts(signalees, sansMorts.liens);
@@ -2434,6 +2554,13 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       relectureObligatoire: true,
       ...(toutes.length > 0 ? { correctionsARelire: toutes } : {}),
     };
+    // `avantDepot` n'est posé que sur le dépôt de secours : le texte est mémorisé d'abord.
+    if (avantDepot !== undefined) {
+      if (ports.memoriserDepotSecours !== undefined) {
+        await ecrire(() => ports.memoriserDepotSecours!(d.contenuId, contenu));
+      }
+      await avantDepot();
+    }
     await ecrire(() => ports.deposerEnRelecture(contenu));
     await journal("a_relire");
     return { issue: "a_relire", contenu };
@@ -2640,6 +2767,10 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
               "critique",
               `avertissement : critique illisible, article gardé (${critique.raison})`,
             );
+            const raison = `Critique non lue : ${critique.raison}`;
+            noter(signalees, doute("critique_illisible", raison), "expert", true, {
+              motif: raison,
+            });
           }
           const severe = verdictSevere(critique);
           if (severe !== null) {
@@ -2737,6 +2868,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
             "edite",
             `avertissement : édition illisible, article gardé (${edition.raison})`,
           );
+          const raison = `Édition de forme non lue : ${edition.raison}`;
+          noter(signalees, doute("edition_illisible", raison), "editeur", true, { motif: raison });
         } else {
           // Le texte de l'auteur n'est jamais modifié en silence : l'écart de marque est signalé.
           article = edition.article;
@@ -2841,8 +2974,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         coutUsd: total(),
       });
       for (const refus of lignesPorte) {
-        await ecrire(() =>
-          ports.enregistrerRefus({
+        try {
+          await ports.enregistrerRefus({
             contenuId: refus.contenuId,
             role: "porte",
             code: refus.code,
@@ -2853,8 +2986,14 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
             versionPorte: refus.versionPorte,
             ...(refus.critere !== undefined ? { critere: refus.critere } : {}),
             ...(refus.section !== undefined ? { section: refus.section } : {}),
-          }),
-        );
+          });
+        } catch (e) {
+          if (estAnnulationJob(e)) throw e;
+          await journal(
+            "porte",
+            `ligne de refus (porte) non écrite : ${e instanceof Error ? e.message : String(e)}`,
+          ).catch(() => undefined);
+        }
       }
       const action = actionApresVerdict(sortie, {
         reecrituresFaites: reecritures + reecrituresForme,
@@ -3015,9 +3154,6 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
                 `Erreur inattendue : ${e instanceof Error ? e.message : "inconnue"}`,
                 "orchestrateur",
               );
-    if (!arret.dejaEnregistre) {
-      await refuser(arret.role, arret.code, arret.raison, arret.preuve, arret.critere);
-    }
     // Verdict et note ne valent que pour le texte jugé.
     const perimee =
       sortieConnue !== null && texteChange(sortieConnue.article, articleCourant, liensMortsVus);
@@ -3031,9 +3167,13 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       true,
       { motif: arret.raison },
     );
-    await journal(etat, `texte déposé en l'état (${arret.code}) : ${arret.raison}`);
     const note = sortie !== undefined && noteValide(sortie.note) ? sortie.note : 0;
-    return finaliser(note, sortie?.versionPorte ?? "porte_non_evaluee");
+    return finaliser(note, sortie?.versionPorte ?? "porte_non_evaluee", async () => {
+      if (!arret.dejaEnregistre) {
+        await refuser(arret.role, arret.code, arret.raison, arret.preuve, arret.critere);
+      }
+      await journal(etat, `texte déposé en l'état (${arret.code}) : ${arret.raison}`);
+    });
   }
 }
 

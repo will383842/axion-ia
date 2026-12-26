@@ -110,7 +110,7 @@ const RENVOI =
   /(?<![\p{L}\p{N}])(?:voir|voyez|consultez|consulter|lisez|lire|découvrez|cliquez|retrouvez|rendez-vous\s+sur|ici|ci-dessous|ci-dessus|ci-contre|ce\s+lien|cette\s+page|ce\s+guide|cet\s+article|cette\s+étude|ce\s+rapport|notre\s+page|notre\s+guide|notre\s+article|en\s+savoir\s+plus)(?![\p{L}\p{N}])/iu;
 /** Début de phrase qui reprend la précédente (testé sur le texte sans balises). */
 const REPRISE =
-  /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche)(?![\p{L}\p{N}])/iu;
+  /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche|mais|ils|elles?|il(?!\s+(?:faut|y\s+a)(?![\p{L}])))(?![\p{L}\p{N}])/iu;
 /** Sigle d'organisme (INSEE, CNIL, OCDE…). */
 const SIGLE = /(?<![\p{L}\p{N}-])(?!TPE|PME|ETI|FAQ|RGPD)\p{Lu}{3,}(?![\p{L}\p{N}-])/u;
 
@@ -166,6 +166,8 @@ function nettoyer(
   section: Correction["section"],
   html: string | null,
   citation: string,
+  /** Le bloc qui suit est une liste : la dernière phrase l'annonce. */
+  avantListe = false,
 ): string {
   const gardees: string[] = [];
   let change = false;
@@ -231,6 +233,7 @@ function nettoyer(
     }
     // Un titre de liste, de tableau ou de suite : la phrase qui l'annonce ne part pas.
     if (/:\s*$/u.test(texte)) throw new Renoncer("la phrase annonce la suite du texte");
+    if (avantListe && i === toutes.length - 1) throw new Renoncer("la phrase annonce une liste");
     // Une phrase qui ne porte QUE la source : le chiffre d'à côté resterait sans elle.
     const voisins = [toutes[i - 1], toutes[i + 1]].filter((v): v is string => v !== undefined);
     if (
@@ -275,7 +278,9 @@ function nettoyerFragment(x: Contexte, html: string, section: Correction["sectio
         string?,
         string?,
       ];
-      const propre = nettoyer(x, contenu ?? "", section, seg, "");
+      // La liste ouvre après le bloc, dans le même segment (`segmenter` coupe avant `<li>`).
+      const avantListe = /^(?:\s|<!--[\s\S]*?-->)*<(?:ul|ol)[\s>]/i.test(seg.slice(entier.length));
+      const propre = nettoyer(x, contenu ?? "", section, seg, "", avantListe);
       if (propre === (contenu ?? "")) return seg;
       if (dansTable) throw new Renoncer("le défaut est dans un tableau");
       if (estVide(propre)) throw new Renoncer("un paragraphe deviendrait vide");
