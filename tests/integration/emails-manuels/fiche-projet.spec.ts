@@ -89,7 +89,7 @@ import { HistoriqueEmailsManuels } from "../../../src/components/admin/email-man
 import { PrismaClient } from "../../../prisma/generated/client";
 import { defaireFusion } from "../../../src/features/dossier-client/defaire-fusion";
 import { fusionnerFiches } from "../../../src/features/dossier-client/fusionner";
-import { decryptPii } from "../../../src/lib/pii-crypto";
+import { decryptPii, encryptPii } from "../../../src/lib/pii-crypto";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import { modifierBrouillon, ouvrirBrouillon } from "../../../src/server/email-manuel/brouillon";
 import { envoyerEmailManuel, rejouerEmailManuel } from "../../../src/server/email-manuel/envoyer";
@@ -101,9 +101,16 @@ const MARQUE = `lot9-${randomUUID()}`;
 let A: { id: string; role: string; nom: string };
 
 /** Ce que CE fichier a créé, et rien d'autre. */
-const crees = { clients: [] as string[], projets: [] as string[], fusions: [] as string[] };
+const crees = {
+  clients: [] as string[],
+  projets: [] as string[],
+  fusions: [] as string[],
+  rdvs: [] as string[],
+  demandes: [] as string[],
+  oppositions: [] as string[],
+};
 
-async function fiche() {
+async function fiche(origine: "saisie" | "mention" = "saisie") {
   const client = await db.client.create({
     data: { numero: `T-${randomUUID().slice(0, 30)}`, raisonSociale: "Entreprise fictive" },
   });
@@ -114,7 +121,7 @@ async function fiche() {
       clientId: client.id,
       nom: "Camille Fictive",
       prenom: "Camille",
-      origine: "saisie",
+      origine,
       adresses: {
         create: { email: adresse, emailHash: hashEmailForLookup(adresse)!, nature: "pro" },
       },
@@ -154,8 +161,8 @@ const modifier = (emailManuelId: string, adresseId: string, objet = "Suite à no
   });
 
 /** Un brouillon d'une prestation, avec son aperçu figé. */
-async function pret() {
-  const f = await fiche();
+async function pret(origine: "saisie" | "mention" = "saisie") {
+  const f = await fiche(origine);
   const projetId = await prestation(f.clientId);
   const r = await ouvrir(f.clientId, projetId);
   if (!r.ok) throw new Error(r.message);
@@ -164,7 +171,7 @@ async function pret() {
   if (!m.ok) throw new Error(m.message);
   const g = await gelerBrouillon({ acteur: A, emailManuelId: id });
   if (!g.ok) throw new Error(g.message);
-  return { ...f, projetId, id, empreinte: g.empreinte };
+  return { ...f, projetId, id, empreinte: g.empreinte, html: g.html };
 }
 
 /**
@@ -244,6 +251,9 @@ afterAll(async () => {
     await tx.clientContact.deleteMany({ where: { clientId } });
     await tx.client.deleteMany({ where: { id: clientId } });
   });
+  await db.calendlyEvent.deleteMany({ where: { id: { in: crees.rdvs } } });
+  await db.submission.deleteMany({ where: { id: { in: crees.demandes } } });
+  await db.emailOpposition.deleteMany({ where: { emailHash: { in: crees.oppositions } } });
   await db.$disconnect();
 });
 
@@ -269,6 +279,90 @@ describe("ouvrir depuis une prestation", () => {
       expect(await ouvrir(a.clientId, projetId)).toMatchObject({ ok: false, refus: "projet" });
     }
     expect(await db.emailManuel.count({ where: { entiteId: a.clientId } })).toBe(0);
+  });
+});
+
+describe("une prestation ne se vise que depuis la fiche client ou contact", () => {
+  it("un rendez-vous du même client : refus avec la prestation, ouverture sans elle", async () => {
+    const f = await fiche();
+    const projetId = await prestation(f.clientId);
+    const adresse = `rdv-${randomUUID()}@exemple-fictif.fr`;
+    const demande = await db.submission.create({
+      data: {
+        companyName: "Entreprise fictive",
+        contactName: "Camille Fictive",
+        contactEmail: encryptPii(adresse),
+        contactEmailHash: hashEmailForLookup(adresse)!,
+        type: "contact",
+        details: {},
+        ficheClientId: f.clientId,
+      },
+    });
+    crees.demandes.push(demande.id);
+    const rdv = await db.calendlyEvent.create({
+      data: {
+        eventTypeName: "Échange fictif",
+        eventTypeSlug: "echange-fictif",
+        rawPayload: {},
+        inviteeEmail: adresse,
+        linkedSubmissionId: demande.id,
+      },
+    });
+    crees.rdvs.push(rdv.id);
+    const depuisLeRdv = (projet: string | null) =>
+      ouvrirBrouillon({
+        acteur: A,
+        entiteType: "CalendlyEvent",
+        entiteId: rdv.id,
+        cleIdempotence: randomUUID(),
+        projetId: projet,
+      });
+    expect(await depuisLeRdv(projetId)).toMatchObject({ ok: false, refus: "projet" });
+    expect(await db.emailManuel.count({ where: { entiteId: rdv.id } })).toBe(0);
+    // Le rendez-vous est bien celui de ce client : seul le type de fiche fait refuser.
+    const sans = await depuisLeRdv(null);
+    if (!sans.ok) throw new Error(sans.message);
+    expect((await ligne(sans.brouillon.id)).clientId).toBe(f.clientId);
+  });
+
+  it("le contact du client : accepté", async () => {
+    const f = await fiche();
+    const projetId = await prestation(f.clientId);
+    const r = await ouvrirBrouillon({
+      acteur: A,
+      entiteType: "ClientContact",
+      entiteId: f.contactId,
+      cleIdempotence: randomUUID(),
+      projetId,
+    });
+    expect(r).toMatchObject({ ok: true });
+  });
+});
+
+describe("prestation et premier contact à informer : tous les contrôles restent", () => {
+  it("bloc à l'aperçu, départ permis ; sans bloc, opposée, ou depuis plus de 23 h : rien ne part", async () => {
+    const p = await pret("mention");
+    expect(p.html).toContain("Pourquoi vous recevez ce message");
+    const envoi = { acteur: A, emailManuelId: p.id, empreinte: p.empreinte };
+    expect(await envoyerEmailManuel(envoi)).toMatchObject({ ok: true });
+    expect(await depart(p.id)).toMatchObject({ arret: false });
+
+    const adaptateur = adaptateurEmailManuel({ emailManuelId: p.id, piecesIds: [], n: 1 });
+    const l = (await adaptateur.lire(p.id))!;
+    expect(adaptateur.horsDelai(l)).toBe(false);
+    const ancienne = new Date(Date.now() - 24 * 3_600_000);
+    expect(adaptateur.horsDelai({ ...l, misEnFileLe: ancienne })).toBe(true);
+
+    const enFile = { statut: "en_file", motif: null, corpsHtml: l.corpsHtml };
+    await db.emailManuel.update({ where: { id: p.id }, data: { corpsHtml: "<p>sans bloc</p>" } });
+    expect(await depart(p.id)).toEqual({ arret: true });
+    expect((await ligne(p.id)).motif).toContain("information sur l'origine");
+
+    await db.emailManuel.update({ where: { id: p.id }, data: enFile });
+    crees.oppositions.push(l.destinataireHash);
+    await db.emailOpposition.create({ data: { emailHash: l.destinataireHash } });
+    expect(await depart(p.id)).toEqual({ arret: true });
+    expect((await ligne(p.id)).statut).toBe("retenu");
   });
 });
 

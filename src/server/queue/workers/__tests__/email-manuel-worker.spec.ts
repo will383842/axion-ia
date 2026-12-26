@@ -92,6 +92,7 @@ vi.mock("@/lib/prisma", () => {
   const vaut = (ligne: L, where: L): boolean =>
     Object.entries(where ?? {}).every(([k, c]) => {
       if (k === "OR") return (c as L[]).some((w) => vaut(ligne, w));
+      if (k === "AND") return (c as L[]).every((w) => vaut(ligne, w));
       if (k === "NOT") {
         const [champ, cond] = Object.entries(c as L)[0]!;
         // Comme PostgreSQL : NULL ne satisfait ni la condition ni sa négation.

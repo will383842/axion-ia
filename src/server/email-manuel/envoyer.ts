@@ -109,6 +109,7 @@ async function verifierDestinataire(ligne: Ligne): Promise<Echec | null> {
     clientId: choix.clientId,
     entiteType: ligne.entiteType,
     entiteId: ligne.entiteId,
+    rendu: ligne.corpsHtml,
   });
   return blocage === null ? null : echec("bloque", blocage);
 }

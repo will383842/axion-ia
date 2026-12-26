@@ -19,7 +19,12 @@ import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
 import { rendreLiensInertes } from "@/lib/email/apercu-lecteur";
 import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
+import { CLES_PROVENANCE, PRECISION_MAX } from "@/lib/email-manuel/adresse-libre";
 import { prisma } from "@/lib/prisma";
+import {
+  ecrireAAdresseLibre,
+  type ResultatAdresseLibre,
+} from "@/server/email-manuel/adresse-libre";
 import {
   brouillonMasque,
   modifierBrouillon,
@@ -66,6 +71,17 @@ const schemas = {
   }),
   finaliser: z.strictObject({ emailManuelId: id, jeton: z.string().max(64) }),
   retirer: z.strictObject({ emailManuelId: id, pieceId: id }),
+  adresseLibre: z.strictObject({
+    adresse: z.string().max(320),
+    raisonSociale: z.string().max(200),
+    prenom: z.string().max(100),
+    nomFamille: z.string().max(100),
+    provenance: z.enum(CLES_PROVENANCE),
+    precision: z.string().max(PRECISION_MAX),
+    demandeExplicite: z.boolean(),
+    motif: z.string().max(500),
+    cleIdempotence: z.string().max(64),
+  }),
 };
 
 async function acteurCourant(): Promise<ActeurBrouillon | null> {
@@ -237,4 +253,14 @@ export async function retirerPieceAction(entree: unknown) {
     ok: true as const,
     joignables: masque ? [] : await piecesDuBrouillon(p.donnees.emailManuelId),
   };
+}
+
+/** « Écrire à une nouvelle adresse » : les chemins des fiches connues sortent en adresses de console. */
+export async function adresseLibreAction(entree: unknown): Promise<ResultatAdresseLibre> {
+  const p = await preparer(schemas.adresseLibre, entree);
+  if (!("acteur" in p)) return { ok: false, message: p.message };
+  const r = await ecrireAAdresseLibre({ ...p.donnees, acteur: p.acteur });
+  if (r.ok && r.statut === "cree") return r;
+  const propositions = r.propositions?.map((x) => ({ ...x, chemin: adminPath("fr", x.chemin) }));
+  return { ...r, ...(propositions ? { propositions } : {}) } as ResultatAdresseLibre;
 }
