@@ -69,8 +69,17 @@ describe("lireChallengesPublics", () => {
     expect(texte).toContain("que vous apportez");
     expect(texte).toContain("entre le 1er et le 31 mars 2027 et payées en entier");
     expect(texte).toContain("au plus tard le 30 avril 2027");
-    expect(texte).toContain("règlement");
+    expect(texte).toContain("toutes les conditions du règlement");
+    expect(texte).toContain("lui seul fait foi");
     expect(texte).not.toMatch(/automatique|cumule|vend/i);
+  });
+
+  it("ne dit le non-cumul que si le règlement le dit", async () => {
+    const clause =
+      "Cette prime ne se cumule pas avec une autre prime de challenge sur la même période.";
+    base.lignes = [ligne("x", "2027-03-01", "2027-03-31", { reglement: clause })];
+    const [c] = await lireChallengesPublics(new Date("2027-03-10T12:00:00Z"));
+    expect(c!.conditions).toContain(clause);
   });
 
   it.each([

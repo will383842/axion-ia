@@ -10,6 +10,7 @@
  */
 import { prisma } from "@/lib/prisma";
 
+import { reglementDitNonCumul } from "./challenge-encart";
 import {
   CRITERES_CHALLENGE,
   jourEnLettres,
@@ -40,6 +41,7 @@ function conditionsDe(c: {
   premierJour: string;
   dernierJour: string;
   paiementJusquAu: string | null;
+  reglement: string;
 }): string[] {
   const produits = LIBELLE_PRODUIT_PLURIEL[c.produit];
   return [
@@ -48,7 +50,11 @@ function conditionsDe(c: {
     ...(c.paiementJusquAu
       ? [`Le paiement doit être reçu au plus tard le ${jourEnLettres(c.paiementJusquAu, true)}.`]
       : []),
-    "Montant hors taxes. Le règlement du challenge, à lire dans l'espace apporteur, fixe toutes les conditions.",
+    // Mêmes mots que l'encart de l'espace (`challenge-encart.ts`).
+    "Montant hors taxes. La prime est versée si toutes les conditions du règlement sont remplies. Lisez-le, dans l'espace apporteur : lui seul fait foi.",
+    ...(reglementDitNonCumul(c.reglement)
+      ? ["Cette prime ne se cumule pas avec une autre prime de challenge sur la même période."]
+      : []),
   ];
 }
 
@@ -93,6 +99,7 @@ export async function lireChallengesPublics(
             premierJour,
             dernierJour,
             paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+            reglement: c.reglement,
           }),
         },
       ];
