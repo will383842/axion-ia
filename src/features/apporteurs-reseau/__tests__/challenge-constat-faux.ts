@@ -7,10 +7,10 @@ export interface Etat {
   paiements: Map<string, Date | null>;
   primes: Array<Record<string, unknown>>;
   paliers?: Array<Record<string, unknown>>;
-  versements?: Array<Record<string, unknown>>;
-  garanties?: Array<Record<string, unknown>>;
   origines?: Array<Record<string, unknown>>;
   historique?: Array<Record<string, unknown>>;
+  versements?: Array<Record<string, unknown>>;
+  garanties?: Array<Record<string, unknown>>;
   clients?: Array<Record<string, unknown>>;
   alertes: string[];
   traces?: Array<Record<string, unknown>>;
@@ -223,13 +223,13 @@ export function creerPrisma(e: Etat) {
         );
       },
     },
-    garantieJourneeIa: {
-      findMany: async (a: { where?: Record<string, unknown> }) =>
-        filtre(e.garanties ?? [], a.where),
-    },
     devis: {
       findUnique: async (a: { where: { id: string } }) => un(e.devis, a.where.id),
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.devis, a.where),
+    },
+    garantieJourneeIa: {
+      findMany: async (a: { where?: Record<string, unknown> }) =>
+        filtre(e.garanties ?? [], a.where),
     },
     challengeHistorique: {
       findMany: async (a: { where?: Record<string, unknown> }) =>

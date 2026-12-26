@@ -52,6 +52,7 @@ import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
+import { preuveEcarteeSousVerrou } from "./origine-vente";
 import {
   contratCourait,
   jourAtteint,
@@ -60,7 +61,6 @@ import {
   paliersCouverts,
   type Palier,
 } from "./challenge-paliers";
-import { preuveEcarteeSousVerrou } from "./origine-vente";
 import {
   ACTIVITE_PRIME_CHALLENGE,
   aDesVersements,
@@ -483,6 +483,7 @@ export async function validerPrime(
       preuves: prime.preuves,
     };
 
+    let origineChangee = false;
     const commissionNeuve = (tx: Tx, factureId: string, montantCents: number) =>
       tx.commissionApporteur.create({
         data: {
@@ -512,7 +513,6 @@ export async function validerPrime(
       : {};
 
     // Toutes les écritures de versement passent par le même verrou, donc au même niveau d'isolation.
-    let origineChangee = false;
     const ecrit = await sousVerrouPrime(
       id,
       async (tx): Promise<{ commissionId: string; montantCents: number } | null> => {
