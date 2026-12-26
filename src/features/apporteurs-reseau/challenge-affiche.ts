@@ -30,9 +30,9 @@ import { lignesDesNiveaux, SEPARATEUR_NIVEAUX } from "./challenge-encart";
 import {
   LIBELLE_PRODUIT,
   LIBELLE_PRODUIT_PLURIEL,
+  facturationEnLettres,
   jourEnLettres,
   montantEnLettres,
-  periodeEnLettres,
   type ProduitChallenge,
 } from "./challenge-regles";
 
@@ -142,13 +142,6 @@ export function periodeCourte(debutLe: string, finLe: string): string {
   return `${premier(d.d)} ${MOIS_COURTS[d.m - 1]} ${d.a} – ${f.d} ${MOIS_COURTS[f.m - 1]} ${f.a}`;
 }
 
-/** « en décembre » quand la période tient dans un mois, sinon « entre le … et le … ». */
-function quandFacturees(debutLe: string, finLe: string): string {
-  return memeMois(debutLe, finLe)
-    ? `en ${jourEnLettres(finLe, false).split(" ")[1]}`
-    : periodeEnLettres(debutLe, finLe);
-}
-
 function texteVirement(
   c: RegleAffiche,
   p: CarteAffiche["params"],
@@ -220,7 +213,7 @@ export function modeleAffiche(regle: RegleAffiche): ModeleAffiche {
       pour: {
         avant: niveaux ? "en tout, pour au moins" : "pour au moins",
         pastille: `${c.seuil} ${produit}`,
-        apres: `${c.seuil === 1 ? "facturée" : "facturées"} ${quandFacturees(c.debutLe, c.finLe)} à des entreprises qui vous sont attribuées.${
+        apres: `${c.seuil === 1 ? "facturée" : "facturées"} ${facturationEnLettres(c.debutLe, c.finLe)} à des entreprises qui vous sont attribuées.${
           niveaux
             ? ` Les niveaux : ${lignesDesNiveaux(c.produit, niveaux).join(SEPARATEUR_NIVEAUX)}.`
             : ""

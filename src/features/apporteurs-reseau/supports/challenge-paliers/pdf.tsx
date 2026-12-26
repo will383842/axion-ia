@@ -9,8 +9,10 @@ import {
   Document,
   Font,
   Page,
+  Path,
   StyleSheet,
-  Text,
+  Svg,
+  Text as TextePdf,
   View,
 } from "@react-pdf/renderer";
 
@@ -19,7 +21,8 @@ import { enBuffer, txt } from "@/features/conformite-rgpd/registre-pdf";
 import type { ModeleAffiche } from "../../challenge-affiche";
 import { LIBELLES_AFFICHE as L } from "../../challenge-affiche-libelles";
 import type { PaliersAffiche, Segment } from "../../challenge-affiche-paliers";
-import { Logo, mm, type Sortie } from "../fiche-pdf-primitives";
+import { lireLogo } from "../../carte-visite-logo";
+import type { Sortie } from "../fiche-pdf-primitives";
 import {
   COULEURS as C,
   couperMontant,
@@ -29,6 +32,30 @@ import {
   marche,
   teinteNiveau,
 } from "./mise-en-forme";
+
+// Rien n'est importé de `fiche-pdf-primitives` à l'exécution : ce module change la césure de TOUS les
+// PDF du processus, donc l'affiche à un seul seuil. Ici, la règle « jamais de césure » reste locale.
+const mm = (v: number): number => (v * 72) / 25.4;
+const sansCesure = (mot: string): string[] => [mot];
+const Text = (p: React.ComponentProps<typeof TextePdf>) => (
+  <TextePdf hyphenationCallback={sansCesure} {...p} />
+);
+
+function Logo({ hauteur }: { hauteur: number }) {
+  const logo = lireLogo("couleur");
+  if (!logo) return null;
+  const [x, y, w, h] = logo.viewBox;
+  return (
+    <Svg
+      viewBox={`${x} ${y} ${w} ${h}`}
+      style={{ width: mm(hauteur) * (w / h), height: mm(hauteur) }}
+    >
+      {logo.chemins.map((c, i) => (
+        <Path key={i} d={c.d} fill={c.fill} fillRule="evenodd" />
+      ))}
+    </Svg>
+  );
+}
 
 export type Gabarit = "affiche" | "fiche";
 

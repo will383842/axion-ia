@@ -62,6 +62,7 @@ export function couperMontant(montant: string): [string, string] {
 /** Un nombre ne quitte jamais le mot qui le suit : « 777 € HT », « 9 juin 2031 », « 3 Journées ». */
 export const lier = (v: string): string =>
   v
+    .replace(/(Journées?) (?=IA)/g, "$1\u00a0")
     .replace(/(\d(?:er)?) (?=[\p{L}\d€])/gu, "$1\u00a0")
     .replace(
       /(dès|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|€) (?=\d|HT)/gu,

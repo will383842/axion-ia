@@ -136,6 +136,24 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         <a href={`${retour}/${c.id}/affiche`} className="underline" target="_blank" rel="noopener">
           Version page web (A4, secours)
         </a>
+        {vue.niveaux ? (
+          <>
+            <a
+              href={`${retour}/${c.id}/affiche/pdf?doc=fiche`}
+              className="underline"
+              target="_blank"
+              rel="noopener"
+            >
+              Fiche de challenge (A4)
+            </a>
+            <a
+              href={`${retour}/${c.id}/affiche/pdf?doc=fiche&sortie=imprimeur&dl=1`}
+              className="underline"
+            >
+              Fiche pour l&apos;imprimeur (fond perdu 3 mm)
+            </a>
+          </>
+        ) : null}
       </p>
     </section>
   );

@@ -1,5 +1,6 @@
 // @vitest-environment node
 // L'affiche et la fiche à plusieurs niveaux. Montants, dates et seuils INVENTÉS.
+import { Font } from "@react-pdf/renderer";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -7,7 +8,7 @@ vi.mock("server-only", () => ({}));
 import { modeleAffiche, type RegleAffiche } from "../challenge-affiche";
 import { afficheHtml } from "../challenge-affiche-html";
 import { lireFaitsAffiche } from "../challenge-affiche-paliers";
-import { rendreAffichePdf } from "../challenge-affiche-pdf";
+import { pdfDemande, rendreAffichePdf } from "../challenge-affiche-pdf";
 import { formulesInterdites } from "../challenge-textes-interdits";
 import { rendreFicheChallengePdf, taillePage } from "../supports/challenge-paliers/pdf";
 
@@ -85,6 +86,32 @@ describe("modèle à plusieurs niveaux", () => {
     expect(lireFaitsAffiche(texte).versement).toBeNull();
   });
 
+  it("une date d'EXEMPLE n'est pas une promesse : aucune date de versement", () => {
+    const parNiveau =
+      "Chaque niveau a sa propre date : il est versé au plus tard 21 jours après le paiement. Exemple : le premier niveau est versé au plus tard le 24 juillet 2031.";
+    expect(lireFaitsAffiche(parNiveau).versement).toBeNull();
+    expect(JSON.stringify(modeleAffiche(regle(parNiveau)).paliers)).not.toContain("24 juillet");
+  });
+
+  it("quelques jours d'un mois ne sont pas le mois", () => {
+    const m2 = modeleAffiche({ ...regle(REGLEMENT), debutLe: "2031-03-06", finLe: "2031-03-07" });
+    const texte = JSON.stringify(m2);
+    expect(texte).toContain("facturée entre le 6 et le 7 mars 2031");
+    expect(texte).not.toContain("en mars");
+    expect(JSON.stringify(p)).toContain("facturée en mars");
+  });
+
+  it("accord demandé et avenant refusé : dits quand le règlement les dit, sinon tus", () => {
+    const n = modeleAffiche(
+      regle(
+        `${REGLEMENT} Vous acceptez ce règlement dans votre espace avant le versement d'une prime. Si vous avez refusé, avant la publication de ce règlement, l’avenant à votre contrat, ce challenge s'ouvre à vous dès que vous l'acceptez.`,
+      ),
+    ).paliers!.note!;
+    expect(n).toContain("acceptez le règlement");
+    expect(n).toContain("refusé, avant la publication du règlement, l'avenant");
+    expect(p.note).not.toContain("avenant");
+  });
+
   it("un seul niveau : pas d'autre gabarit, et aucune fiche", () => {
     const seul = modeleAffiche(regle(REGLEMENT, [NIVEAUX[0]!]));
     expect(seul.paliers).toBeUndefined();
@@ -111,6 +138,20 @@ describe("rendus à plusieurs niveaux", () => {
   it("fond perdu de 3 mm à l'imprimeur", () => {
     const [l, h] = taillePage("imprimeur");
     expect([l, h].map((v) => Math.round((v * 25.4) / 72))).toEqual([216, 303]);
+  });
+
+  it("la fiche se sert par la route de l'affiche, jamais à un seul niveau", async () => {
+    const m = modeleAffiche(regle(REGLEMENT));
+    const r = await pdfDemande(m, "2031-03-01", "http://x/pdf?doc=fiche&sortie=imprimeur&dl=1");
+    expect(r!.headers.get("Content-Disposition")).toContain("fiche-challenge-imprimeur-mars-2031");
+    const seul = modeleAffiche(regle(REGLEMENT, [NIVEAUX[0]!]));
+    expect(await pdfDemande(seul, "2031-03-01", "http://x/pdf?doc=fiche")).toBeNull();
+    expect((await pdfDemande(seul, "2031-03-01", "http://x/pdf"))!.status).toBe(200);
+  }, 60_000);
+
+  it("ne change la césure d'aucun autre PDF du processus", () => {
+    // Font est partagé : une règle globale changerait l'affiche à un seul seuil.
+    expect(Font.getHyphenationCallback()).toBeNull();
   });
 
   it("la page web de secours échappe et montre chaque niveau", () => {

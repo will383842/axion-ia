@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
 import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
-import { rendreAffichePdf, reponsePdf } from "@/features/apporteurs-reseau/challenge-affiche-pdf";
+import { pdfDemande } from "@/features/apporteurs-reseau/challenge-affiche-pdf";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { vueDeChallenge } from "@/features/apporteurs-reseau/challenge-vue-console";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
@@ -46,9 +46,10 @@ export async function GET(
   if (!c || c.aTaire) return refus(404, "Affiche introuvable.");
   const vue = vueDeChallenge(c);
   try {
-    const octets = await rendreAffichePdf(modeleAffiche(vue));
-    const telecharger = new URL(req.url).searchParams.get("dl") === "1";
-    return reponsePdf(octets, vue.debutLe, telecharger);
+    return (
+      (await pdfDemande(modeleAffiche(vue), vue.debutLe, req.url)) ??
+      refus(404, "Fiche introuvable.")
+    );
   } catch {
     return refus(404, "Affiche introuvable.");
   }

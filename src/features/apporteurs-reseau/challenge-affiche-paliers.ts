@@ -10,10 +10,10 @@ import {
   LIBELLE_PRODUIT,
   LIBELLE_PRODUIT_PLURIEL,
   attenteApresRapport,
+  facturationEnLettres,
   jourEnLettres,
   lireConditionDePrix,
   montantEnLettres,
-  periodeEnLettres,
   reglementExclutLAutoAchat,
   type ProduitChallenge,
 } from "./challenge-regles";
@@ -24,6 +24,10 @@ export interface FaitsReglement {
   contratALaCommande: boolean;
   piecesDuContrat: boolean;
   sansInscription: boolean;
+  /** Le règlement se ferme à qui a refusé l'avenant, tant qu'il ne l'accepte pas. */
+  avenantRefuse: boolean;
+  /** Le règlement s'accepte dans l'espace avant le versement. */
+  accordDemande: boolean;
   prixMinimumCents: number | null;
   /** Jours d'attente après le rapport, avant la vérification. */
   attenteJours: number | null;
@@ -51,11 +55,12 @@ const aPlat = (t: string): string => t.replace(/’/g, "'").replace(/\s+/g, " ")
 /**
  * La date limite de versement et, s'il y en a une, sa clause « ou N jours après le dernier rapport ».
  * Toute autre suite à la date, ou deux dates différentes : null (on ne coupe pas une réserve).
+ * Seule la promesse « Chaque niveau atteint est versé… » compte : une date d'EXEMPLE n'en est pas une.
  */
 function lireVersement(t: string): FaitsReglement["versement"] {
   const annonces = [...t.matchAll(/versée? au plus tard le /g)];
   const re = new RegExp(
-    String.raw`versée? au plus tard le (1er|\d{1,2}) (${MOIS.join("|")}) (\d{4})(?:\.|, ou (\d{1,3}) jours après la remise du dernier rapport nécessaire pour l'atteindre si cette date est plus tardive\.)`,
+    String.raw`chaque niveau atteint est versé au plus tard le (1er|\d{1,2}) (${MOIS.join("|")}) (\d{4})(?:\.|, ou (\d{1,3}) jours après la remise du dernier rapport nécessaire pour l'atteindre si cette date est plus tardive\.)`,
     "g",
   );
   const lus = [...t.matchAll(re)];
@@ -81,6 +86,8 @@ export function lireFaitsAffiche(reglement: string): FaitsReglement {
     contratALaCommande: /contrat doit être en cours le jour où le client signe la commande/.test(t),
     piecesDuContrat: /pièces prévues par votre contrat/.test(t),
     sansInscription: /(sans|aucune) inscription/.test(t),
+    avenantRefuse: /si vous avez refusé[^.]* l'avenant/.test(t),
+    accordDemande: /vous acceptez ce règlement dans votre espace/.test(t),
     prixMinimumCents: prix.etat === "minimum" ? prix.cents : null,
     attenteJours: attenteApresRapport(reglement),
     versement: lireVersement(t),
@@ -152,13 +159,9 @@ export function modelePaliers(regle: ReglePaliers): PaliersAffiche {
       { texte: "contrat est en cours", gras: true },
       { texte: " le jour où le client signe la commande" },
     ]);
-  const mois =
-    debutLe.slice(0, 7) === finLe.slice(0, 7)
-      ? `en ${jourEnLettres(finLe, false).split(" ")[1]}`
-      : periodeEnLettres(debutLe, finLe);
   conditions.push([
     { texte: "elle est " },
-    { texte: `facturée ${mois}`, gras: true },
+    { texte: `facturée ${facturationEnLettres(debutLe, finLe)}`, gras: true },
     { texte: " et " },
     { texte: "payée en entier", gras: true },
     ...(paiementJusquAu
@@ -201,6 +204,12 @@ export function modelePaliers(regle: ReglePaliers): PaliersAffiche {
   if (versement?.joursApresRapport)
     notes.push(
       `* Ou ${versement.joursApresRapport} jours après la remise du dernier rapport nécessaire pour atteindre le niveau, si cette date est plus tardive.`,
+    );
+  if (faits?.accordDemande)
+    notes.push("Vous acceptez le règlement dans votre espace avant le versement.");
+  if (faits?.avenantRefuse)
+    notes.push(
+      "Si vous avez refusé, avant la publication du règlement, l'avenant qui prévoit ces primes, il faut d'abord l'accepter : la date limite est dans le règlement.",
     );
   if (faits?.piecesDuContrat) notes.push("Il faut aussi les pièces prévues par votre contrat.");
 
