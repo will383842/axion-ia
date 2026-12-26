@@ -2,6 +2,7 @@
 // Liste triée par NOM d'apporteur, jamais par nombre de journées. Aucun rang, aucune médaille,
 // aucun « top » : chaque apporteur au seuil gagne la même prime.
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -24,6 +25,8 @@ import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
+
+export const metadata: Metadata = { title: "Primes du challenge | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 
@@ -79,6 +82,8 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   constat_source:
     "Le constat n'a pas pu être relancé : une source de données est indisponible. Aucune prime n'a été modifiée. Réessayez plus tard.",
   constat_technique: "Le constat n'a pas pu être relancé. Réessayez plus tard.",
+  prix_minimum:
+    "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",

@@ -9,16 +9,13 @@
 export const GESTES_EN_MASSE = ["classer", "remettre"] as const;
 export type GesteMasse = (typeof GESTES_EN_MASSE)[number];
 
-export const STATUTS_GROUPABLES: ReadonlyArray<string> = [
-  "dossier_en_cours",
-  "a_completer",
-  "refuse",
-];
+/** « À compléter » et « Refusé » ne sont posés qu'après la signature : jamais en groupe. */
+export const STATUTS_GROUPABLES: ReadonlyArray<string> = ["dossier_en_cours"];
 
 /** Le geste proposé sur un onglet de la liste, ou `null`. */
 export function gesteDeLOnglet(onglet: string): GesteMasse | null {
   if (onglet === "retires") return "remettre";
-  return onglet === "en_cours" || onglet === "fermes" ? "classer" : null;
+  return onglet === "en_cours" ? "classer" : null;
 }
 
 export const MOTIFS_DE_REFUS = {
@@ -37,8 +34,8 @@ export const codeDeRefus = (v: string): CodeRefus =>
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Lit `?refus=id.code,id.code` : une entrée mal formée est ignorée. */
-export function lireRefus(brut: string | undefined): Array<{ id: string; code: CodeRefus }> {
-  return (brut ?? "")
+export function lireRefus(brut: unknown): Array<{ id: string; code: CodeRefus }> {
+  return (typeof brut === "string" ? brut : "")
     .split(",")
     .slice(0, 200)
     .flatMap((v) => {

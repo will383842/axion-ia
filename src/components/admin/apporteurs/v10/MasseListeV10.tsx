@@ -36,12 +36,14 @@ export function BarreMasseV10({
   adminPrefix,
   onglet,
   requete,
+  page,
 }: {
   geste: GesteMasse;
   action: (fd: FormData) => Promise<void>;
   adminPrefix: string;
   onglet: string;
   requete: string;
+  page: number;
 }): React.ReactElement {
   const classer = geste === "classer";
   return (
@@ -54,10 +56,11 @@ export function BarreMasseV10({
       <input type="hidden" name="adminPrefix" value={adminPrefix} />
       <input type="hidden" name="onglet" value={onglet} />
       <input type="hidden" name="requete" value={requete} />
+      <input type="hidden" name="page" value={page} />
       <p className="text-[color:var(--color-admin-fg-muted)]">
         {classer
           ? "Pour les dossiers cochés, jamais signés : ils sortent des listes et leur lien cesse de fonctionner. Rien n'est effacé, aucun e-mail ne part."
-          : "Pour les dossiers cochés, jamais signés : ils reviennent dans les listes avec un nouveau lien, qui n'est pas envoyé."}
+          : "Pour les dossiers cochés, jamais signés : ils reviennent dans les listes avec un nouveau lien. Aucun e-mail ne part maintenant. Si le premier lien a été envoyé il y a moins de 14 jours, le rappel automatique habituel peut partir ensuite, avec le nouveau lien."}
       </p>
       {classer ? (
         <label className="flex flex-col gap-1">

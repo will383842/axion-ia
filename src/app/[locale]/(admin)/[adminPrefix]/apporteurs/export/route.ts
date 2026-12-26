@@ -11,7 +11,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { auth } from "@/auth";
-import { lireCriteres } from "@/components/admin/apporteurs/v10/criteres-liste";
+import { lireCriteres, type CleColonne } from "@/components/admin/apporteurs/v10/criteres-liste";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import {
   LIBELLE_EN_PREAVIS,
@@ -44,16 +44,21 @@ const PERIMETRES = {
 
 type Ligne = LigneApporteur & { rang: number; etat: string };
 
-const COLONNES_EXPORT: readonly ColonneCsv<Ligne>[] = [
+/** `cle` : la colonne de l'écran. Sans clé, la colonne est toujours exportée. */
+const COLONNES_EXPORT: readonly (ColonneCsv<Ligne> & { cle?: CleColonne })[] = [
   { entete: "Apporteur", valeur: (l) => l.nom },
   { entete: "Dénomination", valeur: (l) => l.denomination },
-  { entete: "État", valeur: (l) => l.etat },
-  { entete: "Pièces à juger", valeur: (l) => l.piecesAJuger },
-  { entete: "Entreprises", valeur: (l) => l.entreprises },
-  { entete: "À verser (euros)", valeur: (l) => montant(l.commissionsDuesCents) },
-  { entete: "Versé (euros)", valeur: (l) => montant(l.commissionsVerseesCents) },
-  { entete: "Entrée", valeur: (l) => jour.format(l.creeAt) },
-  { entete: "Contrat depuis", valeur: (l) => jour.format(l.signeParSocieteAt ?? l.creeAt) },
+  { cle: "etat", entete: "État", valeur: (l) => l.etat },
+  { cle: "pieces", entete: "Pièces à juger", valeur: (l) => l.piecesAJuger },
+  { cle: "entreprises", entete: "Entreprises", valeur: (l) => l.entreprises },
+  { cle: "a_verser", entete: "À verser (euros)", valeur: (l) => montant(l.commissionsDuesCents) },
+  { cle: "verse", entete: "Versé (euros)", valeur: (l) => montant(l.commissionsVerseesCents) },
+  { cle: "entree", entete: "Entrée", valeur: (l) => jour.format(l.creeAt) },
+  {
+    cle: "contrat",
+    entete: "Contrat depuis",
+    valeur: (l) => jour.format(l.signeParSocieteAt ?? l.creeAt),
+  },
 ];
 
 export async function GET(
@@ -107,7 +112,7 @@ export async function GET(
   });
 
   const flux = fluxCsvEnStream<Ligne>({
-    colonnes: COLONNES_EXPORT,
+    colonnes: COLONNES_EXPORT.filter((c) => !c.cle || criteres.colonnes.includes(c.cle)),
     lireLot: async (apres, taille) => {
       const debut = apres ? Number(apres.cle) + 1 : 0;
       return lignes.slice(debut, debut + taille);

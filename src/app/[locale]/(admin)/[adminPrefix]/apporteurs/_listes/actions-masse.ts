@@ -68,11 +68,16 @@ export async function executerActionGroupee(fd: FormData): Promise<void> {
   const geste = gesteDeLOnglet(onglet);
   if (!geste) return;
 
+  const q = (new URLSearchParams(champ(fd, "requete", 600)).get("q") ?? "").slice(0, 100);
+  const page = champ(fd, "page", 6);
+
   const retour = (ok: boolean, message: string, refus = ""): never =>
     redirect(
       `/fr/${prefixe}/apporteurs?${new URLSearchParams({
         onglet,
         ...Object.fromEntries(new URLSearchParams(requeteDeVue(champ(fd, "requete", 600)))),
+        ...(q ? { q } : {}),
+        ...(/^[1-9]\d{0,4}$/.test(page) && page !== "1" ? { page } : {}),
         groupe: ok ? "ok" : "erreur",
         message,
         ...(refus ? { refus } : {}),

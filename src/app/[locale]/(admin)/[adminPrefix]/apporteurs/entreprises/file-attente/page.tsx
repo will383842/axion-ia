@@ -1,6 +1,7 @@
 // Contrat 2.8, art. 3.5 — « File d'attente » : les déclarations conservées en attente, par entreprise.
 // Deux rangs au plus, triés par date d'horodatage de la déclaration.
 
+import type { Metadata } from "next";
 import {
   FournisseurConfirmation,
   ZoneConfirmation,
@@ -16,6 +17,8 @@ import { lirePrisesEnChargeEnCours } from "@/features/apporteurs-reseau/prise-en
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
 import { toParisLocalInput } from "@/lib/calendar-grid";
 import { gardePage } from "@/server/auth/garde-page";
+
+export const metadata: Metadata = { title: "File d'attente | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 

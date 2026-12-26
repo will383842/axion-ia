@@ -15,13 +15,23 @@
  * connaître la page active. C'est la petite île client `SousNavApporteurs`
  * (`useSelectedLayoutSegments`) qui la lit.
  */
+import type { Metadata } from "next";
+
 import { auth } from "@/auth";
 import { SousNavApporteurs } from "@/components/admin/apporteurs/SousNavApporteurs";
 import { NavigationSectionV10 } from "@/components/admin/apporteurs/NavigationSectionV10";
 import { sectionsConsoleV10 } from "@/components/admin/apporteurs/v10/sections";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
-import { peutEngager, peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
+import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import {
+  peutEngager,
+  peutOuvrirRubriqueApporteurs,
+  peutVoirEspaceApporteur,
+} from "@/server/auth/habilitations";
+
+/** Titre d'onglet des pages qui n'en posent pas un plus précis (fiche, challenges). */
+export const metadata: Metadata = { title: "Apporteurs d'affaires | Axion-IA.com Admin" };
 
 export default async function ApporteursLayout({
   children,
@@ -39,7 +49,29 @@ export default async function ApporteursLayout({
       annee: new Date().getFullYear(),
       peutFacturer: peutEngager(role, "facturer"),
       rubriqueOuverte: peutOuvrirRubriqueApporteurs(role),
-    });
+    }).map((section) =>
+      section.cle !== "apporteurs"
+        ? section
+        : // Les deux écrans de la console V10 : montrés seulement à qui la page les servira.
+          {
+            ...section,
+            autres: [
+              ...section.autres,
+              ...(peutVoirEspaceApporteur(role)
+                ? [
+                    {
+                      cle: "chez-les-apporteurs",
+                      libelle: "Chez les apporteurs",
+                      chemin: "/apporteurs/chez-les-apporteurs",
+                    },
+                  ]
+                : []),
+              ...(peutVoirLesAppels(role) && peutOuvrirRubriqueApporteurs(role)
+                ? [{ cle: "interdits", libelle: "Interdits", chemin: "/apporteurs/interdits" }]
+                : []),
+            ],
+          },
+    );
     return (
       <div className="admin-ton-dossier admin-ton-apporteurs admin-ton-apporteurs-v10">
         <NavigationSectionV10 adminPrefix={adminPrefix} sections={sections} />

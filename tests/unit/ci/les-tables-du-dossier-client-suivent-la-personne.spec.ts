@@ -32,6 +32,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { NOTICE_EXCLUSIONS_DOSSIER } from "@/lib/rgpd-dossier-client";
 import { MIGRATION_VISIO } from "../../../prisma/objets-sql-bruts";
 import { lire, lireModeles, RACINE, type ModeleLu } from "./sources-du-circuit-visio";
 
@@ -195,10 +196,19 @@ describe("les tables du dossier client suivent la personne", () => {
     // migration seule s'ajoute ICI (avec ses relations) ET à une exception « sans écrivain ».
     // Lot 8 de l'appel réel (2026-12-19) : le journal des déclarations d'appel a son export et sa neutralisation
     // réels (voir le test dédié plus bas) ; son exception « sans écrivain » est retirée.
-    const TABLES_SANS_ECRIVAIN: readonly TableSansEcrivain[] = [];
+    // M-CH1 (2026-12-26) : trois tables créées par migration seule ; les lots qui les remplissent les retirent d'ici
+    // (versements : lot 5-B3 ou 5-B2 ; origine des ventes et historique : lot 5-C1).
+    const TABLES_SANS_ECRIVAIN: readonly TableSansEcrivain[] = [
+      { modele: "ChallengePrimeVersement", table: "challenges_primes_versements" },
+      { modele: "VenteOrigine", table: "ventes_origine" },
+      { modele: "ChallengeHistorique", table: "challenges_historique" },
+    ];
     expect(sansEcrivain.map((m) => m[1]).sort()).toEqual(
       TABLES_SANS_ECRIVAIN.map((t) => t.modele).sort(),
     );
+    // Pas encore en service : la notice de l'export remise à la personne n'en parle pas.
+    for (const { modele } of TABLES_SANS_ECRIVAIN)
+      expect(NOTICE_EXCLUSIONS_DOSSIER.filter((n) => n.includes(modele))).toEqual([]);
     const ecrivain = regexEcrivain(TABLES_SANS_ECRIVAIN);
     const fichiers: string[] = [];
     const marche = (dir: string): void => {
