@@ -51,7 +51,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<NextResponse> {
   // Plafond large par origine : les rafales du CRM passent. Compteur en panne : on laisse passer.
-  const debit = await checkRateLimit(`crm-webhook:${ipDepuisEntetes(req.headers)}`, {
+  const debit = await checkRateLimit(`webhook:crm:${ipDepuisEntetes(req.headers)}`, {
     limit: 1200,
     windowSec: 60,
   });

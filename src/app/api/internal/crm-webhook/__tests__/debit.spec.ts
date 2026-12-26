@@ -4,17 +4,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /** Redis de poche : juste les commandes de `@/lib/rate-limit`, qui tourne pour de vrai. */
 const h = vi.hoisted(() => {
-  const ensembles = new Map<string, Set<string>>();
+  const ensembles = new Map<string, Map<string, number>>();
   const etat = { panne: false };
   const redis = {
     pipeline() {
       const suite: Array<() => unknown> = [];
       const pipe = {
-        zremrangebyscore: () => (suite.push(() => 0), pipe),
-        zadd: (cle: string, _score: number, membre: string) => (
+        zremrangebyscore: (cle: string, min: number, max: number) => (
           suite.push(() => {
-            const e = ensembles.get(cle) ?? new Set<string>();
-            ensembles.set(cle, e.add(membre));
+            for (const [membre, score] of ensembles.get(cle) ?? []) {
+              if (score >= min && score <= max) ensembles.get(cle)?.delete(membre);
+            }
+            return 0;
+          }),
+          pipe
+        ),
+        zadd: (cle: string, score: number, membre: string) => (
+          suite.push(() => {
+            const e = ensembles.get(cle) ?? new Map<string, number>();
+            ensembles.set(cle, e.set(membre, score));
             return 1;
           }),
           pipe
@@ -34,7 +42,8 @@ const h = vi.hoisted(() => {
 });
 
 vi.mock("@/lib/redis", () => ({ redis: h.redis }));
-vi.mock("@/lib/observability/sentry-capture", () => ({ capturerException: vi.fn() }));
+const capture = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/observability/sentry-capture", () => ({ capturerException: capture }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/server/crm-sync/retour-dossier", () => ({
   parseRetourDossier: () => ({}),
@@ -81,14 +90,15 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   process.env = { ...OLD_ENV };
 });
 
 describe.each([
-  ["crm-webhook", consentements],
-  ["crm-dossier-webhook", dossier],
-  ["crm-reseau-webhook", reseau],
-])("%s", (_nom, POST) => {
+  ["webhook:crm", consentements],
+  ["webhook:crm-dossier", dossier],
+  ["webhook:crm-reseau", reseau],
+])("%s", (prefixe, POST) => {
   it("accepte une rafale signée, puis répond 429 au-delà du plafond", async () => {
     for (let i = 0; i < 1200; i++) {
       expect((await POST(requete("203.0.113.1"))).status).toBe(200);
@@ -104,5 +114,19 @@ describe.each([
     h.etat.panne = true;
     expect((await POST(requete("203.0.113.1"))).status).toBe(200);
     expect((await POST(requete("203.0.113.1", false))).status).toBe(401);
+  });
+
+  it("la fenêtre passée (61 s), l'appel est de nouveau accepté", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    for (let i = 0; i < 1200; i++) await POST(requete("203.0.113.1"));
+    expect((await POST(requete("203.0.113.1"))).status).toBe(429);
+    vi.advanceTimersByTime(61_000);
+    expect((await POST(requete("203.0.113.1"))).status).toBe(200);
+  });
+
+  it("le rapport de panne ne porte pas l'adresse", async () => {
+    h.etat.panne = true;
+    await POST(requete("203.0.113.1"));
+    expect(capture.mock.lastCall?.[1].extra).toEqual({ clePrefixe: prefixe });
   });
 });

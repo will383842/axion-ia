@@ -68,7 +68,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
 
   // Plafond large par origine. Compteur en panne : on laisse passer.
-  const debit = await checkRateLimit(`docuseal-webhook:${ipDepuisEntetes(req.headers)}`, {
+  const debit = await checkRateLimit(`webhook:docuseal:${ipDepuisEntetes(req.headers)}`, {
     limit: 600,
     windowSec: 60,
   });
