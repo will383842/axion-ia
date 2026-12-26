@@ -47,6 +47,8 @@ export async function lireListeApporteurs(o: {
   retires?: boolean;
   criteres: CriteresListe;
   page: number;
+  /** Export : toutes les lignes retenues, sans découpage en pages. */
+  tout?: boolean;
   /** Rôle qui n'ouvre pas le dossier : la recherche ne porte que sur le nom et la dénomination. */
   identiteSeulement: boolean;
 }): Promise<LectureListe> {
@@ -164,17 +166,19 @@ export async function lireListeApporteurs(o: {
     total,
     pages,
     page,
-    lignes: completes.slice((page - 1) * PAR_PAGE, page * PAR_PAGE).map((x) => ({
-      id: x.fiche.id,
-      nom: nomDe(x.fiche) || "(sans nom)",
-      statut: x.fiche.statut,
-      denomination: x.fiche.denomination,
-      entreprises: x.entreprises,
-      commissionsDuesCents: x.commissionsDuesCents,
-      commissionsVerseesCents: x.commissionsVerseesCents,
-      piecesAJuger: x.piecesAJuger,
-      creeAt: x.fiche.creeAt,
-      signeParSocieteAt: x.fiche.signeParSocieteAt,
-    })),
+    lignes: (o.tout ? completes : completes.slice((page - 1) * PAR_PAGE, page * PAR_PAGE)).map(
+      (x) => ({
+        id: x.fiche.id,
+        nom: nomDe(x.fiche) || "(sans nom)",
+        statut: x.fiche.statut,
+        denomination: x.fiche.denomination,
+        entreprises: x.entreprises,
+        commissionsDuesCents: x.commissionsDuesCents,
+        commissionsVerseesCents: x.commissionsVerseesCents,
+        piecesAJuger: x.piecesAJuger,
+        creeAt: x.fiche.creeAt,
+        signeParSocieteAt: x.fiche.signeParSocieteAt,
+      }),
+    ),
   };
 }

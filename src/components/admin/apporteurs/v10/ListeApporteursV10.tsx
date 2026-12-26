@@ -233,6 +233,18 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
           identiteSeulement={p.identiteSeulement}
           vues={p.vues}
         />
+        {p.masse ? (
+          // Même droit que les actions groupées : administrateurs seulement. Lien simple (fichier).
+          <p>
+            <a
+              href={`${base}/export?${new URLSearchParams({ onglet: onglet.cle, ...parametresDe(criteres) }).toString()}`}
+              download
+              className="admin-button-secondary"
+            >
+              Exporter la liste (tableur)
+            </a>
+          </p>
+        ) : null}
         {q || filtres > 0 ? (
           <p role="status">
             {p.total === 0 ? "Aucun résultat" : `${p.total} résultat${p.total > 1 ? "s" : ""}`}
