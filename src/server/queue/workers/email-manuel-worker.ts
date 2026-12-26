@@ -26,13 +26,19 @@ import {
   estFormatSortant,
   prefixesStockageEmail,
 } from "@/lib/email-manuel/pieces-jointes";
-import { MOTIF_ISSUE_INCONNUE, PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
+import {
+  MOTIF_ISSUE_INCONNUE,
+  PREFIXE_ISSUE_INCONNUE,
+  PREUVE_ABSENCE_VERROU_MS,
+} from "@/lib/email/reponse-manuelle-etat";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import {
   resoudreDestinataires,
   type EntiteDestinataire,
 } from "@/server/email-manuel/destinataires";
+import { prestationRefusee } from "@/server/email-manuel/projet";
+import { blocInformationPresent, informationDue } from "@/server/email-manuel/information";
 import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
 import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { resoudrePiecesJointes } from "@/server/email/pieces-jointes";
@@ -54,12 +60,13 @@ export const estIdentifiantEmailManuel = (v: unknown): v is string =>
   typeof v === "string" && UUID.test(v);
 
 // `select` explicite : aucune colonne qu'une migration future ajouterait n'est lue (le worker
-// peut être en ligne avant elle).
+// peut être en ligne avant elle). `projetId` vient d'une migration déjà fusionnée (lot 7).
 const SELECTION = {
   id: true,
   entiteType: true,
   entiteId: true,
   contactId: true,
+  projetId: true,
   destinataireChiffre: true,
   destinataireHash: true,
   expediteurNom: true,
@@ -72,6 +79,8 @@ const SELECTION = {
   tentatives: true,
   envoyeLe: true,
   idRelais: true,
+  misEnFileLe: true,
+  modifieLe: true,
 } as const;
 
 async function lireLigne(id: string) {
@@ -211,6 +220,16 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       });
     },
 
+    /**
+     * Mise en file si ancienne que l'absence de verrou et de marqueur ne prouve plus rien (ils ont
+     * pu expirer) : rien ne part, et la ligne est close en « issue inconnue », jamais « rien n'est
+     * parti ». Même délai que la veille.
+     */
+    horsDelai(ligne: LigneEmailManuel): boolean {
+      const depuis = ligne.misEnFileLe ?? ligne.modifieLe;
+      return Date.now() - depuis.getTime() >= PREUVE_ABSENCE_VERROU_MS;
+    },
+
     /** Dernière relecture, juste avant l'envoi : la ligne est-elle toujours à ce job ? */
     async encoreAEnvoyer(ligne: { id: string }): Promise<boolean> {
       const l = await lireLigne(ligne.id);
@@ -321,9 +340,16 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       if (choix.length === 0) {
         return echec(ligne.id, "cette adresse n'est plus sur la fiche : rien n'est parti");
       }
-      // Information due (art. 14) et pas encore donnée : rien ne part.
+      const duContact = choix.find((c) => c.contactId === ligne.contactId) ?? choix[0]!;
+      const { clientId } = duContact;
+      // E-mail d'une prestation : toujours celle du client du destinataire.
+      if (await prestationRefusee(ligne.projetId, clientId)) {
+        return echec(ligne.id, "la prestation n'est pas celle de ce client : rien n'est parti");
+      }
+      // Information due (art. 14) et absente du rendu figé : rien ne part.
       // Jugé sur CE contact, comme à l'envoi.
-      if (choix.some((c) => c.contactId === ligne.contactId && c.origineInformation !== null)) {
+      const information = await informationDue({ ...duContact, clientId });
+      if (information.due && !blocInformationPresent(ligne.corpsHtml)) {
         return retenir(ligne.id, "retenu au départ : information sur l'origine de l'adresse due");
       }
       const empreintes = [...new Set(choix.flatMap((c) => c.empreintesDeLaPersonne))];
@@ -359,7 +385,6 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       }
       // Fiche d'essai : seule la liste blanche reçoit. Lue ici SANS repli (`lireAdressesDEssai`
       // rend une liste vide sur une panne) : lecture impossible = le job réessaie.
-      const clientId = (choix.find((c) => c.contactId === ligne.contactId) ?? choix[0])?.clientId;
       const essai = await ficheDEssai({
         entiteType: ligne.entiteType,
         entiteId: ligne.entiteId,

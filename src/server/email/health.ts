@@ -53,6 +53,7 @@ import {
   estIssueInconnue,
   LOT_PAR_PASSAGE,
   CONSIGNE_VERIFIER_ZEPTOMAIL,
+  MOTIF_MANUEL_JAMAIS_PARTI,
 } from "@/lib/email/reponse-manuelle-etat";
 import {
   AGE_APPROUVE_ABANDONNE_MIN,
@@ -1054,7 +1055,9 @@ async function tracerEmailsManuels(lot: EmailManuelSignale[]): Promise<EmailManu
         message,
         cibleType: "EmailManuel",
         cibleId: cibleEmailManuel(r),
-        metadata: { compte: 1, essai: r.n },
+        // `issue` entre dans la clé Telegram : « à vérifier » ne doit pas être avalé par
+        // l'annonce « jamais parti » du même jour.
+        metadata: { compte: 1, essai: r.n, issue: r.issue },
       });
       faites.push(r);
     } catch (e) {
@@ -1067,15 +1070,21 @@ async function tracerEmailsManuels(lot: EmailManuelSignale[]): Promise<EmailManu
   return faites;
 }
 
-type EtatEmailManuel = "issue_inconnue" | "autre" | "illisible";
+type EtatEmailManuel = "issue_inconnue" | "jamais_parti" | "autre" | "illisible";
 
+/**
+ * Ce que la ligne dit AUJOURD'HUI, par son motif seul : une ligne passée `retenu` (effacement)
+ * garde « issue inconnue », et un autre passage a pu écrire « jamais parti » avant celui-ci.
+ * Seul « autre » retire à l'alerte son objet.
+ */
 async function etatEmailManuel(r: EmailManuelSignale): Promise<EtatEmailManuel> {
   try {
     const ligne = await prisma.emailManuel.findUnique({
       where: { id: r.emailManuelId },
-      select: { statut: true, motif: true },
+      select: { motif: true },
     });
-    return ligne?.statut === "echec" && estIssueInconnue(ligne.motif) ? "issue_inconnue" : "autre";
+    if (estIssueInconnue(ligne?.motif)) return "issue_inconnue";
+    return ligne?.motif === MOTIF_MANUEL_JAMAIS_PARTI ? "jamais_parti" : "autre";
   } catch {
     return "illisible";
   }
@@ -1090,7 +1099,8 @@ async function garderAlerte(r: EmailManuelSignale, etat: EtatEmailManuel): Promi
 
 /**
  * La ligne a bougé entre la trace et l'écriture : son alerte n'a plus d'objet, sauf si elle a
- * bougé vers une issue inconnue (écrite par le worker), ou si on ne peut pas la relire.
+ * bougé vers une issue inconnue (écrite par le worker) ou vers « jamais parti » (autre passage),
+ * ou si on ne peut pas la relire.
  */
 async function refermerAlerteSansObjet(r: EmailManuelSignale, maintenant: Date): Promise<void> {
   const avant = await etatEmailManuel(r);
@@ -1115,7 +1125,7 @@ async function refermerAlerteSansObjet(r: EmailManuelSignale, maintenant: Date):
       },
     });
     if (fermeture.count === 0) continue;
-    // Relue APRÈS la fermeture : une issue inconnue écrite entre-temps resterait sans alerte.
+    // Relue APRÈS la fermeture : un motif à signaler écrit entre-temps resterait sans alerte.
     const apres = await etatEmailManuel(r);
     if (apres === "autre") continue;
     await prisma.alerteSysteme.updateMany({
@@ -1251,7 +1261,9 @@ async function interrompuesNonAnnoncees(): Promise<Annonce[]> {
           titre: a.titre,
           message: typeof meta["annonce"] === "string" ? meta["annonce"] : a.message,
           compte: typeof meta["compte"] === "number" ? meta["compte"] : 1,
-          cle: `email-sante:${a.code}:${jour}:${a.cibleId}:${String(meta["essai"] ?? 0)}`,
+          cle:
+            `email-sante:${a.code}:${jour}:${a.cibleId}:${String(meta["essai"] ?? 0)}` +
+            (typeof meta["issue"] === "string" ? `:${meta["issue"]}` : ""),
           alerte: { id: a.id, metadata: meta },
         },
       ];

@@ -170,6 +170,7 @@ export function EmailManuelEmail({
 
       {information !== null && (
         <Section
+          data-information="premier-contact"
           style={{
             margin: "28px 0 0 0",
             paddingTop: "12px",

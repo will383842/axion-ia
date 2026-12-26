@@ -92,6 +92,7 @@ vi.mock("@/lib/prisma", () => {
   const vaut = (ligne: L, where: L): boolean =>
     Object.entries(where ?? {}).every(([k, c]) => {
       if (k === "OR") return (c as L[]).some((w) => vaut(ligne, w));
+      if (k === "AND") return (c as L[]).every((w) => vaut(ligne, w));
       if (k === "NOT") {
         const [champ, cond] = Object.entries(c as L)[0]!;
         // Comme PostgreSQL : NULL ne satisfait ni la condition ni sa négation.
@@ -276,6 +277,8 @@ beforeEach(() => {
         tentatives: 1,
         envoyeLe: null,
         idRelais: null,
+        misEnFileLe: new Date(),
+        modifieLe: new Date(),
         echecLe: null,
         rebondiLe: null,
         rebondType: null,
@@ -323,11 +326,12 @@ describe("départ", () => {
       expect(ligne()["motif"]).toBe("envoi des e-mails écrits à la main éteint : rien n'est parti");
     },
   );
-  it("la ligne est lue avec un `select` explicite, sans `projetId`", async () => {
+  it("la ligne est lue avec un `select` explicite, `projetId` compris", async () => {
     await processeur()(job());
     expect(d.selects.length).toBeGreaterThan(0);
-    for (const s of d.selects) if (s !== undefined) expect(s).not.toHaveProperty("projetId");
     expect(d.selects[0]).toHaveProperty("corpsHtml", true);
+    expect(d.selects[0]).toHaveProperty("projetId", true);
+    expect(d.selects[0]).not.toHaveProperty("origineAdresse");
   });
   it.each(["brouillon", "envoye", "echec", "retenu", "rebondi"])(
     "ligne « %s » : rien ne part, rien ne change",
@@ -700,12 +704,12 @@ describe("rebonds", () => {
     rienParti("retenu");
     expect(ligne()["motif"]).toContain("rebond");
   });
-  it("le worker ne lit aucune colonne de projet et n'écrit jamais `marketing: true`", () => {
+  it("le worker ne supprime rien et n'écrit jamais `marketing: true`", () => {
     const src = readFileSync(
       path.join(process.cwd(), "src/server/queue/workers/email-manuel-worker.ts"),
       "utf8",
     );
-    expect(src).not.toMatch(/projetId|marketing:\s*true|\.delete(Many)?\(/);
+    expect(src).not.toMatch(/marketing:\s*true|\.delete(Many)?\(/);
     expect(src).not.toMatch(/from\s+["'][^"']*(suppression|next-auth|next\/headers)["']/);
   });
 });
@@ -769,5 +773,42 @@ describe("lectures dans le bon ordre (relecture du lot 3)", () => {
     d.tables["apporteurReseauOpposition"] = [{ apporteurId: APPORTEUR, opposeeLe: new Date() }];
     await processeur()(job());
     expect(d.sendEmail).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("mise en file trop ancienne (règle des 23 h)", () => {
+  const HEURE = 3600_000;
+  const enFileDepuis = (ms: number) => {
+    ligne()["misEnFileLe"] = new Date(Date.now() - ms);
+  };
+  const issueInconnue = () => {
+    rienParti("echec");
+    expect(String(ligne()["motif"]).startsWith(PREFIXE_ISSUE_INCONNUE)).toBe(true);
+    expect(ligne()["motif"]).not.toContain("rien n'est parti");
+  };
+
+  it("au-delà de 23 h : rien ne part, issue inconnue", async () => {
+    enFileDepuis(23 * HEURE);
+    await processeur()(job());
+    issueInconnue();
+  });
+  it("juste sous 23 h : l'e-mail part", async () => {
+    enFileDepuis(23 * HEURE - 60_000);
+    await processeur()(job());
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+  });
+  it("interrupteur éteint et ligne ancienne : jamais « rien n'est parti »", async () => {
+    vi.stubEnv("EMAIL_MANUEL_ACTIF", "false");
+    enFileDepuis(30 * HEURE);
+    await processeur()(job());
+    issueInconnue();
+  });
+  it("échec final du job sur une ligne ancienne, verrou et marqueur expirés : issue inconnue", async () => {
+    enFileDepuis(30 * HEURE);
+    processeur();
+    d.handlers["failed"]!(job({}, { finishedOn: Date.now() }), new Error("job stalled"));
+    await vi.waitFor(() => expect(ligne()["statut"]).toBe("echec"));
+    issueInconnue();
+    expect(ligne()["motif"]).not.toBe(MOTIF_ECHEC_SANS_ENVOI);
   });
 });
