@@ -5,6 +5,7 @@ import {
   champsDifferents,
   executerRotation,
   PAUSE_PANNE_MS,
+  RECUL_MS,
   type DepsRotation,
   type LigneInspection,
 } from "../rotation";
@@ -152,17 +153,20 @@ describe("rotation d'inspection", () => {
     for (const ms of d.attentes) expect(ms).toBeGreaterThanOrEqual(200);
   });
 
-  it("quota Google atteint : arrêt propre du passage", async () => {
+  it("quota Google atteint pour de bon : reculs de plus en plus longs, puis arrêt propre du passage", async () => {
     const inspecter = vi
       .fn()
       .mockResolvedValueOnce({ etat: "ok", resultat: { verdict: "PASS" } })
       .mockResolvedValue({ etat: "quota" });
-    const d = deps([jamais("/fr/a"), jamais("/fr/b"), jamais("/fr/c")], {
-      inspecter: inspecter as never,
-    });
+    const d = deps(
+      Array.from({ length: 30 }, (_, i) => jamais(`/fr/p${i}`)),
+      { inspecter: inspecter as never },
+    );
     const r = await executerRotation(d);
-    expect(inspecter).toHaveBeenCalledTimes(2);
     expect(r).toMatchObject({ inspectees: 1, arret: "quota_google" });
+    expect(d.attentes.filter((ms) => ms >= RECUL_MS)).toEqual([5_000, 10_000, 20_000, 40_000]);
+    // Une page refusée pour quota n'est jamais tenue pour vue : elle reste due.
+    expect(d.vus).toHaveLength(1);
   });
 
   it("identifiants absents : un seul appel, arrêt du passage", async () => {
