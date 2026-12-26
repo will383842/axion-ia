@@ -6,7 +6,13 @@ import type { ErrorEvent, Event } from "@sentry/nextjs";
 
 import { piiScrubBeforeSend } from "@/lib/observability/sentry-pii-scrub";
 
-import { etiqueterEcran, MODELES_DECRAN } from "./instrumentation";
+import { etiqueterEcran, MODELES_DECRAN, register } from "./instrumentation";
+
+const { ajouterProcesseur } = vi.hoisted(() => ({ ajouterProcesseur: vi.fn() }));
+vi.mock("@sentry/nextjs", () => ({
+  addEventProcessor: ajouterProcesseur,
+  captureException: vi.fn(),
+}));
 
 const ID = "abcdefab-cdef-abcd-efab-cdefabcdefab";
 const JETON = "JetonInventePourLeTest_abcdefghij012345678";
@@ -67,6 +73,35 @@ describe("étiquette d'écran", () => {
     expect(espace()).toBe("v10");
   });
 
+  it("pose le processeur au démarrage du serveur", async () => {
+    vi.stubEnv("NEXT_RUNTIME", "");
+    await register();
+    expect(ajouterProcesseur).toHaveBeenCalledWith(etiqueterEcran);
+  });
+
+  it("ne prend jamais l'identifiant d'un lien signé pour celui de l'apporteur", () => {
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_PILOTES", ID);
+    for (const lien of ["compte", "email", "demande-contrat"]) {
+      const url = `/apporteur/dossier/${lien}/${ID}/${JETON}`;
+      expect(etiqueterEcran(ev(undefined, url)).tags?.["espace"]).toBe("inconnu");
+    }
+  });
+
+  it("prend l'adresse, et non le gabarit, pour une erreur de gabarit", () => {
+    const gabarit = `Layout Server Component (${M})`;
+    const tags = etiqueterEcran(ev(gabarit, `${BASE}/commissions`)).tags;
+    expect(tags?.["ecran"]).toBe(`${M}/commissions`);
+    expect(etiqueterEcran(ev(gabarit)).tags?.["ecran"]).toBe(M);
+  });
+
+  it("reste rapide sur une adresse anormale, et ignore les barres de fin", () => {
+    const debut = performance.now();
+    etiqueterEcran(ev(undefined, `/apporteur/${"/".repeat(50_000)}x`));
+    expect(performance.now() - debut).toBeLessThan(500);
+    expect(etiqueterEcran(ev(undefined, `${BASE}/aide///`)).tags?.["ecran"]).toBe(`${M}/aide`);
+  });
+
   it("les étiquettes ne portent ni jeton ni identifiant, et traversent le nettoyage", () => {
     const e = etiqueterEcran(ev(`POST /apporteur/dossier/${ID}/${JETON}/aide`, BASE));
     const tags = { ...piiScrubBeforeSend(e)?.tags };
@@ -77,6 +112,7 @@ describe("étiquette d'écran", () => {
 
   it("la liste fermée suit les écrans du code", () => {
     const fichiers = readdirSync("src/app/apporteur", { recursive: true, encoding: "utf8" })
+      .map((f) => f.replaceAll("\\", "/"))
       .filter((f) => /(^|\/)(page\.tsx|route\.ts)$/.test(f))
       .map((f) => `/apporteur/${f.replace(/\/?(page\.tsx|route\.ts)$/, "")}`);
     expect([...MODELES_DECRAN].sort()).toEqual(fichiers.sort());

@@ -138,7 +138,11 @@ function cheminDe(source: string | undefined): string {
   if (!source) return "";
   const brut = /\(([^()]*)\)$/.exec(source)?.[1] ?? source.slice(source.lastIndexOf(" ") + 1);
   const sansHote = brut.replace(/^https?:\/\/[^/]*/, "");
-  return (sansHote.split(/[?#]/)[0] ?? "").replace(/\/+$/, "");
+  const segments = (sansHote.split(/[?#]/)[0] ?? "").split("/");
+  // Barres de fin retirées sans expression régulière : `/\/+$/` est quadratique.
+  let fin = segments.length;
+  while (fin > 0 && segments[fin - 1] === "") fin -= 1;
+  return segments.slice(0, fin).join("/");
 }
 
 function modeleDe(chemin: string): string {
@@ -153,7 +157,10 @@ function modeleDe(chemin: string): string {
 
 /** Espace servi à cet apporteur. L'identifiant sert au calcul seulement, jamais à l'étiquette. */
 function espaceServi(adresse: string): "v10" | "actuel" | "inconnu" {
-  const id = /\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:\/|$)/i.exec(adresse)?.[1];
+  // Seulement juste après « dossier » : ailleurs (liens signés), l'identifiant n'est pas le sien.
+  const id = /^\/apporteur\/dossier\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:\/|$)/i.exec(
+    adresse,
+  )?.[1];
   if (id) return espaceV10Pour(id) ? "v10" : "actuel";
   if (espaceV10Actif()) return "v10";
   return pilotesV10().length === 0 ? "actuel" : "inconnu";
@@ -163,7 +170,12 @@ function espaceServi(adresse: string): "v10" | "actuel" | "inconnu" {
 export function etiqueterEcran<E extends Event>(event: E): E {
   if (event.type) return event; // mesures de performance : non étiquetées
   const adresse = cheminDe(event.request?.url);
-  const chemin = [cheminDe(event.transaction), adresse].find((c) => c.startsWith("/apporteur/"));
+  const transaction = cheminDe(event.transaction);
+  // Une erreur de gabarit nomme le gabarit, pas la page : l'adresse passe alors d'abord.
+  const sources = event.transaction?.startsWith("Layout")
+    ? [adresse, transaction]
+    : [transaction, adresse];
+  const chemin = sources.find((c) => c.startsWith("/apporteur/"));
   if (chemin) {
     event.tags = { ...event.tags, ecran: modeleDe(chemin), espace: espaceServi(adresse) };
   }
