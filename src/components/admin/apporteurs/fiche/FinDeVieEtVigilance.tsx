@@ -191,9 +191,10 @@ export function FinDeVie({
             jour de la notification n&apos;étant pas compté : notifiée le 1er décembre, effet le 1er
             janvier à 00 h ; tout de suite en 11.2 et 12.5, la mise en demeure devant dater de plus
             de 15 jours, son jour non compté). L&apos;apporteur reçoit un e-mail à chaque temps. À
-            la prise d&apos;effet, les attributions en cours prennent fin ; les commandes signées
-            avant restent couvertes et les commissions acquises sont facturées et virées comme les
-            autres.
+            la prise d&apos;effet, les attributions en cours prennent fin, sauf si Axion-IA.com
+            résilie en 11.1 et que le contrat est en 2.11 ou plus, ou que l&apos;avenant n° 2 a été
+            proposé avant : elles vont alors jusqu&apos;à leur terme. Les commandes signées avant
+            restent couvertes et les commissions acquises sont facturées et virées comme les autres.
           </p>
           <form
             action={resilierApporteurAction}

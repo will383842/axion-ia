@@ -65,13 +65,19 @@ describe.skipIf(!jetable)("fin de contrat sur Postgres réel", () => {
       where: { presentationId: { in: presentations } },
     });
     await prisma.presentationEntreprise.deleteMany({ where: { id: { in: presentations } } });
+    await prisma.apporteurAvenant.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.apporteurResiliation.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
     await prisma.$disconnect();
     vi.unstubAllEnvs();
   });
 
-  async function presenter(apporteurId: string, siren: string, statut: "reservee" | "confirmee") {
+  async function presenter(
+    apporteurId: string,
+    siren: string,
+    statut: "reservee" | "confirmee",
+    recueAt = dans(-20),
+  ) {
     const p = await prisma.presentationEntreprise.create({
       data: {
         apporteurId,
@@ -80,7 +86,7 @@ describe.skipIf(!jetable)("fin de contrat sur Postgres réel", () => {
         denomination: "Entreprise fictive",
         personneNom: pii.encryptPii("Personne")!,
         personneEmail: pii.encryptPii("p@example.test")!,
-        recueAt: dans(-20),
+        recueAt,
         ...(statut === "confirmee" ? { confirmeeAt: dans(-10), protegeeJusquAt: dans(170) } : {}),
       },
       select: { id: true },
@@ -93,7 +99,11 @@ describe.skipIf(!jetable)("fin de contrat sur Postgres réel", () => {
     return p.id;
   }
 
-  async function dossier(initiative: "societe" | "apporteur", sirens: [string, string]) {
+  async function dossier(
+    initiative: "societe" | "apporteur",
+    sirens: [string, string],
+    version = "2.11",
+  ) {
     const a = await prisma.apporteurReseau.create({
       data: {
         prenom: pii.encryptPii("Test")!,
@@ -102,7 +112,7 @@ describe.skipIf(!jetable)("fin de contrat sur Postgres réel", () => {
         emailHash: randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, ""),
         statut: "signe",
         signeParSocieteAt: dans(-200),
-        signatureApporteur: { version: "2.11", nom: "Test Essai" },
+        signatureApporteur: { version, nom: "Test Essai" },
       },
       select: { id: true },
     });
@@ -167,5 +177,44 @@ describe.skipIf(!jetable)("fin de contrat sur Postgres réel", () => {
     expect(await lire(a.reservee)).toMatchObject({ statut: "confirmee", confirmeeAt: MAINT });
     expect(await saisir(b.reservee)).toMatchObject({ ok: false });
     expect(await lire(b.reservee)).toMatchObject({ statut: "terminee", confirmeeAt: null });
+  });
+
+  it("avenant décliné : l'engagement notifié avant la résiliation vaut pour l'un, pas pour l'autre, prévenu après", async () => {
+    const a = await dossier("societe", ["601000041", "601000058"], "2.9");
+    const b = await dossier("societe", ["601000066", "601000074"], "2.9");
+    for (const [apporteurId, proposeAt] of [
+      [a.id, dans(-40)],
+      [b.id, dans(-10)],
+    ] as const)
+      await prisma.apporteurAvenant.create({
+        data: {
+          apporteurId,
+          numero: 2,
+          versionCible: "2.11",
+          versionDepart: "2.9",
+          texteAvenant: "essai",
+          texteAvenantSha256: "a".repeat(64),
+          texteContratSha256: "b".repeat(64),
+          statut: "decline",
+          proposeAt,
+        },
+      });
+    // Reçue après la fin du contrat (dans(-1)), avant le passage : jamais maintenue.
+    const tardive = await presenter(a.id, "601000082", "reservee", dans(-0.5));
+    await resiliation.executerResiliationsEchues(MAINT);
+
+    const statut = async (id: string) =>
+      (
+        await prisma.presentationEntreprise.findUniqueOrThrow({
+          where: { id },
+          select: { statut: true },
+        })
+      ).statut;
+    expect([await statut(a.reservee), await statut(a.confirmee)]).toEqual([
+      "reservee",
+      "confirmee",
+    ]);
+    expect(await statut(tardive)).toBe("terminee");
+    expect([await statut(b.reservee), await statut(b.confirmee)]).toEqual(["terminee", "terminee"]);
   });
 });

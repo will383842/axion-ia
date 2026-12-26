@@ -94,15 +94,47 @@ export function sortDesAttributions(e: {
   /** Les avenants ENREGISTRÉS de l'apporteur. */
   avenants: unknown;
   effetLe: Date;
+  /** Avenant n° 2 notifié avant la résiliation, quelle que soit la réponse (`engagementNotifie`). */
+  engagement?: boolean;
 }): SortDesAttributions {
   const { initiative, fondement } = e.resiliation ?? { initiative: "", fondement: "" };
   if (fondement === "11.2" || fondement === "12.5") return "terminees";
   if (fondement === "11.1" && initiative === "apporteur") return "terminees";
+  if (e.engagement && fondement === "11.1" && initiative === "societe") return "maintenues";
   // Le contrat en vigueur à son dernier instant : un avenant qui prend effet le jour de la fin n'en est pas.
   const enVigueur = avenantEnVigueur(e.avenants, new Date(e.effetLe.getTime() - 1));
   if (versionContratSignee(e.signature) === null) return "indetermine";
   if (!versionAuMoins(e.signature, VERSION_REGLE_RESERVATION, enVigueur)) return "terminees";
   return fondement === "11.1" && initiative === "societe" ? "maintenues" : "indetermine";
+}
+
+/**
+ * L'avenant n° 2 (2.11) porte un engagement de la Société, valable quelle que soit la réponse (son article 7), pour
+ * toute résiliation notifiée ensuite. Le jour même compte : au doute, en faveur de l'apporteur.
+ */
+export function engagementNotifie(
+  propositions: ReadonlyArray<{ versionCible: string; proposeAt: Date }>,
+  notifieeLe: Date,
+): boolean {
+  return propositions.some(
+    (p) =>
+      p.versionCible === VERSION_REGLE_RESERVATION &&
+      jourParis(p.proposeAt) <= jourParis(notifieeLe),
+  );
+}
+
+/** Tous les avenants n° 2 proposés à cet apporteur, refusés et retirés compris. Table absente : aucun. */
+async function lireEngagement(apporteurId: string, notifieeLe: Date): Promise<boolean> {
+  try {
+    const ls = await prisma.apporteurAvenant.findMany({
+      where: { apporteurId, versionCible: VERSION_REGLE_RESERVATION },
+      select: { versionCible: true, proposeAt: true },
+    });
+    return engagementNotifie(ls, notifieeLe);
+  } catch (err) {
+    if (tableAbsente(err)) return false;
+    throw err;
+  }
 }
 
 /** `sortDesAttributions` sur le dossier en base. Table des résiliations absente : qui résilie est inconnu. */
@@ -111,11 +143,11 @@ async function lireSortDesAttributions(
   signature: unknown,
   effetLe: Date,
 ): Promise<SortDesAttributions> {
-  let resiliation: { initiative: string; fondement: string } | null = null;
+  let resiliation: { initiative: string; fondement: string; notifieeLe: Date } | null = null;
   try {
     resiliation = await prisma.apporteurResiliation.findUnique({
       where: { apporteurId },
-      select: { initiative: true, fondement: true },
+      select: { initiative: true, fondement: true, notifieeLe: true },
     });
   } catch (err) {
     if (!tableAbsente(err)) throw err;
@@ -125,6 +157,7 @@ async function lireSortDesAttributions(
     signature,
     avenants: await lireAvenantEnregistre(apporteurId),
     effetLe,
+    engagement: resiliation ? await lireEngagement(apporteurId, resiliation.notifieeLe) : false,
   });
 }
 
@@ -361,7 +394,7 @@ export async function executerResiliation(
       ok: false,
       donneeManquante: true,
       message:
-        "Résiliation non exécutée : impossible de savoir qui résilie, ou quelle version du contrat est en vigueur. Rien n'a été modifié ; complétez le dossier, la prise d'effet sera reprise au passage suivant.",
+        "Résiliation non exécutée : impossible de savoir qui résilie, ou quelle version du contrat est en vigueur. Rien n'a été modifié ; signalez-le à l'équipe technique, la prise d'effet sera reprise au passage suivant.",
     };
   const maintenues = sort === "maintenues";
   // Décision écrite du dirigeant (27/11) : à la PRISE D'EFFET, le lien de l'espace est COUPÉ,
@@ -393,18 +426,19 @@ export async function executerResiliation(
       if (r.count !== 1) return null;
       const presentations = await tx.presentationEntreprise.findMany({
         where: { apporteurId, statut: { in: ["reservee", "confirmee"] } },
-        select: { id: true, statut: true, protegeeJusquAt: true },
+        select: { id: true, statut: true, protegeeJusquAt: true, recueAt: true },
       });
-      // Maintenues (12.1 bis) : ni le statut ni aucun terme ne change, elles suivent leur cours.
-      const plan = maintenues
-        ? []
-        : planResiliation(
-            presentations.map((p) => ({
-              ...p,
-              reserveeJusquAt: reservations.get(p.id)?.reserveeJusquAt ?? null,
-            })),
-            effetLe,
-          );
+      // Maintenues (12.1 bis) : ni le statut ni aucun terme ne change. Seulement celles EN COURS à la fin du contrat :
+      // une déclaration reçue ensuite (avant ce passage) se termine, comme dans les autres cas.
+      const plan = planResiliation(
+        presentations
+          .filter((p) => !maintenues || p.recueAt.getTime() >= effetLe.getTime())
+          .map((p) => ({
+            ...p,
+            reserveeJusquAt: reservations.get(p.id)?.reserveeJusquAt ?? null,
+          })),
+        effetLe,
+      );
       for (const p of plan) {
         if (reservations.has(p.id) && p.reserveeJusquAt) {
           // Conditionnelle : ne touche qu'une réservation qui courait encore.
@@ -430,11 +464,11 @@ export async function executerResiliation(
           changes: {
             effetLe: effetLe.toISOString(),
             attributionsTerminees: plan.length,
-            ...(maintenues ? { attributionsMaintenues: presentations.length } : {}),
+            ...(maintenues ? { attributionsMaintenues: presentations.length - plan.length } : {}),
           } as object,
         },
       });
-      return maintenues ? presentations.length : plan.length;
+      return maintenues ? presentations.length - plan.length : plan.length;
     },
     { timeout: 15_000 },
   );
@@ -589,7 +623,8 @@ export async function executerResiliationsEchues(maintenant: Date): Promise<void
       if (!res.ok && res.donneeManquante) {
         // La ligne reste ouverte : reprise à chaque passage tant que le dossier n'est pas complété.
         await alerteInterne({
-          jobId: `apporteur-resiliation-a-verifier-${r.apporteurId}`,
+          // Un rappel par mois : `alerteInterne` n'envoie qu'une fois par clé.
+          jobId: `apporteur-resiliation-a-verifier-${r.apporteurId}-${jourParis(maintenant).slice(0, 7)}`,
           code: "apporteur_resiliation_a_verifier",
           titre: "Résiliation à vérifier : elle n'a pas pris effet",
           message: res.message,
