@@ -4,53 +4,38 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // ne change. Montants inventés.
 
 const CHALLENGE = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
+const PALIER = `challenge:${CHALLENGE}`;
 
+type Ligne = Record<string, unknown> & { id: string };
 const d = vi.hoisted(() => ({
   lectures: 0,
-  versements: [] as Array<Record<string, unknown>>,
+  challenge: {} as Record<string, unknown>,
   primes: [] as Array<Record<string, unknown>>,
+  commissions: [] as Array<Record<string, unknown> & { id: string }>,
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    challengeApporteur: {
-      findMany: async () => [
-        {
-          id: CHALLENGE,
-          titre: "Paliers d'essai",
-          debutLe: new Date("2027-02-01T00:00:00Z"),
-          finLe: new Date("2027-02-28T00:00:00Z"),
-          seuil: 3,
-          primeHtCents: 11_100,
-        },
-      ],
-    },
-    challengePrime: {
-      findMany: async () => {
+    challengeApporteur: { findMany: async () => [d.challenge] },
+    challengePrime: { findMany: async () => d.primes },
+    commissionApporteur: {
+      findMany: async (a: { where: { id?: { in: string[] }; palier?: { in: string[] } } }) => {
         d.lectures += 1;
-        return d.primes;
-      },
-    },
-    challengePrimeVersement: {
-      findMany: async (a: { where: Record<string, unknown> }) => {
-        d.lectures += 1;
-        return "commissionId" in a.where
-          ? d.versements.filter((v) =>
-              (a.where["commissionId"] as { in: string[] }).in.includes(
-                v["commissionId"] as string,
-              ),
-            )
-          : d.versements;
+        return d.commissions.filter((c) =>
+          a.where.id
+            ? a.where.id.in.includes(c.id)
+            : a.where.palier!.in.includes(c["palier"] as string),
+        );
       },
     },
     challengePalier: {
       findMany: async () =>
         [
-          [1, 3, 11_100],
-          [2, 6, 44_400],
+          [1, 3, 111_100],
+          [2, 6, 444_400],
         ].map(([rang, seuilJournees, montantHtCents]) => ({
-          challengeId: CHALLENGE,
-          versionReglement: 1,
+          challengeId: d.challenge["id"],
+          versionReglement: 2,
           rang,
           seuilJournees,
           montantHtCents,
@@ -65,7 +50,28 @@ import { calculerReleve } from "../releve-mensuel/calcul";
 import { textesDuReleve } from "../releve-mensuel/pdf";
 import type { CommissionLue, EntreeReleve } from "../releve-mensuel/types";
 
-const PALIER = `challenge:${CHALLENGE}`;
+/** Une commission de prime en base ; la première est rangée sous l'identifiant de la prime. */
+const enBase = (id: string, montantCents: number, jour: number, plus: object = {}): Ligne => ({
+  id,
+  apporteurId: "a1",
+  factureId: id === "c1" ? "p1" : `versement-${id}`,
+  activite: "prime_challenge",
+  palier: PALIER,
+  montantCents,
+  statut: "due",
+  creeAt: new Date(Date.UTC(2027, 2, jour)),
+  majAt: new Date(Date.UTC(2027, 2, jour)),
+  ...plus,
+});
+const prime = (id: string, plus: object = {}) => ({
+  id,
+  challengeId: CHALLENGE,
+  apporteurId: "a1",
+  versionReglement: 2,
+  fenetreDebutLe: null,
+  fenetreFinLe: null,
+  ...plus,
+});
 const LIGNES = [
   { id: "c1", activite: "prime_challenge", palier: PALIER },
   { id: "c2", activite: "prime_challenge", palier: PALIER },
@@ -113,104 +119,158 @@ const textes = (e: EntreeReleve) =>
 
 beforeEach(() => {
   d.lectures = 0;
-  d.primes = [
-    {
-      id: "p1",
-      challengeId: CHALLENGE,
-      commissionId: "c1",
-      versionReglement: 1,
-      fenetreDebutLe: null,
-      fenetreFinLe: null,
-    },
-  ];
-  d.versements = [
-    { primeId: "p1", palierRang: 1, montantHtCents: 11_100, commissionId: "c1" },
-    { primeId: "p1", palierRang: 2, montantHtCents: 33_300, commissionId: "c2" },
-  ];
+  d.challenge = {
+    id: CHALLENGE,
+    titre: "Paliers d'essai",
+    debutLe: new Date("2027-02-01T00:00:00Z"),
+    finLe: new Date("2027-02-28T00:00:00Z"),
+    seuil: 3,
+    primeHtCents: 111_100,
+    niveau: "mensuel",
+    version: 1,
+  };
+  d.primes = [prime("p1")];
+  d.commissions = [enBase("c1", 111_100, 5), enBase("c2", 333_300, 9)];
 });
 afterEach(() => vi.unstubAllEnvs());
 
-describe("réglage des paliers éteint : rien ne change", () => {
-  it("la ligne du relevé est celle d'avant, même avec une explication", async () => {
-    const e = entree([commission("c1", 11_100)]);
+const designation = async (id: string, montantCents: number) =>
+  designationCommission({
+    activite: "prime_challenge",
+    palier: PALIER,
+    parrainage: false,
+    montantCents,
+    prixPublicHtCents: null,
+    factureHtCents: 0,
+    statut: "due",
+    titrePrime: (await titresDesPrimes(LIGNES)).get(id)!,
+  } as never).replace(/\s/g, " ");
+
+const COMPLEMENT =
+  "du 01/02/2027 au 28/02/2027, niveau de 6 Journées : 4 444,00 € HT en tout, moins 1 111,00 € HT déjà comptés";
+
+describe.each([
+  ["réglage des paliers éteint", "false", "mensuel", 1],
+  ["réglage allumé, challenge d'avant les niveaux", "true", null, null],
+])("%s : rien ne change", (_nom, reglage, niveau, version) => {
+  beforeEach(() => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", reglage);
+    Object.assign(d.challenge, { niveau, version });
+  });
+
+  it("la ligne du relevé est celle d'avant", async () => {
     expect((await explicationsDesPrimes(LIGNES)).size).toBe(0);
-    expect(d.lectures).toBe(0);
-    const ligne = calculerReleve(e).contenu.facturees.lignes[0]!;
-    expect(ligne).toMatchObject({
+    if (reglage === "false") expect(d.lectures).toBe(0);
+    const e = entree([commission("c1", 111_100)]);
+    expect(calculerReleve(e).contenu.facturees.lignes[0]).toMatchObject({
       entreprise: null,
       prestation: "Prime exceptionnelle",
       baseHtCents: 0,
     });
-    // Le défaut connu (R56), inchangé tant que le réglage est éteint.
+    // Le défaut connu (R56), inchangé pour ces pièces.
     expect(textes(e)).toContain("Entreprise présentée");
     expect(textes(e)).toContain("Base 0,00 € HT");
   });
 
   it("l'autofacture porte le seul titre", async () => {
-    const titres = await titresDesPrimes(LIGNES);
-    expect(titres.get(CHALLENGE)).toBe("Paliers d'essai");
+    expect(await designation("c1", 111_100)).toBe(
+      "Prime exceptionnelle — Paliers d'essai (complément de commission)",
+    );
   });
 });
 
-describe("réglage des paliers allumé", () => {
+describe("réglage allumé, challenge à niveaux", () => {
   beforeEach(() => vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true"));
 
-  it("R56 : ni « Entreprise présentée » ni « Base 0,00 € HT », même sans explication", () => {
-    const e = entree([commission("c1", 11_100)]);
-    expect(textes(e)).toContain("Prime de challenge");
-    expect(textes(e)).not.toContain("Entreprise présentée");
-    expect(textes(e)).not.toMatch(/Base 0,00/);
-  });
-
-  it("le relevé dit le titre, la période, le palier et le calcul du complément", async () => {
+  const releve = async () => {
     const x = await explicationsDesPrimes(LIGNES);
-    const e = entree([
-      { ...commission("c1", 11_100), prime: x.get("c1")! },
-      { ...commission("c2", 33_300), prime: x.get("c2")! },
+    return entree([
+      { ...commission("c1", 111_100), prime: x.get("c1")! },
+      { ...commission("c2", 333_300), prime: x.get("c2")! },
     ]);
+  };
+
+  it("le relevé dit le titre, la période, le palier et le calcul ; jamais une base ni une entreprise", async () => {
+    const e = await releve();
     const t = textes(e);
     expect(t).toContain("Paliers d'essai");
-    expect(t).toContain(
-      "Prime exceptionnelle, du 01/02/2027 au 28/02/2027, palier de 3 Journées comptées",
-    );
-    expect(t).toContain(
-      "Complément de prime, du 01/02/2027 au 28/02/2027, palier de 6 Journées comptées : 444,00 € HT en tout, moins 111,00 € HT déjà comptés",
-    );
-    expect(t).not.toMatch(/reprise|prorata|sans remboursement/i);
-    // Les montants sont ceux des commissions, inchangés.
+    expect(t).toContain("Prime exceptionnelle, du 01/02/2027 au 28/02/2027, niveau de 3 Journées");
+    expect(t).toContain(`Complément de prime, ${COMPLEMENT}`);
+    expect(t).not.toMatch(/Entreprise présentée|Base 0,00|reprise|prorata|sans remboursement/i);
     expect(
       calculerReleve(e)
         .contenu.facturees.lignes.map((l) => l.montantHtCents)
         .sort(),
-    ).toEqual([11_100, 33_300]);
+    ).toEqual([111_100, 333_300]);
   });
 
-  it("des montants qui ne se recoupent pas : aucun calcul affiché", async () => {
-    d.versements[1]!["montantHtCents"] = 20_000;
-    expect((await explicationsDesPrimes(LIGNES)).get("c2")!.dejaCompteCents).toBeNull();
-  });
-
-  it("une prime sans versement (d'avant les paliers) dit sa période, sans palier", async () => {
-    d.versements = [];
-    const x = await explicationsDesPrimes([LIGNES[0]!]);
-    expect(x.get("c1")).toMatchObject({ seuil: null, complement: false });
-  });
-
-  it("l'autofacture dit le titre, la période et le palier", async () => {
-    const titres = await titresDesPrimes([LIGNES[1]!]);
-    expect(
-      designationCommission({
-        activite: "prime_challenge",
-        palier: PALIER,
-        parrainage: false,
-        montantCents: 33_300,
-        prixPublicHtCents: null,
-        factureHtCents: 0,
-        statut: "autofacturee",
-        titrePrime: titres.get(CHALLENGE)!,
-      } as never),
-    ).toBe(
-      "Prime exceptionnelle — Paliers d'essai, du 01/02/2027 au 28/02/2027, palier de 6 Journées comptées (complément de commission)",
+  it("deux sommes sur la même pièce : chaque ligne d'autofacture dit SON niveau", async () => {
+    expect(await designation("c1", 111_100)).toBe(
+      "Prime exceptionnelle — Paliers d'essai, du 01/02/2027 au 28/02/2027, niveau de 3 Journées (complément de commission)",
     );
+    expect(await designation("c2", 333_300)).toBe(
+      `Prime exceptionnelle — Paliers d'essai, ${COMPLEMENT} (complément de commission)`,
+    );
+  });
+
+  it("une somme rendue par un avoir garde sa phrase ; la ligne neuve ne se dit pas complément", async () => {
+    d.commissions = [
+      enBase("c1", 444_400, 5, { statut: "retenue" }),
+      enBase("avoir", -444_400, 12, { activite: "neutralisation", palier: "reprise-de:c1" }),
+      enBase("c2", 111_100, 13),
+    ];
+    const x = await explicationsDesPrimes([
+      ...LIGNES,
+      { id: "avoir", activite: "neutralisation", palier: "reprise-de:c1" },
+    ]);
+    expect(x.get("c1")).toMatchObject({ seuil: 6, complement: false });
+    expect(x.get("c2")).toMatchObject({ seuil: 3, complement: false });
+    expect(x.get("avoir")).toMatchObject({ seuil: 6, avoir: true });
+  });
+
+  it("la première somme rendue APRÈS le complément : le complément garde son calcul", async () => {
+    d.commissions = [
+      enBase("c1", 111_100, 5, { statut: "retenue" }),
+      enBase("c2", 333_300, 9),
+      enBase("avoir", -111_100, 12, { activite: "neutralisation", palier: "reprise-de:c1" }),
+    ];
+    expect((await explicationsDesPrimes(LIGNES)).get("c2")).toMatchObject({
+      seuil: 6,
+      complement: true,
+      dejaCompteCents: 111_100,
+    });
+  });
+
+  it("des montants qui ne se recoupent pas : ni niveau ni calcul", async () => {
+    d.commissions[1] = enBase("c2", 200_000, 9);
+    expect((await explicationsDesPrimes(LIGNES)).get("c2")).toMatchObject({
+      seuil: null,
+      complement: true,
+      dejaCompteCents: null,
+    });
+  });
+
+  it("version retenue par la prime, et période propre à la personne", async () => {
+    d.primes = [
+      prime("p1", {
+        fenetreDebutLe: new Date("2027-02-10T00:00:00Z"),
+        fenetreFinLe: new Date("2027-05-10T00:00:00Z"),
+      }),
+    ];
+    // La version du challenge (1) n'a plus ces paliers : c'est celle de la prime (2) qui se lit.
+    expect((await explicationsDesPrimes(LIGNES)).get("c1")).toMatchObject({
+      seuil: 3,
+      debutLe: "2027-02-10",
+      finLe: "2027-05-10",
+    });
+  });
+
+  it("deux primes de la même personne au même challenge : la seconde n'est pas un complément", async () => {
+    d.primes = [prime("p1"), prime("p2")];
+    d.commissions[1] = enBase("c2", 111_100, 9, { factureId: "p2" });
+    expect((await explicationsDesPrimes(LIGNES)).get("c2")).toMatchObject({
+      seuil: 3,
+      complement: false,
+    });
   });
 });

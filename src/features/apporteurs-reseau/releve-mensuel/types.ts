@@ -59,6 +59,8 @@ export interface PrimeExpliquee {
   readonly complement: boolean;
   /** Ce qui était déjà compté avant ce complément ; `null` quand les montants ne se recoupent pas. */
   readonly dejaCompteCents: number | null;
+  /** La ligne est l'avoir qui rend cette somme. */
+  readonly avoir?: boolean;
 }
 
 // ── Entrées (lignes DÉJÀ lues en base ; ce module n'accède à aucune base) ────────────────────
@@ -93,7 +95,7 @@ export interface CommissionLue {
   /** Posé au calcul de la commission (lot R) ; `null` avant. */
   readonly regleAppliquee: string | null;
   readonly versionContrat: string | null;
-  /** Prime de challenge seulement ; absent : la ligne dit « prime » sans titre ni période. */
+  /** Prime de challenge seulement ; absent : la ligne s'écrit comme avant les niveaux. */
   readonly prime?: PrimeExpliquee;
 }
 

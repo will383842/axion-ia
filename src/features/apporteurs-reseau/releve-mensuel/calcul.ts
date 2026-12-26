@@ -17,7 +17,7 @@ import {
   echeancePaiement,
   jourParis,
 } from "../autofacture-donnees";
-import { challengesPaliersActifs } from "../interrupteur-challenges-paliers";
+import { precisionDePrime } from "../prime-challenge";
 import { PALIERS_FORMATION } from "../regles";
 import { jsonCanonique } from "./empreinte";
 import { bornesPeriode, debutAnnee, exigerPeriodeClose } from "./periode";
@@ -104,9 +104,11 @@ const PRESTATION_PAR_ACTIVITE: Readonly<Record<string, string>> = {
 
 // ── Prime de challenge (lot 5-E3, réglage des paliers) ──────────────────────────────────────────
 
-/** Éteint : faux, et la ligne d'une prime s'écrit exactement comme avant. */
-const primeExpliquee = (c: CommissionLue): boolean =>
-  c.activite === "prime_challenge" && !c.parrainage && challengesPaliersActifs();
+/**
+ * Lue avec son explication (`explicationsDesPrimes`) : jamais réglage éteint, jamais pour un challenge
+ * d'avant les niveaux. Sans elle, la ligne s'écrit exactement comme avant. Ce module ne lit aucun réglage.
+ */
+const primeExpliquee = (c: CommissionLue): boolean => c.prime !== undefined && !c.parrainage;
 
 export const LIBELLE_PRIME_SANS_TITRE = "Prime de challenge";
 
@@ -117,20 +119,9 @@ function entrepriseDe(c: CommissionLue): string | null {
   return c.prime?.titre?.trim() || LIBELLE_PRIME_SANS_TITRE;
 }
 
-const jourCourt = (iso: string): string => iso.split("-").reverse().join("/");
-const euros = (cents: number): string =>
-  `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, "0")} €`;
-
 function detailPrime(p: PrimeExpliquee): string {
-  const tete = p.complement ? "Complément de prime" : "Prime exceptionnelle";
-  const periode = `du ${jourCourt(p.debutLe)} au ${jourCourt(p.finLe)}`;
-  if (p.seuil === null) return `${tete}, ${periode}`;
-  const mot = p.seuil > 1 ? "Journées comptées" : "Journée comptée";
-  const calcul =
-    p.complement && p.dejaCompteCents !== null && p.montantPalierCents !== null
-      ? ` : ${euros(p.montantPalierCents)} HT en tout, moins ${euros(p.dejaCompteCents)} HT déjà comptés`
-      : "";
-  return `${tete}, ${periode}, palier de ${p.seuil} ${mot}${calcul}`;
+  const genre = p.complement ? "Complément de prime" : "Prime exceptionnelle";
+  return `${p.avoir ? `Avoir : ${genre.toLowerCase()}` : genre}, ${precisionDePrime(p)}`;
 }
 
 function prestation(c: CommissionLue): string | null {
@@ -172,7 +163,7 @@ function libelleRegle(code: CodeRegleAffichable, c: CommissionLue): string {
     case "prime_demarrage":
       return "Prime de démarrage d'un challenge";
     case "prime_paliers_mois":
-      return "Prime des paliers du mois";
+      return "Prime des niveaux du mois";
     case "prime_temps_fort":
       return "Prime d'un temps fort";
     case "prime_carte_annee":
