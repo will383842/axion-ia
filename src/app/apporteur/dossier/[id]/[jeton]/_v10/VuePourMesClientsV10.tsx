@@ -60,6 +60,8 @@ export async function VuePourMesClientsV10({
   const vedette = trouvees.find((f) => f.cle === CLE_AFFICHE_JOURNEE_IA) ?? null;
   const autres = trouvees.filter((f) => f !== vedette);
   const sansResultat = recherche !== "" && correspondantes.length === 0;
+  // Recherche sans fiche à remettre sous ce titre : ni section vide ni ancre qui y mène.
+  const montreFiches = recherche === "" || autres.length > 0;
   // Appelée comme une fonction : un composant asynchrone imbriqué ne se rend pas en HTML statique.
   const sectionCarte = carte ? await CarteDeVisite({ ctx, carte, q: recherche }) : null;
   const accordCache = carte && carte.contexteCarte.accordPage === "n" ? carte.accord : null;
@@ -71,9 +73,11 @@ export async function VuePourMesClientsV10({
       <p className="mt-3 text-[18px] leading-relaxed">{T.intro}</p>
 
       <nav aria-label={T.titre} className="mt-4 flex flex-wrap gap-2">
-        <a href="#fiches" className={LIEN_ANCRE}>
-          {T.ancres.fiches}
-        </a>
+        {montreFiches ? (
+          <a href="#fiches" className={LIEN_ANCRE}>
+            {T.ancres.fiches}
+          </a>
+        ) : null}
         {pourMoi.length > 0 ? (
           <a href="#pour-moi" className={LIEN_ANCRE}>
             {T.ancres.pourMoi}
@@ -139,20 +143,22 @@ export async function VuePourMesClientsV10({
 
       {vedette ? <CarteFicheVedette fiche={vedette} ctx={ctx} /> : null}
 
-      <section id="fiches" aria-labelledby="titre-fiches" className="mt-10 scroll-mt-20">
-        <h2 id="titre-fiches" className="sr-only">
-          {T.fichesTitre}
-        </h2>
-        <EnTeteSection titre={T.fichesTitre} phrase={T.fichesPhrase} />
-        {!sansResultat && clientes.length === 0 ? (
-          <p className="mt-4 text-[18px] leading-relaxed">{T.aucuneFiche}</p>
-        ) : null}
-        <ul className="mt-4 grid gap-4 min-[900px]:grid-cols-2">
-          {autres.map((f) => (
-            <CarteSupport key={f.cle} fiche={f} ctx={ctx} />
-          ))}
-        </ul>
-      </section>
+      {montreFiches ? (
+        <section id="fiches" aria-labelledby="titre-fiches" className="mt-10 scroll-mt-20">
+          <h2 id="titre-fiches" className="sr-only">
+            {T.fichesTitre}
+          </h2>
+          <EnTeteSection titre={T.fichesTitre} phrase={T.fichesPhrase} />
+          {!sansResultat && clientes.length === 0 ? (
+            <p className="mt-4 text-[18px] leading-relaxed">{T.aucuneFiche}</p>
+          ) : null}
+          <ul className="mt-4 grid gap-4 min-[900px]:grid-cols-2">
+            {autres.map((f) => (
+              <CarteSupport key={f.cle} fiche={f} ctx={ctx} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {pourMoi.length > 0 ? (
         <section id="pour-moi" aria-labelledby="titre-pour-moi" className="mt-10 scroll-mt-20">

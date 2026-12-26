@@ -23,6 +23,8 @@ const DOSSIERS = vi.hoisted(() =>
   ),
 );
 
+const allumes = vi.hoisted(() => ({ valeur: false }));
+
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   lireDossierParLien: vi.fn(async (id: string, jeton: string) =>
@@ -32,7 +34,7 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
 }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-carte-visite", () => ({
-  carteVisiteActive: () => false,
+  carteVisiteActive: () => allumes.valeur,
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({
   mesCommissionsActive: () => true,
@@ -47,7 +49,18 @@ vi.mock("@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux", () => 
   kitReseauxActif: () => true,
 }));
 vi.mock("@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees", () => ({
-  afficheJourneeIaActive: async () => false,
+  afficheJourneeIaActive: async () => allumes.valeur,
+  lireModeleAffiche: async (d: { prenom: string; nom: string; telephone: string }) => {
+    const { modeleAffiche } =
+      await import("@/features/apporteurs-reseau/supports/affiche-journee-ia");
+    return modeleAffiche({
+      ...d,
+      photo: null,
+      urlQr: "",
+      pageEnLigne: false,
+      palette: "neutre" as never,
+    });
+  },
 }));
 vi.mock("@/features/apporteurs-reseau/supports/kit-pour-vue", async () => {
   const { kitDe } = await import("@/features/apporteurs-reseau/supports/reseaux/catalogue-reseaux");
@@ -91,6 +104,7 @@ vi.mock("@/features/apporteurs-reseau/pour-demarrer/etat", () => ({
 
 import { lireKitPourVue } from "@/features/apporteurs-reseau/supports/kit-pour-vue";
 
+import { GET as GET_CARTE } from "./carte/pdf/route";
 import { GET } from "./fiche/[cle]/pdf/route";
 import Page from "./page";
 
@@ -123,18 +137,29 @@ describe("« Pour mes clients » : deux apporteurs", () => {
     },
   );
 
-  it("chaque lien de fiche PDF montré répond 200", async () => {
-    const id = ids[0]!;
-    const liens = [
-      ...(await rendre(id)).matchAll(/href="([^"]*\/supports\/fiche\/[^"]+\/pdf[^"]*)"/g),
-    ].map((m) => m[1]!);
-    expect(liens.length).toBeGreaterThan(5);
-    for (const lien of new Set(liens)) {
-      const cle = /fiche\/([^/]+)\/pdf/.exec(lien)![1]!;
-      const r = await GET(new Request(`https://axion-ia.com${lien}`), {
-        params: Promise.resolve({ id, jeton: `jeton-${id}`, cle }),
-      });
-      expect(`${lien} ${r.status}`).toBe(`${lien} 200`);
-    }
-  }, 60_000);
+  it.each([false, true])(
+    "chaque lien de PDF montré répond 200 (allumés : %s)",
+    async (on) => {
+      allumes.valeur = on;
+      const id = ids[0]!;
+      const liens = [
+        ...(await rendre(id)).matchAll(
+          /href="([^"]*\/supports\/(?:fiche\/[^"]+|carte)\/pdf[^"]*)"/g,
+        ),
+      ].map((m) => m[1]!.replace(/&amp;/g, "&"));
+      expect(liens.length).toBeGreaterThan(5);
+      expect(liens.some((l) => l.includes("/fiche/journee-ia/"))).toBe(on);
+      expect(liens.some((l) => l.includes("/supports/carte/pdf"))).toBe(on);
+      for (const lien of new Set(liens)) {
+        const requete = new Request(`https://axion-ia.com${lien}`);
+        const cle = /fiche\/([^/]+)\/pdf/.exec(lien)?.[1];
+        const params = { id, jeton: `jeton-${id}` };
+        const r = cle
+          ? await GET(requete, { params: Promise.resolve({ ...params, cle }) })
+          : await GET_CARTE(requete, { params: Promise.resolve(params) });
+        expect(`${lien} ${r.status}`).toBe(`${lien} 200`);
+      }
+    },
+    60_000,
+  );
 });

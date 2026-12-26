@@ -124,14 +124,27 @@ describe("E-08 : les fiches", () => {
     expect(vide).not.toContain("data-fiche-vedette");
   });
 
+  it("recherche qui ne trouve que des fiches « Pour moi » : ni section vide ni ancre", async () => {
+    const html = await rendre({ q: "virement" });
+    expect(html).toContain('id="pour-moi"');
+    expect(html).not.toContain('id="fiches"');
+    expect(html).not.toContain('href="#fiches"');
+    expect(html).not.toContain("data-aucun-resultat");
+  });
+
   it("plus de cadre « Présentations, Bientôt »", async () => {
     const html = await rendre();
     expect(html).not.toContain("data-presentations");
     expect(texte(html)).not.toMatch(/Présentations|Bientôt/);
   });
 
-  it("« Bien imprimer » est présent", async () => {
-    expect(texte(await rendre())).toContain("Bien imprimer");
+  it("« Bien imprimer » est présent, le papier suit le format de la fiche (A4 ou A5)", async () => {
+    const t = texte(await rendre());
+    expect(t).toContain("Bien imprimer");
+    expect(t).toContain("A5 pour une fiche A5");
+    expect(t).toContain("Ouvrir le PDF");
+    expect(t).not.toContain("Papier A4 blanc");
+    expect(t).not.toContain("Télécharger le PDF");
   });
 
   it("le kit réseaux (la PR 3403) reste atteignable quand son interrupteur est allumé", async () => {

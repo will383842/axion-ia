@@ -79,7 +79,8 @@ export const TEXTES_SUPPORTS = {
   imprimer: {
     titre: "Bien imprimer",
     conseils: [
-      "Papier A4 blanc de 90 g ou plus, impression couleur, « taille réelle ».",
+      // Les mots de l'espace actuel (fiche A4 ou A5), avec le nom du lien de cet écran.
+      MES_SUPPORTS.imprimerChezMoi.replace("Télécharger le PDF", "Ouvrir le PDF"),
       "Pour une carte : papier mat ou satiné de 350 g environ, sans vernis sur le QR code.",
       "Demandez une épreuve papier et scannez le QR code avec votre téléphone avant d'imprimer en nombre.",
     ],
