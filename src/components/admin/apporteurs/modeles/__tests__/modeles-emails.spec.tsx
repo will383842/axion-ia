@@ -83,4 +83,32 @@ describe("Modèles d'e-mails (console)", () => {
     expect(noms).toEqual(["Enregistrer", "Voir l'aperçu", "Revenir au modèle d'origine"]);
     expect(screen.getByText("Modèle modifié")).toBeTruthy();
   });
+  it("version à relire : alerte, texte d'origine lisible, signalements", () => {
+    render(
+      <ModelesEmails
+        modeles={[
+          {
+            ...M,
+            objet: "Autre",
+            texte: "Autre texte",
+            aRelire: true,
+            signalements: ["Signalement d'essai."],
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("alert").textContent).toContain("À relire");
+    expect(screen.getByRole("alert").textContent).toContain(M.objetDefaut);
+    expect(screen.getByText("Signalement d'essai.")).toBeTruthy();
+  });
+  it("« Enregistrer » est bloqué sans aperçu, et de nouveau après une retouche", async () => {
+    const u = userEvent.setup();
+    render(<ModelesEmails modeles={[M]} />);
+    const bouton = screen.getByRole("button", { name: "Enregistrer" }) as HTMLButtonElement;
+    expect(bouton.disabled).toBe(true);
+    await u.click(screen.getByRole("button", { name: "Voir l'aperçu" }));
+    await waitFor(() => expect(bouton.disabled).toBe(false));
+    await u.type(screen.getByLabelText("Objet"), "!");
+    expect(bouton.disabled).toBe(true);
+  });
 });

@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   questionnaire: vi.fn(),
   reponses: vi.fn(() => [] as unknown[]),
   copies: vi.fn(() => [] as unknown[]),
+  gabarit: vi.fn(),
 }));
 
 vi.mock("@/features/questionnaire-preaudit/actions", () => ({
@@ -39,11 +40,7 @@ vi.mock("@/features/questionnaire-preaudit/serveur", () => ({
   }),
 }));
 vi.mock("@/features/questionnaire-preaudit/gabarit-invitation", () => ({
-  lireGabaritEnregistre: async () => ({
-    base: { objet: null, corps: null },
-    aRelire: false,
-    signalements: [],
-  }),
+  lireGabaritEnregistre: async () => m.gabarit(),
 }));
 vi.mock("@/features/questionnaire-preaudit/copies-envoyees", () => ({
   lireCopiesInvitation: async () => m.copies(),
@@ -96,6 +93,11 @@ beforeEach(() => {
   m.questionnaire.mockResolvedValue(Q);
   m.suivi.mockResolvedValue(null);
   m.copies.mockReturnValue([]);
+  m.gabarit.mockReturnValue({
+    base: { objet: null, corps: null },
+    aRelire: false,
+    signalements: [],
+  });
 });
 
 describe("le suivi du questionnaire se voit", () => {
@@ -356,5 +358,36 @@ describe("l'e-mail se lit en grand, se modifie, et sa copie se relit", () => {
     expect(bloc.querySelector("a")?.getAttribute("href")).toContain(
       "33333333-3333-4333-8333-333333333333",
     );
+  });
+});
+
+describe("texte de base à relire ou à signaler", () => {
+  const BASE = { objet: "Mon objet", corps: "Ma version console{audit}" };
+
+  it("« À relire » s'affiche, et l'aperçu comme l'envoi reprennent le texte d'origine", async () => {
+    m.gabarit.mockReturnValue({ base: BASE, aRelire: true, signalements: [] });
+    const { container } = await rendre(true);
+    expect(container.textContent).toContain("À relire : le texte d'origine a changé");
+    const corps = container.querySelector('textarea[name="pa_corps"]') as HTMLTextAreaElement;
+    expect(corps.defaultValue).toContain("Merci pour notre échange");
+    expect(corps.defaultValue).not.toContain("Ma version console");
+    const envoi = container.querySelector('[data-bloc="envoi-questionnaire"]')!;
+    const cache = envoi.querySelector('input[name="texte_corps"]') as HTMLInputElement;
+    expect(cache.value).not.toContain("Ma version console");
+  });
+
+  it("rien à relire : pas d'alerte", async () => {
+    const { container } = await rendre(true);
+    expect(container.textContent).not.toContain("À relire");
+  });
+
+  it("les signalements s'affichent", async () => {
+    m.gabarit.mockReturnValue({
+      base: BASE,
+      aRelire: false,
+      signalements: ["Signalement d'essai."],
+    });
+    const { container } = await rendre(false);
+    expect(container.textContent).toContain("Signalement d'essai.");
   });
 });
