@@ -39,6 +39,10 @@ import { redirectionCommuniqueRetire } from "./lib/presse/communiques-retires";
 import { redirectionPourRetire } from "./lib/refonte/pour-retires";
 import { redirectionAuditRetire } from "./lib/refonte/audit-retires";
 import { resolveLegacyRedirect } from "./lib/legacy-redirects";
+import {
+  cheminSansPrefixeFrDouble,
+  cibleDesReglesPermanentes,
+} from "./lib/redirections/prefixe-fr";
 import { cheminRedirectionGalerie } from "./lib/galerie/redirections-g9-3";
 import { cibleRedirectionPaginationBlog } from "./lib/blog/redirection-pagination";
 import { cibleRedirectionSeo } from "./lib/seo/redirections-edge";
@@ -177,7 +181,35 @@ export function poserEnTetesDeSecurite(req: NextRequest, response: Response, non
 const handleI18nRouting = createIntlMiddleware(routing);
 const { auth } = NextAuth(authConfig);
 
+/** Destination finale d'un chemin `/fr/…` nettoyé : les autres redirections, appliquées d'avance. */
+function destinationFinaleFr(chemin: string, req: NextRequest): URL {
+  const { search, searchParams } = req.nextUrl;
+  const sansLangue = chemin.slice(3);
+  const legacy = resolveLegacyRedirect(sansLangue);
+  const directe =
+    redirectionCommuniqueRetire(chemin) ??
+    redirectionPourRetire(chemin) ??
+    redirectionAuditRetire(chemin) ??
+    cibleRedirectionSeo(chemin, req.method, isEnLocaleDisabled()) ??
+    cheminRedirectionGalerie(chemin) ??
+    cibleRedirectionPaginationBlog(chemin, searchParams, isEnLocaleDisabled()) ??
+    (legacy ? `/fr${legacy}` : null) ??
+    cibleDesReglesPermanentes(chemin) ??
+    chemin;
+  const url = new URL(directe, req.url);
+  // La pagination du blog rend ses paramètres elle-même (sans `page`).
+  if (!url.search && !url.pathname.startsWith("/fr/blog/page/")) url.search = search;
+  return url;
+}
+
 const authPipeline = auth(async (req) => {
+  // 0-fr. `/fr/fr/…` et `/FR/…` → 301 en UN saut jusqu'à la destination finale.
+  //   Avant toutes les autres règles ; `/en/*` et `/fr/*` ne sont pas concernés.
+  {
+    const chemin = cheminSansPrefixeFrDouble(req.nextUrl.pathname);
+    if (chemin) return NextResponse.redirect(destinationFinaleFr(chemin, req), 301);
+  }
+
   // 0-presse. Communiqués retirés (16/12) : 301 vers la salle de presse de la même langue, jamais de 404.
   //   Placé AVANT la règle 0 : en EN désactivé, `/en/press/<slug>` va droit à `/fr/presse` (un seul saut).
   //   Vaut pour l'interrupteur `presse-communique` sur ancienne comme sur nouvelle (aucune lecture de REFONTE).
