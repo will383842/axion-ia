@@ -9,7 +9,12 @@
 // les e-mails déjà écrits). Autres fiches : par (type, identifiant), jamais par une autre clé.
 
 import { LIBELLE_STATUT_EMAIL, type EtatBrouillon } from "@/lib/email-manuel/composeur";
-import { CONSIGNE_VERIFIER_ZEPTOMAIL, estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
+import {
+  CONSIGNE_VERIFIER_ZEPTOMAIL,
+  MOTIF_MANUEL_TROP_ANCIEN,
+  PREFIXE_ISSUE_INCONNUE,
+  estIssueInconnue,
+} from "@/lib/email/reponse-manuelle-etat";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -218,7 +223,10 @@ export async function HistoriqueEmailsManuels({
                 {sansAdresse(l.ecritParNom)}
                 {incertain ? (
                   <p className="text-[color:var(--color-admin-warning)]">
-                    On ne sait pas si cet e-mail est parti. {CONSIGNE_VERIFIER_ZEPTOMAIL}
+                    On ne sait pas si cet e-mail est parti.{" "}
+                    {!masque && l.motif === MOTIF_MANUEL_TROP_ANCIEN
+                      ? l.motif.slice(PREFIXE_ISSUE_INCONNUE.length)
+                      : CONSIGNE_VERIFIER_ZEPTOMAIL}
                   </p>
                 ) : !masque && (l.statut === "echec" || l.statut === "retenu") ? (
                   <span className="text-[color:var(--color-admin-fg-muted)]">

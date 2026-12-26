@@ -29,6 +29,7 @@ vi.mock("@/lib/pii-crypto", () => ({
 vi.mock("@/features/email-manuel/actions", () => ({ rejouerAction: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
+import { MOTIF_MANUEL_TROP_ANCIEN } from "@/lib/email/reponse-manuelle-etat";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 import { HistoriqueEmailsManuels } from "../HistoriqueEmailsManuels";
@@ -232,5 +233,14 @@ describe("historique des e-mails écrits", () => {
     expect(liste.orderBy[0]).toEqual({
       misEnFileLe: { sort: "desc", nulls: "last" },
     });
+  });
+});
+
+describe("motif d'une issue inconnue", () => {
+  it("« resté trop longtemps » s'affiche, sans son préfixe", async () => {
+    findMany.mockResolvedValue([ligne({ motif: MOTIF_MANUEL_TROP_ANCIEN })]);
+    const { container } = render(await HistoriqueEmailsManuels({ clientId: "f1", acteurId: "u1" }));
+    expect(container.textContent).toContain("Resté trop longtemps en attente");
+    expect(container.textContent).not.toContain("[issue-inconnue]");
   });
 });
