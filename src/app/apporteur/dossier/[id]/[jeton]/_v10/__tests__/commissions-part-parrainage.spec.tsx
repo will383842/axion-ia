@@ -25,7 +25,7 @@ import {
 
 import type { ContexteEspace } from "../../_vues/contexte";
 import { VueMesCommissionsV10 } from "../VueMesCommissionsV10";
-import { euros } from "../textes-v10/commissions";
+import { euros, TEXTES_PART_PARRAINAGE_V10 } from "../textes-v10/commissions";
 import { ID, JETON } from "./commissions-jeux";
 
 const APPORTEUR: ContexteEspace = {
@@ -118,5 +118,27 @@ describe("part de parrainage", () => {
     const t = rendu([PRIME]);
     expect(t).not.toContain("Part de parrainage");
     expect(t).toContain("Prime exceptionnelle");
+  });
+
+  // Le titre et le montant se lisent ensemble : la phrase d'explication contient aussi « Part de parrainage ».
+  const carte = `Part de parrainage ${euros(PART).replace(/[\s\u202f\u00a0]+/g, " ")}`;
+
+  it("allumé : la CARTE porte le nouveau titre, due ou versée ; éteint : l'ancien", () => {
+    const versee = ligne({ etat: "versee", verseeLe: new Date("2027-03-20T10:00:00Z") });
+    for (const l of [ligne({}), versee]) {
+      expect(rendu([l])).not.toContain(carte);
+      process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
+      expect(rendu([l])).toContain(carte);
+      delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
+    }
+  });
+
+  it("part et prime ensemble : chacune son titre et son montant, la phrase reste", () => {
+    process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
+    const t = rendu([{ ...PRIME, montantCents: 12_345 }, ligne({})]);
+    expect(t).toContain("Prime exceptionnelle 123,45 €");
+    expect(t).toContain(carte);
+    expect(t).toContain(TEXTES_PART_PARRAINAGE_V10.explication);
+    expect(t).toContain("Ce n'est pas une prime de challenge.");
   });
 });

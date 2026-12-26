@@ -158,7 +158,7 @@ export const euros = (cents: number): string =>
  */
 export const TEXTES_PART_PARRAINAGE_V10 = {
   nature: "Part de parrainage",
-  explication: `« Part de parrainage » : ${PART_PARRAINAGE_AFFICHEE.taux} des commissions des personnes devenues apporteurs grâce à vous, sur les commandes signées dans les ${PART_PARRAINAGE_AFFICHEE.duree} qui suivent la signature de leur contrat. Axion-IA.com vous la verse en plus : rien n'est pris sur leurs commissions. Ce n'est pas une prime de challenge.`,
+  explication: `« Part de parrainage » : ${PART_PARRAINAGE_AFFICHEE.taux} des commissions des personnes devenues apporteurs grâce à vous, sur les commandes signées dans les ${PART_PARRAINAGE_AFFICHEE.duree} qui suivent la date où Axion-IA.com a signé leur contrat. Axion-IA.com vous la verse en plus : rien n'est pris sur leurs commissions. Ce n'est pas une prime de challenge.`,
 } as const;
 
 /** « Factures et relevés » (E-05b). Les phrases de l'ancienne page sont reprises mot pour mot (`TEXTES_ANCIENS`). */
