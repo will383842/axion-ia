@@ -1,4 +1,4 @@
-import { TEXTES_COMMUNS } from "../textes-v10/communs";
+import { TEXTES_COMMUNS } from "../../_communs/textes-communs";
 
 /** État d'erreur : « Réessayer » est un lien vers la même adresse (aucun JavaScript). Serveur. */
 export function EtatErreur({ href }: { href: string }) {

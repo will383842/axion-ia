@@ -10,15 +10,10 @@ import { describe, expect, it } from "vitest";
 
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 
+import { FICHIER_DE_TEXTES_SORTI, SORTIS_DE_V10 } from "../../helpers/sortis-de-v10";
+
 const RACINE_ESPACE = "src/app/apporteur/dossier/[id]/[jeton]/_v10";
 const RACINE_CONSOLE = "src/components/admin/apporteurs/v10";
-/** Écrans d'accès sortis de `_v10` (lot 0-C1) : toujours soumis aux mêmes règles. */
-const SORTIS_DE_V10 = [
-  "LienDiscret.tsx",
-  "LienEnvoye.tsx",
-  "PasDeMessage.tsx",
-  "textes-acces.ts",
-].map((f) => `src/app/apporteur/dossier/[id]/[jeton]/_communs/${f}`);
 
 /** Recopie en lecture de `INTERDITS_ESPACE` (l-espace-ne-compare-jamais.spec.ts). */
 const INTERDITS_ESPACE =
@@ -136,7 +131,7 @@ describe("garde V10 : sources réelles", () => {
 
   it("tous les textes de textes-v10/** passent les trois listes d'interdits", () => {
     const textes = espace.filter(
-      (s) => s.chemin.includes("/textes-v10/") || s.chemin.endsWith("/textes-acces.ts"),
+      (s) => s.chemin.includes("/textes-v10/") || FICHIER_DE_TEXTES_SORTI.test(s.chemin),
     );
     expect(textes.length).toBeGreaterThan(0);
     expect(fautesTextes(textes)).toEqual([]);

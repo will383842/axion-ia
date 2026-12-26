@@ -6,7 +6,7 @@
 // est dessiné pour lui-même. Aucun classement, aucune mise en regard entre apporteurs,
 // aucun objectif, aucune comparaison d'un mois à l'autre.
 
-import type { MoisStats } from "@/features/apporteurs-reseau/stats-espace";
+import { montantSigne, type MoisStats } from "@/features/apporteurs-reseau/stats-espace";
 
 /** Ce que la barre mesure : les versements en euros, ou le nombre d'entreprises. */
 export type ValeurBarre = "verseCents" | "declarees";
@@ -17,13 +17,14 @@ const euros = (cents: number) =>
     maximumFractionDigits: 2,
   })} €`;
 
-/** Jamais « 0 € » : un montant nul se dit avec un tiret. */
-const montant = (cents: number) => (cents > 0 ? euros(cents) : "—");
+/** Sans mouvement : un tiret, jamais « 0 € ». Sinon le net, « moins … » s'il est négatif. */
+const montant = (m: MoisStats) =>
+  m.verseCents === 0 && !m.reprisesCents ? "—" : montantSigne(m.verseCents, euros);
 
 /** Le texte lu par les lecteurs d'écran pour un mois donné. */
 function texteDuMois(m: MoisStats, valeur: ValeurBarre): string {
   return valeur === "verseCents"
-    ? montant(m.verseCents)
+    ? montant(m)
     : `${m.declarees} déclarée${m.declarees > 1 ? "s" : ""}`;
 }
 
@@ -55,7 +56,7 @@ export function BarresMois({
       <ol className="grid h-48 auto-cols-fr grid-flow-col items-end gap-2">
         {mois.map((m) => {
           const n = m[valeur];
-          const hauteur = max ? Math.round((n / max) * 100) : 0;
+          const hauteur = max ? Math.round((Math.abs(n) / max) * 100) : 0;
           const texte = texteDuMois(m, valeur);
           return (
             <li
@@ -67,7 +68,7 @@ export function BarresMois({
                 <div className="bg-border h-1 w-full rounded-t-lg" aria-hidden="true" />
               ) : (
                 <div
-                  className={`w-full rounded-t-lg ${couleur}`}
+                  className={`w-full rounded-t-lg ${n < 0 ? "border-terracotta-deep border-2 border-dashed" : couleur}`}
                   style={{ height: `${hauteur}%` }}
                   aria-hidden="true"
                 />
@@ -78,6 +79,16 @@ export function BarresMois({
           );
         })}
       </ol>
+      {/* Mois négatif : écrit sous les barres, sur toute la largeur (illisible dans une colonne). */}
+      {valeur === "verseCents" && mois.some((m) => m.verseCents < 0) ? (
+        <ul className="mt-2 text-[14px] font-semibold" aria-hidden="true">
+          {mois
+            .filter((m) => m.verseCents < 0)
+            .map((m) => (
+              <li key={m.cle}>{`${m.libelle} : ${texteDuMois(m, valeur)}`}</li>
+            ))}
+        </ul>
+      ) : null}
 
       <table className="sr-only">
         <caption>{TITRE[valeur]}</caption>

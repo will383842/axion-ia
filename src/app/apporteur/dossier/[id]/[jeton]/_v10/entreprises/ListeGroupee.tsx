@@ -9,7 +9,7 @@ import { CarteEntreprise } from "./CarteEntreprise";
 type Commissions = ReadonlyMap<string, ReadonlyArray<CommissionDeLaPresentation>>;
 
 /**
- * Les déclarations groupées par état, avec intertitres : à suivre, protégées, terminées, puis « Pas
+ * Les déclarations groupées par état, avec intertitres : à suivre, réservées, terminées, puis « Pas
  * disponible » (grisé, discret, sans cause). Un groupe vide n'a pas d'intertitre. Les groupes viennent
  * de `grouperDeclarations` : la liste et les tuiles de la bande de résumé sont une seule lecture. Serveur.
  */
@@ -19,6 +19,8 @@ export function ListeGroupee({
   filtre,
   commissions,
   contratDepuis2_8,
+  liens,
+  prenomApporteur,
 }: {
   groupes: Record<FiltreEntreprises, DeclarationVue[]>;
   indisponibles: DeclarationVue[];
@@ -26,6 +28,9 @@ export function ListeGroupee({
   filtre: FiltreEntreprises | null;
   commissions: Commissions;
   contratDepuis2_8: boolean;
+  /** Lien personnel de réservation par déclaration (id → adresse). */
+  liens?: ReadonlyMap<string, string>;
+  prenomApporteur: string;
 }) {
   const tous: Array<{
     cle: FiltreEntreprises | "indisponibles";
@@ -57,6 +62,8 @@ export function ListeGroupee({
                 key={d.id}
                 declaration={d}
                 contratDepuis2_8={contratDepuis2_8}
+                lienReservation={liens?.get(d.id)}
+                prenomApporteur={prenomApporteur}
                 {...(g.cle === "terminees" ? { commissions: commissions.get(d.id) ?? [] } : {})}
               />
             ))}

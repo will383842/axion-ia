@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 
 import { INTERDITS_V10_TEXTES } from "../../../_v10/__tests__/interdits";
-import { Feuille } from "../../../_v10/blocs/Feuille";
+import { Feuille } from "../../../_communs/Feuille";
 import { CarteAppel } from "../CarteAppel";
 import { FeuilleContact } from "../FeuilleContact";
 import { FeuilleEssai } from "../FeuilleEssai";
