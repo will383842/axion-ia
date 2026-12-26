@@ -22,6 +22,7 @@ export const ARTICLES_MAX = 1_000;
 
 export interface Commune {
   readonly nom: string;
+  /** Nom affiché (« Île-de-France »), jamais l'identifiant d'adresse. */
   readonly region: string;
 }
 export type Communes = ReadonlyMap<string, Commune>;

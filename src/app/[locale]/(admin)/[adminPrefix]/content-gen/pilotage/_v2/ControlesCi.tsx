@@ -23,7 +23,9 @@ export function ControlesCi({
   return (
     <AdminCard variant="compact" as="section">
       <div className="space-y-2">
-        <h2 className="text-base font-semibold">Contrôles automatiques et accessibilité</h2>
+        <h2 id="expl-controles" className="text-base font-semibold">
+          Contrôles automatiques et accessibilité
+        </h2>
         {lignes === null ? (
           <p className="text-sm">
             Les contrôles n&apos;ont pas pu être lus : ce n&apos;est pas un « tout va bien ».

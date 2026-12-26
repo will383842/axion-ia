@@ -106,14 +106,23 @@ describe("lireOpportunitesParValeur", () => {
   function db(over: Record<string, unknown> = {}) {
     return {
       seoOpportunite: {
-        // La lecture des « jamais affichées » (détecteur `f`) ne trouve rien ici.
-        findMany: async (a: { where: { detecteur: { in?: string[] } } }) =>
-          a.where.detecteur.in
+        // Les lectures des « jamais affichées » (`f`) et des signalements ne trouvent rien ici.
+        findMany: async (a: { where: { detecteur: { in?: string[]; contains?: string } } }) => {
+          const semaine = new Date("2026-12-07T00:00:00Z");
+          const { in: parmi, contains } = a.where.detecteur;
+          return parmi || contains
             ? []
             : [
-                { cible: "/fr/p", detecteur: "a", priorite: 2, details: { motif: "x" } },
-                { cible: "/fr/q", detecteur: "d", priorite: 9, details: { kind: "fusion" } },
-              ],
+                { semaine, cible: "/fr/p", detecteur: "a", priorite: 2, details: { motif: "x" } },
+                {
+                  semaine,
+                  cible: "/fr/q",
+                  detecteur: "d",
+                  priorite: 9,
+                  details: { kind: "fusion" },
+                },
+              ];
+        },
       },
       gscPageRequeteJour: {
         groupBy: async () => [

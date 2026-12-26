@@ -27,6 +27,7 @@ import { fenetreHistorique } from "../recalcul";
 import { analyser } from "./analyser";
 import type { HistoriqueRequete, PageDeclin, PageVue } from "./detecteurs";
 import { comparerPistes } from "./jamais-affichees";
+import { estSignalement } from "./pistes-ouvertes";
 import type { LigneRequete, Proposition, Signalement, TypePage } from "./types";
 
 export type BaseOpportunites = Pick<
@@ -386,7 +387,12 @@ function versLignes(
       },
     });
   }
-  return [...sortie.values()].sort(comparerPistes).slice(0, ECRITURES_MAX);
+  // Un plafond chacun : les signalements (priorité 0) passaient après toutes les pistes.
+  const lignes = [...sortie.values()].sort(comparerPistes);
+  return [
+    ...lignes.filter((l) => !estSignalement(l.detecteur)).slice(0, ECRITURES_MAX),
+    ...lignes.filter((l) => estSignalement(l.detecteur)).slice(0, ECRITURES_MAX),
+  ];
 }
 
 export async function tacheOpportunites(deps: DepsOpportunites): Promise<IssueOpportunites> {

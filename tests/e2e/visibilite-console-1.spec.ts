@@ -203,6 +203,41 @@ test.describe.serial("Visibilité, essai 1 : Santé et Exploration @visibilite",
       );
       const r = await page.request.get(href);
       expect(r.status(), href).toBe(200);
+      const ancre = href.split("#")[1] ?? "";
+      expect(ancre, `${href} : pas de section`).not.toBe("");
+      expect((await r.text()).split(` id="${ancre}"`).length - 1, href).toBe(1);
+    }
+  });
+
+  test("« Voir le détail » : un clic amène la bonne section sous les yeux", async () => {
+    await ouvrir(page, "sante");
+    await expect(principal(page).locator("[data-domaine='equipe']")).toBeVisible();
+    const cartes = await principal(page)
+      .locator("[data-domaine]")
+      .evaluateAll((l) => l.map((c) => c.getAttribute("data-domaine") ?? ""));
+    expect(cartes.length).toBeGreaterThanOrEqual(10);
+    for (const cle of cartes) {
+      await ouvrir(page, "sante");
+      const lien = principal(page)
+        .locator(`[data-domaine='${cle}']`)
+        .getByRole("link", { name: "Voir le détail" });
+      const ancre = ((await lien.getAttribute("href")) ?? "").split("#")[1] ?? "";
+      await lien.click();
+      await expect(page).toHaveURL(new RegExp(`#${ancre}$`));
+      // Le défilement est animé : la mesure attend que la section ne bouge plus.
+      const [haut, barre] = await page.evaluate(async (id) => {
+        const haut = () => document.getElementById(id)?.getBoundingClientRect().top ?? NaN;
+        for (let avant = NaN, stable = 0; stable < 5;) {
+          await new Promise((ok) => setTimeout(ok, 100));
+          stable = haut() === avant ? stable + 1 : 0;
+          avant = haut();
+        }
+        const barre = document.querySelector(".admin-topbar")?.getBoundingClientRect().bottom;
+        return [haut(), barre ?? 0];
+      }, ancre);
+      await expect(page.locator(`#${ancre}`), cle).toBeInViewport();
+      // Pas glissée sous la barre du haut, qui reste collée.
+      expect(haut, `${cle} : sous la barre du haut`).toBeGreaterThanOrEqual((barre ?? 0) - 1);
     }
   });
 

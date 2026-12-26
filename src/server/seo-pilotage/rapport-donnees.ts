@@ -10,11 +10,7 @@ import type { PrismaClient } from "../../../prisma/generated/client";
 import { ajouterJours, enDate, enJour } from "./ingestion/dates";
 import { buildStub, pilotageSeoActif } from "./interrupteur";
 import { lireClicsGoogleParChemin } from "./lecture-unique/clics-google";
-import {
-  comparerPistes,
-  DETECTEURS_JAMAIS_AFFICHEE,
-  lireJamaisAffichees,
-} from "./opportunites/jamais-affichees";
+import { lirePistesOuvertes } from "./opportunites/pistes-ouvertes";
 import {
   dateFr,
   FENETRE_JOURS,
@@ -78,23 +74,9 @@ function requeteIdDe(details: unknown): number | null {
 }
 
 async function opportunites(deps: Deps, fin: string | null): Promise<OpportuniteRapport[]> {
-  const autres = await deps.seoOpportunite.findMany({
-    // K10 : le détecteur `m` (corrections d'indexation « À valider ») n'est pas une piste du rapport.
-    where: {
-      etat: "ouverte",
-      detecteur: { not: "m" },
-      NOT: { detecteur: { in: DETECTEURS_JAMAIS_AFFICHEE } },
-    },
-    orderBy: [{ semaine: "desc" }, { priorite: "desc" }],
-    take: OPPORTUNITES_MAX,
-    select: { semaine: true, detecteur: true, cible: true, priorite: true, details: true },
-  });
-  const lignes = [...autres, ...(await lireJamaisAffichees(deps))]
-    .sort((a, b) => b.semaine.getTime() - a.semaine.getTime() || comparerPistes(a, b))
-    .slice(0, OPPORTUNITES_MAX);
-  if (lignes.length === 0) return [];
-  const derniere = lignes[0]!.semaine.getTime();
-  const retenues = lignes.filter((l) => l.semaine.getTime() === derniere);
+  const { pistes, signalements } = await lirePistesOuvertes(deps, OPPORTUNITES_MAX);
+  const retenues = [...pistes, ...signalements].slice(0, OPPORTUNITES_MAX);
+  if (retenues.length === 0) return [];
   const ids = [
     ...new Set(retenues.map((l) => requeteIdDe(l.details)).filter((i): i is number => i !== null)),
   ];

@@ -11,7 +11,7 @@ import { lireEtatsAttendus } from "../inventaire/etats-attendus";
 
 /** La piste et son signalement « noindex ou fusion à étudier ». */
 export const DETECTEURS_JAMAIS_AFFICHEE: string[] = ["f", "f-noindex_ou_fusion"];
-/** Au-dessus du plafond d'écriture de la tâche (1 000 lignes par semaine) : rien n'est coupé ici. */
+/** Plafond d'écriture de la tâche (1 000 pistes et 1 000 signalements par semaine) : rien n'est coupé ici. */
 const LIGNES_MAX = 2_000;
 
 const profondeur = (cible: string): number =>
@@ -37,20 +37,16 @@ export type LecteurJamaisAffichees = Pick<
   "seoOpportunite" | "seoUrlConnue" | "siteRoute"
 >;
 
+/** `semaine` : celle du dernier calcul (`lirePistesOuvertes`, seul appelant). */
 export async function lireJamaisAffichees(
   prisma: LecteurJamaisAffichees,
+  semaine: Date,
 ): Promise<SeoOpportunite[]> {
-  const [derniere] = await prisma.seoOpportunite.findMany({
-    where: { detecteur: { not: "m" } },
-    orderBy: { semaine: "desc" },
-    take: 1,
-  });
-  if (!derniere) return [];
   const lignes = await prisma.seoOpportunite.findMany({
     where: {
       etat: "ouverte",
       detecteur: { in: DETECTEURS_JAMAIS_AFFICHEE },
-      semaine: derniere.semaine,
+      semaine,
     },
     take: LIGNES_MAX,
   });

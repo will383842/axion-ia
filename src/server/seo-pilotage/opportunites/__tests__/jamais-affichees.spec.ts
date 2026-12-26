@@ -49,13 +49,17 @@ const piste = (cible: string, o: Partial<Piste> = {}): Piste => ({
 /** Base en mémoire : filtre, trie et coupe comme PostgreSQL ; à égalité, la dernière écrite d'abord. */
 function base(pages: Page[], pistes: Piste[] = []) {
   const garde = (l: Piste, w: Record<string, unknown> = {}): boolean => {
-    const d = w["detecteur"] as { not?: string; in?: string[] } | undefined;
-    const sauf = (w["NOT"] as { detecteur: { in: string[] } } | undefined)?.detecteur.in ?? [];
+    type Filtre = { not?: string; in?: string[]; notIn?: string[]; contains?: string };
+    const d = w["detecteur"] as Filtre | undefined;
+    const non = (w["NOT"] as { detecteur: Filtre } | undefined)?.detecteur;
+    const sauf = [...(non?.in ?? []), ...(d?.notIn ?? [])];
     return (
       (w["etat"] === undefined || w["etat"] === l.etat) &&
       (w["semaine"] === undefined || (w["semaine"] as Date).getTime() === l.semaine.getTime()) &&
       (d?.not === undefined || d.not !== l.detecteur) &&
       (d?.in === undefined || d.in.includes(l.detecteur)) &&
+      (d?.contains === undefined || l.detecteur.includes(d.contains)) &&
+      (non?.contains === undefined || !l.detecteur.includes(non.contains)) &&
       !sauf.includes(l.detecteur)
     );
   };
@@ -197,6 +201,118 @@ describe("tâche « opportunités » : pages jamais affichées", () => {
     }));
     const c = await cibles([...villes, { chemin: "/fr/zz", isIndexable: true }]);
     expect(c[0]).toBe("/fr/zz");
+  });
+});
+
+describe("« À décider par une personne » : une limite à part", () => {
+  const signalement = (cible: string, o: Partial<Piste> = {}) =>
+    piste(cible, { detecteur: "d-fusion", priorite: 0, details: { kind: "fusion" }, ...o });
+  const pistes = Array.from({ length: 150 }, (_, i) =>
+    piste(`/fr/blog/p${String(i).padStart(3, "0")}#1`, { detecteur: "a", priorite: 3 }),
+  );
+
+  it("150 pistes : les signalements restent affichés, en plus des 100 pistes", async () => {
+    const b = base(PAGES, [
+      ...pistes,
+      signalement("/fr/blog/a-fusionner#7"),
+      piste(DIJON, {
+        detecteur: "f-noindex_ou_fusion",
+        priorite: 0,
+        details: { kind: "noindex_ou_fusion" },
+      }),
+    ]);
+    const m = await lireModelePilotage({
+      prisma: b.prisma,
+      env: { CONTENT_PILOTAGE_SEO: "true" },
+      aujourdhui: "2026-12-25",
+    });
+    const lues = m.etat === "actif" ? (m.opportunites ?? []) : [];
+    expect(lues.filter((o) => o.signalement).map((o) => o.cible)).toEqual([
+      "/fr/blog/a-fusionner#7",
+      DIJON,
+    ]);
+    expect(lues.filter((o) => !o.signalement)).toHaveLength(100);
+  });
+
+  it("à l'écriture non plus, les pistes ne prennent pas la place des signalements", async () => {
+    const villes = Array.from({ length: 1_100 }, (_, i) => ({
+      chemin: `/fr/implantations/a/ville-${String(i).padStart(4, "0")}`,
+      etatAttendu: "indexable",
+      isIndexable: true,
+    }));
+    const b = base(villes);
+    await tacheOpportunites({ prisma: b.prisma, maintenant: () => MAINTENANT });
+    expect(b.ecrites.filter((l) => l.detecteur === "f")).toHaveLength(1_000);
+    expect(b.ecrites.filter((l) => l.detecteur === "f-noindex_ou_fusion")).toHaveLength(1_000);
+  });
+});
+
+describe("semaines passées : seul le dernier calcul compte", () => {
+  const AVANT = enDate("2026-12-14");
+  const rapport = async (prisma: never) => {
+    const r = await collecterSectionPilotage(
+      prisma,
+      { CONTENT_PILOTAGE_SEO: "true" },
+      () => MAINTENANT,
+    );
+    if (r.etat !== "ok") throw new Error(r.etat);
+    return r.donnees.opportunites.map((o) => o.cible);
+  };
+  const compte = async (prisma: never, chemin: string) =>
+    (await lireOpportunitesParValeur(prisma, MAINTENANT)).find((o) => o.chemin === chemin)
+      ?.nbPistes;
+
+  it("la même page relevée deux lundis de suite ne compte qu'une fois", async () => {
+    const o = { detecteur: "a", priorite: 3 };
+    const b = base(PAGES, [
+      piste("/fr/blog/a#1", { ...o, semaine: AVANT }),
+      piste("/fr/blog/a#1", o),
+      piste("/fr/blog/a#2", { detecteur: "d-fusion", semaine: AVANT, details: { kind: "x" } }),
+    ]);
+    expect(await ecran(b.prisma)).toEqual(["/fr/blog/a#1"]);
+    expect(await compte(b.prisma, "/fr/blog/a")).toBe(1);
+    expect(await rapport(b.prisma)).toEqual(["/fr/blog/a#1"]);
+    expect(b.suppression).not.toHaveBeenCalled();
+  });
+
+  it("une piste absente du dernier calcul disparaît, même si son type n'y est plus du tout", async () => {
+    const b = base(PAGES, [
+      piste("/fr/blog/a", { detecteur: "e", priorite: 9, semaine: AVANT }),
+      piste("/fr/blog/a#1", { detecteur: "a", priorite: 3 }),
+    ]);
+    expect(await ecran(b.prisma)).toEqual(["/fr/blog/a#1"]);
+    expect(await compte(b.prisma, "/fr/blog/a")).toBe(1);
+    expect(await rapport(b.prisma)).toEqual(["/fr/blog/a#1"]);
+  });
+
+  it("tout est traité cette semaine : la semaine d'avant ne revient pas", async () => {
+    const b = base(PAGES, [
+      piste("/fr/blog/a#1", { detecteur: "a", semaine: AVANT }),
+      piste("/fr/blog/a#1", { detecteur: "a", etat: "traitee" }),
+    ]);
+    expect(await ecran(b.prisma)).toEqual([]);
+    expect(await sante(b.prisma)).toEqual([]);
+    expect(await rapport(b.prisma)).toEqual([]);
+  });
+
+  it("une correction d'indexation (`m`) de la même semaine n'est jamais une piste", async () => {
+    const b = base(PAGES, [
+      piste("/fr/blog/a#1", { detecteur: "a", priorite: 1 }),
+      piste("/fr/blog/z", { detecteur: "m", priorite: 9 }),
+    ]);
+    expect(await ecran(b.prisma)).toEqual(["/fr/blog/a#1"]);
+    expect(await sante(b.prisma)).toEqual(["/fr/blog/a"]);
+    expect(await rapport(b.prisma)).toEqual(["/fr/blog/a#1"]);
+  });
+
+  it("les corrections d'indexation (`m`), écrites par une autre tâche, ne décident pas de la semaine", async () => {
+    const b = base(PAGES, [
+      piste("/fr/blog/a#1", { detecteur: "a", semaine: AVANT }),
+      piste("/fr/blog/z", { detecteur: "m" }),
+    ]);
+    expect(await ecran(b.prisma)).toEqual(["/fr/blog/a#1"]);
+    expect(await sante(b.prisma)).toEqual(["/fr/blog/a"]);
+    expect(await rapport(b.prisma)).toEqual(["/fr/blog/a#1"]);
   });
 });
 

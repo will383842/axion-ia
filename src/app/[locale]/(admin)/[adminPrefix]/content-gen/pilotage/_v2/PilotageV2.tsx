@@ -948,14 +948,16 @@ export function PilotageV2({
           ) : null}
           {clarity !== undefined ? <ClarityBloc donnees={clarity} /> : null}
           {audience ? <AudienceSite audience={audience} /> : null}
-          {prospectsAutorise ? (
-            <Prospects donnees={prospects} />
-          ) : (
-            <AdminEmptyState
-              title="Réservé aux administrateurs"
-              description="Les prospects et les demandes de contact ne sont visibles que par les administrateurs."
-            />
-          )}
+          <div id="bloc-prospects">
+            {prospectsAutorise ? (
+              <Prospects donnees={prospects} />
+            ) : (
+              <AdminEmptyState
+                title="Réservé aux administrateurs"
+                description="Les prospects et les demandes de contact ne sont visibles que par les administrateurs."
+              />
+            )}
+          </div>
         </div>
       ) : null}
       {actif === "google" && !m ? <SuiviEteint /> : null}
@@ -972,14 +974,17 @@ export function PilotageV2({
               <ImagesVideos donnees={imagesVideos} />
             </Section>
           ) : null}
-          {apparences !== undefined || enrichisInspection !== undefined ? (
-            <Section id="sec-enrichis" titre="Résultats enrichis">
-              {apparences !== undefined ? <ResultatsEnrichis donnees={apparences} /> : null}
-              {enrichisInspection !== undefined ? (
-                <EnrichisInspection donnees={enrichisInspection} />
-              ) : null}
-            </Section>
-          ) : null}
+          {/* Ancre à part : la section est absente quand l'archive est éteinte. */}
+          <div id="bloc-enrichis">
+            {apparences !== undefined || enrichisInspection !== undefined ? (
+              <Section id="sec-enrichis" titre="Résultats enrichis">
+                {apparences !== undefined ? <ResultatsEnrichis donnees={apparences} /> : null}
+                {enrichisInspection !== undefined ? (
+                  <EnrichisInspection donnees={enrichisInspection} />
+                ) : null}
+              </Section>
+            ) : null}
+          </div>
           {controleImages ? (
             <Section id="sec-controle-images" titre="Contrôle des images">
               <ControleImages {...controleImages} />
@@ -1021,9 +1026,14 @@ export function PilotageV2({
       ) : null}
       {actif === "exploration" ? (
         <div className="space-y-6">
-          <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
-          {passagesRobots !== undefined ? <PassagesRobots vue={passagesRobots} /> : null}
-          {releveSondes !== undefined ? <RedirectionsEtRendu releve={releveSondes} /> : null}
+          <div id="expl-inventaire">
+            <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
+          </div>
+          {/* Ancre à part : les passages des robots manquent à un éditeur, la section suivante non. */}
+          <div id="expl-releves" className="space-y-6">
+            {passagesRobots !== undefined ? <PassagesRobots vue={passagesRobots} /> : null}
+            {releveSondes !== undefined ? <RedirectionsEtRendu releve={releveSondes} /> : null}
+          </div>
           <ControlesCi lignes={controlesCi} />
           <AnalytiqueHoraire vue={horaire} />
           {sousDomaines !== undefined ? <SousDomaines releve={sousDomaines} /> : null}
@@ -1053,18 +1063,20 @@ export function PilotageV2({
             ) : null}
             {iaBing?.sources !== undefined ? <SourcesTraficBloc donnees={iaBing.sources} /> : null}
           </Section>
-          {iaBing?.panelIa !== undefined ? (
-            <Section id="sec-panel-ia" titre="Citations dans les réponses d'IA">
-              <PanelIaBloc donnees={iaBing.panelIa} />
+          <div id="bloc-citations-ia" className="space-y-8">
+            {iaBing?.panelIa !== undefined ? (
+              <Section id="sec-panel-ia" titre="Citations dans les réponses d'IA">
+                <PanelIaBloc donnees={iaBing.panelIa} />
+              </Section>
+            ) : null}
+            <Section id="sec-geo-concurrents" titre="Concurrents dans les réponses d'IA">
+              <GeoConcurrentsBloc
+                donnees={iaBing?.geoConcurrents ?? null}
+                saisie={iaBing?.saisieConcurrents ?? null}
+                peutModifier={voitLArgent}
+              />
             </Section>
-          ) : null}
-          <Section id="sec-geo-concurrents" titre="Concurrents dans les réponses d'IA">
-            <GeoConcurrentsBloc
-              donnees={iaBing?.geoConcurrents ?? null}
-              saisie={iaBing?.saisieConcurrents ?? null}
-              peutModifier={voitLArgent}
-            />
-          </Section>
+          </div>
           <Section id="sec-ia-generative" titre="Réponses d'IA : Google et Bing">
             <IaGoogleApiBloc donnees={iaBing?.iaGoogleApi ?? null} />
             <IaGenerativeBloc

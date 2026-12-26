@@ -51,12 +51,15 @@ export interface FeuSante {
   readonly pied?: string;
   /** Onglet où voir le détail. */
   readonly onglet: string;
+  /** Section de l'onglet (attribut `id`). Présente même quand le relevé manque. */
+  readonly ancre: string;
 }
 
 interface DomaineDef {
   readonly cle: CleDomaine;
   readonly titre: string;
   readonly onglet: string;
+  readonly ancre: string;
   readonly taches: ReadonlyArray<string>;
 }
 
@@ -65,20 +68,29 @@ export const DOMAINES: ReadonlyArray<DomaineDef> = [
     cle: "indexation",
     titre: "Indexation",
     onglet: "google",
+    ancre: "sec-trouvees",
     taches: ["ingestion-gsc", "inspection", "tendances-indexation"],
   },
   // K5 : relevé quotidien des raisons de non-présence dans Google ; alerte si l'une est nouvelle ou si une page est sortie.
-  { cle: "motifs", titre: "Motifs", onglet: "google", taches: ["motifs-jour"] },
+  {
+    cle: "motifs",
+    titre: "Motifs",
+    onglet: "google",
+    ancre: "idx-motifs",
+    taches: ["motifs-jour"],
+  },
   {
     cle: "exploration",
     titre: "Exploration",
     onglet: "exploration",
+    ancre: "expl-releves",
     taches: ["exploration", "exploration-dossiers", "sondes", "hote"],
   },
   {
     cle: "ia-bing",
     titre: "IA et Bing",
     onglet: "ia-bing",
+    ancre: "sec-citabilite",
     taches: ["robots-ia", "panel-geo", "bing-releve", "citabilite"],
   },
   // Ce feu ne mesure QUE l'arrivée des visites (relevé Plausible `sources-site`), pas les prospects.
@@ -86,21 +98,29 @@ export const DOMAINES: ReadonlyArray<DomaineDef> = [
     cle: "prospects",
     titre: "Visites du site",
     onglet: "prospects",
+    ancre: "pro-audience",
     taches: ["sources-site"],
   },
   {
     cle: "equipe",
     titre: "Équipe",
     onglet: "equipe",
+    ancre: "sec-pistes",
     taches: ["opportunites", "propositions", "propositions-maj", "mesure-effets"],
   },
-  { cle: "depenses", titre: "Dépenses", onglet: "depenses", taches: [] },
+  { cle: "depenses", titre: "Dépenses", onglet: "depenses", ancre: "sec-dep-journal", taches: [] },
   // K6 : l'inventaire des adresses connues de Google (tâche quotidienne : périmé au-delà de 2 jours) et
   // ses écarts (lus dans `lecture-unique/inventaire.ts`, pas dans la vue « Aujourd'hui »).
-  { cle: "inventaire", titre: "Inventaire", onglet: "exploration", taches: ["inventaire-urls"] },
-  { cle: "ecarts", titre: "Écarts", onglet: "exploration", taches: [] },
+  {
+    cle: "inventaire",
+    titre: "Inventaire",
+    onglet: "exploration",
+    ancre: "expl-inventaire",
+    taches: ["inventaire-urls"],
+  },
+  { cle: "ecarts", titre: "Écarts", onglet: "exploration", ancre: "expl-familles", taches: [] },
   // P-mesure-4 : valeurs (motifs d'exclusion, 404, gabarits). Affiché seulement quand la fonction est allumée.
-  { cle: "valeurs", titre: "Valeurs", onglet: "indexation", taches: [] },
+  { cle: "valeurs", titre: "Valeurs", onglet: "indexation", ancre: "idx-motifs", taches: [] },
 ];
 
 const GRAVITE: Readonly<Record<EtatFeu, number>> = {
@@ -246,6 +266,7 @@ export function construireFeuEquipe(
     cle: "depenses-equipe" as const,
     titre: "Dépenses de l'équipe",
     onglet: "depenses",
+    ancre: "sec-dep-equipe",
   };
   if (journal === null) {
     return {
@@ -358,6 +379,8 @@ function construireFeuxDomaines(
     vue.nonVerifie.includes(NON_VERIFIE_VALEURS) ||
     vue.problemes.some((p) => p.id.startsWith(PREFIXE_PROBLEME_VALEUR));
   return DOMAINES.filter((d) => d.cle !== "valeurs" || valeursPresent).map<FeuSante>((d) => {
+    // Le tableau des écarts n'est rendu qu'avec un inventaire lu ; sinon, le bloc qui dit pourquoi.
+    const ancre = d.cle === "ecarts" && !inventaire ? "expl-inventaire" : d.ancre;
     const lectures: Lecture[] = [...problemesDuDomaine(d.cle, vue)];
     let derniere: string | null = null;
     let donneesLe: string | null = null;
@@ -419,6 +442,7 @@ function construireFeuxDomaines(
             : "Aucun plafond approché ce mois-ci.",
         derniereReussite: null,
         onglet: d.onglet,
+        ancre,
       };
     }
 
@@ -442,6 +466,7 @@ function construireFeuxDomaines(
         derniereReussite: derniere,
         ...pied,
         onglet: d.onglet,
+        ancre,
       };
     }
     const autres = lectures.filter((l) => l !== pire && l.etat !== "ok").length;
@@ -454,6 +479,7 @@ function construireFeuxDomaines(
       derniereReussite: derniere,
       ...pied,
       onglet: d.onglet,
+      ancre,
     };
   });
 }
@@ -471,7 +497,12 @@ export function construireFeuAccessibilite(
 ): FeuSante | null {
   // Non chargé, ou drapeau éteint (aucune ligne) : pas de feu.
   if (lignes === undefined || lignes?.length === 0) return null;
-  const base = { cle: "accessibilite" as const, titre: "Accessibilité", onglet: "exploration" };
+  const base = {
+    cle: "accessibilite" as const,
+    titre: "Accessibilité",
+    onglet: "exploration",
+    ancre: "expl-controles",
+  };
   const axe = lignes?.find((l) => l.cle === "axe") ?? null;
   if (axe === null || axe.etat === "indisponible" || axe.date === null) {
     return {

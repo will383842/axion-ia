@@ -113,6 +113,7 @@ describe("collecterSectionPilotage", () => {
 
   it("deux pages à 20 affichages : le plancher n'est pas franchi par la somme", async () => {
     const p = faux();
+    p.seoOpportunite.findMany.mockResolvedValueOnce([{ semaine: jour("2026-11-16") }]);
     p.seoOpportunite.findMany.mockResolvedValueOnce([
       {
         semaine: jour("2026-11-16"),
@@ -153,6 +154,7 @@ describe("collecterSectionPilotage", () => {
 
   it("n'expose le texte d'une requête qu'avec ses affichages sur 28 jours", async () => {
     const p = faux();
+    p.seoOpportunite.findMany.mockResolvedValueOnce([{ semaine: jour("2026-11-16") }]);
     p.seoOpportunite.findMany.mockResolvedValueOnce([
       {
         semaine: jour("2026-11-16"),

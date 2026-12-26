@@ -19,11 +19,8 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { filtrerInterdits } from "../donnees/interdits";
 import { PLANCHER_IMPRESSIONS_REQUETE } from "../ecran/requetes";
 import { estRequeteMarque } from "../opportunites/intention";
-import {
-  comparerPistes,
-  DETECTEURS_JAMAIS_AFFICHEE,
-  lireJamaisAffichees,
-} from "../opportunites/jamais-affichees";
+import { comparerPistes } from "../opportunites/jamais-affichees";
+import { lirePistesOuvertes } from "../opportunites/pistes-ouvertes";
 
 export const POSITION_MIN = 5;
 export const POSITION_MAX = 20;
@@ -147,18 +144,7 @@ export async function lireOpportunitesParValeur(
   maintenant: Date,
   options: { readonly valeurs?: ReadonlyMap<string, ValeurProspectPage> | null } = {},
 ): Promise<OpportunitePageValeur[]> {
-  const autres = await db.seoOpportunite.findMany({
-    // K10 : `m` = corrections d'indexation « À valider », pas une page à classer par valeur.
-    where: {
-      etat: "ouverte",
-      detecteur: { not: "m" },
-      NOT: { detecteur: { in: DETECTEURS_JAMAIS_AFFICHEE } },
-    },
-    orderBy: { priorite: "desc" },
-    take: LIMITE_OPPORTUNITES,
-    select: { cible: true, detecteur: true, priorite: true, details: true },
-  });
-  const lignesDb = [...autres, ...(await lireJamaisAffichees(db))];
+  const { pistes: lignesDb } = await lirePistesOuvertes(db, LIMITE_OPPORTUNITES);
   // Les signalements (« fusionner, retirer une page ») sont décidés par une personne : hors liste.
   const ouvertes = lignesDb
     .filter((l) => {
