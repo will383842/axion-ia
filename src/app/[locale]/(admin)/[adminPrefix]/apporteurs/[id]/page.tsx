@@ -1103,12 +1103,8 @@ async function OngletActivite({
       : [];
   // Section « E-mails envoyés » : administrateurs seulement ; une panne se dit, elle ne casse pas la fiche.
   const emailsEnvoyes = voitEmails && !v10 ? await lireEmailsEnvoyesDeLApporteur(d.id) : null;
-  const totalVerse = fiche.commissions
-    .filter((c) => c.statut === "versee")
-    .reduce((s, c) => s + (c.montantCents ?? 0), 0);
-  const totalDu = fiche.commissions
-    .filter((c) => c.statut === "due" || c.statut === "en_attente_vigilance")
-    .reduce((s, c) => s + (c.montantCents ?? 0), 0);
+  // Les mêmes totaux que la liste : lus au serveur, jamais resommés ici.
+  const { commissionsDuesCents: totalDu, commissionsVerseesCents: totalVerse } = fiche;
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">

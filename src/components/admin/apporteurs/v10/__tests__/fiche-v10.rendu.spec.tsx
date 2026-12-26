@@ -49,6 +49,7 @@ const commission = (statut: string, cents: number, verseeAt: string | null) => (
   parrainage: false,
   creeAt: new Date("2026-06-01T10:00:00Z"),
   verseeAt: verseeAt ? new Date(verseeAt) : null,
+  releveMois: null,
   autofactureAttenteMotif: null,
 });
 
@@ -110,6 +111,20 @@ describe("CourbeDouzeMois", () => {
     expect(h).toContain("<path");
     expect((h.match(/<circle/g) ?? []).length).toBe(12);
     expect((h.match(/tabindex="0"/g) ?? []).length).toBe(12);
+  });
+
+  it("un mois négatif reste dans le dessin et se lit dans le tableau", () => {
+    const negatif = renderToStaticMarkup(
+      <CourbeDouzeMois
+        titre="Commissions versées"
+        mois={mois.map((m) => (m.cle === "2026-12" ? { ...m, cents: -12000 } : m))}
+      />,
+    );
+    const hauteurs = [...negatif.matchAll(/cy="([\d.-]+)"/g)].map((m) => Number(m[1]));
+    expect(hauteurs).toHaveLength(12);
+    expect(Math.min(...hauteurs)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...hauteurs)).toBeLessThanOrEqual(180);
+    expect(texte(negatif)).toContain("-120 €");
   });
 
   it("offre le tableau équivalent dans un <details>", () => {
@@ -311,6 +326,15 @@ describe("OngletActiviteV10", () => {
     expect(t).toContain("Versé (HT)");
     expect(t).toContain("Commissions versées sur douze mois (HT)");
     expect(h.indexOf("<svg")).toBeLessThan(h.indexOf("[[ancien contenu]]"));
+  });
+
+  it("définit « Versé » sous les tuiles", () => {
+    const h = renderToStaticMarkup(
+      <OngletActiviteV10 fiche={fiche()} maintenant={MAINTENANT}>
+        <p>[[ancien contenu]]</p>
+      </OngletActiviteV10>,
+    );
+    expect(texte(h)).toContain("Versé : total depuis le début, hors taxes, déductions faites.");
   });
 
   it("« Versé (HT) » et « À verser (dues et suspendues) » reprennent les totaux du serveur, sans resommer", () => {

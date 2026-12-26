@@ -9,6 +9,7 @@
  */
 import type { FicheApporteur } from "@/features/apporteurs-reseau/requetes-console";
 import { euros } from "@/features/apporteurs-reseau/regles";
+import { DEFINITION_VERSE_CONSOLE } from "@/features/apporteurs-reseau/totaux-commissions";
 
 import { BienDemarrerLecture, type EtapeLecture } from "./BienDemarrerLecture";
 import { douzeDerniersMois } from "@/features/apporteurs-reseau/design-v10/douze-derniers-mois";
@@ -46,7 +47,7 @@ export function OngletActiviteV10({
       <section className="rounded-[var(--radius-admin-xl,16px)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-5)]">
         <h2 className="font-semibold">{titre}</h2>
         <p className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-md)] text-[color:var(--color-admin-fg-muted)]">
-          Par mois de versement.
+          Par mois de versement, déductions faites.
         </p>
         <CourbeDouzeMois titre={titre} mois={mois} />
       </section>
@@ -57,6 +58,9 @@ export function OngletActiviteV10({
         <Tuile libelle="Versé (HT)" valeur={euros(fiche.commissionsVerseesCents)} />
         <Tuile libelle="À verser (dues et suspendues)" valeur={euros(fiche.commissionsDuesCents)} />
       </dl>
+      <p className="text-[length:var(--text-admin-md)] text-[color:var(--color-admin-fg-muted)]">
+        {DEFINITION_VERSE_CONSOLE}
+      </p>
       {bienDemarrer ? <BienDemarrerLecture etapes={bienDemarrer} /> : null}
       {children}
     </div>

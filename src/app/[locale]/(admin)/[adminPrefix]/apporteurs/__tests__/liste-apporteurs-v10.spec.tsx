@@ -121,6 +121,12 @@ describe("liste des apporteurs : interrupteur ALLUMÉ", () => {
     expect(html).not.toContain("admin-stat-card");
   });
 
+  it("définit « Versé » sous le tableau", async () => {
+    const def = "Versé : total depuis le début, hors taxes, déductions faites.";
+    const html = await rendre();
+    expect(html.indexOf(def)).toBeGreaterThan(html.indexOf("</table>"));
+  });
+
   it("dit la différence entre « Actifs » et les apporteurs actifs du Pilotage", async () => {
     expect(await rendre()).toContain(
       "Actifs : dossier signé (à ne pas confondre avec les apporteurs actifs sur la période, au Pilotage)",

@@ -6,12 +6,17 @@
  * MOINS les reprises déduites : la même définition que « Mon activité » de l'espace apporteur
  * (`repriseDeduite` dans `stats-espace.ts`), hors taxes. Il peut être négatif.
  */
+/** La définition écrite à côté de « Versé » en console. */
+export const DEFINITION_VERSE_CONSOLE =
+  "Versé : total depuis le début, hors taxes, déductions faites.";
+
 export interface CommissionTotalisable {
   statut: string;
   montantCents: number | null;
-  activite?: string;
-  verseeAt?: Date | null;
-  releveMois?: string | null;
+  // Obligatoires : une lecture qui les oublie rendrait un « Versé » brut sans que rien ne rougisse.
+  activite: string;
+  verseeAt: Date | null;
+  releveMois: string | null;
 }
 
 const STATUTS_DUS: ReadonlyArray<string> = ["due", "en_attente_vigilance"];
@@ -20,7 +25,7 @@ const somme = (cs: ReadonlyArray<CommissionTotalisable>, ok: (statut: string) =>
   cs.filter((c) => ok(c.statut)).reduce((s, c) => s + (c.montantCents ?? 0), 0);
 
 /** Imputée sur une autofacture ET soldée. La neutralisation d'une ligne jamais versée n'en est pas une. */
-const repriseDeduite = (c: CommissionTotalisable): boolean =>
+export const repriseDeduite = (c: Omit<CommissionTotalisable, "montantCents">): boolean =>
   c.statut === "reprise" &&
   c.activite !== "neutralisation" &&
   Boolean(c.releveMois) &&

@@ -25,7 +25,9 @@ export function CourbeDouzeMois({
 }): React.ReactElement {
   const valeurs = mois.map((m) => m.cents);
   const max = Math.max(0, ...valeurs.map((v) => v ?? 0));
-  if (max === 0) {
+  // Un mois peut être négatif (plus de déductions que de versements) : la ligne du zéro remonte.
+  const min = Math.min(0, ...valeurs.map((v) => v ?? 0));
+  if (max === 0 && min === 0) {
     return (
       <p
         role="status"
@@ -36,7 +38,8 @@ export function CourbeDouzeMois({
     );
   }
   const x = (i: number): number => 8 + (i / (mois.length - 1)) * (L - 16);
-  const y = (v: number): number => H - BAS - (v / max) * (H - BAS - HAUT);
+  const y = (v: number): number => H - BAS - ((v - min) / (max - min)) * (H - BAS - HAUT);
+  const zero = y(0).toFixed(1);
   const pts = mois.flatMap((m, i) =>
     m.cents === null ? [] : [{ i, m, cx: x(i), cy: y(m.cents) }],
   );
@@ -47,7 +50,7 @@ export function CourbeDouzeMois({
   const dernier = pts[pts.length - 1];
   const aire =
     premier && dernier
-      ? `${ligne} L${dernier.cx.toFixed(1)},${H - BAS} L${premier.cx.toFixed(1)},${H - BAS} Z`
+      ? `${ligne} L${dernier.cx.toFixed(1)},${zero} L${premier.cx.toFixed(1)},${zero} Z`
       : "";
   return (
     <div className="flex flex-col gap-[var(--space-admin-3)]">
@@ -66,8 +69,8 @@ export function CourbeDouzeMois({
         <line
           x1="8"
           x2={L - 8}
-          y1={H - BAS}
-          y2={H - BAS}
+          y1={zero}
+          y2={zero}
           stroke="var(--color-admin-border-strong)"
           strokeWidth="1"
         />

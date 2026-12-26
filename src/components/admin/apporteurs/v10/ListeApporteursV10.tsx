@@ -24,6 +24,7 @@ import {
   type listerApporteurs,
 } from "@/features/apporteurs-reseau/requetes-console";
 import { euros } from "@/features/apporteurs-reseau/regles";
+import { DEFINITION_VERSE_CONSOLE } from "@/features/apporteurs-reseau/totaux-commissions";
 import { envoyerInvitationsSelectionFormAction } from "@/server/actions/equipe/page-equipe-invitation-groupee";
 
 import { TuilesATraiter } from "./TuilesATraiter";
@@ -321,6 +322,11 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             </table>
           </div>
         )}
+        {lignes.length > 0 ? (
+          <p className="text-[length:var(--text-admin-md)] text-[color:var(--color-admin-fg-muted)]">
+            {DEFINITION_VERSE_CONSOLE}
+          </p>
+        ) : null}
         <AdminPagination
           page={p.page}
           totalPages={p.pages}

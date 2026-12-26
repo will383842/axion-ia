@@ -6,7 +6,7 @@ import { eur } from "@/components/admin/apporteurs/releves/format";
 import { notesCartes } from "@/components/admin/apporteurs/releves/libelles";
 import type { CartesStatistiques } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
 
-/** Même définition que dans l'espace : le relevé compte la somme réellement virée, avoirs imputés. */
+/** Le relevé compte la somme réellement virée, avoirs imputés. */
 export const DEFINITION_VIRE = "Total des virements, TVA comprise, avoirs déduits.";
 
 function Carte({

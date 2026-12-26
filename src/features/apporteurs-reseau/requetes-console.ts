@@ -253,6 +253,8 @@ export interface CommissionDeLApporteur {
   parrainage: boolean;
   creeAt: Date;
   verseeAt: Date | null;
+  /** Posé quand une reprise est imputée sur une autofacture. */
+  releveMois: string | null;
   /** Autofacture impossible faute de donnée : ce qui manque. */
   autofactureAttenteMotif: string | null;
 }

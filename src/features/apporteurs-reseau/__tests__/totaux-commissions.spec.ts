@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest";
 import { assemblerStats, type CommissionStat } from "../stats-espace";
 import { totauxCommissions } from "../totaux-commissions";
 
-const c = (statut: string, montantCents: number | null) => ({ statut, montantCents });
+const c = (statut: string, montantCents: number | null) => ({
+  statut,
+  montantCents,
+  activite: "formation",
+  verseeAt: null,
+  releveMois: null,
+});
 
 describe("totauxCommissions : la lecture commune de la liste et de la fiche", () => {
   it("dû = due + en attente de vigilance, versé = versée, le reste n'entre dans aucun total", () => {
