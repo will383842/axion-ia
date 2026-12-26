@@ -158,8 +158,8 @@ describe("formulaire contact", () => {
       balises(h, /data-champ="/g).length,
     );
   });
-  it("les trois feuilles gardent le clavier (îlot + aria-modal) ; une autre feuille reste sans JavaScript", () => {
-    for (const h of [essai(), contact(), message()]) expect(h).toContain('aria-modal="true"');
+  it("aucune feuille n'est dite modale au rendu serveur (l'îlot le dit, seulement si la feuille en est une)", () => {
+    for (const h of [essai(), contact(), message()]) expect(h).not.toContain("aria-modal");
     expect(
       html(
         <Feuille titre="T" ouverture="O">

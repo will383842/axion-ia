@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // L'îlot de la feuille : clavier gardé dedans, focus rendu au bouton d'ouverture, messages d'erreur en français reliés.
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { PiegeFeuille } from "../PiegeFeuille";
 
@@ -14,7 +14,10 @@ beforeAll(() => {
     },
   });
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 function monte() {
   return render(
@@ -54,6 +57,22 @@ const toggle = (el: Element, newState: "open" | "closed") =>
   fireEvent(el, Object.assign(new Event("toggle"), { newState }));
 
 describe("PiegeFeuille", () => {
+  it("navigateur avec popover : la feuille est dite modale", () => {
+    const { container } = monte();
+    expect(container.querySelector("#f1")!.getAttribute("aria-modal")).toBe("true");
+  });
+  it("navigateur sans popover : ni clavier enfermé ni aria-modal, les messages de saisie restent", () => {
+    vi.stubGlobal("CSS", { supports: () => false });
+    const { container } = monte();
+    const q = (s: string) => container.querySelector<HTMLElement>(s)!;
+    expect(q("#f1").hasAttribute("aria-modal")).toBe(false);
+    q("#envoi").focus();
+    const evenement = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    q("#envoi").dispatchEvent(evenement);
+    expect(evenement.defaultPrevented).toBe(false);
+    q("#r1").dispatchEvent(new Event("invalid", { cancelable: true }));
+    expect(q("#e1").hidden).toBe(false);
+  });
   it("Tab depuis le dernier élément revient au premier ; Maj+Tab depuis le premier va au dernier", () => {
     const { container } = monte();
     const q = (s: string) => container.querySelector<HTMLElement>(s)!;

@@ -10,6 +10,11 @@ export function PiegeFeuille() {
   const ancre = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const p = ancre.current!.closest<HTMLElement>("[popover]")!;
+    // Sans `popover`, la feuille est un bloc de la page (voir `Feuille`) : ni modale, ni clavier gardé dedans. Les messages
+    // de saisie, eux, restent.
+    const enFeuille =
+      typeof CSS === "undefined" || CSS.supports?.("selector(:popover-open)") !== false;
+    if (enFeuille) p.setAttribute("aria-modal", "true");
     const actifs = () =>
       [...p.querySelectorAll<HTMLElement>(CIBLES)].filter(
         (e) => !(e as HTMLButtonElement).disabled && e.offsetParent,
@@ -53,11 +58,14 @@ export function PiegeFeuille() {
       for (const m of p.querySelectorAll<HTMLInputElement>("input[name=motif]"))
         m.required = !!rien;
     };
-    p.addEventListener("keydown", touche);
-    p.addEventListener("toggle", bascule);
+    if (enFeuille) {
+      p.addEventListener("keydown", touche);
+      p.addEventListener("toggle", bascule);
+    }
     p.addEventListener("invalid", invalide, true);
     p.addEventListener("change", change);
     return () => {
+      p.removeAttribute("aria-modal");
       p.removeEventListener("keydown", touche);
       p.removeEventListener("toggle", bascule);
       p.removeEventListener("invalid", invalide, true);
