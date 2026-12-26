@@ -17,6 +17,8 @@ const bd = vi.hoisted(() => ({
   validations: [] as Ligne[],
   ecritures: 0,
   lecturesPresentations: 0,
+  lecturesAvenants: 0,
+  alertes: [] as Ligne[],
   /** Réception de la demande `appel_v4` d'où est née une présentation (`lireReceptionsAppel`). */
   receptions: new Map<string, Date>(),
 }));
@@ -26,6 +28,12 @@ vi.mock("../reception-appel", () => ({
     new Map([...bd.receptions].filter(([id]) => ids.includes(id))),
 }));
 
+vi.mock("../alerte-interne", () => ({
+  alerteInterne: async (a: Ligne) => {
+    bd.alertes.push(a);
+    return true;
+  },
+}));
 vi.mock("@/lib/security/email-hash", () => ({
   hashEmailForLookup: (e: string | null | undefined) => (e ? `h:${e.trim().toLowerCase()}` : null),
 }));
@@ -40,20 +48,30 @@ vi.mock("@/lib/prisma", () => ({
       }: {
         where: {
           id: { in: string[] };
+          apporteurId?: { in: string[] };
           statut: string;
-          recueAt?: { lte: Date };
+          recueAt?: { lte: Date; gte?: Date };
           OR?: [{ recueAt: { lte: Date } }, { id: { in: string[] } }];
         };
       }) => {
+        // Lecture des présentations SANS ligne (par apporteur) : filtre large, sans identifiants.
+        if (where.apporteurId)
+          return bd.presentations.filter(
+            (p) =>
+              where.apporteurId!.in.includes(p.apporteurId as string) &&
+              p.statut === where.statut &&
+              (p.recueAt as Date).getTime() >= where.recueAt!.gte!.getTime(),
+          );
         bd.lecturesPresentations += where.id.in.length;
-        const avant = (p: Ligne, lte: Date) => (p.recueAt as Date).getTime() <= lte.getTime();
+        const avant = (p: Ligne, lte?: Date) =>
+          !lte || (p.recueAt as Date).getTime() <= lte.getTime();
         return bd.presentations.filter(
           (p) =>
             where.id.in.includes(p.id as string) &&
             p.statut === where.statut &&
             (where.OR
               ? avant(p, where.OR[0].recueAt.lte) || where.OR[1].id.in.includes(p.id as string)
-              : avant(p, where.recueAt!.lte)),
+              : avant(p, where.recueAt?.lte)),
         );
       },
     },
@@ -94,8 +112,19 @@ vi.mock("@/lib/prisma", () => ({
       },
     },
     apporteurAvenant: {
-      findMany: async ({ where }: { where: { apporteurId: { in: string[] } } }) =>
-        bd.avenants.filter((a) => where.apporteurId.in.includes(a.apporteurId as string)),
+      findMany: async ({
+        where,
+      }: {
+        where: { apporteurId?: { in: string[] }; enregistreAt?: { gte?: Date } };
+      }) => {
+        bd.lecturesAvenants++;
+        return bd.avenants.filter(
+          (a) =>
+            (!where.apporteurId || where.apporteurId.in.includes(a.apporteurId as string)) &&
+            (!where.enregistreAt?.gte ||
+              (a.enregistreAt as Date).getTime() >= where.enregistreAt.gte.getTime()),
+        );
+      },
     },
     presentationEtablissement: {
       findMany: async ({ where }: { where: { presentationId: { in: string[] } } }) =>
@@ -110,6 +139,13 @@ vi.mock("@/lib/prisma", () => ({
         ) ?? null,
       findFirst: async ({ where }: { where: { eventUri: string } }) =>
         bd.evenements.find((e) => e.eventUri === where.eventUri) ?? null,
+      findMany: async ({ where }: { where: { capturedAt: { gte: Date; lte: Date } } }) =>
+        bd.evenements.filter(
+          (e) =>
+            e.enrichedAt &&
+            (e.capturedAt as Date).getTime() >= where.capturedAt.gte.getTime() &&
+            (e.capturedAt as Date).getTime() <= where.capturedAt.lte.getTime(),
+        ),
     },
     calendlyReport: {
       findUnique: async ({
@@ -126,6 +162,13 @@ vi.mock("@/lib/prisma", () => ({
     rencontre: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         bd.rencontres.find((e) => e.id === where.id) ?? null,
+      findMany: async ({ where }: { where: { createdAt: { gte: Date; lte: Date } } }) =>
+        bd.rencontres.filter(
+          (e) =>
+            !e.calendlyEventId &&
+            (e.createdAt as Date).getTime() >= where.createdAt.gte.getTime() &&
+            (e.createdAt as Date).getTime() <= where.createdAt.lte.getTime(),
+        ),
     },
     clientContactAdresse: {
       findMany: async ({ where }: { where: { emailHash: { in: string[] } } }) =>
@@ -170,14 +213,18 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 // Lot 5b : la validation automatique (AA1) passe par `validerParRendezVous` ; ici on l'espionne.
-vi.mock("../validation-rendez-vous", () => ({
+vi.mock("../validation-rendez-vous", async (orig) => ({
+  ...(await orig<typeof import("../validation-rendez-vous")>()),
   validerParRendezVous: async (e: Record<string, unknown>) => {
     bd.validations.push(e);
     return { ok: true, message: "", avertissements: [] };
   },
 }));
 
-import { proposerPourRendezVous } from "../rapprochement-rendez-vous";
+import {
+  proposerPourRendezVous,
+  reprendreRendezVousDuJourDEffet,
+} from "../rapprochement-rendez-vous";
 
 const SIRET_A = "73282932000074";
 const SIRET_B = "73282932000041";
@@ -968,5 +1015,200 @@ describe("proposerPourRendezVous : ligne « rendez_vous » d'un contrat 2.11 (lo
     presentation("p1", { __sansReservation: true });
     evenement("e1", "dirigeant@acme-industrie.fr");
     expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(0);
+  });
+});
+
+// Contrat signé avant la 2.8, présentation encore en attente sans ligne de réservation : un rendez-vous réservé à
+// compter de la prise d'effet d'un avenant 2.11 ou plus suit la règle de cet avenant.
+describe("proposerPourRendezVous : présentation SANS ligne de réservation", () => {
+  const poser = (o: Ligne = {}, version = "2.6") =>
+    presentation("p1", {
+      __sansReservation: true,
+      apporteur: { emailHash: "h:paul@exemple.fr", signatureApporteur: { version } },
+      ...o,
+    });
+  const avenant = (versionCible: string, enregistreAt: string, statut = "enregistre") =>
+    bd.avenants.push({
+      apporteurId: "app-p1",
+      statut,
+      versionCible,
+      enregistreAt: new Date(enregistreAt),
+    });
+  beforeEach(() => {
+    vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "true");
+    evenement("e1", "dirigeant@acme-industrie.fr");
+  });
+  const proposer = () => proposerPourRendezVous({ calendlyEventId: "e1" });
+
+  it.each(["2.13", "2.11"])("avenant %s en vigueur : proposée, puis validée", async (cible) => {
+    poser();
+    avenant(cible, "2026-11-03T10:00:00Z");
+    expect(await proposer()).toBe(1);
+    expect(bd.validations).toMatchObject([{ presentationId: "p1", rendezVousCle: "calendly:e1" }]);
+    // Aucune ligne créée par le rapprochement : la confirmation par le silence continue de courir.
+    expect(bd.reservations).toHaveLength(0);
+    expect(await proposer()).toBe(0);
+    expect(bd.validations).toHaveLength(1);
+  });
+
+  it.each<[string, () => void]>([
+    ["sans avenant", () => poser()],
+    ["avenant 2.8 seulement", () => (poser(), avenant("2.8", "2026-11-03T10:00:00Z"))],
+    [
+      "avenant qui prend effet APRÈS la réservation",
+      () => (poser(), avenant("2.13", "2026-11-06T10:00:00Z")),
+    ],
+    [
+      "avenant seulement accepté",
+      () => (poser(), avenant("2.13", "2026-11-03T10:00:00Z", "accepte")),
+    ],
+    [
+      "contrat signé en 2.9 (hors exception)",
+      () => (poser({}, "2.9"), avenant("2.13", "2026-11-03T10:00:00Z")),
+    ],
+    [
+      "réservé après le 60e jour",
+      () => (
+        poser({ recueAt: new Date("2026-09-06T10:00:00Z") }),
+        avenant("2.13", "2026-11-03T10:00:00Z")
+      ),
+    ],
+    [
+      "réservé avant la déclaration",
+      () => (
+        poser({ recueAt: new Date("2026-11-05T11:00:00Z") }),
+        avenant("2.13", "2026-11-03T10:00:00Z")
+      ),
+    ],
+    [
+      "déjà confirmée",
+      () => (poser({ statut: "confirmee" }), avenant("2.13", "2026-11-03T10:00:00Z")),
+    ],
+  ])("%s : rien n'est proposé", async (_nom, semer) => {
+    semer();
+    expect(await proposer()).toBe(0);
+    expect(bd.validations).toHaveLength(0);
+  });
+
+  it("« la réservation suffit » éteint : rien, comme avant", async () => {
+    vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "false");
+    poser();
+    avenant("2.13", "2026-11-03T10:00:00Z");
+    bd.lecturesAvenants = 0;
+    expect(await proposer()).toBe(0);
+    expect(bd.lecturesAvenants).toBe(0);
+    expect(await reprendreRendezVousDuJourDEffet(new Date("2026-11-06T04:00:00Z"))).toBe(0);
+    expect(bd.lecturesAvenants).toBe(0);
+  });
+
+  describe("rendez-vous réservé le jour de la notification, avant elle", () => {
+    const LENDEMAIN = new Date("2026-11-06T04:00:00Z");
+    const matin = (id: string, email: string) =>
+      evenement(id, email, { capturedAt: new Date("2026-11-05T10:00:30Z") });
+    beforeEach(() => {
+      bd.evenements.length = 0;
+      matin("e1", "dirigeant@acme-industrie.fr");
+      poser();
+    });
+
+    it("invisible le matin, proposé au passage suivant, une seule fois", async () => {
+      expect(await proposer()).toBe(0); // l'avenant n'est pas encore enregistré
+      avenant("2.13", "2026-11-05T15:00:00Z");
+      expect(await reprendreRendezVousDuJourDEffet(LENDEMAIN)).toBe(1);
+      expect(bd.validations).toHaveLength(1);
+      expect(await reprendreRendezVousDuJourDEffet(LENDEMAIN)).toBe(0);
+      expect(bd.validations).toHaveLength(1);
+    });
+
+    it("la veille de l'effet, un avenant 2.8 ou un avenant ancien : rien n'est repris", async () => {
+      avenant("2.13", "2026-11-06T09:00:00Z");
+      expect(await reprendreRendezVousDuJourDEffet(new Date("2026-11-07T04:00:00Z"))).toBe(0);
+      bd.avenants.length = 0;
+      avenant("2.8", "2026-11-05T15:00:00Z");
+      expect(await reprendreRendezVousDuJourDEffet(LENDEMAIN)).toBe(0);
+      bd.avenants.length = 0;
+      avenant("2.13", "2026-11-05T15:00:00Z");
+      expect(await reprendreRendezVousDuJourDEffet(new Date("2027-02-01T04:00:00Z"))).toBe(0);
+      expect(bd.propositions).toHaveLength(0);
+    });
+
+    it("un rendez-vous en échec n'empêche pas les suivants, et l'échec remonte", async () => {
+      bd.evenements.unshift({
+        id: "e0",
+        capturedAt: new Date("2026-11-05T09:00:00Z"),
+        enrichedAt: new Date("2026-11-05T09:00:00Z"),
+        get status() {
+          throw new Error("illisible");
+        },
+      });
+      avenant("2.13", "2026-11-05T15:00:00Z");
+      await expect(reprendreRendezVousDuJourDEffet(LENDEMAIN)).rejects.toThrow("rapprochement");
+      expect(bd.propositions).toHaveLength(1);
+    });
+  });
+
+  describe("rendez-vous reçu après la confirmation", () => {
+    const confirmee = (o: Ligne = {}) =>
+      poser({
+        statut: "confirmee",
+        confirmeeAt: new Date("2026-11-10T10:00:00Z"),
+        protegeeJusquAt: new Date("2027-05-01T10:00:00Z"),
+        ...o,
+      });
+    beforeEach(() => avenant("2.13", "2026-11-03T10:00:00Z"));
+
+    it("réservé avant elle : l'équipe est alertée, rien n'est proposé ni modifié", async () => {
+      confirmee();
+      expect(await proposer()).toBe(0);
+      expect(bd.alertes).toMatchObject([
+        {
+          code: "apporteur_rdv_tardif",
+          cibleId: "p1",
+          jobId: "apporteur-rdv-tardif-p1-calendly-e1",
+        },
+      ]);
+      expect(bd.propositions).toHaveLength(0);
+      expect(bd.presentations[0]).toMatchObject({ statut: "confirmee" });
+    });
+
+    it.each<[string, () => void]>([
+      [
+        "réservé après la confirmation",
+        () => confirmee({ confirmeeAt: new Date("2026-11-05T09:00:00Z") }),
+      ],
+      [
+        "protection déjà aussi longue",
+        () => confirmee({ protegeeJusquAt: new Date("2027-05-05T10:00:00Z") }),
+      ],
+      [
+        "autre personne",
+        () => confirmee({ personneEmailHash: "h:x", personneEmail: "enc:x@y.fr" }),
+      ],
+      ["sans avenant", () => (confirmee(), (bd.avenants.length = 0))],
+    ])("%s : aucune alerte", async (_nom, semer) => {
+      semer();
+      await proposer();
+      expect(bd.alertes).toHaveLength(0);
+    });
+
+    it("rencontre saisie après la confirmation mais tenue avant : alerte ; à venir : aucune", async () => {
+      confirmee();
+      const rencontre = (id: string, debutPrevu: string) =>
+        bd.rencontres.push({
+          id,
+          statut: "terminee",
+          createdAt: new Date("2026-11-20T10:00:00Z"),
+          debutPrevu: new Date(debutPrevu),
+          calendlyEventId: null,
+          client: null,
+          participants: [{ emailHash: "h:dirigeant@acme-industrie.fr" }],
+        });
+      rencontre("r1", "2026-11-25T10:00:00Z");
+      rencontre("r2", "2026-11-06T10:00:00Z");
+      await proposerPourRendezVous({ rencontreId: "r1" });
+      expect(bd.alertes).toHaveLength(0);
+      await proposerPourRendezVous({ rencontreId: "r2" });
+      expect(bd.alertes).toMatchObject([{ jobId: "apporteur-rdv-tardif-p1-rencontre-r2" }]);
+    });
   });
 });

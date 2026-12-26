@@ -5,6 +5,8 @@
 
 import "server-only";
 
+import { idsSansLigne } from "./rapprochement-rendez-vous";
+import { finReservation } from "./regle-attribution";
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -19,7 +21,7 @@ import { adressesConnuesDeLApporteur } from "./adresses-de-la-personne";
 import { lireContenuPiece } from "./pieces-chiffrement";
 import { STATUTS_CUMUL, cumulVigilanceCents, piecesVigilanceConformes } from "./commissions";
 import { lireDossier } from "./donnees";
-import { SEUIL_VIGILANCE_CENTS } from "./regles";
+import { SEUIL_VIGILANCE_CENTS, ajouterJours } from "./regles";
 import { totauxCommissions } from "./totaux-commissions";
 import { idsRetires } from "./retrait";
 import { lireSourceRendezVous, rendezVousNonTenu } from "./statut-rendez-vous";
@@ -587,7 +589,21 @@ export async function lireReservationsOuvertes(): Promise<ReservationOuverteVue[
         select,
       }),
     ]);
-    lignes = [...enCours, ...echues];
+    // Sans ligne, mais le contrat en vigueur admet la réservation (`idsSansLigne`) : saisissables aussi.
+    // 30 jours de marge : un entretien pris à temps peut être saisi après le terme (contact revenu en erreur).
+    const sansLigne = await prisma.presentationEntreprise.findMany({
+      where: { id: { in: await idsSansLigne(ajouterJours(new Date(), -30)) } },
+      select: { id: true, recueAt: true },
+    });
+    lignes = [
+      ...enCours,
+      ...sansLigne.map((p) => ({
+        presentationId: p.id,
+        reserveeJusquAt: finReservation(p.recueAt),
+        echueAt: null,
+      })),
+      ...echues,
+    ];
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code === "P2021") return [];
     throw err;

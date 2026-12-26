@@ -3,8 +3,8 @@
 // Quand un rendez-vous apparaît (réservation Calendly enrichie, ou rencontre créée dans la
 // console), l'outil cherche les présentations « réservées » auxquelles il pourrait se rattacher et
 // PROPOSE le rapprochement dans `propositions_rendez_vous_presentation`. Le dirigeant (Williams)
-// retient ou écarte. Ce module N'ÉCRIT JAMAIS une validation ni une commission, n'envoie aucun
-// e-mail et ne dit rien à personne.
+// retient ou écarte. Ce module N'ÉCRIT JAMAIS une validation ni une commission et n'écrit à
+// personne d'autre que l'équipe (`signalerArriveeTardive`).
 //
 // Ne propose que si : interrupteur allumé (`APPORTEURS_VALIDATION_RDV`), présentation « réservée »
 // avec une ligne de réservation ouverte, rendez-vous PRIS pendant la réservation (règle du lot 2 ;
@@ -35,6 +35,9 @@
 // Candidates : on part des réservations OUVERTES (pas échues, pas validées, terme non dépassé à la
 // date de prise), par pages à curseur : aucune présentation n'est écartée en silence.
 //
+// S'y ajoutent les présentations SANS ligne dont le contrat en vigueur à la date de prise vaut attribution par la
+// réservation (`termeSansLigne`). Aucune ligne n'est créée ici : elle arrêterait la confirmation par le silence.
+//
 // ⚠️ L'INTERRUPTEUR EST PAR CONTENEUR : l'enrichissement tourne côté site ET côté worker/cron
 // (`refresh`, `discover`). `APPORTEURS_VALIDATION_RDV=true` doit être posée sur LES DEUX.
 //
@@ -47,6 +50,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
+import { alerteInterne } from "./alerte-interne";
 import {
   type Etablissement,
   lireEtablissements,
@@ -60,10 +64,19 @@ import { estDossierEssai } from "./dossier-essai";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
 import { lireReceptionsAppel } from "./reception-appel";
-import { modeDeValidation, rendezVousRecevable } from "./regle-attribution";
+import {
+  dateEffetAvenant,
+  finDeProtectionRendezVous,
+  modeDeValidation,
+  rendezVousRecevable,
+  RESERVATION_PROVISOIRE_JOURS,
+  VERSION_REGLE_RESERVATION,
+  versionAuMoins,
+} from "./regle-attribution";
+import { ajouterJours } from "./regles";
 import { lireAvenantsEnregistres } from "./avenant/depot";
 import { decisionValidationAuto } from "./validation-auto-reservation";
-import { validerParRendezVous } from "./validation-rendez-vous";
+import { prisAuPlusTard, termeSansLigne, validerParRendezVous } from "./validation-rendez-vous";
 import { lireFenetresDesVisios } from "./fenetre-page";
 import {
   cleRendezVous,
@@ -99,6 +112,18 @@ interface RendezVous {
   caduc: boolean;
   /** Adresse confirmée par l'API, EN MÉMOIRE seulement (validation automatique AA1) : jamais écrite ni journalisée. */
   adresse: string | null;
+}
+
+interface Rapprochement {
+  presentationId: string;
+  rendezVousCle: string;
+  motif: Motif;
+  apporteurCite: boolean;
+  prisAt: Date;
+  rendezVousAt: Date | null;
+  recueAt: Date;
+  /** Lot 5b (AA1) : la réservation valide sans clic. Jamais écrit en base (retiré avant `createMany`). */
+  autoValidable: boolean;
 }
 
 /** Erreur sans cause ni arguments Prisma (qui recopient les empreintes) : pour Sentry. */
@@ -328,6 +353,51 @@ async function lireRendezVous(e: {
   };
 }
 
+/**
+ * Présentations en attente SANS ligne de réservation, d'apporteurs signés avant la 2.8 dont un avenant porte la 2.11
+ * ou plus. Filtre large : `examinerPage` juge chacune à la date de prise (`termeSansLigne`). Interrupteur « la
+ * réservation suffit » éteint, ou aucun avenant de ce genre : aucune lecture de plus sur les présentations.
+ */
+export async function idsSansLigne(
+  prisAt: Date,
+  statut: "reservee" | "confirmee" = "reservee",
+): Promise<string[]> {
+  if (!reservationSuffitActive()) return [];
+  let apporteurs: string[];
+  try {
+    const avenants = await prisma.apporteurAvenant.findMany({
+      where: { statut: "enregistre", enregistreAt: { not: null } },
+      select: { apporteurId: true, statut: true, enregistreAt: true, versionCible: true },
+    });
+    apporteurs = [
+      ...new Set(
+        avenants
+          .filter((a) => versionAuMoins(null, VERSION_REGLE_RESERVATION, a))
+          .map((a) => a.apporteurId),
+      ),
+    ];
+  } catch (err) {
+    if (tableAbsente(err)) return [];
+    throw err;
+  }
+  if (apporteurs.length === 0) return [];
+  const presentations = await prisma.presentationEntreprise.findMany({
+    where: {
+      apporteurId: { in: apporteurs },
+      statut,
+      // Le 60e jour se compte en jours de Paris : un jour de marge, jugé exactement ensuite.
+      recueAt: { gte: ajouterJours(prisAt, -(RESERVATION_PROVISOIRE_JOURS + 1)) },
+    },
+    select: { id: true, apporteur: { select: { signatureApporteur: true } } },
+  });
+  // Simple économie de lectures : `termeSansLigne` refait ce contrôle de version pour chaque présentation.
+  const ids = presentations
+    .filter((p) => !versionAuMoins(p.apporteur.signatureApporteur, "2.8"))
+    .map((p) => p.id);
+  const lignes = await lireReservations(ids);
+  return ids.filter((id) => !lignes.has(id));
+}
+
 /** Les empreintes → ensembles de fiches client qui les portent (fiche personne, pas la société). */
 async function fichesDesEmpreintes(
   empreintes: readonly string[],
@@ -365,17 +435,7 @@ export async function proposerPourRendezVous(e: {
   const rdv = await lireRendezVous(e);
   if (!rdv) return 0;
 
-  const aEcrire: Array<{
-    presentationId: string;
-    rendezVousCle: string;
-    motif: Motif;
-    apporteurCite: boolean;
-    prisAt: Date;
-    rendezVousAt: Date | null;
-    recueAt: Date;
-    /** Lot 5b (AA1) : la réservation valide sans clic. Jamais écrit en base (retiré avant `createMany`). */
-    autoValidable: boolean;
-  }> = [];
+  const aEcrire: Rapprochement[] = [];
 
   // Réservations OUVERTES à la date de prise, par pages à curseur (aucune perte silencieuse).
   let curseur: string | null = null;
@@ -407,7 +467,11 @@ export async function proposerPourRendezVous(e: {
     );
     if (page.length < TAILLE_PAGE) break;
   }
-  if (aEcrire.length === 0) return 0;
+  await examinerPage(await idsSansLigne(rdv.prisAt), rdv, aEcrire);
+  if (aEcrire.length === 0) {
+    await signalerArriveeTardive(rdv);
+    return 0;
+  }
 
   try {
     // Lot 5b : seules les propositions CRÉÉES ICI sont candidates à la validation automatique (un rejeu
@@ -435,6 +499,8 @@ export async function proposerPourRendezVous(e: {
       data: aEcrire.map(({ recueAt: _recueAt, autoValidable: _auto, ...d }) => d),
       skipDuplicates: true,
     });
+    // APRÈS l'écriture : une confirmation passée pendant l'examen est vue ici, ou par le passage qui relit.
+    await signalerArriveeTardive(rdv);
     const aValider = auto.filter((a) => !dejaLa.has(a.presentationId));
     if (aValider.length > 0) await validerAutomatiquement(aValider, rdv);
     return r.count;
@@ -442,6 +508,105 @@ export async function proposerPourRendezVous(e: {
     if (tableAbsente(err)) return 0;
     throw err;
   }
+}
+
+/**
+ * Rendez-vous transmis à l'outil APRÈS la confirmation d'une présentation sans ligne, mais réservé AVANT elle :
+ * l'attribution qui en naît dure plus longtemps que celle déjà écrite. Rien n'est proposé ni modifié (la présentation
+ * n'est plus en attente) : l'équipe est prévenue, une fois par présentation et par rendez-vous.
+ */
+async function signalerArriveeTardive(rdv: RendezVous): Promise<void> {
+  const prisAt = prisAuPlusTard({
+    rendezVousCle: rdv.cle,
+    prisAt: rdv.prisAt,
+    rendezVousAt: rdv.rendezVousAt,
+  });
+  const trouvees: Rapprochement[] = [];
+  await examinerPage(
+    await idsSansLigne(prisAt, "confirmee"),
+    { ...rdv, prisAt },
+    trouvees,
+    "confirmee",
+  );
+  if (trouvees.length === 0) return;
+  const confirmees = await prisma.presentationEntreprise.findMany({
+    where: { id: { in: trouvees.map((t) => t.presentationId) }, statut: "confirmee" },
+    select: { id: true, confirmeeAt: true, protegeeJusquAt: true },
+  });
+  const fin = finDeProtectionRendezVous(prisAt).getTime();
+  for (const p of confirmees) {
+    if (!p.confirmeeAt || p.confirmeeAt.getTime() <= prisAt.getTime()) continue;
+    if (!p.protegeeJusquAt || p.protegeeJusquAt.getTime() >= fin) continue;
+    await alerteInterne({
+      jobId: `apporteur-rdv-tardif-${p.id}-${rdv.cle.replace(":", "-")}`,
+      code: "apporteur_rdv_tardif",
+      titre: "Rendez-vous réservé avant la confirmation, reçu après",
+      message:
+        "Un rendez-vous réservé pendant l'attente est arrivé dans l'outil après la confirmation de l'entreprise. La protection doit durer six mois à compter de cette réservation : la date affichée est trop courte. Signalez-le à l'équipe technique pour la faire corriger.",
+      cibleType: "PresentationEntreprise",
+      cibleId: p.id,
+      maintenant: new Date(),
+    });
+  }
+}
+
+/**
+ * Un avenant prend effet à 00:00 le jour de sa notification : un rendez-vous réservé ce jour-là AVANT la notification
+ * est couvert, mais l'outil l'a examiné sans connaître l'avenant. Le passage quotidien le réexamine, avant la
+ * confirmation par le silence. Rejouable : rien n'est proposé deux fois. Rend le nombre de propositions créées.
+ */
+export async function reprendreRendezVousDuJourDEffet(maintenant: Date): Promise<number> {
+  if (!validationParRendezVousActive() || !reservationSuffitActive()) return 0;
+  let avenants;
+  try {
+    avenants = await prisma.apporteurAvenant.findMany({
+      where: {
+        statut: "enregistre",
+        // Au-delà, plus aucune présentation d'avant l'avenant n'est encore dans ses 60 jours.
+        enregistreAt: { gte: ajouterJours(maintenant, -(RESERVATION_PROVISOIRE_JOURS + 1)) },
+      },
+      select: { statut: true, enregistreAt: true, versionCible: true },
+    });
+  } catch (err) {
+    if (tableAbsente(err)) return 0;
+    throw err;
+  }
+  // Une seule plage par jour d'effet : plusieurs avenants notifiés le même jour ne relisent rien deux fois.
+  const plages = new Map<number, Date>();
+  for (const a of avenants) {
+    const effet = dateEffetAvenant(a);
+    if (!effet || !a.enregistreAt || !versionAuMoins(null, VERSION_REGLE_RESERVATION, a)) continue;
+    const fin = plages.get(effet.getTime());
+    if (!fin || fin.getTime() < a.enregistreAt.getTime())
+      plages.set(effet.getTime(), a.enregistreAt);
+  }
+  let creees = 0;
+  let echec: unknown = null;
+  for (const [debut, fin] of plages) {
+    const plage = { gte: new Date(debut), lte: fin };
+    const [evenements, rencontres] = await Promise.all([
+      prisma.calendlyEvent.findMany({
+        where: { capturedAt: plage, enrichedAt: { not: null } },
+        select: { id: true },
+      }),
+      prisma.rencontre.findMany({
+        where: { createdAt: plage, calendlyEventId: null },
+        select: { id: true },
+      }),
+    ]);
+    for (const e of [
+      ...evenements.map((x) => ({ calendlyEventId: x.id })),
+      ...rencontres.map((x) => ({ rencontreId: x.id })),
+    ]) {
+      try {
+        creees += await proposerPourRendezVous(e);
+      } catch (err) {
+        echec = err; // un rendez-vous illisible n'empêche pas d'examiner les autres
+      }
+    }
+  }
+  if (echec) throw erreurRapprochement(echec);
+  return creees;
 }
 
 /**
@@ -487,17 +652,10 @@ export const ACTEUR_VALIDATION_RESERVATION = "systeme:reservation";
 async function examinerPage(
   ids: string[],
   rdv: RendezVous,
-  aEcrire: Array<{
-    presentationId: string;
-    rendezVousCle: string;
-    motif: Motif;
-    apporteurCite: boolean;
-    prisAt: Date;
-    rendezVousAt: Date | null;
-    recueAt: Date;
-    autoValidable: boolean;
-  }>,
+  aEcrire: Rapprochement[],
+  statut: "reservee" | "confirmee" = "reservee",
 ): Promise<void> {
+  if (ids.length === 0) return;
   // E9b : une présentation saisie APRÈS la prise du rendez-vous n'est candidate que si une fenêtre de
   // page, ouverte avant cette prise, couvre la visio rattachée à sa demande.
   const fenetres = await lireFenetresDesVisios(ids, rdv.cle);
@@ -511,10 +669,10 @@ async function examinerPage(
   const candidates = await prisma.presentationEntreprise.findMany({
     where:
       levees.length === 0
-        ? { id: { in: ids }, statut: "reservee", recueAt: { lte: rdv.prisAt } }
+        ? { id: { in: ids }, statut, recueAt: { lte: rdv.prisAt } }
         : {
             id: { in: ids },
-            statut: "reservee",
+            statut,
             OR: [{ recueAt: { lte: rdv.prisAt } }, { id: { in: levees } }],
           },
     select: {
@@ -553,15 +711,25 @@ async function examinerPage(
   const codes = rdv.codeDeclaration ? await lireCodesReservation(cids) : new Map<string, string>();
 
   for (const c of candidates) {
-    const r = reservations.get(c.id);
-    // Sans ligne de réservation ouverte (règle « rendez_vous »), la présentation est d'avant.
-    if (!r || !regleAvecRendezVous(r.regle) || r.echueAt || r.valideeAt) continue;
+    const ligne = reservations.get(c.id);
+    if (ligne && (!regleAvecRendezVous(ligne.regle) || ligne.echueAt || ligne.valideeAt)) continue;
+    // Sans ligne de réservation, la présentation est d'avant la règle, sauf exception du contrat en vigueur.
+    const terme = ligne
+      ? ligne.reserveeJusquAt
+      : termeSansLigne({
+          signature: c.apporteur?.signatureApporteur,
+          avenant: avenants.get(c.apporteurId) ?? null,
+          recueAt: c.recueAt,
+          prisAt: rdv.prisAt,
+          reservationSuffit: reservationSuffitCle,
+        });
+    if (!terme) continue;
     // Lot 5b : contrat 2.11 (`modeDeValidation` : contrat signé, avenant, date de prise) ET interrupteur
     // allumé : la réservation suffit (annulée, reportée, absente : proposée quand même), même si la ligne
     // écrite à la saisie dit « rendez_vous ». Sinon, règle actuelle : un rendez-vous caduc n'est pas proposé.
     const reservationSuffit =
       modeDeValidation({
-        regleLigne: r.regle,
+        regleLigne: ligne?.regle ?? "",
         signature: c.apporteur?.signatureApporteur,
         avenant: avenants.get(c.apporteurId) ?? null,
         prisAt: rdv.prisAt,
@@ -572,7 +740,7 @@ async function examinerPage(
     // tenu » n'est pas un refus ici (le dirigeant attendra) ; tout autre motif refuse.
     const recevable = rendezVousRecevable({
       recueAt: c.recueAt,
-      reserveeJusquAt: r.reserveeJusquAt,
+      reserveeJusquAt: terme,
       prisAt: rdv.prisAt,
       tenuAt: rdv.rendezVousAt,
       fenetrePage: fenetres.get(c.id) ?? null,
