@@ -35,7 +35,7 @@
 .p27 .roi27 .nw {white-space:nowrap}
 .p27 .roi27 .in {width:var(--cont);margin-inline:auto;position:relative}
 .p27 .roi27 section.band {position:relative;padding-block:var(--sec-v)}
-.p27 .roi27 .h2 {overflow-wrap:anywhere;font:800 clamp(1.85rem,1rem + 4vw,4.5rem)/1.04 var(--font-sans);letter-spacing:-.04em;max-width:16ch;text-wrap:balance}
+.p27 .roi27 .h2 {overflow-wrap:anywhere;font:800 var(--fs-h2)/1.04 var(--font-sans);letter-spacing:-.04em;max-width:16ch;text-wrap:balance}
 .p27 .roi27 .acc {font-family:"Fraunces","Fraunces Fallback",Georgia,serif;font-style:italic;font-weight:400;font-variation-settings:"opsz" 144,"SOFT" 100;letter-spacing:-.01em;position:relative;top:.02em;color:var(--color-terracotta)}
 .p27 .roi27 .mocha .acc {color:#ffb000}
 .p27 .roi27 .safran .acc {color:#8c3010}
