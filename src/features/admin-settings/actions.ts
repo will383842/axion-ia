@@ -20,10 +20,21 @@ import { estCleProtegee } from "@/server/qualiopi/formateurs-independants/interr
 // Les clés `formateurs.*` sont des interrupteurs à préalables (lot S0-ter) :
 // les écrire en JSON brut contournerait préalables, habilitation et journal.
 // Les clés `cas_concrets.*` (ouvertures de vagues) ne se modifient ni ne se suppriment à la main.
+const ECRANS_DES_CLES_PROTEGEES: ReadonlyArray<readonly [prefixe: string, refus: string]> = [
+  ["cas_concrets.", "Ce réglage est protégé : il se change sur la page Cas concrets de la console"],
+  [
+    "apporteurs.modele-email.",
+    "Ce texte se change dans Apporteurs › E-mails envoyés aux apporteurs",
+  ],
+  [
+    "questionnaire_avant_audit.",
+    "Ce texte se change sur la page d'un questionnaire avant audit, « Texte de base du premier e-mail »",
+  ],
+];
+
 const refusCleProtegee = (key: string): string =>
-  key.toLowerCase().startsWith("cas_concrets.")
-    ? "Ce réglage est protégé : il se change sur la page Cas concrets de la console"
-    : "Ce réglage se change dans Formateurs freelance › Interrupteurs";
+  ECRANS_DES_CLES_PROTEGEES.find(([p]) => key.toLowerCase().startsWith(p))?.[1] ??
+  "Ce réglage se change dans Formateurs freelance › Interrupteurs";
 
 // Les clés `backlinks.*` sont une copie reçue d'un outil local par une route interne : ni
 // listées, ni lisibles, ni modifiables, ni supprimables dans Paramètres.

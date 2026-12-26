@@ -535,6 +535,100 @@ export function challengeConstatable(c: {
   return c.archiveJour !== null && c.archiveJour >= c.debutLe;
 }
 
+const MONTANT = String.raw`(\d{1,3}(?:[ .]\d{3})+|\d+)(?:,(\d{1,2}))? ?(?:€|euros?\b|eur\b)`;
+const enCents = (e: string, c?: string) =>
+  Number(e.replace(/[ .]/g, "")) * 100 + Number((c ?? "").padEnd(2, "0") || 0);
+const aPlatPrix = (r: string) =>
+  r
+    .replace(/’/g, "'")
+    .replace(/\s+/g, " ")
+    .toLowerCase()
+    .replace(/axion-ia\.com/g, "axion-ia");
+
+export type ConditionDePrix =
+  { etat: "aucune" } | { etat: "minimum"; cents: number } | { etat: "douteuse" };
+
+/**
+ * La condition de prix écrite dans le règlement, montant compris. Un challenge dont le règlement n'en
+ * porte pas garde sa règle d'origine : on ne durcit pas une promesse publiée.
+ */
+export function lireConditionDePrix(reglement: string): ConditionDePrix {
+  const t = aPlatPrix(reglement);
+  const re = new RegExp(
+    String.raw`prix net[^.€]{0,120}?(?:au moins|au minimum|supérieur ou égal à) ${MONTANT}`,
+    "g",
+  );
+  const lus = new Set([...t.matchAll(re)].map((m) => enCents(m[1]!, m[2])));
+  if (lus.size === 1) return { etat: "minimum", cents: [...lus][0]! };
+  if (lus.size > 1 || /prix (minimum|minimal|plancher)/.test(t)) return { etat: "douteuse" };
+  return { etat: "aucune" };
+}
+
+/** À la PUBLICATION seulement : le règlement parle-t-il d'un prix que le calcul ne sait pas lire ? */
+export function prixCiteSansEtreLu(reglement: string, primesHtCents: readonly number[]): boolean {
+  const c = lireConditionDePrix(reglement);
+  if (c.etat === "douteuse") return true;
+  const t = aPlatPrix(reglement);
+  const connus = new Set([...primesHtCents, ...(c.etat === "minimum" ? [c.cents] : [])]);
+  if ([...t.matchAll(new RegExp(MONTANT, "g"))].some((m) => !connus.has(enCents(m[1]!, m[2]))))
+    return true;
+  return (
+    c.etat === "aucune" &&
+    /(prix|tarif|remise)[^.]{0,80}(au moins|au plus|minimum|minimal|plancher|inférieur|supérieur|dessous|moins de|plus de)/.test(
+      t,
+    )
+  );
+}
+
+/**
+ * Avec la condition de prix : le prix net restant de la commande, divisé par le nombre de Journées du
+ * devis, atteint le minimum (pile compris) → toutes les Journées comptent ; sinon aucune.
+ */
+export function journeesAuPrixMinimum(
+  journeesDevis: number,
+  netCents: number,
+  minimumCents: number,
+): number {
+  if (journeesDevis < 1 || netCents < minimumCents * journeesDevis) return 0;
+  return journeesDevis;
+}
+
+const aPlat = (t: string | undefined): string =>
+  (t ?? "").replace(/’/g, "'").replace(/\s+/g, " ").toLowerCase();
+
+/** Le règlement DU challenge fait-il attendre le rapport ? Sinon, rien ne s'ajoute à sa règle. */
+export function reglementAttendLeRapport(reglement: string | undefined): boolean {
+  return attenteApresRapport(reglement) !== null;
+}
+
+/** Jours d'attente écrits au règlement (« attend 30 jours après la remise du rapport »), sinon `null`. Un délai de VERSEMENT n'est pas une attente. */
+export function attenteApresRapport(reglement: string | undefined): number | null {
+  const m = /\battend(?:re|ons)? (\d{1,3}) jours après la remise du (?:dernier )?rapport/.exec(
+    aPlat(reglement),
+  );
+  return m ? Number(m[1]) : null;
+}
+
+/** À la PUBLICATION seulement : le règlement parle-t-il du rapport ou d'un auto-achat que le contrôle ne sait pas lire ? */
+export function clauseNonLue(reglement: string): "rapport" | "auto_achat" | null {
+  const t = aPlat(reglement);
+  if (/(?<!par )rapport/.test(t) && attenteApresRapport(reglement) === null) return "rapport";
+  const parleDAutoAchat =
+    /propre (entreprise|société|compte)|auto-achat|vous commandez|(command|achet|pass)ées? (par|pour) (vous|votre)/;
+  return parleDAutoAchat.test(t) && !reglementExclutLAutoAchat(reglement) ? "auto_achat" : null;
+}
+
+/** Le règlement DU challenge écarte-t-il une Journée commandée par l'apporteur lui-même ? */
+export function reglementExclutLAutoAchat(reglement: string | undefined): boolean {
+  return /commandée par vous ou (par )?votre (propre )?entreprise/.test(aPlat(reglement));
+}
+
+/** Jour à partir duquel une Journée permet de valider : le plus tardif du paiement et du rapport + 30 jours. */
+export function validableAPartirDe(payeeLe: string, rapportRemisLe: string, jours: number): string {
+  const apresRapport = plusJours(rapportRemisLe, jours);
+  return apresRapport > payeeLe ? apresRapport : payeeLe;
+}
+
 /** Chaque apporteur qui atteint le seuil gagne : aucun palier, aucun classement. */
 export function seuilAtteint(n: number, seuil: number): boolean {
   return n >= seuil;

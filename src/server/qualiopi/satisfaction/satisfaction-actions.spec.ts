@@ -292,7 +292,7 @@ describe("saisirReponsesQuestionnaireAction", () => {
     expect("noteGlobale" in call).toBe(false);
   });
 
-  it("retourne { error: 'Questionnaire introuvable' } si soumettreReponses retourne null", async () => {
+  it("retourne « introuvable ou déjà soumis » si soumettreReponses retourne null", async () => {
     mockSoumettreReponses.mockResolvedValue(null);
 
     const result = await saisirReponsesQuestionnaireAction({
@@ -302,7 +302,7 @@ describe("saisirReponsesQuestionnaireAction", () => {
 
     expect("error" in result).toBe(true);
     if (!("error" in result)) return;
-    expect(result.error).toBe("Questionnaire introuvable");
+    expect(result.error).toBe("Questionnaire introuvable ou déjà soumis");
   });
 
   it("retourne { error } si noteGlobale est hors plage", async () => {

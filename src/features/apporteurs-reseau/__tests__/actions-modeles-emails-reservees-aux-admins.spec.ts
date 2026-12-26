@@ -20,8 +20,10 @@ import {
   enregistrerModeleAction,
   reinitialiserModeleAction,
 } from "../actions-modeles-emails";
+import { empreinteApercu } from "../modeles-emails";
 
-const saisie = { gabarit: "apporteur-dossier-lien", objet: "Salut", texte: "Merci." };
+const base = { gabarit: "apporteur-dossier-lien", objet: "Salut", texte: "Merci." };
+const saisie = { ...base, empreinte: empreinteApercu(base.gabarit, base) };
 
 beforeEach(() => {
   vi.clearAllMocks();
