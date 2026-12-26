@@ -28,30 +28,6 @@ const e = (
 ): EcartAttendu => ({ cas, ecran, critere, ref, lot, depuis: "2026-12-26", quoi });
 
 export const ECARTS_ARGENT_ATTENDUS: readonly EcartAttendu[] = [
-  e(
-    "reprise_apres_versement",
-    "nouveau",
-    "montant-facture",
-    "A-01",
-    "3-A",
-    "Après le virement, la facture montre son total sans l'avoir.",
-  ),
-  e(
-    "facture_en_partie_contestee",
-    "nouveau",
-    "montant-facture",
-    "A-01",
-    "3-A",
-    "La part contestée manque au montant de la facture.",
-  ),
-  e(
-    "resilie",
-    "nouveau",
-    "pieces",
-    "A-02",
-    "3-B",
-    "Un résilié ne retrouve ni son avoir ni son relevé.",
-  ),
   e("annulee", "nouveau", "rien-sous-a-venir", "A-03", "3-C", "Annulée rangée sous « À venir »."),
   e("retenue", "nouveau", "rien-sous-a-venir", "A-03", "3-C", "Retenue rangée sous « À venir »."),
   e(
@@ -128,6 +104,16 @@ export const ECARTS_ARGENT_ATTENDUS: readonly EcartAttendu[] = [
   ),
   e(
     "reprise_apres_versement",
+    "console",
+    "verse",
+    "A-10",
+    "6-G",
+    "« Versé (HT) » de la fiche ne déduit pas la reprise.",
+  ),
+  e("avoir_verse", "ancien", "verse", "A-10", "3-F1", "« Versé » ne déduit pas la reprise."),
+  e("avoir_verse", "nouveau", "verse", "A-10", "3-F1", "« Versé » ne déduit pas la reprise."),
+  e(
+    "avoir_verse",
     "console",
     "verse",
     "A-10",

@@ -302,6 +302,18 @@ const piece = (numero: string, genre: "facture" | "avoir", ht: number): LigneBru
 
 /** Le second apporteur : une facture due, présente dans TOUS les mondes. */
 const AUTRE_PRESENTATION = presentation("p-autre", AUTRE_ID, "AUTRE ENTREPRISE");
+const AUTRE_PRIME = ligne("autre-prime", {
+  apporteurId: AUTRE_ID,
+  activite: "prime_challenge",
+  presentationId: null,
+  presentation: null,
+  apporteur: { prenom: "Paul", nom: "Autre", regimeTva: "assujetti", siren: "111111111" },
+  montantCents: AUTRE_HT,
+  statut: "versee",
+  verseeAt: jourA("2026-12-02"),
+  releveMois: "2026-12",
+  autofactureNumero: F_AUTRE,
+});
 const AUTRE_LIGNE = ligne("autre", {
   apporteurId: AUTRE_ID,
   presentationId: "p-autre",
@@ -314,7 +326,8 @@ const AUTRE_LIGNE = ligne("autre", {
 function monde(commissions: LigneBrute[], o: Partial<MondeArgent> = {}): MondeArgent {
   return {
     presentations: [presentation("p1", ID, "ENTREPRISE FICTIVE"), AUTRE_PRESENTATION],
-    commissions: [...commissions, AUTRE_LIGNE],
+    // La prime sans présentation : seul le filtre par apporteur l'écarte.
+    commissions: [...commissions, AUTRE_LIGNE, AUTRE_PRIME],
     pieces: [],
     releves: [],
     demandes: [],
@@ -355,7 +368,7 @@ const RELEVE: LigneBrute = {
 
 export const CAS_ARGENT = {
   simple: cas({
-    monde: monde([ligne("c1")]),
+    monde: monde([ligne("c1")], { pieces: [piece(F, "facture", 50_000)] }),
     virement: M(50_000),
     lignes: [50_000],
     factures: { [F]: 50_000 },
@@ -391,15 +404,40 @@ export const CAS_ARGENT = {
     monde: monde(
       [
         versee("c1", "2026-10-20"),
-        reprise("r1", { verseeAt: jourA("2026-12-05"), releveMois: "2026-12" }),
+        // L'avoir corrige F, déjà payée : il est déduit de la facture suivante (F2).
+        reprise("r1", {
+          autofactureNumero: F2,
+          verseeAt: jourA("2026-12-05"),
+          releveMois: "2026-12",
+        }),
         versee("c2", "2026-12-05", { montantCents: 40_000, autofactureNumero: F2 }),
       ],
-      { pieces: [piece(F, "facture", 50_000), piece(AV, "avoir", 20_000)] },
+      {
+        pieces: [
+          piece(F, "facture", 50_000),
+          piece(AV, "avoir", 20_000),
+          piece(F2, "facture", 40_000),
+        ],
+      },
     ),
     lignes: [50_000, 20_000, 40_000],
     verse: 70_000,
-    factures: { [F]: 30_000, [F2]: 40_000 },
+    factures: { [F]: 50_000, [F2]: 20_000 },
     piecesLisibles: [F, F2, AV],
+  }),
+  // Facture de 500, avoir de 200 sur elle, le tout versé ensemble.
+  avoir_verse: cas({
+    monde: monde(
+      [
+        versee("c1", "2026-12-05"),
+        reprise("r1", { verseeAt: jourA("2026-12-05"), releveMois: "2026-12" }),
+      ],
+      { pieces: [piece(F, "facture", 50_000), piece(AV, "avoir", 20_000)] },
+    ),
+    lignes: [50_000, 20_000],
+    verse: 30_000,
+    factures: { [F]: 30_000 },
+    piecesLisibles: [F, AV],
   }),
   facture_en_partie_contestee: cas({
     monde: monde(
@@ -486,9 +524,28 @@ export const CAS_ARGENT = {
     monde: monde([ligne("c1", { statut: "annulee", autofactureNumero: null })]),
     lignes: [],
   }),
+  // Retenue : une ligne DÉJÀ facturée (avec une autre, restée due), annulée par un avoir soldé d'office.
   retenue: cas({
-    monde: monde([ligne("c1", { statut: "retenue", autofactureNumero: null })]),
-    lignes: [],
+    monde: monde(
+      [
+        ligne("c1"),
+        ligne("c2", { montantCents: 30_000, statut: "retenue" }),
+        reprise("r1", {
+          montantCents: -30_000,
+          activite: "neutralisation",
+          presentationId: null,
+          presentation: null,
+          releveMois: "2026-12",
+          verseeAt: jourA("2026-12-01"),
+        }),
+      ],
+      { pieces: [piece(F, "facture", 80_000), piece(AV, "avoir", 30_000)] },
+    ),
+    virement: M(50_000),
+    lignes: [50_000],
+    verse: 0,
+    factures: { [F]: 50_000 },
+    piecesLisibles: [F, AV],
   }),
   sans_commission: cas({
     monde: monde([versee("c1", "2026-12-02", { montantCents: 0, autofactureNumero: null })]),

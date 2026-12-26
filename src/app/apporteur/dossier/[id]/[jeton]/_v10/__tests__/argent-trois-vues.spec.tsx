@@ -178,6 +178,7 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-changement-iban", () => ({
 
 import PageCommissionsConsole from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/commissions/page";
 import { OngletActiviteV10 } from "@/components/admin/apporteurs/v10/fiche/OngletActiviteV10";
+import { lireMontantsPieces } from "@/features/apporteurs-reseau/design-v10/montants-pieces";
 import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
 import { relevesDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
 import type { FicheApporteur } from "@/features/apporteurs-reseau/requetes-console";
@@ -237,8 +238,11 @@ const montantsDesFactures = (html: string): Record<string, number> =>
   Object.fromEntries(
     [...html.matchAll(/<li>[\s\S]*?<\/li>/g)].flatMap((li) => {
       const numero = /AXI-APP-\d{4}-\d{4}/.exec(li[0])?.[0];
+      // La carte d'un avoir porte aussi un numéro : seule la carte d'une facture compte.
+      if (!numero || !li[0].includes(`Télécharger la facture ${numero}`)) return [];
+      // Le dernier montant est le net : la carte montre le total, puis l'avoir, puis le net.
       const m = montants(li[0]);
-      return numero && m.length ? [[numero, m[0]!]] : [];
+      return m.length ? [[numero, m.at(-1)!]] : [];
     }),
   );
 
@@ -269,7 +273,11 @@ async function relever(nom: NomCasArgent): Promise<Releve> {
   );
   // La page « Factures » est fermée aux résiliés (404), dans les deux espaces.
   const anciennesFactures = sousContrat ? renderToStaticMarkup(<VueFactures {...commun} />) : "";
-  const nouvellesFactures = sousContrat ? renderToStaticMarkup(<VueFacturesV10 {...commun} />) : "";
+  const nouvellesFactures = sousContrat
+    ? renderToStaticMarkup(
+        <VueFacturesV10 {...commun} montants={await lireMontantsPieces(ID, vue.pieces)} />,
+      )
+    : "";
 
   // Virement à venir : hors taxes, TVA, toutes taxes comprises.
   const attenduVirement = c.virement
@@ -305,15 +313,26 @@ async function relever(nom: NomCasArgent): Promise<Releve> {
     note("nouveau", "pieces", pieces(nouveau, nouvellesFactures), attendues);
   }
 
-  // Montant de chaque facture (nouvel espace seulement) : le bon total, ou rien.
+  // Montant de chaque facture (nouvel espace seulement) : toute facture au total figé le montre, juste.
   if (sousContrat) {
-    const montres = montantsDesFactures(nouvellesFactures);
+    const parNumero = (o: Record<string, number>) =>
+      Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
+    const montres = parNumero(montantsDesFactures(nouvellesFactures));
     note(
       "nouveau",
       "montant-facture",
       montres,
       Object.fromEntries(
-        Object.keys(montres).map((n) => [n, c.factures[n] ?? "aucun total attendu"]),
+        [
+          ...new Set([
+            ...Object.keys(montres),
+            ...c.monde.pieces
+              .filter((p) => p.genre === "facture" && p.totalHtCents !== null)
+              .map((p) => p.numero as string),
+          ]),
+        ]
+          .sort()
+          .map((n) => [n, c.factures[n] ?? "aucun total attendu"]),
       ),
     );
   }
@@ -328,16 +347,25 @@ async function relever(nom: NomCasArgent): Promise<Releve> {
   // Ce qui ne sera pas versé ne se range pas sous « À venir ».
   if (["annulee", "retenue", "sans_commission"].includes(nom)) {
     const aVenir = section(nouveau, 'aria-labelledby="a-venir"');
-    note("nouveau", "rien-sous-a-venir", aVenir.includes("<li"), false);
+    // Le cas « retenue » garde une ligne due à côté : une seule ligne est attendue sous « À venir ».
+    const attendues = nom === "retenue" ? 1 : 0;
+    const range = (aVenir.match(/<li/g)?.length ?? 0) > attendues;
+    note("nouveau", "rien-sous-a-venir", range, false);
   }
 
-  // Le détail « Pourquoi ce montant ? ».
-  const detail = texte((nouveau.match(/<details[\s\S]*?<\/details>/g) ?? []).join(" "));
+  // Toute la section « À venir », détails « Pourquoi ce montant ? » compris : la ligne elle-même peut
+  // promettre ce que le détail ne dit plus.
+  const aVenirDit = texte(section(nouveau, 'aria-labelledby="a-venir"'));
   // Ligne contestée ou en examen : ni délai, ni échéance de versement annoncés.
   if (nom === "litige" || nom === "examen")
-    note("nouveau", "aucun-delai-promis", /au plus tard|échéance/i.test(detail), false);
+    note("nouveau", "aucun-delai-promis", /au plus tard|échéance/i.test(aVenirDit), false);
   if (nom === "prime")
-    note("nouveau", "prime-dite-prime", /parrainage|prévoit votre contrat/i.test(detail), false);
+    note(
+      "nouveau",
+      "prime-dite-prime",
+      /parrainage|prévoit votre contrat|Commission due/i.test(aVenirDit),
+      false,
+    );
   // La règle du contrat (art. 4.5) : une commission est ajustée quand le client est remboursé.
   if (nom === "avoir") {
     const regle = (html: string) =>
@@ -493,6 +521,7 @@ describe("argent : espace actuel, nouvel espace et console sur le même jeu", ()
       "sans_commission",
       "liste_coupee",
       "reprise_apres_versement",
+      "avoir_verse", // l'avoir sur la facture elle-même, tout versé ensemble
     ];
     expect(obligatoires.filter((n) => !(n in CAS_ARGENT))).toEqual([]);
     const l = CAS_ARGENT.liste_coupee.monde.commissions.filter((x) => x.apporteurId === ID);
