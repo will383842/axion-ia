@@ -123,3 +123,19 @@ describe("saisie des niveaux", () => {
     ).not.toEqual([]);
   });
 });
+
+describe("cumul des primes, dit comme dans les règlements", () => {
+  it("cumul entre challenges et une Journée une seule fois dans chacun, avec ou sans acceptation", () => {
+    for (const acceptationExigee of [false, true]) {
+      const t = genererReglement({ ...DEF, acceptationExigee });
+      expect(t).toContain(
+        "Cette prime s'ajoute à vos commissions et aux primes des autres challenges publiés, si vous en remplissez les conditions.",
+      );
+      expect(t).toContain(
+        "Une même Journée peut compter dans plusieurs challenges, mais une seule fois dans chacun.",
+      );
+      expect(t).not.toMatch(/ne se cumule|vendue/);
+      expect(validerReglementPaliers("Titre d'essai", t, DEF.marches)).toEqual([]);
+    }
+  });
+});

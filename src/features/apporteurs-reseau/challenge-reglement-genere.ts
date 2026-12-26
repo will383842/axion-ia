@@ -69,12 +69,15 @@ export function genererReglement(d: DefinitionReglement): string {
   const paiement = d.paiementJusquAu
     ? ` et payées en entier au plus tard le ${jourEnLettres(d.paiementJusquAu, true)}`
     : " et payées en entier";
+  // Le cumul est dit comme dans les règlements : entre challenges, chacun à ses conditions.
+  const cumul =
+    "Cette prime s'ajoute à vos commissions et aux primes des autres challenges publiés, si vous en remplissez les conditions.";
   const blocs: string[] = [
     d.acceptationExigee
-      ? "Participation libre et gratuite, sans objectif et sans comparaison entre apporteurs. Vous acceptez ce règlement avant le versement d'une prime. Ne pas l'obtenir ne change rien à votre contrat ni à vos commissions."
-      : "Participation libre et gratuite, sans inscription, sans objectif et sans comparaison entre apporteurs. Cette prime s'ajoute à vos commissions. Ne pas l'obtenir ne change rien à votre contrat ni à vos commissions.",
+      ? `Participation libre et gratuite, sans objectif et sans comparaison entre apporteurs. Vous acceptez ce règlement avant le versement d'une prime. ${cumul} Ne pas l'obtenir ne change rien à votre contrat ni à vos commissions.`
+      : `Participation libre et gratuite, sans inscription, sans objectif et sans comparaison entre apporteurs. ${cumul} Ne pas l'obtenir ne change rien à votre contrat ni à vos commissions.`,
     "Qui participe : tous les apporteurs sous contrat. Votre contrat est en cours le jour où le client signe la commande de chaque Journée comptée.",
-    `Ce qui compte : les Journées IA que vous avez apportées vous-même, facturées au client ${periode}${paiement}. La date qui compte est celle de la facture. Une Journée trouvée par Axion-IA.com ne compte pas. Une Journée commandée par vous ou par votre propre entreprise non plus.`,
+    `Ce qui compte : les Journées IA que vous avez apportées vous-même, facturées au client ${periode}${paiement}. La date qui compte est celle de la facture. Une Journée trouvée par Axion-IA.com ne compte pas. Une Journée commandée par vous ou par votre propre entreprise non plus. Une même Journée peut compter dans plusieurs challenges, mais une seule fois dans chacun.`,
   ];
   if (d.prixNetMinimumCents !== null)
     blocs.push(
