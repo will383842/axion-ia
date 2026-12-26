@@ -31,8 +31,8 @@ vi.mock("@/server/actions/apporteurs/interrupteurs", () => ({
   basculerInterrupteurEquipeAction: async () => undefined,
 }));
 
-import InterrupteursPage from "../interrupteurs/page";
-import Page from "./page";
+import InterrupteursPage, { generateMetadata } from "../interrupteurs/page";
+import Page, { metadata } from "./page";
 
 const rendre = () => Page({ params: Promise.resolve({ adminPrefix: "console" }) });
 
@@ -67,5 +67,12 @@ describe("écran unique « Interrupteurs »", () => {
     const rendu = await html();
     expect(rendu).toContain("Interrupteurs du réseau");
     expect(rendu).not.toContain("Virement groupé");
+  });
+
+  it("titre d'onglet : celui de « Réglages » console V10 allumée, celui d'avant éteinte", () => {
+    process.env["APPORTEUR_CONSOLE_V10_ENABLED"] = "true";
+    expect(generateMetadata().title).toBe(metadata.title);
+    delete process.env["APPORTEUR_CONSOLE_V10_ENABLED"];
+    expect(generateMetadata().title).toBe("Interrupteurs du réseau | Axion-IA.com Admin");
   });
 });

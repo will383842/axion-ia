@@ -20,7 +20,14 @@ import { basculerInterrupteurEquipeAction } from "@/server/actions/apporteurs/in
 import { gardePage } from "@/server/auth/garde-page";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 
-export const metadata: Metadata = { title: "Interrupteurs du réseau | Axion-IA.com Admin" };
+/** Console V10 allumée, cet écran est « Réglages » : même titre d'onglet que la page qui y renvoie. */
+export function generateMetadata(): Metadata {
+  return {
+    title: consoleV10Active()
+      ? "Réglages des apporteurs | Axion-IA.com Admin"
+      : "Interrupteurs du réseau | Axion-IA.com Admin",
+  };
+}
 
 export const dynamic = "force-dynamic";
 
