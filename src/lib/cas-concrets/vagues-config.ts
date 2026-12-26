@@ -826,8 +826,8 @@ export const DROIT_VERIFIE: ReadonlyArray<{ id: string; date: string; verificati
 ];
 
 /**
- * Les vagues : treize. `publiee: true` = en ligne. Les autres sont fermées : leur date est le premier jour où elles
- * peuvent s'ouvrir ; la date affichée sera celle de leur ouverture réelle. La vague 1 compte 40 cas,
+ * Les vagues : treize, toutes en ligne depuis le 26/12/2026 (vagues 5 à 13 ouvertes ensemble). Une date écrite en
+ * base par l'ouverture automatique prime sur celle du fichier. La vague 1 compte 40 cas,
  * les vagues 2 à 13 en comptent 477, dans l'ordre de la proposition (`vagues-proposees.json`). Chaque cas inscrit a
  * un contenu enrichi livré et publiable.
  * Choix de la vague 1 : aucun cas à remarque de droit, aucun mot interdit en public, pas deux cas voisins, tous les
@@ -978,7 +978,7 @@ export const VAGUES: ReadonlyArray<Vague> = [
   },
   {
     nom: "vague-4",
-    publiee: false,
+    publiee: true,
     date: "2026-12-25",
     cas: [
       "OC-26",
@@ -1025,7 +1025,7 @@ export const VAGUES: ReadonlyArray<Vague> = [
   },
   {
     nom: "vague-5",
-    publiee: false,
+    publiee: true,
     date: "2026-12-26",
     cas: [
       "MV-11",
@@ -1072,8 +1072,8 @@ export const VAGUES: ReadonlyArray<Vague> = [
   },
   {
     nom: "vague-6",
-    publiee: false,
-    date: "2026-12-27",
+    publiee: true,
+    date: "2026-12-26",
     cas: [
       "CV-43",
       "SP-53",
@@ -1119,8 +1119,8 @@ export const VAGUES: ReadonlyArray<Vague> = [
   },
   {
     nom: "vague-7",
-    publiee: false,
-    date: "2026-12-28",
+    publiee: true,
+    date: "2026-12-26",
     cas: [
       "AO-30",
       "AO-32",
@@ -1166,8 +1166,8 @@ export const VAGUES: ReadonlyArray<Vague> = [
   },
   {
     nom: "vague-8",
-    publiee: false,
-    date: "2026-12-29",
+    publiee: true,
+    date: "2026-12-26",
     cas: [
       "OC-41",
       "IS-17",
@@ -1213,8 +1213,8 @@ export const VAGUES: ReadonlyArray<Vague> = [
   },
   {
     nom: "vague-9",
-    publiee: false,
-    date: "2026-12-30",
+    publiee: true,
+    date: "2026-12-26",
     cas: [
       "JC-33",
       "NV-13",
@@ -1260,8 +1260,8 @@ export const VAGUES: ReadonlyArray<Vague> = [
   },
   {
     nom: "vague-10",
-    publiee: false,
-    date: "2026-12-31",
+    publiee: true,
+    date: "2026-12-26",
     cas: [
       "SP-10",
       "NV-67",
@@ -1307,8 +1307,8 @@ export const VAGUES: ReadonlyArray<Vague> = [
   },
   {
     nom: "vague-11",
-    publiee: false,
-    date: "2027-01-01",
+    publiee: true,
+    date: "2026-12-26",
     cas: [
       "PI-27",
       "CV-30",
@@ -1354,8 +1354,8 @@ export const VAGUES: ReadonlyArray<Vague> = [
   },
   {
     nom: "vague-12",
-    publiee: false,
-    date: "2027-01-02",
+    publiee: true,
+    date: "2026-12-26",
     cas: [
       "AA-49",
       "OC-34",
@@ -1401,8 +1401,8 @@ export const VAGUES: ReadonlyArray<Vague> = [
   },
   {
     nom: "vague-13",
-    publiee: false,
-    date: "2027-01-03",
+    publiee: true,
+    date: "2026-12-26",
     cas: [
       "NV-51",
       "MV-22",
