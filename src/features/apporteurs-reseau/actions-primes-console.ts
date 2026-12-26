@@ -38,6 +38,7 @@ import {
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
   seuilAtteint,
 } from "./challenge-regles";
+import { PrixMinimumNonRegle } from "./challenge-reglages-defaut";
 import { retenir } from "./manquement";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
@@ -67,6 +68,7 @@ export type CodeErreurPrime =
   | "source"
   | "constat_source"
   | "constat_technique"
+  | "prix_minimum"
   | "motif"
   | "compte_remonte"
   | "reprise_impossible"
@@ -96,6 +98,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   constat_source:
     "Le constat n'a pas pu être relancé : une source de données est indisponible. Aucune prime n'a été modifiée. Réessayez plus tard.",
   constat_technique: "Le constat n'a pas pu être relancé. Réessayez plus tard.",
+  prix_minimum:
+    "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
@@ -376,6 +380,7 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
     return { ok: true };
   } catch (err) {
     if (estDejaDecidee(err)) return refus("deja_decidee");
+    if (err instanceof PrixMinimumNonRegle) return refus("prix_minimum");
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-prime-valider" },
     });
@@ -424,6 +429,7 @@ export async function relancerConstat(
   if (!UUID.test(challengeId)) return refus("inconnu");
   try {
     const { creees, interrompu } = await constaterChallengesAvecEtat(new Date(), { challengeId });
+    if (interrompu === "prix_minimum") return refus("prix_minimum");
     if (interrompu) return refus(interrompu === "source" ? "constat_source" : "constat_technique");
     await tracer("challenge.constat_relance", challengeId, s.adminId, { creees });
     return { ok: true, creees };
@@ -650,6 +656,7 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
     });
     return { ok: true };
   } catch (err) {
+    if (err instanceof PrixMinimumNonRegle) return refus("prix_minimum");
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-prime-reprise" },
     });
