@@ -27,7 +27,7 @@ describe("offres de parrainage", () => {
   });
 
   it("lien BoursoBank : celui de Will, rel posé par le composant", () => {
-    expect(bourso.lien).toBe("https://bour.so/p/z5r0az5HVtX");
+    expect(bourso.lien).toBe("https://www.boursobank.com/landing/parrainage?code_parrain=WIJU1201&origine=868");
   });
 
   it("deux liens : duo, total de 430", () => {
