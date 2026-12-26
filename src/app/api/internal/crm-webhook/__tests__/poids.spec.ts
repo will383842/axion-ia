@@ -12,6 +12,7 @@ vi.mock("@/server/crm-sync/config", async (original) => ({
 
 import { POST as dossier } from "../../crm-dossier-webhook/route";
 import { POST as reseau } from "../../crm-reseau-webhook/route";
+import { lireCorpsCrm } from "@/server/crm-sync/corps-plafonne";
 import { signInboundBody } from "@/server/crm-sync/inbound";
 import { POST as consentements } from "../route";
 
@@ -57,5 +58,42 @@ describe.each([
     expect((await POST(requete(corps(PLAFOND + 2)))).status).toBe(413);
     const annonce = requete("{}", { "content-length": String(PLAFOND + 1) });
     expect((await POST(annonce)).status).toBe(413);
+  });
+});
+
+/** Corps servi morceau par morceau, à la demande, en comptant les morceaux lus. */
+function enFlux(morceaux: Uint8Array[]) {
+  const suivi = { lus: 0, annule: false };
+  const body = new ReadableStream<Uint8Array>(
+    {
+      pull(c) {
+        const morceau = morceaux[suivi.lus];
+        if (!morceau) return c.close();
+        suivi.lus++;
+        c.enqueue(morceau);
+      },
+      cancel() {
+        suivi.annule = true;
+      },
+    },
+    { highWaterMark: 0 },
+  );
+  const init = { method: "POST", body, duplex: "half" } as RequestInit;
+  return { suivi, req: new Request("http://x.test/api/internal/crm", init) };
+}
+
+describe("lecture en flux", () => {
+  it("arrête de lire dès le plafond dépassé", async () => {
+    const { suivi, req } = enFlux(Array.from({ length: 10 }, () => new Uint8Array(PLAFOND / 2)));
+    expect(await lireCorpsCrm(req)).toBeNull();
+    expect(suivi).toEqual({ lus: 3, annule: true });
+  });
+
+  it("recompose un caractère accentué coupé entre deux morceaux", async () => {
+    const octets = new TextEncoder().encode('{"x":"é"}');
+    const coupe = octets.indexOf(0xc3) + 1;
+    const { suivi, req } = enFlux([octets.slice(0, coupe), octets.slice(coupe)]);
+    expect(await lireCorpsCrm(req)).toBe('{"x":"é"}');
+    expect(suivi.lus).toBe(2);
   });
 });
