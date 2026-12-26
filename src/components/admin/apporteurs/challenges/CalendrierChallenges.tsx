@@ -3,12 +3,14 @@
 
 // Calendrier des challenges : importer, exporter, dupliquer. Tout ce qui est créé est un brouillon.
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 
 import {
   dupliquerCalendrierAction,
   exporterCalendrierAction,
   importerCalendrierAction,
+  programmerPublicationAction,
+  type EtatProgrammation,
   type EtatCalendrier,
 } from "@/features/apporteurs-reseau/actions-calendrier-console";
 
@@ -21,6 +23,9 @@ const LIBELLES = {
 
 const bouton = "rounded border px-3 py-1";
 const champ = "w-full min-w-0 rounded border px-2 py-1";
+const titre = "text-[length:var(--text-admin-lg)] font-semibold";
+// 24 px : la taille de cible conseillée.
+const caseACocher = "mr-2 h-6 w-6 align-middle";
 
 function Rapport({ etat }: { etat: EtatCalendrier }) {
   if (etat.etat === "erreur")
@@ -64,8 +69,18 @@ export function CalendrierChallenges({
   return (
     <>
       <section className="flex flex-col gap-[var(--space-admin-3)]">
-        <h2>Importer un calendrier</h2>
-        <form action={importer} className="flex flex-col gap-2">
+        <h2 className={titre}>Importer un calendrier</h2>
+        <form
+          action={importer}
+          // Sans cela, React vide le formulaire : le fichier essayé à blanc ne serait plus choisi.
+          onSubmit={(e) => {
+            e.preventDefault();
+            const bouton = (e.nativeEvent as SubmitEvent).submitter;
+            const fd = new FormData(e.currentTarget, bouton);
+            startTransition(() => importer(fd));
+          }}
+          className="flex flex-col gap-2"
+        >
           <label htmlFor="fichier">Fichier du calendrier (JSON)</label>
           <input id="fichier" name="fichier" type="file" accept=".json,application/json" required />
           <div className="flex flex-wrap gap-2">
@@ -93,7 +108,7 @@ export function CalendrierChallenges({
       </section>
 
       <section className="flex flex-col gap-[var(--space-admin-3)]">
-        <h2>Exporter</h2>
+        <h2 className={titre}>Exporter</h2>
         <form action={exporter}>
           <button type="submit" disabled={enExport} className={bouton}>
             Préparer le fichier
@@ -112,7 +127,7 @@ export function CalendrierChallenges({
       </section>
 
       <section className="flex flex-col gap-[var(--space-admin-3)]">
-        <h2>Dupliquer</h2>
+        <h2 className={titre}>Dupliquer</h2>
         {challenges.length === 0 ? <p>Aucun challenge à dupliquer pour le moment.</p> : null}
         <form action={dupliquer} className="grid grid-cols-1 gap-2 md:grid-cols-3 [&>*]:min-w-0">
           <label className="flex flex-col gap-1">
@@ -143,5 +158,66 @@ export function CalendrierChallenges({
         <Rapport etat={dup} />
       </section>
     </>
+  );
+}
+
+export function ProgrammerPublication({
+  id,
+  version,
+  empreinte,
+  accordMax,
+}: {
+  id: string;
+  version: string;
+  empreinte: string;
+  accordMax: number;
+}) {
+  const [etat, programmer, enCours] = useActionState<EtatProgrammation, FormData>(
+    programmerPublicationAction,
+    { message: null },
+  );
+  return (
+    <form
+      action={programmer}
+      // Sans cela, React vide le formulaire : la saisie serait perdue à chaque refus.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => programmer(fd));
+      }}
+      className="mt-2 flex flex-col gap-2"
+    >
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="version" value={version} />
+      <input type="hidden" name="empreinte" value={empreinte} />
+      <label className="flex flex-col gap-1">
+        Jour de publication
+        <input name="jour" type="date" required className={champ} />
+      </label>
+      <label className="flex flex-col gap-1">
+        Référence de l’accord (qui, quand). N’écrivez aucun nom d’apporteur.
+        <input name="accord" required maxLength={accordMax} className={champ} />
+      </label>
+      <label>
+        <input type="checkbox" name="oui" value="oui" required className={caseACocher} /> J’ai le
+        oui pour ce challenge, ce règlement et cette date.
+      </label>
+      <label>
+        <input type="checkbox" name="dejaCommence" value="oui" className={caseACocher} /> La date
+        suit le premier jour : je publie un challenge déjà commencé.
+      </label>
+      <label>
+        <input type="checkbox" name="affiche" value="oui" className={caseACocher} /> Chaque carte de
+        l’affiche correspond à un article du règlement (si le challenge en a).
+      </label>
+      {etat.message ? (
+        <p role="alert" className="text-[color:var(--color-admin-danger)]">
+          {etat.message}
+        </p>
+      ) : null}
+      <button type="submit" disabled={enCours} className={`self-start ${bouton}`}>
+        Programmer
+      </button>
+    </form>
   );
 }

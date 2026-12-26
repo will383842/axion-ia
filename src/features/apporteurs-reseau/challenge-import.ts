@@ -16,20 +16,25 @@ import {
   paliersLisibles,
   type NiveauChallenge,
 } from "./challenge-paliers";
-import type { Marche } from "./challenge-reglement-genere";
+import { validerReglementPaliers, type Marche } from "./challenge-reglement-genere";
 import { lireReglagesChallenges } from "./challenge-reglages";
 import {
+  clauseNonLue,
+  jourEnLettres,
   jourParisDe,
   jourValide,
-  lireConditionDePrix,
-  montantEnLettres,
   periodesSeChevauchent,
   prixCiteSansEtreLu,
 } from "./challenge-regles";
-import { formulesInterdites } from "./challenge-textes-interdits";
 
 export const TAILLE_MAX_CALENDRIER = 2_000_000;
 const FICHES_MAX = 100;
+const REGLEMENT_MAX = 20_000;
+/** Un motif vient parfois du fichier : il est borné avant l'écran. */
+const MOTIF_MAX = 300;
+/** Caractères que la base refuse, ou qui cachent ou retournent le texte à l'écran. */
+const CARACTERES_CACHES =
+  /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]|\p{Surrogate}/u;
 
 /** Champs connus de `champs_import` : tout autre champ fait refuser la fiche. */
 const CHAMPS_CONNUS = new Set([
@@ -98,6 +103,7 @@ export interface Situation {
   niveau: NiveauChallenge;
   debutLe: string;
   finLe: string;
+  reglement?: string;
 }
 
 const enJour = (d: Date): string => d.toISOString().slice(0, 10);
@@ -117,6 +123,7 @@ export async function lireSituations(
       statut: true,
       publieAt: true,
       archiveAt: true,
+      reglement: true,
     },
   });
   return l
@@ -127,7 +134,12 @@ export async function lireSituations(
           c.archiveAt !== null &&
           jourParisDe(c.archiveAt) >= enJour(c.debutLe)),
     )
-    .map((c) => ({ niveau: niveauDe(c), debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) }));
+    .map((c) => ({
+      niveau: niveauDe(c),
+      debutLe: enJour(c.debutLe),
+      finLe: enJour(c.finLe),
+      reglement: c.reglement,
+    }));
 }
 
 /** « deja_present » : mêmes niveau et dates. « recoupe » : même niveau, dates qui se touchent. */
@@ -214,26 +226,52 @@ function lirePaliersImportes(
 const aPlat = (t: string): string => t.replace(/[\u00a0\u202f]/g, " ").replace(/\s+/g, " ");
 
 /**
- * Le texte validé est repris tel quel : il doit porter chaque niveau (« N Journées : montant HT », avec
- * ou sans « IA ») et aucune formule de pression.
+ * Le texte validé est repris tel quel : il doit dire la même chose que la fiche, dans les deux sens
+ * (niveaux, période, date limite, prix, attente après le rapport, achat pour soi-même). C'est le
+ * contrôle de la création en console, le même pour les deux portes.
  */
-function controlerReglement(
-  titre: string,
-  reglement: string,
-  paliers: readonly PalierImporte[],
-): string[] {
-  const erreurs: string[] = [];
-  if (reglement.length > 20_000) erreurs.push("Le règlement est trop long (20 000 caractères).");
-  if (formulesInterdites(titre).length || formulesInterdites(reglement).length)
-    erreurs.push("Le titre ou le règlement contient une formule de pression ou interdite.");
-  const texte = aPlat(reglement);
-  for (const p of paliers) {
-    const niveau = new RegExp(
-      `(?<!\\d)${p.seuil} Journées?(?: IA)? : ${aPlat(montantEnLettres(p.montantHtCents))} HT`,
-    );
-    if (!niveau.test(texte))
-      erreurs.push(`Le règlement ne porte pas le niveau de ${p.seuil} Journée(s) et son montant.`);
+export function controlerContenu(v: ChallengeImporte): string[] {
+  if (v.paiementJusquAu === null) return ["La date limite de paiement du client est obligatoire."];
+  if (v.niveau === "mensuel" && v.debutLe.slice(0, 7) !== v.finLe.slice(0, 7))
+    return ["Un challenge mensuel commence et finit dans le même mois."];
+  if (v.niveau === "cooptation" || v.niveau === "entrants_decembre")
+    return ["Ce type de challenge ne se crée pas encore ici."];
+  const deChacun = v.niveau === "demarrage";
+  const erreurs = validerReglementPaliers(v.titre, v.reglement, {
+    marches: v.paliers,
+    debutLe: v.debutLe,
+    finLe: v.finLe,
+    paiementJusquAu: v.paiementJusquAu,
+    prixNetMinimumCents: v.prixNetMinimumCents,
+    carenceJours: v.carenceJours,
+    periodeDeChacun: deChacun,
+  });
+  if (
+    prixCiteSansEtreLu(
+      v.reglement,
+      v.paliers.map((p) => p.montantHtCents),
+    )
+  )
+    erreurs.push("Le règlement parle d'un prix que le calcul ne sait pas lire.");
+  if (clauseNonLue(v.reglement))
+    erreurs.push("Le règlement porte une clause que le contrôle ne sait pas lire.");
+  const propres = [v.dureeIndividuelleJours, v.departAuPlusTotLe, v.entrantsJusquAu];
+  if (!deChacun) {
+    if (propres.some((x) => x !== null))
+      erreurs.push("Durée, départ et fin des entrants : seulement pour un challenge de démarrage.");
+    return erreurs;
   }
+  const [duree, depart, entrants] = propres as [number | null, string | null, string | null];
+  const texte = aPlat(v.reglement);
+  if (duree === null || !texte.includes(`${duree} premiers jours`))
+    erreurs.push("Le règlement ne porte pas la durée de chacun.");
+  if (depart === null || !texte.includes(`du ${jourEnLettres(depart, true)} si votre contrat`))
+    erreurs.push("Le règlement ne porte pas le départ au plus tôt.");
+  if (
+    entrants === null ||
+    !texte.includes(`parties au plus tard le ${jourEnLettres(entrants, true)}`)
+  )
+    erreurs.push("Le règlement ne porte pas la date de la dernière signature.");
   return erreurs;
 }
 
@@ -304,38 +342,33 @@ function lireComplet(
 
   const reglement = f["reglement"];
   if (typeof reglement !== "string" || !reglement.trim()) erreurs.push("Règlement absent.");
-  else if (typeof titre === "string" && paliers.length) {
-    erreurs.push(...controlerReglement(titre, reglement, paliers));
-    const lu = lireConditionDePrix(reglement);
-    if (
-      prixCiteSansEtreLu(
-        reglement,
-        paliers.map((p) => p.montantHtCents),
-      )
+  // Contrôlé AVANT toute lecture du texte : un texte géant bloquerait le serveur.
+  else if (reglement.length > REGLEMENT_MAX)
+    erreurs.push("Le règlement est trop long (20 000 caractères).");
+  else if (
+    [titre, reglement, ...paliers.map((p) => p.libelle)].some((t) =>
+      CARACTERES_CACHES.test(String(t)),
     )
-      erreurs.push("Le règlement parle d'un prix que le calcul ne sait pas lire.");
-    else if (lu.etat === "minimum" && lu.cents !== prix)
-      erreurs.push("Le prix minimum du règlement n'est pas celui de la fiche.");
-  }
+  )
+    erreurs.push("Le titre, un niveau ou le règlement contient un caractère caché ou illisible.");
 
   if (erreurs.length) return { ok: false, motif: erreurs.join(" ") };
-  return {
-    ok: true,
-    valeur: {
-      ...situation,
-      titre: titre as string,
-      paiementJusquAu: paiement,
-      reglement: reglement as string,
-      prixNetMinimumCents: prix,
-      carenceJours: carence,
-      dureeIndividuelleJours: duree,
-      departAuPlusTotLe: depart,
-      entrantsJusquAu: entrants,
-      fenetreMois: fenetre,
-      plafondBeneficiaires: plafond,
-      paliers,
-    },
+  const valeur: ChallengeImporte = {
+    ...situation,
+    titre: titre as string,
+    paiementJusquAu: paiement,
+    reglement: reglement as string,
+    prixNetMinimumCents: prix,
+    carenceJours: carence,
+    dureeIndividuelleJours: duree,
+    departAuPlusTotLe: depart,
+    entrantsJusquAu: entrants,
+    fenetreMois: fenetre,
+    plafondBeneficiaires: plafond,
+    paliers,
   };
+  const ecarts = controlerContenu(valeur);
+  return ecarts.length ? { ok: false, motif: ecarts.join(" ") } : { ok: true, valeur };
 }
 
 interface Plan {
@@ -363,13 +396,25 @@ async function preparer(texte: string): Promise<{ plans: Plan[] } | { erreur: st
     const id = estObjet(f) && typeof f["id"] === "string" ? f["id"].slice(0, 60) : `n° ${i + 1}`;
     const c = estObjet(f) && estObjet(f["champs_import"]) ? f["champs_import"] : null;
     const titre = c && typeof c["titre"] === "string" ? c["titre"].slice(0, 120) : "";
-    const refus = (motif: string): Plan => ({ ligne: { id, titre, etat: "refuse", motif } });
+    const refus = (motif: string): Plan => ({
+      ligne: { id, titre, etat: "refuse", motif: motif.slice(0, MOTIF_MAX) },
+    });
     if (!estObjet(f)) return refus("Fiche illisible.");
     const lu = lireFiche(f, marchesMax);
     if (!lu.ok) return refus(lu.motif);
     const place = placer(lu.situation, existants);
-    if (place === "deja_present")
-      return { ligne: { id, titre, etat: "deja_present", motif: null } };
+    if (place === "deja_present") {
+      const s = lu.situation;
+      const memeTexte = existants.some(
+        (e) =>
+          e.niveau === s.niveau &&
+          e.debutLe === s.debutLe &&
+          e.finLe === s.finLe &&
+          (e.reglement === undefined || e.reglement === f["reglement"]),
+      );
+      const motif = memeTexte ? null : "son règlement n'est pas celui du fichier : comparez-les";
+      return { ligne: { id, titre, etat: "deja_present", motif } };
+    }
     if (place === "recoupe")
       return refus("Un challenge de même niveau couvre déjà une partie de cette période.");
     const complet = lu.reste();
@@ -395,6 +440,22 @@ const jour = (j: string | null): Date | null => (j ? new Date(`${j}T00:00:00.000
  * eux). Rend null s'il est apparu entre-temps.
  */
 export async function creerBrouillonImporte(
+  v: ChallengeImporte,
+  auteur: string,
+  motif: string,
+): Promise<string | null> {
+  // Deux clics en même temps : la base refuse l'un des deux (P2034). On relit, au plus cinq fois.
+  for (let essai = 1; ; essai += 1) {
+    try {
+      return await ecrireBrouillon(v, auteur, motif);
+    } catch (err) {
+      if ((err as { code?: string }).code !== "P2034" || essai >= 5) throw err;
+      await new Promise((r) => setTimeout(r, 20 * essai + Math.random() * 40));
+    }
+  }
+}
+
+async function ecrireBrouillon(
   v: ChallengeImporte,
   auteur: string,
   motif: string,

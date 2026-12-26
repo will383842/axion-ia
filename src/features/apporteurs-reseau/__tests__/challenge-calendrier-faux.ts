@@ -2,11 +2,12 @@
 type Ligne = Record<string, unknown>;
 
 export function baseVide() {
-  const tables: Record<"challenges" | "paliers" | "historique" | "reglages", Ligne[]> = {
+  const tables: Record<"challenges" | "paliers" | "historique" | "reglages" | "admins", Ligne[]> = {
     challenges: [],
     paliers: [],
     historique: [],
     reglages: [],
+    admins: [{ id: "super", status: "active", role: "super_admin" }],
   };
   let n = 0;
   let lectures = 0;
@@ -28,6 +29,7 @@ export function baseVide() {
       const l = tables[nom].filter((x) => colle(x, a.where));
       return nom === "historique" ? [...l].reverse() : l;
     },
+    findFirst: async (a: { where: Ligne }) => tables[nom].find((x) => colle(x, a.where)) ?? null,
     findUnique: async (a: { where: Ligne }) => tables[nom].find((x) => colle(x, a.where)) ?? null,
     count: async (a: { where?: Ligne } = {}) => tables[nom].filter((x) => colle(x, a.where)).length,
     create: async ({ data }: { data: Ligne }) => {
@@ -60,6 +62,7 @@ export function baseVide() {
     challengePalier: table("paliers"),
     challengeHistorique: table("historique"),
     challengeReglage: table("reglages"),
+    adminUser: table("admins"),
     $transaction: async (f: (tx: unknown) => unknown) => f(prisma),
   };
   return { tables, prisma, lectures: () => lectures };

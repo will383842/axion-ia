@@ -14,7 +14,7 @@ import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-aff
 import { reglementDitNonCumul } from "./challenge-encart";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
-import { lirePaliers, niveauDe, type Palier } from "./challenge-paliers";
+import { lirePaliers, niveauDe, NIVEAUX_PUBLIABLES, type Palier } from "./challenge-paliers";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 
@@ -521,6 +521,7 @@ export async function publierChallenge(
       if (!c || c.statut !== "brouillon") return refus("pas_publiable");
       // Ce que l'administrateur a relu doit être ce qui est figé.
       if (c.majAt.toISOString() !== version) return refus("modifie");
+      if (!NIVEAUX_PUBLIABLES.has(niveauDe(c))) return refus("niveau_pas_pret");
       // Sans date limite, le constat ne crée aucune prime : on ne publie pas une règle sans issue.
       if (c.paiementJusquAu === null) return refus("sans_date_limite");
       // Cartes de l'affiche : rejouées ICI (le règlement a pu changer depuis l'enregistrement) et

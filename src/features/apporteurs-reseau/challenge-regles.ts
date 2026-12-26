@@ -584,7 +584,8 @@ export function prixCiteSansEtreLu(reglement: string, primesHtCents: readonly nu
   if (new RegExp(`${MONTANT} ?ttc`).test(t)) return true;
   // La phrase du prix minimum est lue ; toute AUTRE condition de prix ne l'est pas.
   const phraseLue = new RegExp(
-    String.raw`[^.]*prix net[^.€]{0,120}?(?:au moins|au minimum|supérieur ou égal à) ${MONTANT}`,
+    // Ancrée au début de la phrase : sans cela, un long texte sans point bloque le serveur.
+    String.raw`(?<![^.])[^.]*prix net[^.€]{0,120}?(?:au moins|au minimum|supérieur ou égal à) ${MONTANT}`,
     "g",
   );
   return /(prix|tarif|remise)[^.]{0,80}(au moins|au plus|minimum|minimal|plancher|inférieur|supérieur|dessous|moins de|plus de)/.test(

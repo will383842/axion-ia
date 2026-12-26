@@ -22,6 +22,7 @@ const HORS_ENV_TS = [
   "APPORTEUR_ESPACE_V10_PILOTES",
   "APPORTEUR_CONSOLE_V10_ENABLED",
   "APPORTEUR_CHANGEMENT_EMAIL_ENABLED",
+  "APPORTEUR_CHALLENGES_PUBLICATION_PROGRAMMEE_ENABLED",
 ];
 
 /** Les options de l'entrée `cle` : lignes `- "CLE"`, jusqu'à l'entrée `valeur`. */

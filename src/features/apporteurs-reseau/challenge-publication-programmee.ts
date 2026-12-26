@@ -10,9 +10,11 @@
 import { createHash } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
+import { peutEngager } from "@/server/auth/habilitations";
 
 import { alerteInterne } from "./alerte-interne";
 import { publierChallenge } from "./challenge-donnees";
+import { rafraichirPagePubliqueChallenges } from "./challenge-public-rafraichir";
 import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { MESSAGES_ERREUR } from "./challenge-messages";
 import {
@@ -44,11 +46,22 @@ interface LigneProgrammable {
   reglement: string;
   affiche: unknown;
   version: number | null;
+  niveau: string | null;
+  typeLigne: string | null;
+  produitsEligibles: unknown;
+  prixNetMinimumCents: number | null;
+  carenceJours: number | null;
+  dureeIndividuelleJours: number | null;
+  departAuPlusTotLe: Date | null;
+  entrantsDepuis: Date | null;
+  entrantsJusquAu: Date | null;
+  fenetreMois: number | null;
+  plafondBeneficiaires: number | null;
 }
 
 /**
- * Empreinte de ce que l'accord couvre : la règle complète, plus les niveaux s'il y en a plus d'un
- * (celle d'un challenge à un seuil est celle de la publication).
+ * Empreinte de ce que l'accord couvre : la règle publiée, tout ce qui change un droit ou un montant
+ * (niveau, prix minimum, attente, durée, entrants…) et chaque niveau en entier.
  */
 export async function empreinteProgrammee(c: LigneProgrammable): Promise<string> {
   const base = empreinteChallenge({
@@ -66,12 +79,44 @@ export async function empreinteProgrammee(c: LigneProgrammable): Promise<string>
   const paliers = await prisma.challengePalier.findMany({
     where: { challengeId: c.id, versionReglement: c.version ?? 1 },
     orderBy: { rang: "asc" },
-    select: { rang: true, seuilJournees: true, montantHtCents: true },
+    select: {
+      rang: true,
+      seuilJournees: true,
+      montantHtCents: true,
+      libelle: true,
+      typeRecompense: true,
+      libelleRecompense: true,
+    },
   });
-  if (paliers.length <= 1) return base;
+  const jourOuNul = (d: Date | null) => (d ? enJour(d) : null);
+  const conditions = [
+    c.version ?? 1,
+    c.niveau,
+    c.typeLigne,
+    c.produitsEligibles ?? null,
+    c.prixNetMinimumCents,
+    c.carenceJours,
+    c.dureeIndividuelleJours,
+    jourOuNul(c.departAuPlusTotLe),
+    jourOuNul(c.entrantsDepuis),
+    jourOuNul(c.entrantsJusquAu),
+    c.fenetreMois,
+    c.plafondBeneficiaires,
+  ];
   return createHash("sha256")
     .update(
-      JSON.stringify([base, paliers.map((p) => [p.rang, p.seuilJournees, p.montantHtCents])]),
+      JSON.stringify([
+        base,
+        conditions,
+        paliers.map((p) => [
+          p.rang,
+          p.seuilJournees,
+          p.montantHtCents,
+          p.libelle,
+          p.typeRecompense,
+          p.libelleRecompense,
+        ]),
+      ]),
       "utf8",
     )
     .digest("hex");
@@ -134,7 +179,13 @@ export async function programmerPublication(
         data: {
           objetType: "challenge",
           objetId: d.id,
-          apres: { geste: ACCORD, jour: d.jour, empreinte: d.empreinte, cartes },
+          apres: {
+            geste: ACCORD,
+            jour: d.jour,
+            empreinte: d.empreinte,
+            cartes,
+            dejaCommence: d.confirmeDejaCommence,
+          },
           auteur: d.auteur,
           motif: accord,
         },
@@ -174,12 +225,40 @@ export async function annulerProgrammation(
   });
 }
 
+/** Ce que l'écran montre d'une programmation : référence de l'accord, son auteur, les niveaux. */
+export async function detailProgrammation(c: {
+  id: string;
+  version: number | null;
+  programmeePar: string | null;
+}) {
+  const [historique, auteur, niveaux] = await Promise.all([
+    prisma.challengeHistorique.findMany({
+      where: { objetType: "challenge", objetId: c.id },
+      orderBy: { creeAt: "desc" },
+      take: 50,
+      select: { apres: true, motif: true },
+    }),
+    c.programmeePar
+      ? prisma.adminUser.findUnique({ where: { id: c.programmeePar }, select: { name: true } })
+      : null,
+    prisma.challengePalier.findMany({
+      where: { challengeId: c.id, versionReglement: c.version ?? 1 },
+      orderBy: { rang: "asc" },
+      select: { rang: true, seuilJournees: true, montantHtCents: true },
+    }),
+  ]);
+  const accord = historique.find(
+    (h) => (h.apres as Record<string, unknown> | null)?.["geste"] === ACCORD,
+  );
+  return { accord: accord?.motif ?? null, auteur: auteur?.name ?? null, niveaux };
+}
+
 /** Vrai si l'historique porte un accord pour ce jour et cette règle, non annulé depuis. */
 async function lireAccord(
   id: string,
   jour: string,
   empreinte: string,
-): Promise<{ cartes: boolean } | null> {
+): Promise<{ cartes: boolean; dejaCommence: boolean } | null> {
   const dernier = await prisma.challengeHistorique.findMany({
     where: { objetType: "challenge", objetId: id },
     orderBy: { creeAt: "desc" },
@@ -191,7 +270,7 @@ async function lireAccord(
     if (a?.["geste"] === "programmation_annulee") return null;
     if (a?.["geste"] !== ACCORD) continue;
     return a["jour"] === jour && a["empreinte"] === empreinte && h.auteur
-      ? { cartes: a["cartes"] === true }
+      ? { cartes: a["cartes"] === true, dejaCommence: a["dejaCommence"] === true }
       : null;
   }
   return null;
@@ -210,12 +289,47 @@ async function alerter(id: string, jour: string, pourquoi: string, maintenant: D
   });
 }
 
+/** Le compte qui a programmé a-t-il ENCORE le droit de publier ? */
+async function auteurEncoreHabilite(id: string): Promise<boolean> {
+  const a = await prisma.adminUser.findFirst({
+    where: { id, status: "active" },
+    select: { role: true },
+  });
+  return peutEngager(a?.role, "publier_challenge");
+}
+
+const ESSAIS = 3;
+
+/** Un conflit d'écriture (P2034) est rejoué : le passage n'a lieu qu'une fois ce jour-là. */
+async function publierAvecReprise(
+  ...a: Parameters<typeof publierChallenge>
+): ReturnType<typeof publierChallenge> {
+  for (let essai = 1; ; essai += 1) {
+    try {
+      return await publierChallenge(...a);
+    } catch (err) {
+      if ((err as { code?: string }).code !== "P2034" || essai >= ESSAIS) throw err;
+    }
+  }
+}
+
+/** Déjà publié (autre passage, ou console) : dire « rien n'est publié » serait faux. */
+async function dejaPublie(id: string): Promise<boolean> {
+  try {
+    const c = await prisma.challengeApporteur.findUnique({ where: { id } });
+    return c?.statut === "publie";
+  } catch {
+    return false;
+  }
+}
+
 /** L'étape du passage quotidien. Rend le nombre de challenges publiés. */
 export async function etapePublicationProgrammee(maintenant: Date): Promise<number> {
-  if (!publicationProgrammeeActive()) return 0;
+  // Programme à niveaux éteint : la page d'annulation n'existe plus, donc rien ne se publie.
+  if (!publicationProgrammeeActive() || !challengesPaliersActifs()) return 0;
   const aujourdhui = jourParisDe(maintenant);
   const prevus = await prisma.challengeApporteur.findMany({
-    where: { statut: "brouillon", publicationProgrammeeLe: { not: null }, suspenduLe: null },
+    where: { statut: "brouillon", publicationProgrammeeLe: { not: null } },
     orderBy: { publicationProgrammeeLe: "asc" },
   });
   let publies = 0;
@@ -240,21 +354,22 @@ export async function etapePublicationProgrammee(maintenant: Date): Promise<numb
         await alerter(c.id, jour, "Le challenge a changé depuis l'accord.", maintenant);
         continue;
       }
-      // Plusieurs niveaux sans le programme à niveaux : seul le premier serait payé.
-      if (
-        !challengesPaliersActifs() &&
-        (await prisma.challengePalier.count({ where: { challengeId: c.id } })) > 1
-      ) {
-        await alerter(c.id, jour, MESSAGES_ERREUR.paliers_eteint, maintenant);
+      if (c.suspenduLe) {
+        await alerter(c.id, jour, "Le challenge est suspendu.", maintenant);
         continue;
       }
-      const r = await publierChallenge(c.id, c.programmeePar!, c.majAt.toISOString(), {
+      if (!(await auteurEncoreHabilite(c.programmeePar!))) {
+        await alerter(c.id, jour, "Le compte qui a programmé n'a plus ce droit.", maintenant);
+        continue;
+      }
+      const r = await publierAvecReprise(c.id, c.programmeePar!, c.majAt.toISOString(), {
         aujourdhui,
-        confirmeDejaCommence: c.programmeeDejaCommence === true,
+        confirmeDejaCommence: accord.dejaCommence,
         confirmeAffiche: accord.cartes,
         annoncer: false,
       });
       if (!r.ok) {
+        if (await dejaPublie(c.id)) continue;
         await alerter(c.id, jour, r.message, maintenant);
         continue;
       }
@@ -270,8 +385,10 @@ export async function etapePublicationProgrammee(maintenant: Date): Promise<numb
       });
     } catch (err) {
       console.error("[challenge] publication programmée en échec :", nomErreurNeutre(err));
+      if (await dejaPublie(c.id)) continue;
       await alerter(c.id, jour, "La publication a échoué.", maintenant);
     }
   }
+  if (publies > 0) await rafraichirPagePubliqueChallenges();
   return publies;
 }

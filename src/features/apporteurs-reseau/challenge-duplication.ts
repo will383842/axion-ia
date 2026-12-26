@@ -8,6 +8,7 @@
 import { prisma } from "@/lib/prisma";
 
 import {
+  controlerContenu,
   creerBrouillonImporte,
   lireSituations,
   placer,
@@ -16,7 +17,6 @@ import {
 } from "./challenge-import";
 import { niveauDe } from "./challenge-paliers";
 import { genererReglement, type TypeRecompense } from "./challenge-reglement-genere";
-import { lireReglagesChallenges } from "./challenge-reglages";
 import { jourParisDe } from "./challenge-regles";
 
 const enJour = (d: Date): string => d.toISOString().slice(0, 10);
@@ -51,13 +51,16 @@ const MOIS = [
   "décembre",
 ];
 
-/** Le titre suit les dates : nom du mois et année de départ remplacés, le reste est à relire. */
+/** Le titre suit les dates : le mois (mot entier, avec « de » ou « d' ») et l'année ; le reste est à relire. */
 function titreDecale(titre: string, avant: string, apres: string): string {
   const ancien = MOIS[Number(avant.slice(5, 7)) - 1]!;
   const nouveau = MOIS[Number(apres.slice(5, 7)) - 1]!;
   return titre
-    .replace(new RegExp(ancien, "gi"), (t) =>
-      t[0] === t[0]!.toUpperCase() ? nouveau[0]!.toUpperCase() + nouveau.slice(1) : nouveau,
+    .replace(
+      new RegExp(`(?<!\\p{L})(de |d['’])?(${ancien})(?!\\p{L})`, "giu"),
+      (_t, lien: string | undefined, m: string) =>
+        (lien ? (/^[ao]/.test(nouveau) ? "d’" : "de ") : "") +
+        (m[0] === m[0]!.toUpperCase() ? nouveau[0]!.toUpperCase() + nouveau.slice(1) : nouveau),
     )
     .replaceAll(avant.slice(0, 4), apres.slice(0, 4))
     .slice(0, 120);
@@ -110,9 +113,7 @@ async function lireSources() {
 
 type Source = Awaited<ReturnType<typeof lireSources>>[number];
 
-async function copie({ c, paliers }: Source, mois: number): Promise<ChallengeImporte> {
-  const reglages = await lireReglagesChallenges();
-  const plafond = reglages.plafond_annuel_cents.valeur;
+function copie({ c, paliers }: Source, mois: number): ChallengeImporte {
   const debutLe = decalerDeMois(enJour(c.debutLe), mois);
   const finLe = decalerDeMois(enJour(c.finLe), mois);
   const paiementJusquAu = c.paiementJusquAu
@@ -127,11 +128,10 @@ async function copie({ c, paliers }: Source, mois: number): Promise<ChallengeImp
     reglement: genererReglement({
       debutLe,
       finLe,
-      paiementJusquAu,
+      paiementJusquAu: paiementJusquAu ?? "",
       marches: paliers,
       prixNetMinimumCents: c.prixNetMinimumCents,
       carenceJours: c.carenceJours,
-      plafondAnnuelCents: typeof plafond === "number" ? plafond : null,
     }),
     prixNetMinimumCents: c.prixNetMinimumCents,
     carenceJours: c.carenceJours,
@@ -149,8 +149,22 @@ async function copie({ c, paliers }: Source, mois: number): Promise<ChallengeImp
 async function dupliquer(sources: Source[], mois: number, auteur: string): Promise<LigneImport[]> {
   const lignes: LigneImport[] = [];
   for (const s of sources) {
-    const v = await copie(s, mois);
-    const base = { id: s.c.id, titre: v.titre };
+    const base = { id: s.c.id, titre: s.c.titre };
+    // Le texte généré ne sait dire que « la même période pour tous » et « vos Journées ».
+    if (!["mensuel", "temps_fort", "annuel"].includes(niveauDe(s.c)) || !s.c.paiementJusquAu) {
+      const motif = s.c.paiementJusquAu
+        ? "Le règlement de ce type de challenge s'écrit à la main : il ne se duplique pas."
+        : "Ce challenge n'a pas de date limite de paiement.";
+      lignes.push({ ...base, etat: "refuse", motif });
+      continue;
+    }
+    const v = copie(s, mois);
+    base.titre = v.titre;
+    const ecarts = controlerContenu(v);
+    if (ecarts.length) {
+      lignes.push({ ...base, etat: "refuse", motif: ecarts.join(" ") });
+      continue;
+    }
     const place = placer(v, await lireSituations());
     if (place !== "libre") {
       lignes.push(

@@ -29,6 +29,9 @@ import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { publicationProgrammeeActive } from "./interrupteur-challenges-publication-programmee";
 import { erreurNeutre } from "./nom-erreur-neutre";
 
+/** Raison du refus de programmer ; `null` avant tout envoi. */
+export type EtatProgrammation = { message: string | null };
+
 export type EtatCalendrier =
   | { etat: "initial" }
   | { etat: "erreur"; message: string }
@@ -63,7 +66,7 @@ async function tracer(action: string, adminId: string, changes: object): Promise
         adminUserId: adminId,
         action,
         targetType: "challenge_apporteur",
-        targetId: "calendrier",
+        // `target_id` est un UUID : le geste porte sur le calendrier entier, donc pas de cible.
         changes,
       },
     });
@@ -153,15 +156,17 @@ export async function dupliquerCalendrierAction(
   }
 }
 
-export async function programmerPublicationAction(fd: FormData): Promise<void> {
+/** Un refus rend SA raison, sans quitter la page (la saisie reste) ; un succès redirige. */
+export async function programmerPublicationAction(
+  _prev: EtatProgrammation,
+  fd: FormData,
+): Promise<EtatProgrammation> {
   const s = await session("publier_challenge");
-  const retour = (cle: "erreur" | "retour", m: string): never =>
-    redirect(`${chemin()}?${cle}=${m}`);
-  if (!s.ok) return retour("erreur", s.message === MESSAGES_ERREUR.eteint ? "eteint" : "refus");
-  if (!publicationProgrammeeActive()) return retour("erreur", "eteint");
+  if (!s.ok) return { message: s.message };
+  if (!publicationProgrammeeActive()) return { message: MESSAGES_ERREUR.eteint };
   const id = texte(fd, "id");
-  if (!UUID.test(id) || texte(fd, "oui") !== "oui") return retour("erreur", "accord");
-  let code: "programme" | "non" = "non";
+  if (!UUID.test(id) || texte(fd, "oui") !== "oui")
+    return { message: "Cochez la case de l'accord." };
   try {
     const r = await programmerPublication({
       id,
@@ -174,13 +179,13 @@ export async function programmerPublicationAction(fd: FormData): Promise<void> {
       confirmeDejaCommence: texte(fd, "dejaCommence") === "oui",
       confirmeAffiche: texte(fd, "affiche") === "oui",
     });
-    if (r.ok) code = "programme";
+    if (!r.ok) return { message: r.message };
   } catch (err) {
     echec(err, "apporteurs-calendrier-programmer");
+    return { message: "Opération impossible. Réessayez." };
   }
-  if (code !== "programme") return retour("erreur", "programmation");
   revalidatePath(chemin());
-  return retour("retour", "programme");
+  return redirect(`${chemin()}?retour=programme`);
 }
 
 export async function annulerProgrammationAction(fd: FormData): Promise<void> {

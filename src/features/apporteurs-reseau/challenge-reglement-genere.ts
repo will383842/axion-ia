@@ -166,6 +166,8 @@ export function ecartsAvecLaSaisie(
     paiementJusquAu: string;
     prixNetMinimumCents: number | null;
     carenceJours: number | null;
+    /** Chacun a sa période : le texte dit la durée, pas les dates de l'enveloppe. */
+    periodeDeChacun?: boolean;
   },
 ): string[] {
   const erreurs: string[] = [];
@@ -186,10 +188,10 @@ export function ecartsAvecLaSaisie(
     s.debutLe.slice(0, 4) === s.finLe.slice(0, 4)
       ? `entre le ${jourEnLettres(s.debutLe, false)} et le ${jourEnLettres(s.finLe, true)}`
       : periode;
-  if (!texte.includes(periode) && !texte.includes(courte))
+  if (!s.periodeDeChacun && !texte.includes(periode) && !texte.includes(courte))
     erreurs.push(`Le règlement ne porte pas la période saisie (« ${periode} »).`);
   const limite = `au plus tard le ${jourEnLettres(s.paiementJusquAu, true)}`;
-  if (!texte.includes(`payées en entier ${limite}`))
+  if (!s.periodeDeChacun && !texte.includes(`payées en entier ${limite}`))
     erreurs.push(`Le règlement ne porte pas la date limite de paiement saisie (« ${limite} »).`);
   const prix = lireConditionDePrix(reglement);
   const lu = prix.etat === "minimum" ? prix.cents : null;
