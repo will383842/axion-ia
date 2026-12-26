@@ -36,6 +36,13 @@ import {
   type CompteurCout,
   type Correction,
 } from "./commun";
+import {
+  BALISES_NON_EQUILIBREES,
+  normaliserGuillemetsAttributs,
+  raisonHtmlCoupe,
+  raisonSectionCoupee,
+  raisonTexteCoupe,
+} from "./html-coupe";
 import { schemaJsonDe } from "./schema-json";
 import { marquerBlocsHypotheses, nombresDe } from "./nombres";
 import {
@@ -69,6 +76,13 @@ export interface ArticleRedige {
   readonly h1DansSortieBrute: boolean;
 }
 
+/** Questions prévues au brief, rendues par le modèle, puis reconnues comme venant du brief. */
+export interface BilanFaq {
+  readonly prevues: number;
+  readonly rendues: number;
+  readonly reconnues: number;
+}
+
 export type ResultatRedaction =
   | {
       readonly verdict: "redige";
@@ -79,22 +93,34 @@ export type ResultatRedaction =
       readonly nonReecrites?: ReadonlyArray<Correction>;
       /** C37e : défauts GRAVES déjà présents dans l'article d'AVANT la réécriture (pour ne rien jeter au repli). */
       readonly gravesAvant?: ReadonlyArray<Correction>;
+      /** C44 : parties réécrites arrivées vides ou coupées : l'ancienne version est gardée. */
+      readonly reecrituresRefusees?: ReadonlyArray<{
+        readonly section: Correction["section"];
+        readonly raison: string;
+      }>;
+      /** C44 : première rédaction seulement ; dit pourquoi une FAQ est vide. */
+      readonly bilanFaq?: BilanFaq;
     }
   | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
+
+/** Un guillemet double non échappé ferme la chaîne JSON : tout le reste de la section est perdu. */
+const CONSIGNE_GUILLEMETS =
+  "HTML dans le JSON : écris toujours les attributs entre guillemets simples (<p data-aeo='answer'>, <a href='…'>), jamais entre guillemets doubles.";
 
 export const PROMPT_REDACTEUR_SYSTEME = [
   "Tu es le rédacteur d'une équipe éditoriale. Tu écris pour le décideur du public visé (TPE et PME de tous les métiers, associations, fédérations, groupements, collectivités et administrations), sans pourcentage ni priorité, avec les mots de son secteur : phrases courtes, voix active, vocabulaire d'un dirigeant, zéro jargon, zéro remplissage.",
   "Tu suis le PLAN du brief : exactement les H2 donnés, dans l'ordre, sans en ajouter ni en retirer. Pas de <h1>. Pas de numéro d'étape écrit.",
-  'Réponse directe (directAnswer) : 40 à 60 mots, qui répond tout de suite à la question du titre. Sous chaque H2 informatif : un premier paragraphe <p data-aeo="answer"> dont les 1 à 2 premières phrases répondent directement à la question du titre ; 40 à 60 mots en tout, en phrases courtes (jamais plus de 30 mots), compréhensible seul, sans pronom de reprise en tête. Rien de caché (pas de <details>).',
-  'CONTRAT DE FAITS : tu n\'énonces aucun chiffre hors du dossier de preuves. Un chiffre du dossier se cite avec son année et un lien <a href="URL du dossier">éditeur</a> dans le même paragraphe. Sinon, écris sans chiffre. Les petits décomptes (3 étapes) restent permis.',
+  "Réponse directe (directAnswer) : 40 à 60 mots, qui répond tout de suite à la question du titre. Sous chaque H2 informatif : un premier paragraphe <p data-aeo='answer'> dont les 1 à 2 premières phrases répondent directement à la question du titre ; 40 à 60 mots en tout, en phrases courtes (jamais plus de 30 mots), compréhensible seul, sans pronom de reprise en tête. Rien de caché (pas de <details>).",
+  "CONTRAT DE FAITS : tu n'énonces aucun chiffre hors du dossier de preuves. Un chiffre du dossier se cite avec son année et un lien <a href='URL du dossier'>éditeur</a> dans le même paragraphe. Sinon, écris sans chiffre. Un exemple se décrit sans aucun chiffre (ni montant, ni durée, ni pourcentage), sauf un chiffre du dossier ou un calcul dans un bloc qui commence par « Hypothèses de calcul : ». Les petits décomptes (3 étapes) restent permis.",
   `Un fait du dossier précédé de « ${MARQUE_DESACCORD.trim()} » : ne tranche pas. Donne les deux valeurs, une phrase par valeur, chacune avec son lien et son année, jamais les deux valeurs dans la même phrase. Si l'autre valeur ne figure pas au dossier, n'en invente pas. Et ne recopie jamais la marque dans l'article.`,
   "FAQ (affichée en fin d'article) : 5 à 8 questions (4 si le brief n'en fournit que 4), seulement celles du brief marquées pour la FAQ, avec une réponse de 25 à 200 mots. Si le brief n'en fournit pas 4, laisse la FAQ vide : n'invente jamais une question.",
   "Longueur : vise le milieu de la fourchette du brief ; écris moins si les questions sont couvertes. Quand un terme technique apparaît, donne à sa première apparition une définition courte (« X est… », une phrase). Utilise une liste ou un tableau quand c'est le bon format.",
   "Apports originaux (critère B07) : marque au moins deux apports distincts avec EXACTEMENT ces commentaires HTML, seuls commentaires permis : <!--apport:A-->…<!--/apport--> (A = exemple concret, B = chiffre sourcé du dossier, C = angle propre aux organisations françaises, D = donnée propre). Aucun autre commentaire HTML. L'apport C tient dans une phrase d'au moins 12 mots qui nomme le point français et dit ce qu'il change.",
-  'Liens internes : place dans le corps les liens internes de la liste « liens-internes » fournie (au moins trois s\'il y en a trois ou plus), avec <a href="/chemin"> exactement tel quel ; aucun autre lien interne.',
+  "Liens internes : place dans le corps les liens internes de la liste « liens-internes » fournie (au moins trois s'il y en a trois ou plus), avec <a href='/chemin'> exactement tel quel ; aucun autre lien interne.",
   "Honnêteté : n'écris jamais « relu par » ni aucun nom d'auteur. Aucune persona.",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
+  CONSIGNE_GUILLEMETS,
   'Réponds uniquement par un objet JSON : {"directAnswer": "...", "bodyHtml": "...", "faq": [{"question": "...", "answer": "..."}]}.',
 ].join("\n\n");
 
@@ -245,6 +271,20 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
     });
   }
 
+  // Corps coupé (balise ou attribut non fermé, section sans texte). Un conteneur qui enveloppe plusieurs
+  // H2 déséquilibre chaque section sans rien couper : l'équilibre se juge sur le corps entier.
+  const corpsEquilibre = raisonHtmlCoupe(a.bodyHtml) === null;
+  const signalerCoupe = (raison: string | null, section: Correction["section"]) => {
+    if (raison === null || (raison === BALISES_NON_EQUILIBREES && corpsEquilibre)) return;
+    pb.push({
+      section,
+      probleme: "html_coupe",
+      attendu: `Section complète, balises fermées (${raison})`,
+    });
+  };
+  signalerCoupe(raisonHtmlCoupe(avant), "global");
+  sections.forEach((s, i) => signalerCoupe(raisonSectionCoupee(s), i));
+
   // Réponse directe.
   const motsDirect = compterMotsContenu(a.directAnswer);
   if (motsDirect < 40 || motsDirect > 60) {
@@ -260,7 +300,7 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
     .map((s, i) => ({ s, i, type: plan[i]?.type ?? "informatif" }))
     .filter((x) => x.type === "informatif" || x.type === "phase");
   const conformes = eligibles.filter((x) => {
-    const ouv = /<\/h2>\s*<p[^>]*data-aeo="answer"[^>]*>([\s\S]*?)<\/p>/i.exec(x.s)?.[1];
+    const ouv = /<\/h2>\s*<p[^>]*data-aeo=["']answer["'][^>]*>([\s\S]*?)<\/p>/i.exec(x.s)?.[1];
     if (ouv === undefined) return false;
     const n = compterMotsContenu(sansBalises(ouv));
     return n >= 25 && n <= 80;
@@ -270,11 +310,11 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
     pb.push({
       section: premier?.i ?? "global",
       probleme: "ouverture_absente",
-      attendu: 'Ouvrir chaque H2 par <p data-aeo="answer"> de 40 à 60 mots (25 à 80 tolérés)',
+      attendu: "Ouvrir chaque H2 par <p data-aeo='answer'> de 40 à 60 mots (25 à 80 tolérés)",
     });
   }
   for (const x of eligibles) {
-    const ouv = /<\/h2>\s*<p[^>]*data-aeo="answer"[^>]*>([\s\S]*?)<\/p>/i.exec(x.s)?.[1];
+    const ouv = /<\/h2>\s*<p[^>]*data-aeo=["']answer["'][^>]*>([\s\S]*?)<\/p>/i.exec(x.s)?.[1];
     const t = ouv ? sansBalises(ouv) : "";
     if (t && (PRONOMS_DE_REPRISE.test(t) || (/^il\b/i.test(t) && !IL_PERMIS.test(t)))) {
       pb.push({
@@ -427,7 +467,7 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
 function filtrerFaq(
   e: EntreeRedaction,
   brute: ReadonlyArray<{ question: string; answer: string }>,
-): { faq: Array<{ question: string; answer: string }>; inventee: boolean } {
+): { faq: Array<{ question: string; answer: string }>; inventee: boolean; bilan: BilanFaq } {
   const permises = new Set(
     e.structure.faqPrevue
       .map((i) => e.brief.questions[i]?.question)
@@ -437,9 +477,13 @@ function filtrerFaq(
   const gardees = brute.filter((f) => permises.has(normaliserTitre(f.question)));
   const inventee = gardees.length < brute.length;
   // Sous 4 questions réelles, la FAQ est omise (sauf gabarit Questions-réponses) : jamais comblée.
-  if (gardees.length < 4 && e.structure.gabaritCible !== "faq") return { faq: [], inventee };
-  return { faq: gardees, inventee };
+  const bilan = { prevues: permises.size, rendues: brute.length, reconnues: gardees.length };
+  if (gardees.length < 4 && e.structure.gabaritCible !== "faq") return { faq: [], inventee, bilan };
+  return { faq: gardees, inventee, bilan };
 }
+
+const faqNormalisee = (faq: ReadonlyArray<{ question: string; answer: string }>) =>
+  faq.map((f) => ({ ...f, answer: normaliserGuillemetsAttributs(f.answer) }));
 
 function userRedaction(e: EntreeRedaction): string {
   const plan = e.structure.planHn
@@ -509,10 +553,12 @@ export async function redigerArticle(
     };
 
   const h1DansSortieBrute = /<h1[\s>]/i.test(lu.valeur.bodyHtml);
-  const bodyHtml = lu.valeur.bodyHtml.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, "<p>$1</p>");
-  const { faq, inventee } = filtrerFaq(e, lu.valeur.faq ?? []);
+  const bodyHtml = normaliserGuillemetsAttributs(
+    lu.valeur.bodyHtml.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, "<p>$1</p>"),
+  );
+  const { faq, inventee, bilan } = filtrerFaq(e, faqNormalisee(lu.valeur.faq ?? []));
   const article: ArticleRedige = {
-    directAnswer: lu.valeur.directAnswer.trim(),
+    directAnswer: normaliserGuillemetsAttributs(lu.valeur.directAnswer.trim()),
     bodyHtml,
     faq,
     h1DansSortieBrute,
@@ -525,7 +571,7 @@ export async function redigerArticle(
       attendu: "N'utiliser que les questions du brief",
     });
   }
-  return { verdict: "redige", article, problemes };
+  return { verdict: "redige", article, problemes, bilanFaq: bilan };
 }
 
 /**
@@ -616,7 +662,8 @@ export async function reecrireSections(
   const reponse = await appelerRole(appel, compteur, "redacteur", {
     system:
       avecConsignes(PROMPT_REDACTEUR_SYSTEME, e.consignes) +
-      '\n\nMODE RÉÉCRITURE CIBLÉE : réécris UNIQUEMENT les sections données, sans changer leur titre H2. Réponds par {"sections":[{"index":N,"html":"<h2>…</h2>…"}], "directAnswer":"(seulement si demandé)", "faq":[...] (seulement si demandé)}.',
+      '\n\nMODE RÉÉCRITURE CIBLÉE : réécris UNIQUEMENT les sections données, sans changer leur titre H2. Réponds par {"sections":[{"index":N,"html":"<h2>…</h2>…"}], "directAnswer":"(seulement si demandé)", "faq":[...] (seulement si demandé)}. Rends chaque section ENTIÈRE. ' +
+      CONSIGNE_GUILLEMETS,
     user: [
       userRedaction(e),
       encadrerDonnees("sections-a-reecrire", aReecrire),
@@ -642,6 +689,7 @@ export async function reecrireSections(
     };
 
   const nouvelles = [...sections];
+  const reecrituresRefusees: Array<{ section: Correction["section"]; raison: string }> = [];
   let h1 = false;
   for (const s of lu.valeur.sections ?? []) {
     if (!visees.includes(s.index))
@@ -652,17 +700,37 @@ export async function reecrireSections(
     if (normaliserTitre(titreH2(s.html)) !== normaliserTitre(titreH2(sections[s.index]!))) {
       return { verdict: "illisible", raison: `Le titre H2 de la section ${s.index} a changé` };
     }
+    // Section coupée : l'ancienne version est gardée (ses défauts restent signalés par l'analyse).
+    const coupee = raisonSectionCoupee(s.html);
+    if (coupee !== null) {
+      reecrituresRefusees.push({ section: s.index, raison: coupee });
+      continue;
+    }
     h1 = h1 || /<h1[\s>]/i.test(s.html);
-    nouvelles[s.index] = s.html.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, "<p>$1</p>");
+    nouvelles[s.index] = normaliserGuillemetsAttributs(
+      s.html.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, "<p>$1</p>"),
+    );
   }
   const vise = (c: Correction["section"]) => corrections.some((x) => x.section === c);
-  const refaq = vise("faq") && lu.valeur.faq ? filtrerFaq(e, lu.valeur.faq) : null;
-  const faqNouvelle = refaq && refaq.faq.length > 0 ? refaq.faq : article.faq;
+  // Réponse directe ou FAQ demandée mais rendue vide ou coupée : même règle, l'ancienne est gardée.
+  const directe = vise("directAnswer") ? lu.valeur.directAnswer : undefined;
+  const directeCoupee = directe === undefined ? null : raisonTexteCoupe(directe);
+  if (directeCoupee !== null)
+    reecrituresRefusees.push({ section: "directAnswer", raison: directeCoupee });
+  const refaq = vise("faq") && lu.valeur.faq ? filtrerFaq(e, faqNormalisee(lu.valeur.faq)) : null;
+  const faqCoupee =
+    refaq === null
+      ? null
+      : refaq.faq.length === 0
+        ? "FAQ vide"
+        : (refaq.faq.map((f) => raisonTexteCoupe(f.answer)).find((r) => r !== null) ?? null);
+  if (faqCoupee !== null) reecrituresRefusees.push({ section: "faq", raison: faqCoupee });
+  const faqNouvelle = refaq && faqCoupee === null ? refaq.faq : article.faq;
   const suivant: ArticleRedige = {
     ...article,
     directAnswer:
-      vise("directAnswer") && lu.valeur.directAnswer
-        ? lu.valeur.directAnswer.trim()
+      directe !== undefined && directeCoupee === null
+        ? normaliserGuillemetsAttributs(directe.trim())
         : article.directAnswer,
     faq: faqNouvelle,
     h1DansSortieBrute: article.h1DansSortieBrute || h1,
@@ -688,6 +756,7 @@ export async function reecrireSections(
     problemes,
     ...(nonReecrites.length > 0 ? { nonReecrites } : {}),
     ...(gravesAvant.length > 0 ? { gravesAvant } : {}),
+    ...(reecrituresRefusees.length > 0 ? { reecrituresRefusees } : {}),
   };
 }
 
