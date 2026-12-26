@@ -24,7 +24,11 @@ import {
   sourceOpportunitesActive,
   type PropositionMaj,
 } from "@/server/content-gen/quality/source-opportunites";
-import { lireAValider, semainesRecentes } from "@/server/seo-pilotage/maj-propositions/stockage";
+import {
+  lireAValider,
+  SEMAINES_A_L_ECRAN,
+  semainesRecentes,
+} from "@/server/seo-pilotage/maj-propositions/stockage";
 import type { ModelePilotage } from "@/server/seo-pilotage/ecran/modele";
 import { lireModelePilotage } from "@/server/seo-pilotage/ecran/lecture";
 import {
@@ -148,7 +152,7 @@ export async function chargerMajArticlesAValider(): Promise<{
     const { redis } = await import("@/lib/redis");
     return {
       actif: true,
-      lignes: await lireAValider(redis, semainesRecentes(new Date(), 4)),
+      lignes: await lireAValider(redis, semainesRecentes(new Date(), SEMAINES_A_L_ECRAN)),
     };
   } catch {
     return null;
