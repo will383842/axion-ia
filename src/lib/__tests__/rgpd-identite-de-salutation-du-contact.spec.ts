@@ -7,6 +7,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   clientUpdate: vi.fn(),
   contactFindMany: vi.fn(),
+  factures: 0,
+  origineUpdateMany: vi.fn(),
 }));
 
 vi.mock("@/lib/security/email-hash", () => ({
@@ -21,9 +23,13 @@ vi.mock("@/lib/prisma", () => {
   const vide = () => ({ findMany: async () => [], findFirst: async () => null });
   const base: Record<string, unknown> = {
     client: {
-      findMany: async () => [{ id: "c1", type: "entreprise", _count: { facturesFormation: 0 } }],
+      findMany: async () => [
+        { id: "c1", type: "entreprise", _count: { facturesFormation: m.factures } },
+      ],
       update: (...a: unknown[]) => m.clientUpdate(...a),
     },
+    factureFormation: { findMany: async () => [{ id: "fac-1" }] },
+    venteOrigine: { updateMany: (...a: unknown[]) => m.origineUpdateMany(...a) },
     clientContactAdresse: { findMany: async () => [{ contactId: "p1" }] },
     clientContact: { findMany: (...a: unknown[]) => m.contactFindMany(...a) },
   };
@@ -41,7 +47,10 @@ vi.mock("@/lib/prisma", () => {
 import { eraseClientsForEmail } from "@/lib/rgpd-erase";
 import { exporterDossierClientPour } from "@/lib/rgpd-dossier-client";
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  m.factures = 0;
+});
 
 describe("effacement", () => {
   it("vide la civilité, le prénom et le nom de famille avec contactNom", async () => {
@@ -54,6 +63,20 @@ describe("effacement", () => {
       contactNomFamille: null,
     });
   });
+});
+
+describe("effacement : origine des ventes (lot 5-C1)", () => {
+  it.each([0, 1])(
+    "preuve et motif, texte libre, sont vidés même si la fiche est gardée (%i facture)",
+    async (n) => {
+      m.factures = n;
+      await eraseClientsForEmail("lea@dupont.example");
+      expect(m.origineUpdateMany).toHaveBeenCalledWith({
+        where: { factureId: { in: ["fac-1"] } },
+        data: { preuve: null, motif: null },
+      });
+    },
+  );
 });
 
 describe("export", () => {

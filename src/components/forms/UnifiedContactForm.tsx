@@ -293,13 +293,14 @@ const LABELS = {
 
 // ---- Accent par intention -------------------------------------------------
 //
-// Groupe 1 = les accents de la palette services (le visiteur retrouve le
-// bleu de l'Audit et le sage de l'Implémentation vus dans le menu).
+// Groupe 1 = les accents de la palette services. L'Audit est en brique : aucun
+// bleu dans la charte (§ 5), d'où le type qui exclut l'accent `primary`.
 // Groupe 2 = terracotta unique, à dessein : la polychromie reste réservée aux
 // intentions commerciales.
-const TYPE_ACCENT: Record<UnifiedContactType, ServiceAccent> = {
+type AccentPastille = Exclude<ServiceAccent, "primary">;
+const TYPE_ACCENT: Record<UnifiedContactType, AccentPastille> = {
   journee_ia: "terracotta",
-  audit: "primary",
+  audit: "terracotta",
   implementation: "sage",
   formation: "terracotta",
   un_a_un: "ochre",
@@ -325,13 +326,11 @@ const TYPE_ACCENT: Record<UnifiedContactType, ServiceAccent> = {
  * c'est le seul couple vérifié WCAG AA sur ces fonds `-soft` (cf. le
  * commentaire de `textOnSurface` dans services-visual.ts).
  */
-const PILL_CHECKED: Record<ServiceAccent, string> = {
+const PILL_CHECKED: Record<AccentPastille, string> = {
   terracotta:
     "peer-checked:border-terracotta peer-checked:bg-terracotta-soft peer-checked:text-terracotta-deep peer-focus-visible:ring-terracotta",
   ochre:
     "peer-checked:border-ochre peer-checked:bg-ochre-soft peer-checked:text-ochre-deep peer-focus-visible:ring-ochre",
-  primary:
-    "peer-checked:border-primary peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:ring-primary",
   sage: "peer-checked:border-sage peer-checked:bg-sage-soft peer-checked:text-sage peer-focus-visible:ring-sage",
   plum: "peer-checked:border-plum peer-checked:bg-plum-soft peer-checked:text-plum-deep peer-focus-visible:ring-plum",
 };

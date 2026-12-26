@@ -32,12 +32,12 @@ export function TermesGlossaireLies({
         <h2 id="termes-glossaire-titre" className="text-fg text-lg font-semibold">
           {titre}
         </h2>
-        <ul className="mt-4 space-y-2">
+        <ul className="mt-4 md:space-y-2">
           {termes.map((t) => (
             <li key={t.slug}>
               <a
                 href={`/${locale}/glossaire/${t.slug}`}
-                className="text-primary text-base underline underline-offset-4"
+                className="text-terracotta-deep inline-flex min-h-11 items-center text-base underline underline-offset-4 md:min-h-0"
               >
                 {t.term}
                 {" "}: définition simple et exemple
@@ -46,7 +46,10 @@ export function TermesGlossaireLies({
           ))}
         </ul>
         <p className="text-fg-soft mt-4 text-sm">
-          <a href={`/${locale}/glossaire`} className="underline underline-offset-4">
+          <a
+            href={`/${locale}/glossaire`}
+            className="inline-flex min-h-11 items-center underline underline-offset-4 md:min-h-0"
+          >
             Voir tout le glossaire de l’IA en entreprise
           </a>
         </p>

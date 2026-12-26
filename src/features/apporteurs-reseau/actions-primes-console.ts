@@ -44,7 +44,9 @@ import { retenir } from "./manquement";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
+import { preuveEcarteeSousVerrou } from "./origine-vente";
 import { ACTIVITE_PRIME_CHALLENGE, PREFIXE_PALIER_CHALLENGE } from "./prime-challenge";
 import { apporteursCouvertsParLesPrimes } from "./primes-contrat-en-vigueur";
 import { versionContratSignee } from "./regles";
@@ -340,8 +342,17 @@ export async function validerPrime(
       preuves: prime.preuves,
     };
 
+    let origineChangee = false;
     const ecrit = await prisma.$transaction(
       async (tx): Promise<{ commissionId: string } | null> => {
+        // Lot 5-C1 : une vente retirée depuis le recompte ne fonde pas la prime (même verrou que le retrait).
+        if (
+          challengesPaliersActifs() &&
+          (await preuveEcarteeSousVerrou(tx, id, challenge.reglement, recompte.preuves))
+        ) {
+          origineChangee = true;
+          return null;
+        }
         // Relue SOUS VERROU : un second clic arrivé entre-temps ne crée rien.
         const relue = await tx.challengePrime.findUnique({ where: { id } });
         if (!relue || relue.statut !== "a_valider") return null;
@@ -381,6 +392,8 @@ export async function validerPrime(
       },
       { isolationLevel: "Serializable" },
     );
+    // « Réessayez » : le clic suivant recompte sans la vente retirée.
+    if (origineChangee) return refus("technique");
     if (!ecrit) return refus("deja_decidee");
     await tracer("challenge_prime.validee", id, s.adminId, {
       statut: "validee",

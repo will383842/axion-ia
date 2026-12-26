@@ -87,6 +87,8 @@ describe("classerFondForme", () => {
       "B01",
       "B03",
       "B04",
+      "B06",
+      "doublon_semantique",
     ]) {
       expect(CODES_FOND.has(c)).toBe(true);
     }
@@ -108,7 +110,8 @@ describe("classerFondForme", () => {
     "faq_trop_courte",
     "cta_multiple",
     "B05",
-    "B06",
+    "B07",
+    "apport_absent",
     "B08",
     "B10",
     "B11",

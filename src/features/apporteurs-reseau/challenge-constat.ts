@@ -30,6 +30,7 @@ import {
   PREFIXE_MOTIF_PRIME_A_REPRENDRE,
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
   reglementExclutLAutoAchat,
+  reglementExclutVentesAxion,
   seuilAtteint,
 } from "./challenge-regles";
 import { PrixMinimumNonRegle, prixMinimumJourneeCents } from "./challenge-reglages-defaut";
@@ -47,6 +48,7 @@ import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { idsDossiersEssai } from "./dossiers-essai-lecture";
 import { horsGesteCommercial } from "./geste-commercial";
+import { marquerVentesAxion } from "./origine-vente";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXE_PALIER_REPRISE } from "./resiliation";
@@ -80,6 +82,8 @@ export interface JourneeLue extends PreuveJournee {
   netHtCents: number;
   /** La commande est au nom de l'entreprise de l'apporteur (même SIREN). */
   autoAchat?: boolean;
+  /** La vente porte l'origine « trouvée par Axion ». */
+  origineAxion?: boolean;
   /** Part des Journées dans le net ; `null` : un prix de ligne manque. */
   netJourneesCents?: number | null;
   /** La même part avant tout avoir. */
@@ -95,6 +99,8 @@ interface Periode {
   prixMinimumCents?: number | null;
   /** Vrai si le règlement écarte les Journées commandées par l'apporteur lui-même. */
   excluAutoAchat?: boolean;
+  /** Vrai si le règlement écarte les Journées trouvées par Axion. */
+  excluVentesAxion?: boolean;
 }
 
 /** Pur : par apporteur, les Journées qui comptent, et le jour où le seuil est atteint. */
@@ -105,6 +111,7 @@ export function compterParApporteur(
   const minimum = c.prixMinimumCents ?? null;
   const retenues = lues
     .filter((l) => !(c.excluAutoAchat && l.autoAchat))
+    .filter((l) => !(c.excluVentesAxion && l.origineAxion))
     // Sans condition de prix : les Journées au prorata. Avec : toutes celles du devis, ou aucune.
     .map((l) =>
       minimum === null
@@ -188,7 +195,7 @@ export function netDesJournees(lignes: unknown, netCents: number): number | null
 }
 
 /** Lit les Journées IA des commissions (hors parrainage, hors annulée / reprise / retenue). */
-async function lireJournees(avecAutoAchat: boolean): Promise<{
+export async function lireJournees(avecAutoAchat: boolean): Promise<{
   lues: JourneeLue[];
   nonReconnues: JourneeNonReconnue[];
 }> {
@@ -531,7 +538,9 @@ export async function recompterPrime(
     throw err;
   }
   const excluAutoAchat = reglementExclutLAutoAchat(challenge.reglement);
-  const { lues } = await lireJournees(excluAutoAchat);
+  const toutes = (await lireJournees(excluAutoAchat)).lues;
+  // Origine des ventes (allumée avec les paliers), si le règlement du challenge la demande.
+  const lues = challengesPaliersActifs() ? await marquerVentesAxion(toutes) : toutes;
   const periode: Periode = {
     debutLe: jour(challenge.debutLe),
     finLe: finEffectiveDe(challenge),
@@ -539,6 +548,7 @@ export async function recompterPrime(
     seuil: challenge.seuil,
     prixMinimumCents,
     excluAutoAchat,
+    excluVentesAxion: reglementExclutVentesAxion(challenge.reglement),
   };
   return (
     compterParApporteur(lues, periode).get(apporteurId) ?? {
@@ -651,6 +661,7 @@ export async function constaterChallengesAvecEtat(
       ({ lues, nonReconnues } = await lireJournees(
         aConstater.some((c) => reglementExclutLAutoAchat(c.reglement)),
       ));
+      if (paliersActifs) lues = await marquerVentesAxion(lues);
     } catch (err) {
       if (tableAbsente(err)) return { creees, interrompu };
       interrompu = "source";
@@ -725,6 +736,7 @@ export async function constaterChallengesAvecEtat(
         seuil,
         prixMinimumCents,
         excluAutoAchat: reglementExclutLAutoAchat(c.reglement),
+        excluVentesAxion: reglementExclutVentesAxion(c.reglement),
       };
       if (aujourdhui === lendemainDe(dernierJourDeCreation(periodeDe(c))) && c.paiementJusquAu) {
         await alerteInterne({
@@ -748,6 +760,7 @@ export async function constaterChallengesAvecEtat(
       if (typeof condition === "number") {
         for (const l of lues) {
           if (periode.excluAutoAchat && l.autoAchat) continue;
+          if (periode.excluVentesAxion && l.origineAxion) continue;
           if (!journeeCompte({ ...l, ...periode }) || !avoirMixteADouter(l, condition)) continue;
           await alerteInterne({
             jobId: `challenge-avoir-commande-mixte-${c.id}-${l.factureId}`,

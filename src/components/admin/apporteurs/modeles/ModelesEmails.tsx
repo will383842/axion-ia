@@ -25,6 +25,10 @@ export interface ModeleAffiche {
   /** Modèle enregistré (null = défaut du code). */
   objet: string | null;
   texte: string | null;
+  /** Le texte d'origine a changé : la version enregistrée ne part plus. */
+  aRelire?: boolean;
+  /** Ce qu'il faut signaler sur la version enregistrée. */
+  signalements?: string[];
   /** Variables admises pour cet e-mail, écrites `{nom}`. */
   variables: string[];
 }
@@ -35,6 +39,10 @@ function Modele({ m }: { m: ModeleAffiche }) {
   const [texte, setTexte] = useState(m.texte ?? m.texteDefaut);
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   const [apercu, setApercu] = useState<{ sujet: string; apercu: ApercuLecteur } | null>(null);
+  // Empreinte du texte montré par l'aperçu ; toute retouche l'efface.
+  const [empreinte, setEmpreinte] = useState<string | null>(null);
+  const [aRelire, setARelire] = useState(m.aRelire === true);
+  const [signalements, setSignalements] = useState(m.signalements ?? []);
   const [enCours, demarrer] = useTransition();
 
   const voir = () =>
@@ -42,14 +50,21 @@ function Modele({ m }: { m: ModeleAffiche }) {
       const r = await appelSur(() => apercuModeleAction({ gabarit: m.gabarit, objet, texte }));
       if (r.ok) {
         setApercu({ sujet: r.sujet, apercu: r.apercu });
+        setEmpreinte(r.empreinte);
         setRetour(null);
       } else setRetour({ ok: false, message: r.message });
     });
   const sauver = () =>
     demarrer(async () => {
-      const r = await appelSur(() => enregistrerModeleAction({ gabarit: m.gabarit, objet, texte }));
+      const r = await appelSur(() =>
+        enregistrerModeleAction({ gabarit: m.gabarit, objet, texte, empreinte: empreinte ?? "" }),
+      );
       setRetour(r);
-      if (r.ok) setEnregistre(true);
+      if (r.ok) {
+        setEnregistre(true);
+        setARelire(false);
+        setSignalements([]);
+      }
     });
   const revenir = () =>
     demarrer(async () => {
@@ -60,6 +75,9 @@ function Modele({ m }: { m: ModeleAffiche }) {
         setObjet(m.objetDefaut);
         setTexte(m.texteDefaut);
         setApercu(null);
+        setEmpreinte(null);
+        setARelire(false);
+        setSignalements([]);
       }
     });
 
@@ -70,14 +88,34 @@ function Modele({ m }: { m: ModeleAffiche }) {
           <h2 className="text-[length:var(--text-admin-lg)] font-semibold">{m.libelle}</h2>
           {enregistre ? <AdminBadge tone="warning">Modèle modifié</AdminBadge> : null}
         </div>
+        {aRelire ? (
+          <div role="alert" className="admin-alert admin-alert-error">
+            <p>
+              À relire : le texte d&apos;origine a changé. Le texte d&apos;origine part à la place
+              de votre version, gardée ci-dessous.
+            </p>
+            <details>
+              <summary className="cursor-pointer">Lire le texte d&apos;origine</summary>
+              <p>Objet : {m.objetDefaut}</p>
+              <pre className="whitespace-pre-wrap">{m.texteDefaut}</pre>
+            </details>
+          </div>
+        ) : null}
+        {signalements.map((s) => (
+          <p key={s} className="admin-alert admin-alert-error">
+            {s}
+          </p>
+        ))}
         <label className="flex flex-col gap-[var(--space-admin-1)]">
           <span className="text-[length:var(--text-admin-sm)]">Objet</span>
           <input
             className="admin-input"
             value={objet}
-            maxLength={150}
             disabled={enCours}
-            onChange={(e) => setObjet(e.target.value)}
+            onChange={(e) => {
+              setObjet(e.target.value);
+              setEmpreinte(null);
+            }}
           />
         </label>
         <label className="flex flex-col gap-[var(--space-admin-1)]">
@@ -88,16 +126,18 @@ function Modele({ m }: { m: ModeleAffiche }) {
           <textarea
             className="admin-textarea min-h-[200px]"
             value={texte}
-            maxLength={4000}
             disabled={enCours}
-            onChange={(e) => setTexte(e.target.value)}
+            onChange={(e) => {
+              setTexte(e.target.value);
+              setEmpreinte(null);
+            }}
           />
         </label>
         <div className="flex flex-wrap gap-[var(--space-admin-2)]">
           <AdminButton
             type="button"
             variant="primary"
-            disabled={enCours || objet.trim() === "" || texte.trim() === ""}
+            disabled={enCours || empreinte === null}
             onClick={sauver}
           >
             Enregistrer
@@ -114,6 +154,11 @@ function Modele({ m }: { m: ModeleAffiche }) {
             Revenir au modèle d&apos;origine
           </AdminButton>
         </div>
+        {empreinte === null ? (
+          <p className="text-[length:var(--text-admin-sm)]">
+            Ouvrez l&apos;aperçu pour pouvoir enregistrer.
+          </p>
+        ) : null}
         {m.gabarit === "apporteur-contrat-signe" ? (
           <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
             Ce texte part seulement aux contrats à la règle du rendez-vous.
