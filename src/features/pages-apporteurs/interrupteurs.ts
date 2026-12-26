@@ -1,6 +1,6 @@
 /**
  * Interrupteurs des pages de recrutement d'apporteurs : constantes de construction (aucune variable d'environnement,
- * aucun cookie). TOUT EST ÉTEINT. Ouvrir une page = une PR qui passe les trois niveaux à vrai, sur décision de Will.
+ * aucun cookie). TOUT EST ÉTEINT. Ouvrir une page = une PR qui passe les trois niveaux à vrai, sur décision de la direction.
  * Une page est ouverte si : général vrai, famille vraie, sujet dans la liste, contenu valide, droit vérifié si [D],
  * trois cas publiés si métier (voir `publication.ts`).
  */
