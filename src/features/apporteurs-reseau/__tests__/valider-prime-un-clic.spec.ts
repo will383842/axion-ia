@@ -94,6 +94,10 @@ vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(async () => h.registre),
   lireRegistre: vi.fn(async () => h.registre),
 }));
+// Aucune version réelle ne prévoit encore les primes : on en simule une qui les couvre (« 2.8 »).
+vi.mock("../contrat-primes", () => ({
+  contratCouvreLesPrimes: (v: string | null) => v === "2.8",
+}));
 vi.mock("../siret-apporteur", () => ({ siretDe: vi.fn(async () => h.siret) }));
 vi.mock("../challenge-constat", () => ({ recompterPrime: vi.fn(async () => h.recompte) }));
 vi.mock("../commissions", () => ({
@@ -436,6 +440,29 @@ describe("F8 : le contrat se vérifie au jour du recompte", () => {
         nbJournees: 10,
       },
     });
+  });
+});
+
+describe("contrat qui ne prévoit pas les primes", () => {
+  it.each([
+    ["version non couverte", { version: "2.9" }],
+    ["signature sans version", {}],
+    ["version illisible", { version: "deux" }],
+    ["aucune signature", null],
+  ])("%s → refus `contrat_primes`, rien n'est écrit", async (_cas, signature) => {
+    h.apporteur["signatureApporteur"] = signature;
+    h.vigilance = { statut: "en_attente_vigilance", demander: true };
+    const r = await validerPrime(PRIME);
+    expect(r).toEqual({
+      ok: false,
+      code: "contrat_primes",
+      message:
+        "Le contrat signé par cette personne ne prévoit pas encore les primes. Faites d'abord accepter l'avenant qui les prévoit.",
+    });
+    expect(h.prime).toEqual(primeDefaut());
+    expect(h.commissions).toHaveLength(0);
+    expect(h.journal).toHaveLength(0);
+    expect(h.demandesVigilance).toHaveLength(0);
   });
 });
 

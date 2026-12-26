@@ -63,6 +63,10 @@ vi.mock("@/features/apporteurs-reseau/actions-annonce-console", () => ({
 vi.mock("@/features/apporteurs-reseau/etape-annonce-challenge", () => ({
   compterDestinataires: async () => 0,
 }));
+// Version couverte simulée : aucune version réelle ne prévoit encore les primes.
+vi.mock("@/features/apporteurs-reseau/contrat-primes", () => ({
+  contratCouvreLesPrimes: () => true,
+}));
 vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   validerPrimeAction: (fd: FormData) => h.valider(fd),
   refuserPrimeAction: (fd: FormData) => h.refuser(fd),

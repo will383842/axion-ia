@@ -16,9 +16,11 @@ import {
   relancerConstatAction,
   validerPrimeAction,
 } from "@/features/apporteurs-reseau/actions-primes-console";
+import { contratCouvreLesPrimes } from "@/features/apporteurs-reseau/contrat-primes";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
+import { versionContratSignee } from "@/features/apporteurs-reseau/regles";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
@@ -54,6 +56,9 @@ const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
   constat: "Constat relancé.",
 };
 
+const CONTRAT_SANS_PRIMES =
+  "Le contrat signé par cette personne ne prévoit pas encore les primes. Faites d'abord accepter l'avenant qui les prévoit.";
+
 const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   eteint: "La validation des primes est éteinte.",
   session: "Session expirée : reconnectez-vous.",
@@ -63,6 +68,7 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   commission_non_gardable:
     "La commission de cette prime n'est plus gardable (annulée, retenue ou déjà reprise) : confirmez la reprise pour terminer la prime.",
   contrat: "Aucun contrat en cours au jour d'atteinte du seuil.",
+  contrat_primes: CONTRAT_SANS_PRIMES,
   registre: "L'entreprise n'est pas active au registre public.",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
   litige: "Une commission retenue est en litige.",
@@ -86,6 +92,8 @@ interface LignePrime {
   nbJournees: number;
   atteintLe: string;
   statut: string;
+  /** La version signée ne prévoit pas les primes : la validation serait refusée. */
+  contratSansPrimes: boolean;
 }
 
 const colonnes: ReadonlyArray<AdminTableColumn<LignePrime>> = [
@@ -125,13 +133,18 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
   const primes = await prisma.challengePrime.findMany({ where: { challengeId: id } });
   const apporteurs = await prisma.apporteurReseau.findMany({
     where: { id: { in: [...new Set(primes.map((p) => p.apporteurId))] } },
-    select: { id: true, prenom: true, nom: true },
+    select: { id: true, prenom: true, nom: true, signatureApporteur: true },
   });
   const nomDe = new Map(
     apporteurs.map((a) => [
       a.id,
       [decryptPii(a.prenom), decryptPii(a.nom)].filter(Boolean).join(" ").trim(),
     ]),
+  );
+  const couverts = new Set(
+    apporteurs
+      .filter((a) => contratCouvreLesPrimes(versionContratSignee(a.signatureApporteur)))
+      .map((a) => a.id),
   );
   const lignes: LignePrime[] = primes
     .map((p) => ({
@@ -140,6 +153,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       nbJournees: p.nbJournees,
       atteintLe: dateFr(p.atteintLe.toISOString().slice(0, 10)),
       statut: p.statut,
+      contratSansPrimes: !couverts.has(p.apporteurId),
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.id.localeCompare(b.id));
 
@@ -177,6 +191,12 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
         retient ou la déduit de la prochaine autofacture, selon qu&apos;elle a été facturée ou
         virée.
       </p>
+      {lignes.some((l) => l.statut === "a_valider" && l.contratSansPrimes) ? (
+        <p id="blocage-contrat" className="admin-alert admin-alert-error">
+          Bouton « Valider » bloqué pour une ou plusieurs primes. {CONTRAT_SANS_PRIMES} La prime
+          reste « à valider » : rien n&apos;est perdu.
+        </p>
+      ) : null}
       <AdminCard as="section">
         <AdminTable
           columns={colonnes}
@@ -192,7 +212,12 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                       <form action={validerPrimeAction}>
                         <input type="hidden" name="id" value={l.id} />
                         <input type="hidden" name="challengeId" value={id} />
-                        <button type="submit" className="admin-button">
+                        <button
+                          type="submit"
+                          className="admin-button"
+                          disabled={l.contratSansPrimes}
+                          aria-describedby={l.contratSansPrimes ? "blocage-contrat" : undefined}
+                        >
                           Valider
                         </button>
                       </form>

@@ -101,6 +101,10 @@ vi.mock("../challenge-constat", () => ({
     ],
   })),
 }));
+// Aucune version réelle ne prévoit encore les primes : on en simule une qui les couvre (« 2.8 »).
+vi.mock("../contrat-primes", () => ({
+  contratCouvreLesPrimes: (v: string | null) => v === "2.8",
+}));
 vi.mock("@/auth", () => ({
   auth: async () => ({ user: { id: "adm-1", role: "super_admin" } }),
 }));
