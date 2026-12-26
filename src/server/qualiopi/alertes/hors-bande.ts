@@ -64,6 +64,8 @@ export const CODES_HORS_BANDE: readonly string[] = [
   "reponses_envoi_bloque",
   "reponses_envoi_interrompu",
   "redis_config_risque",
+  // Lot 6 : veille des e-mails écrits à la main (même sonde).
+  "emails_manuels_interrompus",
 ] as const;
 
 /** Vrai si ce code ne doit pas emprunter la chaîne d'e-mails pour se signaler. */
