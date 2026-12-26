@@ -2,7 +2,7 @@
 // e-mails captés par Mailpit (aucun envoi extérieur, données fictives, `@exemple.invalid`).
 //   D. décision « ne pas retenir » ;           E. décision « maintenue » non partie, puis rejouée ;
 //   F. « vous pouvez rappeler » ;              G. « délai fini » ;
-//   H. « vous est attribuée » ;                I. « l'entreprise vous a répondu » ;
+//   H. « vous est attribuée » ;                I. « l'entreprise vous a répondu » (et I bis : interrupteur éteint) ;
 //   J. message au client.
 // Mise en place : celle du parcours 33 (en-tête), avec NEXT_PUBLIC_SITE_URL=https://localhost:3000 pour voir les
 // boutons. Deux déclencheurs ne sont pas des écrans : le rejeu (worker planifié) et le relevé de la boîte de réception,
@@ -52,6 +52,7 @@ const INTERRUPTEURS = {
   appel_reception: true,
   console_appels: true,
   e_mails_demande_appel: true,
+  e_mail_reponse_client: true,
   affectation_forcee: true,
 } as const;
 const FAITS = "L'entreprise indique ne pas avoir reçu votre appel à la date notée.";
@@ -286,6 +287,29 @@ test.describe.serial("@apporteur parcours 34 — autres e-mails d'appel", () => 
     expect(texte).toContain(d.entreprise);
     expect(texte).not.toContain("rappelez-moi");
     expect((await page.goto(lienEspace(m!.texte, c.id)))?.status()).toBe(200);
+  });
+
+  test("I bis — interrupteur éteint : la réponse est enregistrée, aucun e-mail n'arrive", async ({
+    page,
+  }) => {
+    const c = creerCollab({ court: "r34-ib" });
+    const vus = new Set<string>();
+    const { d } = await nouvelleDemande(page, c);
+    await prendre(page, c, d.entreprise);
+    await viderBoite(c.email, vus);
+    await poserInterrupteurs({ e_mail_reponse_client: false });
+    try {
+      // Le relevé tourne dans un processus neuf : il lit l'interrupteur à jour.
+      const releve = outil<{ enregistrees: { humaines: number }; suspendu: string | null }>(
+        "monde-emails",
+        "reponseClient",
+        { adresse: d.email },
+      );
+      expect(releve).toMatchObject({ enregistrees: { humaines: 1 }, suspendu: null });
+      expect(await viderBoite(c.email, vus)).toEqual([]);
+    } finally {
+      await poserInterrupteurs({ e_mail_reponse_client: true });
+    }
   });
 
   test("J — « Écrire au client » : le client reçoit un seul message, sans rien de l'apporteur", async ({

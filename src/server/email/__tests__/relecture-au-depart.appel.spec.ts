@@ -23,6 +23,8 @@ const { etat, lire } = vi.hoisted(() => {
     appelReception: undefined as undefined | null | { value: unknown },
     /** `equipe.e_mails_demande_appel` : e-mails de suivi (A2, A10a, A10b). */
     suivi: null as null | { value: unknown },
+    /** `equipe.e_mail_reponse_client` : A8 « l'entreprise vous a répondu ». */
+    reponse: null as null | { value: unknown },
     opposition: null as null | { id: string },
     apporteur: null as null | Record<string, unknown>,
     retrait: null as null | { remisLe: Date | null },
@@ -47,13 +49,15 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     siteSetting: {
       findUnique: async (a: { where: { key: string } }) =>
-        a.where.key === "equipe.e_mails_demande_appel"
-          ? lire("suivi", () => etat.suivi)()
-          : lire("interrupteur", () =>
-              a.where.key === "equipe.appel_reception" && etat.appelReception !== undefined
-                ? etat.appelReception
-                : etat.interrupteur,
-            )(),
+        a.where.key === "equipe.e_mail_reponse_client"
+          ? lire("interrupteur-reponse", () => etat.reponse)()
+          : a.where.key === "equipe.e_mails_demande_appel"
+            ? lire("suivi", () => etat.suivi)()
+            : lire("interrupteur", () =>
+                a.where.key === "equipe.appel_reception" && etat.appelReception !== undefined
+                  ? etat.appelReception
+                  : etat.interrupteur,
+              )(),
     },
     emailOpposition: { findUnique: lire("opposition", () => etat.opposition) },
     apporteurReseau: { findUnique: lire("apporteur", () => etat.apporteur) },
@@ -142,6 +146,7 @@ beforeEach(() => {
   etat.interrupteur = { value: { actif: true, depuis: "2026-12-18T10:00:00.000Z" } };
   etat.appelReception = undefined;
   etat.suivi = { value: { actif: true, depuis: "2026-12-18T10:00:00.000Z" } };
+  etat.reponse = { value: { actif: true, depuis: "2026-12-26T00:00:00.000Z" } };
   etat.opposition = null;
   etat.apporteur = { statut: "signe", resilieAt: null, effaceLe: null };
   etat.retrait = null;
@@ -305,6 +310,39 @@ describe("A1 à A9 : contrôles communs", () => {
     "%s : l'adresse du destinataire manquante lève (opposition invérifiable)",
     async (nom) => {
       await expect(lancer({ ...jobApporteur(nom), to: undefined })).rejects.toThrow(/invérifiable/);
+    },
+  );
+});
+
+describe("A8 : son interrupteur `equipe.e_mail_reponse_client`, relu au départ", () => {
+  it("allumé → part ; éteint, absent ou sans date → retenu avec la clé dans le motif", async () => {
+    laissePartir(N.reponse);
+    expect(await lancer(jobApporteur(N.reponse))).toBeNull();
+    for (const valeur of [
+      { value: { actif: false, depuis: null } },
+      null,
+      { value: { actif: true } },
+    ]) {
+      etat.reponse = valeur;
+      expect(await lancer(jobApporteur(N.reponse))).toBe(
+        "interrupteur « equipe.e_mail_reponse_client » éteint",
+      );
+    }
+  });
+
+  it("lecture en échec → LÈVE (réessai)", async () => {
+    laissePartir(N.reponse);
+    etat.panne = "interrupteur-reponse";
+    await expect(lancer(jobApporteur(N.reponse))).rejects.toThrow(/base muette/);
+  });
+
+  it.each(A1_A9.filter((n) => n !== N.reponse))(
+    "%s : ne dépend pas de cet interrupteur",
+    async (nom) => {
+      laissePartir(nom);
+      etat.reponse = null;
+      expect(await lancer(jobApporteur(nom))).toBeNull();
+      expect(etat.lectures).not.toContain("interrupteur-reponse");
     },
   );
 });

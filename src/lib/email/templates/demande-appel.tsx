@@ -1,6 +1,6 @@
 // Les onze e-mails de la règle « appel réel » (lot S3, chantier e-mails). Émis par
 // `server/equipe/demandes/emetteurs-appel.ts` ; A2, A10a et A10b sont derrière `equipe.e_mails_demande_appel` (éteint par
-// défaut), et aucun écran n'appelle encore A10a.
+// défaut), A8 derrière `equipe.e_mail_reponse_client` (éteint par défaut), et aucun écran n'appelle encore A10a.
 //
 //   À l'apporteur (10) : A1 offre ouverte, A2 fin d'offre, A3 coordonnées, A5 rappeler, A6 délai fini,
 //                        A7 réservée, A8 réponse du client, A9 attribuée, A10a question, A10b décision.
@@ -384,7 +384,7 @@ export function DemandeAppelReserveeEmail({ locale, payload }: Props) {
   );
 }
 
-// ── A8 — le client a répondu ──────────────────────────────────────────────────────────────────────────────────
+// ── A8 — le client a répondu (`equipe.e_mail_reponse_client`) ─────────────────────────────────────────────────────────────────────────────────
 
 export const demandeAppelReponseSubject = (_l: Locale, p: Record<string, unknown>): string => {
   const g = NOMS_APPEL_APPORTEUR.reponse;
